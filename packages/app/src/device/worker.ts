@@ -12,6 +12,7 @@
  * then answers every ask `off`, lets its asks and its send end, closes the store and says `off`.
  * A day is answered before the database is open when what it reads was kept (`answers.ts`); a
  * write, and every ask after it, waits for the database, in order.
+ * Named `LEAVE` (`leave.ts`), the switch is off: it only sends what waits.
  */
 import { PGlite } from "@electric-sql/pglite";
 import { OpfsAhpFS } from "@electric-sql/pglite/opfs-ahp";
@@ -27,14 +28,16 @@ import { Asks, type Answered, type Ask } from "./asks";
 import { dayAsked, type DayAnswered, type DayAsk } from "./day";
 import { Device, overHttp, type DeviceState } from "./device";
 import { sized } from "./files";
-import { holdStore } from "./hold";
+import { holdStore, LEAVE, STORE } from "./hold";
 import { Memory } from "./memory";
 import { migrateDevice, migrations } from "./migrate";
+import type { Looks } from "./looks";
+import { PaintedFile, Painter } from "./painted";
 
-/** The store's folder on the origin's private files. */
-const STORE = "lifeos";
 /** The kept answers' file, beside it. */
 const ANSWERS = "lifeos.answers";
+/** The hours to come drawn ahead (`painted.ts`), read by the service worker (`sw.js`). */
+const PAINTED = "lifeos.painted";
 
 /** The engine's folder, set by the build (`scripts/device-worker.mjs`). */
 declare const DEVICE_ENGINE: string;
@@ -43,6 +46,8 @@ const engineFile = (f: string) =>
 
 /** What the worker tells the page. */
 export type FromWorker =
+  /** Its script runs: said first of all (`BEGUN_MS`). */
+  | { begun: true }
   | { state: DeviceState }
   | {
       opened: {
@@ -54,6 +59,8 @@ export type FromWorker =
   | { failed: string }
   /** A day answered before the database was open is another in it: to be asked again. */
   | { again: true }
+  /** Asked only to send (`leave.ts`): no rows were ever loaded here, so none wait. */
+  | { empty: true }
   /** A newer page's worker took the store: this one closed it, its page takes the server's way. */
   | { off: "taken" }
   /** The answer to the page's ask number `answer` (`asks.ts`, slice 8). */
@@ -63,14 +70,19 @@ export type FromWorker =
   /** The answer to the page's ask for one of Oggi's writes (`acts.ts`). */
   | { actAnswer: number; value: Acted };
 
-/** What the page tells the worker: shown again, or an ask with its number (a day's: `day.ts`). */
+/** What the page tells the worker: shown again, its levels, or an ask with its number (a day's: `day.ts`). */
 export type ToWorker =
   | "show"
+  | { looks: Looks }
   | { ask: number; req: Ask }
   | { ask: number; day: DayAsk }
   | { ask: number; act: ActAsk };
 
 const tell = (m: FromWorker) => postMessage(m);
+tell({ begun: true });
+
+/** Begun only to send what waits, the switch turned off. */
+const leaving = (globalThis as { name?: string }).name === LEAVE;
 
 /** The worker's global, with the hook a script reads (`lifeosHeld`, below). */
 const hook = globalThis as { lifeosHeld?: () => Promise<string | null> };
@@ -89,11 +101,13 @@ const handleOf = (file: FileSystemFileHandle) =>
   ).createSyncAccessHandle();
 
 let answersFile: FileHandle | null = null;
-/** Whether the answers' file (taken here, and held) and then the store's are free. */
+let paintedFile: FileHandle | null = null;
+/** Whether the answers' file (taken here, and held; the drawings' too) and then the store's are free. */
 async function allFree(): Promise<true | string> {
   try {
     const root = await navigator.storage.getDirectory();
     answersFile ??= await handleOf(await root.getFileHandle(ANSWERS, { create: true }));
+    paintedFile ??= await handleOf(await root.getFileHandle(PAINTED, { create: true }));
   } catch (e) {
     return String((e as Error)?.name ?? e);
   }
@@ -183,6 +197,10 @@ async function start() {
   keepFor(db, memory.tools());
   const file = new AnswersFile(answersFile!, STAMP);
   const kept = file.read();
+  const painted = new PaintedFile(paintedFile!, location.pathname);
+  painted.read();
+  // no rows to start from: what was drawn from them goes too
+  if (!kept) painted.drop();
   // `asks` is made just below; a load or a sync that brings rows drops the week it keeps
   let forget = () => {};
   const device = new Device(db, overHttp(), {
@@ -214,9 +232,27 @@ async function start() {
       dayAsked(db, device.owner(), { day: null, now: at.toISOString(), area: "oggi" }),
     alone: (run) => asks.alone(run),
     now: () => Date.now() + (ahead ?? 0),
+    kept: () => void painter.paint(),
+  });
+  const painter = new Painter({
+    file: painted,
+    ahead: () => (device.owner() ? ahead : null),
+    read: async (now) => {
+      let day: unknown = null;
+      await asks.alone(async () => {
+        const got = await dayAsked(db, device.owner(), {
+          day: null,
+          now: now.toISOString(),
+          area: "oggi",
+        });
+        if ("day" in got) day = got.day;
+      });
+      return day;
+    },
   });
   memory.before = () => {
     file.drop();
+    painter.drop();
     keeper.soon();
   };
   if (kept) {
@@ -225,6 +261,7 @@ async function start() {
     // device's name), and what is asked after it waits behind it
     hear = (m) => {
       if (m === "show") return; // it sends once open
+      if ("looks" in m) return painter.look(m.looks);
       if (early.length || !("day" in m)) early.push(m);
       else answerDay(m);
     };
@@ -237,7 +274,10 @@ async function start() {
   const others = !!kept && device.owner()?.id !== kept.owner;
   owner = null;
   // every table is there now (the migrations', the device's own): from here on asks are remembered
-  if (others) file.drop();
+  if (others) {
+    file.drop();
+    painter.drop();
+  }
   if (!kept || others) await memory.look();
   // the phone's tables for `scripts/phone-tables.ts` (change `2026-12-19-read-door` slice 0,
   // Q-600 (a)), reached over CDP: two sends first (a sent batch's answer has the mark from before
@@ -251,7 +291,10 @@ async function start() {
   addEventListener("online", () => void device.kick());
   hear = (m) => {
     if (m === "show") void device.kick();
-    else if ("day" in m) answerDay(m);
+    else if ("looks" in m) {
+      painter.look(m.looks);
+      keeper.soon();
+    } else if ("day" in m) answerDay(m);
     else if ("act" in m)
       void asks.answerAct(m.act).then(
         (value) => tell({ actAnswer: m.ask, value }),
@@ -269,10 +312,11 @@ async function start() {
   letGo = async () => {
     letGo = null;
     keeper.end();
+    painter.end();
     delete hook.lifeosHeld;
     // from now every ask is `off` (the page then takes the server's way); those taken run to the end
     hear = (m) => {
-      if (m === "show") return;
+      if (m === "show" || "looks" in m) return;
       const value = { off: true } as const;
       if ("act" in m) tell({ actAnswer: m.ask, value });
       else tell("day" in m ? { dayAnswer: m.ask, value } : { answer: m.ask, value });
@@ -282,11 +326,13 @@ async function start() {
     await (await opened()).close();
     // after the store: a write as it closes still empties it
     file.close();
+    painted.close();
     tell({ off: "taken" });
     close();
   };
   // taken while it opened: let go now
   if (taken) return letGo();
+  if (leaving) return device.owner() ? device.kick() : tell({ empty: true });
   if (others) tell({ again: true });
   if (kept && !others) {
     // a build older than `answers.ts` may have written since: each answer asked again, once
@@ -294,7 +340,12 @@ async function start() {
     void keeper
       .keep()
       .catch(() => {})
-      .then(() => memory.wasWrong() && tell({ again: true }));
+      .then(() => {
+        if (!memory.wasWrong()) return;
+        painter.drop();
+        keeper.soon();
+        tell({ again: true });
+      });
   } else keeper.soon();
   await device.kick();
 }

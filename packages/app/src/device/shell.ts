@@ -8,7 +8,7 @@
  * registration (scope `/`), so the push's subscription stays whichever of the two runs. The gym
  * registers `/sw.js` (`pausa-push.ts`): the page hears the change and puts `?oggi` back.
  */
-import { localLevel, type Level } from "./start";
+import { installed, localLevel, type Level } from "./start";
 
 const PLAIN = "/sw.js";
 const KEEPER = "/sw.js?oggi";
@@ -25,7 +25,8 @@ let tended = false;
 
 /** Once a page load: the level's service worker, and the newest build looked for. */
 export async function tendShell(level: Level | null = localLevel()): Promise<void> {
-  if (tended || !("serviceWorker" in navigator)) return;
+  // the installed app's window shares Chrome's service worker and files: neither is its to change
+  if (tended || installed() || !("serviceWorker" in navigator)) return;
   const sw = navigator.serviceWorker;
   if (level !== "oggi") {
     // off, or back to «on»: the push's worker again, the kept files gone, nothing unregistered

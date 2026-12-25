@@ -69,17 +69,24 @@ export async function open(offline: boolean): Promise<Page> {
   return context.pages()[0] ?? context.newPage();
 }
 
+/** The day drawn ahead (`offline-early.spec.ts`) has given its place to the live one, if it was there. */
+export const live = (page: Page) =>
+  expect(page.locator("#lifeos-early > *")).toHaveCount(0, { timeout: 20_000 });
+
 /** Whether the page on screen is the one kept on the device, its day drawn. */
-export const kept = (page: Page) =>
-  page.evaluate(
+export async function kept(page: Page): Promise<boolean> {
+  await live(page);
+  return page.evaluate(
     () =>
       !!document.querySelector("meta[name=lifeos-files]") &&
       !!document.querySelector("h1"),
   );
+}
 
 /** What the day says, top to bottom; the weather (the network's) and the minute now apart. */
-export const says = (page: Page) =>
-  page.evaluate(() => {
+export async function says(page: Page): Promise<string[]> {
+  await live(page);
+  return page.evaluate(() => {
     const main = document.querySelector("main")!.cloneNode(true) as HTMLElement;
     main.querySelectorAll(".k-wxt, .k-wxt-wrap").forEach((e) => e.remove());
     const out: string[] = [];
@@ -90,6 +97,7 @@ export const says = (page: Page) =>
     }
     return out;
   });
+}
 
 /** The made-up account's database, a new profile, the server up, the browser open. */
 export async function begin(): Promise<Page> {

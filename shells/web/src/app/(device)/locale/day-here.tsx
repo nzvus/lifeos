@@ -35,6 +35,8 @@ import {
   syncedMark,
   syncNow,
 } from "@lifeos/app/device/start";
+import { tapsMade } from "@lifeos/app/device/looks";
+import { sayLooks } from "@lifeos/app/device/say-looks";
 import { onWaits, waitsNow } from "@lifeos/app/device/waits";
 import type { WaterSay } from "@lifeos/app/day/water";
 import { Again } from "@/features/day/again";
@@ -176,9 +178,10 @@ export function DayHere({ say }: { say: WaterSay }) {
     const leave = () => {
       const aside = (standsAside() || !deviceOn()) && navigator.onLine;
       if (aside) router.replace(serverWay(here(), window.location.href));
-      // shut in another tab («Esci»), no network: the diary goes from the screen here too
-      else if (isShut()) setNone(true);
-      return aside || isShut();
+      // shut in another tab («Esci»), or turned off there, no network: the diary goes from here too
+      const shut = isShut() || !localLevel();
+      if (!aside && shut) setNone(true);
+      return aside || shut;
     };
     // come by a move, the worker has synced already: its next «synced» may bring something
     let mark = syncedMark();
@@ -204,11 +207,12 @@ export function DayHere({ say }: { say: WaterSay }) {
       if (dayAt(pathname + search, href)) void show(pathname + search, "back");
     };
     const seen = () => {
-      if (document.visibilityState === "visible" && !leave()) again.current();
+      if (document.visibilityState !== "visible") sayLooks();
+      else if (!leave()) again.current();
     };
     window.addEventListener("popstate", back);
     window.addEventListener("online", leave);
-    // another tab shut it, or opened it
+    // another tab shut it, turned it off, or opened it
     window.addEventListener("storage", leave);
     document.addEventListener("visibilitychange", seen);
     return () => {
@@ -223,7 +227,13 @@ export function DayHere({ say }: { say: WaterSay }) {
 
   useLayoutEffect(() => {
     if (!shown || shown.how === "again") return;
-    if (shown.how === "load") return void window.requestAnimationFrame(loadReady);
+    if (shown.how === "load") {
+      // what he tapped before the page was alive, now that it is
+      const main = document.querySelector("main");
+      if (main) setTimeout(() => tapsMade(main));
+      setTimeout(sayLooks);
+      return void window.requestAnimationFrame(loadReady);
+    }
     // as a move between pages: from its top; back, the browser puts it where it was
     if (shown.how === "move") window.scrollTo(0, 0);
     movedHere(shown.from);
@@ -266,7 +276,19 @@ export function DayHere({ say }: { say: WaterSay }) {
         </Section>
       </Page>
     );
-  if (!shown || !lists) return <Loading />;
+  if (!shown || !lists)
+    return (
+      <>
+        {/* the day drawn ahead, put here by the service worker (`painted.ts`): the live one takes
+            its place in one step; React leaves what it finds in it */}
+        <div
+          id="lifeos-early"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: "" }}
+        />
+        <Loading />
+      </>
+    );
   return (
     <Again value={redraw}>
       <DayDrawn

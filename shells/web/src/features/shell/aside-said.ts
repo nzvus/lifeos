@@ -1,0 +1,63 @@
+/**
+ * What a page says of the changes made on the device (ADR-0070), loaded by `AsideSaid.tsx` only
+ * where the switch is on, or was just turned off: a change refused and set aside (Q-683 (a),
+ * DT-66), when it happens or, with no page on screen then, at the next one; and with the switch
+ * off, what became of the changes still to send, which are sent from here (`app/device/leave.ts`).
+ */
+import { onLeft, startLeaving, takeLeft } from "@lifeos/app/device/leave";
+import { heard } from "@lifeos/app/device/start";
+import { asideToSay, takeUnsent } from "@lifeos/app/device/unsent";
+import { device } from "@/i18n/device";
+
+/**
+ * The switch's word out of the address, once read: a tab the phone closed and opens again on it
+ * would turn the switch once more, days later.
+ */
+function wordRead() {
+  const url = new URL(location.href);
+  if (!url.searchParams.has("locale")) return;
+  url.searchParams.delete("locale");
+  history.replaceState(null, "", url.pathname + url.search + url.hash);
+}
+
+/**
+ * Whether this is Oggi as the device keeps it, about to give its place to the server's page
+ * (`via`): a word said on it would go with it.
+ */
+const giving = () =>
+  navigator.onLine &&
+  !!document.querySelector("meta[name=lifeos-files]") &&
+  /^\/oggi(\/\d[\d-]*)?$/.test(location.pathname) &&
+  !new URLSearchParams(location.search).has("via");
+
+/** From a page's load to its end; `again`: the server's page asked again, some went after it. */
+export function saying(say: (text: string) => void, again: () => void): () => void {
+  /** What was not sent, and what became of it once off: on a page that stays. */
+  const told = () => {
+    const unsent = takeUnsent();
+    if (unsent) say(device.unsent[unsent.at](unsent.n));
+    const left = takeLeft();
+    if (left) say(device.left[left.at](left.n));
+    if (left?.sent) again();
+  };
+  let soon: ReturnType<typeof setTimeout> | undefined;
+  const settled = (tries = 10) => {
+    clearTimeout(soon);
+    if (tries && giving()) soon = setTimeout(() => settled(tries - 1), 1000);
+    else told();
+  };
+  const look = () => {
+    const n = asideToSay();
+    if (n) say(device.aside(n));
+    settled();
+  };
+  const ends = [heard(look), onLeft(look), startLeaving()];
+  look();
+  wordRead();
+  document.addEventListener("visibilitychange", look);
+  return () => {
+    clearTimeout(soon);
+    ends.forEach((end) => end());
+    document.removeEventListener("visibilitychange", look);
+  };
+}
