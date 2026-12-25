@@ -81,7 +81,7 @@ type Row = BoxEntry &
   };
 
 /** A write saved: its «Annulla» token (PAT-21, Q-544 (a)); null when not saved. */
-type Saved = { undo: string | null } | null;
+type Saved = { undo: string | null; doubt?: string } | null;
 
 export type DayActions = PlanLog & {
   /** «Annulla» of any write below: the token it answered, its rows put back. */
@@ -441,13 +441,10 @@ export function DayView({
       : {}),
   });
   /** A tile's save: its toast with «Annulla», or the tile's own word when not saved. */
-  const savedAs = async (
-    text: string,
-    saving: Promise<{ undo: string | null } | null>,
-  ) => {
+  const savedAs = async (text: string, saving: Promise<Saved>) => {
     const done = await saving.catch(() => null);
     if (done === null) return "Non salvato";
-    say({ text, ...back(done.undo) });
+    say({ text: text + (done.doubt ?? ""), ...back(done.undo) });
     return null;
   };
   // Its note typed in its band (Q-387 (a)): saved, «Annulla» puts back the one it had.

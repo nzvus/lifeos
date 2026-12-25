@@ -48,6 +48,29 @@ describe("combinations that cannot be (FD-08, his §227 (2)): saved, marked «da
     );
   });
 
+  it("kinds typed by hand over their macro, alone or summed; a source's never (W-56, W-179)", () => {
+    const over = { ...oats, fibre_pectin: 7, fibre_inulin: 4, fibre_insoluble: 30 };
+    const kinds = (typed: string[], v: Record<string, number> = over) =>
+      doubts(v, typed).filter((d) => d.why === "kinds");
+    expect(kinds(["fibre_pectin", "fibre_inulin"])).toEqual([
+      {
+        why: "kinds",
+        fields: ["fibre", "fibre_pectin", "fibre_inulin"],
+        macro: "fibre",
+        total: 11,
+        grams: 10,
+      },
+    ]);
+    expect(kinds(["fibre_pectin"])).toEqual([]);
+    expect(kinds([])).toEqual([]);
+    // label rounding, as on every sum
+    expect(kinds(["fibre_pectin"], { fibre: 6.5, fibre_pectin: 7 })).toEqual([]);
+    expect(kinds(["fibre_pectin"], { fibre: 6.4, fibre_pectin: 7 })).toHaveLength(1);
+    // a macro not known is no doubt; one said to be 0 is
+    expect(kinds(["fibre_pectin"], { fibre_pectin: 7 })).toEqual([]);
+    expect(kinds(["fibre_pectin"], { fibre: 0, fibre_pectin: 7 })).toHaveLength(1);
+  });
+
   it("a vitamin or mineral above 10× its upper level per 100 g (the adult upper level)", () => {
     // vitamin D's adult UL is 100 µg: 1 500 µg per 100 g is 15×
     const d = doubts({ vitD: 1500 });

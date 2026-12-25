@@ -125,6 +125,10 @@ export const food = {
       over100: (total: string) => `${total} in 100 g`,
       kcal: (expected: string) => `le kcal non tornano con i macro (≈ ${expected})`,
       micro: (name: string, times: number) => `${name} ${times} volte il limite massimo`,
+      kinds: (names: string, total: string, grams: string, macro: string) =>
+        `${names} ${total} su ${grams} di ${macro}`,
+      /** After a toast's «salvato». */
+      saved: (why: string) => `, da controllare: ${why}`,
       macros: {
         protein: "proteine",
         carbs: "carboidrati",

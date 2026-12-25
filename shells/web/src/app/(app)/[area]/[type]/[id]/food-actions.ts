@@ -40,6 +40,8 @@ import { dryRun } from "@lifeos/core/db/dry-run";
 import { readLibrary } from "../../../oggi/elenco/library-data";
 import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
 import { OFF_EXTRAS, offSource, type OffPrefill } from "@lifeos/core/food/off";
+import { mealKindDoubts } from "@lifeos/core/food/typed-doubt";
+import { savedDoubt } from "@/features/food/doubt-words";
 import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@lifeos/core/engines/time";
 import { readFoodChoices } from "@lifeos/core/food/catalog";
@@ -272,7 +274,8 @@ export async function addPack(
 }
 
 /** A change made in place: its «Annulla» token, or why not, in words. */
-type Undoable = { ok: true; undo: string | null } | { ok: false; refused: string };
+type Undoable =
+  { ok: true; undo: string | null; doubt?: string } | { ok: false; refused: string };
 
 /**
  * A pack's price typed in its box, in € (his Q-52 (a)): a purchase of it today; null when done,
@@ -362,7 +365,12 @@ export async function estimateSet(
   if (was === "gone") return no(foodWords.brands.gone);
   if (was === "field") return no(foodWords.brands.estimateBad);
   revalidatePath("/", "layout");
-  return { ok: true, undo };
+  // a typed pasto's box marks no doubt: its save says it
+  return {
+    ok: true,
+    undo,
+    ...savedDoubt(await mealKindDoubts(db, owner, itemId, field)),
+  };
 }
 
 /**
