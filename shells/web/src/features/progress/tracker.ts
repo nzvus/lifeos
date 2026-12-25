@@ -380,11 +380,11 @@ export function waterTracker(p: {
                 : {}),
             },
             caption:
-              "Ogni barra un giorno, l’acqua bevuta e quella nel cibo; la fascia parte dal bisogno medio (più nei giorni di allenamento).",
+              "Ogni barra un giorno; la fascia parte dal bisogno medio (più nei giorni di allenamento). Bevuta e cibo insieme.",
           },
     rowsTitle: "I giorni",
     rowsNote:
-      "Il voto: bevuta e nel cibo contro quella attesa a quell’ora, distribuita nel giorno.",
+      "Il voto: bevuta contro quella attesa a quell’ora, con quella nel cibo, distribuita nel giorno.",
     rows: [...logged].reverse().map((w) => ({
       ...w.box,
       title: F.Day(w.day),
