@@ -224,6 +224,7 @@ export function catalogSlice(n: number) {
       const pizza = await item("recipe", "Pizza", null, [
         { field: "kcal", num: "800" },
         { field: "grams", num: "400" },
+        ...["protein", "carbs", "fat", "fibre"].map((field) => ({ field, num: "20" })),
       ]);
       await db
         .insert(s.catalogValues)

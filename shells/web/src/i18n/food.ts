@@ -114,6 +114,7 @@ export const food = {
         gone: "Non c'è più",
         taken: "Esiste già con questo nome",
         weight: "Controlla il peso",
+        unsaid: "Mancano dei valori",
         ways: "Ha più ricette",
         brands: "Ha una marca",
         preps: "Ha una preparazione",

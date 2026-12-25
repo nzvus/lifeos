@@ -32,6 +32,7 @@ const PANINO = {
   protein: "31",
   carbs: "70",
   fat: "24.5",
+  fibre: "5",
   salt: "2.3",
   cents: "850",
   vitC: "12",
@@ -218,6 +219,8 @@ describe("«Tipo» (W-56, FD-92)", () => {
     };
     const { grams: _, ...bare } = PANINO;
     await refused(await saved("Senza peso", bare), "food", { refused: "weight" });
+    const { fibre: _f, ...lacks } = PANINO;
+    await refused(await saved("Senza fibre", lacks), "food", { refused: "unsaid" });
     // 620 kcal in 20 g: no food holds that
     await refused(await saved("Leggero", { ...PANINO, grams: "20" }), "food", {
       refused: "weight",

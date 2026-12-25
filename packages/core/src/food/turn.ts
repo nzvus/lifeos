@@ -47,6 +47,7 @@ export type TurnRefusal =
   | "gone"
   | "taken"
   | "weight"
+  | "unsaid"
   | "ways"
   | "brands"
   | "preps"
@@ -218,6 +219,9 @@ async function rescale(w: Writer, id: string, rows: readonly Row[], times: numbe
       );
 }
 
+/** What an ingrediente's box draws as a number, known or not. */
+const SAID = ["kcal", "protein", "carbs", "fat", "fibre"];
+
 async function toFood(
   w: Writer,
   item: Item,
@@ -237,6 +241,9 @@ async function toFood(
     )
     .limit(1);
   if (ways.length > 0) return no("ways");
+  // an ingrediente says 0 for what it lacks: a number not known is typed first (PRD-22)
+  if (SAID.some((f) => !rows.some((r) => r.field === f && r.num !== null)))
+    return no("unsaid");
   const over = rows.some(
     (r) =>
       r.num !== null &&
