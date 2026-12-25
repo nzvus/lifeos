@@ -31,7 +31,7 @@ dovrebbero essere tiles sulla stessa fascia»; W-21 «sia in modo crescente che 
 «l'ordinamento per uso e voto dovrebbero sempre esserci».
 
 ## 1. Reading list (read 3 Dec)
-BACKLOG W-58, W-59, Q-267, Q-268, W-24, W-26, W-50, the order's step 5 and 9; `changes/2026-11-29-add/
+BACKLOG W-58, W-59, Q-267, Q-268, W-24, W-26, W-50, the order's step 5 and 9; `changes/archive/2026-11-29-add/
 proposal.md` §12 (the 11 copies, S1–S6); patterns.md §1 (PAT-01…03, PAT-95, PAT-97), §4 (PAT-40…43),
 PAT-99, PAT-100, PAT-109; model.md MOD-01, MOD-02, MOD-51; `orca/actions.md` ACT-01, ACT-48;
 `.claude/rules/design.md` headings 0–6; skill `change`. Code opened: kit `List`, `Find`, `find.ts`,

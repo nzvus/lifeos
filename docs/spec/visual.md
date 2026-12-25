@@ -31,25 +31,24 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   counted by `ui-check`); `--touch-dense` 36 only inside a 44 px row; calendar cells ≥ 36 × 46 at 320 px; rail 20 wide. Every box fits at
   390/360/320 and at 360 px with 120 % text. [UI-19, UI-59, UI-84, UI-89 agent, V7] — Today: built
   (10 targets under 44 at 390). Open: PRD-12 says never under 44.
-- **VIS-06** Scrollbars: none on touch; with a mouse only the sideways rows show a thin one (the
-  doors' row, tabs, the find bar, the dock), never a vertical one, which the wheel and the touchpad
-  replace (his 20 Nov, proposal §128). — Today: built (`kit.css` «scrollbars»).
-  *Since the five-places change —* adds (his W-15, 27 Nov: «su pc non si puo scorrere lateralmente»; proposal §350):
-  with a mouse, **the wheel moves the sideways row the turn starts on** (kit `SidewaysWheel`,
-  mounted once by the page shell); a turn already scrolling the page goes on scrolling it, a
-  row at its end lets the page go on, a touchpad's sideways scroll stays the browser's. The
-  day's filters are a sideways row like the others (thin bar with a mouse, the faded edge), and
-  PAT-54: an overflowing row keeps its own swipe, so a swipe on them never changes the day.
+- **VIS-06** No scrollbar, on touch or with a mouse (his 5 Dec, W-135, over the thin one of 20 Nov): every
+  sideways row (doors, chips, the dock, tabs, the day's filters, the find bar) fades at the edge where more
+  waits. With a mouse **the wheel moves the sideways row the turn starts on** (his W-15, 27 Nov: «su pc non si
+  puo scorrere lateralmente»; kit `SidewaysWheel`, mounted once by the page shell); a turn already scrolling the
+  page goes on scrolling it, a row at its end lets the page go on, a touchpad's sideways scroll stays the
+  browser's. PAT-54: an overflowing row keeps its own swipe, so a swipe on it never changes the day.
+  — Today: built (`kit.css` «scrollbars»; test «scrollbars (VIS-06)»).
 
 ## 2. Type and numbers
 - **VIS-10** Barlow for text, Barlow Condensed for titles and numbers; `--fs-d1…d4` 30/24/19/16,
   `--fs-b1…b3` 16/14/12, `--fs-hero` 40; 14 meta, 12 help/marks/axes, nothing under 12; a title gives
-  way, never under 4 em; a line too long for its tile rolls in a loop, never «…» (delta W-117), a
+  way, never under 4 em; a line too long for its tile rolls in a loop, never «…» (W-114, W-117: it rests 1,5 s, slides
+  to its end at 30 px/s and back; kit `RollText`, mounted once; under reduced motion the «…» stays), a
   small chip's name cut at 11 letters too (PAT-103). [UI-19, S3, L4, UI-84, UI-89] — Today: built in tokens; partial
   in pages.
 - **VIS-11** A number's look (all through `F`, PAT-50): decimal comma, thousands dot, «−»; decimals by
   unit (kg 1, g 1 under 100 else 0, kcal 0, € 2); non-breaking space before the unit; «103 / 159 g»; +
-  only for a change; ≈; «7–9 h»; timers «1:35», else «6 h 02», «55 min»; sleep h:mm; dates from ISO
+  only for a change; ≈; «7–9 h»; timers «1:35», else «6 h 02», «55 min»; sleep h:mm; litres «L», never a lone «l» (his 2 Dec: it reads as a bar); dates from ISO
   («Gio 29»); 24 h only (PRD-17); periods «7 giorni · 30 giorni · 90 giorni · Mese · Scegli». No icon
   before a number, no number without its word and unit. [UI-44, UI-11, UI-89, V1] — Today: built.
 
@@ -119,6 +118,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   double rim, breakfast cup, spuntino bite, dinner three rims, sleep moon bite — never padding or a side;
   none where it breaks the row. [UI-79 «certe sagome rompono un po' troppo», UI-83 agent, CONTRA-03;
   supersedes UI-20] — Today: built.
+  An open box of every type has one soft halo of its hue under it, kept by the silhouettes' own rims (Q-366 (a), W-106);
+  the live gym has none: it is no box. — Today: built (`kit.css` `--halo`).
 - **VIS-42** The box drawing (`k-art`): free bottom-right corner, only in boxes with lines under the
   head, never under words or in dense rows; turns in once on load; on open grows ≈ 1.9× into a richer
   cousin. [UI-50, UI-79 «mi piacevano anche i disegni in sfondo con animazioni… ripensa a come
@@ -154,19 +155,34 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   **A pasto's voto not known** (Q-636 (a), 22 Dec): the same tile, the known criteria at their grade, the
   unknown ones dashed and empty, no number, no word; a thing that never gets a voto keeps no tile.
   — Today: built (`linesUnscored`), the Elenco's and Oggi's pasti; a cibo's row draws nothing.
+  *Since the score element (archive/2026-11-29-add, W-41) —* shut and open are VIS-113's: the bars strip
+  with the number tile, the fan or the bars, the criteria's grid. `CriteriaTiles` and the box's own mini
+  skyline are gone; a closed row keeps the strip small, never gone.
 
 ## 6. Nutrient bar and zones ruler
-- **VIS-50** One `Nutrients`, one shape {eaten, planned, band, target, state}: L0-box (four thin macro
-  bars, whole grams) · L0-ribbon · L1 (every nutrient, macro accordions) · L2 (foods × kinds). Macros
-  split by kind in fixed shades; planned hatched; the target a moving tick; sugars, saturated, salt named
-  by the icon; L1/L2 open like a Box, icons grow and tilt, a tapped food lights in every row.
-  [UI-68 «tutte le barre dei macro… un unico tipo», UI-50, UI-55, UI-31, UI-02, D5] Micros (his picks of 19 Nov): a micro is a macro's row — name, amount / target with
-  the unit once, the full-width bar, the target's tick, the zones ruler with its amounts, the tip
-  by zone — in its group's colour (vitamins, minerals, …: `--crit-n` in order), lighter for each
-  next one; the fine ones on one condensed «A posto» line (PAT-40). The kcal bar
-  has no macro colour: where it has zones its fill is a ramp through the zones'
-  colours, each at its zone's middle, blended, ending in its zone's colour (his 17 Nov «può
-  cambiare colore in base ai range… più graduale»). — Today: built.
+- **VIS-50** *(Z4; ATT-04, ATT-07)* One `Nutrients`, one shape {eaten, planned, band, target, state}, in the
+  day's card and in every food box.
+  **The four macros are four ring tiles** (`MacroRings`; Q-208 E, Q-209 (a), Q-213 (a)): a square tile each,
+  the ring its parts (kinds, or foods, or meals, 2,5 px apart), its range the good zone as a thin green arc
+  outside, sugars and saturi their limit as a red arc on carbs and fat (Q-243 (a)), the macro's icon large
+  and see-through behind, the number in its zone's colour, the tile lit from the top in it, brighter when
+  reached; under each a thin tile with its range. WHEN a ring is tapped THEN its kinds open under it, with where they
+  come from; WHEN it is held THEN its number is typed, from the red arc its limit (PAT-13).
+  **The kcal** in a food box is one thin line right under the title; in the day's card it is VIS-116's bars.
+  Where it has zones its fill is a ramp through the zones' colours, ending in its own (his 17 Nov «può cambiare
+  colore in base ai range… più graduale»).
+  **The micros are one skyline** (`MicroSky`; Q-236 (a), Q-249 (a)), the same in every card: one tile of thin
+  vertical bars in fixed 28 px columns, a symbol under each (A, C, B12, Ca, Fe…), scrolling sideways, its head
+  the time charts' (VIS-115). In a food or a meal each bar is its share of the day's need, in its own colour, no
+  verdict; in the day the bar has its zone's colour, on a scale to 150 % with 100 % a dashed line and the good
+  zone a faint band. WHEN it is tapped THEN its label grows under it: symbol · amount · %. **A limit reads as a
+  limit** (W-143, Q-480 (a)): sale, caffeina and taurina stand first, a gap, then the things to reach; in the
+  day a limit's line is solid and the track over it hatched red, a need's line is dashed; its week's mean is
+  a dot (FD-36). Sugars and saturi are the rings' arcs only (rule 03).
+  **Planned** (VIS-22, FD-34): hatched in the rings, the bars and the skyline, over what is done, both in the
+  colour of the day's end, its amount led by «→».
+  [UI-68 «tutte le barre dei macro… un unico tipo», UI-50, UI-55, UI-31, UI-02, D5; W-46, W-142] — Today:
+  built (tests kit `macro-rings.test.ts`, `micro-sky.test.tsx`).
 - **VIS-51** Bars by meaning, none hand-drawn: track (`--track` 6, `--tick` 2) · segments (`--segs` 8,
   1 px gaps) · skyline · time rail (VIS-60); full width. [UI-23, UI-64] — Today: built (skyline: VIS-43).
 - **VIS-52** Zones «nella stessa barra… attaccata e sottile»: fill eaten, then planned hatched; under it a
@@ -175,7 +191,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   week's mean; guideline kinds (free sugars, saturated, trans, ω-3/6, inulin) on their own scale; no
   word beside the number (his 15 Nov «le parole "ok", "pessimo" eccetera non le voglio… ci sono gia le
   barre grafiche e i numeri e i colori e le forme»); the zones judge eaten + planned. The kcal bar has
-  its zones too (FD-31).
+  its zones too (FD-31); a ring's range is its arc, read in full in its bar once picked (`RingBar`).
   [UI-32, UI-65, UI-03, D1, memory heat-strip-design] — Today: built.
 
 ## 7. The day view (Today and every Diario)
@@ -187,6 +203,11 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   nella timeline… sia in versione timeline compressa che estesa»): a tap on an entry's rail opens
   its clock under it (VIS-86), compact and «Orari» alike; the rail no longer switches the mode,
   only the «Orari» chip does (a rail without an entry's time, the water, keeps the switch).
+  **A planned's key** (his 5 Dec, W-137, W-138; Q-396 (b), (c), Q-397 (a)): a ring on the rail's bar under the hour,
+  18 px, dashed, in the entry's colour, 7 px out into the page's margin; its zone is 36 px wide, never over the
+  box; with «Orari» on, the type's own dashed ring is the key. The hour opens the clock, the ring does PAT-15.
+  Both zones are under 44 px, a named exception (PRD-12): the slide is the wide way. A bare ✓ «Sotto l'ora»:
+  refused 5 Dec. — Today: built (`rail-key.test.tsx`).
   WHEN an hour is typed there THEN it is the one the rail shows: a night's waking, its bed kept (24 Dec);
   any other span's start, its end moving with it (`entries/times.ts`).
 - **VIS-61** Parts of the day: full-width sky bands (morning · afternoon · evening · night; lunch and snack share «pomeriggio», his 16 Nov) from his meal-role bounds (MOD-60),
@@ -219,16 +240,20 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 
 ## 8. Levels of expansion
 - **VIS-70** A piece with levels 0…n (`useLevel`): a tap goes to the next, after the last back to 0;
-  three dots say the level; remembered per piece (localStorage). Weather, «Il giorno» (0 four thin bars,
-  1 every nutrient), the week. [UI-80 «al massimo facciamo più gradi di espandibilità… che viene
-  ricordata nelle aperture delle pagine», UI-82, UI-86 agent] — Today: built. As many levels as the data has, at
-  most two in view (PRD-19).
+  three dots say the level; remembered per piece (localStorage): the week, a grown progress chart. As many levels
+  as the data has, at most two in view (PRD-19). **The day's card has none** (his 2 Dec «Togli i layer,
+  semplicemente cosa tocchi si espande, come nelle schede del pasto»): what is tapped grows in place (VIS-116),
+  the weather too (VIS-75). [UI-80 «al massimo facciamo più gradi di espandibilità… che viene
+  ricordata nelle aperture delle pagine», UI-82, UI-86 agent] — Today: built.
 
 ## 9. Weather
-- **VIS-75** 0 a line in the date row · 1 the card (animated drawing, temperature trace) · 2 hours, air
-  (EEA's six `--air-*`, ringed), sun arc. Tokens only; a box's padding 12 × 16 and radius; 8 px between
-  blocks; never stored (x11). [UI-80 «b con a in espansione», «ricordati di fare padding», UI-99 «il
-  meteo ha ancora un pessimo padding con le altre schede», D4, S15] — Today: built.
+- **VIS-75** The weather is a small tile in the first row of the day's card, tinted by the sky («7° Quasi sereno», the
+  sun or the moon on its arc). WHEN it is tapped THEN it grows in its place into one compact card on the app's
+  ground (his W-98, W-173, 12 Dec: «mi piaceva come era compatto prima… non mi piaceva che si ripetessero più tile
+  ridondanti»): one head tile (the sky, the degrees, the word and the city, the range) and one row of small tiles
+  (humidity, air, daylight); a second tap adds the hours' curve, the air on EEA's six `--air-*` and the sun's arc; one
+  more shuts it. No dots, nothing said twice, never stored (x11). [UI-80 «b con a in espansione», UI-99, D4, S15]
+  — Today: built (`WeatherTile`, `Weather`; `day-card.test.tsx`).
 
 ## 10. Backdrops
 - **VIS-80** The page's domain glyph, 320 px, stroke 1, 6 %, top right, cropped, behind header and date,
@@ -238,21 +263,25 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 ## 11. Controls (look only; what they do: `patterns.md` §2, §6)
 - **VIS-85** Primary filled herb (one per screen, PRD-14; ⊕ counts) · secondary ink outline · link herb
   «›» in a section title, 44 px · act round 36 in a row · icon 44 with aria label; pressed 1 px down +
-  10 % ink, focus ring, disabled 40 %, busy spinner. Segmented ≤ 4 short options, else drop-down; a
-  choice that can grow (a list he extends: steps, groups, categories) is always a drop-down, never a
-  row of chips that breaks the layout (`Field` `grows`; his 15 Nov «tendine per scelte che si
-  possono espandere», proposal §37; old kit.md §7); chips ink when on; tabs text with a 2 px tick; ⊕ the only filled circle. [UI-21, UI-22, UI-33, UI-89, UI-90,
+  10 % ink, focus ring, disabled 40 %, busy spinner. Segmented ≤ 4 short options; a
+  choice of more turns its own row into the choices as tiles, its tile pinned at the left, no size moved (Q-393 (a),
+  PAT-13), or opens as the kit's list (PAT-111), never the system's `<select>`; chips ink when on; tabs text with a 2 px tick; ⊕ the only filled circle. [UI-21, UI-22, UI-33, UI-89, UI-90,
   S8] — Today: built as classes (no `Button`).
 - **VIS-86** Fields: label 4 above, help 4 below; 44 high; error turns frame and help tomato; edited by
   him = herb dot + base value with «↺». [UI-24] — Today: built (`Field`).
   *Since the five-places change —* adds (his 24 Nov, «cambia in formato 24 ore tutta l'app», and §244): every typed
-  time is the 24-hour clock (`ClockPicker`) opening under it: hours on two rings 0–11 · 12–23,
-  then minutes 0–59, under it three icon tiles save · no time · cancel; never the browser's
-  picker. An entry's time has no tile in its actions row.
+  time is the app's one 24-hour clock, opening under it, never the browser's picker. An entry's time has no tile in its
+  actions row. **The clock is a ruler of his day** (Q-493 C3 «Sull'ora», 13 Dec; his W-133 «troppo grosso e il design troppo
+  semplice»): 24 hours in the box's own look, ink, no hue, 110 px high; behind it, as bars, the hours he did that thing (its
+  own from 5 uses in 90 days, else its kind's; the middle half lit), the ruler starting 12 h from his peak; the time a
+  tile riding the line: typed by a tap («7», «0730»), moved by a drag, 5 minutes a step, by − and + 15. On the bars' foot
+  **the advised hours** (MOD-60), a 4 px strip, solid where the rule is sure, hatched where it is an estimate (Q-505 (A)). Under it save ·
+  no time · cancel; only save writes. — Today: built (kit `ClockPicker`; `core/day/hours.ts`).
 
 ## 12. Motion
 - **VIS-90** One timing `--t-box` ≈ 0.5 s on `--ease` for every change in place (bars grow, accordions open, the rail widens,
-  drawings turn in once), nothing on its own clock but a rolling line (VIS-10). **A thing that opens** moves by what it is, on
+  drawings turn in once), nothing on its own clock but a rolling line (VIS-10) and, once, the day closed whole (Q-488 (f): its tile fills
+  with a tick, the sun sets and the moon rises in it, coriandoli fly for 1,6 s; it stays lit after; kit `HolidayTile`). **A thing that opens** moves by what it is, on
   the scale by job (his Q-579 (B), 18 Dec, picked by hand on his S22; fleet P-104 table C): a box grows downward from its own
   top edge, its content fading in — only after a hand opened or shut it; a sheet and a toast come from the edge they live on
   and go back to it; to come `--t-move` 240 ms, to go `--t-base` 180 ms, and a closing thing stays for that time (`--t-leave`).
@@ -277,7 +306,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   (done solid, plan hatched, a forecast widening) · trend → a **line over the range band** · yes/no →
   **cells** · rhythm → the **rail** (VIS-60) and its lanes (VIS-64) · stock → the **tank** · comparison
   → the **ghost** on any of them · composition → **parts on the whole's scale** · source → **ordered
-  rows** · spread → a **band** · verdict → the **skyline chip** (VIS-43) · name → a word. Any of them
+  rows** · spread → a **band** · verdict → the **score element** (VIS-113; shut, its strip) · name → a word. Any of them
   with many members becomes **cells** (VIS-50's strip). A reference (target, band, goal, mean, past
   self, record) is never a card: it is a channel of the instrument it judges. [bars-study §21.3;
   `round-1.md` D1–D2] — Today: bar, rail, cells, skyline, rows, line built; fan in Weight; tank, lanes
@@ -292,7 +321,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   left are one kit piece on the measured scale (VIS-105). [his §101, bars-study §21.7]
 - **VIS-105** **Foundations**: spacing 4 · 8 · 12 · 16 · 24 · 40 (2 only for seams); six type sizes,
   each with one line height, weights 400 · 600 · 700; radii 2 · 4 · 8 · 12 · 16 · 20 · 999; controls
-  drawn 40 (primary, secondary) and 32 (a pill, a chip, a door) with 14 px words, a field 44, every
+  drawn 40 (primary, secondary) and 32 (a pill, a chip, a door) with 14 px words, 28 with 12 px words for a line's rows and the
+  band of sort keys (Q-411 (A), Q-489 (A)), a field 44, every
   one touched over 44 (an invisible strip, PRD-12; his 20 Nov «diminuire le proporzioni generali di
   tutti i bottoni», §131), filled · outlined · quiet; identity colours
   and herb · warn · tomato at one OKLCH lightness and chroma (L 0.78 · C 0.112 in dark), only the hue
@@ -313,7 +343,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   behind the bar's door. [his 21 Nov]
 - **VIS-107** **The score bar** (§139–§140): under the type's bar and drawn unlike it —
   the skyline's columns (one per criterion, as wide as its weight, as full as its score, in its
-  band's colour, VIS-43) — each column split by part, a part's piece its share of that criterion's
+  band's colour: the score element's bars, VIS-113) — each column split by part, a part's piece its share of that criterion's
   input (MOD-61); each part carries its own score chip; a touched or edited part lights its pieces
   in both bars at once; while editing, the score is recomputed live; «senza questo: 64 → 71» lives
   in the «Perché?» (PAT-51), not on the bar. A criterion that does not come from the parts (a
@@ -347,3 +377,52 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   with its baseline that only shrinks; a Box's name and value count too, and so do three lines in
   one tile, a tile in a tile of a head, words over a drawing, a head unlike its section's (W-263).
   [his §251, the user's 23 Dec] — Today: the check built; 833 cases on 73 of the app's 78 pages and 502 on the gallery's 2, frozen (860 before the rows of Impostazioni).
+- **VIS-112** *(Z3)* **A row of tiles takes its tile's whole width** (his 1 Dec, Q-175: «prendi tutta la
+  lunghezza della tile, questa deve essere una regola in generale»): a row of tiles or a key inside a
+  tile is spread over the whole width, its items centred in equal parts; never packed to the left with
+  an empty right. Measured by `ui-check` (rule 09). — Today: the score's and the cube's keys.
+- **VIS-113** *(Z3; ATT-05, ATT-18, ATT-36, ATT-42, ATT-56, ATT-116)* **The score element** (his 30 Nov «se
+  riformuliamo l'elemento del voto, va riformulato ovunque»; Q-166…Q-175): one element for every score —
+  food, meal, exercise, session, the day. **Shut**: the bars strip (width = weight, height = score), each
+  criterion's icon see-through over its bar, and the number tile, filled from the bottom by a wave to its
+  percentage in its judgement colour. **Open**: the chart on top — the **fan** from 5 criteria (angle =
+  weight, reach = score), else the **bars** (Q-168) — on one zoom of the scale for every score: 0–40 the
+  inner quarter, 40–70 the next 30 %, 70–100 the outer 45 % (Q-173); it reaches only to the 70 when
+  nothing passes it (Q-177 (a)). The 70 is one crisp light line over the fill, the 40 a faint dash; each
+  criterion's icon is inside its sector. **Under it**: a side column (fan · the number · bars) as tall as
+  the grid, and the criteria as VIS-114's grid, by points lost, scrolling past 5 rows. WHEN a row, a
+  wedge or a bar is tapped THEN it is ringed, the rest dims and its «Come valutiamo» tile opens in place
+  (PAT-51); the number shuts it. **Compared** (a brand with the best of its other brands, a thing with
+  itself in a moment, MOD-43): hatched only where the other is higher, its edge alone where lower, a key
+  under the chart («meglio» · «peggio», only those drawn · the other named once with its score). No time
+  on a food's score (Q-168); an exercise's is VIS-115. — Today: built (kit `Score`; `score.test.tsx`).
+- **VIS-114** *(Z3; ATT-05, OBJ-22)* **One grid for every list of measures** (Q-171, Q-173): nutrients,
+  ingredients and criteria are one grid (`k-kcols`) — rows 28 px, the name 11 px with its icon over a
+  3 px bar, gaps 3 px, the number column 13 px centred («−26/35»), the list as tall as its rows.
+  — Today: built (`kit.css` «one grid for every list of measures»; `score.test.tsx`).
+- **VIS-115** *(Z3; OBJ-27, OBJ-45, ATT-116)* **A thing's time chart** (Q-169, Q-171…Q-175): its lines over
+  time together, each in its colour on its own range, on a ground of weekly lines with the months named;
+  7 · 30 · 90 a column at its left spanning its height; 7 days shows points with their dates. For an
+  exercise, under the cube in place of the score's fan and bars: **Forza** (e1RM, TR-21), **Volume** (work
+  sets per week, TR-25) and **Voto**; then the criteria. — Today: built (kit `Trend`; `trend.test.tsx`).
+  **Every time chart has this base and one head** (Q-250 (a), his 2 Dec «in alto a sinistra metti l'icona… in una
+  tile piccola»; kit `ChartHead`): 64 px high, the window numbers turned in a narrow column at the left; over it one
+  row of key tiles — the thing's icon in a small tile first, its value · unit · arrow in its quality's colour when no
+  other head says it, a tile per line only when there are two or more (a tap keeps that line alone). No legend inside
+  the chart. The old `Chart` is left on the tracker's page until it is redone (PRD-55).
+- **VIS-116** *(Z3; ATT-04; PRD-23, MOD-63, MOD-65)* **The day's card** (his W-99 «uniformarci allo stile generale
+  dell'app… non viene denotato bene né il voto né il deficit», W-142; Q-479 (b), 12 Dec): on the app's box ground, no
+  sky behind, no title, no levels (VIS-70). Its first row is the verdict: the voto's number (tapped, the score element
+  opens under it), the day's balance on its use as the large number over a small scale of the goal's zones with
+  the plan's target dashed, the weather small (VIS-75). Then:
+  *the energy element*, two bars in one look — «mangiato» by meal in the moments' colours, by macro when tapped or
+  when a ring is picked, the kcal zones under it; «consumato» by its parts in their families' colours with their
+  icons, its ± under it; the balance after «mangiato» in its goal zone's colour; a planned meal or session hatched;
+  *the hours*, shut to their head until tapped: the eaten above the axis, the use's pieces below it in the bar's
+  own colours and order, then the lanes sleep, movement, coffee; the corner turns «ritmo» into «saldo» (the running
+  totals); each meal's eating curve is a «stima»;
+  *the rings and the skyline* (VIS-50), a micro in order dimmed;
+  *the small facts* (sleep, creatine, the goal, the cost), two by two, each one thin line: icon · number · arrow ·
+  word · its chart in a chip; grown, its time chart (VIS-115) at full width;
+  *the legend*, one thin tile, last: fatto · previsto · fabbisogno · limite (Q-480 (a)).
+  — Today: built (kit `DayCard`, `BalanceTile`, `EnergyBars`, `DayHours`, `SmallFacts`; `day-card.test.tsx`).
