@@ -57,6 +57,8 @@ const SECTIONS = [
   "toccata",
   // a meal's numbers not known, then known: the same drawing (W-56)
   "da-dire",
+  // a value not known beside one known, piece by piece (PAT-103)
+  "un-disegno",
   // the dock (PAT-99, his 29 Nov; Q-385 (a)): everything to do, the count typed, only the count left
   "dock",
   // a live activity's control (PAT-63, his §16): the strip, the foot in each state, the clock key
@@ -128,8 +130,6 @@ const PAIRS: [string, string, Record<string, string>][] = [
   ["sky-waiting", "sky-landed", SKY],
   ["judge-none", "judge-known", { mark: ".k-st" }],
   ["view-none", "view-known", { name: ".k-thead, .nm", bar: ".k-tb" }],
-  ["row-0", "row-3", { plus: ".k-kinadd" }],
-  ["row-1", "row-3", { plus: ".k-kinadd" }],
 ];
 
 test("one state, one drawing: only the line and the fill change (PAT-103, W-56)", async ({

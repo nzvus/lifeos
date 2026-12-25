@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **33** · screen components outside the kit: **126** · kit pieces: **137**
+- routes: **33** · screen components outside the kit: **127** · kit pieces: **137**
 - components that take input (a form, a field): **21**
 - components where a quantity, a time or a date is typed: **11**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **8**
@@ -133,11 +133,11 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ShutBox` | 8 | app/(app)/kit/addtile-sample.tsx, app/(app)/kit/collection-sample.tsx, app/(app)/kit/ingredient-sample.tsx … (8) |
 | `FormError` | 7 | features/account/TrackerForm.tsx, features/day/EntrySheet.tsx, features/food/MealWhen.tsx … (7) |
 | `InfoTile` | 7 | app/(app)/kit/edit-sections.tsx, features/account/SettingsRow.tsx, features/band/BandAsk.tsx … (7) |
+| `MealBox` | 7 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, app/(app)/kit/asked-sample.tsx, app/(app)/kit/state-sample.tsx … (7) |
 | `ActionRow` | 6 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, app/(app)/kit/note-sample.tsx … (6) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
 | `FactRow` | 6 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx … (6) |
 | `Glyph` | 6 | app/(app)/kit/listhead-sample.tsx, app/(app)/oggi/day-drawn.tsx, features/day/Timeline.tsx … (6) |
-| `MealBox` | 6 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, app/(app)/kit/asked-sample.tsx, app/(app)/kit/touch-sample.tsx … (6) |
 | `Banner` | 5 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (5) |
 | `Choices` | 5 | app/(app)/[area]/elenco/shelves.tsx, features/day/DayView.tsx, features/food/Composer.tsx … (5) |
 | `Nutrients` | 5 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, features/food/Composer.tsx … (5) |
@@ -166,13 +166,16 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `EmptyState` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `EmptyTime` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
 | `InPlace` | 2 | features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
+| `Judge` | 2 | app/(app)/kit/state-sample.tsx, features/gallery/Pieces.tsx |
 | `Library` | 2 | app/(app)/[area]/piano/plan-list.tsx, features/gallery/Pieces.tsx |
 | `LiveCard` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
 | `LiveFoot` | 2 | app/(app)/kit/live-sample.tsx, features/training/GymDone.tsx |
 | `LiveHead` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
 | `LiveSteps` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
 | `MacroRings` | 2 | app/(app)/kit/progress-sample.tsx, app/(app)/kit/rings-sample.tsx |
+| `MeasureView` | 2 | app/(app)/kit/state-sample.tsx, app/(app)/kit/page.tsx |
 | `MergeSheet` | 2 | features/gallery/Pieces.tsx, features/objects/use-object-verbs.tsx |
+| `MicroSky` | 2 | app/(app)/kit/state-sample.tsx, app/(app)/kit/page.tsx |
 | `ObjectPage` | 2 | features/gallery/ObjectDemo.tsx, features/objects/ObjectView.tsx |
 | `PageSwipe` | 2 | app/(app)/kit/swipe-sample.tsx, app/(app)/oggi/day-drawn.tsx |
 | `PartsBand` | 2 | app/(app)/kit/rings-sample.tsx, app/(app)/oggi/day-drawn.tsx |
@@ -182,7 +185,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `RepeatWait` | 2 | app/(app)/kit/repeat-sample.tsx, features/day/repeat.tsx |
 | `SmallFacts` | 2 | app/(app)/kit/day-card-sample.tsx, app/(app)/kit/packs-sample.tsx |
 | `ThingBox` | 2 | app/(app)/kit/rename-sample.tsx, features/band/BandBox.tsx |
-| `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
+| `Trend` | 2 | app/(app)/kit/progress-sample.tsx, features/gallery/ObjectDemo.tsx |
+| `Unknown` | 2 | app/(app)/kit/state-sample.tsx, features/gallery/Pieces.tsx |
 | `AboutTile` | 1 | app/(app)/kit/choice-sample.tsx |
 | `AboutWords` | 1 | features/shell/AppWords.tsx |
 | `BandBar` | 1 | features/gallery/Pieces.tsx |
@@ -199,14 +203,11 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `EntryHeader` | 1 | features/gallery/Pieces.tsx |
 | `Forms` | 1 | app/(app)/kit/page.tsx |
 | `Go` | 1 | features/shell/AppGo.tsx |
-| `Judge` | 1 | features/gallery/Pieces.tsx |
 | `KeyToast` | 1 | features/day/DayView.tsx |
 | `LineCells` | 1 | features/add/LineAdd.tsx |
 | `MeasureDays` | 1 | app/(app)/kit/page.tsx |
 | `MeasureTree` | 1 | app/(app)/kit/page.tsx |
-| `MeasureView` | 1 | app/(app)/kit/page.tsx |
 | `MergeInPlace` | 1 | features/objects/use-object-verbs.tsx |
-| `MicroSky` | 1 | app/(app)/kit/page.tsx |
 | `NavBar` | 1 | features/shell/AppNav.tsx |
 | `PageSaid` | 1 | features/shell/AppFrame.tsx |
 | `PickInPlace` | 1 | features/library/way-of.tsx |
@@ -225,7 +226,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `StepTiles` | 1 | app/(app)/kit/live-sample.tsx |
 | `SwipeRow` | 1 | features/day/EntryRow.tsx |
 | `Timer` | 1 | features/gallery/Pieces.tsx |
-| `Trend` | 1 | app/(app)/kit/progress-sample.tsx |
 | `Weather` | 1 | features/day/WeatherCard.tsx |
 | `WeatherTile` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `Why` | 1 | features/gallery/Pieces.tsx |
@@ -278,7 +278,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi` | vecchia | ⊕'s sheet; PAT-60 one grammar not yet | 0 | 0 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 4 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
-| `/kit` | — | the gallery (PAT-94) | 31 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 32 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/locale` | — | Oggi's page kept on the device, at the switch's level «oggi» (W-237 A2); drawn as /oggi/[[...day]] | 18 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 17 | 0 |

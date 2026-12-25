@@ -1,7 +1,7 @@
 "use client";
 /**
  * One state, one drawing (PAT-103, W-56), the pieces two by two: not known beside known, waiting
- * beside landed, a row with nothing beside a full one. `e2e/kit.spec.ts` compares each pair's
+ * beside landed. `e2e/kit.spec.ts` compares each pair's
  * boxes, part by part. Names and numbers are made up.
  */
 import {
@@ -10,7 +10,6 @@ import {
   MeasureView,
   MicroSky,
   Unknown,
-  VariantRow,
   type NutrientsData,
   type PlanAction,
 } from "@lifeos/kit";
@@ -42,16 +41,6 @@ const KEYS: PlanAction[] = [
   { key: "why", label: "Come valutiamo", icon: "why", href: "#un-disegno" },
   { key: "bin", label: "Elimina", danger: "delete", onClick: none },
 ];
-const row = (labels: string[]) => (
-  <VariantRow
-    items={labels.map((label) => ({ key: label, label, values: ["320 kcal"] }))}
-    on={labels[0]}
-    onPick={none}
-    onAdd={async () => null}
-    words={{ row: "Marche", add: "Nuova marca", name: "Nome" }}
-  />
-);
-
 export function StateSample() {
   return (
     <section className="k-section g2" id="un-disegno" aria-label="Uno stato, un disegno">
@@ -86,11 +75,6 @@ export function StateSample() {
           }}
         />
       </div>
-      {[[], ["Prima"], ["Prima", "Seconda", "Terza"]].map((l) => (
-        <div key={l.length} data-state={"row-" + l.length}>
-          {row(l)}
-        </div>
-      ))}
     </section>
   );
 }

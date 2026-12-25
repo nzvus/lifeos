@@ -278,7 +278,10 @@ describe("a meal read only whose numbers are not known (PAT-103)", () => {
       /class="k-mcell kcal wide k-missing"[^>]*aria-label="[^"]*non noto"[\s\S]*?—[\s\S]*?<span class="k-track" aria-hidden="true"><\/span>/,
     );
     expect(html).not.toContain("+ kcal");
-    expect(read({ macros, kcal: { v: 320 } })).not.toContain("k-missing");
+    const known = read({ macros, kcal: { v: 320 } });
+    expect(known).not.toContain("kcal wide k-missing");
+    // its rings, still not known, are dashed: read only too
+    expect(known.match(/k-ring-sq k-missing/g)).toHaveLength(2);
   });
   it("keeps its micros' chart whole, asked for or not; with none given there is none", () => {
     const items = ["A", "C"].map((name) => ({
