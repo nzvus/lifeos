@@ -14,6 +14,34 @@ export function lockAxis(mx: number, my: number): "h" | "v" | null {
   return null;
 }
 
+/**
+ * On a piece whose fingers are its own (the clock, «Ripeti»'s block), wherever it stands: a drag
+ * begun on it moves neither the row under it (which would delete it) nor the page (`PageSwipe`).
+ */
+export const OWN_FINGER = {
+  "data-own-swipe": "",
+  onPointerDown: (e: { stopPropagation: () => void }) => e.stopPropagation(),
+};
+
+/** How far outside such a piece a finger still means it (px): what a thumb misses by. */
+export const REACH = 12;
+
+/**
+ * Whether a finger landed on such a piece or within its reach, on any side. The piece need not be
+ * in the row: an entry's clock stands under its box. A drag begun there is nobody's — no row goes,
+ * no day turns —, or one that missed the clock by a pixel would delete the meal.
+ */
+export const nearOwn = (x: number, y: number) =>
+  [...document.querySelectorAll("[data-own-swipe]")].some((piece) => {
+    const b = piece.getBoundingClientRect();
+    return (
+      x >= b.left - REACH &&
+      x <= b.right + REACH &&
+      y >= b.top - REACH &&
+      y <= b.bottom + REACH
+    );
+  });
+
 /** Where a slide of `dx`, `dy` leads, once it is clearly sideways and long enough. */
 export function slideTo(dx: number, dy: number): "prev" | "next" | null {
   if (lockAxis(dx, dy) !== "h" || Math.abs(dx) < DRAG) return null;

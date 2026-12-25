@@ -104,7 +104,8 @@ export const DELETES: Record<string, readonly string[]> = {
     "entry_lines",
     "entry_line_values:*",
   ],
-  setEntryStatus: ["entry_values:plannedStart"],
+  // back to planned: the hour it was planned at, or none for a part of the day (PL-44)
+  setEntryStatus: ["entry_values:plannedStart", "entries.startAt"],
   setEntryNote: ["entries.note"],
   moveEntry: ["entries.endAt"],
   setEntryTime: ["entries.startAt", "entries.endAt"],
@@ -155,6 +156,15 @@ export const DELETES: Record<string, readonly string[]> = {
   saveExerciseSettings: ["catalog_values:restS", "catalog_values:setupS"],
   saveRoutineFromSession: ["catalog_parts"],
   setRoutineExercises: ["catalog_parts"],
+  // «Ripeti» (PL-44): how a blocco repeated before, and the row still planned of it
+  repeatEntry: [
+    "catalog_parts",
+    "catalog_values:at",
+    "catalog_values:part",
+    "catalog_items.archivedAt",
+    "entries.startAt",
+    "entry_values:dayPart",
+  ],
   // `act`: a meal archived or deleted is let go by the ones holding it (`detachIn`)
   "act edit": ["catalog_values:*"],
   "act archive": ["catalog_parts again"],

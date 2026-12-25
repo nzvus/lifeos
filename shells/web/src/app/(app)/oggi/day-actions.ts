@@ -22,6 +22,11 @@ import {
   logPick,
   saveToLibrary,
 } from "./[[...day]]/actions";
+import {
+  readEntryRepeat,
+  saveEntryRepeat,
+  stopEntryRepeat,
+} from "./[[...day]]/repeat-actions";
 import { changeGymSet, changeGymSide } from "../palestra/actions";
 
 export const dayActions = {
@@ -42,6 +47,8 @@ export const dayActions = {
   removePlanned,
   // «Nell'Elenco» on a food voce (W-56, Q-263 (a))
   toLibrary: saveToLibrary,
+  // «Ripeti» on an entry (PL-44)
+  repeat: { read: readEntryRepeat, save: saveEntryRepeat, stop: stopEntryRepeat },
   // «Annulla» of every write above (PAT-21, Q-544 (a))
   revert: revertChange,
   // a planned row's ring: its blocco logged in place (W-42)

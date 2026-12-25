@@ -56,6 +56,8 @@ import { food } from "@/i18n/food";
 
 import { libraryAct, noteAct, railKey } from "./entry-acts";
 import { useEntryClock, type ClockFor } from "./entry-clock";
+import { useRepeat, type Repeating } from "./repeat";
+import type { RepeatRow } from "./repeat-row";
 import type { EntryAdvised } from "./advised";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
@@ -97,6 +99,7 @@ export function EntryRow({
   onAddLine,
   onRemoveLine,
   onToLibrary,
+  repeating,
   cibi: foods = [],
   rankAt,
   brands = {},
@@ -106,43 +109,44 @@ export function EntryRow({
   onSetFail: onSetFail,
 }: {
   /** `l0`: a meal's thin macro bars (the boards' L0); `details`: what the open box shows. */
-  entry: BoxEntry & {
-    l0?: NutrientsData | null;
-    /** Its key: a meal says it (`data-part`) so the day's band lights it when in view (§150). */
-    id?: string;
-    /** Its kind's key: the plan its box is checked against (PAT-108). */
-    type?: string;
-    details?: Details | null;
-    /** A session in progress: «Riprendi» instead of «Fatto» and «Salta». */
-    running?: boolean;
-    /** A planned's ritmo or blocco: the first tile of its action row, opening it (PAT-97). */
-    origin?: { t: string; href: string } | null;
-    /** A session: begun in gym mode («Inizia»), never ticked done with no set. */
-    session?: boolean;
-    /** A meal or intake: its multiplier ("1" when none); −/+ when open. */
-    servings?: string | null;
-    /**
-     * Its value's tile grown (an intake's dose §273, a weigh-in §277): open, its Progress
-     * under the head; the head's tile is its `gauge` shut. The meal's box (Q-33, §8.4).
-     */
-    grown?: ProgressData | null;
-    /** Its members as tiles under the score (a session's exercises, §283). */
-    grownFacts?: Fact[];
-    /** An activity's cube in place of the Progress (PAT-106, §285). */
-    cube?: CubeData | null;
-    /** Its exercises's set by the cube's part key: a done one changed on the cube (W-129 (23)). */
-    serie?: Record<string, SetPart>;
-    /** Its pausa after a warm-up and its change of exercise, as the gym's card draws them. */
-    pauses?: { warmupRestS: number; transitionS: number };
-    /** A reach over time, its goal a band, in place of the Progress (Q-183 (a)). */
-    trend?: TrendData | null;
-    /** A meal's lines' food scores, by line id (Q-184 (a), VIS-43). */
-    lineScores?: Record<string, NonNullable<BoxEntry["score"]>>;
-    /** «The advised» hours for each clock it opens (Q-503 (a), Q-505 (A); `advised.ts`). */
-    advised?: EntryAdvised | undefined;
-    /** What the band says beside its number (BD-40, BD-44): drawn by no piece yet. */
-    band?: Opened;
-  };
+  entry: BoxEntry &
+    RepeatRow & {
+      l0?: NutrientsData | null;
+      /** Its key: a meal says it (`data-part`) so the day's band lights it when in view (§150). */
+      id?: string;
+      /** Its kind's key: the plan its box is checked against (PAT-108). */
+      type?: string;
+      details?: Details | null;
+      /** A session in progress: «Riprendi» instead of «Fatto» and «Salta». */
+      running?: boolean;
+      /** A planned's ritmo or blocco: the first tile of its action row, opening it (PAT-97). */
+      origin?: { t: string; href: string } | null;
+      /** A session: begun in gym mode («Inizia»), never ticked done with no set. */
+      session?: boolean;
+      /** A meal or intake: its multiplier ("1" when none); −/+ when open. */
+      servings?: string | null;
+      /**
+       * Its value's tile grown (an intake's dose §273, a weigh-in §277): open, its Progress
+       * under the head; the head's tile is its `gauge` shut. The meal's box (Q-33, §8.4).
+       */
+      grown?: ProgressData | null;
+      /** Its members as tiles under the score (a session's exercises, §283). */
+      grownFacts?: Fact[];
+      /** An activity's cube in place of the Progress (PAT-106, §285). */
+      cube?: CubeData | null;
+      /** Its exercises's set by the cube's part key: a done one changed on the cube (W-129 (23)). */
+      serie?: Record<string, SetPart>;
+      /** Its pausa after a warm-up and its change of exercise, as the gym's card draws them. */
+      pauses?: { warmupRestS: number; transitionS: number };
+      /** A reach over time, its goal a band, in place of the Progress (Q-183 (a)). */
+      trend?: TrendData | null;
+      /** A meal's lines' food scores, by line id (Q-184 (a), VIS-43). */
+      lineScores?: Record<string, NonNullable<BoxEntry["score"]>>;
+      /** «The advised» hours for each clock it opens (Q-503 (a), Q-505 (A); `advised.ts`). */
+      advised?: EntryAdvised | undefined;
+      /** What the band says beside its number (BD-40, BD-44): drawn by no piece yet. */
+      band?: Opened;
+    };
   status: Status;
   rail?: boolean;
   /** An entry the Piano proposes, not saved yet (Q-439 (a)): nothing to delete. */
@@ -191,6 +195,8 @@ export function EntryRow({
   onRemoveLine?: (lineId: string, name: string) => void;
   /** «Nell'Elenco» (W-56, Q-263 (a)): a key of its actions row where its type has it. */
   onToLibrary?: () => void;
+  /** «Ripeti» (PL-44): its actions and the day's toast. */
+  repeating?: Repeating;
   /**
    * The foods a line is added from: each with its closed box, ranked «Adesso» here (PAT-109,
    * PAT-42) — the add's own rows, so a meal's lines add as Today's head does (S5).
@@ -412,6 +418,7 @@ export function EntryRow({
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
   const stepping = served !== null && !!onServings;
+  const again = useRepeat(entry, repeating);
   const actions: PlanAction[] = [
     ...(stepping
       ? [
@@ -432,7 +439,7 @@ export function EntryRow({
           },
         ]
       : []),
-    ...(proposed ? [] : libraryAct(entry.type, onToLibrary)),
+    ...(proposed ? [] : [...libraryAct(entry.type, onToLibrary), ...again]),
     ...(proposed
       ? []
       : [

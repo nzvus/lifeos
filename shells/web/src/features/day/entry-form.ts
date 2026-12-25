@@ -19,7 +19,7 @@
 import { F, type BoxEntry, type FieldProps } from "@lifeos/kit";
 import type { DayItem } from "@lifeos/core/day";
 import type { EntryErrors, EntryInput } from "@lifeos/core/entries";
-import { addDays, localParts, type IsoDate } from "@lifeos/core/engines/time";
+import { addDays, localParts, wallToDay, type IsoDate } from "@lifeos/core/engines/time";
 import type { Field, Kind } from "@lifeos/core/kinds";
 import { CHOICES, FIELDS, keyWords, NAMES } from "./words";
 
@@ -127,8 +127,7 @@ const CLOCK = /^([01]\d|2[0-3]):([0-5]\d)$/;
 export function clockToDayMin(t: string, boundaryMin: number): number | null {
   const m = CLOCK.exec(t.trim());
   if (!m) return null;
-  const min = Number(m[1]) * 60 + Number(m[2]);
-  return min < boundaryMin ? min + 1440 : min;
+  return wallToDay(Number(m[1]) * 60 + Number(m[2]), boundaryMin);
 }
 
 export function readEntryForm(

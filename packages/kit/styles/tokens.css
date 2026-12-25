@@ -76,6 +76,7 @@
   --container-page: 672px;
   --radius-control: 6px;
   --radius-surface: 12px;
+  --rule-heavy: 3px;
   --rule-strong: 2px;
   --rule-medium: 1px;
   --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;

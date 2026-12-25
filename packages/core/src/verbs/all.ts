@@ -81,6 +81,8 @@ import { toLibraryVerb } from "../food/to-library";
 import { createWayVerb } from "../food/way-verbs";
 import { createGoalVerb } from "../goals/write";
 import { recordTimingsVerb } from "../measures/timings";
+import { repeatEntryVerb, stopRepeatVerb } from "../plans/repeat";
+import { writePlannedSessionVerb } from "../plans/write-day";
 import { createUserKindVerb } from "../kinds/user";
 import { createRouteVerb } from "../movement/routes";
 import {
@@ -203,6 +205,13 @@ export const THING_VERBS = [
 /** «Nell'Elenco»: a food voce into the Elenco, by its kind (W-56, Q-263 (a); `food/to-library.ts`). */
 export const LIBRARY_VERBS = [toLibraryVerb] as const;
 
+/** «Ripeti» (PL-44) and the planned session a day's Piano writes (PL-40). */
+export const PLAN_VERBS = [
+  repeatEntryVerb,
+  stopRepeatVerb,
+  writePlannedSessionVerb,
+] as const;
+
 /** The waits his phone timed (DT-64; Q-552 (a)): the app's own record, in his export. */
 export const MEASURE_VERBS = [recordTimingsVerb] as const;
 
@@ -222,6 +231,7 @@ export const VERBS: ReadonlyMap<string, Verb<never, unknown>> = new Map(
     ...CATALOG_VERBS,
     ...THING_VERBS,
     ...LIBRARY_VERBS,
+    ...PLAN_VERBS,
     ...MEASURE_VERBS,
     ...DEVICE_VERBS,
     ...ACT_VERBS,

@@ -7,7 +7,8 @@
  * not a plan any more; one with no time stays, at the end of the day (PL-12). Pure.
  */
 import { F, readRecurrence, recurrenceText, type BoxEntry } from "@lifeos/kit";
-import type { PlanItem, PlannedBlock } from "@lifeos/core/plans";
+import type { DayPart } from "@lifeos/core/entries/day-part";
+import { startOf, type PlanItem, type PlannedBlock } from "@lifeos/core/plans";
 import { plan } from "@/i18n/plan";
 
 export type PlanRow = BoxEntry & {
@@ -16,7 +17,9 @@ export type PlanRow = BoxEntry & {
   /** Its flow is the gym's: a play on its rail, as a session planned (Q-439 (a), PAT-15). */
   session?: true;
   /** A blocco of a kind: its ring logs it in place (`logPick`, W-42), no page. */
-  block?: { id: string; kind: string };
+  block?: { id: string; kind: string; repeats?: true };
+  /** The part of the day it is for, when it has no hour (`repeat-row.ts` places it). */
+  part?: DayPart;
 };
 
 /** Where a row with no time sits: the end of the day (PL-12). */
@@ -35,6 +38,8 @@ export function blockItems(p: {
   planned: readonly PlannedBlock[];
   /** The objects the blocchi and steps hold (name, catalog). */
   items: ReadonlyMap<string, PlanItem>;
+  /** The day's boundary: a clock time before it is the day's night. */
+  boundaryMin: number;
   /** The minute now when the day is today; null for a day to come. */
   nowMinute: number | null;
   /** An entry kind's family (its drawing) and name: the kind registry's. */
@@ -47,16 +52,17 @@ export function blockItems(p: {
 }): PlanRow[] {
   const w = plan.day;
   return p.planned
+    .map((b) => ({ b, start: startOf(b, p.boundaryMin) }))
     .filter(
-      (b) => p.nowMinute === null || b.minute === null || b.minute >= p.nowMinute - 60,
+      ({ start }) => p.nowMinute === null || start === null || start >= p.nowMinute - 60,
     )
-    .map((b) => {
-      const minute = b.minute ?? UNTIMED_AT;
+    .map(({ b, start }) => {
+      const minute = start ?? UNTIMED_AT;
       const at = b.minute === null ? null : F.time(b.minute);
       const item = b.itemId ? p.items.get(b.itemId) : undefined;
       const object = item && b.itemId ? p.objectOf(item.catalog, b.itemId) : null;
-      const name = b.step?.label ?? b.block?.name ?? "";
-      const title = item?.name ?? (b.block?.kind ? b.block.name : name);
+      const own = b.block?.title ?? b.block?.name ?? "";
+      const title = item?.name ?? (b.block?.kind ? own : (b.step?.label ?? own));
       const href =
         (b.itemId && LOG_FLOW[b.kind]?.({ day: p.day, id: b.itemId, at })) ??
         (b.block?.kind ? undefined : (object?.href ?? "/oggi/" + p.day));
@@ -95,7 +101,7 @@ export function blockItems(p: {
         ],
         meta: [
           // The blocco's name when the row says its object («Cena» · COD al sauce).
-          item && b.block && b.block.name !== item.name ? b.block.name : "",
+          item && own !== item.name ? own : "",
           b.block?.kind && !item ? p.kindName(b.block.kind) : "",
           b.durationMin ? F.num(b.durationMin, "min") : "",
         ]
@@ -104,8 +110,15 @@ export function blockItems(p: {
         planned: true,
         ...(b.itemId && LOG_FLOW[b.kind] ? { session: true as const } : {}),
         ...(b.block?.kind && !href
-          ? { block: { id: b.block.id, kind: b.block.kind } }
+          ? {
+              block: {
+                id: b.block.id,
+                kind: b.block.kind,
+                ...(b.block.lines ? { repeats: true as const } : {}),
+              },
+            }
           : {}),
+        ...(b.part && b.minute === null ? { part: b.part } : {}),
         ...(href ? { href } : {}),
         hrefLabel: w.open(title),
       };

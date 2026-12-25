@@ -28,7 +28,7 @@ export const blockExtra: Build = async (db, owner, id) => {
     return {
       fam: t?.hue ?? "day",
       title: x.name,
-      meta: [t?.name, x.quantity ? w.servings(Number(x.quantity)) : null]
+      meta: [t?.name, x.quantity && !what.repeats ? w.servings(Number(x.quantity)) : null]
         .filter(Boolean)
         .join(" · "),
       ...(t ? { href: `/${areaSlug(t)}/${typeSlug(t)}/${x.id}` } : {}),
@@ -43,14 +43,19 @@ export const blockExtra: Build = async (db, owner, id) => {
         .filter(Boolean)
         .join(" · "),
     });
-  const rotation = what.items.length > 1;
+  // an entry's foods repeated (PL-44) are all of them each time, and change on the entry
+  const rotation = what.items.length > 1 && !what.repeats;
   return {
     ...(typeof r === "string" ? { meta: recurrenceText(readRecurrence(r)) } : {}),
-    summary: (
-      <a className="k-btn secondary" href={"/oggi/blocco/" + id + "/componi"}>
-        {w.compose}
-      </a>
-    ),
+    ...(what.repeats
+      ? {}
+      : {
+          summary: (
+            <a className="k-btn secondary" href={"/oggi/blocco/" + id + "/componi"}>
+              {w.compose}
+            </a>
+          ),
+        }),
     parts: [
       {
         title: rotation ? w.rotation : w.what,

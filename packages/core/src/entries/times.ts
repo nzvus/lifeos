@@ -13,6 +13,7 @@ import {
   instantAt,
   localParts,
   logicalDay,
+  wallToDay,
   type DayClock,
   type IsoDate,
 } from "../engines/time";
@@ -106,7 +107,8 @@ const unmoved = (
  * A live entry at another minute of its own day (his §241 (j): «nella timeline devi avere modo di
  * modificare l'orario»; ACT on OBJ entry, PAT-13), `minute` its wall clock 0…1439, or with no
  * time (null: «Senza orario»). Its
- * end moves with it, its day stays; the time decides the state again (MOD-15), skipped kept; a
+ * end moves with it, its day stays; the time decides the state again (MOD-15), skipped kept, and
+ * a planned one its blocco wrote (PL-40): moved to an hour gone by, only its tick says done. A
  * pasto's ruolo follows (FD-10). A kind the rail shows at its end (`anchor`: a night's waking,
  * VIS-60) has that end typed, as on its tile (`setEntryEnd`): its bed stays.
  * Answers the minute it had (null: none), for «Annulla»; undefined when there is no such entry.
@@ -129,8 +131,7 @@ export const setEntryTimeVerb = defineVerb({
     if (unmoved(row, row.startAt, minute, clock)) return minute;
     const day = row.day as IsoDate;
     // a wall time before the day's boundary is the night after (a DayMin past 1440)
-    const dayMin =
-      minute === null ? null : minute < clock.boundaryMin ? minute + 1440 : minute;
+    const dayMin = minute === null ? null : wallToDay(minute, clock.boundaryMin);
     // filed under another day's start or time zone than today's: its hour moves from where it
     // is, never a day away (its day stays)
     const filed = !row.startAt || logicalDay(row.startAt, clock) === day;
@@ -144,13 +145,16 @@ export const setEntryTimeVerb = defineVerb({
       startAt && row.startAt && row.endAt
         ? new Date(row.endAt.getTime() + startAt.getTime() - row.startAt.getTime())
         : null;
-    const status = stateOf(
-      kindRegistry().get(row.kind),
-      row.status,
-      startAt,
-      TIMING_DEFAULTS.slackMin,
-      now,
-    );
+    const status =
+      row.source === "template" && row.status === "planned"
+        ? row.status
+        : stateOf(
+            kindRegistry().get(row.kind),
+            row.status,
+            startAt,
+            TIMING_DEFAULTS.slackMin,
+            now,
+          );
     await w.change(entries, thisEntry(id), { startAt, endAt, status });
     if (startAt) await roleFollows(w, id, row.kind, startAt);
     const was = atEnd ? row.endAt : row.startAt;

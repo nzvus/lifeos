@@ -5,6 +5,7 @@
  * `go`, the app's move (`useGo`, DT-62).
  */
 import { add as W } from "@/i18n/add";
+import { repeat as REPEAT } from "@/i18n/repeat";
 import type { usePending } from "@/features/add/pending";
 import type { PlanRow } from "./block-items";
 import { oneAdd } from "@/features/add/one-add";
@@ -30,6 +31,8 @@ export function tapPlanned(
   pending: ReturnType<typeof usePending>,
   go: (to: string) => void,
 ): void {
+  // a coming day's row of a repeat (PL-44): written and ticked on its day
+  if (r.block?.repeats) return say({ text: REPEAT.ahead(r.title) });
   if (!r.block || !acts.pick) {
     if (r.href) go(r.href);
     return;

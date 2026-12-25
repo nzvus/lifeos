@@ -8,6 +8,7 @@
  * lost: tapped again it goes with the same id, and is stored once (`one-add.ts`). The dock's pins and
  * a skip, whose actions have no such answer, throw. An «Annulla» not taken throws too, as one lost on its way to the
  * server: it is offered again (`kit/keys.ts`). A server's «Annulla» token is not the device's: false.
+ * «Ripeti» is not here yet, so its key is not drawn (PL-44).
  * A session is not started here: it is trained on the gym's page, the server's, so with the network
  * up the page asks the server (`locale/start-here.ts`) and with none the add does not offer it.
  * `startGym` is Corpo's, a day the device does not draw.
@@ -63,6 +64,7 @@ export const deviceActs: DayActs = {
     undo: null,
   })),
   toLibrary: as<Day["toLibrary"]>("saveToLibrary", none),
+  repeat: undefined,
   revert,
   pick,
   serie: {

@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **33** · screen components outside the kit: **120** · kit pieces: **133**
+- routes: **33** · screen components outside the kit: **122** · kit pieces: **136**
 - components that take input (a form, a field): **21**
 - components where a quantity, a time or a date is typed: **11**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **8**
@@ -177,6 +177,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `PartsBand` | 2 | app/(app)/kit/rings-sample.tsx, app/(app)/oggi/day-drawn.tsx |
 | `Preview` | 2 | app/(app)/kit/barcode-sample.tsx, features/library/boxes.tsx |
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
+| `Repeat` | 2 | app/(app)/kit/repeat-sample.tsx, features/day/repeat.tsx |
+| `RepeatWait` | 2 | app/(app)/kit/repeat-sample.tsx, features/day/repeat.tsx |
 | `SmallFacts` | 2 | app/(app)/kit/day-card-sample.tsx, app/(app)/kit/packs-sample.tsx |
 | `ThingBox` | 2 | app/(app)/kit/rename-sample.tsx, features/band/BandBox.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
@@ -206,6 +208,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `MergeInPlace` | 1 | features/objects/use-object-verbs.tsx |
 | `MicroSky` | 1 | app/(app)/kit/page.tsx |
 | `NavBar` | 1 | features/shell/AppNav.tsx |
+| `PageSaid` | 1 | features/shell/AppFrame.tsx |
 | `PrepTiles` | 1 | app/(app)/kit/preps-sample.tsx |
 | `Progress` | 1 | app/(app)/kit/progress-sample.tsx |
 | `RingBar` | 1 | app/(app)/kit/day-card-sample.tsx |
@@ -260,7 +263,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | route | state | note | screen files reached | of which take input |
 |---|---|---|---|---|
 | `/` | — | redirect | 0 | 0 |
-| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 16 | 0 |
+| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 17 | 0 |
 | `/[area]/[type]/[id]` | in parte | the ingrediente's and pasto's box redone (#374, #378); other types old | 33 | 13 |
 | `/[area]/[type]/[id]/componi` | vecchia | the composer of 12 Nov | 19 | 10 |
 | `/[area]/andamento` | vecchia | — | 2 | 0 |
@@ -274,10 +277,10 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi` | vecchia | ⊕'s sheet; PAT-60 one grammar not yet | 0 | 0 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 4 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
-| `/kit` | — | the gallery (PAT-94) | 28 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 29 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
-| `/locale` | — | Oggi's page kept on the device, at the switch's level «oggi» (W-237 A2); drawn as /oggi/[[...day]] | 17 | 0 |
-| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 16 | 0 |
+| `/locale` | — | Oggi's page kept on the device, at the switch's level «oggi» (W-237 A2); drawn as /oggi/[[...day]] | 18 | 0 |
+| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 17 | 0 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 33 | 13 |
 | `/oggi/[type]/[id]/componi` | vecchia | the composer | 19 | 10 |
 | `/oggi/andamento` | vecchia | — | 1 | 0 |

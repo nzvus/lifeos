@@ -358,6 +358,11 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
       { field: "plannedStart", text: t(-120).toISOString() },
       { field: "tickedStart", text: t(-45).toISOString() },
     ]);
+    // one planned for a part of the day (PL-44): back to planned, it has no hour again
+    await entry({ kind: "water", day: TODAY, status: "done", startAt: t(-20) }, [
+      { field: "ml", num: "250" },
+      { field: "dayPart", text: "morning" },
+    ]);
     return { foods: foods.map((f) => f.id), meal };
   }
 

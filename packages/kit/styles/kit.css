@@ -7841,8 +7841,12 @@ body > .k-page {
   padding: var(--sp-2);
   border-radius: 8px;
   background: color-mix(in srgb, var(--ink) 6%, var(--sheet));
-  /* the bar, ⊕ or a sticky «Salva» below: room for them when it scrolls into view */
-  scroll-margin-bottom: calc(var(--nav-h, 65px) + 96px);
+}
+/* the bar, ⊕ or a sticky «Salva» below: room for them when it scrolls into view */
+.k-clock,
+.k-repeat {
+  /* its tick clear of a toast of two lines */
+  scroll-margin-bottom: calc(var(--nav-h, 65px) + 96px + var(--sp-5));
 }
 .k-clock-day {
   display: flex;
@@ -7868,7 +7872,8 @@ body > .k-page {
   flex: 1;
   min-width: 0;
   margin: 0 6px;
-  touch-action: none;
+  /* up and down is the page's: a scroll begun here never moves the time */
+  touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
   cursor: ew-resize;
@@ -8003,6 +8008,9 @@ body > .k-page {
   outline: 0;
   box-shadow: inset 0 0 0 2px var(--muted);
 }
+.k-clock-at[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 var(--ring) var(--tomato);
+}
 .k-clock-acts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
@@ -8024,6 +8032,160 @@ body > .k-page {
 }
 .k-clock-save {
   color: var(--herb);
+}
+
+/* «Ripeti»'s open block (PL-44): two lines of the box's tiles, 36 high, touched at 44 (PRD-12);
+   what is chosen is a previsto, so hatched (VIS-22) */
+.k-repeat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+/* in a box, its rows stand edge to edge as the box's own */
+.k-box.bands .k-zones > .k-repeat {
+  padding: 0;
+}
+.k-repeat > .k-skel {
+  border: 0;
+  height: var(--touch-dense);
+  border-radius: var(--r-control);
+}
+/* the key that opened it stays lit */
+.k-box.bands .k-actrow > .k-btn.act.icon.refresh[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--fam) 26%, transparent);
+}
+/* the icon, what is chosen, a key at its end */
+.k-repeat-line {
+  display: grid;
+  grid-template-columns: var(--touch-dense) minmax(0, 1fr) auto;
+  gap: var(--sp-1);
+}
+/* the hour as wide as the clock's own, then the three parts: the approved picture (24 Dec) */
+.k-repeat-line:has(> .tick) {
+  grid-template-columns:
+    var(--touch-dense) calc(var(--touch) + var(--sp-2)) repeat(3, minmax(0, 1fr))
+    var(--touch-dense);
+}
+.k-repeat-line > .k-hrow:last-child {
+  grid-column: 2 / -1;
+}
+.k-repeat-line > .k-mtile {
+  flex: none;
+  flex-direction: column;
+  gap: var(--ring);
+  width: var(--touch-dense);
+  color: var(--fam);
+}
+.k-repeat-week {
+  display: flex;
+  gap: 1px;
+}
+.k-repeat-week > i {
+  width: var(--rule-heavy);
+  height: var(--rule-heavy);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fam) 60%, transparent);
+}
+.k-repeat-week > .on {
+  background: var(--ink);
+}
+/* the days slide; the touch strip above and below a day stays inside what slides */
+.k-repeat-line > .k-hrow {
+  display: grid;
+  grid-auto-columns: minmax(var(--touch), 1fr);
+  grid-auto-flow: column;
+  gap: var(--sp-1);
+  margin: calc(-1 * var(--sp-1)) 0;
+  padding: var(--sp-1) 0;
+  scroll-padding: 0;
+}
+/* a scroll begun on a day is the page's: a sideways row's `overscroll-behavior: none` keeps it (as
+   strong as that rule, which counts its longest name) */
+.k-repeat > .k-repeat-line > .k-hrow.k-hrow {
+  overscroll-behavior-y: auto;
+}
+.k-repeat-key {
+  position: relative;
+  display: flex;
+  isolation: isolate;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--touch-dense);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--sheet);
+  box-shadow: inset 0 0 0 1px var(--edge, var(--hairline));
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: var(--fs-b2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.k-repeat-key::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-1)) calc(-1 * var(--ring));
+}
+/* the hatch on the key's touch strip, inside the key's own edge, under its words */
+.k-repeat-key[aria-pressed="true"]:not(.tick)::after {
+  z-index: -1;
+  padding: var(--sp-1) var(--ring);
+  border-radius: calc(var(--r-control) + var(--ring)) /
+    calc(var(--r-control) + var(--sp-1));
+  background: repeating-linear-gradient(
+      135deg,
+      transparent 0 var(--tile-r),
+      color-mix(in srgb, var(--fam) 30%, transparent) var(--tile-r) var(--sp-2)
+    )
+    content-box;
+}
+.k-repeat-key[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--fam) 30%, var(--paper));
+  --edge: color-mix(in srgb, var(--fam) 45%, transparent);
+  color: var(--ink);
+}
+.k-hrow + .k-repeat-key {
+  width: var(--touch-dense);
+}
+/* what the days slide in ends with its last day, no strip past it */
+.k-hrow > .k-repeat-key:last-child::after {
+  right: 0;
+}
+.k-repeat-key.tick {
+  --edge: color-mix(in srgb, var(--herb) 55%, transparent);
+  color: var(--herb);
+}
+.k-repeat-key.tick[aria-pressed="true"] {
+  background: var(--herb);
+  color: var(--paper);
+}
+.k-repeat-key:disabled {
+  opacity: 0.35;
+}
+/* a part of the day on its key, the band's sun (`DayPart`) */
+.k-partsun {
+  width: min(var(--sp-5), calc(100% - var(--sp-2)));
+}
+.k-partsun > .arc,
+.k-partsun > .hz {
+  fill: none;
+  stroke: currentColor;
+  opacity: 0.75;
+}
+.k-partsun > .arc {
+  stroke-dasharray: 2 2.5;
+}
+.k-partsun > .sun {
+  fill: var(--macro-carbs);
+}
+.k-partsun.evening > .sun {
+  fill: var(--warn);
+}
+[aria-pressed="true"] > .k-partsun.evening > .sun {
+  fill: var(--macro-carbs);
 }
 
 /* FD-08: a value that does not sit with the others — outlined in the warning colour, never refused;

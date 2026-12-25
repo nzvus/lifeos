@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { PlannedBlock } from "@lifeos/core/plans";
 import { blockItems } from "./block-items";
 
+const boundaryMin = 240;
+
 const row = (kind: string, itemId: string, catalog: string) =>
   blockItems({
     day: "2026-12-05",
@@ -13,9 +15,11 @@ const row = (kind: string, itemId: string, catalog: string) =>
         itemId,
         kind,
         minute: 20 * 60,
+        part: null,
         durationMin: null,
       } satisfies PlannedBlock,
     ],
+    boundaryMin,
     items: new Map([[itemId, { name: "Porridge", catalog, kind, live: true }]]),
     nowMinute: null,
     familyOf: () => "food",
@@ -51,9 +55,11 @@ describe("blockItems (PL-40)", () => {
           itemId: null,
           kind: "activity",
           minute: 9 * 60,
+          part: null,
           durationMin: 60,
         },
       ],
+      boundaryMin,
       items: new Map(),
       nowMinute: null,
       familyOf: () => "habit",
@@ -62,5 +68,54 @@ describe("blockItems (PL-40)", () => {
     });
     expect(r!.block).toEqual({ id: "b1", kind: "activity" });
     expect(r!.href).toBeUndefined();
+  });
+
+  it("a blocco with a number in its name is drawn by its thing's, not by the number", () => {
+    const of = (name: string, title: string | undefined, itemId: string | null) =>
+      blockItems({
+        day: "2026-12-05",
+        planned: [
+          {
+            ...{ key: "block:b1", step: null, itemId, part: null, minute: 600 },
+            ...{ kind: itemId ? "session" : "meal", durationMin: null },
+            block: {
+              ...{ id: "b1", name, title, items: [], kind: itemId ? null : "meal" },
+              ...{ defaults: {}, when: { kind: "time", atMin: 600 } },
+            } as unknown as NonNullable<PlannedBlock["block"]>,
+          },
+        ],
+        items: new Map([
+          ["r", { name: "Gambe", catalog: "routine", kind: "session", live: true }],
+        ]),
+        ...{ boundaryMin, nowMinute: null },
+        ...{ familyOf: () => "food", kindName: () => "Pasto", objectOf: () => null },
+      })[0]!;
+    expect(of("Mela 2", "Mela", null).title).toBe("Mela");
+    expect(of("Merenda", undefined, null).title).toBe("Merenda");
+    expect(of("Gambe 2", "Gambe", "r")).toMatchObject({ title: "Gambe", meta: "" });
+  });
+
+  it("a clock time before the day's boundary stands in the day's night, still ahead of now", () => {
+    const at = (atMin: number, nowMinute: number | null) =>
+      blockItems({
+        day: "2026-12-05",
+        planned: [
+          {
+            ...{ key: "block:b1", step: null, itemId: null, kind: "snack", part: null },
+            block: {
+              ...{ id: "b1", name: "Mela", items: [], kind: "snack", defaults: {} },
+              when: { kind: "time", atMin },
+            } as unknown as NonNullable<PlannedBlock["block"]>,
+            ...{ minute: atMin, durationMin: null },
+          },
+        ],
+        ...{ boundaryMin, items: new Map(), nowMinute },
+        ...{ familyOf: () => "food", kindName: (k) => k, objectOf: () => null },
+      }).map((r) => r.minute);
+    expect([0, 90, 235, 240, 600].map((m) => at(m, null))).toEqual([
+      ...[[1440], [1530], [1675]],
+      ...[[240], [600]],
+    ]);
+    expect([at(90, 1200), at(600, 1200)]).toEqual([[1530], []]);
   });
 });

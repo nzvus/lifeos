@@ -40,6 +40,7 @@ import {
   weighScore,
   type ScoreContext,
 } from "@/features/day/score";
+import { repeatRow } from "@/features/day/repeat-row";
 import { sessionGrown, type Grown } from "@/features/day/session-grown";
 import type { readSessionViews } from "@/features/training/session-score";
 import { entryFace } from "@/features/day/entry-face";
@@ -192,6 +193,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
       running: isRunning(i),
       // where a planned comes from: the first tile of its action row (PAT-97, Q-180)
       origin: from,
+      ...repeatRow(i),
       type: i.kind.key,
       session: hasParts(i.kind),
       advised: entryAdvised(i, p.anchors, kinds, ctx.timeZone ?? "Europe/Rome"),

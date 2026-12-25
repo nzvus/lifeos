@@ -1,5 +1,5 @@
 /**
- * The gallery's pieces for changing things in place (his §241, §244): the clock, a title renamed
+ * The gallery's pieces for changing things in place (his §241, §244): the clock, «Ripeti»'s block, a title renamed
  * by a long press, the values with one «da controllare» (FD-08), the note (not photographed: refused, W-134), the ingredients table. Each section is photographed in CI
  * (e2e/kit.spec.ts, PAT-94).
  */
@@ -10,6 +10,7 @@ import { IngredientSample } from "./ingredient-sample";
 import { MeasuresSample } from "./measures-sample";
 import { NoteSample } from "./note-sample";
 import { RenameSample } from "./rename-sample";
+import { RepeatSample } from "./repeat-sample";
 
 export function EditSections() {
   return (
@@ -18,6 +19,8 @@ export function EditSections() {
         <h2>L&apos;orologio</h2>
         <ClockSample />
       </section>
+
+      <RepeatSample />
 
       <section
         className="k-section g2"

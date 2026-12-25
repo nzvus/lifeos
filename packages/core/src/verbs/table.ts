@@ -105,6 +105,7 @@ export const ON: Readonly<Record<string, On>> = {
   toLibrary: { on: { entries: "lines" }, actions: ["toLibrary"] },
   // a session and its exercises, and the entries of their own storage
   startSession: { on: { types: ["session"] }, actions: ["log"] },
+  writePlannedSession: { on: { types: ["session"] }, actions: ["log"] },
   logActivity: { on: { types: ["session"] }, actions: ["log"] },
   setReadiness: { on: { types: ["session"] }, actions: ["change"] },
   finishSession: { on: { types: ["session"] }, actions: ["confirm"] },
@@ -147,6 +148,9 @@ export const ON: Readonly<Record<string, On>> = {
   createExercise: { on: { types: ["exercise"] }, actions: ["log"] },
   saveExerciseSettings: { on: { types: ["exercise"] }, actions: ["change"] },
   setRoutineExercises: { on: { types: ["routine"] }, actions: ["change"] },
+  // «Ripeti» on an entry (PL-44): its blocco made or changed, and stopped
+  repeatEntry: { on: { types: ["block"] }, actions: ["log", "change"] },
+  stopRepeat: { on: { types: ["block"] }, actions: ["archive"] },
   // the days and nights a device counted (W-233): the band's rows, written by the band alone
   putBand: { on: { types: ["steps", "sleep", "vitals"] }, actions: ["log", "change"] },
   // the waits his phone timed (OBJ-87, DT-64; Q-552 (a))

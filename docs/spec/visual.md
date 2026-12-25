@@ -277,6 +277,17 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   tile riding the line: typed by a tap («7», «0730»), moved by a drag, 5 minutes a step, by − and + 15. On the bars' foot
   **the advised hours** (MOD-60), a 4 px strip, solid where the rule is sure, hatched where it is an estimate (Q-505 (A)). Under it save ·
   no time · cancel; only save writes. — Today: built (kit `ClockPicker`; `core/day/hours.ts`).
+  *24 Dec —* adds: **a finger on the clock is the clock's, or the page's, never the row's.** WHEN it goes up or down
+  from anywhere on the ruler THEN the page scrolls and the time stays (it jumped as the finger
+  landed). WHEN it goes sideways, 4 px, THEN the time follows it, and no row slides, nothing is
+  deleted, no day turns, wherever the clock stands. A tap jumps there, as it lifts; one on the time
+  types it. ← → on the ruler move the time, not the day. Its right end is the day's last five
+  minutes, never its start again. What is typed and is no time leaves the field open, edged as any
+  refused field; left so, the old time is back and the toast says why (PAT-13), and the key pressed to
+  leave it does nothing else (the lit tick stopped the repeat). A finger that lands within
+  12 px of the block or the clock, on any side, is nobody's: no row slides, no day turns, even where
+  the clock stands under the box (25 Dec; it deleted the meal from the gap above the clock). Today: built (kit
+  `ClockPicker`, `swipe-axis.ts` `OWN_FINGER`, `nearOwn`; test `finger.test.tsx`).
 
 ## 12. Motion
 - **VIS-90** One timing `--t-box` ≈ 0.5 s on `--ease` for every change in place (bars grow, accordions open, the rail widens,

@@ -4,34 +4,53 @@
  * day does not cover yet becomes a planned entry carrying its `block_id` (source «template»):
  * a meal as a meal with the meal's foods and the blocco's servings, a routine as a planned
  * session, a type as an entry of that type with its defaults (an activity's category), at the
- * time `dayBlocks` gives it. Never twice: a blocco with an entry on the day — even trashed («Togli»)
+ * time `dayBlocks` gives it; a blocco of foods (PL-44) as an entry of its kind with them, a
+ * routine with its exercises, one for a part of the day with that part and no hour. Never twice: a blocco with an entry on the day — even trashed («Togli»)
  * — is not written again (the unique index on day + blocco holds it too). What cannot be written
  * (a route, a saved estimate, a type whose required fields have no default, a ciclo's step
  * until its blocchi exist, Q-18) stays a computed row. Days to come and past days are never
  * written (PL-41, DT-03).
  */
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { pgError, UNIQUE_VIOLATION } from "../db/pg-error";
-import { entries, entryValues } from "../db/schema";
-import { readUserKinds } from "../day";
+import {
+  catalogItems,
+  catalogParts,
+  entries,
+  entryLines,
+  entryValues,
+} from "../db/schema";
+import { readClock, readUserKinds } from "../day";
 import { dayMinute } from "../day/timeline";
 import type { DayClock, IsoDate } from "../engines/time";
 import { checkEntry, createEntry, type CheckedEntry } from "../entries";
+import { DAY_PART, DAY_PARTS, partBounds, type DayPart } from "../entries/day-part";
+import { checkedEntry } from "../entries/inputs";
+import { createEntryVerb } from "../entries/write";
 import { readFoodChoices, readRecipeChoices } from "../food/catalog";
 import { everyWay } from "../food/ways";
-import { recipeLines } from "../food/meal";
+import { ESTIMATE_CONFIDENCE, recipeLines } from "../food/meal";
 import { onUsualBrand } from "../food/usual-brand";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind } from "../kinds";
 import { typeOfItem } from "../kinds/catalog";
+import { call, defineVerb } from "../verbs/door";
+import { blocksOn, readBlocks, type Block } from "./blocks";
 import {
+  coveredBy,
+  covers,
   dayBlocks,
   readPlanInput,
+  runningOn,
+  startOf,
   type PlanEntry,
   type DayBlocksInput,
   type PlannedBlock,
+  writtenOn,
 } from "./day-blocks";
+import { linesOn } from "./repeat-lines";
 
 /** The day's live top-level entries as the Piano reads them (written ones with their blocco). */
 async function readDayEntries(
@@ -70,6 +89,65 @@ async function readDayEntries(
   }));
 }
 
+/** The hour (a wall minute) or the part of the day a thing is repeated at. */
+type Place = { minute: number } | { part: DayPart };
+/** `id`: the blocco the entry stands for; `at`: the one that repeats its thing at a place. */
+export type RepeatsOf = { id: string | null; at: (place: Place) => string | null };
+
+/**
+ * The repeats there are of an entry's thing, among the blocchi that come back by days and hold
+ * this one thing (PL-44), whatever the day it is asked from: the same thing at the same hour or
+ * part is the same repeat, or it would be planned twice. Its own is that one, else the one it
+ * fulfils that day; never a type's, a rotation, a ciclo's.
+ */
+export async function repeatsOf(
+  db: Db,
+  owner: Owner,
+  id: string,
+  day: IsoDate,
+  clock: DayClock,
+): Promise<RepeatsOf> {
+  const none: RepeatsOf = { id: null, at: () => null };
+  const blocks = await readBlocks(db, owner);
+  const oneThing = (b: Block) =>
+    (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
+    (!!b.lines || (b.kind === null && b.items.length === 1));
+  if (!blocks.some(oneThing)) return none;
+  // it is judged by what it holds: with its own blocco its foods would not be read
+  const dayEntries = (await readDayEntries(db, owner, day, clock)).map((v) =>
+    v.id === id ? { ...v, blockId: null } : v,
+  );
+  const known = await foodsOf(db, owner, await categories(db, owner, dayEntries), {
+    blocks,
+  });
+  const entry = known.find((v) => v.id === id);
+  const its = entry ? blocks.filter((b) => oneThing(b) && covers(b, entry)) : [];
+  if (!entry || !its.length) return none;
+  const at = (place: Place) =>
+    its.find(({ when: w }) =>
+      "part" in place
+        ? w.kind === "part" && w.part === place.part
+        : w.kind === "time" && w.atMin % 1440 === place.minute,
+    )?.id ?? null;
+  if (entry.minute !== null) {
+    const minute = entry.minute;
+    let same = at({ minute: ((minute % 1440) + 1440) % 1440 });
+    if (!same && its.some((b) => b.when.kind === "part")) {
+      const { roleBounds } = await readClock(db, owner);
+      const bounds = partBounds(clock.boundaryMin, roleBounds);
+      const part = DAY_PARTS.find((p) => minute >= bounds[p][0] && minute < bounds[p][1]);
+      same = part ? at({ part }) : null;
+    }
+    if (same) return { id: same, at };
+  }
+  const written = await writtenOn(db, owner, day);
+  const due = blocksOn(blocks, day).flatMap(({ block }) =>
+    written.has(block.id) ? [] : [block],
+  );
+  const stands = coveredBy(known, due, runningOn(blocks, day)).get(id);
+  return { id: its.find((b) => b.id === stands)?.id ?? null, at };
+}
+
 /** The planned written today (how many); 0 when nothing was due or all is covered. */
 export async function writeDayPlan(
   db: Db,
@@ -98,7 +176,12 @@ export async function writeDayPlanAnd(
     readPlanInput(db, owner, day, clock),
   ]);
   // An activity entry of today with its category covers a blocco of that category: read them.
-  const withCategory = await categories(db, owner, dayEntries);
+  const withCategory = await foodsOf(
+    db,
+    owner,
+    await categories(db, owner, dayEntries),
+    input,
+  );
   const planned = dayBlocks({
     day,
     blocks: input.blocks,
@@ -116,9 +199,10 @@ export async function writeDayPlanAnd(
     const it = input.items.get(itemId);
     return it ? (typeOfItem(it.catalog)?.savedFrom?.parts ?? null) : null;
   };
-  const needsFood = planned.some((p) => p.itemId && madeOf(p.itemId) === "lines");
+  const needsMeal = planned.some((p) => p.itemId && madeOf(p.itemId) === "lines");
+  const needsFood = needsMeal || planned.some((p) => p.block!.lines);
   const choices = needsFood ? await readFoodChoices(db, owner, day) : [];
-  const recipes = needsFood
+  const recipes = needsMeal
     ? everyWay(await readRecipeChoices(db, owner, day, choices))
     : [];
   const byKey = new Map(choices.map((c) => [c.key, c]));
@@ -135,6 +219,18 @@ export async function writeDayPlanAnd(
         await onUsualBrand(db, owner, day, got.lines, choices, got.stati),
       );
   }
+  // a blocco of foods: its lines on that day's values, by blocco
+  const repeated = new Map<string, NonNullable<CheckedEntry["lines"]>>();
+  for (const { block } of planned)
+    if (block!.lines)
+      repeated.set(block!.id, await linesOn(db, owner, day, block!.lines, choices));
+  const exercises = await exercisesOf(
+    db,
+    owner,
+    planned.flatMap((p) =>
+      p.itemId && madeOf(p.itemId) === "children" ? [p.itemId] : [],
+    ),
+  );
   let n = 0;
   const onDay = new Set(input.written);
   for (const p of planned) {
@@ -145,10 +241,15 @@ export async function writeDayPlanAnd(
       day,
       madeOf,
       (id) => lines.get(id) ?? null,
+      repeated.get(p.block!.id),
     );
     if (!e) continue;
+    const written = { ...e, blockId: p.block!.id };
+    const own = (p.itemId && exercises.get(p.itemId)) || [];
     try {
-      await createEntry(db, owner, { ...e, blockId: p.block!.id });
+      if (own.length)
+        await call(db, owner, writePlannedSessionVerb, { e: written, exercises: own });
+      else await createEntry(db, owner, written);
       n++;
     } catch (err) {
       // Another tab wrote it first: never twice (PL-40).
@@ -159,6 +260,56 @@ export async function writeDayPlanAnd(
   return { wrote: n, input: { ...input, written: onDay } };
 }
 
+/**
+ * A planned session with its routine's exercises, in order, as one started from it has them
+ * (`startSession`): the gym opens on them, not on an empty session.
+ */
+export const writePlannedSessionVerb = defineVerb({
+  name: "writePlannedSession",
+  input: z.object({ e: checkedEntry, exercises: z.array(z.string()) }),
+  write: async (w, { e, exercises }) => {
+    const id = await createEntryVerb.write(w, e, null);
+    const made = await w.add(
+      entries,
+      exercises.map((itemId) => ({
+        kind: "session_exercise",
+        day: e.day,
+        status: "planned" as const,
+        parentId: id,
+        itemId,
+        source: "typed" as const,
+      })),
+    );
+    await w.add(
+      entryValues,
+      made.map((x, i) => ({ entryId: x.id, field: "position", num: String(i) })),
+    );
+    return id;
+  },
+});
+
+/** These routines' live exercises, in order; nothing read when there is none. */
+async function exercisesOf(db: Db, owner: Owner, routines: readonly string[]) {
+  const out = new Map<string, string[]>();
+  if (routines.length === 0) return out;
+  const rows = await db
+    .select({ of: catalogParts.itemId, id: catalogParts.partItemId })
+    .from(catalogParts)
+    .innerJoin(
+      catalogItems,
+      and(
+        eq(catalogItems.id, catalogParts.partItemId),
+        ownedBy(catalogItems, owner),
+        isNull(catalogItems.archivedAt),
+        isNull(catalogItems.deletedAt),
+      ),
+    )
+    .where(and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, [...routines])))
+    .orderBy(catalogParts.itemId, catalogParts.position);
+  for (const r of rows) out.set(r.of, [...(out.get(r.of) ?? []), r.id]);
+  return out;
+}
+
 /** What one planned blocco is written as, or null when it cannot be an entry by itself. */
 function entryOf(
   p: PlannedBlock,
@@ -167,14 +318,17 @@ function entryOf(
   day: IsoDate,
   madeOf: (itemId: string) => "lines" | "children" | null,
   linesOf: (recipeId: string) => CheckedEntry["lines"] | null,
+  /** A blocco of foods' own lines (PL-44). */
+  own?: NonNullable<CheckedEntry["lines"]>,
 ): CheckedEntry | null {
   const b = p.block!;
   const made = p.itemId ? madeOf(p.itemId) : null;
   // A blocco of an object makes an entry of that object's kind; one with no such entry (a
   // route) is not written by itself.
   if (p.itemId && made === null) return null;
-  const lines = p.itemId && made === "lines" ? linesOf(p.itemId) : undefined;
+  const lines = own ?? (p.itemId && made === "lines" ? linesOf(p.itemId) : undefined);
   if (lines === null) return null;
+  const minute = startOf(p, clock.boundaryMin);
   const quantity = b.items.find((i) => i.itemId === p.itemId)?.quantity ?? null;
   const values: Record<string, string> = {
     ...Object.fromEntries(
@@ -189,8 +343,8 @@ function entryOf(
     {
       day,
       status: "planned",
-      startMin: p.minute,
-      endMin: p.minute !== null && b.durationMin ? p.minute + b.durationMin : null,
+      startMin: minute,
+      endMin: minute !== null && b.durationMin ? minute + b.durationMin : null,
       values,
       note: "",
     },
@@ -200,8 +354,40 @@ function entryOf(
   return {
     ...checked.entry,
     ...(lines ? { lines } : {}),
-    ...(p.itemId ? { itemId: p.itemId } : {}),
+    ...(p.itemId ? { itemId: p.itemId } : own && b.of ? { itemId: b.of } : {}),
+    ...(own && values["estimated"] === "true" ? { confidence: ESTIMATE_CONFIDENCE } : {}),
+    values:
+      p.part && minute === null
+        ? [...checked.entry.values, { field: DAY_PART, text: p.part }]
+        : checked.entry.values,
   };
+}
+
+/**
+ * The foods of the day's entries no running blocco has, when a blocco of foods is there to be covered by
+ * one (PL-44): one narrow read, none on a day with no such blocco or no such entry.
+ */
+async function foodsOf(
+  db: Db,
+  owner: Owner,
+  dayEntries: PlanEntry[],
+  { blocks }: Pick<DayBlocksInput, "blocks">,
+): Promise<PlanEntry[]> {
+  const kinds = new Set(blocks.flatMap((b) => (b.lines ? [b.kind] : [])));
+  if (kinds.size === 0) return dayEntries;
+  const ids = dayEntries.flatMap((v) =>
+    kinds.has(v.kind) && !(v.blockId && runningOn(blocks, v.day).has(v.blockId))
+      ? [v.id]
+      : [],
+  );
+  if (ids.length === 0) return dayEntries;
+  const rows = await db
+    .select({ entryId: entryLines.entryId, itemId: entryLines.itemId })
+    .from(entryLines)
+    .where(and(ownedBy(entryLines, owner), inArray(entryLines.entryId, ids)));
+  const foods = (id: string) =>
+    rows.flatMap((r) => (r.entryId === id && r.itemId ? [r.itemId] : []));
+  return dayEntries.map((v) => (ids.includes(v.id) ? { ...v, foods: foods(v.id) } : v));
 }
 
 /** The entries's activity categories (one narrow read), for a type blocco with a category. */

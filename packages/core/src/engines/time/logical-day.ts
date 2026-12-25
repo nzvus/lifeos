@@ -68,6 +68,13 @@ export function localParts(
   return made;
 }
 
+/**
+ * A wall minute as the logical day counts it (a `DayMin`): one before the boundary is the night at
+ * the day's end, past 1440.
+ */
+export const wallToDay = (minute: number, boundaryMin: number): number =>
+  minute < boundaryMin ? minute + 1440 : minute;
+
 export function logicalDay(instant: Date, clock: DayClock): IsoDate {
   if (clock.boundaryMin < 0 || clock.boundaryMin >= 24 * 60) {
     throw new RangeError(`day boundary out of range: ${clock.boundaryMin}`);

@@ -21,7 +21,7 @@ import { blockSeedOf, type BlockSeed } from "./blocks";
 import { blockNames, IN_CYCLE, inCycleBlockOf, inCycleBlocks } from "./cycles-repo";
 
 /** «08:30»: how a blocco's `at` is stored (`blockWhen` reads it back). */
-const hhmm = (min: number) =>
+export const clockText = (min: number) =>
   String(Math.floor(min / 60) % 24).padStart(2, "0") +
   ":" +
   String(min % 60).padStart(2, "0");
@@ -189,7 +189,7 @@ export async function saveDayToStep(
           ? []
           : [
               { userId: owner.id, itemId: id, field: "when", text: "time" },
-              { userId: owner.id, itemId: id, field: "at", text: hhmm(at) },
+              { userId: owner.id, itemId: id, field: "at", text: clockText(at) },
             ]),
         ...("kind" in s.what
           ? [

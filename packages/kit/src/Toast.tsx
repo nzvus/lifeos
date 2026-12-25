@@ -49,6 +49,22 @@ export function Toast({
   );
 }
 
+/** Who says what `sayPage` is told: the page's one `PageSaid`. */
+let page: ((text: string) => void) | null = null;
+
+/** A word that must outlive the piece that says it: a clock shut by the tap that left its field. */
+export const sayPage = (text: string) => page?.(text);
+
+/** Its toast, once a page: mounted by the shell, like `Keys`. */
+export function PageSaid() {
+  const { say, toast } = useToast();
+  useEffect(() => {
+    page = say;
+    return () => void (page = null);
+  }, [say]);
+  return toast;
+}
+
 /** A page's toast: `say` shows one (replacing the last); its undo works at most once. */
 export function useToast() {
   const [state, dispatch] = useReducer(toastReducer, TOAST_START);
