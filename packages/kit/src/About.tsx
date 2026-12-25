@@ -6,17 +6,17 @@
  * «nutrient:protein»); a piece asks for its key. One look: the explained fact's tile (`InfoTile`
  * `explain`, W-51) — shut, the name and one line; tapped, the whole text and its source.
  */
-import { createContext, useContext, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Held, holdWords, usePageWords } from "./about-words";
 import { InfoTile } from "./InfoTile";
 import type { Shut } from "./shut-outside";
 import { WORDS } from "./words";
-import { Terms, type Term } from "./terms";
+import type { Term } from "./terms";
 
 /** `how`: where it is judged, the «?» at the tile's right end (W-116, InfoTile `why`). */
 export type AboutText = { what: string; touches: string; source?: string; how?: string };
 
 const NO_TERMS: Readonly<Record<string, Term>> = {};
-const Words = createContext<Readonly<Record<string, AboutText>>>({});
 
 export function AboutWords({
   words,
@@ -27,22 +27,20 @@ export function AboutWords({
   terms?: Readonly<Record<string, Term>>;
   children: ReactNode;
 }) {
-  return (
-    <Words.Provider value={words}>
-      <Terms.Provider value={terms}>{children}</Terms.Provider>
-    </Words.Provider>
-  );
+  const [held] = useState(() => holdWords({ words, terms }));
+  useEffect(() => held.set({ words, terms }), [held, words, terms]);
+  return <Held.Provider value={held}>{children}</Held.Provider>;
 }
 
 /** The text of `<family>:<key>`, if the app gave one. */
 export function useAbout(of: string | undefined): AboutText | undefined {
-  const words = useContext(Words);
+  const { words } = usePageWords();
   return of ? words[of] : undefined;
 }
 
 /** The texts of one family («pattern»): each key's, if the app gave one (a row of choices, Q-507 (C)). */
 export function useAboutFamily(family: string | undefined) {
-  const words = useContext(Words);
+  const { words } = usePageWords();
   return (key: string): AboutText | undefined =>
     family && key ? words[family + ":" + key] : undefined;
 }
