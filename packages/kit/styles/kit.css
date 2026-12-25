@@ -8124,11 +8124,10 @@ body > .k-page {
   grid-template-columns: var(--touch-dense) minmax(0, 1fr) auto;
   gap: var(--sp-1);
 }
-/* the hour a finger wide, a day wider by more than the column rule's 12 px: at every width no edge
-   is nearly in line with the one over it, and the parts keep the most room */
+/* the hour as wide as the clock's own, then the three parts: the approved picture (24 Dec) */
 .k-repeat-line:has(> .tick) {
   grid-template-columns:
-    var(--touch-dense) var(--touch) repeat(3, minmax(0, 1fr))
+    var(--touch-dense) calc(var(--touch) + var(--sp-2)) repeat(3, minmax(0, 1fr))
     var(--touch-dense);
 }
 .k-repeat-line > .k-hrow:last-child {
@@ -8157,7 +8156,7 @@ body > .k-page {
 /* the days slide; the touch strip above and below a day stays inside what slides */
 .k-repeat-line > .k-hrow {
   display: grid;
-  grid-auto-columns: minmax(calc(var(--touch) + var(--sp-4) + 1px), 1fr);
+  grid-auto-columns: minmax(var(--touch), 1fr);
   grid-auto-flow: column;
   gap: var(--sp-1);
   margin: calc(-1 * var(--sp-1)) 0;
@@ -8194,8 +8193,9 @@ body > .k-page {
   position: absolute;
   inset: calc(-1 * var(--sp-1)) calc(-1 * var(--ring));
 }
-/* the hatch on the key's touch strip, inside the key's own edge */
+/* the hatch on the key's touch strip, inside the key's own edge, under its words */
 .k-repeat-key[aria-pressed="true"]:not(.tick)::after {
+  z-index: -1;
   padding: var(--sp-1) var(--ring);
   border-radius: calc(var(--r-control) + var(--ring)) /
     calc(var(--r-control) + var(--sp-1));
@@ -8207,7 +8207,7 @@ body > .k-page {
     content-box;
 }
 .k-repeat-key[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--fam) 30%, var(--sheet));
+  background: color-mix(in srgb, var(--fam) 30%, var(--paper));
   --edge: color-mix(in srgb, var(--fam) 45%, transparent);
   color: var(--ink);
 }
