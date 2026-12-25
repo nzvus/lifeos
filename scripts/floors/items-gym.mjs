@@ -82,6 +82,17 @@ const gym = [
     async (c) => ["item:" + (await c.one(ROUTINE)).id],
     { setup: undefined, from: "/oggi", ok: any },
   ),
+  {
+    id: "route:/api/palestra",
+    kind: "route",
+    case: "a scheda started from the add of a device's day",
+    asked: "a scheda started from the add of a device's day",
+    call: async (c) => {
+      const body = JSON.stringify({ key: "item:" + (await c.one(ROUTINE)).id });
+      const type = { "content-type": "application/json" };
+      return { get: () => c.send("POST", "/api/palestra", type, body) };
+    },
+  },
   act(
     "tickSet",
     `a set done ${HERE}`,

@@ -41,7 +41,7 @@ export type AddPick = {
   /** «+» with a name: a meal «stima» at the spot's minute (Q-277 (a)). */
   make?: (name: string, day: string, minute: number | null, tap?: Tap) => Promise<Picked>;
   /** A routine or an exercise: its session starts and the gym opens; a refusal, else it goes
-   *  (Q-296 (a)). */
+   *  (Q-296 (a)). None (the device's day with no network, W-237): they are not offered. */
   start?: (key: string) => Promise<string | null>;
 };
 
@@ -117,7 +117,11 @@ export function AddThings({
   const pending = usePending();
   // the page's toast when it keeps one: «Annulla» stays after «×» shuts the add
   const say = pending?.say ?? own.say;
-  const things = useMemo(() => withScores(sent, scores), [sent, scores]);
+  const starts = !!acts.start;
+  const things = useMemo(
+    () => withScores(starts ? sent : sent.filter((t) => !t.starts), scores),
+    [sent, scores, starts],
+  );
   const results = useMemo(
     () =>
       rankNow(things, rankAt, pins).map((t) => ({

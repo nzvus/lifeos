@@ -6,20 +6,36 @@
  * the hour and its word, the day's range with the hour on it; humidity, air, daylight, the
  * city — on the card's tile ground. A tap on it adds the curve of the hours, the air on its
  * scale (EEA) and the sun's arc; one more shuts it back into the tile. No dots, nothing kept.
+ * With no `w` yet (a device asks for it, W-237): its room alone, as high as a day like any other.
  */
 import { useState } from "react";
 import { F, useWeatherShut, Weather } from "@lifeos/kit";
 import { airWords, skyOf, type DayChips } from "@lifeos/core/engines/environment";
 
+/** A day like any other: what the room of a weather on its way is measured on. */
+const ANY: DayChips = {
+  hours: [],
+  code: 3,
+  nowC: 10,
+  rise: null,
+  set: null,
+  maxC: 12,
+  minC: 8,
+  humidity: 70,
+  aqi: 30,
+  daylightH: 9.5,
+};
+
 export function WeatherCard({
-  w,
+  w: known,
   place,
   hour,
 }: {
-  w: DayChips;
+  w: DayChips | null;
   place: string;
   hour: number;
 }) {
+  const w = known ?? ANY;
   const shut = useWeatherShut();
   const [more, setMore] = useState(false);
   const next = () => (more ? (shut ? shut() : setMore(false)) : setMore(true));
@@ -43,6 +59,7 @@ export function WeatherCard({
   return (
     <Weather
       open={more}
+      room={!known}
       said={said}
       onTap={next}
       data={{

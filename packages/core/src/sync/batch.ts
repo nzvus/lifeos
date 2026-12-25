@@ -335,7 +335,8 @@ export type Synced = z.infer<typeof syncAnswer> | Refused;
  * transaction). Two steps, not one transaction: a read of the list in the store's transaction
  * would see no more (read committed). A device that `joins` its writes to the others' itself
  * (`rebase.ts`, Q-647 (a)) is told `behind` when another place wrote since its mark, its batch not
- * stored: it takes them, joins, sends again. `sent`: the batch's changes stored now and known before,
+ * stored: it takes them, joins, sends again. A send that lands late, its writes joined since under new
+ * ids, is so never stored: a join follows a change of another place numbered after its mark. `sent`: the batch's changes stored now and known before,
  * all on the server.
  * The device takes the answer (`takeChanges`) while the batch's changes are still in its outbox,
  * then drops them: the others' changes it gets are older than its batch, whose rows win.
@@ -365,11 +366,13 @@ export async function sync(db: Db, owner: Owner, input: unknown): Promise<Synced
         db,
         owner,
         { device, changes: sent },
-        joins ? since.mark : undefined,
+        // the mark it was made on, not the one just read: a later write of this device may hide
+        // the other place's change from `since`, and this batch still be from before it
+        joins ? mark : undefined,
       );
   } catch (e) {
     if (!(e instanceof Behind)) throw e;
-    // written between the two steps: what changed, read again
+    // written between the two steps, or hidden by a later write of the device's: read again
     const now = await changesSince(db, owner, device, mark);
     return now.reset ? { ok: true, reset: true } : { ok: true, ...now, ...behind };
   }

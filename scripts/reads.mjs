@@ -536,6 +536,10 @@ const HELPERS = {
     "O",
     "text values of items; read by listBlocks (blocks.ts:266), readCycles (cycles-repo.ts:77)",
   ],
+  there: [
+    "N",
+    "a side's live entries and lines, for the sync's random runs; test-cross.ts",
+  ],
   userKindId: ["W", "a kind's id after one is made; tracker-actions.ts:65"],
 };
 const DRAFT = process.argv.includes("--draft");

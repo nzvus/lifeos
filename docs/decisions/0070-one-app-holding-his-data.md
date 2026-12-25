@@ -122,5 +122,21 @@ rest». It goes over Q-594 (a) on this point.
   answer the device cannot take.
 - No migration. Undo: `git revert` of the commits; what is aside stays in the device's table.
 
+- **A send that lands late** (25 Dec), after its writes were joined under new ids, is answered
+  `behind` and not stored: the server looks for another place's change after the mark the batch was
+  made on, not after the last one it read (`core/sync/batch.ts` `sync`).
+
+## Amended 25 Dec: what the device's Oggi lacked beside the server's (W-237)
+- **The weather** is the network's: the device's day is drawn first, then the tile, in a room kept
+  for it. It asks `/api/meteo`, the server's own function; each day's last answer is kept on the
+  device under its day and city, so with no network a day has its own weather or none.
+- **What waits to be sent** is a sign on Oggi's head, the «Dati» icon beside the gear, with no
+  sentence: only what is left after a send had its chance (`app/device/waits.ts`).
+- **Every act of Oggi is taken by the device**, a finished session's sets too, but one: a session is
+  started by the server (`/api/palestra`), because it is trained on the gym's page, which is the
+  server's. A route and not the action: the kept page may be of an older build, and an action's
+  name changes with each build. With no network the add does not offer it.
+- No migration. Undo: `git revert` of the commits.
+
 ## What I learned
 <!-- developer: write 1–3 sentences in your own words -->

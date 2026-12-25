@@ -3,7 +3,7 @@
  * for the sync's tests (W-237 A3): made-up foods, pasti and a Piano, and one draw an act. Only
  * tests import it.
  */
-import { and, asc, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { readClock } from "@lifeos/core/day/read";
 import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
@@ -19,6 +19,7 @@ import { createRecipe } from "@lifeos/core/food/recipes";
 import { ownedBy, type Owner } from "@lifeos/core/identity/owner";
 import { kindRegistry } from "@lifeos/core/kinds";
 import { setBlockWhat } from "@lifeos/core/plans";
+import { addSet, finishSession, startSession } from "@lifeos/core/training";
 import { act } from "@lifeos/core/verbs";
 import type { Seeded } from "@lifeos/core/verbs/property";
 import { DAY_ACTS, type Place } from "../../(app)/oggi/day-acts";
@@ -97,6 +98,32 @@ export async function furnish(db: Db, o: Owner, today: IsoDate): Promise<void> {
     },
   ])
     await createEntry(db, o, { ...base, ...more } as never, at(7));
+  // a session trained and finished: a set, and one done a side at a time (TR-13)
+  const [press] = await db
+    .insert(s.catalogItems)
+    .values({ userId: o.id, catalog: "exercise", name: "Panca piana" })
+    .returning({ id: s.catalogItems.id });
+  const session = await startSession(db, o, {
+    day: today,
+    startAt: at(6),
+    routineId: null,
+    exerciseIds: [press!.id],
+  });
+  const [part] = await db
+    .select({ id: s.entries.id })
+    .from(s.entries)
+    .where(and(ownedBy(s.entries, o), eq(s.entries.parentId, session)));
+  const lift = {
+    ...{ reps: 8, loadKg: "60", loadEntry: "total" as const },
+    ...{ rir: 2, durationS: null, warmup: false },
+  };
+  const min = (m: number) => new Date(at(6).getTime() + m * 60_000);
+  await addSet(db, o, crypto.randomUUID(), part!.id, 0, lift, min(5));
+  await addSet(db, o, crypto.randomUUID(), part!.id, 1, lift, min(12), {
+    startedAt: min(9),
+    sides: { leftEnd: min(10), rightStart: min(11), left: 8, right: 7 },
+  });
+  await finishSession(db, o, session, min(20));
   // one ticked at another time than planned: its time can be swapped back
   const meant = { ...base, kind: "meal", status: "planned", startAt: at(8) };
   const id = await createEntry(db, o, meant as never, at(7));
@@ -156,6 +183,15 @@ async function field(db: Db, o: Owner, r: Seeded, ...types: string[]) {
     KINDS.get(kind).fields.filter((f) => types.includes(f.type) && !f.internal);
   const e = await entry(db, o, r, (x) => of(x.kind).length > 0);
   return e && { id: e.id, f: r.pick(of(e.kind)) };
+}
+/** A saved set of a session: its exercise's entry and its place. */
+async function set(db: Db, o: Owner, r: Seeded) {
+  const all = await db
+    .select({ entry: s.trainingSets.entryId, at: s.trainingSets.position })
+    .from(s.trainingSets)
+    .where(ownedBy(s.trainingSets, o))
+    .orderBy(asc(s.trainingSets.entryId), asc(s.trainingSets.position));
+  return all.length ? r.pick(all) : null;
 }
 const days = (r: Seeded, today: IsoDate) => addDays(today, r.pick([0, 0, -1, -2]));
 
@@ -281,6 +317,20 @@ export const DRAWS: Record<ActName, Draw> = {
   skipStep: async (db, o, r, today) => {
     const c = await thing(db, o, r, "cycle");
     return c && [days(r, today), c.id, r.next() < 0.6];
+  },
+  changeGymSet: async (db, o, r) => {
+    const x = await set(db, o, r);
+    const typed = r.pick([
+      { reps: String(r.int(1, 20)) },
+      { loadKg: r.int(1, 120) + ",5" },
+      { rir: String(r.int(0, 10)) },
+      { reps: "tanti" },
+    ]);
+    return x && [x.entry, x.at, typed];
+  },
+  changeGymSide: async (db, o, r) => {
+    const x = await set(db, o, r);
+    return x && [x.entry, x.at, r.pick(["left", "right"]), r.int(1, 30)];
   },
 };
 

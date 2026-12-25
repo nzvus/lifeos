@@ -12,6 +12,7 @@ import {
   Box,
   DateNav,
   F,
+  Glyph,
   Key,
   Page,
   PageSwipe,
@@ -21,9 +22,10 @@ import {
   type Held,
 } from "@lifeos/kit";
 import { addDays } from "@lifeos/core/engines/time";
-import { skyOf, type DayChips } from "@lifeos/core/engines/environment";
+import { skyOf } from "@lifeos/core/engines/environment";
 import type { WaterSay } from "@lifeos/app/day/water";
 import { WeatherCard } from "@/features/day/WeatherCard";
+import type { DayWeather } from "@/features/day/weather-kept";
 import { DayDock } from "@/features/day/DayDock";
 import { PendingEntries } from "@/features/add/pending";
 import { apart } from "@/features/add/votes";
@@ -35,6 +37,7 @@ import type { Water } from "@/features/day/WaterRow";
 import type { DayActs } from "@/features/day/day-acts";
 import { AREA_HREF } from "@/features/places";
 import { areaHrefs } from "@/features/area-chips";
+import { common } from "@/i18n/common";
 import type { DayRead } from "./day-load";
 
 /**
@@ -101,6 +104,7 @@ export function DayDrawn({
   weather,
   arrived,
   band,
+  waits = 0,
 }: {
   d: DayRead;
   lists: HeldLists;
@@ -108,12 +112,14 @@ export function DayDrawn({
   actions: DayActions;
   /** The rest: the water, the dock, the add, the day's closing and its ciclo. */
   acts: DayActs;
-  /** The day's weather where the person lives and the hour its card speaks of; null: none. */
-  weather: { p: { name: string }; w: DayChips; hour: number } | null;
+  /** The day's weather where the person lives; «awaited»: only its room; null: none. */
+  weather: DayWeather | "awaited" | null;
   /** A thing logged from ⊕: its toast on arrival, with «Annulla» of its token. */
   arrived: { text: string; undo?: string | null } | null;
   /** In the phone app alone: why the band brings nothing, and its file's choice (BD-44). */
   band: ReactNode;
+  /** The device's: how many changes made on it still wait to be sent; none, no sign (W-237). */
+  waits?: number;
 }) {
   const { date, today, area, nowMinute, rows, untimed, planned, energy } = d;
   const water = d.water !== null;
@@ -150,6 +156,15 @@ export function DayDrawn({
             page={{
               of: { place: "oggi" },
               context: area === "oggi" ? d.cycleLine : "",
+              ...(waits > 0 && {
+                add: (
+                  <Glyph
+                    of={{ fam: "settings", kind: "data" }}
+                    decorative={false}
+                    said={common.net.waits(waits)}
+                  />
+                ),
+              }),
               extra: area === "oggi" && (
                 <DayPlanBar steps={d.steps} skip={acts.skipStep.bind(null, date)} />
               ),
@@ -159,9 +174,12 @@ export function DayDrawn({
               area === "oggi" ? (
                 // a day without the card (no food yet) keeps the weather here: nothing is lost
                 !d.nutrients &&
-                weather && (
+                weather &&
+                (weather === "awaited" ? (
+                  <WeatherCard w={null} place="" hour={12} />
+                ) : (
                   <WeatherCard w={weather.w} place={weather.p.name} hour={weather.hour} />
-                )
+                ))
               ) : (
                 <AreaFilter
                   area={area}
@@ -192,21 +210,25 @@ export function DayDrawn({
               // its fields as a held list: a tap brings again only those changed (task 3)
               fields={lists.fields}
               weather={
-                weather
-                  ? {
-                      sky: skyOf(weather.w.code).icon,
-                      temp:
-                        weather.w.nowC === null ? "–" : Math.round(weather.w.nowC) + "°",
-                      word: skyOf(weather.w.code).word || weather.p.name,
-                      panel: (
-                        <WeatherCard
-                          w={weather.w}
-                          place={weather.p.name}
-                          hour={weather.hour}
-                        />
-                      ),
-                    }
-                  : undefined
+                weather === "awaited"
+                  ? weather
+                  : weather
+                    ? {
+                        sky: skyOf(weather.w.code).icon,
+                        temp:
+                          weather.w.nowC === null
+                            ? "–"
+                            : Math.round(weather.w.nowC) + "°",
+                        word: skyOf(weather.w.code).word || weather.p.name,
+                        panel: (
+                          <WeatherCard
+                            w={weather.w}
+                            place={weather.p.name}
+                            hour={weather.hour}
+                          />
+                        ),
+                      }
+                    : undefined
               }
             />
           </Section>

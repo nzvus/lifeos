@@ -20,8 +20,8 @@ import { BandDay } from "@/features/band/Band";
 import { requireOwner } from "@/app/_server/owner";
 import { held } from "@/app/_server/held";
 import { getDb } from "@/app/_server/runtime";
-import { localParts, logicalDay } from "@lifeos/core/engines/time";
-import { weatherChips } from "@/app/_server/weather";
+import { logicalDay } from "@lifeos/core/engines/time";
+import { weatherOf } from "@/app/_server/weather";
 import { WATER_SAY } from "@/features/day/score";
 import type { DayActs } from "@/features/day/day-acts";
 import { startGym } from "../palestra/actions";
@@ -87,9 +87,6 @@ export async function DayPage({
   const now = new Date();
   const today = logicalDay(now, clock);
   const date = segments[0] ?? today;
-  // The hour the weather card speaks of: now today, midday on another day.
-  const wxHour =
-    date === today ? Math.floor(localParts(now, clock.timeZone).minute / 60) : 12;
   const {
     fatto: done,
     undo,
@@ -108,13 +105,7 @@ export async function DayPage({
       openType,
     }),
     // The weather and the air of the day where the person lives (E11), when a city is set.
-    Promise.resolve(known.place).then((p) =>
-      p
-        ? weatherChips(p, date, today, clock.timeZone, wxHour).then((w) =>
-            w ? { p, w, hour: wxHour } : null,
-          )
-        : null,
-    ),
+    weatherOf(known, date, now),
     area === "oggi" && date <= today ? bandUser() : null,
   ]);
   // A thing logged from ⊕: its toast on arrival, with «Annulla» of its token.
