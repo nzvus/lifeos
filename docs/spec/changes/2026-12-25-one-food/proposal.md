@@ -31,6 +31,18 @@
 13. A food added on the day carries its line's id, made by the screen (ADR-0070): on a lost answer the app says «Riprova» and the
     second tap stored it twice (seen, 360 and 320). Two fast taps were one already. The search stays open until the answer comes.
     The retry's toast has no «Annulla»: it wrote nothing; the swipe takes the food out.
+14. The «cos'è» texts load after the page is drawn: 8 KB less a page, and every limit is lowered by as much.
+15. A rough food with no micro known shows one dashed line, the atom and «+ micro», as its «+ €»; a tap opens the chart and the label.
+    One known, the chart stays. An ingrediente keeps its chart as today. The master's words, never drawn, and against PAT-103 («only the line and the fill change», its test loosened for this pair): the user
+    said yes, closed until opened (Q-688 (a), 25 Dec).
+16. The kinds with no number stand after the known and «senza stima», in the fixed order, only where they can be typed.
+17. «per 100 g» leaves a macro's text on a meal and on the day; it stays on an ingrediente.
+18. A kind typed 0 stays «0», read from its own value; before, it went back to not known.
+
+**Found, not mended (S2):** on an ingrediente the kinds are read as shares of their macro (`macroKinds`, W-179): «2» typed as the only
+kind of 3 g of fibre is shown as 3. Older than S2, but S2 makes it easy to meet: Q-689 in the backlog.
+A kind typed over its macro (pectine 9 of 6 g of fibre) is saved and shown as 6, with no «da controllare» (FD-08). A first value has no
+«Annulla» (Q-387 (a)). A typed pasto open in the Elenco has no «Nutrienti»: its kinds cannot be typed there; it goes with S5.
 
 **Found, not mended:** the same lost answer on a kept pasto in the Elenco («+ ingrediente») can add the food twice: its lines are
 rewritten as a set and carry no id. It is seen in the box, one swipe takes it out; it goes with S5, which moves those lines.

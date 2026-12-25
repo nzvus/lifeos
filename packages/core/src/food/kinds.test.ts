@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { KIND_FIELDS, lineEstimates, macroKinds } from "./kinds";
 
 describe("a macro split into its kinds", () => {
+  it("keeps a kind said to be 0, and says nothing of one never said (FD-06)", () => {
+    const k = macroKinds([
+      { quantity: "100", values: { fibre: "3" }, estimates: { fibre_gos: "0" } },
+    ]);
+    expect(k.fibre).toEqual({ gos: 0, none: 3 });
+  });
   it("takes the shares from the estimates and the grams from the snapshot", () => {
     const k = macroKinds([
       {

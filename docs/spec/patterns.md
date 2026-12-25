@@ -239,7 +239,8 @@ A screen is only a composition of these pieces (PRD-18).
   **A number not known yet keeps its drawing** (the user's 25 Dec, W-56): unknown, planned or known change only
   the line and the fill of one drawing, never its shape, size or place. Asked for, the kcal bar, the
   macros' rings and the price are the same pieces, their line dashed, their fill gone, «+» and the unit for
-  the number; a tap types it there (PAT-13). Kit: `asks`, `.k-missing`; `e2e/kit.spec.ts` compares the
+  the number; a tap types it there (PAT-13). Only its micros, none known, are one line «+ micro» that opens (Q-688,
+  waits for the user). Kit: `asks`, `.k-missing`; `e2e/kit.spec.ts` compares the
   boxes of the two states.
 
 - **PAT-104** **An entry's name is the door to its object** (his «yc», §156, §158):

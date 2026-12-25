@@ -174,8 +174,11 @@ export const WORDS = {
     no: "No",
     failed: "Non è stato salvato. Riprova.",
   },
+  /** What a «cos'è» says of a food's number, left out where the numbers are a portion's or a day's. */
+  per100: ", per 100 g",
   /** Held where a value is worked out, not kept (W-251). */
   micros: {
+    ask: "+ micro",
     sum: "Una somma: si cambia nel cibo",
     prep: "Con una preparazione: spegnila per cambiarlo",
   },

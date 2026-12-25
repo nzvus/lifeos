@@ -116,16 +116,21 @@ const SKY = {
   tile: ".k-msky-scroll",
   columns: ".k-msky-col, .k-msky-bar, .k-msky-sym",
 };
-const MEAL = {
+const RINGS = {
   cells: ".k-mcell.kcal, .k-ring-sq",
-  icons: ".k-mcell.kcal > .k-glyph, .k-ring-sq svg, .k-sfact .k-glyph",
+  icons: ".k-mcell.kcal > .k-glyph, .k-ring-sq svg",
   rings: ".k-ring-track",
   bar: ".k-mcell.kcal > .k-track",
+};
+const MEAL = {
+  ...RINGS,
+  icons: RINGS.icons + ", .k-sfact .k-glyph",
   ...SKY,
 };
 /** One state beside another of the same piece (PAT-103): what stands in the same place. */
-const PAIRS: [string, string, Record<string, string>][] = [
-  ["asked", "known", { ...MEAL, numbers: ".k-ring-sq > .k-num", price: ".k-sfact" }],
+const PAIRS: [string, string, Record<string, string>, shorter?: number][] = [
+  // but its micros, one line until one is known (Q-688): what stands under them moves up
+  ["asked", "known", { ...RINGS, numbers: ".k-ring-sq > .k-num" }, 95],
   // its bar starts after the number: a px or two apart with another's figures, or another font
   ["read-none", "read-known", { ...MEAL, bar: ".k-mcell.kcal" }],
   ["sky-waiting", "sky-landed", SKY],
@@ -137,14 +142,15 @@ test("one state, one drawing: only the line and the fill change (PAT-103, W-56)"
   page,
 }) => {
   await page.goto("/kit");
-  for (const [one, other, parts] of PAIRS)
+  for (const [one, other, parts, shorter = 0] of PAIRS)
     // again until the rings' entrance is over
     await expect(async () => {
       const [a, b] = [await drawing(page, one, parts), await drawing(page, other, parts)];
       for (const [what, boxes] of Object.entries(b))
         // there, and laid out: a page just loaded has every part at no size
         expect(boxes[0], `${other}: ${what}`).toMatch(/[1-9]\S*$/);
-      expect(a, `${one} as ${other}`).toEqual(b);
+      const [w, h] = b.box![0]!.split(" ").map(Number);
+      expect(a, `${one} as ${other}`).toEqual({ ...b, box: [`${w} ${h! - shorter}`] });
     }).toPass({ timeout: 5_000 });
 });
 

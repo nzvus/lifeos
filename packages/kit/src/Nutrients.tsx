@@ -53,7 +53,10 @@ export function Nutrients({
   cells,
   openFirst,
   asks = false,
+  whole = false,
 }: {
+  /** Its numbers are a portion's, not per 100 g (`AboutTile`). */
+  whole?: boolean;
   /**
    * A meal whose ingredients are not known: its kcal and macros still missing are drawn dashed and
    * empty, typed where they stand.
@@ -277,13 +280,14 @@ export function Nutrients({
                 save={edit?.save}
                 foods={data.foods}
                 waiting={partial}
+                whole={whole}
               />
             );
           // the picked measure says what it is first (Q-304 (a)), as the score's picked criterion
           if (focus === KCAL)
             return energy || kcalMissing ? (
               <>
-                <AboutTile of={"nutrient:" + KCAL} title="Kcal" />
+                <AboutTile of={"nutrient:" + KCAL} title="Kcal" whole={whole} />
                 {energy && <EnergyColumns e={energy} />}
               </>
             ) : null;
@@ -294,6 +298,7 @@ export function Nutrients({
                 of={"nutrient:" + m.key}
                 title={NAME[m.key]}
                 tone={MACRO_COLOR[m.key]}
+                whole={whole}
               />
               <MacroColumns m={m} save={edit?.save} />
             </>
@@ -334,6 +339,8 @@ export function Nutrients({
           save={edit?.save}
           foods={data.foods}
           waiting={partial}
+          asks={asks}
+          whole={whole}
         />
       )}
       {main && inline && !(onPick && rings) && (

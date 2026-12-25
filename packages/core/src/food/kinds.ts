@@ -181,6 +181,9 @@ function splitLine(l: KindLine, servings: string | null): Grams {
       .flatMap((t) => (V1_FIBRE[t.trim()] ? [V1_FIBRE[t.trim()]!] : []));
     if (m === "fibre" && est.every(([, v]) => v <= 0) && listed.length > 0)
       est = listed.map((k) => [k, 1] as const);
+    // a kind said to be 0 is known, not missing (FD-06)
+    for (const [k, v] of est)
+      if (v === 0 && l.estimates?.[m + "_" + k] !== undefined) out.push([m, k, 0]);
     const sum = est.reduce((a, [, v]) => a + Math.max(0, v), 0);
     if (sum <= 0) out.push([m, "none", grams.toNumber()]);
     else {

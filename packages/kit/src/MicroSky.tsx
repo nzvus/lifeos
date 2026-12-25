@@ -16,6 +16,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChartHead } from "./ChartHead";
 import { AboutTile } from "./About";
+import { Glyph } from "./Glyph";
 import { useHold } from "./hold";
 import { measureEditor } from "./MeasureNumber";
 import {
@@ -38,7 +39,13 @@ export function MicroSky({
   open: openFirst = false,
   foods,
   waiting = false,
+  asks = false,
+  whole = reading === "day",
 }: {
+  /** Asked for (a food typed whole, W-56): none known, the chart is one line, opened by a tap. */
+  asks?: boolean;
+  /** Not per 100 g (`AboutTile`). */
+  whole?: boolean;
   micros: NutrientsData["micros"];
   limits?: NutrientsData["limits"];
   reading: SkyReading;
@@ -165,6 +172,26 @@ export function MicroSky({
     );
   if (bars.length === 0) return null;
   const day = reading === "day";
+  // the box stays short: the atom's line, as the price's «+ €» under it; one known, the chart
+  if (asks && save && !open && bars.every((b) => b.unknown))
+    return (
+      <button
+        type="button"
+        className="k-sfact k-missing"
+        aria-expanded={false}
+        aria-label="Apri l'etichetta dei micro"
+        onClick={() => {
+          setOpen(true);
+          // this key goes: the chart's own, which shuts it, takes the focus
+          requestAnimationFrame(() =>
+            box.current?.querySelector("button")?.focus({ preventScroll: true }),
+          );
+        }}
+      >
+        <Glyph of={{ nutrient: "micro" }} size="xs" />
+        <b>{WORDS.micros.ask}</b>
+      </button>
+    );
   return (
     <div className={"k-msky" + (day ? " day" : "")}>
       <ChartHead glyph={{ nutrient: "micro" }}>
@@ -275,6 +302,7 @@ export function MicroSky({
                   <AboutTile
                     key={"about:" + b.key}
                     of={"nutrient:" + b.key}
+                    whole={whole}
                     tone={b.color}
                   />,
                 ]

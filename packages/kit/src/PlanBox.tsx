@@ -123,6 +123,8 @@ export type PlanMeasures =
       partial?: boolean;
       /** Its kcal and macros not known are asked for: dashed, empty, typed there. */
       asks?: boolean;
+      /** They are a portion's, not per 100 g. */
+      whole?: boolean;
       save?: (key: string, value: number) => Promise<string | null>;
     };
 
@@ -386,6 +388,7 @@ export function PlanBox({
         {...(m.save ? { edit: { save: m.save } } : {})}
         {...(m.partial ? { partial: true } : {})}
         {...(m.asks ? { asks: true } : {})}
+        {...(m.whole ? { whole: true } : {})}
       />
     );
   const half = pickedM ? "made" : "parts";

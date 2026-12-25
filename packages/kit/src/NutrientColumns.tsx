@@ -9,7 +9,7 @@ import { AboutTile } from "./About";
 import { rowBefore } from "./shut-outside";
 import { Glyph } from "./Glyph";
 import { MeasureNumber } from "./MeasureNumber";
-import { nutrientsL1 } from "./nutrient-rows";
+import { KINDS, nutrientsL1 } from "./nutrient-rows";
 import { energyL1 } from "./energy-rows";
 import { WORDS } from "./words";
 /** Each macro's kinds named on the band's side (his §174, Claude's pick): what its kinds tell. */
@@ -165,11 +165,23 @@ export function MacroColumns({
 }) {
   // a food's box lit by a prep that moves starch: its share held to type (Q-338 (a))
   const share = usePartLight()?.factors?.share;
+  // typed here: the kinds with no number too, after the known, «—» until they have one (FD-06)
+  const empty = save
+    ? KINDS[m.key].filter(([k]) => k !== "none" && !m.kinds.some((x) => x.key === k))
+    : [];
   return (
     <div className="k-stack k-kcolumns">
       <SideColumns
         side={KINDS_SIDE[m.key] ?? ""}
-        rows={m.kinds.map((k) => ({
+        rows={[
+          ...m.kinds,
+          ...empty.map(([key, name]) => ({
+            ...{ key, name, w: "0%", fill: m.color },
+            // said to be 0, it is known
+            ...(m.zeros?.includes(key) ? { raw: 0, v: "0" } : { raw: NaN, v: "—" }),
+            ...{ origin: undefined, marks: [] },
+          })),
+        ].map((k) => ({
           key: k.name,
           name: k.name,
           w: k.w,

@@ -587,6 +587,8 @@ export function nutrientsL1(
                   ]
                 : []),
             ],
+      /** Its kinds said to be 0: known, and drawn only where they can be typed (FD-06). */
+      zeros: KINDS[m.key].flatMap(([k]) => (m.parts?.[k] === 0 ? [k] : [])),
       extras: (m.extras ?? []).map((x) => ({ t: x.t, c: F.tone(x.state) })),
       ...h,
       aria:
