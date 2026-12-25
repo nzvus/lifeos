@@ -185,7 +185,7 @@ function rowsOf(f: Fact, at: StoredEntry | undefined, own: readonly StoredEntry[
 }
 
 /** Whether the user changed a row of the band's, or put it in the bin. */
-function touched(s: StoredEntry): "his" | "bin" | null {
+export function touched(s: StoredEntry): "his" | "bin" | null {
   if (s.deleted) return "bin";
   const said = saidIn(s.seal);
   if (!said || !isBand(s.kind)) return "his";

@@ -60,7 +60,7 @@ the spec's own prose (English, Q-523 (b), Q-537 (a)); his words quoted «…» s
 |---|---|---|---|---|
 | a thing logged in time | **voce** | «una cosa fatta, a un'ora» | record, log | `entry` |
 | state of a voce | **previsto · fatto · saltato** | — | pianificato, completato | `planned` · `done` · `skipped` |
-| a thing you reuse | the type's own name: **ingrediente, marca, formato, pasto salvato, esercizio, scheda, percorso, tracker** | «una cosa che riusi» | oggetto, item | `ingredient`, `brand`, `format`, saved `meal`, `exercise`, `routine`, `route`, `tracker` |
+| a thing you reuse | the type's own name: **ingrediente, marca, confezione, pasto salvato, esercizio, scheda, percorso, tracker** | «una cosa che riusi» | oggetto, item, formato (his «yc» on Q-144 (a), 30 Nov) | `ingredient`, `brand`, `format`, saved `meal`, `exercise`, `routine`, `route`, `tracker` |
 | a brand of an ingrediente | **marca** | «la marca che compri» (his «yc» q3, 20 Nov) | prodotto | `brand` |
 | one way of making a pasto salvato (MOD-21) | **ricetta** (the dish stays «pasto salvato») | «un modo di fare un pasto salvato» (Q-566 (a), 18 Dec) | variante | `way` |
 | a trip, and the route it repeats | **tragitto** (the voce) · **percorso** (the object) | «il percorso di casa-lavoro» | — (his «yc» q4) | `trip` · `route` |
@@ -77,6 +77,8 @@ the spec's own prose (English, Q-523 (b), Q-537 (a)); his words quoted «…» s
 | a range with a source | **fascia**: da evitare · pessimo · ok · ottimo (FD-30) | «dove sta il numero» | range, soglia | `band` |
 | a number the app computed | **stima** (pill) | «calcolato da …» | — | `estimate` |
 | a food you buy and combine (the type) | **ingrediente** | «l'ingrediente di un pasto» (his 23 Nov, proposal §241) | cibo (as the type: «Cibo» is only the area) | `ingredient` |
+| a thing he hardly uses, hidden but not archived (MOD-20) | **disusato** | «una cosa che non usi quasi mai» | nascosto, vecchio (his «300 a», 4 Dec) | `disused` |
+| a thing he uses most, first in its list (MOD-20) | **preferito** | «le cose che usi di più, prima» (W-24, Q-313 (a)) | — | `fav` |
 | the areas (a filter, never a page) | **Cibo · Corpo · Mente · Soldi** | — | Libreria | `food` · `body` · `mind` · `money` |
 | the kcal, a macro, the micros: a tile of a thing's box | **misura** | «un numero della cosa» | nutriente (the half's name) (his «yc» 21 Nov, §183, §189) | `measure` |
 | a view that answers one question (VIS-102) | **strumento** | — | feature | `tool` |
