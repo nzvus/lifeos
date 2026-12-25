@@ -63,7 +63,7 @@ describe("variants (ADR-0060)", () => {
   });
 });
 
-// R-333, Q-60 (a): his old variant meals become children, the foods they count unchanged.
+// R-333, Q-60 (a): his old variant meals become ones holding their base, the foods they count unchanged.
 describe("variantAsKin (R-333; MOD-23, ADR-0065)", () => {
   const sum = (ps: readonly Part[]) =>
     Object.fromEntries(ps.map((x) => [x.partItemId, Number(x.quantity)]));

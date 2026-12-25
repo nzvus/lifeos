@@ -23,7 +23,7 @@ import {
   type CompoundContext,
 } from "@/features/day/compounds";
 import { entryAdvised, type dayAnchors } from "@/features/day/advised";
-import { details, hasDetails, estimateWaits } from "@/features/day/details";
+import { details, hasDetails } from "@/features/day/details";
 import { weightOn } from "@/features/day/day-score";
 import { fromTag } from "@/features/day/from-tag";
 import { mealL0 } from "@/features/day/nutrients";
@@ -104,9 +104,9 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
     // its ranges in its day and their score (FD-55): the chevrons and «porzione» read the same
     const kg = weightOn(series, date);
     const mp = mealPortion(i, items, targets, kg, usual, nowMinute);
-    // an estimate is the meal's box once kcal and its three macros are typed: before, an unknown
-    // would be drawn as 0 and judged (FOOD-41; Q-277 (a))
-    const l0 = estimateWaits(i) ? null : mealL0(i, targets, kinds, kg, micros, mp);
+    // an estimate is the meal's box from its first tap: what is not known is asked for where it
+    // will stand, never drawn as 0 or judged (FOOD-41; recipe-rough, S2)
+    const l0 = mealL0(i, targets, kinds, kg, micros, mp);
     // Its foods with amounts, kcal and cost: a meal shows them behind its «Cibi» door.
     const made = stepOf.get(i.id);
     // a reading's step from the one before, a tile in its box (ATT-160)

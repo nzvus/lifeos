@@ -1,0 +1,174 @@
+"use client";
+/**
+ * Two saved meals that are one dish (MOD-21, W-159), from the open one's box, in place (rule 05),
+ * with no question of what they are to each other: made alike they become one ricetta, made
+ * otherwise two ricette of the dish (`joinMeal`). The join icon; one picked, the box is drawn as
+ * it will be (`joined`) and the tick does it; the toast's «Annulla» puts all back (PAT-73).
+ */
+import { useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { PickInPlace, type PlanAction } from "@lifeos/kit";
+import { refusal, type VerbServer } from "@/features/objects/use-object-verbs";
+import { food } from "@/i18n/food";
+import type { LibraryRow, MealWay } from "./library";
+
+const w = food.meal.ways;
+
+/** A saved meal it may be joined to; one in the archive is never offered. */
+type Dish = { id: string; name: string; node: ReactNode; ways: number; archived?: true };
+
+type Picked = Pick<Dish, "id" | "name" | "ways">;
+type Open = { id: string; title: string; ways: number };
+
+/** A meal's own lines as said: the same foods in the same amounts, one ricetta. */
+const said = (m: MealWay["meal"]) =>
+  [
+    ...(m.ingredients?.held ?? []).map((h) => h.id + "×" + h.k),
+    ...(m.ingredients?.own ?? []).map((f) => f.key + ":" + f.quantity),
+  ]
+    .sort()
+    .join("|");
+
+/** A row's ricette; a dish made one way, itself. */
+export const waysOf = (r: LibraryRow): MealWay[] =>
+  r.meal!.ways ?? [
+    {
+      name: r.name,
+      values: r.values,
+      ...(r.score ? { score: r.score } : {}),
+      ...(r.unscored ? { unscored: r.unscored } : {}),
+      meal: r.meal!,
+      uses: r.uses,
+    },
+  ];
+
+/** The share of their foods two meals have in common, 0 to 1: the likely ricette of one dish. */
+export function likeness(a: LibraryRow, b: LibraryRow): number {
+  const foods = (r: LibraryRow) =>
+    new Set(
+      r.meal
+        ? waysOf(r).flatMap(
+            (x) => x.meal.ingredients?.own.map((f) => f.key.split(":")[0]!) ?? [],
+          )
+        : [],
+    );
+  const [x, y] = [foods(a), foods(b)];
+  const both = [...x].filter((f) => y.has(f)).length;
+  return both ? both / (x.size + y.size - both) : 0;
+}
+
+/** The dish as it will be once `other` is in it, and the ricetta to look at. Pure. */
+export function joined(
+  r: LibraryRow,
+  other: LibraryRow,
+): { row: LibraryRow; on: string } {
+  const mine = waysOf(r);
+  const its = waysOf(other);
+  const twin =
+    its.length === 1 ? mine.find((x) => said(x.meal) === said(its[0]!.meal)) : undefined;
+  const ways = twin
+    ? mine.map((x) =>
+        x === twin
+          ? { ...x, planned: true as const, uses: (x.uses ?? 0) + other.uses }
+          : x,
+      )
+    : [...mine, ...its.map((x) => ({ ...x, planned: true as const }))];
+  return {
+    row: { ...r, uses: r.uses + other.uses, meal: { ...r.meal!, ways } },
+    on: twin ? twin.meal.id : its[0]!.meal.id,
+  };
+}
+
+export function useJoin(
+  server: VerbServer,
+  say: (text: string, undo?: () => void) => void,
+) {
+  const router = useRouter();
+  // the box whose join is open; the meal picked, drawn in it and not joined yet
+  const [open, setOpen] = useState<string | null>(null);
+  const [picked, setPicked] = useState<Picked | null>(null);
+  // the pair already sent: a second tap before the page is back would lose the first one's «Annulla»
+  const sent = useRef<string | null>(null);
+  const join = server.meal?.join;
+  const shut = () => {
+    setOpen(null);
+    setPicked(null);
+  };
+  const doIt = async (dish: Open, other: Picked) => {
+    const pair = other.id + ">" + dish.id;
+    if (sent.current === pair) return;
+    sent.current = pair;
+    const r = await join!(other.id, dish.id).catch(() => {
+      sent.current = null;
+      throw new Error("join");
+    });
+    if (!r.ok) {
+      sent.current = null;
+      return say(refusal(r.refused));
+    }
+    const { undo } = r;
+    // drawn till the page brings it as it is: nothing jumps back in between
+    say(
+      r.did === "same"
+        ? w.join.one(dish.title)
+        : w.join.two(dish.title, dish.ways + other.ways),
+      undo
+        ? () => {
+            shut();
+            sent.current = null;
+            void server.revert(undo).then(() => router.refresh());
+          }
+        : undefined,
+    );
+    router.refresh();
+  };
+  const offered = (others: readonly Dish[]) =>
+    others.filter((d) => !d.archived).map((d) => ({ ...d, type: "recipe" }));
+  return {
+    /** The meal drawn in the open box, not joined yet. */
+    pickedIn: (id: string) => (open === id ? picked : null),
+    /** The join icon; one picked, the tick and the cross alone. */
+    actions(dish: Open, others: readonly Dish[]): PlanAction[] {
+      if (!join || offered(others).length === 0) return [];
+      // joined, it is no meal of its own any more: the box is itself again
+      const there = !!picked && others.some((o) => o.id === picked.id);
+      const on = open === dish.id && (!picked || there);
+      if (on && picked)
+        return [
+          {
+            key: "join",
+            label: w.join.do,
+            icon: "done",
+            pressed: true,
+            onClick: () => void doIt(dish, picked),
+          },
+          { key: "leave", label: w.join.leave, icon: "close", onClick: shut },
+        ];
+      return [
+        {
+          key: "join",
+          label: w.join.key,
+          icon: "merge",
+          pressed: on,
+          onClick: () => {
+            setPicked(null);
+            setOpen(on ? null : dish.id);
+          },
+          ...(on
+            ? {
+                opened: (
+                  <PickInPlace
+                    candidates={offered(others)}
+                    add={w.join.key}
+                    search={w.join.find}
+                    onPick={setPicked}
+                    onClose={shut}
+                  />
+                ),
+              }
+            : {}),
+        },
+      ];
+    },
+  };
+}

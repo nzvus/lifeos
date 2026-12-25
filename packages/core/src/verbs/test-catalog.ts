@@ -18,7 +18,7 @@ import { ownerTables, seeded, undoLoop } from "./property";
 // PAT-24, PAT-21 on the food catalog (task 6a of change 2026-12-15-write-door): a food, a
 // brand, a pack, a meal and its lines, «Unisci» and «È una marca di». Every verb on 60 seeded
 // inputs over a person's catalog earlier runs left (foods with brands and packs, a sizeless pack
-// with a barcode, a price, a day's line naming a brand and a pack, meals as parent and child, a
+// with a barcode, a price, a day's line naming a brand and a pack, a meal held by another, a
 // saved estimate, a ciclo's step), ids of the other person's and of nothing among them: do then
 // `revert` = every `V2_TABLES` table as before; refused or thrown = nothing written; the command
 // parsed again from its JSON is the same input; the other person untouched.
@@ -192,7 +192,7 @@ export function catalogSlice(n: number) {
         source: "typed",
         itemId: rice,
       });
-      // meals: a parent, its child (parent × 1 plus rice), a saved estimate
+      // meals: one, another holding it (× 1 plus rice), a saved estimate
       const parts = (itemId: string, ps: [string, string, Record<string, unknown>][]) =>
         db.insert(s.catalogParts).values(
           ps.map(([partItemId, quantity, defaults], position) => ({

@@ -255,3 +255,32 @@ describe("a macro's kinds grid (W-53)", () => {
     expect(html).toMatch(/k-kname[^>]*>senza stima/);
   });
 });
+
+describe("a meal whose numbers are asked for (W-56)", () => {
+  const asked = (kcal: number | undefined, protein?: number) =>
+    renderToStaticMarkup(
+      <MealBox
+        entry={entry}
+        asks
+        save={async () => null}
+        data={{
+          ...(kcal === undefined ? {} : { kcal: { v: kcal } }),
+          macros: (["protein", "carbs"] as const).map((key) => ({
+            key,
+            v: key === "protein" ? (protein ?? 0) : 0,
+            ...(key === "protein" && protein !== undefined ? {} : { unknown: true }),
+          })),
+        }}
+        slots={[]}
+        startOpen
+      />,
+    );
+  it("0 kcal is a number like any other: its cell stays, to be typed again", () => {
+    expect(asked(0)).toContain("k-mcell kcal");
+    expect(asked(0)).not.toContain("+ kcal");
+    expect(asked(undefined)).toContain("+ kcal");
+  });
+  it("the bar holds only what is known: 31 g of protein of 620 kcal are a fifth", () => {
+    expect(asked(620, 31)).toContain("width:20.00%");
+  });
+});

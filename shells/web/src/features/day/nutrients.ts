@@ -46,6 +46,7 @@ import { lineEstimates, macroKinds } from "@lifeos/core/food/kinds";
 import { dayMicros } from "@lifeos/core/food/micros";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { compoundItems } from "./compound-items";
+import { floors, isMealEstimate } from "./floors";
 import { mealCompounds } from "@lifeos/core/food/compounds";
 import { isEaten } from "@lifeos/core/kinds";
 import { foodScore } from "./score";
@@ -169,7 +170,10 @@ export function presentDay(
       ...(estimates.size > 0
         ? {
             micros: withOthers(
-              microsOf(eatenMicros, microTargets, undefined, false, plannedMicros),
+              floors(
+                microsOf(eatenMicros, microTargets, undefined, false, plannedMicros),
+                meals,
+              ),
               meals,
               estimates,
             ),
@@ -442,8 +446,15 @@ function mealMicros(
   estimates: ReadonlyMap<string, Record<string, string>>,
   targets: readonly MicroTarget[] | null,
 ): NutrientsData["micros"] | undefined {
-  if (estimates.size === 0) return undefined;
-  const m = microsOf(dayMicros([food(meal, estimates)]), targets);
+  // a stima's are typed here: every one, «—» while unknown, as a food's own box (W-56, W-171)
+  const mealEstimate = isMealEstimate(meal);
+  if (estimates.size === 0 && !mealEstimate) return undefined;
+  const m = microsOf(
+    dayMicros([food(meal, estimates)]),
+    targets,
+    undefined,
+    mealEstimate,
+  );
   if (m.groups.length === 0) return undefined;
   const lacks = (k: string | undefined) =>
     !!k && meal.lines.some((l) => lineEstimates(l, estimates)?.[k] === undefined);
@@ -452,14 +463,18 @@ function mealMicros(
     summary: m.summary,
     groups: m.groups.map((g) => ({
       name: g.name,
-      items: g.items.map(({ key, name, v, t, unit }) => ({
+      items: g.items.map(({ key, name, v, t, unit, unknown }) => ({
         ...(key ? { key } : {}),
         name,
         v,
         t,
         unit,
         // a line whose food does not carry it (an estimate carries none): a floor (Q-283 (a))
-        ...(lacks(key ?? MICRO_KEY.get(name)) ? { atLeast: true } : {}),
+        ...(unknown
+          ? { unknown }
+          : !mealEstimate && lacks(key ?? MICRO_KEY.get(name))
+            ? { atLeast: true }
+            : {}),
       })),
     })),
   };
@@ -488,7 +503,8 @@ export function mealL0(
   if (!hasField(meal.kind, "role")) return null;
   const sums = lineTotals(meal.lines, storedServings(meal));
   const v = (f: string) => Number(sums[f] ?? 0);
-  if (MACROS.every(([, f]) => v(f) === 0)) return null;
+  // one whose ingredients are not known shows what is missing, not nothing (recipe-rough, S2)
+  if (!isMealEstimate(meal) && MACROS.every(([, f]) => v(f) === 0)) return null;
   // a measure no line carries is unknown, never 0: drawn «—», unjudged (FOOD-41, Q-280 (a))
   const unknown = (f: string) =>
     sums[f] === undefined
@@ -506,7 +522,11 @@ export function mealL0(
     storedServings(meal),
   );
   const foods = mealFoods(meal, estimates, targets, microTargets);
-  const known = estimates.size > 0;
+  const mealEstimate = isMealEstimate(meal);
+  const known = estimates.size > 0 || mealEstimate;
+  // a stima's sugars are the label's until its free ones are typed
+  const free =
+    known && !(mealEstimate && meal.lines[0]!.values["carbs_free"] === undefined);
   const micros = mealMicros(meal, estimates, microTargets);
   // Its limits, against the day's targets (his 20 Nov «dovrebbero portarli»); its macros judged
   // against the day's ranges scaled to its energy (§146, `share`).
@@ -516,8 +536,11 @@ export function mealL0(
     const others = part ? part.got[f] - v(f) : 0;
     return others > 0.5 ? { others } : {};
   };
-  const limits = mealLimits(v, known ? (kinds.carbs["free"] ?? 0) : null, targets).map(
-    (l) => ({ ...l, ...unknown(LIMIT_FIELD[l.key]) }),
+  const limits = mealLimits(v, free ? (kinds.carbs["free"] ?? 0) : null, targets).map(
+    (l) => ({
+      ...l,
+      ...unknown(mealEstimate && l.name ? "carbs_free" : LIMIT_FIELD[l.key]),
+    }),
   );
   const NOTE = {
     protein: () => leucineNote(kinds.protein),
@@ -529,7 +552,9 @@ export function mealL0(
     foods,
     // no verdict on a meal's kcal: its ruolo's would sit beside the meal's own number and
     // read as the meal's (28 Nov, «yc»); it waits for the band on top (W-17). The macros keep it.
-    kcal: { v: v("kcal"), t: targets?.kcal ?? null },
+    ...(mealEstimate && sums["kcal"] === undefined
+      ? {}
+      : { kcal: { v: v("kcal"), t: targets?.kcal ?? null } }),
     macros: MACROS.map(([key, f]) => ({
       key,
       v: v(f),

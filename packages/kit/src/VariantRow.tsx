@@ -447,7 +447,8 @@ export function VariantRow({
                 of={kind === "meals" ? { kind: "meal", fam: "food" } : { ui: kind }}
                 decorative
               />
-              {items.length === 0 && <span>{words.add}</span>}
+              {/* a dish's: its two icons alone say it */}
+              {items.length === 0 && kind !== "meals" && <span>{words.add}</span>}
             </button>
           ))}
         {items.map((v) => (

@@ -10,7 +10,7 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { brandTint, energyL1, energyStrip, F, type MealBox } from "@lifeos/kit";
 import { mealPlan } from "@/features/box/meal";
 import { food } from "@/i18n/food";
-import { wayTitle } from "@lifeos/core/food/ways";
+import { wayLabels, wayTitle } from "@lifeos/core/food/ways";
 import { mealPrice } from "./MealIngredients";
 import type { LibraryRow, MealWay } from "./library";
 
@@ -25,6 +25,7 @@ export type WayRow = Pick<
   | "variantsLabel"
   | "variantWords"
   | "onAddVariant"
+  | "openParts"
   | "price"
 > & { onOpenChange?: (open: boolean) => void };
 
@@ -81,8 +82,11 @@ export function MealWays({
   r,
   first,
   verbs,
+  joining,
   children,
 }: {
+  /** The ricetta coming in, drawn and not joined yet (R1): on, its foods shown; nothing is edited. */
+  joining?: string;
   r: LibraryRow;
   verbs?: WayVerbs;
   /** The one he came for, on at first. */
@@ -107,10 +111,42 @@ export function MealWays({
     setKey(made);
   }
   const [open, setOpen] = useState(false);
+  // the one coming in, on while it is drawn; left, the one that was
+  const [came, setCame] = useState(joining);
+  if (joining !== came) {
+    setCame(joining);
+    // left, or joined: the one looked at stays on, else the most used
+    const to = joining ?? (has(key) ? key : ways[0]?.meal.id);
+    setPicked(to);
+    setKey(to);
+  }
   const on = open ? ways.find((w) => w.meal.id === key) : undefined;
   const logged = on ?? ways[0];
   const dish = r.meal!.id;
   const order = ways.map((w) => w.meal.id).sort();
+  // the title says the dish: each chip only what is its own
+  const labels = wayLabels(
+    r.name,
+    ways.map((w) => ({
+      id: w.meal.id,
+      name: w.name,
+      foods: [
+        ...(w.meal.ingredients?.held.flatMap((h) => h.foods) ?? []),
+        ...(w.meal.ingredients?.own ?? []),
+      ].map((f) => ({
+        id: f.key.split(":")[0]!,
+        name: f.name,
+        quantity: f.quantity,
+        unit: f.unit,
+      })),
+    })),
+  );
+  const make = async (name: string) => {
+    const a = await verbs!.add(dish, name, ways[0]?.meal.id ?? dish);
+    if ("refused" in a) return a.refused;
+    setMade(a.made);
+    return null;
+  };
   return children(
     on ? asWay(r, on) : r,
     {
@@ -118,11 +154,16 @@ export function MealWays({
         ? {
             variants: ways.map((w) => ({
               key: w.meal.id,
-              label: w.name,
+              label: labels.get(w.meal.id) ?? w.name,
+              ...(w.planned ? { planned: true as const } : {}),
               tint: brandTint(order.indexOf(w.meal.id)),
               slots: mealPlan("recipe", { details: w.meal.details }).slots,
               ...wayFace(w),
-              ...(verbs
+              // while it is drawn, how often each was eaten: nothing of it is lost
+              ...(joining && w.uses !== undefined
+                ? { values: [F.num(w.uses, "volte")], more: wayFace(w).values ?? [] }
+                : {}),
+              ...(verbs && !joining
                 ? {
                     onRename: (name: string) =>
                       verbs.rename(w.meal.id, name, w.meal.id === dish),
@@ -136,17 +177,13 @@ export function MealWays({
             ...(picked ? { picked } : {}),
           }
         : {}),
-      ...(verbs
+      ...(verbs && !joining
         ? {
-            onAddVariant: async (name: string) => {
-              const a = await verbs.add(dish, name, ways[0]?.meal.id ?? dish);
-              if ("refused" in a) return a.refused;
-              setMade(a.made);
-              return null;
-            },
+            onAddVariant: make,
             variantWords: words,
           }
         : {}),
+      ...(joining ? { openParts: true } : {}),
       onPicked: setKey,
       variantsLabel: words.row(r.name),
       onOpenChange: setOpen,

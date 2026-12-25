@@ -13,6 +13,33 @@ import { InfoTile } from "./InfoTile";
 import { useMergeSteps, type MergeSteps } from "./merge-steps";
 import { WORDS } from "./words";
 
+/** One of `candidates` picked in place, under the box's actions row: the add tile, nothing after it. */
+export function PickInPlace<T extends AddResult>({
+  candidates,
+  add,
+  search,
+  onPick,
+  onClose,
+}: {
+  candidates: readonly T[];
+  /** What a pick does: the verb's word. */
+  add: string;
+  search: string;
+  onPick: (picked: T) => void;
+  onClose: () => void;
+}) {
+  return (
+    <div className="k-mergein">
+      <AddTile
+        results={candidates}
+        onPick={onPick}
+        onClose={onClose}
+        words={{ add, search, name: search, close: WORDS.close, none: WORDS.noMatch }}
+      />
+    </div>
+  );
+}
+
 export function MergeInPlace<T extends AddResult>({
   candidates,
   search,
@@ -34,20 +61,13 @@ export function MergeInPlace<T extends AddResult>({
   });
   if (!other)
     return (
-      <div className="k-mergein">
-        <AddTile
-          results={candidates}
-          onPick={(o) => void pick(o)}
-          onClose={onClose}
-          words={{
-            add: WORDS.verbs.merge,
-            search,
-            name: search,
-            close: WORDS.close,
-            none: WORDS.noMatch,
-          }}
-        />
-      </div>
+      <PickInPlace
+        candidates={candidates}
+        add={WORDS.verbs.merge}
+        search={search}
+        onPick={(o) => void pick(o)}
+        onClose={onClose}
+      />
     );
   return (
     <div

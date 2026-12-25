@@ -230,6 +230,17 @@ A screen is only a composition of these pieces (PRD-18).
   way's has no bin: it goes with the pasto. The Elenco lists pasti, found by a ricetta's name too; the add
   has one row a pasto, a tap on it logging the most used, and another ricetta its own row («Pasto ·
   ricetta») only when searched. Web: `features/library/ways.tsx` `MealWays`; kit `MealBox` `variants`.
+  **Two more doors to a ricetta** (R1, the user's 25 Dec; W-159). In a pasto's box the join icon opens the
+  search over the other pasti in place; a tap draws the dish as it will be, its two ricette as chips, the one
+  that comes in dashed, then a tick or a cross under them: nothing is written before the tick, one «Annulla»
+  puts all back. «Nell'Elenco» on a voce asks nothing: its foods decide (MOD-21), the toast says which
+  ricetta. A ricetta with no name of its own is called by the food the others do not have, never by a number.
+  Web: `features/library/way-of.tsx`; kit `PickInPlace`.
+  **A number not known yet keeps its drawing** (the user's 25 Dec, W-56): unknown, planned or known change only
+  the line and the fill of one drawing, never its shape, size or place. Asked for, the kcal bar, the
+  macros' rings and the price are the same pieces, their line dashed, their fill gone, «+» and the unit for
+  the number; a tap types it there (PAT-13). Kit: `asks`, `.k-missing`; `e2e/kit.spec.ts` compares the
+  boxes of the two states.
 
 - **PAT-104** **An entry's name is the door to its object** (his «yc», §156, §158):
   open, the line naming the catalog object an entry came from («Gnocchi alla sorrentina») links to

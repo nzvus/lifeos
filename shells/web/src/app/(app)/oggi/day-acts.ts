@@ -18,6 +18,7 @@ import {
   setEntryChoice,
   setEntryNote,
   setEntryNum,
+  setEstimateName,
   setEstimateNum,
   setEntryLineQuantity,
   addEntryLine,
@@ -321,7 +322,7 @@ export async function saveToLibrary(
   const made = crypto.randomUUID();
   const r = await saved(
     at,
-    () => toLibrary(at.db, at.owner, id, made),
+    () => toLibrary(at.db, at.owner, id, made, "auto"),
     () => false,
   );
   return r && { ...r.value, undo: r.undo };
@@ -466,6 +467,15 @@ export async function saveEntryChoice(
     !(value === null || typeof value === "string" || typeof value === "boolean")
   )
     return null;
+  // a stima's name (`stima:name`) is its one line's and the voce's (W-56)
+  if (field === "stima:name")
+    return typeof value !== "string"
+      ? null
+      : saved(
+          at,
+          () => setEstimateName(at.db, at.owner, id, value),
+          (v) => v === undefined,
+        );
   return saved(
     at,
     () => setEntryChoice(at.db, at.owner, id, field, value),

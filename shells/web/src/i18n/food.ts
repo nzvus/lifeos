@@ -48,12 +48,19 @@ export const food = {
   /** «Nell'Elenco» on a food voce (W-56, Q-263 (a)): its key, and its toast by what it did. */
   library: {
     key: "Nell’Elenco",
+    /** A saved meal changed on the day: which ricetta takes its lines (Q-568 (a)). */
+    which: { label: "Quale ricetta", this: "Questa ricetta", new: "Nuova ricetta" },
     made: (n: string) => "«" + n + "» salvato nell’Elenco",
     updated: (n: string) => "«" + n + "» aggiornato nell’Elenco",
     same: (n: string) => "«" + n + "» è già così nell’Elenco",
     taken: (n: string) => "Hai già un pasto «" + n + "» nell’Elenco",
-    kin: (n: string) => "«" + n + "» contiene un altro pasto: cambialo nell’Elenco",
     empty: "Nessun ingrediente da salvare nell’Elenco",
+    /** Which ricetta of the dish took the day's foods (2026-12-24-recipe-rough). */
+    way: {
+      made: (dish: string, way: string) => dish + " · nuova ricetta: " + way,
+      updated: (dish: string, way: string) => dish + " · ricetta aggiornata: " + way,
+      same: (dish: string, way: string) => dish + " · è già la ricetta: " + way,
+    },
   },
   brands: {
     title: "Marche",
@@ -199,6 +206,15 @@ export const food = {
       add: "Nuova ricetta",
       name: "Nome della nuova ricetta",
       rename: "Nome della ricetta",
+      /** Two saved meals as one dish (2026-12-24-recipe-rough): for a reader, and the toast. */
+      join: {
+        key: "Unisci a un altro pasto",
+        find: "Cerca un pasto",
+        do: "Unisci",
+        leave: "Lascia com’era",
+        one: (dish: string) => dish + " · uniti in uno",
+        two: (dish: string, n: number) => dish + " · ora ha " + n + " ricette",
+      },
     },
     ingredients: {
       add: "Aggiungi un ingrediente",
