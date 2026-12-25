@@ -43,7 +43,9 @@ way; W-56, a rough meal can be kept and has a price; «i testi non mi piacciono�
 - An ingredient put in a rough meal drops the typed numbers and price: the foods' own take their place («Annulla» is there).
 
 ## Not settled here
-- «Stima 60 %» still stands as a tile on the day's box (main's own, every entry has it): the word he refused.
+- «Stima 60 %» was a tile of the day's box, main's own on every entry less than sure: how sure the entry is, and the
+  word he refused. Out of S2's drawing here, for a rough meal only (`EntryRow.tsx`); the real build must take it out of
+  the day's box or say it another way.
 - The price tile of the day's card is cut at 360 («7 senza pre…») and stands alone in a row: main's too.
 - Values typed on the day say «salvato» with no «Annulla»; the same in main.
 

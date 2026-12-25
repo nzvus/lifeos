@@ -526,7 +526,12 @@ export function EntryRow({
             {...mealPlan("meal", {
               details: entry.details ?? null,
               stepper: true,
-              facts: facts.filter((f) => f.slot in (about ?? {})),
+              // a meal typed by hand says by its dashed tiles what is not known: no «Stima 60 %»
+              // beside them (recipe-rough, S2; rule 03)
+              facts: facts.filter(
+                (f) =>
+                  f.slot in (about ?? {}) && !(mealEstimate && f.slot === "estimate"),
+              ),
               ...(about?.note
                 ? { bands: [{ slot: "note", key: "note", note: { text: about.note } }] }
                 : {}),
