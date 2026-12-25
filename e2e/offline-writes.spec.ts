@@ -31,11 +31,15 @@ const [RICE, , , OIL] = [0, 1, 2, 3].map((n) => idOf(LUNCH + n));
 
 type Row = Record<string, unknown>;
 /** His rows as the server holds them, asked as a device's first load asks. */
-async function onServer(): Promise<Record<string, Row[]>> {
+async function loaded(): Promise<{
+  owner: { id: string };
+  tables: Record<string, Row[]>;
+}> {
   const r = await context.request.get(URL0 + "/api/sync/load");
   expect(r.status()).toBe(200);
-  return (JSON.parse(gunzipSync(await r.body()).toString()) as { tables: never }).tables;
+  return JSON.parse(gunzipSync(await r.body()).toString()) as never;
 }
+const onServer = async () => (await loaded()).tables;
 const ids = (rows: Row[]) => rows.map((r) => String(r["id"])).sort();
 
 const rowOf = (page: Page, id: string) => page.locator(`.k-swipe[data-part="${id}"]`);
@@ -263,10 +267,13 @@ test("a drink undone on another device and its ml changed here: said once, kept 
   await head.click();
 
   // the «Annulla» of its add on another device: its rows gone, in the list of changes
-  const now = await onServer();
+  const { owner, tables } = await loaded();
   const rows = (table: string, key: string) => ({
     table,
-    before: now[table]!.filter((r) => r[key] === drink),
+    before: tables[table]!.filter((r) => r[key] === drink).map((r) => ({
+      ...r,
+      userId: owner.id,
+    })),
     after: [],
   });
   const undone = await context.request.post(URL0 + "/api/sync", {
@@ -288,6 +295,7 @@ test("a drink undone on another device and its ml changed here: said once, kept 
   await context.unroute("**/api/sync");
   await page.getByRole("button", { name: "Aggiungi 250 ml di acqua" }).click();
   await said(page, "Una modifica fatta qui non è stata accettata: resta da parte.");
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   await expect.poll(async () => (await drinks()).length).toBe(had.length + 1);
   expect(await drinks()).not.toContain(drink);
   expect(await kept(page)).toBe(true);
