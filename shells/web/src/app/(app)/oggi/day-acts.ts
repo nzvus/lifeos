@@ -43,6 +43,8 @@ import {
 import { onUsualBrand } from "@lifeos/core/food/usual-brand";
 import { toLibrary, type Shelved } from "@lifeos/core/food/to-library";
 import { lineTotals } from "@lifeos/core/food/totals";
+import { entryKindDoubts } from "@lifeos/core/food/typed-doubt";
+import { savedDoubt } from "@/features/food/doubt-words";
 import { everyWay } from "@lifeos/core/food/ways";
 import { putBackAside } from "@lifeos/core/entries/aside";
 import { newLineQty, weighed, type FoodChoice } from "@lifeos/core/food/choices";
@@ -66,7 +68,11 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const STATUSES: readonly Status[] = ["planned", "done", "skipped"];
 
 /** A write saved: its «Annulla» token (null: it wrote nothing). */
-export type Saved = { undo: string | null };
+export type Saved = {
+  undo: string | null;
+  /** What the toast adds: numbers typed that cannot be (FD-08). */
+  doubt?: string;
+};
 
 /** Where an act runs: the database, whose rows, when, and how its undo is kept. */
 export type Place = {
@@ -460,7 +466,12 @@ export async function saveEntryNum(
       (v) => v === undefined,
     );
     // its first number has no «Annulla» here, as before the door (Q-387 (a))
-    return r && { undo: r.value === null ? null : r.undo };
+    return (
+      r && {
+        undo: r.value === null ? null : r.undo,
+        ...savedDoubt(await entryKindDoubts(at.db, at.owner, id, field.slice(6))),
+      }
+    );
   }
   return saved(
     at,

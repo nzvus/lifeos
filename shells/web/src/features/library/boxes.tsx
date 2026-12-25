@@ -6,8 +6,8 @@
  */
 import type { Doubt } from "@lifeos/core/food/plausible";
 import { boxNutrients } from "@/features/food/composer";
+import { doubtWords } from "@/features/food/doubt-words";
 import { packOwnValue } from "@lifeos/core/food/pack-label";
-import { OFF_EXTRAS, type OffExtra } from "@lifeos/core/food/off";
 import {
   F,
   ICONS,
@@ -42,6 +42,8 @@ import { food as foodWords } from "@/i18n/food";
 import { packSize } from "./pack-size";
 import { pickProduct, type FoodView, type LibraryRow, type Product } from "./library";
 import { useCallback, useEffect, useState } from "react";
+
+export { doubtWords };
 
 type Shown = { data: NutrientsData; nova?: number; partial?: true };
 type Used = NonNullable<FoodView["food"]["usedIn"]>;
@@ -278,23 +280,6 @@ const marked = (fs: Fact[], ds: readonly Doubt[] | undefined): Fact[] => {
   );
   return odd.size ? fs.map((f) => (odd.has(f.key) ? { ...f, doubt: true } : f)) : fs;
 };
-
-/** Each doubt in his words, after «Da controllare» (FD-08, his §227 (2)). */
-export function doubtWords(d: Doubt): string {
-  const w = W.doubt;
-  switch (d.why) {
-    case "sugars":
-      return w.sugars;
-    case "saturated":
-      return w.saturated;
-    case "over100":
-      return w.over100(F.num(d.total, "g"));
-    case "kcal":
-      return w.kcal(F.num(d.expected, "kcal"));
-    case "micro":
-      return w.micro(OFF_EXTRAS[d.micro as OffExtra]?.[3] ?? d.micro, d.times);
-  }
-}
 
 /** A food with no barcode band asks nothing (the hook is always there, the band not). */
 const noLookup = (): Promise<BarcodeAnswer> => Promise.resolve({ status: "missing" });
