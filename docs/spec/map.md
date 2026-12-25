@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **33** · screen components outside the kit: **122** · kit pieces: **135**
+- routes: **33** · screen components outside the kit: **122** · kit pieces: **136**
 - components that take input (a form, a field): **21**
 - components where a quantity, a time or a date is typed: **11**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **8**
@@ -208,6 +208,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `MergeInPlace` | 1 | features/objects/use-object-verbs.tsx |
 | `MicroSky` | 1 | app/(app)/kit/page.tsx |
 | `NavBar` | 1 | features/shell/AppNav.tsx |
+| `PageSaid` | 1 | features/shell/AppFrame.tsx |
 | `PrepTiles` | 1 | app/(app)/kit/preps-sample.tsx |
 | `Progress` | 1 | app/(app)/kit/progress-sample.tsx |
 | `RingBar` | 1 | app/(app)/kit/day-card-sample.tsx |
