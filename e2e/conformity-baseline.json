@@ -204,8 +204,6 @@
     "text: span.k-meta «Attività · voto · livello #» in «Il motore · tre classi» ×2",
     "text: span.k-meta «Attività, sì / no · giorno» in «Il motore · tre classi»",
     "text: span.k-meta «Attività, sì / no · settimana» in «Il motore · tre classi»",
-    "text: span.k-meta «Manca: il peso di ieri, la cena» in «Perché? e non so (PAT-#, PAT-#)»",
-    "text: span.k-meta «Manca: la notte di ieri» in «Il motore · tre classi»",
     "text: span.k-meta «Nel Piano quando il passo del ci» in «Ogni quanto»",
     "text: span.k-meta «Obiettivo, sì / no · settimana» in «Il motore · tre classi»",
     "text: span.k-meta «Stato · copertura bassa» in «Il motore · tre classi»",
@@ -310,9 +308,7 @@
     "text: span.number-hero «#.# kcal» in «Tipografia»",
     "text: span.section «Il giorno · #» in «Tipografia»",
     "text: span.t «Nessuna scheda ancora» in «Vuoto e avviso (PAT-#, PAT-#)»",
-    "text: span.title «Oggi · #» in «Tipografia»",
-    "text: span.w «non so» in «Il motore · tre classi»",
-    "text: span.w «non so» in «Perché? e non so (PAT-#, PAT-#)»"
+    "text: span.title «Oggi · #» in «Tipografia»"
   ],
   "320 /oggi": [
     "text: span.k-cap.k-monthname «‹mese› #»",
@@ -729,10 +725,8 @@
     "text: span.k-body «Un figlio ha questa tra le sue r» in «Figli»",
     "text: span.k-label «Guida»",
     "text: span.k-label «Recupero»",
-    "text: span.k-meta «Manca: # sessioni con lo stesso » in «Andamento»",
     "text: span.k-num.d3 «#:#»",
-    "text: span.t «Nessun figlio» in «Figli»",
-    "text: span.w «non so» in «Andamento»"
+    "text: span.t «Nessun figlio» in «Figli»"
   ],
   "320 full /mente": [
     "text: span.k-cap.k-monthname «‹mese› #»",
@@ -1273,8 +1267,6 @@
     "text: span.k-meta «Attività · voto · livello #» in «Il motore · tre classi» ×2",
     "text: span.k-meta «Attività, sì / no · giorno» in «Il motore · tre classi»",
     "text: span.k-meta «Attività, sì / no · settimana» in «Il motore · tre classi»",
-    "text: span.k-meta «Manca: il peso di ieri, la cena» in «Perché? e non so (PAT-#, PAT-#)»",
-    "text: span.k-meta «Manca: la notte di ieri» in «Il motore · tre classi»",
     "text: span.k-meta «Nel Piano quando il passo del ci» in «Ogni quanto»",
     "text: span.k-meta «Obiettivo, sì / no · settimana» in «Il motore · tre classi»",
     "text: span.k-meta «Stato · copertura bassa» in «Il motore · tre classi»",
@@ -1379,9 +1371,7 @@
     "text: span.number-hero «#.# kcal» in «Tipografia»",
     "text: span.section «Il giorno · #» in «Tipografia»",
     "text: span.t «Nessuna scheda ancora» in «Vuoto e avviso (PAT-#, PAT-#)»",
-    "text: span.title «Oggi · #» in «Tipografia»",
-    "text: span.w «non so» in «Il motore · tre classi»",
-    "text: span.w «non so» in «Perché? e non so (PAT-#, PAT-#)»"
+    "text: span.title «Oggi · #» in «Tipografia»"
   ],
   "360 /oggi": [
     "text: span.k-cap.k-monthname «‹mese› #»",
@@ -1801,10 +1791,8 @@
     "text: span.k-body «Un figlio ha questa tra le sue r» in «Figli»",
     "text: span.k-label «Guida»",
     "text: span.k-label «Recupero»",
-    "text: span.k-meta «Manca: # sessioni con lo stesso » in «Andamento»",
     "text: span.k-num.d3 «#:#»",
-    "text: span.t «Nessun figlio» in «Figli»",
-    "text: span.w «non so» in «Andamento»"
+    "text: span.t «Nessun figlio» in «Figli»"
   ],
   "360 full /mente": [
     "text: span.k-cap.k-monthname «‹mese› #»",
@@ -2338,8 +2326,6 @@
     "text: span.k-meta «Attività · voto · livello #» in «Il motore · tre classi» ×2",
     "text: span.k-meta «Attività, sì / no · giorno» in «Il motore · tre classi»",
     "text: span.k-meta «Attività, sì / no · settimana» in «Il motore · tre classi»",
-    "text: span.k-meta «Manca: il peso di ieri, la cena» in «Perché? e non so (PAT-#, PAT-#)»",
-    "text: span.k-meta «Manca: la notte di ieri» in «Il motore · tre classi»",
     "text: span.k-meta «Nel Piano quando il passo del ci» in «Ogni quanto»",
     "text: span.k-meta «Obiettivo, sì / no · settimana» in «Il motore · tre classi»",
     "text: span.k-meta «Stato · copertura bassa» in «Il motore · tre classi»",
@@ -2444,9 +2430,7 @@
     "text: span.number-hero «#.# kcal» in «Tipografia»",
     "text: span.section «Il giorno · #» in «Tipografia»",
     "text: span.t «Nessuna scheda ancora» in «Vuoto e avviso (PAT-#, PAT-#)»",
-    "text: span.title «Oggi · #» in «Tipografia»",
-    "text: span.w «non so» in «Il motore · tre classi»",
-    "text: span.w «non so» in «Perché? e non so (PAT-#, PAT-#)»"
+    "text: span.title «Oggi · #» in «Tipografia»"
   ],
   "390 /oggi": [
     "text: span.k-cap.k-monthname «‹mese› #»",

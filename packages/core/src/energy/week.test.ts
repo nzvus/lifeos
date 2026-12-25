@@ -41,6 +41,31 @@ describe("the week's energy (E4 once a week)", () => {
     expect(w.priors.bmr).toBeGreaterThan(1700);
   });
 
+  // F6 of the study 2026-12-25-one-food
+  it("a rough food with no kcal: the day is «at least», never a day of so little (FD-06, W-56)", () => {
+    const at = days[52]!;
+    const rows = person(2500, () => 76);
+    const learnt = (atLeast: boolean) =>
+      weekEnergy(
+        {
+          ...rows,
+          meals: [
+            ...rows.meals.map((m) => (m.day === at ? { ...m, kcal: 500 } : m)),
+            { day: at, kcal: 0, estimated: true, ...(atLeast ? { atLeast } : {}) },
+          ],
+        },
+        { from, to, today: "2026-10-19", clock, goal: null },
+      )!.expenditureKcal;
+    const usual = weekEnergy(rows, {
+      from,
+      to,
+      today: "2026-10-19",
+      clock,
+      goal: null,
+    })!.expenditureKcal;
+    expect(Math.abs(learnt(true) - usual)).toBeLessThan(Math.abs(learnt(false) - usual));
+  });
+
   it("one day said roughly in the window: the use follows its range, not the little logged (BD-46)", () => {
     const at = days[52]!;
     // a feast of 6.000, 0,45 kg on the scale from the day after, 500 of it logged

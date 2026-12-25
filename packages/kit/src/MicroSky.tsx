@@ -16,9 +16,16 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChartHead } from "./ChartHead";
 import { AboutTile } from "./About";
+import { Glyph } from "./Glyph";
 import { useHold } from "./hold";
 import { measureEditor } from "./MeasureNumber";
-import { microSky, DAY_SCALE, type SkyBar, type SkyReading } from "./micro-sky";
+import {
+  microSky,
+  restingSky,
+  DAY_SCALE,
+  type SkyBar,
+  type SkyReading,
+} from "./micro-sky";
 import { numberEditor, useValueEdit } from "./value-edit";
 import { WORDS } from "./words";
 import type { NutrientsData } from "./nutrient-rows";
@@ -32,7 +39,13 @@ export function MicroSky({
   open: openFirst = false,
   foods,
   waiting = false,
+  asks = false,
+  whole = reading === "day",
 }: {
+  /** Asked for (a food typed whole, W-56): none known, the chart is one line, opened by a tap. */
+  asks?: boolean;
+  /** Not per 100 g (`AboutTile`). */
+  whole?: boolean;
   micros: NutrientsData["micros"];
   limits?: NutrientsData["limits"];
   reading: SkyReading;
@@ -45,7 +58,8 @@ export function MicroSky({
    * dashed top what its preps took off, its factor beside its amount (Q-334 A).
    */
   foods?: NutrientsData["foods"];
-  /** Still read: the tile at its own height, a shimmer where the bars go (PAT-71, W-251). */
+  /** Still read: every column that comes, at rest under the shimmer, so nothing moves when the
+   *  values land (PAT-71, W-251, PAT-103). */
   waiting?: boolean;
 }) {
   const [open, setOpen] = useState(openFirst);
@@ -140,18 +154,44 @@ export function MicroSky({
             <span>% del fabbisogno</span>
           </span>
         </ChartHead>
-        <div className="k-msky-scroll k-skel" aria-hidden="true">
+        <div
+          className={"k-msky-scroll k-skel" + (more ? " more" : "")}
+          ref={box}
+          aria-hidden="true"
+        >
           <div className="k-msky-bars">
-            <span className="k-msky-col">
-              <span className="k-msky-bar" />
-              <span className="k-msky-sym">{"\u00a0"}</span>
-            </span>
+            {restingSky(micros, limits, reading).map((b) => (
+              <span key={b.key} className={"k-msky-col" + (b.gap ? " gap" : "")}>
+                <span className="k-msky-bar" />
+                <span className="k-msky-sym">{b.sym}</span>
+              </span>
+            ))}
           </div>
         </div>
       </div>
     );
   if (bars.length === 0) return null;
   const day = reading === "day";
+  // the box stays short: the atom's line, as the price's «+ €» under it; one known, the chart
+  if (asks && save && !open && bars.every((b) => b.unknown))
+    return (
+      <button
+        type="button"
+        className="k-sfact k-missing"
+        aria-expanded={false}
+        aria-label="Apri l'etichetta dei micro"
+        onClick={() => {
+          setOpen(true);
+          // this key goes: the chart's own, which shuts it, takes the focus
+          requestAnimationFrame(() =>
+            box.current?.querySelector("button")?.focus({ preventScroll: true }),
+          );
+        }}
+      >
+        <Glyph of={{ nutrient: "micro" }} size="xs" />
+        <b>{WORDS.micros.ask}</b>
+      </button>
+    );
   return (
     <div className={"k-msky" + (day ? " day" : "")}>
       <ChartHead glyph={{ nutrient: "micro" }}>
@@ -189,7 +229,12 @@ export function MicroSky({
             <span
               key={b.key}
               data-k={b.key}
-              className={"k-msky-col" + (b.limit ? " limit" : "") + (b.gap ? " gap" : "")}
+              className={
+                "k-msky-col" +
+                (b.limit ? " limit" : "") +
+                (b.gap ? " gap" : "") +
+                (b.unknown ? " k-missing" : "")
+              }
               role="img"
               aria-label={b.aria}
             >
@@ -222,7 +267,7 @@ export function MicroSky({
                     style={{ "--h": b.plan, "--c": b.color } as CSSProperties}
                   />
                 )}
-                {/* not stored: no fill at all, so it never reads as a 0 (W-171) */}
+                {/* not stored: dashed, no fill at all, so it never reads as a 0 (W-171, PAT-103) */}
                 {!b.unknown && (
                   <i
                     className={"fill" + (b.limit ? " limit" : "")}
@@ -257,6 +302,7 @@ export function MicroSky({
                   <AboutTile
                     key={"about:" + b.key}
                     of={"nutrient:" + b.key}
+                    whole={whole}
                     tone={b.color}
                   />,
                 ]

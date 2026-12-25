@@ -171,7 +171,7 @@ async function deviceOf(owner: Owner, r: Seeded | null): Promise<Db> {
         [rows[i], rows[j]] = [rows[j]!, rows[i]!];
       }
     }
-  await takeLoad(db, { owner: load.owner, tables: load.tables as never });
+  await takeLoad(db, { owner: load.owner, tables: load.tables as never }, "phone");
   return db;
 }
 

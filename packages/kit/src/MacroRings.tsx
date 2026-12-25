@@ -230,9 +230,7 @@ export function MacroRings({
           >
             <Square
               className={
-                "k-ring-sq" +
-                (r.reached ? " ok" : "") +
-                (asks && r.unknown ? " k-missing" : "")
+                "k-ring-sq" + (r.reached ? " ok" : "") + (r.unknown ? " k-missing" : "")
               }
               asks={asks && !!r.unknown}
               field={r.key}

@@ -48,7 +48,8 @@ export type RoutineView = {
 };
 
 export type Answer =
-  | { ok: true; undo: string | null }
+  /** `doubt`: what «Salvato» adds, numbers typed that cannot be (FD-08). */
+  | { ok: true; undo: string | null; doubt?: string }
   /** `offer`: the verb that would do instead («archive» for a thing in use). */
   | { ok: false; refused: string; offer?: string; detail?: string };
 
@@ -339,7 +340,7 @@ export function useObjectVerbs(server: VerbServer) {
   const saved = async (answer: Promise<Answer>): Promise<string | null> => {
     const r = await heard(answer);
     if (!r.ok) return refusal(r.refused);
-    say(common.states.saved, undoOf(r.undo));
+    say(common.states.saved + (r.doubt ?? ""), undoOf(r.undo));
     router.refresh();
     return null;
   };

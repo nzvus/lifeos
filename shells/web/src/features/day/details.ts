@@ -13,10 +13,12 @@ import { costWords, entryCost } from "@lifeos/core/food/cost";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { hasLinePreps, linePreps } from "@lifeos/core/food/states";
 import { typedEstimate } from "@lifeos/core/food/meal";
+import { lineGrams } from "@lifeos/core/food/meal-estimate";
 import { CHOICES, FIELDS, keyWords, TAGS } from "./words";
 import { inLibrary, isEaten } from "@lifeos/core/kinds";
 import { HEADLINE, SHOWN_ELSEWHERE } from "@/features/box/plan";
 import { notAsked } from "./entry-form";
+import { asideNum, asideOf } from "@lifeos/core/entries/aside";
 import { numOf, storedServings } from "@lifeos/core/entries/stored";
 
 export type Details = {
@@ -55,7 +57,7 @@ export type Details = {
       amount: number;
       unit: string;
       servings: number;
-      /** An estimate's line (Q-281 (a)): its amount is not typed, it reads «stima». */
+      /** An estimate's line (Q-281 (a)): its amount is not typed, it reads its kcal. */
       mealEstimate?: boolean;
       /** Its food, brand and pack, for the «marca · confezione» drop-down (Q-238 (a)). */
       item: string | null;
@@ -67,6 +69,12 @@ export type Details = {
     /** Its cost in cents (× porzioni), when priced: its share of the meal's (W-40 zone 5). */
     cents?: number;
   }[];
+  /** A rough food's typed line, set aside for the foods in its place (W-56): its name and kcal. */
+  aside?: { name: string; shown: string };
+  /** A rough food's weight, all its porzioni (W-56); null: not known. */
+  grams?: number | null;
+  /** The name it has of its own, of no saved meal: typed in its box. */
+  named?: string;
   /** Provenance and the note, in words: a meal's «Contesto» door reads it. */
   foot: string;
   /**
@@ -251,18 +259,21 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     const guessed = i.values["estimated"] === true;
     for (const l of foods ? i.lines : []) {
       const kcal = lineTotals([l], servings)["kcal"];
-      // an estimate's line: its 100 g holds the typed totals, an amount nobody weighed (Q-281 (a))
+      // an estimate's line: its 100 g holds the typed totals, an amount nobody weighed: it says
+      // their kcal, never «stima» (the user's 24 Dec, over Q-281 (a))
       const estimate = guessed && l.itemId === null;
       const lineCost = entryCost([l], servings);
       lines.push({
         label: l.name || "Senza nome",
         value:
           (estimate
-            ? "stima"
-            : F.num(Number(l.quantity) * Number(servings ?? "1"), l.unit)) +
-          (kcal !== undefined && Number(kcal) > 0
-            ? " · " + F.n(Number(kcal), 0) + " kcal"
-            : "") +
+            ? kcal === undefined
+              ? "—"
+              : F.num(Math.round(Number(kcal)), "kcal")
+            : F.num(Number(l.quantity) * Number(servings ?? "1"), l.unit) +
+              (kcal !== undefined && Number(kcal) > 0
+                ? " · " + F.n(Number(kcal), 0) + " kcal"
+                : "")) +
           // Its cost (dossiers/costs.md §6), or that it has none when it has energy.
           (lineCost.missing.length > 0
             ? anyPrice
@@ -353,9 +364,27 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
       ? { context: i.tags.map((t) => TAGS[t] ?? t).join(" · ") }
       : {}),
   };
+  // a rough food's line, set aside for the foods in its place (W-56): nothing typed, no tile
+  const off = asideOf(i.values["aside"]);
+  const kcal = off && asideNum(off, "kcal");
+  const weighs = typed && lineGrams(i.lines[0]!, i.source);
+  const own = typeof i.values["label"] === "string" ? i.values["label"] : "";
   return {
     stats,
     lines,
+    ...(off && Object.keys(off.per100).length > 0
+      ? {
+          aside: {
+            name: off.name,
+            shown:
+              kcal === null
+                ? ""
+                : F.num(Math.round(kcal * (Number(storedServings(i)) || 1)), "kcal"),
+          },
+        }
+      : {}),
+    ...(weighs ? { grams: weighs * (Number(storedServings(i)) || 1) } : {}),
+    ...(isEaten(i.kind.key) && !i.item && own ? { named: own } : {}),
     foot,
     voce: entry,
     inPlace: !WITH_OWN_FORM.has(i.kind.key) && !isEaten(i.kind.key),

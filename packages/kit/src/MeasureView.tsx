@@ -2,7 +2,8 @@
  * MeasureView (MOD-56, PAT-52): draws a view the visualization engine gave — a page never
  * picks the drawing, it asks the engine with its frame and level and hands the view here. Each
  * piece is a kit piece: a bar with its parts (MeasureTree), a column a day (MeasureDays), the
- * judgement chip (Judge), yes / no as cells (Done), «non so» (Unknown). The kit knows no type: the
+ * judgement chip (Judge), yes / no as cells (Done), not known, its bar
+ * dashed (Unknown). The kit knows no type: the
  * spec is plain data (names, numbers, tokens).
  */
 import { Judge } from "./Band";
@@ -71,12 +72,8 @@ export function MeasureView({ view }: { view: MeasureViewSpec }) {
     case "none":
       return null;
     case "unknown":
-      return (
-        <div className="k-thead">
-          <span className="nm">{view.name}</span>
-          <Unknown missing={view.missing} />
-        </div>
-      );
+      // the engine does not say which drawing it left out: a measure's bar, the commonest
+      return <Unknown name={view.name} missing={view.missing} />;
     case "chip":
       return (
         <div className="k-thead">

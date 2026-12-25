@@ -13,7 +13,10 @@ class FakeWorker {
   onerror: ((e: unknown) => void) | null = null;
   sent: unknown[] = [];
   ended = false;
-  constructor() {
+  constructor(
+    _url?: unknown,
+    readonly opts?: WorkerOptions,
+  ) {
     FakeWorker.made.push(this);
   }
   postMessage(m: unknown) {
@@ -390,7 +393,8 @@ describe("a change set aside is said once (Q-683 (a))", () => {
     state: { at: "synced", mark: 1, outbox: 0, ...(aside && { aside }) },
   });
   it("when it happens, each one once; not again on another page", async () => {
-    const { asideToSay, startDevice } = await import("./start");
+    const { startDevice } = await import("./start");
+    const { asideToSay } = await import("./unsent");
     startDevice();
     const w = FakeWorker.made[0]!;
     expect(asideToSay()).toBe(0);
@@ -404,10 +408,12 @@ describe("a change set aside is said once (Q-683 (a))", () => {
     const next = await import("./start");
     next.startDevice();
     FakeWorker.made[1]!.say(synced(3));
-    expect(next.asideToSay()).toBe(0);
+    const again = await import("./unsent");
+    expect(again.asideToSay()).toBe(0);
   });
   it("with nobody looking, at the next look", async () => {
-    const { asideToSay, startDevice } = await import("./start");
+    const { startDevice } = await import("./start");
+    const { asideToSay } = await import("./unsent");
     startDevice();
     const page = { addEventListener: () => {}, visibilityState: "hidden" };
     vi.stubGlobal("document", page);
@@ -497,5 +503,243 @@ describe("the device's end on the page (DT-60)", () => {
     w.say({ off: "taken" });
     await expect(two).resolves.toEqual({ off: true });
     await expect(box).resolves.toEqual({ off: true });
+  });
+});
+
+describe("the switch turned off with changes to send (`leave.ts`, ADR-0070)", () => {
+  const MARK = "lifeos.locale.leaving";
+  const st = (state: object) => ({ state }) as FromWorker;
+  const synced = (outbox: number, aside?: number) =>
+    st({ at: "synced", mark: 1, outbox, ...(aside && { aside }) });
+  const syncing = (outbox: number) => st({ at: "syncing", outbox });
+  /** A signed-in page loaded; its worker, when one was begun. `made`: the store's folder is there. */
+  const load = async (search = "", made: boolean | string = true) => {
+    vi.resetModules();
+    FakeWorker.made = [];
+    vi.stubGlobal("location", { search });
+    vi.stubGlobal("document", {
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      visibilityState: "visible",
+    });
+    const getDirectoryHandle = async () => {
+      if (made !== true)
+        throw Object.assign(new Error(), { name: made || "NotFoundError" });
+    };
+    vi.stubGlobal("navigator", {
+      onLine: true,
+      storage: { getDirectory: async () => ({ getDirectoryHandle }) },
+    });
+    const start = await import("./start");
+    const leave = await import("./leave");
+    start.startDevice();
+    const end = leave.startLeaving();
+    await new Promise((r) => setTimeout(r));
+    const unsent = await import("./unsent");
+    return { ...start, ...leave, ...unsent, end, w: FakeWorker.made[0] };
+  };
+
+  it("a worker for the send alone, on each page load till it is done; the level is off to all", async () => {
+    const one = await load("?locale=no");
+    expect([FakeWorker.made.length, one.w?.opts?.name]).toEqual([1, "leave"]);
+    expect([one.localLevel(), one.deviceOn(), one.dayReady()]).toEqual([
+      null,
+      false,
+      false,
+    ]);
+    await expect(one.ask(read)).resolves.toEqual({ off: true });
+    await expect(one.askAct({} as never)).resolves.toEqual({ off: true });
+    expect(one.w!.sent).toEqual([]);
+    expect((await load()).w?.opts?.name).toBe("leave");
+    expect(store.has("lifeos.locale")).toBe(false);
+  });
+
+  it("the store's first «synced» ends nothing; the server's answer with none left does", async () => {
+    const { w, takeLeft } = await load("?locale=no");
+    w!.say(synced(2));
+    w!.say(synced(0));
+    w!.say(syncing(2));
+    w!.say(synced(1));
+    expect([store.has(MARK), w!.ended, takeLeft()]).toEqual([true, false, null]);
+    w!.say(syncing(1));
+    w!.say(synced(0));
+    expect([store.has(MARK), w!.ended]).toEqual([false, true]);
+    expect(takeLeft()).toEqual({ at: "done", n: 0, sent: true });
+    expect(takeLeft()).toBeNull();
+    expect((await load()).w).toBeUndefined();
+  });
+
+  it("nothing waited: the server's page is not asked again; some were set aside: said", async () => {
+    const none = await load("?locale=no");
+    for (const m of [synced(0), syncing(0), synced(0)]) none.w!.say(m);
+    expect(none.takeLeft()).toEqual({ at: "done", n: 0, sent: false });
+    const aside = await load("?locale=no");
+    for (const m of [synced(1), syncing(1), synced(0, 2)]) aside.w!.say(m);
+    expect(aside.takeLeft()).toEqual({ at: "kept", n: 2, sent: true });
+  });
+
+  it("whatever else ends it, the mark stays for the next page load", async () => {
+    const waiting = st({ at: "waiting", why: "offline", retryMs: 1, outbox: 2 });
+    const stopped = (why: string) => st({ at: "stopped", why, detail: "", outbox: 2 });
+    for (const [m, says] of [
+      [waiting, { at: "waits", n: 2, sent: false }],
+      [stopped("conflict"), { at: "kept", n: 2, sent: false }],
+      [stopped("invalid"), { at: "kept", n: 2, sent: false }],
+      [stopped("signed_out"), null],
+      [stopped("not_owner"), null],
+      [{ failed: "store held" }, { at: "waits", n: 2, sent: false }],
+      [{ off: "taken" }, null],
+    ] as [FromWorker, unknown][]) {
+      const { w, takeLeft } = await load("?locale=no");
+      for (const word of [synced(2), syncing(2), m]) w!.say(word);
+      expect(takeLeft(), JSON.stringify(m)).toEqual(says);
+      // tried again on this page: not said twice
+      w!.say(m);
+      expect(takeLeft()).toBeNull();
+      expect(store.has(MARK)).toBe(true);
+    }
+    const left = await load();
+    left.end();
+    expect([left.w!.ended, store.has(MARK)]).toEqual([true, true]);
+  });
+
+  it("no store was ever made: no worker, done; a store that cannot be looked at is tried", async () => {
+    const none = await load("?locale=no", false);
+    expect([none.w, store.has(MARK)]).toEqual([undefined, false]);
+    expect((await load("?locale=no", "SecurityError")).w).toBeDefined();
+    const empty = await load();
+    empty.w!.say({ empty: true });
+    expect([empty.w!.ended, store.has(MARK)]).toEqual([true, false]);
+    expect(empty.takeLeft()).toEqual({ at: "done", n: 0, sent: false });
+  });
+
+  it("a worker whose script never comes: another to send; for the day, the server's page", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const later = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+      const loaded = async (search: string) => {
+        const got = load(search);
+        await later(1);
+        return got;
+      };
+      const off = await loaded("?locale=no");
+      await later(8000);
+      expect([FakeWorker.made.length, FakeWorker.made[0]!.ended]).toEqual([2, true]);
+      const next = FakeWorker.made[1]!;
+      for (const m of [{ begun: true } as const, synced(2), syncing(2), synced(0)])
+        next.say(m);
+      expect(off.takeLeft()).toEqual({ at: "done", n: 0, sent: true });
+      await later(60_000);
+      expect(FakeWorker.made).toHaveLength(2);
+
+      const on = await loaded("?locale=oggi");
+      const words: FromWorker[] = [];
+      on.heard((m) => words.push(m));
+      await later(8000);
+      expect([words, on.deviceOn()]).toEqual([[{ failed: "not loaded" }], false]);
+      // one that runs has all the time it needs: the first load is megabytes
+      const slow = await loaded("");
+      slow.w!.say({ begun: true });
+      await later(60_000);
+      expect(slow.deviceOn()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("some waited and the store is gone: said lost, never «all sent»", async () => {
+    for (const [made, words] of [
+      [false, []],
+      [true, [{ empty: true }]],
+    ] as [boolean, FromWorker[]][]) {
+      store.set("lifeos.locale.waits", "2");
+      const { w, takeLeft } = await load("?locale=no", made);
+      for (const m of words) w!.say(m);
+      expect(takeLeft()).toEqual({ at: "lost", n: 2, sent: false });
+      expect([store.has(MARK), store.has("lifeos.locale.waits")]).toEqual([false, false]);
+    }
+  });
+
+  it("the switch on: what is not sent is said when the store does not open, once a page", async () => {
+    const on = async (...words: FromWorker[]) => {
+      const { w, takeUnsent } = await load("?locale=oggi");
+      for (const m of words) w!.say(m);
+      return takeUnsent;
+    };
+    const stop = (why: string) => st({ at: "stopped", why, detail: "", outbox: 2 });
+    expect((await on({ failed: "store held" }))()).toBeNull();
+    // counted by the page before
+    expect((await on(syncing(2)))()).toBeNull();
+    const said = await on({ failed: "store held" });
+    expect([said(), said()]).toEqual([{ at: "here", n: 2 }, null]);
+    expect((await on(synced(2), syncing(2), stop("invalid")))()?.at).toBe("here");
+    expect((await on(synced(2), stop("signed_out")))()).toBeNull();
+    // a server restored: they are set aside with the load, not lost
+    expect((await on(synced(2), st({ at: "loading", outbox: 2 })))()).toBeNull();
+    // a store never made, though some waited
+    expect((await on(st({ at: "loading" })))()).toEqual({ at: "lost", n: 2 });
+    expect((await on(st({ at: "loading" })))()).toBeNull();
+  });
+
+  it("turned on again: the mark goes, the device's own worker; its day waits for the server's word", async () => {
+    await load("?locale=no");
+    const { w, isShut, dayReady } = await load("?locale=oggi");
+    expect(FakeWorker.made.map((x) => x.opts?.name)).toEqual([undefined]);
+    expect(store.has(MARK)).toBe(false);
+    w!.say(synced(1));
+    // another may have signed in while it was off
+    expect([isShut(), dayReady()]).toEqual([true, false]);
+    w!.say(syncing(1));
+    w!.say(synced(0));
+    expect([isShut(), dayReady()]).toEqual([false, true]);
+  });
+
+  it("turned off in another tab: this one's device is off too, its old address turns nothing on", async () => {
+    const { deviceOn, localLevel } = await load("?locale=oggi");
+    expect(deviceOn()).toBe(true);
+    store.delete("lifeos.locale");
+    expect([deviceOn(), localLevel()]).toEqual([false, null]);
+  });
+
+  it("in the installed app's window: off, nothing begun, nothing of Chrome's changed", async () => {
+    const alone = (q: string) => ({ matches: q === "(display-mode: standalone)" });
+    vi.stubGlobal("matchMedia", alone);
+    store.set("lifeos.locale", "oggi");
+    for (const search of ["", "?locale=no", "?locale=si"]) {
+      const { localLevel, deviceOn } = await load(search);
+      expect([localLevel(), deviceOn(), FakeWorker.made.length]).toEqual([
+        null,
+        false,
+        0,
+      ]);
+      expect([...store]).toEqual([["lifeos.locale", "oggi"]]);
+    }
+    store.clear();
+    store.set(MARK, "1");
+    expect((await load()).w).toBeUndefined();
+    expect([...store]).toEqual([[MARK, "1"]]);
+  });
+
+  it("in that window the page kept on the device goes to the server's at once, and once", async () => {
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: true }) });
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const { EARLY } = await import("./start");
+    store.set("lifeos.locale", "oggi");
+    const gone: string[] = [];
+    for (const [pathname, search] of [
+      ["/oggi", ""],
+      ["/oggi/2026-12-15", "?apri=sleep"],
+      ["/oggi", "?via=server"],
+      ["/locale", ""],
+    ]) {
+      vi.stubGlobal("location", {
+        pathname,
+        search,
+        replace: (to: string) => gone.push(to),
+      });
+      new Function(EARLY)();
+    }
+    expect(gone).toEqual(["/oggi?via=server", "/oggi/2026-12-15?apri=sleep&via=server"]);
+    expect(FakeWorker.made).toHaveLength(0);
   });
 });

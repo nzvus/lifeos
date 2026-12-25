@@ -5,8 +5,20 @@
  * NOVA stay hard limits (`checkFood`). Pure.
  */
 import { microTargets, MICROS } from "../engines/targets/micros";
+import { KINDS, MACROS, type Macro } from "./kinds";
 
+/** Kinds typed by hand that are more than their macro: it first, then they, with both amounts in g. */
+export type KindDoubt = {
+  why: "kinds";
+  fields: string[];
+  macro: Macro;
+  total: number;
+  grams: number;
+  /** Whose numbers they are, where a food has more than one marca. */
+  of?: string;
+};
 export type Doubt =
+  | KindDoubt
   | { why: "sugars"; fields: ["sugars", "carbs"] }
   | { why: "saturated"; fields: ["saturatedFat", "fat"] }
   | { why: "over100"; fields: string[]; total: number }
@@ -30,7 +42,27 @@ const UPPER: ReadonlyMap<string, number> = new Map(
   ),
 );
 
-export function doubts(v: Readonly<Record<string, number | undefined>>): Doubt[] {
+type Values = Readonly<Record<string, number | undefined>>;
+
+/**
+ * Kinds typed by hand are grams (Q-689 (a)): alone or summed they cannot be more than their macro, and
+ * are drawn cut to it. A macro not known is no doubt.
+ */
+export function kindDoubts(v: Values, typed: readonly string[]): KindDoubt[] {
+  return MACROS.flatMap((macro) => {
+    const kinds = KINDS[macro]
+      .map((k) => macro + "_" + k)
+      .filter((f) => typed.includes(f) && (v[f] ?? 0) > 0);
+    const total = +kinds.reduce((t, f) => t + v[f]!, 0).toFixed(4);
+    const grams = v[macro];
+    return grams !== undefined && total > grams + ROUND
+      ? [{ why: "kinds" as const, fields: [macro, ...kinds], macro, total, grams }]
+      : [];
+  });
+}
+
+/** `typed`: the kinds typed by hand among the values (`typed-kinds.ts`). */
+export function doubts(v: Values, typed: readonly string[] = []): Doubt[] {
   const n = (k: string) => v[k];
   const out: Doubt[] = [];
   const sugars = n("sugars");
@@ -64,8 +96,9 @@ export function doubts(v: Readonly<Record<string, number | undefined>>): Doubt[]
       out.push({ why: "kcal", fields: ["kcal"], expected: Math.round(expected) });
   }
 
-  // a macro's kinds are no doubt: they are read as shares of it, so they always make its total
-  // (`macroKinds`; W-179: estimates never fitted to his label were marked on 8 foods)
+  // a macro's kinds from a source are no doubt: they are read as shares of it, so they always make its
+  // total (`macroKinds`; W-179: estimates never fitted to his label were marked on 8 foods)
+  out.push(...kindDoubts(v, typed));
 
   for (const micro of MICROS) {
     const x = n(micro);

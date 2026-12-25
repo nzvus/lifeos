@@ -58,6 +58,7 @@ import { RingsSample } from "./rings-sample";
 import { DayCardSample } from "./day-card-sample";
 import { SwipeSample } from "./swipe-sample";
 import { AskedSample } from "./asked-sample";
+import { StateSample } from "./state-sample";
 import { TouchSample } from "./touch-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -595,7 +596,13 @@ export default async function KitPage({
             <span className="k-meta">
               {s.cls} · {s.asked}
             </span>
-            <MeasureView view={s.view} />
+            {s.view.piece === "unknown" ? (
+              <div className="k-infotile">
+                <MeasureView view={s.view} />
+              </div>
+            ) : (
+              <MeasureView view={s.view} />
+            )}
           </div>
         ))}
       </section>
@@ -670,6 +677,7 @@ export default async function KitPage({
       </section>
       <TouchSample />
       <AskedSample />
+      <StateSample />
 
       <RingsSample />
       <DayCardSample />

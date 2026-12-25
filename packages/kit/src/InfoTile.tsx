@@ -25,7 +25,8 @@ import {
 } from "react";
 import { Glyph } from "./Glyph";
 import { useShutOutside, type Shut } from "./shut-outside";
-import { marked, useTerms } from "./terms";
+import { usePageWords } from "./about-words";
+import { marked } from "./terms";
 
 export type InfoTileData = {
   text: string;
@@ -82,7 +83,7 @@ function Explained({
 }: InfoTileData & { explain: NonNullable<InfoTileData["explain"]> }) {
   const tile = useRef<HTMLDivElement>(null);
   useShutOutside(tile, shut);
-  const terms = useTerms();
+  const { terms } = usePageWords();
   const [whole, setWhole] = useState(!!explain.open);
   // does a tap show more: a source, or words the two lines or the title's line cut
   const txt = useRef<HTMLButtonElement>(null);

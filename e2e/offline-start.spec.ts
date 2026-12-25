@@ -37,7 +37,11 @@ const listening = (at: Page, tap: boolean) =>
     window.Worker = class extends Real {
       constructor(url: string | URL, o?: WorkerOptions) {
         super(url, o);
-        this.addEventListener("message", (e) => said.push(Object.keys(e.data)[0]!));
+        // «begun»: only that its script runs
+        this.addEventListener("message", (e) => {
+          const word = Object.keys(e.data)[0]!;
+          if (word !== "begun") said.push(word);
+        });
       }
     };
     if (!tap) return;
@@ -88,7 +92,9 @@ test("opened again: drawn before its database is open, with what was written; a 
   await page.goto(URL0 + TODAY);
   await expect.poll(() => drunk(page)).not.toEqual(before);
   const after = await drunk(page);
-  expect((await saidOn(page)).tapped).toEqual(["dayAnswer"]);
+  // on the day drawn ahead (`offline-early.spec.ts`), or on the live one: the database shut
+  const { tapped } = await saidOn(page);
+  expect([[], ["dayAnswer"]]).toContainEqual(tapped);
   await context.close();
   page = await open(true);
   await page.goto(URL0 + TODAY);

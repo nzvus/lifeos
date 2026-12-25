@@ -32,7 +32,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   intrinsic sugars / free sugars; fat MUFA / PUFA n-6 / omega-3 / SFA / trans; fibre by type); **source** (food group,
   then the food) opens under the bar. No estimate: «senza stima». [FOOD-07, FOOD-28, FOOD-11] — Today: built.
 - **FD-06** An empty field is unknown, never 0 (OFF's empty values too); unknowns are left out and named,
-  never summed as 0. [FOOD-25, FOOD-41, PRD-22] — Today: built (a meal's box: «—»; some lines: «≥», Q-280, Q-282).
+  never summed as 0. [FOOD-25, FOOD-41, PRD-22] — Today: built (a meal's box: «—»; some lines: «≥», Q-280, Q-282; where numbers are typed, each kind and micro with none is «—», typed there, W-56; a dish with a typed ricetta that lacks a number: «≥»; a day with a rough food of no kcal is «at least» for the energy).
 - **FD-07** Snapshot specifics (MOD-11, ADR-0007): a food line copies the resolved values, compounds and `cents` (price per
   100 g/ml on the day eaten). Sodium = salt ÷ 2.5 (EU label rule). [FOOD-26, ranges §4, costs §4] — Today: built (#318).
 - **FD-08** A value of an ingredient or a brand is never refused for how it sits with the others; a combination that
@@ -40,7 +40,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   saturi > fat; protein + carbs + fat + fibre + sale > 100 g per 100 g; kcal more than 15 % and 15 kcal off
   4·P + 4·C + 9·G + 2·F (when that is ≥ 20 kcal; his data, 24 Nov: basil, lemon juice, capers were 6–10 kcal off);
   a vitamin or mineral above 10× its upper level (FD-40's UL) per 100 g. 0,5 g of
-  label rounding is allowed on each sum. A macro's kinds are no doubt: read as its shares (`macroKinds`; W-179). NOVA and each value's own maximum stay hard limits (`checkFood`). | his §227
+  label rounding is allowed on each sum. A macro's kinds from a source are no doubt: read as its shares (`macroKinds`; W-179). A kind typed by hand is grams, never a share: 2 g of pectine on 3 of fibre stay 2, the rest «senza stima», or shared among the kinds from a source (Q-689 (a), W-56); kinds typed that alone or summed are more than their macro are marked, naming both («pectine 9 g su 6 g di fibre»). A typed pasto and a rough food have no mark in their box: the save's toast says that one. NOVA and each value's own maximum stay hard limits (`checkFood`). | his §227
   (2), his pick §228 «Save, mark it», 21 Nov; Atwater factors (FAO 2003, fibre 2 kcal/g, Reg. 1169/2011 Annex XIV)
 - **FD-09** Parte edibile: a food's or brand's share eaten of what he weighs, % with its source; values stay per 100 g eaten, a line's are × it (never price, NOVA). | Q-232 (a), `archive/2026-12-02-edible`
 - **FD-96** **A line's preps, «come comprato → come mangiato»** (Q-303 (a), Q-332 (a); Z2; MOD-12, FD-09; round 2: Q-416 (a), Q-448 (a), Q-449 (a), Q-450 (a), Q-454 (a), Q-456 (a)). One per group, in his order: preparazione (FD-09's share) → cottura (boiled, in stewed, steamed, oven, pan, fried, grill) → conservazione (fridge, freezer) → reheated. «Lessato» is boiled and drained; «In umido» is cooked in its liquid, the liquid eaten (ragù, porridge, soup, risotto): minerals stay; no prep for the microwave — what decides is the water (with its liquid «In umido», with none «Al vapore»).
@@ -245,10 +245,10 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   OFF» ≠ «OFF non risponde». [FOOD-43, FOOD-48, HOME-03, objects §6] — Today: built.
 - **FD-91** A label without a barcode is typed field by field (confidence 0.9, MOD-12); no photo or receipt reading
   (PRD-27, c10, x01). [HOME-06, FOOD-39] — Today: built.
-- **FD-92** Estimate: a meal's totals with every label field (kcal, protein, carbs, sugars, fat, saturated,
+- **FD-92** Estimate: a meal's totals, its weight if known, with every label field (kcal, protein, carbs, sugars, fat, saturated,
   fibre, salt) and servings, confidence 0.6, one 100 g line, optional «Quanto hai pagato?»; an unknown thing
   becomes an estimate at once (PAT-60, MOD-14). [FOOD-22, FOOD-32, FOOD-41, n01] — Today: partial (a name in the add; its
-  numbers and price typed in its box, dashed until then, W-56, PAT-103; no source or range yet).
+  numbers and price typed in its box, dashed until then, its micros one line «+ micro» until one is known, W-56, PAT-103; no source or range yet). **A food added takes its place:** the typed numbers are set aside on the entry, counted nowhere, a dim tile under «Ingredienti» that puts them back; the last food out brings them back alone. **A name does not bind** (the user's 25 Dec): named as a kept pasto it stays on its day; «Nell'Elenco» draws that pasto with this as one more ricetta, made by the tick, left by the cross (W-56, W-159).
 - **FD-93** «× porzioni» multiplies every line (PAT-31); editing a logged meal's lines is a local copy marked as changed
   (MOD-11); composer search most eaten first with the last quantity (MOD-51); saved meals point at ingredients with an
   optional preferred product; an entry keeps the product and format used. [FOOD-20, FOOD-27, FOOD-31, FOOD-47,

@@ -256,6 +256,51 @@ describe("a macro's kinds grid (W-53)", () => {
   });
 });
 
+describe("a meal read only whose numbers are not known (PAT-103)", () => {
+  const read = (data: Parameters<typeof MealBox>[0]["data"], asks = false) =>
+    renderToStaticMarkup(
+      <MealBox
+        entry={entry}
+        data={data}
+        slots={[]}
+        startOpen
+        {...(asks ? { asks } : {})}
+      />,
+    );
+  const macros = (["protein", "carbs"] as const).map((key) => ({
+    key,
+    v: 0,
+    unknown: true,
+  }));
+  it("keeps its kcal's cell, «—» and an empty bar, and nothing to type", () => {
+    const html = read({ macros });
+    expect(html).toMatch(
+      /class="k-mcell kcal wide k-missing"[^>]*aria-label="[^"]*non noto"[\s\S]*?—[\s\S]*?<span class="k-track" aria-hidden="true"><\/span>/,
+    );
+    expect(html).not.toContain("+ kcal");
+    const known = read({ macros, kcal: { v: 320 } });
+    expect(known).not.toContain("kcal wide k-missing");
+    // its rings, still not known, are dashed: read only too
+    expect(known.match(/k-ring-sq k-missing/g)).toHaveLength(2);
+  });
+  it("keeps its micros' chart whole, asked for or not; with none given there is none", () => {
+    const items = ["A", "C"].map((name) => ({
+      name,
+      v: 0,
+      t: 1,
+      unit: "mg",
+      unknown: true,
+    }));
+    const micros = { summary: "", groups: [{ name: "Vitamine", items }] };
+    for (const asks of [true, false]) {
+      expect(read({ macros, micros }, asks).match(/k-msky-col k-missing/g)).toHaveLength(
+        2,
+      );
+      expect(read({ macros }, asks)).not.toContain("k-msky");
+    }
+  });
+});
+
 describe("a meal whose numbers are asked for (W-56)", () => {
   const asked = (kcal: number | undefined, protein?: number) =>
     renderToStaticMarkup(
@@ -275,6 +320,39 @@ describe("a meal whose numbers are asked for (W-56)", () => {
         startOpen
       />,
     );
+  it("none of its micros known, they are one line; one known, the chart (PAT-103)", () => {
+    const sky = (v?: number) =>
+      renderToStaticMarkup(
+        <MealBox
+          entry={entry}
+          asks
+          save={async () => null}
+          data={{
+            macros: [],
+            micros: {
+              summary: "",
+              groups: [
+                {
+                  name: "Vitamine",
+                  items: [
+                    {
+                      ...{ key: "vitC", name: "C", v: v ?? 0, t: 80, unit: "mg" },
+                      ...(v === undefined ? { unknown: true } : {}),
+                    },
+                  ],
+                },
+              ],
+            },
+          }}
+          slots={[]}
+          startOpen
+        />,
+      );
+    expect(sky()).toContain("+ micro");
+    expect(sky()).not.toContain("k-msky");
+    expect(sky(0)).toContain("k-msky");
+    expect(sky(0)).not.toContain("+ micro");
+  });
   it("0 kcal is a number like any other: its cell stays, to be typed again", () => {
     expect(asked(0)).toContain("k-mcell kcal");
     expect(asked(0)).not.toContain("+ kcal");

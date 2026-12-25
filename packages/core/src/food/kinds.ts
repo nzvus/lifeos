@@ -3,8 +3,10 @@
  * food carries"): protein by quality, carbs by kind of sugar or starch, fat
  * by fatty acid, fibre by type. The amounts are the lines' own (their
  * snapshot, ADR-0007); the catalog's estimates only give the shares within
- * each macro, so the kinds of a macro always add up to its total. A line
- * whose food has no estimate for a macro counts as "none" («senza stima»).
+ * each macro, so the kinds of a macro always add up to its total. A kind typed
+ * by hand is grams, not a share (Q-689 (a)): it stays as typed, the shares take
+ * the rest, and with none the rest is "none" («senza stima»), as is the whole
+ * macro of a line whose food has no estimate for it.
  * For fibre, a food with no grams but v1's list of its fibre types
  * (`fibreTypes`, "insoluble,pectin") splits its fibre evenly among them: a
  * rougher estimate than grams, better than none.
@@ -25,6 +27,7 @@ import {
 } from "./states";
 import { frozenPair, frozenText } from "./frozen-text";
 import { hundredth } from "./hundredth";
+import { overFood, TYPED_KINDS, typedKindsOf } from "./typed-kinds";
 
 export type Macro = "protein" | "carbs" | "fat" | "fibre";
 
@@ -56,7 +59,7 @@ export function lineEstimates(
   if (!l.itemId && !l.productId) return l.values && ownEstimates(l.values);
   const food = l.itemId ? estimates.get(l.itemId) : undefined;
   const brand = l.productId ? estimates.get(l.productId) : undefined;
-  const read = () => (brand ? { ...food, ...brand } : food);
+  const read = () => (brand ? overFood(food, brand) : food);
   const prepped = l.values && hasLinePreps(l.values) ? l.values : null;
   // the same two foods read whole, on every line of theirs: made once, while neither can change
   if (!eaten && !prepped && (food || brand))
@@ -135,7 +138,7 @@ const splits = new Map<string, Grams>();
 const MOST_SPLITS = 4_000;
 /** The estimates' part of that text: fibre's types, then each macro's kinds. */
 const splitText = frozenText((est) => {
-  let text = est?.[FIBRE_TYPES] ?? "";
+  let text = `${est?.[FIBRE_TYPES] ?? ""}\n${est?.[TYPED_KINDS] ?? ""}`;
   for (const [, fields] of SPLIT) for (const f of fields) text += `\n${est?.[f] ?? ""}`;
   return text;
 });
@@ -170,6 +173,7 @@ export function macroKinds(
 function splitLine(l: KindLine, servings: string | null): Grams {
   const out: [Macro, string, number][] = [];
   const times = new Big(servings ?? "1");
+  const byHand = typedKindsOf(l.estimates);
   for (const m of MACROS) {
     const per = l.values[m];
     if (per === undefined) continue;
@@ -181,23 +185,26 @@ function splitLine(l: KindLine, servings: string | null): Grams {
       .flatMap((t) => (V1_FIBRE[t.trim()] ? [V1_FIBRE[t.trim()]!] : []));
     if (m === "fibre" && est.every(([, v]) => v <= 0) && listed.length > 0)
       est = listed.map((k) => [k, 1] as const);
+    // a kind said to be 0 is known, not missing (FD-06)
+    for (const [k, v] of est)
+      if (v === 0 && l.estimates?.[m + "_" + k] !== undefined) out.push([m, k, 0]);
     const sum = est.reduce((a, [, v]) => a + Math.max(0, v), 0);
     if (sum <= 0) out.push([m, "none", grams.toNumber()]);
     else {
-      // a stima's kinds are grams typed, in its own snapshot: what they leave stays unsplit (W-56)
-      const typed = est.some(([k]) => l.values[m + "_" + k] !== undefined);
-      const all = typed ? Math.max(sum, Number(per)) : sum;
+      // a kind typed is grams, on a rough food (its own snapshot) or an ingrediente (Q-689 (a)): it
+      // stays as typed, the shares take what is left, and with no share that stays unsplit
+      const typed = (k: string) =>
+        l.values[m + "_" + k] !== undefined || byHand.includes(m + "_" + k);
+      const said = est.reduce((a, [k, v]) => a + (typed(k) ? Math.max(0, v) : 0), 0);
+      const all = said > 0 ? Math.max(said, Number(per)) : sum;
+      const left = all - said;
+      const shares = sum - said;
+      const part = (g: number) => grams.times(g).div(all).toNumber();
       for (const [k, v] of est)
-        if (v > 0) out.push([m, k, grams.times(v).div(all).toNumber()]);
-      if (all > sum)
-        out.push([
-          m,
-          "none",
-          grams
-            .times(all - sum)
-            .div(all)
-            .toNumber(),
-        ]);
+        if (v > 0 && typed(k)) out.push([m, k, part(v)]);
+        else if (v > 0 && left > 0)
+          out.push([m, k, part(said > 0 ? (v * left) / shares : v)]);
+      if (left > 0 && shares <= 0) out.push([m, "none", part(left)]);
     }
   }
   return out;

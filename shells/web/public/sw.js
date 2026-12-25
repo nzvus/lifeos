@@ -192,6 +192,36 @@ if (/[?&]oggi(?:[=&]|$)/.test(self.location?.href ?? "")) {
   });
 
   /**
+   * The kept page with Oggi already drawn in it (`packages/app/src/device/painted.ts`), for this
+   * minute, by this build's worker; else the page as it is. The file may be emptied while it is
+   * read (a write in another tab): read twice, it must say the same.
+   */
+  const HOLE = '<div id="lifeos-early"></div>';
+  const withDay = async (kept) => {
+    const plain = kept.clone();
+    try {
+      const root = await navigator.storage.getDirectory();
+      const at = await root.getFileHandle("lifeos.painted");
+      const [html, file] = await Promise.all([kept.text(), at.getFile()]);
+      const head = async (f) => new Uint32Array(await f.slice(0, 8).arrayBuffer());
+      const [length, check] = await head(file);
+      if (!length || check !== ~length >>> 0 || !html.includes(HOLE)) return plain;
+      const it = JSON.parse(await file.slice(8, 8 + length).text());
+      const now = Date.now() + it.ahead;
+      const part = it.parts.find((p) => p.from <= now && now <= p.to);
+      if (!part || !html.includes(it.build)) return plain;
+      const from = 8 + length + part.at;
+      const day = await file.slice(from, from + part.size).text();
+      const [again, too] = await head(await at.getFile());
+      if (again !== length || too !== check) return plain;
+      const body = html.replace(HOLE, () => HOLE.replace("><", () => ">" + day + "<"));
+      return new Response(body, { headers: plain.headers });
+    } catch {
+      return plain;
+    }
+  };
+
+  /**
    * Oggi's page for its address. `via=server`: the page could not draw from the device and asks
    * the server; with no answer it comes back, and says so. `locale`: the switch, the server's too.
    */
@@ -199,6 +229,8 @@ if (/[?&]oggi(?:[=&]|$)/.test(self.location?.href ?? "")) {
     const name = await inUse();
     const kept = name ? await (await caches.open(name)).match(SHELL) : undefined;
     if (!kept) return fetch(request);
+    const { pathname, search } = new URL(request.url);
+    if (pathname === "/oggi" && !search) return withDay(kept);
     if (!asked.has("via") && !asked.has("locale")) return kept;
     return fetch(request).catch(() => kept);
   };

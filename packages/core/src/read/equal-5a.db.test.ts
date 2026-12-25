@@ -315,6 +315,12 @@ const isPartial = (p: unknown) =>
 
 // ── the proof ───────────────────────────────────────────────────────────────────────────────
 
+/** The rows as before the slice: without `atLeast`, new since (FD-06, W-56; tested in `energy/ensure.test.ts`). */
+const asBefore = (x: EnergyRows): EnergyRows => ({
+  ...x,
+  meals: x.meals.map(({ atLeast: _, ...m }) => m),
+});
+
 describe("slice 5a: readEnergyRows in fewer requests answers as before (PAT-114, DT-30)", () => {
   let db: Db;
   let statements = 0;
@@ -441,7 +447,7 @@ describe("slice 5a: readEnergyRows in fewer requests answers as before (PAT-114,
         statements = 0;
         const was = await oldReadEnergyRows(db, owner, from, to);
         expect(nowCount, "statements never up").toBeLessThan(statements);
-        expect(now).toEqual(was);
+        expect(asBefore(now)).toEqual(was);
         const other = people[1 - k]!.ids;
         const answeredIds = [
           ...now.sessions.map((s) => s.id),

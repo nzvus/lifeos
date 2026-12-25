@@ -10,12 +10,16 @@
  * way until it is loaded again.
  * A second level (W-237 A2), `?locale=oggi`: all of the first, and Oggi drawn whole from the
  * device (`askDay`; the web shell's `locale/`), kept by the service worker so it opens with no
- * network (`shell.ts`). `?locale=si` goes back to the first, `?locale=no` takes both off.
+ * network (`shell.ts`). `?locale=si` goes back to the first, `?locale=no` takes both off: what
+ * still waits to be sent is then sent by `leave.ts`.
+ * In a window of the app installed from Chrome («Aggiungi a schermata Home»), which shares
+ * Chrome's storage, it is off and turns nothing: the switch is Chrome's alone.
  */
 import type { ActAsk, Acted } from "./acts";
 import type { Answered, Ask } from "./asks";
 import type { DayAnswered, DayAsk } from "./day";
 import type { DeviceState } from "./device";
+import { BEGUN_MS } from "./hold";
 import type { FromWorker, ToWorker } from "./worker";
 
 const KEY = "lifeos.locale";
@@ -30,9 +34,8 @@ let loaded = false;
 /** When the last «synced» was heard, by `performance.now()`. */
 let syncedAt = -Infinity;
 let asked = 0;
-const waiting = new Map<number, (a: Answered) => void>();
-const acting = new Map<number, (a: Acted) => void>();
-const days = new Map<number, (a: DayAnswered) => void>();
+/** Who waits for an answer, by the ask's number: one count for the three kinds of ask. */
+const waiting = new Map<number, (a: never) => void>();
 const ears = new Set<(m: FromWorker) => void>();
 
 /** The worker's words since it started (its open, then its states), for a screen and a check. */
@@ -42,11 +45,38 @@ export const deviceState = (): readonly FromWorker[] => last;
 export type Level = "on" | "oggi";
 const LEVELS: Record<string, Level> = { si: "on", oggi: "oggi" };
 
+/** Turned off, and what waited not known to be sent yet: `leave.ts` works on it, and ends it. */
+export const LEAVING = "lifeos.locale.leaving";
+
+/** Whether the mark stands. */
+export const isLeaving = () => !!localStorage.getItem(LEAVING);
+
+/** Whether this page is a window of the installed app, not a tab of the browser. */
+export const installed = () =>
+  !!globalThis.matchMedia?.("(display-mode: standalone)").matches;
+
+/** The address whose word was read: a word turns the switch once, not each time it is asked. */
+let taken: string | null = null;
+function turn(q: string | null) {
+  if (q === "no") {
+    // the mark first: closed between the two, nothing is forgotten
+    localStorage.setItem(LEAVING, "1");
+    for (const k of [KEY, WEATHER]) localStorage.removeItem(k);
+  } else if (q !== null && Object.hasOwn(LEVELS, q)) {
+    // while it was off nobody told it who signed in: shut till the server says whose it is
+    if (!localStorage.getItem(KEY)) localStorage.setItem(OUT, "1");
+    localStorage.setItem(KEY, LEVELS[q]!);
+    localStorage.removeItem(LEAVING);
+  }
+}
+
 /** The level this browser was turned to; null: off. */
 export function localLevel(): Level | null {
-  const q = new URLSearchParams(location.search).get("locale");
-  if (q !== null && Object.hasOwn(LEVELS, q)) localStorage.setItem(KEY, LEVELS[q]!);
-  if (q === "no") for (const k of [KEY, WEATHER]) localStorage.removeItem(k);
+  if (installed()) return null;
+  if (location.search !== taken) {
+    taken = location.search;
+    turn(new URLSearchParams(taken).get("locale"));
+  }
   const kept = localStorage.getItem(KEY);
   return kept === "on" || kept === "oggi" ? kept : null;
 }
@@ -84,21 +114,6 @@ function hearSync(m: FromWorker) {
     }
 }
 
-/** How many changes set aside (`device.ts`, Q-683 (a)) were already said on a page. */
-const SAID = "lifeos.locale.aside";
-
-/**
- * How many changes were set aside since it was last said, and from now on said: 0 while no one
- * looks at the page, so what happened then is told at the next look.
- */
-export function asideToSay(): number {
-  const word = last.findLast((m) => "state" in m);
-  if (!word || document.visibilityState !== "visible") return 0;
-  const [n, said] = [word.state.aside ?? 0, Number(localStorage.getItem(SAID))];
-  if (n !== said) localStorage.setItem(SAID, String(n));
-  return Math.max(0, n - said);
-}
-
 /** Whether his diary is shut on this device (`OUT`): nothing is drawn from it nor written in it. */
 export const isShut = () => !!localStorage.getItem(OUT);
 
@@ -118,13 +133,13 @@ export const standsAside = () =>
   isShut() || (!!localStorage.getItem(REFUSED) && navigator.onLine);
 
 /** The worker's address, built apart from the pages (`scripts/device-worker.mjs`, Q-595 (a)). */
-const WORKER = process.env.LIFEOS_DEVICE_WORKER;
+export const WORKER = process.env.LIFEOS_DEVICE_WORKER;
 
 /** Whether the device holds his rows and may draw a day of them now (level «oggi»). */
-export const dayReady = () => worker !== null && loaded && !standsAside();
+export const dayReady = () => deviceOn() && loaded && !standsAside();
 
-/** Whether this page's worker runs (the switch on, the worker built). */
-export const deviceOn = () => worker !== null;
+/** Whether this page's worker runs (the switch on, not turned off in another tab since). */
+export const deviceOn = () => worker !== null && localOn();
 
 /** The mark of his rows here, the last sync's; null: none said yet on this page load. */
 export function syncedMark(): number | null {
@@ -142,24 +157,23 @@ export function syncNow(older = 0): void {
     worker?.postMessage("show" satisfies ToWorker);
 }
 
+/** One ask put to the worker that runs, its answer waited for. */
+const put = <T>(what: { req: Ask } | { act: ActAsk } | { day: DayAsk }): Promise<T> =>
+  new Promise((done: (a: T) => void) => {
+    waiting.set(++asked, done);
+    worker!.postMessage({ ask: asked, ...what } satisfies ToWorker);
+  });
+
 /** An ask to the worker; `off` when none runs. */
 export function ask(req: Ask): Promise<Answered> {
-  if (!worker) return Promise.resolve({ off: true });
-  const n = ++asked;
-  return new Promise((done) => {
-    waiting.set(n, done);
-    worker!.postMessage({ ask: n, req } satisfies ToWorker);
-  });
+  if (!deviceOn()) return Promise.resolve({ off: true });
+  return put({ req });
 }
 
 /** One of Oggi's writes asked of the worker (`acts.ts`); `off` when none runs, or it is shut. */
 export function askAct(act: ActAsk): Promise<Acted> {
-  if (!worker || isShut()) return Promise.resolve({ off: true });
-  const n = ++asked;
-  return new Promise((done) => {
-    acting.set(n, done);
-    worker!.postMessage({ ask: n, act } satisfies ToWorker);
-  });
+  if (!deviceOn() || isShut()) return Promise.resolve({ off: true });
+  return put({ act });
 }
 
 /** The day a kept page asked by itself (`EARLY`), for the first ask of the same one. */
@@ -169,7 +183,7 @@ let begunDay: { day: DayAsk; got: Promise<DayAnswered> } | null = null;
 export function askDay(req: DayAsk): Promise<DayAnswered> {
   const begun = begunDay;
   begunDay = null;
-  if (!worker || standsAside()) return Promise.resolve({ off: true });
+  if (!deviceOn() || standsAside()) return Promise.resolve({ off: true });
   // read a moment ago, at the page's start: a day asked later is another minute's
   if (
     begun?.day.day === req.day &&
@@ -178,11 +192,7 @@ export function askDay(req: DayAsk): Promise<DayAnswered> {
     Math.abs(Date.parse(req.now) - Date.parse(begun.day.now)) < 30_000
   )
     return begun.got;
-  const n = ++asked;
-  return new Promise((done) => {
-    days.set(n, done);
-    worker!.postMessage({ ask: n, day: req } satisfies ToWorker);
-  });
+  return put({ day: req });
 }
 
 /** Each word the worker says from now on; answers the way to stop hearing. */
@@ -196,12 +206,8 @@ function end() {
   worker?.terminate();
   worker = null;
   ended = true;
-  waiting.forEach((done) => done({ off: true }));
+  waiting.forEach((done) => done({ off: true } as never));
   waiting.clear();
-  acting.forEach((done) => done({ off: true }));
-  acting.clear();
-  days.forEach((done) => done({ off: true }));
-  days.clear();
 }
 
 /**
@@ -212,14 +218,20 @@ type Early = {
   lifeosEarly?: [Worker, MessageEvent<FromWorker>[], DayAsk | undefined] | undefined;
 };
 
+/** The kept page in the installed app's window: the server's page at once, asked once (`via`). */
+const AWAY = `if(window.matchMedia&&matchMedia("(display-mode: standalone)").matches){if(!/[?&]via=/.test(location.search)&&/^\\/oggi/.test(location.pathname))location.replace(location.pathname+(location.search?location.search+"&":"?")+"via=server")}else `;
+
 /**
  * What the page kept on the device runs before its scripts are read (level «oggi»): the store
  * opens and the day is read meanwhile, and `startDevice` takes the worker over with the words it
  * said.
  */
 export const EARLY = WORKER
-  ? `try{if(!window.lifeosEarly&&localStorage.getItem("${KEY}")==="oggi"&&!/[?&]locale=/.test(location.search)){var w=new Worker(${JSON.stringify(WORKER)},{type:"module"}),q=[];w.onmessage=function(e){q.push(e)};w.onerror=function(){q.length||q.push({data:{failed:"not loaded"}})};var m=/^\\/oggi(?:\\/(\\d{4}-\\d\\d-\\d\\d))?$/.exec(location.pathname),d;if(m&&!location.search)w.postMessage({ask:0,day:d={day:m[1]||null,now:new Date().toISOString(),area:"oggi"}});window.lifeosEarly=[w,q,d]}}catch(e){}`
+  ? `try{${AWAY}if(!window.lifeosEarly&&localStorage.getItem("${KEY}")==="oggi"&&!/[?&]locale=/.test(location.search)){var w=new Worker(${JSON.stringify(WORKER)},{type:"module"}),q=[];w.onmessage=function(e){q.push(e)};w.onerror=function(){q.length||q.push({data:{failed:"not loaded"}})};var m=/^\\/oggi(?:\\/(\\d{4}-\\d\\d-\\d\\d))?$/.exec(location.pathname),d;if(m&&!location.search)w.postMessage({ask:0,day:d={day:m[1]||null,now:new Date().toISOString(),area:"oggi"}});window.lifeosEarly=[w,q,d]}}catch(e){}`
   : "";
+
+/** A word to the worker that waits for no answer; none runs: nobody's. */
+export const tellDevice = (m: ToWorker) => worker?.postMessage(m);
 
 export function startDevice(): void {
   if (worker || ended || !WORKER || !localOn()) return;
@@ -228,22 +240,14 @@ export function startDevice(): void {
   own.lifeosEarly = undefined;
   worker = begun ?? new Worker(/* turbopackIgnore: true */ WORKER, { type: "module" });
   last = [];
-  if (day) begunDay = { day, got: new Promise((done) => days.set(0, done)) };
+  if (day) begunDay = { day, got: new Promise((done) => waiting.set(0, done)) };
   worker.onmessage = (e: MessageEvent<FromWorker>) => {
     const m = e.data;
-    if ("answer" in m) {
-      waiting.get(m.answer)?.(m.value);
-      waiting.delete(m.answer);
-      return;
-    }
-    if ("actAnswer" in m) {
-      acting.get(m.actAnswer)?.(m.value);
-      acting.delete(m.actAnswer);
-      return;
-    }
-    if ("dayAnswer" in m) {
-      days.get(m.dayAnswer)?.(m.value);
-      days.delete(m.dayAnswer);
+    if ("begun" in m) return clearTimeout(begins);
+    if ("value" in m) {
+      const n = "answer" in m ? m.answer : "actAnswer" in m ? m.actAnswer : m.dayAnswer;
+      waiting.get(n)?.(m.value as never);
+      waiting.delete(n);
       return;
     }
     hearSync(m);
@@ -257,10 +261,12 @@ export function startDevice(): void {
     ears.forEach((ear) => ear(m));
   };
   // its script did not load, so no word ever comes; once it spoke, an error of it ends nothing
-  worker.onerror = () => {
+  const none = () => {
     if (!last.length)
       worker?.onmessage?.({ data: { failed: "not loaded" } } as MessageEvent<FromWorker>);
   };
+  worker.onerror = none;
+  const begins = setTimeout(none, BEGUN_MS);
   // a word may end it: the rest are then nobody's
   for (const e of said) worker?.onmessage?.(e);
   document.addEventListener("visibilitychange", () => {

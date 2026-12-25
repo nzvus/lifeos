@@ -4199,19 +4199,6 @@ button.k-link {
 .k-whyrow > .k-meta {
   flex-basis: 100%;
 }
-.k-unknown {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.k-unknown > .w {
-  font-family: var(--font-display);
-  font-size: var(--fs-d4);
-  line-height: var(--lh-d4);
-  font-weight: 600;
-  color: var(--muted);
-}
 /* PRD-12: these verbs are rows of their own, so 44 px, not the 36 px of a control inside a row */
 .k-actions > .k-btn.act,
 .k-entryhead .k-btn.act {
@@ -5800,6 +5787,9 @@ html {
   color: var(--muted);
   font-size: var(--fs-b3);
 }
+.k-infotile > .k-tree {
+  flex: 1;
+}
 .k-kinerr {
   color: var(--tomato);
 }
@@ -6233,6 +6223,10 @@ html {
   font-size: var(--ctl-fs);
   color: var(--herb);
   cursor: pointer;
+}
+/* the numbers a food took the place of: there, not counted (W-56) */
+.k-iaside {
+  color: var(--muted);
 }
 .k-iname {
   display: flex;
@@ -14687,12 +14681,19 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-nkcal > .k-mcell.asks .k-num {
   min-width: 60px;
 }
-.k-nkcal > .k-mcell > .k-track:empty {
+/* read only, «—» in the room of a number of three figures: the bar stays where it is */
+.k-nkcal > .k-mcell.k-missing:not(.asks) .k-num {
+  min-width: 2.96em;
+}
+.k-nkcal > .k-mcell > .k-track:empty,
+.k-msky .k-msky-col.k-missing > .k-msky-bar,
+.k-missing > :is(.k-st, .k-tb) {
   background: none;
   box-shadow: none;
-  outline: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
-  outline-offset: -1px;
 }
+.k-nkcal > .k-mcell > .k-track:empty,
+.k-msky-col.k-missing > .k-msky-bar,
+.k-missing > :is(.k-st, .k-tb),
 .k-sfact.k-missing {
   outline: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
   outline-offset: -1px;
@@ -14715,4 +14716,60 @@ button.k-blockhead[aria-pressed="true"] > span {
 /* one of his own is picked here, none is made: no «+» that would do nothing */
 .k-mergein .k-listhead .k-kinadd {
   display: none;
+}
+/* A finger's room in an open box (PRD-12, VIS-05), with no tile and no row moved: a row that
+   scrolls sideways cuts what its keys reach over it, so each takes the gap above it as its own
+   room (never the one under it: it would scroll up and down); the halves, the last, the box's
+   edge too. Never a tile beside. */
+.k-box.bands .k-zones > :is(.k-actrow, .k-xor),
+.k-box.bands .k-kinrows > .k-kinrow {
+  padding: var(--gap) calc(var(--gap) / 2) 0;
+  margin: calc(var(--gap) * -1) calc(var(--gap) / -2) 0;
+}
+.k-box.bands .k-xorhalf,
+.k-box.bands .k-nkcal > .k-mcell,
+.k-box.bands > .k-moment > button {
+  position: relative;
+}
+.k-box.bands .k-xorhalf::before,
+.k-box.bands .k-nkcal > .k-mcell::before,
+.k-box.bands > .k-moment > button::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--gap) * -1) 0 0;
+}
+.k-box.bands .k-zones > .k-actrow > .k-btn.act::before,
+.k-box.bands .k-kinrows > .k-kinrow > .k-chip:not([role="group"])::before {
+  inset-block: calc(var(--gap) * -1) 0;
+}
+.k-box.bands .k-zones > .k-xor:last-child {
+  padding-bottom: calc(var(--gap) + 1px);
+  margin-bottom: calc(var(--gap) * -1 - 1px);
+}
+.k-box.bands .k-zones > .k-xor:last-child > .k-xorhalf::before {
+  bottom: calc(var(--gap) * -1 - 1px);
+}
+.k-box.bands.is-open.is-settled:not(.is-leaving) > .k-bin {
+  overflow: visible;
+}
+/* the name over it keeps its gap: the kcal reaches down only */
+.k-box.bands .k-nkcal > .k-mcell::before {
+  inset-block: 0 calc(var(--gap) * -1);
+}
+/* the moment's tiles over the name's own reach, up to the box's edge */
+.k-box.bands > .k-moment {
+  z-index: 1;
+}
+.k-box.bands > .k-moment > button::before {
+  top: calc(var(--gap) * -1 - 1px);
+}
+/* the actions always whole, the trash too: an icon gives way to a dense target, and the gaps
+   beside it are its own (PAT-101) */
+.k-box.bands .k-zones > .k-actrow > .k-btn.act.icon:not(.written) {
+  flex: 1 1 var(--touch);
+  min-width: var(--touch-dense);
+  padding-inline: 0;
+}
+.k-box.bands .k-zones > .k-actrow > .k-btn.act::before {
+  inset-inline: calc(var(--gap) / -2);
 }

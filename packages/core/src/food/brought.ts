@@ -10,6 +10,7 @@ import { sharesOf } from "../engines/judgements/cuts";
 import type { Micro } from "../engines/targets";
 import { frozenText } from "./frozen-text";
 import { FIBRE_TYPES, KIND_FIELDS, macroKinds } from "./kinds";
+import { TYPED_KINDS } from "./typed-kinds";
 import { dayMicros } from "./micros";
 
 export type ScoreLine = {
@@ -93,7 +94,7 @@ const VALUES = [
   "saturatedFat",
   PRICE,
 ] as const;
-const ESTIMATES = [...KIND_FIELDS, ...DENSITY_MICROS, "group", FIBRE_TYPES];
+const ESTIMATES = [...KIND_FIELDS, ...DENSITY_MICROS, "group", FIBRE_TYPES, TYPED_KINDS];
 const estimatesText = frozenText((est) =>
   JSON.stringify(ESTIMATES.map((f) => est?.[f] ?? null)),
 );

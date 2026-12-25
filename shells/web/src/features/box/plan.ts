@@ -243,6 +243,7 @@ export const SHOWN_ELSEWHERE = new Set([
   "finishedAt",
   "timeMode",
   "estimated",
+  "aside",
 ]);
 /** The number the box's title line already shows, per kind. */
 export const HEADLINE: Record<string, string> = {

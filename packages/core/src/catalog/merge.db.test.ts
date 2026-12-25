@@ -77,6 +77,36 @@ describe("«Unisci» (capture.md §4, data-repair R5)", () => {
     expect(gone.deletedAt).toBeNull();
   });
 
+  // F5 of the study 2026-12-25-one-food: numbers no reader shows would come back with a food less
+  it("a typed pasto into one of foods: none of its numbers stays on it (W-56)", async () => {
+    const [soup, typed, rice] = [
+      await item(a, "Zuppa", "recipe"),
+      await item(a, "Zuppa fuori", "recipe"),
+      await item(a, "Riso", "food"),
+    ];
+    await db.insert(s.catalogParts).values({
+      ...{ userId: a.id, itemId: soup, position: 0 },
+      ...{ partItemId: rice, quantity: "80", unit: "g" },
+    });
+    const own = { kcal: "500", vitC: "20", cents: "900", fibre_pectin: "1" };
+    await db.insert(s.catalogValues).values([
+      { userId: a.id, itemId: typed, field: "estimate", bool: true },
+      ...Object.entries(own).map(([field, num]) => ({
+        ...{ userId: a.id, itemId: typed, field, num },
+      })),
+    ]);
+    const fieldsOf = async (id: string) =>
+      (await db.select().from(s.catalogValues).where(eq(s.catalogValues.itemId, id)))
+        .map((v) => v.field)
+        .sort();
+    expect(await mergeItems(db, a, soup, typed)).not.toBeNull();
+    expect(await fieldsOf(soup)).toEqual(["aliases"]);
+    // nothing is lost: the one gone, archived, still has them
+    expect(await fieldsOf(typed)).toEqual(
+      ["estimate", "mergedInto", ...Object.keys(own)].sort(),
+    );
+  });
+
   it("never across catalogs, owners, or an item into itself", async () => {
     const x = await item(a, "Tapis roulant");
     const food = await item(a, "Avena", "food");

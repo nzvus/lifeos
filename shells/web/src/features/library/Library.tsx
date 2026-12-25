@@ -28,11 +28,13 @@ import { food } from "@/i18n/food";
 import { training } from "@/i18n/training";
 import { FoodPlanBox, UsedIn } from "./boxes";
 import { typedField } from "@/features/box/typed-field";
+import { weightFact } from "@/features/box/weight-fact";
+import { GRAMS_FIELD } from "@lifeos/core/food/meal-estimate";
 import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
-import { joined, likeness, useJoin } from "./way-of";
+import { joined, likeness, toldApart, useJoin } from "./way-of";
 import { heldAs, MealWays, type WayRow, type WayVerbs } from "./ways";
 import { mealPlan } from "@/features/box/meal";
 import { catalogType } from "@lifeos/core/kinds/catalog";
@@ -250,24 +252,30 @@ function List({
   const waysCount = (dish: string) =>
     lists.meals.find((x) => x.meal?.id === dish)?.meal?.ways?.length ?? 1;
   // each its closed box, as the list draws it shut (Q-381 (a), PAT-109), the most used first
-  const othersOf = (r: LibraryRow) =>
-    [...lists[tab]]
-      // a meal's: the ones most like it first (its foods they share), then the most used
-      .sort((a, b) => likeness(r, b) - likeness(r, a) || b.uses - a.uses)
-      .flatMap((x) =>
-        x.obj && x.key !== r.key
-          ? [
-              {
-                id: x.obj.id,
-                name: x.name,
-                ways: x.meal?.ways?.length ?? 1,
-                // a meal's name whole: the ones to tell apart begin alike
-                node: shut(x, r.meal ? null : value(x)),
-                ...(x.archived ? { archived: true as const } : {}),
-              },
-            ]
-          : [],
-      );
+  const othersOf = (r: LibraryRow) => {
+    const names = lists[tab].map((x) => x.name);
+    return (
+      [...lists[tab]]
+        // a meal's: the ones most like it first (its foods they share), then the most used
+        .sort((a, b) => likeness(r, b) - likeness(r, a) || b.uses - a.uses)
+        .flatMap((x) =>
+          x.obj && x.key !== r.key
+            ? [
+                {
+                  id: x.obj.id,
+                  name: x.name,
+                  ways: x.meal?.ways?.length ?? 1,
+                  // a meal's: no number, and cut where two alike differ, not at the end
+                  node: r.meal
+                    ? shut({ ...x, name: toldApart(x.name, names) }, null)
+                    : shut(x, value(x)),
+                  ...(x.archived ? { archived: true as const } : {}),
+                },
+              ]
+            : [],
+        )
+    );
+  };
   const acts = (r: LibraryRow): PlanAction[] => {
     const o = r.obj;
     if (!o) return [];
@@ -325,7 +333,14 @@ function List({
     const v = cents === undefined ? "+ €" : F.num(cents / 100, "€");
     return {
       asks: true,
-      ...(meal.usedIn?.length
+      facts: [
+        weightFact(
+          r.values[GRAMS_FIELD] ?? null,
+          set && ((n: number) => set(meal.id, GRAMS_FIELD, n)),
+        ),
+      ],
+      factsLabel: r.name,
+      ...(meal.usedIn
         ? {
             usedIn: (
               <UsedIn used={meal.usedIn} amount={(k) => "×\u00a0" + F.input(k, 2)} />
