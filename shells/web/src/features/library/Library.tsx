@@ -331,7 +331,7 @@ function List({
     const v = cents === undefined ? "+ €" : F.num(cents / 100, "€");
     return {
       asks: true,
-      ...(meal.usedIn?.length
+      ...(meal.usedIn
         ? {
             usedIn: (
               <UsedIn used={meal.usedIn} amount={(k) => "×\u00a0" + F.input(k, 2)} />
