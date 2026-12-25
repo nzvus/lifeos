@@ -570,22 +570,24 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
       NOW,
     );
 
-  it("a second stima of a saved one's name is that one: its numbers over the saved, the others stay (W-56)", async () => {
+  it("a second stima of a saved one's name: the same numbers, that one; others stay on the day (W-56)", async () => {
     const { o, est } = await person();
     const typed = async (per100: Record<string, string>) =>
       roughDay(o, [line(null, "Panino fuori", "100", null, per100)]);
-    const more = await typed({ kcal: "700" });
-    const a = await savedThenBack(o, more, async () => [
-      await totalsOf(o, est),
-      await linkOf(more),
-    ]);
-    expect(a.value).toMatchObject({ did: "updated", itemId: est });
-    expect(a.seen).toEqual([{ kcal: 700, protein: 30 }, est]);
-    // nothing typed: it is the saved one, whose numbers stay
-    const none = await typed({});
-    const b = await savedThenBack(o, none, () => totalsOf(o, est));
-    expect(b.value).toMatchObject({ did: "same", itemId: est });
-    expect(b.seen).toEqual({ kcal: 650, protein: 30 });
+    const same = await typed({ kcal: "650", protein: "30" });
+    const a = await savedThenBack(o, same, () => linkOf(same));
+    expect(a).toMatchObject({ value: { did: "same", itemId: est }, seen: est });
+    // another number, one fewer, none: nothing written over the saved one
+    for (const per100 of [{ kcal: "700", protein: "30" }, { kcal: "650" }, {}]) {
+      const id = await typed(per100);
+      const before = await ownerTables(db, o);
+      expect(await toLibrary(db, o, id, undefined, "auto")).toEqual({
+        ok: false,
+        refused: "taken",
+        name: "Panino fuori",
+      });
+      expect(await ownerTables(db, o)).toEqual(before);
+    }
   });
 
   it("a stima of a saved meal of foods' name never writes over it: refused", async () => {

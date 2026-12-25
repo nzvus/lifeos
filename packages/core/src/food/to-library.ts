@@ -7,8 +7,8 @@
  * the one saved alone (MOD-23);
  * lines with no saved meal → a new saved meal of those lines, named as the voce, the voce
  * linked to it; a stima (one line, no food) → a saved stima of its totals, its price and micros
- * too, linked; one of a saved stima's name is that one's voce: its typed numbers go over the
- * saved ones, the others stay; a stima its saved meal holds is that line × k (W-56); one beside
+ * too, linked; one of a saved stima's name and numbers is that one's voce, with other numbers it is
+ * refused: a name does not bind (W-56); a stima its saved meal holds is that line × k; one beside
  * foods with no saved meal is saved too, and held by the new meal (MOD-23). The same
  * lines (or totals) as its saved meal → nothing written (`same`). Every write is an existing
  * verb run on this verb's Writer (`within`): `createRecipe`, `setRecipeParts`,
@@ -409,7 +409,7 @@ async function shelve(
   if (!entry) return { ok: false, refused: "gone" };
   const { family, partsOf, mealEstimates } = await readRecipeFamily(w.db, w.owner);
   const linked = entry.itemId && family.has(entry.itemId) ? entry.itemId : null;
-  // a stima of a saved stima's name is that one's: no second of one name (W-159)
+  // a stima of a saved stima's name may be that one's: no second of one name (W-159)
   const called = !linked && entry.estimate && nameOf(entry.label, entry.lines);
   const twin = called ? await liveTwin(w.db, w.owner, "recipe", called) : null;
   const alike = twin && mealEstimates.has(twin) ? twin : null;
@@ -425,9 +425,7 @@ async function shelve(
     ),
   );
   // a pasto of one stima × k is that pasto's voce, not a stima's
-  const typed = foods.length > 0 ? null : entry.estimate;
-  // one of its name only: a number it has not typed is no reason to lose the saved one
-  const estimate = typed && alike ? { ...savedEst, ...typed } : typed;
+  const estimate = foods.length > 0 ? null : entry.estimate;
   if (!estimate && foods.length === 0) return { ok: false, refused: "empty" };
   // its own saved meal, of the same kind (a stima's a saved stima)
   if (saved && !!estimate === !!savedEst) {
@@ -438,9 +436,12 @@ async function shelve(
     const name = row!.name;
     const done = { ok: true as const, itemId: saved, name };
     if (estimate) {
+      const same = sameTotals(estimate, savedEst!);
+      // of its name alone: other numbers stay on the day, never over the saved ones
+      if (alike && !same) return { ok: false, refused: "taken", name };
       if (alike && !entry.itemId)
         await within(w, linkEntryItemVerb, { id, itemId: saved });
-      if (sameTotals(estimate, savedEst!)) return { ...done, did: "same" };
+      if (same) return { ...done, did: "same" };
       await within(w, replaceRecipeVerb, {
         id: saved,
         name,
