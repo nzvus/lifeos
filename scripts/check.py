@@ -599,6 +599,37 @@ def check_backlog(root, files):
             yield (WARN, "CLAUDE.md", None, f"{words} words, budget 1.500 (fleet P-074): it only shrinks")
 
 
+STUDY = re.compile(r"study since (\d{4}-\d\d-\d\d), (?:by (\S.*)|nobody(?:, put off (\d{4}-\d\d-\d\d): \S)?)")
+STUDY_FIRST = re.compile(r"\b(?:needs|waits on|waits for|after) (?:a|its|the) study\b|\b(?:a|its|the) study first\b|: a study\.", re.I)
+STUDY_DAYS = 14
+
+
+def check_studies(root, files, today=None):
+    """An open item that waits on a study names who does it; with nobody on it for 14 days it fails (25 Dec: hydration,
+    satiety and goals had stood «a study first» since 4 and 8 Dec). In CI the date alone only warns."""
+    path = root / SPEC / "changes" / "BACKLOG.md"
+    if not path.exists():
+        return
+    import datetime
+    import os
+    today = today or datetime.date.today()
+    rel, on = str(path.relative_to(root)), False
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if line.startswith("## "):
+            on = line[3:].split(",")[0].strip() in ("Needs you", "Ready", "Later")
+        if not on:
+            continue
+        m = STUDY.search(line)
+        if not m:
+            if STUDY_FIRST.search(re.sub(r"«[^»]*»", "", line)):
+                yield (ERR, rel, i, "it waits on a study: add «study since <date>, by <who>» or «nobody, put off <date>: <why>»")
+        elif not m[2]:
+            days = (today - datetime.date.fromisoformat(m[3] or m[1])).days
+            if days > STUDY_DAYS:
+                yield (WARN if os.environ.get("CI") else ERR, rel, i,
+                       f"a study first, nobody on it for {days} days: give it to someone, or put it off with today's date and why")
+
+
 def check_kit_list(root, files):
     """design.md's «The pieces that exist» names only what the kit exports (18 Dec: three names had
     been renamed by step 2 and the rule still said the old ones)."""
@@ -619,7 +650,7 @@ def check_kit_list(root, files):
 CHECKS = [check_lengths, check_conflicts_and_empty, check_placeholders,
           check_adrs, check_md_links, check_skills, check_todos, check_spec,
           check_built_needs_a_test, check_orca, check_answer_marks, check_needs_settled,
-          floors.check, condense.check, check_backlog, check_kit_list]
+          floors.check, condense.check, check_backlog, check_studies, check_kit_list]
 
 
 # -------------------------------- runner --------------------------------------
