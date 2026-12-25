@@ -24,7 +24,8 @@
     "2026-12-24-locale": "`node scripts/floors/run.mjs --only page:/locale` (W-185), code 54336556, made-up data (`e2e/made-up.ts`), else as the run `2026-12-22`.",
     "2026-12-22": "`node scripts/floors/run.mjs` (W-185), code 5ba4dd59, `next build` and `next start` on an Intel i5-14600K, node v26.15.1, PGlite on the disk, no network in any number. His data of 20 Dec, 20 migrations applied, ANALYZEd, the clock at 20 Dec 21:00. The app started new for each item; one call not counted, then 7: the median of the ms, of the statements (every one that reached the database: BEGIN and COMMIT too, and the check of what the server keeps) and of the bytes, uncompressed. An action is called as the app's script calls it from the page it is pressed on, that page just loaded; its effect seen in the tables, all put back before the next. An outside service is a local stand-in. The server's database was opened by a page first; opened by a route first (`--first route`) a page and an action's answer read again everything (the report of W-185, job L5). Raw: `LIFEOS/review/2026-12-22/l5/raw/full/`.",
     "2026-12-23": "As `2026-12-22`, on the x1yoga (i7-1185G7), other jobs beside it: the statements and the bytes hold, the ms are high (2 to 4 times) and only read against the other build of the same run. Code cbdd6544 (the ricette) against main 87d83de9, a copy of the user's data up to 21 Dec, ANALYZEd, 7 calls an item; the pages by the same app and clock (`scripts/floors/app.mjs`), four addresses.",
-    "2026-12-23-band": "As `2026-12-22`, on the x1yoga (i7-1185G7), one heavy job at a time, on mains: a made-up account with no other row, made-up facts (`scripts/floors/band.mjs`), the band's switch on in the measured server alone (`FLOORS_BAND`, serve.mjs). The page's bytes are an empty account's: with the user's day they are more. Code 13dc853f. Raw: `LIFEOS/review/2026-12-23/band-row/work/floors/`."
+    "2026-12-23-band": "As `2026-12-22`, on the x1yoga (i7-1185G7), one heavy job at a time, on mains: a made-up account with no other row, made-up facts (`scripts/floors/band.mjs`), the band's switch on in the measured server alone (`FLOORS_BAND`, serve.mjs). The page's bytes are an empty account's: with the user's day they are more. Code 13dc853f. Raw: `LIFEOS/review/2026-12-23/band-row/work/floors/`.",
+    "2026-12-24-adding": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data. Branch `adding-alone`, code 26656bd7, 7 calls an item."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -90,12 +91,12 @@
       "by": "run `2026-12-22` (`runs`)",
       "next": "8 write statements (cycle_steps ×7, cycle_step_items) to one CTE, the 2 BEGIN and COMMIT with them; 11 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (32 KB): no part of it is a list the phone can say it holds"
     },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/exercise-actions.ts#saveExercise": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/exercise-actions.ts#newExercise": {
       "state": "open",
-      "now": "14 statements (3 write, 2 BEGIN and COMMIT) · 146 ms · 20,3 KB back — a new esercizio (/corpo/esercizio/nuovo)",
-      "bound": "save-and-move",
-      "by": "run `2026-12-22` (`runs`)",
-      "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 6 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (20,3 KB): no part of it is a list the phone can say it holds"
+      "now": "11 statements (3 write) · 66 ms · 20,3 KB back with the page's lists held, 37,6 with none — an esercizio of only its name (/corpo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-24-adding` (`runs`)",
+      "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE; the reads of the page after the write, of which only those the written rows touch; the 20,3 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/exercise-view.ts#exerciseView": {
       "state": "open",
@@ -187,6 +188,13 @@
       "bound": "tap-changed",
       "by": "run `2026-12-22` (`runs`)",
       "next": "8 write statements (catalog_items ×3, changes ×3, catalog_values ×2) to one CTE, the 6 BEGIN and COMMIT with them; 6 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 21,9 KB back are whole lists' pieces, not the changed row's"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#newIntake": {
+      "state": "open",
+      "now": "18 statements (6 write) · 63,6 ms · 20,4 KB back with the page's lists held, 29,6 with none — an assunzione of its name and dose (/cibo/elenco?vista=assunzioni)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-24-adding` (`runs`)",
+      "next": "two commands, the cibo and its dose, to one: 6 write statements to one CTE; the reads of the page after the write, of which only those the written rows touch; the 20,4 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#offerFromCode": {
       "state": "open",
@@ -315,6 +323,13 @@
       "by": "run `2026-12-22` (`runs`)",
       "next": "5 write statements (catalog_parts ×2, catalog_items, catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 10 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (23,5 KB): no part of it is a list the phone can say it holds"
     },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/route-actions.ts#newRoute": {
+      "state": "open",
+      "now": "10 statements (3 write) · 50,6 ms · 20,2 KB back with the page's lists held, 20,2 with none — a percorso of only its name (/corpo/elenco?vista=percorsi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-24-adding` (`runs`)",
+      "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE; the reads of the page after the write, of which only those the written rows touch; the 20,2 KB back are the whole page: its list is not one the phone can say it holds"
+    },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/routine-actions.ts#saveRoutine": {
       "state": "open",
       "now": "19 statements (5 write, 4 BEGIN and COMMIT) · 140 ms · 33,1 KB back — a scheda's exercises, two of them swapped (/corpo/scheda/[id]/componi)",
@@ -356,34 +371,6 @@
       "bound": "save-and-move",
       "by": "run `2026-12-22` (`runs`)",
       "next": "2 write statements (settings, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (11,7 KB): no part of it is a list the phone can say it holds"
-    },
-    "action:shells/web/src/app/(app)/[area]/percorso/nuovo/actions.ts#saveRoute": {
-      "state": "open",
-      "now": "10 statements (3 write, 2 BEGIN and COMMIT) · 131 ms · 20,1 KB back — a new percorso (/corpo/percorso/nuovo)",
-      "bound": "save-and-move",
-      "by": "run `2026-12-22` (`runs`)",
-      "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (20,1 KB): no part of it is a list the phone can say it holds"
-    },
-    "action:shells/web/src/app/(app)/aggiungi/assunzione/actions.ts#logIntakeAndBack": {
-      "state": "open",
-      "now": "33 statements (4 write, 2 BEGIN and COMMIT) · 360 ms · 707 KB back, 50,8 when the page it lands on was held too · 2 outside requests (a local stand-in) — an assunzione logged from its page, then the day (/aggiungi/assunzione)",
-      "bound": "save-and-move",
-      "by": "run `2026-12-22` (`runs`)",
-      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 707 → 50,8 KB; 4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 14 reads before or between the writes folded into it; 11 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
-    },
-    "action:shells/web/src/app/(app)/aggiungi/assunzione/actions.ts#newIntake": {
-      "state": "open",
-      "now": "16 statements (6 write, 4 BEGIN and COMMIT) · 166 ms · 24,5 KB back — a new assunzione (/aggiungi/assunzione/nuova)",
-      "bound": "save-and-move",
-      "by": "run `2026-12-22` (`runs`)",
-      "next": "6 write statements (catalog_values ×3, changes ×2, catalog_items) to one CTE, the 4 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (24,5 KB): no part of it is a list the phone can say it holds"
-    },
-    "action:shells/web/src/app/(app)/aggiungi/assunzione/actions.ts#waterAndBack": {
-      "state": "open",
-      "now": "15 statements (3 write, 2 BEGIN and COMMIT) · 238 ms · 701,2 KB back, 38,4 when the page it lands on was held too · 2 outside requests (a local stand-in) — 250 ml from the assunzioni's page, then the day (/aggiungi/assunzione)",
-      "bound": "save-and-move",
-      "by": "run `2026-12-22` (`runs`)",
-      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 701,2 → 38,4 KB; 3 write statements (entries, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 4 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/aggiungi/pasto/actions.ts#saveMeal": {
       "state": "open",
@@ -901,14 +888,6 @@
       "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
       "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 210 KB packed, 921 → 657 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
-    "page:/[area]/percorso/nuovo": {
-      "state": "open",
-      "now": "4 ms · 70 KB (/corpo/percorso/nuovo)",
-      "bound": "page-unchanged",
-      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
-      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 295 → 222 KB packed, 923 → 691 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
-    },
     "page:/[area]/piano": {
       "state": "open",
       "now": "19 ms · 71 KB (/cibo/piano)",
@@ -933,22 +912,6 @@
       "by": "run `2026-12-22` (`runs`)",
       "next": "the shell leaves first (200), the move follows inside it: 17,4 KB; an address rule in next.config with `has: giorno` answers 307 with no body; or the page deleted, if no address leads there any more · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
       "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 210 KB packed, 921 → 657 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
-    },
-    "page:/aggiungi/assunzione": {
-      "state": "open",
-      "now": "24 ms · 87 KB (/aggiungi/assunzione?giorno=2026-12-12)",
-      "bound": "page-unchanged",
-      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
-      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 221 KB packed, 921 → 687 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
-    },
-    "page:/aggiungi/assunzione/nuova": {
-      "state": "open",
-      "now": "5 ms · 71 KB (/aggiungi/assunzione/nuova)",
-      "bound": "page-unchanged",
-      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
-      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 295 → 222 KB packed, 923 → 691 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/aggiungi/pasto": {
       "state": "open",

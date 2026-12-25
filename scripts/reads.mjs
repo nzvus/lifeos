@@ -334,7 +334,6 @@ const GROUP = {
   readFoodEstimates: ["O", "catalog · estimated kinds and micros of some foods · own"],
   readEstimateSources: ["O", "catalog · the source of each estimate · own"],
   readIntakeDays: ["F", "intake · count by thing by day · since a day"],
-  readIntakeUses: ["C", "readIntakeDays summed by thing"],
   readCreatineDoses: ["F", "intake lines named creatine · grams · the window to a day"],
   readCreatine: [
     "C",
@@ -399,6 +398,10 @@ const GROUP = {
     "N",
     "the device's rows, mark and outbox for the phone-tables check (Q-600 (a)), not a view's read",
   ],
+  readAside: [
+    "N",
+    "the changes a device set aside (Q-683 (a)), for a screen later, no view's read",
+  ],
   readUses: ["F", "every main type · uses (time, thing) · days from…to"],
   readCreatineLines: ["F", "meal lines named creatine · grams · 28 days to a day"],
   readHistoryRows: ["F", "exercises · sets, loads, reps · their sessions in a frame"],
@@ -461,6 +464,7 @@ const HELPERS = {
     "the list's row of a write; door.ts:80, writer.ts:426, sync/batch.ts:154",
   ],
   addWithChange: ["W", "a list name added with its change; writer.ts:175"],
+  asideCount: ["W", "how many changes are set aside; device.ts (Q-683 (a))"],
   blockSeedOf: ["W", "a blocco's seed; saveDayToStep (plans/day-type.ts:57)"],
   changesSince: [
     "W",
