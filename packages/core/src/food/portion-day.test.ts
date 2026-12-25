@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DayItem, FoodTargets } from "../day";
 import { item } from "../day/test-day";
+import { portionScore } from "./portion";
 import { hardDay, mealPortion } from "./portion-day";
 
 /** FD-55, MOD-64, Q-70 (a): a meal's porzione reads its whole day, before and after it. */
@@ -54,6 +55,31 @@ describe("mealPortion (FD-55)", () => {
     expect(mealPortion(b, [b], targets, 80, usual, 9 * 60)!.portion.centre).toBe(500);
     // the same day once over: nothing else came, the cap decides (1,5 × 500)
     expect(mealPortion(b, [b], targets, 80, usual, null)!.portion.centre).toBe(750);
+  });
+  it("a stima that does not say its fibre is not judged on it; saying nothing, no score (FD-06, Q-690)", () => {
+    const m = meal("dinner", 20 * 60, 800);
+    const without = (...ks: string[]) => ({
+      ...m,
+      lines: m.lines.map((l) => ({
+        ...l,
+        values: Object.fromEntries(
+          Object.entries(l.values).filter(([k]) => !ks.includes(k)),
+        ),
+      })),
+    });
+    const at = (x: DayItem) => mealPortion(x, [x], targets, 80, usual, null);
+    const four = at(without("fibre"))!;
+    // as if the fibre were good or absent from the mean: never lower than counted as 0
+    const p = four.portion;
+    expect(four.score).toBeGreaterThan(portionScore(four.got, p));
+    // a food of the Elenco with no fibre is judged as before
+    const food = without("fibre");
+    const known = {
+      ...food,
+      lines: food.lines.map((l) => ({ ...l, itemId: "i" })),
+    } as DayItem;
+    expect(at(known)!.score).toBe(portionScore(four.got, p));
+    expect(at(without("kcal", "protein", "carbs", "fat", "fibre"))).toBeNull();
   });
   it("a ruolo's pasti are one part", () => {
     const one = meal("dinner", 20 * 60, 400);
