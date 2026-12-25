@@ -17,12 +17,15 @@
  *   others' rows are taken, this device's writes joined to them (`core/sync/rebase.ts`, Q-647
  *   (a)) and sent again at once. One send at a time; a write during it sends again at once. Run after a write, when the device is online
  *   again and when the page is shown (`kick`).
+ * - **Another person signed in on it:** each send says whose rows the device holds, and the server
+ *   refuses it (`not_owner`); a load that brings another's rows is not taken. The first one's
+ *   rows and outbox stay for him, the other has the server's pages.
  * - **When it cannot:** offline or a server error (500, a body it cannot read) → again later,
  *   5 s doubling to 5 min, or at the next kick; no session (401) → waits for a kick (a sign-in);
  *   a refusal — `invalid` 400, `not_owner` 403, `conflict` 409, or two writes no rule joins
- *   (`Clash`) — stops sending until the next
- *   open, the outbox kept whole, the reason in its state (Q-594 (a); its «da inviare» mark on
- *   screen is slice 8's). Nothing is dropped but by the server's answer or a `reset`.
+ *   (`Clash`), or an answer the device cannot take (a table its build does not know) — stops
+ *   sending until the next open, the outbox kept whole, the reason in its state (Q-594 (a); its
+ *   «da inviare» mark on screen is slice 8's). Nothing is dropped but by the server's answer or a `reset`.
  */
 import type { Db } from "@lifeos/core/db/db";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
@@ -48,6 +51,8 @@ export type SyncBody = {
   changes: { changeId: string; rows: unknown }[];
   /** This device joins its writes to the others' itself (`core/sync/rebase.ts`). */
   joins: true;
+  /** Whose rows these are. */
+  owner: string;
 };
 /** How the device reaches the server: `overHttp` in the worker, the route's handlers in tests. */
 export type Transport = {
@@ -158,7 +163,13 @@ export class Device {
       try {
         do {
           this.again = false;
-          await this.step();
+          await this.step().catch((e: unknown) =>
+            // nothing of it was written: never «syncing» for ever over an old day; the store
+            // closing under it is no refusal
+            this.closed
+              ? undefined
+              : this.stop("conflict", String((e as Error)?.message ?? e)),
+          );
           // a stop or a wait ends it: a refusal is never sent again at once, a wait has its timer
         } while (
           this.again &&
@@ -186,6 +197,7 @@ export class Device {
         mark: this.kept.mark!,
         changes: sent,
         joins: true,
+        owner: owner.id,
       });
     } catch {
       return this.wait("offline");
@@ -223,7 +235,7 @@ export class Device {
           keepDeviceRow(t, keep),
         );
       } catch (e) {
-        if (!(e instanceof Clash)) throw e;
+        if (!(e instanceof Clash)) throw e; // `sync` stops it
         return this.stop("conflict", e.detail, e.changeId);
       }
     this.kept = keep;
@@ -259,6 +271,10 @@ export class Device {
       return false;
     }
     const { owner, mark, tables } = load.data;
+    if (this.kept!.owner && this.kept!.owner !== owner.id) {
+      await this.stop("not_owner", "another's rows");
+      return false;
+    }
     await takeLoad(this.db, { owner, tables: tables as never });
     this.opts.took?.();
     await this.keep({ owner: owner.id, mark });

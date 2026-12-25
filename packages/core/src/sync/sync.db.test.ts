@@ -356,6 +356,42 @@ describe("a batch stored (DT-66, DT-30)", () => {
     expect(now!.createdAt.toISOString()).toBe(row["createdAt"]);
   });
 
+  it("a key the row does not carry (recorded before a migration) is left as it is, never the column's default", async () => {
+    const row = await water();
+    const send = (n: number, after: Record<string, unknown>[]) =>
+      storeBatch(server, a, {
+        device: "phone-2",
+        changes: [{ changeId: uuid(n), rows: [{ table: "entries", before: [], after }] }],
+      });
+    const read = async (id: unknown) =>
+      (
+        await server
+          .select()
+          .from(s.entries)
+          .where(and(ownedBy(s.entries, a), eq(s.entries.id, String(id))))
+      )[0]!;
+    const later = { ...row, note: "scritta dopo", source: "quick" };
+    expect(await send(120, [later])).toMatchObject({ ok: true });
+    // the build before knew neither: one row without them, one whole beside it, one new
+    const { note: _n, source: _s, ...old } = row;
+    const whole = await water();
+    const made = { ...old, id: uuid(900) };
+    expect(
+      await send(121, [
+        { ...old, day: "2026-01-05" },
+        { ...whole, note: "intera" },
+        made,
+      ]),
+    ).toMatchObject({ ok: true, stored: 1 });
+    expect(await read(row["id"])).toMatchObject({
+      day: "2026-01-05",
+      note: "scritta dopo",
+      source: "quick",
+    });
+    expect((await read(whole["id"])).note).toBe("intera");
+    expect((await read(made.id)).note).toBe("");
+  });
+
   it("a known device + change id is skipped: stored once (DT-66)", async () => {
     const row = await water();
     const batch = {
