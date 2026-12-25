@@ -51,9 +51,15 @@
 23. (S3) The day's rings and limits with a rough food that lacks a number, and the voto that reads them, wait together (Q-690): «≥» on
     the day's rings was never drawn, and past days' voti move.
 
-**Found, not mended (S2):**
-A kind typed over its macro (pectine 9 of 6 g of fibre) is saved and shown as 6, with no «da controllare» (FD-08). A first value has no
-«Annulla» (Q-387 (a)). A typed pasto open in the Elenco has no «Nutrienti»: its kinds cannot be typed there; it goes with S5.
+24. (S4) The weight is one more number of a rough food (`grams`), never its line's quantity: typing it moves no total. It is for all the
+    porzioni shown, as the kcal; 0 is refused. An entry of the old import says its quantity, which was its real grams there and only there.
+25. (S4) NOVA and «Gruppo», drawn beside it, are not on a pasto: it has no such fields. They come with «Tipo» (S5), as an ingrediente's.
 
-**Found, not mended:** the same lost answer on a kept pasto in the Elenco («+ ingrediente») can add the food twice: its lines are
-rewritten as a set and carry no id. It is seen in the box, one swipe takes it out; it goes with S5, which moves those lines.
+26. A typed pasto in no other pasto has «Nutrienti» and «Usato in» in the Elenco too, so its kinds are typed there; the second says it is in none.
+27. Kinds typed by hand that are more than their macro, alone or summed, are saved and marked «da controllare» with both amounts (FD-08). A
+    typed pasto and a rough food say it in the toast of the save: their box has no mark, and one that stays would be a new look.
+
+**Found, not mended:** a first value has no «Annulla» (Q-387 (a)). A saved pasto put inside another, its answer lost and tapped again, says
+«Non riuscito» though it is in, once (`addParent`; the asks answered once, `sync/asked.ts`, would fit). A confezione's own fibre is not
+compared with its marca's kinds. **Not a fault:** «+ ingrediente» of a kept pasto after a lost answer stores the food once: the line is
+found by its food and marca (a test and the browser, 25 Dec; this said twice before).

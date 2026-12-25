@@ -3,8 +3,9 @@
  * name on the title, every measure, limit, kind and micro, its price — each its one line's. Pure.
  */
 import { F, MACRO_KINDS, WORDS, type NutrientsData } from "@lifeos/kit";
-import { mealEstimateMax } from "@lifeos/core/food/meal-estimate";
+import { GRAMS_FIELD, mealEstimateMax } from "@lifeos/core/food/meal-estimate";
 import { typedField } from "@/features/box/typed-field";
+import { weightFact } from "@/features/box/weight-fact";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 import type { Details } from "./details";
@@ -69,6 +70,9 @@ export function mealEstimateBox(
             const word = ESTIMATE_WORDS[field] ?? micro?.name ?? kindWord(key) ?? field;
             return type(field, word, n, field === "kcal" ? field : (micro?.unit ?? "g"));
           },
+          weight: weightFact(entry.details?.grams ?? null, (n) =>
+            type(GRAMS_FIELD, food.brands.facts.weight, n, "g"),
+          ),
           price: {
             v: Number.isNaN(euros) ? "+ €" : F.num(euros, "€"),
             w: "",

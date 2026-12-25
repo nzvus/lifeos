@@ -416,7 +416,8 @@ export function EntryRow({
   const lines = hands(type)["lines"] === "rows" ? (entry.details?.lines ?? []) : [];
 
   // a stima's name, numbers and price are typed in its box (W-56)
-  const mealEstimate = mealEstimateBox(entry, onField, onChoice);
+  const { weight, ...typed } = mealEstimateBox(entry, onField, onChoice) ?? {};
+  const mealEstimate = "onRename" in typed || "asks" in typed ? typed : undefined;
 
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
@@ -536,7 +537,10 @@ export function EntryRow({
             {...mealPlan("meal", {
               details: entry.details ?? null,
               stepper: true,
-              facts: facts.filter((f) => f.slot in (about ?? {})),
+              facts: [
+                ...(weight ? [{ slot: "label", ...weight }] : []),
+                ...facts.filter((f) => f.slot in (about ?? {})),
+              ],
               ...(about?.note
                 ? { bands: [{ slot: "note", key: "note", note: { text: about.note } }] }
                 : {}),

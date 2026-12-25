@@ -47,7 +47,9 @@ import {
   setRecipePartsVerb,
 } from "./recipes";
 import {
+  GRAMS_FIELD,
   isMealEstimateField,
+  lineGrams,
   MEAL_ESTIMATE_FIELDS,
   MEAL_ESTIMATE_GRAMS,
 } from "./meal-estimate";
@@ -343,7 +345,7 @@ async function dishWays(w: Writer, dishId: string, coming?: NamedWay) {
 /** The voce, its label and lines, its stima's totals; null when not his live one. */
 async function readEntryRows(w: Writer, id: string) {
   const [e] = await w.db
-    .select({ itemId: entries.itemId, day: entries.day })
+    .select({ itemId: entries.itemId, day: entries.day, source: entries.source })
     .from(entries)
     .where(and(ownedBy(entries, w.owner), eq(entries.id, id), isNull(entries.deletedAt)))
     .for("update");
@@ -384,6 +386,12 @@ async function readEntryRows(w: Writer, id: string) {
   for (const v of per100)
     if (isMealEstimateField(v.field))
       totals[v.field] = round((Number(v.num) * Number(one!.quantity)) / 100);
+  // an imported line's real grams were its quantity: kept as its weight (W-56)
+  const weighs =
+    one && lines.length === 1
+      ? lineGrams({ quantity: one.quantity, values: {} }, e.source)
+      : null;
+  if (weighs !== null) totals[GRAMS_FIELD] ??= round(weighs);
   return {
     id,
     itemId: e.itemId,

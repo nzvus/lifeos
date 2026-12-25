@@ -56,6 +56,12 @@ describe("a stima typed in its box on the day (W-56)", () => {
     expect(await b.save!("micro:na", 3)).toMatch(/sale/);
     expect(said).toEqual([]);
   });
+  it("its weight: «—» until typed, then its own field, never its quantity (W-56)", async () => {
+    const { said, b } = box(entry());
+    expect(b).toMatchObject({ weight: { label: "Peso", shown: "—" } });
+    if ("weight" in b) await b.weight!.edit!.save(220);
+    expect(said).toEqual([["stima:grams", "Peso", 220]]);
+  });
   it("its price in euro, asked for with none (FD-06)", async () => {
     expect(box(entry()).b.price!.v).toBe("+ €");
     const { said, b } = box(entry(1, 850));

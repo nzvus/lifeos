@@ -16,6 +16,7 @@ import { createFood, setEstimate } from "./edit";
 import { addParent, setParentK } from "./kin";
 import { dayMicros } from "./micros";
 import { createEstimateRecipe, createRecipe, setRecipeFood } from "./recipes";
+import { GRAMS_FIELD, lineGrams } from "./meal-estimate";
 import { toLibrary } from "./to-library";
 import { lineTotals } from "./totals";
 import { createWay } from "./way-verbs";
@@ -201,6 +202,41 @@ describe("a stima (W-56, W-55, FD-92)", () => {
       cents: "700.0000",
       vitC: "20.0000",
     });
+    expect(await toLibrary(db, a, e)).toMatchObject({ did: "same" });
+  });
+
+  it("6b its weight typed on the day: no total moves, kept with it, logged again; taken away it is not known (W-56)", async () => {
+    const id = await saved({ kcal: "500" });
+    const e = await log(id);
+    expect(await estimate.setEstimateNum(db, a, e, GRAMS_FIELD, 220)).toBeNull();
+    const [l] = await linesOf(e);
+    expect(l).toMatchObject({
+      quantity: "100.00",
+      values: { kcal: "500", grams: "220" },
+    });
+    expect(lineGrams(l!, "typed")).toBe(220);
+    expect(await toLibrary(db, a, e)).toMatchObject({ did: "updated", itemId: id });
+    expect((await one(id)).estimate).toMatchObject({ grams: "220.0000" });
+    expect((await linesOf(await log(id)))[0]!.values["grams"]).toBe("220");
+    expect(await estimate.setEstimateNum(db, a, e, GRAMS_FIELD, 0)).toBeUndefined();
+    expect(await estimate.setEstimateNum(db, a, e, GRAMS_FIELD, null)).toBe(220);
+    expect(lineGrams((await linesOf(e))[0]!, "typed")).toBeNull();
+  });
+
+  it("6c a quantity is a weight only on an entry of the import, and kept as one", async () => {
+    const line = { quantity: "250", values: {} };
+    expect(lineGrams(line, "import")).toBe(250);
+    expect(lineGrams(line, "typed")).toBeNull();
+    expect(lineGrams({ ...line, quantity: "100" }, "import")).toBeNull();
+    const e = await log(await saved({ kcal: "500" }, "Panino vecchio"));
+    await db.update(s.entries).set({ source: "import" }).where(eq(s.entries.id, e));
+    await db
+      .update(s.entryLines)
+      .set({ quantity: "250" })
+      .where(eq(s.entryLines.entryId, e));
+    const r = await toLibrary(db, a, e);
+    if (!r.ok) throw new Error(r.refused);
+    expect((await one(r.itemId)).estimate).toMatchObject({ grams: "250.0000" });
     expect(await toLibrary(db, a, e)).toMatchObject({ did: "same" });
   });
 
