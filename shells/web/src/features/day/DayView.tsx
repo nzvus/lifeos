@@ -11,7 +11,6 @@
  * the server says no.
  */
 import type { SetActions } from "./set-fix";
-import { useOneTap } from "./one-tap";
 import { food } from "@/i18n/food";
 import { called } from "./called";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -35,6 +34,7 @@ import {
 } from "@lifeos/kit";
 import type { PlanRow } from "./block-items";
 import { EntryRow, type Brands, type RowIntent } from "./EntryRow";
+import type { Details } from "./details";
 import type { ClockFor } from "./entry-clock";
 import {
   NONE,
@@ -53,19 +53,21 @@ import { MEAL_ROLE_WORDS } from "./words";
 import { WaterRow, type Water } from "./WaterRow";
 import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings";
 import { isLine } from "@lifeos/core/things/things";
+import { oneAdd } from "@/features/add/one-add";
 import { pendingRows, usePending } from "@/features/add/pending";
 import { tapPlanned, type PlanLog } from "./plan-tap";
 import { kept } from "./kept";
 import type { RepeatActions } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
+import { useShelf, type ToLibrary } from "./use-shelf";
 import { repeat as REPEAT } from "@/i18n/repeat";
-import type { Shelved } from "@lifeos/core/food/to-library";
 
 type Row = BoxEntry &
   RepeatRow & {
     id: string;
     status: Status;
     l0?: NutrientsData | null;
+    details?: Details | null;
     /** A session in progress (features/day/present `isRunning`). */
     running?: boolean;
     /** A planned's ritmo or blocco (`fromTag`): the first tile of its action row. */
@@ -79,7 +81,7 @@ type Row = BoxEntry &
   };
 
 /** A write saved: its «Annulla» token (PAT-21, Q-544 (a)); null when not saved. */
-type Saved = { undo: string | null } | null;
+type Saved = { undo: string | null; doubt?: string } | null;
 
 export type DayActions = PlanLog & {
   /** «Annulla» of any write below: the token it answered, its rows put back. */
@@ -96,7 +98,7 @@ export type DayActions = PlanLog & {
   removePlanned: (ids: string[]) => Promise<{ gone: string[]; undo: string | null }>;
   /** «Nell'Elenco» on a food voce (W-56, Q-263 (a)): what it did or why not, and its undo. */
   repeat?: RepeatActions | undefined;
-  toLibrary?: (id: string) => Promise<(Shelved & { undo: string | null }) | null>;
+  toLibrary?: ToLibrary;
   /** «tieni le 20:00»: the planned time back on an entry ticked done; its time and undo. */
   swapTime?: (id: string) => Promise<{ at: string; undo: string | null } | null>;
   /** An entry's time from the timeline (his §241 (j)). */
@@ -106,7 +108,13 @@ export type DayActions = PlanLog & {
   /** His hours for an entry's time, read when its clock opens (Q-493 C3): 24 shares, or none. */
   band?: (id: string, which: "time" | "start" | "end") => Promise<number[] | null>;
   /** A food added to an entry, a line taken out (his §261). */
-  addLine?: (id: string, key: string, quantity?: number) => Promise<Saved>;
+  addLine?: (
+    id: string,
+    key: string,
+    quantity?: number,
+    /** Its id, made here (`one-add.ts`). */
+    line?: string,
+  ) => Promise<Saved>;
   removeLine?: (id: string, lineId: string) => Promise<Saved>;
   setLineQuantity?: (id: string, lineId: string, quantity: number) => Promise<Saved>;
   /** A line on another brand and pack (Q-238 (a)). */
@@ -372,22 +380,11 @@ export function DayView({
     say({ text: "«" + name + "»: " + label, ...back(done.undo) });
     return null;
   };
-  // «Nell'Elenco» (W-56, W-159): asks nothing, the toast says what it did, «Annulla» when it wrote
-  const shelve = useOneTap(async (r: Row) => {
-    const done = await actions.toLibrary!(r.id).catch(() => null);
-    if (!done) return failed();
-    const w = food.library;
-    // which ricetta of its dish, the first too; the dish's own name says none
-    if (done.ok && done.dish && done.way && done.way !== done.dish)
-      return say({ text: w.way[done.did](done.dish, done.way), ...back(done.undo) });
-    if (done.ok) return say({ text: w[done.did](done.name), ...back(done.undo) });
-    if (done.refused === "gone") return failed();
-    say({ text: done.refused === "empty" ? w.empty : w[done.refused](done.name ?? "") });
-  });
   const told = (text: string, undo: string | null, then?: () => void) =>
     say({ text, ...back(undo, then) });
+  const shelf = useShelf(actions.toLibrary, (d) => (d ? told(d.text, d.undo) : failed()));
   const lineEdits = (r: Row & { minute?: number }) => ({
-    ...(actions.toLibrary ? { onToLibrary: () => shelve(r) } : {}),
+    ...shelf(r.id, JSON.stringify([r.title, r.details, r.servings])),
     ...(actions.repeat
       ? { repeating: { actions: actions.repeat, say: told, kept: kept.repeats } }
       : {}),
@@ -444,13 +441,10 @@ export function DayView({
       : {}),
   });
   /** A tile's save: its toast with «Annulla», or the tile's own word when not saved. */
-  const savedAs = async (
-    text: string,
-    saving: Promise<{ undo: string | null } | null>,
-  ) => {
+  const savedAs = async (text: string, saving: Promise<Saved>) => {
     const done = await saving.catch(() => null);
     if (done === null) return "Non salvato";
-    say({ text, ...back(done.undo) });
+    say({ text: text + (done.doubt ?? ""), ...back(done.undo) });
     return null;
   };
   // Its note typed in its band (Q-387 (a)): saved, «Annulla» puts back the one it had.
@@ -466,17 +460,20 @@ export function DayView({
     field: string,
     label: string,
     value: string | boolean | null,
-  ) => savedAs("«" + label + "» salvato", actions.saveEntryChoice!(r.id, field, value));
+  ) =>
+    savedAs(
+      "«" + label + "» " + (field === "stima:back" ? "rimessi" : "salvato"),
+      actions.saveEntryChoice!(r.id, field, value),
+    );
   // A food added to an entry, a line taken out (his §261): saved, «Annulla» undoes it.
-  const addTo = async (r: Row, key: string, name: string) => {
-    if (!actions.addLine || !actions.removeLine) return;
-    try {
-      const made = await actions.addLine(r.id, key);
-      if (made === null) return failed();
+  const addTo = async (r: Row, key: string, name: string): Promise<boolean> => {
+    const made = await oneAdd([r.id, key], (line) =>
+      actions.addLine!(r.id, key, undefined, line),
+    );
+    if (made)
       say({ text: "«" + name + "» aggiunto a «" + called(r) + "»", ...back(made.undo) });
-    } catch {
-      failed();
-    }
+    else failed();
+    return !!made;
   };
   const takeOut = async (r: Row, lineId: string, name: string) => {
     if (!actions.removeLine) return;

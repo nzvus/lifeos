@@ -320,6 +320,39 @@ describe("a meal whose numbers are asked for (W-56)", () => {
         startOpen
       />,
     );
+  it("none of its micros known, they are one line; one known, the chart (PAT-103)", () => {
+    const sky = (v?: number) =>
+      renderToStaticMarkup(
+        <MealBox
+          entry={entry}
+          asks
+          save={async () => null}
+          data={{
+            macros: [],
+            micros: {
+              summary: "",
+              groups: [
+                {
+                  name: "Vitamine",
+                  items: [
+                    {
+                      ...{ key: "vitC", name: "C", v: v ?? 0, t: 80, unit: "mg" },
+                      ...(v === undefined ? { unknown: true } : {}),
+                    },
+                  ],
+                },
+              ],
+            },
+          }}
+          slots={[]}
+          startOpen
+        />,
+      );
+    expect(sky()).toContain("+ micro");
+    expect(sky()).not.toContain("k-msky");
+    expect(sky(0)).toContain("k-msky");
+    expect(sky(0)).not.toContain("+ micro");
+  });
   it("0 kcal is a number like any other: its cell stays, to be typed again", () => {
     expect(asked(0)).toContain("k-mcell kcal");
     expect(asked(0)).not.toContain("+ kcal");

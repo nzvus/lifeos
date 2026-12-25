@@ -103,7 +103,14 @@ export function weekEnergy(
       day: d,
       eatenKcal: eaten,
       estimatedKcal: meals.filter((m) => m.estimated).reduce((a, m) => a + m.kcal, 0),
-      closed: closed.has(d) ? "complete" : partial.has(d) ? "partial" : null,
+      // a rough food with no kcal: the day is «at least» what is logged, however it was closed
+      closed: meals.some((m) => m.atLeast)
+        ? "partial"
+        : closed.has(d)
+          ? "complete"
+          : partial.has(d)
+            ? "partial"
+            : null,
       rough: rows.rough?.get(d),
       ...filterInputs(prior),
     });

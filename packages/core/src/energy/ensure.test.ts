@@ -77,6 +77,34 @@ describe("this week's automatic targets", () => {
     expect((await readEnergyRows(db, b, "2026-09-21", "2026-10-18")).meals).toEqual([]);
   });
 
+  it("a rough food that does not say its kcal is «at least»; a food with none is not (W-56)", async () => {
+    const c = ownerFromVerifiedSession(
+      await createTestUser(db as never, "c@example.test"),
+    );
+    for (const [day, confidence, num] of [
+      ["2026-10-05", "0.6", null],
+      ["2026-10-06", "0.6", "300"],
+      ["2026-10-07", "1", null],
+    ] as const) {
+      const of = { userId: c.id, kind: "meal", day, status: "done" as const, confidence };
+      const [m] = await db.insert(s.entries).values(of).returning({ id: s.entries.id });
+      const line = { userId: c.id, entryId: m!.id, position: 0, name: "Pranzo" };
+      const [l] = await db
+        .insert(s.entryLines)
+        .values({ ...line, quantity: "100", unit: "g" })
+        .returning({ id: s.entryLines.id });
+      const at = { userId: c.id, lineId: l!.id };
+      await db.insert(s.entryLineValues).values({ ...at, field: "protein", num: "10" });
+      if (num) await db.insert(s.entryLineValues).values({ ...at, field: "kcal", num });
+    }
+    const { meals } = await readEnergyRows(db, c, "2026-10-05", "2026-10-07");
+    expect(meals.map((m) => [m.day, !!m.atLeast])).toEqual([
+      ["2026-10-05", true],
+      ["2026-10-06", false],
+      ["2026-10-07", false],
+    ]);
+  });
+
   it("is made once, on Monday, and read back after", async () => {
     const first = (await ensureWeekTargets(db, a, today, clock))!;
     expect(first).toMatchObject({ source: "auto", from: "2026-08-24", to: "2026-10-18" });

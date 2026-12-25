@@ -1,0 +1,65 @@
+# Change 2026-12-25-one-food — a rough food is an ingrediente not kept yet
+
+**Status:** approved by the user on 25 Dec («yc per tutto» on the drawings: Q-685 (a), Q-686 (a)); in build, a slice a pull request.
+**Zoom:** Z4 (the food's box, on the day and in the Elenco: FD-92, FD-06, PAT-30, PAT-103, MOD-21, W-56, W-159).
+**ORCA cells:** none changed.
+**Premises checked:** the study `archive/2026-12-25-one-food.md`, whole: counts, faults F1 to F6, the design's nine points, the tests of each.
+
+## With the user's «yc», the master's change
+- The closed box stays short: the empty micros open from the atom's icon; NOVA and Gruppo only once kept in the Elenco; the weight
+  stays; «Contesto» stays.
+- «Le provenienze» are both: where each NUMBER comes from (label, table, by eye), where the FOOD comes from (plant, animal and the like).
+- A name does not bind: a day's food named as a kept pasto stays on its day, offered as one more ricetta, never written over it.
+- S1 and S2 as drawn go live when green; a later slice whose look differs goes to the user as pictures first. No migration without a word.
+
+## Decided by Claude in the build (each undone by `git revert` of its commit)
+1. The typed line set aside is one value of the entry (`aside`, a text, `entries/aside.ts`): no table changes, no reader counts it.
+2. It goes aside only for a food typed by eye (`estimated`), alone on its entry. An old imported line is no estimate: a food joins it.
+3. The entry loses the link to the saved meal it came from while foods stand in its place, and has it back with the numbers.
+4. The last food taken out brings the rough food back by itself; a tap on the dim tile puts it beside the foods.
+5. A typed line put back beside foods, then kept, is still a typed pasto the Elenco shows (as #728 made it). The study wanted it hidden:
+   archived, its name would stay taken by a pasto no list shows. 1 case in 32, so it waits for a real one.
+6. The dish offered shows its ricette with their kcal; a tap on them does nothing until the tick or the cross. The new one is named
+   by the food it adds, else by its day («16 dic»), a number only when the day's three forms are taken.
+7. A dish in the archive is not offered: refused, as before.
+8. An offer goes when the entry changes under it: its tick would make another food than the one drawn.
+9. Numbers put back beside a kept meal's foods, then «Nell'Elenco»: a part of the new ricetta (they were left out, and the toast
+   said «è già la ricetta»), or offered as one. Their part takes the day after its name when that name is taken («Panino, 25 dic»).
+10. The dim tile keeps the name the numbers were typed under when the whole is renamed: it says which numbers they are.
+11. A swipe on a line that cannot be taken out does nothing; before, it took the whole entry off the day.
+12. Oggi's weight limit goes from 388 to 389 KB: the offer and the dim tile add 0.9 KB, and main was at 387.3 of 388.
+13. A food added on the day carries its line's id, made by the screen (ADR-0070): on a lost answer the app says «Riprova» and the
+    second tap stored it twice (seen, 360 and 320). Two fast taps were one already. The search stays open until the answer comes.
+    The retry's toast has no «Annulla»: it wrote nothing; the swipe takes the food out.
+14. The «cos'è» texts load after the page is drawn: 8 KB less a page, and every limit is lowered by as much.
+15. A rough food with no micro known shows one dashed line, the atom and «+ micro», as its «+ €»; a tap opens the chart and the label.
+    One known, the chart stays. An ingrediente keeps its chart as today. The master's words, never drawn, and against PAT-103 («only the line and the fill change», its test loosened for this pair): the user
+    said yes, closed until opened (Q-688 (a), 25 Dec).
+16. The kinds with no number stand after the known and «senza stima», in the fixed order, only where they can be typed.
+17. «per 100 g» leaves a macro's text on a meal and on the day; it stays on an ingrediente.
+18. A kind typed 0 stays «0», read from its own value; before, it went back to not known.
+
+19. (Q-689 (a), the master, 25 Dec) A kind typed by hand is grams on an ingrediente too: 2 g of pectine on 3 of fibre stay 2, the
+    rest is «senza stima», or shared among the kinds a source gives. Kinds from a source stay shares. Counted first:
+    no voto moves. A mean of marche is grams only when every marca's was typed.
+
+20. (S3) A typed ricetta that lacks a number makes the dish's sum «≥»: 20 and not known are «≥ 10». The dish's row has no place
+    for «≥»: it shows only what every ricetta says, so the number is out of its sort rather than too low.
+21. (S3) «Unisci» of a typed pasto into one of foods leaves all its numbers on the one that goes, micros, kinds and price too.
+22. (S3) An entry typed by eye that does not say its kcal makes its day «at least» for the energy balance, as a day closed in part.
+    Counted first: no week moves. A food of the Elenco with no kcal is not one (creatine).
+23. (S3) The day's rings and limits with a rough food that lacks a number, and the voto that reads them, wait together (Q-690): «≥» on
+    the day's rings was never drawn, and past days' voti move.
+
+24. (S4) The weight is one more number of a rough food (`grams`), never its line's quantity: typing it moves no total. It is for all the
+    porzioni shown, as the kcal; 0 is refused. An entry of the old import says its quantity, which was its real grams there and only there.
+25. (S4) NOVA and «Gruppo», drawn beside it, are not on a pasto: it has no such fields. They come with «Tipo» (S5), as an ingrediente's.
+
+26. A typed pasto in no other pasto has «Nutrienti» and «Usato in» in the Elenco too, so its kinds are typed there; the second says it is in none.
+27. Kinds typed by hand that are more than their macro, alone or summed, are saved and marked «da controllare» with both amounts (FD-08). A
+    typed pasto and a rough food say it in the toast of the save: their box has no mark, and one that stays would be a new look.
+
+**Found, not mended:** a first value has no «Annulla» (Q-387 (a)). A saved pasto put inside another, its answer lost and tapped again, says
+«Non riuscito» though it is in, once (`addParent`; the asks answered once, `sync/asked.ts`, would fit). A confezione's own fibre is not
+compared with its marca's kinds. **Not a fault:** «+ ingrediente» of a kept pasto after a lost answer stores the food once: the line is
+found by its food and marca (a test and the browser, 25 Dec; this said twice before).

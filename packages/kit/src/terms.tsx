@@ -4,7 +4,7 @@
  * `k-term` span; the rest stays text. Read by InfoTile `explain` (every «cos'è» tile).
  */
 import { Glyph } from "./Glyph";
-import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 /**
  * A word of the app inside an explained tile's text, drawn with its kit look (Q-473, his
@@ -14,8 +14,6 @@ import { createContext, useContext, type CSSProperties, type ReactNode } from "r
  * with the words (`AboutWords`' `terms`).
  */
 export type Term = { tone: string; glyph?: string } | { crit: true };
-export const Terms = createContext<Readonly<Record<string, Term>>>({});
-export const useTerms = (): Readonly<Record<string, Term>> => useContext(Terms);
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

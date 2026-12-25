@@ -475,6 +475,12 @@ const sorted = (x: unknown): unknown =>
       ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, sorted(v)]))
       : x;
 
+/** The rows as before the slice: without `atLeast`, new since (FD-06, W-56; tested in `energy/ensure.test.ts`). */
+const asBefore = (x: EnergyRows): EnergyRows => ({
+  ...x,
+  meals: x.meals.map(({ atLeast: _, ...m }) => m),
+});
+
 describe("slice 3c: the training and energy reads through the door answer as before (PAT-114, DT-30)", () => {
   let db: Db;
   let statements = 0;
@@ -549,7 +555,7 @@ describe("slice 3c: the training and energy reads through the door answer as bef
       const { from, to } = frame(r);
       await both(
         async (o) => ({
-          now: await readEnergyRows(db, o, from, to),
+          now: asBefore(await readEnergyRows(db, o, from, to)),
           old: () => oldReadEnergyRows(db, o, from, to),
         }),
         energyIds,

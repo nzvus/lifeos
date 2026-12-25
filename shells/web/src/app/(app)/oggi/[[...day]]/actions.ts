@@ -51,8 +51,9 @@ export async function addLine(
   id: string,
   key: string,
   typed?: number,
+  line?: string,
 ): Promise<Saved | null> {
-  return acts.addLine(await here(), id, key, typed);
+  return acts.addLine(await here(), id, key, typed, line);
 }
 
 export async function removeLine(id: string, lineId: string): Promise<Saved | null> {
@@ -93,8 +94,11 @@ export async function removeEntry(id: string): Promise<Saved | null> {
   return acts.removeEntry(await here(), id);
 }
 
-export async function saveToLibrary(id: string): Promise<(Shelved & Saved) | null> {
-  return acts.saveToLibrary(await here(), id);
+export async function saveToLibrary(
+  id: string,
+  way?: boolean,
+): Promise<acts.ShelfAnswer | null> {
+  return acts.saveToLibrary(await here(), id, way);
 }
 
 export async function removePlanned(

@@ -28,6 +28,8 @@ import { food } from "@/i18n/food";
 import { training } from "@/i18n/training";
 import { FoodPlanBox, UsedIn } from "./boxes";
 import { typedField } from "@/features/box/typed-field";
+import { weightFact } from "@/features/box/weight-fact";
+import { GRAMS_FIELD } from "@lifeos/core/food/meal-estimate";
 import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
@@ -331,7 +333,14 @@ function List({
     const v = cents === undefined ? "+ €" : F.num(cents / 100, "€");
     return {
       asks: true,
-      ...(meal.usedIn?.length
+      facts: [
+        weightFact(
+          r.values[GRAMS_FIELD] ?? null,
+          set && ((n: number) => set(meal.id, GRAMS_FIELD, n)),
+        ),
+      ],
+      factsLabel: r.name,
+      ...(meal.usedIn
         ? {
             usedIn: (
               <UsedIn used={meal.usedIn} amount={(k) => "×\u00a0" + F.input(k, 2)} />

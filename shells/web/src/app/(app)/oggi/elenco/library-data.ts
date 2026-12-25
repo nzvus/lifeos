@@ -5,7 +5,8 @@
  */
 import type { Rack } from "@lifeos/core/engines/training";
 import { COMPOUND_FIELDS } from "@lifeos/core/food/compounds";
-import { doubts } from "@lifeos/core/food/plausible";
+import { doubts, kindDoubts } from "@lifeos/core/food/plausible";
+import { typedKindsOf } from "@lifeos/core/food/typed-kinds";
 import { readPreSessionUses } from "@lifeos/core/food/moment-read";
 import { energyStrip, F } from "@lifeos/kit";
 import type { requireOwner } from "@/app/_server/owner";
@@ -37,7 +38,7 @@ import {
 import { brandScores, lineJudge, picksByFood } from "../brand-scores";
 import { foodPreps, hasPreps } from "../day-brands";
 import { eatenLine } from "@lifeos/core/food/choices";
-import { titledWays, waysMean } from "@lifeos/core/food/ways";
+import { saidByAll, titledWays, waysMean } from "@lifeos/core/food/ways";
 import { originWord } from "@/i18n/food";
 import { foodsCents, heldAndOwn, holdersOf } from "@/features/library/held";
 import {
@@ -311,13 +312,23 @@ export async function readLibrary(
     const choice = by.get(r.key);
     // its preps, as a line's on the day (one builder, Q-336 (a))
     const preps = choice && refs ? foodPreps(choice, refs) : null;
-    const odd = doubts(
+    const numbers = (c: FoodChoice | undefined) =>
       Object.fromEntries(
-        Object.entries({ ...choice?.per100, ...choice?.estimates })
+        Object.entries({ ...c?.per100, ...c?.estimates })
           .map(([k, x]) => [k, Number(x)] as const)
           .filter(([, x]) => Number.isFinite(x)),
-      ),
-    );
+      );
+    const brands = r.products ?? [];
+    const odd = [
+      ...doubts(numbers(choice), brands.length ? [] : typedKindsOf(choice?.estimates)),
+      // with brands a kind typed is a marca's, over that marca's macro: said by its name among more
+      ...brands.flatMap((p) => {
+        const c = by.get(p.key);
+        return kindDoubts(numbers(c), typedKindsOf(c?.estimates)).map((d) =>
+          brands.length > 1 ? { ...d, of: p.name } : d,
+        );
+      }),
+    ];
     // with brands, its kcal and label values are their mean, and each estimate one of them holds
     // (ADR-0068): read-only on the food
     const held =
@@ -518,7 +529,13 @@ export async function readLibrary(
       const values = recipeRows(ways, foods).map((w) => w.values);
       const weighed = (of: (i: number) => Record<string, number>) =>
         waysMean(ways.map((w, k) => ({ weigh: w.weigh, values: of(k) })));
-      const row = { ...r, values: weighed((k) => values[k]!) };
+      const row = {
+        ...r,
+        values: saidByAll(
+          values,
+          weighed((k) => values[k]!),
+        ),
+      };
       const names = ways.map((w) => w.name);
       if (!openMeals || !refs) return { ...row, ...found(names) };
       const box = dishBox(recipe, by, { ...refs, preSession });

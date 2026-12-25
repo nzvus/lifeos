@@ -480,6 +480,10 @@ const HELPERS = {
     "W",
     "the changes after a mark; the sync answer beside storeBatch (batch.ts:293)",
   ],
+  entryKindDoubts: [
+    "W",
+    "a rough food's kinds over their macro, after its save; day-acts.ts",
+  ],
   entryHead: [
     "W",
     "the entry a blocco is made from; blockSeedOf, repeatEntry (plans/repeat.ts)",
@@ -555,6 +559,7 @@ const HELPERS = {
     "O",
     "text values of items; read by listBlocks (blocks.ts:266), readCycles (cycles-repo.ts:77)",
   ],
+  mealKindDoubts: ["W", "a typed pasto's, the same; food-actions.ts (estimateSet)"],
   there: [
     "N",
     "a side's live entries and lines, for the sync's random runs; test-cross.ts",

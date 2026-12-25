@@ -103,6 +103,7 @@ export const ON: Readonly<Record<string, On>> = {
   setEntryChoice: { on: { entries: "choice" }, actions: ["change"] },
   setEntryServings: { on: { entries: "servings" }, actions: ["change"] },
   setEstimateNum: { on: { entries: "estimated" }, actions: ["change"] },
+  putBackAside: { on: { entries: "lines" }, actions: ["change"] },
   setEstimateName: { on: { entries: "estimated" }, actions: ["change"] },
   // «Nell'Elenco» on every food entry, one verb by its kind (Q-263 (a); task 7b)
   toLibrary: { on: { entries: "lines" }, actions: ["toLibrary"] },

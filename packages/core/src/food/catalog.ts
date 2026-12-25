@@ -40,6 +40,7 @@ import { eatenWith, NAME_FIELD, OWN_FACTOR_FIELDS, START_FIELD } from "./states"
 import { INTAKE_FIELDS } from "./intake";
 import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
+import { typedMark } from "./typed-kinds";
 import { MICRO_FIELDS } from "./micros";
 import { WATER_FIELD } from "./water";
 
@@ -135,10 +136,10 @@ export async function readFoodChoices(
         num: catalogValues.num,
         text: catalogValues.text,
         bool: catalogValues.bool,
-        // the source only where it is shown: a food's own factors (Q-331 (a)); none elsewhere
+        // the source only where it is read: a food's own factors (Q-331 (a)), a kind typed (Q-689 (a))
         source: sql<
           string | null
-        >`case when ${catalogValues.field} like 'stato.%' then ${catalogValues.source} end`,
+        >`case when ${catalogValues.field} like 'stato.%' or (${catalogValues.source} = 'typed' and ${catalogValues.field} ~ '^(protein|carbs|fat|fibre)_') then ${catalogValues.source} end`,
       })
       .from(catalogValues)
       .where(
@@ -533,7 +534,24 @@ async function estimateRows(
   const uses = new Map(
     choices.flatMap((c) => (c.productId ? [[c.productId, c.uses] as const] : [])),
   );
-  return { ...overBrands(est, [...asked], OVER_BRANDS, uses), names };
+  const both = overBrands(est, [...asked], OVER_BRANDS, uses);
+  // the kinds typed by hand (Q-689 (a)): the item's own, or a mean whose brands all typed it
+  const kinds = new Set(KIND_FIELDS);
+  if (est.some((r) => r.source === "typed" && kinds.has(r.field))) {
+    const read = new Set(
+      est.flatMap((r) =>
+        r.parentId && r.source !== "typed" ? [r.parentId + r.field] : [],
+      ),
+    );
+    for (const [id, from] of both.sources) {
+      const hand = KIND_FIELDS.filter(
+        (f) =>
+          from[f] === "typed" || (from[f]?.startsWith("brands:") && !read.has(id + f)),
+      );
+      Object.assign(both.values.get(id) ?? {}, typedMark(hand));
+    }
+  }
+  return { ...both, names };
 }
 
 /** Every food and marca out of the trash, the archived too, by id. */

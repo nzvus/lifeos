@@ -179,6 +179,7 @@ const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
     field: r.pick(["kcal", "protein", "salt", "kcal", "cents", "vitC", "nope"]),
     value: r.pick([450, null, 12.5, 3, -1, 20000]),
   }),
+  putBackAside: (r, p) => ({ id: anEntry(r, p, ["meal"]) }),
   setEstimateName: (r, p) => ({
     id: anEntry(r, p, ["meal"]),
     name: r.pick(["Panino", " Panino  grande ", "", "x".repeat(121)]),
@@ -299,6 +300,18 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
       [{ field: "label", text: "Panino fuori" }],
     );
     await lineOf(estimate, 0, null);
+    // a rough food, and one a food took the place of: its line aside (W-56)
+    const rough = await entry(
+      { kind: "meal", day: TODAY, status: "done", itemId: foods[1]!.id },
+      [{ field: "estimated", bool: true }],
+    );
+    await lineOf(rough, 0, null);
+    const line = { name: "x", quantity: "100", unit: "g", per100: { kcal: "900" } };
+    const aside = JSON.stringify({ ...line, itemId: foods[1]!.id, confidence: "0.6" });
+    const replaced = await entry({ kind: "meal", day: TODAY, status: "done" }, [
+      { field: "aside", text: aside },
+    ]);
+    await lineOf(replaced, 0, foods[0]!.id);
     await entry({
       kind: "intake",
       day: TODAY,
