@@ -34,7 +34,7 @@
 14. The «cos'è» texts load after the page is drawn: 8 KB less a page, and every limit is lowered by as much.
 15. A rough food with no micro known shows one dashed line, the atom and «+ micro», as its «+ €»; a tap opens the chart and the label.
     One known, the chart stays. An ingrediente keeps its chart as today. The master's words, never drawn, and against PAT-103 («only the line and the fill change», its test loosened for this pair): the user
-    sees it first (Q-688).
+    said yes, closed until opened (Q-688 (a), 25 Dec).
 16. The kinds with no number stand after the known and «senza stima», in the fixed order, only where they can be typed.
 17. «per 100 g» leaves a macro's text on a meal and on the day; it stays on an ingrediente.
 18. A kind typed 0 stays «0», read from its own value; before, it went back to not known.
