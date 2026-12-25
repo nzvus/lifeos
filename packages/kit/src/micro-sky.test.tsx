@@ -344,5 +344,38 @@ describe("a micro not stored (W-171)", () => {
     expect(c!.unknown).toBeUndefined();
     const html = renderToStaticMarkup(<MicroSky micros={m} reading="food" />);
     expect(html.match(/class="fill/g)).toHaveLength(1);
+    expect(html.match(/k-msky-col k-missing"/g)).toHaveLength(1);
+  });
+  it("sale not stored is the same: no fill, no verdict, its field opening empty (PAT-103)", () => {
+    const l = [{ ...limits[1]!, v: 0, planned: 0, unknown: true }];
+    const [salt] = microSky(undefined, l, "day").bars;
+    expect(salt).toMatchObject({ amount: "—", unknown: true, level: null, h: 0 });
+    expect(Number.isNaN(salt!.edit!.raw)).toBe(true);
+    const html = renderToStaticMarkup(
+      <MicroSky micros={undefined} limits={l} reading="day" />,
+    );
+    expect(html).toContain('class="k-msky-col limit k-missing"');
+    expect(html).not.toContain('class="fill');
+    // a sale of 0 is a number: its bar is there
+    expect(
+      microSky(undefined, [{ key: "salt", v: 0, t: 5 }], "food").bars[0],
+    ).toMatchObject({
+      share: "0%",
+      edit: { raw: 0 },
+    });
+  });
+  it("waiting, every column of a food stands at rest, in the order they land in (PAT-103)", () => {
+    const syms = (html: string) =>
+      [...html.matchAll(/k-msky-sym">([^<]*)</g)].map((x) => x[1]);
+    const rest = renderToStaticMarkup(
+      <MicroSky micros={undefined} reading="food" waiting />,
+    );
+    expect(syms(rest).join(" ")).toBe("Sale A C D E K1 B12 B9 Col Ca Fe Zn Mg K I Se");
+    expect(rest).not.toContain("k-missing");
+    // the caller's own columns, if it has them already
+    const own = { micros, limits, reading: "food" as const };
+    expect(syms(renderToStaticMarkup(<MicroSky {...own} waiting />))).toEqual(
+      syms(renderToStaticMarkup(<MicroSky {...own} />)),
+    );
   });
 });

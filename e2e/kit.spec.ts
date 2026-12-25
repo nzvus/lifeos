@@ -57,6 +57,8 @@ const SECTIONS = [
   "toccata",
   // a meal's numbers not known, then known: the same drawing (W-56)
   "da-dire",
+  // a value not known beside one known, piece by piece (PAT-103)
+  "un-disegno",
   // the dock (PAT-99, his 29 Nov; Q-385 (a)): everything to do, the count typed, only the count left
   "dock",
   // a live activity's control (PAT-63, his §16): the strip, the foot in each state, the clock key
@@ -93,9 +95,9 @@ test("each piece of the gallery (PAT-94)", async ({ page }) => {
     await expect.soft(page.locator("#" + id), id).toHaveScreenshot(`${id}.png`);
 });
 
-/** Each piece's place and size in its own box. */
-const drawing = (page: Page, state: string) =>
-  page.locator(`#da-dire [data-state=${state}] .k-box`).evaluate((box) => {
+/** Each piece's place and size in its own state's box: `[data-state]` in the gallery. */
+const drawing = (page: Page, state: string, parts: Record<string, string>) =>
+  page.locator(`[data-state="${state}"]`).evaluate((box, parts) => {
     const at = box.getBoundingClientRect();
     const of = (sel: string) =>
       [...box.querySelectorAll(sel)].map((e) => {
@@ -104,28 +106,60 @@ const drawing = (page: Page, state: string) =>
         return n.map((x) => Math.round(x * 2) / 2).join(" ");
       });
     return {
-      box: [at.width, at.height].map(Math.round).join(" "),
-      cells: of(".k-mcell.kcal, .k-ring-sq"),
-      icons: of(".k-mcell.kcal > .k-glyph, .k-ring-sq svg, .k-sfact .k-glyph"),
-      rings: of(".k-ring-track"),
-      numbers: of(".k-ring-sq > .k-num"),
-      bar: of(".k-mcell.kcal > .k-track"),
-      price: of(".k-sfact"),
-    };
-  });
+      box: [[at.width, at.height].map(Math.round).join(" ")],
+      ...Object.fromEntries(Object.entries(parts).map(([k, sel]) => [k, of(sel)])),
+    } as Record<string, string[]>;
+  }, parts);
 
-test("a value not known keeps its drawing: only the line and the fill change (W-56)", async ({
+const SKY = {
+  head: ".k-chead-icon, .k-chead-say",
+  tile: ".k-msky-scroll",
+  columns: ".k-msky-col, .k-msky-bar, .k-msky-sym",
+};
+const MEAL = {
+  cells: ".k-mcell.kcal, .k-ring-sq",
+  icons: ".k-mcell.kcal > .k-glyph, .k-ring-sq svg, .k-sfact .k-glyph",
+  rings: ".k-ring-track",
+  bar: ".k-mcell.kcal > .k-track",
+  ...SKY,
+};
+/** One state beside another of the same piece (PAT-103): what stands in the same place. */
+const PAIRS: [string, string, Record<string, string>][] = [
+  ["asked", "known", { ...MEAL, numbers: ".k-ring-sq > .k-num", price: ".k-sfact" }],
+  // its bar starts after the number: a px or two apart with another's figures, or another font
+  ["read-none", "read-known", { ...MEAL, bar: ".k-mcell.kcal" }],
+  ["sky-waiting", "sky-landed", SKY],
+  ["judge-none", "judge-known", { mark: ".k-st" }],
+  ["view-none", "view-known", { name: ".k-thead, .nm", bar: ".k-tb" }],
+];
+
+test("one state, one drawing: only the line and the fill change (PAT-103, W-56)", async ({
   page,
 }) => {
   await page.goto("/kit");
-  // again until the rings' entrance is over
-  await expect(async () => {
-    const [asked, known] = [await drawing(page, "asked"), await drawing(page, "known")];
-    for (const [what, boxes] of Object.entries(known))
-      expect(boxes.length, what).toBeGreaterThan(0);
-    expect(known.rings.length).toBe(4);
-    expect(asked).toEqual(known);
-  }).toPass({ timeout: 5_000 });
+  for (const [one, other, parts] of PAIRS)
+    // again until the rings' entrance is over
+    await expect(async () => {
+      const [a, b] = [await drawing(page, one, parts), await drawing(page, other, parts)];
+      for (const [what, boxes] of Object.entries(b))
+        // there, and laid out: a page just loaded has every part at no size
+        expect(boxes[0], `${other}: ${what}`).toMatch(/[1-9]\S*$/);
+      expect(a, `${one} as ${other}`).toEqual(b);
+    }).toPass({ timeout: 5_000 });
+});
+
+test("an actions row in a box is never cut at its edge: the trash is whole (PAT-101)", async ({
+  page,
+}) => {
+  await page.goto("/kit");
+  const row = page.locator('[data-state="keys"] .k-actrow');
+  // laid out first: a page just loaded has it at no width
+  await expect.poll(() => row.evaluate((r) => r.clientWidth)).toBeGreaterThan(200);
+  const cut = await row.evaluate((r) => [
+    r.scrollWidth - r.clientWidth,
+    r.scrollHeight - r.clientHeight,
+  ]);
+  expect(cut).toEqual([0, 0]);
 });
 
 test("each sheet and the toast open (PAT-23, PAT-73, PAT-51, PAT-74, PAT-18, PAT-60)", async ({
