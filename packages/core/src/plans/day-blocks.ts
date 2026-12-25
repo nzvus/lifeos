@@ -111,15 +111,15 @@ const covers = (b: Block, v: PlanEntry) =>
  * another's: its own starts the day after, or was stopped. `due`: those not written that day.
  */
 export function coveredBy(
-  voci: readonly PlanEntry[],
+  dayEntries: readonly PlanEntry[],
   due: readonly Block[],
   running: ReadonlySet<string>,
 ): Map<string, string> {
   const used = new Map<string, string>();
-  for (const v of voci)
+  for (const v of dayEntries)
     if (v.blockId && running.has(v.blockId)) used.set(v.id, v.blockId);
   for (const b of due) {
-    const v = voci.find((x) => !used.has(x.id) && covers(b, x));
+    const v = dayEntries.find((x) => !used.has(x.id) && covers(b, x));
     if (v) used.set(v.id, b.id);
   }
   return used;

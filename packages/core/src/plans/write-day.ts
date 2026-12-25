@@ -104,8 +104,10 @@ export async function repeatOf(
     (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
     (!!b.lines || (b.kind === null && b.items.length === 1));
   if (!blocks.some(oneThing)) return null;
-  const voci = await readDayEntries(db, owner, day, clock);
-  const known = await foodsOf(db, owner, await categories(db, owner, voci), { blocks });
+  const dayEntries = await readDayEntries(db, owner, day, clock);
+  const known = await foodsOf(db, owner, await categories(db, owner, dayEntries), {
+    blocks,
+  });
   const written = await writtenOn(db, owner, day);
   const due = blocksOn(blocks, day).flatMap(({ block }) =>
     written.has(block.id) ? [] : [block],
