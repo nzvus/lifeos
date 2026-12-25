@@ -66,8 +66,11 @@ async function drinkOffline(): Promise<string[]> {
   await page.goto(URL0 + "/oggi");
   await expect(page.locator("h1")).toBeVisible({ timeout: 20_000 });
   expect(await kept(page)).toBe(true);
+  const before = await says(page);
   await page.getByRole("button", { name: GLASS }).click();
   await said(page, "Acqua · 250 ml");
+  // said first, drawn a moment after
+  await expect.poll(() => says(page)).not.toEqual(before);
   return says(page);
 }
 /** The glass is on the server once, a while later too, its page as the device drew the day. */

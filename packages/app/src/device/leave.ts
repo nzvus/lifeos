@@ -8,16 +8,8 @@
  * load does. Nothing here removes the store or a row of it.
  */
 import { LEAVE, STORE } from "./hold";
-import {
-  installed,
-  isLeaving,
-  keepWaits,
-  LEAVING,
-  localLevel,
-  WAITS,
-  waitsKept,
-  WORKER,
-} from "./start";
+import { installed, isLeaving, LEAVING, localLevel, WORKER } from "./start";
+import { keepWaits, WAITS, waitsKept } from "./unsent";
 import type { FromWorker, ToWorker } from "./worker";
 
 /**

@@ -30,13 +30,13 @@ import {
   heard,
   isShut,
   localLevel,
-  sayLooks,
   standsAside,
   startDevice,
   syncedMark,
   syncNow,
 } from "@lifeos/app/device/start";
 import { tapsMade } from "@lifeos/app/device/looks";
+import { sayLooks } from "@lifeos/app/device/say-looks";
 import { onWaits, waitsNow } from "@lifeos/app/device/waits";
 import type { WaterSay } from "@lifeos/app/day/water";
 import { Again } from "@/features/day/again";

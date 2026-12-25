@@ -532,7 +532,8 @@ describe("the switch turned off with changes to send (`leave.ts`, ADR-0070)", ()
     start.startDevice();
     const end = leave.startLeaving();
     await new Promise((r) => setTimeout(r));
-    return { ...start, ...leave, end, w: FakeWorker.made[0] };
+    const unsent = await import("./unsent");
+    return { ...start, ...leave, ...unsent, end, w: FakeWorker.made[0] };
   };
 
   it("a worker for the send alone, on each page load till it is done; the level is off to all", async () => {

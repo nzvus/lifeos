@@ -19,7 +19,6 @@ import type { ActAsk, Acted } from "./acts";
 import type { Answered, Ask } from "./asks";
 import type { DayAnswered, DayAsk } from "./day";
 import type { DeviceState } from "./device";
-import { isLook, type Looks } from "./looks";
 import type { FromWorker, ToWorker } from "./worker";
 
 const KEY = "lifeos.locale";
@@ -113,52 +112,6 @@ function hearSync(m: FromWorker) {
       localStorage.removeItem(OUT);
       localStorage.removeItem(REFUSED);
     }
-}
-
-/**
- * How many changes the store had still to send when last heard: what a page may say of them when
- * the store does not open, or is gone (ADR-0070).
- */
-export const WAITS = "lifeos.locale.waits";
-export const waitsKept = () => Number(localStorage.getItem(WAITS));
-/**
- * Keeps the count of one more word of the worker; answers how many are lost with the store: some
- * waited, and it loads as one never made (cleared by the phone, or by hand).
- */
-export function keepWaits(m: FromWorker): number {
-  if (!("state" in m) || m.state.at === "closed") return 0;
-  const n = ("outbox" in m.state && m.state.outbox) || 0;
-  const was = waitsKept();
-  if (n) localStorage.setItem(WAITS, String(n));
-  else if (was) localStorage.removeItem(WAITS);
-  return m.state.at === "loading" && !n ? was : 0;
-}
-
-/** What to say, the switch on, of changes not sent: they wait here, or went with the store. */
-export type Unsent = { at: "here" | "lost"; n: number };
-let unsent: Unsent | null = null;
-/** Whether they were said on this page: it says once that they wait. */
-let unsentSaid = false;
-function hearUnsent(m: FromWorker, lost: number) {
-  if (lost) unsent = { at: "lost", n: lost };
-  // the store does not open, or the server takes nothing: its own page shows the day without them
-  const none =
-    "failed" in m ||
-    ("state" in m &&
-      m.state.at === "stopped" &&
-      (m.state.why === "invalid" || m.state.why === "conflict"));
-  const n = waitsKept();
-  if (none && n && !unsentSaid) {
-    unsentSaid = true;
-    unsent = { at: "here", n };
-  }
-}
-/** Given once, and only to a page somebody looks at. */
-export function takeUnsent(): Unsent | null {
-  if (document.visibilityState !== "visible") return null;
-  const now = unsent;
-  unsent = null;
-  return now;
 }
 
 /** How many changes set aside (`device.ts`, Q-683 (a)) were already said on a page. */
@@ -301,15 +254,8 @@ export const EARLY = WORKER
   ? `try{${AWAY}if(!window.lifeosEarly&&localStorage.getItem("${KEY}")==="oggi"&&!/[?&]locale=/.test(location.search)){var w=new Worker(${JSON.stringify(WORKER)},{type:"module"}),q=[];w.onmessage=function(e){q.push(e)};w.onerror=function(){q.length||q.push({data:{failed:"not loaded"}})};var m=/^\\/oggi(?:\\/(\\d{4}-\\d\\d-\\d\\d))?$/.exec(location.pathname),d;if(m&&!location.search)w.postMessage({ask:0,day:d={day:m[1]||null,now:new Date().toISOString(),area:"oggi"}});window.lifeosEarly=[w,q,d]}}catch(e){}`
   : "";
 
-/** The page's levels and filters, told to the worker for the hours it draws ahead (`painted.ts`). */
-export function sayLooks(): void {
-  const looks: Looks = {};
-  for (let n = 0; n < localStorage.length; n += 1) {
-    const key = localStorage.key(n)!;
-    if (isLook(key)) looks[key] = localStorage.getItem(key)!;
-  }
-  worker?.postMessage({ looks } satisfies ToWorker);
-}
+/** A word to the worker that waits for no answer; none runs: nobody's. */
+export const tellDevice = (m: ToWorker) => worker?.postMessage(m);
 
 export function startDevice(): void {
   if (worker || ended || !WORKER || !localOn()) return;
@@ -337,7 +283,6 @@ export function startDevice(): void {
       return;
     }
     hearSync(m);
-    hearUnsent(m, keepWaits(m));
     if ("state" in m && m.state.at === "synced") {
       loaded = true;
       syncedAt = performance.now();
