@@ -6566,13 +6566,13 @@ button.k-kname::after {
 .k-box.bands .k-head > .k-hlead .k-title {
   text-align: center;
 }
-/* a day's row on a narrow phone: the name has its tile's whole width and ends in «…» there, never
-   over the value beside it */
+/* a day's row with its hours, on a narrow phone: the name has its tile's whole width and ends in
+   «…» there, never over the value beside it */
 @media (max-width: 360px) {
-  .k-row .k-box.bands:not(.is-open) .k-head > .k-hlead {
+  .k-row.times .k-box.bands:not(.is-open) .k-head > .k-hlead {
     padding: 0 2px;
   }
-  .k-row .k-box.bands:not(.is-open) .k-head > .k-hlead .k-title {
+  .k-row.times .k-box.bands:not(.is-open) .k-head > .k-hlead .k-title {
     min-width: 0;
   }
 }
