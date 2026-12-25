@@ -8121,10 +8121,20 @@ body > .k-page {
 .k-box.bands .k-actrow > .k-btn.act.icon.refresh[aria-pressed="true"] {
   background: color-mix(in srgb, var(--fam) 26%, transparent);
 }
+/* the icon, what is chosen, a key at its end */
 .k-repeat-line {
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--touch-dense) minmax(0, 1fr) auto;
   gap: var(--sp-1);
-  min-width: 0;
+}
+/* the hour wider than a day by more than the column rule's 12 px, so no edge is nearly in line */
+.k-repeat-line:has(> .tick) {
+  grid-template-columns:
+    var(--touch-dense) calc(var(--touch) + var(--sp-5)) repeat(3, minmax(0, 1fr))
+    var(--touch-dense);
+}
+.k-repeat-line > .k-hrow:last-child {
+  grid-column: 2 / -1;
 }
 .k-repeat-line > .k-mtile {
   flex: none;
@@ -8148,7 +8158,9 @@ body > .k-page {
 }
 /* the days slide; the touch strip above and below a day stays inside what slides */
 .k-repeat-line > .k-hrow {
-  flex: 1 1 0;
+  display: grid;
+  grid-auto-columns: minmax(calc(var(--touch) + var(--sp-1)), 1fr);
+  grid-auto-flow: column;
   gap: var(--sp-1);
   margin: calc(-1 * var(--sp-1)) 0;
   padding: var(--sp-1) 0;
@@ -8162,14 +8174,15 @@ body > .k-page {
 .k-repeat-key {
   position: relative;
   display: flex;
-  flex: 1 0 var(--touch);
+  isolation: isolate;
   align-items: center;
   justify-content: center;
+  min-width: 0;
   height: var(--touch-dense);
   padding: 0;
   border: 0;
   border-radius: var(--r-control);
-  background: transparent;
+  background: var(--sheet);
   box-shadow: inset 0 0 0 1px var(--edge, var(--hairline));
   color: var(--muted);
   font-family: var(--font-display);
@@ -8183,31 +8196,25 @@ body > .k-page {
   position: absolute;
   inset: calc(-1 * var(--sp-1)) calc(-1 * var(--ring));
 }
-.k-repeat-key[aria-pressed="true"] {
-  background:
-    repeating-linear-gradient(
+/* the hatch on the key's touch strip, inside the key's own edge */
+.k-repeat-key[aria-pressed="true"]:not(.tick)::after {
+  padding: var(--sp-1) var(--ring);
+  border-radius: calc(var(--r-control) + var(--ring)) /
+    calc(var(--r-control) + var(--sp-1));
+  background: repeating-linear-gradient(
       135deg,
       transparent 0 var(--tile-r),
       color-mix(in srgb, var(--fam) 30%, transparent) var(--tile-r) var(--sp-2)
-    ),
-    color-mix(in srgb, var(--fam) 30%, var(--paper));
+    )
+    content-box;
+}
+.k-repeat-key[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--fam) 30%, var(--sheet));
   --edge: color-mix(in srgb, var(--fam) 45%, transparent);
   color: var(--ink);
 }
-/* the hour as wide as the clock's own */
-.k-repeat-key.k-editable {
-  flex: 0 0 calc(var(--touch) + var(--sp-2));
-}
-.k-repeat-key:has(> .k-partsun) {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.k-repeat-key:is(.tick, .k-hrow + *) {
-  flex: 0 0 var(--touch-dense);
-}
-/* a day is never narrower than a finger: what does not fit slides */
-.k-hrow > .k-repeat-key {
-  min-width: var(--touch);
+.k-hrow + .k-repeat-key {
+  width: var(--touch-dense);
 }
 /* what the days slide in ends with its last day, no strip past it */
 .k-hrow > .k-repeat-key:last-child::after {
