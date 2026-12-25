@@ -175,8 +175,11 @@ export async function addLine(
   id: string,
   key: string,
   typed?: number,
+  /** The line's id, made by the screen: asked again, it is stored once (ADR-0070). */
+  line?: string,
 ): Promise<Saved | null> {
   if (!UUID.test(id) || typeof key !== "string") return null;
+  if (line !== undefined && !UUID.test(line)) return null;
   if (typed !== undefined && !(typed > 0)) return null;
   const clock = await at.clock();
   const today = logicalDay(at.now, clock);
@@ -185,7 +188,7 @@ export async function addLine(
   if (!c) return null;
   const quantity = typed ?? newLineQty(choices, key);
   // a new line starts on the brand · confezione he uses most (Q-302 (a))
-  const [line] = await onUsualBrand(
+  const [made] = await onUsualBrand(
     at.db,
     at.owner,
     today,
@@ -201,7 +204,7 @@ export async function addLine(
     ],
     choices,
   );
-  return saved(at, () => addEntryLine(at.db, at.owner, id, line!));
+  return saved(at, () => addEntryLine(at.db, at.owner, id, made!, line));
 }
 
 /** A line taken out of an entry on the timeline (his §261): its undo, null if not saved. */

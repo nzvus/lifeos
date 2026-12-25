@@ -51,8 +51,9 @@ export async function addLine(
   id: string,
   key: string,
   typed?: number,
+  line?: string,
 ): Promise<Saved | null> {
-  return acts.addLine(await here(), id, key, typed);
+  return acts.addLine(await here(), id, key, typed, line);
 }
 
 export async function removeLine(id: string, lineId: string): Promise<Saved | null> {
