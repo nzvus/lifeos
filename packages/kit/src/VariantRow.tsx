@@ -2,7 +2,7 @@
 /**
  * VariantRow (PAT-103, ADR-0055; his §197): a thing's variants he picks — a food's brands — as one
  * sideways row of tiles in the box. «+» first,
- * as small as a chip; then a tile per variant, its name and a short value (€/kg), the one on in
+ * as small as a chip, with none, one or many; then a tile per variant, its name and a short value (€/kg), the one on in
  * its colour; a tap on another redraws the box with it. «+» opens a name field in the row
  * itself: Enter (or leaving it) makes the new one, Esc puts the «+» back; a refusal is written
  * under the row. A tile held (his §311: «si deve poter cambiare qualsiasi tile che apporta un
@@ -438,7 +438,7 @@ export function VariantRow({
           ) : (
             <button
               type="button"
-              className={"k-chip k-hchip k-kinadd" + (items.length === 0 ? " wide" : "")}
+              className="k-chip k-hchip k-kinadd"
               aria-label={words.add}
               onClick={() => setNaming(true)}
             >
@@ -447,8 +447,6 @@ export function VariantRow({
                 of={kind === "meals" ? { kind: "meal", fam: "food" } : { ui: kind }}
                 decorative
               />
-              {/* a dish's: its two icons alone say it */}
-              {items.length === 0 && kind !== "meals" && <span>{words.add}</span>}
             </button>
           ))}
         {items.map((v) => (

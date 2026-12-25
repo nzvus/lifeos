@@ -3,6 +3,30 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { chipLeft } from "./row-slide";
 import { VariantRow } from "./VariantRow";
 
+describe("VariantRow, its «+» (PAT-103)", () => {
+  it("is one tile, with none, one or many: its icons, no words", () => {
+    const plus = (n: number, kind: "brands" | "packs" | "meals") =>
+      /<button type="button" class="k-chip k-hchip k-kinadd".*?<\/button>/.exec(
+        renderToStaticMarkup(
+          <VariantRow
+            items={["a", "b", "c"].slice(0, n).map((key) => ({ key, label: key }))}
+            on="a"
+            onPick={() => {}}
+            onAdd={async () => null}
+            words={{ row: "Marche", add: "Nuova marca", name: "Nome" }}
+            kind={kind}
+          />,
+        ),
+      )?.[0];
+    for (const kind of ["brands", "packs", "meals"] as const) {
+      const many = plus(3, kind);
+      expect(many).toBeTruthy();
+      expect(many).not.toContain(">Nuova marca<");
+      expect([plus(0, kind), plus(1, kind)]).toEqual([many, many]);
+    }
+  });
+});
+
 describe("VariantRow, a tile held (PAT-13, PAT-103; W-251)", () => {
   it("held, its name is typed over itself and the row's «+» is its bin (PAT-13, W-251)", () => {
     const html = renderToStaticMarkup(

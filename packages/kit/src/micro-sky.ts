@@ -51,7 +51,7 @@ export type SkyBar = {
   /** Its field («micro:fe», «salt») and stored number, for changing it in place (a food's,
    * Q-239 (a); sale too since W-52 (1)). */
   edit: { field: string; raw: number } | null;
-  /** Not stored (a food's own box, W-171): no fill, unlike a stored 0. */
+  /** Not stored (a food's own box, W-171): dashed and empty, unlike a stored 0 (PAT-103). */
   unknown?: boolean;
   aria: string;
 };
@@ -85,6 +85,29 @@ const STATE_LEVEL: Record<string, HeatLevel | null> = {
 /** The day's scale: 150 % of the need, so the good zone past 100 % is seen (study C). */
 export const DAY_SCALE = 1.5;
 
+/** A food's columns before its micros are read: every one its box will draw, in their order. */
+const REST: Micros = {
+  summary: "",
+  groups: [
+    ["A", "C", "D", "E", "K1", "B12", "Folati", "Colina"],
+    ["Calcio", "Ferro", "Zinco", "Magnesio", "Potassio", "Sodio", "Iodio", "Selenio"],
+  ].map((names, i) => ({
+    name: String(i),
+    items: names.map((name) => ({ name, v: 0, t: null, unit: "", unknown: true })),
+  })),
+};
+/** The columns at rest while the micros are read (PAT-103): the caller's own if it has them. */
+export const restingSky = (
+  micros: Micros | undefined,
+  limits: Limits | undefined,
+  reading: SkyReading,
+): SkyBar[] =>
+  microSky(
+    micros?.groups.length ? micros : REST,
+    limits ?? [{ key: "salt", v: 0, t: 1, unknown: true }],
+    reading,
+  ).bars;
+
 const pct = (x: number) => Math.round(x * 100) + "%";
 
 export function microSky(
@@ -103,7 +126,9 @@ export function microSky(
     const v = salt.v + (salt.planned ?? 0);
     const saltPlan = !salt.unknown && (salt.planned ?? 0) > 0;
     const level =
-      reading === "day" && salt.zones?.length ? heatLevel(v, salt.zones) : null;
+      reading === "day" && !salt.unknown && salt.zones?.length
+        ? heatLevel(v, salt.zones)
+        : null;
     saltBar = {
       key: "salt",
       name: "Sale",
@@ -126,7 +151,9 @@ export function microSky(
         reading === "day" && salt.mean !== undefined ? fill(salt.mean / salt.t) : null,
       origin: null,
       // a food's sale per 100 is edited on its bar, as the micros are (W-52 (1), Q-239 (a))
-      edit: { field: "salt", raw: salt.v },
+      // not stored: its field opens empty, as a micro's, never at a 0
+      edit: { field: "salt", raw: salt.unknown ? NaN : salt.v },
+      ...(salt.unknown ? { unknown: true } : {}),
       aria:
         "Sale " +
         (salt.unknown ? "non noto" : F.num(v, "g")) +

@@ -256,6 +256,48 @@ describe("a macro's kinds grid (W-53)", () => {
   });
 });
 
+describe("a meal read only whose numbers are not known (PAT-103)", () => {
+  const read = (data: Parameters<typeof MealBox>[0]["data"], asks = false) =>
+    renderToStaticMarkup(
+      <MealBox
+        entry={entry}
+        data={data}
+        slots={[]}
+        startOpen
+        {...(asks ? { asks } : {})}
+      />,
+    );
+  const macros = (["protein", "carbs"] as const).map((key) => ({
+    key,
+    v: 0,
+    unknown: true,
+  }));
+  it("keeps its kcal's cell, «—» and an empty bar, and nothing to type", () => {
+    const html = read({ macros });
+    expect(html).toMatch(
+      /class="k-mcell kcal wide k-missing"[^>]*aria-label="[^"]*non noto"[\s\S]*?—[\s\S]*?<span class="k-track" aria-hidden="true"><\/span>/,
+    );
+    expect(html).not.toContain("+ kcal");
+    expect(read({ macros, kcal: { v: 320 } })).not.toContain("k-missing");
+  });
+  it("keeps its micros' chart whole, asked for or not; with none given there is none", () => {
+    const items = ["A", "C"].map((name) => ({
+      name,
+      v: 0,
+      t: 1,
+      unit: "mg",
+      unknown: true,
+    }));
+    const micros = { summary: "", groups: [{ name: "Vitamine", items }] };
+    for (const asks of [true, false]) {
+      expect(read({ macros, micros }, asks).match(/k-msky-col k-missing/g)).toHaveLength(
+        2,
+      );
+      expect(read({ macros }, asks)).not.toContain("k-msky");
+    }
+  });
+});
+
 describe("a meal whose numbers are asked for (W-56)", () => {
   const asked = (kcal: number | undefined, protein?: number) =>
     renderToStaticMarkup(

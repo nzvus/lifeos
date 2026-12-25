@@ -512,9 +512,9 @@ describe("Why (PAT-51) and Unknown (PAT-55)", () => {
     );
   });
 
-  it("«non so» says what is missing", () => {
-    expect(html(<Unknown missing={["la cena"]} />)).toContain(
-      'non so</span><span class="k-meta">Manca: la cena',
+  it("not known, a judgement is its own mark and number, dashed: the words are only said (PAT-103)", () => {
+    expect(html(<Unknown missing={["la cena"]} />)).toBe(
+      '<span class="k-judge k-missing" role="img" aria-label="non so. Manca: la cena"><span class="k-st"></span><b class="k-num b2">—</b></span>',
     );
   });
 });

@@ -4210,19 +4210,6 @@ button.k-link {
 .k-whyrow > .k-meta {
   flex-basis: 100%;
 }
-.k-unknown {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.k-unknown > .w {
-  font-family: var(--font-display);
-  font-size: var(--fs-d4);
-  line-height: var(--lh-d4);
-  font-weight: 600;
-  color: var(--muted);
-}
 /* PRD-12: these verbs are rows of their own, so 44 px, not the 36 px of a control inside a row */
 .k-actions > .k-btn.act,
 .k-entryhead .k-btn.act {
@@ -5871,18 +5858,9 @@ html {
 .k-head > .k-hright {
   gap: 12px;
 }
-/* an empty kin row: its «+» alone, square, the row's width, its words written (his §163) */
 .k-kinadd.k-hchip {
   gap: 2px;
   padding-inline: 6px;
-}
-.k-kinadd.k-hchip.wide {
-  flex: 1 0 auto;
-  justify-content: flex-start;
-  gap: 6px;
-  padding-inline: 10px;
-  border-radius: var(--r-control);
-  font-size: var(--ctl-fs);
 }
 /* «Aggiungi un ingrediente»'s search (`.k-findwin`): a small fixed window,
    its results scrolling inside, the field on top (his §163, §178, §180) */
@@ -6152,11 +6130,6 @@ html {
   flex: 0 0 auto;
   color: var(--kin);
 }
-.k-box.bands .k-kinrow > .k-kinadd.wide {
-  flex: 1 0 auto;
-  justify-content: flex-start;
-  gap: 6px;
-}
 /* the two halves: the view shown now hatched while shut, the open one filled (his §170) */
 .k-xorhalf {
   color: var(--muted);
@@ -6336,9 +6309,6 @@ html {
 .k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > *,
 .k-box.bands .k-doorbar .k-doors > * {
   text-align: center;
-}
-.k-box.bands .k-kinrow > .k-kinadd.wide {
-  justify-content: center;
 }
 /* the ingredients table: every cell centred, the field only its typing cursor */
 .k-irow {
@@ -6621,12 +6591,6 @@ button.k-kname::after {
   gap: 6px;
   padding: 0 14px;
   border: 0;
-}
-.k-box.bands .k-kinrow > .k-kinadd.wide {
-  flex: 1 0 auto;
-  width: auto;
-  padding: 0 var(--cell-x);
-  justify-content: center;
 }
 /* the bars' band: the five cells as tiles, the voto under them as one tile */
 .k-box.bands .k-bars {
@@ -14712,12 +14676,19 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-nkcal > .k-mcell.asks .k-num {
   min-width: 60px;
 }
-.k-nkcal > .k-mcell > .k-track:empty {
+/* read only, «—» in the room of a number of three figures: the bar stays where it is */
+.k-nkcal > .k-mcell.k-missing:not(.asks) .k-num {
+  min-width: 2.96em;
+}
+.k-nkcal > .k-mcell > .k-track:empty,
+.k-msky .k-msky-col.k-missing > .k-msky-bar,
+.k-missing > :is(.k-st, .k-tb) {
   background: none;
   box-shadow: none;
-  outline: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
-  outline-offset: -1px;
 }
+.k-nkcal > .k-mcell > .k-track:empty,
+.k-msky-col.k-missing > .k-msky-bar,
+.k-missing > :is(.k-st, .k-tb),
 .k-sfact.k-missing {
   outline: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
   outline-offset: -1px;
@@ -14740,4 +14711,8 @@ button.k-blockhead[aria-pressed="true"] > span {
 /* one of his own is picked here, none is made: no «+» that would do nothing */
 .k-mergein .k-listhead .k-kinadd {
   display: none;
+}
+/* a row of things: its «+» one size, with none, one or many (PAT-103) */
+.k-kinrow > .k-kinadd {
+  flex: none;
 }
