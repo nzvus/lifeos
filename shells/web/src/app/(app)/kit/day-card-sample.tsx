@@ -254,6 +254,8 @@ export function DayCardSample() {
       <h3>Un macro scelto</h3>
       <EnergyBars d={ENERGY} macro="carbs" />
       <RingBar data={RINGS_SAMPLE} k="protein" />
+      <h3>Un giorno detto a grandi linee</h3>
+      <EnergyBars d={{ ...ENERGY, said: { low: 3900, high: 7400, kcal: 5650 } }} />
       <h3>Il meteo con il suo sole</h3>
       <WeatherTile
         temp="7°"

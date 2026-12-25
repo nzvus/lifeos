@@ -32,7 +32,8 @@ import { apart } from "@/features/add/votes";
 import { DayPlanBar } from "@/features/day/DayPlanBar";
 import { DayView, type DayActions } from "@/features/day/DayView";
 import { HeldDayCard, type CardField } from "@/features/day/HeldDayCard";
-import { DayClose } from "@/features/day/DayClose";
+import { SayDay } from "@/features/day/SayDay";
+import { loggedMeals } from "@/features/day/said-day";
 import type { Water } from "@/features/day/WaterRow";
 import type { DayActs } from "@/features/day/day-acts";
 import { AREA_HREF } from "@/features/places";
@@ -275,7 +276,14 @@ export function DayDrawn({
             />
           )}
           {area === "oggi" && date <= today && (
-            <DayClose closed={d.closed} close={acts.closeDay.bind(null, date)} />
+            <SayDay
+              key={date}
+              day={date}
+              meals={loggedMeals(energy?.pasti)}
+              said={d.said}
+              say={acts.sayDay.bind(null, date)}
+              revert={acts.revert}
+            />
           )}
         </Section>
         {/* The dock (PAT-99), stuck above the bar; open, the add (Q-131 (a)) */}

@@ -4,21 +4,24 @@
  * number, in the tone the goal's range gives it (FD-21), and under it one small scale — the
  * zones «Mangiato»'s ruler has, the plan's target dashed, the day's mark. The kit knows no type.
  */
-import { balanceScale, energyGeo, type EnergyData } from "./energy";
-import { F } from "./format";
+import { balanceScale, energyGeo, gapText, type EnergyData } from "./energy";
 
 export function BalanceTile({ d }: { d: EnergyData }) {
   const g = energyGeo(d);
   const s = balanceScale(d, g);
   if (!s) return null;
-  const gap = (g.gap > 0 ? "+" : g.gap < 0 ? "−" : "") + F.n(Math.abs(g.gap), 0);
+  const gap = gapText(d, g);
   return (
     <span className="k-bal" role="img" aria-label={`Saldo ${gap} kcal sul consumo`}>
       <span className="k-bal-n">
         <b className="k-num" style={{ color: g.tone }}>
           {gap}
         </b>
-        <small>kcal sul consumo</small>
+        {/* what does not fit goes whole, never cut: «sul consumo» first (kit.css) */}
+        <small>
+          <span>kcal</span>
+          <span>{"\u00a0sul consumo"}</span>
+        </small>
       </span>
       <span className="k-bal-scale" aria-hidden="true">
         {s.parts.map((z, j) => (

@@ -5,6 +5,7 @@
  * parts end where its total does. Drawn by `EnergyBars`; the hours by `DayHours`.
  */
 import type { GlyphOf } from "./glyph";
+import { F } from "./format";
 import { ten } from "./numbers";
 
 export type EnergyMeal = {
@@ -24,6 +25,9 @@ export type EnergyData = {
   /** The meals, eaten and planned, in time order. */
   pasti: EnergyMeal[];
   target: number | null;
+  /** The whole day said roughly (BD-46): what was eaten is this range, counted by its middle; the
+   * meals are only its logged part. */
+  said?: { low: number; high: number; kcal: number };
   /** The eaten's zone colour against the target's zones (VIS-52). */
   tone: string;
   /** The day's use: its end, its ± and what is spent by now (null on a closed day). */
@@ -65,6 +69,9 @@ export type BarPart = {
 
 export type Stretch = { from: number; to: number; bg: string; on?: boolean };
 
+export const signed = (n: number) =>
+  (n > 0 ? "+" : n < 0 ? "−" : "") + F.n(Math.abs(n), 0);
+
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
 /** The use's pieces in their families' colours (kit.css `.fam-*`); base grey. */
@@ -82,12 +89,15 @@ export const dimmed = (c: string, pct = 40) =>
   `color-mix(in srgb, ${c} ${pct}%, var(--sheet))`;
 
 type EnergyGeo = {
+  /** What was eaten: the meals together, or the middle of the range said. */
   eaten: number;
+  /** The meals together. */
+  logged: number;
   /** The scale's top, kcal: the longest bar stops 28 % short of it, its number on the grey. */
   top: number;
   /** The target, in % of the scale. */
   t: number | null;
-  /** Eaten − use, to the ten. */
+  /** Eaten − use, to the ten; to the hundred where the day was said roughly. */
   gap: number;
   tone: string;
 };
@@ -107,23 +117,32 @@ export function balanceTone(d: Pick<EnergyData, "range" | "goal">, gap: number):
 }
 
 export function energyGeo(d: EnergyData): EnergyGeo {
-  const eaten = d.pasti.reduce((a, p) => a + p.kcal, 0);
+  const logged = d.pasti.reduce((a, p) => a + p.kcal, 0);
+  const eaten = d.said?.kcal ?? logged;
   const longest = Math.max(
-    eaten,
+    logged,
+    d.said?.high ?? 0,
     d.target ?? 0,
     d.spend ? d.spend.end + d.spend.sd : 0,
     1,
   );
-  const top = longest * 1.02 * 1.38;
-  const gap = ten(eaten - (d.spend?.end ?? eaten));
+  // a range is wider than a number: it takes more of the grey
+  const top = longest * 1.02 * (d.said ? 1.9 : 1.38);
+  const over = eaten - (d.spend?.end ?? eaten);
+  const gap = d.said ? Math.round(over / 100) * 100 : ten(over);
   return {
     eaten,
+    logged,
     top,
     t: d.target !== null ? (d.target / top) * 100 : null,
     gap,
     tone: balanceTone(d, gap),
   };
 }
+
+/** The balance as it is read: signed, «≈» before one that rests on a range. */
+export const gapText = (d: EnergyData, g: EnergyGeo) =>
+  (d.said ? "≈\u00a0" : "") + signed(g.gap);
 
 /** Lays kcal end to end from zero, in % of `top`. */
 function laid<T extends { kcal: number }>(rows: T[], top: number) {
@@ -145,7 +164,7 @@ export function eatenParts(
   if (macro !== null) {
     const sums = MACRO_KEYS.map((k) => d.pasti.reduce((a, p) => a + (p.mk?.[k] ?? 0), 0));
     const tot = sums.reduce((a, b) => a + b, 0) || 1;
-    const rows = MACRO_KEYS.map((k, i) => ({ k, kcal: (sums[i]! / tot) * g.eaten }));
+    const rows = MACRO_KEYS.map((k, i) => ({ k, kcal: (sums[i]! / tot) * g.logged }));
     return laid(rows, g.top).map(({ r, from, to }) => {
       const c = `var(--macro-${r.k})`;
       return {

@@ -3,7 +3,7 @@
  * 5): two composers read once inside themselves.
  * - `readTargetsFor` (the Elenco, the meal and voce pages) read his goal rows twice when its week
  *   was made on the visit — `ensureWeekTargets`' `weekGoal` and `readDayTargets` — now once,
- *   handed to both (`goalRows`, as `readRangeTargets` takes them).
+ *   handed to both (`goalRows`, as `readRangeDecisions` takes them).
  * - `readEntryGrown` (Oggi's grown boxes: water, trip, steps, come stai) read one request per
  *   grown type, now one request for every type (`readNumbersByKind`), each type's list by
  *   `readNumberFields`' pure half (`numberFieldsOf`).

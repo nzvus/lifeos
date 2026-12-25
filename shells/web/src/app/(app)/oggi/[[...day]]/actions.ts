@@ -8,10 +8,11 @@
 import { here } from "@/app/_server/place";
 import { revertToken } from "@/app/_server/undo";
 import type { Dock } from "@lifeos/core/account/dock";
-import type { Closure } from "@lifeos/core/day";
+import type { SaidDay } from "@lifeos/core/day";
 import type { Status } from "@lifeos/core/entries";
 import { logicalDay } from "@lifeos/core/engines/time";
 import type { Shelved } from "@lifeos/core/food/to-library";
+import type { Asked } from "@lifeos/core/sync/asked";
 import type { Made, Picked, StepsAsk, Tap } from "@/features/add/things-view";
 import * as acts from "../day-acts";
 import type { Saved } from "../day-acts";
@@ -102,8 +103,12 @@ export async function removePlanned(
   return acts.removePlanned(await here(), ids);
 }
 
-export async function closeDay(day: string, state: Closure | null): Promise<boolean> {
-  return acts.closeDay(await here(), day, state);
+export async function sayDay(
+  day: string,
+  said: SaidDay,
+  by?: Asked,
+): Promise<Saved | null> {
+  return acts.sayDay(await here(), day, said, by);
 }
 
 export async function addWater(

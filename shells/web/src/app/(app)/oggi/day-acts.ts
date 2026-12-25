@@ -11,7 +11,9 @@
 import { F } from "@lifeos/kit";
 import type { Db } from "@lifeos/core/db/db";
 import type { Owner } from "@lifeos/core/identity/owner";
-import { dayMinute, setClosure, type Closure } from "@lifeos/core/day";
+import { dayMinute, sayDay as saidDay, sayDayVerb, type SaidDay } from "@lifeos/core/day";
+import type { Asked as Command } from "@lifeos/core/sync/asked";
+import type { Change } from "@lifeos/core/verbs/writer";
 import {
   setEntryChoice,
   setEntryNote,
@@ -69,8 +71,12 @@ export type Place = {
   now: Date;
   /** The owner's day clock, read only by the acts that need it. */
   clock: () => Promise<DayClock>;
-  /** Runs a write; its answer, and the token of the rows it wrote (null: none). */
-  keep: <T>(write: () => Promise<T>) => Promise<{ value: T; undo: string | null }>;
+  /** Runs a write; its answer, and the token of the rows it wrote (null: none), after `before`'s:
+   * what commands whose answer was lost had written. */
+  keep: <T>(
+    write: () => Promise<T>,
+    before?: (value: T) => Change[],
+  ) => Promise<{ value: T; undo: string | null }>;
   /** Told when a write landed. */
   landed: () => void;
 };
@@ -332,18 +338,25 @@ export async function removePlanned(
   return r ? { gone: r.value, undo: r.undo } : { gone: [], undo: null };
 }
 
-/** «Chiudi la giornata» (S-T28): complete, partial, or reopened (null); never a day still to come. */
-export async function closeDay(
+/**
+ * A day's whole food said (BD-46, ACT-44, ACT-50): «whole», all of it is logged; a range; null, the
+ * day opened again. Never a day to come. Answers its undo; null if not saved. `by`: the screen's id
+ * for it, so one asked again after a lost answer is stored once (ADR-0070).
+ */
+export async function sayDay(
   at: Place,
   day: string,
-  state: Closure | null,
-): Promise<boolean> {
-  if (!ISO.test(day) || ![null, "complete", "partial"].includes(state)) return false;
-  const clock = await at.clock();
-  if (day > logicalDay(at.now, clock)) return false;
-  await setClosure(at.db, at.owner, day, state);
+  said: SaidDay,
+  by?: Command,
+): Promise<Saved | null> {
+  const p = sayDayVerb.input.safeParse({ day, said, asked: by });
+  if (!p.success || day > logicalDay(at.now, await at.clock())) return null;
+  const { undo } = await at.keep(
+    () => saidDay(at.db, at.owner, p.data),
+    (before) => before,
+  );
   at.landed();
-  return true;
+  return { undo };
 }
 
 /**
@@ -670,7 +683,7 @@ export const DAY_ACTS = {
   removeEntry,
   saveToLibrary,
   removePlanned,
-  closeDay,
+  sayDay,
   addWater,
   setDrinkMl,
   saveEntryNum,

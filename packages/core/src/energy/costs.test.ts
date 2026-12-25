@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
-import { readRangeTargets } from "../day/targets";
+import { readRangeDecisions } from "../day/targets";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { weekCostsReader } from "./costs";
 
@@ -48,7 +48,7 @@ describe("the week's kcal follow its sessions (BD-31)", () => {
   afterAll(() => close());
 
   it("a planned session from today on raises its day; the week keeps its kcal", async () => {
-    const t = await readRangeTargets(
+    const { targets: t } = await readRangeDecisions(
       db,
       a,
       monday,
@@ -68,7 +68,7 @@ describe("the week's kcal follow its sessions (BD-31)", () => {
   });
 
   it("without the reader every day keeps the week's kcal", async () => {
-    const t = await readRangeTargets(db, a, monday, "2026-12-13");
+    const { targets: t } = await readRangeDecisions(db, a, monday, "2026-12-13");
     expect([...t.values()].map((x) => x!.kcal)).toEqual(Array(7).fill(2300));
   });
 });

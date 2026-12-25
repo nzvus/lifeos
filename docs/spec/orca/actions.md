@@ -45,9 +45,10 @@
 | ACT-41 | OBJ-58 | log | Goals: at the end of the list, in place | reframe §15 |
 | ACT-42 | OBJ-58 | compare | its card: pace now against pace needed | MOD-42, bars-study §22.11 |
 | ACT-43 | OBJ-41 | why | any score chip: its criteria, weights, sources (Come judge) | PAT-51 |
-| ACT-44 | OBJ-66 | change | «Fine giornata»: «Chiudi la giornata» · «Riapri» | MOD-44 |
+| ACT-44 | OBJ-66 | change | the day's bar at the foot of the timeline: untouched, its tick says all is logged; lit, it opens the day again | MOD-44, BD-46 |
 | ACT-45 | OBJ-66 | filter | the kind chips and «Orari» on the rail | VIS-60 |
 | ACT-46 | OBJ-66 | drill | «Il giorno»: energy → macros → kinds → ingredients → the entry | bars-study §22.1 |
 | ACT-47 | OBJ-66 | compare | the window widened: day → week → month | reframe §3, §4 |
 | ACT-48 | OBJ-73 | filter | the area chips Food · Body; each list by its type's sort keys (use, score where judged, name, its numbers), each both ways | PAT-95, PAT-42; his W-21, 29 Nov |
 | ACT-49 | OBJ-01 | delete | its card's actions row: the trash icon at the end; or a swipe left (any entry) | PAT-101, FOOD-47 |
+| ACT-50 | OBJ-66 | change | the same bar: its two ends pulled, its tick says the range; lit, it opens the bar to change it, the range said holding meanwhile | BD-46 |

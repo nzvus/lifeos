@@ -142,6 +142,9 @@ describe("the day as a Box with Nutrients L1", () => {
 
   it("is not there on a day with no meals and no targets", () => {
     expect(presentDay(day([item("water")]), null)).toBeNull();
+    // said roughly it is a day with food, with none logged and no target (BD-46)
+    const said = presentDay(day([]), null, new Map(), null, null, true)!.nutrients;
+    expect([said.kcal, said.limits]).toEqual([{ v: 0, planned: 0, t: null }, []]);
   });
 });
 

@@ -36,6 +36,63 @@ const n = (d: Day, t: FoodTargets | null = null) =>
   presentDay(d, t, new Map(), null, 75.6)?.nutrients ?? null;
 
 describe("the day's score (dossiers/ranges.md §5)", () => {
+  it("a day said roughly is not judged on its food, and is in no other day's mean (BD-46)", () => {
+    const d = day([food]);
+    const p = { day: d, nutrients: n(d), night: 80, now: null };
+    expect(dayScore(p)!.parts.map((x) => x.name)).toContain("obiettivi del giorno");
+    const said = dayScore({ ...p, rough: true })!;
+    expect(said.parts.map((x) => x.name)).toEqual(["recupero"]);
+    expect(said.value).toBe(80);
+    const days = [
+      { ...d, day: "2026-12-24" },
+      { ...d, day: "2026-12-25" },
+      { ...d, day: "2026-12-26" },
+    ];
+    const week = (rough?: Set<string>, of = "2026-12-26") =>
+      presentWeek({
+        days,
+        targets: new Map(),
+        estimates: new Map(),
+        micros: null,
+        weighings: [],
+        ...(rough ? { rough } : {}),
+      }).get(of)!.nutrients.limits!;
+    expect(week()[0]!.meanDays).toBe(3);
+    const feast = new Set(["2026-12-25"]);
+    expect(week(feast)[0]!.meanDays).toBe(2);
+    // in its own, or closed whole it would be judged on a mean without it
+    expect(week(feast, "2026-12-25")[0]!.meanDays).toBe(2);
+    expect(
+      week(new Set(["2026-12-24", "2026-12-25"]), "2026-12-25")[0]!.meanDays,
+    ).toBeUndefined();
+  });
+
+  it("a day said roughly is never better than the same day closed whole on its log (BD-46)", () => {
+    const of = (d: ReturnType<typeof day>, night: number | null = 95) => {
+      const p = { day: d, nutrients: n(d), night, now: null };
+      return [dayScore(p), dayScore({ ...p, rough: true })] as const;
+    };
+    const eat = (g: string, kcal: string) =>
+      day([
+        item("meal", {
+          lines: [line("Panettone", g, { kcal, protein: "6", carbs: "50", fat: "20" })],
+        }),
+      ]);
+    // a feast: what is logged alone is far over, its food would pull the day down and still does
+    const [feast, feastSaid] = of(eat("2000", "400"));
+    expect(feast!.value).toBeLessThan(90);
+    expect(feastSaid).toEqual(feast);
+    // an ordinary day under a poor night: its good food no longer lifts it
+    const [plain, plainSaid] = of(day([food]), 40);
+    expect(plain!.value).toBeGreaterThan(40);
+    expect(plainSaid!.value).toBe(40);
+    expect(plainSaid!.parts.map((x) => x.name)).toEqual(["recupero"]);
+    // nothing logged: nothing but the night either way; no night, no score
+    const [none, noneSaid] = of(day([]), 70);
+    expect([none!.value, noneSaid!.value]).toEqual([70, 70]);
+    expect(of(day([]), null)[1]).toBeUndefined();
+  });
+
   it("dayTargets: the mean of each number's zone score", () => {
     const part = targetsPart(n(day([food])), false)!;
     // protein, carbs good (1); fat 38 g fair under 48.8; fibre fair under 30.8;

@@ -304,7 +304,10 @@ const GROUP = {
     "O",
     "settings (or the body the page's clock row read, 5e) · sex, birth year → EFSA's micro targets · one day",
   ],
-  readRangeTargets: ["C", "decisions + goals · targets · each day from…to"],
+  readRangeDecisions: [
+    "C",
+    "decisions + goals · targets, the days said roughly (BD-46) · each day from…to",
+  ],
   readWaterWeek: [
     "C",
     "readDaysAnd (the week whole and the sleep pieces, one request) + readClock · water_day · the week to a day, widened by the caller's frames",

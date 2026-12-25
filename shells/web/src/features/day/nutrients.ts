@@ -74,9 +74,11 @@ export function presentDay(
   microTargets: readonly MicroTarget[] | null = null,
   /** The reference weight for the zones (the last 7 days' weigh-ins); null when none. */
   weightKg: number | null = null,
+  /** Said roughly (BD-46): a day with food, with none of it logged too. */
+  rough = false,
 ): { entry: BoxEntry; nutrients: NutrientsData } | null {
   const meals = [...day.timed, ...day.untimed].filter((i) => isEaten(i.kind.key));
-  if (meals.length === 0 && targets === null) return null;
+  if (meals.length === 0 && targets === null && !rough) return null;
   const {
     eaten,
     planned,

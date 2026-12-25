@@ -104,6 +104,7 @@ export function weekEnergy(
       eatenKcal: eaten,
       estimatedKcal: meals.filter((m) => m.estimated).reduce((a, m) => a + m.kcal, 0),
       closed: closed.has(d) ? "complete" : partial.has(d) ? "partial" : null,
+      rough: rows.rough?.get(d),
       ...filterInputs(prior),
     });
   }

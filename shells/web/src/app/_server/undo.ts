@@ -19,13 +19,14 @@ const key = () => env().BETTER_AUTH_SECRET;
 export const sealed = (owner: Owner, changes: Change[]) =>
   sealUndo(owner, changes, key());
 
-/** What `fn` answers, and what it wrote through the door as the token. */
+/** What `fn` answers, and what it wrote through the door as the token, after `before`'s rows. */
 export async function withUndo<T>(
   owner: Owner,
   fn: () => Promise<T>,
+  before: (value: T) => Change[] = () => [],
 ): Promise<{ value: T; undo: string | null }> {
   const { value, changes } = await recorded(fn);
-  return { value, undo: sealed(owner, changes) };
+  return { value, undo: sealed(owner, [...before(value), ...changes]) };
 }
 
 /**

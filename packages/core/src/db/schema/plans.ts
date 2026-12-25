@@ -109,6 +109,7 @@ export const goals = pgTable(
 
 export const DECISION_KINDS = [
   "day_closed",
+  "day_rough",
   "week_targets",
   "day_targets",
   "cycle_override",
@@ -131,7 +132,7 @@ export const decisions = pgTable(
     primaryKey({ name: "decisions_pk", columns: [t.userId, t.kind, t.day, t.key] }),
     check(
       "decisions_kind_ck",
-      sql`${t.kind} in ('day_closed', 'week_targets', 'day_targets', 'cycle_override', 'cycle_skip', 'habit_excused')`,
+      sql`${t.kind} in ('day_closed', 'day_rough', 'week_targets', 'day_targets', 'cycle_override', 'cycle_skip', 'habit_excused')`,
     ),
   ],
 );

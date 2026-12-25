@@ -15,6 +15,7 @@ import {
   eatenParts,
   eatenStrip,
   energyGeo,
+  gapText,
   spendStrip,
   spentParts,
   type BarPart,
@@ -26,8 +27,9 @@ import { ten } from "./numbers";
 const P = (v: number) => Math.max(0, Math.min(100, v)) + "%";
 /** An icon on a part only where it fits (round 4). */
 const ICON_MIN_PX = 14;
-export const signed = (n: number) =>
-  (n > 0 ? "+" : n < 0 ? "−" : "") + F.n(Math.abs(n), 0);
+/** About what a character of the bar's numbers takes, px, and what stands beside them. */
+const CHAR_PX = 5.6;
+const BESIDE_PX = 26;
 
 /** One bar in the macro bar's piece look: parts lit from the top, the rest grey, icon and number
  * at its end, the zones ruler its bottom 4 px. `width` is the bar's px, for the icons' room. */
@@ -105,6 +107,16 @@ export function EnergyBars({
   const [ref, W] = useWidth(312);
   const g = energyGeo(d);
   const sp = d.spend;
+  const gap = gapText(d, g);
+  // the range, or its middle where the grey after it has no room for both numbers
+  const range = d.said && "≈\u00a0" + F.range(d.said.low, d.said.high);
+  const room = d.said ? W * (1 - d.said.high / g.top) : 0;
+  const ate = !range
+    ? F.n(g.eaten, 0)
+    : d.said!.low < d.said!.high &&
+        (range.length + (sp ? gap.length : 0)) * CHAR_PX + BESIDE_PX <= room
+      ? range
+      : F.approx(ten(g.eaten));
   const on = macro === null && !!lit && d.pasti.some((p) => p.key === lit);
   return (
     <div ref={ref} className="k-ebars">
@@ -118,22 +130,37 @@ export function EnergyBars({
         width={W}
         label={
           "Mangiato " +
-          F.n(g.eaten, 0) +
+          (d.said ? "circa " + F.range(d.said.low, d.said.high) : F.n(g.eaten, 0)) +
           " kcal" +
-          (sp ? ", " + signed(g.gap) + " sul consumo" : "")
+          (sp ? ", " + gapText(d, g) + " sul consumo" : "")
         }
         end={
           <>
             <Glyph of={{ fam: "food" }} size="xs" />
-            <b>{F.n(g.eaten, 0)}</b>
+            <b>{ate}</b>
             {sp && (
               <span className="k-ebar-gap" style={{ color: g.tone }}>
-                {signed(g.gap)}
+                {gap}
               </span>
             )}
           </>
         }
-        over={g.t !== null && <span className="k-ebar-notch" style={{ left: P(g.t) }} />}
+        over={
+          <>
+            {d.said && (
+              <span
+                className="k-ebar-span"
+                style={
+                  {
+                    "--from": P((d.said.low / g.top) * 100),
+                    "--to": P((d.said.high / g.top) * 100),
+                  } as CSSProperties
+                }
+              />
+            )}
+            {g.t !== null && <span className="k-ebar-notch" style={{ left: P(g.t) }} />}
+          </>
+        }
       />
       {sp && !eatenOnly && (
         <BarPiece

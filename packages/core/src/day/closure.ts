@@ -16,6 +16,10 @@ import { call, defineVerb } from "../verbs/door";
 
 export type Closure = "complete" | "partial";
 
+/** A closure's state (v1's «complete»/«partial»; none means complete). */
+export const isPartial = (p: unknown) =>
+  (p as { state?: unknown } | null)?.state === "partial";
+
 const closedOn = (day: IsoDate) =>
   and(eq(decisions.kind, "day_closed"), eq(decisions.day, day))!;
 const thisDay = (owner: Owner, day: IsoDate) =>
@@ -47,8 +51,7 @@ export async function readClosure(
     .where(thisDay(owner, day))
     .limit(1);
   if (!row) return null;
-  const state = (row.payload as { state?: unknown } | null)?.state;
-  return state === "partial" ? "partial" : "complete";
+  return isPartial(row.payload) ? "partial" : "complete";
 }
 
 /** Closes the day as `state`, or reopens it (null). A verb through the door (PAT-24). */
