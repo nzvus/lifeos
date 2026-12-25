@@ -10,6 +10,7 @@ import { AppGo, AppLinks } from "./AppGo";
 import { AppNav } from "./AppNav";
 import { AppTimer } from "./AppTimer";
 import { AppWords } from "./AppWords";
+import { AsideSaid } from "./AsideSaid";
 
 export function AppFrame({
   wait,
@@ -49,6 +50,7 @@ export function AppFrame({
         </Suspense>
         {/* his data on this phone, only where the link turned it on (Q-585 (a), DT-60) */}
         <DeviceStart />
+        <AsideSaid />
         {after}
       </AppLinks>
     </AppGo>

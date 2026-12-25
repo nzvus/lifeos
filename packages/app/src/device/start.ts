@@ -82,6 +82,21 @@ function hearSync(m: FromWorker) {
     }
 }
 
+/** How many changes set aside (`device.ts`, Q-683 (a)) were already said on a page. */
+const SAID = "lifeos.locale.aside";
+
+/**
+ * How many changes were set aside since it was last said, and from now on said: 0 while no one
+ * looks at the page, so what happened then is told at the next look.
+ */
+export function asideToSay(): number {
+  const word = last.findLast((m) => "state" in m);
+  if (!word || document.visibilityState !== "visible") return 0;
+  const [n, said] = [word.state.aside ?? 0, Number(localStorage.getItem(SAID))];
+  if (n !== said) localStorage.setItem(SAID, String(n));
+  return Math.max(0, n - said);
+}
+
 /** Whether his diary is shut on this device (`OUT`): nothing is drawn from it nor written in it. */
 export const isShut = () => !!localStorage.getItem(OUT);
 

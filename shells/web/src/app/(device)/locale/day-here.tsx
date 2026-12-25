@@ -177,15 +177,17 @@ export function DayHere({ say }: { say: WaterSay }) {
     };
     // come by a move, the worker has synced already: its next «synced» may bring something
     let mark = syncedMark();
+    let aside = 0;
     ends.push(
       heard((m) => {
         // a day asked for just now gets «off» too: that move goes to the server by itself (`show`)
         if (!("state" in m)) return void (drawn.current && !moving.current && leave());
         const { state } = m;
         if (state.at === "synced") {
-          // his rows written elsewhere came in, or his own went out
-          if (mark !== null && mark !== state.mark) again.current();
-          mark = state.mark;
+          // his rows written elsewhere came in, or his own went out, or one was set aside
+          const off = state.aside ?? 0;
+          if ((mark !== null && mark !== state.mark) || off > aside) again.current();
+          [mark, aside] = [state.mark, off];
         }
         if (state.at === "stopped") leave();
       }),
