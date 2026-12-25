@@ -12,6 +12,7 @@
  * then answers every ask `off`, lets its asks and its send end, closes the store and says `off`.
  * A day is answered before the database is open when what it reads was kept (`answers.ts`); a
  * write, and every ask after it, waits for the database, in order.
+ * Named `LEAVE` (`leave.ts`), the switch is off: it only sends what waits.
  */
 import { PGlite } from "@electric-sql/pglite";
 import { OpfsAhpFS } from "@electric-sql/pglite/opfs-ahp";
@@ -27,12 +28,10 @@ import { Asks, type Answered, type Ask } from "./asks";
 import { dayAsked, type DayAnswered, type DayAsk } from "./day";
 import { Device, overHttp, type DeviceState } from "./device";
 import { sized } from "./files";
-import { holdStore } from "./hold";
+import { holdStore, LEAVE, STORE } from "./hold";
 import { Memory } from "./memory";
 import { migrateDevice, migrations } from "./migrate";
 
-/** The store's folder on the origin's private files. */
-const STORE = "lifeos";
 /** The kept answers' file, beside it. */
 const ANSWERS = "lifeos.answers";
 
@@ -54,6 +53,8 @@ export type FromWorker =
   | { failed: string }
   /** A day answered before the database was open is another in it: to be asked again. */
   | { again: true }
+  /** Asked only to send (`leave.ts`): no rows were ever loaded here, so none wait. */
+  | { empty: true }
   /** A newer page's worker took the store: this one closed it, its page takes the server's way. */
   | { off: "taken" }
   /** The answer to the page's ask number `answer` (`asks.ts`, slice 8). */
@@ -71,6 +72,9 @@ export type ToWorker =
   | { ask: number; act: ActAsk };
 
 const tell = (m: FromWorker) => postMessage(m);
+
+/** Begun only to send what waits, the switch turned off. */
+const leaving = (globalThis as { name?: string }).name === LEAVE;
 
 /** The worker's global, with the hook a script reads (`lifeosHeld`, below). */
 const hook = globalThis as { lifeosHeld?: () => Promise<string | null> };
@@ -287,6 +291,7 @@ async function start() {
   };
   // taken while it opened: let go now
   if (taken) return letGo();
+  if (leaving) return device.owner() ? device.kick() : tell({ empty: true });
   if (others) tell({ again: true });
   if (kept && !others) {
     // a build older than `answers.ts` may have written since: each answer asked again, once
