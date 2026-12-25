@@ -126,6 +126,7 @@ export function Repeat({
       role="group"
       aria-label={W.block}
       {...OWN_FINGER}
+      {...tick.around}
     >
       <div className="k-repeat-line">
         <Lead of={{ place: "piano" }} days={days} />
@@ -188,7 +189,7 @@ export function Repeat({
           aria-pressed={stops}
           disabled={saving || days.length === 0}
           aria-label={stops ? W.stop : W.save}
-          {...tick}
+          {...tick.key}
         >
           <Glyph of={{ ui: "done" }} size="s" decorative />
         </button>

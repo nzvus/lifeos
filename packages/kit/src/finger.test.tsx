@@ -254,6 +254,25 @@ describe("PL-44: «Ripeti»'s block", () => {
     };
   }
 
+  it("a drag begun beside its tick that lifts over it is no press of it; its own press is", () => {
+    const b = block();
+    const at = (id: number) => ({ nativeEvent: { pointerId: id } });
+    const around = () =>
+      b.see().find((p) => p["className"] === "k-repeat")!["onPointerDownCapture"] as
+        ((e: object) => void) | undefined;
+    around()?.({ pointerId: 7 });
+    call(b.tick(), "onClick", at(7));
+    expect(b.saved).toEqual([]);
+    around()?.({ pointerId: 8 });
+    call(b.tick(), "onPointerDown");
+    call(b.tick(), "onClick", at(8));
+    expect(b.saved).toHaveLength(1);
+    // the keyboard's click is no finger's
+    around()?.({ pointerId: 9 });
+    call(b.tick(), "onClick", at(-1));
+    expect(b.saved).toHaveLength(2);
+  });
+
   it("new: its tick saves the days and the hour shown", () => {
     const b = block();
     expect(b.tick()["aria-pressed"]).toBe(false);

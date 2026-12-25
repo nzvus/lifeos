@@ -19,10 +19,12 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type RefObject,
 } from "react";
 import { Glyph } from "./Glyph";
+import { useOwnPress } from "./own-press";
 import { lockAxis, OWN_FINGER } from "./swipe-axis";
 import { sayPage } from "./Toast";
 import { WORDS } from "./words";
@@ -123,20 +125,26 @@ export function advisedRuns(
 }
 
 /**
- * A key that saves the hour of the clock in `box`: pressed with no hour in its field, that is what
- * the press says (the field is left, the old hour back), never the old one saved or a repeat stopped.
+ * A key that saves the hour of the clock in `box`, by a press begun on it (`useOwnPress`: `around`
+ * goes on the box): pressed with no hour in its field, that is what the press says (the field is
+ * left, the old hour back), never the old one saved or a repeat stopped.
  */
 export function useHourKey(box: RefObject<Element | null>, act: () => void) {
   const none = useRef(false);
+  const press = useOwnPress();
   return {
-    // before the field is left: the click finds it gone
-    onPointerDown: () => {
-      const field = box.current?.querySelector<HTMLInputElement>("input.k-clock-at");
-      none.current = !!field && typedClock(field.value) === null;
-    },
-    onClick: () => {
-      if (!none.current) act();
-      none.current = false;
+    around: { onPointerDownCapture: press.begun },
+    key: {
+      // before the field is left: the click finds it gone
+      onPointerDown: () => {
+        press.onPointerDown();
+        const field = box.current?.querySelector<HTMLInputElement>("input.k-clock-at");
+        none.current = !!field && typedClock(field.value) === null;
+      },
+      onClick: (e: MouseEvent) => {
+        if (!none.current && press.own(e)) act();
+        none.current = false;
+      },
     },
   };
 }
@@ -250,6 +258,7 @@ export function ClockPicker({
       role="group"
       aria-label={words.hours}
       {...OWN_FINGER}
+      {...saves.around}
     >
       <div className="k-clock-day">
         <button
@@ -388,7 +397,7 @@ export function ClockPicker({
             className="k-btn act icon k-clock-save"
             aria-label={words.save}
             title={words.save}
-            {...saves}
+            {...saves.key}
           >
             <Glyph of={{ ui: "done" }} decorative />
           </button>

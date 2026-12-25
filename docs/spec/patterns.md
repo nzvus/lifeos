@@ -120,8 +120,9 @@ A screen is only a composition of these pieces (PRD-18).
 - PAT-13, since 24 Dec: **what a tap outside shuts, shuts after that tap has had
   its click**: a step open that shut as the finger landed moved its row, and the click fell on
   «Elimina». **A word that must outlive the piece that says it is the page's** (25 Dec): one toast by
-  the shell (`sayPage`), so a clock shut by the tap that left a bad hour still says why. Today:
-  built (kit `away.ts`, `Toast.tsx` `PageSaid`; tests `away.test.ts`, `finger.test.tsx`).
+  the shell (`sayPage`), so a clock shut by the tap that left a bad hour still says why. **A tick acts only on a press begun
+  on it** (25 Dec): a short drag begun beside it that lifts over it presses nothing. Today:
+  built (kit `away.ts`, `Toast.tsx` `PageSaid`, `own-press.ts`; tests `away.test.ts`, `finger.test.tsx`).
 - PAT-13, since 25 Nov (his §311, 25 Nov: «si deve poter cambiare qualsiasi tile che apporta un
   dato», «come per i titoli»): every tile that shows a stored value of the object is edited
   where it is, as the name (the row above: one gesture, one engine, W-251). A learnt or computed tile edits the value it comes from (a «Di solito»
