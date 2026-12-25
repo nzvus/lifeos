@@ -245,7 +245,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   OFF» ≠ «OFF non risponde». [FOOD-43, FOOD-48, HOME-03, objects §6] — Today: built.
 - **FD-91** A label without a barcode is typed field by field (confidence 0.9, MOD-12); no photo or receipt reading
   (PRD-27, c10, x01). [HOME-06, FOOD-39] — Today: built.
-- **FD-92** Estimate: a meal's totals with every label field (kcal, protein, carbs, sugars, fat, saturated,
+- **FD-92** Estimate: a meal's totals, its weight if known, with every label field (kcal, protein, carbs, sugars, fat, saturated,
   fibre, salt) and servings, confidence 0.6, one 100 g line, optional «Quanto hai pagato?»; an unknown thing
   becomes an estimate at once (PAT-60, MOD-14). [FOOD-22, FOOD-32, FOOD-41, n01] — Today: partial (a name in the add; its
   numbers and price typed in its box, dashed until then, its micros one line «+ micro» until one is known, W-56, PAT-103; no source or range yet). **A food added takes its place:** the typed numbers are set aside on the entry, counted nowhere, a dim tile under «Ingredienti» that puts them back; the last food out brings them back alone. **A name does not bind** (the user's 25 Dec): named as a kept pasto it stays on its day; «Nell'Elenco» draws that pasto with this as one more ricetta, made by the tick, left by the cross (W-56, W-159).

@@ -88,6 +88,8 @@ export const food = {
       sat: "Saturi",
       salt: "Sale",
       nova: "NOVA",
+      /** A rough food's, typed (W-56). */
+      weight: "Peso",
       price: "€/kg",
       /** The share eaten of what he weighs (FD-09): «Parte edibile 77 %». */
       edible: "Parte edibile",

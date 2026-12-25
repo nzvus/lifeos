@@ -51,6 +51,10 @@
 23. (S3) The day's rings and limits with a rough food that lacks a number, and the voto that reads them, wait together (Q-690): «≥» on
     the day's rings was never drawn, and past days' voti move.
 
+24. (S4) The weight is one more number of a rough food (`grams`), never its line's quantity: typing it moves no total. It is for all the
+    porzioni shown, as the kcal; 0 is refused. An entry of the old import says its quantity, which was its real grams there and only there.
+25. (S4) NOVA and «Gruppo», drawn beside it, are not on a pasto: it has no such fields. They come with «Tipo» (S5), as an ingrediente's.
+
 **Found, not mended (S2):**
 A kind typed over its macro (pectine 9 of 6 g of fibre) is saved and shown as 6, with no «da controllare» (FD-08). A first value has no
 «Annulla» (Q-387 (a)). A typed pasto open in the Elenco has no «Nutrienti»: its kinds cannot be typed there; it goes with S5.
