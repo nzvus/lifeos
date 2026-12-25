@@ -21,10 +21,11 @@ import { criterionPart } from "@/i18n/judgements";
 import type { BoxEntry, HeatZone, NutrientsData } from "@lifeos/kit";
 import type { Day, DayItem, FoodTargets } from "@lifeos/core/day";
 import { DAY, gradeOf, score, shareCut } from "@lifeos/core/engines/judgements";
-import { rangeScore, type MicroTarget } from "@lifeos/core/engines/targets";
+import { floorKnown, rangeScore, type MicroTarget } from "@lifeos/core/engines/targets";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import { lineTotals } from "@lifeos/core/food/totals";
 import type { WeightBook } from "@lifeos/core/account/weights";
+import { unsaid } from "./floors";
 import { COMPOUNDS_GROUP, presentDay } from "./nutrients";
 import { nightOf, sleepScore, type ScoreContext } from "./score";
 import { partOf } from "@lifeos/core/kinds/signals";
@@ -48,8 +49,11 @@ const SHORT: Record<string, string> = {
 
 /** «Obiettivi» by nutrient (MOD-61): each macro, each limit, each compound, the micros as one. */
 export function targetsCut(n: NutrientsData | null, ongoing: boolean) {
-  const judge = (v: number, zones: HeatZone[] | undefined) =>
-    zones?.length ? [rangeScore(v, { unit: "", source: "", zones }, ongoing)] : [];
+  // a floor (a stima that does not say it) is judged only once past its mark (FD-06, Q-282 (a))
+  const judge = (x: { atLeast?: boolean }, v: number, zones: HeatZone[] | undefined) =>
+    zones?.length && !(x.atLeast && !floorKnown(v, zones))
+      ? [rangeScore(v, { unit: "", source: "", zones }, ongoing)]
+      : [];
   // A day still going: what was eaten plus what is planned for the rest of it.
   const soFar = (x: { v: number; planned?: number }) =>
     x.v + (ongoing ? (x.planned ?? 0) : 0);
@@ -57,7 +61,7 @@ export function targetsCut(n: NutrientsData | null, ongoing: boolean) {
   const micros = meanOrNull(
     groups
       .filter((g) => g.name !== COMPOUNDS_GROUP)
-      .flatMap((g) => g.items.flatMap((i) => judge(soFar(i), i.zones))),
+      .flatMap((g) => g.items.flatMap((i) => judge(i, soFar(i), i.zones))),
   );
   const parts =
     !n || !((n.kcal?.v ?? 0) > 0)
@@ -69,14 +73,14 @@ export function targetsCut(n: NutrientsData | null, ongoing: boolean) {
             .flatMap((g) =>
               g.items.map((i) => ({
                 key: i.key ?? i.name,
-                grades: judge(soFar(i), i.zones),
+                grades: judge(i, soFar(i), i.zones),
               })),
             ),
-          ...n.macros.map((m) => ({ key: m.key, grades: judge(soFar(m), m.zones) })),
+          ...n.macros.map((m) => ({ key: m.key, grades: judge(m, soFar(m), m.zones) })),
           // A limit by its week's mean when there is one (dossiers/ranges.md §5).
           ...(n.limits ?? []).map((l) => ({
             key: l.key,
-            grades: judge(l.mean ?? soFar(l), l.zones),
+            grades: judge(l.mean === undefined ? l : {}, l.mean ?? soFar(l), l.zones),
           })),
           { key: "micros", grades: micros === null ? [] : [micros] },
         ];
@@ -132,17 +136,21 @@ export function proteinSpread(
 ) {
   // A role's entries (four of «Cena») are one meal, as Today groups them.
   const meals = new Map<string, number>();
+  // a ruolo with a pasto whose protein is not said (a stima): no judge of the dose under it (FD-06)
+  const open = new Set<string>();
   for (const m of items) {
     if (!hasField(m.kind, "role")) continue;
     if (m.status !== "done" && !(ongoing && m.status === "planned")) continue;
     const servings = storedServings(m);
     const key = m.subcategory ?? m.id;
+    if (unsaid([m])("protein")) open.add(key);
     meals.set(
       key,
       (meals.get(key) ?? 0) + Number(lineTotals(m.lines, servings)["protein"] ?? 0),
     );
   }
   const need = weightKg ? 0.3 * weightKg : 25;
+  for (const key of open) if (meals.get(key)! < need) meals.delete(key);
   const cut = shareCut(
     "meal",
     [...meals].map(([key, g]) => ({ key, amount: g >= need ? 1 : 0 })),
@@ -271,7 +279,8 @@ export function withMeans(
     if (before.length < 2) continue;
     const limits = (x.nutrients.limits ?? []).map((l) => {
       const vs = before.flatMap((ls) =>
-        ls.filter((o) => o.key === l.key).map((o) => o.v),
+        // a day that does not say it all is not a day of what it says (FD-06)
+        ls.filter((o) => o.key === l.key && !o.atLeast).map((o) => o.v),
       );
       return vs.length ? { ...l, mean: mean(vs), meanDays: vs.length } : l;
     });

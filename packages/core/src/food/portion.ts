@@ -11,6 +11,7 @@
 import {
   carbsRange,
   fatRange,
+  floorKnown,
   fibreRange,
   proteinRange,
   rangeScore,
@@ -190,16 +191,37 @@ export function portionOf(c: PortionContext): Portion | null {
   };
 }
 
-/** The criterion by its five amounts (MOD-61): the zone scores of kcal and the four macros. */
-export const portionCut = (got: Amounts, p: Portion) => ({
+/**
+ * The criterion by its five amounts (MOD-61): the zone scores of kcal and the four macros. One a
+ * stima does not say (`lacks`) is no 0: left out until what is known is past its mark (FD-06).
+ */
+export const portionCut = (
+  got: Amounts,
+  p: Portion,
+  lacks: (key: PortionKey) => boolean = () => false,
+) => ({
   by: "nutrient" as const,
   kind: "mean" as const,
   parts: (Object.keys(p.ranges) as PortionKey[]).map((k) => ({
     key: k,
-    grades: [rangeScore(got[k], p.ranges[k])],
+    grades:
+      lacks(k) && !floorKnown(got[k], p.ranges[k].zones)
+        ? []
+        : [rangeScore(got[k], p.ranges[k])],
   })),
 });
 
-/** The criterion, 0–1: their mean (FD-30). */
-export const portionScore = (got: Amounts, p: Portion): number =>
-  gradeOf(portionCut(got, p))!;
+/** The criterion, 0–1: their mean (FD-30); null when a stima leaves none of them to judge (FD-06). */
+export function portionScore(got: Amounts, p: Portion): number;
+export function portionScore(
+  got: Amounts,
+  p: Portion,
+  lacks: (key: PortionKey) => boolean,
+): number | null;
+export function portionScore(
+  got: Amounts,
+  p: Portion,
+  lacks?: (key: PortionKey) => boolean,
+): number | null {
+  return gradeOf(portionCut(got, p, lacks));
+}

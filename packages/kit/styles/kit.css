@@ -12671,6 +12671,33 @@ button.k-ring-sq > .k-num {
   font-weight: 600;
   color: var(--ink);
 }
+/* a sum some food does not say (FD-06): «≥» before its number; where the hole is too narrow for
+   both, above it, beside the arrow (Q-690 (a): the number never on its ring) */
+.k-ring-v.least::after {
+  content: "≥\00a0";
+  order: -1;
+}
+@container (max-width: 290px) {
+  .k-ring-v.least::before,
+  .k-ring-v.least::after {
+    top: calc(50% - 20px);
+    font-size: var(--fs-b4);
+    line-height: 1;
+  }
+  .k-ring-v.least::after {
+    content: "≥";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-weight: 600;
+  }
+  .k-ring-v.least.ahead::before {
+    margin-left: -5px;
+  }
+  .k-ring-v.least.ahead::after {
+    margin-left: 5px;
+  }
+}
 /* a fact shut as A (his §8, Q-250 (a)): the number and its arrow in its quality's colour, its
    chart in a chip at the right, the Elenco mini voto's size (VIS-43) */
 .k-sfact > b.good,
