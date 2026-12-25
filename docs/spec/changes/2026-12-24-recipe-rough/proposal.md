@@ -80,7 +80,7 @@ then «Sì, più che altro il fatto che sia diverso è indice del fatto che non 
   (b) the total is typed and that line takes the rest.
 - A rough meal with the name of a saved one, its numbers not the same, is refused; the toast does not say to rename it.
 
-## Left in the kit (measured 25 Dec, #729)
+## Left in the kit (measured 25 Dec, #732)
 - Targets in an open box, px high: price 28, ricette «+» 32, kcal 36, the day's top tiles 37, actions 40, the halves 45.
   44 everywhere needs about 40 px more box: the user's choice.
 - With the count open, four keys at 320 are cut by about 24 px (50 before). Claude's pick: the row is only the count's
