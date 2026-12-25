@@ -70,7 +70,11 @@
 32. (S5) Its kcal by eye stay so: a voce of the ingrediente has the same confidence (0,6), until its kcal are typed again on it.
 33. (S5) A pasto put inside another has its command's id (`sync/asked.ts`): tapped again after a lost answer it is stored once and says
     «Salvato», with its «Annulla».
+34. (S5) An amount carried to a weight keeps four decimals; read back, it is the two decimals it was typed with (`totals.ts`),
+    so no day moves by «Tipo» (a critic saw 11.342 become 11.341). Undo: revert `carried`.
 
-**Found, not mended:** a first value has no «Annulla» (Q-387 (a)). A confezione's own fibre is not
+**Found, not mended:** on an ingrediente «Tipo» is the last of six tiles, seen after a swipe (360 and 320); a voce's cost is
+said «≈» as an ingrediente and not as a pasto; the numbers a pasto does not know, dashed on its voce, are not listed on the
+ingrediente's. A first value has no «Annulla» (Q-387 (a)). A confezione's own fibre is not
 compared with its marca's kinds. **Not a fault:** «+ ingrediente» of a kept pasto after a lost answer stores the food once: the line is
 found by its food and marca (a test and the browser, 25 Dec; this said twice before).
