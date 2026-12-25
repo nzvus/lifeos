@@ -33,9 +33,8 @@ let loaded = false;
 /** When the last «synced» was heard, by `performance.now()`. */
 let syncedAt = -Infinity;
 let asked = 0;
-const waiting = new Map<number, (a: Answered) => void>();
-const acting = new Map<number, (a: Acted) => void>();
-const days = new Map<number, (a: DayAnswered) => void>();
+/** Who waits for an answer, by the ask's number: one count for the three kinds of ask. */
+const waiting = new Map<number, (a: never) => void>();
 const ears = new Set<(m: FromWorker) => void>();
 
 /** The worker's words since it started (its open, then its states), for a screen and a check. */
@@ -114,21 +113,6 @@ function hearSync(m: FromWorker) {
     }
 }
 
-/** How many changes set aside (`device.ts`, Q-683 (a)) were already said on a page. */
-const SAID = "lifeos.locale.aside";
-
-/**
- * How many changes were set aside since it was last said, and from now on said: 0 while no one
- * looks at the page, so what happened then is told at the next look.
- */
-export function asideToSay(): number {
-  const word = last.findLast((m) => "state" in m);
-  if (!word || document.visibilityState !== "visible") return 0;
-  const [n, said] = [word.state.aside ?? 0, Number(localStorage.getItem(SAID))];
-  if (n !== said) localStorage.setItem(SAID, String(n));
-  return Math.max(0, n - said);
-}
-
 /** Whether his diary is shut on this device (`OUT`): nothing is drawn from it nor written in it. */
 export const isShut = () => !!localStorage.getItem(OUT);
 
@@ -172,24 +156,23 @@ export function syncNow(older = 0): void {
     worker?.postMessage("show" satisfies ToWorker);
 }
 
+/** One ask put to the worker that runs, its answer waited for. */
+const put = <T>(what: { req: Ask } | { act: ActAsk } | { day: DayAsk }): Promise<T> =>
+  new Promise((done: (a: T) => void) => {
+    waiting.set(++asked, done);
+    worker!.postMessage({ ask: asked, ...what } satisfies ToWorker);
+  });
+
 /** An ask to the worker; `off` when none runs. */
 export function ask(req: Ask): Promise<Answered> {
   if (!deviceOn()) return Promise.resolve({ off: true });
-  const n = ++asked;
-  return new Promise((done) => {
-    waiting.set(n, done);
-    worker!.postMessage({ ask: n, req } satisfies ToWorker);
-  });
+  return put({ req });
 }
 
 /** One of Oggi's writes asked of the worker (`acts.ts`); `off` when none runs, or it is shut. */
 export function askAct(act: ActAsk): Promise<Acted> {
   if (!deviceOn() || isShut()) return Promise.resolve({ off: true });
-  const n = ++asked;
-  return new Promise((done) => {
-    acting.set(n, done);
-    worker!.postMessage({ ask: n, act } satisfies ToWorker);
-  });
+  return put({ act });
 }
 
 /** The day a kept page asked by itself (`EARLY`), for the first ask of the same one. */
@@ -208,11 +191,7 @@ export function askDay(req: DayAsk): Promise<DayAnswered> {
     Math.abs(Date.parse(req.now) - Date.parse(begun.day.now)) < 30_000
   )
     return begun.got;
-  const n = ++asked;
-  return new Promise((done) => {
-    days.set(n, done);
-    worker!.postMessage({ ask: n, day: req } satisfies ToWorker);
-  });
+  return put({ day: req });
 }
 
 /** Each word the worker says from now on; answers the way to stop hearing. */
@@ -226,12 +205,8 @@ function end() {
   worker?.terminate();
   worker = null;
   ended = true;
-  waiting.forEach((done) => done({ off: true }));
+  waiting.forEach((done) => done({ off: true } as never));
   waiting.clear();
-  acting.forEach((done) => done({ off: true }));
-  acting.clear();
-  days.forEach((done) => done({ off: true }));
-  days.clear();
 }
 
 /**
@@ -264,22 +239,13 @@ export function startDevice(): void {
   own.lifeosEarly = undefined;
   worker = begun ?? new Worker(/* turbopackIgnore: true */ WORKER, { type: "module" });
   last = [];
-  if (day) begunDay = { day, got: new Promise((done) => days.set(0, done)) };
+  if (day) begunDay = { day, got: new Promise((done) => waiting.set(0, done)) };
   worker.onmessage = (e: MessageEvent<FromWorker>) => {
     const m = e.data;
-    if ("answer" in m) {
-      waiting.get(m.answer)?.(m.value);
-      waiting.delete(m.answer);
-      return;
-    }
-    if ("actAnswer" in m) {
-      acting.get(m.actAnswer)?.(m.value);
-      acting.delete(m.actAnswer);
-      return;
-    }
-    if ("dayAnswer" in m) {
-      days.get(m.dayAnswer)?.(m.value);
-      days.delete(m.dayAnswer);
+    if ("value" in m) {
+      const n = "answer" in m ? m.answer : "actAnswer" in m ? m.actAnswer : m.dayAnswer;
+      waiting.get(n)?.(m.value as never);
+      waiting.delete(n);
       return;
     }
     hearSync(m);

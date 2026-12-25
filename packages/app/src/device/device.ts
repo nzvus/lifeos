@@ -29,7 +29,7 @@
  * - **A change refused by its id** (`conflict` 409, or by the join: a drink undone elsewhere): it
  *   is set aside alone, with the later ones that stand on it, kept in `device.aside`, and all the
  *   others are sent in the same sync (Q-683 (a), over Q-594 (a) on this point; `core/sync/rebase.ts`
- *   `takeUnder`). The state says how many are aside; the page says it once (`start.ts` `asideToSay`).
+ *   `takeUnder`). The state says how many are aside; the page says it once (`unsent.ts` `asideToSay`).
  */
 import type { Db } from "@lifeos/core/db/db";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";

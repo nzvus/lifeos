@@ -393,7 +393,8 @@ describe("a change set aside is said once (Q-683 (a))", () => {
     state: { at: "synced", mark: 1, outbox: 0, ...(aside && { aside }) },
   });
   it("when it happens, each one once; not again on another page", async () => {
-    const { asideToSay, startDevice } = await import("./start");
+    const { startDevice } = await import("./start");
+    const { asideToSay } = await import("./unsent");
     startDevice();
     const w = FakeWorker.made[0]!;
     expect(asideToSay()).toBe(0);
@@ -407,10 +408,12 @@ describe("a change set aside is said once (Q-683 (a))", () => {
     const next = await import("./start");
     next.startDevice();
     FakeWorker.made[1]!.say(synced(3));
-    expect(next.asideToSay()).toBe(0);
+    const again = await import("./unsent");
+    expect(again.asideToSay()).toBe(0);
   });
   it("with nobody looking, at the next look", async () => {
-    const { asideToSay, startDevice } = await import("./start");
+    const { startDevice } = await import("./start");
+    const { asideToSay } = await import("./unsent");
     startDevice();
     const page = { addEventListener: () => {}, visibilityState: "hidden" };
     vi.stubGlobal("document", page);

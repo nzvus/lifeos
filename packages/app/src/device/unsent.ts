@@ -1,6 +1,7 @@
 /**
- * What a page may say of the changes not sent when the store itself cannot (ADR-0070, W-237): it
- * does not open, the server takes nothing, or it is gone. Loaded by the page's words alone
+ * What a page may say of the changes made on the device: set aside (Q-683 (a)), or not sent when the
+ * store itself cannot say it (ADR-0070, W-237): it does not open, the server takes nothing, or it is
+ * gone. Loaded by the page's words alone
  * (`aside-said.ts`), where the switch is on or was just turned off: no other page weighs it.
  */
 import { deviceState, heard } from "./start";
@@ -50,6 +51,21 @@ export function takeUnsent(): Unsent | null {
   const now = unsent;
   unsent = null;
   return now;
+}
+
+/** How many changes set aside (`device.ts`, Q-683 (a)) were already said on a page. */
+const SAID = "lifeos.locale.aside";
+
+/**
+ * How many changes were set aside since it was last said, and from now on said: 0 while no one
+ * looks at the page, so what happened then is told at the next look.
+ */
+export function asideToSay(): number {
+  const word = deviceState().findLast((m) => "state" in m);
+  if (!word || document.visibilityState !== "visible") return 0;
+  const [n, said] = [word.state.aside ?? 0, Number(localStorage.getItem(SAID))];
+  if (n !== said) localStorage.setItem(SAID, String(n));
+  return Math.max(0, n - said);
 }
 
 const hear = (m: FromWorker) => hearUnsent(m, keepWaits(m));

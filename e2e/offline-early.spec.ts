@@ -17,7 +17,12 @@ test.beforeAll(async () => {
 test.afterAll(finish);
 
 type Seen = { place: string; box: number[]; text: string; unseen: boolean };
-type Own = Window & { __early?: Seen[]; __live?: Seen[]; __hidden?: string | boolean };
+type Own = Window & {
+  __early?: Seen[];
+  __live?: Seen[];
+  __hidden?: string | boolean;
+  __fonts?: string[];
+};
 
 /** Each piece of the day drawn ahead, and of the live one in the moment it takes its place. */
 const watching = (at: Page, tap = false) =>
@@ -53,6 +58,9 @@ const watching = (at: Page, tap = false) =>
       if (drawn && document.readyState !== "loading" && !own.__early) {
         own.__hidden = (early as HTMLElement).hidden;
         own.__early = pieces(drawn);
+        own.__fonts = [...document.fonts]
+          .filter((f) => f.status === "loading")
+          .map((f) => f.family + " " + f.weight);
         if (tap && !own.__hidden)
           drawn
             .querySelector<HTMLElement>('[aria-label="Aggiungi 250 ml di acqua"]')!
@@ -68,8 +76,8 @@ const watching = (at: Page, tap = false) =>
 const seen = async (at: Page) => {
   await at.waitForFunction(() => (window as Own).__live);
   return at.evaluate(() => {
-    const { __early, __live, __hidden } = window as Own;
-    return { early: __early, live: __live!, hidden: __hidden };
+    const { __early, __live, __hidden, __fonts } = window as Own;
+    return { early: __early, live: __live!, hidden: __hidden, fonts: __fonts };
   });
 };
 
@@ -144,7 +152,7 @@ test("at every hour it covers: the live day in the same places, and no other wor
   );
   for (const ms of minutes) {
     const when = new Date(ms).toISOString();
-    const { early, live, hidden } = await openAt(ms);
+    const { early, live, hidden, fonts } = await openAt(ms);
     expect(hidden, when).toBe(false);
     expect(
       early!.map((p) => p.place),
@@ -156,7 +164,7 @@ test("at every hour it covers: the live day in the same places, and no other wor
         ? [[p.place, p.text, p.box, live[n]!.box].join(" · ")]
         : [];
     });
-    expect(moved, when).toEqual([]);
+    expect(moved, when + " " + fonts).toEqual([]);
     const other = early!.flatMap((p, n) =>
       !p.unseen && p.text !== live[n]!.text ? [[p.text, live[n]!.text]] : [],
     );

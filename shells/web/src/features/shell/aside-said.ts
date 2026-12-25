@@ -5,8 +5,8 @@
  * off, what became of the changes still to send, which are sent from here (`app/device/leave.ts`).
  */
 import { onLeft, startLeaving, takeLeft } from "@lifeos/app/device/leave";
-import { asideToSay, heard } from "@lifeos/app/device/start";
-import { takeUnsent } from "@lifeos/app/device/unsent";
+import { heard } from "@lifeos/app/device/start";
+import { asideToSay, takeUnsent } from "@lifeos/app/device/unsent";
 import { device } from "@/i18n/device";
 
 /**
