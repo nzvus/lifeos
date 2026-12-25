@@ -61,7 +61,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/gallery (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/gallery/Pieces.tsx` | 537 | BandBar, Banner, Capture, Composer, Confirm, ContextLine, EmptyState, EntryHeader, Find, InPlace, Judge, Library, MergeSheet, ObjectActions, ObjectForm, SortChips, Timer, Unknown, Why | — | 1 |
+| `features/gallery/Pieces.tsx` | 535 | BandBar, Banner, Capture, Composer, Confirm, ContextLine, EmptyState, EntryHeader, Find, InPlace, Judge, Library, MergeSheet, ObjectActions, ObjectForm, SortChips, Timer, Unknown, Why | — | 1 |
 
 ### features/library (2)
 | component | lines | kit pieces | by hand | routes |

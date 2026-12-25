@@ -420,9 +420,7 @@ export function Pieces({ open }: { open: string | null }) {
             <span className="k-num d3">81 g</span>
           </Why>
         </p>
-        <div className="k-infotile">
-          <Unknown missing={["il peso di ieri", "la cena"]} />
-        </div>
+        <Unknown tile missing={["il peso di ieri", "la cena"]} />
       </section>
 
       <section className="k-section g3" id="stati-nuovi" aria-label="Vuoto e avviso">

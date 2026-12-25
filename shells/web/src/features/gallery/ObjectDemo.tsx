@@ -36,9 +36,7 @@ export function ObjectDemo() {
         },
       ]}
       progress={
-        <div className="k-infotile">
-          <Unknown name="Forza" missing={["2 sessioni con lo stesso carico"]} />
-        </div>
+        <Unknown tile name="Forza" missing={["2 sessioni con lo stesso carico"]} />
       }
       usedIn={<span className="k-body">Push A · Push B</span>}
       actions={
