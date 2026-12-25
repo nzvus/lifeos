@@ -91,16 +91,14 @@ test("each piece of the gallery (PAT-94)", async ({ page }) => {
     await expect.soft(page.locator("#" + id), id).toHaveScreenshot(`${id}.png`);
 });
 
-/** Each piece's place and size in its own box; a track starts where its number ends. */
+/** Each piece's place and size in its own box. */
 const drawing = (page: Page, state: string) =>
   page.locator(`#da-dire [data-state=${state}] .k-box`).evaluate((box) => {
     const at = box.getBoundingClientRect();
-    const of = (sel: string, bar = false) =>
+    const of = (sel: string) =>
       [...box.querySelectorAll(sel)].map((e) => {
         const r = e.getBoundingClientRect();
-        const n = bar
-          ? [r.y - at.y, r.right - at.x, r.height]
-          : [r.x - at.x, r.y - at.y, r.width, r.height];
+        const n = [r.x - at.x, r.y - at.y, r.width, r.height];
         return n.map((x) => Math.round(x * 2) / 2).join(" ");
       });
     return {
@@ -109,7 +107,7 @@ const drawing = (page: Page, state: string) =>
       icons: of(".k-mcell.kcal > .k-glyph, .k-ring-sq svg, .k-sfact .k-glyph"),
       rings: of(".k-ring-track"),
       numbers: of(".k-ring-sq > .k-num"),
-      bar: of(".k-mcell.kcal > .k-track", true),
+      bar: of(".k-mcell.kcal > .k-track"),
       price: of(".k-sfact"),
     };
   });

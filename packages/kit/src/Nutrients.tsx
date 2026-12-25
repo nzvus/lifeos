@@ -19,6 +19,7 @@ import { Verdict } from "./Verdict";
 import { FitLine } from "./FitLine";
 import {
   HEAT_WORDS,
+  KCAL_PER_G,
   MACRO_COLOR,
   NAME,
   nutrientsL1,
@@ -144,7 +145,7 @@ export function Nutrients({
     judged && !asks ? <Verdict level={level} /> : null;
   // by kinds («Nutrienti» picked, his 1 Dec): the kcal line is the macros' own pieces — each
   // macro its share of the kcal, cut as its tile cuts it, in its colours; by foods, the foods'
-  const kcalSegs =
+  const allSegs =
     by === "kinds" && energy
       ? macros.flatMap((m) => {
           const share = parseFloat(energy.byMacro.find((x) => x.key === m.key)?.w ?? "0");
@@ -157,6 +158,16 @@ export function Nutrients({
             : [];
         })
       : (energy?.segs ?? []);
+  // some macros still asked for: the known ones fill their own share, the rest of the bar waits
+  const kcalV = data.kcal?.v ?? 0;
+  const known = data.macros.reduce((a, m) => a + m.v * (KCAL_PER_G[m.key] ?? 0), 0);
+  const waits = asks && kcalV > known && data.macros.some((m) => m.unknown);
+  const kcalSegs = waits
+    ? allSegs.map((s) => ({
+        ...s,
+        w: ((parseFloat(s.w) * known) / kcalV).toFixed(2) + "%",
+      }))
+    : allSegs;
   const keys = [
     ...(onPick && energy ? [KCAL] : []),
     ...macros.map((m) => m.key as string),
@@ -174,20 +185,31 @@ export function Nutrients({
     wide.includes(k) ? { order: wide.indexOf(k) - 10 } : {};
   // the kcal first, a cell like the macros' (his §178): picked, where they come from
   const kcalAsked = asks && data.kcal === undefined;
-  const kcalCell = onPick && (energy || kcalAsked) && (
+  const kcalCell = onPick && (energy || asks) && (
     <MeasureCell
-      className={"k-mcell kcal" + state(KCAL) + (kcalAsked ? " k-missing" : "")}
+      className={
+        "k-mcell kcal" +
+        state(KCAL) +
+        (asks ? " asks" : "") +
+        (kcalAsked ? " k-missing" : "")
+      }
       field={KCAL}
       style={place(KCAL)}
       pressed={picked === KCAL}
-      aria={energy && !kcalAsked ? energy.aria : WORDS.energy + ": non noto"}
+      aria={
+        kcalAsked
+          ? WORDS.energy + ": non noto"
+          : (energy?.aria ?? WORDS.energy + ": 0 kcal")
+      }
       onClick={() => onPick(KCAL)}
       tap={kcalAsked}
       editor={editor(KCAL, kcalAsked ? NaN : data.kcal?.v, WORDS.energy)}
       no={no}
       glyph={<Glyph of={{ nutrient: "kcal" }} size="s" />}
-      num={<NumUnit v={kcalAsked ? "+ kcal" : energy!.short} className="b3" />}
-      verdict={kcalAsked ? null : mark(energy!.level)}
+      num={
+        <NumUnit v={kcalAsked ? "+ kcal" : (energy?.short ?? "0 kcal")} className="b3" />
+      }
+      verdict={energy && !kcalAsked ? mark(energy.level) : null}
     >
       <More word={energy?.level ? HEAT_WORDS[energy.level] : null} />
       <span className="k-track" aria-hidden="true">

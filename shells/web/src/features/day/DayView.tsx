@@ -11,6 +11,7 @@
  * the server says no.
  */
 import type { SetActions } from "./set-fix";
+import { useOneTap } from "./one-tap";
 import { food } from "@/i18n/food";
 import { wayLabels } from "@lifeos/core/food/ways";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -370,9 +371,8 @@ export function DayView({
     say({ text: "«" + name + "»: " + label, ...back(done.undo) });
     return null;
   };
-  // what an open entry changes in place, the same on the timed and the untimed rows
   // «Nell'Elenco» (W-56, W-159): asks nothing, the toast says what it did, «Annulla» when it wrote
-  const shelve = async (r: Row) => {
+  const shelve = useOneTap(async (r: Row) => {
     const done = await actions.toLibrary!(r.id).catch(() => null);
     if (!done) return failed();
     const w = food.library;
@@ -383,7 +383,7 @@ export function DayView({
     if (done.ok) return say({ text: w[done.did](done.name), ...back(done.undo) });
     if (done.refused === "gone") return failed();
     say({ text: done.refused === "empty" ? w.empty : w[done.refused](done.name ?? "") });
-  };
+  });
   const told = (text: string, undo: string | null, then?: () => void) =>
     say({ text, ...back(undo, then) });
   const repeats = useRef<RepeatsKept>(new Map());

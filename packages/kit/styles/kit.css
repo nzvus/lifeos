@@ -14664,6 +14664,10 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-ring-sq.k-missing > .k-num .k-unit {
   color: var(--ink);
 }
+/* the bar starts at one place whatever the number, up to four digits */
+.k-nkcal > .k-mcell.asks .k-num {
+  min-width: 60px;
+}
 .k-nkcal > .k-mcell > .k-track:empty {
   background: none;
   box-shadow: none;

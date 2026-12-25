@@ -5,7 +5,7 @@
  * otherwise two ricette of the dish (`joinMeal`). The join icon; one picked, the box is drawn as
  * it will be (`joined`) and the tick does it; the toast's «Annulla» puts all back (PAT-73).
  */
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { PickInPlace, type PlanAction } from "@lifeos/kit";
 import { refusal, type VerbServer } from "@/features/objects/use-object-verbs";
@@ -87,17 +87,25 @@ export function useJoin(
   // the box whose join is open; the meal picked, drawn in it and not joined yet
   const [open, setOpen] = useState<string | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
-  const [busy, setBusy] = useState(false);
+  // the pair already sent: a second tap before the page is back would lose the first one's «Annulla»
+  const sent = useRef<string | null>(null);
   const join = server.meal?.join;
   const shut = () => {
     setOpen(null);
     setPicked(null);
   };
   const doIt = async (dish: Open, other: Picked) => {
-    setBusy(true);
-    const r = await join!(other.id, dish.id);
-    setBusy(false);
-    if (!r.ok) return say(refusal(r.refused));
+    const pair = other.id + ">" + dish.id;
+    if (sent.current === pair) return;
+    sent.current = pair;
+    const r = await join!(other.id, dish.id).catch(() => {
+      sent.current = null;
+      throw new Error("join");
+    });
+    if (!r.ok) {
+      sent.current = null;
+      return say(refusal(r.refused));
+    }
     const { undo } = r;
     // drawn till the page brings it as it is: nothing jumps back in between
     say(
@@ -107,6 +115,7 @@ export function useJoin(
       undo
         ? () => {
             shut();
+            sent.current = null;
             void server.revert(undo).then(() => router.refresh());
           }
         : undefined,
@@ -131,7 +140,6 @@ export function useJoin(
             label: w.join.do,
             icon: "done",
             pressed: true,
-            disabled: busy,
             onClick: () => void doIt(dish, picked),
           },
           { key: "leave", label: w.join.leave, icon: "close", onClick: shut },
