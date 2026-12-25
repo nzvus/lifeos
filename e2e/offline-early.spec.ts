@@ -16,7 +16,7 @@ test.beforeAll(async () => {
 test.afterAll(finish);
 
 type Seen = { place: string; box: number[]; text: string };
-type Own = Window & { __early?: Seen[]; __live?: Seen[]; __hidden?: boolean };
+type Own = Window & { __early?: Seen[]; __live?: Seen[]; __hidden?: string | boolean };
 
 /** Each piece of the day drawn ahead, and of the live one in the moment it takes its place. */
 const watching = (at: Page, tap = false) =>
@@ -70,7 +70,7 @@ const file = (at: Page, to?: number): Promise<Index | null> =>
     const root = await navigator.storage.getDirectory();
     const h = await root.getFileHandle("lifeos.painted").catch(() => null);
     const f = await h?.getFile();
-    const [size] = new Uint32Array((await f?.slice(0, 8).arrayBuffer()) ?? 0);
+    const [size] = new Uint32Array((await f?.slice(0, 8).arrayBuffer()) ?? []);
     if (!f || !size) return null;
     const text = await f.slice(8, 8 + size).text();
     const it = JSON.parse(text) as Index;
