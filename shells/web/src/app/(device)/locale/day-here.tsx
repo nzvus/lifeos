@@ -30,11 +30,13 @@ import {
   heard,
   isShut,
   localLevel,
+  sayLooks,
   standsAside,
   startDevice,
   syncedMark,
   syncNow,
 } from "@lifeos/app/device/start";
+import { tapsMade } from "@lifeos/app/device/looks";
 import { onWaits, waitsNow } from "@lifeos/app/device/waits";
 import type { WaterSay } from "@lifeos/app/day/water";
 import { Again } from "@/features/day/again";
@@ -204,7 +206,8 @@ export function DayHere({ say }: { say: WaterSay }) {
       if (dayAt(pathname + search, href)) void show(pathname + search, "back");
     };
     const seen = () => {
-      if (document.visibilityState === "visible" && !leave()) again.current();
+      if (document.visibilityState !== "visible") sayLooks();
+      else if (!leave()) again.current();
     };
     window.addEventListener("popstate", back);
     window.addEventListener("online", leave);
@@ -223,7 +226,13 @@ export function DayHere({ say }: { say: WaterSay }) {
 
   useLayoutEffect(() => {
     if (!shown || shown.how === "again") return;
-    if (shown.how === "load") return void window.requestAnimationFrame(loadReady);
+    if (shown.how === "load") {
+      // what he tapped before the page was alive, now that it is
+      const main = document.querySelector("main");
+      if (main) setTimeout(() => tapsMade(main));
+      setTimeout(sayLooks);
+      return void window.requestAnimationFrame(loadReady);
+    }
     // as a move between pages: from its top; back, the browser puts it where it was
     if (shown.how === "move") window.scrollTo(0, 0);
     movedHere(shown.from);
@@ -266,7 +275,19 @@ export function DayHere({ say }: { say: WaterSay }) {
         </Section>
       </Page>
     );
-  if (!shown || !lists) return <Loading />;
+  if (!shown || !lists)
+    return (
+      <>
+        {/* the day drawn ahead, put here by the service worker (`painted.ts`): the live one takes
+            its place in one step; React leaves what it finds in it */}
+        <div
+          id="lifeos-early"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: "" }}
+        />
+        <Loading />
+      </>
+    );
   return (
     <Again value={redraw}>
       <DayDrawn

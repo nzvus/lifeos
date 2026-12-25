@@ -7,9 +7,13 @@
 import "@lifeos/app/device/worker";
 import { setActs } from "@lifeos/app/device/acts";
 import { setDayReader } from "@lifeos/app/device/day";
+import { setDraw, type Draw } from "@lifeos/app/device/painted";
 import { BAND_ACTS } from "../band-acts";
 import { DAY_ACTS } from "./day-acts";
 import { loadDay } from "./day-load";
 
 setDayReader((db, owner, at) => loadDay(db, owner, { ...at, write: false }));
+/** The drawing ahead (`day-html.tsx`), a file apart: its address is the build's. */
+declare const DEVICE_DRAWING: string;
+setDraw(async () => ((await import(DEVICE_DRAWING)) as { default: Draw }).default);
 setActs({ ...DAY_ACTS, ...BAND_ACTS });

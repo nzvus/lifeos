@@ -16,6 +16,7 @@ import type { ActAsk, Acted } from "./acts";
 import type { Answered, Ask } from "./asks";
 import type { DayAnswered, DayAsk } from "./day";
 import type { DeviceState } from "./device";
+import { isLook, type Looks } from "./looks";
 import type { FromWorker, ToWorker } from "./worker";
 
 const KEY = "lifeos.locale";
@@ -220,6 +221,16 @@ type Early = {
 export const EARLY = WORKER
   ? `try{if(!window.lifeosEarly&&localStorage.getItem("${KEY}")==="oggi"&&!/[?&]locale=/.test(location.search)){var w=new Worker(${JSON.stringify(WORKER)},{type:"module"}),q=[];w.onmessage=function(e){q.push(e)};w.onerror=function(){q.length||q.push({data:{failed:"not loaded"}})};var m=/^\\/oggi(?:\\/(\\d{4}-\\d\\d-\\d\\d))?$/.exec(location.pathname),d;if(m&&!location.search)w.postMessage({ask:0,day:d={day:m[1]||null,now:new Date().toISOString(),area:"oggi"}});window.lifeosEarly=[w,q,d]}}catch(e){}`
   : "";
+
+/** The page's levels and filters, told to the worker for the hours it draws ahead (`painted.ts`). */
+export function sayLooks(): void {
+  const looks: Looks = {};
+  for (let n = 0; n < localStorage.length; n += 1) {
+    const key = localStorage.key(n)!;
+    if (isLook(key)) looks[key] = localStorage.getItem(key)!;
+  }
+  worker?.postMessage({ looks } satisfies ToWorker);
+}
 
 export function startDevice(): void {
   if (worker || ended || !WORKER || !localOn()) return;

@@ -163,5 +163,27 @@ opened the database, then asked it the day's selects, and only then drew.
   painted before the app's scripts run, the device's only after them. That is the next cut.
 - No migration, nothing on the server. Undo: `git revert` of the commit; the file stays, unread.
 
+## Amended 25 Dec: Oggi is on screen before the app's scripts (W-237)
+The measure above left one cut: the server's page is painted from its HTML, the device's only once
+the scripts have run. Two designs were weighed. The worker makes the HTML at the start: its first
+answer is heard at about 320 ms, so it cannot be under the server's. The HTML is made before: tried
+by hand, the day's text painted at about 204 ms against 252 to 272 of an awake server.
+- **Drawn ahead:** a moment after the rows are kept, the worker draws Oggi for the next 26 hours
+  with the page's own pieces (`oggi/day-html.tsx`) and keeps the HTML beside the store
+  (`packages/app/src/device/painted.ts`). The service worker puts the one of this minute in the page.
+- **Never a wrong word:** a day changes little with the minute. Each drawing holds for a stretch in
+  which the tree is the same; what differs in it (the time now, a score) keeps its place, unseen,
+  till the live day says it. In the minutes around a change, and past the 26 hours, the start is
+  the one before this.
+- **Never older than the rows:** emptied on the disk before a write is sent, as the kept rows.
+- **The page checks before it is seen:** its own clock, its levels left open, the diary not shut,
+  Chrome's own window. Any doubt: the page waits as before.
+- **The hand-over:** the live day takes its place in one step of React, so nothing moves.
+- **A tap meanwhile** is noted and done on the live day, on what has the same place and the same
+  name, else dropped.
+- **It costs** a file of 0,75 MB (packed about a quarter) kept with each build, and the worker's time
+  after a write: about 50 drawings, one at a time, a tap goes between two.
+- No migration, nothing on the server. Undo: `git revert` of the commit; the file stays, unread.
+
 ## What I learned
 <!-- developer: write 1–3 sentences in your own words -->

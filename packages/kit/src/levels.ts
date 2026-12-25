@@ -50,12 +50,18 @@ function subscribe(onChange: () => void) {
   };
 }
 
+/** What a drawing outside a page stands on: the levels a browser kept (the device's worker). */
+let from: (key: string) => string | null = () => null;
+export function levelsFrom(get: (key: string) => string | null): void {
+  from = (key) => get(PREFIX + key);
+}
+
 /** [level, next]: the server draws the fallback, the browser the level kept. */
 export function useLevel(key: string, max: number, fallback = 1) {
   const raw = useSyncExternalStore(
     subscribe,
     () => get(key),
-    () => null,
+    () => from(key),
   );
   const level = readLevel(raw, max, fallback);
   const next = useCallback(
