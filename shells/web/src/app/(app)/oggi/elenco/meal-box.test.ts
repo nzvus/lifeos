@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { againstBest, mealBox, withWhy } from "./meal-box";
-import type { FoodChoice, RecipeChoice } from "@lifeos/core/food/choices";
+import { againstBest, dishBox, mealBox, withWhy } from "./meal-box";
+import type { FoodChoice, RecipeChoice, RecipeWay } from "@lifeos/core/food/choices";
+import { saidByAll, waysMean } from "@lifeos/core/food/ways";
 
 describe("a food voto's criteria say what «Come valutiamo» says (his §195, §241 (h))", () => {
   it("each known criterion gets its words; an unknown one stays as it is", () => {
@@ -204,5 +205,49 @@ describe("a stima's box is a cibo's, the numbers the whole stima's (W-56)", () =
     expect(item(data, "vitC")).toMatchObject({ v: 80 });
     expect(item(data, "vitC")!.atLeast).toBeUndefined();
     expect(item(data, "fe")).toMatchObject({ v: 2, atLeast: true });
+  });
+});
+
+// F4 of the study 2026-12-25-one-food: what a typed ricetta does not say is never 0 in the dish
+describe("a dish with a typed ricetta that lacks a number (FD-06, W-56)", () => {
+  const typed = (id: string, estimate: Record<string, string>): RecipeWay => ({
+    key: "recipe:" + id,
+    recipeId: id,
+    name: id,
+    parts: [],
+    uses: 1,
+    weigh: 1,
+    estimate,
+  });
+  const dish = (...ways: RecipeWay[]): RecipeChoice => ({
+    ...ways[0]!,
+    name: "Panino",
+    ways,
+  });
+  const refs = { targets: null, micros: [], estimates: new Map() } as never;
+  const macro = (d: RecipeChoice, k: string) =>
+    dishBox(d, new Map(), refs).data.macros.find((m) => m.key === k)!;
+
+  it("20 and not known: «≥ 10»; what both say is their mean, with no «≥»", () => {
+    const d = dish(
+      typed("a", { kcal: "600", protein: "20" }),
+      typed("b", { kcal: "400" }),
+    );
+    expect(macro(d, "protein")).toMatchObject({ v: 10, atLeast: true });
+    expect(dishBox(d, new Map(), refs).data.kcal ?? { v: 500 }).toMatchObject({ v: 500 });
+    const both = dish(
+      typed("a", { kcal: "600", protein: "20" }),
+      typed("b", { kcal: "400", protein: "0" }),
+    );
+    expect(macro(both, "protein").v).toBe(10);
+    expect(macro(both, "protein").atLeast).toBeUndefined();
+  });
+  it("its row says only what every ricetta says; one with no number has no part in it", () => {
+    const of = (...ways: Record<string, number>[]) =>
+      Object.keys(
+        saidByAll(ways, waysMean(ways.map((values) => ({ weigh: 1, values })))),
+      );
+    expect(of({ kcal: 600, protein: 20 }, { kcal: 400 })).toEqual(["kcal"]);
+    expect(of({ kcal: 600, protein: 20 }, {})).toEqual(["kcal", "protein"]);
   });
 });
