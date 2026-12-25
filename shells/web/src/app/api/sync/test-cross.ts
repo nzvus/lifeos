@@ -43,7 +43,9 @@ export async function crossDrink(
       const rows = (c.rows as Change[]).map(revive);
       const made = rows.find((x) => x.table === "entries" && !x.before.length)?.after[0];
       const id = String(made?.["id"]);
-      return made?.["kind"] === "water" && here.has(id) ? [{ id, rows }] : [];
+      return ["water"].includes(String(made?.["kind"])) && here.has(id)
+        ? [{ id, rows }]
+        : [];
     });
   while (adds.length) {
     const [{ id, rows }] = adds.splice(r.int(0, adds.length - 1), 1) as [
