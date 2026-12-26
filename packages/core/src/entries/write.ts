@@ -14,7 +14,7 @@ import { and, eq, inArray, isNull, ne, type SQL } from "drizzle-orm";
 import * as z from "zod";
 import { DEVICE } from "../band/said";
 import type { Db } from "../db/db";
-import { entries, entryLines, entryLineValues, entryValues } from "../db/schema";
+import { entries, entryValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import type { IsoDate } from "../engines/time";
 import { call, defineVerb } from "../verbs/door";
@@ -24,7 +24,7 @@ import { readTiming } from "../account/timing";
 import { deviceField, putBeside, sameMinute } from "./beside";
 import { checkedEntry, time } from "./inputs";
 import { withSources } from "./line-sources";
-import { writeLines } from "./lines";
+import { dropLines, writeLines } from "./lines";
 import { stateAt, TIMING_DEFAULTS } from "./timing";
 
 export { setEntryChoice, setEntryNum, setEntryServings } from "./values";
@@ -292,13 +292,7 @@ export const updateEntryVerb = defineVerb({
     );
     if (e.lines !== undefined) {
       const written = await withSources(w, e.lines, { entry: id, saved: e.itemId });
-      // the snapshot first, by name: the lines' cascade would take it unrecorded (no undo)
-      const lines = w.db
-        .select({ id: entryLines.id })
-        .from(entryLines)
-        .where(and(ownedBy(entryLines, w.owner), eq(entryLines.entryId, id)));
-      await w.drop(entryLineValues, inArray(entryLineValues.lineId, lines));
-      await w.drop(entryLines, eq(entryLines.entryId, id));
+      await dropLines(w, id);
       await writeLines(w, id, written);
     }
     return true;

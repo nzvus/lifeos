@@ -108,6 +108,8 @@ const unsaid = (verb: string, found: string[]) =>
   found
     .filter((f) => {
       const table = f.split(" ← ")[0]!;
+      // `[]`: it says it takes only rows it made, and its loop holds it to that
+      if (DELETES[verb]?.length === 0) return false;
       return !said(verb).some((l) => l.split(/[:. ]/)[0] === table);
     })
     .map((f) => `${verb}: ${f}`);

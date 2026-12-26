@@ -239,7 +239,7 @@ async function writeWhat(w: Writer, blockId: string, what: What) {
 const WHEN_FIELDS = ["when", "at", PART, "anchor", "offsetMin", "recurrence", FROM, INTO];
 
 /** Its days and its hour or part, written whole, from `from` on: it stands by itself again. */
-async function writeWhen(
+export async function writeWhen(
   w: Writer,
   blockId: string,
   { days, at }: RepeatWhen,
@@ -287,7 +287,7 @@ async function freeName(w: Writer, names: readonly string[]) {
 }
 
 /** The values of a blocco of the user, archived or not; null when there is none to change. */
-async function blockRow(db: Db, owner: Owner, id: string) {
+export async function blockRow(db: Db, owner: Owner, id: string) {
   const [row] = await db
     .select({ name: catalogItems.name, archivedAt: catalogItems.archivedAt })
     .from(catalogItems)
@@ -329,7 +329,7 @@ const stillPlanned = (blockId: string, today: string) =>
   )!;
 
 /** Those rows at the new hour, or in the new part of the day; on a weekday taken off, gone. */
-async function moveRows(
+export async function moveRows(
   w: Writer,
   blockId: string,
   today: string,
@@ -386,7 +386,7 @@ async function found(
 }
 
 /** The blocco of this id, or the one it was moved into (`moveInto`). */
-async function standing(db: Db, owner: Owner, id: string) {
+export async function standing(db: Db, owner: Owner, id: string) {
   const seen = new Set<string>();
   let at = { blockId: id, old: await blockRow(db, owner, id) };
   for (;;) {
@@ -423,7 +423,7 @@ async function link(w: Writer, id: string, e: EntryRow, blockId: string) {
 }
 
 /** A repeat ended: its blocco archived, its rows still planned gone. */
-async function end(w: Writer, blockId: string, today: string, at: Date) {
+export async function end(w: Writer, blockId: string, today: string, at: Date) {
   await w.change(catalogItems, eq(catalogItems.id, blockId), { archivedAt: at });
   const rows = await w.db
     .select({ id: entries.id })
@@ -436,7 +436,7 @@ async function end(w: Writer, blockId: string, today: string, at: Date) {
  * A repeat moved to where the same thing is repeated already (`into`): its rows still planned are
  * that one's, or go on a day it has written, and so are its entries from now on.
  */
-async function moveInto(
+export async function moveInto(
   w: Writer,
   blockId: string,
   into: string,
@@ -454,14 +454,14 @@ async function moveInto(
   await w.add(catalogValues, [{ itemId: blockId, field: INTO, text: into }]);
 }
 
-const daysOf = (b: { recurrence: ReturnType<typeof parseRecurrence> }) =>
+export const daysOf = (b: { recurrence: ReturnType<typeof parseRecurrence> }) =>
   b.recurrence?.type === "weekdays" ? b.recurrence.days : WEEKDAYS;
 
 const madeOne = (rows: readonly Change[]) =>
   rows.some((c) => c.table === "catalog_items" && !c.before.length);
 
 /** A command run under the screen's own id for it, when it has one. */
-async function command<I extends { asked?: Asked | undefined }, R>(
+export async function command<I extends { asked?: Asked | undefined }, R>(
   db: Db,
   owner: Owner,
   verb: Verb<I, R>,

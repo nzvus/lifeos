@@ -62,7 +62,8 @@ export function takenIn(changes: readonly Change[]): Set<string> {
 
 /**
  * The losses each verb's code can make, as `takenIn` names them (`x:*`, `x.*`: any one of them; an
- * action of `act`, a case of `toLibrary` by its own name). A verb not here takes nothing away.
+ * action of `act`, a case of `toLibrary` by its own name). A verb not here takes nothing away;
+ * one with none (`[]`) reaches a delete only for rows it made itself: its runs must take nothing.
  */
 export const DELETES: Record<string, readonly string[]> = {
   // the settings
@@ -183,6 +184,15 @@ export const DELETES: Record<string, readonly string[]> = {
     "entries.startAt",
     "entry_values:dayPart",
   ],
+  // the same by its blocco, from a day of it (W-219); a tick of a row planned again by its hour
+  changeRepeatOf: [
+    "catalog_values:at",
+    "catalog_values:part",
+    "entries.startAt",
+    "entry_values:dayPart",
+  ],
+  onRepeatDay: ["entry_values:plannedStart again"],
+  putAndRepeat: [],
   // `act`: a meal archived or deleted is let go by the ones holding it (`detachIn`)
   "act edit": ["catalog_values:*"],
   "act archive": ["catalog_parts again"],
@@ -211,6 +221,8 @@ export function untaken(verb: string, taken: ReadonlySet<string>): string[] {
 
 /** Every loss `verb` can make was made: one left, and its undo is not proven. */
 export function expectTaken(verb: string, taken: ReadonlySet<string>) {
+  if (DELETES[verb]?.length === 0)
+    expect([...taken], `${verb}: it takes only what it made`).toEqual([]);
   expect(
     untaken(verb, taken),
     `${verb}: its code can take these away, no run did`,

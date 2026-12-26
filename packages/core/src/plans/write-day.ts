@@ -91,8 +91,18 @@ async function readDayEntries(
 
 /** The hour (a wall minute) or the part of the day a thing is repeated at. */
 type Place = { minute: number } | { part: DayPart };
+/** Whether a blocco's own hour, or part of the day, is this one. */
+export const standsAt = ({ when: w }: Block, place: Place) =>
+  "part" in place
+    ? w.kind === "part" && w.part === place.part
+    : w.kind === "time" && w.atMin % 1440 === place.minute;
 /** `id`: the blocco the entry stands for; `at`: the one that repeats its thing at a place. */
 export type RepeatsOf = { id: string | null; at: (place: Place) => string | null };
+
+/** Whether a blocco comes back by days and holds one thing: a repeat (PL-44). */
+export const oneThing = (b: Block) =>
+  (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
+  (!!b.lines || (b.kind === null && b.items.length === 1));
 
 /**
  * The repeats there are of an entry's thing, among the blocchi that come back by days and hold
@@ -109,9 +119,6 @@ export async function repeatsOf(
 ): Promise<RepeatsOf> {
   const none: RepeatsOf = { id: null, at: () => null };
   const blocks = await readBlocks(db, owner);
-  const oneThing = (b: Block) =>
-    (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
-    (!!b.lines || (b.kind === null && b.items.length === 1));
   if (!blocks.some(oneThing)) return none;
   // it is judged by what it holds: with its own blocco its foods would not be read
   const dayEntries = (await readDayEntries(db, owner, day, clock)).map((v) =>
@@ -123,12 +130,7 @@ export async function repeatsOf(
   const entry = known.find((v) => v.id === id);
   const its = entry ? blocks.filter((b) => oneThing(b) && covers(b, entry)) : [];
   if (!entry || !its.length) return none;
-  const at = (place: Place) =>
-    its.find(({ when: w }) =>
-      "part" in place
-        ? w.kind === "part" && w.part === place.part
-        : w.kind === "time" && w.atMin % 1440 === place.minute,
-    )?.id ?? null;
+  const at = (place: Place) => its.find((b) => standsAt(b, place))?.id ?? null;
   if (entry.minute !== null) {
     const minute = entry.minute;
     let same = at({ minute: ((minute % 1440) + 1440) % 1440 });
@@ -171,27 +173,70 @@ export async function writeDayPlanAnd(
   day: IsoDate,
   clock: DayClock,
 ): Promise<{ wrote: number; input: DayBlocksInput }> {
+  const { voci, input } = await readPlanDay(db, owner, day, clock);
+  let n = 0;
+  const onDay = new Set(input.written);
+  for (const { e, exercises } of await plannedRows(db, owner, day, clock, voci, input)) {
+    try {
+      if (exercises.length)
+        await call(db, owner, writePlannedSessionVerb, { e, exercises });
+      else await createEntry(db, owner, e);
+      n++;
+    } catch (err) {
+      // Another tab wrote it first: never twice (PL-40).
+      if (pgError(err)?.code !== UNIQUE_VIOLATION) throw err;
+    }
+    onDay.add(e.blockId);
+  }
+  return { wrote: n, input: { ...input, written: onDay } };
+}
+
+/**
+ * The day's entries with what says which blocco each stands for (its category, its foods), and
+ * the Piano's input. `more`: a thing that is no blocco yet, whose foods must be read too.
+ */
+export async function readPlanDay(
+  db: Db,
+  owner: Owner,
+  day: IsoDate,
+  clock: DayClock,
+  more: readonly Block[] = [],
+): Promise<{ voci: PlanEntry[]; input: DayBlocksInput }> {
   const [dayEntries, input] = await Promise.all([
     readDayEntries(db, owner, day, clock),
     readPlanInput(db, owner, day, clock),
   ]);
   // An activity entry of today with its category covers a blocco of that category: read them.
-  const withCategory = await foodsOf(
-    db,
-    owner,
-    await categories(db, owner, dayEntries),
-    input,
-  );
+  const known = await categories(db, owner, dayEntries);
+  const blocks = [...input.blocks, ...more];
+  return { voci: await foodsOf(db, owner, known, { blocks }), input };
+}
+
+/** A blocco's entry of a day, as it is written; `exercises`: its routine's. */
+export type PlannedRow = {
+  e: CheckedEntry & { blockId: string };
+  exercises: string[];
+};
+
+/** What the Piano still has to write on the day over these entries (`voci`), in its order. */
+export async function plannedRows(
+  db: Db,
+  owner: Owner,
+  day: IsoDate,
+  clock: DayClock,
+  voci: readonly PlanEntry[],
+  input: DayBlocksInput,
+): Promise<PlannedRow[]> {
   const planned = dayBlocks({
     day,
     blocks: input.blocks,
     kindOf: (id) => input.items.get(id)?.kind ?? null,
     live: new Set([...input.items].flatMap(([id, it]) => (it.live ? [id] : []))),
-    voci: withCategory,
+    voci,
     written: input.written,
     history: input.history,
   }).filter((p) => p.block !== null);
-  if (planned.length === 0) return { wrote: 0, input };
+  if (planned.length === 0) return [];
   const registry = kindRegistry(await readUserKinds(db, owner));
   // How an object's entry is made, from its catalog type (MOD-14, `loggedAs`): a meal's with
   // its lines, a routine's as a plain session; another object (a route) is not written.
@@ -231,9 +276,7 @@ export async function writeDayPlanAnd(
       p.itemId && madeOf(p.itemId) === "children" ? [p.itemId] : [],
     ),
   );
-  let n = 0;
-  const onDay = new Set(input.written);
-  for (const p of planned) {
+  return planned.flatMap((p) => {
     const e = entryOf(
       p,
       registry.get(p.kind),
@@ -243,21 +286,9 @@ export async function writeDayPlanAnd(
       (id) => lines.get(id) ?? null,
       repeated.get(p.block!.id),
     );
-    if (!e) continue;
-    const written = { ...e, blockId: p.block!.id };
     const own = (p.itemId && exercises.get(p.itemId)) || [];
-    try {
-      if (own.length)
-        await call(db, owner, writePlannedSessionVerb, { e: written, exercises: own });
-      else await createEntry(db, owner, written);
-      n++;
-    } catch (err) {
-      // Another tab wrote it first: never twice (PL-40).
-      if (pgError(err)?.code !== UNIQUE_VIOLATION) throw err;
-    }
-    onDay.add(p.block!.id);
-  }
-  return { wrote: n, input: { ...input, written: onDay } };
+    return e ? [{ e: { ...e, blockId: p.block!.id }, exercises: own }] : [];
+  });
 }
 
 /**
