@@ -6664,6 +6664,10 @@ button.k-kname::after {
 .k-box.bands .k-xor > .k-xorhalf + .k-xorhalf {
   border-left: 0;
 }
+/* two halves are equal, in line with the two keys above them (VIS-63), whatever their words */
+.k-box.bands .k-zones > .k-xor > .k-xorhalf {
+  flex: 1 1 0;
+}
 /* the band a half opens: no frame of its own, its tiles inside */
 .k-box.bands .k-xorpanel {
   background: transparent !important;

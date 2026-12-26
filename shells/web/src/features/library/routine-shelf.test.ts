@@ -11,6 +11,17 @@ import { RoutinePlanBox } from "./routine-box";
 const seen = vi.hoisted(() => ({
   list: [] as Record<string, unknown>[],
   box: [] as Record<string, unknown>[],
+  /** What a box has read when it opens; none: still read. */
+  view: null as { sessions: { id: string; day: string }[]; on: string } | null,
+}));
+vi.mock("./picked-view", () => ({
+  usePickedView: () => ({
+    open: true,
+    setOpen: () => {},
+    picked: null,
+    pick: () => {},
+    view: seen.view && { ground: null, voto: null, ...seen.view },
+  }),
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: () => {}, push: () => {} }),
@@ -43,6 +54,7 @@ const server = {
 } as unknown as ComponentProps<typeof RoutineShelf>["server"];
 
 beforeEach(() => {
+  seen.view = null;
   seen.list.length = 0;
   seen.box.length = 0;
 });
@@ -68,6 +80,7 @@ it("«+» is a button that makes the name typed: no link, no window, no step aft
 type Box = {
   halves: { made: string; parts: string; panel: (p: string | null) => never };
   instruments: { key: string }[];
+  openParts?: boolean;
   entry: { score?: unknown };
 };
 const box = (r: ReturnType<typeof row>) => {
@@ -108,4 +121,9 @@ it("an empty one shows no session, no score, no place that waits (PRD-22)", () =
   expect(drawn(b, "sessions")).toContain(W.box.none);
   // emptied after a session, its sessions are still read
   expect(box(row("Svuotata", [], true)).instruments).toHaveLength(1);
+});
+
+it("a scheda opens on its exercises, empty or not", () => {
+  for (const r of [row("Vuota", []), row("Gambe", ["Squat"], true)])
+    expect(box(r).openParts).toBe(true);
 });

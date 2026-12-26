@@ -5,8 +5,8 @@
  * nella sessione live, sia nella timeline, sia nell elenco»): shut, its row; open, the row of its
  * sessions — one picked, its last at first, as an exercise's — and that session as the gym draws
  * it (`useReadGround`: the exercises's chips, the card), with its score. Read on open (W-10). Then
- * the pasto's two halves, «Sessioni» | «Esercizi» (W-42): its exercises added, moved, taken off. One
- * with no exercise is the same box with only what it has, open on «Esercizi».
+ * the pasto's two halves, «Sessioni» | «Esercizi» (W-42): its sessions, each the door to its own page;
+ * its exercises added, moved, taken off. It opens on «Esercizi», one with no exercise as any other.
  */
 import { useCallback, useState } from "react";
 import { F, InfoTile, PlanBox, SHUT_ROW, type BoxEntry } from "@lifeos/kit";
@@ -92,7 +92,8 @@ export function RoutinePlanBox({
       scoreList
       entry={entry}
       onOpened={onOpened}
-      openParts={open && empty}
+      // open on its exercises, as the empty one: one way to see a scheda (W-42)
+      openParts={open}
       {...planBox("routine", {
         instruments:
           bare || !server
@@ -142,7 +143,6 @@ export function RoutinePlanBox({
               first: "sessions",
               panel: (picked: string | null) =>
                 picked ? (
-                  // its sessions are above, one picked: here only that it has none
                   bare && <InfoTile text={W.box.none} />
                 ) : (
                   <RoutineExercises

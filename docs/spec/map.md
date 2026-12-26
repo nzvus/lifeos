@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **33** · screen components outside the kit: **130** · kit pieces: **137**
+- routes: **33** · screen components outside the kit: **131** · kit pieces: **137**
 - components that take input (a form, a field): **21**
 - components where a quantity, a time or a date is typed: **11**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **8**
 - components with an inline `style`: **0**
-- kit pieces no screen uses: **28** · components no route reaches: **3**
+- kit pieces no screen uses: **28** · components no route reaches: **10**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -271,7 +271,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/[area]/andamento/[tracker]` | vecchia | Peso, Sonno, Passi | 1 | 0 |
 | `/[area]/andamento/legami` | vecchia | — | 0 | 0 |
 | `/[area]/ciclo/[id]` | — | redirect | 0 | 0 |
-| `/[area]/elenco` | rifinita | his «vanno bene» 20 Nov; tiles §237, sort #376 | 40 | 10 |
+| `/[area]/elenco` | rifinita | his «vanno bene» 20 Nov; tiles §237, sort #376 | 34 | 10 |
 | `/[area]/elenco/doppioni` | vecchia | — | 0 | 0 |
 | `/[area]/piano` | vecchia | Piano = a day of Oggi in the future (§32) | 1 | 0 |
 | `/[area]/sessione/[id]` | vecchia | the gym running; tasks E (§59) | 5 | 0 |
@@ -305,3 +305,10 @@ Candidates to delete, each to be checked (a test, the gallery or a dynamic impor
 - `app/(app)/oggi/day-html.tsx` (44 lines)
 - `features/band/BandAsk.tsx` (59 lines)
 - `features/band/BandBox.tsx` (136 lines)
+- `features/library/RouteShelf.tsx` (75 lines)
+- `features/library/RoutineExercises.tsx` (130 lines)
+- `features/library/RoutineShelf.tsx` (73 lines)
+- `features/library/ShelfList.tsx` (57 lines)
+- `features/library/route-box.tsx` (138 lines)
+- `features/library/routine-box.tsx` (162 lines)
+- `features/library/use-shelf.tsx` (91 lines)

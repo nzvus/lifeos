@@ -17,7 +17,7 @@ Both are compositions on the Library's side: no new kit piece, prop, class or lo
 ## `RoutineShelf`
 - Kind: Add
 - Asked: «a list of schede with its plus that makes one and opens its box» · «the name typed in the search, one tap, the box opens»
-- Found: MakeInPlace passed over: it is the head of the lists held on the device (foods, meals, exercises), the schede's rows are the page's; AddTile passed over: it picks from what exists; BarcodeBox passed over: it reads a code; MergeInPlace passed over: it joins two things; RoutineExercises passed over: one scheda's lines; ListHead used, by the shelf's Collection; RoutinePlanBox used, each row; VariantRow passed over: a food's marche; ShutBox passed over: a row that never opens; useShelf used, new here, its shared half; LineAddRead passed over: foods for a pasto's first line, the step refused on 26 Dec; AddThings passed over: it logs on a day; LineAdd passed over: foods with their kcal; HoldHead used, inside each box (the name held); VariantChip passed over: a marca's tile; InfoTile used, the list's empty words
+- Found: RoutineShelf used, the same list by its door in `own-shelves.tsx` (a script of its own); MakeInPlace passed over: it is the head of the lists held on the device (foods, meals, exercises), the schede's rows are the page's; AddTile passed over: it picks from what exists; BarcodeBox passed over: it reads a code; MergeInPlace passed over: it joins two things; RoutineExercises passed over: one scheda's lines; ListHead used, by the shelf's Collection; RoutinePlanBox used, each row; VariantRow passed over: a food's marche; ShutBox passed over: a row that never opens; useShelf used, new here, its shared half; LineAddRead passed over: foods for a pasto's first line, the step refused on 26 Dec; AddThings passed over: it logs on a day; LineAdd passed over: foods with their kcal; HoldHead used, inside each box (the name held); VariantChip passed over: a marca's tile; InfoTile used, the list's empty words
 - Goes: the schede's list in `elenco/shelves.tsx` with its link to the old form page; what it shares with the percorsi's shelf is one hook, `use-shelf.tsx`, taken out of `RouteShelf`
 - For: make a scheda; a few times a year, one touch after its name
 - Shows: the schede, the most trained first; the one just made, open
@@ -25,3 +25,15 @@ Both are compositions on the Library's side: no new kit piece, prop, class or lo
 - States: empty, the list's words; refused (a name taken), said under the search; no network, the same; very many, «Mostra altri»; the longest name at 320 rolls; undo, the box's «Elimina»
 - Also: the percorsi's list takes the same hook in this change
 - Behind: core `createRoutine` as it was; the Library reads empty schede too (`readRoutines` `empty`); sync: none
+
+## `RouteShelf`
+- Kind: Frame
+- Asked: «the percorsi and schede lists in the Library, each its own script» · «a tap on a box opens it, plus makes a new one»
+- Found: RouteShelf used, the list as it was: this is its door in `own-shelves.tsx`, a script of its own (W-237), as `RoutineShelf`'s beside it; RoutinePlanBox used, inside the list it opens; AppWords passed over: it is the same way of loading, for the words of the whole app after the page is drawn, and a list must be in the server's page; Go passed over: a link; AppGo passed over: the router's moves; AppLinks passed over: every link's tap; AppFrame passed over: what stands around every page; AuthForm passed over: the sign-in; Pieces passed over: the gallery; ToastSlot passed over: where a toast is drawn; AddTile passed over: the search in a box; MakeInPlace passed over: the head of the lists held on the device; VariantChip passed over: a marca's tile
+- Goes: nothing, because it draws nothing: the page imports the door in place of the list
+- For: the foods' and the exercises' lists no longer load what only the schede and the percorsi show; no touch
+- Shows: what the list shows
+- Grows: no
+- States: the list's own; its script still coming, the last view stays, nothing empty is seen; no network, the page's own error, as any move
+- Also: the Dispensa is drawn by the server alone; the lists held on the device (`HeldLibrary`) are one script
+- Behind: nothing

@@ -19,7 +19,7 @@ import {
 } from "@lifeos/kit";
 import { catalogType, kindRegistry } from "@lifeos/core/kinds";
 import { RememberArea } from "@/features/library/RememberArea";
-import { RoutineShelf } from "@/features/library/RoutineShelf";
+import { RouteShelf, RoutineShelf } from "@/features/library/own-shelves";
 import { disusedTraining, readExercises, readRoutines } from "@lifeos/core/training";
 import { disusedIds, preferredIds } from "@lifeos/core/catalog/disused";
 import { readFoodChoices } from "@lifeos/core/food/catalog";
@@ -32,7 +32,6 @@ import { readRoutes } from "@lifeos/core/movement/routes";
 import { readPantry, type PantryFood } from "@lifeos/core/pantry";
 import { HeldLibrary } from "@/features/library/HeldLibrary";
 import { held } from "@/app/_server/held";
-import { RouteShelf } from "@/features/library/RouteShelf";
 import { LIBRARY_USE_DAYS, nameOfId } from "@/features/library/library";
 import { stockWords } from "@/features/library/pantry";
 import {
