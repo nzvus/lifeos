@@ -4,18 +4,7 @@
  * P1), then judged here with no other read, but one: the hours his meals part the day at, asked
  * only of an entry whose thing repeats in a part of the day and not at its hour.
  */
-import {
-  and,
-  eq,
-  inArray,
-  isNotNull,
-  isNull,
-  like,
-  notExists,
-  or,
-  sql,
-  type SQLWrapper,
-} from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { readClock } from "../day";
 import { dayMinute } from "../day/timeline";
 import type { Db } from "../db/db";
@@ -37,291 +26,118 @@ import { parseRecurrence } from "../kinds/recurrence";
 import type { Change } from "../verbs/writer";
 import { blocksOn, blockWhen, FROM, INTO, OF, type Block } from "./blocks";
 import { coveredBy, covers, runningOn, type PlanEntry } from "./day-blocks";
-import { keptLines, repeatLine, type RepeatLine, type RepeatPart } from "./repeat-lines";
+import { keptLines, type repeatLine, type RepeatPart } from "./repeat-lines";
 
-/** One row as a JSON value, its keys as named here. */
-const cell = (cols: Record<string, SQLWrapper>) => ({
-  j: sql`jsonb_build_object(${sql.join(
-    Object.entries(cols).map(([k, c]) => sql`${sql.raw(`'${k}'`)}, ${c}`),
-    sql`, `,
-  )})`.as("j"),
-});
-/** A query of `cell`s as one value of another's row, in the query's own order. */
-const listed = <T>(q: SQLWrapper) =>
-  sql<T[]>`(select coalesce(jsonb_agg("x"."j"), '[]'::jsonb) from ${q} as "x")`;
-const none = <T>() => sql<T[]>`'[]'::jsonb`;
-const asText = (c: SQLWrapper) => sql`${c}::text`;
-
-type Stored = { itemId: string; field: string; text: string | null; num: string | null };
-type Value = { field: string; num: string | null; text: string | null; bool: boolean };
-type Line = Omit<Parameters<typeof repeatLine>[0], "values" | "sources"> & {
+type Values = Record<string, string | undefined>;
+/** An entry as «Ripeti» knows it: `readThing`'s one row. */
+export type Thing = {
   id: string;
-  field: string | null;
-  num: string | null;
-  source: string | null;
+  kind: string;
+  day: IsoDate;
+  blockId: string | null;
+  itemId: string | null;
+  /** Its saved pasto's or its routine's, as `catalog`. */
+  name: string | null;
+  catalog: string | null;
+  values: Values;
+  lines: Parameters<typeof repeatLine>[0][];
+  /** Its own blocco, those that one was moved into, and with `all` or none its own every live one. */
+  blocks: {
+    id: string;
+    name: string;
+    live: boolean;
+    values: Values;
+    parts: RepeatPart[];
+  }[];
+  /** The day's live entries, itself too, and the blocchi written on it, one trashed too. */
+  onDay: (Omit<PlanEntry, "day" | "minute"> & { startAt: string | null })[];
+  written: string[];
+  /** What the commands `lost` wrote, the first first. */
+  lost: { id: string; rows: Change[] }[];
 };
-type OnDay = Omit<PlanEntry, "day" | "category" | "minute"> & { startAt: string | null };
 
 /**
  * The user's live entry of the day, not a part of another, with all a command or the panel asks
- * of it, in one statement: its values and lines (`holds`); its blocco, and those one was moved
- * into; what the commands `lost` wrote; and what `repeatsOf` looks through: every live blocco,
- * the day's entries with their category and foods, the blocchi written on it. `always` false:
- * these last only when its own blocco is not there, live and by days.
+ * of it. `all`: every live blocco and the day's entries, though its own blocco is live: a save
+ * looks for another at the hour asked. The day's entries name no order, as `writeDayPlan`'s: of two
+ * alike the first the database gives stands for the blocco.
  */
 export async function readThing(
   db: Db,
   owner: Owner,
   id: string,
-  p: { always: boolean; holds: boolean; lost?: readonly string[] },
-) {
-  const its = (col: typeof entries.day | typeof entries.blockId) =>
-    db
-      .select({ v: col })
-      .from(entries)
-      .where(and(ownedBy(entries, owner), eq(entries.id, id)));
-  const block = and(
-    ownedBy(catalogItems, owner),
-    eq(catalogItems.catalog, "block"),
-    isNull(catalogItems.deletedAt),
-  );
-  const own = inArray(catalogItems.id, its(entries.blockId));
-  const search = p.always
-    ? undefined
-    : notExists(
-        db
-          .select({ one: sql`1` })
-          .from(catalogItems)
-          .innerJoin(
-            catalogValues,
-            and(
-              ownedBy(catalogValues, owner),
-              eq(catalogValues.itemId, catalogItems.id),
-              eq(catalogValues.field, "recurrence"),
-              or(
-                like(catalogValues.text, '{"type":"daily"%'),
-                like(catalogValues.text, '{"type":"weekdays"%'),
-              ),
-            ),
-          )
-          .where(and(block, own, isNull(catalogItems.archivedAt))),
-      );
-  const moved = (v: SQLWrapper) =>
-    db
-      .select({ v: sql`${v}`.as("v") })
-      .from(catalogValues)
-      .where(and(ownedBy(catalogValues, owner), eq(catalogValues.field, INTO)));
-  const wanted = and(
-    block,
-    or(
-      own,
-      and(
-        or(
-          isNull(catalogItems.archivedAt),
-          inArray(catalogItems.id, moved(catalogValues.itemId)),
-          inArray(asText(catalogItems.id), moved(catalogValues.text)),
-        ),
-        search,
-      ),
-    ),
-  );
-  const ids = () => db.select({ id: catalogItems.id }).from(catalogItems).where(wanted);
-  const sameDay = and(
-    ownedBy(entries, owner),
-    inArray(entries.day, its(entries.day)),
-    search,
-  );
-  const top = and(sameDay, isNull(entries.parentId), isNull(entries.deletedAt));
-  const dayIds = () => db.select({ id: entries.id }).from(entries).where(top);
-  const [e] = await db
-    .select({
-      kind: entries.kind,
-      day: entries.day,
-      blockId: entries.blockId,
-      itemId: entries.itemId,
-      name: catalogItems.name,
-      catalog: catalogItems.catalog,
-      holds: p.holds
-        ? listed<Value>(
-            db
-              .select(
-                cell({
-                  field: entryValues.field,
-                  num: asText(entryValues.num),
-                  text: entryValues.text,
-                  bool: entryValues.bool,
-                }),
-              )
-              .from(entryValues)
-              .where(and(ownedBy(entryValues, owner), eq(entryValues.entryId, id))),
-          )
-        : none<Value>(),
-      lines: p.holds
-        ? listed<Line>(
-            db
-              .select(
-                cell({
-                  id: entryLines.id,
-                  itemId: entryLines.itemId,
-                  productId: entryLines.productId,
-                  formatId: entryLines.formatId,
-                  name: entryLines.name,
-                  quantity: asText(entryLines.quantity),
-                  unit: entryLines.unit,
-                  field: entryLineValues.field,
-                  num: asText(entryLineValues.num),
-                  source: entryLineValues.source,
-                }),
-              )
-              .from(entryLines)
-              .leftJoin(
-                entryLineValues,
-                and(
-                  ownedBy(entryLineValues, owner),
-                  eq(entryLineValues.lineId, entryLines.id),
-                ),
-              )
-              .where(and(ownedBy(entryLines, owner), eq(entryLines.entryId, id)))
-              .orderBy(entryLines.position),
-          )
-        : none<Line>(),
-      blocks: listed<{ id: string; name: string; live: boolean }>(
-        db
-          .select(
-            cell({
-              id: catalogItems.id,
-              name: catalogItems.name,
-              live: sql`${catalogItems.archivedAt} is null`,
-            }),
-          )
-          .from(catalogItems)
-          .where(wanted)
-          .orderBy(catalogItems.name),
-      ),
-      values: listed<Stored>(
-        db
-          .select(
-            cell({
-              itemId: catalogValues.itemId,
-              field: catalogValues.field,
-              text: sql`coalesce(${catalogValues.text}, ${catalogValues.refItemId}::text)`,
-              num: asText(catalogValues.num),
-            }),
-          )
-          .from(catalogValues)
-          .where(
-            and(ownedBy(catalogValues, owner), inArray(catalogValues.itemId, ids())),
-          ),
-      ),
-      parts: listed<RepeatPart & { itemId: string }>(
-        db
-          .select(
-            cell({
-              itemId: catalogParts.itemId,
-              position: catalogParts.position,
-              partItemId: catalogParts.partItemId,
-              quantity: asText(catalogParts.quantity),
-              unit: catalogParts.unit,
-              defaults: catalogParts.defaults,
-            }),
-          )
-          .from(catalogParts)
-          .where(and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, ids())))
-          .orderBy(catalogParts.itemId, catalogParts.position),
-      ),
-      lost: p.lost?.length
-        ? listed<{ id: string; rows: Change[] }>(
-            db
-              .select(cell({ id: changes.changeId, rows: changes.rows }))
-              .from(changes)
-              .where(and(ownedBy(changes, owner), inArray(changes.changeId, [...p.lost])))
-              .orderBy(changes.seq),
-          )
-        : none<{ id: string; rows: Change[] }>(),
-      // as the table holds them: of two entries alike the first stands for the blocco, and
-      // `writeDayPlan`, which names no order, gets them so
-      onDay: listed<OnDay>(
-        db
-          .select(
-            cell({
-              id: entries.id,
-              kind: entries.kind,
-              itemId: entries.itemId,
-              startAt: entries.startAt,
-              status: entries.status,
-              blockId: entries.blockId,
-            }),
-          )
-          .from(entries)
-          .where(top)
-          .orderBy(sql`"entries".ctid`),
-      ),
-      categories: listed<{ id: string; text: string }>(
-        db
-          .select(cell({ id: entryValues.entryId, text: entryValues.text }))
-          .from(entryValues)
-          .where(
-            and(
-              ownedBy(entryValues, owner),
-              eq(entryValues.field, "category"),
-              isNotNull(entryValues.text),
-              inArray(entryValues.entryId, dayIds()),
-            ),
-          ),
-      ),
-      foods: listed<{ id: string; itemId: string }>(
-        db
-          .select(cell({ id: entryLines.entryId, itemId: entryLines.itemId }))
-          .from(entryLines)
-          .where(
-            and(
-              ownedBy(entryLines, owner),
-              isNotNull(entryLines.itemId),
-              inArray(entryLines.entryId, dayIds()),
-            ),
-          ),
-      ),
-      written: listed<{ id: string }>(
-        db
-          .select(cell({ id: entries.blockId }))
-          .from(entries)
-          .where(and(sameDay, isNotNull(entries.blockId))),
-      ),
-    })
-    .from(entries)
-    .leftJoin(
-      catalogItems,
-      and(eq(catalogItems.id, entries.itemId), ownedBy(catalogItems, owner)),
-    )
-    .where(
-      and(
-        ownedBy(entries, owner),
-        eq(entries.id, id),
-        isNull(entries.parentId),
-        isNull(entries.deletedAt),
-      ),
-    );
-  if (!e) return undefined;
-  const values = new Map<string, Record<string, string | undefined>>();
-  for (const v of e.values) {
-    const m = values.get(v.itemId) ?? {};
-    m[v.field] = v.text ?? (v.num === null ? undefined : String(Number(v.num)));
-    values.set(v.itemId, m);
-  }
-  return { ...e, id, values, written: new Set(e.written.map((x) => x.id)) };
-}
-export type Thing = NonNullable<Awaited<ReturnType<typeof readThing>>>;
-
-/** An entry's lines, as a blocco repeats them: each with its values. */
-export function linesOf(e: Thing): RepeatLine[] {
-  const lines = new Map<string, Parameters<typeof repeatLine>[0]>();
-  for (const { id, field, num, source, ...line } of e.lines) {
-    const l = lines.get(id) ?? { ...line, values: {} };
-    if (field !== null) l.values[field] = String(num);
-    if (field !== null && source !== null) l.sources = { ...l.sources, [field]: source };
-    lines.set(id, l);
-  }
-  return [...lines.values()].map(repeatLine);
+  p: { all?: boolean; lost?: readonly string[] } = {},
+): Promise<Thing | undefined> {
+  const said = sql`trim_scale(num)::text, text, bool::text`;
+  const [row] = await db.select({ e: sql<Thing>`e` }).from(sql`(
+    with recursive it as (
+      select id, kind, day, block_id, item_id from ${entries}
+      where ${ownedBy(entries, owner)} and ${eq(entries.id, id)}
+        and parent_id is null and deleted_at is null),
+    own(id) as (
+      select block_id from it union
+      select text::uuid from ${catalogValues} join own on item_id = own.id
+      where ${ownedBy(catalogValues, owner)} and field = ${INTO}),
+    blocks as (
+      select id, name, archived_at is null as live from ${catalogItems}
+      where ${ownedBy(catalogItems, owner)} and catalog = 'block' and deleted_at is null),
+    look as (select 1 where ${p.all === true} or not exists (
+      select from it join blocks on blocks.id = block_id and live
+        join ${catalogValues} on catalog_values.item_id = blocks.id
+      where ${ownedBy(catalogValues, owner)} and field = 'recurrence'
+        and text not like '%inCycle%')),
+    on_day as (
+      select entries.* from ${entries} join it using (day)
+      where ${ownedBy(entries, owner)} and exists (select from look))
+    select json_build_object(
+      'id', it.id, 'kind', it.kind, 'day', it.day,
+      'blockId', it.block_id, 'itemId', it.item_id,
+      'name', catalog_items.name, 'catalog', catalog_items.catalog,
+      'values', (select coalesce(json_object_agg(field, coalesce(${said})), '{}') from ${entryValues}
+        where ${ownedBy(entryValues, owner)} and entry_id = it.id),
+      'lines', (select coalesce(json_agg(json_build_object(
+          'itemId', item_id, 'productId', product_id, 'formatId', format_id,
+          'name', name, 'quantity', quantity::text, 'unit', unit,
+          'values', coalesce(v.nums, '{}'), 'sources', v.sources) order by position), '[]')
+        from ${entryLines} left join lateral (
+          select json_object_agg(field, num::text) as nums,
+            json_object_agg(field, source) filter (where source is not null) as sources
+          from ${entryLineValues}
+          where ${ownedBy(entryLineValues, owner)} and line_id = entry_lines.id) v on true
+        where ${ownedBy(entryLines, owner)} and entry_id = it.id),
+      'blocks', (select coalesce(json_agg(json_build_object(
+          'id', id, 'name', name, 'live', live,
+          'values', (select coalesce(json_object_agg(field, coalesce(${said}, ref_item_id::text)), '{}')
+            from ${catalogValues}
+            where ${ownedBy(catalogValues, owner)} and item_id = blocks.id),
+          'parts', (select coalesce(json_agg(json_build_object(
+              'position', position, 'partItemId', part_item_id,
+              'quantity', quantity::text, 'unit', unit, 'defaults', defaults)
+              order by position), '[]')
+            from ${catalogParts}
+            where ${ownedBy(catalogParts, owner)} and item_id = blocks.id))
+          order by name), '[]')
+        from blocks
+        where id in (select id from own) or live and exists (select from look)),
+      'onDay', (select coalesce(json_agg(json_build_object(
+          'id', id, 'kind', kind, 'itemId', item_id, 'startAt', start_at,
+          'status', status, 'blockId', block_id,
+          'category', (select text from ${entryValues}
+            where ${ownedBy(entryValues, owner)} and entry_id = on_day.id
+              and field = 'category'),
+          'foods', (select coalesce(json_agg(item_id), '[]') from ${entryLines}
+            where ${ownedBy(entryLines, owner)} and entry_id = on_day.id
+              and item_id is not null))), '[]')
+        from on_day where parent_id is null and deleted_at is null),
+      'written', (select coalesce(json_agg(block_id), '[]') from on_day
+        where block_id is not null),
+      'lost', (select coalesce(json_agg(json_build_object('id', change_id, 'rows', rows)
+          order by seq), '[]') from ${changes}
+        where ${ownedBy(changes, owner)}
+          and ${inArray(changes.changeId, [...(p.lost ?? [])])})) as e
+    from it left join ${catalogItems}
+      on catalog_items.id = it.item_id and ${ownedBy(catalogItems, owner)}) as one`);
+  return row?.e;
 }
 
 /** A blocco's `defaults`; anything else than an object is none. */
@@ -334,14 +150,12 @@ function defaultsOf(text: string | undefined): Record<string, unknown> {
   }
 }
 
-/** The live blocchi read with the entry, as `readBlocks` answers them (held to it by a test). */
+/** The live blocchi read with the entry, as `readBlocks` answers them; no name for the day. */
 function liveBlocks(e: Thing): Block[] {
-  return e.blocks.flatMap(({ id, name, live }): Block[] => {
-    const v = e.values.get(id) ?? {};
+  return e.blocks.flatMap(({ id, name, live, values: v, parts }): Block[] => {
     const recurrence = parseRecurrence(v["recurrence"]);
     const area = AREAS.find((a) => a === v["area"]);
     if (!live || !recurrence || !area) return [];
-    const parts = e.parts.filter((p) => p.itemId === id);
     const defaults = defaultsOf(v["defaults"]);
     const lines = v["kind"] ? keptLines(parts, defaults) : null;
     const items = lines
@@ -375,26 +189,18 @@ export async function repeatsOf(
   e: Thing,
   clock: DayClock,
 ): Promise<RepeatsOf> {
-  const day = e.day as IsoDate;
+  const { day } = e;
   const blocks = liveBlocks(e);
   const oneThing = (b: Block) =>
     (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
     (!!b.lines || (b.kind === null && b.items.length === 1));
-  const kinds = new Set(blocks.flatMap((b) => (b.lines ? [b.kind] : [])));
-  const running = runningOn(blocks, day);
-  const known = e.onDay.map(({ startAt, ...v }): PlanEntry => {
-    // it is judged by what it holds: with its own blocco its foods would not be read
-    const blockId = v.id === e.id ? null : (v.blockId ?? null);
-    const foods = kinds.has(v.kind) && !(blockId && running.has(blockId));
-    return {
-      ...{ ...v, day, blockId },
-      category: e.categories.find((c) => c.id === v.id)?.text ?? null,
-      minute: startAt ? dayMinute(new Date(startAt), day, clock) : null,
-      ...(foods
-        ? { foods: e.foods.flatMap((f) => (f.id === v.id ? [f.itemId] : [])) }
-        : {}),
-    };
-  });
+  // the entry is judged by what it holds: with its own blocco it would stand for that one
+  const known = e.onDay.map(({ startAt, ...v }): PlanEntry => ({
+    ...v,
+    day,
+    minute: startAt ? dayMinute(new Date(startAt), day, clock) : null,
+    ...(v.id === e.id ? { blockId: null } : {}),
+  }));
   const entry = known.find((v) => v.id === e.id);
   const its = entry ? blocks.filter((b) => oneThing(b) && covers(b, entry)) : [];
   if (!entry || !its.length) return { id: null, at: () => null };
@@ -416,9 +222,9 @@ export async function repeatsOf(
     if (same) return { id: same, at };
   }
   const due = blocksOn(blocks, day).flatMap(({ block }) =>
-    e.written.has(block.id) ? [] : [block],
+    e.written.includes(block.id) ? [] : [block],
   );
-  const stands = coveredBy(known, due, running).get(e.id);
+  const stands = coveredBy(known, due, runningOn(blocks, day)).get(e.id);
   return { id: its.find((b) => b.id === stands)?.id ?? null, at };
 }
 
@@ -426,12 +232,9 @@ export async function repeatsOf(
 export function blockRow(e: Thing, id: string) {
   const row = e.blocks.find((b) => b.id === id);
   if (!row) return null;
-  const values = e.values.get(id) ?? {};
-  const recurrence = parseRecurrence(values["recurrence"]);
+  const recurrence = parseRecurrence(row.values["recurrence"]);
   // one that comes with a ciclo's step is the ciclo's: «Ripeti» makes its own beside it
-  return recurrence?.type === "inCycle"
-    ? null
-    : { name: row.name, live: row.live, values, recurrence };
+  return recurrence?.type === "inCycle" ? null : { ...row, recurrence };
 }
 
 /** The blocco of this id, or the one it was moved into (`moveInto`). */
