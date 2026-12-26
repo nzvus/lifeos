@@ -121,7 +121,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | piece | used by (files) | where |
 |---|---|---|
 | `Key` | 26 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/elenco/shelves.tsx, app/(app)/kit/days-sample.tsx … (26) |
-| `Say` | 26 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (26) |
+| `Say` | 25 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (25) |
 | `Box` | 22 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (22) |
 | `Group` | 22 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/oggi/andamento/quality-section.tsx, app/(device)/locale/day-here.tsx … (22) |
 | `PageHeader` | 22 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (22) |

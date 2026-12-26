@@ -3,7 +3,7 @@
 ## `useNext`
 - Kind: Key
 - Asked: «count the rows shown and show ten more each tap»
-- Found: List used: its own «+N» taken out of it, one source for both; Score, ScoreBars passed over: they draw a voto's criteria, all of them; StackCells, BandRows, PairTiles passed over: they draw the rows they are given and hold no count; usePrepsRows, usePairSteps, useShown, useChosen passed over: each keeps a value being saved, this one saves nothing; useSideMove passed over: a strip moved by a finger; Timeline passed over: a day's rows, all shown; BlockHead used, it carries the tile; LiveHead, LiveKeys passed over: the live screen's head and legend, no rows
+- Found: List used: its own «+N» taken out of it, one source for both; Score, ScoreBars passed over: they draw a voto's criteria, all of them; StackCells, BandRows, PairTiles passed over: they draw the rows they are given and hold no count; usePrepsRows, usePairSteps, useShown, useChosen passed over: each keeps a value being saved, this one saves nothing; MoreKey used, drawn by it; useStillTap passed over: a calendar's day, where a hold is a tap; useSideMove passed over: a strip moved by a finger; Timeline passed over: a day's rows, all shown; BlockHead used, it carries the tile; LiveHead, LiveKeys passed over: the live screen's head and legend, no rows
 - Goes: the cuts written in `sessionView`, `missingVolume`, `qualityBox`
 
 ## `BlockHead.more`, `.k-blockrow`
@@ -15,8 +15,8 @@
 ## `MissingDays`, `ChipRow.more`
 - Kind: Fact
 - Asked: «days with no data in one line»; «a line of words that shows more of them on a tap»
-- Found: ChipRow used, each day a chip that only names; List passed over: a row each would change the page's look; DateNav passed over: it moves between days; Time passed over: a whole calendar, and these are the few days without; PrepTiles passed over: a cibo's states; MeasureDays passed over: columns of a measure, and these days have none; InfoTile, AboutWords, SecondLine passed over: a tile of whole words, with no more to show; DrawnTile passed over: a drawing with no words; WeatherCard passed over: the weather grown; FactRow passed over: a thing's values, each in a tile; PrepTilesWaiting passed over: a row not read yet; Trend, Nutrients, Progress, PartsBand, ContextLine, FitLine, StackCells passed over: each draws a measure, not dates
-- Goes: the dates in words, the «…» at their end
+- Found: ChipRow used, each day a chip that only names; MoreKey used, the last chip; List passed over: a row each would change the page's look; DateNav passed over: it moves between days; Time passed over: a whole calendar, and these are the few days without; PrepTiles passed over: a cibo's states; MeasureDays passed over: columns of a measure, and these days have none; InfoTile, AboutWords, SecondLine passed over: a tile of whole words, with no more to show; DrawnTile passed over: a drawing with no words; WeatherCard passed over: the weather grown; FactRow passed over: a thing's values, each in a tile; PrepTilesWaiting passed over: a row not read yet; Trend, Nutrients, Progress, PartsBand, ContextLine, FitLine, StackCells passed over: each draws a measure, not dates
+- Goes: the dates in words, the «…» at their end, «Mancano N giorni» loose under the box: its own tile says it
 - For: which days have no data, all of them; a tap for each ten more, once a week at most
 - Shows: how many are missing, the last six days, the newest first, «+N»
 - Grows: the same tile, in its row, the days before put after
