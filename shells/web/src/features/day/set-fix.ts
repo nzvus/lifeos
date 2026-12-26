@@ -6,8 +6,9 @@
  * a done bar tapped lit with the gym's own tiles under it — reps (a pair: sx · dx, TR-13), load,
  * RIR — each tap saved, its times kept; a tap again: back. The gym's own builders (`liveChips`,
  * `gymCard`, `restPlan`, `stepTiles`, `usePairSteps`, `rirStep`): one look for a session, live or done.
+ * A script of its own (W-237): only `session-ground.ts` asks for it, after the page is drawn.
  */
-import { useState } from "react";
+import { memo, useLayoutEffect, useState } from "react";
 import { stored, type CubeData, type LiveGround } from "@lifeos/kit";
 import type { SetPart } from "@/features/training/done-set";
 import type { GymActions } from "@/features/training/gym-types";
@@ -31,16 +32,18 @@ type Typed = Stepped & { rir?: number | null };
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
-/** A session's ground on the day: the gym's chips and card; done (`actions`), a lit set's
- * tiles too; in corso or just begun, read only (Q-435 (a)). */
-export function useSessionGround(c: {
+export type Session = {
   cube: CubeData | null | undefined;
   serie: Record<string, SetPart> | undefined;
   pauses: { warmupRestS: number; transitionS: number } | undefined;
   title: string;
   actions: SetActions | undefined;
   failed: (error: string) => void;
-}): LiveGround | null {
+};
+
+/** A session's ground on the day: the gym's chips and card; done (`actions`), a lit set's
+ * tiles too; in corso or just begun, read only (Q-435 (a)). */
+export function useSessionGround(c: Session): LiveGround | null {
   const saved = useAgain();
   // the exercise shown (its chip lit) and its set lit, by its place among its set
   const [at, setAt] = useState(0);
@@ -140,3 +143,14 @@ export function useSessionGround(c: {
       : {}),
   };
 }
+
+/** The ground kept beside its row and told to it before each painting; drawn again only when the
+ * session or a tap changes it, never because it told. Draws nothing. */
+export const SessionGround = memo(function SessionGround({
+  tell,
+  ...session
+}: Session & { tell: (ground: LiveGround | null) => void }) {
+  const ground = useSessionGround(session);
+  useLayoutEffect(() => tell(ground));
+  return null;
+});
