@@ -101,7 +101,10 @@ export function blockWhen(v: Readonly<Record<string, string | undefined>>): Bloc
 /** His live blocchi (not archived, not deleted), with what they hold. */
 export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
   const rows = await db
-    .select({ id: catalogItems.id, name: catalogItems.name })
+    .select({
+      id: catalogItems.id,
+      name: catalogItems.name,
+    })
     .from(catalogItems)
     .where(
       and(
@@ -180,6 +183,11 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
     ];
   });
 }
+
+/** Whether a blocco comes back by days and holds one thing: a repeat (PL-44). */
+export const oneThing = (b: Block) =>
+  (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
+  (!!b.lines || (b.kind === null && b.items.length === 1));
 
 export type BlockDue = { block: Block; itemId: string | null };
 

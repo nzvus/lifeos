@@ -12,13 +12,13 @@
  * shortcut: a pasto held inside another pasto (MOD-23) is not one of its uses: the voce keeps the
  * foods, not the pasto they came from; when an entry's line names it.
  */
-import { and, eq, gte, inArray, isNotNull, lte, or, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { unseen } from "../band/shown";
 import { MAX_KIN_DEPTH } from "../catalog/family";
 import type { ClockRead } from "../day";
 import { dayMinute } from "../day/timeline";
 import type { Db } from "../db/db";
-import { catalogItems, entries } from "../db/schema";
+import { catalogItems } from "../db/schema";
 import { addDays, type IsoDate } from "../engines/time";
 import { DAY_PART, dayPartOf, type DayPart } from "../entries/day-part";
 import { pastState } from "../entries/timing";
@@ -36,6 +36,7 @@ import {
   startOf,
   type DayBlocksInput,
   type PlanEntry,
+  writtenOn,
 } from "./day-blocks";
 import { readDayPlans } from "./read";
 
@@ -179,7 +180,7 @@ export async function readThingDays(
   const input = await planInputWith(
     db,
     owner,
-    { blocks, items: new Map(), history: [], written: new Set() },
+    { blocks, items: new Map(), history: [], written: new Set(), binned: [] },
     blocks.flatMap((b) => b.items.map((i) => i.itemId)),
   );
   const ctx: Ctx = { db, owner, today, known, ...kin, input };
@@ -405,7 +406,7 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
   const out = new Map<IsoDate, DayRepeats>();
   const top = { types: "all", only: { top: true }, fields: [] } as const;
   const narrow = ["id", "day", "kind", "itemId", "startAt", "status", "blockId"] as const;
-  const [cycles, past, coming, written] = await Promise.all([
+  const [cycles, past, coming, { written, binned: gone }] = await Promise.all([
     readDayPlans(db, owner, from, to, today),
     entryRows(db, owner, {
       ...top,
@@ -420,21 +421,7 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
       columns: [...narrow, "plain", "lines", "shown"],
     }),
     // the Cestino too: a blocco written on a day is never written on it again (PL-40)
-    db
-      .select({
-        day: entries.day,
-        blockId: entries.blockId,
-        deletedAt: entries.deletedAt,
-      })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          gte(entries.day, from),
-          lte(entries.day, to),
-          isNotNull(entries.blockId),
-        ),
-      ),
+    writtenOn(db, owner, [from, to], known.clock, blocks),
   ]);
   const due = (day: IsoDate) =>
     (cycles.get(day)?.cycles ?? []).filter((c) => !c.rest && !c.skipped);
@@ -483,27 +470,31 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
         };
       });
     const rows = written.filter((r) => r.day === day);
-    const onDay = new Set(rows.map((r) => r.blockId!));
-    const binned = new Set(rows.flatMap((r) => (r.deletedAt ? [r.blockId!] : [])));
+    const onDay = new Set(rows.map((r) => r.blockId));
+    const binned = new Set(rows.flatMap((r) => (r.deletedAt ? [r.blockId] : [])));
+    const takenOut = gone.filter((r) => r.day === day);
     // what falls on the day whatever it holds, then what is left of it
     const falls = dayBlocks({ ...base, voci: [] });
     const fallen = new Set(falls.flatMap((p) => (p.block ? [p.block.id] : [])));
     out.set(day, {
-      fills: dayBlocks({ ...base, voci: there, written: onDay }).flatMap(
-        (p): ThingFill[] => {
-          const inside = insideOf(its, p.block, p.itemId);
-          if (inside === undefined) return [];
-          const minute = startOf(p, known.clock.boundaryMin);
-          return [
-            {
-              blockId: p.block?.id ?? null,
-              minute,
-              part: minute === null ? p.part : null,
-              inside,
-            },
-          ];
-        },
-      ),
+      fills: dayBlocks({
+        ...base,
+        voci: there,
+        written: onDay,
+        binned: takenOut,
+      }).flatMap((p): ThingFill[] => {
+        const inside = insideOf(its, p.block, p.itemId);
+        if (inside === undefined) return [];
+        const minute = startOf(p, known.clock.boundaryMin);
+        return [
+          {
+            blockId: p.block?.id ?? null,
+            minute,
+            part: minute === null ? p.part : null,
+            inside,
+          },
+        ];
+      }),
       off: falls.flatMap((p) =>
         p.block &&
         binned.has(p.block.id) &&
@@ -515,6 +506,7 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
         there,
         blocks.filter((b) => fallen.has(b.id) && !onDay.has(b.id)),
         runningOn(blocks, day),
+        takenOut,
       ),
     });
   }
