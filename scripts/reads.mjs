@@ -516,6 +516,10 @@ const HELPERS = {
   ],
   keepDeviceRow: ["W", "the device row kept; device.ts:256"],
   keptNames: ["O", "names of items, trashed too; oggi/day-brands.ts:124"],
+  onceById: [
+    "W",
+    "the entry an id already made, read only when its write failed; things/log.ts, the add's forms",
+  ],
   lineValues: ["M", "a line's numbers by field; account/csv.ts:125"],
   listBlocks: ["O", "his blocchi; piano/plan-list.tsx:19"],
   listObjects: ["O", "a catalog's live objects; verbs/index.ts:233, three pages"],
