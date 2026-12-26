@@ -310,6 +310,7 @@ function entryOf(
       endMin: minute !== null && b.durationMin ? minute + b.durationMin : null,
       values,
       note: "",
+      forPart: p.part !== null,
     },
     clock,
   );

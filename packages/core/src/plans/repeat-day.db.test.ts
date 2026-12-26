@@ -478,10 +478,26 @@ describe("a repeat from a day", () => {
       expect(await shows(on(5))).toEqual([0, 1]);
     });
 
-    // a fault of write-day.ts (`entryOf`: a session asks for a start), there before these verbs
-    it.todo(
-      "a scheda repeated for a part of the day is written on its days, and skipped",
-    );
+    it("a scheda repeated for a part of the day is written on its days, and skipped", async () => {
+      const push = await routine();
+      const when: RepeatWhen = { days: EVERY_DAY, at: { part: "evening" } };
+      const r = await make(on(1), when, "item:" + push);
+      const blockId = r.ok ? r.blockId : "";
+      expect(await shows(on(2))).toEqual([0, 1]);
+      expect(await writeDayPlan(db, a, on(2), clock)).toBe(1);
+      const [e] = await rows(on(2));
+      expect(e).toMatchObject({ kind: "session", status: "planned", startAt: null });
+      const v = await db
+        .select()
+        .from(s.entryValues)
+        .where(eq(s.entryValues.entryId, e!.id));
+      expect(v).toMatchObject([{ field: DAY_PART, text: "evening" }]);
+      expect(
+        await db.select().from(s.entries).where(eq(s.entries.parentId, e!.id)),
+      ).toHaveLength(1);
+      expect(await skipDay(db, a, { blockId, day: D, ...p })).toMatchObject({ ok: true });
+      expect(await shows(D)).toEqual([0, 0]);
+    });
 
     it("it repeats already, is on the day, a day gone, no thing to repeat: refused", async () => {
       await refused("past", () => make(on(-1), at8));
