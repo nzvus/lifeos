@@ -149,7 +149,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   - [half] **×3** The database's monthly traffic is as low as can be proven, with no more alerts (13 Dec): the month's share read once on the site by the user; waits on the user reads one number
   - [half] **×2** Proof that every page, add and change is as fast as it can be, not only one (12 Dec): 157 open, each with its next cut; waits on the app on the device, step by step
   - [half] Claude's own sessions cost as little as possible for what they give, with a proof (12 Dec): followed in fleet, not here; waits on fleet
-  - [half] Files and folders are shown to be well ordered, general and not repeated, also as the app grows (12 Dec): files touched per change not counted since; nobody on it
+  - [half] Files and folders are shown to be well ordered, general and not repeated, also as the app grows (12 Dec): files touched per change counted again 26 Dec, the same way: 3 at the median (5 on 13 Dec), 11 at the 90th percentile (13), three zones or more in 26 % (43 %), `kit.css` in 19 % (47 %); left: a rule a script holds on it; nobody on it
   **Left:** Neon’s share of the month read once by the user; then each step of the local app measures its rows again with `scripts/floors/run.mjs`. **Measured 22 Dec (W-185):** 159 of 159 rows, 1 at the bound, 1 his choice, 157 open, the next cut in each row; on this PC with no network, so not yet Neon’s ms. From W-184: a session’s cost is fleet’s P-080. **Done 24 Dec:** 7b, the page rows’ `seen` (export of 20 Dec; `floors/seen.mjs` on the next).
 - **W-257** **The water row in the add** *(words whole: `archive/2026-12-25-backlog-words.md` § W-257)*
   - [half] The water row in the add shows the last glass made, whatever the order of the rows (23 Dec): 430 of 430 seen on the laptop; waits on the laptop
@@ -161,9 +161,6 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 - **W-243** **The house in order** *(words whole: `archive/2026-12-25-backlog-words.md` § W-243)*
   - [half] The house in order: folders archived, guards that do not hang, old branches looked at (22 Dec): merged branches deleted on the user's word; waits on the user's word for the branches
   **Left:** `send-changed` archived after W-183's medians; the merged branches deleted, on the user's word.
-- **W-274** **The kit photos in three parts** *(26 Dec, a fleet session's line in the inbox, whole in its Done; joins W-215)*
-  - [not begun] The checks on GitHub end sooner: kit-shots is the longest job in 31 of 31 runs, 700 s in the middle against 385 s for the next: nobody on it
-  **Left:** kit-shots with `--shard` in three, as `test` has; first tried on a draft: do the photos pass in parts? Judged by the whole run's middle time.
 - **W-253** **Texts too faint** *(words whole: `archive/2026-12-25-backlog-words.md` § W-253)*
   - [not begun] Texts too faint to read are mended (23 Dec): 45 under a contrast of 3, one by one; waits on the new look's colours; but that look was refused on 23 Dec
   **Left:** the 45 under 3 opened one by one, large text apart; the mend goes with the new look’s colours, and a check in the kit photos holds it.
@@ -368,6 +365,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Decided by Claude
 
+- **26 Dec, two small jobs (#753), each undone by reverting its commit:** (1) W-274: four parts, not the three written: with three the photos stay near the longest job; the machines are free on a public repo. (2) W-249: `readMuscleDays` is not moved to the door, 2,6 times slower and 18 times the bytes.
 - **26 Dec, a changed big piece goes as its difference (W-250), undone by reverting its commit:** (1) one mechanism under every held list (`core/held.ts`, `kit/held.ts`; ADR-0066's update), not a split of the meal's row alone: 106 actions answer 26 % less. (2) The server keeps the pieces it sent, 8 million characters at most a process. (3) The add's scores are left at 20 KB: smaller, they would make the first load heavier.
 - **26 Dec, the lead heir of cb6386de:** W-240: this repo is public, so of Bognár 2002, which prints no licence, only the median, the lowest and the highest per stato
   and gruppo are kept, never its tables; USDA's rows are public domain; of Lee and Bureau the few numbers used. Undo: `git revert`, the first script is in `LIFEOS/review/2026-12-11/`.
@@ -436,6 +434,9 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Done
 
+- **W-274** (to Done 26 Dec) *(26 Dec, a fleet session's line in the inbox; joins W-215)* The kit photos run in parts side by side: four, since three left one of 324 s of
+  tests. First run, #753: the same 89 tests, the longest part 343 s against 700 in the middle before, the whole run 357 s. The line's words: «The checks on GitHub end
+  sooner: kit-shots is the longest job in 31 of 31 runs, 700 s in the middle against 385 s for the next».
 - **W-249** (to Done 26 Dec) Two reads timed, on a copy of the local data. The muscles' days stay written by hand: through the door 70 KB for 4 and 7,3 ms
   for 2,8. The search for a binned parent is gone from a request of top rows only (the quality page's two reads): 0,1 to 0,34 ms less, no row changed, held by
   `read/rows.db.test.ts`. Tool: `LIFEOS/review/2026-12-26/w249/run.sh`. Words whole: `archive/2026-12-25-backlog-words.md` § W-249.
