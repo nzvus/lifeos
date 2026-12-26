@@ -1,0 +1,258 @@
+ask	went to	proof
+W-237.1	W-237 (1), (6), (7)	the phone app exists since #664, read in shells/phone
+W-237.2	W-237 (1), (5)	
+W-233.1	W-233 (1); the other activities W-233 (3), (6)	
+W-233.2	W-233 (3), (4), (6)	
+W-233.3	W-233 (1)	
+W-233.4	W-233 (4)	core/band/opened.ts openedSteps; drawn on no screen
+W-233.5	W-233 (4) phases twice, one switch a number; (5) «a letto»; minutes awake: Not in it	
+W-233.6	W-233 (7)	Q-625 (a)
+W-183.1	W-183 (1)	
+W-183.2	W-183 (2)	scripts/floors.py, 26 Dec: 160 measured, 158 open, 149 stale (src.md said 157 of 159)
+W-183.3	DROPPED	kept by fleet: ~/Projects/fleet/patterns/P-080-claude-sessions-measured.md; W-183 «Not in it» says so
+W-183.4	W-183 (3)	LIFEOS/review/2026-12-26/w249/change-cost.py
+W-257.1	W-183 (4)	core/things/uses.ts:94 leaves DEVICE out; core/things/log.ts:653 does not, but for naps
+W-250.1	DROPPED	cut done 9a25eb07 (#752); the 20 KB left on purpose, «Decided by Claude» 26 Dec (3); W-183 «Decided» says so
+W-243.1	W-243 (1), (3)	
+W-275.1	W-275 (1) to (5)	
+W-279.1	W-279 (1) to (8)	
+W-264.1	W-233 (4)	
+W-254.1	W-243 (5)	
+W-237.L1	W-237 (1); the three «during it» rules: Not in it	
+W-237.L2	W-237 (5)	
+W-237.L3	W-237 (6)	
+W-237.L4	W-237 (4)	
+W-237.L5	W-237 (6)	
+W-237.L6	DROPPED	done 26 Dec, 70668266, in #754
+W-237.L7	W-237 (1)	2026-12-18-acqua-local/tasks.md task 9
+W-237.L8 what was set aside is on no screen	W-237 (3)	handoff-lifeos-app.md «Known and left»; features/shell/aside-said.ts:50 a toast with a count
+W-233.L1 the past of Mi Fitness	DROPPED	written 25 Dec, Q-684 (a)
+W-233.L2 7 mornings	W-233 (1)	
+W-233.L4 floors band-send, the next cut	W-233 (2)	faeb906f on w233-left, not merged; conflicts in sync/list.ts and band-actions.ts
+W-233.L5 a night whose readings differ	W-233 (2)	50f31b18 on w233-left
+W-233.L6 the wrist, a pausa's end	W-233 (7), W-237 (6)	
+W-233.L7 the server names every refused fact; the picker's folder	W-233 (2)	archive § W-233 «Left from it»; not looked for in the code
+W-233.L9 the «Today» line of BD-44	W-233 (2), with its merge	domains/body.md:163
+W-233.L8 week.py 29 Dec	W-233 (1)	
+W-264.L1	W-233 (4); DayView and EntryRow (796, 793 lines) are split when touched	wc -l, 26 Dec
+W-264.L2	W-233 (4): one switch a number	core/band/shown.ts:7
+W-264.L3 VIS-111 in 6 places	W-265 (its faults of the look, front)	the new look it waited for was refused 23 Dec
+W-183.L1 Neon's share	W-183 (1)	
+W-183.L2 rows measured again	W-183 (2)	
+W-257.L1	W-183 (4)	
+W-257.L2	W-183 (4)	
+W-250.L1 split the 185 and 145 KB	DROPPED	done: floors.json finishGym and removeGym rows, run 2026-12-26-change
+W-250.L2 the session's row, the day card's hours	DROPPED	covered by the difference of 9a25eb07: 185 to 79,4 KB; the rest is in the ledger's «next», W-183 (2)
+W-250.L3 the test that failed by luck	DROPPED	mended 26 Dec in equal-q609.db.test.ts (src.md, W-250)
+W-250.L4 ~/.cache/w250 goes	DROPPED	gone, looked 26 Dec
+W-243.L1	W-243 (1)	send-changed tasks 5 and 7 are still open boxes
+W-243.L2	W-243 (3)	git branch --merged origin/main, 26 Dec
+W-243.L3 dead code	W-243 (4)	3 of the 6 names have no caller; blockSeedOf (plans/day-type.ts:57), searchRecipes (FoodSearch.tsx:98), usesAtHour (kit/find.ts:87) have one
+W-243.L4 read-door tasks 4 and 7	W-243 (2)	named in no backlog item before
+W-243.L5 left by the archived folders	W-42, W-25, W-207, W-80, W-34	not found by grep in front, food or gym.md: HolidayTile, «come sarà», lists.<place>, the select lint, the letters B H K, «presa a dosi»; TR-30 is in gym-map.tsv
+W-279.L1 the steps' «+», gym fields, settings, packs, money	W-279 (4)	
+W-279.L2 «back»	W-279 (5)	packages/kit/src/field-save.ts:63
+W-279.L3 a session ended with a set not saved	W-279 (3)	60118db2
+W-279.L4 a RIR stepped while a save fails	W-279 (3)	60118db2
+W-279.L5 oneMoment	W-279 (8)	core/sync/load.ts, its own transaction
+W-279.L6 29 saves	W-279 (6)	the count is src.md's, not counted again
+W-279.L7 stored twice, archived category, over 40 foods	W-279 (7)	
+W-275.L1 the voice test	W-275 (1)	
+W-275.L2 the study	W-275 (2)	
+V1.1	W-280; W-237 (2)	2ba12de8 not in main
+V1.2	W-233 (1)	
+V1.3	W-266	
+V1.4	W-42 (1)	
+V1.5	W-56; the look: the order's table	
+V1.6	W-201	
+V1.7	W-237 (1)	
+NEXT the steps by the hour, all the band gives	W-233 (3), (4)	
+NEXT the calendar's mark	W-267	
+NEXT the gym's save page	W-247	
+NEXT writing with no network	DROPPED	built, behind the switch: #691; its use is W-237 (1), (7)
+NEXT #678	W-216	open draft, mend-smooth
+NEXT the one app's slices 0 to 7	W-207, by kind	2026-12-26-front-map/proposal.md section 5
+LANES A, B, C and «at night»	DROPPED	replaced by the order at the head of house.md; C1 and B1 of 22 Dec are done or moved
+W-207.1	W-207 (1), (3); the growing tile W-273 (1)	
+W-207.2	W-219 (5), (6); the whole day's: W-267	
+W-207.3	W-207 (4), (5), (6)	
+W-207.4	W-273 (4)	
+W-207.5	W-214 (4)	«Nell'Elenco» already an icon: features/day/entry-acts.ts libraryAct, icon "library"
+W-207.6	W-214 (5)	
+W-207.7	W-207 (6)	21 old pages of 33 by the map's screens.tsv, 26 Dec (24 before)
+W-207.8	W-214 (5)	Q-561 (a); still two places: Box.tsx k-tick, EntryRow.tsx key "tick"
+W-207.L1	W-207 (4); tick W-214 (5); note, scheda's four, «Parti da» W-214 (6); «↺» W-273 (5)	
+W-207.L2	W-214 (4)	
+W-207.L3	W-273 (4); types' list W-207 (5)	
+W-42.1	W-42 (1), (6)	(1) in build 26 Dec, worktree agent-a264ba9b78512310b, not committed
+W-42.L1	W-42 (1), (6); sort keys in the add W-42 (5)	
+W-251.1	W-273 (6)	by exercise built: VIS-107, Q-637 (a); left by muscle, and Q-651 (a), which no commit builds
+W-251.2	W-214 (1)	options were shown 23 Dec and answered Q-650 (a); only the flat drawing is left
+W-251.3	W-216 (4)	
+W-251.L1	W-273 (6), Q-651's bars; loading.tsx W-216 (4); compact hour opens the clock W-219 (1); a marca's pick W-42 (3)	
+W-216.1	W-216 (1)	
+W-216.L1	W-216 (1), sort, build, merge, the phone's try (Judged by)	
+W-216.L2	W-216 (5), address, «Annulla», the line that stayed	
+W-216.L3	W-216, Not in it: the sign of a hold cut short	
+W-214.1	W-214 (8)	
+W-214.2	W-214 (8)	
+W-214.3	W-80 (1), (2)	
+W-214.4	W-80 (3)	
+W-214.5	W-42 (3)	
+W-214.6	W-42 (4)	
+W-214.7	W-214 (8)	
+W-214.L1	W-148 W-214 (2) and W-273 (1); W-149 W-80; W-200 W-273 (2), (3); W-130 W-214 (7); W-74 W-214 (8); W-127 W-273 (7)	C3 merged with #647
+W-253.1	W-265 (2)	the look it waited on was refused 23 Dec; today's stays
+W-253.L1	W-265 (2)	
+W-277.1	W-265 (2)	
+W-277.L2	DROPPED	done: scripts/pieces.mjs looks up kit pieces by job (5ee82f13, branch worktree-reuse-gate, not merged: W-207 (2))
+W-277.L3	DROPPED	done: the verify skill's stash line mended 26 Dec (src.md W-277 Left)
+W-263.1	W-265 (1)	
+W-263.L1	W-265 (1), the cost tile and InfoTile's 48 px named	
+W-80.1	W-80 (1), (2)	
+W-80.2	W-80 (1), (2)	
+W-80.L1	W-80 (1)	
+W-273.1	W-273 (1); the lit values W-214 (2)	
+W-273.2	W-214 (1)	
+W-273.3	W-273 (7)	
+W-273.4	W-214 (7)	
+W-273.5	W-214 (2)	
+W-273.6	W-273 (2)	
+W-273.7	W-273 (2)	
+W-273.8	W-273 (2)	
+W-273.9	W-273 (3)	
+W-150.1	W-273 (8)	mostly done: explained tiles draw no «?» since e7213821 (12 Dec); drawn only in PlanBox's action row (kept, Q-649 (a)) and the gym's advice (GymK.tsx:245, GymDone.tsx:107)
+W-219.1	W-219 (1)	
+W-219.2	W-219 (2)	
+W-219.3	W-219 (2)	
+W-219.4	W-219 (3)	
+W-219.5	W-219 (4)	
+W-219.6	DROPPED	the user, 18 Dec: «poi ci pensiamo»; archive/2026-12-24-w219-timeline.md: equal ones seldom side by side, «not built»; kept in W-219 «Not in it»
+W-267.1	W-267 (1)	
+W-56.2	W-267 (3)	the one tap is live (#696)
+W-56.3	W-267 (2)	
+W-265.1	W-265 (1)	
+W-265.2	W-265 (3); #678 itself W-216 (2)	
+W-265.3	W-265 (4)	
+W-258.1	W-214 (3); a meal moved W-219 (2)	its (6) and (7) done 23 Dec
+W-258.L5	W-214 (3)	
+W-258.L8	W-219 (2), its twenty moves in Judged by	
+W-258.LT	G06, G07 W-214 (3); G25, G27 W-216 (5); G28 W-219	G14, G15, G16, G23, G24 seen: «yes» in fleet's trials table
+W-262.1	W-216 (2)	
+W-262.L1	DROPPED	done on mend-smooth: 18 kinds counted (#678's text), not merged
+W-262.L2	W-216 (2)	
+W-262.L3	W-216 (3)	
+PL-44.1	W-280 (1)	
+PL-44.2	W-280 (4)	
+PL-44.3	W-280 (7)	
+PL-44.4	W-280 (2)	
+PL-44.5	W-280 (5)	
+PL-44.6	W-280 (6)	
+PL-44.7	W-280 (3)	
+W-265.L5	W-265 (5)	check-tile 42f0df36 is not in origin/main
+W-201.1	W-201 (3), one pack	half done: of six «confezione» 3 are deleted, 2 hang on archived foods, 1 on a live one (export of 20 Dec; review/2026-12-24/w201/findings.md § packWord); core/food/pack-name.ts blocks new words
+W-201.2	W-201 (4)	renames in scripts/data/foods-fill-2026-12-24-w201.json, run by the user 25 Dec («written» seen); not seen in the app
+W-201.3	DROPPED	the user, 14 Dec: «per ora parcheggiavo la come idea […] Poi in futuro vedremo»; named in W-201 «Not in it»
+W-201.4	W-201 (3)	
+W-201.5	W-201 (1), (2)	
+W-201.6	W-201 (3)	
+W-201.L1	DROPPED	label confidence 0,8 against MOD-12's 0,9 and `typed` in saveFood, saveProduct: both forms go with the old pages (W-207, W-42); 0,8 stays, it moves no number. Claude's choice, undo: reopen
+W-248.1	W-201 (1); origins: «Origine» tile, W-56's lead	water in W-201 (1). Origins: 4 live foods, by a tap once built. The 6 archived foods DROPPED: last logged 26 Nov, 59 lines, export of 20 Dec
+W-241.1	W-201 (4)	
+W-241.2	DROPPED	done: packages/kit/src/Unknown.tsx draws «—» and a dashed bar, the words are only for a screen reader (#732)
+W-266.L1	W-266 (1)	
+W-266.L2	W-266 (2)	
+W-266.L3	W-266 (3)	
+W-266.L4	W-266 Judged by	the user's look on the phone
+W-56.1	DROPPED	done: S2, #737 (every micro and kind), S4 #740, S5 #744
+W-56.2	W-267 (front)	the brief gives the plan of days to come to «Time of everything»; what repeats is live (#696)
+W-56.3	W-267 (front)	the brief gives the day's top to «Time of everything»
+W-56.4	W-56 (1)	
+W-56.5	W-56 (3)	
+W-56.6	W-56 (4)	the day's half is live (#733); in the Elenco a kept one is a line (#744)
+W-56.7	W-56 (4)	
+W-56.8	in build: worktree-tile-grows (one-food S6)	named in W-56 «Not in it» and «Waits on»; if that branch stops, it comes back as W-56 (5)
+W-56.L1	W-56 (2)	the day, the dish, the voto done (#739, #741); Andamento not: features/progress/period.ts `v ?? 0`
+W-56.L2	DROPPED	done: every kind and Sale typed where empty, dashed until known (S2, #737)
+W-56.L3	DROPPED	a range on each number: Claude's «Read as» of 3 Dec, not in the user's words; filter.ts counts a guess at ± 30 % already
+W-56.L4	DROPPED	rough foods that come back: 1 name of 33 did (archive/2026-12-25-one-food.md); «Ripeti» does it
+W-159.1	W-159 (1), (2), (3)	
+W-159.2	DROPPED	done: #727 merged 25 Dec 20:43Z, the user's «yc» of 25 Dec
+W-159.L1	DROPPED	joining the GP pasti is the user's own hand; the join key is live (#726); named in «Not in it»
+W-159.L2	W-159 (4)	
+W-159.L3	W-159 Judged by	the two guesses to confirm
+W-268.1	W-268 (1) to (4)	the line by the hour DROPPED: archive/2026-12-25-studies/signals.md §4 (#729)
+W-269.1	W-269 (3)	
+W-269.2	W-269 (1), (4)	dehydration by the hour DROPPED: signals.md §2
+W-270.1	W-269 (1)	thirst is told to the user on that page, then dropped: signals.md §2
+W-72.1	W-269 (6)	
+W-72.2	W-269 (4) for heat	the rest done: #734, Q-687 (a), 25 Dec
+W-72.3	W-159 (3)	the absorption factor DROPPED: signals.md §1, none measured found by either reading. Cooking: CREA's yields are in food/states.ts `yieldG`; the dish's own weight gives the rest
+W-72.4	W-269 (4) heat, (5) cold	
+W-276.1	W-276 (1), (2)	
+W-276.L1	W-276 (1)	«was this all?»
+W-276.L2	W-276 (2)	the 55 % rule
+W-276.L3	W-276 (2)	84 days
+W-276.L4	W-276 (3)	«still settling», nothing before 3 weeks
+W-276.L5	DROPPED	«Abbuffata»: the four word levels were refused and taken out (2026-12-24-rough-day/tasks.md 4)
+W-276.L6	W-276 (4)	the retracted source
+W-25.1	W-25 (1), (3)	
+W-25.2	W-269 (2)	
+W-25.3	DROPPED	the user's «your call» of 22 Dec (words § W-25)
+W-25.L1	W-25 (2)	the line on Come valutiamo
+W-278.1	W-278 parts 1, 2	
+W-278.L1	W-278 part 1 (the rows)	
+W-278.L2	W-278 part 2 (the goal, on the day of the return)	
+W-34.1	W-34 part 4	
+W-34.2	DROPPED	the user's later word, W-129 (32), 9 Dec: «basta che clicchi un altro es e faccia prima quello»; a tap on another chip does it first (gym-keys.ts:50, TR-35); reopen as a W-34 part if the user wants the chips to move
+W-34.3	W-211 part 4	
+W-34.4	W-34 (its «Judged by»: not more than 28 numbers, the user's word on a real session)	
+W-34.5	W-34 part 5	
+W-34.6	W-34 part 6 (the «+» is met, recount of 24 Dec row 8; left: nothing announces the held chip)	
+W-34.7	W-34 part 4	
+W-34.8	W-211 part 5	
+W-34.9	W-34 part 3	
+W-34.10	W-34 part 3	
+W-34.11	W-34 part 2	
+W-34.12	W-34 part 1	
+W-34.13	W-34 part 1	
+W-34.14	W-34 part 5	
+W-34.15	W-34 part 6	
+W-34.L1	W-272 part 1 (archive § W-34 Left: the live score has no costanza)	
+W-34.L2	W-34 Here (archive § W-34 Left: branch gym-fix, its wip); its whole mend 8a17c068 is DONE by #710, 7d1ccba9	
+W-34.L3	W-272 part 4 (recount of 24 Dec row 37: one seconds-a-rep for every exercise; gym-control.ts secondsLeft)	
+W-247.1	W-247 parts 1, 2	
+W-247.L1	W-247 part 3 (front-map step 7: /palestra goes)	
+W-211.1	W-211 part 1	
+W-211.L1	W-211 Here and part 1 (archive § W-211 Left: branch gym-why, no photo)	
+W-211.L2	W-211 part 3 (Q-357 (a), Q-358 (a), answered 4 Dec, «not built» in TR-30 and TR-64, in no open item)	
+W-211.L3	W-211 part 3 (archive § W-211: a load that drops after the first set never earns a step up, 13 of 114; TR-30, Q-344 (a) cover it only after two heavier sets)	
+W-272.1	W-272 part 1 (by exercise), part 5 (by muscle group)	
+W-272.2	W-272 part 3	
+W-272.3	W-272 part 2	
+W-272.4	DROPPED	settled 4 Dec: Q-352 (a) over (b) «a band per kind» (BACKLOG-done-2026-12-06.md:70, :75), Q-442 (a), Q-445 (a) for the pace; the 30 Nov study found no value for a single exercise; the planned rest is by kind already (TR-10). The pace's mark is W-272 part 2
+W-272.5	W-211 part 2	
+W-272.6	W-272 part 2	
+W-272.7	DROPPED	short is said by colour (gym-k.ts restJudged, recount of 24 Dec row 32); long is «its time, never an error», one band: Q-352 (a), 4 Dec (src.md says 5 Dec; the answer is of the 4th)
+W-33.1	W-33 parts 1, 3	
+W-33.2	W-33 part 2 (effort and heart: not now, Q-104 (a))	
+W-271.1	W-271 parts 4, 5	
+W-271.2	W-271 part 5	
+W-271.3	W-271 part 5 (after W-269)	
+W-271.4	W-271 part 5	
+W-271.5	W-271 part 5	
+W-271.6	W-271 part 5	
+W-154.1	W-271 parts 4, 5	
+W-154.2	W-271 part 2 (checked 26 Dec: day-energy.ts goalOf gives a range to a cut alone)	
+W-154.3	W-271 part 3	
+W-154.4	W-154 part 2	
+W-154.5	W-154 part 3	
+W-154.6	W-271 part 1	
+W-154.7	W-154 part 1	
+W-154.8	W-154 part 4	
+W-160.1	W-160 part 2	
+W-160.2	W-160 parts 1, 2	
+W-160.L1	W-160 part 3 (archive § W-160 Left: what it is for, asked once when drawn)	
+W-221.L1	W-221 part 3	
+W-213.L1	W-221 part 1	
+W-213.L2	W-221 part 2 (the job, the script, its tests go)	

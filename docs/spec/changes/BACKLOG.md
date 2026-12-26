@@ -1,20 +1,12 @@
-# Backlog — Claude's queue and the questions around it (PRD-43, fleet's shape)
+# Backlog: what is to do in lifeos, each item whole for who starts with nothing (PRD-43)
 
-Same sections as every repo (`~/Projects/fleet/GLOSSARY.md`; his «yc» on Q-28, 24 Nov). His loose
-notes go first in the inbox, `~/Syncthing/Inbox/lifeos.md` (phone, ThinkPad, the bar); `/triage`
-moves each line here, or into the open change's `proposal.md` when it belongs to it, quoted word
-for word. Big work is a change folder (PRD-41); the plan by phases stays in `ROADMAP.md`. Ids stay:
-**Q-nn** a question only he settles, **W-nn** his words waiting for a change. An answered or
-moved item goes under **Done** with the date and where it went (W-06). Write under any item: an
-answer, a change of mind, «do this first». The SessionStart hook prints the open ones.
-The unit is the **macro session** (his 4 Dec, W-75): one zone of the app, its small changes done
-together; since 22 Dec the zones stand in three **lanes** by the files they touch, listed at the head of
-«Ready, in order» (`REFRAME.md`). A new item is placed in its lane and joins the older item on the same subject (`/triage`); `/triage tutto` sweeps the whole
-file when «Needs you» passes 30 (Q-307 (a)).
-**An open item (25 Dec, the user: «non credo sia fatto male il backlog, sia refinito male»):** a title, then one plain line for each thing
-the user asked: `[not begun]`, `[half]` or `[done]`, `×N` when it was asked N times (these stand first), what is left, what it waits on. A new ask is a
-new line, never folded in another. A thing that needs a study first says `study since <date>, by <who>` or `nobody, put off <date>: <why>`;
-`check.py` fails 14 days after the later date with nobody on it. The user's words stay whole, in the archive the item names.
+**An item is a need, not a remark.** It says the outcome the user sees, why (their few words that decide), what is left as jobs in order, what exists already by name, what is
+decided, what is left out, how it is judged, what must land first. An agent reads the item, the ids it names and, for a screen, `docs/spec/reuse/README.md`; no more to start.
+**A new word of the user** is never added at the end: `/triage` keeps it whole in `archive/2026-12-25-backlog-words.md` under the item's id, then writes the item again so that it says the need as it
+is now (its outcome, its parts, their order), and says which older part it changes or drops. A new item only when no item's outcome holds it.
+**States:** `[not begun]`, `[half]`; `×N`: asked N times; a done part leaves the item. Needs you: only what the user alone can settle or do. Later: it names what it waits on. Ids stay for ever.
+**History:** the backlog of before 26 Dec 2026 whole, with where each ask went: `archive/2026-12-26-backlog-before.md`, `archive/2026-12-26-backlog-map.tsv`; what was decided and done:
+`archive/BACKLOG-done-2026-12-26.md`, and from then on the two last sections here, moved by `backlog-check.py --archive`.
 
 ## Needs you
 
@@ -32,1237 +24,675 @@ new line, never folded in another. A thing that needs a study first says `study 
   - (a) **recommended:** now; on a past day, 5 minutes after the first.
   - (b) always right under the first.
   **Answer:** «Q-672 a» (or another letter).
-- **Q-684** *(25 Dec, W-233, BD-44. **Rests on:** `scripts/band/past.ts`; its count and what would move are in the user's private review folder, `2026-12-25/band-past/count.md`; nothing written)* **Your band's old days in Mi Fitness, from before the app read the band: put them in?** The days you typed stay yours, whole. The steps have a day's total and no hour.
-  - (a) **recommended:** all. Each row carries a mark: one command takes them all out again.
-  - (b) only from the first day you wrote in the app.
-  - (c) no.
-  **Answered 25 Dec:** Q-684 (a), all the days, through fleet’s master.
-  **Yours:** run the command the master gives you, on production. **Closes when:** the master says it is written. It writes through the app’s own door, so a device that holds a copy hears of it.
+- **W-207** **The map of the app's pieces: yes, or what to change**
+  One page: six kinds of tile, what a tap and a hold do on each, one calendar, and the order in which the app's look is made one. Nothing is built on it before your yes.
+  **Yours:** open the page (`from-lifeos/front-map/index.html`, or ask for it) and say yes, or what is wrong. **Closes when:** the user says yes, or what to change.
 
 ## Ready, in order
 
-### Version one: closed, 24 Dec (Q-681 (a))
+**Version one** (Q-681 (a)): seven things, all built, then a week of the user's use. Till then only its mends, and faults that lose data. Still open:
 
-These seven, in this order, and nothing else. **Work outside them stops**, but for a fault that loses data and the import of the band's past, part of the second. A new idea goes to the next list, or takes the place of one of the
-seven: the user says which. It ends after a week of the user's own use, not at our ticks (`2026-12-24-one-app/proposal.md` §5). Then
-the trial card of the week. A look not yet seen by the user still waits for their eyes.
+| What | Left | Who |
+|---|---|---|
+| 1 What repeats, one tap | the phone; W-280; W-237 (2) | user, front, house |
+| 2 The band in Oggi | seven mornings, W-233 (1) | user |
+| 3 A rough total for a day | W-266 | food |
+| 4 Adding opens no old page | the schede's «+», W-42 (1) | front |
+| 5 From the day to the Elenco | the phone; one food, W-56 | user, food |
+| 6 Food values to trust | W-201 | food, user |
+| 7 The app opens at once | the week on the phone, W-237 (1) | user |
 
-| # | What | Owner | What is left |
-|---|---|---|---|
-| 1 | What repeats is on the day, one tap (PL-40, PL-44) | done 25 Dec (#696) | the user's look on their phone; the key on the Oggi the device draws (`device-acts.ts`, `repeat: undefined`); two new messages to read («Nessuna risposta: non so se è salvato. Riprova.», «Non riesco a leggere come si ripete. Riprova.») |
-| 2 | The band in Oggi, today too (W-233) | the lead of `band-seen` (lifeos 1) | 9bcfa6f3 says in Oggi when no file is chosen and sends before Gadgetbridge is asked: typecheck, build, the simulated phone (being mended) to prove the step that broke; #675 after the first real read. To build: read the file at each opening when it is newer; «Smartband» says up to which hour. The past: the road is built (#723), the write waits for the user's yes (Q-684) |
-| 3 | A rough kcal total for a day not closed | done 25 Dec (#690) | the day's own bar, a range pulled with two handles (BD-46); migration 0020 run on production first (run 51746966433). Left: the user's look on their phone; the calendar's mark is on the next list (W-267) |
-| 4 | Adding never opens an old page (W-42) | done 25 Dec (#697) | left: the schede's «+», drawn 26 Dec (`from-lifeos/one-food-5`), not built, waits for the user's look; the user's look on their phone |
-| 5 | From the day to the Elenco with one icon (W-159, W-56) | done 25 Dec (#726, #728, #731, #732) | the light at every entry's edge is #727, the user's «yc» of 25 Dec; left: one food (W-56, Q-685) |
-| 6 | Food values to trust (W-201, W-246) | the user, then a script | the fill ran on 25 Dec (174 values); left: the milk's and four other labels, the sizes of six packs called «confezione», then a named source for 1.290 values of the first app, the most eaten first |
-| 7 | The app opens and changes day without waiting (W-237) | built 25 Dec (#650, #677, #724, #725); the user | Oggi drawn on the device is off for everybody until the user opens the link that turns it on, in Chrome on their phone; then a week of their use, and their answer: does something jump at the opening, is the small sign of what waits clear, is it faster in the morning. Its real times on the phone are not seen |
+**Now, side by side:** W-279 · W-280 · W-201 · W-266 · W-42 (1).
+**Then the front, in line** (one `kit.css`): W-216 · W-207 · W-273 · W-214 · the rest of W-42 · W-80 · W-219 · W-267 · W-265 · W-154.
+**Beside it**, a lead a line; a new look waits for its kind:
+* gym: W-34 · W-211 · W-272 · W-33 · W-271 · W-247 · W-160
+* food: W-56 · W-268 · W-269 · W-159 · W-276 · W-25
+* house: W-237 · W-233 · W-183 · W-275 · W-243
 
-**The next list** is everything below this line, in the three lanes and in «Later», and with it: the steps hour by hour and all the
-band gives (N of M); the calendar's mark for days not closed; the gym's save page; writing with no network (`a3-oggi-writes`);
-#678; the holds, the copy of a voce, the gym (W-216, W-219, W-34, W-211); the one app's slices 0 to 7. Nothing there starts before version one ends.
+**By date or the user's word:** W-243 (5) 17 Jan · W-221 2 Feb · W-278 when they are back in the gym.
 
-Three lanes side by side, one job after the other in each; `REFRAME.md` (22 Dec) says each item's files,
-what it comes after and how it is judged. **B1 lands first**, then `kit.css` is lane C's and `features/day`
-lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the items as names: 1 food's data ·
-3 stati · 4 the add · 5 speed and phone · 6 the day · 7 the gym · 8 old forms · 9 stime · 10 Piano ·
-11 Andamento, goals · 12 usability · 13 process.
+- **W-279** **What was typed is never lost nor misread, the last cases**
+  **Outcome:** a number means what the user meant in every field, and a save with no answer says so and keeps it.
+  **Why:** the twins of the 44 data faults, found by Builders on 26 Dec, not the user's words. Version one stops all work «but for a fault that loses data».
+  **Left:** (1) [half] #754 (branch `data-twins`) green and merged: last run seen red, 26 Dec; a mend was pushed after.
+  (2) [half] saves with no answer: 37 places counted, 8 mended on local branch `form-saves` (426eb8d3), not merged; it meets #754 in `docs/spec/map.md` alone.
+  (3) [half] a set whose save fails waits on the phone and is sent again; «Finisci» with one unsent does not end, and says so; a RIR changed meanwhile goes with it.
+  On local branch `worktree-agent-a1b97845987fbdac0` (60118db2), not merged: its gym files conflict with #754, which took the first try out.
+  (4) [not begun] «1.000» read as a thousand in the gym's rest, setup and reps, «Vale come adesso», «Confezioni», and the size of the steps' «+»; «1.234,50» in money.
+  (5) [not begun] «back» in the middle of typing a value keeps it: `field-save.ts` drops it when the field leaves the page.
+  (6) [not begun] the other 29 places: 6 forms, 13 plain forms, 10 taps. Four forms go with W-207: only the swap to `useSaved`.
+  (7) [not begun] a new meal or movement sent twice is stored once; a movement keeps a category that was archived; over 40 foods the refusal shows on a full list.
+  (8) [not begun] `sync/load.ts` and `exportAll` read through one `oneMoment` (`account/export.ts` in #754).
+  **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
+  `useSaved` on `form-saves`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
+  `audit-2026-12/data-loss-2026-12-24.md`.
+  **Decided:** the thousands' dot by field, never for a load, a price or B12, D, E, iron, zinc (26 Dec).
+  **Not in it:** the name after «+» in the Elenco: its field is also the search. A new word: those of `stored` serve.
+  **Judged by:** for each case a test red before and green after; the count 29 → 0 by the same search; a set done in flight mode on a phone, kept.
 
-### Lane A · The app on the device
+- **W-280** **«Ripeti» and the clock hold up in daily use** (the list left by PL-44)
+  **Outcome:** a scroll begun on any row of tiles moves the page, a message says what really happened, and a day turned in mid save still offers «Annulla».
+  **Why:** faults found by the lead of «Ripeti» on 25 Dec, not the user's words. That is version one's thing 1, and its week of use allows mends.
+  **Left:** (1) [not begun] a scroll begun on a sideways row (filters, a box's actions, its halves) does nothing on Chrome 159: try `overscroll-behavior-y: auto` in
+  the shared rule, as «Ripeti»'s days have, against the stretch on the phone (§241).
+  (2) [not begun] the day's toasts say «Non è stato salvato» also when only the answer was lost.
+  (3) [not begun] a day turned while a save or a delete is on its way (2,5 s) shows no toast and no «Annulla» on the new day.
+  (4) [not begun] at 320 a drink's ruler is 114 px wide with a 52 px time on it.
+  (5) [not begun] statements: read 7, save 32, stop 14; the six reads that look for a blocco already planning the thing become one.
+  (6) [not begun] `e2e/kit.spec.ts` «every target takes its own tap» fails now and then on main too (2 of 24 runs); the cause is not proven.
+  (7) [not begun] kit photos pass a change under 1 %, so a small mark can go unseen (the seven dots did).
+  **Here:** `kit.css` (the shared rule and the exception «a scroll begun on a day is the page's») · `DayView.tsx` (`FAILED`, the day's toast) · kit `Toast`, `Repeat`
+  · `features/day/repeat.tsx` (`W.unanswered`, the honest words already written) · `core/plans/repeat.ts` · `scripts/floors.json`, the three `repeat-actions.ts` rows,
+  each with its next cut.
+  **Decided:** one repeat for a thing at the same hour; a thing a blocco already plans is not planned twice (25 Dec, #696).
+  **Not in it:** «Ripeti» on the Oggi the device draws (`park-device-repeat`: W-237); the calendar (W-219, W-267).
+  **Judged by:** (1) on the user's phone, a scroll begun on each kind of row; (2) and (3) a test with the answer dropped and the day turned; (5) the floors' rows
+  measured again.
 
-- **W-237** **The app on the device** *(words whole: `archive/2026-12-25-backlog-words.md` § W-237)*
-  - [half] **×6** The app as a real one, installed on phone and computer, that works by itself without the network (22 Dec): the switch turned on, its start (484 ms against 258), the gym and the library on the device, the phone shell; waits on the user's week of trial in Chrome on the phone, then the next steps
-  - [half] **×5** The app starts at once and changes day without waiting (24 Dec): the fast start is behind the switch that is off; not seen on the user's phone; waits on the user's trial with the switch on
-  **Left:** (1) the week on the user’s phone, their real times and their eyes on the icon. During it: no dump put back, no data script outside the app’s own door, no migration on production without a look at the device’s copy. (2) more than two days kept for the start. (3) How the phone app turns it on (no address bar there). (4) Emptying the device for a new owner. (5) **A4** the phone shell’s trial, Capacitor on the deployed page (Q-626 (a)); on the PC too (it changes Q-585 (a)). (6) `revert` throws when «Annulla» puts back a line whose entry another device removed (read in code).
-- **W-233** **The band in the app** *(words whole: `archive/2026-12-25-backlog-words.md` § W-233)*
-  - [half] **×4** The band's sleep and steps go into the app by themselves (20 Dec): seen to work every morning on the user's phone; the other activities are not taken; waits on the user's use for 7 mornings
-  - [half] **×3** Everything else the band measures (heart, stress, oxygen, workouts) is in the app too (23 Dec): their drawing; the workouts; a table of all the band gives against what is taken
-  - [half] **×2** Today's band data shows during the day, not only when the day is over (24 Dec): seen only on a simulated phone; the settings row that says up to which hour; waits on the user's look on the phone
-  - [half] **×2** See how the steps grow through the hours of the day, not one total (24 Dec): drawn on no screen
-  - [half] The days before, already in the band's own app, are in the app too (24 Dec): the write on production; waits on a session that writes it
-  - [not begun] Our own things on the band itself, with their own logo (22 Dec): nothing on the wrist is built; waits on the band's first weeks of use
-  - [done] The band's data comes in every so often without slowing the app or using up its database; A review of how everything was designed, with the coming ecosystem of apps and devices in mind.
-  **Left:** what the lines above say, in that order.
-- **W-266** **A day said roughly** *(words whole: `archive/2026-12-25-backlog-words.md` § W-266)*
-  - [done] Say roughly how many calories were eaten in a day that was not closed, those already logged included.
-  **Left:** the toast over the day's bar for 5 s; the arrow after Enter on the tick; the scale's numbers at 320 (whole in the archive); then the look on the phone.
+- **W-201** **Every food number has a named source** (with W-248, W-241)
+  **Outcome:** open any food that is eaten and each number comes from a label, a barcode or a row of a food table. None is a guess.
+  **Why:** «quindi tu hai scritto i valori a caso […] Cercali meglio. Questo vale per tutti i dati allora» (14 Dec); the rest: words § W-201, § W-241, § W-248.
+  **Left:**
+  (1) [not begun] the food's water: all 101 live values are Claude's estimates (export of 20 Dec) and since #734 the day counts them; 20 more live foods have none.
+  Each from the table row its food already cites.
+  (2) [half] the numbers marked `v1` or `typed`: count again after the fill of 25 Dec, then the most eaten first. On 20 Dec 72 of 143 such foods and marche were never
+  logged: those last.
+  (3) [half] four labels, the milk's calcium (its marca says 120, the food 2000), the mozzarella's calcium, one pack called «confezione»: the only one of the six on a
+  live food. One list for the user, then one fill.
+  (4) [half] on the user's next export: a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs, the fill of 25 Dec.
+  **Here:** `scripts/audit-foods.ts` finds what does not hold in an export; `scripts/fill-foods.ts` writes a file of `scripts/data` (`correct` replaces a number);
+  `scripts/food-values.ts` refuses a number its row does not give; `make-food-sources.py` reads water from the USDA, CIQUAL and CREA tables.
+  **Decided:** a pack's name is its weight (FD-03, `pack-name.ts`). No table row: no value, never 0. The user runs the fill, dry first.
+  **Not in it:** a pack with a name of its own, parked by the user (14 Dec: «Poi in futuro vedremo»). The 6 archived foods, last eaten 26 Nov. The 4 live foods with a
+  guessed origin: a tap on «Origine», in build with W-56.
+  **Judged by:** the audit's `source` count for foods logged since 1 Oct: 0. The day's water before and after the fill, listed for the user before it is written.
+  **Not asked:** the labels go in one list with what (2) cannot find, until 9 Jan 2027.
 
-### Lane B · Ricette and food
-
-- **W-207** **One set of pieces for the whole app** *(words whole: `archive/2026-12-25-backlog-words.md` § W-207)*
-  - [half] **×7** The whole app is made of one set of pieces: every type looks and works the same way (15 Dec): who decides the keys of each box; 24 old pages; the one app's slices 0 to 7
-  - [half] **×4** Any tile that shows a stored value can be changed right there (25 Nov): text and many-choice tiles (muscles, guide); any value still not editable is not counted
-  - [half] **×3** Every common action (change, delete, close...) is an icon, never a word, as a rule (9 Dec): the gym session never walked; words on the old forms; no check that holds the rule; nobody on it
-  - [half] **×3** Every kind of entry on the day has the same tick on the left to say it is done (5 Dec): 58 of 229 pairs never seen on a screen
-  - [half] **×2** All the old code and old pages are deleted in the end (15 Dec): 24 of 35 pages are old
-  - [not begun] Taking back a «done» is one gesture in one place for every kind of entry (7 Dec): answered 18 Dec (one place, the actions row), never built; today two places
-  - [done] A study of how easy each function is to see and reach, on the screens and in the code; Making things uniform never makes the app slower or heavier; The key that keeps a meal in the library is an icon, not words; Know what is still to do, in what order, what is big and what is small; Search every remark ever made on the quick bar and rebuild it from them; A food's vitamins and minerals can be typed even when they are zero or missing; Pictures to judge reach both the phone and the computer.
-  **Left:** (1) the keys of every box from the verbs’ table (Q-559 (a)): the Elenco’s after B2, the day’s after A3; with them, answered and never built: one tick that un-confirms, in the actions row (Q-561 (a)), a note on every type, a scheda’s four actions, «Parti da» (Q-560 (a)), the «↺» in a tile’s lower left corner (Q-394 (c)); (2) every word key made an icon, with a check (counted 22 Dec, `archive/2026-12-22-studies/keys.md`: in the boxes walked only «Nell'Elenco»; the gym session not walked); (3) the text tile edited in place, and any stored value still not editable counted; the types’ list declared once (`2026-12-03-one-collection` tasks 3, 6).
-- **W-42** **Adding never opens an old page** *(words whole: `archive/2026-12-25-backlog-words.md` § W-42)*
-  - [half] **×3** Adding anything never opens the old settings page (1 Dec): the «+» of the workout plans; the old page of one entry from the scores page; nobody on it
-  - [done] The add itself looks and works like the rest of the app.
-  **Left:** the schede's «+» (`features/training`); `/voce/<id>` from «Con quali dati» on Come valutiamo, with Andamento. In the add, the sort keys come after seven type chips, none in view at 360 (W-145’s rest).
-- **W-201** **Food values to trust** *(words whole: `archive/2026-12-25-backlog-words.md` § W-201)*
-  - [half] **×2** The weight fields hold only numbers, never a word (14 Dec): six packs called «confezione» need their size from the pack; waits on the user reads six sizes on the packs
-  - [half] Nonna Mia gnocchi and gnocchetti are two brands, each with its pack and weight (14 Dec): not seen in the app
-  - [not begun] A pack can be given a name of its own and it can be changed (parked by the user) (14 Dec): parked by the user the same day: «per ora parcheggiavo la come idea… Poi in futuro vedremo»; waits on the user, who parked it
-  - [half] Find and fix every incoherent value in the food data (14 Dec): calcium of the protein milk and the mozzarella, four labels, six packs; waits on the user reads the labels
-  - [half] Every food value comes from a named source, not made up (14 Dec): 1,290 values that name no source, the most eaten first; nobody on it
-  - [half] The barcodes, labels and prices of the photos go into the foods already there (12 Dec): four labels still unread; waits on the user reads four labels
-  - [done] Know why the gnocchi dish has 4 grams of salt and what to cut to lower it; Oranges are a proper food, with their vitamins and minerals; The photos of receipts and barcodes are sorted into folders or deleted.
-  **Left:** what the lines above say, in that order.
-- **W-159** **One dish, its ricette** *(words whole: `archive/2026-12-25-backlog-words.md` § W-159)*
-  - [not begun] Type how much a dish weighs once cooked, so a portion can be weighed on the plate (8 Dec): everything; it is also the base for the water left in the food; nobody on it
-  - [half] The edge of an open entry stays inside its box and fades, with the same shapes as elsewhere (25 Dec): the lighter edge is in an open pull request; waits on the user's look
-  - [done] One dish holds its different ways of being made, instead of «porridge 1, 2, 3, 4»; Meals and ingredients are added to a dish from one search, with no «add parent» or «add child» key; A meal inside another shows more of its values, and a tap takes to it; The list's name covers both foods and meals (ingredients, foods, recipe...); Settle whether the recipes of one dish must share some ingredients; Settle which score a dish with several recipes shows.
-  **Left:** the user's own GP pasti joined as ricette by their hand; some code comments still say parents and children. Claude’s guesses to confirm: in the add the other ricette show only in the search; the day’s title is the ricetta’s own name.
-
-- **W-268** **Satiety through the day** *(split from W-72 on 25 Dec; words whole: `archive/2026-12-25-backlog-words.md` § W-72)*
-  - [not begun] **×3** See fullness as a line through the day, moved by food, training, caffeine and water (4 Dec): the hint «ti tiene di più» on a meal, the user's yes of 25 Dec; no line by the hour (#729: no model holds, a rating moves more than a meal does)
-  **Left:** ready after version one, on the food's water (branch `worktree-water-mend`): `archive/2026-12-25-studies/signals.md` §4. (1) FD-51's satiety part (7 of the voto) = the mean of protein (1 → 0, 6 g → 1), fibre (0.3 → 0, 2 g → 1) **and the meal's weight: grams eaten per 100 kcal, its water in it** (Holt 1995, per kcal: weight r 0.66, water 0.64, fibre 0.46, protein 0.37, fat − 0.43); weight and water are one thing said twice, so one term. Holt gives the direction, no edges: the two edges of the weight are the app's, marked \*, chosen from the spread of the kept meals. Before a session its share is not counted against, as protein (Q-484 (a)). (2) The hint: against the user's own usual pasto of the same ruolo, at the same kcal, with its reason («ti tiene di più: più acqua e fibre»); never hours, never a state of the body. (3) Meals' voti change: a count before and after and a picture, the user's word first.
-
-### Lane C · One touch, and the gym
-
-- **W-251** **What shows while something opens** *(words whole: `archive/2026-12-25-backlog-words.md` § W-251)*
-  - [half] **×3** The scores are split by their criteria and by the parts that make them (22 Dec): a session's score by exercise and by muscle
-  - [not begun] **×2** Tiles have one style, or one style for each category of thing (22 Dec): options were to be shown first; none was, today's look stays
-  - [half] What shows while something opens or loads is right: no jump, no empty flash (22 Dec): every page waits with the same shape; the day card’s drop at 320 mended 26 Dec (W-261); nobody on the rest
-  - [done] Names, brands, grams, prices and weights are changed where they stand, nothing around moves; A long press edits, everywhere, on phone and computer; Vitamins and minerals can be changed from the computer; In a tile made of parts, the part pressed is the one edited.
-  **Left:** (1) the user’s touch: «per ora per l'usabilità va bene» (23 Dec); (2) done 23 Dec: all 43 fields measured, €/kg, starch share, long choice and yes/no at 0 px; a line’s marca (64 px) opens under it, its preps wait on the question; scripts and data in `~/.cache/w251-finish/`, deleted when this closes; (3) mended 23 Dec: the 6 px at 320 were a long line rolling by itself, it now waits; (4) done 23 Dec: the lock’s row, held, has no text under it (it pushed 52 px; its words are in the lock’s own «cos’è»; undo `git revert`); a line’s cooking waits on its question; (5) against the gestures’ table: mended 23 Dec, one press in `hold.ts`: right click on the gym’s chips and sets, the mouse off a small piece, a held prep. Then Q-651’s bars. Seen beside it: `loading.tsx` has one shape for every page; in Oggi's compact view an hour opens the clock; a marca's pick reads the whole catalogue.
-- **W-216** **The long press** *(words whole: `archive/2026-12-25-backlog-words.md` § W-216)*
-  - [half] **×3** A long press works every time: not too short, not too long, never undone by itself (18 Dec): a finger that drifts loses it; the mend is built on a branch, not merged
-  - [done] Holding a brand never opens the keyboard and the bin at the same time.
-  **Left:** sort those failures (the 16 px ones, a hold then slid: `PageSwipe` never asks `holdDown()`), a build, then merge; the address that stays the sessione’s after its delete; then one try on the S22. The sign of a hold cut short: its own question, once the look of one touch is chosen. After a fast flick a tap on «Annulla» about 1 s later sometimes gives no click, and once the line stayed over 6 s with the toast up (B1's trials, 22 Dec; not tried on the phone).
-- **W-214** **Usability of the whole app** *(words whole: `archive/2026-12-25-backlog-words.md` § W-214)*
-  - [half] **×2** Denser screens: more information, drawings and functions in the same space (17 Dec): no measure of it anywhere, no job of its own; nobody on it
-  - [not begun] **×2** A review of the whole app: is it easy to use, what comes first, given what I use most (4 Dec): the count of what is used most, then the review; study since 2026-12-04, nobody, put off 2026-12-25: version one first
-  - [not begun] **×2** From an open thing, one key puts it among the favourites or takes it out (5 Dec): the stored choice does not exist; nobody on it; study since 2026-12-05, nobody, put off 2026-12-25: version one first
-  - [not begun] **×2** Unused things and the bin are one place, and its foods are easy to open (5 Dec): the first bin archives a used thing, but unused by the rule and binned are still two ideas; study since 2026-12-05, nobody, put off 2026-12-25: version one first
-  - [half] Small things are chips; touched, they open in place with the whole name and more values, everywhere (22 Dec): packs and sessions have nothing more to open; other rows
-  - [half] A meal's row shows its protein, carbs and fat beside score and calories, drawn as elsewhere (22 Dec): not checked against the words on a screen
-  - [not begun] More levels of folding, and some things made bigger or smaller, where it helps (4 Dec): inside the review, not begun; study since 2026-12-04, nobody, put off 2026-12-25: version one first
-  - [done] Design rules first: when a list goes sideways and when down, by what it holds; A brand touched shows more values, such as its price; Messages and the add menu no longer break or run off the page while scrolling; It is clear at a glance which choices are on and which are off; A food's state drawings sit on the line of portion and brand; long lines scroll, the name glows; A brand of a food can be deleted; After a barcode adds a brand, the «brand added» tile goes away; A pack's price can be changed; A price is centred when it has no bar, and is shown only once on a food.
-  **Left:** **C3** the one piece for the five places drawn on 22 Dec, `VariantChip` in `VariantRow`, built 22 Dec on branch `c3-one-touch`, four places on real data, the ricette in the gallery (517 taps right; photos `LIFEOS/review/2026-12-22/c3/`); touched by the user on 22 Dec, «Mi piace, mi piace», merged with #647; now each ask merged here checked against it, by its words above: W-148 (glow, not size; elsewhere too), W-149 (preferito, bin), W-200, W-130 (the add menu’s scroll fault), W-74 (what is used most, counted). Drawings behind a tile (W-127) and jobs (3) to (5) wait for the one look of every app.
-
-### Beside the lanes, at night
-
-- **W-183** **The database's traffic and the floors** *(words whole: `archive/2026-12-25-backlog-words.md` § W-183)*
-  - [half] **×3** The database's monthly traffic is as low as can be proven, with no more alerts (13 Dec): the month's share read once on the site by the user; waits on the user reads one number
-  - [half] **×2** Proof that every page, add and change is as fast as it can be, not only one (12 Dec): 157 open, each with its next cut; waits on the app on the device, step by step
-  - [half] Claude's own sessions cost as little as possible for what they give, with a proof (12 Dec): followed in fleet, not here; waits on fleet
-  - [half] Files and folders are shown to be well ordered, general and not repeated, also as the app grows (12 Dec): files touched per change counted again 26 Dec, the same way: 3 at the median (5 on 13 Dec), 11 at the 90th percentile (13), three zones or more in 26 % (43 %), `kit.css` in 19 % (47 %); left: a rule a script holds on it; nobody on it
-  **Left:** Neon’s share of the month read once by the user; then each step of the local app measures its rows again with `scripts/floors/run.mjs`. **Measured 22 Dec (W-185):** 159 of 159 rows, 1 at the bound, 1 his choice, 157 open, the next cut in each row; on this PC with no network, so not yet Neon’s ms. From W-184: a session’s cost is fleet’s P-080. **Done 24 Dec:** 7b, the page rows’ `seen` (export of 20 Dec; `floors/seen.mjs` on the next).
-- **W-257** **The water row in the add** *(words whole: `archive/2026-12-25-backlog-words.md` § W-257)*
-  - [half] The water row in the add shows the last glass made, whatever the order of the rows (23 Dec): 430 of 430 seen on the laptop; waits on the laptop
-  **Left:** 430 of 430, with `a1/mend/mixed-two.mts` on x1yoga; a kind a device writes: the row skips the device’s entry, the tap does not.
-- **W-250** **What the speed run found** *(words whole: `archive/2026-12-25-backlog-words.md` § W-250)*
-  - [half] What the speed run found: ending or removing a gym session sends too much (22 Dec): 185 → 79,4 KB ending and 145,2 → 65,5 removing, with Oggi held (26 Dec); left, the add's scores: 20 KB for 265 numbers that changed
-  **Measured again 26 Dec, main 44041046, the data of 20 Dec:** ending 736,7 → 523,8 KB back, 541,3 → 185 with Oggi held; removing 701,1 → 488,4, 500,7 → 145,2 (22 Dec → now; compressed 91,6 and 86,1).
-  **Left:** split the 185 and 145 KB by part, then cut: the session's row sent whole, the day card's hours. The test that failed by luck, 26 Dec: it leaned on the order of a read with no ORDER BY, now written by hand (`equal-q609.db.test.ts`); the red itself not reproduced, 5 of 5 tries gave the same order.
-- **W-243** **The house in order** *(words whole: `archive/2026-12-25-backlog-words.md` § W-243)*
-  - [half] The house in order: folders archived, guards that do not hang, old branches looked at (22 Dec): merged branches deleted on the user's word; waits on the user's word for the branches
-  **Left:** `send-changed` archived after W-183's medians; the merged branches deleted, on the user's word.
-- **W-253** **Texts too faint** *(words whole: `archive/2026-12-25-backlog-words.md` § W-253)*
-  - [not begun] Texts too faint to read are mended (23 Dec): 45 under a contrast of 3, one by one; waits on the new look's colours; but that look was refused on 23 Dec
-  **Left:** the 45 under 3 opened one by one, large text apart; the mend goes with the new look’s colours, and a check in the kit photos holds it.
+- **W-266** **The day's bar, its last three faults**
+  **Outcome:** a day said roughly is said and read without anything covering the bar, at any size of phone.
+  **Why:** «dobbiamo poter mettere a segnare un qualcosa di grossolano» (24 Dec); built in #690; the rest: words § W-266.
+  **Left:** one job:
+  (1) [not begun] the toast stands over the bar for 5 s after the tick;
+  (2) [not begun] after Enter on the tick, the right arrow turns the day: it must stay the bar's;
+  (3) [not begun] at 320 the scale's numbers overlap on a day of 20,000 kcal.
+  **Here:** kit `DayTotal.tsx` (the bar, its two ends, its tick; `dayTotalTop`, `MOST` 20,000), `features/day/SayDay.tsx` (the save and its toast), kit
+  `ToastSlot.tsx`.
+  **Decided:** BD-46 and the 21 choices of `2026-12-24-rough-day/proposal.md`. The range is the look the user approved (24 Dec).
+  **Not in it:** the four levels in words, refused 24 Dec. The mark of an open day in the calendar: W-267.
+  **Judged by:** made-up days of 0, 3,000 and 20,000 kcal at 320 and 360: no number touches another, the toast covers no part of the bar. Then the user's look on the
+  phone.
 
 ## Later
 
-- **W-269** **Hydration through the day** *(split from W-72 on 25 Dec; words whole: `archive/2026-12-25-backlog-words.md` § W-72)*
-  - [not begun] Weighing before and after 3 to 5 gym sessions, the user's yes of 25 Dec: today the numbers go in the phone's notes, never as two weigh-ins: each would move the trend, the expenditure read from it and the goal's pace. Missing: before, after, drunk between and urine on the session itself, read by no weight, for `afterTraining` and an own rate in place of 0.7 l/h
-  - [half] **×5** See hydration as a line through the day, falling with exercise and heat (4 Dec): #729: a line of the water drunk and due, and the heat in the need; no dehydration by the hour; study since 2026-12-04, by #729, 25 Dec
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-56** **Rough foods and estimates** *(words whole: `archive/2026-12-25-backlog-words.md` § W-56)*
-  - [half] **×4** An estimate takes every value of a food, vitamins and minerals too (3 Dec): the change `2026-12-25-one-food`, S2
-  - [half] **×3** Planning: what repeats is already on the day, to be confirmed with one tap (3 Dec): the plan of days to come and its pages
-  - [not begun] **×2** The day's top, with calendar and week, is redone (3 Dec): no redo found since; the user said «ci pensiamo dopo»
-  - [not begun] A single food in the library can be put on the day from there, as a meal can (3 Dec): only meals and supplements have it; nobody on it
-  - [not begun] An estimate can be made straight in the library (3 Dec): a new meal in the library asks for a first ingredient; after S2 of `2026-12-25-one-food`
-  - [half] An estimate can be put in a meal beside real ingredients, making a proper meal (3 Dec): on the day, a food takes the estimate's place, its numbers set aside, one tap back (S1, 25 Dec); the library's way not seen
-  - [not begun] A meal can hold ingredients that are not listed in the library (3 Dec): on the day, yes (S1); in a saved meal, nothing
-  - [half] Each value of an estimate says where it comes from (3 Dec): S6 of `2026-12-25-one-food`: the column is on production (#747) and each number keeps its source when written again; waits on the user's look at the pictures, then the tap that writes it
-  - [done] From the day, one key keeps an estimate so it can be used again; An estimate's name can be changed after it is written; An estimate can repeat by itself in the plan; One key on every food of the day copies it into the library, whatever it is; Foods added by hand on the day become one meal in the library, already filled in; An estimate has a price.
-  **Found 25 Dec** (local branch `label-asks`, unfinished; `2026-12-24-recipe-rough/proposal.md`, «For the one food»):
-  (1) a number a rough meal does not say counts as 0 in the day's macros, limits, voto and Andamento; only the micros' drawing is right.
-  (2) drawn on paper: zuccheri and saturi dashed on the rings, Sale dashed with the micros.
-  **Left:** what the lines above say, in that order.
-  **Waits on:** its slices S2 to S6, in build (the change `one-food`, its tasks).
-- **W-219** **The hour, the drag, the join on the timeline** *(words whole: `archive/2026-12-25-backlog-words.md` § W-219)*
-  - [not begun] **×3** An entry's hour is changed on the timeline itself, where it stands (17 Dec): today a clock opens under the entry; waits on the user's answers to Q-670, Q-671, Q-672
-  - [not begun] Cards are dragged along the day to move or swap them, with quick nice motion (18 Dec): everything; waits on the user's answers to Q-670, Q-671, Q-672
-  - [not begun] A card dropped somewhere takes its hour from the cards around it (18 Dec): everything; waits on the user's answers to Q-670, Q-671, Q-672
-  - [not begun] Two meals close in time can be joined into one (18 Dec): everything on the day (dishes in the library can be joined); waits on the user's answers to Q-670, Q-671, Q-672
-  - [not begun] A quick touch makes a copy of an entry right under it, without the «+» (18 Dec): everything; waits on the user's answers to Q-670, Q-671, Q-672
-  - [not begun] Two equal meals joined become the same meal times two (an idea left open by the user) (18 Dec): everything; the user: «poi ci pensiamo»; waits on the user's answers to Q-670, Q-671, Q-672
-  **Left:** what the lines above say, in that order.
-  **Waits on:** Q-670, Q-671, Q-672.
-- **W-72** **Water in food, weather, sensors** *(words whole: `archive/2026-12-25-backlog-words.md` § W-72)*
-  - [not begun] **×3** The app uses the phone's own sensors (movement, temperature) (4 Dec): named by no Left; waits on the phone app
-  - [half] **×2** The water in food counts with what I drink, and cooking changes it (4 Dec): the mend is #734 (Q-687 (a)); the heat stays out till the warm months
-  - [not begun] How much of the water in each kind of food the body really takes, also after cooking (4 Dec): the cooking yields were not read by #729; study since 2026-12-04, nobody, put off 2026-12-25: version one first
-  - [not begun] The weather changes what the day asks for: calories burnt when it is cold, and more (4 Dec): heat in #729; cold was not read by it; study since 2026-12-04, by #729, 25 Dec
-  - [done] A food's starting state (raw, dry, frozen) is guessed from its name, in Italian and English; A state's tile shows by its colour what it changes: macros, vitamins, weight, water, fullness.
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-271** **A goal on any measure** *(split from W-154 on 25 Dec; words whole: `archive/2026-12-25-backlog-words.md` § W-154)*
-  - [not begun] **×3** Set a goal on any measure of any thing in the app (8 Dec): only weight, steps and study can have one; study since 2026-12-08, nobody, put off 2026-12-25: version one first
-  - [not begun] A sleep goal: go to bed at a set hour, or sleep a set time (8 Dec); study since 2026-12-08, nobody, put off 2026-12-25: version one first
-  - [not begun] A goal of reaching the advised hydration (8 Dec): as above; it needs the hydration signal first; study since 2026-12-08, nobody, put off 2026-12-25: version one first
-  - [half] A steps goal with the advised number (8 Dec): the number is not advised; study since 2026-12-08, nobody, put off 2026-12-25: version one first
-  - [not begun] A goal on exercises, such as reaching a number of reps (8 Dec); study since 2026-12-08, nobody, put off 2026-12-25: version one first
-  - [not begun] A goal of just measuring oneself often enough (8 Dec); study since 2026-12-08, nobody, put off 2026-12-25: version one first
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-272** **Rests, pace, warm-up and the score of a session** *(split from W-34 on 25 Dec; words whole: `archive/2026-12-25-backlog-words.md` § W-34)*
-  - [not begun] **×3** A session's score and bars are split by exercise and by muscle group (2 Dec): six criteria, none by exercise; by muscle needs a model first; study since 2026-12-20, nobody, put off 2026-12-25: version one first
-  - [not begun] **×2** See how the rests of one exercise change over the weeks (30 Nov): no line of the rests over time
-  - [not begun] **×2** The app says when sets or reps are done too fast (30 Nov): the rule is written, nothing calls it (paceVerdict)
-  - [half] **×2** Rest and pace advice comes from studies on each exercise, not only from my past (30 Nov): by kind of exercise it exists but does not judge
-  - [half] A guide on how many warm-up sets to do and why (30 Nov): not how many nor why these loads
-  - [not begun] The seconds spent lifting in a set are shown and followed (30 Nov): shown only while lifting, gone after
-  - [half] The app says when a rest is too long or too short for that exercise (30 Nov): too long is not, by an answer of 5 Dec; one band for all exercises
-  - [done] The rests are measured and drawn in the graph; Rests differ by exercise and for warm-up sets; Warm-up sets can be added, with ready reps, loads and rests; The set-up time of each exercise is there and can be changed.
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-263** **No loose text, nothing out of line** *(words whole: `archive/2026-12-25-backlog-words.md` § W-263)*
-  - [half] **×2** No page has loose text or things out of line (23 Dec): 833 cases on 73 pages, 1.777 entries in the list
-  - [done] The band's row in the settings is made of tiles like the rest.
-  **Left:** 833 cases on 73 of 78 pages, frozen, each page named in `band-row/count.txt` (860 before the rows; 3 of them seen by CI’s Chromium alone): 96 on `/oggi/andamento`, 62 peso, 61 sonno, 52 acqua. On the pages the user approved: the box’s drawing under words, about 32; the hatched half beside the plain one, 24; columns a few px off, 19; the gym’s number over its icon, 6. Two plain defects: the cost tile on Oggi is cut («≈ 0,90 € · 7 senza pre…», 3 pages); `InfoTile` is 48 px high where its own comment says a cell, 36 (its padding is added on top), everywhere it is used.
-  **Waits on:** the new look the user picks with fleet’s master: an approved piece is not redrawn before it.
-  **Not asked:** the look’s own question is in the user’s list already (fleet’s master, the tiles, 23 Dec), until 5 Jan.
-- **W-34** **The gym session** *(words whole: `archive/2026-12-25-backlog-words.md` § W-34)*
-  - [half] **×2** The gym's control panel is good to use (30 Nov): a message covers the last tiles for 5 seconds after each set
-  - [not begun] **×2** The order of the exercises can be changed during a session (30 Nov): the core can do it, no screen calls it
-  - [not begun] **×2** Advice on which exercises to do first (30 Nov): no word about the order
-  - [half] **×2** The gym's numbers are simple and clear at a glance (10 Dec): 28 numbers for 6 sets and 5 rests; only the user can say
-  - [not begun] A tap on a gym graph makes it bigger (30 Nov): a tap changes nothing on three graphs
-  - [half] It is clear how to add or change an exercise, from a «+» in the exercises' row (30 Nov): the change is behind a hold that nothing announces
-  - [half] The gym's things are bigger, better spaced, none hidden (30 Nov): the second view's «today» is out of reach on the phone
-  - [half] Alerts designed with colour, light, movement and sound (30 Nov): the study of the alerts was planned on 30 Nov and never made; study since 2026-11-30, nobody, put off 2026-12-25: version one first
-  - [half] One-side-at-a-time exercises can be set and counted by side (30 Nov): the setting is only in the library, the gym neither says nor changes it
-  - [half] For two dumbbells lifted together, it is clear whether the weight is of one or both (30 Nov): the tile does not say it; the bar shows the double
-  - [half] Bodyweight exercises are handled properly, also with added weight (30 Nov): 1 kg added drops the bar from 82 to 7 %
-  - [half] Changing reps or sets moves the graphs at once (2 Dec): a set already done and the number of sets wait for the server; a mend is on a parked branch
-  - [half] No gym button makes me wait (2 Dec): removing and adding an exercise wait 0.35 s or more
-  - [not begun] The three keys of the graph's legend light their line (2 Dec): built 2 Dec on the old drawing, lost in the new one
-  - [half] «Planned» and «last time» are easy to tell apart (2 Dec): hardly apart on a planned bar
-  - [done] The gym screen uses all its space; The gym's controls can be scrolled or need no scrolling; A steady feedback on how each set goes; Why the hanging leg raises are so low in the graph, and is it too little; The gym fills the whole screen with the day's own drawings; A study of all the gym's problems, with research, a plan and other faults found; Choices about one drawing are shown together as whole looks; The numbers against the last time say it with colour.
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-80** **Favourites and unused, by hand** *(words whole: `archive/2026-12-25-backlog-words.md` § W-80)*
-  - [not begun] **×2** By hand, put anything among the favourites or take it out (4 Dec): only the automatic rule exists; it needs a small database change; nobody on it
-  - [not begun] **×2** By hand, mark anything as no longer used or take the mark away (4 Dec): as the favourites; nobody on it
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-154** **The main goal and the trends** *(words whole: `archive/2026-12-25-backlog-words.md` § W-154)*
-  - [half] **×2** The main goal (lose, gain muscle, keep) sets the advised value of all the others (8 Dec): sleep, water, steps, exercises; study since 2026-12-08, nobody, put off 2026-12-25: version one first
-  - [not begun] **×2** The day's calorie gap is judged by the goal: the good range changes with it (16 Dec): to build with the goals; how it is judged today was not checked; study since 2026-12-16, nobody, put off 2026-12-25: version one first
-  - [not begun] **×2** The drawing of the calorie gap is nicer (16 Dec): after the goals, the user said «dopo»
-  - [half] **×2** Everything on the day has its history and its graph in the trends (12 Dec): all from the same pieces, by the one app
-  - [not begun] **×2** Trends also show a forecast (12 Dec): a dashed end of the line, in the one app's plan
-  - [half] I can change the goal myself, for example to keeping my weight (16 Dec): no key in the app; nobody on it
-  - [half] See the average of vitamins and minerals over the days (12 Dec): no screen shows it
-  - [half] What is planned counts in the scores, hatched, as in the macro bars (12 Dec): the hatch on the bars
-  - [done] If I really burn less than shown, the app corrects itself; Advice on which meals or foods would fill the vitamins I miss.
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-270** **Thirst through the day** *(split from W-72 on 25 Dec; words whole: `archive/2026-12-25-backlog-words.md` § W-72)*
-  - [not begun] **×2** See thirst through the day, from what I drink and how it is absorbed (4 Dec): #729: never from logs; the user asked it twice, so it is told to them before it is dropped; study since 2026-12-04, by #729, 25 Dec
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-273** **What a tap opens, lights and says** *(split from W-214 on 25 Dec; words whole: `archive/2026-12-25-backlog-words.md` § W-214)*
-  - [not begun] **×2** When something opens in place, it is clear what belongs to what and what opened it (5 Dec): the study of every in-place opening; nothing built for it; study since 2026-12-05, nobody, put off 2026-12-25: version one first
-  - [not begun] **×2** Each tile's look says what a tap does: pick, open, change or act (5 Dec): the study, with the one above; study since 2026-12-05, nobody, put off 2026-12-25: version one first
-  - [not begun] Every tile with a drawing has the same look: the drawing faint behind, the tile coloured (5 Dec): the study of every tile with a drawing; study since 2026-12-05, nobody, put off 2026-12-25: version one first
-  - [not begun] The messages and pop-ups of the whole app are rethought: when they come, how, with what actions (5 Dec): the study of all that comes and goes, each caller counted; study since 2026-12-05, nobody, put off 2026-12-25: version one first
-  - [not begun] A choice lights up the values it changes (amounts line, score) (5 Dec): inside the same study; study since 2026-12-05, nobody, put off 2026-12-25: version one first
-  - [half] A tap on a vitamin or mineral opens it with its explanation (14 Dec): a tap on one bar does not open that one; study since 2026-12-14, nobody, put off 2026-12-25: version one first
-  - [half] In a meal, a tap on a nutrient shows which foods it comes from, the biggest first (14 Dec): for vitamins and minerals; study since 2026-12-14, nobody, put off 2026-12-25: version one first
-  - [not begun] The nutrients section works one way whatever is tapped, also with the cost bar (14 Dec): the study was started and stopped the same hour on 22 Dec; study since 2026-12-14, nobody, put off 2026-12-25: version one first
-  - [not begun] The vitamins keep their bars when opened, with number and percent written on them (14 Dec): opened, a list grows under the bars; study since 2026-12-14, nobody, put off 2026-12-25: version one first
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-267** **A day not closed, in the calendar** *(words whole: `archive/2026-12-25-backlog-words.md` § W-267)*
-  - [not begun] In the calendar, a day not closed has its own drawing (24 Dec): everything; the user put it off to the front end's redo
-  **Left:** what the lines above say, in that order.
-  **Waits on:** the one app's page of the day and its calendar.
-- **W-265** **Today's look, its faults mended** *(words whole: `archive/2026-12-25-backlog-words.md` § W-265)*
-  - [half] Today's look stays, and each of its faults and ugly things is mended (23 Dec): most of 81 causes; the user said on 24 Dec not to work on the trends page now
-  - [half] Everything moves more smoothly (23 Dec): not merged; its report says no gain was shown yet; waits on whole pictures, then the user's look
-  - [half] The app's design keeps improving by itself: find faults, judge again, redo (23 Dec): the list goes down only in slices; read too wide, stopped by the user
-  **Left:** what the lines above say, in that order.
-  **Waits on:** `mend-smooth`’s (#678) whole pictures, then the user’s look.
-  **Not asked:** those pictures are not taken yet, until 2026-12-31.
-- **W-264** **The band's tiles open their graph** *(words whole: `archive/2026-12-25-backlog-words.md` § W-264)*
-  - [half] A tap on the band's steps, sleep or heart opens its graph on the day (23 Dec): the drawing; heart is off
-  **Left:** (1) the look, the ORCA rows of OBJ-89 with `BOX_PLAN.vitals` (`deviceHead`’s fallback goes), the vitals’ fill (the pulse over its 28 days’ highest is nearly always full), `DayView.tsx` and `EntryRow.tsx` split first (797 of 800 lines), an `href` in the kit’s `Fact`; (2) `VITALS_SHOWN` (`core/band/shown.ts`) goes on with the look, and its tile’s link with it; (3) in today’s look the opened Passi and «Senza orario» break VIS-111 in 6 places (no made-up day had them): mended by the new look.
-  **Waits on:** W-265’s one head, then new pictures in today’s look (the first were in the refused one). The data and the link are built.
-- **W-258** **One language of gestures** *(words whole: `archive/2026-12-25-backlog-words.md` § W-258)*
-  - [half] One language of gestures across the user's apps (23 Dec): states by a tap, a meal moved by the hour; eleven trials; waits on Q-670 and a look that was refused, so the wait is out of date
-  **Left:** one at a time: (5) waits for the new look: a tile with a few states names the next one, its hold shows all the states with «cos’è» first (`FactRow.tsx`, `ChoiceHold`; changes PAT-13, W-124); (6) done 23 Dec: one number for a slide, 72 (`DRAG` in `swipe-axis.ts`), the strips of the week and of a period ask the axis first, seen in tests, not on the S22, undo `git revert`; (7) done 23 Dec: F2, Del, Alt ↑ ↓, Ctrl+Z (PAT-13), seen in a browser, undo `git revert`; in the dock not tried; (8) comes with W-219’s study, after A3: a meal moved by the hour beside it, a held line still edits: the first twenty moves on the S22, more than one wrong and on the phone moving stays in «⋯». Trials: G06, G07, G14 to G16, G23 to G25, G27, G28.
-  **Waits on:** the new look (5), and W-219 (8).
-  **Not asked:** the look’s own question is in the user’s list already (fleet’s master, the tiles, 23 Dec), until 5 Jan.
-- **W-262** **One held state** *(words whole: `archive/2026-12-25-backlog-words.md` § W-262)*
-  - [half] Whatever is held to be changed lights up in the same way everywhere (23 Dec): not merged, pictures not whole; waits on whole pictures, then the user's look
-  **Left:** (1) a table of every place that is held: what lights up (edge, fill, selection, nothing) and which component draws it; (2) one state, drawn by one shared part from tokens; (3) a check that fails when a place draws its own.
-  **Waits on:** the look the user picks (fleet’s R-19), and the band first.
-  **Not asked:** the user said «magari lo faremo dopo», 23 Dec; the look is asked by fleet, until 20 Jan 2027.
-- **W-254** **A skill made shorter** *(words whole: `archive/2026-12-25-backlog-words.md` § W-254)*
-  - [not begun] A Claude skill shortened to what fleet does not already say (22 Dec): waits its reread; waits on 17 Jan 2027
-  **Left:** what the lines above say, in that order.
-  **Waits on:** its reread of 17 Jan 2027 (the cost of a commit), which needs it as it is.
-- **W-33** **A run** *(words whole: `archive/2026-12-25-backlog-words.md` § W-33)*
-  - [not begun] A run is written once, with its real minutes (29 Nov): decided 29 Nov, never built; a treadmill run has no way in; nobody on it
-  - [not begun] A run holds more data, like the highest point reached, as running apps do (29 Nov): height is named nowhere in the plan; effort and heart said «not now»; nobody on it
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-211** **The gym says why** *(words whole: `archive/2026-12-25-backlog-words.md` § W-211)*
-  - [not begun] The gym says why a set asks for that weight and those reps (16 Dec): the reason exists in the engine, no screen says it; a parked branch, not reviewed
-  - [done] Is it right that progress sometimes adds only reps and no weight?.
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-150** **The «?» that says it twice** *(words whole: `archive/2026-12-25-backlog-words.md` § W-150)*
-  - [not begun] The «?» key that goes to «How we score» is gone where the tile already explains itself (5 Dec): decided 22 Dec (Q-649), the key still in six places; nobody on it
-  - [done] The explaining tiles are complete and their faults mended.
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-25** **A thing judged by its moment** *(words whole: `archive/2026-12-25-backlog-words.md` § W-25)*
-  - [not begun] The same for single foods, exercises and routes: judged by when they are used (29 Nov): a food's moment, an exercise's, a route's; nobody on it
-  - [not begun] Sleep and creatine on the timeline look the same as on the day's card (2 Dec): as the Left says; not seen on a screen
-  - [not begun] The eating curve of the day is smooth, not in steps (dropped by the user's word) (2 Dec): stays a sketch marked as an estimate; the user left it to Claude on 22 Dec, who dropped it; waits on nothing: dropped 22 Dec
-  - [done] Is it right that the porridge scores so much more than the mash and ragù?; A pre-workout eaten at the right time gets a better score on the day; The library shows the score a thing can reach at its best moment.
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-160** **An export of a part** *(words whole: `archive/2026-12-25-backlog-words.md` § W-160)*
-  - [not begun] Export only the days between two dates (10 Dec): the sheet by type has no dates; nobody on it
-  - [half] Export only the history of workouts or of exercises, with their sets (10 Dec): the workouts' sheet holds no exercise and no set; nobody on it
-  - [done] The old exports are deleted.
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-221** **Exercises that tire the same muscle** *(words whole: `archive/2026-12-25-backlog-words.md` § W-221)*
-  - [done] Is it normal that two exercises for the same muscle hurt each other when I swap them?; The proposed weight takes into account what was trained just before.
-  **Left:** the six weeks and the rows looked at again by the same replay.
-  **Waits on:** 2 Feb 2027 (six weeks of new sessions).
-- **W-213** **Exercises kept twice** *(words whole: `archive/2026-12-25-backlog-words.md` § W-213)*
-  - [done] No duplicate exercises, or ones oddly without a history.
-  **Left:** 12 archived with `mergedInto`, 9 parts moved, no entry changed, the other names found by the search; then the job, the script and its tests go.
-  **Waits on:** the next export of the user (the last one was made before the merges).
-- **W-241** **The score in the Elenco's pasti** *(words whole: `archive/2026-12-25-backlog-words.md` § W-241)*
-  - [half] Every saved meal shows its score in the library (22 Dec): the four meals' scores not seen yet; waits on the user's next export
-  - [half] Never words like «don't know» where a number or drawing stands (22 Dec): one kit piece still writes it where a drawing would be; nobody on it
-  **Left:** the 16 fields and a voto on the 4 pasti, seen in the export. (2) is built.
-  **Waits on:** the next export of the user (the last one was made before the write).
-- **W-247** **The page that saves a session** *(words whole: `archive/2026-12-25-backlog-words.md` § W-247)*
-  - [not begun] The page that saves a finished workout is redone in today's look (15 Dec): «te l'ho detto mille volte»: only this one time is written down
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-248** **Guessed origins and water values** *(words whole: `archive/2026-12-25-backlog-words.md` § W-248)*
-  - [not begun] Four guessed origins and the water values a script cannot write, and six archived foods (22 Dec): counted again, then written or dropped; waits on the laptop's newest export
-  **Left:** counted again on the newest export; then written by a script he runs, or a line that says it is not worth doing.
-  **Waits on:** the laptop, where the newest export is.
-- **PL-44, the hour's clock and the sideways rows** (25 Dec, the lead of `ripeti`): (1) a scroll begun on a sideways row (the day's filters, a box's actions, its halves) does nothing on Chrome 159: try `overscroll-behavior-y: auto` in the shared rule, on the phone against the §241 stretch; «Ripeti»'s days are mended. (2) At 320 a drink's ruler is 114 px with a 52 px time on it. (3) Kit photos pass a change under 1 %: small marks can go unseen (the seven dots did). (4) Other toasts of the day say «Non è stato salvato» when only the answer is lost. (5) «Ripeti»'s statements rose (read 6→7, save 25→32, stop 12→14): the six reads that look for a blocco already planning the thing, to one. (6) `e2e/kit.spec.ts:111` «every target takes its own tap» is unstable, on main's code too (2 of 24 runs; 6 of 48 with «Ripeti»): gallery fields still open when it measures, cause not proven. (7) A day turned while a save is on its way (2,5 s) shows no toast and no «Annulla» on the new day; a slow delete too, so it is the day's shared toast.
-  **Waits on:** version one's end.
+- **W-42** **Thing and Add: one box, and a new thing is that box empty**
+  **Outcome:** «+» on any list opens the thing's own box, empty, to fill in place. A pasto, a scheda, a marca, a pack: small in a row, whole when touched. No old form
+  opens.
+  **Why:** «mostri quella già completa, semplicemente vuota» (26 Dec); «si apre ancora la schermata di settaggio deprecata» (1 Dec); the rest: words § W-42, § W-214,
+  § W-56.
+  **Left:** (1) [half] ×3 the schede's «+»: version one's thing 4, in build since 26 Dec (`RoutineExercises.tsx`, a scheda's exercises added in its box). It does not
+  wait for the rest.
+  (2) [not begun] one box for every thing: `Box`, `PlanBox`, `MealBox`, `EntryRow`'s and the library's joined into `Thing` (33 files).
+  (3) [half] small things grow in their row: packs and sessioni have nothing more to show yet; then every row. A marca's pick read the whole catalogue on 23 Dec: look
+  again.
+  (4) [half] a pasto's shut row shows its macros beside kcal and voto, drawn as elsewhere (`energyStrip`); to be seen on Oggi, in the Elenco and inside another pasto.
+  (5) [not begun] one Add: the «+» of lists, lines, empty hours and joins grows into the same search. In it the sort keys come after seven type chips, none in view at
+  360.
+  (6) [not begun] the doors left into `/voce/<id>` (`quality.ts`, `tracker.ts`, `money-page.tsx`): in place, or gone with Andamento.
+  (7) [not begun] out: the composers of food and scheda, `MergeSheet`, `/aggiungi/pasto`, the twins' page, the object pages but for blocks and cycles.
+  **Here:** kit `ThingBox` (`ShutBox`), `VariantRow`, `AddTile`, `ListHead`; `MakeInPlace.tsx`, `AddThings.tsx`; `replaced.json`, `old-forms.mjs` (0 wrong doors on 26
+  Dec).
+  **Decided:** small and touched it grows in its row (Q-646 (a), PAT-103); the thing empty (the map's law, 5); no figli and genitori (Q-565 (b)).
+  **Not in it:** what an estimate holds (W-56). Refused: a small window to make a scheda; Q-641 and Q-642's lists down.
+  **Judged by:** the user makes a scheda and a pasto from «+», no page opening; the 13 Add files are one; no kind of box has its own drawing.
+  **Waits on:** W-214 for (2) to (7); nothing for (1)
+
+- **W-216** **Every long press works, and looks the same** (with W-262, W-258, W-251)
+  **Outcome:** a finger held anywhere does its job at the first try, never undone by its own lift. What is being changed lights up in one way. What is opening keeps
+  its place and shape.
+  **Why:** «c'è un problema grave in tutta l'app» (18 Dec); «alle volte […] il contorno si illumina, altre volte no» (23 Dec); the rest: words § W-216, § W-262, §
+  W-251.
+  **Left:** (1) [half] ×3 the press: branch `w216-press` lets a finger drift 12 px (main drops it past 8). Bring it up to main (it conflicts in `swipe-axis.ts`), sort
+  the failures of `e2e/holds.spec.ts` into spec and app (16 px; a hold then slid: `PageSwipe` never asks `holdDown()`), build, merge.
+  (2) [half] the held state: `mend-smooth` (#678) draws 18 kinds of piece in one block of `kit.css`; 18 before and after pictures of 24 Dec are in
+  `from-lifeos/smooth`. It conflicts with main in four code files: merge main, shoot them again on one page, the user's look.
+  (3) [not begun] a check that fails when a piece draws its own held state (`scripts/reuse.mjs` asks only of new ones).
+  (4) [half] what shows while something opens: `(app)/loading.tsx` is one shape for every page; each page waits in its own shape, at its own height.
+  (5) [not begun] small faults: after a sessione's delete the address stays its own; after a fast flick a tap on «Annulla» 1 s later is sometimes lost, and once the
+  line stayed; trials G25 and G27 (fleet) not seen.
+  **Here:** kit `hold.ts` (the one clock, `HOLD_MS`), `value-edit.tsx` (typing in place), `swipe-axis.ts` (`DRAG` 72) · `press-mark.ts` and `scripts/smooth.mts` on
+  `mend-smooth`.
+  **Decided:** 400 ms (Q-584 (a)); a hold changes, a tap opens (PAT-13); one 2 px edge for «being changed» (the map's states); fleet `features/gestures.md`.
+  **Not in it:** «smoother» as a claim: the traces of #678 were noise, so W-265 (3) measures it. The sign of a hold cut short: asked only if (1) leaves the need.
+  Moving a meal: W-219.
+  **Judged by:** `holds.spec.ts` green on 22 kinds; then 20 holds by the user on their phone, none lost.
+  **Waits on:** version one's end (Q-681 (a))
+  **Not asked:** the pictures of (2) must be shot again after the merge with main, until 20 Jan 2027.
+
+- **W-207** **One set of pieces: the map, its law, the last old page gone**
+  **Outcome:** every thing in the app opens, changes and closes the same way, whatever its type. No old page is left.
+  **Why:** «ci devono essere pochi tipi di tile che hanno determinate azioni e le azioni devono essere quasi sempre le stesse» (26 Dec); the rest: words § W-207, §
+  W-56.
+  **Left:** (1) [half] ×2 the map (#755, not merged) waits for the user's yes on its page; then `approved` in `state.json`, `front-map.mjs --check` in `npm run lint`,
+  the patterns its `delta.md` names written again, the order in `one-app` replaced.
+  (2) [half] the gate against new pieces: `scripts/reuse.mjs`, `scripts/pieces.mjs`, `docs/spec/reuse/README.md`, on branch `worktree-reuse-gate`, not merged.
+  (3) [not begun] just before the first kind: the map read again as the food box and the gym leave it, and the 69 old touches with no twin judged.
+  (4) [half] ×7 one place decides the keys of every box, from the verbs' table; today each caller does (8 counted on 17 Dec).
+  (5) [half] a type's filters, sort keys and search declared once (`archive/2026-12-03-one-collection` tasks 3 and 6).
+  (6) [half] ×2 the old pages, 21 of 33 counted 26 Dec, go with the kind that replaces them; last the wide view, then Profilo and Cestino written new.
+  **Here:** `2026-12-26-front-map/` (`kinds.md` six kinds and the law, `calendar.md`, five tables, `rounds.md`) · `core/verbs/table.ts` `actionsOf` · `core/kinds`
+  (the registry).
+  **Decided:** in this app, not a second one (Q-680 (a)); keys from the table (Q-559 (a)); by kind, never by page. A need the map does not hold stops the slice and
+  opens a round.
+  **Not in it:** the kinds themselves, each its item: W-273 Fact, W-214 Choice and Key, W-42 Thing and Add, W-219 and W-267 Time. Refused: look 8; a new page beside
+  the old.
+  **Judged by:** `front-map.mjs --check` with no gap; old pages 21 → 0, falling at each step; every page's weight and day change never worse (`floors.json`).
+  **Waits on:** the user's yes on `~/Syncthing/.fleet-carry/from-lifeos/front-map/index.html`; version one's end
+  **Not asked:** the page is with the user since 26 Dec and is not a Q-nn yet, until 9 Jan 2027.
+
+- **W-273** **Fact: a tap grows the tile itself, and all it knows is in it** (with W-150)
+  **Outcome:** any number, word or drawing is tapped and grows where it stands: what it is, where it comes from, what changes it. A vitamin opens itself, and in a
+  pasto shows its foods.
+  **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); the rest: words § W-214 (W-200,
+  W-148, W-127), § W-56.
+  **Left:** (1) [half] ×3 the tile that grows and one shape for information (bold name, text on the same line): in build with W-56 (`useGrown`, in every `FactRow`).
+  Then all that still opens beside or under (a ring, a criterion, a weather tile), joined to what opened it.
+  (2) [half] the nutrients, one way for kcal, macros, micros and cost: a tap grows that one, with its words and, in a pasto or a day, the foods it comes from, the
+  most first.
+  (3) [not begun] the micros keep their bars when open, number and percent written along them, in place of the list under them.
+  (4) [half] ×4 every stored value is typed there: an esercizio's muscles and guide cannot be; count the others. A price is typed by a tap today, a ring by a hold:
+  one way.
+  (5) [not begun] the «↺» in the lower left corner of a value the user set.
+  (6) [half] ×3 the open voto: a bar a part, cut by the criteria; then a sessione's by muscle too.
+  (7) [not begun] every drawing faint behind its number, the tile in its colour.
+  (8) [half] the gym's advice still draws a «?»; the `why` handed to explained tiles, which draw none, is dead code.
+  **Here:** kit `FactRow`, `InfoTile`, `value-edit.tsx`; `Nutrients`, `MicroSky`, `RingBar`; `Score`, `ScoreAsk`; `GymK.tsx`, `GymDone.tsx`.
+  **Decided:** the law (`kinds.md`); one «?» stays, in the actions row of a box with a voto (Q-649 (a)); Q-394 (c); Q-651 (a); a voto's rows cut by part are built
+  (Q-637 (a)).
+  **Not in it:** the source of a food's number (W-56). Refused: a second tile beside; name above, text below.
+  **Judged by:** `touches.tsv` read again: 0 facts open beside. The user on a real pasto: vitamina C, grassi and the cost, one tap each.
+  **Waits on:** W-207 (1), (3)
+
+- **W-214** **Choice and Key: seen at a glance, icons, one done** (with the look by job of W-251 and W-258)
+  **Outcome:** a look at a tile says if it picks or acts. Every common act is an icon. «Fatto» is said and taken back in one place, for every type. What is used most
+  is nearest.
+  **Why:** «va capito al volo cosa fanno se le tocco» (5 Dec); «dovrebbero avere type di icona, non di testo» (9 Dec); the rest: words § W-214, § W-207.
+  **Left:** (1) [not begun] ×2 one flat look for each job (read, change, choose, do); the user's look; «chosen» is said in 3 ways today.
+  (2) [not begun] a choice lights the values it moves (the line of portion and brand, the voto), by glow, never by size.
+  (3) [half] a tile that steps through a few states names the next; held, it shows them all, «cos'è» first (trials G06, G07).
+  (4) [half] ×3 no word keys: «Nell'Elenco» is an icon now; the gym session not walked.
+  (5) [half] ×4 one tick for every type; taking it back only in the actions row, so a pasto's band tile goes. 58 of 229 type and action pairs were never seen.
+  (6) [half] every type shows every act its row says: a note on pasto, assunzione, sessione and uscita; a scheda's four; «Parti da».
+  (7) [not begun] messages: every toast, banner, confirm and sheet counted with its caller; then one rule for all. A count, study since 2026-12-05, nobody, put off 2026-12-26: after the keys are one.
+  (8) [not begun] ×2 the count of what the user touches most, from the export; then order, levels of folding and sizes, and more in the same space. A count, study since 2026-12-04, nobody, put off 2026-12-26: the kinds first, or it measures pieces that go.
+  **Here:** kit `ChoiceList`, `PrepTiles`, `chosen.ts`; `ActionRow`, `Press`, `Toast`; `Box.tsx` `k-tick`; `EntryRow.tsx`; `entry-acts.ts`.
+  **Decided:** shape by job, flat, today's colours (Q-650 (a)); one place to take back (Q-561 (a)); every act shown (Q-560 (a)); done on the rail's ring (PAT-15).
+  **Not in it:** favourites and the bin (W-80). Refused: relief and bevels, the pencil key, rows of things turned into lists down.
+  **Judged by:** the user names what a tap does on ten tiles from a picture alone; word keys 0; every pair seen on a screen.
+  **Waits on:** W-273; W-216 (2)
+
+- **W-80** **Favourites, unused and the bin, by hand** (with four asks of W-214)
+  **Outcome:** in an open thing one key makes it a favourite, another puts it away, and the user's hand wins over the count of use. What is put away is in one place,
+  easy to open.
+  **Why:** «per ogni cosa devo poter decidere manualmente» (4 Dec); «Uniamo le stesse cose, disusati e cestino» (5 Dec); the rest: words § W-80, § W-214 (W-149).
+  **Left:** (1) [not begun] ×4 the stored choice of a thing: favourite, unused or none. A column, so a migration of its own: its SQL read, then the user's «migrate».
+  (2) [not begun] ×4 its two keys in the actions row of every thing of the Elenco, as icons, each with «Annulla».
+  (3) [half] ×2 one place for what is away: a used thing binned is archived and already shows among «Disusati»; an unused one never binned, and a deleted one in
+  `/profilo/cestino`, are apart. Opened from there, a thing is read whole and brought back.
+  **Here:** `core/catalog/disused.ts` (both rules by use, on read), `core/account/use-rule.ts` (their five numbers), `core/catalog/archived.ts`; `Box` `mark` (`fav`,
+  `away`, `bin`); `Library.tsx`.
+  **Decided:** one mark, two ways in, and the hand wins (Q-312 (a), MOD-67); a favourite is not put in the dock (PAT-99); archived things shown among the unused
+  (Q-465 (D1)).
+  **Not in it:** the dock's own order. Deleting for good stays where it is.
+  **Judged by:** a test: a thing set by hand keeps its mark whatever its use; no more reads on Oggi; the user marks one cibo and finds one in the bin.
+  **Waits on:** W-214 (4), (6): where the keys stand
+
+- **W-219** **Time of one thing: its hour, its place in the day, its own calendar**
+  **Outcome:** on the timeline an entry's hour is changed where it stands, a card is moved, joined or logged again. In the Elenco each thing shows its days, past and
+  planned, in a tile that grows.
+  **Why:** «farlo in place nella colonna verticale nella timeline» (18 Dec); «più a calendario […] la stessa tile che si ingrandisce» (26 Dec); the rest: words §
+  W-219, § W-56.
+  **Left:** (1) [not begun] ×3 the hour typed and dragged on its own column, smaller than today's clock, no clash with the scroll (W-133, 17 Dec).
+  (2) [not begun] ×2 a moved card takes its hour by the study's six rules, neighbours keep theirs; quick motion (VIS-90).
+  (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first.
+  (4) [not begun] «Registra di nuovo», a copy with one key.
+  (5) [not begun] in `core`: a repeat that starts on the day held; one day of a repeat skipped before it is opened; one read of a thing's days, done, planned and to
+  come.
+  (6) [not begun] the calendar: line, week, month in the box of a scheda and an esercizio, then pasto, cibo, assunzione, percorso. A coming day tapped plans it there.
+  **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
+  `core/entries/times.ts`, `core/plans/repeat.ts`.
+  **Decided:** a hold on a card never moves it (fleet's gestures); what is planned is written as today (PAT-60, PL-40); one timeline, no table more.
+  **Not in it:** two equal pasti made «× 2» by the app: the user, «poi ci pensiamo» (18 Dec), and the study found them seldom side by side. «Every N days», a year's
+  view. The whole day's calendar: W-267.
+  **Judged by:** twenty moves on the user's phone: more than one wrong and the drag goes, the keys stay (trial G28). For (6), a scheda's real last month, its last
+  session still one tap away.
+  **Waits on:** Q-670, Q-671, Q-672 for (1) to (4); W-42 for all
+
+- **W-267** **Time of everything: the head of the day, days open, days to come** (with the planning and the day's top of W-56)
+  **Outcome:** the calendar at the top of Oggi grows from week to month in one tile. A day not closed is seen as such. A coming day shows what is planned, and what
+  repeats is there to confirm.
+  **Why:** «come dovrebbero essere visualizzate nel calendario?» (24 Dec); «tutta la parte superiore […] orribile» (3 Dec); the rest: words § W-267, § W-56.
+  **Left:** (1) [not begun] the mark of a day not closed, open, and of one said roughly, wide, in week and month; never as a judged day.
+  (2) [not begun] ×2 the day's top redone with the grown Time: title, week, weather and the day's card in one head. Drawn first, for the user's look.
+  (3) [half] ×3 the days to come: what repeats is confirmed with one tap since #696; left, planning ahead on Oggi itself, and the places of the Piano's pages.
+  (4) [not begun] out: the two Piano pages, blocks' and cycles' object pages, `Recurrence`. First count what they do that Oggi does not.
+  **Here:** kit `DateNav` (week, its bars, its hours, month), `RangeNav` (the same month drawn again, goes with Andamento); `core/day/rough.ts` (the said day);
+  `core/plans/day-blocks.ts` (coming days, on read).
+  **Decided:** the calendar's three levels and their touches (`calendar.md`); a rough day is a range, no macros (BD-46); Oggi, Andamento and Piano are one timeline
+  (Q-527 (a)).
+  **Not in it:** a day's kcal range (built, #690); the wide view of Andamento and the goals (W-207 (6), W-271).
+  **Judged by:** the user's real month: open, rough and closed days told apart without a word. At 320 nothing cut; the day change no slower.
+  **Waits on:** W-219 (5), (6)
+  **Not asked:** the mark and the head are drawn when the calendar's piece exists, until 20 Jan 2027.
+
+- **W-265** **Today's look, each fault mended** (with W-263, W-253, W-277)
+  **Outcome:** the same look as today, with no loose words, nothing out of line, no text too faint to read, and motion that never jumps.
+  **Why:** «mi piace già come adesso […] Vorrei tutto più smooth […] vedi tutti gli errori, le cose brutte e aggiustale» (23 Dec); the rest: words § W-265, § W-263, §
+  W-253.
+  **Left:** (1) [half] ×2 the frozen faults: 833 cases on 73 pages, from 81 causes (23 Dec); `conformity-baseline.json` holds 2.096 lines today, the gallery's too.
+  Each cause goes with the kind that owns its piece; after each kind, count, then the biggest left. Seen on Oggi: the cost tile is cut; `InfoTile` is 48 px where a
+  cell is 36.
+  (2) [not begun] ×2 contrast and size measured on the drawn page: under 4,5 (3 for large text) and under 12 px, in `ui-check.mjs`, a baseline that only shrinks. Then
+  the 45 texts under 3, one by one; `kit.css` has no `::placeholder` rule.
+  (3) [not begun] smooth, as a number: dropped frames on opening a box and turning a day, on a phone, before and after; then the worst first.
+  (4) [half] a design round that repeats: at each kind's end, the check's count, a blind critic on real pages, the user's look.
+  (5) [half] the check's group rule (P-129), on branch `check-tile`, not merged.
+  **Here:** `e2e/layout.spec.ts` (VIS-111, every page at 320 and 360); `packages/kit/src/contrast.test.ts` (tokens only); `scripts/css-check.py`;
+  `LIFEOS/review/2026-12-23/mend/`.
+  **Decided:** by piece, never by page; same colours, corners, sizes, no page longer; what is seen merges after the user's eyes; one box head (#679).
+  **Not in it:** the pages of Andamento, which go (the user, 24 Dec: «non lo so se avesse senso lavorare su andamento»). The held state: W-216. Refused: look 8, big
+  blocks, thick bars.
+  **Judged by:** the baselines falling at each kind, never edited up; before and after of the same real day, side by side.
+  **Waits on:** W-273 for (1); version one's end for the rest
+
+- **W-154** **Every fact of the day has its past and where it is going**
+  **Outcome:** each fact of Oggi, grown, shows the same drawing over the week and the month, with its mean and a dashed end for what comes. Vitamins and minerals too.
+  **Why:** «tutte le cose che vediamo […] in oggi dovranno avere un tracciato, uno storico, un andamento» (12 Dec); «esattamente i medesimi» elements (24 Dec); words
+  § W-154.
+  **Left:** (1) [half] the mean of each vitamin and mineral over the days: read and rule built, drawn nowhere.
+  (2) [half] ×2 every other fact over the week and the month, by the pieces of the day; count which of the 129 in `facts.tsv` still have none.
+  (3) [not begun] ×2 the forecast, a dashed end with its uncertainty; none where the data cannot say.
+  (4) [half] what is planned, hatched in the score's bars: the day's score counts it already, no drawing shows its share.
+  **Here:** `readMicroMeans` (`packages/core/src/read/micros.ts`) · `ask` (`read/door.ts`, a fact over any frame) · kit `Trend`, `EnergyBars`, `Score` · the table of
+  drawings by distance in `2026-12-24-one-app/proposal.md` · the hatch's sum: `archive/2026-12-22-studies/voto.md` A4 (it can be negative).
+  **Decided:** one timeline at three distances (Q-527 (a)); a mean says «non so» under 80 % of the logged days (Q-620 (a)).
+  **Not in it:** any work on the old pages of Andamento, or a screen of its own: «È inutile adesso lavorare sull'andamento» (24 Dec).
+  **Judged by:** N of 129 facts with a past, each equal to the day's number on the same day; one forecast looked at again when its days have come.
+  **Waits on:** W-207's step 6 (the wide view); part 4 on its step 5 (the days ahead); version one's end.
+
+- **W-34** **The live gym answers at once, and all of it is in reach**
+  **Outcome:** each tap in a session is drawn at once. The whole screen is reachable at 360 × 649 and a drawing touched grows. Each load says what it is of.
+  **Why:** «c'è un caricsmento quando clicco alcuni bottoni, non va bene, rallenta tutto» (2 Dec); «deve essere semplice, intuitivo da vedere» (10 Dec); the rest:
+  words § W-34.
+  **Left:** (1) [half] ×2 a done set changed, the number of sets, «Togli» and an added exercise wait 0,3 s or more for the server: drawn at once.
+  (2) [half] the bar of a bodyweight set falls from 82 % to 7 % with 1 kg added: its height counts the reps, the added kilos said beside.
+  (3) [half] «per manubrio» on the load tile, one number on tile and bar; one side at a time seen and changed in the gym, today only in the Elenco.
+  (4) [half] ×2 the toast covers the RIR tile about 5 s after each set; at 649 px in a pausa the second view's «Oggi» is cut off.
+  (5) [not begun] a tap grows the bars, the time chart and the second view; the three legend keys light their marks.
+  (6) [half] ×2 one look for the round: «previsto» against «l'ultima volta» on a planned bar (contrast 1,5 : 1), a sign that a held chip has «Cambia».
+  **Here:** `Gym.tsx`, `GymK.tsx`, `use-poi.ts`, `gym-keys.ts` (`chipVerbs`), `gym-k.ts` (`size`: a bar's height), `session-cube.ts`, in
+  `shells/web/src/features/training/`; kit `LiveCard`, `LiveRun`, `Trend`, `useToast`. Local branches, unreviewed: `gym-fix` (part 1, half built; a copy in
+  `~/Syncthing/.fleet-carry/from-lifeos/gym-drawing/`), `gym-why` c3d9a195 (the legend). Walk and photos: `LIFEOS/review/2026-12-24/gym-recount/`.
+  **Decided:** a tap grows the same tile (`kinds.md`, once approved); a load is stored as the total (TR-02); added kilos are added weight (Q-348 (a)); held chip
+  (Q-364 (a)).
+  **Not in it:** dragging the chips to reorder: «basta che clicchi un altro es e faccia prima quello» (9 Dec). `gym-fix` is never pushed again. Refused: more numbers
+  on a bar (Q-430, Q-431), a control band, big green keys, four grey frames.
+  **Judged by:** with each answer held 0,4 s, all is redrawn under 50 ms; not more than today's 28 numbers for 6 sets and 5 pauses; the recount's walk again, then a
+  real session on the user's phone: only they can say it is simple.
+  **Waits on:** version one's end; parts 5 and 6 on W-207's step 1 (Fact) and the user's look.
+  **Not asked:** the look has no picture yet, it is drawn after version one, until 20 Jan 2027.
+
+- **W-211** **The gym tells you what to do and why, when it helps** (with W-34's and W-272's advice and alerts)
+  **Outcome:** a set touched says why it asks that load and those reps. The gym says which exercise is better first, how many warm-ups and why. The end of a pausa is
+  noticed without looking.
+  **Why:** «quei valori e quelle descrizioni divrebbero essere spiegate» (16 Dec); «nessun consiglio su quali esercizi fare prima» (30 Nov, twice); words § W-211, §
+  W-34.
+  **Left:** (1) [half] the reason of a set and the range it aims at, on its touch: built on a parked branch, never seen; the user's look first.
+  (2) [half] a tap on the warm-up tile says how many and why these loads (TR-03 has both), beside what a warm-up is.
+  (3) [not begun] two rules answered 4 Dec and never built: a step over 10 % waits for more reps (Q-357 (a)); «fermo da n» after 4 sessions (Q-358 (a)). With them,
+  count again: a load that drops after the first set never earns a step up (13 of 114 exercises).
+  (4) [not begun] ×2 which exercise first: the one the user wants to grow, or whose muscle is still fresh; said as advice, never a change.
+  (5) [half] the alerts: colour, light, movement, sound for each event; study since 2026-11-30, nobody, put off 2026-12-26: version one first.
+  **Here:** branch `gym-why` (cb8f7efc: `engines/training/why.ts`, `set-why.ts`, their tests, the words) · `liveAdvice` (`gym-control.ts`: the one advice above the
+  key) · `nextTarget` (`engines/training/progression.ts`) · `placesOf` (`core/training/place.ts`) · `warmups.ts` · `signal` (`use-gym.ts`: one tone and one buzz for
+  both events), `pausa-push.ts` (the pausa's end in another app). On order: `archive/2026-12-22-studies/order.md` (Nunes 2021).
+  **Decided:** no sentence at rest, words only on a touch (22 Dec); one advice at a time, none while a set runs (Q-433 (b), TR-34); reps before load is right (405
+  proposals replayed).
+  **Not in it:** a «−x %» for the order (TR-60); the looping silent sound (Q-554 (a), taken out).
+  **Judged by:** every proposed set of the newest export has a reason equal to the rule that made it, N of N; a day on the user's phone, screen off and on, for the
+  alerts.
+  **Waits on:** version one's end; part 1's look on W-207's step 1 (Fact).
+
+- **W-272** **What a session measured can be read after it**
+  **Outcome:** the score shows which exercise lost the points, live too. Each set keeps its seconds and says when it was too fast. An exercise shows how its pauses
+  move over the weeks.
+  **Why:** «i voti, le barre, dovrebbero essere partizionati per esercizio e per gruppo» (2 Dec); «se sto facendo le serie troppo in fretta, o le rep» (30 Nov); words
+  § W-34.
+  **Left:** (1) [half] ×3 the score by exercise: the day's box cuts each criterion since 22 Dec (Q-637 (a)); the session's page gives no cuts and no costanza.
+  (2) [not begun] ×2 a set's seconds stay on it once done, with the mark of its pace; per side where there are two.
+  (3) [not begun] ×2 the pauses of an exercise as a line in its time chart, with their band.
+  (4) [half] the time left counts each exercise's own seconds a rep, today one number for all.
+  (5) [not begun] the score by muscle group: an exercise trains several, so a model first; study since 2026-12-20, nobody, put off 2026-12-26: version one first.
+  **Here:** `sessionCuts` (`packages/core/src/engines/training/score.ts`), passed in `session-score.ts`, missing at `sessione/[id]/page.tsx:313`: one builder for both
+  · `paceVerdict`, `restVerdict` (`engines/training/rests.ts`; the first has no caller) · `startedAt`, `endedAt` in `done-set.ts` · `trendData` (`exercise-trend.ts`),
+  kit `Trend` · `secondsLeft` (`gym-control.ts`) · `weeklySets` (indirect sets count half) for the model.
+  **Decided:** too fast under 0,5 s a rep, slow over 10, faster than usual under 70 % of the last 20 sets (Q-442 (a), Q-445 (a)); under 60 s a pausa is short, over 3
+  min only its time.
+  **Not in it:** a rest band for each exercise, or a mark for a long pausa: asked 30 Nov, settled 4 Dec by Q-352 (a), one band for all; no study gives a value for
+  one. A planned rest is already by kind of exercise (TR-10).
+  **Judged by:** on the newest export the parts add up to the score, N of N, and page and day say the same number; the pace's marks counted before they are drawn; no
+  new number at rest on a bar (W-34).
+  **Waits on:** version one's end; parts 2 and 3 on the user's look.
+  **Not asked:** the look has no picture yet, it is drawn after version one, until 20 Jan 2027.
+
+- **W-33** **A run is one thing, written once**
+  **Outcome:** a run is one entry with its real minutes and km, with a percorso or without, treadmill too. It can hold its highest point and its climb.
+  **Why:** «Mi facevano loggare il tempo due volte e poteva entrare in conflitto […] magari l'altitudine massima raggiunta… tipo robe di Strava» (29 Nov); words §
+  W-33.
+  **Left:** (1) [not begun] a run is written as a trip «di corsa»: from a percorso it still becomes a session of one exercise; without one, and on a treadmill
+  («pendenza»), no way in.
+  (2) [not begun] highest point and climb, typed; the pace worked out, never typed.
+  (3) [not begun] the past runs turned by a script: dry on a copy, a dump, then the user's line. After it `training/activity.ts` goes.
+  **Here:** `logRoute`'s run branch calls `logActivity` (`packages/core/src/things/log.ts`, about line 370); `logTrip` (`movement/routes.ts`) is the road to keep;
+  type `trip` (`kinds/entry-types.ts`) has mode `run` and km, no height, no incline · the energy of a run: `engines/expenditure/acsm.ts` · the box: `route-box.tsx`.
+  **Decided:** a trip, never a session of one set; with no km it costs by its minutes (Q-104 (a), Q-128 (a), TR-40, TR-41); later than ADR-0060's «never a trip too»,
+  still in `logRoute`'s comment.
+  **Not in it:** effort and heart rate typed by hand (Q-104 (a), «not now»); GPX or a map (TR-61). A workout the band measured is W-233's: it fills this same entry,
+  never a second one.
+  **Judged by:** one run, one duration, counted in every place that shows it; the day's energy of each past run before and after, each difference named.
+  **Waits on:** version one's end; W-207's step 3 (Thing and Add) for its way in.
+
+- **W-271** **One main goal, and every other target follows it** (with W-154's goal and calorie gap)
+  **Outcome:** the user says «lose», «gain» or «keep» themselves. The day's gap is judged by it, and sleep, water, steps and training get their advised number from
+  it. Any measure worth it can have its own goal.
+  **Why:** «tutte queste cose dipendono dal macro obiettivo» (8 Dec); «Quello che deve cambiare […] i range ottimali e non ottimali di questo deficit» (16 Dec); words
+  § W-154.
+  **Left:** (1) [half] the main goal's kind chosen by hand: the engine reads four kinds, the form writes none.
+  (2) [half] ×2 the gap judged for keeping and gaining too: today only losing has a range, the others get no colour.
+  (3) [not begun] ×2 the gap's nicer drawing, shown to the user with part 2.
+  (4) [not begun] ×3 which measures can hold a goal, and what each main goal advises, with sources, on a real day; study since 2026-12-08, nobody, put off 2026-12-26: version one first. (5) then a slice each: steps with an advised number [half]; [not begun] bedtime or hours slept, the advised water, reps or load on an exercise, measuring often enough.
+  **Here:** `createGoalVerb` (`packages/core/src/goals/write.ts`: weight, steps, study only) · `weekGoal` (`energy/ensure.ts`: no kind reads as «lose») · `planPace`
+  (`engines/targets/pace.ts`: ranges and sources for each kind) · `goalOf` (`features/day/day-energy.ts`: a range only for a cut), `balanceTone`, kit `BalanceTile` ·
+  `readGoalMeasure` (`core/read/measures.ts`) · old pages `/oggi/andamento/obiettivi`, `/nuovo`.
+  **Decided:** the gap's number never changes with the goal, only its judgement (16 Dec); the user says the goal, the app derives the numbers; a goal is a line on the
+  Fact it bounds, a Thing when it has none (Q-680 (a), `2026-12-24-one-app`); its dates are kept (MOD-42).
+  **Not in it:** a goal on every measure («determinate cose […] non serve valutarle», 8 Dec); sleep quality comes last («Forse questo un po' meno»); a patch of the
+  old goal pages.
+  **Judged by:** the same day under each kind, side by side: one gap, three judgements; every advised number with its source; the old pages gone.
+  **Waits on:** version one's end; part 5 on W-207's step 1 (Fact), its water on W-269.
+
+- **W-247** **The end of a session in the session's own box** (it leaves the place for W-269's weighing)
+  **Outcome:** the save key grows the end of the session in place: what was done, what was skipped, what is missing this week, all as tiles. After it the session
+  looks as it does on the day.
+  **Why:** «la pagina di conferma della palestra, di salvataggio […] te l'ho detto mille volte che è ancora vecchia» (15 Dec); words § W-247.
+  **Left:** (1) [not begun] drawn on a real session of the export, at 360 and 320, for the user's look: the end asked, then the session over.
+  (2) [not begun] built: the sentences of the sheet become tiles, the old cube of the finished page goes.
+  (3) [not begun] the page that starts a session goes too, its choice of a scheda in the add.
+  **Here:** `FinishSheet.tsx` (the old sheet, five loose sentences) and `GymDone.tsx` (the finished page, still the old cube) in `shells/web/src/features/training/`;
+  `GymHead` (`GymK.tsx`) holds the save key; `/palestra/page.tsx` is the old start, `start-thing.ts` beside it stays (the device's add calls it); the day already
+  draws a finished session with the gym's pieces (`session-score.ts`, `LiveCard`). Photos of today: `g-finish.png`, `i-session-done.png` in
+  `LIFEOS/review/2026-12-24/gym-recount/`.
+  **Decided:** one look for a session wherever it stands (Q-435 (a)); redone whole, never patched; an exercise with no set is skipped at the end (TR-05); what may be
+  added is said (TR-34); «Riprendi» stays (TR-07).
+  **Not in it:** the weighing before and after a session (W-269 brings its fields); the word for a set typed and not saved (W-279).
+  **Judged by:** 0 sentences and 0 pages of its own for the end; the same session side by side on the gym and on the day, one look; ending it still writes the same
+  rows.
+  **Waits on:** W-207's steps 1 to 3 (its own step is 7); version one's end.
+
+- **W-160** **An export of a part**
+  **Outcome:** in Profilo the user picks a stretch of days and a kind of thing, and gets a table with just that. Workouts come with every exercise and set.
+  **Why:** «selezionare solo determinati range di date […] solo lo storico delle sessioni o degli esercizi» (10 Dec); words § W-160.
+  **Left:** (1) [half] the table of workouts: a row a set, with its exercise, reps, load, RIR, side, warm-up and times; today it holds neither exercise nor set.
+  (2) [not begun] from one day to another, for every kind; and one exercise alone, its whole history.
+  (3) [not begun] the choice drawn in Profilo; with the picture, one question: is it to read, to send, or to give to a chatbot? It decides the format.
+  **Here:** `readKindTable`, `toCsv` (`packages/core/src/account/csv.ts`: reads entries and values, a meal by food, never `training_sets`) · its door
+  `/profilo/csv/route.ts` · the form «Un foglio per tipo» in `/profilo/page.tsx` · `readHistoryRows` in `core/training/history.ts`.
+  **Decided:** the whole file stays as it is: the backup, the only one that loads back (DT-40).
+  **Not in it:** a second backup; the old exports (deleted 10 Dec).
+  **Judged by:** the sets of one real month in the table against the whole export: same count, same values; a one-day range and an empty one tried.
+  **Waits on:** version one's end; part 3 on W-207's step 7 (Profilo written new).
+
+- **W-56** **One food, what is left after it** (the change `2026-12-25-one-food`)
+  **Outcome:** a food known only roughly is made, kept and put inside a pasto from the Elenco as well as from the day, and any cibo goes on the day from there.
+  **Why:** «dobbiamo poter essere in grado di aggiungere le stime direttamente anche all'elenco» and «Dovrebbe esserci anche per i singoli ingredienti, no?» (3 Dec);
+  the rest: words § W-56.
+  **Left:**
+  (1) [not begun] «Registra» on a cibo's box, one tap, now, at its usual amount, «Annulla» in the toast: `Library.tsx` gives `logAction` to pasti and assunzioni only.
+  (2) [half] Andamento's means count a number a rough food does not say as 0 (`features/progress/period.ts`, `v ?? 0`); the day says «≥» already.
+  (3) [not begun] in the Elenco a name alone makes a rough pasto, its numbers dashed; today it asks for a first food.
+  (4) [half] a rough food inside a kept pasto: a kept one can be put there as a line. Not begun: one that lives only in that pasto, in no list. It changes the model
+  (an archived one keeps its name taken): a question with a pick first.
+  **Here:** `logNow` (logs a thing from the Elenco), `newMeal` in `kin-actions.ts` (makes a pasto with no food), `mealEstimateBox` (the dashed numbers, day and
+  Elenco), `LineAdd` (the search for a line), `features/day/floors.ts` (the day's «≥»).
+  **Decided:** a rough food is a state, not a kind; a name does not bind (Q-685 (a)); both provenienze (Q-686 (a)); «+ micro» shut until opened (Q-688 (a)); «≥»,
+  never 0 (Q-690 (a)).
+  **Not in it:** «Origine», a number's source and the tap that writes it: in build on `worktree-tile-grows`. What repeats, the plan of days to come and the day's top:
+  W-267. A range on each number: Claude's reading, never asked. Refused: «Stima» as a key or a tile.
+  **Judged by:** each part by touch at 320 and 360 on made-up data; for (2), a week with one rough food: its mean says «≥» and no other week moves.
+  **Waits on:** version one's end (Q-681 (a)); `worktree-tile-grows` merged; for (3), the empty Thing of W-42
+
+- **W-268** **How filling a meal is**
+  **Outcome:** a meal says when it keeps the user full longer than their usual one, and why: «ti tiene di più: più acqua e fibre». Its voto counts it.
+  **Why:** «sazietà generale, che è un segnale che varia nel tempo» (4 Dec, ×3); yes to the hint, «yc per tutto» (25 Dec); the rest: words § W-72.
+  **Left:**
+  (1) [not begun] count on the export: grams per 100 kcal of the kept pasti, as eaten. A food logged raw needs its cottura's yield, or pasta reads light: say how many
+  lines lack one. From the spread, the two edges.
+  (2) [not begun] a page for the user: each pasto's voto before and after. Their word before any code goes live.
+  (3) [not begun] the part: satiety = the mean of protein, fibre and weight per kcal; before a session weight does not count against.
+  (4) [not begun] the hint, against the user's usual pasto of the same ruolo at the same kcal.
+  **Here:** `core/food/brought.ts` (computes satiety, 7 points of the voto), `engines/judgements/registry.ts` (its weight and cuts), `food/moment.ts` (before a
+  session), `food/states.ts` `yieldG` (the weight a cottura leaves), `features/food/lines-score.ts` (each line's share).
+  **Decided:** weight and water are one term (Holt 1995; `archive/2026-12-25-studies/signals.md` §4); the edges are the app's, marked `*` (FD-51); before a session as
+  Q-484 (a).
+  **Not in it:** a line by the hour: no model holds and one rating moves more than a meal does (#729). Training, caffeine and water drunk: no usable effect found. A
+  tap to say hunger: the user said no (25 Dec).
+  **Judged by:** the voti that move, all listed; the hint on three pasti of a real day, its reason true by the numbers.
+  **Waits on:** version one's end (Q-681 (a))
+
+- **W-269** **Signals through the day, each as sure as it is** (with W-270, W-72)
+  **Outcome:** under the day's hours the user sees water drunk against water due, and caffeine left as a band; the need follows their own sweat and the heat.
+  **Why:** «anche quello è un segnale, cioè perché si muove anche con l'esercizio o anche il meteo» (4 Dec, ×5), asked again 25 Dec; the rest: words § W-72.
+  **Left:**
+  (1) [half] water's lane: a line for drunk and food, a band for what is due; caffeine as a band, with one half-life range everywhere (the repo has three). Shown to
+  the user with one line on thirst: it cannot be read from logs.
+  (2) [not begun] sonno and creatina on the timeline drawn as on the day's card.
+  (3) [not begun] on a session: weight before, after, drunk, urine. No weight reader takes them. After 3 to 5 sessions their own rate replaces 0.7 l/h.
+  (4) [half] the day's heat in the need: `maxApparentC` is null today. Before the warm months, the device's day too.
+  (5) [not begun] cold and the kcal burnt; study since 2026-12-04, nobody, put off 2026-12-26: heat first.
+  (6) [not begun] ×3 the phone's sensors; study since 2026-12-04, nobody, put off 2026-12-26: it needs the phone app, and must name a number the band does not give.
+  **Here:** `engines/signals/level.ts` (`sumAt`, `decayAt`: any signal at any hour), `caffeineLeft` in `compounds.ts` (a second copy, it goes), kit `DayHours` (the
+  lanes), `packages/app/src/day/water.ts` (need and intake), `afterTraining` in `engines/hydration` (no caller yet).
+  **Decided:** drinks and food's water are one sum, 1.5 l always left to drink (Q-687 (a), #734). Counted: a line; modelled: a band; not known: not drawn
+  (`signals.md` §6). The weighing: yes (25 Dec).
+  **Not in it:** a curve of dehydration or of thirst: the error is as big as the signal (§2). A factor of water absorbed per food: none measured was found, it counts
+  whole. Never «disidratato», nor two weigh-ins for one session.
+  **Judged by:** a day with a session and two coffees: the lane equals the water box at three hours, on server and device; a weighed session moves no trend.
+  **Waits on:** version one's end (Q-681 (a)); for (3), the gym's save page (W-247)
+
+- **W-159** **A dish weighed on the plate**
+  **Outcome:** the user types what a cooked dish weighs in all, then the grams on the plate, and the app knows the share eaten and the water left in it.
+  **Why:** «la possibilità di scrivere i grammi dei pasti» and «il contenuto di acqua rimanente per poi fare quelle cose di idratazione» (8 Dec); the rest: words §
+  W-159 and `archive/2026-12-11-stati-2/proposal.md` «M8».
+  **Left:**
+  (1) [not begun] the model, as a question with a picture on one real dish: the cooked weight is a value of the ricetta, optional; grams on the plate ÷ that weight =
+  the «× n».
+  (2) [not begun] both typed: the weight on the ricetta's box, the grams where the «× n» is.
+  (3) [not begun] water left = the lines' raw water less the weight lost, in the day's water; with no weight typed, the cotture's yields as today.
+  (4) [half] the last code comments that say parents and children.
+  **Here:** `grams` on a rough food (a weight that moves no total: the precedent), `food/turn.ts` (portions to grams and back), `food/states.ts` `yieldG` (CREA's
+  yields; «In umido» has none, so this is its only measure), `core/food/water.ts` (`foodWater`).
+  **Decided:** a portion is the «× n», never a named thing; other amounts are a ricetta (Q-629 (a)). Ricette need no table of their own (`2026-12-17-recipes`).
+  **Not in it:** the light edge of an open entry: live (#727, 25 Dec). Joining the user's own pasti as ricette: theirs to do, with the join key. Refused: «È una
+  ricetta di…», «aggiungi genitore», «aggiungi figlio».
+  **Judged by:** a dish of known lines, half of it on the plate: half its kcal, and the day's water moves by the water left, by hand and in the app. No past day
+  moves. To confirm on the same page (Claude's guesses): in the add the other ricette show only in the search; the day's title is the ricetta's name.
+  **Waits on:** version one's end (Q-681 (a))
+
+- **W-276** **The learnt energy use, right in a diet**
+  **Outcome:** a day eaten low on purpose is read as low. In a diet the use the app learns no longer comes out too high, and it says when it is not sure yet.
+  **Why:** research R-37 (24 Dec), not the user's words: days not closed under 60 % of the cost are raised to their neighbours, +46 to +191 kcal at 8 weeks in a diet
+  (simulated).
+  **Left:**
+  (1) [not begun] a thin day left open is asked about: its own bar comes back once, to tick (all logged) or to pull (more was eaten). No sentence. A picture for the
+  user first.
+  (2) [not begun] replay the user's past, week by week, for each of: under 55 % of their own median in place of 60 % of the formula, on days nobody answered; 84 days
+  in place of 56. Keep a change only if it helps there.
+  (3) [not begun] «still settling» in the first 4 weeks of a new diet, and no learnt number before 3 weeks of closed days.
+  (4) [not begun] the 1.15 for guessed food cites a retracted paper: cite Block 2013; the number stays.
+  **Here:** `engines/body/filter.ts` (`COMPLETE_SHARE`, `kindOf`, `K_PRIOR`), `energy/week.ts` (`WINDOW_DAYS`), kit `DayTotal` and `SayDay` (the bar of W-266),
+  `features/progress/energy.ts` (the learnt use on screen).
+  **Decided:** a day closed whole is taken as it is (BD-04); a range is read from its middle (BD-46). The spec's window is 56 days (`domains/body.md`); ADR-0041's 84
+  is the older line.
+  **Not in it:** the scale's noise and how fast it forgets: the sources agree. The note on «Abbuffata»: the word levels are gone.
+  **Judged by:** the replay's table, before and after, against the weight that came next; a made-up diet of 8 weeks, days left open: at most 70 kcal off (the study’s
+  own reach).
+  **Waits on:** version one's end (Q-681 (a)); W-266
+
+- **W-25** **A thing judged by its moment**
+  **Outcome:** a cibo eaten before a session is judged as fuel, as a pasto is today, and Come valutiamo says so in one line.
+  **Why:** «alcune cose hanno potenziale che puo essere solo raggiunto nella timeline a determinate condizioni» and «generalizzato cosa significherebbe questo?» (29
+  Nov); the rest: words § W-25.
+  **Left:**
+  (1) [half] a cibo in the Elenco: its voto before a session beside its voto alone, as a pasto's. Count first how many cibi have 3 such uses; under 3 cibi, stop and
+  say so.
+  (2) [not begun] the moment on Come valutiamo, from the words that exist.
+  (3) [not begun] an esercizio (first or last in a scheda) and a percorso; study since 2026-11-29, nobody, put off 2026-12-26: neither has a voto, so it must first say what one would judge.
+  **Here:** `food/moment.ts` (`momentOf`, `inMoment`, `MOMENT_USES` 3), `readPreSessionUses` (uses before a session, pasti only), `elenco/meal-box.ts` (the two voti
+  compared), `MOMENT_WORDS` in `i18n/judgements.ts`.
+  **Decided:** 0 to 90 minutes before a session; the moment never lowers a voto (Q-181 (a), Q-484 (a)). One chip, never a second.
+  **Not in it:** a smooth eating curve: dropped 22 Dec, the user's «your call». Sonno and creatina on the timeline: W-269 (2).
+  **Judged by:** the cibi that change, listed from the export; one of them on its real day, the same voto in both places.
+  **Waits on:** version one's end (Q-681 (a))
+
+- **W-237** **lifeos is an app of its own, on the phone and on the computer, that needs no network**
+  **Outcome:** one install on each. It opens and changes day at once, and takes every log and session with no network.
+  **Why:** «il prima possibile, deve essere una vera e propria app in locale che posso installare sia sul PC che sul telefono, ovunque» (22 Dec); «ci mette 30 anni ad
+  avviarsi» (24 Dec); the rest: words § W-237.
+  **Left:** (1) [half] ×5 the week with Oggi on the device, in Chrome on the user's phone. Their times come from the next export (`floors/seen.mjs`); with it the
+  water's count, phone against server (`2026-12-18-acqua-local`, task 9).
+  (2) [half] «Ripeti» on that Oggi: branch `park-device-repeat` (2ba12de8). First, `twins()` in `sync/rebase.ts` joins two repeats of one name.
+  (3) [not begun] what the server refused and the phone set aside can be seen and taken back: today a toast counts it, no screen shows it.
+  (4) [not begun] the device emptied for a new owner. (5) [not begun] more than two days kept for the start.
+  (6) [half] ×6 the phone's own app: made 23 Dec (#664), a window on the site, not seen on the phone. Left: the switch turned on inside it (no address bar), the store
+  kept there, a pausa's end with the screen off. Then the computer's (it changes Q-585 (a)).
+  (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
+  **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
+  (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md` · the offline browser tests (not in CI).
+  **Decided:** Capacitor on the phone, Chrome's installed app on the computer; the gym and the Elenco before Andamento (Q-643 (a)); a late refused change is set aside
+  (Q-683 (a)); on by a link (Q-585 (a)).
+  **Not in it:** the band (W-233). During the week: no dump put back, no data script outside the app's own door, no migration without a look at the device's copy.
+  **Judged by:** flight mode on, a whole day logged, network back, both databases equal; the start under a server's awake (216 against 256 ms here) seen on the phone.
+  **Waits on:** the user's week with the link; for (3) to (7), version one's end
+  **Not asked:** the page with the two links (`LIFEOS/review/2026-12-25/oggi-trial/index.html`) is with them since 25 Dec, until 9 Jan 2027.
+
+- **W-233** **All the band knows, in the app, each number as sure as it is** (with W-264)
+  **Outcome:** steps, sleep and heart come in by themselves, today's too. Touched, each grows: steps by the hour, the night's parts, the pulse over 28 days.
+  **Why:** «Inserire automaticamente i dati di sonno e tutti gli altri, i passi e tutte le altre attività» (23 Dec); «Se tocchi le chip si espandono nei grafici […]?»
+  (23 Dec); the rest: words § W-233, § W-264.
+  **Left:** (1) [half] ×4 seven mornings with last night there by itself; `week.py` on 29 Dec. Today's data, ×2, seen on a simulated phone only.
+  (2) [half] branch `w233-left`: a send in 2 statements for 7 to 9 (two files conflict); a mark on a night that differs, for the user's look. Small: the server names
+  every refused fact at once; the file picker starts in Syncthing › Band.
+  (3) [not begun] ×3 one table of what the band gives: N of M taken, N shown, how sure. From the study's table and R-36.
+  (4) [half] ×4 the drawing, one picture for the three: Passi by the hour above 7 · 30 · 90 days, Sonno in its parts, «Parametri vitali» after it. Data built, drawn
+  nowhere. The night drawn with its phases, said to be a guess, and without: the user picks. One switch a number, not one `VITALS_SHOWN`.
+  (5) [not begun] the hours say «a letto»: `band/read.ts` counts them from into bed to awake.
+  (6) [not begun] a workout measured by the band fills W-33's entry.
+  (7) [not begun] the wrist: lifeos's name and icon on a notification, a pausa's end; a watch face later.
+  **Here:** `core/band/` (`opened.ts` hours and phases, `shown.ts`, `which.ts`) · `features/day/band-row.ts`, `features/band/BandBox.tsx` · `deviceHead`
+  (`box/plan.ts`) · `/oggi/<day>?apri=steps|sleep|vitals` · `archive/2026-12-22-studies/band.md` · `LIFEOS/review/2026-12-23/band-rows/NOTES.md`.
+  **Decided:** by Gadgetbridge's file (Q-624 (a)); a typed night far from the band's wins (Q-657 (a)); «Parametri vitali» shut shows the resting pulse alone (Q-660
+  (a)); the past is in (Q-684 (a)); notifications first (Q-625 (a)).
+  **Not in it:** the band's calories; its minutes awake in the sleep score; an order of phases. Refused: look 8, with Q-662's pictures.
+  **Judged by:** 7 mornings of 7; parts that add up to the number shown; the picture on a real day at 360.
+  **Waits on:** the seven mornings; W-273 for (4); W-237 (6) for (7); version one's end for the rest
+  **Not asked:** the app's file is with the user since 23 Dec, until 9 Jan 2027.
+
+- **W-183** **The least the app can ask of the database and the network, and a change that stays small** (with W-250, W-257)
+  **Outcome:** no more alerts from Neon, each page and act as light as can be shown, and a script that says when a change starts to touch too many files.
+  **Why:** «Usa il consiglio dei prompt delusionali per diminuire al minimo possibile dimostrabile il consumo di queste cose» (13 Dec); «su tutti i caricamenti
+  possibili, su tutte le aggiunte, su tutte le modifiche, su tutto?» (12 Dec); the rest: words § W-183.
+  **Left:** (1) [half] ×3 the month's traffic read once on Neon's site, by the user: one number.
+  (2) [half] ×2 the ledger measured again: 158 of 160 rows open, and 149 older than their code (`floors.py`, 26 Dec). At each step of W-237, its rows with `run.mjs`.
+  (3) [half] files in order, held by a script: `change-cost.py` moves into `scripts/`, its numbers of 26 Dec a ceiling that only falls (3 files at the median, 11 at
+  the 90th percentile, three zones in 26 %, `kit.css` in 19 %).
+  (4) [half] the add's water row equal for any order of rows: 430 of 430 to be run on x1yoga; and a glass a device writes is left out by the row, not by the tap
+  (`log.ts`).
+  **Here:** `scripts/floors.json`, `floors.py`, `scripts/floors/run.mjs`, `seen.mjs` (the phone's own times) · `core/held.ts` (a big piece goes as its difference) ·
+  `LIFEOS/review/2026-12-26/w249/change-cost.py`, `w250/tree.mjs` (bytes by part).
+  **Decided:** the gaps of Q-499 (a) and Q-500 (a) stay; the add's scores stay at 20 KB, since smaller they weigh on the first load (26 Dec).
+  **Not in it:** what a Claude session costs: fleet's P-080. A cut of one act alone where W-237 will answer it on the device. «A fifth less»: refused.
+  **Judged by:** `floors.md`: a row says a floor only at gap «none»; stale rows 149 → 0; the month under Neon's free share.
+  **Waits on:** version one's end; for (2), W-237 step by step
+  **Not asked:** one number from a site, asked with the next thing the user must do on the computer, until 9 Jan 2027.
+
+- **W-275** **Said to the phone, written in lifeos**
+  **Outcome:** «Hey Google, …» with what was eaten, done or confirmed, the app shut; it is in the day, marked «a voce», with «Annulla». What is not clear waits and
+  asks.
+  **Why:** «io voglio fare tutto senza aprire l'iPos […] dico ehi Google […] ho mangiato questo […] e lui agisce»; «non voglio spendere nulla di chiave o cose e non
+  voglio utilizzare le cose del mio piano di Claude» (25 Dec); «quali sono i lati negativi […] E cerchiamo di risolverli» (25 Dec).
+  **Left:** (1) [not begun] the user's test: two lines said to the phone, seen in Google Tasks. (2) study since 2026-12-25, nobody, put off 2026-12-26: it leans on (1). The road, each fault with its answer, and what the user asks for by count: log, estimate, confirm a planned thing, add to the Elenco, change.
+  (3) [not begun] a line read by rules, no AI («pizza 900»): text in; a verb and its input, or «not clear», out. Tested on made-up lines before any road.
+  (4) [not begun] the door: one route whose key can only hand in lines, and the place where they wait (a migration: the user's «migrate»).
+  (5) [not begun] the script in the user's Google account; then the mark and the waiting lines on the day.
+  **Here:** `core/verbs/` (`door.ts`: each write is a verb with its schema, a given id and an undo) · `core/food/choices.ts` (finding a food by its words) ·
+  `app/api/sync`, a route to copy the shape of.
+  **Decided:** ×4 the way is a go-between, Gemini → Google Tasks → a script → lifeos. The task's id is the key; its words stay beside the entry; nothing is deleted by
+  voice; a line typed in Tasks works the same; a line unread for an hour is said; no key in the repository. No AI in the app (PRD-27).
+  **Not in it:** ADR-0018's assistant inside the app with a paid key: to be marked replaced. Refused by the user's words: a paid key, their Claude plan, a line in the
+  app.
+  **Judged by:** ten lines said with the app shut: each once in the day, or waiting with its reason; none doubled when the script runs twice.
+  **Waits on:** the user's test (1); version one's end
+  **Not asked:** the test is put to them when version one ends, until 20 Jan 2027.
+
+- **W-243** **The house in order: folders, branches, one skill** (with W-254)
+  **Outcome:** nothing done stands among what is open: finished change folders archived, merged branches gone, dead code out. The user sees no change.
+  **Why:** Claude's reframe of 22 Dec, not the user's words; for the skill, fleet P-125 (6).
+  **Left:** (1) [half] `2026-12-13-send-changed` archived: its task 5 is W-183's, its task 7 (times on the phone) is `seen.mjs`.
+  (2) [half] `2026-12-19-read-door`: task 4 (the week's water through the door, decided, Q-603 (a)) and 7 (the whole export replayed once) done, then archived.
+  (3) [half] branches: about 400 local ones are merged into main (26 Dec), with 35 worktrees; deleted by a list, on the user's word. The 58 not merged: each keeps its
+  item, or goes to `archive/`. `form-saves`, `park-device-repeat`, `w233-left`, `gym-why`, `w216-*` hold work an item names.
+  (4) [not begun] dead code: `readUsualMeals`, `usualAt` (`core/food/usual.ts`) and `listRows` (`features/library/library.ts`) are called by tests alone.
+  (5) [not begun] `autopilot` step 3 cut to what fleet's `features/lead.md` does not say, after its reread of 17 Jan 2027, which needs it whole.
+  **Here:** `git branch --merged origin/main` · `git worktree list` · `LIFEOS/review/2026-12-23/branches-24-dec.md` (57 looked at one by one) ·
+  `.claude/skills/autopilot/SKILL.md`.
+  **Decided:** looked at on 24 Dec: 2 kept (`w216-holds`, `wip/archlinux-2026-12-21-review-speed`), 3 parked (`q33-one-box`, `stato-raffreddato`, `w40-round2`), 1
+  refused (`w214-down`); all six hold work found nowhere else, so none is deleted.
+  **Not in it:** what the archived folders left unbuilt (words § W-243, last lines): W-42's, W-25's, W-207's, W-80's, W-34's.
+  **Judged by:** `check.py` green; only folders with an open task left; the merged list empty, its names and shas logged first; the replay sample equal after (4).
+  **Waits on:** the user's word for (3); 17 Jan 2027 for (5); version one's end for the rest
+  **Not asked:** one line, «delete the merged branches», asked with the next list of questions, until 9 Jan 2027.
+
+- **W-221** **The gym's data looked at again, on two dates** (with W-213)
+  **Outcome:** nothing new on a screen. The two gym changes of 22 Dec are shown to have worked on the user's real data, and the tool of the first goes.
+  **Why:** «essendo entrambi i tricipiti, quando inverto l'ordine […] si compromettono molto l'un l'altro» (18 Dec); «esercizi ridondanti, o senza storico» (16 Dec);
+  words § W-221, § W-213.
+  **Left:** (1) [half] on the next export: 12 twin exercises archived with `mergedInto`, 9 places in the schede moved, no entry changed, the old names found by the
+  search.
+  (2) [not begun] then the tool goes: `scripts/merge-exercises.ts`, `merge-exercises-pairs.ts`, `merge-exercises.test.mjs`, `.github/workflows/merge-exercises.yml`,
+  and what names it in `scripts/reads.mjs`, `store-dump.test.mjs`, `criteria.json`. With it goes the one-line undo of a merge.
+  (3) [half] from 2 Feb 2027: the replay of 22 Dec run again on six weeks of new sessions.
+  **Here:** `comparable`, `placesOf` (`packages/core/src/training/place.ts`) · the study and how to replay: `archive/2026-12-22-studies/order.md`, `gym.md`; its data
+  on x1yoga, `~/Projects/LIFEOS/review/2026-12-22/w221/`.
+  **Decided:** a load is proposed from the last session with the exercise at the same place (Q-638 (a)); 12 twins merged, on production since 22 Dec (Q-633 (a)).
+  **Not in it:** a fixed or learnt loss for the order (TR-60).
+  **Judged by:** 12 of 12, 9 of 9, 0 entries changed; after a swap the proposal's miss is smaller than in the study, else Q-638 is opened again with the count.
+  **Waits on:** the user's next export, made after 22 Dec; part 3 on 2 Feb 2027.
+  **Not asked:** the export is made by the user in their own time, nothing is lost by waiting, until 20 Jan 2027.
+
+- **W-278** **Two things the user settled about their data**
+  **Outcome:** two past rows of the gym hold what the user really lifted, and the goal in force is the one they chose for their return.
+  **Why:** the user's «your call» of 24 Dec settles both; the values stay in the inbox (`~/Syncthing/Inbox/lifeos.md`, Done, W-278): this repository is public.
+  **Left:** (1) [not begun] the two rows: a script on a copy of the newest export, dry; then the dump and the user's own line.
+  (2) [not begun] the goal: on the day they name, by the same road; by hand, if W-271's part 1 is live by then.
+  **Here:** `changeSet` (`packages/core/src/training/sets.ts`) · `goals.metric.goalKind`, read by `weekGoal` (`packages/core/src/energy/ensure.ts`). The pattern:
+  `~/Projects/LIFEOS/review/2026-12-16-maintain/maintain.mts` (Q-556 (a)), dry run first, through the write door.
+  **Decided:** both values, 24 Dec; the user runs each write.
+  **Not in it:** any value written here, in a commit or in a log.
+  **Judged by:** a second dry run says «already so»; the next export holds both; no other row differs.
+  **Waits on:** the user: the line for part 1, the day of their return for part 2.
+  **Not asked:** they said they will tell the day themselves, 24 Dec, until 20 Jan 2027.
 
 ## Decided by Claude
 
-- **26 Dec, two small jobs (#753), each undone by reverting its commit:** (1) W-274: four parts, not the three written: with three the photos stay near the longest job; the machines are free on a public repo. (2) W-249: `readMuscleDays` is not moved to the door, 2,6 times slower and 18 times the bytes.
-- **26 Dec, a changed big piece goes as its difference (W-250), undone by reverting its commit:** (1) one mechanism under every held list (`core/held.ts`, `kit/held.ts`; ADR-0066's update), not a split of the meal's row alone: 106 actions answer 26 % less. (2) The server keeps the pieces it sent, 8 million characters at most a process. (3) The add's scores are left at 20 KB: smaller, they would make the first load heavier.
-- **26 Dec, the lead heir of cb6386de:** W-240: this repo is public, so of Bognár 2002, which prints no licence, only the median, the lowest and the highest per stato
-  and gruppo are kept, never its tables; USDA's rows are public domain; of Lee and Bureau the few numbers used. Undo: `git revert`, the first script is in `LIFEOS/review/2026-12-11/`.
-  W-261: until Barlow arrives the phone's own font is drawn at Barlow's width and height, in place of asking for more fonts first: that would weigh on every page.
-- **25 Dec, night, the lead of one food (cb6386de), each undone by `git revert` of its merge:** (1) #746 (W-237, DT-66): a typed line and a ricetta kept on two
-  devices at once are joined as a dish is. When the two typed lines say other numbers the Elenco keeps the ones already there; each day keeps its own. A pasto composed by
-  hand that no entry names still goes aside. It was also a test red about once in 100 runs. (2) W-260: two lines of one food with other preps are never summed.
-  (3) S6 of `2026-12-25-one-food` (#747): a text column on the day's numbers, empty until something writes it; the food's origin is a value the Elenco has already, no
-  migration. (4) The push guard's tests are run by hand first, 3 workers in a box of 10 GB (the computer ran out of memory at 23:00, from this lead's own tests).
-- **25 Dec, the water mend (W-72, FD-70 to FD-72), undone by `git revert` of its merge:** (1) the floor is the DGE's 1,5 l of drinks a day, not EFSA's 70 % of its total: a figure said of drinks, and nearer to what is eaten. (2) The food past it is shown («1 di 1,3 L»), not counted. (3) A day with no meal logged takes the least food gives, 20 % by the hour, «circa»: a meal not logged is no meal skipped. (4) A session that says «moderate» keeps 1,0 l/h; only one that says nothing is weights, 0,7. (5) Heat is not in it: before the warm months. (6) The user, 25 Dec: no written lines; under the litres two numbers, drunk and from the food («≥» with a value missing, «≈» guessed); training, the missing foods and the 1,5 l are at the «?», which now opens the day it was tapped on. (7) The three pages of Andamento build a day's context by one function (`features/progress/ctx.ts`): 18 repeated lines less.
-- **25 Dec, after #726 (W-56), each undone by `git revert` of its commit:** (1) A rough line says its kcal, not «stima»: the user refused the word on 24 Dec (over Q-281 (a)). (2) A rough meal of a saved rough one's name and numbers is that one; with other numbers it is refused and stays on the day, as the user's «yc» on names says. (3) The row's «+» stays as wide as its row when it is alone: a tile fills its row (VIS-111, §163), and a row with one thing is not a value unknown. (4) The keys at the foot of a box narrow to 36 px at least, so that the trash is never cut at rest. (5) A name over 14 letters in the join's list is cut in the middle only when another begins the same.
-- **25 Dec, one food and this file (W-56), each undone as said:** (1) **the user's «yc»:** a food of the day named as a kept pasto stays on that day until the user says otherwise; it is offered as another ricetta of the pasto, never put there by itself. Built: #731, and S1 of `2026-12-25-one-food`; #728 wrote a rough pasto's numbers over a kept one of the same name (live 25 Dec from 09:54Z), #731 took that out; the read-only check of what it overwrote is in the user's review folder, `2026-12-25/rough-overwrite/find.sql`, and the server's list of changes holds each old row. (2) An open item here is one line an ask, the words in `archive/2026-12-25-backlog-words.md`; undo: `git revert`. (3) Satiety, hydration, thirst, a goal on any measure have their own items (W-268 to W-271); W-34 and W-214 were over the size cap and are split (W-272, W-273). (4) `check.py` fails when a thing that needs a study has nobody on it for 14 days; in CI it only warns, so a date never blocks another's merge. The 25 lines with nobody are put off, version one first; the check speaks again on 9 Jan. Undo: `check_studies` out of `CHECKS`.
-- **25 Dec, morning, the lead of the device’s trial (W-237, ADR-0070), each undone by `git revert` of its commit or as said:** (1) The day is drawn ahead by the device after each write, not made at the start: the worker’s first word comes too late (about 320 ms). (2) What may differ by the minute keeps its place unseen till the live day says it; the weather’s room is filled after. (3) A tap on the drawing is done on the live day, on the piece of the same name and order, else dropped: never on another. (4) The off link sets a mark; each signed-in page in Chrome sends what waits till none does. (5) The switch is Chrome’s alone: a window of the app installed from Chrome shares its storage and is left as it was. (6) After a restore of the server its rows win (Q-590 (a)), and what the device had not sent is set aside and said, no longer dropped; undo: `takeLoad` without `putAside`. (7) A page says «conservata» when the device’s store does not open and «persa» when Chrome’s data was cleared, never «tutto è inviato». (8) The switch turned on waits for the server’s word on who is signed in. (9) One more file of 0,75 MB (245 KB packed) is kept with each build, only where the switch is on.
-
-- **25 Dec, R1 and S2 (`recipe-ways`), each undone by `git revert` of its commit:** (1) the tile «Stima 60 %» is out for every entry, not only a rough meal: the user refused the word, and the voto still counts it. (2) «Nell'Elenco» on a voce of an archived pasto updates it, never a second one. (3) A number with no value shows «+» and its unit in the ring, not «—»: the «+» says it can be typed. (4) The gallery holds both states side by side, so that the test compares them. (5) The weight limits of Oggi, the Elenco, `/locale`, the gym and the object pages rise by 1 to 3 KB, for what those pages gained (`scripts/client-weight.mjs`).
-- **25 Dec, a day said roughly (W-266, BD-46, #690), each undone as said:** 21 choices in `2026-12-24-rough-day/proposal.md` «Decided by Claude». The ones to know: the score with a range is never better than the same day closed whole; the card, the band and Andamento read the range with «≈», the balance from its middle; the old range stays until a new one is said; «Consumo appreso» takes it in from the next Monday. The most a page may weigh, for it, on CI's scale: `/locale` 389 to 391, Oggi and the Elenco 384 to 385, `/kit` 352 to 353 with the thing's page. Undo of all: `git revert` of the merge, the rows stay unread.
-- **25 Dec, «Ripeti» (PL-44, VIS-86, #696), the lead's.** (1) Its keys have a class of their own, `k-repeat-key`: the box's chip rules overrode the approved look. (2) Only its own row of days lets a scroll begun on it move the page; the shared rule stays (see Later). (3) The token `--rule-heavy` is back, with a test for a variable with no definition. (4) A thing a blocco already plans is not planned twice: changing or stopping it from the entry acts on that blocco. (5) Today's weekday taken off and saved takes today's planned row; it returns by «Annulla». (6) A key pressed with a wrong hour typed says why and does nothing. (7) The approved picture wins over the near-line rule: three lines more in `conformity-baseline.json` (320, 360, 390 `/kit`), against «only shrinks». (8) The same thing at the same hour, or part, is one repeat from any day; one moved onto another becomes it, on the days of both, and the toast says them (undo: b4fa3b59); 08:10 and 08:25 stay two. (9) The most a page may weigh, on CI's scale (`client-weight.mjs`): `/locale` 386 to 389, Oggi and the Elenco 383 to 384, the gym session 335 to 336, the composer 320 to 321, the rest 246 to 247, for «Ripeti» and the one clock; its block loaded only when opened was tried and saved 0.2 KB, the kit being one file. Undo: revert 4d3defaf, 0568cb5a, 3aab72d3, 8c42b740 or 1d78cdb1, each its own.
-- **25 Dec, night, the lead of the app, each undone as said:** (1) #679 goes live with the wider value tile, by fleet's master; undo: `min-width: 64px` out of `packages/kit/styles/kit.css` (81e8a320), and the layout check is red again on 19 lines. (2) «Esci» calls Better Auth's address itself: 12 KB less on Impostazioni, which was over its cap; undo: `authClient.signOut()` in `SignOut.tsx`. (3) The six gallery photos are CI's own, each looked at; undo: `git revert`. (4) #689 merged after a second reader, two lines mended; undo: `git revert -m 1 c1f1b760`. (5) The band's past (#723): a day the user typed is never touched, a row carries its mark, the write asks for the count just made; nothing written; undo: `git revert -m 1 3ba0082b`. **Oggi on the device, still off (W-237), undo: `git revert` of each commit:** (6) the sign is the «Dati» icon, shown only once a send failed or was silent 5 s. (7) The rows the day reads are kept, not the day drawn, which holds the minute. (8) `/locale` has a weight cap of its own, 386 KB (was 383 with Oggi), for what it gained; undo: its line in `MOST`. (9) The user is not asked for the trial yet: the start is still slower than an awake server.
-
-- **24 Dec, the sixth lead, point 4 (`adding-24`), each undone by `git revert` of its commit:** (1) An assunzione's «+» takes name and dose in one line and refuses a name with no weight: a dose is never guessed. (2) Its caffeina and creatina are typed for one dose and kept per 100. (3) A percorso is made on foot, all else empty. (4) A percorso's map is refused by every door when it is not a Google Maps link; before, only the old form asked. (5) The schede's «+» stays: the user named three. **25 Dec, on the user's yes (pictures 1 to 3):** (6) an assunzione's box has the key that puts its dose on the day, as in picture 1; undo: its lines in `Library.tsx`. (7) «Link alla mappa» lies over a percorso's faint drawing as «A piedi» did: one case more in `conformity-baseline.json` at 320 and 360, not mended, because its cause (see-through tiles, VIS-111) is parked and the picture was approved; undo: the two lines out.
-
-- **24 Dec, night, the lead of the speed, each undone as said:** (1) #692 merged on its measure, 8 of 8 comparisons faster; undo: `git revert`. (2) `/locale` is weighed as Oggi, which it is (380 KB of 383); only a browser with the level on asks it; undo: its name out of `MOST`, `scripts/client-weight.mjs`. (3) #691 merged switched off, the mends that matter only when on after it; undo: `git revert`. (4) #679 is not merged: its last 19 layout lines need a tile the eye sees wider, asked. (5) The band’s past: what the user typed stays, a sleep of theirs that meets one of the band’s too; a count only (W-233).
-- **24 Dec, night, the lead of the dumps (DT-34; ADR-0004's update has the reasons), each undone as said:** the user's yes: every dump of production moves to private storage. (1) One private repository, a branch a dump, a deploy key for that repository only, in the environment `prod`; undo: `git revert`. (2) Daily dumps 60 days and never fewer than 30, the others for good; undo: the numbers in `scripts/store-dump.sh`. (3) `AGE_RECIPIENT` is `DUMPS_AGE_RECIPIENT`, so an older branch's `migrate.yml` stops at its backup until main is merged into it (#690 too); undo: the variable under its old name. (4) `merge-exercises.yml` takes a dump too, so it moved with the other two. (5) The 91 old dumps, on the user's yes: copied to the branch `archive/actions-artifacts` there, 91 of 91 equal by sha256, then deleted here; back: from that branch.
-
-- **24 Dec, late night, the lead of the data faults, the last ones (#713 to #719), each undone as said:** (1) a tap on a page drawn as today is of the day it is now, a page opened by its date keeps its date; undo: `tapDay` in `core/things/log.ts` answers the page's day. (2) An add whose answer was lost keeps its id five minutes, so the same tap again is the same add; undo: `oneAdd` makes a new id each time. (3) Steps are added to the larger of the stored count and the one shown; undo: `countOn`. (4) A number typed on an estimate is its total, divided by its porzioni in core; undo: revert #716. (5) A dot is thousands only where three decimals cannot be meant (whole numbers, a line's g and ml), never in a load, a distance or a price; undo: `typedNumber` in the kit. (6) By fleet's master: a refused «Annulla» says «Non si può più annullare: è cambiato dopo.»; undo: `undone` in the kit's `words.ts`. (7) A new set where another screen saved one goes after the last, never over it; undo: `placeFor` in `core/training/sets.ts` answers the place asked. (8) A set begun over 20 minutes before a reload does not go on, as before; undo: `RESUME_SET_MS`. (9) A row the plan of the band binned says so in its own value; one binned before has no mark and stays as the user's; undo: `joined` in `core/band/said.ts`. (10) A restored day of the band is made whole at the next run; undo: `behind` in `plan.ts`. (11) «Scarica tutto» reads its tables one after another in one snapshot, slower by a time not measured; undo: revert #719. (12) backup-1 is a line of the runbook, not code. Twins found, not mended: a drink's ml typed «1.000», the kcal and micros typed in the nutrients box, the old page forms' numbers; the CSV reads with no snapshot; a band row corrected while half made, its correction then undone (read, not run); a reload in the gym loses the numbers typed and a pair's first side.
-- **24 Dec, night, the lead of the data faults, the other causes (#700 to #708, #710):** (1) a session finished again with no new set keeps its first end, and the first set stamps the start of one planned ahead, the planned hour kept beside it; undo: `endItHad` answers null, `trulyStarts` goes (`core/training/`). (2) «Tieni le 20:00» keeps the tick's own hour in a value `tickedStart`; undo: `swapPlannedStart` swaps the two again. (3) «Unisci» of a meal into one that holds it leaves its foods there, times its amount; undo: `mergeItems` passes no `foodsStay`. (4) An amount typed for a food now on another brand's line is refused, never a second line; undo: `change` in `setRecipeFood`. (5) An old entry sheet saves only what was typed on it; undo: `typedOver` answers the form. (6) Two taps on one routine within 15 s are one session; undo: `tappedAt` goes from `startGym`. (7) A barcode goes on a pack there with none, never over another; undo: the `there` part of `createFormatVerb`. (8) A lost «Annulla» is offered again, a refused one is said («Non riuscito»); undo: `keepUndo` in the kit. (9) What waits to be saved is saved when its piece shuts or the page is left, only Esc drops it; undo: `useWaits`. (10) «Push nel tempo» counts its routine's sessions only; a session of no routine stands alone; undo: read by the day in `sessionCube`.
-
-- **24 Dec, evening, the lead of the data faults (`audit-2026-12/data-loss-2026-12-24.md`), first cause; (1) and (2) by fleet's master for the user, each undone as said:** (1) a tap on «Peso» or «Sonno» copies only the kg and the clock times, not the answers, the other measures nor the quality; undo: `repeated` in `core/things/log.ts` answers every field. (2) A night whose bed alone was corrected still gets its waking from the band; undo: `theirBed` in `core/band/plan.ts` answers null. (3) The same rule for every kind (a check-in, the body's measures, the user's own trackers), so their tap leaves the answers empty, and the add's row of a body's measure says no number; undo: as (1). (4) A nap the band wrote (under 3 hours) is never «the last night»; undo: the `NAP_UNDER_MS` line in `lastOf`.
-
-- **24 Dec, the seventh lead (W-201), each undone as said:** (1) a US row leaves for an Italian or French one only where the food is another one or fortified, not for every small gap; undo: the value's `before` in `foods-fill-2026-12-24-w201.json`. (2) A value no table holds is taken out, never 0; undo: the same. (3) A cooked marca holds no selenium or vitamin D of its own: the table of factors has none, so the raw food's is read; undo: the same. (4) The unsaturated fats fill what the label's saturates leave; undo: the same. (5) The names «Nonna Mia gnocchi», «Nonna Mia gnocchetti», «Sale fino», «Sale grosso»: the first two the user's words, the salts by the same rule; undo: rename the marca. (6) A label no table holds counts as a source when it names the pack and the photo's day; undo: `namesARow` in `scripts/fill-sources.ts`.
-
-- **24 Dec, the lead of the one-app study (documents only), undone by `git revert`:** (1) ten tries counted, not every wish: a try is a plan for the whole app that began. (2) The quick planning's block stays in the one app: one word and no new table; undo: slice 4 of the change. (3) Proposed in Q-680 and approved the same day: Oggi from the device inside version one, writing with no network after slice 4. (4) The items outside the seven are not moved one by one: a line above them makes them the next list; undo: the line out. (4) Three pairs of real screens shown, not a picture for every piece: only where the same fact has two drawings that can be photographed.
-
-- **23 Dec, night, the sixteenth lead (#674, #676, W-265), each undone as said:** (1) a sleep of the band that never ended is not written; undo: `unslept` out of `band/read.ts`. (2) Up to 14 band rows a day and 2 more for each other sleep (fleet’s master); undo: one sleep a day. (3) The seam and the switch for two looks are not live: with one drawing they add up to 6 KB of JS a page for nothing; whole on the local branch `look8`; undo: merge its commits. (4) Look 8’s drawings are kept, not pushed: the push guard refuses them (357 duplicated lines against 228); six local branches and `LIFEOS/review/2026-12-23/face/look8-parked-23-dec.bundle` on x1yoga. (5) The hooks moved out of the drawings for look 8 are not brought to main: never compared pixel by pixel. (6) The gym’s «Finire?» stays as it was, as the piece `ScreenAsk`; undo: `Sheet` in `FinishSheet.tsx`. (7) A heavy run takes half the cores (on `look8`, not yet in main).
-
-- **23 Dec, evening, the lead of W-263 (#670), each undone as said:** (1) all seven rows of Impostazioni rebuilt, not three: one head for the page; undo: `git revert 2c6bbe82`. (2) A row in bands with tiles under its head draws no corner drawing (`Box` `drawing`), other boxes as before; undo: the prop out. (3) Smartband’s tiles hold two lines: «fino alle 15:03» and «23:12–07:41» left, the day is a tile only when it is not the reading’s own, the hour says «letto»; undo: `BandBox.tsx` `tilesOf`. (4) A server with `KIT_GALLERY` (CI’s alone) shows the Smartband row, so the check sees it; both switches stay off; undo: the condition in `_server/band.ts`. (5) The older cases are frozen, not mended. (6) A page that is not there fails the check: an update on a build with no gallery had emptied 482 cases and passed.
-- **22 Dec, night, the desktop's lead (W-238, L5, L7), each undone as said:** (1) `readIntakeDays` moved, `readExerciseLog` held though its middle value is under 1 ms, because its 95 % bound passes it; undo: `git revert d8e80df2`. (2) L7 made smaller: W-148 is in W-214, W-221 waits for 2 Feb, so only the «?» and the word keys were counted (`archive/2026-12-22-studies/keys.md`), nothing removed. (3) L5 (the floors): the app started new for each item, because in one long run the ms climbed; the run told once in the ledger’s `runs`; seven bounds added; `/kit` measured as production has it. Undo: `git revert` of its commit. (4) Its finds are W-250 and W-246, not built: the night’s jobs were measures.
-
-- **22 Dec, evening, the reframe (`REFRAME.md`), each undone by `git revert` of its commit:** (1) 54 items judged: 19 merged with their words whole, 10 to Done, 25 kept, W-80 opened again, W-243 new. (2) The macro sessions' table and its order leave for three lanes (the table is in the archive). (3) The local app is built from now, not after 25 Dec: that count holds up only its daily use; undo: `ROADMAP.md`'s paragraph out. (4) Steps 12 and 13 are no steps any more. (5) `2026-12-17-recipes` task 2 no longer draws the refused list down.
-
-- **22 Dec, the sixth lead, the three gym builds, each undone by `git revert` of its commit:** (1) W-217: a hold on the name, not a fixed key (no room at 320), as the esercizio's own hold. (2) W-218: a hollow circle stands on the straight way between its neighbours, by date; with none, on the floor; it is a place, not a value. (3) Q-638 (a): only the sets start from the same place; rest, rep drop and trend read the whole history. (4) `orderEffect` cut: only tests called it.
-- **22 Dec, the sixth lead (`lead-22-dec-g`), each undone by `git revert` of its commit:** (1) only a pasto gets the dashed drawing (Elenco, Oggi), as the question said; a cibo with no voto keeps no tile. (2) A day's abitudini are cut too, by voce, and its proteine by pasto: the question said every criterion. (3) A known 0 keeps its red foot only in a drawing with no voto; in the others it stays below the edge, as before. (4) `unscored` is a field apart from `score`, so no sort and no mean reads it. (5) Q-636 and Q-637 in one PR: same kit files.
-
-- **22 Dec, the fifth lead (`lead-22-dec-f`, started by fleet's master chat), each undone by `git revert` of its commit:** (1) W-241's fill computed from CIQUAL rows only, not USDA: its potato flakes are plain and European, one table for all three ingredients. (2) A fill's dry run writes inside a transaction and undoes it, to read the voti by the app's own reader instead of a copy of the rule. (3) `check.py` never enters `.claude/worktrees` or an ignored folder. (4) A line rolls (VIS-10) only once React holds it: with a slowed CPU the Elenco's titles gave a hydration warning at each load, now none. (5) The bar defect of W-180 left as it is, with Q-637.
-- **22 Dec, «ap 3» run 25 (#622 `ap-22-dec`; started by the user through fleet's master chat, P-117's trial; Opus workers, Fable at its limit), each undone as said:** (1) W-234 inline: `criteria.py` counts 41 property-based tests by their seeded input (undo: `git revert a70a677d`). (2) W-225 by a worker, W-235 found and left in Ready (undo: `git revert -m 1` of its merge). (3) send-changed 6d by a worker (e8a2a3c1): the app's own moves and every link to a current page by the router; a Checker read the diff and found three defects, reproduced and fixed by a second worker (1c825f57 the pausa's ring, 0aa6e4f0 the held cookie, ba262e22 the `#`'s ring); the cookie's broke Oggi («This page couldn't load») on five paths and is probably on main since 6c by the dock's tabs (not run on main); its leftover is W-236 (undo: `git revert` of each). (4) read-door slices 5h, 5i by a worker on archlinux (02b711ca, 3c2729ac): two counts in `equal-q617.db.test.ts` lowered 6 → 1 on purpose, the boss's yes; the history is its own statement, not the door's (2,1× the bytes); undo: `git revert` of each. (5) W-215 by a worker: two code cuts in, the CI split held back. (6) the archive of 8 closed entries and 8 decisions (`backlog-check --archive`). **Not seen:** the pausa's ring on his S22; the moves on his data; Neon's ms. **Count:** 4 jobs by workers (5 workers, 1 Checker), 1 inline; 1 retry (6d's defects); failed checks 0 in the end (25 local reds were tests past 30 s on a loaded PC: CI 303 of 303 files green).
-- **20 Dec, «yc go on» run 24 (#616 `read-door-step7`), each undone as said:** (1) Step 7's 13 hand-made F reads given their gaps in the change's floors table (10 his choice by Q-606 (a), Q-607 (a), Q-602 (a); `readPantry` and `readHistoryRows` open, `readPreSessionUses` also open for its own SQL); undo: edit the table. (2) The delta merged into patterns.md (PAT-114), model.md (MOD-56), data.md (DT-12), food.md (FD-41, made 3 lines to keep the file at its 260 budget), each «Today» counted again from the code (Oggi still judges a micro on any known value, `nutrients.ts:630`); undo: `git revert af687dba`. (3) The whole replay accepted as equal but for Q-609 (a): 724 of 5.000 pages apart from 19 Dec main, all by numbers that follow the session cost, and the sample's 116 equal to Q-609's own sample — the 608 outside the sample judged by their kind only, not page by page; undo: replay the Q-609 commit whole and compare. (4) The archive not done: item 4 waits for his S22 and `check.py` fails an archived change with an open task. (5) #616 marked ready and set to auto-merge (no migration, no UI); undo: `gh pr merge 616 --disable-auto` before it merges, else a revert PR.
-- **20 Dec, «yc go on ap» run 23 (#616 `read-door-step7`), each undone as said:** (1) #615 merged by its auto-merge, every commit in main. (2) Slice 5g (an Opus worker; 7c142b01, 436ea510, 8edcbc07): a gym day's session history read once, /oggi 79 → 73 on his 18 and 20 Dec exports; its decisions as its tasks.md note says (the read's end `before` excluded, `except` only in `historyOf`, `day` read for the add's C too, +0,62 ms inside Q-607 (a)); undo `git revert`. (3) Q-618 (a) built (an Opus worker, 0e320f68, parallel in a side worktree); undo `git revert`. (4) His «yc»: Q-619 (a), Q-620 (a) (a05da717), Q-621 (a) (4de3143f). (5) His new export of 20 Dec: step 7's whole replay stays on the 18 Dec export (slice 1's baseline is on it); 5g measured on both; undo: rerun step 7 on the 20 Dec export after a new main baseline. (6) W-232 (the inbox, triage): vitest 6 workers on a PC, the Stop hook waits and kills its process group on timeout (f46fda56, 2aab068c, b010ed00); undo `git revert`. (7) The push key to Done by his «funziona». **Count:** jobs 2 by workers (5g, Q-618), 6 inline (#615, Q-619/620, W-232 ×2, Q-621, the push key); commits 14; retries 0; failed checks 2 (the push guard on `panca` and the held keys → Q-621; the typecheck on `maxWorkers: undefined`, fixed).
-- **20 Dec, «yc go on ap» run 22 (#615 `read-door-step6`), each undone as said:** (1) W-229, W-230 to Done: fleet's P-106 rollout (1ecb90d4) had done both; three memories renamed «Needs you» (undo: the old words; fleet told). (2) his «yc» took Q-616 (a), Q-617 (a), Q-618 (a); Q-618 to Ready, not built (5 jobs). (3) step 6 by an Opus worker (f5982fe1, 5f2bb1f7), checked by the boss: 14 files as reported, its tests 6 of 6 three times, check.py OK; its 11 decisions in tasks.md item 6 (the door's `choice`, `hourBy`, `SPAN_FIELD`; steps as the day's mean; `foodOf` lifted to core; the hours' window ends at today); undo: `git revert` of both. Its two questions → Q-619, Q-620; W-180, W-181, W-154, W-54 → «Later» (step 8). (4) slice 5f by an Opus worker in `lifeos-5f` (d17445fd), checked: 12 files, 54 of 54 tests here; /oggi 18 Dec 85 → 79, empty 28 → 25; undo: `git revert d17445fd`. (5) Q-617 measured by an Opus worker in `lifeos-q617` (50695b65): s1 (a session's two history reads as one) passes Q-606 (a)/Q-607 (a), the slice planned, not built; s2′ (one read for the whole page) held by Q-607 (a), +12,6 ms on 14 Dec — no question, Q-607 (a) settles it. (6) inline: the guards' lint probe in a temp root (aef3d857, RULES_LOG 18 and 20 Dec; undo: `git revert`). **Count:** 5 jobs, 3 by workers (2 in parallel with the first), 2 inline; 11 commits; 0 retries; 0 failed checks.
-- **20 Dec, «Q-614 a ap» run 21 (#611 `read-door-19-dec`), each undone as said:** (1) Q-614 (a) by his word, to Done; the inbox's fleet P-112 → W-230 «Later», waits on W-229 (65d73a2e; undo: the item out). (2) slice 5c by an Opus worker (977540db), checked by the boss: 11 files as reported, `equal-5c`, `reads.db`, `reads.test.mjs` 12 of 12 green again, `check.py` 0 ERROR — `readEntryGrown` 2–3 → 1 statement (bytes 1,14×, ±0,25 ms), `readTargetsFor` −1 when a week is made, 9 of 9 answers equal unsorted, breaks red 14 of 14, replay sample 116 of 117 (the export only in `timings`); /cibo/elenco 16 → 15 (not 14: the brief's count was off). Worker's decisions: `readNumbersByKind` in core (one place for a numbers read, PRD-53; F reads 27 → 28); the equal test in the shell (needs `rowGrown`); the goal rows start before the week check (as `day-page.tsx`). Undo: `git revert 977540db`. Not seen: Neon's ms, the page over HTTP. (3) W-231 his rule taken: autopilot step 3 runs independent workers in parallel (cf09ecf1; undo: revert it), fleet told. (4) slice 5d by an Opus worker (2dc039eb), checked by the boss: 14 files as reported, `equal-5d`, `reads.db`, `reads.test`, `guards.test` 35 of 35 green again, `check.py` 0 ERROR — the four quality kinds 4 → 1 statement (bytes 1,10×, −1,5…−1,8 ms), the sleep model's week and pieces 5 → 4; 9 of 9 equal unsorted, breaks red 16 of 16, replay sample 116 of 117; Come valutiamo 5 → 2 (food), 8 → 4 (sleep); cpd 269 → 263. Worker's decisions: `readQualityKinds`, `loadDaysAnd` in core; `spansOf` shared by `readSpans` and `readWaterWeek` (PRD-53); `for` on the values column; the weigh-in model left (Q-606 (a)). Undo: `git revert 2dc039eb`. Not seen: Neon's ms, the page over HTTP. (5) slice 5e (Q-614 (a)) by an Opus worker **in parallel** with 5d, in worktree `lifeos-5e` (620fb98a), merged by the boss (b9c0372c): conflicts in `reads-baseline.json`, tasks.md, the proposal's floors, `inventory.tsv` (regenerated by `reads.mjs`) — merged tree 597 of 597 related tests, typecheck, eslint, prettier, cpd 263, map, `check.py` 0 ERROR. /oggi 33 → 28, /cibo/elenco 15 → 12, /corpo/elenco 6 → 5 (empty account; on his 18 Dec 92 → 85 on Oggi, 28 → 21 on the Elenco, −7 / −27 ms); breaks red 32 of 32; replay sample 116 of 116 once Next's action ids are masked (a build in another folder changes them; `slice5e/cmp-masked.py`, control 5b vs 5c the same). Worker's decisions: `readFoodChoices`' clock and the Elenco's second foods read taken too (the same idea); the doubles from the 30-day foods read (equal on 60 sets and his export); the closure after `readPricedDay` when no priced day; kinds through `readDaysAnd`'s `given` (not `readWaterWeek`'s answer, whose tests compare it whole); `replay.mjs` reads `REPLAY_PORT`; obsolete pages keep their own reads (rule 12). Its Q drafts → Q-616, Q-617. Undo: `git revert -m 1 b9c0372c`. Not seen: Neon's ms; the merged tree's own replay (each slice replayed apart). (6) the merged tree's replay: 114 of 117, a fix worker sent (one retry); its finding, checked by the boss: no defect — the replay saved two pages before `PartsBand`'s effect lit a meal (2 of 9 runs; again1, again2 116 of 117, recounted); d0769387 docs only; its question → Q-618. Run count: 4 workers (2 in parallel), 7 inline jobs, 12 commits, 1 retry (a false alarm), 0 failed checks in the end.
-- **20 Dec, «yc go on ap» run 20 (#611 `read-door-19-dec`), each undone as said:** (1) the inbox: fleet's tune-rules note taken — `tune-rules/SKILL.md` compares findings line by line, `triage/SKILL.md` says its check goes head by head (undo: revert 97b6541f); fleet P-106 → W-229 «Later», waits on #611 (undo: the item out); (2) Q-613 (a) by his «yc», built by an Opus worker (2666607e), checked by the boss: 11 files as reported, 48 of 48 tests of the box, the door and acqua green again, `check.py` 0 ERROR, `slice4/q613.json` as reported — the worker's week 208 → 14 KB, 12,3 → 4,9 ms on 18 Dec; a tap's day 44 → 1,7 KB; the box equal in 410 of 410 asks on his export. Two brief premises were off and fixed in the build: a tap reads its day, not the week (both narrowed); a type filter alone would draw another box when a voce is nested or fulfilled across types (an asked-only `shown` column). Undo: `git revert 2666607e`. Not seen: his S22, the bytes inside the browser's worker.
-  (3) slice 5's plan by an Opus worker (4ba042ef; Fable out at its limit, resets 24 Dec): premises recounted by the boss — 26 composers on current pages, 10 calling an F read (not 25 and 12); Oggi's «week read twice» was off (the weigh-ins and `readEnergyRows`' parts are); Q-614 asked from it. (4) slice 5a by an Opus worker (55428b0d), checked by the boss: 9 files as reported, 78 of 78 tests green again, `check.py` 0 ERROR, `slice5/5a.json` as reported: `readEnergyRows` 6 → 4 statements, bytes 1,00–1,01×, −0,9…+0,5 ms, 5 of 5 answers equal unsorted; /oggi 36 → 34, /cibo/elenco 18 → 16; replay sample 116 of 117 equal (the export only in `timings`). The plan's one request (6 → 3) was +2,1…+3,1 ms on the 56-day week: held under Q-607 (a), so the worker's Q-615 draft is not asked — Q-607 (a) settles it (undo: apply `slice5/5a-full-union.diff`). Undo of 5a: `git revert 55428b0d`. Not seen: the time on Neon, the page over HTTP.
-  (5) slice 5b by an Opus worker (28d3b06c), checked by the boss: 11 files as reported, 268 of 268 tests and typecheck green again, `check.py` 0 ERROR, `slice5b/5b.json` as reported: Oggi's weigh-ins read once (from the day −28), `creatineOf` pure in `food/creatine.ts`, 3 → 2 statements, 0,73–0,77× the bytes, −0,75…−0,99 ms, 3 of 3 equal; /oggi 34 → 33; replay sample 116 of 117 (only `timings`). Undo: `git revert 28d3b06c`. **The run's count:** 5 jobs — 1 inline (the inbox), 4 by workers (Q-613, slice 5's plan, 5a, 5b; one more worker stopped at Fable's limit with nothing written, relaunched on Opus, not a failed check); 9 commits; 0 retries; 0 failed checks.
-- **19 Dec, run 19 (2), slice 4 (#611):** built by an Opus worker (5144e4ec, 663d60fa), checked by the boss: 6 of 6 rows of `slice4/4.json` recounted (worker 6 → 5 statements, Oggi 5 → 4, bytes 1,00–1,07×, −0,4…−0,9 ms), 14 of 14 tests of the reads and the proof green again; one test line changed on purpose (`reads.test.mjs`: `readWaterWeek` now composes `readDaysAnd`, not `readSpans`); his S22: 20 of 20 taps undone, tap → drawn 88,8 ms median, not comparable to Q-598 (tasks.md item 4) (undo: `git revert 5144e4ec`).
-- **19 Dec, «yc go on» run 19 (#611 `read-door-19-dec`), each undone as said:** (1) Q-609 (a) kept after the corrected count (7 of 61 sessions in place order, not 24): the count changes how many costs move, not which order is right (undo: «Q-609 b», `git revert 6a0f9abe 13116fd1`); (2) slice 3e measured by an Opus worker (3673c51c, docs only), checked by the boss: 33 of 33 rows of `slice3/3e.json` recounted, every verdict by the rule; all six reads **held** — `readItemUses` 2.92–3.61× bytes, `readEntryBand` 13.9–82.6×, `readIntakeDays` +0.31–0.53 ms, `readPreSessionUses` 208.7× bytes (but −22 ms), `readPackUses` 31.9×, `readPantry` +0.4 ms; one slip fixed (`readEntryBand` «2 → 2» is its body; 3 → 3 counted on the client) (undo: none needed, no code); (3) the worker's Q-612 decided, not asked: **(b)** `readPantry` stays held until he logs purchases (0 `purchase` and 0 `stock_count` rows on his 18 Dec export; the gain, 7 → 4 statements, 0.76×, −1.2 ms, rests on 120 purchases a script wrote), measured again then; floors.md 5 measures on his data (undo: (a), the `lines.items` knob in `slice3/3e-rows-knobs.diff`); (4) `readPreSessionUses`' 25 ms join: its gap `open`, the next cut its SQL keeping 218 B, after 3f.
-- **19 Dec, «go on ap» run 18 (#611 `read-door-19-dec`), each undone as said:** (1) fleet's checks-ledger line → W-228 under «Later» (undo: the item out); (2) slice 3c built by an Opus worker (9037ff99, 51620a4b), checked by the boss: the commits and files as reported, 123 of 123 core tests and 53 of 53 app tests again, no assertion removed (`rows.db.test.ts` grew its plain-select reference), `check.py` 0 ERROR; moved `readMeals` + `doneWithValues` (17 → 9 statements, 0,5× the bytes), `readWeekWork`, `weekCostsReader`'s select; held `readTrainingHistory`, `readExerciseLog` (Q-607 (a)), `readRoutineSessions` (Q-606 (a)), `readSessions` (Q-609); `reads-baseline.json` /oggi 38 → 37, /cibo/elenco 19 → 18; the door's order read as Q-608 (a)'s pattern for lists the old SQL left unordered (undo: `git revert 9037ff99`, or hold `readWeekWork`/`readMeals`, their old bodies in `equal-3c`); (3) the worker's Q-610 decided, not asked: the replay showed a zero-wide «Allenamento previsto 0» on 4 Oct (float noise between two sums of the same parts); fixed at the cause — no session planned, no planned part (`day-energy.ts`, a test; red not seen: the noise needs his 4 Oct; the next replay shows it) (undo: `git revert` of that commit); (4) Q-609 asked. (5) his «yc»: Q-609 (a), built by a worker after 3d; (6) slice 3d built by an Opus worker (ea8d9c31, 13923918), checked by the boss: 169 of 169 tests again, no assertion removed, `check.py` 0 ERROR; `readDays` moved (10 → 4 statements with the clock known, 1,01–1,03× the bytes, 1,5–16 ms faster), its rows as JSON lists of columns (objects cost 1,5× and +2 ms); the replay sample 111 of 117 against full-main, against 3c only 4 Oct, where the zero-wide planned part is gone (5bb10941 seen); the worker's water read 12 → 6 statements (for slice 4); the worker opening on the built app not seen (memory turbopack-breaks-pglite-worker: to open before the PR is ready) (undo: `git revert ea8d9c31`); (7) the 3d worker's Q-611 decided, not asked: a done entry fulfilling two planned ones folds one, the first by the door's fixed order, as built — 0 `entry_links` rows on his 18 Dec export, no app code writes one (grep) (undo: fold every one in `composeDay`, `day/timeline.ts:112`). (8) Q-609 (a) built by an Opus worker (6a0f9abe, 13116fd1), checked by the boss: 551 of 551 tests again, no assertion removed, `check.py` 0 ERROR; `readSessions` through the door, 4 → 1 statements, 1,50× the bytes, −1,0 … +0,1 ms; the order rule in one place (`placed`, `training/history.ts`, also used by `readTrainingHistory`); on his export (`LIFEOS/review/2026-12-19/read-door/slice3/q609-moves.json`, recounted by the boss): 7 of 61 sessions came in place order — **not 24 as Q-609 said** (the 3c worker's count, passed on unchecked: RULES_LOG 19 Dec) —, 41 costs move (38 down, at most 218 kcal; 3 up, at most 13), 73 day targets move by −111 … +99 kcal, each week's kcal kept; the replay sample: 35 of 117 pages differ from 3d, 34 by the cost change only, 4 Oct by float noise (undo: «Q-609 b», `git revert 6a0f9abe 13116fd1`). **The run's count:** 3 jobs by a worker (opus, 0 retries), 4 inline (the inbox line, Q-610's fix, Q-611, the records); 11 commits; failed checks 0.
-- **19 Dec, «yc» on the /tune-rules round (8 RULES_LOG entries, all to Applied), each undone as said:** (1) 1 (a): the Stop guard's block on a reply's words about CI or a merge removed from `scripts/hooks/guard.py` (fleet's count: 57 blocks, 42 followed by no tool), its test turned to hold the new behaviour, the rule kept as text in CLAUDE.md rule 6 (undo: `git revert` of this commit's guard part); (2) 2 (a): the autopilot skill's step 3 — the boss's inline jobs in a side worktree while a worker runs, and the brief says CI runs Node 22 (undo: the two clauses out); (3) 3 (a): CLAUDE.md rule 1's «Rests on:» names every answered Q-nn the options would change (undo: the clause out); (4) 4 (a): `glossary.test.ts` reads a file gone before its read as empty, ENOENT only, with a test (undo: `git revert`); (5) his words of 19 Dec in chat: «Comunque tu e Flit state ragionando più o meno sulle stesse cose, seguendo più o meno sulle stesse idee, quindi non so chi dovrebbe fare prima. Forse Flit.» — read as: the shared form of a rule is fleet's; fleet has no open item on these four (grep of its BACKLOG and RULES_LOG), so lifeos's own files changed now and each went to fleet's inbox as a lead, fleet free to make the shared version and overrule these (undo: as above).
-- **19 Dec, «yc go on» run 17 (#611 `read-door-19-dec`), each undone as said:** (1) Q-606 (a) taken, to Done (undo: (b) before 3e merges); (2) the door's rows narrowed before any read moved, because through 3a's rows the reads brought 1.8–262× the bytes on his data: `columns` and `lines {columns, named, holding, needed}` in `read/rows.ts`, by the door's own rule «carrying what is asked and no more» (undo: `git revert` of the rows commit); (3) slice 3b: 4 reads moved, `readRoleKcal` and `readCreatineDoses` held by Q-606 (a), `readUses` held by Q-607 (a) (undo: `git revert` of the reads commit); (4) Q-607 and Q-608 drafted, built as (a). **The run's count:** 1 job (3b), inline, Opus; 2 commits; failed checks 0; a slip of mine in the throwaway measure (it compared `readNumbers`' list with the old record) found and fixed before any claim.
-- **19 Dec, «Q-601 a, Q-602 a, Q-603 a ap» run 15 (#611 `read-door-19-dec`), each undone as said:** (1) the three answers to Done, stop A passed (undo: another letter before slice 2 merges); (2) slice 2, the read door alone, by a worker (fable, the model then named): `packages/core/src/read/` (request, rows, door; 544 lines, 268 in bodies), 9 tests on PGlite (parts = whole, done + previsti, DT-03, one statement, DT-30, invalid refused), seen 9 of 9 again by the boss; parts named `entry · line · exercise · meal` in code (the names hook); DT-03, DT-10, DT-12 off `untested.txt` (undo: `git revert 1fc72771`); (3) his «la manodopera… a livelli discendenti» then «yc» on «1a»: the chats open in Fable as boss, building workers Opus, plans Fable (autopilot skill, memory model-per-step; undo: the skill's line back); (4) Q-604, Q-605 drafted by the worker, above; (5) slice 0 planned by a Fable agent (05d1c943) and built by an Opus worker (77712fd9): `npm run phone:tables` reads both sides through his phone's page — the server's by the existing `/api/sync/load`, the phone's by a hook `self.lifeosHeld` in the worker (`Ask`, `Answered` unchanged, Q-603 (a)); compares count + sha-256 per table, names keys, fields and days, never values; exit 0 equal, 1 not, 3 not comparable (unsent or marks apart), 2 no phone; 9 tests, seen 18 of 18 with slice 2's by the boss; not seen on his phone, nor `--local` (undo: `git revert 77712fd9`). **The run's count:** 3 jobs by a worker (fable: the door, slice 0's plan; opus: slice 0's build; 0 retries), 3 inline (the answers, the model rule, the records); 7 commits; failed checks 0.
-- **19 Dec night, «Q-599 a, Q-600 a ap» run 14 (his answers; READ FIRST 2 and 3; step 5 opened; #610 `read-door-18-dec`), each undone as said:** (1) Q-599 (a) sent whole to fleet's inbox, this file unchanged until fleet's rollout (undo: «Q-599 b»); (2) Q-600 (a) taken over Q-578 (a)'s order (fleet's design jobs 2–6 before step 5): his newer letter names step 5, and step 5 moves no look; jobs 2–6 wait for him at the screen (undo: «jobs 2–6 first»); (3) a missing `/device/…` file answers 404 with no body, no session, no database (route `shells/web/src/app/device/[...missing]/route.ts`, seen on `next dev`; floors row at its bound) — every other unknown path still streams 200 (the signed-in group's `loading.tsx`), left: a page, not a file (undo: `git revert 5afb3074`); (4) the old tab's worker, by a worker (opus): a Web Lock stolen by the newest tab plus the store's state file probed free before PGlite opens; the older worker closes and its page takes the server's way; a worker built before this change never lets go: the new one says `failed` after 10 s, once, at this deploy (seen in headless Chromium, 2 and 3 tabs and old-then-new; `LIFEOS/review/2026-12-19/old-tab/run.json`; not seen on his S22) (undo: `git revert af74900f`); (5) step 5 opened by a worker (opus): change `2026-12-19-read-door`, the inventory `scripts/reads.mjs` (103 `read…`: 27 a field over a frame, 35 a thing's own rows, 28 composers, 13 not reads), slices 0–7, eight decisions in its proposal, Q-601…Q-603 above; no code moved (undo: delete the folder and the script); (6) CI red on #610: `hold.test.ts` used Node's own Web Locks, missing on CI's Node 22; a stand-in with the browser's steal rules used only there, seen green on Node 22.24 and 4 of 4 red with `steal` out (undo: the commit's revert). **The run's count:** 2 jobs by a worker (opus: the old tab, step 5's plan; 0 retries), 4 inline (the answers, the 404, the CI fix, the records); 5 commits; failed checks: 1 (CI, the worker's test on Node 22), fixed.
-
-
-
-
-
-
+- **26 Dec, this file written again from zero** (W-220): items joined by the outcome they serve, in the order that puts the shared pieces first. Undo: `git revert`; the old file is whole in the archive.
 
 ## Done
-
-- **W-274** (to Done 26 Dec) *(26 Dec, a fleet session's line in the inbox; joins W-215)* The kit photos run in parts side by side: four, since three left one of 324 s of
-  tests. First run, #753: the same 89 tests, the longest part 343 s against 700 in the middle before, the whole run 357 s. The line's words: «The checks on GitHub end
-  sooner: kit-shots is the longest job in 31 of 31 runs, 700 s in the middle against 385 s for the next».
-- **W-249** (to Done 26 Dec) Two reads timed, on a copy of the local data. The muscles' days stay written by hand: through the door 70 KB for 4 and 7,3 ms
-  for 2,8. The search for a binned parent is gone from a request of top rows only (the quality page's two reads): 0,1 to 0,34 ms less, no row changed, held by
-  `read/rows.db.test.ts`. Tool: `LIFEOS/review/2026-12-26/w249/run.sh`. Words whole: `archive/2026-12-25-backlog-words.md` § W-249.
-- **W-261** (to Done 26 Dec) At 320 the day card dropped 16 px when Barlow arrived (a line of the head went from three rows to two), and the month's name 3 px at 360 and 390.
-  A stand-in font as wide and as high (`tokens.css`): 0 px, held by `e2e/font.spec.ts`. Not seen on a phone. Words whole: `archive/2026-12-25-backlog-words.md` § W-261.
-- **W-240** (to Done 26 Dec) The 48 wrong cooking factors are gone (22 Dec, `migrate`), and the factors' generator is in the repo: `scripts/states-factors.py`, its data
-  beside it, a test that the generated file is its output byte by byte. No number moved. Words whole: `archive/2026-12-25-backlog-words.md` § W-240.
-- **W-260** (to Done 25 Dec) A line taken back is stored as it was; two lines of one food are apart, also when a held pasto brings the food (`expandParts`, `letGo`: the
-  preps are part of what is summed). Built 24 and 25 Dec; not seen in a browser. Words whole: `archive/2026-12-25-backlog-words.md` § W-260.
-- **Q-689** (to Done 25 Dec) *(25 Dec, W-56, W-179. **Rests on:** `macroKinds`; counted on the latest export: no voto moves)* On an ingrediente, one kind typed and the others not known: what is the rest? **Answered 25 Dec, the master:** (a), «senza stima», only for kinds typed by hand; no voto moves. Undo: `git revert`.
-- **Q-688** (to Done 25 Dec) *(25 Dec, W-56. **Rests on:** the user's yes on the drawings with the master's change, «the empty micros open from the atom's icon»)* A rough food with no micro known: how does its box show them, closed? **Answered 25 Dec:** (a), one dashed line, the atom and «+ micro»: the user's «yc per tutto» covered «sì, con le vitamine chiuse finché non le apri»; the master has seen the pictures. Undo: take the fold out of `MicroSky.tsx`.
-- **Q-685** (to Done 25 Dec) *(25 Dec, W-56. **Rests on:** `archive/2026-12-25-one-food.md`: 32 rough entries counted, 5 of 42 numbers offered by the box)* A food written on the day, in the ingrediente’s own box: is this the look? **Answered 25 Dec:** (a), «yc per tutto», with the master's change: the closed box stays short (`2026-12-25-one-food/proposal.md`).
-- **Q-686** (to Done 25 Dec) *(25 Dec, W-56. **Rests on:** `archive/2026-12-25-one-food.md` table g)* «Le provenienze»: of the number or of the food? **Answered 25 Dec:** (a), both.
-- **The least fat a day** (to Done 25 Dec) *(FD-22; the user's written rule, «yc a tutto»)* 20 % of the kcal and never under 0,6 g per kg, in place of 25 %. One function, `dynamicTargets`, read by the server and by the device. On the local copy no voto moves (207 days, 335 pasti judged before and after): the voto reads the zone 20–35 %, not the goal; the goal of fat goes down on 36 days, the carbs take it. Undo: `git revert`.
-- **Q-690** (to Done 25 Dec) *(25 Dec, W-56, FD-06, Q-282 (a))* A rough food does not say one of its numbers: does the day still count it as 0? **Answered 25 Dec:** (a), «yc a tutto»: the ring says «≥», and the voto judges such a sum only when what is known settles it (#741). At 320 the «≥» stands above the number, which then never touches its ring.
-- **Q-687** (to Done 25 Dec) *(25 Dec, W-72, the water mend)* The new water box goes live? **Answered 25 Dec:** (a), «yc a tutto»: drinks and the food's water in one sum, as drawn with the two numbers, 1,5 l always left to drink (#734).
-- **Q-683** (to Done 25 Dec) *(24 Dec, devices-8 of `audit-2026-12/data-loss-2026-12-24.md`. **Rests on:** `packages/core/src/sync/batch.ts`, `packages/app/src/device/device.ts`, Q-594 (a) and Q-597 (a); read in the code, the whole path not run; it happens only with the trial of the water kept on the phone, `?locale=si`)* **You undo a drink on the computer, and the phone, still offline, changes its ml. From then on the phone sends nothing more, and says nothing. What should it do?** Q-594 (a) chose the stop because you could mend the clash; here there is nothing to mend.
-  - (a) **recommended:** the phone sets that one change aside, keeps it, and sends the rest. It needs a place to keep it and, later, one to show it.
-  - (b) the change is dropped, unsaid, and the rest is sent. The least code; those ml are lost.
-  - (c) the drink comes back with the new ml: your «Annulla» is undone.
-  - (d) nothing until the trial becomes the app: rare, but the drinks after it stay on the phone alone.
-  **Answer, 25 Dec, night:** (a), through fleet’s master: «a change the server refuses is set aside alone, kept and said, and all the others are sent». On this one point it goes against Q-594 (a): a refusal that names its change no longer stops the phone; one that names none still does.
-  **Built 25 Dec** (level off by default): kept on the device with its reason (`device.aside`), its rows put back as the server’s, said once in a toast: «Una modifica fatta qui non è stata accettata: resta da parte.» An undone drink stays undone; a deleted pasto changed elsewhere still comes back (Q-647 (a)). Seen: devices-8’s case red, then green; 40 random runs, 127 set aside, both sides equal. Not seen: a phone. Later: a place that shows them. Undo: `git revert` of its merge; the phone stops at a refusal again.
-
-- **W-246** (to Done 24 Dec) *(22 Dec, seen while drawing C1, not the user's words)* One pasto, two kcal: the Elenco's row and its sort sum the labels' kcal, the open box counts them from the macros (465 against 487 for one, 516 against 515 for another).
-  **Built 24 Dec for pasti (#681), then for cibi and marche (#695, the user's yes):** the spec's rule, the sum of the lines' own kcal (FD-50, FD-07; a kcal far from its macros is saved and marked, FD-08), in the row, the sort, the box and the ricetta's chip; the macros count only where no line has a kcal (FD-06). Export of 20 Dec, row against box: 14 of 21 pasti differed, by 28 kcal at most; now 0. Undo: `git revert`. For cibi (77 of 119 differed, by 58 at most) and marche (48 of 89, by 37): the open box and the chip say the label's kcal, and a hold types it. Seen on the built app at 360 and 320, six cibi: one kcal shut and open; one of them held, no box moved, and the number typed was saved.
-
-- **W-244** (to Done 24 Dec) *(22 Dec, seen while proving B1, not the user's words)* A pasto whose last ingredient is swiped out left the Elenco. Now a pasto, or a ricetta, with no food left stays there, its numbers unknown («—», FD-06), with its bin and the ingredient add; the day's add does not offer it. `empty-meal.db.test.ts`, 4 of 4, all red on the old code; seen on the built app at 360. Decided by Claude: no «Registra» and no star while it is empty. Undo: `git revert`.
-
-- **Q-680** (to Done 24 Dec) **One app: the road** *(24 Dec; change 2026-12-24-one-app; the page `from-lifeos/one-app/2-plan.html`)* Version one is closed first, then the pages are written new from one set of pieces. (a) in this app, page by page *(Claude's pick)* · (b) a new app beside this one. **Rests on:** the change's §3; `~/Projects/LIFEOS/review/2026-12-24/one-app/readers/back.md` (both roads redo the same screens; they differ in when the user sees them). It changes Q-524 (a) (what repeats is on the day by itself), Q-531 (a) (the blocks stay), Q-643 (a) and ROADMAP's path (Oggi from the device first; writing with no network, the gym and the Elenco on it after the Piano).
-  **Answered 24 Dec, about 13:50:** (a), the user’s «yc», «1a 2a 3a», through fleet’s master. Undo: one word of the user.
-- **Q-681** (to Done 24 Dec) **One app: the seven things that close version one** *(24 Dec; same change, §5)* (a) these seven, then a week of use with only defects mended *(Claude's pick)* · (b) one out, one in: the user names both. **Rests on:** `history.md`: six of ten tries were overtaken by a wider plan.
-  **Answered 24 Dec, about 13:50:** (a), the user’s «yc», «1a 2a 3a», through fleet’s master. Undo: one word of the user.
-- **Q-682** (to Done 24 Dec) **One app: which drawing stays where there are two** *(24 Dec; same change, §4; the three pairs on the page are real screens, made-up data)* (a) Oggi's, all three *(Claude's pick)* · (b) the user names the pairs to turn. **Rests on:** `facts-map.tsv`; `readers/facts.md` there: 32 of 119 facts drawn two ways.
-  **Answered 24 Dec, about 13:50:** (a), the user’s «yc», «1a 2a 3a», through fleet’s master. Undo: one word of the user.
-
-- **Q-662** *(23 Dec; W-264, Q-660 (a), VIS-60 (the time rail), VIS-111, PAT-108. **Rests on:** `~/Projects/LIFEOS/review/2026-12-23/band-rows/index.html`: made-up values, drawn from the look you chose; at 360 the open rows are 654 px high (Passi), 634 (Parametri vitali), 730 (Sonno), your phone shows 705)* **Passi, Sonno and Parametri vitali, opened, in the new look: are they built like this, and where do they stand on the day?** They are the first rows of Oggi in that look.
-  - (a) **recommended:** yes, beside today’s time rail (`rail.png`): narrower, the day’s hours stay where you read them. Passi and Parametri vitali of the band have no hour of their own: Passi stays at the day’s end, full width; the vitals stand right after Sonno.
-  - (b) yes, at full width, the rail gone and the hour in the shut row (`tap.png`). Price: the whole of Oggi changes with them.
-  - (c) no: say what is wrong, on which picture.
-  **Answer:** a, b or c.
-  **Closed 23 Dec, not answered:** its pictures were in look 8, refused (W-265).
-
-- **Q-661** (to Done 23 Dec) *(23 Dec; W-263, VIS-111, VIS-40, «a design the user has not approved is never merged». **Rests on:** `~/Projects/LIFEOS/review/2026-12-23/band-row/before-after-360.png` and `-320.png`; the check: 25 cases of `/profilo` gone, none new)* **The seven rows of Impostazioni are rebuilt as the Elenco’s rows: icon, name and value each in a tile, what the row says in a tile under it. Do they go live?**
-  - (a) **recommended:** yes, #670 is merged. The Smartband row itself stays hidden: its switch is another yes.
-  - (b) no: say what is wrong in the photo; the check of W-263 is then merged alone.
-  **Answered 23 Dec:** (a), the user’s «Yc», told by fleet’s master. Merged as 0ddcc1ee (#670); production serves its stylesheet, the page itself, behind the sign-in, not opened. Undo: `git revert -m 1 0ddcc1ee`.
-
-- **Q-659** (to Done 23 Dec) *(23 Dec; W-251 (4), PAT-13 «nothing moves», your Q-319 (a) of 4 Dec and Q-413 (A). **Rests on:** `LIFEOS/review/2026-12-23/prep-words/a-c-360.png`, left (a), right (c); measured on «Gnocchi con Ragù di soia» at 320: 69 px)* **Tapping a cooking on a pasto’s line sets it and opens its words under it, so what is below moves by 69 px. When do the words open?**
-  - (a) **recommended:** not on the tap that sets it: the square takes its name and nothing moves. A tap on the named square opens the words, the next one clears it. Price: clearing takes one tap more.
-  - (b) on that same tap, but laid over what is below, until you tap elsewhere. Price: they cover the next lines.
-  - (c) as today.
-  **Answered 23 Dec:** (a), the user’s «Yc», told by fleet’s master. Built in the kit’s `PrepTiles`: the first tap moves 0 px at 320 and 390 (`e2e/gestures.spec.ts`) and on a made-up meal’s line at 360, the second opens the words (69 px), the third clears. Decided by Claude: with words already open, another cooking’s take their place, since shutting them would move the lines too; a food’s own box in the Elenco, where a tap only looks, stays as it was. Undo: `git revert` of its commit.
-
-- **Q-660** (to Done 23 Dec) *(23 Dec; W-233, BD-44, Q-658 (a) «the day’s row «Parametri vitali»», PAT-108, VIS-111; the user’s taste of 23 Dec: «Senza essere blocchettosi....no testi e scritte libere». **Rests on:** `kinds/entry-types.ts` `vitals` (six numbers a day, `internal`: on no screen); `features/day/entry-grown.ts`: one engine already draws «Come stai» and Passi from their row, a line over the user’s own mean from four readings on; the export of 22 Dec: Oggi has 19 voci on a middle day of December, 13 to 27)* **Where do you see the heart, stress and oxygen the band measures?**
-  - (a) **recommended:** one row of Oggi, «Parametri vitali», right after Sonno. Shut: the resting pulse alone. Open: its line over 28 days on your own mean, as «Come stai», and the other five as tiles. Price: a 20th row on a day that has 19.
-  - (b) inside Sonno, opened: no new row. Price: a day with no night shows nothing, and stress and the mean pulse are of the whole day, not of the night.
-  - (c) only in Andamento, beside sleep and weight. Price: today’s number is not on Oggi.
-  It takes the look you pick in the tiles’ question, nothing is drawn before.
-  **Answered 23 Dec:** (a), the user’s «Yc», told by fleet’s master. Pictures first, in look 8; joins W-264.
-
-- **W-252** (to Done 23 Dec) *(23 Dec, seen while mending W-246, not the user's words; joins W-201, session 1)* On a copy of the data 4 parts of live recipes name as «preferred» a marca (2) or a confezione (2) that is deleted: older merges left them.
-  **Read 23 Dec** (`LIFEOS/review/2026-12-22/w252.md`): the 4 are 2 lines of 2 archived meals, nothing wrong shows. The fault is in the code: on a line whose stored marca is gone, picking a marca and setting the stati are refused, nothing is saved; 5 lines on the export, 1 in a live meal. Run on a copy: refused, then accepted with the gone marca off.
-  **Done 23 Dec, #659** (e04f8ab6): one rule, `core/catalog/offered.ts`: a stored marca no longer offered counts as none, for the marca, the stati, the grams, «Nell’Elenco» and «È una marca di»; the line keeps it until another is picked. 11 new tests fail on the old code. Not opened in a browser, not run on the user’s data. Undo: `git revert e04f8ab6`.
-
-- **W-259** (to Done 23 Dec) *(23 Dec, the inbox, from fleet, not the user’s words)* Tests leave folders in /tmp, which is memory on x1yoga: since 22 Dec 589 `guards-*` (`scripts/guards.test.mjs`) and 663 with a random name holding only `ssr` (vitest’s, a guess); beside them `lifeos-templates-*` of killed runs, 41 MB each. The push guard’s vitest also stands outside `heavy.sh`: two heavy runs at once, out of memory at 10:43.
-  **Left:** each run removes its own, also when stopped, with a check that counts; what makes the `ssr` ones found; a sweep of the old, by name, none open; the guard’s run in the same one lane.
-  **Built 23 Dec.** A run of the tests works in one folder of its own and removes it (`scripts/test-tmp.ts`, both vitest configs); the next run removes a killed one’s. The folders with a random name were vitest’s own, seen in its code. The push guard’s vitest and tsc hold the lock of `scripts/heavy.sh`; busy for 4 minutes: the push is refused, never let through unchecked; at a stop it says so and does not hold the turn. **Swept 23 Dec**, each kind’s content looked at first, only those older than an hour: 1.727 `guards-*`, 658 of vitest’s, 28 `reads-*`, 24 `lifeos-migrations-*`, 2 `lifeos-templates-*`; /tmp from 7,2 to 4,2 GB with others’ files gone meanwhile. No way back: throwaway copies of the repo’s own files. Undo of the code: `git revert`.
-
-- **W-256** (to Done 23 Dec) *(23 Dec, fleet’s Lead, from its review; not the user’s words; joins W-233, W-185)* The band’s steps stored as one entry a day, its 24 hours in one text value, not one entry an hour. Reckoned by fleet, not counted here: 14 rows a day against 60, 5.110 a year against 21.900; the whole database holds 48.919 (`floors.json`, `/api/sync/load`), and each new device loads it all.
-  **Read as (Claude), a guess till the code is tried:** the day’s one entry is the better shape, and also puts one thing on the day’s line, not 24. Its cost: MOD-65 «by reading» and `readingOf` read inside the value; a typed day keeps its own rows. Today no migration, after the first real write one: so it is settled before #658 merges. With it: MOD-12 has no level for a value a device counted (`plan.ts` writes 1 by itself), and MOD-11 «only he edits» is not true of a device’s own row.
-  **Answered 23 Dec**, the user’s «Yc» to the review’s four questions, all (a), through fleet’s master: one entry a day, its 24 hours in one value. Built with W-233, step 1; the two levels (MOD-12, MOD-11) with it.
-
-- **Q-656** (to Done 23 Dec) *(23 Dec; W-233, BD-44. **Rests on:** `LIFEOS/review/2026-12-23/band/index.html`; `band/door.md`; the reader on branch `a5-band-reader`, 39 of 39 comparisons with `band` equal)* **May this laptop send the band’s data to the app by itself?** It needs your yes for four things: a timer here, every three hours; a key kept with the machine’s secrets; two settings on Vercel; and the app’s real data written.
-  - (a) **recommended:** yes. The key can only add or change the band’s own numbers of the last 14 days: it reads nothing and touches nothing you typed. Laptop off: nothing is lost, only late. When the app is on the phone, the phone does it and the timer goes.
-  - (b) no: wait until the app on the phone reads the file itself, after three steps not built yet.
-  **Parked 23 Dec:** Q-656
-  By the user’s words of that morning (whole in W-233): the phone’s road, not the laptop’s. No sender, key, timer or setting is built, unless the user types «Q-656 a».
-
-- **Q-657** (to Done 23 Dec) *(23 Dec; W-233, BD-40, MOD-65. **Rests on:** `core/band/which.ts`, 400 random sets of nights; no real typed night has met one of the band’s yet)* **When you typed a night and the band has one too, which does the app read?** Nothing you typed is ever changed or removed.
-  - (a) **recommended:** both ends within 30 minutes: the band’s times with your «Qualità». Further apart: yours, and the app says the two differ until you delete one.
-  - (b) always the band’s times, your «Qualità».
-  - (c) always yours, when there is one.
-  **Answered 23 Dec:** Q-657 (a), the user’s «Yc» through fleet’s master. In the reader’s plan, nothing on production. Undo: change `which.ts`.
-
-- **Q-658** (to Done 23 Dec) *(23 Dec; W-233, product.md §3. **Rests on:** the same page; none of these words is on a screen of the app today)* **What are the band’s new numbers called?**
-  - (a) **recommended:** the day’s row «Parametri vitali»: «Battito a riposo», «medio», «minimo», «massimo», «Stress (1–100)», «Ossigeno nel sangue». In Sonno: «profondo», «leggero», «REM», «sveglio».
-  - (b) other words: say which.
-  **Answered 23 Dec:** Q-658 (a), the user’s «Yc» through fleet’s master. Undo: other words.
-
-- **W-255** (to Done 23 Dec) *(23 Dec, seen while mending W-245, not the user's words; joins W-245)* `readFoodChoices` (`core/food/catalog.ts`): a food's last and recent quantity are ordered by day and start only, so two lines at one time can swap them.
-  **Built 23 Dec** (#655, f6abdd1f): on the export 6 pairs with different quantities, in 5 foods; 2 foods’ recent quantities could move, no change seen on screen. Ordered by day, start, `created_at`, id, place. Seen: the test fails on the old code; 8 orders on the disk moved 24 answers, now 0 of 8.904. Undo: `git revert f6abdd1f`. W-245’s shuffled equality goes on with A1 (W-237).
-
-- **Q-655** (to Done 23 Dec) *(23 Dec; W-243 (6), fleet P-125 (4). **Rests on:** `.claude/skills/tune-rules/SKILL.md` line 3, «apply only after he agrees»; `CLAUDE.md` 77 to 80, opened 23 Dec: `docs/PROJECT.md` is only in the archive, and no file there is the «old ledger»)* **May the rules of lifeos change on the master’s yes, without yours?** The master says yes to both; it is written here because it moves a yes that is yours.
-  - (a) **recommended:** yes for how Claude works; what the app looks or feels like, and your data, stay yours. The two dead names in `CLAUDE.md` go in the same commit.
-  - (b) no: each rule change waits for you; only the two dead names go.
-  **Answered 23 Dec:** Q-655 (a), typed by the user in lifeos’s chat. Done the same hour: `tune-rules`, `CLAUDE.md`. Undo: `git revert` of that commit.
-
-- **Q-650** (to Done 23 Dec) *(23 Dec; W-251 (4). **Rests on:** `LIFEOS/review/2026-12-23/pictures/index.html`, 4 real pages at 360; `archive/2026-12-23-studies/tiles.md` on branch `w251-pictures`: 506 tiles, 7 jobs, 24 looks, one look worn by 6 of the 7 jobs)* **Which rule do the tiles follow?** Colours stay today's: it is a rule of shape, so it holds under the app's new look too.
-  - (a) **recommended:** each job its own shape: to read = flat, to change = sunk, to choose = one joined strip, to do = raised; a thing keeps its rim. Weak side: the biggest change to the eye; a long list of ingredienti turns dark.
-  - (b) one tile for all: the calmest; what a touch does is harder to see than today.
-  - (c) two shapes, answers a touch or only to read: nearly everything ends up raised.
-  **Answered 23 Dec:** Q-650 (a) — the user’s «Per tutto il resto your call», 23 Dec about 07:30, told by fleet’s master. Not built now, decided by Claude: (a) says its job by relief (sunk, raised), and the same hour the user called the new looks «troppo blocchettosi» and «plasticosi». The rule by job stays; its drawing comes with the new look (fleet’s research R-17), flat, in tokens. Undo: build it as drawn.
-
-- **Q-651** (to Done 23 Dec) *(23 Dec; W-251 (4), W-180, Q-637 (a). **Rests on:** the same page: one day, one pasto, one session of 20 Dec; 30 drawings read back from the screen add up to the voto within 0,04)* **How does the voto's big drawing show criteria and parts together?** The rows below it stay.
-  - (a) **recommended:** a bar for each part, cut by the criteria as the macro bar is, a hole where that part lost points. Weak side: points the whole pasto lost stay only in the rows; on the day the bars are nearly alike.
-  - (b) today's columns, each cut into its parts: the best on the day; in a pasto some pieces are thinner than a pixel.
-  - (c) squares, criteria across and parts down: nearly empty on the day.
-  **Answered 23 Dec:** Q-651 (a) — the user’s «Per tutto il resto your call», 23 Dec about 07:30, told by fleet’s master. Built first, after W-251’s merge, with no bevel or shine. Undo: `git revert` of that build.
-
-- **Q-652** (to Done 23 Dec) *(23 Dec; W-251 (2), your Q-409 (c) of 5 Dec, «preferisco sotto». **Rests on:** `LIFEOS/review/2026-12-23/choices/marca-oggi-A-B-360.png`; measured at 360, 320 and 1512: the line itself moves 0 px, what is below it 64)* **Picking the marca of a pasto's line opens two rows under it, so what is below moves: keep it?** It is the one edit left that moves something by your own choice.
-  - (a) **recommended:** keep it: every preparation is in view and the line's voto stays in sight while you try the marche.
-  - (b) the whole line turns into its choices: 0 px, but 1 of 9 is whole in view, and the amount and voto are hidden.
-  - (c) only the name turns into its choices: 0 px, amount and voto stay, 1 of 9 is whole in view, the name goes.
-  **Answered 23 Dec:** Q-652 (a) — the user’s «Per tutto il resto your call», 23 Dec about 07:30, told by fleet’s master. Nothing to build. Undo: ask again.
-
-- **Q-653** (to Done 23 Dec) *(23 Dec; W-251 (2), your Q-507 (C) of 13 Dec, the words in two lines. **Rests on:** `LIFEOS/review/2026-12-23/choices/ba-gruppo-movimento-360.png`, before and after; branch `w251-choices` 8ff95949)* **The words under each gruppo and movimento, in one line that rolls, so that nothing moves?** Two lines push what is below by 19 px.
-  - (a) **recommended:** one line, 0 px; its words are then cut shorter, so most need no roll.
-  - (b) two lines as now, 19 px.
-  **Answered 23 Dec:** Q-653 (a) — the user’s «Per tutto il resto your call», 23 Dec about 07:30, told by fleet’s master. Built on `w251-choices`, goes in with W-251. Undo: `git revert` of its commit.
-
-- **Q-654** (to Done 23 Dec) *(23 Dec; W-237, A1. **Rests on:** `a1/mend/measure-2.md`: a day asked again 26 ms, a new one about 130, on this laptop; the battery’s cost is not measured)* **On the phone, may the app prepare yesterday and tomorrow while it is idle?** A swipe to them would then cost about what a day already seen costs; days further away stay as they are.
-  - (a) **recommended:** yes, once the S22 is timed. It uses some battery, and a tap landing in the middle may wait for one computation.
-  - (b) only while the phone is charging.
-  - (c) no.
-  **Answered 23 Dec:** Q-654 (a) — the user’s «Per tutto il resto your call», 23 Dec about 07:30, told by fleet’s master. Only after the S22 is timed. Undo: leave it out.
-
-- **W-263** (to Done 23 Dec) *(23 Dec, seen while testing #658, not the user’s words)* **A done pasto that fulfils two planned ones of one day: the day hides one of them, the read door both** (`day/timeline.ts` `composeDay`; `read/equal-6.db.test.ts` «the parts»). Forced on clean main (fbf03304). The test draws at random, so now and then it turns any PR red.
-  **Built 23 Dec** (`lead-23-dec-m`): the read door was right (the day’s own rule: «a planned entry another entry fulfils is folded into it»); the day now folds both. The export of 22 Dec holds no such link, and nothing in the app makes one yet. Seen: a fixed test, and the random one, pass. Undo: `git revert 9df7864e`.
-
-- **W-245** (to Done 23 Dec) *(22 Dec, from A1's equality test, not the user's words)* The prices of a food are read with no order (`core/food/catalog.ts`): where a pack has two prices on one day (4 of 232 in the export) the price, and the voto with it, can change by chance.
-  **Built 23 Dec** (#652, e4a27ac1): the purchases read by day, then `created_at`, then `id`; of two prices on one day the last written counts. Twins mended: `setPackPrice`’s «before», `readFoodFormats`. Seen: the test fails on the old code and passes now. Worked out from the export, not seen in the app: one pack’s price changes. Decided by Claude: the last written wins; undo `git revert e4a27ac1`.
-
-- **W-250** (1), (2) and the undo of (3) (to Done 23 Dec) *(its rest stays open under the same id)*
-  **Done 23 Dec, d9fce0d7, d53e2818, 1849fd94:** what is known of a database is one a process: with a route first a sessione 18 → 1 statements, a note 70 → 7. Five old forms are moved to, not loaded: 9 saves 725–774 → 25–170 KB; changes task 6d («an old page stays a page load»), decided by Claude because their save lands on a current page. «Annulla» writes a statement a table: a pasto's 133 → 27; equal to the old path on 16.000 random lists. #644’s CI found one that was not: a list touching a row twice (moved, then dropped with its parent) now goes whole by the old path. Not seen: Vercel, the phone. Undo: `git revert` of each.
-
-- **W-246** (to Done 23 Dec) *(22 Dec, from the floors' run, not his words; session 1, the Elenco; joins `core/catalog/merge.ts`)* **Merging two foods fails with an error** when both hold a child of the same name and one of the two is archived (`catalog_items_live_name_uq`; up to 43 of 7.260 pairs on a copy of his data).
-  **Done 23 Dec, 28c9121c:** archived children are joined too, the live one stays, names compared as the database does; a saved pasto's confezione follows the merge as its marca did. On a copy of the data 43 of the 703 pairs sharing a marca failed, 0 after; 4.703 of 7.260 pairs counted, 0 fail; an undo puts every row back. Not seen: the key in the app. Undo: `git revert 28c9121c`.
-
-- **Q-647** (to Done 23 Dec) *(22 Dec; the local app, ADR-0070. **Rests on:** `api/sync/day.db.test.ts` on branch `a1-oggi-device`: 40 of 40 random runs equal, 4 cases kept as failing tests; today the later write of a row wins)* **You delete a pasto on one device and, before the two have met, change it on the other. What should be left?**
-  - (a) **recommended:** the changed pasto stays: nothing you wrote is lost, you delete it again if you want. When both devices add an ingredient, both stay.
-  - (b) the deletion wins: the pasto goes, with the change.
-  **Answer, 23 Dec, 00:20:** (a), «yc»: the changed pasto stays; ingredients added on both devices stay. Built with writing on Oggi with no network (W-237, A3): the 4 cases kept as failing tests turn green there. Undo: ask again before A3; after it, `git revert`.
-
-- **Q-649** (to Done 23 Dec) *(22 Dec; W-150, W-116. **Rests on:** `archive/2026-12-22-studies/keys.md`: 6 places in the code; 137 of 137 «cos'è» texts carry a «?», 24 name the criterion it leads to; the weights are changed only on «Come valutiamo», whose other doors are both on old Andamento pages)* **You called the «?» useless now that the tiles explain themselves. Does one stay?**
-  - (a) **recommended:** one: in the action row of a box with a voto. It goes from every tile. It is the only way from Oggi and the Elenco to the page where you change the weights.
-  - (b) none: that page opens only from Andamento.
-  **Answer, 23 Dec, 00:20:** (a), «yc»: one «?» stays, in the action row of a box with a voto; it goes from every tile. Built with W-150. Undo: `git revert` of that build.
-
-- **W-202** (to Done 22 Dec) *(his 14 Dec, chat, after W-201; verbatim, whole; session 1 «Cibi: i dati» — his own plan of fixed meals, no spec change; joins W-201 (the salt), W-55/W-56 (the estimates and the plan), memory plan-entries-not-catalog)* «voglio fare una dieta abbastanza regolare, cioè pasti fissi, pranzo, cena, sempre una roba tipo ragù con quel granulare di soia. Poi il porridge come colazione o altro che è sempre fisso 60 grammi di avena, 300 millilitri di latte, cioccolato […] dai 13 ai 17 grammi, facciamo così. Poi lamponi 50 grammi fisso. E poi 15 grammi di noci per l'obiettivo giornaliero. Però se mangio più porridge al giorno si tolgono. E poi giorni della palestra, prima della palestra se non ho mangiato niente nelle ore precedenti il pre-workout, ovvero 50 grammi di savoiardi e 200 millilitri di latte, anche di meno se serve. E poi basta, questo. Un'arancia, un'arancia da 200 grammi circa per la vitamina C. […] devo raggiungere gli obiettivi di proteine e cercare di massimizzare i carboidrati e le fibre anche. I grassi secondo me posso scendere anche sotto i 50, non mi interessa. […] L'importante è avere ottimi grassi, avere ottimi carboidrati, ottime proteine, ottime fibre, un giusto bilanciamento di fibre e poi raggiungere anche micronutrienti e non superare i limiti. E ovviamente il dispendio calorico […] avere un deficit. Quindi mi servono ricette apposite che si combinano a vicenda e che siano ottime da riutilizzare anche in giornate un po' particolari […] E possa fare in anticipo a più blocchi, cioè fare, preparare tante porzioni. Il porridge […] lo posso preparare anche settimanalmente, però tipo i pasti ecco sì»
-  **Closed 22 Dec:** «Per il resto your call» on Q-645: nothing changes, for the vitamin D and the chili. Undo: back to Later.
-
-- **Q-643** (to Done 22 Dec) *(22 Dec; the order of the path; W-237, Q-626 (a). **Rests on:** ROADMAP; the rethink's steps 8 and 9; `REFRAME.md`, «The path, read again»)* **After Oggi works with no network, what comes next on the device?**
-  - (a) **recommended:** the gym and the Elenco, then Andamento and the Piano. The gym is where a slow network hurts most, and all you use every day is local sooner. Weak side: the new Andamento comes later, and the tables are renamed when the phone already holds data (it loads everything again, once).
-  - (b) as planned on 13 Dec: Andamento and the Piano first.
-  **Answer, 22 Dec, about 23:45:** (a), under «Per il resto your call»: the master’s page said it and the user did not object. Undo: the order in ROADMAP.
-
-- **Q-644** (to Done 22 Dec) *(22 Dec; W-159, W-28, Q-117 (a). **Rests on:** branch `ricette`; the export of 22 Dec: 9 lines in live pasti hold another pasto, 0 of them with a value of its own beside the amount)* **A pasto inside another is now one line of its ingredienti. May you no longer change one food of it only there?**
-  - (a) **recommended:** yes. To make it different you change the pasto itself, or, when the ricette come, choose another ricetta of it.
-  - (b) no: that change stays possible, as today, and the merge waits for it.
-  **Answer, 22 Dec, about 23:45:** (a), «Per le altre scelte… your call». Undo: before the merge, nothing; after it, `git revert` of the merge.
-
-- **Q-645** (to Done 22 Dec) *(22 Dec; W-202, your 14 Dec. **Rests on:** the count of 14 Dec on the fixed meals: vitamin D 0,3 µg a day, the target is 15)* **The fixed meals give almost no vitamin D. What should the app do about it?**
-  - (a) **recommended:** nothing in the meals: food alone hardly reaches 15 µg. You ask a doctor or a pharmacist whether to take it; if you do, it becomes an assunzione and the bar fills.
-  - (b) Claude looks for foods that bring it (oily fish, eggs, fortified milk) and shows what they change.
-  - (c) leave it as it is.
-  **Answer, 22 Dec, about 23:45:** (c), «Per il resto your call», read by the master as: change nothing, for the vitamin D and the chili. Undo: ask again.
-
-- **W-242** (to Done 22 Dec) *(22 Dec, the user's yes to the review's two workflow changes; session 13)* Through `/tune-rules`: (1) a target «X → Y» says, counted, what cannot leave before code; (2) `floors.py` marks a measured row «stale since <sha>» when the files it runs through changed after its date.
-  **Done 22 Dec (night):** (1) `.claude/rules/floors.md` 1: «X → Y» says, counted, what cannot leave X before any code; (2) `floors.py --stale`: the files a row runs through are what its own file imports, all the way down (no test, no type), against the code its number was taken on. Seen: 104 of 159 rows stale tonight, one opened («/oggi/[type]/[id]», one file, d8e80df2); a test on a small repo. A mark, not an error of `check.py`: that would stop every commit in `core`. Undo: `git revert`.
-
-- **W-238** (to Done 22 Dec) *(22 Dec, from Q-623 (a), not his words; session 5 «Velocità e telefono»; joins Q-607 (a), change `2026-12-19-read-door`)* The three reads held for their time (`readUses`, `readExerciseLog`, `readIntakeDays`) timed again on a copy of the export with `ANALYZE` run first; each moves or stays by Q-607 (a).
-  **Done 22 Dec (night), d8e80df2:** timed after `ANALYZE`, the table run again by the lead: `readIntakeDays` moved to the door (1,40–1,45× the bytes, at most +0,73 ms); `readUses` stays (+1,0–1,7 ms); `readExerciseLog` stays, on the line (+0,95 ms, 95 % 0,85–1,06). Not seen: the ms on Neon. Undo: `git revert d8e80df2`.
-
-- **Q-646** (to Done 22 Dec) *(22 Dec; W-214, the user's 22 Dec, «quando tocchi viene esteso… quella cosa dappertutto». **Rests on:** `LIFEOS/review/2026-12-22/c1/index.html`, five places on real pages at 360 and 320; 295 pairs of taps measured at 360, 282 at 320: the row's height never changes, the chip stays under the finger, no name cut; changes PAT-103, VIS-10, Q-565 (b)'s look; keeps Q-411, Q-582 (a))* **Is this how every row of things works: small, and touched it opens in place?** A pasto's ricette, a food's marche and an ingredient's marca are one same chip: small it shows the name, the kcal, the voto and the macro bar; touched, the whole name and the price. An esercizio is small a symbol with its sets, touched its whole name.
-  - (a) **recommended:** yes, as in the pictures. Weak side: with the kcal on it, about one and a half ricette are in view at a time, the rest a swipe away.
-  - (b) yes, but the kcal too only when touched: about two are in view, and you compare the kcal by touching.
-  - (c) no: say what is wrong, in your words.
-  **Answer:** «Q-646 a» (or b, c).
-  **Answered 22 Dec, 18:55:** (a), the user's «Yc» to fleet's master, on (a) told whole. Built on branch `c3-one-touch`; into the app only after the user has touched it, and what they say then wins. Undo: the branch dropped.
-
-- **W-74** (to Done 22 Dec, merged into W-214, where the words are now whole) *(his 4 Dec, chat; verbatim, whole)*
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21
-  **Sweep 13 Dec — stays:** step 12.
-  **Left:** the usability review of the whole app — step 12. **Placed 18 Dec** (fleet `research_notes/P-104/direction.md`, W-214 job 6, 18 Dec): keeps its own half (what he uses most, counted on his export) and takes the direction's D, E and G as its standards.
-  **Waits on:** step 12 of the path (its **Left:** names only steps from 12; ROADMAP «Next» is at steps 6 and 7 for acqua). Back to Ready when «Next» reaches it.
-
-- **W-127** (to Done 22 Dec, merged into W-214, where the words are now whole) *(his 5 Dec, chat, during the W-125 build; verbatim, whole; a pattern: every tile with a drawing — one study with W-126)*
-  **Read as (Claude):** (1) W-125 is A (the drawing faint behind, the tile washed in its colour), built now on the voce's tiles; (2) one look for every tile that carries a drawing — today some put an icon on top (a `Glyph` before or above the word), the newer ones draw it behind (a stato's drawing behind its tile, stato §10; the dock's tiles; W-125 A) — a study: every tile kind counted with its look, where the drawing-behind fits and where it does not (a tile too small, a drawing that is data), the space it saves measured, options drawn in every place, his pick. **One study with W-126** (the editable mark): both are «how a tile looks across the app» (session 12, W-74).
-  **Left:** the study of every tile with a drawing (behind or on top), one with W-126 — step 12. **Placed 18 Dec** (fleet `research_notes/P-104/direction.md`, W-214 job 6, 18 Dec): stays lifeos's own, with W-126: a look, not a shared rule.
-
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21
-  **Sweep 13 Dec — stays:** step 12.
-  **Waits on:** step 12 of the path (its **Left:** names only steps from 12; ROADMAP «Next» is at steps 6 and 7 for acqua). Back to Ready when «Next» reaches it.
-
-- **W-130** (to Done 22 Dec, merged into W-214, where the words are now whole) *(his 5 Dec, the gym notes of W-129, 12:33–12:34; verbatim)*
-  **Read as (Claude), rewritten 5 Dec:** one study of everything that comes and goes — `Toast` (PAT-74, «Salvato · Annulla»), `Banner`, `Confirm` (PAT-73), the sheets, the «cos'è» tiles — how they stack, where they show, how long, which actions they carry; each caller counted on the code before any option. **Added by the inbox:** defects first, before the look — a toast drawn while the page scrolls goes past the page, over or under other pieces; the add's menu (the dock, `AddThings`) breaks at times on a scroll or a pick, «anche altrove». Not reproduced yet: the study's first step is a script on his phone's size (360 × 649, a touch drag while a toast is up and while the add is open; memory gym-measured-on-his-phone), each defect a photo. Joins W-74 (the usability review), W-121 (2) (one way per action, every type) and, for the add's menu, W-123 + Q-385 (the dock's redo, session 4).
-  **Sweep 13 Dec — stays:** its defects → step 1b; the study → step 12.
-  **Reproduced and fixed 13 Dec (step 1b):** at 360 × 649 with touch scrolls — a pick's toast («Noci · aggiunto») was a child of `main.k-page.has-bd`, whose rule gives every child `position: relative`: it scrolled with the page (712 → 1.075 px on a 649 px screen), and DayView's water toast showed beside it (two at once, against PAT-74). Now every toast is on `<body>` in one slot, the newest only (kit `ToastSlot`); seen at 467–531 px through scrolls to 1.370, 912, 1.346, above the dock; held by `e2e/kit.spec.ts`. The add's menu during a scroll: no defect found (the open add does not move, 3 drags). The study stays for step 12.
-  **Left:** the study of everything that comes and goes (toast, banner, confirm, sheets, «cos'è» tiles), each caller counted — step 12. **Placed 18 Dec** (fleet `research_notes/P-104/direction.md`, W-214 job 6, 18 Dec): answered at the rule's level by the direction's tables C and F; its own count of callers stays.
-  **Waits on:** step 12 of the path (its **Left:** names only steps from 12; ROADMAP «Next» is at steps 6 and 7 for acqua). Back to Ready when «Next» reaches it.
-
-- **W-148** (to Done 22 Dec, merged into W-214, where the words are now whole) *(his 5 Dec night, chat, on the squares sheet `LIFEOS/review/2026-12-05/squares/`; verbatim, whole; two parts: his answer to Q-413, Q-414, Q-412 with three changes — the edit-engine change; a pasted note, his, on every in-place opening — a pattern, PAT-13's addition, PAT-100, session 12 with W-121, W-126, W-127, W-134)*
-  **Read as (Claude):** (1) Q-413 A and Q-412 a taken. (2) On / off must be seen better (opacity or another mark): not on any photo he saw — drawn first, round 2. (3) Q-414 changed by him: the drawings of the stati on go in the riga's second line, with its portion and marca, spaced, smaller if needed; a line too long rolls (`RollText`, the standing rule); the name above gets a glow in the frame's colour, fixed, or rolling when long. (4) «far valere il tutto anche altrove» + the note: one rule for every in-place opening — what belongs to what, what opened what, the order of the tiles, said by a glow and never by a change of size; what a pick changes (the line under the name, the voto — which has its own look) lit too; a pasto's stati the same in the Elenco and on the day; marche and stati shrunk in a cibo too. **To do, in order:** round 2 drawn on three places (the on / off look, the drawings in the line, the name's glow); the build of the squares after his word on it; the note as a study of its own — every in-place opening counted on the screen (`round-lib`), 6–8 families for «belongs to · opened by · changed by», his pick — before any piece is changed for it.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21
-  **Sweep 13 Dec — stays:** (4) step 4's table of actions and step 12.
-  **Left:** (4) the study of every in-place opening (belongs to · opened by · changed by), counted with `round-lib`, 6–8 families, his pick — step 4's table of actions, its looks in step 12. **Placed 18 Dec** (fleet `research_notes/P-104/direction.md`, W-214 job 6, 18 Dec): answered at the rule's level by the direction's tables C and F; its own count on the screen stays.
-  **Waits on:** step 12 of the path (step 4 landed, #578) (ROADMAP «Next» is steps 5 to 7). (moved from Ready by fleet P-112)
-
-- **W-149** (to Done 22 Dec, merged into W-214, where the words are now whole) *(his 5 Dec night, chat, after the squares' build, with a crop of a cibo's box in the Elenco — the barcode field «20403027», its two keys, and under it a tile «Marca aggiunta» that stays (`LIFEOS/review/2026-12-05/marca-aggiunta/his-crop.png`); verbatim, whole, three parts; «penso dopo a questa roba»: after the gym; joins W-148 (4)'s study, W-122 and W-42 (the bin, the disused), W-145, session 12)*
-  **Read as (Claude):** (1) an open box's head, now that long text rolls: what was taken away on open (the icon's tile) can come back, and the head can hold «preferito» on / off — and the disused: are they the bin? one thing for both, opened easily; to check what exists first (MOD-20's life, the Elenco's «Archiviati», the trash key). (2) A marca cannot be deleted: his idea — the bin on a cibo with a marca picked deletes only that marca, said by the glow. (3) **A defect:** after a barcode adds a marca, the tile «Marca aggiunta» stays and cannot be shut. (4) Every tile says by its look what a tap does: a pick · a pick that opens something in place · an edit (known: Q-391 B) · an action (delete) — one rule, W-148 (4)'s study. (5) **Defects:** a confezione's price cannot be changed; a price is centred in its tile unless it has a bar (said before); a price is shown more than once on a cibo's tiles (rule 03). **To do, after the gym:** (3) and (5) counted on the screen first (which tile, which state), fixed as defects of approved pieces; (1), (2), (4) inside W-148 (4)'s study, with what exists counted before any option.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21
-  **Sweep 13 Dec — stays:** (5) the price tile → step 1b; (1)(2)(4) → step 4's table of actions and step 12.
-  **His word 13 Dec (step 1b):** shown the price tile live since #517 (Q-437 (a); `LIFEOS/review/2026-12-11/q437/after-360.png`), Claude's pick «ok as it is» — his «yc». (5) closes; undo: a new remark on the tile.
-  **Left:** (1) a preferito on / off and the bin = the disused, in an open box's head; (2) a marca deleted (his idea: the bin on a cibo with a marca picked); (4) a tile's look says what a tap does — all three in step 4's table of each type × each action, their looks in step 12.
-  **Waits on:** step 12 of the path (step 4 landed, #578) (ROADMAP «Next» is steps 5 to 7). (moved from Ready by fleet P-112)
-
-- **W-200** (to Done 22 Dec, merged into W-214, where the words are now whole) *(his 14 Dec, chat, during the «yc ap» of step 3; dictated, verbatim, whole; session 12 «Revisione di usabilità», a pattern — VIS-50's one `Nutrients` and its levels in every box (pasto, cibo, the day): joins W-180 (one behaviour, one code, bars partitioned by their parts), W-173 (the micros open «their table»: the grid he names), W-178 (one behaviour); against nothing decided — VIS-50 says the levels, not that each opening differs)*
-  **Read as (Claude):** (1) in a pasto's and a cibo's box, a tap on one micro's bar opens that micro, with its explanation («cos'è»); (2) in a pasto, a tap on a nutrient shows «da dove» — which foods give it, the biggest first; (3) the whole nutrients section is redrawn so every tap does the same: today kcal opens macro → da dove, a macro opens its kinds («tipo»), a micro opens the grid — he wants one path for all (a nutrient → its kinds where it has them → da dove), maybe kinds, da dove and the micros in one view (they sit far apart now), with a sideways scroll if it helps; (4) the grown micros' grid replaced by the bars themselves, the numbers and % written rotated and faint on each bar (wide enough), in the app's styles; (5) how it meets the cost bar and the other taps — no clash between selections (a tapped food lighting every bar, VIS-50, against a tapped nutrient).
-  **Formalized (Claude, 14 Dec):** a study, not a build: a design he has not seen (design.md 3). It touches VIS-50 (levels L0–L2, the tapped food lit in every bar), VIS-52 (the zones ruler), PAT-51 (the «Perché?»/«cos'è»), FD-40/41 (micros against AR · PRI · UL, «non so»), the cost tile (FD-80…84) and kit `Nutrients.tsx` / `nutrient-rows.ts`, read by the day's card, the pasto's and the cibo's boxes. First: each box's nutrient taps counted on the screen (`round-lib`, design.md 6), every state photographed — what opens, where, how far from its source; then one sheet of whole looks on one piece (combined, memory combined-looks-not-split-questions), drawn in ≥ 3 places (design.md 3), on his data. In the path: step 4 (each type × each action) or step 9 (the look), with W-180 — the two are one study of «a bar partitioned by its parts, one tap behaviour».
-  **22 Dec:** the study started and stopped the same hour, nothing kept: «small, touched it opens in place» (W-214) comes first and may answer part of it.
-  **Left:** the study (counts on screen, the sheet), then one Q-nn with the looks. **Placed 18 Dec** (fleet `research_notes/P-104/direction.md`, W-214 job 6, 18 Dec): opens by the direction's table C; its own look stays.
-
-- **W-121** (to Done 22 Dec, merged into W-207, where the words are now whole) *(his 5 Dec, chat, on the dock's study; verbatim, whole; session 12 «Revisione di usabilità», with W-74)*
-  **Read as (Claude), one thing each:** (1) every dock remark searched → the «Study 5 Dec» under Q-383, Q-385 corrected (the passi); (2) a study that makes every type's actions the same — first case: the «fatto» tick not on every voce in the timeline → session 12 (W-74), a table of each type × each action, counted on the code; (3) the backlog by priority and size, and Q-306 (b) «local-first» costed → answered in the chat 5 Dec.
-  **Left:** (2) the table of each type × each action, confirm and un-confirm its first two columns (with W-177 (1)) — step 4's verbs. **Placed 18 Dec** (fleet `research_notes/P-104/direction.md`, W-214 job 6, 18 Dec): its (2) is W-207's table.
-
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21
-  **Read as (Claude), rewritten 10 Dec:** the second time he says it (5 Dec, 7 Dec): the rail's tick on the left (W-137, built 5 Dec for a previsto) is not on every type, and some types still confirm in their own older way inside the box. So (2)'s table — each type × each action — has its first two columns named by him: **confirm** and **un-confirm**, one gesture and one place for every type, counted on the code and on his day before any option.
-  **Sweep 13 Dec — stays:** step 4: (2)'s table of each type × each action is the registry's verbs (W-177 (1) joined here).
-  **Waits on:** W-207's table, step 12 (step 4's verbs landed, #578; ROADMAP «Next» is steps 5 to 7). (moved from Ready by fleet P-112)
-
-- **W-156** (to Done 22 Dec, merged into W-207, where the words are now whole) *(his inbox, 9 Dec, from archlinux, with a crop of the dock's end — the «Acqua» chip and the word key «Modifica»: `LIFEOS/review/2026-12-10/inbox/lifeos-2026-12-09-3.png`; verbatim, whole; a pattern, his own words «dovrebbe essere una regola»; session 12 — joins W-149 (4) (a tile says by its look what a tap does), W-72 (2), PAT-99 (the dock), rule 03)*
-  **Read as (Claude):** a rule for every action key of the app: an action that has a common, standard sign — change, delete, add, close, undo, search, save, share, settings — is drawn as that icon, never as a word; a word only for an action with no such sign (and then the kit's verb tile: icon over word, as the gym's held row of 6 Dec, Q-418 (a)).
-  **Checked 10 Dec:** the dock's «Modifica» is a word key by an earlier decision (`features/day/DayDock.tsx` 9: his «yc» on Q-98 (a)); `i18n/common.ts` holds «Modifica» twice. **Not counted yet:** every word key of the app with the standard action it names.
-  **Contradicts — to name, not the same thing:** Q-385 (a) (5 Dec) kept «“Modifica” as today» in the dock's redo — his 9 Dec words are later and on that very key, so they win: the dock's key becomes the icon. «The pencil **Refused 5 Dec**» (Q-395) was a pencil as a mark on a name on the day, not an action key's face: it stays refused there, and the rule's icon for «change» is drawn with that in sight (no pencil on a tile that is itself edited by a tap).
-  **To do:** a line in PAT (the edit engine's delta, with Q-391's marks); every word key counted on the screen (`round-lib`), a sheet of the standard icons the kit already has against the ones missing, drawn on three places; then the swap, and a lint check that a key with a listed action carries its icon.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21
-  **Sweep 13 Dec — stays:** step 4 (an action's icon declared with its verb) and step 12.
-  **Left:** every word key counted on the screen, a sheet of the kit's standard icons against the missing ones, the swap and a lint check — step 4 (an action's icon declared with its verb), step 12.
-  **Waits on:** step 12 of the path (step 4 landed, #578) (ROADMAP «Next» is steps 5 to 7). (moved from Ready by fleet P-112)
-
-- **R-311** (to Done 22 Dec, merged into W-207, where the words are now whole) 
-  che apporta un dato», «come per i titoli» — every tile of an Elenco object page that shows a
-  stored value is edited in place on a tap (PAT-13, delta); learnt tiles set the value they come
-  from; his next words: «nei pasti non devi poter modificare i macro, ma ingredienti quantità,
-  nome, nome marca, dettagli marca..ecc» (computed = not editable). First: the «Di solito» tiles
-  on #392; then a sweep of the object pages (the pasto first: its ingredienti and quantità on
-  their tiles), each tile listed with its field, photos at 320.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21
-  **Checked 6 Dec:** a micro a cibo does not store gets no row at all (`features/day/nutrients.ts` `microsOf`: `v === undefined` → nothing), so there is no tile to tap; on his 5 Dec export the Capsula Caffè Lavazza stores 11 values and no micro, and 24 of his 150 cibi store none; among stored micros 0 is common (vitamina D on 93 cibi, B12 on 92). **Not seen on the screen:** whether a stored 0 draws a tile that can be tapped.
-  **Read as (Claude), rewritten 6 Dec:** this rule («qualsiasi tile che apporta un dato») also for a value that is not there yet — a cibo's open box shows every micro of the model, a missing one as «—» (not known, never 0: PRD-22), typed in place. The same rule Q-387 (a) gave a voce's empty field, so no new pattern: an edit-engine slice (its tasks 7), with the text tile left here.
-  **Sweep 13 Dec — stays:** step 3 (the registry knows every field, an empty one «—») and step 12.
-  **Left:** a cibo's open box shows every micro of the model, a missing one «—», typed in place; the text and many-choice tiles — step 3 (the registry knows every field) and step 12.
-  **Waits on:** step 12 of the path (step 3 landed, #576) (ROADMAP «Next» is steps 5 to 7). (moved from Ready by fleet P-112)
-
-- **W-182** (to Done 22 Dec, merged into W-183, where the words are now whole) *(his 13 Dec, chat; verbatim, whole; session 5, joins W-10, W-03 and memory neon-transfer-budget)*
-  **Read as (Claude):** the free plan's 5 GB a month is 80 % used on day 12 (≈ 4 GB, ≈ 330 MB a day); at that pace the last GB goes in about 3 days, then Neon suspends the database until the next billing period: the app stops, nothing is lost. **Measured 13 Dec** (`LIFEOS/review/2026-12-13/neon/bytes.x.db.test.ts`, his export `lifeos-2026-12-12 (5).json` on PGlite, the JSON size of every row the database returns): **/oggi 115 reads, 3,0 MB a load** — the gym history read 3 times (`readTrainingHistory` from `session-score.ts` :228, :310, :525: 288 + 297 + 306 KB), every cibo's values (`readFoodEstimates`, `catalog.ts:606`, 445 KB), the day's line values 218 KB, the food catalog 171 KB; **/cibo/elenco 26 reads, 1,5 MB** (the cibi's values twice by two queries, 444 + 423 KB; the food catalog twice, `shelves.tsx` and `library-data.ts`, 171 × 2); /corpo/elenco 0,66 MB; /palestra 48 KB; an export 6,1 MB. CI and Vercel builds never touch Neon; the backup is 0,77 MB a day.
-  **Sweep 13 Dec — stays:** step 6: Neon is read for changes only (the sync route).
-  **Left:** Neon read for changes only, by step 6's sync route; until then his Neon % read again after the merged slices (W-183), not seen yet.
-
-- **W-185** (to Done 22 Dec, merged into W-183, where the words are now whole) *(his 12 Dec night, chat, on the report of speed slices 1 and 2 (#548); verbatim, whole; session 5, joins W-183 (the reel's method, its «floor's proof»), W-10, W-03, Q-306 (a))*
-  **Read as (Claude):** he is right twice. (1) 294 ms is a cut, not a floor: W-183's condition 2 («the floor proven, not claimed») is not met for speed, and the report said so only in the backlog. For any design, a load after which nothing was written needs no computing at all — one «nothing changed» answer from the database and the page kept from last time — so the bound of Oggi's warm compute is a few ms, not 294: the gap is about all of it. (2) Only one case of one page was measured. **Owed: the speed's floor table, for everything** — every page's load (cold, warm, after a write), every add, every change, each with its bound for any design, the measured time, and the cut that closes the gap or the reason it stays as his choice; measured before and after on his export, then on his phone (Q-306 (a)); no test edited.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21: the counts it rests on, the first table, the order, the send-changed measure, slices 5a to 5d of task 5 with their tables and proofs
-  **Left:** the speed's floor table for every page, add and change on the device — step 7 times Oggi's compute on his S22, steps 6–10 the 109 actions not timed; send-changed's task 7b, the medians after some days.
-  **Task 5, slice 5e, 13 Dec (a bare «yc»; branch `rows-out`) — task 5's last slice.** The ledger: 36 of 159 measured, 0 at the bound. **Built:** the day's rows moved out of `day-page.tsx` (792 → 702 lines) as a function of data (`oggi/day-rows.ts`; the compounds' context takes his zone, `readVoceGrown` gives data), kept as two lists: each row reads the whole day (its portion, its moment, the night), so a key per voce would fall at every write all the same. **Measured** (PGlite, median of 7, two runs): nothing written 56 → **49 ms**; a water change 175 → **178**, a riga's grams 176 → **176–179** — the rows' inputs keyed and then computed anyway, about 2–3 ms; gap open: the writes' cost is now the data sent (tasks 2, 3). **Proven equal:** one guard count (19 → 21); 588 tests in the touched folders pass under `verify`; his export under `verify`, the three cases, all equal; main against the branch, the page's whole data equal byte for byte in the three cases. **P1:** `day-rows.ts`' imports (`closure.py`: 280 files, 5b's hits and `box/plan.ts`'s `NODE_ENV`, a log only). **Not seen:** over HTTP, Vercel, his phone.
-  **Sweep 13 Dec — stays:** steps 6–10, and the compute on his phone at step 7 (`kept.ts` moves to the device).
-
-- **W-184** (to Done 22 Dec, merged into W-183, where the words are now whole) *(his inbox, 12 Dec, from archlinux, dictated; verbatim, whole; session 13 «Processo e test»; two things: Claude's sessions, and the files' and folders' order — joins W-183 (the same method, the reel `~/Syncthing/Hints/instagram/2026-12-11 hassan.builds_ DgwJk9zvRnI.md`), W-178 and W-122 (the refactor), W-174 (CLAUDE.md's budget), memory model-per-step, fewer-photos, say-when-to-change-chat; fleet's Tokens rule P-020, P-032)*
-  **Read as (Claude), one thing each:** the reel's method (W-183: a bold target; where it is not met the floor proven, not claimed; no test edited; measured before and after) for two more numbers. **(1) What a Claude session costs and gives:** tokens, how much of a session is rework, the context's use, which model and effort does which step, agents side by side, when a chat is closed, the skills. **(2) The files and folders:** each file's length and density, one place per idea, every repeated thing one piece — shown by a measure, and holding when the app grows («anche nelle estensioni»): that part is W-178 (1)'s refactor and lives there (his words quoted under it); here only its measure.
-  **Rests on (counted 12 Dec):** this repo's sessions are on disk — `~/.claude/projects/-home-nzvus-Projects-lifeos/`, 242 transcripts (153 since 1 Dec), 1,8 GB, each turn with its tokens in, out and read from the cache: (1) can be measured from them, nothing guessed. For (2): `check.py`'s 800-line limit, `jscpd`'s baseline (PRD-53), `map.mjs`, ADR-0002's boundaries already measure parts of it. **What a «formal proof» can be here (Claude):** for a number with a bound (bytes, lines repeated, a file's length) a table per case as W-183's — the bound, the measure, the gap closed or his choice; for «the best order of folders» no bound exists: what can be shown is a rule checked by a script on every file (no file breaks it) and a count of how many files a typical next change touches, on the backlog's own coming work.
-  **Whose it is:** the rules on tokens, models, agents and chats are fleet's, for every repo (global CLAUDE.md «Tokens», P-020, P-032) — the line went whole to fleet's inbox on 12 Dec (P-072); this repo keeps its own measure and its own files (CLAUDE.md, the skills, the handoff, memory).
-  **Read as (Claude), 13 Dec:** (1)'s script is built, by fleet, for every repo (P-080 (a), his «yc» there): this repo writes none of its own (one truth). Run here 13 Dec since 1 Dec: 157 sessions, 19.615 turns, 1.598 usd weight, opus 74 %, fable 25 % of main turns. The three costs, targets and floors live in fleet's P-080; cost 3 (the context read again each turn, lifeos 169k median against a 59k floor, 2.9×) is this repo's lever: the start cost (CLAUDE.md, memory, the handoff) and the «New chat» line.
-  **Left:** (1) cost 3 measured again after the next week's sessions (`fleet.py sessions --since 2026-12-14 lifeos`), against its floor; the start cost's own row (the first turn's context, 59k) cut only by a Q-nn where a rule of his changes; (2) the measure of W-178 (1) as its first step (lines, repeats, files per change). Its order: session 13, «when a slot is free».
-  **Sweep 13 Dec — stays:** step 13.
-
-- **W-54** (to Done 22 Dec, merged into W-34, where the words are now whole) *(his 2 Dec evening, inbox, at the gym; verbatim, whole, in his order)*
-  **Read as (Claude):** in the live sessione (gym mode): (1) changing a serie's reps and load moves the charts at once, before «Fatto»; (2) some keys show a loading and slow everything; (3) the three keys under the run line («fatto», «previsto», «l'ultima volta») are buttons that light their line in every chart of the cube; (4) the «previsto» and «l'ultima volta» lines look too alike; (5) the voto and its bars split by esercizio and by gruppo (muscle).
-  **Placed:** joins W-34 (the gym redo; its study `LIFEOS/review/2026-11-30/gym-study/`, §H), W-41 (the cube's run and key: his «quella specie di legenda là brutta», Q-155, 30 Nov — a second remark on the same key), PAT-106, VIS-112, VIS-113 (the voto split by part as the macros by food: rule 01).
-  **Formalized (Claude's pick):** (1)(2) Ready, no look changes — the serie shown at once and saved behind (optimistic: the pausa starts on the tap, the cube draws the serie from the steppers, a refusal undoes it with its word), the spinner only past 1 s; (3) Ready — the keys become buttons lighting their line, as the Trend's; (4)(5) a look: one round drawn in the real gym at 360 (his phone), three line families for «previsto» / «l'ultima volta» side by side, and the voto's bars split by esercizio and by gruppo — his word before the build. Whether these go before the gym redo: Q-259.
-  **Seen** on the local app at 360 × 705, every save held 2 s on purpose (`LIFEOS/review/2026-12-02/w52/limits/gymtick.mjs`): +2 reps → the next column 6 → 8 at once; the serie drawn at +200 ms, no key busy, the pausa counting; after the answer one bar, no double; heights equal before and after (80 %).
-  **Named:** the strip's «serie n di m» counts after the answer (≈ 0,5 s); an esercizio never done before rescales its cube when its first serie is saved (the saved cube's own scale, not this change); two taps within one save would place the second by the old count. Undo: revert the commit.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21; and, over the size cap, «Checked in the code (2 Dec)» and «(1)(2)(3) built 2 Dec» (cut out of the head line at their labels, words unchanged)
-  **Sweep 13 Dec — stays:** (4) step 12; (5) a voto split by esercizio = step 5's parts, drawn in step 8.
-  **Left:** (4) «previsto» and «l'ultima volta» told apart by look — step 12; (5) a sessione's voto split by esercizio and gruppo — drawn in step 8; by esercizio read (read-door slice 6, 20 Dec), by gruppo not (one exercise, several groups: a model).
-  **Waits on:** step 8 (the split drawn) and step 12 (the look of «previsto»); its step-5 read is built (read-door slice 6, see Left). (moved from Ready by `ap` run 22)
-
-- **W-161** (to Done 22 Dec, merged into W-34, where the words are now whole) *(his 10 Dec, chat, on the round 17b page `LIFEOS/review/2026-12-10/round17/index.html`; verbatim, whole; session 7, the gym; a refusal of Q-430, Q-431, and a remark on Q-426 (a)'s look; joins W-129 (29), (33), (15))*
-  **Sweep 13 Dec — stays:** step 8 and 12 (the gym's looks); its rule into design.md by `/tune-rules`.
-  **Left:** the gym's looks simple to read (step 8, step 12); his rule «combined looks, one question» into `.claude/rules/design.md` 3 by `/tune-rules` — his pick there (memory combined-looks-not-split-questions holds it meanwhile).
-  **Waits on:** step 8 of the path (its **Left:** names only steps from 8; ROADMAP «Next» is at steps 6 and 7 for acqua). Back to Ready when «Next» reaches it.
-
-- **W-208** (to Done 22 Dec, merged into W-159, where the words are now whole) *(his 15 Dec evening, chat, on Q-547; verbatim in the same §; session 4 the model of a pasto — joins W-159, MOD-23, ADR-0065, Q-383, Q-547)*
-  **Read as (Claude):** a model question (rule 1): how a meal saved, a recipe and a variant relate, their names and levels; MOD-23 (parents and children) is the closest today. A study on his export (how many saved meals differ only by amounts), then 2–3 options with his pick.
-  **Studied 17 Dec (`ap`, a Fable worker, 3ebeabe3):** change `2026-12-17-recipes` at stop A (proposal: the counts on his 16 Dec export, three options); the picture on his 16 Dec, blocks A–G: `~/Projects/LIFEOS/review/2026-12-17/recipes/picture.html`; the counts `counts.md` beside it. Counted: 86 saved meals (21 live); 0 live pairs differ only by amounts; the porridge is 104 voci in 14 sets of foods on 4 saved meals; 148–210 of 326 voci from a saved meal were changed on the day. Answered 18 Dec: Q-565 (b), Q-566 to Q-569 (a).
-  **Left:** the round that draws a dish's ricette as a list down (fleet's job (2); Q-565 (b), Q-568 (a)), shown first; then the build, in change `2026-12-17-recipes` (no table, no column, no migration: its delta, final since 22 Dec).
-  **Waits on:** fleet's job (2) (the design direction). (moved from Ready by fleet P-112)
-
-- **W-181** (to Done 22 Dec, merged into W-154, where the words are now whole) *(his 12 Dec night, chat; verbatim, whole; two things: (1) the days' mean of the micros, and every fact on Oggi with its history, chart and forecast — session 11 «Andamento e Obiettivi», with W-154; (2) advice on his gaps — answered in the chat, counted below)*
-  **Counted 12 Dec night (Claude; his export of 12 Dec, 14 Nov – 11 Dec, 28 days, fatto righe × each cibo's or marca's value per 100, against `microTargets` male 23):** under the target — vitamina D 1,5 µg of 15 (10 %), E 6,7 mg of 13 (51 %), colina 284 mg of 400 (71 %, values on 73 % of the grams), folati 263 µg of 330 (80 %), K 62 µg of 70 (89 %), zinco 98 %; over — A, C, B12, Ca 1 273 mg (his Lidl protein milk at 120 mg per 100, 655 g a day), Fe, Mg, K, I, Se; Na 71 % of the safe 2 000 mg (not a goal). The cibo «High Protein - Latte Scremato» holds Ca 2 000 per 100 (typed), used by 5 old righe only; its marca Lidl's 120 is what his days use. **To build (session 11):** the mean of each micro over a period in Andamento, with coverage (FD-41).
-  **Sweep 13 Dec — stays:** step 5 (a field over a period, with coverage) and step 8.
-  **Left:** each micro's mean drawn in Andamento with its coverage — step 8; the read is built (`read/micros.ts` `readMicroMeans`, FD-41 per day, read-door slice 6, 20 Dec); a period says «non so» under 80 % of its logged days judged (his answer of 20 Dec, built).
-  **Waits on:** step 8 (Andamento); the period's «non so» rule built in `read/micros.ts`; its step-5 read is built (read-door slice 6, see Left). (moved from Ready by `ap` run 22)
-
-- **W-176** (to Done 22 Dec, merged into W-201, where the words are now whole) *(his 12 Dec, chat, with 25 photos and 2 Lidl receipts on Syncthing and a new export; dictated, verbatim, whole; session 1, his data, no spec change; joins W-157 and memory complete-every-field)*
-  **Done (Claude, 12 Dec):** the photos moved off Syncthing (`LIFEOS/labels/2026-12-12/`, receipts beside the others in `LIFEOS/`, `labels/MOVES.log`); both receipts sum to their totals (46,22 and 20,67); `fill-foods` learned barcodes on a pack he has, a pack with no price, a receipt's purchase on a priced pack, a rename (`scripts/fill-foods-packs.ts`); `scripts/data/foods-fill-2026-12-12-barcodes.json`: 58 writes (Arance and Proteine di soia testurizzate with every micro, USDA 169917 and 174275 read from the records; 9 barcodes, 10 receipt prices, 3 renames, a 540 g Ceci pack, a Lidl Salsa di soia), run on a copy of his 12 Dec export: written, then a second run wrote 0. **Left:** which oat box is which (20003166, 20983451), the savoiardi's label (4056489166696), the bag 20130626, the soy sauce's bottle (20521493) — each from him.
-  **14 Dec (a data session, his runs on production; `LIFEOS/review/2026-12-14/ragu/LOG.md`):** the lean beef a cibo of its own (OFF 4335619031630, USDA 173110 micros; 5,99 for 400 g on 7 Dec), the pork's 500 g pack (OFF 4056489908715, 3,75), the passata Campo Largo 1 l (OFF 4056489524625, 1,00 €), a «Ragù di soia» and its gnocchi; seen in his export `lifeos-2026-12-14.json` (its README). His three label photos of 14:32 (`~/Syncthing/Inbox/photos/20261214_*.jpg`) are those packs; the beef's table is out of the frame.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21
-
-- **W-55** (to Done 22 Dec, merged into W-56, where the words are now whole) 
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21
-  **Sweep 13 Dec — stays:** step 3 (a value is a band with its source) and step 9.
-  **Left:** a stima holds every field, micros and price too, as a band with its source — step 3; its screen in step 9.
-  **Waits on:** step 9 of the path (step 3 landed, #576) (ROADMAP «Next» is steps 5 to 7). (moved from Ready by fleet P-112)
-
-- **Left by the archive (4 Dec), from proposal §3c, not built:** (to Done 22 Dec, merged into W-72, where the words are now whole) 
-  **Left:** (i) with the add's work, the group read first from the categories; water in food with W-72 (3). (ii) closed 22 Dec: no wrong guess found on the 40 foods it touches (read by eye; undo: reopen).
-  **Waits on:** step 9 of the path.
-
-- **W-133** (to Done 22 Dec, the reframe: one clock, the likely and the advised hours built 13 Dec; the hour opened on the column itself is in W-219, the clock of the gym’s setup time in W-34) *(his 5 Dec, chat, on the sleep-times photos; verbatim, whole; session 12 «Revisione di usabilità», a pattern: every place a time is set; joins W-129 (1) the gym's setup time, VIS-60, VIS-86)* «si comunque dobbiamo aggiustare e unificare il comportamento, codice, design, tutto dell'orologio, vedere dove compare, dove no, dove dovrebbe eccetera e come. per ora molto spesso è troppo grosso e il design troppo semplice, quindi vorrei che me ne proponessi magari di piu....anzi idea, magari anche con sopra misure per indicare quali sarebbero i range di fasce orarie migliori per quella cosa...o piu probabili...o...come? cos'altro? bisogna pensarci a fondo. deve essere un motore molto intelligenete e completo. come instaureresti il piano a riguardo per progettarlo?»
-  **Read as (Claude):** (1) «si» = the night's two times on its box are fine as a step (#490); (2) one clock for the whole app — one piece, one behaviour, one code — after counting every place a time is set or should be; (3) today it is too big and too plain: several looks proposed; (4) on the clock, bands for that voce's times: the best (evidence), the likely (his own history), and more to find — an engine (a model, rule 1), designed with a plan first.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21: Q-389's options (its answer stays below)
-    **Answered 5 Dec:** Q-389 (a), folded into Q-390 (a) by his «yc». Undo: as Q-390's.
-  **Sweep 13 Dec — stays:** step 5 (the best and likely hours as a read) and step 12 (the clock's look).
-  **His 17 Dec, chat, during the triage (verbatim, whole; joins W-207 (the design made uniform), rule 5 «everything in place», PAT-100, VIS-110):** «Comunque in futuro magari coerentemente al refactoring del design che vogliamo fare, modifichiamo anche l'orario, cioè coerentemente al fatto con la scelta di design delle aperture in place, le espansioni, tra l'altro se non sbaglio nell'Inbox ti avevamo inviato un consiglio dagli hint di Flit di RealText che consigliava quelle standard di design di apertura che quindi magari l'orario che sta mostrato nella timeline verticale si espande lì stesso quando ci clicco e voglio modificarlo. Si espande e da lì posso scegliere con magari toccando, trascinando eccetera una cosa simile, che non entri in conflitto con altro, che sia intelligente, valga la pena, sia più compatto, perché questo ovviamente sarebbe più compatto. Però vabbè, ci pensiamo dopo.»
-  **Read as (Claude), 17 Dec — adds to (3) above, no new job now («ci pensiamo dopo»):** one of the clock's looks is fixed as a requirement: the hour on the day's vertical timeline is itself the control — tapped, it opens where it stands (no sheet, no page), and the time is set there by touch or drag; it must not fight the page's own gestures (the scroll, a hold, the rail's drag: memory no-active-motion-on-touch), and it must be smaller than today's clock. It is drawn with W-207's study (the same opening for every piece), not alone. **Checked 17 Dec:** the hint he recalls is `~/Syncthing/Hints/instagram/2026-12-16 theecommguy Dg_YniKNg2k.md` (small transitions, «Search expand: the icon unrolls into the field»); fleet sent it to dotfiles' inbox on 17 Dec, not to this one (`grep` of both inboxes) — it is an input to step 4 of Q-389 (a) here all the same.
-  **Left:** Q-389 (a)'s five steps (every place counted, his export read, the science by `deep-research`, the model, 6–8 clock families, one of them the timeline's hour opening in its place, his 17 Dec) — step 12 (the clock's look; the likely hours are read: `readUsualHours`, equal to `readEntryBand` on his 18 Dec, 189 of 189, read-door slice 6, 20 Dec; the best hours from the evidence are Q-389 (a)'s steps 3–4, a model), with W-207's study. **Placed 18 Dec** (fleet `research_notes/P-104/direction.md`, W-214 job 6, 18 Dec): opens by the direction's table C; its own look stays.
-  **Waits on:** W-207's study (step 12, the clock's look); its step 5 part (the hours as a read) can be split back to Ready by /triage (moved from Ready by fleet P-112)
-
-- **W-145** (to Done 22 Dec, the reframe: both asks built, the last on 12 Dec; not seen on a screen on 22 Dec) *(his 5 Dec night, chat, on the marca sheet `LIFEOS/review/2026-12-05/marca/`; verbatim, whole; two things: Q-409's pick and its height — the edit-engine change; the sort tiles — a pattern, PAT-42, every list's band, session 12 with W-121)* «come faresti a rsolvere? preferisco sotto ma non so se farli piu sottili va bene, piu che altro per il padding, cioè ci sta anche per differenziare tra le altre cose dell'elenco ma... poi le tile di ordinamento sono quasi sempre troppo grosse.» **Answered 5 Dec:** Q-409 (c). Read as (Claude): the choices go in one row under the riga; whether thinner is his open doubt — drawn thin against the riga's height (`marca/` round 2); the sort keys too big wherever they are: a round of its own on every band (the Elenco, a list's head, a choice's), not fixed on one screen.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21
-  **Sweep 13 Dec — stays:** step 12 (the add's sort keys).
-  **Left:** the add's sort keys come after seven type chips, none in view at 360 — its own question, step 12.
-  **Waits on:** step 12 of the path (its **Left:** names only steps from 12; ROADMAP «Next» is at steps 6 and 7 for acqua). Back to Ready when «Next» reaches it.
-
-- **W-151** (to Done 22 Dec, the reframe: the micros are in the export of 22 Dec; a missing value shows «—» since 12 Dec) *(his inbox, 6 Dec, written between the 5 Dec evening triage and 6 Dec 09:49, from archlinux; verbatim, whole; session 1 «Cibi: i dati»; joins W-143 (3) «more micros» (day-card §17) and memory complete-every-field)* «È vero che le carote crude non hanno tanta vitamina C o altre vitamine? Perché non vengono mostrate?»
-  **Checked on his 5 Dec export:** Carote store, per 100 g, vitamina A 835 µg, vitamina C 2,05 mg, folati 59,4 µg, vitamina D 0, B12 0, and calcio, ferro, magnesio, potassio, iodio, selenio, sodio. The model holds these twelve micros only: vitamina E, K, zinco and the other B vitamins are stored on 0 of his 150 cibi — so «altre vitamine» cannot show on any cibo. **Not checked:** which of Carote's bars the screen draws (C at 2,05 mg is about 2 % of a day: a bar near nothing); the 2,05 mg against CREA and USDA (from memory, not looked up: raw carrots are near 4–6 mg — little for a vegetable, but more than what is stored).
-  **Read as (Claude):** an answer and a gap. The answer: yes — carrots are a vitamin A food and carry little C; the stored C looks low and is checked on its source. The gap: the list of micros is short. **To do** (session 1's data check, with the 24 cibi that store no micro, each from a named source): Carote's C; whether the list grows is W-143 (3)'s question (day-card §17), not a second one.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21
-  **Counted 14 Dec (ap) on `lifeos-2026-12-14.json`, the 16 micros of `MICROS` on his 117 live cibi:** Carote store vitamina C **5,9 mg** per 100 (source «USDA SR Legacy 170393 «Carrots, raw»», a fill since 5 Dec) — his question answered by the data, little C, as said. «24 cibi with no micro» is now **2**: Popcorn (2 righe) and Capsula Caffè Lavazza (51 righe). 48 more lack one to eleven: Savoiardi 11 (57 righe), the two mince 6 each (37), then mostly vitamina E, K, colina, zinco and iodio — values USDA often does not give (iodio: on 101 of 117).
-  **Built 14 Dec (ap), tried on a copy:** `LIFEOS/review/2026-12-14/w151/` (`fill.json`, `LOG.md`): Popcorn 14 micros from the mean of USDA 168139 + 174778 («microwave, low fat», his label between them), Savoiardi Se, E, K, choline from 174959 (A, D, folate, Ca, Fe stay empty: enriched US flour, Q-54 (a)), the capsule 14 micros from espresso 171891 × 6,55 (its own caffeine ÷ espresso's; its v1 macros kept). Seen on the copy: 32 written, a rerun 0; no plausibility doubt. **His run, 14 Dec:** on production, «32 to write … written» — the same 32 as the copy; not seen yet in an export (the next one is checked).
-  **Left:** the single gaps in step 9 (a missing value «—», R-311).
-  **Waits on:** step 9 of the path (its **Left:** names only steps from 9; ROADMAP «Next» is at steps 6 and 7 for acqua). Back to Ready when «Next» reaches it.
-
-- **W-162** (to Done 22 Dec, the reframe: the costanza and the pace built; to be seen on the next session) *(his 11 Dec, chat, with his «yc» on Q-443, Q-442, Q-444 written out; verbatim, whole; session 7, the gym, and a pattern: every value judged on his own past, MOD-43's reference «history»)* «yc, Comunque sì, ha senso utilizzare i valori usual, però il punto è tipo la durata delle serie. Vorrei un qualche indice standard, cioè sì, vanno valutate anche in base allo storico, ma anche rispetto agli standard, a quanto lenta dovrebbe, cioè se il mio storico è di fare una serie da dieci ripetizioni in due secondi, non è che mi può valutare bene quella cosa, capito? E lo stesso si applica a molti altri dati, cioè a quali altri secondo te?» **Read as:** (1) «yc» = Q-443 (a), Q-442 (a), Q-444 (a) (under «Done»); (2) a value judged against his usual is also held by a standard from the evidence — a bad habit never reads as good; first the pace of a serie: **Q-445**; (3) his question «a quali altri?» answered by reading every voto's parts and the gym's learnt numbers — three more places lean on his history alone (costanza, a pasto's porzione, the warm-up ramp): **Q-446**, the rule as a pattern (PROD-35), not one screen. **11 Dec, his «yc»:** Q-445 (a) built, Q-446 (a) the rule in the model. **Owed, one question each, numbers counted first:** (1) costanza's standard (session 7, the gym: how often a muscle is trained a week, sourced); (2) a pasto's porzione (the food's day: a fixed band for a pasto's share); (3) the warm-up ramp (session 7: an approach serie proposed whatever his habit, when the load is heavy).
-  **Read as (Claude):** (1) options that live on one bar are shown together, as whole looks, never one question a part — a rule for every round (design.md 3); (2) round 17b refused: too many numbers a bar; (3) the last time's section (Q-426 (a)) «ci può stare»: kept, with his own idea (the number coloured, or another measure) drawn beside it, not replaced unasked. → gym proposal «Round 17c» (the study, then one combined sheet).
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-22
-  **Studied 22 Dec** (`archive/2026-12-22-studies/voto.md`): 45 judged values read, 21 on evidence, 12 the app's own, 6 on his usual alone; no standard exists for a warm-up ramp.
-  **Built 22 Dec:** the labels and sources (c227c898, 9e70a6ad; 2 990 of 2 990 voti equal) and the costanza by Q-631 (a) (c8c26698): on his export, 428 esercizio-sessions, known 295 → 423, full 295 → 328, voto moved on 110 (88 down, 22 up, −10 … +7); of 58 sessioni 15 moved (−10 … +2), mean 92,7 → 91,4. All moved ones had no costanza before. The study's 283 of 374 comes out exactly; the app adds 4 with bodyweight work. Table: `~/Projects/LIFEOS/review/2026-12-22/w162/` (x1yoga). Undo: `git revert` of each.
-  **Mended 22 Dec, evening:** the pesata's costanza says «regola», not «tua media»: 5 of 7 days is a fixed count; no voto moves.
-  **Left:** seen on a real session's voto; the live gym's voto has no costanza. The porzione stays his (Q-632 (a)); the ramp has no standard (W-210).
-
-- **W-180** (to Done 22 Dec, the reframe: the bars are cut by their parts since 22 Dec; the hatch of the previsti goes with the Piano, in W-154) *(his 12 Dec night, chat, two messages; verbatim, whole; a pattern — the voto drawn like the macro bar (VIS-50): joins W-142 and Q-480…Q-482 (the previsto in the day's voto, built 12 Dec), W-54 (5) (a session's voto split by esercizio), W-178 (one behaviour, one code))* «Senti comunque i previsti dovrebbero avere un peso anche sui voti, cioè dovremmo fare la stessa cosa che abbiamo fatto con la barra dei macro anche per i voti. Non solo, fare la stessa cosa anche per le partizioni, cioè i pasti oppure le singole parti compongono la barra di un criterio di un voto. Cioè partizionare le barre dei voti, dipendentemente da dove vengono esposti, tipo che ne so nella palestra per ogni esercizio oppure nella giornata per ogni pasto, oppure che cos'altro? Per ogni, non lo so, per ogni macro? No, non lo so. I voti dei singoli pasti di certo anche quelli possono essere partizionati. Insomma, questo. E anche i voti. Cioè unificare il comportamento, il codice, tutto quanto. Anche lì vedi» «Questo anche nelle barre dei singoli criteri che vengono mostrati poi quando viene esteso il tutto.»
-  **Read as (Claude):** every voto bar and every criterion's bar (shut and open) drawn as the macro bar is: split into the parts that make it where it is shown — a day's by pasto (or voce), a pasto's by riga, a session's by esercizio — the previsto hatched and counted; one piece and one engine for all, not one per place. **To do:** a study (each voto, its parts, how each criterion sums over them: a mean is not a sum, so a part's share needs a rule per criterion), the model drawn on one of his days, then a question (rule 1: a model and a pattern).
-  **Studied 22 Dec** (`archive/2026-12-22-studies/voto.md`): each voto is exactly a sum in all 6 models, so one bar is exact; 11 of 28 criteria split exactly, 11 by share of a total, 6 are drawn whole.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-22
-  **Built 22 Dec** (Q-637 (a)): the parts side by side on day, pasto and session, the short-bar defect mended; seen at 360 and 320 (`review/2026-12-22/w636-637/`, x1yoga).
-  **Left:** the previsti's hatch, after the Piano is built.
-  **Waits on:** step 8 of the path.
-
-- **W-212** (to Done 22 Dec, the reframe: both arms in the export of 22 Dec; one of the four seeds went with its merge, three stay) *(his 16 Dec, inbox, after his sessione; verbatim; session 7, his data — joins TR-13 (one side at a time), TR-02 «Lati», the Waiting item «Alzate laterali, three ways»)* «[12:39, 16/12/2026] : Oggi ho fatto alzate laterali con manubri, ma non sono asimmetriche, faccio le due braccia insieme, inoltre i manubri uso, quindi non ci sono dalti di pesi»
-  **Read as (Claude):** the app made him log each arm on its own; he lifts both together, with one pair of dumbbells, so no load differs between the arms (guess for «salti di pesi»: no different weight per side). **Checked (export 16 Dec):** «Alzate laterali con manubri» holds `unilateral: true` (the catalog seeded 2 Oct, never typed by him); `sidesOf` reads it as one side at a time, so today's 3 sets are 6 rows sx/dx (10/11, 9/9, 8/8 × 15 kg). Nothing is lost: every read folds a pair into one set (the lower reps: 10, 9, 8; `sides.ts` `pairSides`). The same seed flag is on «Alzate laterali ai cavi», «Rematore con manubrio», «Affondi con manubri», «Plank laterale» (all never done by him). **The fix:** the exercise's «Lati» set to «insieme» (`object-types.ts` 179, `sides` wins over `unilateral`) — his data, so his tap in the Elenco or a fill he runs (not seen on screen yet). Whether 15 kg is each dumbbell or the pair stays the Waiting item's question.
-  **16 Dec:** «Lati: insieme» written on production by his run of Q-556's script.
-  **Left:** the four other seeds with the W-213 page.
-  **Waits on:** W-213's page. (moved from Ready by fleet P-112)
-
-- **W-215** (to Done 22 Dec, the reframe: 15 minutes, and the whole run is at 4 to 5,5 minutes on #630 to #633) *(his 18 Dec, chat, on the report's question 1; verbatim, whole; session 13 «Processo e test»; joins W-184)* «yc, alza il limite del test a 15 minuti»
-  **Read as (Claude):** (a) taken: the `test` job's limit 10 → 15 min (built, #593; undo: set it back to 10 in `.github/workflows/ci.yml`); the suite itself made faster is the real cost. **Rests on:** the test job's times, 18 Dec: 7½–9 min on the last 8 runs, #591's first run cancelled at 10:02 with 772 tests green.
-  **Built 22 Dec (ap), a worker (opus):** the migrations run once a run, not once a process (aff16967); PGlite no longer copies 347 parsers on every statement (7c39368f); the CI `test` job in three parts (00de7ea2). Before, run 50895861824: 12 min the job, 649 s the root run; **seen on CI with the two code cuts** (run 51015168988): 9 min 43 s, 508 s, 303 files green. No test, round or `verify` touched. Undo: `git revert` of each.
-  **The three parts landed 22 Dec** (#624; run 51025991197): 2 min 41, 2 min 30 and 3 min 57 s side by side, against 9 min 43 s in one job; 304 of 304 files of the root and 79 of 79 of the kit ran. Undo: `git revert` of its commit.
-  **Split 22 Dec** (7b3ab049): three files, each every third verb, a test proves none is left out; here 101 s in one file, then 32, 21 and 21 s. Undo: `git revert`.
-  **Left:** its time read on CI, then close. A local run of the whole suite on x1yoga beside other work gives false reds: tests past the 30 s limit.
-
-- **W-217** (to Done 22 Dec, the reframe: built 22 Dec; to be seen on the phone; the held name is pressed with W-216) *(his notes of 18 Dec, 11:29, left earlier and sent in chat the same day: «Credo che si riferiscano solo alla sessione delle palestre»; verbatim, whole; session 7, the gym — but a word and an action pattern of the whole app: joins PAT-24 (the verbs' table), W-207, product.md §3)* «Non si puo unificare la funzionalità di toglie e elilimina? Magari fa cose diverse lo stesso testo in base al contesto, quando viene premuto eccetera... o dici di no?»
-  **Read as (Claude):** one key and one word in place of «Togli» and «Elimina», its effect decided by where it is pressed (a row taken out of a thing; a thing deleted). **Not checked yet:** where each word is drawn and what each does (the verbs' table, the gym session's rows) — counted first; a word and a verb are his (rule 1), so it becomes a question with the count, not a build.
-  **Counted 18 Dec (grep of the words in `packages/kit/src/words.ts` and `shells/web/src/i18n/`, the gym's keys opened at `gym-keys.ts` and `use-poi.ts`):** the two words are two verbs today. «Togli» takes a thing out of what holds it and a toast puts it back: an esercizio out of the sessione (`W.drop`, «Tolto · …»), a serie («Serie tolta»), an ingrediente out of a pasto (`food.ts`), a key out of «Al volo». «Elimina» sends a whole thing to the bin: a voce on Oggi (`EntryRow`), a bevuta, **the whole sessione** (`W.removeShort` → «Eliminare la sessione?», 30 days in the bin). In the gym both stand side by side on an esercizio's held row (`gym-keys.ts` 76–88) — and there «Elimina» is not about that esercizio: it deletes the sessione. That is the place the two read as one.
-  **Built 22 Dec** (Q-639 (a)): the sessione's name held shows «Elimina la sessione»; a row only «Cambia» and «Togli». Mended with it: the gym screen covered the question and the toasts, so «Elimina» showed nothing and «Annulla» was hidden.
-  **Left:** seen on the user's phone; the `/kit` entry of the held head; after the delete the address stays the sessione's (seen once, 5 s later, cause not looked for).
-
-- **W-218** (to Done 22 Dec, the reframe: built 22 Dec; to be seen on the phone) *(his notes of 18 Dec, 11:41 and 11:42, sent in chat the same day with W-217; verbatim, whole; session 7, the gym session's chart and tiles — joins W-162, W-54, memory factors-in-existing-columns)* «Perché il rir ha dei buchi nel grafico?» · «Non c è modo di vedere i suoi valori? Come quell8 di altri dayi? Non possiamo usare le tile informative a questo scopo? Aggiungerle delle variabili che assumono valori di contrsto?»
-  **Read as (Claude):** (1) the RIR line in the gym's chart has gaps: why; (2) its values cannot be read as other facts' values can («come quello di altri dati»); could the fact tiles show them, each with a value it is set against (the last time, his usual). **Not checked yet:** whether a gap is a serie with no RIR typed or a drawing fault — read on his export and on the screen first (memory reproduce-defect-on-screen).
-  **His correction, 18 Dec afternoon (chat; verbatim):** «Non intendevo negli appunti che ti ho dato oggi, nel feedback che ti ho dato oggi, non intendevo R, ma intendevo re, come si dice, la forza, il parametro lì che si misura anche attraverso il reel, credo, non lo so.Comunque ho fatto un export di oggi.»
-  **Read as (Claude), 18 Dec afternoon — a guess, the dictation cut the word:** not the RIR: the chart with gaps is the **strength** one — the value the app estimates from load, reps and RIR («la forza»); the reading above changes in (1) and (2): «RIR» → that value. His new export: `~/Projects/LIFEOS/exports/v2/lifeos-2026-12-18.json`.
-  **Counted 18 Dec on his export of today (`~/Projects/LIFEOS/review/2026-12-18/forza.py`; core's `dayE1rm` copied, the two sides of a pair not joined, so a guide not the app's own number):** the chart is an esercizio's Andamento, its line «Forza» (`exercise-trend.ts`: the day's best e1RM, null → a gap). 23 esercizi draw it (2 or more sessioni in 90 days), 394 points: **161 have no forza** — **110 because the day's best serie had over 10 reps**, 51 with no loaded serie (3 esercizi have none at all). 14 charts have a line with gaps; the worst: Upper abdominal machine 18 of 33, Cable biceps curl 15 of 23, Preacher curl 12 of 22. **So the gaps are a rule, not a fault — his own:** Q-356 (a) and Q-443 (a) («forza stimata» only from a serie of 1–10 reps; a day whose best serie is longer «shows its progress in reps at the load»). What is missing is the second half: on such a day the chart draws nothing in the gap, and no tile says the reps at the load.
-  **Built 22 Dec** (Q-640 (a)): the hollow circles, and a tap on the chart that says a day in the tiles; Volume and Voto say it too.
-  **Left:** seen on the user's phone; an esercizio with no forza at all has no Forza line, so no circle.
-
-- **W-220** (to Done 22 Dec, the reframe: the rule stands here, `.claude/rules/smallest-change.md`; the other repos are fleet’s) *(his 18 Dec evening, chat, during W-216; verbatim, whole; session 13 «Processo e test», a rule of work for every repo — joins memory rule-01 (abstract first), PRD-53, W-204 («use what is here first»), W-207, fleet P-029)* «Non so se ti ricordi tanto tempo fa, all'inizio, mesi mesi fa, probabilmente non mi ricordo, non esistevano ancora le repo, vabbè, ti dissi che per ogni aggiunta, per ogni modifica, per ogni anche eliminazione, insomma, qualsiasi cambiamento o anche analisi che porta a un cambiamento di codice, di o qualsiasi cosa, bisogna pensare, ok, questa cosa che sto analizzando esiste altrove? Può essere unificata? Esiste in modo leggermente diverso e può essere unificata? Può essere astratta? Privilegiamo questo passaggio, cioè di unificare di modo può essere anche migliorata, velocizzata? Quali sono i vantaggi, quali gli svantaggi? Tendenzialmente è quasi sempre meglio, quindi sì. E questo vale sia per Fleet che per quindi anche per Fleet, nel senso che riguarda tutte le repo, quindi dotfile, cioè un pattern diciamo di azione più che altro credo, no?»
-  **Read as (Claude):** a standing step before every add, change, delete, or analysis that leads to one: does this exist elsewhere, the same or slightly different; can it be unified or abstracted, and made better or faster by that; the gains and the costs said; unify by default. For every repo, so a fleet pattern. The case: two hold hooks with different guards (W-216), one only after his phone showed the double action.
-  **Done 18 Dec:** his words sent whole to fleet's inbox (`fleet.py inbox add fleet`); here it holds from now through memory rule-01 (the step written there).
-  **Left:** fleet's pattern and its rollout (a line in `.claude/rules/smallest-change.md` or CLAUDE.md comes from there, not written here apart).
-  **Waits on:** fleet's pattern and its rollout. (moved from Ready by fleet P-112)
-
-- **Q-641, Q-642** (to Done 22 Dec) *(W-214 (2): the look of a pasto's figli as a list down; a scheda's esercizi sideways or down)* **Answered 22 Dec** (a) and (a), then **Refused the same hour**, whole, by the user's words under W-214. Never asked again.
-
-- **The review of sessions 75–84** (to Done 22 Dec): `archive/2026-12-13-rethink/review-2026-12-17.md`. **Answered 22 Dec** by the user, through fleet's master: its two workflow changes, **yes** to both (a target says, counted, what cannot leave before code; `floors.py` marks a measured row stale when its files changed since), written by `/tune-rules` after the work the user sees: W-242. Its three closing questions: «3 skip e eliminalo dal backlog», taken out whole.
-
-- **Q-640** (to Done 22 Dec) *(22 Dec; W-218, Q-580 (a). **Rests on:** `LIFEOS/review/2026-12-22/w218/before-after.png`, three esercizi at 360 and 320)* **Is this how the «Forza» line fills its holes?**
-  - (a) **recommended:** a hollow circle in the hole; a tap on the chart picks a day and the tiles say it, with the last time's reps at the same load.
-  - (b) the same without the last time's number.
-  - (c) only the circles, no tap.
-  **Answered 22 Dec:** Q-640 (a): the user, 22 Dec, through fleet's master chat: «yc», on the picture shown with its weak sides told. Undo: another letter, and `git revert` of its build. The «11» with no word beside it is looked at again if the user asks what it is.
-
-- **Q-639** (to Done 22 Dec) *(22 Dec; W-217, Q-581 (a), PAT-24. **Rests on:** `LIFEOS/review/2026-12-22/w217/before-after.png`, the gym at 360 and 320)* **Is this how «Elimina la sessione» looks in the gym?**
-  - (a) **recommended:** the sessione's name held turns the head into «Elimina la sessione»; an esercizio's row has only «Cambia» and «Togli».
-  - (b) only «Togli» on the row, no delete while the sessione runs.
-  - (c) as today.
-  **Answered 22 Dec:** Q-639 (a): the user, 22 Dec, through fleet's master chat: «yc», on the picture shown with its weak sides told. Undo: another letter, and `git revert` of its build. Nothing on the name says it can be held: a case of W-216.
-
-- **Q-638** (to Done 22 Dec) *(22 Dec; W-221; TR-20, Q-50 (a). **Rests on:** `archive/2026-12-22-studies/order.md`; `advice.ts:98-111` (the last two sessions, any order); the 22 Dec export replayed, 80 changes of place)* **When you swap two exercises for the same muscle, does the gym propose the load knowing which one comes second?**
-  - (a) **recommended:** yes: the proposal, progressione and «l'ultima volta» start from the last session with that esercizio in the same place among those for its main muscle, within six weeks, else from the last one as today. No new number, no migration. A little worse on rows (8 cases).
-  - (b) only the judgement: progressione is fair, the proposed load after a swap stays wrong.
-  - (c) nothing changes.
-  **Answered 22 Dec:** Q-638 (a): the user, through fleet's master chat: «yc», on the question as written, (a) recommended with its weak side told (rows, and the six weeks chosen on the same history). Undo: another letter, and `git revert` of its build.
-
-- **Q-637** (to Done 22 Dec) *(22 Dec; W-180; VIS-107, VIS-50. **Rests on:** `before-after.png` above, main before and after #628 on the same day, pasto and session)* **In an open voto, is each criterion's bar cut by the parts that make it, side by side as in the macro bar, on the day, the pasto and the session alike?**
-  - (a) **recommended:** yes, with no new number written: a pasto by riga (its bars reach their true length again), a session by esercizio, a day's obiettivi by nutrient.
-  - (b) no cut anywhere: each bar one whole piece at its true length.
-  **Answered 22 Dec:** Q-637 (a): the user, 22 Dec about 13:58, through fleet's master chat: «yc per il resto», on the master's picks shown with the pictures. Undo: another letter, and `git revert` of its build.
-
-- **Q-636** (to Done 22 Dec) *(22 Dec; W-241 (2); PAT-55, VIS-43. **Rests on:** `ways.png` above; `food/score.ts` run on the gnocchi's pasti: limiti, q. carbo, sazietà, varietà known, densità, valore, q. grassi not; 10 tiles measured, all the same box at 360 and 320)* **In a list, how does a pasto whose voto is not known look?**
-  - (a) **recommended:** way A: its skyline in the usual place, the known criteria drawn at their grade, the unknown ones as dashed empty columns, no number. A thing that never gets a voto keeps no tile.
-  - (b) way B: the tile empty, with a dashed edge (quiet; looks like the dashed «+»).
-  - (c) way C: the whole skyline in outline, no colour (known and unknown hard to tell apart).
-  **Answered 22 Dec:** Q-636 (a): the user, 22 Dec about 13:58, through fleet's master chat: «yc per il resto», on the master's picks shown with the pictures. Undo: another letter, and `git revert` of its build.
-
-- **W-235** (to Done 22 Dec) *(22 Dec, found by W-225's worker, not his words; session 13 «Processo e test»; joins PAT-24, PAT-21, ADR-0070)* A verb that deletes a stored value behind the Writer's back is not seen by its undo test: `saveExerciseSettings`, a rest deleted on purpose outside the change list, passed the 60 runs, in the old loop and in `undoLoop`.
-  **Read as (Claude):** «Annulla» would not bring such a value back, and no test would say so; the likely cause, not checked: the 60 random inputs never delete a stored value.
-  **Counted 22 Dec** (branch `w235-wip`, half built, not merged; table: `~/Projects/LIFEOS/review/2026-12-22/w235/`, x1yoga): of 79 deletes and clears the verbs' code can make, the 60 runs reach 50. None reached in 15 verbs (`saveExerciseSettings`, `saveSettings`, `saveDock`…): their worlds hold no stored value to clear. No verb was found to lose a value on «Annulla»; the 29 are unproven.
-  **Done 22 Dec** (PR #630, a worker): the missing values seeded, 79 of 79 reached (50 before), no verb found to lose a value on «Annulla»; `saveExerciseSettings`, `removeEntryLine` and `setPackPrice` made to delete behind the Writer: each test red, then restored. `verbs/deletes.test.ts` follows each verb's source to its deletes and fails on one not in `DELETES`. **Limits:** a value cleared by a `change` is not seen by that check; 79 is the listed count, not a proven total. The 10 files take 3 % longer. Undo: `git revert -m 1` of its merge.
-
-- **W-236** (to Done 22 Dec) *(22 Dec, found by 6d's second worker, not his words; session 5 «Velocità e telefono»; joins DT-62, send-changed task 6)* A held list the phone no longer has should load the page again (`useHeld`, `packages/kit/src/held.ts`); on Oggi that never runs: the page breaks on the empty list first («This page couldn't load», TypeError `micros`).
-  **Read as (Claude):** the five known ways in are shut since 0aa6e4f0, so it should be rare; the net under them is still torn. Also seen, not explained: two tabs both in view, the first one's cookie empty after its move.
-  **Built 22 Dec** (a1d07a55, send-changed task 6e): `useHeld` throws on a list not held; `HeldKeep`, around every page, shows the loading skeleton and loads the page, three loads in a row at most, then the page's own error. On a seeded account 27 of 27 lost-list cases drawn whole, one load each (before: 2 broke Oggi, up to 9 loads); a move's bytes the same. Two tabs in view: nothing wrong drawn, only 12 → 41 KB once. **Not seen:** his phone; a list lost on a tap (only moves tried). Undo: `git revert a1d07a55`.
-
-- **W-210** (to Done 22 Dec) *(his 16 Dec, inbox; verbatim; session 7 — joins TR-03 (the ramp), W-162's owed «warm-up ramp»)* «[12:07, 16/12/2026] : Inoltre i riscaldamenti non sono proporzionati di volta in vkkta ai progrrssi»
-  **Read as (Claude):** when the work load goes up, the warm-ups should go up with it. **Counted (export 16 Dec, what he did):** shoulder press warm-ups 15 · 20 · 25 kg on all 9 sessions since 16 Nov while the work load went 30 → 35 kg (50 · 67 · 83 % → 43 · 57 · 71 %); chest press 30 · 40 · 50 kg on 3 sessions after 60 → 65 kg, 30 · 45 · 55 today; lat pulldown moved with its load. **The code:** the ramp is a percentage of the proposed first work load (`sessione/[id]/page.tsx` 182 `workKg`, `warmups.ts` `rampSets`), learned from his past ramps (`learnRamp`, pooled, Q-347 (a)) — proportional by design. So what the screen showed him is not known: the cause is **not checked** — to reproduce on the local copy with his shoulder press at 35 kg first (memory reproduce-defect-on-screen): the proposed ramp, the «last time» column beside it (`gym-control.ts` 280, the last warm-ups by place), and whether a learned ramp in % kept 15 · 20 · 25. Then the fix in step 8 (the gym's owed pieces).
-  **Reproduced 22 Dec** (`archive/2026-12-22-studies/gym.md`), by replaying his export: `warmups.ts:172` rounds each warm-up down, and `learnRamp` learns from the proposals he accepted, so the ramp stays still. Seen on 2 of the 3 esercizi with a steady ramp.
-  **Built 22 Dec** (015938f0, de2afa5b): fixed shares by the ramp's length (1: 5/6 · 2: 1/2, 5/6 · 3: 1/2, 2/3, 5/6), the nearest step or rack pair, a tie down; `learnRamp` keeps the length and the reps. Replayed on his export, 454 esercizio-sessions: sets over half a step from their share 64 → 0 of 258; both frozen presses move (30 → 35 kg: 15 · 25 · 30); 47 of 103 ramps heavier, 10 lighter, by one step at most. **Not seen:** a real sessione. **Decided by Claude:** ramps of 1 and 2 also end at 5/6, not 80 % (the study's `defaultRamp(n)`; undo: `git revert`). TR-03.
-
-- **Q-626** (to Done 22 Dec) *(22 Dec; W-237; the path's order. **Rests on:** the rethink's proposal, «it can move before 9 if he asks»; 35 pages and 115 actions on the server)* **When does the phone app come?** Study: `archive/2026-12-22-studies/app.md`; page: `LIFEOS/review/2026-12-22/app/index.html` (x1yoga).
-  - (a) **recommended:** right after Oggi runs on the device (step 7): offline Oggi on the phone sooner; each later step is checked on one more app. A trial first: Capacitor calls loading a deployed page «not for production».
-  - (b) as planned: last, after step 10.
-  - (c) now: an app in days, but all except water needs the network.
-  **Answered 22 Dec:** Q-626 (a): the user, in fleet's master chat, 22 Dec 10:35, «1a 2a migrate 4a 5a 6a 7a»; «1a» there is this one: the phone app right after step 7. Undo: another letter; nothing is built.
-
-- **Q-627** (to Done 22 Dec) *(22 Dec; W-166, W-167, W-141. **Rests on:** his 21 Dec export, 88 cooked lines since 11 Dec, 0 differ from their saved meal; Q-456 (a), Q-457 (a), Q-458 (b))* **Are the stati of foods fine as they are since 11 Dec, so the three open items close?** Study: `archive/2026-12-22-studies/stati.md`; page: `LIFEOS/review/2026-12-22/stati/index.html` (x1yoga).
-  - (a) **recommended:** yes: nothing new is designed, only the study's mends.
-  - (b) no: you say where (the food, the saved meal, the day) and what you tried to do.
-  **Answered 22 Dec:** Q-627 (a): the user, in fleet's master chat, 22 Dec 10:35, «1a 2a migrate 4a 5a 6a 7a»; «2a» there is this one: the stati stay as built; W-141, W-166 and W-167 close. Undo: another letter; nothing is built.
-
-- **Q-628** (to Done 22 Dec) *(22 Dec; your data, needs your «migrate». **Rests on:** migration 0014, `ownOver` in `states.ts`, 48 values on 9 foods with source «USDA R6», 0 typed; corrects the log of Q-449 (a))* **48 cooking factors look typed by you; an old script wrote them, and they hide the newer numbers. Delete them?** Study: `archive/2026-12-22-studies/stati.md`; page: `LIFEOS/review/2026-12-22/stati/index.html` (x1yoga).
-  - (a) **recommended:** delete, after a dump, the list kept.
-  - (b) keep them.
-  **Answered 22 Dec:** Q-628 (a): the user, in fleet's master chat, 22 Dec 10:35, «1a 2a migrate 4a 5a 6a 7a»; «migrate» there is this one: the 48 factors are deleted (W-240): a dump first, seen to restore, the list kept, those 48 rows and nothing else. Not done yet. Undo: another letter; once deleted, the kept list put back.
-
-- **Q-631** (to Done 22 Dec) *(22 Dec; W-162; adds to Q-176 (a). **Rests on:** `constancy` in `engines/training/score.ts`, full on 312 of 312; ACSM 2026, WHO 2020)* **The costanza in a session's voto never takes a point. What should hold it?** Study: `archive/2026-12-22-studies/voto.md`; page: `LIFEOS/review/2026-12-22/voto/index.html` (x1yoga).
-  - (a) **recommended:** full when the esercizio's main muscle was trained in each of the last 4 weeks, or your rhythm if worse (full on 283 of 374).
-  - (b) the muscle twice a week (full on 124 of 374).
-  **Answered 22 Dec:** Q-631 (a): the user, in fleet's master chat, 22 Dec 10:35, «1a 2a migrate 4a 5a 6a 7a»; «5a» there is this one: costanza by the main muscle in each of the last 4 weeks, or his own rhythm if worse. Undo: another letter; nothing is built.
-
-- **Q-635** (to Done 22 Dec) *(22 Dec; W-180; MOD-61. **Rests on:** `food/score.ts` `lineShares`, whose stand-in split varietà and valore by kcal, porzione by kcal and protein; `archive/2026-12-22-studies/voto.md` A3)* **Varietà, valore and porzione on a pasto's voto: whole, or split by riga?**
-  - (a) **recommended:** drawn whole: no riga's share of them is true.
-  - (b) as today, split by kcal and protein.
-  **Answered 22 Dec:** Q-635 (a): the user, through fleet's master chat, «1 yc»; built the same day. Undo: `standInShares` back in `food/score.ts` and `lines-score.ts` (`git revert`).
-
-- **W-239** (to Done 22 Dec) *(his 21 Dec 20:32 and 20:53, a chat on x1yoga, sent to the inbox by fleet 22 Dec; verbatim; session 1 «Cibi: i dati», his data, no spec change; joins W-201)* «E scrivimi questi già nel DB», «solo gnocchi al ragu.»
-  **Read as (Claude):** one saved meal, «Gnocchi al ragù», 4 portions with 125 g of gnocchi each, written on production; that chat had his yes and wrote nothing. Its checked values are in its reply of 21:05 (chat 22aa0981).
-  **Checked 22 Dec, on the export of 21 Dec 20:14 (before he asked):** not there. An older «Gnocchi al ragù» of 9 Nov is archived: another recipe (8 lines, 200 g of gnocchi). Not seen: production after 20:14.
-  **Prepared 22 Dec** (not in the export of 22 Dec 11:32): chat 22aa0981's three files rebuilt from its transcript in `~/Projects/LIFEOS/review/2026-12-22/w239/` (x1yoga), written and read again on a copy of that export: 5 items, 4 packs, one meal of 9 lines, one portion, a second run writes 0. Named «Gnocchi al ragù di carne»: the archived one holds the name and is another recipe. No GitHub job: the repo is public, his recipe would be (undo: a job like `merge-exercises`).
-  **Asked twice, 22 Dec:** the first answer «(c), I type it in» came from an unclear question: they thought it was in the Elenco already («se nell'elenco pensavo lo avessi già fatto»). Not refused; asked again by the master.
-  **The user's go, 22 Dec:** «yc» = (a), into the Elenco.
-  **Done 22 Dec, about 12:05:** the user ran `save.py write` on x1yoga (`~/Syncthing/Notes/lifeos-w239/`): 5 products, 4 packs, «Gnocchi al ragù di carne»; each list equal to the copy's, each read back («there already»), as fleet's master chat reports. Not seen by Claude in the data: the next export (one meal, 9 lines, about 720 kcal). Undo: archive the meal in the app.
-
-- **Q-633** (to Done 22 Dec) *(22 Dec; W-213; your data. **Rests on:** all 70 esercizi counted, `catalog/merge.ts`)* **The twin esercizi: merge the 12 Italian copies into the ones you use?** Study: `archive/2026-12-22-studies/gym.md`; page: `LIFEOS/review/2026-12-22/gym/index.html` (x1yoga).
-  - (a) **recommended:** merge the 12, keep every other row.
-  - (b) also archive the 32 never done with no twin: an archived one drops out of its scheda without a word.
-  **Answered 22 Dec:** Q-633 (a): the user, in fleet's master chat, 22 Dec 10:35, «1a 2a migrate 4a 5a 6a 7a»; «6a» there is this one: the 12 merges (W-213); he sees the dry run first, then gives the final go. Undo: another letter; nothing is built.
-
-- **Q-634** (to Done 22 Dec) *(22 Dec; W-210; changes Q-347 (a). **Rests on:** `warmups.ts:58-84, 172`; 454 esercizio-sessions replayed)* **The warm-up loads: fixed shares, or learnt from you?** Study: `archive/2026-12-22-studies/gym.md`; page: `LIFEOS/review/2026-12-22/gym/index.html` (x1yoga).
-  - (a) **recommended:** 50, 67 and 83 % of the day's first work load, to the nearest step; your habit still decides whether, how many and the reps.
-  - (b) keep learning: a mark «done as proposed» on each set (a migration).
-  **Answered 22 Dec:** Q-634 (a): the user, in fleet's master chat, 22 Dec 10:35, «1a 2a migrate 4a 5a 6a 7a»; «7a» there is this one: 50, 67 and 83 % of the day's first work load, to the nearest step; Q-347 (a) no longer holds for the loads. Undo: another letter; nothing is built.
-
-- **W-167** (to Done 22 Dec) *(his 11 Dec, chat, on Q-455; verbatim, whole; the whole of the stati by place — PAT-113's «one look everywhere», FD-96; joins W-166, W-141, W-102, W-159 (ricette))* «Sì, più che altro va ripensato anche in generale la cosa degli stati secondo me. Perché è carino adesso ma forse è poco funzionale e ha poco senso più che altro, anche pensando a come verrà usato altrove. Perché qui in sola visualizzazione o editing per quanto riguarda i valori fissi, ma visualizzazione per quelli di cottura, no? O riscaldamento, perché dipende se un cibo è già precotto eccetera, tutte queste cose. Mentre tipo nella timeline oppure nella composizione dei pasti, che in realtà in futuro saranno ricette, perché nel backlog c'è anche questo, insomma, sarà diverso»
-  **Read as (Claude):** the stati piece is pretty but does not say what it is for: one row, one look, in places where it does different jobs. In the Elenco's cibo: the fixed facts (how it is bought) are edited, the cotture and the warming only looked at; in the timeline and in a pasto's composition — a ricetta, later (W-159) — they are picked. He asks the whole rethought, not only the lock. **Contradicts — the same thing, his later words win:** PAT-113 «a stato tile, one look everywhere… the same tile in two places» as a rule of *use* (the look of a tile can stay one; what a row offers cannot); Q-452 (a)'s start tile «on a riga and on the cibo» is not touched by his words, kept until he says. **To do:** the study by place, counted on his export (proposal «The stati by place: the study») → Q-456; Q-455 parked under it. Nothing built.
-  **Sweep 13 Dec — stays:** the stati's study, before step 8 (its storage in the one migration).
-  **Studied 22 Dec** (`archive/2026-12-22-studies/stati.md`): the study this line asked for was done and answered on 11 Dec (Q-455 to Q-460, #519, live); nothing new to design.
-  **Closed 22 Dec:** Q-627 (a), his word: the stati are right as built on 11 Dec. The mends live on in W-240. Undo: reopen.
-
-- **W-166** (to Done 22 Dec) *(his 11 Dec, chat, on the round's page `LIFEOS/review/2026-12-11/stati-2/round2/index.html`; verbatim, whole; a refusal of Q-453's look B and a remark on the model — FD-96's start, PAT-113; joins W-165, W-141 M2)* «Allora B non mi piace per niente, però il refresh 453. Il problema è che non è malvagia l'idea. Il punto è che probabilmente forse dovremmo rifare il design perché queste tile grosse e lunghe che occupano tutto questo spazio non mi piacciono. Preferisco i chip con le icone. Quindi o facciamo così, o dedichiamo una riga a quelle lockabili, lockate eccetera. E poi a quelle visualizzabili. O no, non avrebbe senso perché comunque quella lockabile è solo una, giusto? Beh no, non è detto perché può essere sia crudo e sorgelato che crudo che, che ne so, precotto e congelato. Quindi non ha senso. E poi sì, insomma non ha senso. Devi ripensarla meglio questa cosa, non implementare subito. Devi prima pensarla e progettarla questa cosa.»
-  **Read as (Claude):** (1) look B refused: the hold is fine, the four tall tiles under the row are not — he wants chips with icons; «il refresh 453» is not clear (dictated; read as «riferito a Q-453»: to confirm); (2) a row for the locked ones and one for the rest: he proposes it and drops it himself; (3) the model: how a cibo is bought is not one of four — it can be two things at once (cooked and frozen); (4) think and design first, build nothing. He said nothing of the stato held off, nor of «Senza gruppo»: not approved, not refused. **Checked 11 Dec:** `STARTS` is one value of four, so (3) is right and the model cannot say it; the count is in Q-455's «Rests on». **To do:** the study (proposal «His word on screen 2») → Q-455; the round's build stays on the draft, unmerged, until his direction.
-  **Sweep 13 Dec — stays:** the stati's study, before step 8.
-  **Studied 22 Dec** (`archive/2026-12-22-studies/stati.md`): the study this line asked for was done and answered on 11 Dec (Q-455 to Q-460, #519, live); nothing new to design.
-  **Closed 22 Dec:** Q-627 (a), his word: the stati are right as built on 11 Dec. The mends live on in W-240. Undo: reopen.
-
-- **W-141** (to Done 22 Dec) *(his 5 Dec, chat, during the W-139 round, with a crop of a pasto's keeping row — «Lessato · Al forno · Fritto · Alla g…» and under it the tile «In frigo · Cotto, poi tenuto in frigo almeno un giorn…» with a «?» key; verbatim, whole; two things: the stati that count only combined — FD-96, `core/food/states.ts`' chain; a tile's look — PAT-112, PAT-113, W-131; macro session 3 «Cibi: gli stati», the look with session 12)* «I vantaggi di alcuni stati degli ingredienti o dei pasti funzionano solo se ci sono stati combinati per tipo di ingrediente. Lo stato in frigo aumenta determinate cose solo se il cibo è stato cotto. Quali altre occorrenze di queste combinazioni secondo te accadono? E come si possono implementare? E soprattutto vedo che qua è un po' rotto il design di una cosa, di una tile, probabilmente lo sarà anche altrove ed è anche forse diversa, strano.»
-  **His inbox, 6 Dec — three lines join, each verbatim, whole** (written between the 5 Dec evening triage and 6 Dec 09:49, from archlinux; the same subject: which stati a cibo takes, by what rule, and how he sets them):
-  «E poi, tipo, i fiocchi d'avena non riesco a selezionare lessati. Comunque molte cose sono sbagliate. Alcuni stati dovrebbero essere probabilmente bloccati da configurazione. E oltretutto, nelle visualizzazioni dell'elenco, quelli bloccati non si può fare toggle. E perché, secondo me, dovrebbero essere già tipo i lamponi surgelati. Ha senso, secondo me, mettere uno stato surgelato e locarlo perché poi, se vado a prendere il pasto e surgelarlo, quelle due parti che si sono già perse col surgelamento o già create col surgelamento non si vanno a riformare, sbaglio? Però fatto sta che, tipo, i fiocchi d'avena non riesco a metterli lessati nel selezionarli in modo lessato nel porridge. Però dalla timeline sì, riesco.Il punto è che comunque è dalla timeline e quindi dovrebbe accadere anche nell'elenco. Anche se riesco a mettere gli stati ai fiocchi d'avena nel porridge, comunque non mi dice che posso scaldarlo. E tra l'altro dovrei poter essere in grado anche di raffreddarlo e di cos'altro? O dici che metterlo in frigo o freezer comunque non modificherebbe? Con quale criterio vengono selezionati alimenti, cibi e pasti per cui mettere gli stati o no? Perché dovrebbero esserci per tutti a prescindere, cioè non ha senso. E dovrebbero essere configurabili ognuno di loro, modificabili da elenco i parametri che modificano. Te ne avevo parlato spesso.»
-  «E comunque per tua informazione io cucino il porridge al microonde, che metto all'estato per convenienza perché immagino equivalga quasi al lessare piuttosto che al forno. Più che altro perché mettere al microonde non è necessariamente solo scaldare, ma può essere anche cuocere proprio e anche tanto.»
-  «Dobbiamo fare un bel controllo nell'elenco degli ingredienti e delle cose che dovrebbe avere per determinati stati, anche se non ripeto tutti quanti dovrebbero averli. E tra l'altro dovremmo poter anche aggiungere degli stati custom con dei fattori custom.Tipo, in effetti c'è un bug proprio coi fiocchi d'avena nel porridge, perché altrove riesco a selezionare certe cose, ma nel porridge non riesco proprio a eliminarlo.Ci provo a eliminare i fiocchi d'avena dal porridge.»
-  **Read as (Claude), rewritten 6 Dec — one study, «the stati, round 2», its defects first:** *Defects:* (D1) (d): a genitore's riga in the Elenco says where it is changed, or is changed from there — a small look, drawn first; (D2) (c): a stato the chain can never allow on that cibo is not offered. *The model (FD-96):* (M1) which cibi take which stati — he says both «per tutti a prescindere» and «non ripeto tutti quanti dovrebbero averli»: Q-416 (a), answered 6 Dec (under «Done»): every stato the chain allows, «nessun dato» where no study has a number; (M2) «bloccati da configurazione» and his «stato surgelato… locarlo»: the start as bought becomes a thing he sees and sets — the chain's first tile, locked, chosen per cibo in the Elenco, the name's guess only its default; (M3) every stato's numbers changed from the Elenco: (e)'s two gaps; (M4) his own stati with his own factors: a new thing in the model (a name, its group in the chain, its factors) — where it is kept is asked once the study has its options, not before; (M5) the microwave: he logs it as «Lessato»; the study reads the retention table's microwave rows and adds the cottura if they exist; (M6) the pairs of this item's first words (a stato that counts only after another, by kind of cibo); (M7) cooling and freezing («raffreddarlo», «in frigo o freezer comunque non modificherebbe?»): today «In frigo» and «In freezer» only move starch to resistant starch, for the two gruppi with a number. *The check he asks («un bel controllo nell'elenco»):* one table, every cibo × its gruppo, its start, the stati it is offered and each number's source — shown to him.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21: the dated lines; then, over the size cap: the first reading, the checks of 6, 10 and 11 Dec, the to-do list, the reading of 10 Dec (M8, M9 are in Left)
-  **His inbox, 8–9 Dec — two lines join, each verbatim, whole** (from archlinux; the same subject: what a stato does to a cibo's numbers):
-  «Dovremmo mettere la possibilità di scrivere i grammi dei pasti, ovvero a quanti grammi quella ricetta, quegli ingredienti, cioè sì, quella ricetta, quanti grammi di pasto che non sono ovviamente data la cottura, non corrisponde a quella totale degli ingredienti. E così immagino potremmo calcolare anche il contenuto di acqua rimanente per poi fare quelle cose di idratazione di cui abbiamo parlato»
-  «Comunque secondo me molti dei fattori sono configurati male. Tipo per esempio quella era vitamina C e del degrado della vitamina C in base a determinati stati. Tipo se l'esso i lamponi o i broccoli ricevo molta meno vitamina C, o sbaglio?»
-  **Sweep 13 Dec — stays:** the stati's study (M2–M9), before step 8.
-  **Studied 22 Dec** (`archive/2026-12-22-studies/stati.md`): the study this line asked for was done and answered on 11 Dec (Q-455 to Q-460, #519, live); nothing new to design.
-  **Closed 22 Dec:** Q-627 (a), his word: the stati are right as built on 11 Dec. The mends live on in W-240. Undo: reopen.
-
-- **W-119** (to Done 22 Dec) *(his 5 Dec, chat, during sweep A; verbatim, whole; session 4 «L'aggiunta e le collezioni»)* «Comunque non c'è nessun feedback visivo quando aggiungi nella pagina di oggi delle cose. E soprattutto ha senso alle volte che ci sia un modo per poter Allora, non lo so, da una parte vorrei che una volta che aggiungi ti porti direttamente lì e magari sopra si apra e tu possa cambiare facilmente gli ingredienti, cioè la quantità degli ingredienti. O meglio, parlo quando c'è il singolo ingrediente, quanto c'è il pasto, anche solo il multiplier. Anche per l'ingrediente c'è il multiplier, però, ecco, preferirei che Niente, lascia perdere. Vabbè, però comunque vorrei che perlomeno ti, dato che usiamo solo una parte dello schermo, nello sfondo scorresse fino lì e ti permettesse di modificare subito. Non che si abbassi completamente, magari giusto un po', così se riclicchi il coso di aggiungi si rialza un pochino, così continua a farti aggiungere altre cose. Ma per il resto, se clicchi altrove si deve abbassare, minimizzare completamente. E inoltre ci vuole un feedback visivo di qualche modo, non lo so. Poi ti ricordo che dobbiamo ancora cambiare la barra veloce sotto, modificarla per bene, e capire meglio con le assunzioni come personalizzare meglio gli intake e cose varie, anche se in effetti ogni assunzione ha già un intake prefissato, giusto? Magari possiamo configurare che si possono aggiungere più intake per ogni assunzione, più, sì, più porzioni. Però perché no? Magari potremmo creare le porzioni anche per i pasti, no? Una porzione di un pasto è un suo multiplier già salvato, no? Cioè, una cosa del genere. O anche semplicemente, non necessariamente multiplier, una sua combinazione di quantità di ingredienti. Che ne dici? Dobbiamo creare un'icona apposita per le porzioni, un un sistema apposito per visualizzarle a diversi livelli di minimizzazione, delle tile ben configurate con i loro livelli di colore, layer, eccetera.»
-  **Read as (Claude), one thing each:** (1) no sign on Oggi that a thing was added; (2) after a pick the add drops only a little, the page behind scrolls to the new voce, open, so its amount or multiplier changes at once; «+» again raises the add, a tap elsewhere shuts it whole; (3) the quick bar under (the dock, PAT-99) still to redo; (4) an assunzione with more than one dose; (5) «porzioni» for pasti too — a saved multiplier, or a saved set of the ingredients' amounts — with their own icon and tiles at each level. **Contradicts:** (4) changes ATT-161 (his «yc» on Q-132 (a), Q-145 (a): one dose, one number, as «Di solito»). **Touches:** PAT-99, PAT-109, PAT-60, VIS-90, MOD-23 (genitori and figli: a pasto × k is already a figlio).
-    **Answered 5 Dec:** Q-382 (a) — his «yc»: the add sinks, the new voce opens lit once; drawn as photos before it is built. Undo: revert its commit.
-    **Approved 5 Dec** (his «per il resto sì», W-120): #486 merged.
-  - **Q-383** *(a model; Rests on: ATT-161 one dose per assunzione; MOD-23 a figlio is a pasto with its own amounts; no «porzione» type in `model.md`)* «Porzioni»: (a) **recommended:** a study first — one «porzione» for cibo, assunzione and pasto (a name and its amounts; a pasto's either × k or its own amounts) weighed against MOD-23's figli, which already save a pasto's other amounts — then a question with the model and its migration · (b) only more doses for an assunzione now · (c) park it with the dock's redo (3). Answer «Q-383 a/b/c».
-    **Parked 5 Dec:** Q-383 — his words: «comunque le porzioni si possono fare dopo»; with the dock's redo (W-119 (3)).
-    **Answered 5 Dec:** Q-385 (a) — his «Per il resto your call»; built after Q-386's cleanup. Undo: write (b) or (c) here before it is drawn.
-  - **Q-476** *(the dock as drawn; rule 3; Rests on: the photos above, his export counts, `Dock.tsx` `Chip`, `DayDock.tsx` `glass`)* (a) **recommended:** as drawn · (b) keep the names on the chips (one chip and a half at 360, as before). Undo: revert the branch's commit.
-    **Answered 12 Dec:** Q-476 (a) — his «yc»: as drawn; PAT-99 rewritten to it (#523). W-123 and W-156's dock key met. Undo: (b) puts `k-dockn` back in `Chip`.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21: the dated lines; then, over the size cap: Q-382's and Q-385's options and drawings, the dock study (their answers stay)
-  **Sweep 13 Dec — stays:** (4)(5) porzioni → the variants' study before step 8 (a slot in step 3's registry).
-  **Studied 22 Dec:** `archive/2026-12-22-studies/variants.md`.
-  **Closed 22 Dec:** (1)(2)(3) built (#486, #523; read in the code, no screen seen today); (4)(5) by Q-629 (a): a portion is the «× n», other amounts a ricetta, an assunzione keeps one dose. Undo: reopen with Q-629 «b».
-
-- **Q-629** (to Done 22 Dec) *(22 Dec; W-119, Q-383. **Rests on:** «× n» other than 1 on 52 of 343 meals logged, 4 meal and number pairs used 3 times or more)* **Save portions as things with a name?** Study: `archive/2026-12-22-studies/variants.md`; page: `LIFEOS/review/2026-12-22/variants/index.html` (x1yoga).
-  - (a) **recommended:** no: a portion stays the «× n» typed; other amounts are a ricetta. Q-383 closes.
-  - (b) yes: named portions, a new table (a migration) and a tile.
-  **Answered 22 Dec:** Q-629 (a), by fleet's master chat for the user: nothing new is built; Q-383 closes with it. Undo: «b».
-
-- **Q-630** (to Done 22 Dec) *(22 Dec; W-159 (2), a word. **Rests on:** 16 of 354 lines are a meal; product.md §3)* **A pasto's list can hold another pasto. What is the list called?** Study: `archive/2026-12-22-studies/variants.md`; page: `LIFEOS/review/2026-12-22/variants/index.html` (x1yoga).
-  - (a) **recommended:** «Ingredienti» stays.
-  - (b) «Alimenti».
-  **Answered 22 Dec:** Q-630 (a), by fleet's master chat for the user: nothing changes. Undo: «b».
-
-- **Q-632** (to Done 22 Dec) *(22 Dec; W-162. **Rests on:** `food/portion.ts`; Nordic Nutrition Recommendations 2023: no evidence for meal patterns)* **A pasto's size: keep judging it on your usual?** Study: `archive/2026-12-22-studies/voto.md`; page: `LIFEOS/review/2026-12-22/voto/index.html` (x1yoga).
-  - (a) **recommended:** yes, the reason written; no voto moves.
-  - (b) a band of the app's own.
-  **Answered 22 Dec:** Q-632 (a), by fleet's master chat for the user: no voto moves; the reason is written with the honest labels (W-162). Undo: «b».
-
-- **Q-624** (to Done 22 Dec) *(W-233, the band's route; changes the path's step 11, BD-44. **Rests on:** the export's tables, Gadgetbridge's docs and code)* **How does the band's data enter lifeos?** (a) **recommended:** the file Gadgetbridge exports, read by the app itself · (b) Health Connect, with the phone app only.
-  **Answered 22 Dec:** Q-624 (a), by fleet's master chat for the user. Undo: «b»; nothing is built.
-- **Q-625** (to Done 22 Dec) *(W-233, the logo. **Rests on:** Gadgetbridge's notification code; nothing tried on his band)* **lifeos's logo on the band?** (a) **recommended:** the icon and name on notifications first, a watch face as a later try · (b) the watch face now.
-  **Answered 22 Dec:** Q-625 (a), by fleet's master chat for the user; he is told before the face is tried. Undo: «b»; nothing is built.
-
-- **Q-622** (to Done 22 Dec) *(22 Dec, run 25, W-215's worker; tests only, cheap, undone by git. **Rests on:** `recentMs` in `core/db/conditional.ts`; `log-undo.db.test.ts`, one run each on a loaded PC: 189 → 134 s CPU; changes no answered Q)* **In the tests, each write checks again every answer read in the last 10 minutes, mostly ones never read again. Shorten that window for test databases only?**
-  - (a) **recommended:** keep 10 minutes until CI shows the new time: nothing is lost.
-  - (b) 5 seconds: about a quarter less time in the heaviest files; a wrong «unchanged» on an answer idle for over 5 s would no longer be caught by these tests.
-  **Answered 22 Dec:** Q-622 (a), by fleet's master chat for the user: the 10-minute window stays. Nothing changes. Undo: «b».
-
-- **W-204** (to Done 22 Dec) *(the inbox's place taken by a fleet rollout, 15 Dec, archlinux — fleet P-087, his «yc» there on «1a», 14 Dec, not his own words here; session 13 «Processo e test»; joins W-184 (2), the measure of W-178 (1))* The rule `.claude/rules/smallest-change.md` (from Ponytail's AGENTS.md, rewritten): before code, does it need to exist; this repo, then the standard library, then an installed package; no option nobody asked for; `shortcut:` for a limit left on purpose; risky logic keeps a test; the report says what was skipped.
-  **Read as (Claude):** a trial on the next 20 code commits on main (files under `packages/`, `shells/`, `scripts/`), before any other repo takes the rule. W-178's own steps (a move, a refactor he asked for) are marked and counted apart.
-  **Rests on (counted 15 Dec by fleet on origin/main, `git log --numstat`, no `drizzle/`, `.snap`, `.json`):** the last 20 code commits, 13–15 Dec; one is W-178's folder move (af5dc357, 832 files), counted apart; the other 19: net lines a commit median 62 (0 to 233), files a commit median 3, 13 of 19 with a test file. No bound exists for lines a change (`.claude/rules/floors.md` 6): a count, not a floor; new dependencies have one, 0 for a change that needs none.
-  **Drop it if:** the 20 commits show no fewer net lines or files a commit, or fewer tests on risky logic (fleet P-087).
-  **17 Dec (triage's pass):** 8 of the 20 so far (`git log origin/main --since=2026-12-15 --no-merges -- packages shells scripts`). **Counted 18 Dec (`ap`; the first 20 code commits on main after the rule's commit 91295379, same command and exclusions):** 8 are the write door's refactor (the path's step 4, asked: net lines median 459, files 12), apart; the other 12: net lines a commit median **14** (before 62), files median **2** (before 3), **11 of 12** with a test file (before 13 of 19); all 20: median 134, 4 files, 19 with a test. New dependencies 0 in the 20 (1 in the 35 since: `web-push`, W-132); jscpd's repeated lines 392 → 309; `shortcut:` lines 0 → 3. «Drop it if» not met. A count, not a proof: the 12 are mostly small fixes after a refactor, unlike the 19 before. Sent to fleet's inbox 18 Dec. **Left:** fleet's review of P-087 decides (keep, roll out, drop); nothing more to do here.
-  **Closed 22 Dec:** the wait is over. Fleet's review of 19 Dec confirmed the rule (its P-087, status done: kept here, rolled out to dotfiles, reeltext, cse-vault and fleet; its next look 19 Jan 2027). Seen: `.claude/rules/smallest-change.md` in this repo.
-
-- **W-228** (to Done 22 Dec) *(the inbox, 19 Dec, a line from a fleet session on archlinux, not his own words — fleet P-111, his «yc» there 19 Dec; whole; session 13 «Processo e test»; joins W-174 (the shared backlog check), RULES_LOG 19 Dec (the Stop guard's words, retired))* «[from a fleet session, archlinux] fleet P-111 (the user's yc, 19 Dec): the checks' ledger, fleet:features/checks.md, has three rows for your hooks (guard.py → docs/spec/patterns.md «**PAT-91** Claude Code hooks», ci_wait.py → CLAUDE.md «CI waits in the background», spec_reminder.py → product.md «**PRD-43** His words still become a line at once»); fleet's conform fails if a phrase leaves its file or a new hook command has no row, so tell fleet when you move one. Asked: guard.py and ci_wait.py log through .claude/hooks/checklog.py (after /rollout P-094 brings the new copy: ran(check) at each run, alarm(check, key, why) at each refusal with «[alarm <id>]» in the reason, followed(check, key, data) at a stop with stop_hook_active), not through a counter of your own: then fleet's «checks --report» counts their runs, false alarms and words-only answers, and no hand count from the chats is needed. Your CI words guard: seen that you retire it today on the user's yc; fleet's row needs no change (guard.py stays). The shared shape (checklog, the thresholds) is fleet's; what your guard judges is yours»
-  **Read as (Claude):** two things. (1) Three rows of fleet's ledger name a phrase in our files; a move of one is told to fleet. Checked 19 Dec: each phrase is there, once (`**PAT-91** Claude Code hooks` in patterns.md, «CI waits in the background» in CLAUDE.md, `**PRD-43** His words still become a line at once` in product.md). (2) `scripts/hooks/guard.py` and `ci_wait.py` log through `.claude/hooks/checklog.py` — `ran` at each run, `alarm` at each refusal with «[alarm <id>]» in its reason, `followed` at a stop with `stop_hook_active` — and keep no counter of their own.
-  **Rests on:** `.claude/hooks/checklog.py` here has `alarm` only (grep 19 Dec: no `ran`, no `followed`), so (2) needs fleet's new copy first.
-  **Built 22 Dec:** `guard.py` and `ci_wait.py` log through `.claude/hooks/checklog.py`, under the names of their rows in fleet's ledger («lifeos guard», «lifeos ci_wait»): each run, each refusal with «[alarm <id>]» in its reason (11 kinds in the guard, 1 in ci_wait), and, at the stop after a block, work or words only. No counter of our own. The tests log to a throwaway file. Seen: `guards.test.mjs` 30 of 30, two of them new. `spec_reminder.py` was not asked and still logs nothing. (1) stays a habit: a move of one of the three phrases is told to fleet. Undo: `git revert`.
-
-- **W-174** (to Done 22 Dec) *(the inbox, 12 Dec, a line from a fleet session on archlinux, not his own words — fleet P-071, P-074, his «yc» there on 12 Dec; whole; session 13 «Processo e test»; joins W-158 (the builds checked) and the backlog's own rules, PRD-43)* «[from a fleet session, archlinux] fleet P-071, P-074 (the user's yc, 12 Dec; fleet patterns/P-071-backlog-checked-by-a-script.md, P-074-word-budgets-do-not-hold.md): the backlog's rules are now checked by a shared script, ~/Projects/fleet/features/hooks/backlog-check.py (built from the dotfiles one; a repo's copy is .claude/hooks/backlog-check.py, run in its own gate). Run on a copy of docs/spec/changes/BACKLOG.md on 12 Dec it says 54 faults: 39 Ready items with no **Left:** line (Ready = only what Claude can do now; a thing built goes to Done with what was seen), 7 Waiting for you items with no **Yours:** line and no Closes when: (Waiting holds only a step that is his, or a failure that would cost and not show; a thing only to look at goes to Done as «not seen»: his words to dotfiles, 11 Dec, «devi smetterla di mettere tutto in Waiting for you»), 11 closed entries older than 7 days. Not done from fleet: a session was at work here. For this repo to do: read the 39 and the 7 and give each its line (or move it), put the check into check.py (the copy, or its own with the same faults and 'hooks/backlog-check.py' under [own]), and the triage skill's Waiting step gets the two sentences (fleet P-063 is still left here too). Also: CLAUDE.md has 1,759 words against its 1,500 budget (fleet.toml); the decision is that a file over its budget must not grow (dotfiles ./check budget does it: over the budget and longer than in the last commit = a fault): the same line in check.py»
-  **Read as (Claude):** four jobs for this repo, none on a screen: (1) the backlog's rules checked by the shared script — every «Ready» item says what is **Left:**, every «Waiting for you» item says **Yours:** or «Closes when:», a closed entry leaves the live file after 7 days; (2) that check run by `check.py` (a copy in `.claude/hooks/backlog-check.py`); (3) the `triage` skill's Waiting step gets fleet's two sentences (P-063 too); (4) CLAUDE.md is over its word budget (1.759 of 1.500): `check.py` fails when a file over its budget grows.
-  **Not checked here:** the 54 faults were counted by fleet on a copy of 12 Dec, before today's commits — the script is run again first.
-  **Built 14 Dec («ap»):** the script copied to `.claude/hooks/backlog-check.py` (identical to fleet's), run: 59 faults. `--archive` moved 23 closed entries (64 lines) word for word to `BACKLOG_ARCHIVE.md` (each line found there: 64 of 64); the 8 «Waiting for you» items got their **Yours:** and «Closes when:»; `check.py` runs it (`check_backlog`): ERROR past 42 faults, the 7-day archive fault a WARN (it grows with the calendar alone); CLAUDE.md's words ERROR past 1.793 (budget 1.500); the triage skill's inbox steps got fleet's Waiting step (P-063) and the check. Seen: `check.py` 0 ERROR, «42 fault(s), at most 42»; the script with no Syncthing inbox (as CI) exits 0.
-  **Done 14 Dec (ap):** every Ready item has its **Left:** (35 written, 6 to Done); seen 14 Dec: the script says 0 faults, `BACKLOG_FAULTS = 0` in `check.py`, so any fault now fails it.
-  **Sweep 13 Dec — stays:** step 13; its small jobs any time.
-  **Closed 22 Dec:** the last part is met: CLAUDE.md has 1.491 words (`wc -w`), under its 1.500; `check.py` fails if it grows past 1.494. All four jobs done.
-
-- **W-132** (to Done 22 Dec) *(his 5 Dec, chat; verbatim, whole; session 7, joins W-34 (his 30 Nov «in background a volte no… non me ne accorgo») and W-129 (16) «pause a caso»)* «Comunque quando metto in background l'app, le cose sonore del timer non si sentono, non partono credo.»
-  **Read as (Claude):** with the app hidden (screen off, another app), the pausa's end makes no sound and no buzz. **Checked 5 Dec, the cause:** it is how W-34 was answered — `use-gym.ts` `restCue` returns «later» when the page is hidden, and the beep (`signal`: a WebAudio tone + `vibrate`) plays only when he comes back (`visibilitychange`); besides, Android pauses a hidden page's code, so no page can beep on time once hidden. The wake lock (`useAwake`) keeps the screen on only while the app is in view. So the fix is not a bug fix but a way to reach him outside the page.
-  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21: the dated lines; then, over the size cap: Q-388, its answer and its 5 Dec build
-  **His 16 Dec, inbox (verbatim, in his order):** «[12:13, 16/12/2026] : Comunque il volume ha problemi, intanto non è stato risolto il fstto chr se sto in una altra app, il suono del timer non viene riprodotto [12:13, 16/12/2026] : Ma non solo, adesso se ho attivato la sessione, i volumi di tutto il resyo vengino abbassati, male»
-  **Read as (Claude), 16 Dec:** his answer to the try: Q-388 (a) failed — in another app the pausa's end is still silent — and it does harm: while a sessione is on, every other sound on the phone is lowered. **Cause (code read, not seen on his phone):** `use-gym.ts` `useKeepAlive` loops a near-silent WAV for the whole sessione; Android gives a playing page the audio focus, so his music is lowered or paused (guess: the usual Android audio-focus rule, not measured). **Said again:** his third time (30 Nov W-34, 5 Dec, 16 Dec) → a slice ahead of the order (triage «Said again»), not a study. Moved here from «Waiting for you» (his answer came). → **Q-554** (the silent sound) and **Q-555** (how the end reaches him).
-  **Answered 16 Dec:** Q-555 (a), his «yc». **Built 16 Dec (Q-555 (a), his «yc» = yes to the keys; gym proposal «Round 21»; #585):** `public/sw.js`, `pausa-push.ts`, `/api/pausa` (`after`: waits, then one `web-push`), `push-key.ts` (public key, push hosts; test). **Seen locally:** `/sw.js` served; the route 401 signed out, 400 on another host, 204 at once and the send after the wait (FCM answered 410 for a made-up phone: the signature accepted). **Not seen:** a real push on his phone.
-  **Closed 22 Dec, as built and not seen:** his key is on Vercel since 16 Dec (his «fatto»); 22 Dec: a pausa left running when he leaves the gym by a link or back rings too (1c825f57). **Not seen:** a push on his phone, in another app and with the screen off. If it stays silent he says so and this comes back, first.
-
-- **Q-623** (to Done 22 Dec) *(22 Dec, run 25, slices 5h and 5i's worker; a measure only, no code. **Rests on:** `readPreSessionUses`' old SQL on a copy of the 20 Dec export: 12,55 ms with no table statistics, 1,08 ms after `ANALYZE`; `LIFEOS/review/2026-12-22/read-door/`; touches the reads held by Q-607 (a), not its rule)* **The times of slices 3b–5g came from copies of the data with no table statistics, so Postgres picked poor plans. Three reads were held for their time on those numbers (`readUses`, `readExerciseLog`, `readIntakeDays`). Time them again?**
-  - (a) **recommended:** yes: `ANALYZE` on the copy in every measure from now on, and these three timed again; each moves or stays by Q-607 (a) as written.
-  - (b) no: they stay held.
-  **Answered 22 Dec:** Q-623 (a), by fleet's master chat for the user: `ANALYZE` on the copy in every measure from now on, the three reads timed again. The timing is W-238. Undo: «b».
-
-- **W-225** (to Done 22 Dec) *(the inbox, 19 Dec, a line from a fleet session on archlinux, not his own words — fleet P-108, Claude's pick there under its «Decided by Claude» 1 (his «yc»); whole; session 13 «Processo e test»; joins W-220 (one place before each change), W-204, PRD-53)* «[from a fleet session, archlinux] P-108 study (fleet research_notes/P-108/jobs.md): two small unify jobs in tests, where the kit rule does not reach. A: one helper file for the fake-day builders (item, line, day), defined in 12 to 29 test files. B: one function for the verb undo loop, copied in 4 db tests. Each with a lint line that fails on a new copy.»
-  **Read as (Claude):** two copies in the tests made one: (A) the fake day's builders (`item`, `line`, `day`) in one test helper, one option (`over`); (B) the «a verb 60 times, undo, the tables equal» loop as one function taking the verbs, at most 3 options (fleet's own stop: a fourth → said, not built). Each with a lint line that fails on a new copy outside its file.
-  **Rests on (counted 19 Dec, grep on this branch):** (A) 24 test files define `const item = (kind`, `function item(`, `const line = (` or `const day = (` — inside fleet's 12 to 29; (B) 10 test files have `60` near `undo` (a loose grep; fleet's reader read 4 as the same loop) — which are one loop is read when built. **No check holds them today:** `scripts/cpd.mjs` ignores `**/*.test.ts` (PRD-53 counts only code), so fleet's open point «whether jscpd reads test files» is answered: no; the lint line is the check.
-  **Built 22 Dec (ap), a worker (opus):** (A) d6a634f8: 18 test files take their made-up day from `core/day/test-day.ts` (29 define `item`, `line` or `day`, not 24; 14 are other things and stay); (B) e30efcff: 6 undo loops are one `undoLoop` in `core/verbs/property.ts`, 4 stay with why. Rules `no-own-fake-day`, `no-own-undo-loop`, `no-test-helper-in-app`, each seen red on a copy. **Found:** W-235. Undo: `git revert -m 1` of the merge.
-
-- **W-234** (to Done 22 Dec) *(the inbox, 22 Dec, a line from a fleet session on x1yoga, not his own words; whole; session 13 «Processo e test»; joins W-184)* «[from a fleet session, x1yoga] scripts/criteria.py line 252 counts property-based tests as files holding «fast-check»; lifeos writes them with seeded random input instead (32 files by a fleet count, 22 Dec), so the row reads 0. Count both or rename the row.»
-  **Built 22 Dec (ap):** the row is «property-based (seeded random input)»: a test file with `seeded(…)`, a generator of its own with a number as `seed`, or fast-check. **Seen:** the script prints 41 (32 by `seeded(…)`, 9 with their own generator, each opened by grep). `scripts/criteria.json` keeps its old row: a dated record, not today's count. Undo: `git revert`.
-
-- **Q-618** (to Done 20 Dec) *(20 Dec, run 21, the merge check's worker; the replay tool, floors.md 5; cheap, undone by git. **Rests on:** `LIFEOS/review/2026-12-20/read-door/merged/fix/run1–9` (/oggi 16 Dec saved with 0 `dim` in 2 of 9 runs, the first two after a build; 8 in the rest), 26 probe loads all 8, `packages/kit/src/PartsBand.tsx:38` (`lit` starts null, set in an effect), the same flake in acqua-local 8a; recounted by the boss: run1–9 and again1/again2 116 of 117; changes no answered Q)* **The replay sometimes saves a page before its client effects run, so a mark like `dim` goes missing and a page looks changed when it is not. Make the replay wait?**
-  - (a) **recommended:** yes — `replay.mjs` waits for `main` to be hydrated and two frames before saving (~0,1 s a page); first an A/B of about 10 runs on one build, kept only if it ends the flake and changes no other page. Undo: `git revert`.
-  - (b) no — a page apart only by a client mark is replayed again, the second run settles it (the rule now in autopilot step 3).
-  **Answered 20 Dec:** Q-618 (a), his «yc go on ap» (run 22) on the run-21 report — not built in run 22 (the run's 5 jobs were full). Undo: «b».
-  **Seen again 20 Dec, run 22:** the merged tree's first replay after its build 113 of 116 (two Elenco «apri» boxes saved before their read-on-open fetch: no kcal; Oggi 21 Oct by markup), the same build again 116 of 116 (`LIFEOS/review/2026-12-20/read-door/run22/sample`, `again`): the wait must also cover a box's open read.
-  **Left:** `replay.mjs` waits for hydration and two frames; the A/B of ~10 runs on one build first.
-  **Built 20 Dec (run 23, an Opus worker, 0e320f68, `scripts/replay/settle.mjs`):** a page is saved once React has hydrated, has no render scheduled, no fetch · xhr · script in flight, and two frames pass quiet (React's DevTools hook, generic, the build unchanged); a page unsettled after 20 s fails the run. A/B on the sample (`LIFEOS/review/2026-12-20/read-door/q618/ab/table.tsv`, recounted by the boss): old 2 of 10 runs apart (3 pages, all `dim`), new 0 of 20 with every page equal; ~24 ms a page. CPU slowed 6× and 10×: at «network idle» 149 of 150 loads wrong, after the wait 150 of 150 right, the Elenco boxes' read on open included. Correction: Oggi 21 Oct in run 22 was the `dim` flake, not markup. 8 tests (`settle.test.mjs`). Next cut, not asked: drop «network idle» per page (~58 s a sample run), its own A/B.
-- **Q-621** (to Done 20 Dec) *(20 Dec, run 23, the boss at the push of slice 5g; the guard `scripts/rename/left.ts --check` (Q-523 (b)); cheap, undone by git. **Rests on:** `left.ts` counted each file's held keys apart (Σ per file 326 against the baseline 323); the slice's `equal-q617.db.test.ts` quotes the old body of `session-score.ts` (56650b83), whose `serie`, `voto`, `voti` are the type's own keys (`session-score.ts:186`, `:325`, `:346`); `serie` alone is in 63 files; the small files' keys (`voci`, `cibi`, `luogo`) are UI words; changes no answered Q)* **A test quoting an old body repeats keys that already exist and blocks the push: how?**
-  - (a) **recommended:** a held key counts once for the repo; the baseline recounted that way (only shrinks).
-  - (b) the baseline 323 → 326 once, the reason written.
-  - (c) `serie`, `voto`, `voti` renamed to English in this PR (~63 files).
-  **Answered 20 Dec:** Q-621 (a), his «yc» in run 23 — built: `left.ts` counts distinct keys, the baseline 326 per file → 104 distinct; seen: the tree passes, a probe file with a dictionary word no file holds (`tragitto`, `percorsi`, `misurato`, `pesate`) fails 105 > 104 each, the repeat passes. Also `panca` → `bench` in the test (a name, not a key). Undo: `git revert`, or «b» / «c».
-- **W-232** (to Done 20 Dec) *(the inbox, 20 Dec, a line from a fleet session on x1yoga, not his own words; whole; session 13 «Processo e test», joins W-215 (the test's limit) and W-231 (parallel workers); asked by his «poi fai triage»)* «lifeos: the desktop froze 20 Dec ~16:10-16:18 (keys, mouse, ssh dead; load 159, no swap): two vitest runs at once from one lifeos session (claude --remote-control): the session's own 'timeout 600 npx vitest related history.ts session-score.ts' and the Stop hook scripts/hooks/guard.py's 'vitest related --run --passWithNoTests …', about 29 workers at 0.7 GiB, 19.9 GiB of 31. No maxWorkers found in vitest*.ts. Fix asked: set maxWorkers (or pool limits) in the vitest config, and make guard.py skip or wait when a vitest run is already going. Seen by ps over ssh 16:18-16:19.»
-  **Read as (Claude):** the run-23 slice 5g worker's vitest and the Stop hook's ran at once; the cause is real here: neither `vitest.config.ts` nor `packages/kit/vitest.config.ts` set `maxWorkers` (opened), vitest 5.0.2 then uses up to one per core (20), and the hook's two `vitest` calls (`guard.py` `related_checks`) never looked for another run. Counted 16:22: load 7,8 (1 min) against 48 (5 min), 21 GiB free.
-  **Built 20 Dec (run 23, boss branch):** `maxWorkers` 6 on a PC in both configs (`LOCAL_MAX_WORKERS`), CI keeps the default; `guard.py` `wait_for_vitest` before each of its vitest calls (another process's `node_modules/.bin/vitest`, up to 600 s, then runs). Tests in `scripts/guards.test.mjs` «two vitest runs at once»: 3, the wait's seen red with one wait removed, green with it. The two running workers told to pass `--maxWorkers=4` and run one vitest at a time. Undo: `git revert`. **Not seen:** a second freeze avoided (no second run at once was tried on purpose).
-  **Found 16:38 (the 5g worker, recounted by the boss with `ps`):** a third vitest, the Stop hook's own of 16:13 (ppid 1, 26 min, ~80 % CPU, the hook's arguments, the checkout's root): `guard.py` `run`'s timeout (540 s) killed `npx` only and orphaned vitest — likely a cause of the freeze too. Killed by pid. **Built:** `run` starts each command in its own process group and kills the group on timeout (exit 124, said in the block); a test in the same describe, seen red on the old `run` (the probe's child left), green now. Undo: `git revert`.
-- **The push key on Vercel (W-132, Q-555 (a); 16 Dec)** (to Done 20 Dec): the private half of the push keys, made on his PC (`~/.config/lifeos/vapid.json`, «privateKey»), goes into Vercel as `VAPID_PRIVATE_KEY` (Production); the CLI is not on this PC.
-  **16 Dec, his «fatto»:** the key added and a redeploy (Vercel: deployment completed 20:44 UTC on 511da17f, after the merge's own at 20:40). The key itself not seen from outside.
-  **Yours:** at the gym, allow notifications at the first tap and leave the app (or lock the screen) during a pausa. Closes when: he says the pausa rang in another app (Claude sees the Vercel variable listed only if he says so).
-  **His 20 Dec, chat (verbatim, whole):** «Anche la cosa della push key onversa ha funzionato, funziona, quindi puoi toglierla da Needs you» — closed: the pausa rang (his word; not seen by Claude).
-- **Q-619** (to Done 20 Dec) *(20 Dec, run 22, read-door slice 6's worker; the goals' weight measure (W-154), MOD-40; cheap, undone by git. **Rests on:** `goals/progress.ts:37–50` (`weightProgress` takes a mean and a slope over every reading); his export: 0 of 55 weigh-in days hold two readings; the random test meets two a day more than 5 times, there the door gives the day's mean (`LIFEOS/review/2026-12-20/read-door/step6/6.json`); changes no answered Q)* **A day with two weigh-ins: in a weight goal, one point (the day's mean) or each reading?**
-  - (a) **recommended:** the day's mean, one point a day — MOD-40's per-day value, what the door gives; nothing changes on his data today.
-  - (b) each reading, as today: the weight goal keeps `readNumbers`' rows, not the door.
-  **Answered 20 Dec:** Q-619 (a), his «yc» in run 23 — nothing to build: the door already gives the day's mean (`read/measures.ts`, slice 6); his export holds no day of two weigh-ins (0 of 55). Undo: «b», the weight goal back on `readNumbers`' rows.
-- **Q-620** (to Done 20 Dec) *(20 Dec, run 22, the same worker; FD-41 judges a day, a period has no threshold (MOD-41); cheap, undone by git. **Rests on:** `step6/6.json`, his last 30 days: vitamin D judged on 2 of 30 days, choline 4, vitamin K 7, iodine and selenium 0, vitamin A 23, sodium 30; changes no answered Q)* **When does a micro's mean over a period say «non so»?**
-  - (a) **recommended:** when fewer than 80 % of the period's logged days are judged — the same share FD-41 uses for a day.
-  - (b) never: any judged day gives a mean, shown with «n su m giorni».
-  - (c) under 7 judged days.
-  **Answered 20 Dec:** Q-620 (a), his «yc» in run 23 — built: `read/micros.ts` `judgedEnough` (a mean only when judged ≥ 80 % of logged days, else null with the counts), tests in `micros.db.test.ts` seen red without it (2 of 2) and green; drawn nowhere yet (step 8). Undo: `git revert`, or «b» / «c».
-- **Q-616** (to Done 20 Dec) *(20 Dec, run 21, change `2026-12-19-read-door`, found by slice 5e's worker; Q-602 (a) left the old Piano's reads out of this change; cheap, undone by git. **Rests on:** `LIFEOS/review/2026-12-20/read-door/slice5e/pages-old.json`, /oggi on his 18 Dec: `readPlanInput` 6 statements under `writeDayPlan` (texts 2–7) and 6 under `planRows` (58–64), recounted by the boss; changes Q-602 (a) for one read)* **Oggi reads the Piano's input for today twice (`writeDayPlan`, then `planRows`: 6 statements each on his days, 3 on an empty account). Read it once?**
-  - (a) **recommended:** yes — a slice 5f: `writeDayPlan` hands back the input it read, `planRows` takes it; −6 on his days, −3 empty. Undo: `git revert`.
-  - (b) no — it waits for the Piano to be redone, as Q-602 (a) placed the old Piano's reads.
-  **Answered 20 Dec:** Q-616 (a), his «yc go on ap» (run 22) on the run-21 report — built as slice 5f in run 22 (a worker in `lifeos-5f`; tasks.md item 5's 5f note). Undo: «b», `git revert` of 5f's commits.
-- **Q-617** (to Done 20 Dec) *(20 Dec, run 21, the same worker; the reads Q-606 (a) and Q-607 (a) held, inside the kept pieces (DT-63). **Rests on:** the same file, `readTrainingHistory` 18 statements = 3 × 6 (texts 38–50, 81–88 and one more), `readExercises` 2 × 2 (36–37, 72 · 79), recounted by the boss; `kept.ts`'s key rule)* **On a gym day Oggi reads his training history 3 times (6 statements each) and the exercises twice. Read them once?**
-  - (a) **recommended:** measure first (statements, bytes, ms on his export, as 5a–5e), then a slice only if it passes Q-606/Q-607 — sharing them changes what the kept keys hold, so the measure comes before any build.
-  - (b) leave it to step 7 (Oggi's whole read).
-  **Answered 20 Dec:** Q-617 (a), his «yc go on ap» (run 22) on the run-21 report — measured first in run 22 (a worker in `lifeos-q617`; tasks.md item 5's Q-617 note); the slice only if it passes Q-606 (a) and Q-607 (a). Undo: «b».
-- **W-230** (to Done 20 Dec) *(the inbox, 20 Dec, a line from a fleet session on archlinux, not his own words — fleet P-112, his «yc» there 20 Dec on «molti li hai messi in ready»; whole; session 13 «Processo e test»; joins W-229)* «[from a fleet session, archlinux] fleet P-112 (the user's yc, 20 Dec, on his «molti li hai messi in ready»): of your 41 Ready items 27 wait (counted 20 Dec): 8 on him (W-216, W-208, W-176, W-201, W-202, W-132, W-174, W-207), 2 on fleet (W-220, W-204), 17 name only steps that are not current (ROADMAP Next: 5, 6, 7). The master backlog-check now fails a Ready item whose Left lines name an id open under Needs you or Later, another repo as the one who moves («fleet's»), or steps none current (checklog.waits_on; ids and names, never phrases). Run on a copy of your backlog: 17 faults, 1 false (W-174, «fleet's two sentences» is a source: mark it with fleet.py checks wrong when it fires). The copies come at the next /rollout P-106 (after #611); then your own /triage sorts: each item that waits → Later with Waits on, each wait on him → a Needs you item with an id for the Ready item to name; split only when the part that moves now has its own Left.»
-  **Read as (Claude):** fleet's backlog check now fails a Ready item that waits (on him, on fleet, on a step not current); its copy comes with `/rollout P-106` (W-229); then a `/triage` here moves each waiting Ready item to «Later» with **Waits on:**, and each wait on him becomes a «Needs you» item with an id.
-  **Done 20 Dec:** the sort ran in the rollout's commit 1ecb90d4 (17 Ready items → «Later» with **Waits on:**); `backlog-check.py` 0 faults, Ready 24, checked by `ap` run 22.
-- **W-229** (to Done 20 Dec) *(the inbox, 20 Dec, a line from a fleet session on archlinux, not his own words — fleet P-106, his /rollout there 19 Dec; whole; session 13 «Processo e test»; joins W-174, W-228)* «[from a fleet session, archlinux] fleet P-106 «Needs you» (the user's /rollout P-106, 19 Dec): rolled out to reeltext, dotfiles and the vault; lifeos stopped, its branch read-door-19-dec (PR #611, draft) changes BACKLOG.md and scripts/hooks/spec_reminder.py. Left for lifeos after #611 merges, from fleet (/rollout P-106) or here: the masters copied (.claude/hooks/checklog.py, inbox.py, backlog-check.py; features/skills/triage), «Needs your answer» (Q/W items, each an **Answer:** line) and «Waiting for you» (each **Yours:** + Closes when:) merged under «## Needs you», spec_reminder.py lines 30, 32, 36, 90, 137 read «Needs you» (fleet features/backlog.md Readers wants "Needs you" there), README rows («Needs you» in the answer row and the ap row), and two lifeos memories in dotfiles (answered-items-leave-needs.md, guide-him-which-command-when.md) that name «Needs your answer»»
-  **Read as (Claude):** fleet's backlog shape (one «## Needs you» for questions and what he must do) rolled out everywhere but here, because #611 changes BACKLOG.md and `spec_reminder.py`; after #611 merges, `/rollout P-106` from fleet or here: the hooks copied, the two sections merged, the hook's and README's words, two memories.
-  **Done 20 Dec:** fleet's `/rollout P-106` landed on main (#613, #614; 1ecb90d4): the hooks copied, one «## Needs you», `spec_reminder.py` and README read it; the two memories (and `questions-in-full-in-the-reply.md`) renamed by `ap` run 22 (in dotfiles at the next `dots push`).
-- **W-231** (to Done 20 Dec) *(his 20 Dec, chat, during run 21; verbatim, whole; session 13 «Processo e test», a rule of work — joins memory model-per-step («parallel only when independent and no dearer»), fleet P-090)* «Secondo me dovresti mettere come regola in generale di parallelizzare il più possibile il lavoro, perché siamo lentissimi, senza ovviamente sprecare token alla fine, cioè parallelizzare quello che si può fare.»
-  **Read as (Claude):** every job that waits on no other runs at once (workers, checks, measures), never one at a time by habit; no worker that would only repeat or wait.
-  **Done 20 Dec:** `.claude/skills/autopilot/SKILL.md` step 3 — independent jobs get their own worker at once, each in a side worktree on its own branch, the replay on another port, the boss merges; tried the same run on slices 5d ∥ 5e. The rule for every repo → fleet's inbox (it owns the global Tokens line). Undo: revert the skill's lines.
-- **Q-614** (to Done 20 Dec) *(20 Dec, run 20, change `2026-12-19-read-door` slice 5's plan (4ba042ef); outside Q-602 (a), which leaves the catalog's own reads (O) to steps 7 and 9; cheap, undone by git. **Rests on:** `LIFEOS/review/2026-12-20/read-door/slice5/page-texts-stack.json` (every statement of the four pages by text and caller, an empty account, a Sunday: 36 · 18 · 6 · 5, equal to `reads-baseline.json`): the settings read 5 times on Oggi and 3 on /cibo/elenco, his kinds twice on Oggi, `readExercises` twice on /corpo/elenco, the closures twice on Oggi; acqua-local slice 3 already moved his sex into `readClock`'s one row; changes no answered Q)* **Should the reads a page repeats of its own rows (settings, kinds, exercises, closures) also be read once, now, in this change?**
-  - (a) **recommended:** yes — a slice 5e: the settings ride in `readClock`'s one row, the others read once a page; Oggi 32 → 28, /cibo/elenco 14 → 12 statements (counted from the lists, not run yet). Undo: `git revert`.
-  - (b) no — they wait for steps 7 (Oggi) and 9 (the Elenco), as Q-602 (a) placed them.
-  - Answer «Q-614 a» or «b».
-  **Answered 20 Dec:** Q-614 (a) — his words in chat: «e comunque Q-614 a ap». Undo: `git revert` of slice 5e.
-  **Built:** `2026-12-19-read-door/tasks.md` item 5, slice 5e (this run).
-- **Q-613** (to Done 20 Dec) *(19 Dec, run 19, change `2026-12-19-read-door` slice 4; a cut on his water box, cheap and undone by git, asked because his S22 numbers are open. **Rests on:** `LIFEOS/review/2026-12-19/read-door/slice4/4-narrow.json` (the worker's measure on his 18 Dec export, not yet recounted by the boss): the worker's week read, every type against water · session · sleep · nap only — 18 Dec 198 → 10 KB, 7,8 → 2,1 ms; 14 Dec 28 → 1,8 KB; 20 Nov 166 → 8 KB; `slice4/phone/taps-2.json`: on his S22 a tap drawn in 88,8 ms median, 13 of 20 ≤ 100 (not comparable to Q-598's 72,4: another server and clock start); `asks.ts` reads the week again on each tap; changes no answered Q (Q-603 (a) keeps `Ask`/`Answered`)* **Should the phone's water box read only the rows it draws?**
-  - (a) **recommended:** yes — the worker asks the door for water, sessions and sleep only (the registry's `isState` types), its own equal test on the box; Oggi keeps its whole week. Undo: `git revert`.
-  - (b) leave it as built (the whole week, 5 statements).
-  - Answer «Q-613 a» or «b».
-  **His word, 20 Dec:** «yc go on ap» — (a) taken (Claude's pick). Undo: `git revert` of its slice.
-  **Built 20 Dec:** `2026-12-19-read-door/tasks.md` item 4, «Q-613 (a) built» (the week 208 → 14 KB, a tap's day 44 → 1,7 KB on his 18 Dec; the box equal on 410 of 410 asks).
-- **Q-609** (to Done 19 Dec) *(19 Dec, «go on ap» run 18, change `2026-12-19-read-door`, slice 3c; rule 1: the answer changes his kcal target. **Rests on:** `LIFEOS/review/2026-12-19/read-door/slice3/3c-keys.json`, `3c-placed.json` (his 18 Dec export; 18 Dec · 14 Dec · 20 Nov); on his data a session's sets come in the database's storage order, not their place (4 Dec, horizontal_pull: 11, 12, 10 reps at 720, 562, 854 s); storage order equals the sets' place in 24 of 61 done sessions (an SQL count); `sessionCost` (`engines/expenditure/training.ts:140`) sums the gaps between one set and the next)* **In which order does a session's cost count its sets?** Today the order is whatever the database returns, which changes when Postgres rewrites a row.
-  - **(a) recommended:** in the session's own order — sets by their place, exercises by their stored place, else the order added (as `readTrainingHistory` does), read through the door. 1,45× the bytes, −0,4 ms. Costs fall where the stored order had shuffled the sets: on the 19 Oct week one day 325 → 128 kcal; on the 16 Nov week 268 → 199.
-  - (b) keep `readSessions` as today (held): costs follow the storage order.
-  - Answer «Q-609 a» or «b». Undo: the other letter. Until then `readSessions` stays held (its old reads, 5 → 4 statements, answer equal on his data).
-  **Answered 19 Dec, his «yc» (run 18): (a)** — a session's cost counts its sets in the session's own order, `readSessions` through the door; built after slice 3d (job 5 of run 18). Undo: «Q-609 b» (`readSessions` held again).
-- **W-226** (to Done 19 Dec) *(the inbox, 19 Dec, a line from a fleet session on archlinux, not his own words — a lead from dotfiles' shell rule, not checked here by fleet; whole)* «[from a fleet session, archlinux] A lead from dotfiles, not checked in lifeos by fleet (the line whole): "[from a dotfiles session, archlinux] .claude/rules/shell.md Motion gained «a click's effect is read when its command ends, never a fixed wait after» (Reader.run, ScriptModule.run; tests/reader-follow.qml), because every tile showed its new state 0.8 s late and a bar item 0.25 s (measured: 804 -> 84 ms, 340 -> 100 ms); the same fault is worth a look in lifeos and any repo that re-reads after a fixed sleep" Worth a look in lifeos: an effect read after a fixed wait (a setTimeout before a re-read) instead of when its command ends.»
-  **Checked 19 Dec, closed — the fault is not here:** every timer in app code read (`grep setTimeout|sleep(|delay(` in `shells/web/src`, `packages/kit/src`, `packages/core/src`, tests out: 24 lines, each read; the 7 that could be a wait opened with their context). None re-reads a press's effect after a fixed wait: the one action beside a timer reads its effect when its call returns (`make.run(...).then`, code-band.tsx:135). The others are toasts and leaves going by themselves (Toast, leave, HolidayTile, DayView, code-band:143), debounces before a write (WaterRow 700 ms, DayDock, ThisTime), the hold clocks (hold, hold-away), a camera's poll (150 ms), a store's time limit (store.ts), a scroll observer's end (EntryRow), a log line (reads-store) and the pause route's own wait. One read waits a fixed 1 s: `features/shell/timer.ts:75`, the page load's byte count — a measure no one sees, not a click's effect; left as is. Brought back: a defect seen late on screen reopens it.
-- **W-227** (to Done 19 Dec) *(the inbox, 19 Dec, a line from a fleet session on archlinux, not his own words — fleet P-109 1 (a), his «yc» there 19 Dec; whole)* «[from a fleet session, archlinux] memory model-per-step says two things on one job: its body «writing, judging or deciding `opus`; planning and design `fable`», its own description «fable planning, thinking and judging», as fleet P-109 1 (a) (his yc, 19 Dec: judging on Fable). One name for judging there, because the next session reads two. Your two lines are placed in P-109; whether the ladder by the chat's model goes in the global Tokens line is asked of him as P-109 question 2»
-  **Built 19 Dec:** memory `model-per-step.md`, its body now «writing and code `opus`; planning, thinking, design and judging `fable` (fleet P-109 1 (a), his «yc» 19 Dec)», as its description says (seen: `grep judging` finds one name in both). P-109 question 2 is fleet's, asked there. Undo: the old line back from chezmoi's history.
-- **Q-607** (to Done 19 Dec) *(19 Dec, run 17, change `2026-12-19-read-door`, slice 3b; floors.md 7, two numbers pull apart: the reads through one door against their time. **Rests on:** `LIFEOS/review/2026-12-19/read-door/slice3/3b-narrow.json` (`measure-3b.test.ts.txt`, his 18 Dec export, 18 Dec · 14 Dec · 20 Nov, median of 20 on this PC, local PGlite, no network): the door's rows narrowed to what each read uses, every answer equal (30 of 30); ms old → door: `readNumberFields` weight 28 days 0.7–1.3 → 0.8–1.1, `readNumbers` steps and energy +0.13–0.2, `readSpans` +0.12–0.15 (it asks no subquery: the door's own cost), `readQualityEntries` +0.1–0.4, `readCreatineLines` +0.35, `readUses` 3.7–5.0 → 5.4–7.8 (2 statements → 1); a trip to Neon not measured)* **Q-606 (a) holds a read «whose time rises». Through the door every read is a little slower on this PC (0.1–0.4 ms, `readUses` 2–3 ms). Which rise holds a read?**
-  - **(a) recommended:** a rise of more than 1 ms on this PC holds it: `readNumberFields` (and `readNumbers`), `readSpans`, `readQualityEntries`, `readCreatineLines` move (built so, slice 3b); `readUses` is held (built so: its old body).
-  - (b) any rise holds it: all five held too, slice 3b's reads go back to their old bodies; the door keeps its new knobs for later slices.
-  - Answer «Q-607 a» or «b». Undo: the other letter before #611 merges (`git revert` of 3b's reads commit for (b)). Until then 3b stays as (a).
-  **Answered 19 Dec, his «yc» (run 17): (a)** — a rise of more than 1 ms on this PC holds a read: `readNumberFields` (and `readNumbers`), `readSpans`, `readQualityEntries`, `readCreatineLines` moved; `readUses` held (built so in 3240ec78). Undo: (b) before #611 merges, `git revert 3240ec78`.
-- **Q-608** (to Done 19 Dec) *(19 Dec, run 17, change `2026-12-19-read-door`, slice 3b's replay; floors.md 5, a difference reported, never tolerated. **Rests on:** `LIFEOS/review/2026-12-19/read-door/slice3/3b-sample` against `full-main`: 115 of 117 equal, the export apart only in its `timings` (a sample logs fewer requests), and `/oggi` 30 Nov: the sleep chip's 14 nights drawn on another scale; `nightsSpark` (`features/day/day-card.ts:109`) takes a day's **first** span of 3 h or more; his export, 25 Nov: two «sleep» spans, 23:00–05:00 UTC (6 h, written first) and 16:00–20:00 UTC (4 h, written the next day); the old `readSpans` ordered by day only, so within a day the heap's order (it gave the 4 h one first), the door orders day · start · id (it gives the night). Other days of his export with two long spans: not counted yet)* **On a day with two long sleeps, which one is that night in the sleep chip?**
-  - **(a) recommended:** the one that starts first (the door's order): 25 Nov draws 6 h, the night, not 4 h; the same on every database, since the order is written.
-  - (b) hold `readSpans` too (its old body): the chip stays as today, an order no statement fixes.
-  - Answer «Q-608 a» or «b». Undo: the other letter before #611 merges. Until then 3b stays as (a).
-  **Answered 19 Dec, his «yc» (run 17): (a)** — a day's long sleeps are taken by start: 25 Nov's chip draws the night (6 h); built so in 3240ec78 (the door's order day · start · id). Undo: (b), `readSpans` back to its old body, before #611 merges.
-- **Q-606** (to Done 19 Dec) *(19 Dec, run 16, change `2026-12-19-read-door`, slice 3's plan (Fable); floors.md 7: two numbers pull apart — the bytes from the database against the count of reads written by hand. **Rests on:** the read files' own notes «Neon bills the bytes» (`day/hours.ts`, `food/moment-read.ts`, `food/portion-read.ts`, `things/uses.ts`); his 18 Dec export, rows the door would bring against groups the database counts today: `readItemUses` meal 332 · 28, `readPackUses` 1.777 lines · 69, `readEntryBand` (meal, 90 days) 486 · ≤ 48, `readPreSessionUses` 386 · ≤ 28, `readIntakeDays` 142 · 122; bytes and ms not measured yet (slice 3e measures them first); memory neon-transfer-budget)* **Six reads let the database count for them, so they bring few rows. Through the door they would bring every row and count in the app. When that makes a read much heavier, what happens?**
-  - **(a) recommended:** a read whose bytes more than double, or whose time rises, stays hand-made in this step, written in `reads.mjs` with both numbers; it moves when its page reads from the phone (steps 7–9), where rows cost no transfer. The step's target «20 → 0» becomes «20 less the held ones».
-  - (b) all 20 move now; the bytes from Neon rise until the phone holds the data.
-  - Answer «Q-606 a» or «b». Undo: the other letter before slice 3e merges. Until then slice 3 builds as (a), so no sub-slice waits.
-  **Answered 19 Dec, his «yc go on» (run 17): (a)** — a read whose bytes more than double, or whose time rises, stays hand-made in this step; measured in slice 3b first: `readRoleKcal` (bytes 3.5–3.7×) and `readCreatineDoses` (2.06× on 20 Nov) held; which time rise counts is Q-607. Undo: (b) before slice 3e merges.
-- **Q-604** (to Done 19 Dec) *(19 Dec, ap run 15, change `2026-12-19-read-door`, slice 2's worker; rule 1: slice 3's scope. **Rests on:** `day/read.ts:163` `readDays` and `goals/read.ts:170` answer rows or spans, not a number; `inventory.tsv` column `tables` for `readTrainingHistory`, `readWeekWork`, `readExerciseLog`, `readSessions` (not opened yet); the door's `ask` answers values)* **The reads that answer rows, not a number: how do they use the door?**
-  - **(a) recommended:** they take the door's rows (`rowsOf`, the same one statement) and keep their own maths until their place asks a measure (steps 7–9).
-  - (b) the door's answer also carries the rows, so they call `ask` like the others.
-  - (c) they stay outside step 5.
-  - Answer «Q-604 a», «b» or «c». Undo: another letter before slice 3.
-  **Answered 19 Dec, his «yc go on» (run 16): (a)** — the row-shaped reads take the door's rows (`rowsOf`) and keep their own maths until their place asks a measure (steps 7–9). Undo: another letter before slice 3 merges.
-- **Q-605** (to Done 19 Dec) *(19 Dec, ap run 15, slice 2's worker; rule 1: a model rule (MOD-61's previsti). **Rests on:** `day/timeline.ts` `composeDay`, where `live` is one day's entries; the door copies it, its test equal to `loadDays` on 80 random frames)* **A planned voce fulfilled by one logged on another day: is it still a previsto on its own day?** Today yes.
-  - **(a) recommended:** leave it as today; the replay stays equal.
-  - (b) fold it whatever the day, as its own change after step 5.
-  - Answer «Q-605 a» or «b». Undo: (b) later.
-  **Answered 19 Dec, his «yc go on» (run 16): (a)** — left as today: a planned voce fulfilled on another day stays a previsto on its own day; the replay stays equal. Undo: (b) later, as its own change.
-- **Q-601** (to Done 19 Dec) *(19 Dec, ap run 14, change `2026-12-19-read-door`; rule 1: a public shape of `core`, every place will call it. **Rests on:** `metric.ts`
-  `MetricDefinition` (`:61`) and its 0 callers outside tests (premise 4); `view.ts` `MeasureInput`
-  (`:35`); the 27 F reads' parameters (`inventory.tsv`, column `params`: 10 take a from…to, 12 one
-  edge of time — a day, «since», «today» —, 5 none; 9 name a kind or kinds, 5 the things — an
-  entry, exercises, a routine —, the other 13 fix their type inside); DT-10; `readWaterWeek`'s widened frames (premise 6))* **What does a read ask
-  the door?**
-  - **(a) recommended:** MOD-56's own words, one typed request — the types, the fields, the frame
-    (from…to, or a day, a week, a session), how it is cut (per day, week, month, the whole frame, or
-    per thing, per hour), the aggregate, the parts (voce · riga · esercizio · pasto) — answered with
-    the done and the previsti apart, each part's share and the coverage. The maths is the E2 engine
-    already built; the rows one statement a request. Oggi's day, Andamento's period and a goal's check
-    become the same request with another frame. Cons: a new answer shape every caller learns; a
-    general request can read more rows than a hand query (held: statements and bytes per page not up).
-  - (b) two plain layers: `rows(types, fields, frame)` gives the voci; the engine stays apart and each
-    caller computes. Smaller now; the parts and the previsti stay each caller's (28 composers keep
-    their hands), so W-180's and W-181's reads are written once per place.
-  - (c) the sum in the database: a request becomes one GROUP BY, the answer only numbers. Fewest
-    bytes; but the parts and the exact decimals (DT-10, big.js) need the rows again: a second read for
-    every part, and the engine's rules (DT-03's unknown day) written a second time in SQL.
-  - Answer «Q-601 a», «b» or «c». Undo: another letter before slice 2; after it, the door's type
-    changes and the slices after it with it (git).
-  **Answered 19 Dec:** Q-601 (a) — his «Q-601 a, Q-602 a, Q-603 a ap» (chat). One typed request (types, fields, frame, cut, aggregate, parts), answered with the done and the previsti apart, each part's share and the coverage; the maths is the E2 engine; one statement a request. Undo: another letter before slice 2 merges; after it, the door's type and the slices after it (git).
-- **Q-602** (to Done 19 Dec) *(19 Dec, ap run 14, change `2026-12-19-read-door`; rule 1: the step's scope, the path's plan. **Rests on:** premises 2, 3 and 9 — F 27 (21
-  reached by a current page), O 35 (26), C 28 (25), 15 only on older pages, 5 on none; the old Piano's
-  7; rule 12; W-154; the plan's row 5 «the 79 `read…` … become reads of it»)* **How many reads move
-  to the door in step 5?**
-  - **(a) recommended:** the measures — the F reads a current page or the worker reaches (21, less
-    the old Piano's `readSessionKeys`: 20), `readWaterWeek`, and the C reads that compose them; the
-    catalog's own rows (O) move with their places (Oggi in step 7, the Elenco in step 9), the older
-    pages' reads with step 8 or 9, the unused ones go at step 10. Now: the 20, and of the 23
-    composers on current pages 12 that name an F read (`readDay`, `readWaterWeek`, `readEnergyRows`,
-    `readCreatine`, `readUsualShares`, `readUsualBrand`, `readDayDock`, `readLibrary`,
-    `readEntryGrown`, `readPricedDay`, `readExerciseScores`, `readExerciseJudged`); the other 11 read
-    O rows or through a helper not named `read…`, each opened in slice 5 — 32 to 43 functions.
-  - (b) every read of his data now (F, O and C on current pages: 72), the catalog's «own» frame
-    included: one door for everything at once; the Elenco's reads are moved now and again in step 9.
-  - (c) only what the backlog asks of step 5 — the parts (W-180), the micros' mean (W-181), a goal's
-    measure (W-154), the hours (W-133) — as requests beside the old reads; the 21 F reads move when
-    their place moves (steps 7, 9). Smallest now; two ways to read stay until step 9.
-  - Answer «Q-602 a», «b» or «c». Undo: another letter; a slice not built is dropped from `tasks.md`.
-  **Answered 19 Dec:** Q-602 (a) — his «Q-601 a, Q-602 a, Q-603 a ap» (chat). The measures now: the 20 F reads current pages or the worker reach, `readWaterWeek`, and the composers that name them; O rows with their places (steps 7, 9), older pages' reads with steps 8–9, unused at step 10. Undo: another letter; a slice not built is dropped from `tasks.md`.
-- **Q-603** (to Done 19 Dec) *(19 Dec, ap run 14, change `2026-12-19-read-door`; rule 1: a public shape the device uses. **Rests on:** `asks.ts:47` `Ask` and `:61`
-  `Answered`; Q-588 (a) (only the water box at once); acqua slice 9 again: 72,4 ms drawn on his S22,
-  0 of 20 over 100)* **Does the phone's worker ask in a new way now?**
-  - **(a) recommended:** no — the worker keeps `Ask` and `Answered` as acqua built them; inside it,
-    `readWaterWeek` becomes a door request (slice 4), so nothing the page sends changes; step 7
-    changes the ask when Oggi moves to the phone.
-  - (b) yes — the worker's `read` becomes «ask the door anything» (`{ do: "ask", request }`), so
-    step 7's boxes need no new ask; the page's water code changes now, and the 20 taps on his S22 are
-    timed again.
-  - Answer «Q-603 a» or «b». Undo: (b) is a slice on top of (a).
-  **Answered 19 Dec:** Q-603 (a) — his «Q-601 a, Q-602 a, Q-603 a ap» (chat). The worker keeps `Ask` and `Answered`; inside it `readWaterWeek` becomes a door request (slice 4); step 7 changes the ask. Undo: (b) as a slice on top.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-- **Q-570 · What does a device send to the server: what you did, or the rows it wrote?** Today the
-  plan (ADR-0070) is «what you did» (the command), run again on the server.
-  - **(a) recommended: the rows.** The door already records every row before and after; the server
-    stores them after checking they are yours. The two sides are then equal by construction.
-    Loses: the server no longer checks a write's rules a second time (one person, his own data).
-  - (b) the commands, as planned: every row a verb makes gets its id and its dates from the
-    command — 48 inserts and the two date columns to change, then the «equal» test.
-  - **Rests on:** `w.add(` 59 sites, 11 with a given id; `db/schema/columns.ts:42–45`; `door.ts:65`.
-  - Answer «Q-570 a» or «b». Undo: before step 6, the other letter; it changes ADR-0070's text.
-  **Answered 18 Dec:** Q-570 (a) — his «ap yc». A device sends the rows the door recorded; the server stores them after checking each is his. **Written the same day:** ADR-0070 «Amended 18 Dec». Undo: before step 6, «Q-570 b» and `git revert` of the amendment.
-- **Q-571 · Which step next?** (a) recommended: first close the review's two holes (finding 1
-  is fixed, finding 2 after Q-572) and answer Q-570, then build steps 6 and 7 for one job only
-  (acqua) end to end on your S22 — the read door grows only by what that slice reads; stop there
-  if the tap or the «two sides equal» test fails; (b) the path as planned: step 5 (the read door,
-  whole), then step 6; (c) stop the path at step 4 and do W-207 on today's server pages.
-  **Rests on:** §1 and §3. Answer «Q-571 a», «b» or «c». Undo: the ROADMAP's order, one line.
-  **Planned 18 Dec («ap», an opus worker, 440a19cb):** change `2026-12-18-acqua-local` at stop A — 9 slices; 2 and 3 need no pick; Q-585…Q-588 under «Needs your answer»; slice 4 is the one migration.
-  **Answered 18 Dec:** Q-571 (a) — his «ap yc». Next: the review's two holes shut (finding 1 on 17 Dec, finding 2 by Q-572 (a)), then steps 6 and 7 for acqua alone, end to end on his S22; the path stops there if the tap or the «two sides equal» test fails. **Written the same day:** ROADMAP «Now». Undo: that line.
-- **Q-574 · The door made writes about a fifth dearer. Spend a slice to take it back now?**
-  (a) recommended: yes, one slice — `drop` in one statement, a trial for `change` and `put`, the 26
-  calls and `saveSet` measured again, on Neon too; (b) leave it: in the app on the phone a
-  statement costs far less than a round trip.
-  **Rests on:** `retro/door-statements.txt` (178 → 213); `writer.ts:89–114`. Answer «Q-574 a»/«b».
-  **Answered 18 Dec:** Q-574 (a) — his «ap yc». One slice: `drop` in one statement, a trial for `change` and `put`, the 26 calls and `saveSet` counted again on PGlite. **Not done by it:** the Neon measure — production is his data and the month's transfer is counted (memory neon-transfer-budget); asked apart when the slice's numbers are in. **Built 18 Dec (a worker, da8d18d0):** `drop`, `change` and `put` each in one statement; no test edited. Counted on PGlite with the 15 Dec scripts (213 reproduced first): **the 26 calls 213 → 188** (13 fewer, 13 the same, 0 more; before the door 178), `saveSet`'s three cases 19 → 15 (15 before the door). **The target (178) is missed by 10**, and time pulls the other way: the 26 calls' medians sum 126,8 → 136,7 ms, `mergeItems` 22,2 → 32,3 ms, `saveSet` about 1 ms more a set. Floors, argued from P1…P4 (`~/Projects/LIFEOS/review/2026-12-18/door/floors-table.md`): **29 of 29 rows counted, 1 at the bound**, 27 open (the bound of the 26 calls is 28 statements), 1 his choice (Q-552 (a)). **Not done:** the actions' ms and KB rows of `floors.json` (measured 13 Dec on a production build) not measured again; the replay not run (no read path changed); Neon not seen. → **Q-576** (statements against time), **Q-577** (the last 10). Undo: `git revert da8d18d0`.
-- **Q-560** *(the gaps on your screens; rule 1: what each type can do. **Rests on:** § 3 F3, F5,
-  F6, F7, read on the open boxes — 66 readings on Oggi, 26 boxes in the Elenco)* Today a pasto, an assunzione, a
-  sessione and an uscita have no note key (6 other types have it); a scheda shows none of its
-  four actions; «Parti da» is on no current screen for 7 types; a deleted voce comes back only
-  from the old bin page. (a) **recommended:** close them all by the table — every type shows
-  every action its row says, in the same place; each one that changes what you see is drawn
-  first as a round · (b) only the ones you name (write which) · (c) none now: with each place's
-  step. Answer «Q-560 a/b/c».
-  **Answered 18 Dec:** Q-560 (a) — his «ap yc». Every type shows every action its row says, in the same place; each one that changes what he sees is drawn first as a round, and no round is drawn before W-214's study (his 17 Dec: the design made uniform first). Nothing built. Undo: «Q-560 b» or «c»; nothing to revert.
-- **Q-561** *(un-confirm, one place; a look on one piece, so a round follows your answer.
-  **Rests on:** § 3 F1 — the band's tick tile on a pasto (`k-mtile k-tick`), the row's tick icon
-  on 10 other types (`EntryRow.tsx` 720–727), both pieces you have seen; your W-121 «conferma e
-  tolta conferma», twice)* A done thing goes back to previsto from two different places. (a)
-  **recommended:** one place for every type — the actions row's tick, the pasto's band tile goes
-  (drawn first on a pasto, an assunzione and a pesata) · (b) the other way: every type gets the
-  pasto's band tile · (c) leave both. Answer «Q-561 a/b/c».
-  **Answered 18 Dec:** Q-561 (a) — his «ap yc». One place for un-confirm, the actions row's tick; the pasto's band tile goes — as a direction only: the round on a pasto, an assunzione and a pesata comes first, after W-214's study. Nothing built. Undo: «Q-561 b» or «c»; nothing to revert.
-- **Q-562** *(the doors only an old page has; rule 1: the order. **Rests on:** § 3 — 38 rows of
-  the table have their only door on an obsolete page: restore 16, «Parti da» 7, archive 5, the
-  settings, a goal, the doppioni)* (a) **recommended:** they wait for the path — each old page's
-  jobs move into the current places in steps 8–9, each door counted before its page goes · (b)
-  bring forward now the ones you use (write which: e.g. the bin of deleted voci, «Parti da»).
-  Answer «Q-562 a/b».
-  **Answered 18 Dec:** Q-562 (a) — his «ap yc». The 38 doors only an old page has wait for the path's steps 8–9, each counted before its page goes. Nothing built. Undo: «Q-562 b» with the ones he uses.
-
-- **Q-537** *(the spec's words; rule 1: one word per idea, his «tutto in inglese»; **Rests on:** the live spec (`docs/spec` outside `changes/archive`) uses his screen words as its terms — counted in task 6 —; product.md §3 gets a «code» column under Q-523 (b))* After the code goes English, what the spec documents call things. (a) **recommended:** the same English words as the code (voce → entry, pasto → meal …), product.md §3 the one place that says each one's Italian on the screen; your words quoted «…» stay verbatim · (b) the spec keeps your Italian screen words; only the code is English. Answer «Q-537 a/b».
-  **Answered 13 Dec:** Q-537 (a) — his «yc». The spec uses the code's English words; product.md §3 says each one's Italian on the screen; his quotes stay verbatim. Undo: write (b) here before task 6.
-- **Q-534** *(the names stored in your data; rule 1: a migration; **Rests on:** `core/kinds/builtins.ts:42…125` and `catalog.ts:175…279` — the keys `"meal"`, `"session"`, `"food"`, `"product"`, `"recipe"`, `"routine"` are the values in `entries.kind` and `catalog_items.catalog` of your 2.101 voci and 631 cose (export `(5)`))* Step 2 renames the code's words to yours (voce, pasto, sessione…), but your data stores each type by an English key. (a) **recommended:** the code is renamed now; the stored keys are renamed in step 8's one migration (already needing your «migrate»); until then one map file links each Italian name to its stored key, and a check fails on a key not in it · (b) nothing renamed now; code and stored keys both in step 8 (the new code of steps 3–7 is then written in the old words) · (c) the stored keys stay English for ever; only the code is renamed. Answer «Q-534 a/b/c».
-  **Answered 13 Dec:** Q-534 (a) — his 13 Dec, chat, over Q-534…Q-536 (verbatim, whole): «yc Ah, en realtà vorrei tutto in inglese.» Under Q-523 (b) the direction turns: the stored keys are English already (his export `(5)`: 162 key names, one Italian, `stati`); the code goes English now, `stati` and any Italian value key in step 8's migration, a map file between. Undo: write (b) or (c) here before task 3.
-- **Q-535** *(the word for «a thing you reuse»; rule 1: a new word; **Rests on:** product.md §3 — «the type's own name: ingrediente, marca, …», Not «oggetto, item»; the space is «le cose»; the code says `catalog` 1.980 times, its table `catalog_items`)* The code needs one word for all the things you reuse (ingredienti, marche, pasti salvati, schede…). (a) **recommended:** **cosa · cose**, your «le cose» (the Elenco's space) — `cose/`, `leggiCose` would read `readCose`: the programming verb stays English · (b) keep `catalog` as a programming word. Answer «Q-535 a/b».
-  **Answered 13 Dec:** Q-535 (b) — his 13 Dec, chat, over Q-534…Q-536 (verbatim, whole): «yc Ah, en realtà vorrei tutto in inglese.» «tutto in inglese» overrides his «yc» on (a): `catalog` stays. Undo: write (a) here before task 3.
-- **Q-536** *(where Vercel builds; rule 1: a setting on a remote; **Rests on:** `vercel.json` (no root directory: Vercel builds the repository root); step 2's folders move the Next app to `shells/web`)* With the app in `shells/web`, Vercel must build from there. (a) **recommended:** you change one field — Vercel → project `lifeos` → Settings → Build → Root Directory → `shells/web` — on the day the PR is ready (Claude says when; a preview first on a `*-preview` branch) · (b) the Next app stays at the repository root until step 6 makes `packages/app`; only `core` moves now. Answer «Q-536 a/b».
-  **Answered 13 Dec:** Q-536 (a) — his «yc» (same message). Undo: write (b) here before task 4.
-- **Q-528** *(the path's order; rule 1: the plan of the whole; **Rests on:** proposal «Phase 3's hands» — the path's 14 steps; his weekly weight 75,5 → 76,9 kg against −0,37 kg a week, export `(5)` (W-194); BD-16: a planned sessione is already a previsto voce today)* What comes first. (a) **recommended:** the food follows the day first (step 1, small, on today's Oggi), then the open defects of the pieces you use (step 1b: the «cos'è» tile's cut text — your third time —, a voce on its way in the old look, the toasts past the page, the price tile), then the inside of the code (names, one registry, one write door, one read door), then the app on the device, Oggi in it, then il tempo with the Piano and Andamento · (b) the inside and the app first; the food rule built with the Piano at step 8, weeks later · (c) the Piano and Andamento first on today's server pages, moved to the app after — sooner, but built twice. Answer «Q-528 a/b/c».
-  **Answered 13 Dec:** Q-528 (a) — his «yc». Undo: write (b) or (c) here before step 1 starts; after, the steps are reordered from the next one.
-- **Q-529** *(names outside the code; rule 1: a remote and its settings; **Rests on:** ARCHITECTURE «Persistence»: the Neon branch `v2`, the GitHub environment `v2`, the job `migrate-v2.yml`, the exports' folder `LIFEOS/exports/v2`, the variable `V2_PGLITE_DIR`)* At step 2 (names), the names outside the code. (a) **recommended:** renamed too — the Neon branch and the GitHub environment `prod`, the job `migrate`, the folder `exports/`, the variable `PGLITE_DIR`; Claude gives you the commands for Neon and Vercel, you run them · (b) only the code, the files and the job renamed; the Neon branch and the GitHub environment keep `v2`. Answer «Q-529 a/b».
-  **Answered 13 Dec:** Q-529 (a) — his «yc». Undo: write (b) here before step 2; the renames outside the code are commands he runs himself then.
-- **Q-531** *(the old Piano's data; rule 1: a migration of your data; **Rests on:** export `(5)`: 8 cicli (5 archived), 3 blocchi (Push, Pull, Legs), 35 steps, 21 items, 0 voci written by them; your 14 schede are separate and stay)* At step 8's migration, your old cicli and blocchi. (a) **recommended:** written to a file beside your exports, then their tables dropped — nothing on your screens used them · (b) each giornata tipo with righe becomes a saved day you can start a day from · (c) kept in the tables, unused. Answer «Q-531 a/b/c».
-  **Answered 13 Dec:** Q-531 (a) — his «yc». Undo: write (b) or (c) here before step 8's migration; the migration still needs his «migrate» word.
-- **Q-532** *(the empty tables; rule 1: a migration; **Rests on:** export `(5)`: `kinds`, `entry_links`, `receipts`, `money_lines`, `receipt_aliases`, 0 rows each; product.md §4 «Not now»)* At step 8's migration, the 5 tables that never held a row. (a) **recommended:** dropped (a later need adds its table back with its own migration) · (b) kept. Answer «Q-532 a/b».
-  **Answered 13 Dec:** Q-532 (a) — his «yc». Undo: write (b) here before step 8's migration; the migration still needs his «migrate» word.
-- **Q-533** *(the ADR; rule 1: architecture; **Rests on:** ADR-0070 proposed, `docs/decisions/0070-one-app-holding-his-data.md`; Q-521 (a))* ADR-0070: your data on each device, one sync route; it replaces ADR-0019, ADR-0066, the web part of ADR-0069, DT-60, DT-62. (a) **recommended:** accepted as written, with its two checks before step 6 (your desktop Chrome trial; the sync's random test) · (b) accepted, and the browser stays drawn by the server — only the phone holds your data. Answer «Q-533 a/b».
-  **Answered 13 Dec:** Q-533 (a) — his «yc». Undo: write (b) here before step 6; ADR-0070 superseded by a new ADR then.
-
-- **Q-527** *(the bar, once il tempo is one page; rule 1: a place; **Rests on:** PRD-16 (two spaces, the places as presets), PAT-01 (five, Oggi in the middle), PAT-03, W-195, his W-194 «mi piaceva che ci fosse uno centrale … molto simmetrico»)* One page for il tempo (day · week · month; the past solid, the future dashed and changed in place; the sessione opened from it); what the bar holds. (a) **recommended:** five keys kept as ways into it, Oggi in the middle — Elenco · Piano (the week ahead) · **Oggi** · Andamento (the weeks behind) · Obiettivi; Piano, Oggi and Andamento open the same page at another zoom and place, so the code is one page · (b) three keys: Elenco · **Oggi** · Obiettivi, the week and the month reached by zooming out on Oggi · (c) two keys, le cose and il tempo, the goals drawn inside il tempo (PAT-03) — no middle. Answer «Q-527 a/b/c».
-  **Answered 13 Dec:** Q-527 (a) — his «yc». Five keys kept, Oggi in the middle; Piano, Oggi and Andamento open one page of il tempo at another zoom and place. Undo: write (b) or (c) here before phase 3 builds the page.
-- **Q-525** *(the day's food targets and the plan; rule 1: it changes BD-31 and PL-61; **Rests on:** BD-31, PL-61, MOD-64 (a part's range from its whole's: the week is a frame), BD-13 (a session's cost, already computed), his kcal counted in W-193)* «Se vado in palestra mangio di più». (a) **recommended:** the week keeps its kcal (your goal's pace does not change), split over its days by what each one holds — a day with the gym gets more, the others less; protein the same every day; the split follows what is planned or done, so moving the gym moves the food · (b) the gym day adds its own cost on top (BD-13) and nothing is taken from the others: the week ends higher · (c) as today: the same target every day, the day's gap to the week's mean said beside it (BD-31). Answer «Q-525 a/b/c».
-  **Answered 13 Dec:** Q-525 (a) — his «sì … mi va bene, ok» (W-194). Undo: write another letter here before phase 3's build of the Piano.
-
