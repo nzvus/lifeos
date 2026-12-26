@@ -4,80 +4,158 @@
  * visualizzazioni delle voci delle sessioni e esercizi nell elenco… Andrebbe tutto conformato sia
  * nella sessione live, sia nella timeline, sia nell elenco»): shut, its row; open, the row of its
  * sessions — one picked, its last at first, as an exercise's — and that session as the gym draws
- * it (`useReadGround`: the exercises's chips, the card), with its score. Read on open (W-10).
+ * it (`useReadGround`: the exercises's chips, the card), with its score. Read on open (W-10). Then
+ * the pasto's two halves, «Sessioni» | «Esercizi» (W-42): its exercises added, moved, taken off. One
+ * with no exercise is the same box with only what it has, open on «Esercizi».
  */
-import { F, PlanBox, SHUT_ROW, type BoxEntry } from "@lifeos/kit";
+import { useCallback, useState } from "react";
+import { F, InfoTile, PlanBox, SHUT_ROW, type BoxEntry } from "@lifeos/kit";
 import { planBox } from "@/features/box/plan";
-import type { RoutineView } from "@/features/objects/use-object-verbs";
+import type { Answer, RoutineView } from "@/features/objects/use-object-verbs";
 import { usePickedView } from "./picked-view";
+import { RoutineExercises, type RoutineServer } from "./RoutineExercises";
+import type { ShelfBox } from "./use-shelf";
 import { NEXT } from "@/features/training/routine-next";
 import { useReadGround } from "@/features/training/ground";
 import { training } from "@/i18n/training";
 
+export type RoutineRow = {
+  id: string;
+  name: string;
+  /** Its sessions in the list's window; `done`: ever. */
+  uses: number;
+  done: boolean;
+  exercises: readonly { exerciseId: string; name: string }[];
+};
+
+const W = training.routine;
+
 export function RoutinePlanBox({
-  entry,
-  exercises,
-  onOpen,
-}: {
-  entry: BoxEntry;
-  /** Its exercises by name: what it opens to before a session is read, or with none. */
-  exercises: readonly string[];
-  /** Its sessions and the picked one's ground, read when it opens or one is picked. */
-  onOpen?: (sessionId?: string) => Promise<RoutineView | null>;
+  r,
+  server,
+  saved,
+  refused,
+  mark,
+  startOpen,
+  ...place
+}: ShelfBox & {
+  r: RoutineRow;
+  /** Its reads and its writes; none: shown only. */
+  server?: RoutineServer;
+  saved?: (answer: Promise<Answer>) => Promise<string | null>;
+  refused?: (why: string) => void;
 }) {
-  const { open, setOpen, pick, view } = usePickedView<RoutineView>(onOpen, {
-    keep: true,
-  });
-  const ground = useReadGround(view?.ground, entry.title);
-  const { value, ...head } = entry;
-  const shown: BoxEntry = open
-    ? { ...head, ...(view?.voto ? { score: view.voto } : {}) }
-    : { ...head, ...(value ? { value } : {}) };
+  const empty = r.exercises.length === 0;
+  // nothing done and nothing to do: no session's place waits (PRD-22)
+  const nothing = empty && !r.done;
+  // opened with nothing, it is being filled: «la prossima» comes when it is next opened, never above
+  // the list while he adds to it (it pushed the add off the phone's screen)
+  const [filling, setFilling] = useState(false);
+  const bare = nothing || filling;
+  const { open, setOpen, pick, view } = usePickedView<RoutineView>(
+    server && !bare ? (sessionId) => server.view(r.id, sessionId) : undefined,
+    // «la prossima» asks its exercises: another, moved or off, and it is read again
+    { keep: true, stamp: r.exercises.map((x) => x.exerciseId).join() },
+  );
+  const ground = useReadGround(view?.ground, r.name);
+  if (open && nothing && !filling) setFilling(true);
+  const onOpened = useCallback(
+    (o: boolean) => {
+      setOpen(o);
+      if (!o) setFilling(false);
+    },
+    [setOpen],
+  );
+  const sessions = [
+    // what it will ask next time, every set still to do (Q-435 (a))
+    ...(empty ? [] : [{ key: NEXT, label: W.next }]),
+    ...(view?.sessions ?? []).map((s) => ({ key: s.id, label: F.DayShort(s.day) })),
+  ];
+  const entry: BoxEntry = {
+    fam: "train",
+    of: { kind: "session" },
+    title: r.name,
+    ...mark,
+    // the uses as the value, as an exercise's and a food's (his §346: no loose «n volte in 90
+    // giorni»)
+    ...(open
+      ? view?.voto
+        ? { score: view.voto }
+        : {}
+      : { value: F.plural(r.uses, "volta", "volte") }),
+  };
   return (
     <PlanBox
       {...SHUT_ROW}
+      {...place}
+      {...(startOpen ? { startOpen } : {})}
       scoreList
-      entry={shown}
-      onOpened={setOpen}
+      entry={entry}
+      onOpened={onOpened}
+      openParts={open && empty}
       {...planBox("routine", {
-        // its exercises by name only while no session draws them as chips (rule 03)
-        doors:
-          ground || (onOpen && !view) ? {} : { exercises: { words: [...exercises] } },
-        instruments: view
-          ? [
-              {
-                slot: "uses",
-                key: "sessions",
-                pick: {
-                  items: [
-                    // what it will ask next time, every set still to do (Q-435 (a))
-                    { key: NEXT, label: training.routine.next },
-                    ...view.sessions.map((s) => ({
-                      key: s.id,
-                      label: F.DayShort(s.day),
-                    })),
-                  ],
-                  on: view.on,
-                  onPick: pick,
-                  label: training.exercise.box.halves.sessions,
-                },
-              },
-              ...(ground
-                ? [
-                    {
-                      slot: "exercises",
-                      key: "ground:" + view.on,
-                      kind: "routine",
-                      ground,
-                    },
-                  ]
-                : []),
-            ]
-          : onOpen
-            ? // still read: its sessions and its ground come together, their place waits (W-251)
-              [{ slot: "exercises", key: "ground:wait", kind: "routine", ground: null }]
-            : [],
+        instruments:
+          bare || !server
+            ? []
+            : view
+              ? [
+                  ...(sessions.length
+                    ? [
+                        {
+                          slot: "uses",
+                          key: "sessions",
+                          pick: {
+                            items: sessions,
+                            on: view.on,
+                            onPick: pick,
+                            label: W.box.sessions,
+                          },
+                        },
+                      ]
+                    : []),
+                  ...(ground
+                    ? [
+                        {
+                          slot: "exercises",
+                          key: "ground:" + view.on,
+                          kind: "routine",
+                          ground,
+                        },
+                      ]
+                    : []),
+                ]
+              : // still read: its sessions and its ground come together, their place waits (W-251)
+                [
+                  {
+                    slot: "exercises",
+                    key: "ground:wait",
+                    kind: "routine",
+                    ground: null,
+                  },
+                ],
       })}
+      {...(server && saved && refused
+        ? {
+            halves: {
+              made: W.box.sessions,
+              parts: W.exercises,
+              first: "sessions",
+              panel: (picked: string | null) =>
+                picked ? (
+                  // its sessions are above, one picked: here only that it has none
+                  bare && <InfoTile text={W.box.none} />
+                ) : (
+                  <RoutineExercises
+                    id={r.id}
+                    exercises={r.exercises}
+                    server={server}
+                    saved={saved}
+                    refused={refused}
+                  />
+                ),
+            },
+          }
+        : {})}
     />
   );
 }

@@ -24,13 +24,11 @@ export function ShelfList({
   /** The type's declared sort keys (its registry entry). */
   sorts: readonly SortKey[];
   rows: readonly (SortRow & { key: string; node: ReactNode })[];
-  /** «+»: its word and where one is made, or what makes it here with the name typed (W-42). */
-  add: { label: string } & (
-    { href: string } | { name: string; make: (name: string) => Promise<string | null> }
-  );
+  /** «+»: its word, the name's, and what makes it here with the name typed: never a page (W-42). */
+  add: { label: string; name: string; make: (name: string) => Promise<string | null> };
   /** The search, held by the caller (the one just made is found by its name). */
-  query?: string;
-  onQuery?: (q: string) => void;
+  query: string;
+  onQuery: (q: string) => void;
 }) {
   const W = common.list;
   return (
@@ -41,12 +39,13 @@ export function ShelfList({
         chips={disusedFilter(rows, W.disused)}
         sorts={sorts.map((k) => ({ key: k, label: SORTS[k] }))}
         preset={{ sort: sorts[0]! }}
-        {...("href" in add ? { addHref: add.href } : { onMake: add.make })}
-        {...(query !== undefined && onQuery ? { query, onQuery } : {})}
+        onMake={add.make}
+        query={query}
+        onQuery={onQuery}
         words={{
           search: W.search,
           add: add.label,
-          name: "name" in add ? add.name : add.label,
+          name: add.name,
           rows: label,
           none: W.none,
           empty: W.empty,

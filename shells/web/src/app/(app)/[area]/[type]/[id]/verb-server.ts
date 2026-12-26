@@ -43,7 +43,8 @@ import { newExercise } from "./exercise-actions";
 import { newRoute } from "./route-actions";
 import { exerciseView } from "./exercise-view";
 import { foodView } from "./food-view";
-import { routineView } from "./routine-view";
+import { newRoutine, routineExercise } from "./routine-actions";
+import { routineOffers, routineView } from "./routine-view";
 import { lineFoods } from "./line-foods";
 
 export const VERB_SERVER = {
@@ -54,7 +55,7 @@ export const VERB_SERVER = {
   edit: objectEdit,
   rename: objectRename,
   exercise: { view: exerciseView },
-  routine: { view: routineView },
+  routine: { view: routineView, offers: routineOffers, exercise: routineExercise },
   food: { view: foodView, lines: lineFoods },
   meal: {
     hold: heldAdd,
@@ -75,6 +76,7 @@ export const VERB_SERVER = {
     exercise: newExercise,
     intake: newIntake,
     route: newRoute,
+    routine: newRoutine,
   },
   brand: {
     add: addBrand,

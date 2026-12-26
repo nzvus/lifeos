@@ -96,6 +96,11 @@ const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
       r.next() < 0.1 ? anItem(r, p, "routine") : anItem(r, p, "exercise"),
     ),
   }),
+  changeRoutineExercise: (r, p) => ({
+    routineId: r.next() < 0.1 ? anItem(r, p, "exercise") : anItem(r, p, "routine"),
+    exerciseId: r.next() < 0.1 ? anItem(r, p, "routine") : anItem(r, p, "exercise"),
+    to: r.next() < 0.4 ? "end" : r.next() < 0.4 ? null : r.int(1, 4),
+  }),
 };
 
 describe("the catalog things through the door (PAT-24, ADR-0070)", () => {

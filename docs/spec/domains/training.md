@@ -56,6 +56,15 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   [TRAIN-29, TRAIN-04] — Today: built.
 - **TR-05** An exercise with no set at «Finisci» is skipped. Order changes stay in the session;
   they reach the routine only through «Salva nella scheda» (PAT-22). [TRAIN-08, se §9.4] — Today: built.
+  **A scheda is made and changed in its own box in the Library** (W-42, the user, 26 Dec: «Un'unica via di
+  visualizzazione, mostri quella già completa, semplicemente vuota»): «+» with a name typed makes it
+  and opens that box, empty, on «Esercizi»; no window, no first exercise asked. Under «Sessioni» |
+  «Esercizi»: «Aggiungi un esercizio» at the head (PAT-109), then a line an exercise, its place typed
+  to move it, the door to its box, swiped off. Each change is sent alone and made on what the
+  scheda holds then, one at a time, so two at once lose none; the sessions done never change.
+  With no exercise it is only in the Library: the gym, the day and the add do not offer it (as a
+  pasto with no food, W-244), and it shows no session and no score. — Today: built
+  (`changeRoutineExercise`, `RoutinePlanBox`, `RoutineExercises.tsx`).
 - **TR-06** Times: rest = next start − previous end, derived, never typed; only the planned
   rest is stored. Active minutes = first start → last end. An unknown time is a gap, never
   invented (PRD-22); editing one time moves the following ones as a chain. [TRAIN-14,

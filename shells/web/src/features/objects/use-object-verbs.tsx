@@ -4,6 +4,7 @@ import type { Picked } from "@/features/add/things-view";
 import type { PrepsOf } from "@/features/box/preps-row";
 import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
+import type { RoutineOffer } from "@/features/library/RoutineExercises";
 /**
  * A catalog object's verbs (PAT-16…24, MOD-20), shared by its page and by its box in the Library
  * (PAT-101): «Parti da» opens the type's form from it, «Unisci» its sheet, the rest
@@ -76,6 +77,14 @@ export type VerbServer = {
   /** A routine's box read on open: its sessions, the picked one's ground (W-129 (24)). */
   routine?: {
     view: (routineId: string, sessionId?: string) => Promise<RoutineView | null>;
+    /** The exercises its add offers, read when it opens (W-10). */
+    offers: () => Promise<RoutineOffer[]>;
+    /** One exercise added at the end, moved to a place from 1, or taken off (null) (W-42). */
+    exercise: (
+      routineId: string,
+      exerciseId: string,
+      to: number | "end" | null,
+    ) => Promise<Answer>;
   };
   /** A food's box read on open: its nutrients, «Usato in», doubts, its brands's (W-10). */
   food?: {
@@ -145,6 +154,8 @@ export type VerbServer = {
     /** Its name and its dose, as typed («Magnesio 3 g»). */
     intake: (typed: string) => Promise<{ made: string } | { refused: string }>;
     route: (name: string) => Promise<{ made: string } | { refused: string }>;
+    /** Empty: its exercises are added in its box (W-42). */
+    routine: (name: string) => Promise<{ made: string } | { refused: string }>;
   };
   brand?: {
     add: (foodId: string, name: string, fromId: string | null) => Promise<string | null>;
