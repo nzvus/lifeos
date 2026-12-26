@@ -173,6 +173,15 @@ describe("a set saved or changed from two screens", () => {
     expect(await addSet(db, b, mine, ex, 0, set(8), at(100))).toBeNull();
   });
 
+  it("taken off elsewhere, the phone's clock ahead of the server's: it stays off", async () => {
+    const mine = id();
+    const ahead = () => new Date(Date.now() + 10 * 60_000);
+    expect(await addSet(db, a, mine, ex, 0, set(8), ahead())).toBe(0);
+    expect(await removeSet(db, a, ex, 0, mine)).toBe(true);
+    expect(await addSet(db, a, mine, ex, 0, set(8), ahead())).toBe("off");
+    expect(await rows()).toEqual([]);
+  });
+
   it("a place let free before the sets there is not taken: a new set goes after them", async () => {
     for (const p of [0, 1]) await addSet(db, a, id(), ex, p, set(8), at(100 + p));
     expect(await removeSet(db, a, ex, 0)).toBe(true);

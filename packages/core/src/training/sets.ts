@@ -105,8 +105,11 @@ async function placeFor(w: Writer, entryId: string, id: string, asked: number) {
   return { free: Math.max(asked, ...there.map((r) => r.position + 1)) };
 }
 
+/** How far a phone's clock may run ahead of the server's. */
+const CLOCK_MS = 86_400_000;
+
 /** Was this set stored once? The list of changes holds every row a write took off (DT-66). `ended`:
- * when it was done, so nothing before it is looked at. */
+ * when it was done by the phone's clock, so nothing a day before it is looked at. */
 async function wasStored(w: Writer, id: string, ended: Date) {
   const row = JSON.stringify([{ table: "training_sets", before: [{ id }] }]);
   const [line] = await w.db
@@ -115,7 +118,7 @@ async function wasStored(w: Writer, id: string, ended: Date) {
     .where(
       and(
         ownedBy(changes, w.owner),
-        gte(changes.createdAt, ended),
+        gte(changes.createdAt, new Date(ended.getTime() - CLOCK_MS)),
         sql`${changes.rows} @> ${row}::jsonb`,
       ),
     )
