@@ -3,7 +3,7 @@
  * a ticked set saved, its numbers changed, one side's count, a set taken out. Each keeps the
  * rules it had in `write.ts` and `side.ts` (TR-06, TR-13, ACT-13), and writes through the Writer.
  */
-import { and, eq, gt, gte, isNull, sql } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, isNull, sql } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { readClock } from "../day/read";
@@ -103,6 +103,51 @@ async function placeFor(w: Writer, entryId: string, id: string, asked: number) {
   const own = there.find((r) => r.id === id);
   if (own) return { stored: own.position };
   return { free: Math.max(asked, ...there.map((r) => r.position + 1)) };
+}
+
+type NewRow = Omit<typeof trainingSets.$inferInsert, "userId" | "entryId" | "position">;
+
+/**
+ * A new set's rows at `position`, or after what another device stored there since the places were
+ * read: never over it. Where it went; null: past the last place.
+ */
+async function addNew(
+  w: Writer,
+  entryId: string,
+  id: string,
+  position: number,
+  rows: readonly NewRow[],
+): Promise<number | null> {
+  for (let at = position, last = -1; at !== last;) {
+    if (at + rows.length > 100) return null;
+    const added = await w.add(
+      trainingSets,
+      rows.map((r, i) => ({
+        ...(i === 0 ? { id } : {}),
+        entryId,
+        position: at + i,
+        ...r,
+      })),
+      { orNothing: true },
+    );
+    if (added.length === rows.length) return at;
+    // a pair is stored whole or not at all
+    if (added.length > 0)
+      await w.drop(
+        trainingSets,
+        inArray(
+          trainingSets.id,
+          added.map((r) => r.id),
+        ),
+      );
+    const where = await placeFor(w, entryId, id, at);
+    // its own other request landed first
+    if ("stored" in where) return where.stored;
+    last = at;
+    at = where.free;
+  }
+  // its id is on another exercise: not stored, so it is not said to be
+  throw new Error("saveSet: the place asked is neither free nor taken");
 }
 
 /** How far a phone's clock may run ahead of the server's. */
@@ -231,15 +276,14 @@ export const saveSetVerb = defineVerb({
           eq(trainingSets.position, position + 1),
         )!,
       );
+    if (given) {
+      const at = await addNew(w, exerciseEntryId, given, position, rows);
+      return at;
+    }
     for (const [i, r] of rows.entries())
       await w.put(
         trainingSets,
-        {
-          ...(given && i === 0 ? { id: given } : {}),
-          entryId: exerciseEntryId,
-          position: position + i,
-          ...r,
-        },
+        { entryId: exerciseEntryId, position: position + i, ...r },
         r,
         ["entryId", "position"],
       );

@@ -1,13 +1,22 @@
 // A set saved or changed while another screen, or the tap before, changed it too (audit of 24 Dec:
 // gym-2, gym-3, devices-3, undo-5). TR-13, ACT-13, ADR-0070, W-260.
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { trainingSets } from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { readEntry, readEntryWithDays } from "../entries/read";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
-import { revert, type Change } from "../verbs/writer";
+import { revert, Writer, type Change } from "../verbs/writer";
 import { call } from "../verbs/door";
 import {
   addSet,
@@ -19,7 +28,7 @@ import {
   removeSet,
   startSession,
 } from ".";
-import { removeSetVerb } from "./sets";
+import { removeSetVerb, saveSetVerb } from "./sets";
 
 const T0 = Date.parse("2026-12-23T17:00:00Z");
 const at = (s: number) => new Date(T0 + s * 1000);
@@ -227,6 +236,59 @@ describe("a set saved or changed from two screens", () => {
     expect(await rows()).toEqual([]);
     const own = { exerciseId: (await readEntry(db, a, session))!.children[0]!.item!.id };
     expect(await addSet(db, a, id(), ex, 0, set(8), at(40), own)).toBe(0);
+  });
+
+  /** Another device's set stored at `position` after the places are read, before the write. */
+  const meanwhile = (position: number, given = id()) => {
+    const { add } = Writer.prototype;
+    const spy = vi.spyOn(Writer.prototype, "add");
+    spy.mockImplementationOnce(async function (this: Writer, ...args) {
+      await this.db.insert(trainingSets).values({
+        id: given,
+        userId: a.id,
+        entryId: ex,
+        position,
+        reps: 5,
+        done: true,
+        endedAt: at(99),
+      });
+      return add.apply(this, args) as never;
+    });
+  };
+  afterEach(() => void vi.restoreAllMocks());
+
+  it("two devices save a new set at the same moment: both stored, the later one after", async () => {
+    await addSet(db, a, id(), ex, 0, set(8), at(40));
+    meanwhile(1);
+    const into: Change[] = [];
+    const input = { exerciseEntryId: ex, position: 1, set: set(10), at: at(100) };
+    expect(await call(db, a, saveSetVerb, { ...input, opts: {} }, into, id())).toBe(2);
+    expect((await counts()).map((r) => r[1])).toEqual([8, 5, 10]);
+    // its own row alone is in the list of changes: undone, the other's stays
+    expect((await revert(db, a, into)).ok).toBe(true);
+    expect((await counts()).map((r) => r[1])).toEqual([8, 5]);
+  });
+
+  it.each([0, 1])(
+    "a pair meets another device's set at its place %i: whole, after it",
+    async (p) => {
+      meanwhile(p);
+      const pair = { startedAt: at(0), sides: { leftEnd: at(40), rightStart: at(50) } };
+      const mine = id();
+      expect(await addSet(db, a, mine, ex, 0, set(10), at(90), pair)).toBe(p + 1);
+      expect((await rows()).map((r) => [r.position, r.side, r.id === mine])).toEqual([
+        [p, null, false],
+        [p + 1, "left", true],
+        [p + 2, "right", false],
+      ]);
+    },
+  );
+
+  it("the same set asked twice at the same moment is one", async () => {
+    const mine = id();
+    meanwhile(0, mine);
+    expect(await addSet(db, a, mine, ex, 0, set(10), at(90))).toBe(0);
+    expect(await counts()).toEqual([[0, 5, null]]);
   });
 
   it("a set taken off and put back is the same row, all of it (undo-5)", async () => {
