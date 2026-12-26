@@ -10,12 +10,13 @@
  * the words come from the caller.
  *
  * `explain`: an explained fact (a score's criterion, a group, a nutrient, a prep; Q-235 (a),
- * Q-304 (a), W-51), always with its name — its colour as a strip on the left, two lines at most;
+ * Q-304 (a), W-51), with its name — its colour as a strip on the left, two lines at most;
  * a tap on it shows the whole text and its source in place (rule 05; his 3 Dec: «se lo tocco
  * ancora si estende… fino a mostrare il testo completo»), a tap again folds it. No «?» (his
  * W-150: «completamente inutile»): its `why` is not drawn. Where a tap shows more it carries the
  * corner «a tap opens» (Q-462 (A)) in its colour; where it already shows all, none.
- * `explain.open`: whole from the start («Come valutiamo»).
+ * `explain.open`: whole from the start («Come valutiamo»); only there may the name be missing,
+ * where the head right above says it (a slider's; rule 03).
  */
 import {
   useLayoutEffect,
@@ -51,6 +52,8 @@ export type InfoTileData = Omit<Said, "title"> & {
     | { title?: string; explain?: undefined }
     // an explained fact always says whose words they are (his 26 Dec)
     | { title: string; explain: Explain }
+    // but where it stands whole under a head that says it
+    | { title?: undefined; explain: Explain & { open: true } }
   );
 
 export function InfoTile(d: InfoTileData) {
