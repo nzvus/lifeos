@@ -103,7 +103,7 @@ function Explained({
   note,
   explain,
   shut,
-}: InfoTileData & { explain: Explain }) {
+}: Said & { explain: Explain; shut?: Shut }) {
   const tile = useRef<HTMLDivElement>(null);
   useShutOutside(tile, shut);
   const { terms } = usePageWords();
