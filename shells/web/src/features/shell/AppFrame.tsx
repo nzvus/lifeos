@@ -4,17 +4,11 @@
  * server draws (`(app)/layout.tsx`) and for Oggi's page kept on the device (`(device)`, W-237 A2).
  */
 import { Suspense, type ReactNode } from "react";
-import {
-  HeldKeep,
-  Keys,
-  PageSaid,
-  RollText,
-  SHELL_LOOK,
-  SidewaysWheel,
-} from "@lifeos/kit";
+import { HeldKeep, Keys, PageSaid, SHELL_LOOK, SidewaysWheel } from "@lifeos/kit";
 import { DeviceStart } from "@lifeos/app/device/DeviceStart";
 import { AppGo, AppLinks } from "./AppGo";
 import { AppNav } from "./AppNav";
+import { AppRoll } from "./AppRoll";
 import { AppTimer } from "./AppTimer";
 import { AppWords } from "./AppWords";
 import { AsideSaid } from "./AsideSaid";
@@ -47,7 +41,7 @@ export function AppFrame({
         {/* with a mouse, the wheel moves the sideways row it starts on (W-15) */}
         <SidewaysWheel />
         {/* a line too long for its tile rolls in a loop instead of «…» (W-114, W-117) */}
-        <RollText />
+        <AppRoll />
         {/* F2 changes what has the focus, Ctrl+Z undoes (W-258) */}
         <Keys />
         {/* what a piece says as it goes (`sayPage`, PAT-13) */}

@@ -17,12 +17,15 @@ import { gzipSync } from "node:zlib";
  *  26 Dec, 1 KB: what is typed is kept however its place is left, «1.000» read as said (PAT-13).
  *  26 Dec, 2 KB on `/locale` alone: a save with no answer is said (PAT-72), and the bundler put the
  *  forms' time and recurrence fields, 6 KB, in a file Oggi shares: not Oggi's own, a cut to make.
+ *  26 Dec, 10 KB less on the days: a session's gym pieces and the lines that roll come after the
+ *  drawing (`useLater`), and seven forms of `…/nuovo` and `…/componi` only there (`own-forms.tsx`).
  *  The numbers are CI's: the same files pack about 0.3 % smaller on the desktop. */
 export const MOST = [
-  [/\]\/elenco$|\/\[\[\.\.\.day\]\]$/, 384],
+  [/\/\[\[\.\.\.day\]\]$/, 374],
+  [/\]\/elenco$/, 378.5],
   // Oggi drawn on the device: with its weather, the sign of what waits and its start (25 Dec)
-  [/^\/locale$/, 390],
-  [/\/\[type\]\/\[id\]$/, 348],
+  [/^\/locale$/, 380],
+  [/\/\[type\]\/\[id\]$/, 344],
   // the gallery, nobody's page: each pair of a value not known and known (25 Dec, PAT-103), and
   // the days of one thing, which only it draws (26 Dec, W-219)
   [/^\/kit$/, 355],

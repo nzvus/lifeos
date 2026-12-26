@@ -83,8 +83,22 @@ const SECTIONS = [
 ];
 const OPEN = ["altro", "conferma", "perche", "toast", "unisci", "aggiungi"];
 
-test("each piece of the gallery (PAT-94)", async ({ page }) => {
+/**
+ * The gallery itself, with its scripts running: right after `goto` the page is often still its
+ * loading drawing, the gallery hidden with no size. And three fields are drawn open by the
+ * server, but a script lays each over its number: before it they stand over the keys beside them
+ * (W-280). In the app a field opens by a hold or a tap, so its script is always there.
+ */
+const gallery = async (page: Page) => {
   await page.goto("/kit");
+  await page.waitForFunction(() => {
+    const fields = [...document.querySelectorAll<HTMLElement>(".k-misin")];
+    return fields.length > 0 && fields.every((f) => f.style.left !== "");
+  });
+};
+
+test("each piece of the gallery (PAT-94)", async ({ page }) => {
+  await gallery(page);
   // These photos are the pieces in place: the sticky bar and «Salva» would float over a section
   // as it scrolls into view.
   await page.addStyleTag({
@@ -193,9 +207,10 @@ test("every target takes its own tap: nothing drawn over it (PRD-12, VIS-05)", a
   page,
 }) => {
   // his 13 Dec: the passi's «+500» did nothing — the chip's 44 px touch layer lay over it
-  await page.goto("/kit");
-  const covered = await page.evaluate(() => {
-    const out: string[] = [];
+  await gallery(page);
+  const { covered, checked } = await page.evaluate(() => {
+    const covered: string[] = [];
+    let checked = 0;
     for (const el of document.querySelectorAll<HTMLElement>(
       "button, [role=button], a[href]",
     )) {
@@ -204,14 +219,20 @@ test("every target takes its own tap: nothing drawn over it (PRD-12, VIS-05)", a
       const r = el.getBoundingClientRect();
       if (r.width < 2 || r.height < 2 || getComputedStyle(el).visibility === "hidden")
         continue;
+      checked++;
       const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      // a value being typed: the field lies over its own text (`data-under`), and only there
+      const typed = el.matches("[data-under]") || !!el.querySelector("[data-under]");
+      if (typed && top?.matches(".k-misin")) continue;
       if (!top || !(el === top || el.contains(top)))
-        out.push(
+        covered.push(
           `${el.className} «${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)}» under ${top?.className ?? "nothing"}`,
         );
     }
-    return out;
+    return { covered, checked };
   });
+  // the page itself was looked at, not its loading drawing: there no target has a size
+  expect(checked).toBeGreaterThan(400);
   expect(covered).toEqual([]);
 });
 
