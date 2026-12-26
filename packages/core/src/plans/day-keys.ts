@@ -1,0 +1,174 @@
+/**
+ * core/plans/day-keys.ts — what a day of a thing says, and what can be done on it (W-219, PAT-13;
+ * change 2026-12-26-front-map, `days.tsv`): one function for every thing, the day's state and the
+ * thing's kind in, the parts and their keys out. The screen draws them, and the server asks it
+ * again before it writes: a key whose state has become another is refused. Pure; no database, so a
+ * screen may have it.
+ * A thing has its row in `PLANS`; one with none is only looked at.
+ */
+import type { IsoDate } from "../engines/time";
+import type { ThingDay, ThingFill, ThingRepeat, ThingUse } from "./thing-days";
+
+type Side = "past" | "today" | "coming";
+
+/** What a kind of thing lets be done on a day. */
+type Plan = {
+  /** The days it is put on: a session is begun in the gym, so it is only planned, on days to come. */
+  put: readonly Side[];
+  /** It comes back by weekdays (`repeat.ts`, `whatOf`). */
+  repeats: boolean;
+};
+/** By the catalog of the thing. */
+const PLANS: Readonly<Record<string, Plan>> = {
+  routine: { put: ["coming"], repeats: true },
+};
+const LOOKED_AT: Plan = { put: [], repeats: false };
+
+/**
+ * `put`: one more on the day; `hour`: its hour, still planned; `start`, `goOn`: in the gym;
+ * `out`: taken out of the day; `repeat`: how it comes back; `toDay`: Oggi opens on it.
+ */
+export type DayKey = "put" | "hour" | "start" | "goOn" | "repeat" | "out" | "toDay";
+
+/** `fill`: only a repeat fills it, no entry is there yet. */
+export type PartState = "done" | "planned" | "running" | "fill";
+
+/** One use of the day, or what a repeat makes of it, with its own keys. */
+export type DayPart = Pick<ThingUse, "minute" | "part" | "blockId" | "inside"> & {
+  /** The entry's id; «fill:» and its blocco where only a repeat fills the day. */
+  key: string;
+  state: PartState;
+  keys: DayKey[];
+};
+
+/** What the key of a part begins with where only a repeat fills the day: its blocco follows. */
+export const FILL = "fill:";
+
+export type DayRead = {
+  parts: DayPart[];
+  /** The day's own, once, under the parts'. */
+  keys: DayKey[];
+};
+
+const sideOf = (day: string, today: string): Side =>
+  day < today ? "past" : day === today ? "today" : "coming";
+
+const stateOf = (u: ThingUse): PartState => (u.running ? "running" : u.status);
+
+const given = (on: boolean, key: DayKey): DayKey[] => (on ? [key] : []);
+
+/** What one use can have done to it: days.tsv, the row of its state. */
+function keysOf(
+  side: Side,
+  plan: Plan,
+  x: { state: PartState; blockId: string | null; inside: unknown },
+  ownRepeat: boolean,
+): DayKey[] {
+  // it goes with what holds it: only from there
+  if (x.inside) return [];
+  if (x.state === "running") return given(side === "today", "goOn");
+  // a step of a ciclo with no blocco: core moves, skips and repeats a blocco alone
+  if (x.state === "fill" && !x.blockId) return given(side === "today", "start");
+  const planned = x.state !== "done";
+  return [
+    ...given(planned && side === "today", "start"),
+    ...given(planned && side !== "past", "hour"),
+    ...given(
+      plan.repeats && side !== "past" && (x.state !== "fill" || ownRepeat),
+      "repeat",
+    ),
+    "out",
+  ];
+}
+
+/**
+ * The day of a thing, read: its parts by their hour, each with its keys, and the day's own.
+ * `empty`: there is nothing in it to do (a scheda with no exercise), so it is not planned.
+ */
+export function readDayKeys(
+  d: Pick<ThingDay, "uses" | "fills" | "off"> | undefined,
+  o: {
+    day: string;
+    today: string;
+    catalog: string;
+    repeats: readonly ThingRepeat[];
+    empty?: boolean;
+  },
+): DayRead {
+  const side = sideOf(o.day, o.today);
+  const known = PLANS[o.catalog] ?? LOOKED_AT;
+  const plan = o.empty ? { ...known, put: [], repeats: false } : known;
+  const its = new Set(o.repeats.map((r) => r.blockId));
+  const part = (key: string, state: PartState, x: ThingUse | ThingFill): DayPart => ({
+    ...{
+      key,
+      state,
+      minute: x.minute,
+      part: x.part,
+      blockId: x.blockId,
+      inside: x.inside,
+    },
+    keys: keysOf(side, plan, { ...x, state }, !!x.blockId && its.has(x.blockId)),
+  });
+  const at = (x: DayPart) => x.minute ?? Infinity;
+  const parts = [
+    ...(d?.uses ?? []).map((u) => part(u.id, stateOf(u), u)),
+    ...(d?.fills ?? []).map((f) => part(FILL + (f.blockId ?? ""), "fill", f)),
+  ].sort((a, b) => (at(a) === at(b) ? 0 : at(a) - at(b)));
+  // the day has it already: from a repeat, in the gym now, or one never ticked
+  const has = parts.some(
+    (x) =>
+      x.state === "running" ||
+      x.state === "fill" ||
+      (x.state === "planned" && (!!x.blockId || side === "past")),
+  );
+  return {
+    parts,
+    keys: [
+      ...given(plan.put.includes(side) && !has, "put"),
+      // on a day taken off it would stop them all
+      ...given(
+        plan.repeats && side !== "past" && !parts.length && !d?.off.length,
+        "repeat",
+      ),
+      ...given(side !== "today", "toDay"),
+    ],
+  };
+}
+
+/** The repeats a «Ripeti» is about: the one the use comes from, else every one of the thing's own. */
+export function repeatsFor(
+  x: Pick<DayPart, "blockId"> | null,
+  repeats: readonly ThingRepeat[],
+): ThingRepeat[] {
+  const own = repeats.filter((r) => !r.inside);
+  const its = own.filter((r) => r.blockId === x?.blockId);
+  return its.length ? its : own;
+}
+
+/** How many uses the usual hour is read from, and the step it is said in. */
+const USUAL_OF = 10;
+const STEP = 15;
+
+/**
+ * The hour the thing is usually done at, a minute of its day: the middle one of its last uses, to
+ * the quarter; null with none, and then none is said (PRD-22).
+ */
+export function usualMinute(days: readonly ThingDay[]): number | null {
+  const at = [...days]
+    .sort((a, b) => (a.day < b.day ? 1 : -1))
+    .flatMap((d) => d.uses)
+    .flatMap((u) => (u.status === "done" && u.minute !== null ? [u.minute] : []))
+    .slice(0, USUAL_OF)
+    .sort((a, b) => a - b);
+  const middle = at[Math.floor((at.length - 1) / 2)];
+  return middle === undefined ? null : Math.round(middle / STEP) * STEP;
+}
+
+/** A day with nothing on it, for a day that was read and is not in the answer. */
+export const emptyDay = (day: IsoDate): ThingDay => ({
+  day,
+  uses: [],
+  fills: [],
+  off: [],
+});
