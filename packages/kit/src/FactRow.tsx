@@ -20,12 +20,11 @@
 import { useChosen } from "./chosen";
 import { useGrown, type Grown } from "./grown";
 import { useState } from "react";
-import { ChoiceList } from "./ChoiceList";
 import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
 import { MeasureNumber } from "./MeasureNumber";
 import { useAboutFamily } from "./About";
-import { AboutTiles, GrownPart } from "./GrownPart";
+import type { Inside } from "./inside-late";
 import { nameEditor, useValueEdit } from "./value-edit";
 import { WORDS } from "./words";
 import { Glyph } from "./Glyph";
@@ -145,7 +144,9 @@ export function FactRow({
           ),
         )}
       </div>
-      {open && <FactPart key={open.key} f={open} grown={grown} />}
+      {open && grown.inside && (
+        <FactPart key={open.key} f={open} grown={grown} inside={grown.inside} />
+      )}
       {chosen.toast}
     </>
   );
@@ -156,7 +157,15 @@ const saysOf = (f: Fact) =>
   f.about && !f.choose && !f.edit && !f.text ? f.about : undefined;
 
 /** What a grown tile holds: its choices, or its «cos'è». */
-function FactPart({ f, grown }: { f: Fact; grown: Grown }) {
+function FactPart({
+  f,
+  grown,
+  inside: { AboutTiles, ChoiceList, GrownPart },
+}: {
+  f: Fact;
+  grown: Grown;
+  inside: Inside;
+}) {
   const what = useAboutFamily(f.choose?.of);
   const says = saysOf(f);
   return (

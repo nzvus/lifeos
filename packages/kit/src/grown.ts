@@ -11,6 +11,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import { flushSync } from "react-dom";
 import { leaveMs, msOf } from "./leave";
+import { loadInside, useInside } from "./inside-late";
 import { useShutOutside } from "./shut-outside";
 
 const styled = (name: string) =>
@@ -43,6 +44,7 @@ function join(tile: Element, part: HTMLElement) {
 }
 
 export function useGrown(start: string | null = null) {
+  const inside = useInside();
   const [key, setKey] = useState(start);
   const tile = useRef<HTMLElement | null>(null);
   const part = useRef<HTMLDivElement | null>(null);
@@ -53,7 +55,12 @@ export function useGrown(start: string | null = null) {
     leaving.current?.cancel();
     leaving.current = null;
     byHand.current = true;
-    setKey(next);
+    if (inside) setKey(next);
+    else
+      loadInside().then(
+        () => setKey(next),
+        () => {},
+      );
   };
   const shut = () => {
     if (leaving.current) return;
@@ -98,7 +105,8 @@ export function useGrown(start: string | null = null) {
       size.disconnect();
       row.style.removeProperty("--bridge");
     };
-  }, [key]);
+    // `inside` come late: a tile drawn open has its part only now
+  }, [key, inside]);
   useShutOutside(
     part,
     key === null ? undefined : { run: shut, keep: () => tile.current },
@@ -111,6 +119,8 @@ export function useGrown(start: string | null = null) {
   };
   return {
     key,
+    /** The pieces its part is made of; null till they are here, and no tile grows. */
+    inside,
     shut,
     /** The tap that grows it, and shuts it when it is grown. */
     toggle: (of: string) => (key === of ? shut() : grow(of)),

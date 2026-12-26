@@ -1,4 +1,5 @@
 // Q-506 (a), PAT-13 (the user's 26 Dec, way B, in place of Q-507 (C)): grown, the choice that is on says its «cos'è»; no hold explains (R6).
+import "./testing/inside";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AboutWords } from "./About";

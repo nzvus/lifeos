@@ -22,7 +22,6 @@ import {
   type ReactNode,
 } from "react";
 import { ChartHead } from "./ChartHead";
-import { AboutTiles, GrownPart, SourceTiles } from "./GrownPart";
 import { useGrown } from "./grown";
 import { sourceWord, type SourceFor } from "./number-source";
 import { Glyph } from "./Glyph";
@@ -96,6 +95,7 @@ export function MicroSky({
     // the bars come after their waiting tile: looked at anew
   }, [waiting]);
   const grown = useGrown();
+  const inside = grown.inside;
   // the micro a hold on its bar opened the label on, its amount then typed at once
   const [held, setHeld] = useState<string | null>(null);
   // why a hold types nothing here, said in the head's own line for as long as it takes to read
@@ -325,12 +325,12 @@ export function MicroSky({
                     onNo={() => setWhy(no)}
                   />
                 </div>
-                {on && (
+                {on && inside && (
                   // across the label, under its line: the micro beside it keeps its place
-                  <GrownPart grown={grown} label={b.name}>
-                    <AboutTiles of={"nutrient:" + b.key} whole={whole} />
-                    <SourceTiles from={from} headSays onShut={grown.shut} />
-                  </GrownPart>
+                  <inside.GrownPart grown={grown} label={b.name}>
+                    <inside.AboutTiles of={"nutrient:" + b.key} whole={whole} />
+                    <inside.SourceTiles from={from} headSays onShut={grown.shut} />
+                  </inside.GrownPart>
                 )}
               </Fragment>
             );

@@ -1,4 +1,5 @@
 /** A macro's kinds (PAT-13, W-251): a bare number, whose tap has nothing else to say, is typed on it too. */
+import "./testing/inside";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AboutWords } from "./About";

@@ -5,7 +5,6 @@
  */
 import { usePartLight } from "./part-light";
 import { Fragment } from "react";
-import { AboutTiles, GrownPart, SourceTiles } from "./GrownPart";
 import { useGrown } from "./grown";
 import { sourceWord, type NumberSource, type SourceFor } from "./number-source";
 import { Glyph } from "./Glyph";
@@ -90,6 +89,7 @@ function Name({ r, on = false }: { r: ColumnRow; on?: boolean }) {
  */
 function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
   const grown = useGrown();
+  const inside = grown.inside;
   if (rows.length === 0) return null;
   const open = rows.some((r) => r.key === grown.key && r.about && !r.originEdit);
   return (
@@ -142,11 +142,11 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
                 </span>
               </div>
             </div>
-            {on && (
-              <GrownPart grown={grown} label={r.name}>
-                <AboutTiles of={says} />
-                <SourceTiles from={r.from} headSays onShut={grown.shut} />
-              </GrownPart>
+            {on && inside && (
+              <inside.GrownPart grown={grown} label={r.name}>
+                <inside.AboutTiles of={says} />
+                <inside.SourceTiles from={r.from} headSays onShut={grown.shut} />
+              </inside.GrownPart>
             )}
           </Fragment>
         );

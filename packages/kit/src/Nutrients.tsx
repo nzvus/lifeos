@@ -26,7 +26,7 @@ import {
   withMoves,
 } from "./nutrient-rows";
 import { AboutTile } from "./About";
-import { AboutTiles, GrownPart, SourceTiles } from "./GrownPart";
+import { useInside } from "./inside-late";
 import { energyL1 } from "./energy-rows";
 import { Band } from "./Band";
 import { WORDS } from "./words";
@@ -108,6 +108,7 @@ export function Nutrients({
   const edit = moved ? undefined : editGiven;
   const sources = useSources(moved ? undefined : (source ?? given.from));
   /** The picked measure's «cos'è»: all tiles, with its source, where the number says one (MOD-12). */
+  const inside = useInside();
   const aboutOf = (key: string, title: string, tone?: string) => {
     const of = "nutrient:" + key;
     const from = sources.of(key);
@@ -115,12 +116,13 @@ export function Nutrients({
       return (
         <AboutTile of={of} title={title} whole={whole} {...(tone ? { tone } : {})} />
       );
+    if (!inside) return null;
     return (
-      <GrownPart label={title}>
-        <AboutTiles of={of} title={title} whole={whole} />
+      <inside.GrownPart label={title}>
+        <inside.AboutTiles of={of} title={title} whole={whole} />
         {/* the measure stays open after a pick: its area is not one that grew for it */}
-        <SourceTiles from={from} onShut={() => {}} />
-      </GrownPart>
+        <inside.SourceTiles from={from} onShut={() => {}} />
+      </inside.GrownPart>
     );
   };
   const main = part !== "rest";

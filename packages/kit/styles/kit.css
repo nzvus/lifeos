@@ -5841,6 +5841,24 @@ html {
 .k-choicelist.inside > .k-stack > :is(.k-listnext, :has(.k-choicewhat)) {
   flex-basis: 100%;
 }
+/* its search and its «+10» are touched too: light, the search as wide as the rest */
+.k-choicelist.inside > .k-listhead,
+.k-choicelist.inside > .k-listhead > .k-hrow {
+  margin: 0;
+  padding: 0;
+}
+.k-choicelist.inside > .k-listhead {
+  margin-bottom: 4px;
+}
+.k-choicelist.inside :is(input.k-kinnew, .k-chip.k-listnext) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--cell-h, 36px);
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: none;
+}
 .k-choicelist.inside .k-chip.k-choiceopt {
   justify-content: center;
   min-height: var(--cell-h, 36px);

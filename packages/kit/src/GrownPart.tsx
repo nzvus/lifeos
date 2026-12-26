@@ -4,17 +4,18 @@
  * «non mi piace nemmeno il testo libero», «mi sta bene che venga unito tutta l'area»): one area
  * with the tile above it, and inside it only tiles. A dark one is read (`ReadTile`), a light one is
  * touched, the chosen one is ink (`ChoiceList` `inside`). A tile takes the width of its words: two
- * short ones share a line, a long one has its own; a line is always full (rule 04).
+ * short ones share a line, a long one has its own; a line is always full (rule 04). Come late, all
+ * of it: its users have it from `useInside`, never by an import (`inside-late.ts`).
  */
 import type { ReactNode } from "react";
 import { useAbout } from "./About";
-import { usePageWords } from "./about-words";
 import { afterName } from "./after-name";
 import { ChoiceList } from "./ChoiceList";
 import type { Grown } from "./grown";
 import { sourceWord, type NumberSource } from "./number-source";
-import { marked } from "./terms";
 import { WORDS } from "./words";
+
+export { ChoiceList };
 
 export function GrownPart({
   grown,
@@ -60,7 +61,6 @@ export function AboutTiles({
   whole?: boolean;
 }) {
   const a = useAbout(of);
-  const { terms } = usePageWords();
   if (!a) return null;
   const what = whole ? a.what.replace(WORDS.per100, "") : a.what;
   const says: readonly (readonly [name: string, text: string])[] = [
@@ -73,7 +73,7 @@ export function AboutTiles({
         .filter(([, text]) => text)
         .map(([name, text]) => (
           <ReadTile key={name} name={name}>
-            {marked(afterName(text), terms)}
+            {afterName(text)}
           </ReadTile>
         ))}
       {/* a source is a title: written as it is */}
