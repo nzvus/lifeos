@@ -72,6 +72,24 @@ describe("/api/palestra", () => {
     expect(await sessions(other)).toEqual([]);
   });
 
+  it("sent again with its id after more than one tap's time: the same session", async () => {
+    const [x] = await readExercises(db, ownerFromVerifiedSession(me));
+    const made = crypto.randomUUID();
+    const body = JSON.stringify({ key: "item:" + x!.id, made });
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      // past the test before's own tap on it, which would be this one's double
+      vi.setSystemTime(Date.now() + 40_000);
+      expect(await (await send(body)).json()).toEqual({ session: made });
+      const had = (await sessions(me)).length;
+      vi.setSystemTime(Date.now() + 40_000);
+      expect(await (await send(body)).json()).toEqual({ session: made });
+      expect(await sessions(me)).toHaveLength(had);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("his routine: a session of its exercises, in its order", async () => {
     const owner = ownerFromVerifiedSession(me);
     const item = async (catalog: "exercise" | "routine", name: string) => {

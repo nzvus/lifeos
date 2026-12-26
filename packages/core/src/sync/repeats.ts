@@ -92,3 +92,16 @@ export const titled = (r: Repeat): Row[] =>
         },
       ]
     : [];
+
+/**
+ * The repeat whose place on its day an entry of this device takes: its twin there, or one named
+ * here on a row both had, as it was repeated or taken out (`plans/stands-for.ts`). None: undefined.
+ */
+export function dayHeldBy(
+  { table, was, left }: { table: string; was: Row | null; left: Row | null },
+  twin: ReadonlyMap<string, string>,
+): string | undefined {
+  const id = table === "entries" ? left?.["blockId"] : null;
+  if (typeof id !== "string") return undefined;
+  return twin.get(id) ?? (was && was["blockId"] !== id ? id : undefined);
+}

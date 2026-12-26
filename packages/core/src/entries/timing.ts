@@ -61,6 +61,24 @@ export function stateOf(
 }
 
 /**
+ * `stateOf` for an entry already there, given another hour: one planned for this minute or later
+ * is still planned, inside the slack too. The slack is for what is logged now; a move says when,
+ * never that it was done.
+ */
+export function stateMoved(
+  kind: Pick<Kind, "composite">,
+  status: Status,
+  startAt: Date | null,
+  slackMin: number,
+  now: Date,
+): Status {
+  const thisMinute = Math.floor(now.getTime() / 60_000) * 60_000;
+  return status === "planned" && startAt && startAt.getTime() >= thisMinute
+    ? status
+    : stateOf(kind, status, startAt, slackMin, now);
+}
+
+/**
  * What a planned shows once its day is over and it was never done (reframe §11; Q-406 (a)): still
  * planned («da confermare»), or done at its planned time («confermato»). Derived when the
  * day is read, never stored: changing the setting changes the past days too.

@@ -66,8 +66,8 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 | Put where a repeat fills the day | not offered: the day has it already. Another hour is the use's own hour | `covers`: one entry stands for one repeat |
 | Take out where a hand-made plan covers a repeat | **both go, for that day,** today too. Taking out only the entry makes the repeat's come back: at once on a day to come, at Oggi's next opening today | tests 3 and 12: seen |
 | one day skipped, the repeat stopped | two keys, far apart: Take out (this day), the lit tick in «Ripeti» (for ever). Each says which in its toast, with words the app has (`i18n/repeat.ts`) | — |
-| the repeat's days changed, a day planned by hand | the hand-made one stays: a change reaches only what the repeat wrote; an hour moved «this day only» must stay too (`moveRows` overwrites it, and reaches today's row) | `stillPlanned` |
-| a day skipped, then its repeat joined to another or made anew | the skip goes with it: it belongs to the old blocco, and the day would fill again | `moveInto`: to mend |
+| the repeat's days changed, a day planned by hand | the hand-made one stays: a change reaches only what the repeat wrote; an hour moved «this day only» stays too, on a weekday taken off as well (today's row, changed from its entry, still takes the new hour: PL-44) | `moveRows`, `movedBy` |
+| a day skipped, then its repeat joined to another or made anew | the skip goes with it, or the day would fill again; where the other repeat filled that day too, it was left there and stays | `moveInto` |
 | the hour of a planned one moved to now or before | it stays planned until Done. Today it turns **fatto** by itself, on Oggi too | test 13: seen; `times.ts` 148 |
 | planned and repeated by mistake, stopped a day later | the repeat ends, the first entry planned by hand stays: the toast says so | test 8: seen |
 | «Ripeti» asked, then the day it started from taken out | the repeat stays, from the next of its days; the toast says so, and «Ripeti» is one tap on any of them | `trashEntry` does not touch the blocco |
@@ -96,7 +96,7 @@ A percorso is planned; its steps are inside the day's count, never added (BD-43)
 1. **Verbs for a repeat's day that has no entry yet:** read, change, stop, move the hour, by blocco and day; today every one asks for a live entry (`repeat.ts` `found`, `readRepeat`). Its row is written first, in the same command.
    A changed repeat that has not begun keeps its start (`repeat.ts` 522 writes tomorrow: it would fill the days before); today's row is left (329).
 2. **Put and repeat as one verb;** the choice not saved kept by thing and day, not by entry (`kept.ts`).
-3. **One day taken out of a repeat:** no new table. The planned row is written for its blocco and binned in one command; `writtenOn` counts binned rows, so the day is not filled again. Not written where the day holds a row of that blocco
+3. **One day taken out of a repeat:** no new table. The planned row is written for its blocco and binned in one command; `writtenOn` counts binned rows, so the day is not filled again. One put by hand over it becomes that row, and is binned. Not written where the day holds a row of that blocco
    already (the unique index, `schema/facts.ts` 97). The Cestino lists it, and giving it back works. It goes along when a repeat joins another. A purge of the Cestino, if one is built, keeps the rows of a blocco on days to come.
 4. **An hour never changes the state** of a planned entry; Put and Done carry the state they said.
 5. **Percorso:** on a later hour of today it is stored done, on a past day it takes the clock's time now (`logRoute`, `routes.ts` 225). Repeated: not possible (`whatOf`, `madeOf`); only if the user asks.

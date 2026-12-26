@@ -524,6 +524,42 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
     expect(await readRepeat(p.db, o, id, clock)).toMatchObject(when);
   });
 
+  it("a day taken out here, that repeat's row written there: the entry goes, nothing aside (PL-44)", async () => {
+    const o = await person();
+    const [food] = await server
+      .insert(s.catalogItems)
+      .values({ userId: o.id, catalog: "food", name: "Avena" })
+      .returning({ id: s.catalogItems.id });
+    const oats = (day: typeof TODAY, status: "done" | "planned") => ({
+      ...{ kind: "meal", day, status, startAt: null, endAt: null, note: "", values: [] },
+      lines: [
+        {
+          ...{ itemId: food!.id, productId: null, name: "Avena", quantity: "60" },
+          ...{ unit: "g", per100: { kcal: "370" } },
+        },
+      ],
+    });
+    const day = addDays(TODAY, 1);
+    const made = await repeatEntry(server, o, {
+      id: await createEntry(server, o, oats(TODAY, "done")),
+      when: { days: [1, 2, 3, 4, 5, 6, 7], at: { minute: 480 } },
+      ...{ amounts: false, today: TODAY, clock, at: now },
+    });
+    const own = await createEntry(server, o, oats(day, "planned"));
+    const p = await phoneOf(o);
+    await p.device.kick();
+    const blockId = made.ok ? made.blockId : "";
+    await createEntry(server, o, { ...oats(day, "planned"), blockId });
+    await trashEntry(p.db, o, own);
+    const mine = async (db: Db) =>
+      (await db.select().from(s.entries).where(eq(s.entries.id, own)))[0]!;
+    expect((await mine(p.db)).blockId).toBe(blockId);
+    await after(o, p);
+    expect(await readAside(p.db, o)).toEqual([]);
+    const there = await mine(server);
+    expect([there.deletedAt !== null, there.blockId]).toEqual([true, null]);
+  });
+
   it("the same, the server's line gone again: the phone's is sent once, and more comes down", async () => {
     const { o, p, id } = await withMeal();
     await removeEntryLine(server, o, id, await line(server, o, id, 10));

@@ -53,7 +53,7 @@ export function checkGoal(
 
 /**
  * A new goal from `today` on (a verb through the door, PAT-24): `today` is in its input, so a
- * command replays the same row; takes the id it is given (ADR-0070).
+ * command replays the same row; takes the id it is given, stored once (`addMade`).
  */
 export const createGoalVerb = defineVerb({
   name: "createGoal",
@@ -77,17 +77,14 @@ export const createGoalVerb = defineVerb({
               days: g.weekdays ? "weekdays" : null,
             }
           : { source: "study", what: "studio", unit: "h", per: "week", days: null };
-    const [row] = await w.add(goals, [
-      {
-        ...(given ? { id: given } : {}),
-        metric,
-        target: g.kind === "weight" ? "reach" : "at_least",
-        value: g.value,
-        byDate: g.by,
-        sinceDay: g.today,
-      },
-    ]);
-    return row!.id;
+    const row = await w.addMade(goals, given, {
+      metric,
+      target: g.kind === "weight" ? "reach" : "at_least",
+      value: g.value,
+      byDate: g.by,
+      sinceDay: g.today,
+    });
+    return row.id;
   },
 });
 
@@ -96,7 +93,10 @@ export function createGoal(
   owner: Owner,
   g: { kind: GoalKind; value: string; by: IsoDate | null; weekdays: boolean },
   today: IsoDate,
+  /** Its id, when the caller has one (ADR-0070). */
+  id?: string,
 ): Promise<string> {
   const { kind, value, by, weekdays } = g;
-  return call(db, owner, createGoalVerb, { kind, value, by, weekdays, today });
+  const goal = { kind, value, by, weekdays, today };
+  return call(db, owner, createGoalVerb, goal, undefined, id);
 }
