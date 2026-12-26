@@ -8036,8 +8036,9 @@ body > .k-page {
   flex-direction: column;
   gap: var(--sp-1);
 }
-/* in a box, its rows stand edge to edge as the box's own */
-.k-box.bands .k-zones > .k-repeat {
+/* in a box, its rows stand edge to edge as the box's own; a drink's clock too: at 320 the box's
+   20 px were a sixth of its ruler (W-280) */
+.k-box.bands .k-zones > :is(.k-repeat, [data-keeps-step]) {
   padding: 0;
 }
 .k-repeat > .k-skel {

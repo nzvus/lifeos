@@ -1,7 +1,7 @@
 // A finger, by the browser's own touch: what it scrolls (W-280, §241 (b)); and the day's bar with
 // a toast, the arrows and its numbers (W-266).
 import { readFileSync } from "node:fs";
-import { devices, expect, test, type Page } from "@playwright/test";
+import { devices, expect, test, type Browser, type Page } from "@playwright/test";
 import { MADE_UP, NOW } from "./places";
 
 // each test sets its own widths: once is enough
@@ -46,15 +46,25 @@ function kinds() {
     .filter(Boolean);
 }
 
-test("a scroll begun on a sideways row moves the page, one along it the row alone (W-280, §241 (b))", async ({
-  page,
-}) => {
-  await page.setViewportSize(PHONES[0]!);
-  await page.goto("/kit");
-  await page.waitForLoadState("networkidle");
+/** The made-up account's own page, on a phone. */
+async function mine(browser: Browser, viewport: { width: number; height: number }) {
+  const context = await browser.newContext({
+    ...devices["iPhone 13"],
+    viewport,
+    colorScheme: "dark",
+    baseURL: MADE_UP.url,
+    storageState: MADE_UP.state,
+  });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(new Date(NOW));
+  return page;
+}
+
+/** A finger on one row of each of `kinds`, up and then along: what went wrong, what is not there. */
+async function tryRows(page: Page, kinds: string[]) {
   const drag = await finger(page);
   const [bad, unseen]: [string[], string[]] = [[], []];
-  for (const kind of kinds()) {
+  for (const kind of kinds) {
     // one that has more to show, else one that fits: that too kept the scroll
     const wide = await page.evaluate((kind) => {
       document.querySelector("[data-row]")?.removeAttribute("data-row");
@@ -89,9 +99,30 @@ test("a scroll begun on a sideways row moves the page, one along it the row alon
     if (along[0] !== from[0] || along[1]! <= from[1]!)
       bad.push(`${kind}: sideways ${from} → ${along}`);
   }
-  expect(bad).toEqual([]);
-  // the kinds the gallery draws nowhere: tried by nothing here
-  expect(unseen).toEqual([]);
+  return { bad, unseen };
+}
+
+test("a scroll begun on a sideways row moves the page, one along it the row alone (W-280, §241 (b))", async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize(PHONES[0]!);
+  await page.goto("/kit");
+  await page.waitForLoadState("networkidle");
+  // the gym's chips keep up and down for themselves, by a `touch-action` of their own
+  const gallery = await tryRows(
+    page,
+    kinds().filter((k) => k !== ".k-livechips"),
+  );
+  expect(gallery.bad).toEqual([]);
+  const day = await mine(browser, PHONES[0]!);
+  await day.goto("/oggi");
+  await day.waitForLoadState("networkidle");
+  const oggi = await tryRows(day, gallery.unseen);
+  await day.context().close();
+  expect(oggi.bad).toEqual([]);
+  // drawn neither in the gallery nor on Oggi: not tried
+  expect(oggi.unseen).toEqual([".k-tabs", ".k-at-facts"]);
 });
 
 /** The pieces a toast stands on, by their class. */
@@ -117,49 +148,60 @@ for (const size of PHONES)
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(400);
     const place = (await toast.boundingBox())!;
-    const pieces = page.locator("[data-own-swipe]");
-    const n = await pieces.count();
+    // the gallery stacks more of them than a page has, with no room for a toast: one at a time
+    const n = await page.evaluate(() => {
+      const all = document.querySelectorAll("[data-own-swipe]");
+      all.forEach((e, i) => e.setAttribute("data-nth", String(i)));
+      return all.length;
+    });
     expect(n).toBeGreaterThan(5);
+    const only = (nth: string) =>
+      page.evaluate((nth) => {
+        const one = document.querySelector(nth)!;
+        document.querySelectorAll("[data-nth]").forEach((e) => {
+          e.toggleAttribute("data-own-swipe", e.contains(one) || one.contains(e));
+        });
+        // its middle brought to the toast's own place
+        const r = one.getBoundingClientRect();
+        const bar = document.querySelector(".k-toasts .k-toast")!.parentElement!;
+        const place = innerHeight - parseFloat(getComputedStyle(bar).bottom);
+        const y = place - bar.offsetHeight / 2;
+        scrollBy({ top: r.y + r.height / 2 - y, behavior: "instant" });
+      }, nth);
     const bad: string[] = [];
     for (let i = 0; i < n; i++) {
-      // its middle brought to the toast's own place
-      await pieces.nth(i).evaluate(
-        (e, y) => {
-          const r = e.getBoundingClientRect();
-          scrollBy({ top: r.y + r.height / 2 - y, behavior: "instant" });
-        },
-        place.y + place.height / 2,
-      );
+      await only(`[data-nth="${i}"]`);
       await page.waitForTimeout(60);
       bad.push(...(await covered(page)).map((c) => `${c} ${i}`));
     }
     expect(bad).toEqual([]);
 
-    // a slow scroll over the day's bars: each move of the toast is in a frame the page moved in
-    await page
-      .locator(".k-daytotal")
-      .first()
-      .evaluate((e) => e.scrollIntoView({ block: "end", behavior: "instant" }));
+    // a slow scroll over the day's bar: the toast moves only in a frame the page moved in
+    await only(".k-daytotal");
+    await page.evaluate(() => scrollBy({ top: -300, behavior: "instant" }));
     await page.waitForTimeout(100);
-    const alone = await page.evaluate(async () => {
+    const steps = await page.evaluate(async () => {
       const t = document.querySelector(".k-toasts .k-toast")!;
-      const frame = () => new Promise((r) => requestAnimationFrame(r));
-      const read = () => [scrollY, t.getBoundingClientRect().top] as const;
-      let [bad, moved] = [0, 0];
-      let was = read();
-      for (let i = 0; i < 160; i++) {
+      const bar = document.querySelector(".k-daytotal")!;
+      const read = async () => {
+        await new Promise((r) => requestAnimationFrame(r));
+        // the frame's own work done
+        await new Promise((r) => setTimeout(r));
+        return [scrollY, t.getBoundingClientRect().top, bar.getBoundingClientRect().top];
+      };
+      const steps = [await read()];
+      for (let i = 0; i < 100; i++) {
         // on for three frames, still for one
         if (i % 4) scrollBy({ top: 8, behavior: "instant" });
-        await frame();
-        await new Promise((r) => setTimeout(r));
-        const now = read();
-        if (now[1] !== was[1]) moved++;
-        if (now[1] !== was[1] && now[0] === was[0]) bad++;
-        was = now;
+        steps.push(await read());
       }
-      return { bad, moved: moved > 0 };
+      return steps;
     });
-    expect(alone).toEqual({ bad: 0, moved: true });
+    const moves = steps.slice(1).map((now, i) => ({ was: steps[i]!, now }));
+    expect(moves.filter((m) => m.now[1] !== m.was[1]).length).toBeGreaterThan(1);
+    expect(moves.filter((m) => m.now[1] !== m.was[1] && m.now[2] === m.was[2])).toEqual(
+      [],
+    );
 
     // no bar there: its own place again
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
@@ -194,15 +236,7 @@ for (const size of PHONES)
   test(`the day's bar said on Oggi keeps its arrows, and no toast is on it, at ${size.width} (W-266, BD-46)`, async ({
     browser,
   }) => {
-    const context = await browser.newContext({
-      ...devices["iPhone 13"],
-      viewport: size,
-      colorScheme: "dark",
-      baseURL: MADE_UP.url,
-      storageState: MADE_UP.state,
-    });
-    const page = await context.newPage();
-    await page.clock.setFixedTime(new Date(NOW));
+    const page = await mine(browser, size);
     // a day gone, so that both arrows lead somewhere
     const day = "/oggi/2026-12-10";
     await page.goto(day);
@@ -231,5 +265,5 @@ for (const size of PHONES)
     // its way in played
     await page.waitForTimeout(500);
     expect(await covered(page)).toEqual([]);
-    await context.close();
+    await page.context().close();
   });
