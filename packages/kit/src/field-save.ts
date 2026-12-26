@@ -56,11 +56,15 @@ export function useFieldSave<T>({
   const back = useRef(0);
   // Enter shuts the field, and a field taken off the page may still tell it lost the focus
   const over = useRef(false);
-  // what is typed, saved too when the page itself is left (a reload says no blur). Not when only
-  // the field is taken off: a bin does that, and must not rename what it deletes
+  // what is typed, saved too when the page itself is left: a reload and «back» say no blur. Not when
+  // only the field is taken off, the address the same: a bin does that, and must not rename what it
+  // deletes
   const last = useRef<(raw: string) => void>(() => {});
   const [typing] = useState(() => waits<string>((raw) => last.current(raw)));
-  useEffect(() => () => typing.drop(), [typing]);
+  useEffect(() => {
+    const at = window.location.href;
+    return () => (window.location.href === at ? typing.drop() : typing.flush());
+  }, [typing]);
   const end = (act: () => void) => {
     if (over.current) return;
     over.current = true;

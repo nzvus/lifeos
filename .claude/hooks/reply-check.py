@@ -7,16 +7,18 @@ pre-mortem, mode 1). A heading is a line that starts with the label in bold (`**
 markdown heading (`## Done`); «New chat:» and «Your next step» count at a line's start, bold or not. Lines in
 code fences are skipped. Faults:
 - the headings out of reply.md's order;
-- a question that offers a choice («(a) … (b)», «yes or no») with no pick marked «recommended» or «my pick»,
-  unless it asks a fact («which …», «what …» before the options) (each item numbered 1, 2, 3 … under Questions; with no numbers, the block as one);
 - a «New chat» line with no «because».
 Refused once, with the faults, so Claude fixes the reply in the same turn; the stop after a refusal
-(`stop_hook_active`) always passes.
+(`stop_hook_active`) always passes, and logs `mended` when the new reply has none of these faults, `ignored` when it
+has (P-132: the right answer to this check is words, so a tool call after it says nothing). A question's pick is not
+looked for by its words: of 115 questions not seen as a choice, 30 had no pick word (P-132). A lead's reply
+(`FLEET_LEAD`, set by `crew start`) is not judged: features/lead.md gives its report another shape.
 
 `--replay <transcript.jsonl>…` prints, for each turn's last reply, the faults it would be refused for.
 Master copy: fleet features/hooks/reply-check.py.
 """
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -29,15 +31,6 @@ from checklog import alarm, blocks, followed, ran, record, records
 ORDER = ["I read it as", "Questions", "Done", "Next", "New chat", "Your next step"]
 BOLD = re.compile(r"^\s*(?:>\s*)?(?:#+\s*\**|\*\*)\s*(I read it as|Questions?|Done|Next|New chat|Your next step)\b", re.I)
 PLAIN = re.compile(r"^\s*(?:>\s*)?(New chat|Your next step)\s*[:(]", re.I)
-ITEM = re.compile(r"^\s{0,3}(?:\*\*)?\(?(\d+)[.)]")
-# a question that offers a choice: options (a) and (b), or yes or no. A question that asks for a fact (which bud,
-# what did you mean) has no pick to mark. shortcut: options written another way («A or B») are not seen; widen
-# CHOICE if the replay finds such questions with no pick.
-CHOICE = re.compile(r"\(?\ba\)[\s\S]*\(?\bb\)|\byes or no\b|\byes/no\b", re.I)
-# «Which notice comes late? (a) … (b) …»: the user is asked a fact, the options only help; no pick to mark (the
-# replay of 21 Dec: 3 of 7 such blocks)
-FACT = re.compile(r"\b(which|what)\b", re.I)
-PICK = re.compile(r"recommended|\bmy pick\b", re.I)
 
 
 def label(line: str) -> str | None:
@@ -70,25 +63,9 @@ def faults(text: str) -> list[str]:
         if ORDER.index(b[0]) < ORDER.index(a[0]):
             out.append(f"«{b[0]}» comes after «{a[0]}»; reply.md's order is {', '.join(ORDER[min(rank):])}")
             break
-    for n, (h, i) in enumerate(heads):
-        end = heads[n + 1][1] if n + 1 < len(heads) else len(lines)
-        if h == "Questions":
-            body = lines[i:end]
-            starts, want = [], 1
-            for k, l in enumerate(body):  # 1., 2., 3. …: a list that starts again at 1 (steps) is inside a question
-                if k and (m := ITEM.match(l)) and int(m.group(1)) == want:
-                    starts.append(k)
-                    want += 1
-            parts = [body[a:b] for a, b in zip(starts, starts[1:] + [len(body)])] if starts else [body]
-            for p in parts:
-                t = "\n".join(p)
-                c = CHOICE.search(t)
-                if c and not FACT.search(t[:c.start()]) and not PICK.search(t):
-                    first = p[0].strip()[:60] if starts else "the Questions block"
-                    out.append(f"no pick marked recommended in «{first}»")
-        elif h == "New chat":
-            if "because" not in lines[i].lower():
-                out.append(f"«{lines[i].strip()[:60]}» has no «because …»")
+    for h, i in heads:
+        if h == "New chat" and "because" not in lines[i].lower():
+            out.append(f"«{lines[i].strip()[:60]}» has no «because …»")
     return out
 
 
@@ -118,12 +95,15 @@ def main() -> int:
                     print(f"{Path(p).stem[:8]} refused: {'; '.join(f)}")
         return 0
     data = json.load(sys.stdin)
+    if os.environ.get("FLEET_LEAD"):
+        return 0
     ran("reply-check")
+    reply = data.get("last_assistant_message")
     if data.get("stop_hook_active"):  # refused once already: never twice for the same reply
-        followed("reply-check", "shape", data)
+        if reply:  # not from the transcript: it lags, and the refused reply would be read as the new one
+            followed("reply-check", "shape", data, "ignored" if faults(reply) else "mended")
         return 0
     record("reply-check", data)  # the live input, once (P-102)
-    reply = data.get("last_assistant_message")
     if reply is None:  # the transcript lags one reply (handoff-stop, 17 Dec): a fallback only
         reply = next((b.get("text", "") for d in reversed(records(data.get("transcript_path") or ""))
                       if d.get("type") == "assistant" and not d.get("isSidechain")
@@ -132,8 +112,7 @@ def main() -> int:
     if not found:
         return 0
     why = ("This reply's shape breaks features/reply.md: " + "; ".join(found) + ". Fix the reply now and send it "
-           "again: the headings in reply.md's order, each question with its pick marked recommended, «New chat: "
-           "yes/no, because …». Do not add a heading the reply did not need.")
+           "again: the headings in reply.md's order, «New chat: yes/no, because …». Do not add a heading the reply did not need.")
     tag = alarm("reply-check", "shape", why)
     print(json.dumps({"decision": "block", "reason": why + (f" [alarm {tag}]" if tag else "")}))
     return 0

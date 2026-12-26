@@ -71,6 +71,8 @@ const SECTIONS = [
   "giorno-pezzi",
   // the page swipe (PAT-54, his §267 (e)): dragged to the next day
   "scorri",
+  // the days of one thing (W-219): often, rare, both ends, a count, the month, a day opened
+  "giorni",
   "pasto-box",
   "cosa-box",
   // the score open behind its door (VIS-43): the bar of points, what lost, what does not count

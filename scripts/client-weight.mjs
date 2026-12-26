@@ -23,8 +23,9 @@ export const MOST = [
   // Oggi drawn on the device: with its weather, the sign of what waits and its start (25 Dec)
   [/^\/locale$/, 390],
   [/\/\[type\]\/\[id\]$/, 348],
-  // the gallery, nobody's page: each pair of a value not known and known (25 Dec, PAT-103)
-  [/^\/kit$/, 351],
+  // the gallery, nobody's page: each pair of a value not known and known (25 Dec, PAT-103), and
+  // the days of one thing, which only it draws (26 Dec, W-219)
+  [/^\/kit$/, 355],
   [/\/sessione\/\[id\]$/, 331],
   [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 316],
   [/./, 240],

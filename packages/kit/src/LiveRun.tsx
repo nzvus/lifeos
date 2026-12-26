@@ -44,7 +44,7 @@ const judged = (j?: Judged) => (j ? " j-" + j : "");
 
 /** The one advice of now (MOD-52, W-129 (30), Q-433 (b)): what it is about, what to do, its «?» —
  * the explained tile, in the foot above the key. */
-export type LiveAdviceData = Pick<InfoTileData, "title" | "text" | "why">;
+export type LiveAdviceData = Pick<InfoTileData, "text" | "why"> & { title: string };
 
 export function LiveHead({
   name,

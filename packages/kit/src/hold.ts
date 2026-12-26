@@ -27,6 +27,8 @@ const SLOP = 8;
 let touching = false;
 /** A hold has acted and the finger has not yet touched again. */
 let held = false;
+/** The press under way is a finger's or a pen's (`useStillTap`). */
+export const byFinger = () => touching;
 /** The finger of a hold that acted is still down. */
 let down = false;
 /** Which hold: each one that acts takes the next number. */
@@ -100,7 +102,16 @@ export function holdReset() {
 }
 
 /** What a press says of itself, React's event or a test's. */
-type Press = { button?: number; pointerType?: string; clientX: number; clientY: number };
+export type Press = {
+  button?: number;
+  pointerType?: string;
+  clientX: number;
+  clientY: number;
+};
+
+/** Gone too far from where it landed to be a press. */
+export const drifted = (from: Press, now: { clientX: number; clientY: number }) =>
+  Math.hypot(now.clientX - from.clientX, now.clientY - from.clientY) > SLOP;
 
 /**
  * One press followed to its end, for every held piece: `act` runs once it has been still for
@@ -110,8 +121,7 @@ type Press = { button?: number; pointerType?: string; clientX: number; clientY: 
  */
 export function followPress(from: Press, act: () => void, over?: () => void) {
   const moved = (e: Event) => {
-    const { clientX, clientY } = e as globalThis.PointerEvent;
-    if (Math.hypot(clientX - from.clientX, clientY - from.clientY) > SLOP) stop();
+    if (drifted(from, e as globalThis.PointerEvent)) stop();
   };
   const ends = ["pointerup", "pointercancel"];
   const stop = () => {

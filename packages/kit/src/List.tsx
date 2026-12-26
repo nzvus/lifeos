@@ -6,9 +6,30 @@
  * Rows come from the server as children; the list only windows them, so a tap asks nothing.
  * A new search or sort remounts it (the caller's `key`) and starts from the first ten.
  */
-import { Children, useState, type ReactNode } from "react";
+import { Children, useState, type ComponentProps, type ReactNode } from "react";
 import { LIST_STEP, LIST_WINDOW, listWindow } from "./list";
 import { WORDS } from "./words";
+
+/** «+N»: the tile that brings the next ones, at a list's end or at an end of the days (`Time`). */
+export const MoreKey = ({
+  n,
+  label,
+  press,
+}: {
+  n: number;
+  label: string;
+  /** Its touch, as its place takes one. */
+  press: Pick<ComponentProps<"button">, "onClick" | "onPointerDown">;
+}) => (
+  <button
+    type="button"
+    className="k-chip k-hchip k-listnext"
+    aria-label={label}
+    {...press}
+  >
+    +{n}
+  </button>
+);
 
 /**
  * How many are shown, and the «+N» tile that shows the next ones (null when none is left): for
@@ -26,14 +47,11 @@ export function useNext(
     shown,
     more:
       rest > 0 ? (
-        <button
-          type="button"
-          className="k-chip k-hchip k-listnext"
-          aria-label={WORDS.showNext(next, rest)}
-          onClick={() => setTaps(taps + 1)}
-        >
-          +{next}
-        </button>
+        <MoreKey
+          n={next}
+          label={WORDS.showNext(next, rest)}
+          press={{ onClick: () => setTaps(taps + 1) }}
+        />
       ) : null,
   };
 }

@@ -77,7 +77,7 @@ function here(): string {
   return to && dayAt(pathname, href) ? pathname : "/oggi";
 }
 
-/** The same actions, each telling once it answered; his hours (`band`) only read. */
+/** The same actions, each telling once it answered; his hours (`band`), and how one repeats, only read. */
 function telling(acts: DayActs, wrote: () => void): DayActs {
   const told = <T,>(value: T): T => {
     if (typeof value === "function")
@@ -89,7 +89,12 @@ function telling(acts: DayActs, wrote: () => void): DayActs {
     if (typeof value !== "object" || value === null) return value;
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, told(v)])) as T;
   };
-  return { ...told(acts), band: acts.band };
+  const { band, repeat } = acts;
+  return {
+    ...told(acts),
+    band,
+    repeat: repeat && { ...told(repeat), read: repeat.read },
+  };
 }
 
 export function DayHere({ say }: { say: WaterSay }) {
