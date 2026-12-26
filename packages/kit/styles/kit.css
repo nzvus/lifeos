@@ -5787,6 +5787,7 @@ html {
 /* a micro's row and a kind's (MOD-12): the row is the tile, its cells on its ground */
 .k-msky-cell {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 .k-krow {
@@ -13083,7 +13084,8 @@ button.k-ring-sq > .k-num {
   scroll-margin-bottom: calc(var(--nav-h, 65px) + 96px);
   position: relative;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  /* no room for all (320 px): the source gives way with a «…», never the number */
+  grid-template-columns: minmax(0, auto) 1fr auto;
   align-items: baseline;
   gap: 4px;
   padding: 4px 8px;
@@ -13117,6 +13119,11 @@ button.k-ring-sq > .k-num {
   text-align: left;
   font: 700 var(--fs-b3) var(--font-display);
   color: var(--ink);
+}
+.k-msky-row > .k-msky-name,
+.k-msky-name > .k-korigin {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .k-msky-row > .k-num {
   color: var(--muted);
