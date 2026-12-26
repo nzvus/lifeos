@@ -35,6 +35,14 @@ const TICKED_START = "tickedStart";
 const thisEntry = (id: string) => eq(entries.id, id);
 const valueOf = (id: string, field: string) =>
   and(eq(entryValues.entryId, id), eq(entryValues.field, field))!;
+/**
+ * What an earlier plan left on an entry, gone once an hour typed is what made it done: that hour
+ * is its planned one from then on, so back to planned it stays there (undo-1, PL-44).
+ */
+export const PAST_PLAN = [PLANNED_START, TICKED_START, DAY_PART];
+export const pastPlan = (id: string) =>
+  and(eq(entryValues.entryId, id), inArray(entryValues.field, PAST_PLAN))!;
+
 /** Both times a tick can keep: gone with the tick. */
 const keptStart = (id: string) =>
   and(
@@ -47,7 +55,8 @@ const keptStart = (id: string) =>
  * found. «Ora della spunta» (capture.md §4): with `tick`, a planned instant
  * entry of today ticked done takes the tick's time and keeps the planned one
  * in `plannedStart`; back to planned (Undo, «Ripristina») it gets it back.
- * One planned for a part of the day goes back to no hour (`day-part.ts`).
+ * One planned for a part of the day goes back to no hour (`day-part.ts`), but one given an hour of
+ * its own to that: ticked where it is, it is for that hour, no more for the part.
  * An entry marked `timeMode = fixed` (an appointment) keeps its time.
  */
 export const setEntryStatusVerb = defineVerb({
@@ -104,11 +113,13 @@ export const setEntryStatusVerb = defineVerb({
           { orNothing: true },
         );
     } else if (
-      status === "planned" &&
-      kept !== null &&
-      !past &&
-      INSTANT.has(before.kind)
-    ) {
+      status === "done" &&
+      before.status === "planned" &&
+      before.startAt &&
+      vals.some((v) => v.field === DAY_PART)
+    )
+      await w.drop(entryValues, valueOf(id, DAY_PART));
+    else if (status === "planned" && kept !== null && !past && INSTANT.has(before.kind)) {
       startAt = new Date(kept);
       await w.drop(entryValues, keptStart(id));
     } else if (

@@ -488,6 +488,10 @@ const HELPERS = {
     "W",
     "the list's row of a write; door.ts:80, writer.ts:426, sync/batch.ts:154",
   ],
+  updateEntry: [
+    "W",
+    "a voce's state and hour with the user's slack, before its page's save; entries/write.ts",
+  ],
   addWithChange: ["W", "a list name added with its change; writer.ts:175"],
   asideCount: ["W", "how many changes are set aside; device.ts (Q-683 (a))"],
   blockSeedOf: ["W", "a blocco's seed; saveDayToStep (plans/day-type.ts:57)"],

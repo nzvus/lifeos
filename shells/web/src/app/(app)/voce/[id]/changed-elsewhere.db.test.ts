@@ -1,7 +1,16 @@
 // devices-9 (MOD-11, BD-44): a form opened here, a field changed on another device since, then saved
 // here: only what was typed here is saved. The real pages, forms and actions.
 import type { ReactElement } from "react";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
@@ -209,6 +218,48 @@ describe("a logged meal in its composer", () => {
       estimated: true,
       lines: { Pizza: 100 },
     });
+  });
+});
+
+describe("a planned one's page saved (MOD-15, PL-42)", () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: at("12:50") }));
+  afterEach(() => void vi.useRealTimers());
+  const planned = async (kind: string, startAt: Date | null) => {
+    const [row] = await db
+      .insert(s.entries)
+      .values({ userId: a.id, kind, day: DAY, status: "planned", startAt })
+      .returning({ id: s.entries.id });
+    if (kind === "meal")
+      await db.insert(s.entryLines).values({
+        ...{ userId: a.id, entryId: row!.id, itemId: rice, name: "Rice" },
+        ...{ position: 0, quantity: "80", unit: "g" },
+      });
+    else
+      await db
+        .insert(s.entryValues)
+        .values({ userId: a.id, entryId: row!.id, field: "ml", num: "250" });
+    return row!.id;
+  };
+  const cases: [string, Date | null][] = [
+    ["in ten minutes", at("13:00")],
+    ["its hour gone by", at("12:00")],
+    ["no hour", null],
+  ];
+  for (const kind of ["meal", "water"])
+    for (const [name, startAt] of cases)
+      it("only the note typed, still planned: " + kind + ", " + name, async () => {
+        const id = await planned(kind, startAt);
+        const form = await page(id);
+        const chosen = kind === "water" ? { status: "planned" } : {};
+        await saved(form.save({ note: "in terrazza", ...chosen }));
+        const e = (await readEntry(db, a, id))!;
+        expect([e.note, e.status, e.start]).toEqual(["in terrazza", "planned", startAt]);
+      });
+
+  it("a meal given an hour gone by is eaten", async () => {
+    const id = await planned("meal", at("13:00"));
+    await saved((await page(id)).save({ start: "12:30" }));
+    expect((await readEntry(db, a, id))!.status).toBe("done");
   });
 });
 

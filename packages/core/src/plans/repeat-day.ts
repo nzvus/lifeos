@@ -25,6 +25,7 @@ import {
   type IsoDate,
 } from "../engines/time";
 import { checkEntry } from "../entries/check";
+import { hasBegun } from "../entries/begun";
 import { DAY_PART, partBounds } from "../entries/day-part";
 import { dayClock, time } from "../entries/inputs";
 import { dropLines } from "../entries/lines";
@@ -188,7 +189,7 @@ export const skipDayVerb = defineVerb({
     // out of the day already; one stored as skipped is drawn as an empty day (PAT-15)
     if ((!d.hand && d.own?.deletedAt) || there?.status === "skipped") return said;
     if (there?.status === "done") return no("done");
-    if (there && (await anySet(w, there.id))) return no("running");
+    if (there && (await hasBegun(w, there.id))) return no("running");
     if (!there && !d.due) return no("not_due");
     // one put by hand over it becomes its row as it goes (`nameRepeats`); with its own row there, only another repeat this one stood for (it was made from it, and starts
     // later) can still fill the day

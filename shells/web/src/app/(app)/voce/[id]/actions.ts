@@ -142,6 +142,9 @@ export async function updateMeal(
       id,
       {
         ...entry.entry,
+        // the composer says it by the hour alone, for what is logged now: one planned stays so
+        // till its hour says otherwise (`updateEntry`)
+        ...(item.status === "planned" ? { status: item.status } : {}),
         lines: checkedLines.lines,
         itemId: saved ?? recipe,
         ...(checkedLines.estimate

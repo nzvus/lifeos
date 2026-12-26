@@ -108,10 +108,15 @@ export const DELETES: Record<string, readonly string[]> = {
     "entry_line_values:*",
   ],
   // back to planned: the hour it was planned at, or none for a part of the day (PL-44)
-  setEntryStatus: ["entry_values:plannedStart", "entries.startAt"],
+  // done at an hour of its own: the part it was for goes, that hour is its plan
+  setEntryStatus: [
+    "entry_values:plannedStart",
+    "entry_values:dayPart",
+    "entries.startAt",
+  ],
   setEntryNote: ["entries.note"],
   moveEntry: ["entries.endAt"],
-  setEntryTime: ["entries.startAt", "entries.endAt"],
+  setEntryTime: ["entries.startAt", "entries.endAt", "entry_values:dayPart"],
   swapPlannedStart: ["entry_values:tickedStart"],
   restoreEntry: ["entries.deletedAt"],
   // a food in a rough food's place: its line set aside, and back with the last food gone (W-56)

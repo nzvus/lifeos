@@ -20,10 +20,11 @@ export function FitLine({
     const room = el?.parentElement;
     if (!el || !room) return;
     const measure = () => {
-      el.style.setProperty("--fit", "1");
-      el.removeAttribute("data-wrap");
+      // its full size again, only if it was not: a write has the whole page styled again (W-280)
+      if (el.style.getPropertyValue("--fit")) el.style.removeProperty("--fit");
+      if (el.hasAttribute("data-wrap")) el.removeAttribute("data-wrap");
       const { scale, wrap } = fitScale(room.clientWidth, el.scrollWidth);
-      el.style.setProperty("--fit", String(scale));
+      if (scale !== 1) el.style.setProperty("--fit", String(scale));
       if (wrap) el.setAttribute("data-wrap", "");
     };
     measure();
