@@ -84,6 +84,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 ### Lane B · Ricette and food
 
 - **W-207** **One set of pieces for the whole app** *(words whole: `archive/2026-12-25-backlog-words.md` § W-207)*
+  **26 Dec:** the map before the redo, whole: change `2026-12-26-front-map` (six kinds of tile, one law of touch, one calendar, seven steps). Waits for the user's yes on its page; nothing is built before.
   - [half] **×7** The whole app is made of one set of pieces: every type looks and works the same way (15 Dec): who decides the keys of each box; 24 old pages; the one app's slices 0 to 7
   - [half] **×4** Any tile that shows a stored value can be changed right there (25 Nov): text and many-choice tiles (muscles, guide); any value still not editable is not counted
   - [half] **×3** Every common action (change, delete, close...) is an icon, never a word, as a rule (9 Dec): the gym session never walked; words on the old forms; no check that holds the rule; nobody on it
