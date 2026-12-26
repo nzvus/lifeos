@@ -1,9 +1,10 @@
-// The gym's real screen on a phone that can be reloaded, for its tests: drawn by `gym-react.fake.ts`.
+// The gym's real screen on a phone that can be reloaded, for its tests: drawn by `test-tabs.ts`.
 import { afterEach, beforeEach, vi } from "vitest";
 import type { CubeData } from "@lifeos/kit";
 import { training } from "@/i18n/training";
+import { find } from "../../../../../packages/kit/src/test-react";
 import { Gym } from "./Gym";
-import { fake } from "./gym-react.fake";
+import { fake } from "./test-tabs";
 import type { DoneSet, GymActions, GymExercise } from "./gym-types";
 
 export const T0 = 1_800_000_000_000;
@@ -57,17 +58,11 @@ export const part = (e: GymExercise) => ({
 export type Props = Record<string, unknown>;
 /** The first props of a drawn tree that `is` picks. */
 export function props(tree: unknown, is: (p: Props) => boolean): Props | undefined {
-  const seen: unknown[] = [tree];
-  while (seen.length) {
-    const n = seen.shift();
-    if (Array.isArray(n)) seen.push(...n);
-    else if (n && typeof n === "object" && "props" in n) {
-      const p = n.props as Props;
-      if (is(p)) return p;
-      seen.push(p["children"]);
-    }
+  try {
+    return find(tree, is);
+  } catch {
+    return undefined;
   }
-  return undefined;
 }
 export type Verb = { key: string; onClick: () => void };
 export type Tile = {

@@ -6,13 +6,13 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("react", async (orig) => ({
   ...(await orig<object>()),
-  ...(await import("./gym-react.fake")).fake.react,
+  ...(await import("./test-tabs")).fake.react,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("./pausa-push", () => ({ usePausaPush: () => {} }));
 
 import type { SetInput } from "@lifeos/core/training/set-input";
-import { done, exercise, online, open, phone, T0, wait } from "./gym-screen.fake";
+import { done, exercise, online, open, phone, T0, wait } from "./test-gym";
 import type { GymExercise } from "./gym-types";
 
 describe("numbers typed for the next set, then a reload", () => {

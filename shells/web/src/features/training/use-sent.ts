@@ -17,7 +17,7 @@ import {
   isOn,
   isRow,
   landed,
-  readAt,
+  foundAt,
   waits,
   whole,
   withSent,
@@ -106,7 +106,7 @@ export function useSent(p: {
   /** Stored, and where; or why not; null: it is not to be stored. */
   const store = async (s: Sent): Promise<number | string | null> => {
     // put back after its «Togli»: the page may show it still, only the server knows
-    const there = s.place ?? (s.back ? undefined : readAt(s, read.current));
+    const there = s.place ?? (s.back ? undefined : foundAt(s, read.current));
     if (there !== undefined) return there;
     put({ ...s, asked: true });
     const position =
@@ -229,7 +229,7 @@ export function useSent(p: {
   }, []);
   // read back: the page's own from here on; one read back whose answer was lost waits no more
   useEffect(() => {
-    if (now.current.some((s) => waits(s) && readAt(s, p.read) !== undefined))
+    if (now.current.some((s) => waits(s) && foundAt(s, p.read) !== undefined))
       void flush();
     const over = (s: Sent) =>
       !waits(s) &&

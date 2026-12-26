@@ -5,15 +5,15 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("react", async (orig) => ({
   ...(await orig<object>()),
-  ...(await import("./gym-react.fake")).fake.react,
+  ...(await import("./test-tabs")).fake.react,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("./pausa-push", () => ({ usePausaPush: () => {} }));
 
 import type { SetInput } from "@lifeos/core/training/set-input";
 import { training } from "@/i18n/training";
-import { make } from "./gym-react.fake";
-import { done, exercise, online, open, phone, T0, wait } from "./gym-screen.fake";
+import { make } from "./test-tabs";
+import { done, exercise, online, open, phone, T0, wait } from "./test-gym";
 import type { Sent } from "./gym-sent";
 import type { DoneSet, GymExercise } from "./gym-types";
 import { useSent } from "./use-sent";
@@ -398,7 +398,10 @@ describe("any run of taps, saves and reloads", () => {
       };
       const finish = send(of, () => {
         over = true;
-        if (waiting().some((w) => !w.off)) fault = "finished with a set that waits";
+        // one the server has only waits to be told so: its answer was lost
+        const there = (id: string) => s.kept.some((e) => e.sets.some((r) => r.id === id));
+        if (waiting().some((w) => !w.off && !there(w.id)))
+          fault = "finished with a set that waits";
       });
       of.see = open(s.page(), { ...acts, finish }, {}, of.react);
     };
@@ -416,12 +419,16 @@ describe("any run of taps, saves and reloads", () => {
       const t = own(on?.startedAt);
       if (!t || !on || !tab.see!.has(k)) return;
       const flown = !!on.flown;
+      const was = tab.see!.shown(k);
       try {
         tab.see![up ? "more" : "less"](k);
       } catch {
         return; // no «−» at its least
       }
-      const v = tab.see!.shown(k).replace(",", ".").replace("—", "");
+      let v = tab.see!.shown(k).replace(",", ".").replace("—", "");
+      // a set another tab did may be the last now, its RIR the one asked: a tap's own is by its rule
+      if (k === "rir")
+        v = up ? String(was === "—" ? 0 : +was + 1) : +was ? String(+was - 1) : "";
       const queued = flown || inQueue(on);
       t.n[k] = queued ? [v] : [...(t.n[k] ?? []), v];
       if (k === "rir") seen.rir++;
@@ -429,6 +436,7 @@ describe("any run of taps, saves and reloads", () => {
     };
     let begun: {
       entry: string;
+      exerciseId: string | null;
       /** The sets done there when it began. */
       had: number;
       from: number;
@@ -466,7 +474,13 @@ describe("any run of taps, saves and reloads", () => {
         );
         see.tap();
         const now = Date.now();
-        if (!begun) begun = { entry: x.entryId, had: x.done.length, from: now + 5000 };
+        if (!begun)
+          begun = {
+            entry: x.entryId,
+            exerciseId: x.exerciseId,
+            had: x.done.length,
+            from: now + 5000,
+          };
         else if (x.unilateral && begun.sx === undefined) {
           begun.sx = Math.max(begun.from + 1000, now - 5000);
           begun.right = now + 10_000;
@@ -507,16 +521,19 @@ describe("any run of taps, saves and reloads", () => {
       } else if (what === 9) {
         await load();
         finding = null;
-        // not taken up: only with one more set there by now, from another device
+        // not taken up: only with one more set there by now, or another exercise in its place, both
+        // from another device
         if (begun && record().from === undefined) {
           const e = tab.see!.all().find((o) => o.entryId === begun!.entry);
-          if (e && e.done.length <= begun.had) return told("its clock is lost");
+          if (e?.exerciseId === begun.exerciseId && e.done.length <= begun.had)
+            return told("its clock is lost");
           begun = null;
         }
       } else if (what === 10) {
         // another tab of this phone, once this one's saves are answered
         if (begun) continue;
         await wait(40);
+        taken = null;
         tab = tabs[1 - tabs.indexOf(tab)]!;
         finding = null;
         seen.tab++;
@@ -571,6 +588,8 @@ describe("any run of taps, saves and reloads", () => {
         // «Cambia» undone under a set that runs: it is of the exercise on the screen, as any
         if (begun && text.includes("→")) continue;
         const its = taken?.n === n && taken.see === see;
+        // the toast of a tab left behind: gone by the time he is back on it
+        if (!its && text.startsWith("Serie tolta")) continue;
         undoing = !its && text.startsWith("Serie salvata");
         if (!see.undo()) undoing = false;
         else if (its && taken) {
@@ -590,8 +609,10 @@ describe("any run of taps, saves and reloads", () => {
           on.t.moved = true;
           const before = see.said().n;
           if (!queued) await wait(40);
-          const { n } = see.said();
-          if (queued || n !== before) taken = { t: on.t, queued, n, see };
+          // a set saved meanwhile may have the toast
+          const { n, text } = see.said();
+          if (text.startsWith("Serie tolta") && (queued || n !== before))
+            taken = { t: on.t, queued, n, see };
           seen.off++;
         } else {
           const keys = ["reps", "repsDx", "kg", "rir"];
@@ -617,7 +638,7 @@ describe("any run of taps, saves and reloads", () => {
       } else if (what === 19) {
         if (!begun && x && s.page().length > 2) see.chip("drop");
         await wait(8);
-      } else if (what === 20 && !begun && pick(3) === 0) {
+      } else if (what === 20 && !begun && pick(2) === 0) {
         await Promise.race([see.finish(), wait(60)]);
         if (over) seen.finished++;
       } else online();

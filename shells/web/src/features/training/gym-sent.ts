@@ -46,7 +46,7 @@ export const isRow = (s: Sent, d: DoneSet) =>
     : d.endedAt === s.endedAt || (s.startedAt !== null && d.startedAt === s.startedAt);
 
 /** Where the page reads it. */
-export const readAt = (s: Sent, exercises: readonly On[]): number | undefined =>
+export const foundAt = (s: Sent, exercises: readonly On[]): number | undefined =>
   exercises.find((e) => isOn(s, e))?.done.find((d) => isRow(s, d))?.position;
 
 /** It waits, and its exercise is no more in the session (another device's «Cambia», «Togli»). */
