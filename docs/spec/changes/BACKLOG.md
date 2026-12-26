@@ -64,6 +64,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (7) [half] kit photos pass a change under 1 %, so a small mark can go unseen (the seven dots did). Built on branch `w280-shots`: 10 pixels, not 1 %. With it a piece above that
   grows by half a px turns 46 photos red, unless each piece starts on a whole px (`LIFEOS/review/2026-12-26/w280-shots/kit.spec.whole-px.ts`): both in one go, about 90
   photos rewritten, on a day when no other branch holds kit photos.
+  (8) done: the toast test red now and then lost no toast: the gallery's scripts wake as one block, over 5 s on a slow computer. A field that opens styles the page once,
+  not 8 times (`value-place.ts`): the toast after 1,6 → 0,95 s, at a quarter of the speed 5,7 → 2,2 s; held by a test in `e2e/edit.spec.ts`.
   **Here:** `kit.css` (the shared rule and the exception «a scroll begun on a day is the page's») · `DayView.tsx` (`FAILED`, the day's toast) · kit `Toast`, `Repeat`
   · `features/day/repeat.tsx` (`W.unanswered`, the honest words already written) · `core/plans/repeat.ts` · `scripts/floors.json`, the three `repeat-actions.ts` rows,
   each with its next cut.
