@@ -27,6 +27,7 @@ import {
   brandTint,
   SHUT_ROW,
   Say,
+  withSource,
 } from "@lifeos/kit";
 import type { TurnTo } from "@lifeos/core/food/turn";
 import { boughtText, OFF_OWN, PREP_PREFIX } from "@lifeos/core/food/states";
@@ -171,10 +172,7 @@ function halves(
   unit: string,
   /** Each kind and micro changed in place on this food or brand (his §224). */
   saveEstimate?: (field: string, value: number) => Promise<string | null>,
-  /** Where one of its own numbers comes from (MOD-12). */
-  saveSource?: (field: string, to: SourceKind) => Promise<string | null>,
 ): PlanHalves {
-  const source = numberSources(x.data.sources, saveSource);
   const edit = saveEstimate
     ? {
         edit: {
@@ -198,7 +196,6 @@ function halves(
           chips={false}
           focus={picked}
           partial={!!x.partial}
-          source={source}
           {...edit}
         />
       ) : picked ? (
@@ -208,7 +205,6 @@ function halves(
           part="main"
           chips={false}
           focus={picked}
-          source={source}
           {...edit}
         />
       ) : x.partial && !used?.length ? (
@@ -410,7 +406,19 @@ export function FoodPlanBox({
     },
     [reset],
   );
-  const own = view?.food;
+  /** Its numbers with where each comes from, said and changed on that thing (MOD-12). */
+  const sourced = <T extends Shown>(x: T, id?: string | null): T => ({
+    ...x,
+    data: withSource(
+      x.data,
+      numberSources(
+        x.data.sources,
+        onSource && id ? (f, to) => onSource(id, f, to) : undefined,
+      ),
+    ),
+  });
+  // a field its brands hold is not in its own (`library-data`)
+  const own = view && sourced(view.food, r.foodId);
   const isHeld = (field: string) => own?.held?.includes(field) ?? false;
   const unit = r.unit === "ml" ? "ml" : "g";
   const tell = (answer: Promise<string | null>) =>
@@ -453,8 +461,9 @@ export function FoodPlanBox({
   const variant = (p: Product) => {
     // a brand not written yet (a barcode's preview, Q-464 (P1)): no key of it writes
     const pid = cp.isNew(p.key) ? undefined : p.id;
+    const mine = view?.products[p.key];
     const shown =
-      view?.products[p.key] ??
+      (mine && sourced(mine, pid)) ??
       (own ? { ...own, ...(r.score ? { score: r.score } : {}) } : undefined);
     return {
       key: p.key,
@@ -556,7 +565,7 @@ export function FoodPlanBox({
         own: Object.fromEntries(
           (p.packs ?? []).flatMap((k) => {
             const x = view?.products[p.key]?.packs?.[k.id];
-            const base = x ?? shown;
+            const base = x ? sourced(x, pid) : shown;
             if (!base) return [];
             return [
               [
@@ -587,7 +596,6 @@ export function FoodPlanBox({
               own?.usedIn,
               unit,
               onEstimate && pid ? (f, n) => onEstimate(pid!, f, n) : undefined,
-              onSource && pid ? (f, to) => onSource(pid!, f, to) : undefined,
             ),
           }
         : { halves: halves(early(p.values), undefined, unit) }),
@@ -732,8 +740,6 @@ export function FoodPlanBox({
                         ? Promise.resolve(foodWords.brands.held)
                         : onEstimate(r.foodId!, f, n)
                   : undefined,
-                // a field its brands hold is not in its own (`library-data`)
-                onSource && r.foodId ? (f, to) => onSource(r.foodId!, f, to) : undefined,
               ),
             }
           : { halves: halves(early(r.values), undefined, unit) })}

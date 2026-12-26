@@ -20,6 +20,7 @@ import {
   type PlanAction,
   SHUT_ROW,
   Section,
+  withSource,
 } from "@lifeos/kit";
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
 import { common } from "@/i18n/common";
@@ -336,9 +337,9 @@ function List({
     const say = verbs.editSource;
     return {
       asks: true,
-      source: numberSources(
-        meal.data.sources,
-        say && ((field, to) => say(meal.id, field, to)),
+      data: withSource(
+        meal.data,
+        numberSources(meal.data.sources, say && ((field, to) => say(meal.id, field, to))),
       ),
       facts: [
         weightFact(

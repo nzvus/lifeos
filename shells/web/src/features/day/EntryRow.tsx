@@ -28,6 +28,7 @@ import {
   SwipeRow,
   OnRail,
   dockTop,
+  withSource,
 } from "@lifeos/kit";
 import { usePrepsRows } from "@/features/box/preps-row";
 import {
@@ -417,7 +418,7 @@ export function EntryRow({
   const lines = hands(type)["lines"] === "rows" ? (entry.details?.lines ?? []) : [];
 
   // a stima's name, numbers and price are typed in its box (W-56)
-  const { weight, ...typed } = mealEstimateBox(entry, onField, onChoice) ?? {};
+  const { weight, source, ...typed } = mealEstimateBox(entry, onField, onChoice) ?? {};
   const mealEstimate = "onRename" in typed || "asks" in typed ? typed : undefined;
 
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
@@ -533,7 +534,7 @@ export function EntryRow({
               // a planned's key is the ring on its rail, said once (Q-404 (a), rule 03)
               ...(rkey ? {} : { onTick: flip }),
             }}
-            data={entry.l0}
+            data={withSource(entry.l0, source)}
             // its estimate, origine, context as every entry's tiles, its note a band (ATT-144)
             {...mealPlan("meal", {
               details: entry.details ?? null,

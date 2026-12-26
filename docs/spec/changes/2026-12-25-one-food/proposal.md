@@ -100,6 +100,9 @@
 43. (S6) Found: a kind typed by hand is grams because its source is «typed» (Q-689 (a)); another word would have made it a share, and
     moved it (2 g of pectine on 3 of fibre shown as 3). So its hand is kept in front, «typed:label». Three reads ask `isTyped`.
 44. (S6) The open food's label sources are one read more, on that box alone; the list reads none.
+45. (S6) Found: the three choices were written and tested, and stood on no screen. A box draws its micros in two places, its measures
+    (`PlanBox` `misure`) and the half «Nutrienti»; the source was handed to the half alone. Now the numbers carry it (`withSource`), so a
+    place that draws them has it. Still so: a number a marca takes from its cibo says its word there and is changed on the cibo's box.
 
 **S6 counted, 25 Dec, on the export of 20 Dec in a local copy, before it ran on production (26 Dec, 00:16):** one statement, `ADD COLUMN "source" text`. 28 tables,
 49,532 rows: 0 moved, 0 bytes more on disk, 13 ms. 30,167 numbers, all empty after. An export's text grows by 422 KB (4 %).

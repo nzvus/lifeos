@@ -24,7 +24,6 @@ import {
   NAME,
   nutrientsL1,
   withMoves,
-  type NutrientsData,
 } from "./nutrient-rows";
 import { AboutTile } from "./About";
 import { ChoiceList } from "./ChoiceList";
@@ -33,7 +32,12 @@ import { Band } from "./Band";
 import { WORDS } from "./words";
 import { EnergyColumns, MacroColumns } from "./NutrientColumns";
 import { MicroSky } from "./MicroSky";
-import { sourceNote, useSources, type SourceFor } from "./number-source";
+import {
+  sourceNote,
+  useSources,
+  type SourcedData,
+  type SourceFor,
+} from "./number-source";
 
 /**
  * `part`: «main» the kcal, the foods and the four macros; «rest» the limits and the vitamins
@@ -67,7 +71,8 @@ export function Nutrients({
    * empty, typed where they stand.
    */
   asks?: boolean;
-  data: NutrientsData;
+  /** With `from`, where each of its numbers comes from (`withSource`): `source` wins over it. */
+  data: SourcedData;
   part?: "all" | "main" | "rest";
   /** The part lit by its place, the rest dimmed (a meal in its day, §143); overrides a tap. */
   lit?: string | null;
@@ -106,7 +111,7 @@ export function Nutrients({
   const moved = lit0?.self && lit0.moves?.length ? lit0 : null;
   const data = moved ? withMoves(given, moved.moves!, moved.movesNote) : given;
   const edit = moved ? undefined : editGiven;
-  const sources = useSources(moved ? undefined : source);
+  const sources = useSources(moved ? undefined : (source ?? given.from));
   /** A measure's number, in its «cos'è»: its source, and its choices inside the same tile. */
   const fromOf = (key: string) => {
     const from = sources.of(key);
@@ -372,6 +377,7 @@ export function Nutrients({
           waiting={partial}
           asks={asks}
           whole={whole}
+          source={sources.of}
         />
       )}
       {main && inline && !(onPick && rings) && (

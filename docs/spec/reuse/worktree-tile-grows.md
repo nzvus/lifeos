@@ -18,7 +18,7 @@
 - Found: AboutTile used; AboutWords used, the words it says; InfoTile used, the ground and the line; FactRow used, it opens the text in its tile; Progress passed over: it follows a measure in time, no text of a thing
 - Goes: the text tiles opened under a row, each with its own way to shut
 
-## `Nutrients.source`, `MicroSky.source`, `MacroColumns.source`, `MealBox.source`
+## `withSource`, `Nutrients.source`, `MicroSky.source`, `MacroColumns.source`, `MealBox.source`
 - Kind: Fact
 - Asked: «where a food's number comes from, said and changed on the number»
 - Found: Nutrients used; useSources used; AboutWords used in the open tile; MacroRings passed over: the four squares have no room for a word; DayTotal passed over: a day's sum has no single source; SayDay passed over: it types the day's kcal, its sources are not kept; Score passed over: a judgement computed on read, never typed; LibraryMealBox passed over: it only hands MealBox its preps

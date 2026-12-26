@@ -6,4 +6,4 @@
 - [x] S3b «≥» on the day's rings and limits, and its voto judges them only once past their mark (#741, Q-690 (a)); at 320 the «≥» stands above the number, never on its ring
 - [x] S4 the weight (`grams`), carried when kept
 - [x] S5 «Tipo»: pasto or ingrediente, and a pasto put inside another asked once (points 28 to 33)
-- [x] S6 the two provenienze: of the food (point 41), of each number (migration 0021, points 35 to 37, 42 to 44), on production once merged; to be seen there by the user
+- [ ] S6 the two provenienze: of the food (point 41), of each number (points 35 to 37, 42 to 45). On production: the migration 0021 alone. Built and seen on made-up data at 360, on the branch `tile-grows-2`, not merged: what the grown tile holds waits for the user's pick

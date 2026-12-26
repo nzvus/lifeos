@@ -8,6 +8,7 @@
  */
 import type { ChoiceOption } from "./ChoiceList";
 import { useChosen } from "./chosen";
+import type { NutrientsData } from "./nutrient-rows";
 
 export type NumberSource = {
   /** As stored, in the app's words: «etichetta», «CIQUAL». */
@@ -24,6 +25,15 @@ export type NumberSource = {
   };
 };
 export type SourceFor = (key: string) => NumberSource | undefined;
+
+/** Numbers that carry where they come from: every place that draws them has it, handed or not. */
+export type SourcedData = NutrientsData & { from?: SourceFor | undefined };
+
+/** A thing's numbers with their source on them: a box draws them in more than one place. */
+export const withSource = (
+  data: NutrientsData,
+  from: SourceFor | undefined,
+): SourcedData => (from ? { ...data, from } : data);
 
 /** The sources with the last pick drawn at once, before the server has answered (W-251). */
 export function useSources(source: SourceFor | undefined): {
