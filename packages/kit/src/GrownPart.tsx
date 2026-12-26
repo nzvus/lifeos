@@ -66,15 +66,20 @@ export function AboutTiles({
   const says: readonly (readonly [name: string, text: string])[] = [
     ...(a.says ?? [[title ?? a.name ?? "", what] as const]),
     [WORDS.touches.toLowerCase(), a.touches],
-    [WORDS.aboutSource, a.source ?? ""],
   ];
-  return says
-    .filter(([, text]) => text)
-    .map(([name, text]) => (
-      <ReadTile key={name} name={name}>
-        {marked(afterName(text), terms)}
-      </ReadTile>
-    ));
+  return (
+    <>
+      {says
+        .filter(([, text]) => text)
+        .map(([name, text]) => (
+          <ReadTile key={name} name={name}>
+            {marked(afterName(text), terms)}
+          </ReadTile>
+        ))}
+      {/* a source is a title: written as it is */}
+      {a.source && <ReadTile name={WORDS.aboutSource}>{a.source}</ReadTile>}
+    </>
+  );
 }
 
 /** Where a number comes from: its word where neither its head nor a choice says it, its choices. */

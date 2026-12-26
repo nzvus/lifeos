@@ -5795,7 +5795,7 @@ html {
   grid-template-columns: subgrid;
 }
 .k-msky-cell.k-grown > .k-msky-row,
-.k-krow.k-grown > :is(.k-kcells, .k-knums) > * {
+.k-krow.k-grown > :is(.k-kcells, .k-knums) > :is(.k-box.bands .k-kcols *, *) {
   background: none;
   box-shadow: none;
 }
@@ -5807,6 +5807,8 @@ html {
   position: relative;
 }
 .k-facthead {
+  /* its word on the line of the name beside it, as a value that is typed */
+  display: grid;
   padding: 0;
   border: 0;
   background: none;
