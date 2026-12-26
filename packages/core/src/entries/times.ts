@@ -25,6 +25,7 @@ import type { Change, Writer } from "../verbs/writer";
 import { DEVICE } from "../band/said";
 import { deviceField } from "./beside";
 import { dayClock, time } from "./inputs";
+import { pastPlan } from "./status";
 import { stateMoved, TIMING_DEFAULTS } from "./timing";
 
 const thisEntry = (id: string) => eq(entries.id, id);
@@ -156,6 +157,8 @@ export const setEntryTimeVerb = defineVerb({
             now,
           );
     await w.change(entries, thisEntry(id), { startAt, endAt, status });
+    if (row.status === "planned" && status === "done")
+      await w.drop(entryValues, pastPlan(id));
     if (startAt) await roleFollows(w, id, row.kind, startAt);
     const was = atEnd ? row.endAt : row.startAt;
     return was ? localParts(was, clock.timeZone).minute : null;

@@ -10,6 +10,7 @@ import { instantAt, type IsoDate } from "../engines/time";
 import { restoreEntry, setEntryStatus, trashEntry } from "../entries";
 import { DAY_PART } from "../entries/day-part";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { setReadiness } from "../training/write";
 import { undo } from "../verbs";
 import { ownerTables } from "../verbs/property";
 import { recorded } from "../verbs/undo";
@@ -203,7 +204,12 @@ describe("a repeat from a day", () => {
       const b = r.ok ? r.blockId : "";
       await andUndone(() => skip(b));
       await writeDayPlan(db, a, D, clock);
-      await runningSet((await rows(D))[0]!.id);
+      const session = (await rows(D))[0]!.id;
+      // begun with how ready one feels, no set yet: it stays too, and says so
+      expect(await setReadiness(db, a, session, 4)).toBe(true);
+      await refused("running", () => skip(b));
+      await setReadiness(db, a, session, null);
+      await runningSet(session);
       await refused("running", () => skip(b));
     });
 

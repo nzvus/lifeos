@@ -163,6 +163,45 @@ describe("a day taken out of a repeat by hand (PL-44)", () => {
       expect(await write()).toBe(0);
     });
 
+    it("by hand and repeated itself, its own repeat not there that day: the one it stood for", async () => {
+      // repeated itself, from the day after its own; the morning's repeat came after
+      const later = await plan(FRIDAY, 540);
+      await repeat(later, every(1230));
+      await oats();
+      const [morning, evening] = (await readBlocks(db, a)).sort((x, y) =>
+        (x.from ?? "").localeCompare(y.from ?? ""),
+      );
+      expect(evening!.from).toBe(on(3));
+      const before = await row(later);
+      expect(before.blockId).toBe(evening!.id);
+      expect(await write()).toBe(0);
+      const out = await recorded(() => trashEntry(db, a, later));
+      expect(await write()).toBe(0);
+      expect((await row(later)).blockId).toBe(morning!.id);
+      expect((await undo(db, a, out.changes)).ok).toBe(true);
+      expect(await row(later)).toEqual(before);
+      // the same by «Togli i previsti», its own repeat stopped since
+      await stopRepeat(db, a, { id: later, ...p });
+      expect(await trashPlanned(db, a, [later])).toEqual([later]);
+      expect(await write()).toBe(0);
+      expect(await write(on(3))).toBe(1);
+    });
+
+    it("a repeat stopped: the row it wrote goes with no other's name, that one is still due", async () => {
+      await oats();
+      const late = await plan(TODAY, 1230);
+      await repeat(late, every(1230));
+      await write();
+      // as when only the evening's is written yet
+      const [early] = await rows(FRIDAY);
+      expect(await minutes()).toEqual([480, 1230]);
+      await db.delete(s.entries).where(eq(s.entries.id, early!.id));
+      await stopRepeat(db, a, { id: late, ...p });
+      expect(await rows(FRIDAY)).toEqual([]);
+      expect(await write()).toBe(1);
+      expect(await minutes()).toEqual([480]);
+    });
+
     it("given back from the Cestino: that day's one row of the repeat, as it was", async () => {
       await oats();
       const own = await plan(FRIDAY, 540);

@@ -312,8 +312,13 @@ it("«Annulla» after it gives every row back equal (PAT-21)", async () => {
     { userId: a.id, entryId: meal, field: "role", text: "lunch" },
     { userId: a.id, entryId: meal, field: "roleSource", text: "auto" },
   ]);
+  // planned for a part of the day: an hour gone by makes it done, the part goes (PL-44)
+  const part = await add("meal", null, null, { status: "planned" });
+  await db
+    .insert(entryValues)
+    .values({ userId: a.id, entryId: part, field: "dayPart", text: "evening" });
   const input = (r: Seeded) => ({
-    id: r.pick([id, meal]),
+    id: r.pick([id, meal, part]),
     minute: r.pick([null, r.int(0, 1439)]),
     clock: ROME,
     now: NOW,
