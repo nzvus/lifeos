@@ -153,7 +153,8 @@ for (const size of PHONES)
     }, TOAST_MS);
     await page.goto("/kit?aperto=toast");
     const toast = page.locator(".k-toasts .k-toast");
-    await expect(toast).toBeVisible();
+    // the gallery's scripts wake as one block, long on a slow computer, and the toast after them
+    await expect(toast).toBeVisible({ timeout: 20_000 });
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(400);

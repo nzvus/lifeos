@@ -79,6 +79,11 @@ const TYPE = [
   "textShadow",
 ] as const;
 
+/**
+ * All is read first, then all is written: a computed style is the page's own at that moment, so one
+ * read after a write has the whole page styled again (W-280: 8 times for each field that opened,
+ * 37 ms each in the gallery).
+ */
 export function placeField(el: HTMLElement, target: HTMLElement, host: HTMLElement) {
   const written = firstText(target);
   const face = getComputedStyle(written?.parentElement ?? target);
@@ -113,14 +118,18 @@ export function placeField(el: HTMLElement, target: HTMLElement, host: HTMLEleme
   const zoom = (el as { currentCSSZoom?: number }).currentCSSZoom ?? 1;
   const faceZoom = (target as { currentCSSZoom?: number }).currentCSSZoom ?? 1;
   const px = (n: number) => n / zoom + "px";
-  for (const k of TYPE) el.style[k] = face[k];
-  if (faceZoom !== zoom)
-    el.style.fontSize = (parseFloat(face.fontSize) * faceZoom) / zoom + "px";
+  const left = from - at.left + box.scrollLeft * zoom - box.clientLeft * zoom;
+  const top = text.top - at.top + box.scrollTop * zoom - box.clientTop * zoom;
+  const type = TYPE.map((k) => [k, face[k]] as const);
+  const size = (parseFloat(face.fontSize) * faceZoom) / zoom;
+
+  for (const [k, v] of type) el.style[k] = v;
+  if (faceZoom !== zoom) el.style.fontSize = size + "px";
   el.style.textAlign = end ? "right" : "left";
   el.style.paddingRight =
     end && digits !== null ? px(Math.max(0, room.right - digits)) : "0";
-  el.style.left = px(from - at.left + box.scrollLeft * zoom - box.clientLeft * zoom);
-  el.style.top = px(text.top - at.top + box.scrollTop * zoom - box.clientTop * zoom);
+  el.style.left = px(left);
+  el.style.top = px(top);
   el.style.width = px(room.right - from);
   el.style.height = el.style.lineHeight = px(text.bottom - text.top);
 }
