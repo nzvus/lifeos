@@ -37,11 +37,3 @@ export function typedAmount(
   if (t === "") return null;
   return /^\d{1,7}(\.\d{1,4})?$/.test(t) ? new Big(t).toString() : NaN;
 }
-
-/** A typed price in euro ("3,98") → cents; empty → null; anything else → NaN. */
-export function typedCents(s: string | null | undefined): number | null {
-  const a = typedAmount(s);
-  if (a === null) return null;
-  if (typeof a !== "string") return NaN;
-  return Math.round(Number(a) * 100);
-}

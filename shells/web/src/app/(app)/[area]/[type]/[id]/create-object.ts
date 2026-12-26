@@ -9,6 +9,7 @@ import { getDb } from "@/app/_server/runtime";
 import { catalogType, type CatalogType } from "@lifeos/core/kinds/catalog";
 import { act } from "@lifeos/core/verbs";
 import type { NewObjectState } from "@/features/objects/NewObjectForm";
+import { madeOf } from "@/features/typed-over";
 import { newFields } from "@/features/objects/present";
 import { objects } from "@/i18n/objects";
 
@@ -30,10 +31,9 @@ export async function createObject(
   if (!t) return again({ form: objects.refused.other });
   if (Object.keys(errors).length) return again(errors);
   const { name, ...rest } = values;
-  const r = await act(await getDb(), await requireOwner(), "create", type, null, {
-    name: String(name ?? ""),
-    values: rest,
-  });
+  const said = { name: String(name ?? ""), values: rest };
+  const [db, owner] = [await getDb(), await requireOwner()];
+  const r = await act(db, owner, "create", type, null, said, madeOf(data));
   if (!r.ok)
     return again(
       r.refused === "name_taken"

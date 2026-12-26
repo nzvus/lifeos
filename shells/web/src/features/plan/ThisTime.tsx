@@ -48,13 +48,25 @@ export function ThisTime({
   const { busy: pending, refused, save } = useTapSave();
   // a step not saved: the list back on the day's, so the same one can be picked again
   const [picks, setPicks] = useState(0);
+  // an hour not saved: still in its field when the box or the door is opened again
+  const [unsaved, setUnsaved] = useState("");
   const [open, setOpen] = useState(false);
   const [door, setDoor] = useState<string | null>("passo");
   const key = (p: number | null) => (p === null ? "rest" : String(p));
   const now = steps.find((s) => s.position === current);
   // The time is saved after a short pause, not at every digit typed; left before, at once.
-  const time = useWaits<string>((v) => save(() => move?.(v)), PAUSE_MS);
+  const time = useWaits<string>(
+    (v) =>
+      save(() =>
+        move?.(v).catch((lost: unknown) => {
+          setUnsaved(v);
+          throw lost;
+        }),
+      ),
+    PAUSE_MS,
+  );
   const later = (v: string) => {
+    setUnsaved("");
     if (!CLOCK.test(v) || v === at) time.drop();
     else time.keep(v);
   };
@@ -123,7 +135,7 @@ export function ThisTime({
                         label={w.at(line)}
                         hideLabel
                         type="time"
-                        defaultValue={at}
+                        defaultValue={unsaved || at}
                         onChange={later}
                       />
                       {moved && (
@@ -134,6 +146,7 @@ export function ThisTime({
                           disabled={pending}
                           onClick={() => {
                             time.drop();
+                            setUnsaved("");
                             save(() => move(""));
                           }}
                         >

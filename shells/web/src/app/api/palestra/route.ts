@@ -15,13 +15,17 @@ import { ownerFromVerifiedSession } from "@lifeos/core/identity/owner";
 export async function POST(request: Request): Promise<Response> {
   const signedIn = await getSession();
   if (!signedIn) return new Response(null, { status: 401 });
-  const input = (await request.json().catch(() => null)) as { key?: unknown } | null;
+  const input = (await request.json().catch(() => null)) as {
+    key?: unknown;
+    made?: unknown;
+  } | null;
   if (typeof input?.key !== "string") return new Response(null, { status: 400 });
   const owner = ownerFromVerifiedSession(signedIn.user.id);
   const db = await getDb();
   const { clock } = await readClock(db, owner);
   const now = new Date();
-  const session = await startByKey(db, owner, logicalDay(now, clock), now, input.key);
+  const today = logicalDay(now, clock);
+  const session = await startByKey(db, owner, today, now, input.key, input.made);
   if (session) revalidatePath("/", "layout");
   return Response.json({ session });
 }
