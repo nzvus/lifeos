@@ -755,7 +755,8 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     const text = fs.readFileSync(path.join(ROOT, "scripts/hooks/guard.py"), "utf8");
     const calls = text.match(/"--no-install", "vitest", [^\n]*/g) ?? [];
     expect(calls.length).toBeGreaterThan(0);
-    for (const c of calls) expect(c).toContain("*workers()");
+    for (const c of calls)
+      expect(c).toMatch(/\*workers\(\)|\*\(ONE if alone else workers\(\)\)/);
     const of = (gb) =>
       spawnSync(
         "python3",
@@ -785,9 +786,47 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     const heavy = fs.readFileSync(path.join(ROOT, "scripts/heavy.sh"), "utf8");
     expect(heavy).toContain("$HOME/.cache/lifeos-heavy.lock");
     const text = fs.readFileSync(path.join(ROOT, "scripts/hooks/guard.py"), "utf8");
-    expect(text.indexOf("held = lane()")).toBeLessThan(
-      text.indexOf('run(["npx", "--no-install", "vitest"'),
-    );
+    const stand = text.indexOf("held = None if alone else lane()");
+    expect(stand).toBeGreaterThan(0);
+    expect(stand).toBeLessThan(text.indexOf('run(["npx", "--no-install", "vitest"'));
+  });
+
+  it("a push of text alone needs no turn in the lane; code and a database test do (26 Dec)", () => {
+    const code = `
+import sys, tempfile
+from pathlib import Path
+sys.path.insert(0, 'scripts/hooks'); import guard as g
+g.STATE = Path(tempfile.mkdtemp())
+ran = []
+g.run = lambda cmd, cwd, timeout=300: (ran.append(cmd), (0, ''))[1]
+g.wait_for_vitest = lambda limit=120: None
+def busy(limit=240): raise g.LaneBusy('busy')
+g.lane = busy
+free = g.light
+def push(*paths):
+    ran.clear()
+    g.changed_paths = lambda: list(paths)
+    g.changed_files = lambda: [p for p in paths if p.endswith('.ts')]
+    try: g.related_checks()
+    except g.LaneBusy: return 'lane'
+    return ' '.join(ran[0][3:]) if ran else 'no test'
+print(free(['packages/core/src/verbs/door.db.test.ts']), free(['scripts/fill-foods.test.mjs']))
+g.light = lambda tests: not any('.db.' in t for t in tests)  # the memory of this computer aside
+print(push('docs/spec/changes/BACKLOG.md'))
+print(push('docs/spec/changes/BACKLOG.md', 'packages/core/src/energy/day.ts'))
+print(push('docs/spec/changes/2099-01-01-x/' + 'tasks.md'))
+g.text_tests = lambda paths: ['packages/core/src/verbs/door.db.test.ts']
+print(push('docs/x.md'))`;
+    const r = spawnSync("python3", ["-c", code], { cwd: ROOT, encoding: "utf8" });
+    const [heavy, text, withCode, folder, database] = r.stdout.trim().split("\n");
+    expect(text, r.stderr).toContain("--maxWorkers=1");
+    expect(text).toContain("scripts/guards.test.mjs");
+    expect([heavy, withCode, folder, database]).toEqual([
+      "False False",
+      "lane",
+      "no test",
+      "lane",
+    ]);
   });
 
   it("a command past its timeout is killed with its children (the 26-minute orphan)", () => {
