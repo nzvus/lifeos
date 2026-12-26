@@ -63,8 +63,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (4) [not begun] at 320 a drink's ruler is 114 px wide with a 52 px time on it.
   (5) [half] statements, 26 Dec: read 7 → 2, save 32 → 18, stop 14 → 11, the same rows written (450 random worlds, old against new). None at its bound: next, the writes in
   one statement (the Writer's), then the page's second read. The gain on production: not measured.
-  (6) [not begun] `e2e/kit.spec.ts` «every target takes its own tap» fails now and then on main too (2 of 24 runs); the cause is not proven.
-  (7) [not begun] kit photos pass a change under 1 %, so a small mark can go unseen (the seven dots did).
+  (7) [half] kit photos pass a change under 1 %, so a small mark can go unseen (the seven dots did). Built on branch `w280-shots`: 10 pixels, not 1 %. With it a piece above that
+  grows by half a px turns 46 photos red, unless each piece starts on a whole px (`LIFEOS/review/2026-12-26/w280-shots/kit.spec.whole-px.ts`): both in one go, about 90
+  photos rewritten, on a day when no other branch holds kit photos.
   **Here:** `kit.css` (the shared rule and the exception «a scroll begun on a day is the page's») · `DayView.tsx` (`FAILED`, the day's toast) · kit `Toast`, `Repeat`
   · `features/day/repeat.tsx` (`W.unanswered`, the honest words already written) · `core/plans/repeat.ts` · `scripts/floors.json`, the three `repeat-actions.ts` rows,
   each with its next cut.
