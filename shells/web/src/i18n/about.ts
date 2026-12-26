@@ -489,7 +489,7 @@ const PATTERNS: Record<string, About> = {
 };
 
 const MUSCLE_TOUCHES =
-  "Il nome della parte nel grafico della sessione; le serie dure fatte prima per gli stessi muscoli pesano nella tendenza della forza.";
+  "Il grafico della sessione; le serie dure, nella tendenza della forza.";
 const muscle = (what: string): About => ({
   judged: "session.progression",
   what,
