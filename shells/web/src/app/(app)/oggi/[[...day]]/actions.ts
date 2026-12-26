@@ -181,9 +181,10 @@ export async function makeEstimate(
  * A thing logged now, today, from a page with no day of its own (the Library's «Registra» on a
  * meal saved): the one verb (PAT-60, Q-178 (a)); «Annulla» is `revertChange` of its token.
  */
-export async function logNow(key: string): Promise<Picked> {
+export async function logNow(key: string, tap?: Tap): Promise<Picked> {
   const at = await here();
-  return acts.logPick(at, key, logicalDay(at.now, await at.clock()), null);
+  const day = logicalDay(at.now, await at.clock());
+  return acts.logPick(at, key, day, null, undefined, tap);
 }
 
 export async function saveDockPins(dock: Dock): Promise<Dock> {

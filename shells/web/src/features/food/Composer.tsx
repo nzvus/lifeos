@@ -23,12 +23,13 @@
  * «Salva anche in Libreria» keeps it as a saved estimate, found by the
  * search like a saved meal and reopened here with its totals.
  */
-import { useActionState, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Box,
   Composer as KitComposer,
   F,
   Field,
+  FormError,
   Nutrients,
   PageHeader,
   type ComposerLine,
@@ -49,6 +50,7 @@ import type { FoodTargets } from "@lifeos/core/day";
 import type { WeightBook } from "@lifeos/core/account/weights";
 import type { MicroTarget } from "@lifeos/core/engines/targets";
 import { MEAL_ROLE_WORDS } from "@/features/day/words";
+import { lostPost, useSaved } from "../posted";
 import { MealWhen } from "./MealWhen";
 import { EstimateFields } from "./EstimateFields";
 import { BrandSelect } from "./LinePicks";
@@ -69,6 +71,7 @@ import {
   composerScore,
   macroStrip,
   mealTotals,
+  parseLines,
   quantityOf,
   type DraftLine,
   type Slot,
@@ -148,12 +151,20 @@ export function Composer({
     slackMin: number;
   };
 }) {
-  const [state, submit, pending] = useActionState(action, {
-    errors: {},
-    values: initial,
-    lines: initialLines,
-    n: 0,
-  });
+  const [state, submit, pending] = useSaved<MealState>(
+    action,
+    {
+      errors: {},
+      // all it was opened with, by the form's names: what was typed is told from it (`mealOver`)
+      values: { recipe: initialRecipe, lines: JSON.stringify(initialLines), ...initial },
+      lines: initialLines,
+      n: 0,
+    },
+    (prev, data, why) => {
+      const post = lostPost(prev, data, why);
+      return { ...post, lines: parseLines(post.values["lines"] ?? "") };
+    },
+  );
   return (
     <Draft
       key={state.n}
@@ -465,6 +476,7 @@ function Draft({
                   error={e["recipeName"]}
                   onChange={setMealName}
                 />
+                <FormError text={e["form"]} />
               </Section>
             )}
             <input type="hidden" name="day" value={day} />

@@ -94,10 +94,12 @@ export async function replaceSaved(
 
 /**
  * «Registra» on a meal saved's page: logged now by the one verb (PAT-60, Q-178 (a)), then Today,
- * whose `?fatto` toast says it with «Annulla» (capture.md §6); refused, its page again.
+ * whose `?fatto` toast says it with «Annulla» (capture.md §6); false when refused. `made`: its
+ * entry's id, made by the tap: tried again, it is stored once.
  */
-export async function logRecipeNow(id: string): Promise<void> {
+export async function logRecipeNow(id: string, made: string): Promise<false> {
   // the key checked by `logPick` (an item id or refused)
-  const p = await logNow("item:" + id);
-  redirect("id" in p ? loggedHref("/oggi", p) : "/cibo/pasto/" + id);
+  const p = await logNow("item:" + id, { id: made });
+  if (!("id" in p)) return false;
+  redirect(loggedHref("/oggi", p));
 }
