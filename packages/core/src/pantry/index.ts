@@ -25,7 +25,10 @@ import { EATEN_KINDS } from "../kinds";
 import { isLevelsRoot } from "../kinds/traits";
 import { entriesOf } from "../kinds/signals";
 import { isoDay } from "../kinds/recurrence";
+import type { CheckedEntry } from "../entries/check";
 import { time } from "../entries/inputs";
+import { onceById } from "../entries/once";
+import { updateEntry } from "../entries/write";
 import { call, defineVerb } from "../verbs/door";
 
 /** OBJ-86 (Q-542 (a)): its entries; a purchase brings some in, a count sets it. */
@@ -293,7 +296,7 @@ const eventVerb = (name: string, kind: "purchase" | "stock_count") =>
   defineVerb({
     name,
     input: stockEvent,
-    write: async (w, { itemId, day, at, vals }) => {
+    write: async (w, { itemId, day, at, vals }, given) => {
       // The item must be the owner's: another person's id writes nothing.
       const [mine] = await w.db
         .select({ id: catalogItems.id })
@@ -301,7 +304,15 @@ const eventVerb = (name: string, kind: "purchase" | "stock_count") =>
         .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, itemId)));
       if (!mine) throw new Error("not found");
       const [row] = await w.add(entries, [
-        { kind, day, status: "done", startAt: at, itemId, source: "typed" },
+        {
+          ...(given ? { id: given } : {}),
+          kind,
+          day,
+          status: "done",
+          startAt: at,
+          itemId,
+          source: "typed",
+        },
       ]);
       await w.add(
         entryValues,
@@ -319,6 +330,28 @@ const eventVerb = (name: string, kind: "purchase" | "stock_count") =>
 export const logPurchaseVerb = eventVerb("logPurchase", "purchase");
 export const logCountVerb = eventVerb("logCount", "stock_count");
 
+/** Written with the id its screen made: sent again after a lost answer, stored once, as said last. */
+const logOnce = (
+  db: Db,
+  owner: Owner,
+  verb: typeof logPurchaseVerb,
+  said: { itemId: string; day: IsoDate; at: Date; vals: CheckedEntry["values"] },
+  id?: string,
+) =>
+  onceById(
+    db,
+    owner,
+    id,
+    (its) => call(db, owner, verb, said, undefined, its),
+    async (its, kind) => {
+      const { day, at: startAt, vals: values } = said;
+      const e = { kind, day, startAt, endAt: null, note: "", values };
+      await updateEntry(db, owner, its, { ...e, status: "done" }, FIELDS);
+      return its;
+    },
+  );
+const FIELDS = ["quantity", "packages", "priceCents", "shop"];
+
 /** «Comprato»: a purchase «of» a food, product or format, with what it brought in. */
 export function logPurchase(
   db: Db,
@@ -332,8 +365,10 @@ export function logPurchase(
     priceCents: number | null;
     shop: string | null;
   },
+  /** Its id, when the caller has one (ADR-0070). */
+  id?: string,
 ): Promise<string> {
-  return call(db, owner, logPurchaseVerb, {
+  const said = {
     itemId: p.itemId,
     day: p.day,
     at: p.at,
@@ -345,7 +380,8 @@ export function logPurchase(
         : []),
       ...(p.shop ? [{ field: "shop", text: p.shop }] : []),
     ],
-  });
+  };
+  return logOnce(db, owner, logPurchaseVerb, said, id);
 }
 
 /** «Ne ho…»: what is at home now of a food; it replaces the books from this moment. */
@@ -353,11 +389,9 @@ export function logCount(
   db: Db,
   owner: Owner,
   p: { foodId: string; day: IsoDate; at: Date; quantity: string },
+  id?: string,
 ): Promise<string> {
-  return call(db, owner, logCountVerb, {
-    itemId: p.foodId,
-    day: p.day,
-    at: p.at,
-    vals: [{ field: "quantity", num: p.quantity }],
-  });
+  const vals = [{ field: "quantity", num: p.quantity }];
+  const said = { itemId: p.foodId, day: p.day, at: p.at, vals };
+  return logOnce(db, owner, logCountVerb, said, id);
 }
