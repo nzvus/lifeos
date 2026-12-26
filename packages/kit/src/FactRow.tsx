@@ -11,19 +11,20 @@
  * edits too (W-251): a number is typed, a choice shows its row, however few they are. What he
  * picks shows at once (`useChosen`).
  *
- * A choice of more than four (PAT-13 R5; Q-393 (a), his «yc» 5 Dec; his W-128: «le tendine…
- * rompono molto vari design»): tapped, the row itself becomes the choices as tiles — its own tile
- * pinned at the row's left, the one on with the changing edge; a tap picks and the row comes
- * back, where it was. No drop-down, nothing above or below moves (R1).
+ * One tile, one move (his 26 Dec: «tocchi, la stessa si estende, non è che se ne apre un'altra a
+ * fianco»): a tile with more to show — a choice of more than four, one whose choices have words, a
+ * «cos'è» — is the same tile grown in its place, what it holds inside it (`useGrown`,
+ * `ChoiceList`), the row's others still there. No drop-down. It replaces the row that turned into
+ * its choices (R5, Q-393 (a)) and the tile opened under the row (Q-304 (a)).
  */
-import { useAway } from "./away";
 import { useChosen } from "./chosen";
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useGrown } from "./grown";
+import { useRef, useState } from "react";
+import { ChoiceList } from "./ChoiceList";
 import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
 import { MeasureNumber } from "./MeasureNumber";
 import { AboutTile, useAboutFamily } from "./About";
-import { rowBefore } from "./shut-outside";
 import { nameEditor, useValueEdit } from "./value-edit";
 import { WORDS } from "./words";
 import { Glyph } from "./Glyph";
@@ -50,23 +51,23 @@ export type Fact = {
   text?: { value: string; save: (value: string) => Promise<string | null> };
   /**
    * A choice changed in place (his Q-51 (a), §311): up to four states a tap goes to the next
-   * (W-124); more, a tap turns the row into its choices (R5); a pick saves.
+   * (W-124); more, a tap grows the tile, its choices inside it; a pick saves and shuts it.
    */
   choose?: {
     value: string;
     options: readonly FieldOption[];
     save: (value: string) => Promise<string | null>;
-    /** Already the row of choices (the gallery's open state; more than four only). */
+    /** Already grown (the gallery's open state; more than four only). */
     open?: boolean;
     /**
-     * A choice that may be not set (his §315): its word, the list's first choice; a pick saves
+     * A choice that may be not set (his §315): its word, the first choice; a pick saves
      * "" (the caller clears it). None: every pick is a value.
      */
     none?: string;
     /**
-     * Its choices' words, `AboutWords`' family («pattern», «group»; Q-506 (a), Q-507 (C)): the row
-     * of choices then carries each one's «cos'è» in two lines, and it opens whatever its count —
-     * a hold never explains (R6).
+     * Its choices' words, `AboutWords`' family («pattern», «group»; Q-506 (a), Q-507 (C)): each
+     * choice then carries its «cos'è» on its line, and the tile grows whatever their count — a
+     * hold never explains (R6).
      */
     of?: string;
   };
@@ -76,10 +77,10 @@ export type Fact = {
   doubt?: boolean;
   /**
    * Its value's «cos'è» (`AboutWords`' key, «group:meat»; Q-304 (a)): on a tile shown only, a tap
-   * shows it under the row, a tap again folds it; on a tile he changes, its row of choices says it
-   * (`choose.of`, Q-507 (C)).
+   * grows it with the whole text inside; on a tile he changes, its choices say it (`choose.of`,
+   * Q-507 (C)). `open`: already grown (the gallery's).
    */
-  about?: { of: string; title: string };
+  about?: { of: string; title: string; open?: boolean };
   /**
    * Its drawing behind, faint, and its ground washed in its family's colour (his W-125 A, W-127:
    * «i disegni in trasparenza e colorare tutta la tile»); `fam` a family class (`fam-food`).
@@ -116,147 +117,117 @@ export function FactRow({
 }) {
   const chosen = useChosen();
   const facts = given.map((f) => chosenFact(f, chosen));
-  const [about, setAbout] = useState<string | null>(null);
-  // the long choice whose row of choices is shown (R5)
-  const [choosing, setChoosing] = useState<string | null>(
-    () =>
-      facts.find((f) => f.choose?.open && (!cycles(f.choose) || f.choose.of))?.key ??
-      null,
+  const grown = useGrown(
+    facts.find(
+      (f) => f.about?.open || (f.choose?.open && (!cycles(f.choose) || f.choose.of)),
+    )?.key,
   );
-  const box = useRef<HTMLDivElement>(null);
-  // where the row was, and how high, before it became the choices: it comes back there (R1)
-  const was = useRef<{ left: number; high: number } | null>(null);
-  const [high, setHigh] = useState<number | null>(null);
-  const picking = facts.find((f) => f.key === choosing && f.choose);
-  const on = !!picking;
-  const shut = () => setChoosing(null);
-  useLayoutEffect(() => {
-    const r = box.current;
-    if (!r) return;
-    if (!on) {
-      if (was.current) r.scrollLeft = was.current.left;
-      was.current = null;
-      return;
-    }
-    // the one on in view: the choice before it whole beside the pinned tile (there are more)
-    // when both fit, else the one on beside it
-    const pin = r.querySelector<HTMLElement>(".k-factopen");
-    const cur = r.querySelector<HTMLElement>(".k-choice.on");
-    const prev = cur?.previousElementSibling;
-    if (pin && cur) {
-      const gap = parseFloat(getComputedStyle(r).columnGap) || 0;
-      const from = pin.getBoundingClientRect().right + gap;
-      const c = cur.getBoundingClientRect();
-      const lead =
-        prev instanceof HTMLElement && prev !== pin
-          ? c.left - prev.getBoundingClientRect().left
-          : 0;
-      const fits = from + lead + c.width <= r.getBoundingClientRect().right;
-      r.scrollLeft = Math.max(0, r.scrollLeft + c.left - from - (fits ? lead : 0));
-    }
-    // opened by his hand (not drawn open, the gallery's): the keyboard goes on from the one on
-    if (was.current) (cur ?? pin)?.focus({ preventScroll: true });
-  }, [on]);
-  // a tap outside the row shuts it unchanged
-  useAway(box, on ? () => setChoosing(null) : undefined);
   if (facts.length === 0) return null;
-  const open = facts.find((f) => f.key === about)?.about;
-  const openChoices = (key: string) => {
-    const r = box.current;
-    if (r) {
-      was.current = { left: r.scrollLeft, high: r.getBoundingClientRect().height };
-      setHigh(was.current.high);
-    }
-    setChoosing(key);
-  };
-  const row = picking ? (
-    <div
-      ref={box}
-      className={
-        "k-hrow k-kinrow k-facts choosing" + (picking.choose!.of ? " worded" : "")
-      }
-      role="group"
-      aria-label={label}
-      {...(high ? { style: { "--rh": high + "px" } as CSSProperties } : {})}
-      onKeyDown={(e) => e.key === "Escape" && shut()}
-    >
-      <Choices fact={picking} onShut={shut} />
-    </div>
-  ) : (
-    <div ref={box} className="k-hrow k-kinrow k-facts" role="group" aria-label={label}>
-      {facts.map((f) =>
-        f.href ? (
-          <a key={f.key} data-f={f.key} className="k-fact k-plain" href={f.href}>
-            <span className="k-factlabel">{f.label}</span>
-            <span className="k-factv">{f.shown}</span>
-          </a>
-        ) : (
-          <span
-            key={f.key}
-            data-f={f.key}
-            className={
-              "k-fact" +
-              (f.edit || f.text || f.choose ? " k-editable" : "") +
-              (f.doubt ? " doubt" : "") +
-              drawnClass(f) +
-              (f.about && about === f.key ? " on" : "")
-            }
-            // a tap on a tile with a «cos'è»; a tile whose tap changes it says it in its row of
-            // choices (Q-506 (a), Q-507 (C)): no hold explains (R6)
-            {...(f.about && !f.choose && !f.edit && !f.text
-              ? { onClick: () => setAbout((k) => (k === f.key ? null : f.key)) }
-              : {})}
-          >
-            {f.drawn && (
-              <span className="k-factart" aria-hidden>
-                <Glyph of={f.drawn.glyph} size="l" />
-              </span>
-            )}
-            <span className="k-factlabel">{f.label}</span>
-            {f.choose ? (
-              <ChoiceHold
-                label={f.label}
-                shown={f.shown}
-                choose={f.choose}
-                tap
-                onHold={() => openChoices(f.key)}
-                {...(cycles(f.choose) && !f.choose.of
-                  ? {}
-                  : { onOpen: () => openChoices(f.key) })}
-              />
-            ) : f.edit ? (
-              <MeasureNumber
-                value={f.edit.value}
-                shown={<span className="k-factv">{f.shown}</span>}
-                label={f.label}
-                save={f.edit.save}
-                tap
-                {...(f.edit.open ? { open: true } : {})}
-                {...(f.edit.digits !== undefined ? { digits: f.edit.digits } : {})}
-              />
-            ) : f.text ? (
-              <TypedText label={f.label} shown={f.shown} text={f.text} />
-            ) : (
-              <span className="k-factv">{f.shown}</span>
-            )}
-            {f.note && <span className="k-factnote">{f.note}</span>}
-          </span>
-        ),
-      )}
-    </div>
-  );
   return (
     <>
-      {row}
-      {open && (
-        <AboutTile
-          of={open.of}
-          title={open.title}
-          shut={{ run: () => setAbout(null), keep: rowBefore() }}
-        />
-      )}
+      <div
+        className={"k-hrow k-kinrow k-facts" + (grown.key !== null ? " grown" : "")}
+        role="group"
+        aria-label={label}
+      >
+        {facts.map((f) =>
+          f.href ? (
+            <a key={f.key} data-f={f.key} className="k-fact k-plain" href={f.href}>
+              <span className="k-factlabel">{f.label}</span>
+              <span className="k-factv">{f.shown}</span>
+            </a>
+          ) : (
+            <FactTile key={f.key} f={f} grown={grown} refused={chosen.refused(f.key)} />
+          ),
+        )}
+      </div>
       {chosen.toast}
     </>
+  );
+}
+
+/** One tile, at rest and grown: the same element, its label and value its head. */
+function FactTile({
+  f,
+  grown,
+  refused,
+}: {
+  f: Fact;
+  grown: ReturnType<typeof useGrown>;
+  /** Its last pick, not saved: why. */
+  refused: string | undefined;
+}) {
+  const what = useAboutFamily(f.choose?.of);
+  const on = grown.key === f.key;
+  // only shown, with a «cos'è»: a tile he changes says it in its choices (Q-506 (a), Q-507 (C))
+  const says = f.about && !f.choose && !f.edit && !f.text ? f.about : undefined;
+  return (
+    <span
+      data-f={f.key}
+      className={
+        "k-fact" +
+        (f.edit || f.text || f.choose ? " k-editable" : "") +
+        (f.doubt ? " doubt" : "") +
+        drawnClass(f) +
+        (refused ? " refused" : "") +
+        (on ? " k-grown" : "")
+      }
+      {...(f.choose || says ? grown.tile(f.key) : {})}
+    >
+      {f.drawn && (
+        <span className="k-factart" aria-hidden>
+          <Glyph of={f.drawn.glyph} size="l" />
+        </span>
+      )}
+      <span className="k-factlabel">{f.label}</span>
+      {f.choose ? (
+        <ChoiceHold
+          label={f.label}
+          shown={f.shown}
+          choose={f.choose}
+          refused={refused}
+          grown={on}
+          onGrow={(from) => grown.toggle(f.key, from)}
+        />
+      ) : f.edit ? (
+        <MeasureNumber
+          value={f.edit.value}
+          shown={<span className="k-factv">{f.shown}</span>}
+          label={f.label}
+          save={f.edit.save}
+          tap
+          {...(f.edit.open ? { open: true } : {})}
+          {...(f.edit.digits !== undefined ? { digits: f.edit.digits } : {})}
+        />
+      ) : f.text ? (
+        <TypedText label={f.label} shown={f.shown} text={f.text} />
+      ) : says ? (
+        <button
+          type="button"
+          className="k-facthead"
+          aria-label={f.label + ": " + f.shown}
+          aria-expanded={on}
+          onClick={(e) => grown.toggle(f.key, e.currentTarget)}
+        >
+          <span className="k-factv">{f.shown}</span>
+        </button>
+      ) : (
+        <span className="k-factv">{f.shown}</span>
+      )}
+      {f.note && <span className="k-factnote">{f.note}</span>}
+      {on && f.choose && (
+        <ChoiceList
+          inside
+          label={f.label}
+          value={f.choose.value}
+          options={f.choose.options.map((o) => ({ ...o, what: what(o.value)?.what }))}
+          {...(f.choose.none !== undefined ? { none: f.choose.none } : {})}
+          save={f.choose.save}
+          onShut={grown.shut}
+        />
+      )}
+      {on && says && <AboutTile of={says.of} title={says.title} open />}
+    </span>
   );
 }
 
@@ -313,132 +284,51 @@ function drawnClass(f: Fact): string {
 }
 
 /**
- * A long choice's row of choices (R5): its own tile first, pinned, a tap on it shuts the row
- * unchanged; then every choice a tile, the one on marked; a tap saves and shuts, a refusal
- * stays on the pinned tile (its edge tomato, its words the title).
- */
-function Choices({ fact: f, onShut }: { fact: Fact; onShut: () => void }) {
-  const choose = f.choose!;
-  // each choice's «cos'è», read before it is picked (Q-507 (C))
-  const what = useAboutFamily(choose.of);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const pick = async (v: string) => {
-    if (busy) return;
-    if (v === choose.value) return onShut();
-    setBusy(true);
-    const refused = await choose.save(v);
-    setBusy(false);
-    setError(refused);
-    if (!refused) onShut();
-  };
-  return (
-    <>
-      <button
-        type="button"
-        className={"k-fact k-factopen" + drawnClass(f)}
-        aria-expanded
-        aria-label={f.label + ": " + f.shown}
-        aria-invalid={!!error}
-        {...(error ? { title: error } : {})}
-        onClick={onShut}
-      >
-        {f.drawn && (
-          <span className="k-factart" aria-hidden>
-            <Glyph of={f.drawn.glyph} size="l" />
-          </span>
-        )}
-        <span className="k-factlabel">{f.label}</span>
-        <span className="k-factv">{f.shown}</span>
-      </button>
-      {[
-        ...(choose.none !== undefined ? [{ value: "", label: choose.none }] : []),
-        ...choose.options,
-      ].map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          className={"k-fact k-choice" + (o.value === choose.value ? " on" : "")}
-          aria-pressed={o.value === choose.value}
-          disabled={busy}
-          onClick={() => void pick(o.value)}
-        >
-          <span className="k-factv">{o.label}</span>
-          {what(o.value) && <span className="k-choicewhat">{what(o.value)!.what}</span>}
-        </button>
-      ))}
-    </>
-  );
-}
-
-/**
- * A choice shown as words (Q-51 (a)). Up to four states (`cycles`, W-124): a tap saves the next
- * one, the hold is `onHold`'s. More: `onOpen` shows its choices where the caller puts them — a
- * fact's tile on its tap (`tap`, R6: its row of choices, R5), an ingredient's brand on its hold
- * (`face` its words' class; the list under its line, PAT-111).
+ * A choice's value, the head of its tile (Q-51 (a)). Up to four states with no words (`cycles`,
+ * W-124): a tap saves the next one, a hold grows the tile with them all (W-251). Else a tap, or a
+ * hold, grows it, and the same tap shuts it.
  */
 function ChoiceHold({
   label,
   shown,
   choose,
-  face = "k-factv",
-  tap: byTap = false,
-  onOpen,
-  onHold,
+  refused,
+  grown,
+  onGrow,
 }: {
+  /** Why the last pick was not saved: said on it, its tile's edge red. */
+  refused: string | undefined;
   label: string;
   shown: string;
   choose: NonNullable<Fact["choose"]>;
-  face?: string;
-  /** More than four states: the caller shows the choices (a row of tiles, the kit's list). */
-  onOpen?: () => void;
-  /** A tile that changes on its tap: what its hold does (its row of choices, W-251). */
-  onHold?: () => void;
-  /** A long choice opens on a tap, not a hold (a fact's tile, R6). */
-  tap?: boolean;
+  grown: boolean;
+  onGrow: (from: Element) => void;
 }) {
-  const tap = !onOpen && cycles(choose);
+  const key = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const flip = useHold(tap || byTap ? onHold : undefined);
-  const { holding, handlers } = useHold(byTap ? undefined : onOpen);
-  if (tap) {
-    const states = statesOf(choose);
-    const next = states[(states.indexOf(choose.value) + 1) % states.length]!;
-    return (
-      <button
-        type="button"
-        className={"k-misnum k-hold" + (flip.holding ? " holding" : "")}
-        aria-label={label + ": " + shown}
-        aria-busy={busy}
-        aria-invalid={!!error}
-        {...(error ? { title: error } : {})}
-        disabled={busy}
-        {...flip.handlers}
-        onClick={async () => {
-          setBusy(true);
-          setError(await choose.save(next));
-          setBusy(false);
-        }}
-      >
-        <span className={face}>{shown}</span>
-      </button>
-    );
-  }
+  const { holding, handlers } = useHold(() => key.current && onGrow(key.current));
+  const flips = cycles(choose) && !choose.of && !grown;
+  const states = statesOf(choose);
+  const next = states[(states.indexOf(choose.value) + 1) % states.length]!;
   return (
     <button
+      ref={key}
       type="button"
-      className={
-        byTap
-          ? "k-misnum k-tap" + (flip.holding ? " holding" : "")
-          : "k-misnum k-hold" + (holding ? " holding" : "")
-      }
+      className={"k-misnum " + (flips ? "k-hold" : "k-tap") + (holding ? " holding" : "")}
       aria-label={label + ": " + shown}
-      {...(byTap ? flip.handlers : handlers)}
-      // held: the keyboard's Enter is an edit too (detail 0), a finger's tap is not
-      onClick={(e) => (byTap || e.detail === 0) && onOpen?.()}
+      aria-invalid={!!refused}
+      title={refused}
+      {...(flips ? { "aria-busy": busy } : { "aria-expanded": grown })}
+      disabled={busy}
+      {...handlers}
+      onClick={async (e) => {
+        if (!flips) return onGrow(e.currentTarget);
+        setBusy(true);
+        await choose.save(next);
+        setBusy(false);
+      }}
     >
-      <span className={face}>{shown}</span>
+      <span className="k-factv">{shown}</span>
     </button>
   );
 }

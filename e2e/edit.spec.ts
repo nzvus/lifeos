@@ -20,8 +20,8 @@ test("an edit in a tile moves nothing and adds no word (PAT-13; W-134)", async (
   expect(editors, "editors found in the gallery").toBeGreaterThanOrEqual(10);
   // … and the values typed where they stand, each measured under a pixel (W-251)
   expect(fields, "values typed in place in the gallery").toBeGreaterThanOrEqual(10);
-  // … and a long choice with its words, whose row was 19 px higher than the values' (W-251)
-  expect(choices, "rows turned into their choices").toBeGreaterThanOrEqual(1);
+  // … and a long choice with its words: the same tile, grown (PAT-13)
+  expect(choices, "tiles grown to show their choices").toBeGreaterThanOrEqual(1);
   const key = info.project.name;
   if (process.env.EDIT_UPDATE) {
     // `seed` writes a width the file does not hold yet; else the baseline only loses cases

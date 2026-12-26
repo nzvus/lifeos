@@ -16,6 +16,7 @@ type Pick = { to: string; from: string; n: number };
 
 export function useChosen() {
   const [picks, setPicks] = useState<Readonly<Record<string, Pick>>>({});
+  const [no, setNo] = useState<Readonly<Record<string, string>>>({});
   const seq = useRef(0);
   const { say, toast } = useToast();
   const drop = (key: string, n: number) =>
@@ -35,14 +36,18 @@ export function useChosen() {
     save: (to: string) => Promise<string | null>,
   ) => {
     const n = ++seq.current;
+    setNo((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== key)));
     setPicks((all) => ({ ...all, [key]: { to, from: value, n } }));
     void save(to)
       .catch(() => WORDS.form.failed)
       .then((refused) => {
         if (!refused) return void setTimeout(() => drop(key, n), SETTLE_MS);
         drop(key, n);
+        setNo((all) => ({ ...all, [key]: refused }));
         say(refused);
       });
   };
-  return { now, pick, toast };
+  /** Why the last pick was refused, until the next: the tile carries it. */
+  const refused = (key: string): string | undefined => no[key];
+  return { now, pick, refused, toast };
 }

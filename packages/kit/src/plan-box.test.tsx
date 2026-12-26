@@ -420,8 +420,8 @@ describe("FactRow «da controllare» (FD-08, his §227 (2)): saved, outlined, ne
   });
 });
 
-describe("FactRow: a long choice tapped is its row of choices (PAT-13 R5; Q-393 (a), his W-128)", () => {
-  // more than four: the row of choices (W-124, R5)
+describe("FactRow: a long choice tapped is the same tile grown, its choices inside it (PAT-13; the user's 26 Dec, in place of R5)", () => {
+  // more than four: the tile grows (W-124)
   const groups = [
     { value: "veg", label: "Verdura" },
     { value: "nuts", label: "Frutta secca" },
@@ -443,27 +443,23 @@ describe("FactRow: a long choice tapped is its row of choices (PAT-13 R5; Q-393 
     expect(html).toContain("Verdura");
     expect(html).not.toContain("<select");
   });
-  it("open: the row is its own tile, pinned, then every choice a tile, his one on; no drop-down", () => {
+  it("grown: the same tile in its place, its choices in it, his one on; the others stay", () => {
     const html = renderToStaticMarkup(
       <FactRow
         label="Valori"
         facts={[{ key: "nova", label: "NOVA", shown: "1" }, fact(true)]}
       />,
     );
-    expect(html).toContain('class="k-hrow k-kinrow k-facts choosing"');
+    expect(html).toContain('class="k-hrow k-kinrow k-facts grown"');
     expect(html).not.toContain("<select");
-    // the row's other tiles give their place to the choices
-    expect(html).not.toContain("NOVA");
+    // the row's other tiles are still on the page, before it as they were
+    expect(html.indexOf("NOVA")).toBeLessThan(html.indexOf('data-f="group"'));
     expect(html).toMatch(
-      /<button type="button" class="k-fact k-factopen" aria-expanded="true" aria-label="Gruppo: Verdura"/,
+      /<span data-f="group" class="k-fact k-editable k-grown" data-grow="group"><span class="k-factlabel">Gruppo<\/span><button type="button" class="k-misnum k-tap" aria-label="Gruppo: Verdura"[^>]* aria-expanded="true"/,
     );
-    expect(html.match(/class="k-fact k-choice/g)).toHaveLength(groups.length);
-    expect(html).toMatch(
-      /class="k-fact k-choice on" aria-pressed="true"><span class="k-factv">Verdura</,
-    );
-    expect(html).toMatch(
-      /class="k-fact k-choice" aria-pressed="false"><span class="k-factv">Latticini</,
-    );
+    expect(html.match(/k-choiceopt/g)).toHaveLength(groups.length);
+    expect(html).toMatch(/k-choiceopt on" aria-pressed="true">Verdura</);
+    expect(html).toMatch(/k-choiceopt" aria-pressed="false">Latticini</);
   });
   it("a choice that may be not set starts with its word, on when unset (his §315)", () => {
     const unset = {
@@ -473,9 +469,28 @@ describe("FactRow: a long choice tapped is its row of choices (PAT-13 R5; Q-393 
     };
     const html = renderToStaticMarkup(<FactRow label="Valori" facts={[unset]} />);
     expect(html).toMatch(
-      /k-factopen[^>]*>.*?<\/button><button type="button" class="k-fact k-choice on" aria-pressed="true"><span class="k-factv">—</,
+      /role="listitem"><button[^>]*k-choiceopt on" aria-pressed="true">—</,
     );
-    expect(html.match(/class="k-fact k-choice/g)).toHaveLength(groups.length + 1);
+    expect(html.match(/k-choiceopt/g)).toHaveLength(groups.length + 1);
+  });
+  it("a long list shows ten, then «+n», and always the one on (PAT-40)", () => {
+    const many = Array.from({ length: 18 }, (_, i) => ({
+      value: "g" + i,
+      label: "G" + i,
+    }));
+    const at = (value: string) =>
+      renderToStaticMarkup(
+        <FactRow
+          label="Valori"
+          facts={[
+            { ...fact(true), choose: { ...fact(true).choose, value, options: many } },
+          ]}
+        />,
+      );
+    expect(at("g2").match(/k-choiceopt/g)).toHaveLength(10);
+    expect(at("g2")).toContain("+8");
+    expect(at("g13").match(/k-choiceopt/g)).toHaveLength(14);
+    expect(at("g13")).toMatch(/k-choiceopt on" aria-pressed="true">G13</);
   });
 });
 
@@ -484,7 +499,7 @@ describe("FactRow: up to four states, a tap goes to the next (his W-124)", () =>
     { value: "true", label: "sì" },
     { value: "false", label: "no" },
   ];
-  it("a yes/no, and up to four with «—», change on a tap; five are a row of choices", () => {
+  it("a yes/no, and up to four with «—», change on a tap; five grow the tile", () => {
     const opt = (n: number) =>
       Array.from({ length: n }, (_, i) => ({ value: "v" + i, label: "v" + i }));
     expect(cycles({ value: "true", options: yesNo, save: async () => null })).toBe(true);
@@ -496,7 +511,7 @@ describe("FactRow: up to four states, a tap goes to the next (his W-124)", () =>
     ).toBe(false);
     expect(cycles({ value: "v0", options: opt(5), save: async () => null })).toBe(false);
   });
-  it("never a row of choices, even drawn open: its word in a tile", () => {
+  it("never grown, even drawn open: its word in a tile", () => {
     const html = renderToStaticMarkup(
       <FactRow
         label="Valori"
@@ -511,7 +526,7 @@ describe("FactRow: up to four states, a tap goes to the next (his W-124)", () =>
       />,
     );
     expect(html).toContain("k-misnum k-hold");
-    expect(html).not.toContain("choosing");
+    expect(html).not.toContain("k-grown");
   });
 });
 

@@ -88,6 +88,13 @@
     the schede's «+» (W-42): the name, then the first esercizio in the window, as a pasto; the box has «Esercizi», each line with its place
     in the order, held to change it.
 
+39. (S6, the user's 26 Dec on the pictures: «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco… ci devono essere
+    pochi tipi di tile»; «metti in grassetto all'inizio senza andare a capo») Every information tile has one shape: its name in bold, a
+    colon, its text on the same line (PAT-51). Counted: 33 of 33 places. Undo: revert its commit.
+40. (S6) A tile with choices or words grows itself, in its place (PAT-13), over Q-393 (a) and Q-653 (a). One piece, `useGrown`, in every
+    `FactRow`: food, esercizio, giro, gym. A yes/no or a choice of up to four with no words still turns at a tap (W-124).
+41. (S6) «Origine» as point 38 says it, but opened by a tap, as «Gruppo» is. Nothing else reads it: no voto and no number moves.
+
 **S6 counted, 25 Dec, on the export of 20 Dec in a local copy, before it ran on production (26 Dec, 00:16):** one statement, `ADD COLUMN "source" text`. 28 tables,
 49,532 rows: 0 moved, 0 bytes more on disk, 13 ms. 30,167 numbers, all empty after. An export's text grows by 422 KB (4 %).
 Left: the drawing, with the tap that says «label» or «table». Undo: `DROP COLUMN "source"`, after point 37 is reverted.

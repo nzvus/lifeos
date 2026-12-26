@@ -5715,69 +5715,81 @@ html {
 :is(.k-msky-bars, .k-voto-shut, .k-livekeys3 > button, .k-chead-line, .k-opens) {
   position: relative;
 }
-/* A choice of more than four (PAT-13 R5; Q-393 (a), his «yc» 5 Dec; his W-128: «le tendine…
-   rompono molto vari design»): tapped, its row is the choices as tiles — its own tile pinned at
-   the row's left on the box's ground (the choices slide under it), the one on with the changing
-   edge. The row keeps its height (`--rh`), nothing above or below moves (R1). */
-.k-box.bands .k-kinrow.k-facts.choosing {
-  align-items: stretch;
-  min-height: var(--rh, 0);
+/* One tile, one move (PAT-13; his 26 Dec «tocchi, la stessa si estende»): the tile grown in its
+   place (`useGrown`) — the whole width, its head as high as it was, what it holds under it, its
+   own edge 2 px inside in its colour. In a sideways row the others stay at its two sides, at
+   their height. `scroll-margin`: its end comes in sight above the dock, not under it. */
+.k-facts.grown {
+  align-items: flex-start;
+  overflow-x: hidden;
   scroll-snap-type: none;
   animation: none;
   -webkit-mask-image: none;
   mask-image: none;
 }
-.k-box.bands .k-kinrow.k-facts.choosing > .k-fact {
-  flex: 0 0 auto;
+.k-grown {
+  scroll-margin-block: 60px calc(var(--nav-h, 65px) + 96px);
+  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
+}
+.k-facts > .k-fact.k-grown,
+.k-box.bands .k-kinrow.k-facts > .k-fact.k-grown {
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  justify-content: flex-start;
+  padding: 6px;
+}
+/* its head is the tap that shuts it, not what is under it */
+.k-grown > :is(.k-misnum, .k-facthead)::after {
+  inset: 0 0 auto;
+  height: var(--cell-h, 36px);
+}
+.k-grown > :is(.k-choicelist, .k-infotile) {
+  align-self: stretch;
+  margin-top: 4px;
+}
+.k-fact.refused {
+  box-shadow: inset 0 0 0 2px var(--tomato);
+}
+/* the tap on a tile that only says what it is: its value, over the whole of it */
+.k-fact:has(> .k-facthead) {
+  position: relative;
+}
+.k-facthead {
+  padding: 0;
+  border: 0;
+  background: none;
   color: inherit;
+  font: inherit;
   cursor: pointer;
 }
-.k-box.bands .k-kinrow.k-facts.choosing > .k-factopen {
-  --eb: var(--vtile);
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  background: linear-gradient(var(--eb), var(--eb)), var(--sheet);
-  box-shadow:
-    inset 0 0 0 2px var(--fam, var(--ink)),
-    0 0 0 4px var(--sheet);
+.k-facthead::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
 }
-.k-box.bands .k-kinrow.k-facts.choosing > .k-factopen.drawn {
-  --eb: color-mix(in srgb, var(--fam) 22%, var(--vtile));
+/* a choice inside it: a tile of the tile, the one on with the changing edge; its words after its
+   name on the same line, all of them (Q-507 (C)) */
+.k-grown .k-chip.k-choiceopt {
+  min-height: var(--cell-h, 36px);
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+  white-space: normal;
 }
-.k-box.bands .k-kinrow.k-facts.choosing > .k-factopen[aria-invalid="true"] {
-  box-shadow:
-    inset 0 0 0 2px var(--tomato),
-    0 0 0 4px var(--sheet);
-}
-/* a row of choices with words (Q-507 (C)): each choice its name and its «cos'è» under it, read
-   before it is picked; 170 px, so the next one shows beside it. One line, so the row keeps the
-   height it had (R1, W-251: two lines were 19 px more); what does not fit rolls (VIS-10) */
-.k-box.bands .k-kinrow.k-facts.choosing.worded > .k-choice {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 0;
-  width: 170px;
-  text-align: left;
-}
-.k-box.bands .k-kinrow.k-facts.choosing.worded > .k-choice > .k-factv {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.k-choicewhat {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--muted);
-  font-size: var(--fs-b2);
-  line-height: 1.3;
+/* read, not shouted: only its name is bold (PAT-51) */
+.k-grown .k-choiceopt > .ln {
   font-weight: 400;
 }
-.k-box.bands .k-kinrow.k-facts.choosing > .k-choice.on {
+.k-grown .k-chip.k-choiceopt.on {
   box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
+}
+/* its text inside the tile's own frame: no second tile drawn round it */
+.k-grown > .k-infotile.explain {
+  padding: 0 6px;
+  background: none;
+  box-shadow: none;
 }
 /* Every informational line is a tile (his §236): a hint, a refusal, what a search found — never
    bare text between tiles. The neutral ground of a tile, 8 px radius, a cell high. */
@@ -5798,11 +5810,12 @@ html {
 }
 /* the one shape (`InfoTile`'s `Run`, PAT-51): the name first in bold, its note quieter, then the
    text on the same line; nothing of it is a line of its own */
-.k-infotile .ln {
+:is(.k-infotile, .k-choiceopt) .ln {
   min-width: 0;
   line-height: 16px;
+  font-size: var(--fs-b3);
 }
-.k-infotile .nm {
+:is(.k-infotile, .k-choiceopt) .nm {
   font-weight: 600;
   color: var(--ink);
 }
@@ -11124,7 +11137,6 @@ body > .k-page {
   -webkit-tap-highlight-color: transparent;
 }
 .k-infotile.explain .ln {
-  font-size: 12px;
   color: color-mix(in srgb, var(--ink) 85%, transparent);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -13013,8 +13025,7 @@ button.k-ring-sq > .k-num {
 }
 /* the micro whose «cos'è» is open under the label (Q-304 (a)) */
 .k-msky-row.on,
-.k-kcell.on,
-.k-fact.on {
+.k-kcell.on {
   box-shadow: inset 0 0 0 1px var(--ink);
 }
 .k-msky-row > .k-num {

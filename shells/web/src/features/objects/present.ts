@@ -16,11 +16,13 @@ import {
   SIDES_WORDS,
 } from "@/i18n/training";
 import { MODE_WORDS } from "../movement-words";
+import { food as foodWords } from "@/i18n/food";
 import { ISO_DAY } from "@lifeos/core/shapes";
 
 /** The words of a `choice` field's values, per type and field. */
 const CHOICE_WORDS: Record<string, Record<string, Record<string, string>>> = {
   route: { mode: MODE_WORDS },
+  food: { origin: foodWords.brands.facts.origins },
   exercise: { pattern: PATTERN_WORDS, equipment: EQUIPMENT_WORDS, sides: SIDES_WORDS },
   cycle: { advance: plan.cycle.advance, onSkip: plan.cycle.onSkip },
   block: { when: plan.block.when },

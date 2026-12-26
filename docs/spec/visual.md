@@ -267,8 +267,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 - **VIS-85** Primary filled herb (one per screen, PRD-14; ⊕ counts) · secondary ink outline · link herb
   «›» in a section title, 44 px · act round 36 in a row · icon 44 with aria label; pressed 1 px down +
   10 % ink, focus ring, disabled 40 %, busy spinner. Segmented ≤ 4 short options; a
-  choice of more turns its own row into the choices as tiles, its tile pinned at the left, no size moved (Q-393 (a),
-  PAT-13), or opens as the kit's list (PAT-111), never the system's `<select>`; chips ink when on; tabs text with a 2 px tick; ⊕ the only filled circle. [UI-21, UI-22, UI-33, UI-89, UI-90,
+  choice of more, on a tile, grows that same tile, the choices inside it (the user's 26 Dec, PAT-13), or opens as the kit's list (PAT-111), never the system's `<select>`; chips ink when on; tabs text with a 2 px tick; ⊕ the only filled circle. [UI-21, UI-22, UI-33, UI-89, UI-90,
   S8] — Today: built as classes (no `Button`).
 - **VIS-86** Fields: label 4 above, help 4 below; 44 high; error turns frame and help tomato; edited by
   him = herb dot + base value with «↺». [UI-24] — Today: built (`Field`).

@@ -44,8 +44,8 @@ describe("About — a thing's «cos'è» in place, from the app's words (PAT-51,
     expect(html).toBe("");
   });
 
-  it("a fact row stays one row until a tile with a «cos'è» is tapped", () => {
-    const html = renderToStaticMarkup(
+  const legumes = (open: boolean) =>
+    renderToStaticMarkup(
       <AboutWords words={words}>
         <FactRow
           label="Altri valori"
@@ -54,13 +54,20 @@ describe("About — a thing's «cos'è» in place, from the app's words (PAT-51,
               key: "group",
               label: "Gruppo",
               shown: "Legumi",
-              about: { of: "group:legumes", title: "Legumi" },
+              about: { of: "group:legumes", title: "Legumi", open },
             },
           ]}
         />
       </AboutWords>,
     );
-    expect(html).toContain("k-facts");
-    expect(html).not.toContain("k-infotile");
+  it("a fact's «cos'è» is the same tile grown, its text whole inside it (PAT-13; the user's 26 Dec)", () => {
+    expect(legumes(false)).toMatch(/class="k-facthead"[^>]*aria-expanded="false"/);
+    expect(legumes(false)).not.toContain("k-infotile");
+    const html = legumes(true);
+    expect(html).toMatch(/class="k-facthead"[^>]*aria-expanded="true"/);
+    // inside the tile, not under the row, and with no second tap: its source is there
+    expect(html).toMatch(
+      /data-f="group".*k-infotile explain whole.*EFSA FoodEx2.*<\/span><\/div>$/,
+    );
   });
 });

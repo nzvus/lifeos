@@ -10,7 +10,6 @@ import { doubtWords } from "@/features/food/doubt-words";
 import { packOwnValue } from "@lifeos/core/food/pack-label";
 import {
   F,
-  ICONS,
   IngredientTable,
   InfoTile,
   KCAL,
@@ -38,6 +37,7 @@ import { estimateField, FIELD } from "@/features/box/typed-field";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import { useCodePreview } from "./code-preview";
 import { doseFacts, usualFacts } from "./dose-facts";
+import { natureFacts, type NatureField } from "./nature-facts";
 import { useFoodPreps } from "./food-preps";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
@@ -57,7 +57,7 @@ const W = foodWords.brands;
 
 /**
  * Its other values as tiles (his §217–§218: all shown, each label value edited in place): the
- * limits, NOVA, its price, its packs, its group.
+ * limits, NOVA, its price, its packs, what it is.
  */
 type Packs = NonNullable<Product["packs"]>;
 /** A brand's packs changed in place (his §221): one added, or one's size. */
@@ -72,7 +72,8 @@ function facts(
   perKg: number | null,
   save: Save | undefined,
   packs?: Packs,
-  group?: Group,
+  /** What it is, after its numbers (`natureFacts`). */
+  nature: readonly Fact[] = [],
   pack?: PackSave,
 ): Fact[] {
   const label = (k: string, name: string, unit: string): Fact => ({
@@ -151,45 +152,9 @@ function facts(
             },
           ]
         : []),
-    // held, the group is the drop-down of the icons' groups (Q-51 (a), his §311)
-    ...(group
-      ? [
-          {
-            key: "group",
-            label: W.facts.group,
-            shown: group.word,
-            // a tap says what the group is and what it changes (Q-304 (a))
-            ...(group.key
-              ? { about: { of: "group:" + group.key, title: group.word } }
-              : {}),
-            ...(group.save
-              ? {
-                  choose: {
-                    value: group.key,
-                    options: GROUPS,
-                    // each group's «cos'è» in the row (Q-507 (C))
-                    of: "group",
-                    save: group.save,
-                  },
-                }
-              : {}),
-          },
-        ]
-      : []),
+    ...nature,
   ];
 }
-
-/** A food's group: its key, its word, its save (Q-51 (a)). */
-type Group = {
-  key: string;
-  word: string;
-  save?: (key: string) => Promise<string | null>;
-};
-/** The groups he picks from: the icons' list, in its order (VIS-30). */
-const GROUPS = Object.entries(ICONS.foodGroups).map(([value, [label]]) => ({
-  value,
-  label,
-}));
 
 /** «Nutrienti» (the measure picked, in depth) | «Usato in» (the meals with it), his §217. */
 function halves(
@@ -320,7 +285,7 @@ export function FoodPlanBox({
   onRename,
   onRenameBrand,
   onBin,
-  onGroup,
+  onNature,
   onStart,
   onDoseName,
   onTurn,
@@ -334,8 +299,12 @@ export function FoodPlanBox({
   onOpen?: () => Promise<FoodView | null>;
   /** The page's render: a save refreshes the page, and an open box reads itself again. */
   stamp?: string;
-  /** Its group picked in place (Q-51 (a)): by the food's id; a refusal, or null. */
-  onGroup?: (foodId: string, group: string) => Promise<string | null>;
+  /** Its group or its origin picked in place (Q-51 (a), FD-94): a refusal, or null. */
+  onNature?: (
+    foodId: string,
+    field: NatureField,
+    value: string,
+  ) => Promise<string | null>;
   /** A long press on the title renames it (his §241 (e)): a refusal, or null. */
   onRename?: (name: string) => Promise<string | null>;
   /** A long press on a brand's tile renames it (his §311): by its id; a refusal, or null. */
@@ -455,17 +424,11 @@ export function FoodPlanBox({
         : {}),
     },
   );
-  const group = r.of?.["group"];
-  const groupWord = group ? ICONS.foodGroups[group]?.[0] : undefined;
   const cents = r.values["cents"];
-  const groupFact: Group | undefined =
-    groupWord !== undefined || (onGroup && r.foodId)
-      ? {
-          key: group ?? "",
-          word: groupWord ?? "—",
-          ...(onGroup && r.foodId ? { save: (g: string) => onGroup(r.foodId!, g) } : {}),
-        }
-      : undefined;
+  const nature = natureFacts(
+    r.of,
+    onNature && r.foodId ? (f, v) => onNature(r.foodId!, f, v) : undefined,
+  );
   // each brand keeps its colour while a preview adds one: the new one's last (Q-464)
   const order = [
     ...(r.products ?? []).map((p) => p.key).sort(),
@@ -518,7 +481,7 @@ export function FoodPlanBox({
           ...usualFacts(p.usual, unit, saver("food", r.foodId)),
           ...marked(
             // the packs and the price are the row under the brand now (W-40 zone 1)
-            facts(p.values, null, saver("product", pid), undefined, groupFact).filter(
+            facts(p.values, null, saver("product", pid), undefined, nature).filter(
               (f) => f.key !== "price",
             ),
             own?.doubts,
@@ -713,7 +676,7 @@ export function FoodPlanBox({
                 cents !== undefined ? cents / 10 : null,
                 ownSaver(),
                 ps.flatMap((p) => p.packs ?? []),
-                groupFact,
+                nature,
               ),
               own?.doubts,
             ),

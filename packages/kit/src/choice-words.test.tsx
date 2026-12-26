@@ -1,4 +1,4 @@
-// Q-506 (a), Q-507 (C): a choice he changes says each option's «cos'è» in its row of choices; no hold explains (R6).
+// Q-506 (a), Q-507 (C), PAT-13: a choice he changes says each option's «cos'è» inside its grown tile; no hold explains (R6).
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AboutWords } from "./About";
@@ -35,19 +35,21 @@ const sides = (open: boolean, of?: string) => (
 );
 
 describe("Q-507 (C) every choice with its words, read before it is picked", () => {
-  it("a worded choice, even of two, opens as its row, each choice its words", () => {
+  it("a worded choice, even of two, grows its tile, each choice its name in bold and its words on the line", () => {
     const html = renderToStaticMarkup(sides(true, "sides"));
-    expect(html).toContain("k-facts choosing worded");
-    expect(html).toContain('<span class="k-choicewhat">Le due braccia insieme.</span>');
-    expect(html).toContain('<span class="k-choicewhat">Un lato alla volta.</span>');
+    expect(html).toContain("k-grown");
+    const run = (name: string, text: string) =>
+      `<span class="ln"><b class="nm">${name}</b>: ${text}</span>`;
+    expect(html).toContain(run("Insieme", "Le due braccia insieme."));
+    expect(html).toContain(run("Un lato", "Un lato alla volta."));
   });
   it("shut, its tile has no hold (R6: a hold never explains)", () => {
     const html = renderToStaticMarkup(sides(false, "sides"));
     expect(html).not.toContain("k-hold");
-    expect(html).not.toContain("k-choicewhat");
+    expect(html).not.toContain("k-choiceopt");
   });
   it("a choice of two with no words still goes to the next on a tap (W-124)", () => {
     const html = renderToStaticMarkup(sides(true));
-    expect(html).not.toContain("choosing");
+    expect(html).not.toContain("k-grown");
   });
 });

@@ -13,6 +13,7 @@ import { EQUIPMENT, GUIDES, MUSCLES, SIDES } from "@lifeos/core/engines/training
 import { ICONS, MACRO_KINDS } from "@lifeos/kit";
 import { ABOUT, ABOUT_FOR_KIT } from "./about";
 import { MODEL_WORDS } from "./judgements";
+import { food as foodWords } from "./food";
 import { plan } from "./plan";
 import { EQUIPMENT_WORDS, PATTERN_WORDS, SIDES_WORDS } from "./training";
 import { MUSCLE_WORDS } from "@/features/training/present";
@@ -49,6 +50,10 @@ function declared(): string[] {
     kinds.map((k) => k.key),
   );
   add("group", Object.keys(ICONS.foodGroups));
+  const origin = CATALOG_TYPES.find((t) => t.key === "food")!.fields.find(
+    (f) => f.key === "origin",
+  )!;
+  add("origin", origin.choices!);
   add("nutrient", [
     ...BASE,
     ...Object.entries(KINDS).flatMap(([m, ks]) => ks.map((k) => m + "_" + k)),
@@ -132,6 +137,7 @@ describe("the «cos'è» texts (Q-304 (a), PAT-112)", () => {
       pattern: PATTERN_WORDS,
       equipment: EQUIPMENT_WORDS,
       sides: SIDES_WORDS,
+      origin: foodWords.brands.facts.origins,
       muscle: MUSCLE_WORDS,
     }).flatMap(([f, w]) => Object.entries(w).map(([k, l]) => [f + ":" + k, l]));
     const named = Object.entries(ABOUT).flatMap(([k, a]) =>
@@ -165,7 +171,12 @@ describe("the «cos'è» texts (Q-304 (a), PAT-112)", () => {
 
   it("W-116: every text has its «?», to a criterion «Come valutiamo» shows; none where none reads it", () => {
     const unread = Object.keys(ABOUT).filter((k) => ABOUT[k]!.judged === null);
-    expect(unread).toEqual(["kind:vitals"]);
+    expect(unread.sort()).toEqual([
+      "kind:vitals",
+      "origin:animal",
+      "origin:mixed",
+      "origin:plant",
+    ]);
     for (const [k, a] of Object.entries(ABOUT_FOR_KIT)) {
       if (unread.includes(k)) {
         expect(a.how, k).toBeUndefined();

@@ -11,8 +11,10 @@
  * - page: the page scrolls by itself (R1);
  * - word: a word that was not there appears in the row (R2: no word appears);
  * - moves: a value typed where it stands (`k-misin`, W-251) moves any piece of its box by more
- *   than 0,75 px: once open, with a far longer text typed, and after Esc. No baseline. The same
- *   for what stands round a row turned into its choices (R5);
+ *   than 0,75 px: once open, with a far longer text typed, and after Esc. No baseline;
+ * - a tile that grows (PAT-13, the user's 26 Dec) moves what is under it, on purpose: its own top
+ *   edge and what stands above it do not move, its choices stay inside it, and after Esc every
+ *   piece is where it was;
  * - leaves, covers: the field passes the edge of the painted tile its text stands in, or lies over
  *   another text that is seen (the user's 23 Dec: a long name over the next tile's number).
  */
@@ -33,13 +35,13 @@ export async function measureEdits() {
   };
   const all = () => [...document.querySelectorAll(HOLD + ", " + TAP)].filter(shown);
   // the words a hand reads, text node by text node: a native drop-down's options are not on the
-  // page, and a row's choices (`.k-choice`, R5) are the values he picks from, not a word added
+  // page, and a tile's choices (`.k-choiceopt`) are the values he picks from, not a word added
   const words = (e: Element) => {
     const out = new Set<string>();
     const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
     for (let t = walk.nextNode(); t; t = walk.nextNode()) {
       const el = t.parentElement;
-      if (!el || el.closest("select, option, .k-choice") || !shown(el)) continue;
+      if (!el || el.closest("select, option, .k-choiceopt") || !shown(el)) continue;
       for (const w of (t.textContent ?? "").split(/[^\p{L}]+/u))
         if (w.length > 2) out.add(w);
     }
@@ -177,7 +179,8 @@ export async function measureEdits() {
     else (e as HTMLElement).click();
     await wait(250);
     const d = (a: number, b: number) => Math.round(b - a);
-    const free = e.matches(UNDER) ? ROW : 1;
+    const grew = tile.isConnected && tile.matches(".k-grown");
+    const free = grew ? Infinity : e.matches(UNDER) ? ROW : 1;
     const said: string[] = [];
     if (
       box.isConnected &&
@@ -185,34 +188,46 @@ export async function measureEdits() {
     )
       said.push(`grows ${d(before.box, box.getBoundingClientRect().height)} px`);
     if (
+      !grew &&
       row.isConnected &&
       Math.abs(d(before.row, row.getBoundingClientRect().height)) > 1
     )
       said.push(`row ${d(before.row, row.getBoundingClientRect().height)} px`);
-    // a row turned into its choices (R5) shows the one on: its place is its own, not a scroll
-    if (
-      row.isConnected &&
-      !row.matches(".choosing") &&
-      Math.abs(row.scrollLeft - before.left) > 1
-    )
+    // a grown tile stands at its row's left edge: its place is its own, not a scroll
+    if (row.isConnected && !grew && Math.abs(row.scrollLeft - before.left) > 1)
       said.push("row scrolls");
     const at = spot.getBoundingClientRect().top;
-    if (Math.abs(scrollY - before.y) > 1 && Math.abs(at - before.at) > 1)
+    // a grown one's end is brought in sight above the dock, by the least
+    if (!grew && Math.abs(scrollY - before.y) > 1 && Math.abs(at - before.at) > 1)
       said.push(`page ${d(before.y, scrollY)} px`);
     if (row.isConnected) {
       const added = [...words(row)].filter((w) => !before.words.has(w)).slice(0, 3);
       if (added.length) said.push("word «" + added.join(" ") + "»");
     }
-    // a row turned into its choices (R5): nothing round it moves, by the measure of a typed value
-    if (row.isConnected && row.matches(".choosing")) {
+    if (grew) {
       choices++;
-      const m = apart(rest, places(box), still)
-        .filter(([x]) => !own.has(x))
-        .sort((a, b) => b[1] - a[1])[0];
-      if (m)
-        said.push(
-          `its choices move ${m[1] === Infinity ? "a piece drawn anew" : Math.round(m[1] * 10) / 10 + " px"} (${m[0].className})`,
-        );
+      await settled(box);
+      const t = tile.getBoundingClientRect();
+      const top = rest.get(tile)![1];
+      const now = places(box);
+      const m = apart(rest, now, still).filter(([x]) => {
+        const was = rest.get(x)!;
+        // above it, wholly: not a piece it is in, nor one beside or under it
+        return !own.has(x) && was[1] + was[3] <= top + 0.75;
+      })[0];
+      if (m) said.push(`it moves what is above it (${m[0].className})`);
+      if (Math.abs(now.get(tile)![1] - top) > 0.75) said.push("its top edge moves");
+      for (const c of tile.querySelectorAll(".k-choiceopt, .k-infotile")) {
+        const q = c.getBoundingClientRect();
+        if (q.left < t.left || q.right > t.right || q.bottom > t.bottom)
+          said.push(`«${text(c)}» leaves its tile`);
+      }
+      e.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await wait(300);
+      await settled(box);
+      if (tile.matches(".k-grown")) said.push("stays grown after Esc");
+      const back = apart(rest, places(box), still)[0];
+      if (back) said.push(`shut, a piece is not where it was (${back[0].className})`);
     }
     const f = field(box);
     if (f) {

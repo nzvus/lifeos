@@ -1,8 +1,8 @@
 "use client";
 /**
- * Q-51 (a): a choice tile, shut and open (PAT-13 R5: its row turned into the choices); Q-319 (a): its
- * «cos'è» under the row (the app's words, `AboutWords` in the layout). PAT-13 R4, R6: a tile he
- * can change has the corner and changes on a tap («Gruppo», «Peso»).
+ * Q-51 (a): a choice tile, shut and grown (PAT-13: the same tile, its choices inside it); a tile
+ * only shown, grown with its «cos'è» (the app's words, `AboutWords` in the layout). PAT-13 R4, R6:
+ * a tile he can change has the corner and changes on a tap («Gruppo», «Peso»).
  */
 import { AboutTile, FactRow } from "@lifeos/kit";
 
@@ -10,7 +10,7 @@ const groups = [
   { value: "veg", label: "Verdura" },
   { value: "fruit", label: "Frutta" },
   { value: "nuts", label: "Frutta secca e semi" },
-  // more than four, so its tap is the row of choices (W-124: four or fewer go to the next on a tap)
+  // more than four, so its tap grows it (W-124: four or fewer go to the next on a tap)
   { value: "grain", label: "Cereali" },
   { value: "dairy", label: "Latticini" },
 ];
@@ -38,7 +38,7 @@ export function ChoiceSample() {
                   value: "veg",
                   options: groups,
                   save,
-                  // shut, its row of choices says each one's words (Q-507 (C)): `edit.spec.ts` opens it
+                  // shut, its choices say each one's words (Q-507 (C)): `edit.spec.ts` grows it
                   ...(open ? { open } : { of: "group" }),
                 },
               },
@@ -47,6 +47,18 @@ export function ChoiceSample() {
           />
         ))}
         <AboutTile of="group:veg" title="Verdura" />
+        <FactRow
+          label="Muscoli"
+          facts={[
+            { key: "a", label: "Muscolo", shown: "petto" },
+            {
+              key: "b",
+              label: "Anche",
+              shown: "tricipiti",
+              about: { of: "muscle:triceps", title: "Tricipiti", open: true },
+            },
+          ]}
+        />
         {/* W-125 A: a field's drawing behind its tile, its family's colour; «—» and «no» fainter;
             a yes/no changes on its tap (W-124) */}
         <FactRow

@@ -35,6 +35,8 @@ describe("planBox: the doors (PAT-30, VIS-102)", () => {
     expect(planBox("food", {}).slots).toEqual([]);
     // the food's level 1 since ORCA's Define (§356): uses, usual, price and doubts too
     expect(missingSlots("food", { nutrients: { nutrients } })).toEqual([
+      // FD-94: where it comes from
+      "origin",
       "nova",
       "uses",
       "usual",

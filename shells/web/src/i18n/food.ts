@@ -106,6 +106,9 @@ export const food = {
       packSize: "Grammi della confezione",
       packNeedsSize: "Scrivi i grammi, per esempio 500.",
       group: "Gruppo",
+      /** Where the food comes from (FD-94), after its group. */
+      origin: "Origine",
+      origins: { plant: "vegetale", animal: "animale", mixed: "misto" },
       /** A typed pasto or an ingrediente (W-56): its tile, and why it cannot change. */
       turn: "Tipo",
       turns: { recipe: "Pasto", food: "Ingrediente" },

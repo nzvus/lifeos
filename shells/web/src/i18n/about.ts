@@ -600,6 +600,18 @@ const CHART: Record<string, About> = {
   },
 };
 
+/** Where a food comes from (FD-94): shown and picked on its tile, read by nothing else. */
+const origin = (what: string): About => ({
+  what,
+  touches: "niente: si vede sulla sua tile, fuori dal voto.",
+  judged: null,
+});
+const ORIGINS: Record<string, About> = {
+  plant: origin("Da una pianta: cereali, legumi, frutta, oli."),
+  animal: origin("Carne, pesce, uova, latte."),
+  mixed: origin("L’una e l’altra insieme."),
+};
+
 const TYPES: Record<string, About> = {
   recipe_way: {
     judged: "food.density",
@@ -625,6 +637,7 @@ const keyed = (family: string, texts: Record<string, About>) =>
 /** Every text, by `<family>:<key>`. */
 export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
   ...keyed("group", GROUPS),
+  ...keyed("origin", ORIGINS),
   ...keyed("nutrient", { ...BASE, ...KINDS, ...MICROS, ...COMPOUNDS }),
   ...keyed("serie", SET),
   ...keyed("pattern", PATTERNS),

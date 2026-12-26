@@ -57,8 +57,9 @@ export function InfoTile(d: InfoTileData) {
   return d.explain ? <Explained {...d} explain={d.explain} /> : <Plain {...d} />;
 }
 
-/** The one shape: «**name** · note: text», one run of words that breaks only where a line ends. */
-function Run({ title, note, text, terms }: Said & { terms?: PageWords["terms"] }) {
+/** The one shape: «**name** · note: text», one run of words that breaks only where a line ends;
+ * a choice with its words is one too (`ChoiceList`). */
+export function Run({ title, note, text, terms }: Said & { terms?: PageWords["terms"] }) {
   return (
     <span className="ln">
       {title && <b className="nm">{title}</b>}

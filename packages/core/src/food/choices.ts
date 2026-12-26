@@ -130,8 +130,9 @@ export const newLineQty = (choices: FoodChoice[], key: string): number => {
 };
 
 /** The catalog fields Glyph reads to draw a food (icons.md §2). */
-// … and how it is bought, his own (`START_FIELD`, W-141 M2): read with them, no drawing of its own
-export const FOOD_DRAWING_FIELDS = ["group", "dish", "fine", "start"] as const;
+// … and how it is bought, his own (`START_FIELD`, W-141 M2), and where it comes from (FD-94): read
+// with them, no drawing of their own
+export const FOOD_DRAWING_FIELDS = ["group", "dish", "fine", "start", "origin"] as const;
 const DRAWING = new Set<string>(FOOD_DRAWING_FIELDS);
 
 export type ItemRow = {

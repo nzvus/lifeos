@@ -65,6 +65,13 @@ const DOSE = { key: "dose", type: "number", min: 0, max: 5000 } as const;
 const DOSE_NAME = { key: "doseName", type: "text", internal: true } as const;
 /** Its food group («veg», «nuts»; the icons' list), held to change in its tile (Q-51 (a)). */
 const GROUP = { key: "group", type: "text", internal: true } as const;
+/** Where the food comes from (FD-94), picked in its tile; nothing else reads it. */
+const ORIGIN = {
+  key: "origin",
+  type: "choice" as const,
+  choices: ["plant", "animal", "mixed"],
+  internal: true,
+};
 /** How it is bought (raw · dry · frozen · giàCotto), his own over its name's (W-141 M2). */
 const START = { key: "start", type: "text", internal: true } as const;
 
@@ -103,7 +110,7 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     storage: { table: "catalog_items", catalog: "food" },
     family: { rule: "levels", parent: null },
     // DOSE: his own quantity, over the learnt one in every meal (MOD-51, Q-50 (a), PAT-107)
-    fields: [...LABEL_FIELDS, PRICE, EDIBLE, DOSE, DOSE_NAME, GROUP, START],
+    fields: [...LABEL_FIELDS, PRICE, EDIBLE, DOSE, DOSE_NAME, GROUP, ORIGIN, START],
     capture: "form",
     // «Parti da» is absorbed by «+» on its brands (his §217): a new brand from the most used
     verbs: ALL.filter((v) => v !== "startFrom"),

@@ -551,8 +551,8 @@ function List({
           : {})}
         {...(verbs.editValue
           ? {
-              onGroup: (id: string, g: string) =>
-                verbs.editValue!("food", id, "group", g),
+              onNature: (id: string, field: string, v: string) =>
+                verbs.editValue!("food", id, field, v),
               onStart: (id: string, s: string) =>
                 verbs.editValue!("food", id, "start", s),
             }
