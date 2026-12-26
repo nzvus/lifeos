@@ -39,7 +39,7 @@ One purpose, one touch, in every kind. A dash: the kind has no such touch, and n
 8. **Two cases of PAT-103:** a row of small Things keeps its height, and the one tapped grows in width (kept); a pasto held as a line grows where it stands and no longer
    sends the list to that pasto (changed: its name, tapped once grown, goes there).
 9. **How a small tile grows** (drawn 26 Dec): it stays where it is and its own ground runs down into a part as wide as the row, as a folder's tab does. Its
-   neighbours do not move sideways. A ring, a micro, «Origine»: the same.
+   neighbours do not move sideways. A ring, a micro, «Origine»: the same. **Inside, all is tiles** (the user, 26 Dec, way B): every text in its own, a dark one is read, a light one is touched, the chosen one is ink.
 10. **Looking never writes** (26 Dec, second study: the user, «creare cose per sbaglio»): a tap that opens, a swipe that moves, a title, «+N» and back write nothing. What writes is a Key, with its words and its «Annulla»; a value typed; or an entry's swipe.
 11. A swipe, a hold and a right click have each their key on a computer (PAT-13).
 

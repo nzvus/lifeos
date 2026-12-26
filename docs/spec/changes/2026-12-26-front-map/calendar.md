@@ -15,7 +15,7 @@ block, and the first opening of *today* writes it planned (PL-40, PL-44); on the
 
 ## The piece
 **Time** is asked with *whose* days (everything · one thing). Of one thing it has two levels, the row and the month: seven cells a finger can touch fill a phone's row, so a row that slides is already the week. It opens at the first.
-**Answered 26 Dec** (the master's pick, on the user's «Your call per le tre domande»): line, week, month; and the line scrolls through the whole history, «+N» at its two ends (the user's words, whole, in [proposal.md](proposal.md)). Drawn 26 Dec, job 3: `LIFEOS/review/2026-12-26/time-map/draw/row.mjs`; the page is `from-lifeos/time-map/`. **Row and week made one is Claude's pick,** asked there.
+**Answered 26 Dec:** first line, week, month (the master's pick, on the user's «Your call per le tre domande»); then, the same day, the user's «Yc» to the second page: **two levels, the row and the month.** The line scrolls through the whole history, «+N» at its two ends (the user's words, whole, in [proposal.md](proposal.md)). Drawn 26 Dec, job 3: `LIFEOS/review/2026-12-26/time-map/draw/row.mjs`; the page is `from-lifeos/time-map/`.
 
 | Level | One thing (its box in the Elenco) | Everything (Oggi's head) |
 |---|---|---|
@@ -27,7 +27,7 @@ straight to the month, as today.
 
 The date chips of a scheda and an esercizio go: the past day tapped is the chip. «La prossima» is the first planned mark, or, with none planned, the proposal as today.
 
-**Drawn 26 Dec:** it stands first under the title. The row is 84 px high at 360 and 320, today in view, five or six whole cells at 360 and four or five at 320; a day opened adds 97. The month 258 px at 320; a day of the month is 32 × 36 px, under the 44 of PRD-12 (VIS-05 allows 36 × 46 there): open. In a scheda the day picked is
+**Drawn 26 Dec:** it stands first under the title. The row is 84 px high at 360 and 320, today in view, five or six whole cells at 360 and four or five at 320; a day opened adds 148, all in tiles (B): what is there is dark, its keys light, 44 px high, two a row, an odd first one alone. The month 258 px at 320; a day of the month is 32 × 36 px, under the 44 of PRD-12 (VIS-05 allows 36 × 46 there): open. In a scheda the day picked is
 drawn by the session's panel that is there already; a pasto has no such panel, and its is not drawn yet. Not drawn: a planned day tapped, a coming day held, a day only a repeat fills.
 
 ## Which touch does what (26 Dec, second study: the user, «senza annullare o confermare, cioè creare cose per sbaglio»)
@@ -109,4 +109,4 @@ day: the days after go, that one stays · 9 planned and repeated, one «Annulla�
 **The blind critic** (opus, 26 Dec, before the page): 22 finds, all taken above. **A second blind reader** (opus, 26 Dec), on every row: 15 finds, all taken: a running session had no row, a lit «Ripeti» on a day taken off stopped the whole repeat, its tick could write a fatto. **Not seen on a phone:** the back edge, the end of the row, a thumb that stops a running scroll on a key.
 
 ## Not decided here
-«Every N days» and «N times a week» are not in `Repeat`: they come back only if the user asks. Dragging a mark to another day waits for W-219 (Q-670). A year in one view: not now.
+«Every N days» and «N times a week» are not in `Repeat`: they come back only if the user asks. Dragging a mark to another day: not asked; W-219 drags an hour on Oggi (Q-670 (a)). A year in one view: not now.
