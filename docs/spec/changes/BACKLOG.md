@@ -29,16 +29,17 @@ is now (its outcome, its parts, their order), and says which older part it chang
 **Beside it**, a lead a line; a new look waits for its kind:
 * gym: W-34 · W-211 · W-272 · W-33 · W-271 · W-247 · W-160
 * food: W-56 · W-268 · W-269 · W-159 · W-276 · W-25
-* house: W-237 · W-233 · W-183 · W-275 · W-243
+* house: W-282 · W-237 · W-233 · W-183 · W-275 · W-243
 
 **By date or the user's word:** W-243 (5) 17 Jan · W-221 2 Feb · W-278 when they are back in the gym.
 
 - **W-279** **What was typed is never lost nor misread, the last cases**
   **Outcome:** a number means what the user meant in every field, and a save with no answer says so and keeps it.
   **Why:** the twins of the 44 data faults, found by Builders on 26 Dec, not the user's words. Version one stops all work «but for a fault that loses data».
-  **Left:** (1) [half] four faults found in today's app, 26 Dec: a planned entry's hour moved to now, or up to 20 minutes ahead, marks it done (`entries/times.ts`); a
+  **Left:** (1) [half] five faults found in today's app, 26 Dec: a planned entry's hour moved to now, or up to 20 minutes ahead, marks it done (`entries/times.ts`); a
   plan made by hand over a repeat, taken out, brings the repeat back; a 9th pin, or a 9th thing taken off the dock, is lost on saving (`dock-row.ts`, read only); a
-  percorso put later today is stored as done (`log.ts`, read only). Each: a red test first.
+  percorso put later today is stored as done (`log.ts` 372, read only); a repeat that is changed starts again from tomorrow even if it was to begin later, and today's
+  row changes too (`plans/repeat.ts` 329 and 522, read only; after W-280 (5) is in main). Each: a red test first.
   (2) [half] saves with no answer: 37 places counted, 8 mended (#757); the other 29: 6 forms, 13 plain forms, 10 taps. Four forms go with W-207: only the swap to
   `useSaved`.
   (3) [half] a set whose save fails waits on the phone and is sent again; «Finisci» with one unsent does not end, and says so; a RIR changed meanwhile goes with it.
@@ -57,7 +58,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-280** **«Ripeti» and the clock hold up in daily use** (the list left by PL-44)
   **Outcome:** a scroll begun on any row of tiles moves the page, a message says what really happened, and a day turned in mid save still offers «Annulla».
   **Why:** faults found by the lead of «Ripeti» on 25 Dec, not the user's words. That is version one's thing 1, and its week of use allows mends.
-  **Left:** (1) [not begun] a scroll begun on a sideways row (filters, a box's actions, its halves) does nothing on Chrome 159: try `overscroll-behavior-y: auto` in
+  **Half done, unchecked, on local branches, 26 Dec** (`worktree-agent-…`): (1) `adb70bfa4790bcd1f`; (2) (3) `a3147323088d93dd0`; (5) `ae6d8e6c5da9000bc`.
+  **Left:** (1) [half] a scroll begun on a sideways row (filters, a box's actions, its halves) does nothing on Chrome 159: try `overscroll-behavior-y: auto` in
   the shared rule, as «Ripeti»'s days have, against the stretch on the phone (§241).
   (2) [not begun] the day's toasts say «Non è stato salvato» also when only the answer was lost.
   (3) [not begun] a day turned while a save or a delete is on its way (2,5 s) shows no toast and no «Annulla» on the new day.
@@ -77,15 +79,16 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** open any food that is eaten and each number comes from a label, a barcode or a row of a food table. None is a guess.
   **Why:** «quindi tu hai scritto i valori a caso […] Cercali meglio. Questo vale per tutti i dati allora» (14 Dec); the rest: words § W-201, § W-241, § W-248.
   **Left:**
-  (1) [not begun] the food's water: all 101 live values are Claude's estimates (export of 20 Dec) and since #734 the day counts them; 20 more live foods have none.
-  Each from the table row its food already cites.
-  (2) [half] the numbers marked `v1` or `typed`: count again after the fill of 25 Dec, then the most eaten first. On 20 Dec 72 of 143 such foods and marche were never
-  logged: those last.
-  (3) [half] four labels, the milk's calcium (its marca says 120, the food 2000), the mozzarella's calcium, one pack called «confezione»: the only one of the six on a
-  live food. One list for the user, then one fill.
-  (4) [half] on the user's next export: a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs, the fill of 25 Dec.
+  (1) [half] the food's water: 101 estimates of 121 live foods become 0 (107 with a row's value, 14 with none): `scripts/data/foods-fill-2026-12-26-w201-water.json`,
+  proven on a copy. The day's total moves on 6 of 30 days, by up to 228 ml: the user reads `LIFEOS/review/2026-12-26/w201/water-by-day.md` first, then runs the fill.
+  (2) [half] 423 numbers in `foods-fill-2026-12-26-w201-values.json`, run before the water's: live foods logged since 1 Oct with no source 562 → 89 on the copy. Never logged: 647, last.
+  (3) [half] one list for the user, read off the packs: the whole table of gnocchetti 500 g, peanut butter, cocoa, frozen berries, pistachio cream, peanut powder, creatine, coffee
+  capsules, salsa datterino; the net weight and barcode of the passata Ciliegino; the ingredients of the 12 foods with no NOVA. The milk's calcium is settled: 200 mg per 100 ml.
+  (4) [half] on the user's next export: a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs, the three fills.
+  (5) [not begun] the script reaches neither a pack's own label (gnocchi 1.000 g: salt, saturates) nor an edible share; pasta integrale and lenticchie rosse seem to count fibre twice.
   **Here:** `scripts/audit-foods.ts` finds what does not hold in an export; `scripts/fill-foods.ts` writes a file of `scripts/data` (`correct` replaces a number);
   `scripts/food-values.ts` refuses a number its row does not give; `make-food-sources.py` reads water from the USDA, CIQUAL and CREA tables.
+  **Decided:** 26 Dec: NOVA by the published definition on the food's own ingredients, or by barcode; a cited row gives its water only within 5 g of the label.
   **Decided:** a pack's name is its weight (FD-03, `pack-name.ts`). No table row: no value, never 0. The user runs the fill, dry first.
   **Not in it:** a pack with a name of its own, parked by the user (14 Dec: «Poi in futuro vedremo»). The 6 archived foods, last eaten 26 Nov. The 4 live foods with a
   guessed origin: a tap on «Origine», in build with W-56.
@@ -95,7 +98,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-266** **The day's bar, its last three faults**
   **Outcome:** a day said roughly is said and read without anything covering the bar, at any size of phone.
   **Why:** «dobbiamo poter mettere a segnare un qualcosa di grossolano» (24 Dec); built in #690; the rest: words § W-266.
-  **Left:** one job:
+  **Left:** one job, half done and unchecked on local branch `worktree-agent-adb70bfa4790bcd1f`:
   (1) [not begun] the toast stands over the bar for 5 s after the tick;
   (2) [not begun] after Enter on the tick, the right arrow turns the day: it must stay the bar's;
   (3) [not begun] at 320 the scale's numbers overlap on a day of 20,000 kcal.
@@ -105,6 +108,19 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not in it:** the four levels in words, refused 24 Dec. The mark of an open day in the calendar: W-267.
   **Judged by:** made-up days of 0, 3,000 and 20,000 kcal at 320 and 360: no number touches another, the toast covers no part of the bar. Then the user's look on the
   phone.
+
+- **W-282** **Lifeos's own checks ask the code, not a word list**
+  **Outcome:** a check fails on the fault it names, and passes only when the fault is not there. The user sees no change.
+  **Why:** the user, 26 Dec, in fleet: a list of words cannot judge a meaning; six places here (words § W-282).
+  **Left:** (1) [not begun] `scripts/hooks/spec_reminder.py`: only a head's or a mark's own id settles a question.
+  (2) [not begun] `scripts/check.py`: the «needs a study» list and the rule that knows one sentence («so «yc» does not take it») deleted, the label kept.
+  (3) [not begun] `scripts/check.py` `CODE_FILE`: a premise's file exists at that path. That it was read is for the PR's Checker, not for a script.
+  (4) [not begun] `scripts/fill-sources.ts` lets any number of the right shape pass: `fill-foods.ts` looks the row up before its dry run, as `food-values.ts` does in CI.
+  (5) [not begun] `scripts/reuse.mjs`: the rule of three words a reason goes; the search stays; a PR's Checker reads the reasons beside the diff.
+  **Here:** `~/Projects/fleet/research_notes/P-132/word-checks.md` (each check, with its line and its record) · the tests beside each script.
+  **Decided:** fleet's list of 26 Dec, opened again there for the five of lifeos it checked.
+  **Not in it:** the checks on form, where the words are the thing checked.
+  **Judged by:** for each, a made-up case the old check passed now fails, and one it wrongly failed now passes; the repo's own files stay green.
 
 ## Later
 
@@ -184,7 +200,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); the rest: words § W-214 (W-200,
   W-148, W-127), § W-56.
   **Left:** (1) [half] ×3 the tile that grows and one shape for information (bold name, text on the same line): the first build is on `worktree-tile-grows`
-  (`grown.ts` `useGrown`, in every `FactRow`). Then every fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring first.
+  (`grown.ts` `useGrown`, in every `FactRow`). The tile and what it grows are one joined area («mi va bene che venga unito tutta l'area», 26 Dec). Nothing goes live with
+  bare words over boxed keys («non mi piace nemmeno il testo libero»): the inside's look is the user's pick on #758's page. Then every fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring first.
   (2) [half] the nutrients, one way for kcal, macros, micros and cost: a tap grows that one, with its words, where its number comes from (the source W-201 names) and,
   in a pasto or a day, the foods it comes from, the most first. Today the micros and «da dove» are too far apart to be seen in one look (14 Dec).
   (3) [not begun] the micros keep their bars when open, number and percent written along them, in place of the list under them.
@@ -644,6 +661,20 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Judged by:** ten lines said with the app shut: each once in the day, or waiting with its reason; none doubled when the script runs twice.
   **Waits on:** the user's test (1); version one's end
   **Not asked:** the test is put to them when version one ends, until 20 Jan 2027.
+
+- **W-281** **A reminder that always comes, and an alarm that asks first when one is already up**
+  **Outcome:** a reminder set in lifeos comes at its hour with no network. The morning alarm rings, unless the user, already up, says so when asked.
+  **Why:** «nel caso che siano quelle per per svegliarmi non serve che suonino se sono già sveglio, mentre altre sono semplicemente reminder» (26 Dec); words § W-281.
+  **Left:** (1) [not begun] trials on the phone by day, about 15 minutes: six, listed in the plan. A ring lost after a swipe or a restart ends the alarm: a reminder only.
+  (2) [not begun] the end of a gym pause with the screen off, on the native ring (it is W-237 (6)'s). (3) [not begun] the reminder, on the same piece.
+  (4) [not begun] the alarm: silent nights, then a week beside the present one, counted from zero again after a miss.
+  **Here:** the plan, `archive/2026-12-26-studies/alarm.md`, its sources beside it · `shells/phone` (`Band.java`, the shape of a native door) · research R-44.
+  **Decided:** by the master, 26 Dec: not sure, it rings; the band never silences it alone; the present alarm stays till a week has shown no miss. By the plan: the website
+  cannot do it; lifeos is never the only alarm; a sign of being up only puts a question first.
+  **Not in it:** a push as an alarm; cancelling on an unlock, on usual hours or on the band's «woke up».
+  **Judged by:** each booked ring has its «sounded» row: 0 missing in 7 mornings and 28 silent night rings.
+  **Waits on:** the master's yes to the plan; W-237 (6), the app on the phone; version one's end
+  **Not asked:** the free way (Samsung's clock, the next ring switched off) is the master's to tell the user first, until 9 Jan 2027.
 
 - **W-243** **The house in order: folders, branches, one skill** (with W-254)
   **Outcome:** nothing done stands among what is open: finished change folders archived, merged branches gone, dead code out. The user sees no change.

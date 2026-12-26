@@ -12,6 +12,7 @@ const ROWS = {
     na: 100,
   },
   "USDA SR Legacy 102": { name: "Oranges, dried", vitC: 40 },
+  "Open Food Facts 20005733": { name: "Cerneaux", kcal: 712, salt: 0.02, nova: 1 },
   "USDA retention factors R6 109": { name: "FRUIT,STEWED", vitC: 70 },
 };
 const one = (field, num, source, more = {}) =>
@@ -19,6 +20,9 @@ const one = (field, num, source, more = {}) =>
     held([{ file: "f", fill: [{ cibo: "Arance", field, num, source }], ...more }]),
     ROWS,
   ).map((f) => `${f.kind} ${f.item} ${f.field}: ${f.why}`);
+const OFF = "Open Food Facts 20005733 «Cerneaux»";
+const rule = (n) =>
+  `derived from its own ingredients «Arance» + rule NOVA group ${n} (Monteiro et al. 2019)`;
 const RAW = "USDA SR Legacy 101 «Oranges, raw»";
 
 describe("a value against the row it cites (W-201)", () => {
@@ -28,6 +32,10 @@ describe("a value against the row it cites (W-201)", () => {
     ["carbs", "10.3", RAW],
     ["vitC", "49.55", `mean of ${RAW} + USDA SR Legacy 102 «Oranges, dried»`],
     ["vitC", "41.37", `${RAW} × USDA retention factors R6 109 «FRUIT,STEWED» 70%`],
+    ["kcal", "712", OFF],
+    ["salt", "0.02", OFF],
+    ["nova", "1", OFF],
+    ["nova", "1", rule(1)],
     ["vitC", "88.65", `${RAW} · scaled to his fat ×1.5`],
   ])("%s %s holds", (f, n, s) => expect(one(f, n, s)).toEqual([]));
 
@@ -48,6 +56,9 @@ describe("a value against the row it cites (W-201)", () => {
       "CREA 007310 «Arance»",
       "row Arance vitC: CREA 007310 is not in food-sources.json",
     ],
+    ["nova", "4", OFF, "value Arance nova: its row gives 1"],
+    ["nova", "4", rule(1), "value Arance nova: its row gives 1"],
+    ["kcal", "1", rule(1), "row Arance kcal: a NOVA rule gives no kcal"],
     ["vitC", "4", "valori tipici", "source Arance vitC: its source names no row"],
   ])("%s %s is a fault", (f, n, s, why) => expect(one(f, n, s)).toEqual([why]));
 });
