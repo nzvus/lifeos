@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MicroSky } from "./MicroSky";
+import { measureEditor } from "./MeasureNumber";
 import { PartLightContext } from "./part-light";
 import { MacroRings } from "./MacroRings";
 import { microSky, DAY_SCALE } from "./micro-sky";
@@ -377,5 +378,34 @@ describe("a micro not stored (W-171)", () => {
     expect(syms(renderToStaticMarkup(<MicroSky {...own} waiting />))).toEqual(
       syms(renderToStaticMarkup(<MicroSky {...own} />)),
     );
+  });
+});
+
+describe("a micro typed with the dot of its thousands (door-7)", () => {
+  const typed = (name: string, unit: string, t: number | null, raw: string) => {
+    const { bars } = microSky(
+      {
+        summary: "",
+        groups: [{ name: "g", items: [{ key: "x", name, v: 5, t, unit }] }],
+      },
+      undefined,
+      "food",
+    );
+    const { raw: value, grouped } = bars[0]!.edit!;
+    const r = measureEditor({
+      value,
+      grouped,
+      label: name,
+      save: async () => null,
+    })!.parse(raw);
+    return "ok" in r ? r.ok : null;
+  };
+  it("«1.491» of potassium is 1491 mg; of a micro needed by the few it is a decimal", () => {
+    expect(typed("Potassio", "mg", 3500, "1.491")).toBe(1491);
+    expect(typed("Vitamina A", "µg", 750, "4.968")).toBe(4968);
+    expect(typed("Potassio", "mg", 3500, "0.125")).toBe(0.125);
+    expect(typed("Zinco", "mg", 14, "1.250")).toBe(1.25);
+    expect(typed("B12", "µg", 4, "2.500")).toBe(2.5);
+    expect(typed("Altro", "mg", null, "1.250")).toBe(1.25);
   });
 });

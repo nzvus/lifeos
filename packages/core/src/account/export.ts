@@ -45,22 +45,27 @@ type Export = {
 };
 
 /**
- * Every table in one read-only snapshot, as a device's first load (`sync/load.ts`): a thing saved
- * while the file is made is in it whole or not at all.
+ * What `read` reads, in one read-only snapshot, as a device's first load (`sync/load.ts`): a thing
+ * saved while a file is made is in it whole or not at all.
  */
+export function oneMoment<T>(db: Db, read: (tx: Db) => Promise<T>): Promise<T> {
+  return db.transaction((tx) => read(tx as unknown as Db), {
+    isolationLevel: "repeatable read",
+    accessMode: "read only",
+  });
+}
+
+/** Every table, of one moment. */
 export async function exportAll(db: Db, owner: Owner, now: Date): Promise<Export> {
   const names = Object.keys(OWNED_TABLES) as (keyof typeof OWNED_TABLES)[];
-  const rows = await db.transaction(
-    async (tx) => {
-      const out: unknown[][] = [];
-      for (const n of names) {
-        const t = OWNED_TABLES[n];
-        out.push(await tx.select().from(t).where(ownedBy(t, owner)));
-      }
-      return out;
-    },
-    { isolationLevel: "repeatable read", accessMode: "read only" },
-  );
+  const rows = await oneMoment(db, async (tx) => {
+    const out: unknown[][] = [];
+    for (const n of names) {
+      const t = OWNED_TABLES[n];
+      out.push(await tx.select().from(t).where(ownedBy(t, owner)));
+    }
+    return out;
+  });
   return {
     format: "lifeos-v2-export",
     version: 1,
