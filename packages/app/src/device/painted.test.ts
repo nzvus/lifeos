@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { FileHandle } from "./answers";
 import {
   AHEAD,
+  guard,
   looksText,
   PaintedFile,
   Painter,
@@ -195,5 +196,34 @@ describe("the painter", () => {
     await it.painter.paint();
     expect(it.file.held()).toBeNull();
     expect(at(it.disk, Date.now())).toBeNull();
+  });
+});
+
+describe("the guard in the page", () => {
+  /** Whether the drawing stays, in a page with these globals. */
+  const shown = (globals: Record<string, unknown>) => {
+    const script = /<script>(.*)<\/script>/.exec(guard(0, Infinity, "[]"))![1]!;
+    const place = { hidden: false, addEventListener: () => {} };
+    const page = { currentScript: { parentNode: place } };
+    const kept = {
+      length: 0,
+      getItem: (k: string) => (k === "lifeos.locale" ? "oggi" : null),
+    };
+    const all: Record<string, unknown> = {
+      document: page,
+      localStorage: kept,
+      navigator: { onLine: false },
+      matchMedia: () => ({ matches: false }),
+      window: {},
+      ...globals,
+    };
+    new Function(...Object.keys(all), script)(...Object.values(all));
+    return !place.hidden;
+  };
+
+  it("draws in Chrome and in the phone's app, not in Chrome's installed window (W-237 (6))", () => {
+    expect(shown({})).toBe(true);
+    expect(shown({ window: { Capacitor: {} } })).toBe(true);
+    expect(shown({ matchMedia: () => ({ matches: true }) })).toBe(false);
   });
 });

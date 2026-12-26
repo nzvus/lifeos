@@ -28,6 +28,7 @@ import { logicalDay } from "@lifeos/core/engines/time";
 import { RackForm, SettingsForm, UseRuleForm } from "@/features/account/SettingsForm";
 import { SettingsRow } from "@/features/account/SettingsRow";
 import { SignOut } from "@/features/account/SignOut";
+import { OwnDay } from "@/features/account/OwnDay";
 import { ThemePicker } from "@/features/account/ThemePicker";
 import {
   savePlaceForm,
@@ -248,6 +249,8 @@ export default async function SettingsPage({
           }}
           note={"si svuota da solo dopo 30 giorni"}
         />
+        {/* Oggi kept on the phone, only in the phone app (W-237 (6)) */}
+        <OwnDay />
         {/* the smartband, only in the phone app (W-233, DT-67) */}
         {band && (
           <BandRow

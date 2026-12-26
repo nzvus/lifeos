@@ -242,7 +242,7 @@ export const looksText = (it: Looks) =>
 export const guard = (from: number, to: number, looks: string) =>
   `<style>#lifeos-early:not([hidden])+main{display:none}#lifeos-early [data-late]{visibility:hidden}</style>` +
   `<script>(function(d){try{var s=localStorage,n=Date.now(),l=[];for(var i=0;i<s.length;i++){var k=s.key(i);if(k.indexOf("lifeos.level.")===0||k==="lifeos.oggi.filters")l.push([k,s.getItem(k)])}l.sort(function(a,b){return a[0]<b[0]?-1:1});` +
-  `if(n<${from}||n>${to}||JSON.stringify(l)!==${JSON.stringify(looks).replace(/</g, "\\u003c")}||s.getItem("lifeos.locale")!=="oggi"||s.getItem("lifeos.locale.out")||(s.getItem("lifeos.locale.refused")&&navigator.onLine)||window.Capacitor||matchMedia("(display-mode: standalone)").matches)throw 0;` +
+  `if(n<${from}||n>${to}||JSON.stringify(l)!==${JSON.stringify(looks).replace(/</g, "\\u003c")}||s.getItem("lifeos.locale")!=="oggi"||s.getItem("lifeos.locale.out")||(s.getItem("lifeos.locale.refused")&&navigator.onLine)||matchMedia("(display-mode: standalone)").matches)throw 0;` +
   `var t=window.lifeosTaps=[];d.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var b=e.target.closest(${JSON.stringify(TAPS)});if(!b)return;var m=function(x){return x.getAttribute("aria-label")||x.textContent},a=[].filter.call(d.querySelectorAll(${JSON.stringify(TAPS)}),function(x){return m(x)===m(b)});t.push([m(b),a.indexOf(b),a.length])},true);` +
   `d.addEventListener("focusin",function(e){e.target.blur()})}catch(e){d.hidden=true}})(document.currentScript.parentNode)</script>`;
 

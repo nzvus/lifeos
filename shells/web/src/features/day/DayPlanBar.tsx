@@ -6,6 +6,7 @@
  */
 import { useState } from "react";
 import { Drop, FormError, Key, useTapSave } from "@lifeos/kit";
+import { askField } from "./day-toast";
 
 export function DayPlanBar({
   steps,
@@ -29,7 +30,14 @@ export function DayPlanBar({
           key={s.cycleId}
           rank="quiet"
           off={pending}
-          onPress={() => save(() => skip(s.cycleId, !s.skipped))}
+          onPress={() =>
+            save(() =>
+              askField(
+                async () => (await skip(s.cycleId, !s.skipped), true),
+                () => {},
+              ),
+            )
+          }
         >
           {s.skipped
             ? "Annulla il salto di «" + s.label + "»"
