@@ -27,6 +27,7 @@ import { add } from "@/i18n/add";
 import { food } from "@/i18n/food";
 import { training } from "@/i18n/training";
 import { FoodPlanBox, UsedIn } from "./boxes";
+import { numberSources } from "@/features/box/number-source";
 import { typedField } from "@/features/box/typed-field";
 import { turnFact } from "@/features/box/turn-fact";
 import { weightFact } from "@/features/box/weight-fact";
@@ -332,8 +333,13 @@ function List({
     const set = verbs.editEstimate;
     const cents = r.values["cents"];
     const v = cents === undefined ? "+ €" : F.num(cents / 100, "€");
+    const say = verbs.editSource;
     return {
       asks: true,
+      source: numberSources(
+        meal.data.sources,
+        say && ((field, to) => say(meal.id, field, to)),
+      ),
       facts: [
         weightFact(
           r.values[GRAMS_FIELD] ?? null,
@@ -564,6 +570,7 @@ function List({
             }
           : {})}
         {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}
+        {...(verbs.editSource ? { onSource: verbs.editSource } : {})}
         {...(verbs.turn && r.turns ? { onTurn: verbs.turn } : {})}
         onRefused={(why) => verbs.say(why)}
         {...(verbs.bin ? { onBin: (w, id, name) => void verbs.bin!(w, id, name) } : {})}

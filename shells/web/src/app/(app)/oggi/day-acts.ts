@@ -62,6 +62,8 @@ import type { Made, Picked, StepsAsk, Tap } from "@/features/add/things-view";
 import { readBlocks, setCycleSkip } from "@lifeos/core/plans";
 import { saveDock, type Dock } from "@lifeos/core/account/dock";
 import { changeGymSet, changeGymSide } from "../palestra/set-acts";
+import { setSource } from "@lifeos/core/food/set-source";
+import { SOURCES } from "@lifeos/core/food/source";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -497,6 +499,8 @@ export async function saveEntryNote(
   );
 }
 
+const SOURCE_OF = "stima:source:";
+
 /**
  * A yes/no or a choice of an entry changed on its tile (Q-51 (a); Q-386 (a): the old page's doors
  * move into the box): the registry says the field is of that type and the value one of its own;
@@ -523,6 +527,18 @@ export async function saveEntryChoice(
           () => setEstimateName(at.db, at.owner, id, value),
           (v) => v === undefined,
         );
+  // where one of its numbers comes from (`stima:source:kcal`, MOD-12)
+  if (field.startsWith(SOURCE_OF)) {
+    const to = SOURCES.find((s) => s === value);
+    return !to
+      ? null
+      : saved(
+          at,
+          () =>
+            setSource(at.db, at.owner, "entry", id, field.slice(SOURCE_OF.length), to),
+          (v) => !v,
+        );
+  }
   // the numbers a food took the place of, back as a line (W-56)
   if (field === "stima:back")
     return saved(

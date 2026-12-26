@@ -44,6 +44,8 @@ import { food as foodWords } from "@/i18n/food";
 import { packSize } from "./pack-size";
 import { pickProduct, type FoodView, type LibraryRow, type Product } from "./library";
 import { useCallback, useEffect, useState } from "react";
+import { numberSources } from "@/features/box/number-source";
+import type { SourceKind } from "@lifeos/core/food/source";
 
 export { doubtWords };
 
@@ -163,7 +165,10 @@ function halves(
   unit: string,
   /** Each kind and micro changed in place on this food or brand (his §224). */
   saveEstimate?: (field: string, value: number) => Promise<string | null>,
+  /** Where one of its own numbers comes from (MOD-12). */
+  saveSource?: (field: string, to: SourceKind) => Promise<string | null>,
 ): PlanHalves {
+  const source = numberSources(x.data.sources, saveSource);
   const edit = saveEstimate
     ? {
         edit: {
@@ -187,6 +192,7 @@ function halves(
           chips={false}
           focus={picked}
           partial={!!x.partial}
+          source={source}
           {...edit}
         />
       ) : picked ? (
@@ -196,6 +202,7 @@ function halves(
           part="main"
           chips={false}
           focus={picked}
+          source={source}
           {...edit}
         />
       ) : x.partial && !used?.length ? (
@@ -279,6 +286,7 @@ export function FoodPlanBox({
   onPack,
   onPackPrice,
   onEstimate,
+  onSource,
   onCode,
   sources,
   startOpen,
@@ -317,6 +325,8 @@ export function FoodPlanBox({
     field: string,
     value: number | null,
   ) => Promise<string | null>;
+  /** Where a number of the food or the brand comes from (MOD-12): a refusal, or null. */
+  onSource?: (itemId: string, field: string, to: SourceKind) => Promise<string | null>;
   /** How the food is bought, set on it (W-141 M2). */
   onStart?: (foodId: string, start: string) => Promise<string | null>;
   /** What an assunzione's dose is called, typed on its tile (W-42): a refusal, or null. */
@@ -571,6 +581,7 @@ export function FoodPlanBox({
               own?.usedIn,
               unit,
               onEstimate && pid ? (f, n) => onEstimate(pid!, f, n) : undefined,
+              onSource && pid ? (f, to) => onSource(pid!, f, to) : undefined,
             ),
           }
         : { halves: halves(early(p.values), undefined, unit) }),
@@ -715,6 +726,8 @@ export function FoodPlanBox({
                         ? Promise.resolve(foodWords.brands.held)
                         : onEstimate(r.foodId!, f, n)
                   : undefined,
+                // a field its brands hold is not in its own (`library-data`)
+                onSource && r.foodId ? (f, to) => onSource(r.foodId!, f, to) : undefined,
               ),
             }
           : { halves: halves(early(r.values), undefined, unit) })}

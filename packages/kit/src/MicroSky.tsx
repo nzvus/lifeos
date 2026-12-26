@@ -15,7 +15,10 @@
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChartHead } from "./ChartHead";
+import { ChoiceList } from "./ChoiceList";
 import { AboutTile } from "./About";
+import { useGrown } from "./grown";
+import type { SourceFor } from "./number-source";
 import { Glyph } from "./Glyph";
 import { useHold } from "./hold";
 import { measureEditor } from "./MeasureNumber";
@@ -41,7 +44,10 @@ export function MicroSky({
   waiting = false,
   asks = false,
   whole = reading === "day",
+  source,
 }: {
+  /** Where each number comes from, by its field («micro:zn»): said and changed in its row. */
+  source?: SourceFor;
   /** Asked for (a food typed whole, W-56): none known, the chart is one line, opened by a tap. */
   asks?: boolean;
   /** Not per 100 g (`AboutTile`). */
@@ -83,7 +89,7 @@ export function MicroSky({
     };
     // the bars come after their waiting tile: looked at anew
   }, [waiting]);
-  const [about, setAbout] = useState<string | null>(null);
+  const grown = useGrown();
   // the micro a hold on its bar opened the label on, its amount then typed at once
   const [held, setHeld] = useState<string | null>(null);
   // why a hold types nothing here, said in the head's own line for as long as it takes to read
@@ -282,32 +288,41 @@ export function MicroSky({
       </div>
       {open && (
         <div className="k-msky-label">
-          {bars.flatMap((b) => [
-            <MicroLine
-              // held anew, the line is typed anew
-              key={b.key + (held === b.key ? ":held" : "")}
-              b={b}
-              day={day}
-              factor={factorOf(b.key)}
-              typed={typed(b)}
-              ownFactor={!!lit?.save}
-              start={held === b.key}
-              about={about === b.key}
-              onAbout={() => setAbout((k) => (k === b.key ? null : b.key))}
-              onNo={() => setWhy(no)}
-            />,
-            // its «cos'è» under its line of the label, across it, named by its words
-            ...(about === b.key
-              ? [
-                  <AboutTile
-                    key={"about:" + b.key}
-                    of={"nutrient:" + b.key}
-                    whole={whole}
-                    tone={b.color}
-                  />,
-                ]
-              : []),
-          ])}
+          {bars.map((b) => {
+            const on = grown.key === b.key;
+            const from = source?.(b.edit?.field ?? "micro:" + b.key);
+            return (
+              // tapped, the row itself grows: its «cos'è» and where its number comes from (PAT-13)
+              <div
+                key={b.key}
+                className={"k-msky-cell" + (on ? " k-grown" : "")}
+                {...grown.tile(b.key)}
+              >
+                <MicroLine
+                  // held anew, the line is typed anew
+                  key={held === b.key ? "held" : "line"}
+                  b={b}
+                  origin={from?.word ?? b.origin}
+                  day={day}
+                  factor={factorOf(b.key)}
+                  typed={typed(b)}
+                  ownFactor={!!lit?.save}
+                  start={held === b.key}
+                  about={on}
+                  onAbout={(at) => grown.toggle(b.key, at)}
+                  onNo={() => setWhy(no)}
+                />
+                {on && (
+                  <>
+                    <AboutTile of={"nutrient:" + b.key} whole={whole} open />
+                    {from?.choose && (
+                      <ChoiceList inside {...from.choose} onShut={grown.shut} />
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
@@ -336,6 +351,7 @@ type Factor = NonNullable<
  */
 function MicroLine({
   b,
+  origin,
   day,
   factor,
   typed,
@@ -346,6 +362,7 @@ function MicroLine({
   onNo,
 }: {
   b: SkyBar;
+  origin: string | null;
   day: boolean;
   factor: Factor | null;
   typed: { of: "amount" | "factor"; editor: ReturnType<typeof numberEditor> } | null;
@@ -353,7 +370,7 @@ function MicroLine({
   ownFactor: boolean;
   start: boolean;
   about: boolean;
-  onAbout: () => void;
+  onAbout: (at: Element) => void;
   /** Held where nothing can be typed. */
   onNo: () => void;
 }) {
@@ -387,23 +404,22 @@ function MicroLine({
       }}
       className={
         "k-msky-row" +
-        (about ? " on" : "") +
         // a row he can change carries the fact tiles' corner (Q-490 (A), Q-391 (B))
         (typed ? " k-editable" : "")
       }
       {...(typed ? press : none.handlers)}
     >
       {/* the symbols, as the round's photo B drew them; the name is its label; a tap
-          says what it is under the label (Q-304 (a)) */}
+          says what it is, in the row itself (Q-304 (a), PAT-13) */}
       <button
         type="button"
         className="k-msky-name"
         aria-label={b.name}
         aria-expanded={about}
-        onClick={() => !edit.editing && onAbout()}
+        onClick={(e) => !edit.editing && onAbout(e.currentTarget)}
       >
         {b.sym}
-        {b.origin && <span className="k-korigin"> · {b.origin}</span>}
+        {origin && <span className="k-korigin"> · {origin}</span>}
       </button>
       <span className="k-num b3">
         {/* a factor's band, in the amount's place while its field is open: the range

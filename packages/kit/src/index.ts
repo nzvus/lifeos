@@ -55,6 +55,7 @@ export {
 export { BarcodeBand, type BarcodeState } from "./BarcodeBand";
 export { Preview, type PreviewMark } from "./Preview";
 export { DrawnTile, InfoTile, type InfoTileData } from "./InfoTile";
+export type { NumberSource, SourceFor } from "./number-source";
 export { AboutTile, AboutWords, useAbout, type AboutText } from "./About";
 export type { Term } from "./terms";
 export { ListHead } from "./ListHead";

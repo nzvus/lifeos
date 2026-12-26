@@ -30,6 +30,11 @@ export type HeatZone = { from: number; level: HeatLevel };
 
 export type NutrientsData = {
   /**
+   * Its own stored numbers, by the catalog's field, each with where it comes from as stored (null:
+   * not said). Only a thing whose numbers are its own has it (MOD-12); the app's words read it.
+   */
+  sources?: Readonly<Record<string, string | null>>;
+  /**
    * Level L2 (a meal's window): the foods it is made of, each with its grams
    * per macro and kind. Each bar is then drawn per food (shaded by kind
    * inside), a food's chip highlights its part everywhere, and each kind

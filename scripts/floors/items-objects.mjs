@@ -297,6 +297,13 @@ const foods = [
   ),
   act(
     "food-actions.ts",
+    "sourceSet",
+    "where a cibo's kcal come from (/cibo/elenco)",
+    async (c) => from(FOODS, [(await c.one(live("food", OWN))).id, "kcal", "label"]),
+    { ok: made },
+  ),
+  act(
+    "food-actions.ts",
     "binBrand",
     "a brand and its packs (/cibo/elenco)",
     async (c, i) => from(FOODS, [(await c.one(BRANDED, i * 3)).product]),

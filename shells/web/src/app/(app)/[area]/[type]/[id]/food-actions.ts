@@ -34,6 +34,8 @@ import { removeBrand, removePack, type Removed } from "@lifeos/core/food/remove"
 import { revertToken, withUndo } from "@/app/_server/undo";
 import { isValidGtin } from "@lifeos/core/food/barcode";
 import { typedIntake } from "@lifeos/core/food/intake";
+import { setSource } from "@lifeos/core/food/set-source";
+import type { SourceKind } from "@lifeos/core/food/source";
 import { isPackName } from "@lifeos/core/food/pack-name";
 import { fetchOff } from "@/app/_server/openfoodfacts";
 import { dryRun } from "@lifeos/core/db/dry-run";
@@ -371,6 +373,22 @@ export async function estimateSet(
     undo,
     ...savedDoubt(await mealKindDoubts(db, owner, itemId, field)),
   };
+}
+
+/** Where one number of an ingrediente, a marca or a typed pasto comes from, said in its tile (MOD-12). */
+export async function sourceSet(
+  itemId: string,
+  field: string,
+  source: SourceKind,
+): Promise<Undoable> {
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { value, undo } = await withUndo(owner, () =>
+    setSource(db, owner, "item", itemId, field, source),
+  );
+  if (!value) return { ok: false, refused: foodWords.brands.gone };
+  revalidatePath("/", "layout");
+  return { ok: true, undo };
 }
 
 /**

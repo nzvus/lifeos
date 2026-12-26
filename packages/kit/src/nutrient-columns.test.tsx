@@ -1,7 +1,11 @@
 /** A macro's kinds (PAT-13, W-251): a bare number, whose tap has nothing else to say, is typed on it too. */
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { AboutWords } from "./About";
 import { MacroColumns } from "./NutrientColumns";
+import { Nutrients } from "./Nutrients";
+import type { NutrientsData } from "./nutrient-rows";
+import type { SourceFor } from "./number-source";
 
 const kind = { key: "sugars", name: "Zuccheri", w: "40%", fill: "red", v: "6 g", raw: 6 };
 const m = { key: "carbs", kinds: [{ ...kind, marks: [] }], sources: [] };
@@ -35,5 +39,42 @@ describe("a kind's number (PAT-13)", () => {
   });
   it("is only read where nothing saves it", () => {
     expect(html()).not.toContain("k-misnum");
+  });
+});
+
+describe("where a measure comes from, inside its open tile (MOD-12, PAT-13; his 26 Dec)", () => {
+  const data = {
+    kcal: { v: 320 },
+    macros: [{ key: "protein", v: 12, t: null }],
+  } as unknown as NutrientsData;
+  const choose = {
+    label: "Da dove viene",
+    value: "label",
+    options: [
+      { value: "label", label: "etichetta", what: "scritto sulla confezione." },
+      { value: "table", label: "tabella", what: "da una tabella." },
+    ],
+    save: async () => null,
+  };
+  const words = { "nutrient:protein": { what: "Costruiscono.", touches: "il voto." } };
+  const open = (source?: SourceFor) =>
+    renderToStaticMarkup(
+      <AboutWords words={words}>
+        <Nutrients data={data} focus="protein" {...(source ? { source } : {})} />
+      </AboutWords>,
+    );
+  it("the choices stand in the measure's own tile, the one on marked, its word said once", () => {
+    const h = open(() => ({ word: "etichetta", choose }));
+    const tile = h.slice(h.indexOf("k-infotile explain holds"));
+    expect(tile).toContain("k-choicelist inside");
+    expect(tile.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(h).not.toContain("· etichetta");
+  });
+  it("a table is named beside its choices; a number not its own says only its word", () => {
+    expect(open(() => ({ word: "CIQUAL", choose }))).toContain("· CIQUAL");
+    const read = open(() => ({ word: "CIQUAL" }));
+    expect(read).toContain("· CIQUAL");
+    expect(read).not.toContain("k-choicelist");
+    expect(open()).not.toContain('class="nt"');
   });
 });

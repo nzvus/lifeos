@@ -50,7 +50,12 @@ type Target =
   /** A thing with no registry key: its ORCA object (`orca/objects.md`). */
   | { orca: string };
 
-type On = { on: Target; actions: readonly Action[]; pending?: string };
+/** A verb of two places names both: a number's source, in the Elenco and on the day. */
+type On = {
+  on: Target | readonly Target[];
+  actions: readonly Action[];
+  pending?: string;
+};
 
 /**
  * Every door verb (`all.ts`'s `VERBS`) but `act`, by name: what it acts on and which actions it
@@ -131,6 +136,13 @@ export const ON: Readonly<Record<string, On>> = {
   createFood: { on: { types: ["food"] }, actions: ["log"] },
   setEstimate: {
     on: { types: ["food", "product", "recipe", "recipe_way"] },
+    actions: ["change"],
+  },
+  setSource: {
+    on: [
+      { types: ["food", "product", "recipe", "recipe_way"] },
+      { entries: "estimated" },
+    ],
     actions: ["change"],
   },
   setIntake: { on: { types: ["food"] }, actions: ["change"] },
@@ -225,7 +237,7 @@ function build(): Row[] {
     rows.set(k, { ...row, does: [...row.does, d] });
   };
   for (const [verb, { on, actions, pending }] of Object.entries(ON))
-    for (const type of keysOf(on))
+    for (const type of [on].flat().flatMap((t) => keysOf(t as Target)))
       for (const action of actions)
         put(type, action, { verb, ...(pending ? { pending } : {}) });
   // `act` on an object: what its type declares; «Salva come» on the entry it is saved from

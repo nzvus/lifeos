@@ -60,7 +60,13 @@ export function AboutTile({
   shut,
   whole = false,
   open = false,
+  note,
+  more,
 }: {
+  /** Quieter, after its name: where its number comes from. */
+  note?: string | undefined;
+  /** Under its text, inside the tile (InfoTile `explain.more`). */
+  more?: ReactNode;
   /** Whole from the start: inside the tile that grew to show it (`useGrown`). */
   open?: boolean;
   /** Its numbers are not per 100 g here (a meal, a day, a food typed whole): not said (W-56). */
@@ -79,6 +85,7 @@ export function AboutTile({
     <InfoTile
       key={of}
       title={name}
+      {...(note ? { note } : {})}
       text={
         (whole ? a.what.replace(WORDS.per100, "") : a.what) +
         " " +
@@ -90,6 +97,7 @@ export function AboutTile({
         ...(tone ? { tone } : {}),
         ...(a.source ? { source: a.source } : {}),
         ...(open ? { open } : {}),
+        ...(more ? { more } : {}),
       }}
       {...(shut ? { shut } : {})}
       // every info tile ends with its «?» (W-116; W-41's look): to where it is judged

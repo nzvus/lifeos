@@ -14,7 +14,7 @@ import type { Change, Writer } from "../verbs/writer";
 import { lockedKind } from "./values";
 
 /** A meal's one line with no food, its row locked with the entry; null: not a live «stima». */
-async function mealEstimateOf(w: Writer, id: string) {
+export async function mealEstimateOf(w: Writer, id: string) {
   if ((await lockedKind(w.db, w.owner, id)) !== "meal") return null;
   const lines = await w.db
     .select({

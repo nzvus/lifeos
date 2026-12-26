@@ -25,7 +25,8 @@ import {
 } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { LABEL_FIELDS } from "../kinds/catalog";
-import { numberRows, sourcesOf, type Sources } from "../entries/line-sources";
+import { numberRows, type Sources } from "../entries/line-sources";
+import { sourcesOf } from "./source";
 import { OF } from "../plans/blocks";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";

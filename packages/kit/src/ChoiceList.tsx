@@ -187,7 +187,7 @@ export function ChoiceList({
   return (
     <div
       ref={box}
-      className={"k-stack g1 k-choicelist" + (row ? " row" : "")}
+      className={"k-stack g1 k-choicelist" + (row ? " row" : inside ? " inside" : "")}
       role="group"
       aria-label={label}
       onKeyDown={(e) => e.key === "Escape" && onShut()}

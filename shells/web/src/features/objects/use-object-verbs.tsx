@@ -29,6 +29,7 @@ import type { Asked } from "@lifeos/core/sync/asked";
 type Binned = (Removed & { undo: string | null }) | { refused: string };
 import { common } from "@/i18n/common";
 import { objects } from "@/i18n/objects";
+import type { SourceKind } from "@lifeos/core/food/source";
 
 /** An exercise's picked session as its box draws it (W-129 (24)): the server's answer. */
 export type ExerciseView = {
@@ -176,6 +177,8 @@ export type VerbServer = {
     };
     /** A kind or micro per 100 typed in place (his §224). */
     estimate: (itemId: string, field: string, value: number | null) => Promise<Answer>;
+    /** Where one of its numbers comes from (MOD-12). */
+    source?: (itemId: string, field: string, to: SourceKind) => Promise<Answer>;
   };
 };
 
@@ -373,6 +376,11 @@ export function useObjectVerbs(server: VerbServer) {
         value: number | null,
       ) => said(server.brand!.estimate(itemId, field, value))
     : undefined;
+  /** Where a number comes from, said in its open tile (MOD-12). */
+  const editSource = server.brand?.source
+    ? (itemId: string, field: string, to: SourceKind) =>
+        said(server.brand!.source!(itemId, field, to))
+    : undefined;
   /** «Tipo» changed on its tile (W-56). */
   const turn = server.meal?.turn
     ? (id: string, to: TurnTo) => said(server.meal!.turn!(id, to))
@@ -407,6 +415,7 @@ export function useObjectVerbs(server: VerbServer) {
     saved,
     editValue,
     editEstimate,
+    editSource,
     rename,
     turn,
     bin,

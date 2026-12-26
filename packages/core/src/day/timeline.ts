@@ -15,6 +15,7 @@
  *   shows what happened, with the plan it came from.
  * - **Relations** the kinds declare (meal → session) become tags, from E1.
  */
+import { sourcesOf } from "../food/source";
 import {
   daysBetween,
   localParts,
@@ -43,6 +44,8 @@ export type DayLine = {
   unit: string;
   /** The snapshot per 100 (ADR-0007): field → exact number. */
   values: Record<string, string>;
+  /** Where its own numbers come from, the ones that say it: only a line with no food (W-56). */
+  sources?: Record<string, string>;
 };
 
 export type DayItem = {
@@ -149,18 +152,22 @@ export function composeDay(rows: DayRows, registry: KindRegistry): Day {
       values: vals,
       lines: (lines.get(e.id) ?? [])
         .sort((a, b) => a.position - b.position)
-        .map((l) => ({
-          id: l.id,
-          name: l.name,
-          itemId: l.itemId,
-          productId: l.productId,
-          formatId: l.formatId,
-          quantity: l.quantity,
-          unit: l.unit,
-          values: Object.fromEntries(
-            (lineValues.get(l.id) ?? []).map((v) => [v.field, v.num]),
-          ),
-        })),
+        .map((l) => {
+          const own = l.itemId ? undefined : sourcesOf(lineValues.get(l.id) ?? []);
+          return {
+            id: l.id,
+            name: l.name,
+            itemId: l.itemId,
+            productId: l.productId,
+            formatId: l.formatId,
+            quantity: l.quantity,
+            unit: l.unit,
+            values: Object.fromEntries(
+              (lineValues.get(l.id) ?? []).map((v) => [v.field, v.num]),
+            ),
+            ...(own ? { sources: own } : {}),
+          };
+        }),
       children: [],
       // a pair sx · dx reads as one set (TR-13)
       sets: pairSides(sets.get(e.id) ?? []),

@@ -35,6 +35,7 @@ import {
 } from "./states";
 import { MEAL_ESTIMATE_GRAMS, mealEstimateFood, mealEstimateKey } from "./meal-estimate";
 import { levelOf } from "../kinds/traits";
+import { isTyped } from "./source";
 
 /** The values a meal line keeps: the nutrients parity compares, and NOVA. */
 export const SNAPSHOT_FIELDS = [
@@ -237,7 +238,7 @@ export function foodChoices(
       drawing.set(v.itemId, { ...drawing.get(v.itemId), [v.field]: v.text });
     if (KIND.has(v.field) && v.num !== null) {
       const had = kinds.get(v.itemId);
-      const hand = v.source === "typed" ? [...typedKindsOf(had), v.field] : [];
+      const hand = isTyped(v.source) ? [...typedKindsOf(had), v.field] : [];
       kinds.set(v.itemId, { ...had, [v.field]: v.num, ...typedMark(hand) });
     }
     if (v.field === FIBRE_TYPES && v.text)

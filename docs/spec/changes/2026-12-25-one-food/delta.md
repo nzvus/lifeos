@@ -7,4 +7,4 @@ Written into the spec with each slice, in the same commit.
 - **PAT-51** (S6, Z4): one shape for every information tile. In `patterns.md`.
 - **PAT-13, VIS-85** (S6, Z4): the same tile grows, over the row of choices. In `patterns.md`, `visual.md`.
 - **FD-94** (S6, Z4): the origin is a tile. In `domains/food.md`.
-- **MOD-12** (S6, Z4): a number's source on the day, the food's origin. To write.
+- **MOD-12** (S6, Z4): a number's source, said and changed in its open tile. In `model.md`.

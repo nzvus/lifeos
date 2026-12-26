@@ -27,11 +27,13 @@ import {
   type NutrientsData,
 } from "./nutrient-rows";
 import { AboutTile } from "./About";
+import { ChoiceList } from "./ChoiceList";
 import { energyL1 } from "./energy-rows";
 import { Band } from "./Band";
 import { WORDS } from "./words";
 import { EnergyColumns, MacroColumns } from "./NutrientColumns";
 import { MicroSky } from "./MicroSky";
+import { sourceNote, useSources, type SourceFor } from "./number-source";
 
 /**
  * `part`: «main» the kcal, the foods and the four macros; «rest» the limits and the vitamins
@@ -54,7 +56,10 @@ export function Nutrients({
   openFirst,
   asks = false,
   whole = false,
+  source,
 }: {
+  /** Where each number comes from, by its cell's key: in its open tile, changed there (MOD-12). */
+  source?: SourceFor | undefined;
   /** Its numbers are a portion's, not per 100 g (`AboutTile`). */
   whole?: boolean;
   /**
@@ -101,6 +106,18 @@ export function Nutrients({
   const moved = lit0?.self && lit0.moves?.length ? lit0 : null;
   const data = moved ? withMoves(given, moved.moves!, moved.movesNote) : given;
   const edit = moved ? undefined : editGiven;
+  const sources = useSources(moved ? undefined : source);
+  /** A measure's number, in its «cos'è»: its source, and its choices inside the same tile. */
+  const fromOf = (key: string) => {
+    const from = sources.of(key);
+    return {
+      note: sourceNote(from),
+      // the measure stays open after a pick: its tile is not one that grew for it
+      ...(from?.choose
+        ? { more: <ChoiceList inside {...from.choose} onShut={() => {}} /> }
+        : {}),
+    };
+  };
   const main = part !== "rest";
   const rest = part !== "main";
   // a box's rows (W-46 round 7b): the macros as the rings, the kcal a line over them
@@ -281,13 +298,19 @@ export function Nutrients({
                 foods={data.foods}
                 waiting={partial}
                 whole={whole}
+                source={sources.of}
               />
             );
           // the picked measure says what it is first (Q-304 (a)), as the score's picked criterion
           if (focus === KCAL)
             return energy || kcalMissing ? (
               <>
-                <AboutTile of={"nutrient:" + KCAL} title="Kcal" whole={whole} />
+                <AboutTile
+                  of={"nutrient:" + KCAL}
+                  title="Kcal"
+                  whole={whole}
+                  {...fromOf(KCAL)}
+                />
                 {energy && <EnergyColumns e={energy} />}
               </>
             ) : null;
@@ -299,11 +322,13 @@ export function Nutrients({
                 title={NAME[m.key]}
                 tone={MACRO_COLOR[m.key]}
                 whole={whole}
+                {...fromOf(m.key)}
               />
-              <MacroColumns m={m} save={edit?.save} />
+              <MacroColumns m={m} save={edit?.save} source={sources.of} />
             </>
           ) : null;
         })()}
+      {sources.toast}
       {main && rings && kcalCell && <div className="k-nkcal">{kcalCell}</div>}
       {main && rings && (
         <MacroRings

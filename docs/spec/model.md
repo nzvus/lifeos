@@ -114,6 +114,11 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   trend or a judgement until confirmed. One tap «as the last one» repeats what the thing is and the
   number it logs (a weighing: the kg; a span: its clock times), never another measure or answer of
   that moment (a waist, a yes or no, a score): they stay empty. [PRD-22, c09; Q-178 (a), Q-508 (a)]
+  **A food's number says its source** (the user's 26 Dec): etichetta, tabella or stima (`food/source.ts`: `label`, `table`,
+  `estimate`; a table keeps its own name, «CIQUAL»), changed inside the number's own open tile (PAT-13), in the Elenco and on a
+  rough food of the day alike. WHEN it is changed THEN only the source is: never the number, nor its confidence. WHEN a kind
+  typed by hand is given one THEN it stays grams (`typed:label`, Q-689 (a)). WHEN a number is typed again THEN it says none. A
+  number that is not the thing's own (a sum, one its marche hold, one it has not) says what it knows, and offers no change.
 - **MOD-13** «Fatto» on a planned entry sets its time to now unless he changes it. [n02, capture §2]
 - **MOD-15** **The time decides the state**: after now (beyond the slack) an entry is planned, at
   now or before it is done, whatever was tapped; no control asks it (PAT-60's «Adesso · Previsto ·

@@ -12,6 +12,7 @@ import { KCAL, MICRO, Nutrients } from "./Nutrients";
 import { energyStrip, type NutrientsData } from "./nutrient-rows";
 import type { Fact } from "./FactRow";
 import type { FactEdit } from "./SmallFact";
+import type { SourceFor } from "./number-source";
 import {
   PlanBox,
   type PlanAction,
@@ -46,8 +47,11 @@ export function MealBox({
   variantWords,
   onAddVariant,
   asks,
+  source,
   ...place
 }: ThingBoxPlace & {
+  /** Where each of its own numbers comes from (a rough food's, a typed pasto's; MOD-12). */
+  source?: SourceFor | undefined;
   openParts?: boolean;
   /** Its ways are only shown (`PlanBox` `still`). */
   still?: boolean;
@@ -101,7 +105,7 @@ export function MealBox({
   sources?: Record<string, string[]>;
 }) {
   // the kinds and micros in depth are typed there too, as a food's (his §224)
-  const edit = save ? { edit: { save } } : {};
+  const edit = { ...(save ? { edit: { save } } : {}), ...(source ? { source } : {}) };
   return (
     <PlanBox
       {...place}

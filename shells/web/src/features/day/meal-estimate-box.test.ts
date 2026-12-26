@@ -51,6 +51,17 @@ describe("a stima typed in its box on the day (W-56)", () => {
     await b.save!("kind:fiber:pectin", 2);
     expect(said).toEqual([["stima:fibre_pectin", "Pectine", 2]]);
   });
+  it("where a number comes from: its line's own field, only of a number it has (MOD-12)", async () => {
+    const e = entry();
+    const { said, b } = box({
+      ...e,
+      l0: { ...e.l0!, sources: { kcal: null, fe: "label" } },
+    } as never);
+    expect(b.source!("micro:fe")!.word).toBe("etichetta");
+    expect(b.source!("protein")).toBeUndefined();
+    await b.source!("kcal")!.choose!.save("table");
+    expect(said).toEqual([["stima:source:kcal", "Da dove viene", "table"]]);
+  });
   it("sodium is the salt's: refused, nothing saved (Q-550 (a))", async () => {
     const { said, b } = box(entry());
     expect(await b.save!("micro:na", 3)).toMatch(/sale/);

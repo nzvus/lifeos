@@ -5,6 +5,7 @@
 import { WAS, type TurnTo } from "../food/turn";
 import { KIND_FIELDS } from "../food/kinds";
 import { MICRO_FIELDS } from "../food/micros";
+import { SOURCES } from "../food/source";
 import { OWN_FACTOR_FIELDS } from "../food/states";
 import { strayId, type Seeded } from "./property";
 
@@ -94,6 +95,12 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
       { source: "typed", confidence: "1" },
       { source: "ciqual", confidence: "0.8" },
     ]),
+  }),
+  setSource: (r, p) => ({
+    of: r.pick(["item", "item", "entry"]),
+    id: anItem(r, p, "food", "product", "recipe"),
+    field: r.pick(FIELDS),
+    source: r.pick(SOURCES),
   }),
   setPackPrice: (r, p) => ({
     formatId: anItem(r, p, "format"),

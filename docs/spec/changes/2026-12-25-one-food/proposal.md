@@ -94,6 +94,12 @@
 40. (S6) A tile with choices or words grows itself, in its place (PAT-13), over Q-393 (a) and Q-653 (a). One piece, `useGrown`, in every
     `FactRow`: food, esercizio, giro, gym. A yes/no or a choice of up to four with no words still turns at a tap (W-124).
 41. (S6) «Origine» as point 38 says it, but opened by a tap, as «Gruppo» is. Nothing else reads it: no voto and no number moves.
+42. (S6) A number's source is said and changed in the number's own tile, over point 38's three keys under the text. A micro's and a
+    kind's row grows, its «cos'è» and the three choices in it; the kcal's and a macro's info tile holds them. One verb, `setSource`,
+    for the Elenco and the day. Undo: revert its commit; no row is lost, the sources said until then stay.
+43. (S6) Found: a kind typed by hand is grams because its source is «typed» (Q-689 (a)); another word would have made it a share, and
+    moved it (2 g of pectine on 3 of fibre shown as 3). So its hand is kept in front, «typed:label». Three reads ask `isTyped`.
+44. (S6) The open food's label sources are one read more, on that box alone; the list reads none.
 
 **S6 counted, 25 Dec, on the export of 20 Dec in a local copy, before it ran on production (26 Dec, 00:16):** one statement, `ADD COLUMN "source" text`. 28 tables,
 49,532 rows: 0 moved, 0 bytes more on disk, 13 ms. 30,167 numbers, all empty after. An export's text grows by 422 KB (4 %).

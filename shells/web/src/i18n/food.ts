@@ -2,6 +2,7 @@
  * The words of a food's and a meal's sections on the generic object page (PAT-04, PAT-30;
  * change 2026-11-07-food-meal) and of their create forms. PAT-81, PAT-93.
  */
+import { saidSource } from "@lifeos/core/food/source";
 import { F } from "@lifeos/kit";
 
 /** «×1,25»: made once, a new one at each call took 28 ms of a day's change on a slow phone. */
@@ -82,6 +83,18 @@ export const food = {
     /** A brand's tile held (his §311): its field's name. */
     rename: "Nuovo nome della marca",
     /** A food's or brand's other values as tiles in its box (his §218), and its halves. */
+    /** Where a number comes from, said in its open tile (MOD-12): each with its words. */
+    source: {
+      label: "Da dove viene",
+      of: {
+        label: { label: "etichetta", what: "scritto sulla confezione." },
+        table: {
+          label: "tabella",
+          what: "da una tabella dei cibi (CIQUAL, USDA, CREA).",
+        },
+        estimate: { label: "stima", what: "a occhio, o preso da un cibo simile." },
+      },
+    },
     facts: {
       row: "Valori",
       sugars: "Zuccheri",
@@ -376,13 +389,14 @@ const ORIGIN: Record<string, string> = {
   typed: "tuo",
   off: "etichetta",
   label: "etichetta",
+  table: "tabella",
   ciqual: "CIQUAL",
   usda: "USDA",
   crea: "CREA",
   v1: "v1",
 };
 export const originWord = (source: string): string => {
-  const s = source.toLowerCase();
+  const s = saidSource(source).toLowerCase();
   // an estimate names its tables but is a guess or a nearest match: «stima» (VIS-23, his Q-54)
   if (s.startsWith("estimate")) return "stima";
   // a food's field read from n of its brands (ADR-0068, Q-512 (a))

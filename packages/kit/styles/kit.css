@@ -5747,6 +5747,38 @@ html {
   align-self: stretch;
   margin-top: 4px;
 }
+/* a micro's row and a kind's (MOD-12): the row is the head, its own ground now the tile's */
+.k-msky-cell {
+  display: grid;
+  min-width: 0;
+}
+.k-krow {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: subgrid;
+}
+.k-msky-cell.k-grown,
+.k-krow.k-grown {
+  row-gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--tile, var(--tile-bg));
+}
+.k-msky-cell.k-grown > .k-msky-row,
+.k-krow.k-grown > :is(.k-kcells, .k-knums) > * {
+  background: none;
+}
+:is(.k-msky-cell, .k-krow).k-grown > :is(.k-choicelist, .k-infotile) {
+  margin-top: 0;
+}
+.k-msky-cell.k-grown,
+.k-krow.k-grown > :is(.k-choicelist, .k-infotile) {
+  grid-column: 1 / -1;
+}
+/* in the day card's short scroller it comes in sight by the least */
+.k-dc .k-krow.k-grown {
+  scroll-margin-block: 0;
+}
 .k-fact.refused {
   box-shadow: inset 0 0 0 2px var(--tomato);
 }
@@ -5769,7 +5801,7 @@ html {
 }
 /* a choice inside it: a tile of the tile, the one on with the changing edge; its words after its
    name on the same line, all of them (Q-507 (C)) */
-.k-grown .k-chip.k-choiceopt {
+.k-choicelist.inside .k-chip.k-choiceopt {
   min-height: var(--cell-h, 36px);
   padding: 6px 10px;
   border: 0;
@@ -5779,10 +5811,10 @@ html {
   white-space: normal;
 }
 /* read, not shouted: only its name is bold (PAT-51) */
-.k-grown .k-choiceopt > .ln {
+.k-choicelist.inside .k-choiceopt > .ln {
   font-weight: 400;
 }
-.k-grown .k-chip.k-choiceopt.on {
+.k-choicelist.inside .k-chip.k-choiceopt.on {
   box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
 }
 /* its text inside the tile's own frame: no second tile drawn round it */
@@ -6513,10 +6545,6 @@ button.k-kname::after {
   content: "";
   position: absolute;
   inset: 0;
-}
-/* its text keeps its height in the day card's scroller (a flex column shrank it to 0) */
-.k-kcolumns > .k-infotile {
-  flex-shrink: 0;
 }
 
 /* ---------- the grid is tiles (his pick C, §176): no lines; every cell a rounded tile on the box's
@@ -11132,6 +11160,15 @@ body > .k-page {
   font: inherit;
   text-align: start;
 }
+/* what it holds under its text, in the same tile: a number's source (MOD-12) */
+.k-infotile.explain.holds {
+  flex-direction: column;
+  gap: 0;
+  padding-bottom: 8px;
+}
+.k-infotile.explain.holds > .txt {
+  flex: none;
+}
 .k-infotile.explain > button.txt {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -12972,15 +13009,12 @@ button.k-ring-sq > .k-num {
   display: grid;
   /* two a line from 320 (W-92: no space spent — one a line doubled its height) */
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  /* a micro's «cos'è» spans the label under its line: the line's other micro fills in first */
+  /* a micro grown takes the whole line: the next one fills the place beside it */
   grid-auto-flow: dense;
   gap: 4px;
 }
-.k-msky-label > .k-infotile {
-  grid-column: 1 / -1;
-}
 /* a lone last cell fills its line (rule 04: a tile fills its row) */
-.k-msky-label > .k-msky-row:last-child:nth-child(odd) {
+.k-msky-label > .k-msky-cell:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 .k-msky-row {
@@ -13022,11 +13056,6 @@ button.k-ring-sq > .k-num {
   text-align: left;
   font: 700 var(--fs-b3) var(--font-display);
   color: var(--ink);
-}
-/* the micro whose «cos'è» is open under the label (Q-304 (a)) */
-.k-msky-row.on,
-.k-kcell.on {
-  box-shadow: inset 0 0 0 1px var(--ink);
 }
 .k-msky-row > .k-num {
   color: var(--muted);

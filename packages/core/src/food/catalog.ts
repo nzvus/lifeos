@@ -37,6 +37,7 @@ import { acrossBrands } from "./across-brands";
 import { overBrands, type BrandChoice, type EstimateRow } from "./brands";
 import { COMPOUND_FIELDS } from "./compounds";
 import { EDIBLE_FIELD } from "./edible";
+import { isTyped } from "./source";
 import { eatenWith, NAME_FIELD, OWN_FACTOR_FIELDS, START_FIELD } from "./states";
 import { INTAKE_FIELDS } from "./intake";
 import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
@@ -141,7 +142,7 @@ export async function readFoodChoices(
         // the source only where it is read: a food's own factors (Q-331 (a)), a kind typed (Q-689 (a))
         source: sql<
           string | null
-        >`case when ${catalogValues.field} like 'stato.%' or (${catalogValues.source} = 'typed' and ${catalogValues.field} ~ '^(protein|carbs|fat|fibre)_') then ${catalogValues.source} when ${catalogValues.field} = 'kcal' and ${catalogValues.confidence} = ${ESTIMATE_CONFIDENCE}::numeric then ${GUESS} end`,
+        >`case when ${catalogValues.field} like 'stato.%' or (split_part(${catalogValues.source}, ':', 1) = 'typed' and ${catalogValues.field} ~ '^(protein|carbs|fat|fibre)_') then ${catalogValues.source} when ${catalogValues.field} = 'kcal' and ${catalogValues.confidence} = ${ESTIMATE_CONFIDENCE}::numeric then ${GUESS} end`,
       })
       .from(catalogValues)
       .where(
@@ -541,16 +542,15 @@ async function estimateRows(
   const both = overBrands(est, [...asked], OVER_BRANDS, uses);
   // the kinds typed by hand (Q-689 (a)): the item's own, or a mean whose brands all typed it
   const kinds = new Set(KIND_FIELDS);
-  if (est.some((r) => r.source === "typed" && kinds.has(r.field))) {
+  if (est.some((r) => isTyped(r.source) && kinds.has(r.field))) {
     const read = new Set(
       est.flatMap((r) =>
-        r.parentId && r.source !== "typed" ? [r.parentId + r.field] : [],
+        r.parentId && !isTyped(r.source) ? [r.parentId + r.field] : [],
       ),
     );
     for (const [id, from] of both.sources) {
       const hand = KIND_FIELDS.filter(
-        (f) =>
-          from[f] === "typed" || (from[f]?.startsWith("brands:") && !read.has(id + f)),
+        (f) => isTyped(from[f]) || (from[f]?.startsWith("brands:") && !read.has(id + f)),
       );
       Object.assign(both.values.get(id) ?? {}, typedMark(hand));
     }
@@ -629,6 +629,11 @@ export async function readFoodWater(
   return (await estimateRows(db, owner, itemIds, fields, [])).values;
 }
 
+/** The label's numbers: where each comes from is read only for a box that is open (MOD-12). */
+export const LABEL_FIELDS: readonly string[] = SNAPSHOT_FIELDS.filter(
+  (f) => f !== "nova",
+);
+
 /**
  * Where each kind's and micro's number comes from, by item and field (his §224): the source the
  * value was stored with («typed», «off», «ciqual»…), for the food's box to say beside it; a food's
@@ -639,14 +644,9 @@ export async function readEstimateSources(
   owner: Owner,
   itemIds: readonly string[],
   choices: readonly BrandChoice[],
+  fields: readonly string[] = [...KIND_FIELDS, ...MICRO_FIELDS],
 ): Promise<Map<string, Record<string, string>>> {
-  const { sources } = await estimateRows(
-    db,
-    owner,
-    itemIds,
-    [...KIND_FIELDS, ...MICRO_FIELDS],
-    choices,
-  );
+  const { sources } = await estimateRows(db, owner, itemIds, fields, choices);
   return sources;
 }
 

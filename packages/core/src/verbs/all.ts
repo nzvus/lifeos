@@ -79,6 +79,7 @@ import {
   setRecipePartsVerb,
 } from "../food/recipes";
 import { removeBrandVerb, removePackVerb } from "../food/remove";
+import { setSourceVerb } from "../food/set-source";
 import { toLibraryVerb } from "../food/to-library";
 import { turnFoodVerb } from "../food/turn";
 import { createWayVerb, makeWayOfVerb } from "../food/way-verbs";
@@ -183,6 +184,7 @@ export const CATALOG_VERBS = [
   createFoodVerb,
   createProductVerb,
   setEstimateVerb,
+  setSourceVerb,
   setPackPriceVerb,
   setPackSizeVerb,
   createFormatVerb,
