@@ -4,7 +4,7 @@
  * server draws (`(app)/layout.tsx`) and for Oggi's page kept on the device (`(device)`, W-237 A2).
  */
 import { Suspense, type ReactNode } from "react";
-import { HeldKeep, Keys, PageSaid, SHELL_LOOK, SidewaysWheel } from "@lifeos/kit";
+import { HeldKeep, Keys, PageSaid, SHELL_LOOK } from "@lifeos/kit";
 import { DeviceStart } from "@lifeos/app/device/DeviceStart";
 import { AppGo, AppLinks } from "./AppGo";
 import { AppNav } from "./AppNav";
@@ -38,9 +38,8 @@ export function AppFrame({
               page that lacks one waits as a page that loads, and loads again (W-236) */}
           <HeldKeep wait={wait}>{children}</HeldKeep>
         </AppWords>
-        {/* with a mouse, the wheel moves the sideways row it starts on (W-15) */}
-        <SidewaysWheel />
-        {/* a line too long for its tile rolls in a loop instead of «…» (W-114, W-117) */}
+        {/* a line too long for its tile rolls in a loop instead of «…» (W-114, W-117); with a
+            mouse, the wheel moves the sideways row it starts on (W-15) */}
         <AppRoll />
         {/* F2 changes what has the focus, Ctrl+Z undoes (W-258) */}
         <Keys />
