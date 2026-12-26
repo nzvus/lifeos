@@ -39,6 +39,7 @@ import signal
 import subprocess
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 # each run and refusal in fleet's one log (W-228, fleet P-111): the copy beside the repo's other hooks
@@ -262,7 +263,8 @@ def suppressions(ws: str) -> list[str]:
 
 
 GENERIC = {"index.ts", "index.tsx", "page.tsx", "layout.tsx", "route.ts", "README.md",
-           "package.json", "types.ts", "schema.ts", "utils.ts"}
+           "package.json", "types.ts", "schema.ts", "utils.ts",
+           "proposal.md", "delta.md", "tasks.md"}  # every change folder has these three
 
 
 def changed_paths() -> list[str]:
@@ -292,12 +294,33 @@ def text_tests(paths: list[str]) -> list[str]:
             terms.add(name)
     if not terms:
         return []
-    args = ["git", "grep", "-l", "-F"]
+    args = ["git", "grep", "-F"]
     for t in sorted(terms):
         args += ["-e", t]
     out = subprocess.run(args + ["--", "*.test.ts", "*.test.tsx", "*.test.mjs"], cwd=ROOT,
-                         capture_output=True, text=True).stdout.split()
-    return sorted(set(out))
+                         capture_output=True, text=True).stdout.splitlines()
+    # a comment that cites a document does not read it: one in a database test ran that test on
+    # every push of a change folder (26 Dec)
+    return sorted({name for name, _, line in (hit.partition(":") for hit in out)
+                   if not COMMENT.match(line)})
+
+
+COMMENT = re.compile(r"\s*(?://|/\*|\*)")
+ONE_WORKER = ["--maxWorkers=1"]
+
+
+def light(tests: list[str]) -> bool:
+    """Tests that need no turn in the lane: none starts a database, and one worker is enough. The
+    two that name BACKLOG.md take 33 s and 0.5 GB, yet a push of text waited 240 s behind other
+    sessions' builds and was refused, four times in a row (26 Dec). Never with memory short."""
+    if any(".db.test." in t or "pglite" in (ROOT / t).read_text(encoding="utf-8").lower()
+           for t in tests):
+        return False
+    try:
+        kb = int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text()).group(1))
+    except (OSError, AttributeError):
+        return False
+    return kb >= 6_000_000
 
 
 def changed_files() -> list[str]:
@@ -323,6 +346,7 @@ LINT_PARTS = (
     ["node", "scripts/cpd.mjs"],
     ["node", "scripts/replaced.mjs"],
     ["node", "scripts/wall.mjs"],
+    ["node", "scripts/reuse.mjs"],
     ["npx", "--no-install", "tsx", "scripts/rename/left.ts", "--check"],
     ["python3", "scripts/css-check.py"],
     # not in `npm run lint`: CI's `reads.test.mjs` runs it (2,4 s; 22 Dec, red on a new reader with no kind)
@@ -418,7 +442,8 @@ def related_checks() -> list[str]:
     (the kit's suite runs only from `packages/kit`). A state that passed is not run again."""
     files = changed_files()
     paths = changed_paths()
-    if not files and not text_tests(paths):
+    tests = text_tests(paths)
+    if not files and not tests:
         return []
     digest = hashlib.sha256()
     for f in paths:
@@ -426,7 +451,8 @@ def related_checks() -> list[str]:
     stamp = STATE / "stop-passed"
     if stamp.exists() and stamp.read_text() == digest.hexdigest():
         return []
-    held = lane()  # noqa: F841  kept open: closing it frees the lane
+    alone = not files and light(tests)  # no code of a workspace: only tests that read a text
+    held = None if alone else lane()  # noqa: F841  kept open: closing it frees the lane
     failures = []
     for ws in WORKSPACES:
         mine = [str(Path(f).relative_to(ws)) for f in files if workspace(f) == ws]
@@ -442,12 +468,15 @@ def related_checks() -> list[str]:
         if code != 0:
             failures.append(f"tsc in {ws}:\n{out[-2500:]}")
     by_ws: dict[str, list[str]] = {}
-    for t in text_tests(changed_paths()):
+    for t in tests:
         by_ws.setdefault(workspace(t) or ".", []).append(t)
-    for ws, tests in by_ws.items():
-        wait_for_vitest()
-        code, out = run(["npx", "--no-install", "vitest", "run", *workers(), "--passWithNoTests",
-                         *[t if ws == "." else str(Path(t).relative_to(ws)) for t in tests]], ROOT / ws, timeout=540)
+    for ws, named in by_ws.items():
+        if not alone:
+            wait_for_vitest()
+        code, out = run(["npx", "--no-install", "vitest", "run", *(ONE_WORKER if alone else workers()),
+                         "--passWithNoTests",
+                         *[t if ws == "." else str(Path(t).relative_to(ws)) for t in named]],
+                        ROOT / ws, timeout=540)
         if code != 0:
             failures.append(f"tests naming a changed file, in {ws}:\n{out[-2500:]}")
     if not failures:
@@ -493,6 +522,37 @@ def prompt(data: dict) -> int:
     return 0
 
 
+DRAWINGS = Path(os.environ.get("LIFEOS_DRAWINGS") or
+                Path.home() / "Syncthing/.fleet-carry/from-lifeos")
+
+
+def drawings(data: dict) -> list[str]:
+    """The drawings this session made for the user with no answer beside them (W-207): a page of
+    DRAWINGS written since the session began and named in what it did."""
+    log = Path(data.get("transcript_path") or "/nowhere")
+    if not log.is_file() or not DRAWINGS.is_dir() or not (ROOT / "scripts/reuse.mjs").is_file():
+        return []
+    with log.open(errors="replace") as h:
+        began = next((m[1] for m in (re.search(r'"timestamp":"([^"]+)"', line) for line in h) if m), "")
+    if not began:
+        return []
+    since = datetime.fromisoformat(began.replace("Z", "+00:00")).timestamp()
+    new = sorted({p.parent for p in DRAWINGS.glob("*/*.html") if p.stat().st_mtime > since})
+    if not new:
+        return []
+    said = log.read_text(errors="replace")
+    out = []
+    for d in new:
+        # written by this session, not only read or listed: the Write tool, or a command that copies there
+        there = rf'from-lifeos/{re.escape(d.name)}(?![\w-])'
+        if not re.search(rf'"file_path":"[^"]*{there}|(?:\b(?:cp|mv|rsync|tee)\b|>)[^\n]{{0,300}}?{there}', said):
+            continue
+        code, text = run(["node", "scripts/reuse.mjs", "--drawing", str(d)], ROOT, 60)
+        if code != 0:
+            out.append(text[-1500:])
+    return out
+
+
 def stop(data: dict) -> int:
     if data.get("stop_hook_active"):
         followed(CHECK, "stop-tests", data)  # was the block answered with work, or with words?
@@ -502,10 +562,12 @@ def stop(data: dict) -> int:
         # the push guard runs the same checks: a turn is not held for a busy lane
         print(json.dumps({"systemMessage": f"Not checked at this stop: {e}."}))
         return 0
-    if not failures:
+    drawn = drawings(data)
+    if not failures and not drawn:
         return 0
-    reason = "Related tests or typecheck fail on the changed files (PAT-91):\n\n" + \
-        "\n\n".join(failures)
+    reason = "\n\n".join(
+        (["Related tests or typecheck fail on the changed files (PAT-91):", *failures] if failures else [])
+        + (["A drawing for the user does not say what it is made of (W-207):", *drawn] if drawn else []))
     if data.get("stop_hook_active"):
         # Already blocked once this turn: tell the user, never loop.
         print(json.dumps({"systemMessage": reason[:1500]}))

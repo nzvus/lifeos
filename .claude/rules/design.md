@@ -31,9 +31,9 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
    A piece that does not exist yet is first a kit piece in the `/kit` gallery (PAT-94); the
    gallery is for CI. He sees it only inside the box it goes in, on his data, whole, before |
    after (`verify` step 6); a gallery crop is never shown to him (28 and 30 Nov).
-   **Before any picture, name the existing kit piece it reuses and every other place that piece
-   appears in; a look for one place only is not shown** (the user, 22 Dec, W-214: «soprattutto
-   non è uniforme a come viene fatto altrove»), and read what the backlog already banned there.
+   **Before any picture, its block, whole, in `reuse.md` beside the page** (`docs/spec/reuse/README.md`;
+   a Stop hook asks for it): the job, the kind, the piece that does it today, what goes. A look for one
+   place only is not shown (W-214); read what the backlog already banned there.
 2. **One screen at a time.** Show one, stop for his word, then the next.
 3. **«yc» and «ap» never cover a design he has not seen.** Dropping, replacing or redrawing
    anything below is a question to him, with options built from the real pieces (PRD-51). Once a
@@ -65,9 +65,8 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
    voto, border, height, icon) on every option, never a lookalike and never a bare copy; the
    proposal says which piece, and the round's photos are compared with its `/kit` gallery entry
    by `round-lib` (`piecesOff`: «one piece, two looks», never «known»; 4 Dec twice, W-94).
-   A piece to reuse is first looked up in `scripts/replaced.json` (the pieces a newer one
-   replaced; `scripts/replaced.mjs` in `npm run lint` fails on a new importer of one), and a
-   round that replaces a piece adds it there in the same commit (W-117, W-122, 5 Dec).
+   A round that replaces a piece adds it to `scripts/replaced.json` in the same commit (W-122);
+   `pieces.mjs` marks it.
    «A better style» with no piece named = the look every box shares (`--vt`/`--vs`), named in
    the reply; a remark on one part never changes a part he did not name (W-46 round 2b, 2 Dec).
 5. A handoff or a pasted summary is not context: this file and the spec file touched are.

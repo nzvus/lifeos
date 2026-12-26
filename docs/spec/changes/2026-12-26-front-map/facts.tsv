@@ -1,0 +1,130 @@
+id	fact	kind	drawing (one-app §2)	pages	drawn by today	note
+F001	voto of a day (0-100)	fact	Voto	/oggi/[[...day]] /oggi/andamento	Box DateNav DayCard>DayHero+Score PartsBand RangeNav	
+F002	average voto of a period	fact	Voto	/oggi/andamento	OpenBox>PlanBox	
+F003	kcal eaten in a day	fact	Energy	/oggi/[[...day]] /oggi/andamento	Box DayCard>EnergyBars PartsBand>EnergyBars	
+F004	kcal target / range of a day	fact	Energy	/oggi/[[...day]] /oggi/andamento /profilo /voce/[id], /aggiungi/pasto	Box Box (SettingsRow) DayCard>EnergyBars PageHeader	
+F005	energy spent in a day (total, with uncertainty)	fact	Energy	/oggi/[[...day]]	DayCard>EnergyBars	
+F006	energy spent by part (base, day, steps, training, digesting)	fact	Energy	/oggi/[[...day]] /oggi/andamento	Box DayCard>EnergyBars PlanBox	
+F007	learnt daily expenditure (kcal +- sigma)	fact	Energy	/[area]/andamento/[tracker] (peso) /oggi/andamento	Box Say (about)	
+F008	energy balance / deficit of a day or of the goal	fact	Energy	/oggi/[[...day]] /oggi/andamento/obiettivi	DayCard>BalanceTile Say/Box	
+F009	kcal of a part of the day or list group	fact	Energy	/oggi/[[...day]]	DayPart	
+F010	protein, carbs, fat, fibre of a day against target	fact	Nutrients	/oggi/[[...day]] /oggi/andamento /profilo /voce/[id], /aggiungi/pasto	Box (SettingsRow) Box>Nutrients DayCard>MacroRings Nutrients	
+F011	micronutrients of a day, covered against reference	fact	Nutrients	/oggi/[[...day]] /oggi/andamento	DayCard>MicroSky Nutrients	
+F012	sugars, saturated fat, salt of a day against limit	fact	Nutrients	/oggi/[[...day]] /oggi/andamento	DayCard>MicroSky+MacroRings Nutrients	
+F013	caffeine, creatine, taurine of a day	fact	Nutrients	/oggi/[[...day]]	DayCard>MicroSky MealBox pills	
+F014	kcal of a meal or food entry	fact	Box	/oggi/[[...day]] /voce/[id], /aggiungi/pasto	AddTile>ShutBox Box MealBox	
+F015	nutrients of a meal (macros, micros, limits)	fact	Nutrients	/[area]/[type]/[id] (recipe) /[area]/elenco /oggi/[[...day]] /voce/[id], /aggiungi/pasto	Box>Nutrients MealBox>Nutrients PlanBox>Nutrients	
+F016	voto of a meal (with its criteria)	fact	Voto	/oggi/[[...day]] /oggi/andamento /voce/[id], /aggiungi/pasto	Box MealBox OpenBox	
+F017	amount of an ingredient in a meal	fact	Parts	/[area]/elenco /oggi/[[...day]] /voce/[id], /aggiungi/pasto	Composer line>Stepper IngredientTable MealBox>IngredientTable	
+F018	kcal of an ingredient line	fact	Parts	/oggi/[[...day]] /voce/[id], /aggiungi/pasto	Composer line MealBox>IngredientTable	
+F019	voto of an ingredient line	fact	Parts	/[area]/elenco /oggi/[[...day]]	IngredientTable MealBox>IngredientTable	
+F020	cost of an ingredient line and its share	fact	Parts	/[area]/elenco /oggi/[[...day]]	IngredientTable MealBox>IngredientTable	
+F021	cost of a meal (entry or saved)	fact	Fact	/[area]/[type]/[id] (recipe) /[area]/elenco /oggi/[[...day]]	MealBox price MealBox>chips (MealWays) PlanBox>FactRow raw <p>	
+F022	food cost of a day	fact	Fact	/oggi/[[...day]]	DayCard>SmallFact	
+F023	food cost per day over 14 days	fact	Line	/oggi/[[...day]]	DayCard>SmallFact>Trend	
+F024	kcal of one portion of a saved meal	fact	Box	/[area]/[type]/[id] (recipe) /[area]/elenco /voce/[id], /aggiungi/pasto	Box MealBox	
+F025	voto of a saved meal	fact	Voto	/[area]/[type]/[id] (recipe) /[area]/elenco /oggi/[[...day]]	AddTile>ShutBox MealBox MealBox>ChipRow	
+F026	times a saved meal was eaten	fact	Fact	/[area]/[type]/[id] (recipe)	ObjectPage meta	
+F027	meals a food is used in, with quantity	fact	Parts	/[area]/[type]/[id] (food) /[area]/elenco	Box IngredientTable	
+F028	kcal / nutrients per 100 g or ml of a food	fact	Nutrients	/[area]/[type]/[id] (food) /[area]/elenco	Box/PlanBox head Nutrients PlanBox>Nutrients	
+F029	voto of a food (per 100 kcal)	fact	Voto	/[area]/[type]/[id] (food) /[area]/elenco /oggi/[[...day]]	AddTile>ShutBox Box/PlanBox OpenBox>PlanBox PlanBox>VariantRow	
+F030	price per kg or l of a food or brand	fact	Fact	/[area]/[type]/[id] (food) /[area]/elenco	Box Box/PlanBox head (sort by price) PlanBox>FactRow PlanBox>VariantRow	
+F031	price of a pack and its size	fact	Fact	/[area]/[type]/[id] (food) /[area]/elenco	Box meta PlanBox>FactRow PlanBox>VariantRow	
+F032	price of the usual amount of a food	fact	Fact	/[area]/elenco	PlanBox price PlanBox>VariantRow	
+F033	value-for-money of a pack (0-100)	fact	Voto	/[area]/elenco	PlanBox>FactRow	
+F034	usual quantity of a food (per role)	fact	Fact	/[area]/elenco	PlanBox>FactRow	
+F035	NOVA group and edible share of a food	fact	Fact	/[area]/elenco	PlanBox>FactRow	
+F036	what a preparation keeps or loses	fact	Fact	/[area]/elenco	PlanBox>PrepTiles	
+F037	times a food was used	fact	Fact	/[area]/[type]/[id] (food) /[area]/elenco /aggiungi/assunzione	Box ObjectPage meta	
+F038	number of brands and kcal spread of a food	fact	Fact	/[area]/[type]/[id] (food)	raw <p>	
+F039	amount left in the pantry and days left	fact	Fact	/[area]/[type]/[id] (food) /[area]/elenco	Box	
+F040	data doubts and barcode of a food	fact	Fact	/[area]/elenco	PlanBox>FactRow	
+F041	hour (and length) of an entry	thing	Box	/oggi/[[...day]]	PlanBox/MealBox (rail)	
+F042	empty time between entries and the now line	thing	Box	/oggi/[[...day]]	EmptyTime	
+F043	water drunk in a day against need	fact	Line	/[area]/andamento/[tracker] (acqua) /oggi/[[...day]] /oggi/andamento/come-valutiamo	Box Chart+Box PlanBox (WaterRow) PlanBox>Progress	
+F044	time and amount of one drink	fact	Fact	/oggi/[[...day]]	Dock PlanBox>Stepper	
+F045	voto of the water of a day	fact	Voto	/oggi/[[...day]] /oggi/andamento /oggi/andamento/come-valutiamo	OpenBox PlanBox Skyline	
+F046	water per day over a period, need, days reaching it	fact	Line	/[area]/andamento/[tracker] (acqua)	OpenBox raw div.k-stats	
+F047	steps of a day	fact	Fact	/[area]/andamento/[tracker] (passi) /oggi/[[...day]]	Box Dock PlanBox gauge	
+F048	steps goal and days reaching it	fact	Line	/[area]/andamento/[tracker] (passi) /oggi/[[...day]] /oggi/andamento	Box/OpenBox PlanBox>Trend+FactRow raw div.k-stats	
+F049	mean steps over a period, maximum, hours on feet	fact	Line	/[area]/andamento/[tracker] (passi) /oggi/andamento	Box/OpenBox OpenBox raw div.k-stats	
+F050	dose of an intake and share of the daily maximum	fact	Fact	/aggiungi/assunzione /oggi/[[...day]]	AddTile>ShutBox Box Dock PlanBox>Progress	
+F051	caffeine left in the body / at bed	fact	Line	/oggi/[[...day]]	PlanBox PlanBox>Progress	
+F052	creatine stores (%) and direction	fact	Line	/oggi/[[...day]]	DayCard>SmallFact PlanBox>Progress	
+F053	hours slept in a night	fact	Fact	/[area]/andamento/[tracker] (sonno) /oggi/[[...day]] /oggi/andamento/come-valutiamo	Box DayCard>SmallFact PlanBox PlanBox>Progress	
+F054	bed time, wake time, awake time, awakenings, naps	fact	Fact	/[area]/andamento/[tracker] (sonno) /oggi/[[...day]]	Box meta DayCard>SmallFact PlanBox	
+F055	voto of a night	fact	Voto	/[area]/andamento/[tracker] (sonno) /oggi/[[...day]] /oggi/andamento /oggi/andamento/come-valutiamo	OpenBox OpenBox+Box PlanBox Skyline	
+F056	hours slept night by night	fact	Line	/[area]/andamento/[tracker] (sonno) /oggi/[[...day]]	Chart DayCard>SmallFact	
+F057	mean hours slept over a period, short nights, longest	fact	Line	/[area]/andamento/[tracker] (sonno) /oggi/andamento	OpenBox OpenBox pills raw div.k-stats	
+F058	weight of a weigh-in (with fasted)	fact	Fact	/[area]/andamento/[tracker] (peso) /oggi/[[...day]] /oggi/andamento/come-valutiamo /oggi/andamento/obiettivi/nuovo	Box PlanBox Say (GoalForm)	
+F059	weight trend (smoothed)	fact	Line	/[area]/andamento/[tracker] (peso) /oggi/[[...day]]	DayCard>SmallFact>Trend OpenBox+Chart PlanBox>Progress+Trend raw div.k-stats	
+F060	weight change from a period start to its end	fact	Line	/[area]/andamento/[tracker] (peso) /oggi/andamento	OpenBox pills Say raw div.k-stats	
+F061	weight pace (kg a week) and pace needed	fact	Line	/[area]/andamento/[tracker] (peso) /oggi/[[...day]] /oggi/andamento/obiettivi	Box meta PlanBox>Progress raw div.k-stats	
+F062	goal weight progress (now to target, date)	fact	Line	/[area]/andamento/[tracker] (peso) /oggi/[[...day]] /oggi/andamento/obiettivi	Box Chart goal line DayCard>SmallFact PlanBox gauge	
+F063	arrival date of the weight goal / forecast a week ahead	fact	Line	/oggi/[[...day]] /oggi/andamento/obiettivi	Box meta PlanBox>Progress	
+F064	waist over time	fact	Line	/oggi/[[...day]]	PlanBox>Progress	
+F065	voto of a weigh-in	fact	Voto	/[area]/andamento/[tracker] (peso) /oggi/[[...day]] /oggi/andamento /oggi/andamento/come-valutiamo	OpenBox OpenBox+Box PlanBox Skyline	
+F066	body, mood and other measured fields of an entry	fact	Fact	/oggi/[[...day]] /voce/[id]	Field PlanBox>FactRow	
+F067	mood, energy, stress of a check-in against own mean	fact	Line	/oggi/[[...day]]	PlanBox PlanBox>Progress	
+F068	how two of his measures go together (rho, days)	fact	none	/[area]/andamento/legami	Box	kept or not: the user's word (2026-12-24-one-app §2)
+F069	minutes of a session	fact	Fact	/[area]/sessione/[id] /oggi/[[...day]] /oggi/andamento	LiveHead>LiveStrip PlanBox Say ScreenAsk	
+F070	time left / exercises done in a session	thing	Set	/[area]/sessione/[id] /oggi/[[...day]]	LiveStrip PlanBox gauge	
+F071	voto of a session	fact	Voto	/[area]/sessione/[id] /oggi/[[...day]]	LiveHead PlanBox	
+F072	sets and kg lifted of a session	fact	Fact	/[area]/sessione/[id] /oggi/[[...day]] /oggi/andamento	PlanBox pills Say ScreenAsk>Say	
+F073	muscle split of a session	fact	Fact	/[area]/sessione/[id]	PlanBox pills	
+F074	one set done (reps x load, time)	thing	Set	/[area]/sessione/[id] /oggi/[[...day]]	LiveCard PlanBox>FactRow	
+F075	planned / proposed set and last time	thing	Set	/[area]/sessione/[id]	LiveCard LiveSteps (GymFoot)	
+F076	rest between sets (planned and taken)	thing	Set	/[area]/sessione/[id]	ClockKey LiveCard LiveSteps (GymFoot)	
+F077	estimated strength (e1RM) of an exercise	fact	Line	/[area]/[type]/[id] (exercise) /[area]/elenco /[area]/sessione/[id]	PlanBox>Cube (finished) PlanBox>Trend raw span raw text rows	
+F078	records of an exercise (max load, reps at load)	fact	Fact	/[area]/[type]/[id] (exercise) /[area]/sessione/[id]	LiveCard raw text rows	
+F079	strength, volume, voto of an exercise over 90 days	fact	Line	/[area]/elenco /[area]/sessione/[id] /oggi/[[...day]]	LiveCard>Trend PlanBox>Cube+Trend PlanBox>Trend	
+F080	voto of an exercise (last session)	fact	Voto	/[area]/elenco /oggi/[[...day]]	AddTile>ShutBox PlanBox	
+F081	past sessions of an exercise, set by set	fact	Line	/[area]/[type]/[id] (exercise) /[area]/elenco	PlanBox>Cube raw text rows	
+F082	direction of an exercise (percent a month)	fact	Line	/[area]/[type]/[id] (exercise)	raw <p>	
+F083	sets per muscle in 7 days against 10-20	thing	Set	/[area]/sessione/[id]	LiveCard cells ScreenAsk>Say	
+F084	tonnes lifted per session / part	fact	Line	/[area]/sessione/[id]	LiveCard cells LiveCard tiles	
+F085	what came before a session (sleep, kcal, carbs, coffee, creatine)	fact	Fact	/[area]/sessione/[id]	LiveCard advice PlanBox>FactRow	
+F086	one advice now / what to add	fact	Fact	/[area]/sessione/[id]	Banner/note (advice) PlanBox note	
+F087	how he feels before a session, RIR	thing	Set	/[area]/sessione/[id]	LiveSteps (GymFoot)	
+F088	pattern, equipment, muscles, load step, rest, setup of an exercise	fact	Fact	/[area]/[type]/[id] (any object) /[area]/elenco	InPlace PlanBox>FactRow	
+F089	times a routine was done	fact	Fact	/[area]/[type]/[id] (routine) /[area]/elenco /oggi/[[...day]] /palestra	Box ObjectPage meta PlanBox (RoutinePlanBox)	
+F090	exercises of a routine and their number	fact	Parts	/[area]/[type]/[id] (exercise) /[area]/[type]/[id] (routine) /[area]/elenco /oggi/[[...day]]	AddTile>ShutBox Box PlanBox>Cube+LiveCard	
+F091	sessions, per week, work sets, minutes of a period	fact	Line	/oggi/andamento	Say	
+F092	mode, km, minutes, walking of a route or trip	fact	Fact	/[area]/elenco /oggi/[[...day]]	AddTile>ShutBox PlanBox PlanBox>FactRow	
+F093	times a route was used	fact	Fact	/[area]/elenco	PlanBox	
+F094	cycle step due on a day	time	Days	/[area]/[type]/[id] (cycle) /oggi/[[...day]]	Box Box (ThisTime) DateNav Drop (DayPlanBar) PlanBox	
+F095	what is planned (blocks, cycles, their recurrence)	thing	Box	/[area]/[type]/[id] (block) /[area]/[type]/[id] (cycle) /[area]/piano, /oggi/piano	Box Library	
+F096	history of a cycle step (done days)	time	Days	/[area]/[type]/[id] (cycle)	Box	
+F097	planned entries still to do on a day	thing	Box	/oggi/[[...day]] /voce/[id], /aggiungi/pasto	PlanBox Say+Box	
+F098	energy of the planned session still to come	fact	Energy	/oggi/[[...day]]	DayCard>EnergyBars	
+F099	whether the day is closed / complete	time	frame	/oggi/[[...day]]	Say+Key (DayClose)	
+F100	number of entries per family and status	choice	frame	/oggi/[[...day]]	Choices	the count on the filter chip
+F101	weather, temperature, humidity, air, daylight	fact	Sky	/oggi/[[...day]]	DayCard>WeatherTile Weather	
+F102	rhythm of a week (sleep, meals, sessions by hour)	time	Hours	/oggi/[[...day]]	DateNav	
+F103	four per-day bars (food, limits, train, habits)	time	Days	/oggi/[[...day]]	DateNav	
+F104	money spent, income and pace of a month	fact	none	/[area]/andamento (soldi)	Stats	kept or not: the user's word (2026-12-24-one-app §2)
+F105	spend per category and share	fact	none	/[area]/andamento (soldi)	Box	kept or not: the user's word (2026-12-24-one-app §2)
+F106	money total of a day	fact	none	/[area]/andamento (soldi)	Say	kept or not: the user's word (2026-12-24-one-app §2)
+F107	amount of one movement	thing	Box	/[area]/andamento (soldi) /oggi/[[...day]] /voce/[id]	Box Field PlanBox	
+F108	days goal progress (hit of counted)	fact	Line	/oggi/andamento/obiettivi	Box	
+F109	hours goal progress of a week	fact	Line	/oggi/andamento/obiettivi	Box	
+F110	today targets derived from the goal	fact	Energy	/oggi/andamento/obiettivi	Box pills	
+F111	pace a new weight goal would need	fact	Line	/oggi/andamento/obiettivi/nuovo	Say (GoalForm)	
+F112	weight of each criterion in a voto	fact	frame	/oggi/andamento/come-valutiamo	Slider (WeightsForm)	
+F113	data quality (days logged, outliers, estimates share)	fact	frame	/oggi/andamento/come-valutiamo	Box	
+F114	counts of foods, kinds, trash	fact	frame	/profilo	Box (SettingsRow)	
+F115	removed entries and their day	fact	frame	/profilo/cestino	raw <form> line	
+F116	profile values (sex, year, height, time zone, rack, city)	fact	frame	/profilo	Field	
+F117	values of the person's own tracker (total, days, max)	fact	Line	/[area]/[type]/[id] (tracker) /[area]/andamento/[tracker] (own) /oggi/andamento	Box ObjectPage meta OpenBox+Chart+Box	
+F118	possible duplicate names	fact	frame	/[area]/elenco/doppioni	PageHeader+Say	
+F119	band trial readings (file time, ms)	-	none	/prova-banda	Box	goes with the trial
+F120	kcal hour by hour, eaten against spent, running balance	time	Hours			
+F121	the day in lanes: sleep, training, caffeine by hour	time	Hours			
+N1	a day said roughly: its level and range (BD-46)	fact	Energy	/oggi/[[...day]]	DayTotal	since 24 Dec, added by hand from the specs
+N2	how an entry repeats: days, hour or part (PL-44)	time	Days	/oggi/[[...day]]	Repeat	since 24 Dec, added by hand from the specs
+N3	a sum that lacks a part: «≥» (Q-690)	fact	Nutrients	/oggi/[[...day]]	MacroRings	since 24 Dec, added by hand from the specs
+N4	where a number comes from: label, table, estimate	fact	Fact	/[area]/elenco	MicroSky	since 24 Dec, added by hand from the specs
+N5	which ricetta an entry is (MOD-21)	thing	Box	/oggi/[[...day]]	MealBox	since 24 Dec, added by hand from the specs
+N6	a food's origin	fact	Fact	drawn, not built	FactRow	since 24 Dec, added by hand from the specs
+N7	a day not closed, in the month (W-267)	time	Days	not built	DateNav	since 24 Dec, added by hand from the specs
+N8	the days a thing was used, and will be	time	Days	not built	—	since 24 Dec, added by hand from the specs
