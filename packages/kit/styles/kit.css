@@ -14193,13 +14193,12 @@ button.k-livename {
   height: 24px;
 }
 .k-bandrows .n {
-  display: flex;
-  align-items: center;
   min-width: 0;
   padding: 0 8px;
   overflow: hidden;
   border-radius: 6px;
   font-size: var(--fs-b3);
+  line-height: 24px;
   white-space: nowrap;
   text-overflow: ellipsis;
   background: color-mix(in srgb, var(--mu, var(--muted)) 30%, var(--paper));
@@ -14813,7 +14812,7 @@ button.k-blockhead[aria-pressed="true"] > span {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px;
 }
-.k-blockrow > .k-listnext {
+:is(.k-blockrow, .k-chips) > .k-listnext {
   height: auto;
 }
 .k-liveviews:has(> .k-bandrows) {

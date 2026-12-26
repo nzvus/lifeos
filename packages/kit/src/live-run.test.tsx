@@ -362,4 +362,11 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(tiles).toContain('class="done j-bad"');
     expect(tiles).toContain('class="was"');
   });
+
+  it("a row's name too long for its tile ends in «…»: no flex, where text-overflow does nothing", () => {
+    const css = readFileSync(new URL("../styles/kit.css", import.meta.url), "utf8");
+    const rule = /\.k-bandrows \.n \{([^}]*)\}/.exec(css)![1]!;
+    expect(rule).toContain("text-overflow: ellipsis");
+    expect(rule).not.toMatch(/display: (flex|grid)/);
+  });
 });
