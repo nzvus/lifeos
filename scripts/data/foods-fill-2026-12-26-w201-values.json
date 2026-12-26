@@ -1,0 +1,3465 @@
+{
+  "correct": [
+    {
+      "cibo": "Latte proteico senza lattosio",
+      "field": "kcal",
+      "num": "53",
+      "was": "typed",
+      "source": "label Lidl «Latte scremato UHT senza lattosio arricchito con proteine» 4335619243125 (its label is per 100 ml), per 100 g, photo 11 Sep and 12 Dec",
+      "before": "53"
+    },
+    {
+      "cibo": "Latte proteico senza lattosio",
+      "field": "fat",
+      "num": "0.1",
+      "was": "typed",
+      "source": "label Lidl «Latte scremato UHT senza lattosio arricchito con proteine» 4335619243125 (its label is per 100 ml), per 100 g, photo 11 Sep and 12 Dec",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Latte proteico senza lattosio",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "typed",
+      "source": "label Lidl «Latte scremato UHT senza lattosio arricchito con proteine» 4335619243125 (its label is per 100 ml), per 100 g, photo 11 Sep and 12 Dec",
+      "before": "0"
+    },
+    {
+      "cibo": "Latte proteico senza lattosio",
+      "field": "carbs",
+      "num": "5",
+      "was": "typed",
+      "source": "label Lidl «Latte scremato UHT senza lattosio arricchito con proteine» 4335619243125 (its label is per 100 ml), per 100 g, photo 11 Sep and 12 Dec",
+      "before": "5"
+    },
+    {
+      "cibo": "Latte proteico senza lattosio",
+      "field": "sugars",
+      "num": "5",
+      "was": "typed",
+      "source": "label Lidl «Latte scremato UHT senza lattosio arricchito con proteine» 4335619243125 (its label is per 100 ml), per 100 g, photo 11 Sep and 12 Dec",
+      "before": "5"
+    },
+    {
+      "cibo": "Latte proteico senza lattosio",
+      "field": "fibre",
+      "num": "0",
+      "was": "typed",
+      "source": "label Lidl «Latte scremato UHT senza lattosio arricchito con proteine» 4335619243125 (its label is per 100 ml), per 100 g, photo 11 Sep and 12 Dec",
+      "before": "0"
+    },
+    {
+      "cibo": "Latte proteico senza lattosio",
+      "field": "protein",
+      "num": "8",
+      "was": "typed",
+      "source": "label Lidl «Latte scremato UHT senza lattosio arricchito con proteine» 4335619243125 (its label is per 100 ml), per 100 g, photo 11 Sep and 12 Dec",
+      "before": "8"
+    },
+    {
+      "cibo": "Latte proteico senza lattosio",
+      "field": "salt",
+      "num": "0.1",
+      "was": "typed",
+      "source": "label Lidl «Latte scremato UHT senza lattosio arricchito con proteine» 4335619243125 (its label is per 100 ml), per 100 g, photo 11 Sep and 12 Dec",
+      "before": "0.098"
+    },
+    {
+      "cibo": "Latte proteico senza lattosio",
+      "field": "ca",
+      "num": "200",
+      "was": "typed",
+      "source": "label Lidl «Latte scremato UHT senza lattosio arricchito con proteine» 4335619243125, calcium 200 mg per 100 ml (25 % NRV), photo 11 Sep and 12 Dec",
+      "before": "2000"
+    },
+    {
+      "cibo": "Latte proteico senza lattosio",
+      "marca": "Lidl",
+      "field": "ca",
+      "num": "200",
+      "was": "typed",
+      "source": "label Lidl «Latte scremato UHT senza lattosio arricchito con proteine» 4335619243125, calcium 200 mg per 100 ml (25 % NRV), photo 11 Sep and 12 Dec",
+      "before": "120"
+    },
+    {
+      "cibo": "Fiocchi d'avena",
+      "field": "kcal",
+      "num": "372",
+      "was": "v1",
+      "source": "label Lidl «Fiocchi d'avena», per 100 g, photo 11 Sep",
+      "before": "372"
+    },
+    {
+      "cibo": "Fiocchi d'avena",
+      "field": "fat",
+      "num": "7",
+      "was": "v1",
+      "source": "label Lidl «Fiocchi d'avena», per 100 g, photo 11 Sep",
+      "before": "7"
+    },
+    {
+      "cibo": "Fiocchi d'avena",
+      "field": "saturatedFat",
+      "num": "1.3",
+      "was": "v1",
+      "source": "label Lidl «Fiocchi d'avena», per 100 g, photo 11 Sep",
+      "before": "1.3"
+    },
+    {
+      "cibo": "Fiocchi d'avena",
+      "field": "carbs",
+      "num": "58.7",
+      "was": "v1",
+      "source": "label Lidl «Fiocchi d'avena», per 100 g, photo 11 Sep",
+      "before": "58.7"
+    },
+    {
+      "cibo": "Fiocchi d'avena",
+      "field": "sugars",
+      "num": "0.7",
+      "was": "v1",
+      "source": "label Lidl «Fiocchi d'avena», per 100 g, photo 11 Sep",
+      "before": "0.7"
+    },
+    {
+      "cibo": "Fiocchi d'avena",
+      "field": "fibre",
+      "num": "10",
+      "was": "v1",
+      "source": "label Lidl «Fiocchi d'avena», per 100 g, photo 11 Sep",
+      "before": "10"
+    },
+    {
+      "cibo": "Fiocchi d'avena",
+      "field": "protein",
+      "num": "13.5",
+      "was": "v1",
+      "source": "label Lidl «Fiocchi d'avena», per 100 g, photo 11 Sep",
+      "before": "13.5"
+    },
+    {
+      "cibo": "Fiocchi d'avena",
+      "field": "salt",
+      "num": "0.02",
+      "was": "v1",
+      "source": "label Lidl «Fiocchi d'avena», per 100 g, photo 11 Sep",
+      "before": "0.02"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "kcal",
+      "num": "583",
+      "was": "v1",
+      "source": "label Lidl pesto 20423728, per 100 g, photo 11 Sep",
+      "before": "583"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "fat",
+      "num": "56.4",
+      "was": "v1",
+      "source": "label Lidl pesto 20423728, per 100 g, photo 11 Sep",
+      "before": "56.4"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "saturatedFat",
+      "num": "7.1",
+      "was": "v1",
+      "source": "label Lidl pesto 20423728, per 100 g, photo 11 Sep",
+      "before": "8"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "carbs",
+      "num": "11.8",
+      "was": "v1",
+      "source": "label Lidl pesto 20423728, per 100 g, photo 11 Sep",
+      "before": "11.8"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "sugars",
+      "num": "9.8",
+      "was": "v1",
+      "source": "label Lidl pesto 20423728, per 100 g, photo 11 Sep",
+      "before": "3"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "fibre",
+      "num": "3.9",
+      "was": "v1",
+      "source": "label Lidl pesto 20423728, per 100 g, photo 11 Sep",
+      "before": "3.9"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "protein",
+      "num": "5.1",
+      "was": "v1",
+      "source": "label Lidl pesto 20423728, per 100 g, photo 11 Sep",
+      "before": "5.1"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "salt",
+      "num": "2.8",
+      "was": "v1",
+      "source": "label Lidl pesto 20423728, per 100 g, photo 11 Sep",
+      "before": "3"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "field": "kcal",
+      "num": "49",
+      "was": "v1",
+      "source": "label Lidl raspberries 500 g, per 100 g, photo 29 Sep",
+      "before": "49"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "field": "fat",
+      "num": "0.3",
+      "was": "v1",
+      "source": "label Lidl raspberries 500 g, per 100 g, photo 29 Sep",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "v1",
+      "source": "label Lidl raspberries 500 g, per 100 g, photo 29 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "field": "carbs",
+      "num": "5.3",
+      "was": "v1",
+      "source": "label Lidl raspberries 500 g, per 100 g, photo 29 Sep",
+      "before": "5.3"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "field": "sugars",
+      "num": "5.3",
+      "was": "v1",
+      "source": "label Lidl raspberries 500 g, per 100 g, photo 29 Sep",
+      "before": "5.3"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "field": "fibre",
+      "num": "6.7",
+      "was": "v1",
+      "source": "label Lidl raspberries 500 g, per 100 g, photo 29 Sep",
+      "before": "6.7"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "field": "protein",
+      "num": "1.3",
+      "was": "v1",
+      "source": "label Lidl raspberries 500 g, per 100 g, photo 29 Sep",
+      "before": "1.3"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "field": "salt",
+      "num": "0.01",
+      "was": "v1",
+      "source": "label Lidl raspberries 500 g, per 100 g, photo 29 Sep",
+      "before": "0.01"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "marca": "Lidl",
+      "field": "vitC",
+      "num": null,
+      "was": "typed",
+      "source": "taken out: typed, no source; the cibo's own row is read",
+      "before": "23"
+    },
+    {
+      "cibo": "Crema 100% nocciole",
+      "field": "kcal",
+      "num": "703",
+      "was": "v1",
+      "source": "label «100% nocciole bio», salt 0, per 100 g, photo 19 Sep",
+      "before": "703"
+    },
+    {
+      "cibo": "Crema 100% nocciole",
+      "field": "fat",
+      "num": "66.7",
+      "was": "v1",
+      "source": "label «100% nocciole bio», salt 0, per 100 g, photo 19 Sep",
+      "before": "66.7"
+    },
+    {
+      "cibo": "Crema 100% nocciole",
+      "field": "saturatedFat",
+      "num": "4.2",
+      "was": "v1",
+      "source": "label «100% nocciole bio», salt 0, per 100 g, photo 19 Sep",
+      "before": "4.2"
+    },
+    {
+      "cibo": "Crema 100% nocciole",
+      "field": "carbs",
+      "num": "5.1",
+      "was": "v1",
+      "source": "label «100% nocciole bio», salt 0, per 100 g, photo 19 Sep",
+      "before": "5.1"
+    },
+    {
+      "cibo": "Crema 100% nocciole",
+      "field": "sugars",
+      "num": "3.6",
+      "was": "v1",
+      "source": "label «100% nocciole bio», salt 0, per 100 g, photo 19 Sep",
+      "before": "4.3"
+    },
+    {
+      "cibo": "Crema 100% nocciole",
+      "field": "fibre",
+      "num": "7.5",
+      "was": "v1",
+      "source": "label «100% nocciole bio», salt 0, per 100 g, photo 19 Sep",
+      "before": "7.5"
+    },
+    {
+      "cibo": "Crema 100% nocciole",
+      "field": "protein",
+      "num": "16.9",
+      "was": "v1",
+      "source": "label «100% nocciole bio», salt 0, per 100 g, photo 19 Sep",
+      "before": "16.9"
+    },
+    {
+      "cibo": "Crema 100% nocciole",
+      "field": "salt",
+      "num": "0",
+      "was": "v1",
+      "source": "label «100% nocciole bio», salt 0, per 100 g, photo 19 Sep",
+      "before": "0.01"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "field": "kcal",
+      "num": "153",
+      "was": "v1",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "153"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "field": "fat",
+      "num": "0.3",
+      "was": "v1",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "v1",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "field": "carbs",
+      "num": "33",
+      "was": "v1",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "33"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "field": "sugars",
+      "num": "0.3",
+      "was": "v1",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "field": "fibre",
+      "num": "1.3",
+      "was": "v1",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "1.3"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "field": "protein",
+      "num": "4",
+      "was": "v1",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "4"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "field": "salt",
+      "num": "0.86",
+      "was": "v1",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "0.8"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia gnocchi",
+      "field": "kcal",
+      "num": "153",
+      "was": "typed",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "153"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia gnocchi",
+      "field": "fat",
+      "num": "0.3",
+      "was": "typed",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia gnocchi",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "v1",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia gnocchi",
+      "field": "carbs",
+      "num": "33",
+      "was": "typed",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "33"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia gnocchi",
+      "field": "sugars",
+      "num": "0.3",
+      "was": "typed",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia gnocchi",
+      "field": "fibre",
+      "num": "1.3",
+      "was": "typed",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "1.3"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia gnocchi",
+      "field": "protein",
+      "num": "4",
+      "was": "typed",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "4"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia gnocchi",
+      "field": "salt",
+      "num": "0.86",
+      "was": "v1",
+      "source": "label Lidl gnocchi, 6 portions of 166 g, per 100 g, photo 11 Sep",
+      "before": "0.86"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Italiamo Ciliegino",
+      "field": "kcal",
+      "num": "28",
+      "was": "typed",
+      "source": "label Lidl passata 4335619144767, per 100 g, photo 11 Sep",
+      "before": "28"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Italiamo Ciliegino",
+      "field": "fat",
+      "num": "0",
+      "was": "typed",
+      "source": "label Lidl passata 4335619144767, per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Italiamo Ciliegino",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "typed",
+      "source": "label Lidl passata 4335619144767, per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Italiamo Ciliegino",
+      "field": "carbs",
+      "num": "5.5",
+      "was": "typed",
+      "source": "label Lidl passata 4335619144767, per 100 g, photo 11 Sep",
+      "before": "5.5"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Italiamo Ciliegino",
+      "field": "sugars",
+      "num": "5.1",
+      "was": "typed",
+      "source": "label Lidl passata 4335619144767, per 100 g, photo 11 Sep",
+      "before": "5.1"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Italiamo Ciliegino",
+      "field": "protein",
+      "num": "1.2",
+      "was": "typed",
+      "source": "label Lidl passata 4335619144767, per 100 g, photo 11 Sep",
+      "before": "1.2"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Italiamo Ciliegino",
+      "field": "salt",
+      "num": "0.3",
+      "was": "typed",
+      "source": "label Lidl passata 4335619144767, per 100 g, photo 11 Sep",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Mutti",
+      "field": "kcal",
+      "num": "36",
+      "was": "v1",
+      "source": "label Mutti «La Passata», fat «<0,5» and saturates «<0,1» stored as 0,5 and 0,1, per 100 g, photo 14 Sep",
+      "before": "30"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Mutti",
+      "field": "fat",
+      "num": "0.5",
+      "was": "typed",
+      "source": "label Mutti «La Passata», fat «<0,5» and saturates «<0,1» stored as 0,5 and 0,1, per 100 g, photo 14 Sep",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Mutti",
+      "field": "saturatedFat",
+      "num": "0.1",
+      "was": "typed",
+      "source": "label Mutti «La Passata», fat «<0,5» and saturates «<0,1» stored as 0,5 and 0,1, per 100 g, photo 14 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Mutti",
+      "field": "carbs",
+      "num": "5.1",
+      "was": "v1",
+      "source": "label Mutti «La Passata», fat «<0,5» and saturates «<0,1» stored as 0,5 and 0,1, per 100 g, photo 14 Sep",
+      "before": "4.5"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Mutti",
+      "field": "sugars",
+      "num": "4.5",
+      "was": "v1",
+      "source": "label Mutti «La Passata», fat «<0,5» and saturates «<0,1» stored as 0,5 and 0,1, per 100 g, photo 14 Sep",
+      "before": "4.5"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Mutti",
+      "field": "protein",
+      "num": "1.6",
+      "was": "v1",
+      "source": "label Mutti «La Passata», fat «<0,5» and saturates «<0,1» stored as 0,5 and 0,1, per 100 g, photo 14 Sep",
+      "before": "1.4"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Mutti",
+      "field": "salt",
+      "num": "0.5",
+      "was": "typed",
+      "source": "label Mutti «La Passata», fat «<0,5» and saturates «<0,1» stored as 0,5 and 0,1, per 100 g, photo 14 Sep",
+      "before": "0.03"
+    },
+    {
+      "cibo": "Mozzarella proteica",
+      "field": "kcal",
+      "num": "131",
+      "was": "v1",
+      "source": "label Lidl mozzarella, drained, per 100 g, photo 14 Sep",
+      "before": "131"
+    },
+    {
+      "cibo": "Mozzarella proteica",
+      "field": "fat",
+      "num": "5",
+      "was": "v1",
+      "source": "label Lidl mozzarella, drained, per 100 g, photo 14 Sep",
+      "before": "5"
+    },
+    {
+      "cibo": "Mozzarella proteica",
+      "field": "saturatedFat",
+      "num": "3.3",
+      "was": "v1",
+      "source": "label Lidl mozzarella, drained, per 100 g, photo 14 Sep",
+      "before": "3.3"
+    },
+    {
+      "cibo": "Mozzarella proteica",
+      "field": "carbs",
+      "num": "1.4",
+      "was": "v1",
+      "source": "label Lidl mozzarella, drained, per 100 g, photo 14 Sep",
+      "before": "1.4"
+    },
+    {
+      "cibo": "Mozzarella proteica",
+      "field": "sugars",
+      "num": "0.9",
+      "was": "v1",
+      "source": "label Lidl mozzarella, drained, per 100 g, photo 14 Sep",
+      "before": "0.9"
+    },
+    {
+      "cibo": "Mozzarella proteica",
+      "field": "fibre",
+      "num": "0",
+      "was": "v1",
+      "source": "label Lidl mozzarella, drained, per 100 g, photo 14 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Mozzarella proteica",
+      "field": "protein",
+      "num": "20",
+      "was": "v1",
+      "source": "label Lidl mozzarella, drained, per 100 g, photo 14 Sep",
+      "before": "20"
+    },
+    {
+      "cibo": "Mozzarella proteica",
+      "field": "salt",
+      "num": "0.5",
+      "was": "v1",
+      "source": "label Lidl mozzarella, drained, per 100 g, photo 14 Sep",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Marmellata di arance",
+      "field": "kcal",
+      "num": "222",
+      "was": "v1",
+      "source": "label Lidl marmellata 4056489495680, fat and saturates «<0,1» stored as 0,1, per 100 g, photo 11 Sep",
+      "before": "222"
+    },
+    {
+      "cibo": "Marmellata di arance",
+      "field": "fat",
+      "num": "0.1",
+      "was": "v1",
+      "source": "label Lidl marmellata 4056489495680, fat and saturates «<0,1» stored as 0,1, per 100 g, photo 11 Sep",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Marmellata di arance",
+      "field": "saturatedFat",
+      "num": "0.1",
+      "was": "v1",
+      "source": "label Lidl marmellata 4056489495680, fat and saturates «<0,1» stored as 0,1, per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Marmellata di arance",
+      "field": "carbs",
+      "num": "54.2",
+      "was": "v1",
+      "source": "label Lidl marmellata 4056489495680, fat and saturates «<0,1» stored as 0,1, per 100 g, photo 11 Sep",
+      "before": "54.2"
+    },
+    {
+      "cibo": "Marmellata di arance",
+      "field": "sugars",
+      "num": "52.3",
+      "was": "v1",
+      "source": "label Lidl marmellata 4056489495680, fat and saturates «<0,1» stored as 0,1, per 100 g, photo 11 Sep",
+      "before": "54"
+    },
+    {
+      "cibo": "Marmellata di arance",
+      "field": "fibre",
+      "num": "0.9",
+      "was": "v1",
+      "source": "label Lidl marmellata 4056489495680, fat and saturates «<0,1» stored as 0,1, per 100 g, photo 11 Sep",
+      "before": "0.9"
+    },
+    {
+      "cibo": "Marmellata di arance",
+      "field": "protein",
+      "num": "0.3",
+      "was": "v1",
+      "source": "label Lidl marmellata 4056489495680, fat and saturates «<0,1» stored as 0,1, per 100 g, photo 11 Sep",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Marmellata di arance",
+      "field": "salt",
+      "num": "0.03",
+      "was": "v1",
+      "source": "label Lidl marmellata 4056489495680, fat and saturates «<0,1» stored as 0,1, per 100 g, photo 11 Sep",
+      "before": "0.02"
+    },
+    {
+      "cibo": "Merluzzo, filetti surgelati",
+      "field": "kcal",
+      "num": "82",
+      "was": "v1",
+      "source": "label Lidl fish fillets, 4 portions of 150 g, per 100 g, photo 11 Sep",
+      "before": "82"
+    },
+    {
+      "cibo": "Merluzzo, filetti surgelati",
+      "field": "fat",
+      "num": "1.1",
+      "was": "v1",
+      "source": "label Lidl fish fillets, 4 portions of 150 g, per 100 g, photo 11 Sep",
+      "before": "1.1"
+    },
+    {
+      "cibo": "Merluzzo, filetti surgelati",
+      "field": "saturatedFat",
+      "num": "0.5",
+      "was": "v1",
+      "source": "label Lidl fish fillets, 4 portions of 150 g, per 100 g, photo 11 Sep",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Merluzzo, filetti surgelati",
+      "field": "carbs",
+      "num": "0",
+      "was": "v1",
+      "source": "label Lidl fish fillets, 4 portions of 150 g, per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Merluzzo, filetti surgelati",
+      "field": "sugars",
+      "num": "0",
+      "was": "v1",
+      "source": "label Lidl fish fillets, 4 portions of 150 g, per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Merluzzo, filetti surgelati",
+      "field": "fibre",
+      "num": "0",
+      "was": "v1",
+      "source": "label Lidl fish fillets, 4 portions of 150 g, per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Merluzzo, filetti surgelati",
+      "field": "protein",
+      "num": "18",
+      "was": "v1",
+      "source": "label Lidl fish fillets, 4 portions of 150 g, per 100 g, photo 11 Sep",
+      "before": "18"
+    },
+    {
+      "cibo": "Merluzzo, filetti surgelati",
+      "field": "salt",
+      "num": "0.46",
+      "was": "v1",
+      "source": "label Lidl fish fillets, 4 portions of 150 g, per 100 g, photo 11 Sep",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "kcal",
+      "num": "403",
+      "was": "typed",
+      "source": "label Lidl grated cheese 20823924, per 100 g, photo 12 Dec",
+      "before": "403"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "fat",
+      "num": "30",
+      "was": "typed",
+      "source": "label Lidl grated cheese 20823924, per 100 g, photo 12 Dec",
+      "before": "30"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "saturatedFat",
+      "num": "20",
+      "was": "typed",
+      "source": "label Lidl grated cheese 20823924, per 100 g, photo 12 Dec",
+      "before": "20"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "carbs",
+      "num": "1.3",
+      "was": "typed",
+      "source": "label Lidl grated cheese 20823924, per 100 g, photo 12 Dec",
+      "before": "1.3"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "sugars",
+      "num": "0.5",
+      "was": "typed",
+      "source": "label Lidl grated cheese 20823924, per 100 g, photo 12 Dec",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "fibre",
+      "num": "0",
+      "was": "typed",
+      "source": "label Lidl grated cheese 20823924, per 100 g, photo 12 Dec",
+      "before": "0"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "protein",
+      "num": "32",
+      "was": "typed",
+      "source": "label Lidl grated cheese 20823924, per 100 g, photo 12 Dec",
+      "before": "32"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "salt",
+      "num": "1.4",
+      "was": "typed",
+      "source": "label Lidl grated cheese 20823924, per 100 g, photo 12 Dec",
+      "before": "1.38"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "kcal",
+      "num": "378",
+      "was": "v1",
+      "source": "label Bulk «Pure Whey Protein» vanilla, per 100 g, photo 11 Sep",
+      "before": "378"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "fat",
+      "num": "3.5",
+      "was": "v1",
+      "source": "label Bulk «Pure Whey Protein» vanilla, per 100 g, photo 11 Sep",
+      "before": "3.5"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "saturatedFat",
+      "num": "1.9",
+      "was": "v1",
+      "source": "label Bulk «Pure Whey Protein» vanilla, per 100 g, photo 11 Sep",
+      "before": "1.9"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "carbs",
+      "num": "15",
+      "was": "v1",
+      "source": "label Bulk «Pure Whey Protein» vanilla, per 100 g, photo 11 Sep",
+      "before": "15"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "sugars",
+      "num": "12",
+      "was": "v1",
+      "source": "label Bulk «Pure Whey Protein» vanilla, per 100 g, photo 11 Sep",
+      "before": "12"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "fibre",
+      "num": "1.4",
+      "was": "v1",
+      "source": "label Bulk «Pure Whey Protein» vanilla, per 100 g, photo 11 Sep",
+      "before": "1.4"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "protein",
+      "num": "71",
+      "was": "v1",
+      "source": "label Bulk «Pure Whey Protein» vanilla, per 100 g, photo 11 Sep",
+      "before": "71"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "salt",
+      "num": "1",
+      "was": "v1",
+      "source": "label Bulk «Pure Whey Protein» vanilla, per 100 g, photo 11 Sep",
+      "before": "1"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "kcal",
+      "num": "117",
+      "was": "v1",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "117"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "fat",
+      "num": "2.4",
+      "was": "v1",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "2.4"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "saturatedFat",
+      "num": "0.5",
+      "was": "v1",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "carbs",
+      "num": "15",
+      "was": "v1",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "15"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "sugars",
+      "num": "1.2",
+      "was": "v1",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "1.2"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "fibre",
+      "num": "5",
+      "was": "v1",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "5"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "protein",
+      "num": "6.3",
+      "was": "v1",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "6.3"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "salt",
+      "num": "0.4",
+      "was": "v1",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "marca": "Sol&Mar",
+      "field": "kcal",
+      "num": "117",
+      "was": "typed",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "117"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "marca": "Sol&Mar",
+      "field": "fat",
+      "num": "2.4",
+      "was": "typed",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "2.4"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "marca": "Sol&Mar",
+      "field": "saturatedFat",
+      "num": "0.5",
+      "was": "typed",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "marca": "Sol&Mar",
+      "field": "carbs",
+      "num": "15",
+      "was": "typed",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "15"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "marca": "Sol&Mar",
+      "field": "sugars",
+      "num": "1.2",
+      "was": "typed",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "1.2"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "marca": "Sol&Mar",
+      "field": "fibre",
+      "num": "5",
+      "was": "typed",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "5"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "marca": "Sol&Mar",
+      "field": "protein",
+      "num": "6.3",
+      "was": "typed",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "6.3"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "marca": "Sol&Mar",
+      "field": "salt",
+      "num": "0.4",
+      "was": "typed",
+      "source": "label Lidl chickpeas 540 g 20468583, per 100 g, photo 30 Sep and 12 Dec",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Gallette di mais",
+      "field": "kcal",
+      "num": "383",
+      "was": "v1",
+      "source": "label Lidl «Gallette di mais biologiche» 130 g, salt «<0,5» stored as 0,5, per 100 g, photo 6 Oct",
+      "before": "383"
+    },
+    {
+      "cibo": "Gallette di mais",
+      "field": "fat",
+      "num": "1.2",
+      "was": "v1",
+      "source": "label Lidl «Gallette di mais biologiche» 130 g, salt «<0,5» stored as 0,5, per 100 g, photo 6 Oct",
+      "before": "1.2"
+    },
+    {
+      "cibo": "Gallette di mais",
+      "field": "saturatedFat",
+      "num": "0.2",
+      "was": "v1",
+      "source": "label Lidl «Gallette di mais biologiche» 130 g, salt «<0,5» stored as 0,5, per 100 g, photo 6 Oct",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Gallette di mais",
+      "field": "carbs",
+      "num": "85",
+      "was": "v1",
+      "source": "label Lidl «Gallette di mais biologiche» 130 g, salt «<0,5» stored as 0,5, per 100 g, photo 6 Oct",
+      "before": "85"
+    },
+    {
+      "cibo": "Gallette di mais",
+      "field": "sugars",
+      "num": "0.4",
+      "was": "v1",
+      "source": "label Lidl «Gallette di mais biologiche» 130 g, salt «<0,5» stored as 0,5, per 100 g, photo 6 Oct",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Gallette di mais",
+      "field": "fibre",
+      "num": "1.9",
+      "was": "v1",
+      "source": "label Lidl «Gallette di mais biologiche» 130 g, salt «<0,5» stored as 0,5, per 100 g, photo 6 Oct",
+      "before": "1.9"
+    },
+    {
+      "cibo": "Gallette di mais",
+      "field": "protein",
+      "num": "7.4",
+      "was": "v1",
+      "source": "label Lidl «Gallette di mais biologiche» 130 g, salt «<0,5» stored as 0,5, per 100 g, photo 6 Oct",
+      "before": "7.4"
+    },
+    {
+      "cibo": "Gallette di mais",
+      "field": "salt",
+      "num": "0.5",
+      "was": "v1",
+      "source": "label Lidl «Gallette di mais biologiche» 130 g, salt «<0,5» stored as 0,5, per 100 g, photo 6 Oct",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Pane rustico",
+      "field": "kcal",
+      "num": "286",
+      "was": "v1",
+      "source": "label Lidl rustic bread, per 100 g, photo 30 Sep",
+      "before": "286"
+    },
+    {
+      "cibo": "Pane rustico",
+      "field": "fat",
+      "num": "7.8",
+      "was": "v1",
+      "source": "label Lidl rustic bread, per 100 g, photo 30 Sep",
+      "before": "7.8"
+    },
+    {
+      "cibo": "Pane rustico",
+      "field": "saturatedFat",
+      "num": "0.9",
+      "was": "v1",
+      "source": "label Lidl rustic bread, per 100 g, photo 30 Sep",
+      "before": "0.9"
+    },
+    {
+      "cibo": "Pane rustico",
+      "field": "carbs",
+      "num": "41",
+      "was": "v1",
+      "source": "label Lidl rustic bread, per 100 g, photo 30 Sep",
+      "before": "41"
+    },
+    {
+      "cibo": "Pane rustico",
+      "field": "sugars",
+      "num": "4.7",
+      "was": "v1",
+      "source": "label Lidl rustic bread, per 100 g, photo 30 Sep",
+      "before": "4.7"
+    },
+    {
+      "cibo": "Pane rustico",
+      "field": "fibre",
+      "num": "7.3",
+      "was": "v1",
+      "source": "label Lidl rustic bread, per 100 g, photo 30 Sep",
+      "before": "7.3"
+    },
+    {
+      "cibo": "Pane rustico",
+      "field": "protein",
+      "num": "9.2",
+      "was": "v1",
+      "source": "label Lidl rustic bread, per 100 g, photo 30 Sep",
+      "before": "9.2"
+    },
+    {
+      "cibo": "Pane rustico",
+      "field": "salt",
+      "num": "1.2",
+      "was": "v1",
+      "source": "label Lidl rustic bread, per 100 g, photo 30 Sep",
+      "before": "1.2"
+    },
+    {
+      "cibo": "Inulina in polvere",
+      "field": "kcal",
+      "num": "210",
+      "was": "v1",
+      "source": "label Bulk «Inulin», per 100 g, photo 11 Sep",
+      "before": "210"
+    },
+    {
+      "cibo": "Inulina in polvere",
+      "field": "fat",
+      "num": "0",
+      "was": "v1",
+      "source": "label Bulk «Inulin», per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Inulina in polvere",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "v1",
+      "source": "label Bulk «Inulin», per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Inulina in polvere",
+      "field": "carbs",
+      "num": "8",
+      "was": "v1",
+      "source": "label Bulk «Inulin», per 100 g, photo 11 Sep",
+      "before": "8"
+    },
+    {
+      "cibo": "Inulina in polvere",
+      "field": "sugars",
+      "num": "8",
+      "was": "v1",
+      "source": "label Bulk «Inulin», per 100 g, photo 11 Sep",
+      "before": "8"
+    },
+    {
+      "cibo": "Inulina in polvere",
+      "field": "fibre",
+      "num": "89",
+      "was": "v1",
+      "source": "label Bulk «Inulin», per 100 g, photo 11 Sep",
+      "before": "89"
+    },
+    {
+      "cibo": "Inulina in polvere",
+      "field": "protein",
+      "num": "0",
+      "was": "v1",
+      "source": "label Bulk «Inulin», per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Inulina in polvere",
+      "field": "salt",
+      "num": "0",
+      "was": "v1",
+      "source": "label Bulk «Inulin», per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Tonno al naturale, sgocciolato",
+      "field": "kcal",
+      "num": "109",
+      "was": "v1",
+      "source": "label Lidl tuna 195 g, drained, per 100 g, photo 11 Sep",
+      "before": "109"
+    },
+    {
+      "cibo": "Tonno al naturale, sgocciolato",
+      "field": "fat",
+      "num": "1",
+      "was": "v1",
+      "source": "label Lidl tuna 195 g, drained, per 100 g, photo 11 Sep",
+      "before": "1"
+    },
+    {
+      "cibo": "Tonno al naturale, sgocciolato",
+      "field": "saturatedFat",
+      "num": "0.5",
+      "was": "v1",
+      "source": "label Lidl tuna 195 g, drained, per 100 g, photo 11 Sep",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Tonno al naturale, sgocciolato",
+      "field": "carbs",
+      "num": "0",
+      "was": "v1",
+      "source": "label Lidl tuna 195 g, drained, per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Tonno al naturale, sgocciolato",
+      "field": "sugars",
+      "num": "0",
+      "was": "v1",
+      "source": "label Lidl tuna 195 g, drained, per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Tonno al naturale, sgocciolato",
+      "field": "fibre",
+      "num": "0",
+      "was": "v1",
+      "source": "label Lidl tuna 195 g, drained, per 100 g, photo 11 Sep",
+      "before": "0"
+    },
+    {
+      "cibo": "Tonno al naturale, sgocciolato",
+      "field": "protein",
+      "num": "25",
+      "was": "v1",
+      "source": "label Lidl tuna 195 g, drained, per 100 g, photo 11 Sep",
+      "before": "25"
+    },
+    {
+      "cibo": "Tonno al naturale, sgocciolato",
+      "field": "salt",
+      "num": "0.9",
+      "was": "v1",
+      "source": "label Lidl tuna 195 g, drained, per 100 g, photo 11 Sep",
+      "before": "0.9"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "field": "kcal",
+      "num": "28",
+      "was": "v1",
+      "source": "label Lidl «Broccoli a rosette» 4056489720423, per 100 g, photo 11 Sep",
+      "before": "28"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "field": "fat",
+      "num": "0.3",
+      "was": "v1",
+      "source": "label Lidl «Broccoli a rosette» 4056489720423, per 100 g, photo 11 Sep",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "field": "saturatedFat",
+      "num": "0.1",
+      "was": "v1",
+      "source": "label Lidl «Broccoli a rosette» 4056489720423, per 100 g, photo 11 Sep",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "field": "carbs",
+      "num": "3.4",
+      "was": "v1",
+      "source": "label Lidl «Broccoli a rosette» 4056489720423, per 100 g, photo 11 Sep",
+      "before": "3.4"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "field": "sugars",
+      "num": "0.6",
+      "was": "v1",
+      "source": "label Lidl «Broccoli a rosette» 4056489720423, per 100 g, photo 11 Sep",
+      "before": "0.6"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "field": "fibre",
+      "num": "2.5",
+      "was": "v1",
+      "source": "label Lidl «Broccoli a rosette» 4056489720423, per 100 g, photo 11 Sep",
+      "before": "2.5"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "field": "protein",
+      "num": "1.2",
+      "was": "v1",
+      "source": "label Lidl «Broccoli a rosette» 4056489720423, per 100 g, photo 11 Sep",
+      "before": "1.2"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "field": "salt",
+      "num": "0.02",
+      "was": "v1",
+      "source": "label Lidl «Broccoli a rosette» 4056489720423, per 100 g, photo 11 Sep",
+      "before": "0.02"
+    },
+    {
+      "cibo": "Crema proteica di arachidi al caramello",
+      "field": "kcal",
+      "num": "579",
+      "was": "v1",
+      "source": "label Lidl peanut cream 350 g, per 100 g, photo 30 Sep",
+      "before": "579"
+    },
+    {
+      "cibo": "Crema proteica di arachidi al caramello",
+      "field": "fat",
+      "num": "42",
+      "was": "v1",
+      "source": "label Lidl peanut cream 350 g, per 100 g, photo 30 Sep",
+      "before": "42"
+    },
+    {
+      "cibo": "Crema proteica di arachidi al caramello",
+      "field": "saturatedFat",
+      "num": "6.6",
+      "was": "v1",
+      "source": "label Lidl peanut cream 350 g, per 100 g, photo 30 Sep",
+      "before": "6.6"
+    },
+    {
+      "cibo": "Crema proteica di arachidi al caramello",
+      "field": "carbs",
+      "num": "19",
+      "was": "v1",
+      "source": "label Lidl peanut cream 350 g, per 100 g, photo 30 Sep",
+      "before": "19"
+    },
+    {
+      "cibo": "Crema proteica di arachidi al caramello",
+      "field": "sugars",
+      "num": "2.8",
+      "was": "v1",
+      "source": "label Lidl peanut cream 350 g, per 100 g, photo 30 Sep",
+      "before": "2.8"
+    },
+    {
+      "cibo": "Crema proteica di arachidi al caramello",
+      "field": "fibre",
+      "num": "4.9",
+      "was": "v1",
+      "source": "label Lidl peanut cream 350 g, per 100 g, photo 30 Sep",
+      "before": "4.9"
+    },
+    {
+      "cibo": "Crema proteica di arachidi al caramello",
+      "field": "protein",
+      "num": "31",
+      "was": "v1",
+      "source": "label Lidl peanut cream 350 g, per 100 g, photo 30 Sep",
+      "before": "31"
+    },
+    {
+      "cibo": "Crema proteica di arachidi al caramello",
+      "field": "salt",
+      "num": "0.3",
+      "was": "v1",
+      "source": "label Lidl peanut cream 350 g, per 100 g, photo 30 Sep",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "carbs",
+      "num": "0.3",
+      "was": "typed",
+      "source": "label Lidl «Macinato misto di suino e bovino» 0,800 kg, photo 29 Nov (Q-146 (a))",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Cipolla disidratata in fiocchi",
+      "field": "kcal",
+      "num": "349",
+      "was": "v1",
+      "source": "USDA SR Legacy 170002 «Onions, dehydrated flakes»",
+      "before": "349"
+    },
+    {
+      "cibo": "Cipolla disidratata in fiocchi",
+      "field": "fat",
+      "num": "0.46",
+      "was": "v1",
+      "source": "USDA SR Legacy 170002 «Onions, dehydrated flakes»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Cipolla disidratata in fiocchi",
+      "field": "saturatedFat",
+      "num": "0.078",
+      "was": "v1",
+      "source": "USDA SR Legacy 170002 «Onions, dehydrated flakes»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Cipolla disidratata in fiocchi",
+      "field": "sugars",
+      "num": "37.41",
+      "was": "v1",
+      "source": "USDA SR Legacy 170002 «Onions, dehydrated flakes»",
+      "before": "37.4"
+    },
+    {
+      "cibo": "Cipolla disidratata in fiocchi",
+      "field": "fibre",
+      "num": "9.2",
+      "was": "v1",
+      "source": "USDA SR Legacy 170002 «Onions, dehydrated flakes»",
+      "before": "9.2"
+    },
+    {
+      "cibo": "Cipolla disidratata in fiocchi",
+      "field": "protein",
+      "num": "8.95",
+      "was": "v1",
+      "source": "USDA SR Legacy 170002 «Onions, dehydrated flakes»",
+      "before": "9"
+    },
+    {
+      "cibo": "Cipolla disidratata in fiocchi",
+      "field": "salt",
+      "num": "0.052",
+      "was": "v1",
+      "source": "USDA SR Legacy 170002 «Onions, dehydrated flakes»",
+      "before": "0.05"
+    },
+    {
+      "cibo": "Carote",
+      "field": "kcal",
+      "num": "41",
+      "was": "v1",
+      "source": "USDA SR Legacy 170393 «Carrots, raw»",
+      "before": "37"
+    },
+    {
+      "cibo": "Carote",
+      "field": "fat",
+      "num": "0.24",
+      "was": "v1",
+      "source": "USDA SR Legacy 170393 «Carrots, raw»",
+      "before": "0"
+    },
+    {
+      "cibo": "Carote",
+      "field": "saturatedFat",
+      "num": "0.032",
+      "was": "v1",
+      "source": "USDA SR Legacy 170393 «Carrots, raw»",
+      "before": "0"
+    },
+    {
+      "cibo": "Carote",
+      "field": "carbs",
+      "num": "6.78",
+      "was": "v1",
+      "source": "USDA SR Legacy 170393 «Carrots, raw»",
+      "before": "6.4"
+    },
+    {
+      "cibo": "Carote",
+      "field": "sugars",
+      "num": "4.74",
+      "was": "v1",
+      "source": "USDA SR Legacy 170393 «Carrots, raw»",
+      "before": "5.5"
+    },
+    {
+      "cibo": "Carote",
+      "field": "fibre",
+      "num": "2.8",
+      "was": "v1",
+      "source": "USDA SR Legacy 170393 «Carrots, raw»",
+      "before": "2.8"
+    },
+    {
+      "cibo": "Carote",
+      "field": "protein",
+      "num": "0.93",
+      "was": "v1",
+      "source": "USDA SR Legacy 170393 «Carrots, raw»",
+      "before": "0.8"
+    },
+    {
+      "cibo": "Tahina",
+      "field": "kcal",
+      "num": "595",
+      "was": "v1",
+      "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»",
+      "before": "595"
+    },
+    {
+      "cibo": "Tahina",
+      "field": "fat",
+      "num": "53.76",
+      "was": "v1",
+      "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»",
+      "before": "53.8"
+    },
+    {
+      "cibo": "Tahina",
+      "field": "saturatedFat",
+      "num": "7.529",
+      "was": "v1",
+      "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»",
+      "before": "7.5"
+    },
+    {
+      "cibo": "Tahina",
+      "field": "carbs",
+      "num": "11.89",
+      "was": "v1",
+      "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»",
+      "before": "11.9"
+    },
+    {
+      "cibo": "Tahina",
+      "field": "sugars",
+      "num": "0.49",
+      "was": "v1",
+      "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Tahina",
+      "field": "fibre",
+      "num": "9.3",
+      "was": "v1",
+      "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»",
+      "before": "9.3"
+    },
+    {
+      "cibo": "Tahina",
+      "field": "protein",
+      "num": "17",
+      "was": "v1",
+      "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»",
+      "before": "17"
+    },
+    {
+      "cibo": "Tahina",
+      "field": "salt",
+      "num": "0.288",
+      "was": "v1",
+      "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»",
+      "before": "0.29"
+    },
+    {
+      "cibo": "Noci",
+      "field": "kcal",
+      "num": "654",
+      "was": "v1",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "654"
+    },
+    {
+      "cibo": "Noci",
+      "field": "fat",
+      "num": "65.21",
+      "was": "v1",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "65.2"
+    },
+    {
+      "cibo": "Noci",
+      "field": "saturatedFat",
+      "num": "6.126",
+      "was": "v1",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "6.1"
+    },
+    {
+      "cibo": "Noci",
+      "field": "carbs",
+      "num": "7.01",
+      "was": "v1",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "7"
+    },
+    {
+      "cibo": "Noci",
+      "field": "sugars",
+      "num": "2.61",
+      "was": "v1",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "2.6"
+    },
+    {
+      "cibo": "Noci",
+      "field": "fibre",
+      "num": "6.7",
+      "was": "v1",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "6.7"
+    },
+    {
+      "cibo": "Noci",
+      "field": "protein",
+      "num": "15.23",
+      "was": "v1",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "15.2"
+    },
+    {
+      "cibo": "Noci",
+      "field": "salt",
+      "num": "0.005",
+      "was": "v1",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "0"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Fruttabella",
+      "field": "kcal",
+      "num": "654",
+      "was": "typed",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "654"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Fruttabella",
+      "field": "fat",
+      "num": "65.21",
+      "was": "typed",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "65.2"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Fruttabella",
+      "field": "saturatedFat",
+      "num": "6.126",
+      "was": "typed",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "6.1"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Fruttabella",
+      "field": "carbs",
+      "num": "7.01",
+      "was": "typed",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "7"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Fruttabella",
+      "field": "sugars",
+      "num": "2.61",
+      "was": "typed",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "2.6"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Fruttabella",
+      "field": "fibre",
+      "num": "6.7",
+      "was": "typed",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "6.7"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Fruttabella",
+      "field": "protein",
+      "num": "15.23",
+      "was": "typed",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "15.2"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Fruttabella",
+      "field": "salt",
+      "num": "0.005",
+      "was": "typed",
+      "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+      "before": "0"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "field": "kcal",
+      "num": "53",
+      "was": "v1",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "53"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "field": "fat",
+      "num": "0.57",
+      "was": "v1",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "0.6"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "field": "saturatedFat",
+      "num": "0.073",
+      "was": "v1",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "field": "carbs",
+      "num": "4.13",
+      "was": "v1",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "4.9"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "field": "sugars",
+      "num": "0.4",
+      "was": "v1",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "field": "fibre",
+      "num": "0.8",
+      "was": "v1",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "0.8"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "field": "protein",
+      "num": "8.14",
+      "was": "v1",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "8.1"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "field": "salt",
+      "num": "13.732",
+      "was": "v1",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "14.5"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "marca": "Coop",
+      "field": "kcal",
+      "num": "53",
+      "was": "typed",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "53"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "marca": "Coop",
+      "field": "fat",
+      "num": "0.57",
+      "was": "typed",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "0.6"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "marca": "Coop",
+      "field": "saturatedFat",
+      "num": "0.073",
+      "was": "typed",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "marca": "Coop",
+      "field": "carbs",
+      "num": "4.13",
+      "was": "typed",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "4.9"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "marca": "Coop",
+      "field": "sugars",
+      "num": "0.4",
+      "was": "typed",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "marca": "Coop",
+      "field": "fibre",
+      "num": "0.8",
+      "was": "typed",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "0.8"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "marca": "Coop",
+      "field": "protein",
+      "num": "8.14",
+      "was": "typed",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "8.1"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "marca": "Coop",
+      "field": "salt",
+      "num": "13.732",
+      "was": "typed",
+      "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+      "before": "14.5"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "field": "kcal",
+      "num": "282",
+      "was": "v1",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "282"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "field": "fat",
+      "num": "12.89",
+      "was": "v1",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "12.9"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "field": "saturatedFat",
+      "num": "2.14",
+      "was": "v1",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "2.1"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "field": "carbs",
+      "num": "19.09",
+      "was": "v1",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "19.1"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "field": "sugars",
+      "num": "10.34",
+      "was": "v1",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "10.3"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "field": "fibre",
+      "num": "34.9",
+      "was": "v1",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "34.9"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "field": "protein",
+      "num": "14.14",
+      "was": "v1",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "14.1"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "field": "salt",
+      "num": "0.17",
+      "was": "v1",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "0.17"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "marca": "Minotaur Spices",
+      "field": "kcal",
+      "num": "282",
+      "was": "typed",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "282"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "marca": "Minotaur Spices",
+      "field": "fat",
+      "num": "12.89",
+      "was": "typed",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "12.9"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "marca": "Minotaur Spices",
+      "field": "saturatedFat",
+      "num": "2.14",
+      "was": "typed",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "2.1"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "marca": "Minotaur Spices",
+      "field": "carbs",
+      "num": "19.09",
+      "was": "typed",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "19.1"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "marca": "Minotaur Spices",
+      "field": "sugars",
+      "num": "10.34",
+      "was": "typed",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "10.3"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "marca": "Minotaur Spices",
+      "field": "fibre",
+      "num": "34.9",
+      "was": "typed",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "34.9"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "marca": "Minotaur Spices",
+      "field": "protein",
+      "num": "14.14",
+      "was": "typed",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "14.1"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "marca": "Minotaur Spices",
+      "field": "salt",
+      "num": "0.17",
+      "was": "typed",
+      "source": "USDA SR Legacy 171329 «Spices, paprika»",
+      "before": "0.17"
+    },
+    {
+      "cibo": "Patate",
+      "field": "kcal",
+      "num": "77",
+      "was": "v1",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+      "before": "84"
+    },
+    {
+      "cibo": "Patate",
+      "field": "fat",
+      "num": "0.09",
+      "was": "v1",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Patate",
+      "field": "saturatedFat",
+      "num": "0.025",
+      "was": "v1",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+      "before": "0"
+    },
+    {
+      "cibo": "Patate",
+      "field": "carbs",
+      "num": "15.39",
+      "was": "v1",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+      "before": "18"
+    },
+    {
+      "cibo": "Patate",
+      "field": "sugars",
+      "num": "0.82",
+      "was": "v1",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Patate",
+      "field": "fibre",
+      "num": "2.1",
+      "was": "v1",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+      "before": "1.6"
+    },
+    {
+      "cibo": "Patate",
+      "field": "protein",
+      "num": "2.05",
+      "was": "v1",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+      "before": "2.1"
+    },
+    {
+      "cibo": "Patate",
+      "field": "salt",
+      "num": "0.015",
+      "was": "v1",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+      "before": "0.02"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "field": "kcal",
+      "num": "17",
+      "was": "v1",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+      "before": "17"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "field": "fat",
+      "num": "0.32",
+      "was": "v1",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "field": "saturatedFat",
+      "num": "0.084",
+      "was": "v1",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+      "before": "0"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "field": "carbs",
+      "num": "2.11",
+      "was": "v1",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+      "before": "1.8"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "field": "sugars",
+      "num": "2.5",
+      "was": "v1",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+      "before": "1.7"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "field": "fibre",
+      "num": "1",
+      "was": "v1",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+      "before": "1.2"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "field": "protein",
+      "num": "1.21",
+      "was": "v1",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+      "before": "1.2"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "field": "salt",
+      "num": "0.02",
+      "was": "v1",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+      "before": "0"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "field": "kcal",
+      "num": "38",
+      "was": "v1",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»",
+      "before": "38"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "field": "fat",
+      "num": "0.43",
+      "was": "v1",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "field": "saturatedFat",
+      "num": "0.099",
+      "was": "v1",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "field": "carbs",
+      "num": "3.85",
+      "was": "v1",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»",
+      "before": "3"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "field": "fibre",
+      "num": "3.9",
+      "was": "v1",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»",
+      "before": "5"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "field": "protein",
+      "num": "2.63",
+      "was": "v1",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»",
+      "before": "2.6"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "field": "salt",
+      "num": "0.118",
+      "was": "v1",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Acqua",
+      "field": "kcal",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173647 «Beverages, water, tap, drinking»",
+      "before": "0"
+    },
+    {
+      "cibo": "Acqua",
+      "field": "fat",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173647 «Beverages, water, tap, drinking»",
+      "before": "0"
+    },
+    {
+      "cibo": "Acqua",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173647 «Beverages, water, tap, drinking»",
+      "before": "0"
+    },
+    {
+      "cibo": "Acqua",
+      "field": "carbs",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173647 «Beverages, water, tap, drinking»",
+      "before": "0"
+    },
+    {
+      "cibo": "Acqua",
+      "field": "sugars",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173647 «Beverages, water, tap, drinking»",
+      "before": "0"
+    },
+    {
+      "cibo": "Acqua",
+      "field": "fibre",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173647 «Beverages, water, tap, drinking»",
+      "before": "0"
+    },
+    {
+      "cibo": "Acqua",
+      "field": "protein",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173647 «Beverages, water, tap, drinking»",
+      "before": "0"
+    },
+    {
+      "cibo": "Acqua",
+      "field": "salt",
+      "num": "0.01",
+      "was": "v1",
+      "source": "USDA SR Legacy 173647 «Beverages, water, tap, drinking»",
+      "before": "0"
+    },
+    {
+      "cibo": "Sale",
+      "field": "kcal",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173468 «Salt, table»",
+      "before": "0"
+    },
+    {
+      "cibo": "Sale",
+      "field": "fat",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173468 «Salt, table»",
+      "before": "0"
+    },
+    {
+      "cibo": "Sale",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173468 «Salt, table»",
+      "before": "0"
+    },
+    {
+      "cibo": "Sale",
+      "field": "carbs",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173468 «Salt, table»",
+      "before": "0"
+    },
+    {
+      "cibo": "Sale",
+      "field": "sugars",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173468 «Salt, table»",
+      "before": "0"
+    },
+    {
+      "cibo": "Sale",
+      "field": "fibre",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173468 «Salt, table»",
+      "before": "0"
+    },
+    {
+      "cibo": "Sale",
+      "field": "protein",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 173468 «Salt, table»",
+      "before": "0"
+    },
+    {
+      "cibo": "Sale",
+      "field": "salt",
+      "num": "96.895",
+      "was": "v1",
+      "source": "USDA SR Legacy 173468 «Salt, table»",
+      "before": "100"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "field": "kcal",
+      "num": "38",
+      "was": "v1",
+      "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+      "before": "24"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "field": "fat",
+      "num": "0.21",
+      "was": "v1",
+      "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "field": "saturatedFat",
+      "num": "0.029",
+      "was": "v1",
+      "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+      "before": "0"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "field": "carbs",
+      "num": "7.08",
+      "was": "v1",
+      "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+      "before": "4"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "field": "sugars",
+      "num": "4.83",
+      "was": "v1",
+      "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+      "before": "3.6"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "field": "fibre",
+      "num": "1.9",
+      "was": "v1",
+      "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+      "before": "1.3"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "field": "protein",
+      "num": "1.65",
+      "was": "v1",
+      "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+      "before": "1.3"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "field": "salt",
+      "num": "0.07",
+      "was": "v1",
+      "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+      "before": "0.03"
+    },
+    {
+      "cibo": "Cacao amaro in polvere",
+      "field": "kcal",
+      "num": "387",
+      "was": "v1",
+      "source": "CIQUAL 18100 «Cocoa powder, without sugar, powder, instant»",
+      "before": "389"
+    },
+    {
+      "cibo": "Cacao amaro in polvere",
+      "field": "fat",
+      "num": "20.6",
+      "was": "v1",
+      "source": "CIQUAL 18100 «Cocoa powder, without sugar, powder, instant»",
+      "before": "21"
+    },
+    {
+      "cibo": "Cacao amaro in polvere",
+      "field": "saturatedFat",
+      "num": "12.4",
+      "was": "v1",
+      "source": "CIQUAL 18100 «Cocoa powder, without sugar, powder, instant»",
+      "before": "13"
+    },
+    {
+      "cibo": "Cacao amaro in polvere",
+      "field": "carbs",
+      "num": "11.6",
+      "was": "v1",
+      "source": "CIQUAL 18100 «Cocoa powder, without sugar, powder, instant»",
+      "before": "11"
+    },
+    {
+      "cibo": "Cacao amaro in polvere",
+      "field": "sugars",
+      "num": "0.9",
+      "was": "v1",
+      "source": "CIQUAL 18100 «Cocoa powder, without sugar, powder, instant»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Cacao amaro in polvere",
+      "field": "fibre",
+      "num": "29.5",
+      "was": "v1",
+      "source": "CIQUAL 18100 «Cocoa powder, without sugar, powder, instant»",
+      "before": "29"
+    },
+    {
+      "cibo": "Cacao amaro in polvere",
+      "field": "protein",
+      "num": "22.4",
+      "was": "v1",
+      "source": "CIQUAL 18100 «Cocoa powder, without sugar, powder, instant»",
+      "before": "22"
+    },
+    {
+      "cibo": "Cacao amaro in polvere",
+      "field": "salt",
+      "num": "0.113",
+      "was": "v1",
+      "source": "CIQUAL 18100 «Cocoa powder, without sugar, powder, instant»",
+      "before": "0.05"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "kcal",
+      "num": "523",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "531"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "fat",
+      "num": "31.8",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "31.5"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "saturatedFat",
+      "num": "19.1",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "18.9"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "carbs",
+      "num": "49.6",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "52.4"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "sugars",
+      "num": "47.1",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "47.7"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "fibre",
+      "num": "8.5",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "7.5"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "protein",
+      "num": "5.4",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "5.7"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "salt",
+      "num": "0.01",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "0.01"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "kcal",
+      "num": "378",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "378"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "fat",
+      "num": "3.8",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "3.8"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "saturatedFat",
+      "num": "1.1",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "1.1"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "carbs",
+      "num": "76.5",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "77"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "sugars",
+      "num": "42",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "42"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "protein",
+      "num": "8.5",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "8.5"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "salt",
+      "num": "0.25",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "0.25"
+    },
+    {
+      "cibo": "Savoiardi",
+      "marca": "Sondey",
+      "field": "salt",
+      "num": "0.25",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "kcal",
+      "num": "245",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "245"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "fat",
+      "num": "2.4",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "2.4"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "saturatedFat",
+      "num": "0.4",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "carbs",
+      "num": "49.8",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "49.8"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "sugars",
+      "num": "38.2",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "38.2"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "fibre",
+      "num": "2.4",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "2.4"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "protein",
+      "num": "4.2",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "4.2"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "salt",
+      "num": "5.45",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "5.45"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "kcal",
+      "num": "2",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "2"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "fat",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "carbs",
+      "num": "0.2",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "sugars",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "fibre",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "protein",
+      "num": "0.2",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "salt",
+      "num": "0.73",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0.73"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "kcal",
+      "num": "85",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "85"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "fat",
+      "num": "0.3",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "saturatedFat",
+      "num": "0.1",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "carbs",
+      "num": "14",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "14"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "sugars",
+      "num": "14",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "14"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "protein",
+      "num": "5.1",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "5.1"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "kcal",
+      "num": "32",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "32"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "fat",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "0"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "0"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "carbs",
+      "num": "5.3",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "5.3"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "sugars",
+      "num": "5.3",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "5.3"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "fibre",
+      "num": "2",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "2"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "protein",
+      "num": "1.3",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "1.3"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "salt",
+      "num": "0.4",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "kcal",
+      "num": "233",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "233"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "fat",
+      "num": "17",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "17"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "saturatedFat",
+      "num": "7.1",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "7.1"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "carbs",
+      "num": "1.1",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "1.1"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "sugars",
+      "num": "0.1",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "protein",
+      "num": "19",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "19"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "salt",
+      "num": "0.275",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "0.275"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Suino Italiano",
+      "field": "kcal",
+      "num": "256",
+      "was": "typed",
+      "source": "Open Food Facts 4056489908715 «Macinato di Suino»",
+      "before": "256"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Suino Italiano",
+      "field": "fat",
+      "num": "20",
+      "was": "typed",
+      "source": "Open Food Facts 4056489908715 «Macinato di Suino»",
+      "before": "20"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Suino Italiano",
+      "field": "carbs",
+      "num": "0.5",
+      "was": "typed",
+      "source": "Open Food Facts 4056489908715 «Macinato di Suino»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Suino Italiano",
+      "field": "protein",
+      "num": "18.5",
+      "was": "typed",
+      "source": "Open Food Facts 4056489908715 «Macinato di Suino»",
+      "before": "18.5"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Suino Italiano",
+      "field": "salt",
+      "num": "0.492",
+      "was": "typed",
+      "source": "Open Food Facts 4056489908715 «Macinato di Suino»",
+      "before": "0.49"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "kcal",
+      "num": "416",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "416"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "fat",
+      "num": "12",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "12"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "saturatedFat",
+      "num": "2.9",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "2.9"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "carbs",
+      "num": "60",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "60"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "sugars",
+      "num": "0.5",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "fibre",
+      "num": "13",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "13"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "protein",
+      "num": "9.8",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "9.8"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "salt",
+      "num": "1.1",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "1.1"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "kcal",
+      "num": "590",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "590"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "fat",
+      "num": "45",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "45"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "carbs",
+      "num": "28",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "28"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "sugars",
+      "num": "27",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "27"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "fibre",
+      "num": "10",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "10"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "protein",
+      "num": "13",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "13"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "salt",
+      "num": "0.025",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "0.025"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "kcal",
+      "num": "362",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "362"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "fat",
+      "num": "0.7",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "0.7"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "saturatedFat",
+      "num": "0.1",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "carbs",
+      "num": "86",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "86"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "sugars",
+      "num": "0.5",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "protein",
+      "num": "1",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "1"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "salt",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "0"
+    },
+    {
+      "cibo": "Cipolla disidratata in fiocchi",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Cipolla disidratata in fiocchi» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Fiocchi d'avena",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Fiocchi d'avena» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Lamponi surgelati» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Crema 100% nocciole",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Crema 100% nocciole» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Carote",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Carote» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Merluzzo, filetti surgelati",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Merluzzo, filetti surgelati» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Patate",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Patate» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Tahina",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Tahina» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Cacao amaro in polvere",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Cacao amaro in polvere» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Burro di arachidi 100%",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Burro di arachidi 100%» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Paprika affumicata» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "marca": "Minotaur Spices",
+      "field": "nova",
+      "num": "1",
+      "was": "typed",
+      "source": "derived from its own ingredients «Paprika affumicata» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Frutti di bosco surgelati",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Frutti di bosco surgelati» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Crema 100% pistacchi",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Crema 100% pistacchi» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Zucchine fresche» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Cuori di carciofo surgelati» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Noci",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Noci» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Fruttabella",
+      "field": "nova",
+      "num": "1",
+      "was": "typed",
+      "source": "derived from its own ingredients «Noci» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Clementine",
+      "marca": "Lidl",
+      "field": "nova",
+      "num": "1",
+      "was": "typed",
+      "source": "derived from its own ingredients «Clementine» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Passata di pomodoro» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Psillio (bucce)",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Psillio (bucce)» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «100% broccoli» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Sale",
+      "field": "nova",
+      "num": "2",
+      "was": "v1",
+      "source": "derived from its own ingredients «Sale» + rule NOVA group 2 (Monteiro et al. 2019)",
+      "before": "2"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "nova",
+      "num": "2",
+      "was": "typed",
+      "source": "derived from its own ingredients «Amido di riso» + rule NOVA group 2 (Monteiro et al. 2019)",
+      "before": "4"
+    },
+    {
+      "cibo": "Tonno al naturale, sgocciolato",
+      "field": "nova",
+      "num": "3",
+      "was": "v1",
+      "source": "derived from its own ingredients «tonnetto striato, acqua, sale» + rule NOVA group 3 (Monteiro et al. 2019)",
+      "before": "3"
+    },
+    {
+      "cibo": "Crema proteica di arachidi al caramello",
+      "field": "nova",
+      "num": "4",
+      "was": "v1",
+      "source": "derived from its own ingredients «arachidi, proteine, sale marino, aroma» + rule NOVA group 4 (Monteiro et al. 2019)",
+      "before": "4"
+    },
+    {
+      "cibo": "Marmellata di arance",
+      "field": "nova",
+      "num": "4",
+      "was": "v1",
+      "source": "derived from its own ingredients «zucchero, arance, acqua, succo concentrato di limone, gelificante: pectine» + rule NOVA group 4 (Monteiro et al. 2019)",
+      "before": "3"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "nova",
+      "num": "4",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "4"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "nova",
+      "num": "4",
+      "was": "v1",
+      "source": "Open Food Facts 20423728 «Pesto alla genovese»",
+      "before": "4"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "field": "nova",
+      "num": "4",
+      "was": "v1",
+      "source": "Open Food Facts 4335619244719 «Gnocchis»",
+      "before": "4"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia gnocchi",
+      "field": "nova",
+      "num": "4",
+      "was": "typed",
+      "source": "Open Food Facts 4335619244719 «Gnocchis»",
+      "before": "4"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "nova",
+      "num": "4",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "4"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "nova",
+      "num": "4",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "4"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "nova",
+      "num": "4",
+      "was": "v1",
+      "source": "Open Food Facts 5060343742161 «bulk»",
+      "before": "4"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "nova",
+      "num": "4",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "4"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "nova",
+      "num": "3",
+      "was": "v1",
+      "source": "Open Food Facts 20468583 «Kichererbsen»",
+      "before": "3"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "marca": "Sol&Mar",
+      "field": "nova",
+      "num": "3",
+      "was": "typed",
+      "source": "Open Food Facts 20468583 «Kichererbsen»",
+      "before": "3"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "nova",
+      "num": "3",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "3"
+    },
+    {
+      "cibo": "Gallette di mais",
+      "field": "nova",
+      "num": "3",
+      "was": "v1",
+      "source": "Open Food Facts 20850753 «Gallette di mais»",
+      "before": "4"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "nova",
+      "num": "3",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "3"
+    }
+  ],
+  "fill": [],
+  "brands": []
+}
