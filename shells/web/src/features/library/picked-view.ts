@@ -15,6 +15,8 @@ export function usePickedView<V>(
     needsPick?: boolean;
     /** A new pick keeps the old view until its own comes (its sessions's row stays). */
     keep?: boolean;
+    /** What the view rests on beside the pick: changed, it is read again. */
+    stamp?: string;
   } = {},
 ) {
   const [open, setOpen] = useState(false);
@@ -27,8 +29,8 @@ export function usePickedView<V>(
     return () => {
       live = false;
     };
-    // once per open and pick, as the mount of a keyed reader was
-  }, [open, picked]);
+    // once per open, pick and stamp, as the mount of a keyed reader was
+  }, [open, picked, o.stamp]);
   const pick = (k: string) => {
     setPicked(k);
     // never the last pick's ground and score under this one

@@ -9,7 +9,6 @@ import { VERB_SERVER } from "../[type]/[id]/verb-server";
 import {
   AreaFilter,
   Box,
-  F,
   List,
   PageHeader,
   Choices,
@@ -20,17 +19,9 @@ import {
 } from "@lifeos/kit";
 import { catalogType, kindRegistry } from "@lifeos/core/kinds";
 import { RememberArea } from "@/features/library/RememberArea";
-import { ShelfList } from "@/features/library/ShelfList";
-import { RoutinePlanBox } from "@/features/library/routine-box";
+import { RoutineShelf } from "@/features/library/RoutineShelf";
 import { disusedTraining, readExercises, readRoutines } from "@lifeos/core/training";
-import { common } from "@/i18n/common";
-import {
-  disusedIds,
-  markedBy,
-  preferredIds,
-  thingMark,
-} from "@lifeos/core/catalog/disused";
-import { training } from "@/i18n/training";
+import { disusedIds, preferredIds } from "@lifeos/core/catalog/disused";
 import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { exerciseTwins, twinPairs } from "@/features/library/twins";
 import { ownerClock } from "@/app/_server/clock";
@@ -95,7 +86,6 @@ const READ = {
   meals: "meals",
   exercises: "exercises",
 } as const;
-const sortsOf = (type: string) => catalogType(type)!.list.sort;
 
 export async function AreaShelves({
   area,
@@ -141,15 +131,17 @@ export async function AreaShelves({
     body = <Pantry foods={foods} />;
   } else if (shelf === "schede") {
     const exercises = await readExercises(db, owner);
-    const routines = await readRoutines(db, owner, today, exercises);
+    const routines = await readRoutines(db, owner, today, exercises, {
+      // the one just made is filled here (W-42)
+      empty: true,
+    });
     body = (
-      <Routines
-        routines={routines}
+      <RoutineShelf
+        routines={routines.map(({ life, ...r }) => ({ ...r, done: life.uses > 0 }))}
         // what he hardly trains, under «Disusati»; his five most trained, a star (MOD-20, W-78)
-        marked={markedBy(
-          disusedTraining(exercises, routines, today, [], use),
-          preferredIds(routines, today, use),
-        )}
+        away={[...disusedTraining(exercises, routines, today, [], use)]}
+        favs={[...preferredIds(routines, today, use)]}
+        server={VERB_SERVER}
       />
     );
   } else if (shelf === "percorsi") {
@@ -274,50 +266,5 @@ function Pantry({ foods }: { foods: PantryFood[] }) {
         </Section>
       )}
     </>
-  );
-}
-
-/** «Schede» (PAT-43, PAT-11; change 2026-11-07-exercise-scheda): the most used first. */
-function Routines({
-  routines,
-  marked,
-}: {
-  routines: Awaited<ReturnType<typeof readRoutines>>;
-  /** Each routine's flags: disusata, or one of his preferiti (MOD-20). */
-  marked: ReturnType<typeof markedBy>;
-}) {
-  const w = training.routine;
-  return (
-    <ShelfList
-      label={w.list}
-      sorts={sortsOf("routine")}
-      add={{ label: w.newTitle, href: "/corpo/scheda/nuovo" }}
-      rows={routines.map((r) => ({
-        key: r.id,
-        name: r.name,
-        uses: r.uses,
-        ...marked(r.id),
-        // found by its exercises too
-        also: r.exercises.map((x) => x.name).join(" "),
-        node: (
-          // A routine opens in place to its sessions as the gym draws them (PAT-30 level 1,
-          // ATT-45; W-129 (24)).
-          <RoutinePlanBox
-            exercises={r.exercises.map((x) => x.name)}
-            onOpen={VERB_SERVER.routine.view.bind(null, r.id)}
-            entry={{
-              fam: "train",
-              of: { kind: "session" },
-              title: r.name,
-              // the uses as the value, as an exercise's and a food's (his §346: no loose
-              // «n volte in 90 giorni»)
-              value: F.plural(r.uses, "volta", "volte"),
-              href: "/corpo/scheda/" + r.id,
-              ...thingMark(marked(r.id), common.list.mark),
-            }}
-          />
-        ),
-      }))}
-    />
   );
 }

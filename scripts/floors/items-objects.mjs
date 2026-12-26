@@ -5,6 +5,7 @@ import { formData } from "./wire.mjs";
 const DIR = "action:shells/web/src/app/(app)/[area]/[type]/[id]/";
 const FOODS = "/cibo/elenco";
 const MEALS = "/cibo/elenco?vista=pasti";
+const ROUTINES = "/corpo/elenco?vista=schede";
 const NEW = { errors: {}, values: {}, n: 0 };
 export const live = (catalog, more = "", order = "i.name, i.id") =>
   `select i.id, i.name from catalog_items i where i.catalog = '${catalog}' and i.deleted_at is null and i.archived_at is null ${more} order by ${order}`;
@@ -155,6 +156,33 @@ const objects = [
     "an assunzione of its name and dose (/cibo/elenco?vista=assunzioni)",
     (c, i) => from("/cibo/elenco?vista=assunzioni", [`Misura ${i} 5 g`]),
     { ok: made },
+  ),
+  act(
+    "routine-actions.ts",
+    "newRoutine",
+    "a scheda of only its name (/corpo/elenco?vista=schede)",
+    (c, i) => from(ROUTINES, ["Misura " + i]),
+    { ok: made },
+  ),
+  act(
+    "routine-actions.ts",
+    "routineExercise",
+    "a scheda's exercise moved to the first place (/corpo/elenco?vista=schede)",
+    async (c, i) => {
+      const r = await c.one(
+        "select p.item_id id, p.part_item_id exercise from catalog_parts p join catalog_items i on i.id = p.item_id join catalog_items e on e.id = p.part_item_id where i.catalog = 'routine' and i.deleted_at is null and i.archived_at is null and e.deleted_at is null and e.archived_at is null and p.position > 0 order by i.name, p.position",
+        i,
+      );
+      return from(ROUTINES, [r.id, r.exercise, 1]);
+    },
+    { ok: said },
+  ),
+  act(
+    "routine-view.ts",
+    "routineOffers",
+    "the exercises a scheda's add offers (/corpo/elenco?vista=schede)",
+    () => from(ROUTINES, []),
+    { reads: true, ok: (g) => g.value?.length > 0 },
   ),
   act(
     "routine-actions.ts",

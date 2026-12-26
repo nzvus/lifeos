@@ -57,6 +57,7 @@ import { doseWords } from "@/features/day/intake-words";
 import { MODE_WORDS } from "@/features/movement-words";
 import type { AddThing } from "@/features/add/things-view";
 import { foodScore } from "@/features/day/score";
+import { exerciseEntry } from "@/features/library/exercise-rows";
 import { readExerciseJudged } from "@/features/training/session-score";
 import {
   dishScore,
@@ -193,18 +194,8 @@ async function readThingsOf(
       title: r.name,
       value: F.plural(r.exercises.length, "esercizio", "esercizi"),
     });
-  for (const x of train.exercises) {
-    const score = train.voti?.get(x.id)?.[0]?.score;
-    entries.set("item:" + x.id, {
-      fam: "train",
-      of: {
-        ...(x.pattern ? { pattern: x.pattern } : {}),
-        ...(x.equipment ? { equipment: x.equipment } : {}),
-      },
-      title: x.name,
-      ...(score ? { score } : {}),
-    });
-  }
+  for (const x of train.exercises)
+    entries.set("item:" + x.id, exerciseEntry(x, train.voti?.get(x.id)?.[0]?.score));
   // what he hardly uses, set apart under «Disusati» (MOD-20, Q-300 (a)); nothing written
   // — every type of the Library, the gym's and his routes too (his W-78)
   const away = new Set([

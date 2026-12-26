@@ -543,8 +543,8 @@ A screen is only a composition of these pieces (PRD-18).
   will say** (Q-270 (a)): a food and a saved meal the kcal one tap writes, an intake its dose, a kind its
   last number; no line under it. WHEN a pick is drawn before the server answers THEN its box shows the
   same glyph, time and value as the server's entry. Where: an empty time of the day, the dock open, a
-  meal's lines, the first food of a meal made in the Library, a merge in place, the gym's «+» and «Cambia»
-  (W-117); a food's marche and confezioni keep the «+» at the head of their own row (PAT-103).
+  meal's lines, a scheda's exercises, the first food of a meal made in the Library, a merge in place, the gym's
+  «+» and «Cambia» (W-117); a food's marche and confezioni keep the «+» at the head of their own row (PAT-103).
   — Today: built (kit `AddTile`, `MergeInPlace`; web `features/add`; tests kit `add-tile.test.tsx`,
   `core/things/things.test.ts`).
 - **PAT-61** **ObjectForm**: generated from the type's fields (labels, units, help, ranges);
@@ -569,7 +569,7 @@ A screen is only a composition of these pieces (PRD-18).
   its search `FoodSearch` on `Find`). WHEN a type's lines have no quantity (a routine's
   exercises) THEN its lines have no stepper and move up and down («Su» / «Giù»); the order is
   what it posts (`counted={false}`, `readOrder`; the routine's `RoutineComposer`, change
-  2026-11-07-exercise-scheda). A session is not composed: gym mode is its own full screen of
+  2026-11-07-exercise-scheda: only behind its old page since 26 Dec, a scheda is filled in its box, TR-05). A session is not composed: gym mode is its own full screen of
   kit pieces (`Timer`, `Box`, `Find`; PAT-01's exception, TR-07) and follows its routine (Q-13
   «a», his «decidi tu» 7 Nov, change 2026-11-07-gym-mode-q13). A line may be `fixed`: no
   stepper, its quantity posted as it is (a blocco's type, PL-03). A cycle's steps are composed as

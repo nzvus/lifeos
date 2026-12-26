@@ -3,11 +3,26 @@
  * sessions (uses), its last day, the latest e1RM, and what its open box shows as tiles (his §329:
  * «l'ultima volta», records, «andamento», «Di solito», routines, sessions). Pure.
  */
-import { F } from "@lifeos/kit";
+import { F, type BoxEntry } from "@lifeos/kit";
 import { exerciseTrend } from "@lifeos/core/engines/training";
 import { standardOf, standardsByContext, type Use } from "@lifeos/core/engines/standard";
 import { recordsOf, type ExerciseSession } from "@lifeos/core/training";
 import type { LibraryRow } from "./library";
+
+/** An exercise's shut row where it is picked (the add, a routine's own): its movement's icon and
+ *  its last session's score, no number of its own (his 27 Nov). */
+export const exerciseEntry = (
+  x: { name: string; pattern: string | null; equipment: string | null },
+  score: BoxEntry["score"] | undefined,
+): BoxEntry => ({
+  fam: "train",
+  of: {
+    ...(x.pattern ? { pattern: x.pattern } : {}),
+    ...(x.equipment ? { equipment: x.equipment } : {}),
+  },
+  title: x.name,
+  ...(score ? { score } : {}),
+});
 
 /** An exercise's own values the Library shows as tiles (MOD-01 fields; TR-02, TR-13). */
 export type ExerciseSet = {
