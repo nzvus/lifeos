@@ -24,7 +24,7 @@ import {
   rampsByLength,
   sessionParts,
   warmupSets,
-  weeklySets,
+  weekVolume,
 } from "@lifeos/core/engines/training";
 import {
   adviseExercise,
@@ -98,6 +98,7 @@ export default async function GymPage({
   const session = read?.item;
   if (!session || !hasParts(session.kind)) notFound();
   const byId = new Map(catalog.map((e) => [e.id, e]));
+  const muscles = new Map(catalog.map((e) => [e.id, e.muscles]));
   const ids = session.children.flatMap((c) => (c.item ? [c.item.id] : []));
   const [history, week, routines, judged] = await Promise.all([
     readTrainingHistory(db, owner, ids, id, session.day),
@@ -118,20 +119,7 @@ export default async function GymPage({
     const e = byId.get(w.exerciseId);
     return e ? [e] : [];
   });
-  const toAdd = missingVolume(
-    weeklySets(
-      week.flatMap((w) =>
-        Array.from({ length: w.sets }, () => ({ exercise: w.exerciseId })),
-      ),
-      new Map(
-        usedThisMonth.map((e) => [
-          e.id,
-          { direct: e.muscles.slice(0, 1), indirect: e.muscles.slice(1) },
-        ]),
-      ),
-    ),
-    usedThisMonth,
-  ).map(
+  const toAdd = missingVolume(weekVolume(week, muscles), usedThisMonth).map(
     (x) =>
       (MUSCLE_WORDS[x.muscle] ?? x.muscle) +
       ": " +
@@ -324,7 +312,6 @@ export default async function GymPage({
     ...(scoredBox?.score ? { score: scoredBox.score } : {}),
   };
   // The session as its cube (PAT-106): what is done solid, what is proposed dashed.
-  const muscles = new Map(catalog.map((e) => [e.id, e.muscles]));
   const cubeOf = (list: readonly ReturnType<typeof readAt>[]) =>
     sessionCube(
       session,

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@lifeos/core/day";
 import { item as entry } from "@lifeos/core/day/test-day";
+import { missingVolume, weekVolume } from "@lifeos/core/engines/training/session";
 import type { TrainingHistory } from "@lifeos/core/training/history";
 import { gymCard } from "./GymK";
+import { MUSCLE_WORDS } from "./present";
 import { cubeOfExercise, sessionCube, WEEK_BAND, weekGroups } from "./session-cube";
 import { drawnAsCube, drawnAsRoutine } from "./session-score";
 
@@ -135,6 +137,33 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
       ["parte alta della schiena", 12],
     ]);
     expect(week).toEqual(expect.arrayContaining(cube.groups));
+  });
+
+  it("the card, the end of the session and «da aggiungere» say one number: indirect sets ½ (TR-25, TR-34)", () => {
+    const used = [
+      { id: "row", name: "Rematore", muscles: ["upper_back", "biceps"] },
+      { id: "curl", name: "Curl", muscles: ["biceps", "forearms"] },
+      { id: "bench", name: "Panca", muscles: ["chest", "triceps"] },
+      { id: "push", name: "Pushdown", muscles: ["triceps"] },
+    ];
+    const names = new Map(used.map((e) => [e.id, e.muscles]));
+    // the pushdown is one of the month's, not of this week: its muscle has half the bench's
+    const days = [
+      { exerciseId: "row", sets: 7 },
+      { exerciseId: "curl", sets: 2 },
+      { exerciseId: "bench", sets: 3 },
+      { exerciseId: "push", sets: 0 },
+    ];
+    const all = weekGroups(days, names).map((g) => [g.name, g.sets]);
+    // a muscle trained only indirectly (forearms) has no exercise of its own to add: no row
+    expect(all).toEqual([
+      ["tricipiti", 1.5],
+      ["petto", 3],
+      ["bicipiti", 5.5],
+      ["parte alta della schiena", 7],
+    ]);
+    const add = missingVolume(weekVolume(days, names), used);
+    expect(add.map((x) => [MUSCLE_WORDS[x.muscle], x.sets])).toEqual(all);
   });
 
   it("each set stands against the record before today, beside what was proposed; the muscle is its colour (§287)", () => {

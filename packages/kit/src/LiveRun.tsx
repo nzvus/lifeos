@@ -22,6 +22,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { AboutTile } from "./About";
 import { rowBefore } from "./shut-outside";
 import { RowScore } from "./Box";
+import { F } from "./format";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { useHold } from "./hold";
@@ -728,8 +729,8 @@ export function BandRows({
             )}
           </span>
           <span className={"v" + judged(r.judged)}>
-            <b>{r.value}</b>
-            {r.plan > 0 && <small>+{r.plan}</small>}
+            <b>{F.n(r.value)}</b>
+            {r.plan > 0 && <small>+{F.n(r.plan)}</small>}
           </span>
         </div>
       ))}

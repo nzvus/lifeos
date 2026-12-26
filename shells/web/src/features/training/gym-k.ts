@@ -17,6 +17,7 @@ import {
   type LiveHalf,
 } from "@lifeos/kit";
 import { repsAtLoad } from "@lifeos/core/engines/training/expected";
+import { INDIRECT } from "@lifeos/core/engines/training/session";
 import { REST_BAND, restVerdict, WARMUP_REST } from "@lifeos/core/engines/training/rests";
 import { equipmentOf, type Equipment } from "@lifeos/core/engines/training/equipment";
 import { training } from "@/i18n/training";
@@ -330,11 +331,15 @@ export function sessionView(cube: CubeData) {
   const before = ss.filter((s) => !s.today).at(-1)?.work ?? 0;
   // the muscles this session trains, then the others
   const mine = new Set(cube.parts.map((p) => p.groups[0]));
+  // what is left to do counts as it will once done: half for a muscle trained indirectly (TR-25)
   const planned = (g: string) =>
     cube.parts
-      .filter((p) => p.groups[0] === g)
+      .filter((p) => p.groups.includes(g))
       .reduce(
-        (a, p) => a + columns(p).filter(({ s }) => s.planned && !s.warmup).length,
+        (a, p) =>
+          a +
+          columns(p).filter(({ s }) => s.planned && !s.warmup).length *
+            (p.groups[0] === g ? 1 : INDIRECT),
         0,
       );
   const groups = [...cube.groups].sort(

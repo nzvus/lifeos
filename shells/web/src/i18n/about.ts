@@ -588,7 +588,7 @@ const CHART: Record<string, About> = {
   },
   week: {
     judged: "session.volume",
-    what: "Le serie per muscolo questa settimana, contro la fascia di 10–20.",
+    what: "Le serie per muscolo questa settimana, contro la fascia di 10–20; mezza se il muscolo aiuta soltanto.",
     touches:
       "Verde nella fascia, giallo sopra, grigio sotto con le serie previste oggi a righe; mai rosso finché la settimana corre.",
     source: "Schoenfeld 2017",
