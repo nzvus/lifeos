@@ -13,10 +13,12 @@ import { keepSent, recallSent } from "./gym-parts";
 import {
   afresh,
   changedSent,
+  firstOf,
   isAstray,
   isOn,
   isRow,
   landed,
+  settled,
   foundAt,
   waits,
   whole,
@@ -53,11 +55,14 @@ export function useSent(p: {
   /** Why one is not. */
   failed: (why: string) => void;
 }) {
+  const acts = p.actions;
   const [sent, draw] = useState<readonly Sent[]>([]);
   // as they are when an answer comes, not as they were at the tap
   const now = useRef<readonly Sent[]>([]);
   // the phone keeps what it is told; once it did not (full), only this page knows
   const keeps = useRef(true);
+  /** Why a change was refused: said when all is sent, the next one sent takes a word away. */
+  const bad = useRef(new Set<string>());
   const read = useRef(p.read);
   useEffect(() => {
     read.current = p.read;
@@ -115,7 +120,7 @@ export function useSent(p: {
         .find((d) => d.id === s.id)?.position ?? 0;
     const { id, entryId, exerciseId, startedAt, endedAt, input, sides } = whole(s);
     const timing = { id, exerciseId, startedAt, endedAt, sides };
-    const r = await answer(() => p.actions.tick(entryId, position, input, timing));
+    const r = await answer(() => acts.tick(entryId, position, input, timing));
     again();
     const mine = get(id);
     if (!r) return NOT_SAVED;
@@ -139,6 +144,7 @@ export function useSent(p: {
   };
   /** What was done on it since it was asked: taken off, or changed. Why not, or null. */
   const follow = async (id: string, place: number): Promise<string | null> => {
+    let one = false;
     for (;;) {
       again();
       const s = get(id);
@@ -147,7 +153,7 @@ export function useSent(p: {
       const { back: _back, ...at } = { ...s, place };
       put(at);
       if (s.off) {
-        const r = await answer(() => p.actions.untick(entryId, place, id));
+        const r = await answer(() => acts.untick(entryId, place, id));
         if (r === undefined) return NOT_SAVED;
         again();
         const mine = get(id);
@@ -157,30 +163,29 @@ export function useSent(p: {
         return null;
       }
       if (!later) return null;
-      const { input, left, right } = later;
-      const side = (which: "left" | "right", n: number) => async () =>
-        (await p.actions.side(entryId, place, which, n, id)) ? null : NOT_SAVED;
-      const asks = [
-        ...(input ? [() => p.actions.change(entryId, place, input, id)] : []),
-        ...(left !== undefined ? [side("left", left)] : []),
-        ...(right !== undefined ? [side("right", right)] : []),
-      ];
-      for (const ask of asks) {
-        const no = await answer(ask);
-        if (no === undefined) return NOT_SAVED;
-        if (no === null) continue;
-        // refused: the stored numbers hold, and nothing waits for it
-        again();
-        const mine = get(id);
-        if (no === GONE) drop(id);
-        else if (mine) put({ ...mine, later: undefined });
-        p.failed(no);
-        return null;
-      }
+      const c = firstOf(later, one);
+      const { input, left, right } = c;
+      const no = await answer(async () => {
+        if (input) return acts.change(entryId, place, input, id);
+        const [side, n] =
+          left === undefined ? (["right", right!] as const) : (["left", left] as const);
+        return (await acts.side(entryId, place, side, n, id)) ? null : NOT_SAVED;
+      });
+      if (no === undefined) return NOT_SAVED;
       again();
       const mine = get(id);
-      // changed again meanwhile: once more, with all of it
-      if (mine && JSON.stringify(mine.later) === JSON.stringify(later)) put(landed(mine));
+      if (no === GONE) {
+        drop(id);
+        bad.current.add(no);
+        return null;
+      }
+      // more than one number refused together, the load's kind aside: one by one, the good are stored
+      if (no !== null && !one && Object.keys({ ...input, perDumbbell: 0 }).length > 2) {
+        one = true;
+        continue;
+      }
+      if (no !== null) bad.current.add(no);
+      if (mine) put(settled(mine, c, no === null));
     }
   };
 
@@ -206,7 +211,9 @@ export function useSent(p: {
       why ??= no;
       shut.add(s.entryId);
     }
-    if (why !== null) p.failed(why);
+    const words = [...(why === null ? [] : [why]), ...bad.current];
+    bad.current.clear();
+    if (words.length > 0) p.failed(words.join(" "));
     return why;
   };
   const line = useRef<Promise<string | null> | null>(null);

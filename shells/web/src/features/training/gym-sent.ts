@@ -78,6 +78,43 @@ const both = (a: Change | undefined, b: Change): Change => ({
 export const landed = (s: Sent): Sent =>
   s.later ? { ...whole(s), told: both(s.told, s.later) } : s;
 
+/** What is asked first of what waits: its numbers together, or, one refused among them (`one`),
+ * one alone, the load with how it is typed; then a side. */
+export const firstOf = ({ input, left, right }: Change, one: boolean): Change => {
+  if (!input) return left !== undefined ? { left } : { right: right! };
+  const { perDumbbell, ...rest } = input;
+  const [n] = Object.entries(rest);
+  if (!one || !n) return { input };
+  return {
+    input: { [n[0]]: n[1], ...(n[0] === "loadKg" && { perDumbbell: !!perDumbbell }) },
+  };
+};
+
+/** That much answered, stored or refused; a number tapped again since waits still. */
+export const settled = (s: Sent, c: Change, stored: boolean): Sent => {
+  const { input = {}, ...sides } = s.later ?? {};
+  const { input: said = {}, ...side } = c;
+  // the load and how it is typed are one number
+  const load = (i: Partial<SetInput>) => i.loadKg + (i.perDumbbell ? "×2" : "");
+  const less = <T extends object>(now: T, was: Partial<T>, same = false) =>
+    Object.fromEntries(
+      Object.entries(now).filter(([key, v]) => {
+        const k = key as keyof T;
+        const its = k === "loadKg" || k === "perDumbbell";
+        return !(k in was) || (its ? !same : v !== was[k]);
+      }),
+    );
+  const still = less(input, said, load(input) === load(said));
+  const later: Change = {
+    ...less(sides, side),
+    ...(Object.keys(still).length > 0 && { input: still }),
+  };
+  return {
+    ...(stored ? landed({ ...s, later: c }) : s),
+    later: Object.keys(later).length > 0 ? later : undefined,
+  };
+};
+
 /** Its numbers with what was changed since. */
 export function whole(s: Sent): Sent {
   const { later: c, ...rest } = s;
