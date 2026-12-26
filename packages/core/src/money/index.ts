@@ -5,7 +5,7 @@
  * catalog item (v1's, carried by the converter). `checkAmount` reads what is
  * typed («12,50», «12.5», «-3»). Every read and write is the owner's.
  */
-import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entries, moneyMovements } from "../db/schema";
@@ -41,7 +41,12 @@ export function checkAmount(typed: string): number | null {
   return cents > 0 ? cents : null;
 }
 
-export async function readCategories(db: Db, owner: Owner): Promise<Category[]> {
+/** `held`: a movement's own category, there even when it was archived since. */
+export async function readCategories(
+  db: Db,
+  owner: Owner,
+  held: string | null = null,
+): Promise<Category[]> {
   const items = await db
     .select({
       id: catalogItems.id,
@@ -53,8 +58,10 @@ export async function readCategories(db: Db, owner: Owner): Promise<Category[]> 
       and(
         ownedBy(catalogItems, owner),
         eq(catalogItems.catalog, "money_category"),
-        isNull(catalogItems.deletedAt),
-        isNull(catalogItems.archivedAt),
+        or(
+          and(isNull(catalogItems.deletedAt), isNull(catalogItems.archivedAt)),
+          held === null ? undefined : eq(catalogItems.id, held),
+        ),
       ),
     );
   if (items.length === 0) return [];
@@ -88,13 +95,14 @@ const movement = z.object({
   note: z.string(),
 });
 
-/** Writes a movement: its entry and its money, together; its id. A verb (PAT-24). */
+/** Writes a movement: its entry and its money, together; its id, the one given (ADR-0070). */
 export const createMovementVerb = defineVerb({
   name: "createMovement",
   input: movement.extend({ day: isoDay }),
-  write: async (w, m) => {
+  write: async (w, m, given) => {
     const [row] = await w.add(entries, [
       {
+        ...(given ? { id: given } : {}),
         kind: "movement",
         day: m.day,
         status: "done",
@@ -120,8 +128,10 @@ export function createMovement(
   db: Db,
   owner: Owner,
   m: Omit<Movement, "id">,
+  /** Its id, when the caller has one (ADR-0070). */
+  id?: string,
 ): Promise<string> {
-  return call(db, owner, createMovementVerb, m);
+  return call(db, owner, createMovementVerb, m, undefined, id);
 }
 
 /** The live movements from `from` to `to`, oldest first. */

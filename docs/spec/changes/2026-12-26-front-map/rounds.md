@@ -14,3 +14,8 @@ mends of today are not stopped. **What it does not see:** a new touch or a new s
 
 ## Round 1, 26 Dec 2026
 The study.
+
+## Round 2, 26 Dec 2026
+**Need:** a plain form or a tap whose save gets no answer said nothing, and the form lost what was typed (W-279, a fault that loses data; #769): `packages/kit/src/SavedForm.tsx`, with
+`useTapSave`, in the kit. **Kinds:** Key: it is the key's own sending, drawn by `Key does` and `Group send` in place of their bare form; the six stand. **Touches:**
+nothing: the same tap, the words of the refusal under it. **Calendar:** nothing. **Order:** nothing moves; it joins Key's one piece with `Press.tsx`.

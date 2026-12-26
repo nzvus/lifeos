@@ -35,6 +35,7 @@ export const react = {
   useMemo: (f: () => unknown) => f(),
   useContext: (c: { _currentValue: unknown }) => c._currentValue,
   useSyncExternalStore: (_: unknown, now: () => unknown) => now(),
+  useTransition: () => [false, (run: () => unknown) => void run()],
   useEffect: useLayoutEffect,
   useLayoutEffect,
 };
@@ -69,6 +70,7 @@ export function find(tree: unknown, is: (p: Props) => boolean): Props {
 export const page = Object.assign(new EventTarget(), {
   visibilityState: "visible",
   cookie: "",
+  location: { href: "/oggi" },
   matchMedia: () => ({ matches: false }),
 });
 const tell = (how: string) => () => void page.dispatchEvent(new Event(how));

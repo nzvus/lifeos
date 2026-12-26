@@ -22,7 +22,7 @@ import {
   setQuantity,
   type ComposerLineData,
 } from "./composer";
-import { Field } from "./Field";
+import { Field, FormError } from "./Field";
 import { lineKeys } from "./keys";
 import { Find, type FindItem } from "./Find";
 import { inGrams } from "./typed-number";
@@ -178,6 +178,8 @@ export function Composer<T extends FindItem>({
           ))}
         </div>
       )}
+      {/* none left, the caller says it in `empty` */}
+      {lines.length > 0 && <FormError text={errors["lines"]} />}
       {search ??
         (toLine && (
           <Find
