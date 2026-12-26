@@ -596,10 +596,13 @@ export function BlockHead({
   name,
   unit,
   about,
+  more,
 }: {
   icon: GlyphOf;
   name: string;
   unit: string;
+  /** The block's «+N» (`useNext`), beside the head. */
+  more?: ReactNode;
   /** Its «cos'è» (`AboutWords`' key): a tap on the head shows it under it (PAT-112, Q-375 (a)). */
   about?: string;
 }) {
@@ -613,18 +616,29 @@ export function BlockHead({
       <span className="u">{unit}</span>
     </>
   );
-  if (!about) return <div className="k-blockhead">{inside}</div>;
+  const head = about ? (
+    <button
+      type="button"
+      className="k-blockhead"
+      aria-pressed={open}
+      onClick={() => setOpen((o) => !o)}
+    >
+      {inside}
+    </button>
+  ) : (
+    <div className="k-blockhead">{inside}</div>
+  );
   return (
     <>
-      <button
-        type="button"
-        className="k-blockhead"
-        aria-pressed={open}
-        onClick={() => setOpen((o) => !o)}
-      >
-        {inside}
-      </button>
-      {open && (
+      {more ? (
+        <div className="k-blockrow">
+          {head}
+          {more}
+        </div>
+      ) : (
+        head
+      )}
+      {about && open && (
         <div className="k-liveabout">
           <AboutTile of={about} title={name} />
         </div>
@@ -676,10 +690,12 @@ export function BandRows({
     value: number;
     plan: number;
     band: [number, number];
-    top: number;
     judged?: Judged;
   }[];
 }) {
+  // one scale for the rows drawn, as the pair tiles
+  const top =
+    Math.max(...rows.map((r) => Math.max(r.value + r.plan, r.band[1])), 1) * 1.05;
   return (
     <div className="k-bandrows">
       {rows.map((r) => (
@@ -690,22 +706,22 @@ export function BandRows({
               className="band"
               style={
                 {
-                  "--l": pct(r.band[0] / r.top),
-                  "--w": pct((r.band[1] - r.band[0]) / r.top),
+                  "--l": pct(r.band[0] / top),
+                  "--w": pct((r.band[1] - r.band[0]) / top),
                 } as CSSProperties
               }
             />
             <i
               className={"bar" + judged(r.judged)}
-              style={{ "--w": pct(r.value / r.top) } as CSSProperties}
+              style={{ "--w": pct(r.value / top) } as CSSProperties}
             />
             {r.plan > 0 && (
               <i
                 className="pl"
                 style={
                   {
-                    "--l": pct(r.value / r.top),
-                    "--w": pct(r.plan / r.top),
+                    "--l": pct(r.value / top),
+                    "--w": pct(r.plan / top),
                   } as CSSProperties
                 }
               />

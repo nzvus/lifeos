@@ -336,7 +336,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
   it("the second view in tiles: a range row with today's planned after it; a pair tile per thing", () => {
     const rows = renderToStaticMarkup(
       <BandRows
-        rows={[{ key: "d", name: "dorsali", value: 6, plan: 4, band: [10, 20], top: 21 }]}
+        rows={[{ key: "d", name: "dorsali", value: 6, plan: 4, band: [10, 20] }]}
       />,
     );
     expect(rows).toContain('class="pl"');

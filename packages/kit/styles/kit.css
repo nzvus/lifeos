@@ -14816,3 +14816,17 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-box.bands .k-zones > .k-actrow > .k-btn.act::before {
   inset-inline: calc(var(--gap) / -2);
 }
+/* a block's «+N» stands beside its head: the gym's card has no room for a row more at 360 × 649
+   (W-113); what it opens scrolls in the card (PAT-40) */
+.k-blockrow {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.k-blockrow > .k-listnext {
+  height: auto;
+}
+.k-liveviews:has(> .k-bandrows) {
+  overflow-y: auto;
+}

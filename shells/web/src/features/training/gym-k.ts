@@ -322,13 +322,9 @@ export function sessionView(cube: CubeData) {
         (a, p) => a + columns(p).filter(({ s }) => s.planned && !s.warmup).length,
         0,
       );
-  const groups = [...cube.groups]
-    .sort((a, b) => Number(mine.has(b.name)) - Number(mine.has(a.name)))
-    // four rows fit his phone's card (W-113's critic, 360 × 649)
-    .slice(0, 4);
-  const gtop =
-    Math.max(...groups.map((g) => Math.max(g.sets + planned(g.name), g.band[1])), 1) *
-    1.05;
+  const groups = [...cube.groups].sort(
+    (a, b) => Number(mine.has(b.name)) - Number(mine.has(a.name)),
+  );
   const rows = groups.map((g) => {
     const j: Judged | undefined =
       g.sets > g.band[1] ? "fair" : g.sets >= g.band[0] ? "good" : undefined;
@@ -339,11 +335,10 @@ export function sessionView(cube: CubeData) {
       value: g.sets,
       plan: planned(g.name),
       band: g.band,
-      top: gtop,
       ...(j ? { judged: j } : {}),
     };
   });
-  const tiles = cube.parts.slice(0, 8).map((p) => {
+  const tiles = cube.parts.map((p) => {
     const done = tons(p.sets);
     const plan = tons(columns(p).map(({ s }) => ({ ...s, planned: false })));
     const was = tons(p.last);

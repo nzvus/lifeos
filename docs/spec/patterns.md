@@ -386,7 +386,9 @@ A screen is only a composition of these pieces (PRD-18).
   they do not act on it (his pick, 21 Nov). Inside a piece the rows are what matters, worst first, and the rest is
   one condensed thing: a score's grid scrolls past 5 (VIS-113), the micros are their skyline (VIS-50).
   A sideways row of his things was to show 6 tiles, then «+n», and a window that scrolls down to hold a capped
-  list (W-58, Q-267 (a)): the engine counts it (`capOf` «side»), no row uses it yet. Kit ✓ `List`, `list.ts`.
+  list (W-58, Q-267 (a)): the engine counts it (`capOf` «side»), no row uses it yet. What is no column of rows (days in a line,
+  the gym card's muscles and exercises) takes the same «+N» (`useNext`), and in that card, full at 360 × 649, it
+  stands beside the block's head (W-207 (2), W-113). Kit ✓ `List`, `list.ts`.
   [UI-41, UI-100]
 - **PAT-41** Every search is the kit's one matcher (`find.ts`: accent-folding, aliases, one typo forgiven from
   four letters on), the best match first: the name that starts with it, then every word matched, then a match by

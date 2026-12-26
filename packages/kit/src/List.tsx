@@ -10,6 +10,34 @@ import { Children, useState, type ReactNode } from "react";
 import { LIST_STEP, LIST_WINDOW, listWindow } from "./list";
 import { WORDS } from "./words";
 
+/**
+ * How many are shown, and the «+N» tile that shows the next ones (null when none is left): for
+ * what is no column of rows — tiles in a grid, days in a line. `List` is drawn with it.
+ */
+export function useNext(
+  total: number,
+  window = LIST_WINDOW,
+  step = LIST_STEP,
+  exact = false,
+): { shown: number; more: ReactNode } {
+  const [taps, setTaps] = useState(0);
+  const { shown, rest, next } = listWindow(total, taps, window, step, exact);
+  return {
+    shown,
+    more:
+      rest > 0 ? (
+        <button
+          type="button"
+          className="k-chip k-hchip k-listnext"
+          aria-label={WORDS.showNext(next, rest)}
+          onClick={() => setTaps(taps + 1)}
+        >
+          +{next}
+        </button>
+      ) : null,
+  };
+}
+
 export function List({
   children,
   label,
@@ -25,8 +53,7 @@ export function List({
   gap?: 1 | 2 | 3;
 }) {
   const rows = Children.toArray(children);
-  const [taps, setTaps] = useState(0);
-  const { shown, rest, next } = listWindow(rows.length, taps, window, step);
+  const { shown, more } = useNext(rows.length, window, step);
   return (
     <div className={"k-stack g" + gap} role="list" aria-label={label}>
       {rows.slice(0, shown).map((r, i) => (
@@ -34,16 +61,7 @@ export function List({
           {r}
         </div>
       ))}
-      {rest > 0 && (
-        <button
-          type="button"
-          className="k-chip k-hchip k-listnext"
-          aria-label={WORDS.showNext(next, rest)}
-          onClick={() => setTaps(taps + 1)}
-        >
-          +{next}
-        </button>
-      )}
+      {more}
     </div>
   );
 }
