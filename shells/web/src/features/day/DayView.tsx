@@ -51,16 +51,14 @@ import { MEAL_ROLE_WORDS } from "./words";
 import { WaterRow, type Water } from "./WaterRow";
 import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings";
 import { isLine } from "@lifeos/core/things/things";
-import { oneAdd } from "@/features/add/one-add";
 import { pendingRows, usePending } from "@/features/add/pending";
 import { tapPlanned, type PlanLog } from "./plan-tap";
-import { askField, useDayToast } from "./day-toast";
+import { addOnce, askField, useDayToast } from "./day-toast";
 import { kept } from "./kept";
 import type { RepeatActions } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
 import { useShelf, type ToLibrary } from "./use-shelf";
 import { repeat as REPEAT } from "@/i18n/repeat";
-import { common } from "@/i18n/common";
 
 type Row = BoxEntry &
   RepeatRow & {
@@ -218,7 +216,7 @@ export function DayView({
   });
   const rows = [...allRows, ...early.timed].filter((r) => !gone.has(r.id));
   const untimed = [...allUntimed, ...early.untimed].filter((r) => !gone.has(r.id));
-  const { say, ask, keep, toast } = useDayToast();
+  const { say, ask, keep, toast } = useDayToast(clock?.date);
   // Once: the toast of what ⊕ ticked, and the address without `?fatto=` (a reload says nothing).
   useEffect(() => {
     if (!arrived) return;
@@ -340,9 +338,7 @@ export function DayView({
   };
   const told = (text: string, undo: string | null, then?: () => void) =>
     say({ text, ...back(undo, then) });
-  const shelf = useShelf(actions.toLibrary, (d) =>
-    d ? told(d.text, d.undo) : say({ text: common.dock.failed }),
-  );
+  const shelf = useShelf(actions.toLibrary, ask, told);
   const lineEdits = (r: Row & { minute?: number }) => ({
     ...shelf(r.id, JSON.stringify([r.title, r.details, r.servings])),
     ...(actions.repeat
@@ -426,18 +422,9 @@ export function DayView({
     );
   // A food added to an entry, a line taken out (his §261): saved, «Annulla» undoes it.
   const addTo = async (r: Row, key: string, name: string): Promise<boolean> => {
-    const made = await ask(async () => {
-      // `oneAdd` keeps the id of an add never answered and says null: here it is still no answer
-      let lost: unknown = null;
-      const done = await oneAdd([r.id, key], (line) =>
-        actions.addLine!(r.id, key, undefined, line).catch((e: unknown) => {
-          lost = e;
-          throw e;
-        }),
-      );
-      if (lost !== null) throw lost;
-      return done;
-    });
+    const made = await ask(() =>
+      addOnce([r.id, key], (line) => actions.addLine!(r.id, key, undefined, line)),
+    );
     if (made)
       say({ text: "«" + name + "» aggiunto a «" + called(r) + "»", ...back(made.undo) });
     return !!made;
@@ -638,7 +625,7 @@ export function DayView({
                       water={water}
                       mode={mode}
                       onRail={onRail}
-                      say={(text, undo) => say({ text, ...(undo ? { undo } : {}) })}
+                      say={(text, undo) => say({ text, undo })}
                     />
                   </OnRail>
                 ) : ghostIds.has(r.id) ? (

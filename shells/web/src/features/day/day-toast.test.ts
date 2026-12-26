@@ -1,63 +1,29 @@
 // The day's toast (W-280): each save of the day refused, and each one whose answer never came, says
-// which of the two it was, on the day on screen when it comes, turned meanwhile or not. `DayView` itself, drawn by a small React: state by its place and by its
-// day, an effect run once drawn and its end run when the day goes.
+// which of the two it was, on the day on screen when it comes, turned meanwhile or not. The real
+// day and dock, drawn by the kit's small React.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const fake = vi.hoisted(() => {
-  type Slot = { v: unknown; deps?: unknown[]; end?: unknown };
-  type Screen = { slots: Slot[]; after: (() => void)[] };
-  const fresh = (): Screen => ({ slots: [], after: [] });
-  let on = fresh();
-  let at = 0;
-  const slot = (init: () => unknown) => (on.slots[at++] ??= { v: init() });
-  const useState = (init: unknown) => {
-    const s = slot(() => (typeof init === "function" ? init() : init));
-    const set = (n: unknown) =>
-      void (s.v = typeof n === "function" ? (n as (v: unknown) => unknown)(s.v) : n);
-    return [s.v, set];
-  };
-  const useEffect = (run: () => unknown, deps?: unknown[]) => {
-    const s = slot(() => null);
-    const same = deps && s.deps?.every((d, i) => Object.is(d, deps[i]));
-    if (same) return;
-    if (deps) s.deps = deps;
-    on.after.push(() => {
-      if (typeof s.end === "function") s.end();
-      s.end = run();
-    });
-  };
-  return {
-    react: {
-      useState,
-      useRef: (v: unknown) => slot(() => ({ current: v })).v,
-      useCallback: (f: unknown, deps: unknown) => (deps ? slot(() => f).v : f),
-      useMemo: (f: () => unknown) => f(),
-      // no provider is drawn: a context's own first value
-      useContext: (c: { _currentValue: unknown }) => c._currentValue,
-      useEffect,
-      useLayoutEffect: useEffect,
-    },
-    draw: <T>(f: () => T): T => {
-      at = 0;
-      const tree = f();
-      on.after.splice(0).forEach((run) => run());
-      return tree;
-    },
-    leave: () => {
-      for (const s of on.slots) if (typeof s.end === "function") s.end();
-      on = fresh();
-    },
-  };
-});
-vi.mock("react", async (orig) => ({ ...(await orig<object>()), ...fake.react }));
+vi.mock("react", async (orig) => ({
+  ...(await orig<object>()),
+  ...(await import("../../../../../packages/kit/src/test-react")).react,
+  useTransition: () => [false, (f: () => unknown) => void f()],
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
+vi.mock("./water-here", () => ({ useWaterHere: () => null }));
 
 import { undoLast } from "../../../../../packages/kit/src/keys";
+import { draw, leave } from "../../../../../packages/kit/src/test-react";
 import { WORDS } from "../../../../../packages/kit/src/words";
 import { heldHere, KeyToast } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import { repeat as W } from "@/i18n/repeat";
+import { DayDock } from "./DayDock";
 import { DayView, type DayActions } from "./DayView";
 import { EntryRow } from "./EntryRow";
+import { sayOf, useDayToast } from "./day-toast";
+import { tapPlanned } from "./plan-tap";
+import { SayDay } from "./SayDay";
+import { WaterRow } from "./WaterRow";
 
 const landed = () => new Promise((r) => setTimeout(r, 0));
 const lost = () => Promise.reject(new TypeError("Failed to fetch"));
@@ -70,7 +36,7 @@ vi.stubGlobal("location", { protocol: "http:" });
 vi.stubGlobal("sessionStorage", { removeItem: () => {} });
 afterEach(() => {
   // a day left while its toast showed hands it on: the next test starts later than it waits
-  fake.leave();
+  leave();
   vi.setSystemTime(Date.now() + 60_000);
 });
 
@@ -86,8 +52,15 @@ type Row = Record<string, (...a: unknown[]) => unknown>;
 
 const DAY = "2026-12-23";
 /** A day with one untimed entry, its actions these. */
-function day(actions: Partial<DayActions>, date = DAY, id = "a") {
-  const entry = { id, title: "Mela", type: "meal", fam: "food", status: "planned" };
+function day(actions: Partial<DayActions>, date = DAY, id = "a", more = {}) {
+  const entry = {
+    ...more,
+    id,
+    title: "Mela",
+    type: "meal",
+    fam: "food",
+    status: "planned",
+  };
   const props = {
     rows: heldHere([]),
     untimed: heldHere([{ ...entry, time: "08:00" }]),
@@ -102,7 +75,7 @@ function day(actions: Partial<DayActions>, date = DAY, id = "a") {
     },
   } as unknown as Parameters<typeof DayView>[0];
   const see = () => {
-    const els = all(fake.draw(() => DayView(props)));
+    const els = all(draw(() => DayView(props)));
     const toast = els.find((e) => e.type === KeyToast)?.props as
       { text: string; keys: { label: string; onPress: () => void }[] } | undefined;
     return {
@@ -206,7 +179,7 @@ describe("a day turned while a save is on its way", () => {
     const actions = { [action]: slow, revert } as Partial<DayActions>;
     const see = day(actions);
     void row("onIntent", action === "removeEntry" ? "remove" : "done")(see);
-    fake.leave();
+    leave();
     const come = async () => {
       end(answer, drop);
       await landed();
@@ -217,8 +190,13 @@ describe("a day turned while a save is on its way", () => {
     return next;
   };
   const SAVES = [
-    ["a delete", "removeEntry", { undo: "t" }, "«Mela» eliminato"],
-    ["a save", "changeStatus", { was: "planned", undo: "t" }, "«Mela» segnato fatto"],
+    ["a delete", "removeEntry", { undo: "t" }, "mer 23 · «Mela» eliminato"],
+    [
+      "a save",
+      "changeStatus",
+      { was: "planned", undo: "t" },
+      "mer 23 · «Mela» segnato fatto",
+    ],
   ] as const;
 
   for (const [what, action, saved, text] of SAVES) {
@@ -239,7 +217,7 @@ describe("a day turned while a save is on its way", () => {
       });
     it(what + ": its answer dropped, said on the new day", async () => {
       const see = await turned(action, (_, no) => no(new TypeError("Failed to fetch")));
-      expect([see().text, see().keys]).toEqual([W.unanswered, []]);
+      expect([see().text, see().keys]).toEqual(["mer 23 · " + W.unanswered, []]);
     });
   }
 
@@ -247,9 +225,9 @@ describe("a day turned while a save is on its way", () => {
     const revert = vi.fn(async () => true);
     const actions = { removeEntry: async () => ({ undo: "t" }), revert };
     await row("onIntent", "remove")(day(actions));
-    fake.leave();
+    leave();
     const see = day(actions, NEXT, "b");
-    expect([see().text, see().keys]).toEqual(["«Mela» eliminato", ["Annulla"]]);
+    expect([see().text, see().keys]).toEqual(["mer 23 · «Mela» eliminato", ["Annulla"]]);
     see().press("Annulla");
     await landed();
     expect([revert.mock.calls, undoLast()]).toEqual([[["t"]], false]);
@@ -265,12 +243,12 @@ describe("a day turned while a save is on its way", () => {
     const first = day(actions);
     await row("onIntent", "remove")(first);
     first().press("Annulla");
-    fake.leave();
+    leave();
     const see = day(actions, NEXT, "b");
     expect(see().text).toBeUndefined();
     drop(new TypeError("Failed to fetch"));
     await landed();
-    expect([see().text, see().keys]).toEqual([W.unanswered, ["Annulla"]]);
+    expect([see().text, see().keys]).toEqual(["mer 23 · " + W.unanswered, ["Annulla"]]);
     see().press("Annulla");
     await landed();
     expect([see().text, revert.mock.calls.length]).toEqual([undefined, 2]);
@@ -278,8 +256,187 @@ describe("a day turned while a save is on its way", () => {
 
   it("no day for a while: a later visit does not hear it", async () => {
     await row("onIntent", "remove")(day({ removeEntry: async () => ({ undo: "t" }) }));
-    fake.leave();
+    leave();
     vi.setSystemTime(Date.now() + 11_000);
     expect(day({}, NEXT, "b")().text).toBeUndefined();
   });
+
+  it("one repeated, deleted for its day: said of that day, not of the one on screen", async () => {
+    let answer: (v: unknown) => void = () => {};
+    const removeEntry = () => new Promise<never>((r) => (answer = r as typeof answer));
+    const see = day({ removeEntry }, DAY, "a", { comesBack: true });
+    void row("onIntent", "remove")(see);
+    leave();
+    const next = day({}, NEXT, "b");
+    answer({ undo: "t" });
+    await landed();
+    expect(next().text).toBe("mer 23 · «Mela» tolto per questo giorno");
+  });
+
+  it("the day turned to is empty: its dock says it", async () => {
+    await row("onIntent", "remove")(day({ removeEntry: async () => ({ undo: "t" }) }));
+    leave();
+    const see = piece(() => DayDock(dock({}, NEXT)));
+    expect([see().text, see().keys]).toEqual(["mer 23 · «Mela» eliminato", ["Annulla"]]);
+  });
+
+  it("turned again and again, it shows for 5 s in all", async () => {
+    vi.useFakeTimers();
+    try {
+      const actions = { removeEntry: async () => ({ undo: "t" }) };
+      await row("onIntent", "remove")(day(actions));
+      vi.advanceTimersByTime(3000);
+      leave();
+      const see = day(actions, NEXT, "b");
+      vi.advanceTimersByTime(1900);
+      expect(see().text).toBe("mer 23 · «Mela» eliminato");
+      vi.advanceTimersByTime(200);
+      expect(see().text).toBeUndefined();
+      // gone, its «Annulla» is still Ctrl+Z's
+      expect(undoLast()).toBe(true);
+    } finally {
+      vi.useFakeTimers({ toFake: ["Date"] });
+    }
+  });
 });
+
+/** Any piece of the day, and its toast. */
+function piece(draws: () => unknown) {
+  const see = () => {
+    const els = all(draw(draws));
+    const toast = els.find((e) => e.type === KeyToast)?.props as
+      { text: string; keys: { label: string }[] } | undefined;
+    return { els, text: toast?.text, keys: toast?.keys.map((k) => k.label) ?? [] };
+  };
+  see();
+  return see;
+}
+/** The dock of a day: its steps, one «assunzione», the water. */
+function dock(actions: object, date = DAY) {
+  return {
+    day: date,
+    row: ["steps", "c", "water"],
+    whole: ["steps", "c", "water"],
+    all: [{ foodId: "c", name: "Creatina", dose: "3 g" }],
+    dock: { pins: [], off: [], step: { steps: 500, water: 250 } },
+    steps: 1000,
+    water: true,
+    actions: { revert: async () => true, ...actions },
+  } as unknown as Parameters<typeof DayDock>[0];
+}
+
+describe("the day's other pieces say it on the same toast", () => {
+  type Chip = { key: string; onTap: () => void };
+  for (const [key, action] of [
+    ["steps", "logSteps"],
+    ["c", "logIntake"],
+    ["water250", "addWater"],
+  ] as const)
+    for (const [answer, text] of [
+      [lost, W.unanswered],
+      [async () => null, NOT_SAVED],
+    ] as const)
+      it(`the dock's ${key}: ${text}`, async () => {
+        const see = piece(() => DayDock(dock({ [action]: answer })));
+        const chips = see().els.find((e) => e.props["chips"])!.props["chips"] as Chip[];
+        chips.find((c) => c.key === key)!.onTap();
+        await landed();
+        expect(see().text).toBe(text);
+      });
+
+  it("the dock, its day turned meanwhile: said on the new one", async () => {
+    let answer: (v: unknown) => void = () => {};
+    const logIntake = () => new Promise((r) => (answer = r));
+    const see = piece(() => DayDock(dock({ logIntake })));
+    const chips = see().els.find((e) => e.props["chips"])!.props["chips"] as Chip[];
+    chips.find((c) => c.key === "c")!.onTap();
+    leave();
+    const next = day({}, "2026-12-24", "b");
+    answer({ id: "n", undo: "t" });
+    await landed();
+    expect([next().text, next().keys]).toEqual(["mer 23 · Creatina · 3 g", ["Annulla"]]);
+  });
+
+  /** The toast alone, for a piece that only says. */
+  const only = () => piece(() => useDayToast(DAY).toast);
+  for (const [answer, text] of [
+    [lost, W.unanswered],
+    [async () => null, NOT_SAVED],
+  ] as const) {
+    it("a planned row's ring: " + text, async () => {
+      const see = only();
+      const acts = { pick: answer as never, revert: async () => true };
+      const r = { title: "Tè", minute: 480, block: { id: "b", kind: "x" } };
+      tapPlanned(r as never, DAY, acts, sayOf(DAY), null, () => {});
+      await landed();
+      expect(see().text).toBe(text);
+    });
+    it("«Nell'Elenco»: " + text, async () => {
+      const see = day({ toLibrary: answer });
+      see().row!["onToLibrary"]!();
+      await landed();
+      expect(see().text).toBe(text);
+    });
+    for (const [what, action, key] of [
+      ["added", "add", "+250"],
+      ["deleted", "remove", "drink-bin"],
+    ] as const)
+      it(`a drink ${what}: ${text}`, async () => {
+        const water = {
+          day: DAY,
+          entry: { title: "Acqua" },
+          minute: 600,
+          drinks: [{ id: "w", time: "10:00", ml: 250 }],
+          setMl: async () => 250,
+          setTime: async () => null,
+          revert: async () => true,
+          [action]: answer,
+        } as unknown as Parameters<typeof WaterRow>[0]["water"];
+        const see = piece(() => [
+          useDayToast(DAY).toast,
+          WaterRow({ water, say: (t, undo) => sayOf(DAY)({ text: t, undo }) }),
+        ]);
+        const box = () => see().els.find((e) => e.props["onOpened"])!.props;
+        if (action === "remove") open(box());
+        const acts = box()["actions"] as { key: string; onClick: () => void }[];
+        acts.find((a) => a.key === key)!.onClick();
+        await landed();
+        expect(see().text).toBe(text);
+      });
+  }
+
+  it("the day's food said whole, the day turned meanwhile: said of its own day", async () => {
+    let answer: (v: unknown) => void = () => {};
+    const said = piece(() =>
+      SayDay({
+        day: DAY,
+        meals: [],
+        said: null,
+        say: () => new Promise((r) => (answer = r as typeof answer)),
+        revert: async () => true,
+      }),
+    );
+    void SAY(said());
+    leave();
+    const next = day({}, "2026-12-24", "b");
+    answer({ undo: "t" });
+    await landed();
+    expect([next().text, next().keys]).toEqual(["mer 23 · Segnato tutto", ["Annulla"]]);
+  });
+});
+
+const SAY = (see: { els: El[] }) =>
+  (
+    see.els.find((e) => e.props["onSay"])!.props["onSay"] as (
+      s: string,
+      z: string,
+    ) => void
+  )("whole", "");
+/** The first drink's tile tapped open, where the box holds it. */
+function open(x: unknown, seen = new Set<unknown>()): boolean {
+  if (!x || typeof x !== "object" || seen.has(x)) return false;
+  seen.add(x);
+  const s = x as { step?: unknown; onOpen?: (on: boolean) => void };
+  if (s.step && s.onOpen) return (s.onOpen(true), true);
+  return Object.values(x).some((v) => open(v, seen));
+}
