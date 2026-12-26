@@ -35,6 +35,12 @@ export function lostPost(
   };
 }
 
+/** The same for a form that holds what is typed itself: it is not drawn again, only says why. */
+export const lostHere = <S extends object>(prev: S, _: FormData, why: string) => ({
+  ...prev,
+  errors: { form: why },
+});
+
 /** React's `useActionState`, with `lost` for the state when the save had no answer. */
 export function useSaved<S>(
   action: (prev: S, data: FormData) => Promise<S>,
