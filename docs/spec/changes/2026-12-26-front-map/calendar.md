@@ -39,6 +39,9 @@ straight to the month, as today.
 The date chips of a scheda and an esercizio go: the past day tapped is the chip. «La prossima» is the first planned mark, or, with none planned, the proposal
 as today.
 
+**Drawn 26 Dec:** it stands first under the title. At 320 px: line 36, week 194, month 258 px high, nothing cut; a day of the month is 32 × 36 px, under the 44 of PRD-12 (VIS-05 allows 36 × 46 there): open. In a scheda the day picked is
+drawn by the session's panel that is there already; a pasto has no such panel, and its is not drawn yet. Not drawn: a planned day tapped, a coming day held, a day only a repeat fills.
+
 ## Which things of the Elenco
 | Thing | Its past | Planned on a day | Repeated | What is missing in `core` |
 |---|---|---|---|---|

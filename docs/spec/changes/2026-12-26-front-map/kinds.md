@@ -31,14 +31,16 @@ One purpose, one touch, in every kind. A dash: the kind has no such touch, and n
 3. **A choice between things is not a Choice.** A marca, a ricetta, a session are Things, small, in a row: the tap that picks one grows it
    (PAT-103, Q-646 (a)).
 4. **A fact is written one way:** its name in bold, then what it says, on the same line, going to a second only when it is full (the
-   user, 26 Dec, on «vitamina E» and «grassi»). With a drawing: the drawing, the number; the name when grown.
+   user, 26 Dec, on «vitamina E» and «grassi»). With a drawing: the drawing, the number; the name when grown. It changes §218 (name above the value): fewer facts stand in view before the row scrolls; the page says so.
 5. **To make a thing is the thing itself, empty,** each part of it an Add (the user, 26 Dec, on the schede's «+»).
 6. **A tap outside shuts what is grown, and saves a value being typed**; only Esc drops it (PAT-13, as today).
 7. **The innermost tile owns the finger.** A hold on a value is the Fact's, on the rest of the row the Thing's. A calendar grown in a box moves its days, never
    the box nor the page (`OWN_FINGER`, `swipe-axis.ts`).
 8. **Two cases of PAT-103:** a row of small Things keeps its height, and the one tapped grows in width (kept); a pasto held as a line grows where it stands and no longer
    sends the list to that pasto (changed: its name, tapped once grown, goes there).
-9. A swipe, a hold and a right click have each their key on a computer (PAT-13).
+9. **How a small tile grows** (drawn 26 Dec): it stays where it is and its own ground runs down into a part as wide as the row, as a folder's tab does. Its
+   neighbours do not move sideways. A ring, a micro, «Origine»: the same.
+10. A swipe, a hold and a right click have each their key on a computer (PAT-13).
 
 ## The states, the same for all six
 shut · grown · being changed (one 2 px edge) · planned (hatched) · unknown (dashed, same size) · chosen (ink) · waiting (its own shape,
