@@ -45,7 +45,6 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (3) [half] a set whose save fails waits on the phone and is sent again; «Finisci» with one unsent does not end, and says so; a RIR changed meanwhile goes with it.
   On local branch `worktree-agent-a1b97845987fbdac0` (60118db2), not merged: its gym files conflict with main (#754 took the first try out).
   (4) [half] «1.000» read as a thousand in the gym's rest, setup and reps; a price of «1.000» in the pantry is read as 1 € (read only).
-  (6) [not begun] `sync/load.ts` and `exportAll` read through one `oneMoment` (`account/export.ts`).
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
   `useSaved`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
   `audit-2026-12/data-loss-2026-12-24.md`.
