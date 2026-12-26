@@ -4,12 +4,14 @@
  * micros, the energy's pieces — moved out of `Nutrients.tsx` unchanged (its size, W-40).
  */
 import { usePartLight } from "./part-light";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { useGrown } from "./grown";
 import { sourceWord, type NumberSource, type SourceFor } from "./number-source";
 import { Glyph } from "./Glyph";
+import { MoreKey } from "./List";
+import { listWindow } from "./list";
 import { MeasureNumber } from "./MeasureNumber";
-import { KINDS, nutrientsL1 } from "./nutrient-rows";
+import { KINDS, nutrientsL1, SOURCES_SHOWN } from "./nutrient-rows";
 import { energyL1 } from "./energy-rows";
 import { WORDS } from "./words";
 /** Each macro's kinds named on the band's side (his §174, Claude's pick): what its kinds tell. */
@@ -155,6 +157,24 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
   );
 }
 
+/** «Da dove»: the first foods, the rest on the «+N» under them (W-207, PAT-40). */
+function FromWhere({ rows }: { rows: ColumnRow[] }) {
+  const [whole, setWhole] = useState(false);
+  const { shown, rest: n } = listWindow(rows.length, 0, whole ? Infinity : SOURCES_SHOWN);
+  return (
+    <>
+      <SideColumns side={WORDS.fromWhere} rows={rows.slice(0, shown)} />
+      {n > 0 && (
+        <MoreKey
+          n={n}
+          label={WORDS.showNext(n, n)}
+          press={{ onClick: () => setWhole(true) }}
+        />
+      )}
+    </>
+  );
+}
+
 /** A macro's kinds and where it came from (his §174): two sections of side columns. */
 export function MacroColumns({
   m,
@@ -213,8 +233,9 @@ export function MacroColumns({
               : null,
         }))}
       />
-      <SideColumns
-        side={WORDS.fromWhere}
+      <FromWhere
+        // another macro's starts from its first foods
+        key={"from:" + m.key}
         rows={m.sources.map((x, n) => ({
           key: x.name + ":" + n,
           name: x.name,

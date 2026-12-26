@@ -12709,6 +12709,10 @@ button.k-ring-sq {
   overflow: hidden auto;
   overscroll-behavior-y: contain;
 }
+/* the scroller squeezes no key: a whole finger (PRD-12, W-207) */
+.k-dc .k-kcolumns > .k-listnext {
+  flex: none;
+}
 /* a kind's icon before its name (W-53 (3)), in every grid */
 .k-kcell .k-kname > .k-glyph {
   margin-right: 4px;

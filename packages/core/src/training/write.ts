@@ -42,6 +42,7 @@ export async function liveEntry(db: Db | Tx, owner: Owner, id: string, kind: str
       parentId: entries.parentId,
       startAt: entries.startAt,
       status: entries.status,
+      itemId: entries.itemId,
     })
     .from(entries)
     .where(

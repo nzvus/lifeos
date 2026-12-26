@@ -254,7 +254,8 @@ export default async function GymPage({
           ]),
         ),
       ),
-      done: doneOf[ci]!,
+      // each by its row's id: the gym knows a set by it, never by its place (ADR-0070)
+      done: doneOf[ci]!.map((d, k) => ({ ...d, id: c.sets[k]!.id })),
     };
     return { exercise, proposed, last: a.last, scored: one };
   };

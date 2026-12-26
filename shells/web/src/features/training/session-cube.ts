@@ -27,7 +27,8 @@ const work = (s: AnySet) =>
   s.reps !== null && s.loadKg !== null && Number(s.loadKg) > 0
     ? s.reps * Number(s.loadKg)
     : (s.durationS ?? s.reps ?? 0);
-const label = (s: AnySet) =>
+/** A set in words: «8 × 40 kg». */
+export const label = (s: AnySet) =>
   s.loadKg !== null && s.reps !== null
     ? s.reps + " × " + F.num(Number(s.loadKg), "kg")
     : s.durationS !== null
