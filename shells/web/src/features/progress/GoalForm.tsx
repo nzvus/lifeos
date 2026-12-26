@@ -7,7 +7,7 @@
  * action the page passes; errors in words; what was typed kept.
  */
 import { useState } from "react";
-import { F, Field, PageHeader } from "@lifeos/kit";
+import { F, Field, FormError, PageHeader } from "@lifeos/kit";
 import { neededPace } from "./goals";
 import { usePosted, type PostAction, type Posted } from "../posted";
 
@@ -109,6 +109,7 @@ export function GoalForm({
                       : "Un ritmo sostenibile.")}
           </p>
         )}
+        <FormError text={e["form"]} />
       </section>
       <div className="k-pagefoot">
         <a className="k-btn secondary" href="/oggi/andamento/obiettivi">
