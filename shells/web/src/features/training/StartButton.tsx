@@ -10,7 +10,8 @@ export function StartButton({
   start,
 }: {
   label: string;
-  start: () => Promise<void>;
+  /** Given the session's id: tapped again after a lost answer, one begins. */
+  start: (made: string) => Promise<void>;
 }) {
   const { busy, refused, save } = useTapSave();
   return (
