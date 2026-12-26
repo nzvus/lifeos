@@ -5790,7 +5790,7 @@ html {
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
-.k-krow {
+.k-kcols > .k-krow {
   display: grid;
   grid-column: 2 / -1;
   grid-template-columns: subgrid;
@@ -7047,7 +7047,7 @@ button.k-kname::after {
   align-items: center;
   gap: 5px;
   min-height: var(--cell-h);
-  padding: 2px var(--cell-x);
+  padding: 2px 9px;
   border-radius: 8px;
   background: var(--vtile);
 }
