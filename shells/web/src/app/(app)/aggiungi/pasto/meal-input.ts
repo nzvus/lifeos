@@ -8,6 +8,7 @@
  * the meal's time from the person's bounds («auto», taken again from the
  * time on every save, so moving the meal moves its role).
  */
+import { ungrouped } from "@lifeos/kit";
 import type { Db } from "@lifeos/core/db/db";
 import type { EntryInput } from "@lifeos/core/entries";
 import type { IsoDate } from "@lifeos/core/engines/time";
@@ -130,7 +131,7 @@ export function formLines(
   | { ok: false; errors: Record<string, string> } {
   if (form["estimate"] === "yes") {
     const typed = Object.fromEntries(
-      ESTIMATE_FIELDS.map((f) => [f, form["est." + f] ?? ""]),
+      ESTIMATE_FIELDS.map((f) => [f, ungrouped(form["est." + f] ?? "", f === "kcal")]),
     );
     const c = checkEstimate(typed, form["estName"] ?? "");
     if (c.ok) return { ok: true, lines: [c.line], estimate: true };

@@ -7,7 +7,7 @@
  * asks for. Plus the words for core's line errors.
  */
 import type { MacroKey, NutrientsData } from "@lifeos/kit";
-import { F, tint } from "@lifeos/kit";
+import { F, tint, ungrouped } from "@lifeos/kit";
 import {
   usualQty,
   weighed,
@@ -54,9 +54,12 @@ export function clockMinute(t: string): number | null {
 
 /** "60,5" → "60.5"; anything else that is not a positive number → null. */
 export function quantityOf(q: string): string | null {
-  const s = q.trim().replace(",", ".");
+  const s = ungrouped(q).trim().replace(",", ".");
   return /^\d+(\.\d+)?$/.test(s) && Number(s) > 0 ? s : null;
 }
+
+/** A line's g or ml, or kcal, the same way: «1.000» is a thousand (door-7). */
+export const amountOf = (q: string): string | null => quantityOf(ungrouped(q, true));
 
 /** Field → the meal's total, as numbers (for drawing; the server keeps them exact). */
 export function mealTotals(
@@ -66,7 +69,7 @@ export function mealTotals(
 ): Record<string, number> {
   const snap = lines.flatMap((l) => {
     const c = choices.get(l.key);
-    const q = quantityOf(l.quantity);
+    const q = amountOf(l.quantity);
     return c && q ? [{ quantity: q, values: weighed(c) }] : [];
   });
   return Object.fromEntries(
@@ -86,7 +89,7 @@ export function mealKinds(
   return macroKinds(
     lines.flatMap((l) => {
       const c = choices.get(l.key);
-      const q = quantityOf(l.quantity);
+      const q = amountOf(l.quantity);
       return c && q
         ? [
             {
@@ -159,7 +162,7 @@ export function mealFoods(
   const times = quantityOf(servings) ?? "1";
   return lines.flatMap((l) => {
     const c = choices.get(l.key);
-    const q = quantityOf(l.quantity);
+    const q = amountOf(l.quantity);
     if (!c || !q) return [];
     const one = [
       {
@@ -224,7 +227,7 @@ export function closeTheGap(
   const by = new Map(choices.map((c) => [c.key, c]));
   const raise = lines.flatMap((l) => {
     const c = by.get(l.key);
-    const now = Number(quantityOf(l.quantity) ?? 0);
+    const now = Number(amountOf(l.quantity) ?? 0);
     if (!c || !dense(c) || now <= 0) return [];
     const more = Math.min(step(gap / per(c, "protein")), now);
     return [
@@ -356,7 +359,7 @@ export function estimateTotals(
   const k = Number(quantityOf(servings) ?? "1");
   const out: Record<string, number> = {};
   for (const f of ESTIMATE_FIELDS) {
-    const q = quantityOf(typed[f] ?? "");
+    const q = (f === "kcal" ? amountOf : quantityOf)(typed[f] ?? "");
     if (q !== null) out[f] = Number(q) * k;
   }
   return out;
@@ -373,7 +376,7 @@ export function parseLines(raw: string): LineInput[] {
         typeof o === "object" &&
         typeof o.key === "string" &&
         typeof o.quantity === "string"
-        ? [{ key: o.key, quantity: o.quantity }]
+        ? [{ key: o.key, quantity: ungrouped(o.quantity, true) }]
         : [];
     });
   } catch {
@@ -455,7 +458,7 @@ export function composerScore(
   return linesScore(
     lines.flatMap((l) => {
       const c = by.get(l.key);
-      const q = quantityOf(l.quantity);
+      const q = amountOf(l.quantity);
       return c && q
         ? [{ key: l.key, quantity: q, values: weighed(c), estimates: c.estimates }]
         : [];

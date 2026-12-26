@@ -69,7 +69,7 @@ import {
   composerScore,
   macroStrip,
   mealTotals,
-  quantityOf,
+  amountOf,
   type DraftLine,
   type Slot,
 } from "./composer";
@@ -304,12 +304,10 @@ function Draft({
   const score = estimate || !refs ? undefined : composerScore(lines, by, servings, refs);
   const scanHref = "/cibo/cibo/nuovo?torna=" + encodeURIComponent(backHref);
   const lineKcal = (c: FoodChoice | undefined, q: string) =>
-    c && quantityOf(q)
-      ? (Number(weighed(c)["kcal"] ?? 0) * Number(quantityOf(q))) / 100
-      : 0;
+    c && amountOf(q) ? (Number(weighed(c)["kcal"] ?? 0) * Number(amountOf(q))) / 100 : 0;
   const lineProtein = (c: FoodChoice | undefined, q: string) =>
-    c && quantityOf(q)
-      ? (Number(weighed(c)["protein"] ?? 0) * Number(quantityOf(q))) / 100
+    c && amountOf(q)
+      ? (Number(weighed(c)["protein"] ?? 0) * Number(amountOf(q))) / 100
       : 0;
   // A logged line is a choice of its own (its snapshot); its drawing is its food's in the catalog.
   const drawingOf = (c: FoodChoice | undefined) =>

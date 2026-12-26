@@ -3,7 +3,7 @@
  * ("almeno 8.000 passi al giorno, nei giorni feriali"), from its metric as
  * the converter kept it. Pure.
  */
-import { F } from "@lifeos/kit";
+import { F, typedNumber } from "@lifeos/kit";
 import type { Goal } from "@lifeos/core/goals";
 import { ISO_DAY } from "@lifeos/core/shapes";
 
@@ -50,8 +50,8 @@ export function neededPace(
   by: string,
   today: string,
 ): { kgWeek: number; pctWeek: number } | null {
-  const target = Number(value.trim().replace(",", "."));
-  if (nowKg === null || !Number.isFinite(target) || target <= 0) return null;
+  const target = typedNumber(value);
+  if (nowKg === null || target === null || target <= 0) return null;
   if (!ISO_DAY.test(by) || by <= today) return null;
   const weeks = (Date.parse(by) - Date.parse(today)) / (7 * 864e5);
   const kgWeek = (target - nowKg) / weeks;

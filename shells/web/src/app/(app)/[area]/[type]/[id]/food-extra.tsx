@@ -249,7 +249,7 @@ export const foodExtra: Build = async (db, owner, id, query) => {
                   submit: h.boughtNow,
                   fields: boughtFields,
                   values: {
-                    quantity: last?.quantity ?? null,
+                    quantity: last ? F.input(Number(last.quantity), 3) : null,
                     packages: last?.packages ?? null,
                     price:
                       last?.priceCents != null ? F.input(last.priceCents / 100, 2) : null,

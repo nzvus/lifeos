@@ -4,7 +4,7 @@
  * «Ne ho…» checked. Pure.
  */
 import Big from "big.js";
-import { F } from "@lifeos/kit";
+import { F, ungrouped } from "@lifeos/kit";
 import type { Stock } from "@lifeos/core/pantry/stock";
 
 /** «650 ml · finisce tra 4 giorni», or why there is no pace. */
@@ -26,9 +26,14 @@ export function stockWords(s: Stock, unit: string): { value: string; meta: strin
   };
 }
 
-/** A typed amount: "1,5" → "1.5"; empty → null; anything else → NaN. */
-export function typedAmount(s: string | null | undefined): string | null | number {
-  const t = (s ?? "").trim().replace(",", ".");
+/** A typed amount: "1,5" → "1.5"; empty → null; anything else → NaN. `grouped`: in g or ml. */
+export function typedAmount(
+  s: string | null | undefined,
+  grouped = false,
+): string | null | number {
+  const t = ungrouped(s ?? "", grouped)
+    .trim()
+    .replace(",", ".");
   if (t === "") return null;
   return /^\d{1,7}(\.\d{1,3})?$/.test(t) ? new Big(t).toString() : NaN;
 }
