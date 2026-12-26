@@ -470,6 +470,17 @@ describe("places that move under a lit waiting set", () => {
       [false, "8"],
     ]);
   });
+  it("a set lit while its neighbour was out of the session: the neighbour back, it is still the lit one", async () => {
+    const e = exercise();
+    const f = exercise({ entryId: "f", exerciseId: "z" });
+    const see = open([e, f]);
+    // «Togli» on the lit exercise: the next one is on the screen, and its set is tapped
+    see.read([f]);
+    see.bar(0);
+    see.read([e, f]);
+    const { x, lit } = see.card();
+    expect([x?.entryId, lit]).toEqual(["f", 0]);
+  });
   it("a set landed on f, a page read before it: f still draws it", async () => {
     const e = exercise();
     const f = exercise({ entryId: "f", exerciseId: "z", done: [] });

@@ -719,6 +719,8 @@ export function Gym({
               // only door; a done bar lights, tapped again (or one to do) it goes back
               const d = x?.done[i];
               const pick = x && d ? doneKey(x.entryId, d) : null;
+              // on the exercise it is drawn on, should the one before it come back («Annulla»)
+              setAt(at);
               setFix(pick === fix ? null : pick);
             }}
           />
