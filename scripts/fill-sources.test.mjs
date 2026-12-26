@@ -21,6 +21,7 @@ describe("namesARow (W-205, PRD-22)", () => {
     "his word 14 Dec: «credo sia 1 euro»",
     "derived from its own sugars (label) + rule WHO free sugars (WHO 2015): honey",
     "derived from its own protein + rule DIAAS ≥ 100 high (milk 1.14, Phillips 2017)",
+    "derived from its own ingredients «Carote» + rule NOVA group 1 (Monteiro et al. 2019)",
   ])("passes a named row: %s", (s) => expect(namesARow(s)).toBe(true));
 
   it.each([
@@ -30,6 +31,10 @@ describe("namesARow (W-205, PRD-22)", () => {
     "Open Food Facts 4335619031631",
     "derived from its own sugars + rule by eye",
     "rule WHO free sugars (WHO 2015)",
+    "NOVA 1",
+    "derived from its own ingredients + rule NOVA group 1 (Monteiro et al. 2019)",
+    "derived from its own ingredients «Carote» + rule NOVA group 5 (Monteiro et al. 2019)",
+    "derived from its own ingredients «Carote» + rule NOVA group 1 (Rossi 2020)",
     "",
   ])("refuses a guess: %s", (s) => expect(namesARow(s)).toBe(false));
 });
