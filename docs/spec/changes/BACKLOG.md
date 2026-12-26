@@ -57,8 +57,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** faults found by the lead of «Ripeti» on 25 Dec, not the user's words. That is version one's thing 1, and its week of use allows mends.
   **Left:** (1) [half] a scroll begun on a sideways row moves the page (tried with a real touch in Chrome 153 and 159); left: the look on the user's phone, with the stretch of
   §241, and the gym's chips (`.k-livechip`, their own `touch-action: pan-x`).
-  (2) [not begun] the day's toasts say «Non è stato salvato» also when only the answer was lost.
-  (3) [not begun] a day turned while a save or a delete is on its way (2,5 s) shows no toast and no «Annulla» on the new day.
+  (2) [half] a lost answer says so in 25 of the day's 31 places; left: a pick and a new thing from the add (`AddThings`, 2), a set changed on the day (3, code shared with
+  the gym), the skip in `DayPlanBar` (1).
+  (3) [half] the toast and its «Annulla» follow to the day on screen, which day they are of said first; left: a pick from the add (`add/pending.tsx`), and an empty past day
+  of Mente or Soldi, which has no dock to draw it: draw it once in `day-drawn.tsx`.
   (4) done: the ruler 114 → 134 px at 320. More needs − and + under it, a new look: not worth a question (undo: draw it, `LIFEOS/review/2026-12-26/w266/clock-*option*`).
   (5) [half] statements, 26 Dec: read 7 → 2, save 32 → 18, stop 14 → 11, the same rows written (450 random worlds, old against new). None at its bound: next, the writes in
   one statement (the Writer's), then the page's second read. The gain on production: not measured.

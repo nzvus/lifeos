@@ -11,8 +11,9 @@
 import { planBox } from "@/features/box/plan";
 import { useWaterHere } from "./water-here";
 import type { WaterSay } from "@lifeos/app/day/water";
-import { oneAdd } from "@/features/add/one-add";
+import { repeat as REPEAT } from "@/i18n/repeat";
 import { undoOf, type Made, type Tap } from "@/features/add/things-view";
+import { addOnce, askField } from "./day-toast";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
   ClockPicker,
@@ -71,11 +72,11 @@ function useWaterSteps(
     aria: "Aggiungi " + ml + " ml",
     onClick: () =>
       start(async () => {
-        const made = await oneAdd(["water", day, ml], (id) =>
-          addMl(ml, { id, drawnToday }),
+        const why = await askField(
+          () => addOnce(["water", day, ml], (id) => addMl(ml, { id, drawnToday })),
+          (made) => say("Acqua · " + ml + " ml", undoOf(revert, made)),
         );
-        if (made) say("Acqua · " + ml + " ml", undoOf(revert, made));
-        else say(FAILED);
+        if (why) say(why);
       }),
   });
   return { busy, steps: [act(250), act(500)] };
@@ -118,8 +119,9 @@ function useDrinkSteps(
   const waiting = useWaits<number>((n, id) => {
     const mine = { n, answered: false };
     sent.current.set(id, mine);
+    let why = FAILED;
     void setMl(id, n)
-      .catch(() => undefined)
+      .catch(() => void (why = REPEAT.unanswered))
       .then((was) => {
         mine.answered = true;
         if (was !== undefined || sent.current.get(id) !== mine) return;
@@ -127,7 +129,7 @@ function useDrinkSteps(
         // a newer one still waits: its own answer speaks for the drink
         if (waiting.has(id)) return;
         setMlState((m) => new Map([...m].filter(([k]) => k !== id)));
-        say?.(FAILED);
+        say?.(why);
       });
   }, PAUSE_MS);
   const onOpened = useCallback(
@@ -194,10 +196,10 @@ function useDrinkSteps(
   ) {
     const minute = Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
     waiting.flush(d.id);
-    const r = await setTime(d.id, minute).catch(() => null);
-    if (!r) return FAILED;
-    say?.("Acqua alle " + t, water && undoOf(water.revert, r));
-    return null;
+    return askField(
+      () => setTime(d.id, minute),
+      (r) => say?.("Acqua alle " + t, water && undoOf(water.revert, r)),
+    );
   }
   // the entry's own clock (PAT-101's «ora»), without «Senza orario»: a drink keeps its time
   function clockOf(d: Water["drinks"][number], setTime: NonNullable<Water["setTime"]>) {
@@ -231,16 +233,11 @@ function useDrinkSteps(
               setClockId(null);
               // first its ml, so «Annulla» gives back the drink as it was seen
               waiting.flush(open.id);
-              void water.remove(open.id).then(
+              void askField(
+                () => water.remove(open.id),
                 (r) =>
-                  r
-                    ? say(
-                        "Acqua delle " + open.time + " eliminata",
-                        undoOf(water.revert, r),
-                      )
-                    : say(FAILED),
-                () => say(FAILED),
-              );
+                  say("Acqua delle " + open.time + " eliminata", undoOf(water.revert, r)),
+              ).then((why) => why && say(why));
             },
           },
         ]

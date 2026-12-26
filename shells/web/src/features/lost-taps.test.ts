@@ -1,5 +1,6 @@
 // The taps that save and whose answer never comes (the audit of 24 Dec; W-279): each says so.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { repeat as REPEAT } from "@/i18n/repeat";
 import { WORDS } from "../../../../packages/kit/src/words";
 
 vi.mock("react", async (orig) => ({
@@ -198,7 +199,8 @@ describe("a tap whose save has no answer says so", () => {
     tap.onClick();
     (deep(now(), (o) => !!o["onSave"] && "value" in o)["onSave"] as Fn)("11:00");
     await settled();
-    expect(say).toHaveBeenCalledWith(FAILED);
+    // nobody answered: said so, not «not saved» (W-280 (2))
+    expect(say).toHaveBeenCalledWith(REPEAT.unanswered);
   });
 
   it("two meals joined, and its «Annulla» told to the toast", async () => {
