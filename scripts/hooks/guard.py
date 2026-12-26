@@ -306,7 +306,7 @@ def text_tests(paths: list[str]) -> list[str]:
 
 
 COMMENT = re.compile(r"\s*(?://|/\*|\*)")
-ONE = ["--maxWorkers=1"]
+ONE_WORKER = ["--maxWorkers=1"]
 
 
 def light(tests: list[str]) -> bool:
@@ -473,7 +473,8 @@ def related_checks() -> list[str]:
     for ws, named in by_ws.items():
         if not alone:
             wait_for_vitest()
-        code, out = run(["npx", "--no-install", "vitest", "run", *(ONE if alone else workers()), "--passWithNoTests",
+        code, out = run(["npx", "--no-install", "vitest", "run", *(ONE_WORKER if alone else workers()),
+                         "--passWithNoTests",
                          *[t if ws == "." else str(Path(t).relative_to(ws)) for t in named]],
                         ROOT / ws, timeout=540)
         if code != 0:

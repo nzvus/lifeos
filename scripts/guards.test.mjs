@@ -756,7 +756,7 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     const calls = text.match(/"--no-install", "vitest", [^\n]*/g) ?? [];
     expect(calls.length).toBeGreaterThan(0);
     for (const c of calls)
-      expect(c).toMatch(/\*workers\(\)|\*\(ONE if alone else workers\(\)\)/);
+      expect(c).toMatch(/\*workers\(\)|\*\(ONE_WORKER if alone else workers\(\)\)/);
     const of = (gb) =>
       spawnSync(
         "python3",
