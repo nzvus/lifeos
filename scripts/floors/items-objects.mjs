@@ -185,6 +185,37 @@ const objects = [
     { reads: true, ok: (g) => g.value?.length > 0 },
   ),
   act(
+    "routine-view.ts",
+    "routineView",
+    "a scheda's last session as its box draws it (/corpo/elenco?vista=schede)",
+    async (c, i) => from(ROUTINES, [(await c.one(live("routine"), i)).id]),
+    { reads: true, ok: made },
+  ),
+  act(
+    "thing-days.ts",
+    "thingDays",
+    "a scheda's days as its box opens (/corpo/elenco?vista=schede)",
+    async (c, i) => from(ROUTINES, [(await c.one(live("routine"), i)).id, "open"]),
+    { reads: true, ok: made },
+  ),
+  act(
+    "thing-days.ts",
+    "thingDayAct",
+    "a scheda planned on a day to come (/corpo/elenco?vista=schede)",
+    async (c, i) => {
+      const { id } = await c.one(live("routine"), i);
+      // no repeat, no ciclo's turn of it that day
+      await c.q("delete from cycle_steps");
+      const day = new Date(Date.parse(c.today) + 5 * 86_400_000)
+        .toISOString()
+        .slice(0, 10);
+      const by = { id: crypto.randomUUID(), lost: [] };
+      const put = { do: "put", minute: 1080 };
+      return from(ROUTINES, [id, { day, part: null, act: put, by }]);
+    },
+    { ok: said },
+  ),
+  act(
     "routine-actions.ts",
     "saveRoutine",
     "a scheda's exercises, two of them swapped (/corpo/scheda/[id]/componi)",

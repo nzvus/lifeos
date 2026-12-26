@@ -3,7 +3,7 @@
  * sessions, newest first, each with its work sets and best e1RM (E6, warm-ups
  * left out; an exercise with no work set that day is not a session).
  */
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, trainingSets } from "../db/schema";
 import { dayE1rm } from "../engines/training/sets";
@@ -173,27 +173,29 @@ export function recordsOf(sessions: readonly ExerciseSession[]): ExerciseRecords
 }
 
 /**
- * A routine's finished sessions, newest first (REL-21; W-129 (24): its box in the Library draws
- * one of them as the gym does): the session's id and day.
+ * The session a scheda's box draws: the one asked, when it is one of the scheda's own, else the
+ * last one done; null: neither. `asked`: an id (`UUID`).
  */
-export async function readRoutineSessions(
+export async function readRoutineSession(
   db: Db,
   owner: Owner,
   routineId: string,
-  limit = 12,
-): Promise<{ id: string; day: string }[]> {
-  return db
-    .select({ id: entries.id, day: entries.day })
+  asked?: string,
+): Promise<string | null> {
+  const its = asked === undefined ? undefined : eq(entries.id, asked);
+  const [one] = await db
+    .select({ id: entries.id })
     .from(entries)
     .where(
       and(
         ownedBy(entries, owner),
         eq(entries.kind, "session"),
-        eq(entries.status, "done"),
         eq(entries.itemId, routineId),
         isNull(entries.deletedAt),
+        or(eq(entries.status, "done"), its),
       ),
     )
-    .orderBy(desc(entries.day), desc(entries.createdAt))
-    .limit(limit);
+    .orderBy(...(its ? [desc(its)] : []), desc(entries.day), desc(entries.createdAt))
+    .limit(1);
+  return one?.id ?? null;
 }

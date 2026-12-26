@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { disusedIds, preferredIds } from "../catalog/disused";
 import type { Db } from "../db/db";
@@ -6,7 +7,7 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { readRoutes } from "../movement/routes";
 import { disusedTraining } from "./disused";
-import { readRoutineSessions } from "./log";
+import { readRoutineSession } from "./log";
 import { readExercises, readRoutines } from "./read";
 
 /** The gym's types' life read with the reads there are (MOD-20 «disusato», W-78): no new read. */
@@ -117,18 +118,22 @@ describe("an esercizio's, a scheda's, a percorso's life rides on its own read (M
     expect([...preferredIds(listed, TODAY)]).toEqual([ids["Pulley row"]]);
   });
 
-  it("a scheda's sessioni are read newest first, his alone (W-129 (24), REL-21)", async () => {
-    const mine = await readRoutineSessions(db, a, ids["Pull"]!);
-    expect(mine.map((x) => x.day)).toEqual([
-      "2026-11-30",
-      "2026-11-30",
-      "2026-11-25",
-      "2026-11-20",
-      "2026-08-20",
-    ]);
-    expect((await readRoutineSessions(db, a, ids["Pull"]!, 2)).length).toBe(2);
-    // another person asks for his routine: nothing (the data boundary)
-    expect(await readRoutineSessions(db, b, ids["Pull"]!)).toEqual([]);
+  it("a scheda's session is its last one done, or its own one asked; his alone (W-129 (24), REL-21)", async () => {
+    const dayOf = async (id: string | null) =>
+      (await db.select().from(s.entries).where(eq(s.entries.id, id!)))[0]!.day;
+    const last = await readRoutineSession(db, a, ids["Pull"]!);
+    expect(await dayOf(last)).toBe("2026-11-30");
+    const all = await db
+      .select()
+      .from(s.entries)
+      .where(eq(s.entries.itemId, ids["Pull"]!));
+    const old = all.find((x) => x.day === "2026-08-20")!.id;
+    expect(await readRoutineSession(db, a, ids["Pull"]!, old)).toBe(old);
+    // one that is not this scheda's is never drawn as its own
+    expect(await readRoutineSession(db, a, ids["Lower"]!, old)).toBeNull();
+    // another person asks for his routine, or his session: nothing (the data boundary)
+    expect(await readRoutineSession(db, b, ids["Pull"]!)).toBeNull();
+    expect(await readRoutineSession(db, b, ids["Pull"]!, old)).toBeNull();
   });
 
   it("a scheda's 90 days stay as they were; its life counts every session", async () => {

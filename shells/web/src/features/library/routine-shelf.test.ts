@@ -12,7 +12,7 @@ const seen = vi.hoisted(() => ({
   list: [] as Record<string, unknown>[],
   box: [] as Record<string, unknown>[],
   /** What a box has read when it opens; none: still read. */
-  view: null as { sessions: { id: string; day: string }[]; on: string } | null,
+  view: null as { on: string } | null,
 }));
 vi.mock("./picked-view", () => ({
   usePickedView: () => ({
@@ -78,9 +78,8 @@ it("«+» is a button that makes the name typed: no link, no window, no step aft
 });
 
 type Box = {
-  halves: { made: string; parts: string; panel: (p: string | null) => never };
+  halves: { made?: string; parts: string; panel: (p: string | null) => never };
   instruments: { key: string }[];
-  openParts?: boolean;
   entry: { score?: unknown };
 };
 const box = (r: ReturnType<typeof row>) => {
@@ -96,19 +95,20 @@ const box = (r: ReturnType<typeof row>) => {
   );
   return seen.box.at(-1) as unknown as Box;
 };
-const drawn = (b: Box, picked: string | null) =>
-  renderToStaticMarkup(createElement("div", null, b.halves.panel(picked)));
+const drawn = (b: Box) =>
+  renderToStaticMarkup(createElement("div", null, b.halves.panel(null)));
 
-it("the new one and an old one are one box: «Sessioni» | «Esercizi», the add at the head", () => {
+it("the new one and an old one are one box: its exercises, always in view, the add at the head", () => {
   for (const r of [row("Vuota", []), row("Gambe", ["Squat", "Affondi"], true)]) {
     const b = box(r);
-    expect([b.halves.made, b.halves.parts]).toEqual(["Sessioni", "Esercizi"]);
-    const html = drawn(b, null);
+    // nothing to choose between: no «Sessioni», its days say them (W-219)
+    expect([b.halves.made, b.halves.parts]).toEqual([undefined, "Esercizi"]);
+    const html = drawn(b);
     expect(html.indexOf("k-iadd")).toBeGreaterThan(-1);
     expect(html).toContain(W.box.add);
     expect(html.split("k-iriga").length - 1).toBe(r.exercises.length);
   }
-  const html = drawn(box(row("Gambe", ["Squat", "Affondi"], true)), null);
+  const html = drawn(box(row("Gambe", ["Squat", "Affondi"], true)));
   expect(html.indexOf(W.box.add)).toBeLessThan(html.indexOf("Squat"));
   expect([...html.matchAll(/>(\d+°)</g)].map((m) => m[1])).toEqual(["1°", "2°"]);
   expect(html).toContain('href="/corpo/elenco?apri=Affondi"');
@@ -118,29 +118,24 @@ it("an empty one shows no session, no score, no place that waits (PRD-22)", () =
   const b = box(row("Vuota", []));
   expect(b.instruments).toEqual([]);
   expect(b.entry.score).toBeUndefined();
-  expect(drawn(b, "sessions")).toContain(W.box.none);
   // emptied after a session, its sessions are still read
   expect(box(row("Svuotata", [], true)).instruments).toHaveLength(1);
 });
 
-it("«Sessioni» holds the sessions done, each the door to its page; with none it says so", () => {
-  const r = row("Gambe", ["Squat"], true);
-  const day = (id: string, d: string) => ({ id, day: d });
-  seen.view = { sessions: [day("b", "2026-12-15"), day("a", "2026-12-12")], on: "b" };
-  const html = drawn(box(r), "sessions");
-  const doors = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
-  expect(doors).toEqual(["/corpo/sessione/b", "/corpo/sessione/a"]);
-  for (const said of ["Martedì", "15 dic", "Sabato", "12 dic"])
-    expect(html).toContain(said);
-  // exercises and none done yet
-  seen.view = { sessions: [], on: "next" };
-  expect(drawn(box(r), "sessions")).toContain(W.box.none);
-  // while they are read its place waits: never a half that opens on nothing
-  seen.view = null;
-  expect(drawn(box(r), "sessions")).toContain('aria-busy="true"');
-});
-
-it("a scheda opens on its exercises, empty or not", () => {
-  for (const r of [row("Vuota", []), row("Gambe", ["Squat"], true)])
-    expect(box(r).openParts).toBe(true);
+it("a scheda shows its exercises with no tap, empty or not", () => {
+  for (const r of [row("Vuota", []), row("Gambe", ["Squat"], true)]) {
+    seen.view = { on: "next" };
+    const html = renderToStaticMarkup(
+      createElement(RoutinePlanBox, {
+        r,
+        actions: [],
+        startOpen: true,
+        server: server.routine!,
+        saved: async () => null,
+        refused: () => {},
+      }),
+    );
+    expect(html).toContain("k-xorpanel");
+    expect(html).not.toContain("k-xorhalf");
+  }
 });

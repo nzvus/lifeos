@@ -1,9 +1,10 @@
 "use server";
 /**
  * A routine's box, read when it opens (W-129 (24); his 7 Dec: «Uniformare le visualizzazioni delle
- * voci delle sessioni e esercizi nell elenco»): its finished sessions, and the picked one — its
- * last at first, or «la prossima»: what it will ask next time (Q-435 (a)) — as the gym draws it (`readSessionViews`: one truth with the day's box). Read on
- * open, never for the whole Library (W-10). And what its add offers, read when that opens.
+ * voci delle sessioni e esercizi nell elenco»): the session of the day opened in it, its last at
+ * first, or «la prossima»: what it will ask next time (Q-435 (a)), as the gym draws it
+ * (`readSessionViews`: one truth with the day's box). Its days are `thing-days.ts`'. Read on open,
+ * never for the whole Library (W-10). And what its add offers, read when that opens.
  */
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
@@ -12,11 +13,12 @@ import { readEntryWithDays } from "@lifeos/core/entries";
 import type { Db } from "@lifeos/core/db/db";
 import { logicalDay, type IsoDate } from "@lifeos/core/engines/time";
 import type { Owner } from "@lifeos/core/identity/owner";
+import { UUID } from "@lifeos/core/shapes";
 import {
   disusedTraining,
   readExercises,
   readRoutines,
-  readRoutineSessions,
+  readRoutineSession,
 } from "@lifeos/core/training";
 import type { RoutineOffer } from "@/features/library/RoutineExercises";
 import { exerciseEntry } from "@/features/library/exercise-rows";
@@ -26,27 +28,26 @@ import type { RoutineView } from "@/features/objects/use-object-verbs";
 
 export async function routineView(
   routineId: string,
-  /** The session picked in its row; none: its last one. */
+  /** The session of the day opened, or «la prossima»; none: its last one. */
   sessionId?: string,
 ): Promise<RoutineView | null> {
   const owner = await requireOwner();
   const db = await getDb();
   const known = await ownerClock();
-  const sessions = await readRoutineSessions(db, owner, routineId);
+  const picked = sessionId && UUID.test(sessionId) ? sessionId : undefined;
   // only one of its own sessions is ever read; «la prossima» when asked, or with none done
   const on =
     sessionId === NEXT
       ? NEXT
-      : (sessions.find((s) => s.id === sessionId)?.id ?? sessions[0]?.id ?? NEXT);
+      : ((await readRoutineSession(db, owner, routineId, picked)) ?? NEXT);
   const item =
     on === NEXT
       ? await nextOf(db, owner, routineId, logicalDay(new Date(), known.clock))
       : ((await readEntryWithDays(db, owner, on, { known }))?.item ?? null);
-  // one with no exercise has no «la prossima» to draw: only its sessions, or nothing (W-42)
-  if (!item) return { sessions, on, ground: null, voto: null };
+  // one with no exercise has no «la prossima» to draw (W-42)
+  if (!item) return { on, ground: null, voto: null };
   const v = (await readSessionViews(db, owner, [item], known)).get(item.id);
   return {
-    sessions,
     on,
     ground: v ? { cube: v.cube, serie: v.serie, pauses: v.pauses } : null,
     voto: v?.score ?? null,

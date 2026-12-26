@@ -216,8 +216,6 @@ export const training = {
   routine: {
     // a session's time chart (VIS-115, Q-182 (a)): its routine's sessions
     chart: { name: "Volume e voto nel tempo", volume: "Volume", voto: "Voto" },
-    // the first tile of a routine's sessions: what it will ask next time (Q-435 (a))
-    next: "La prossima",
     newTitle: "Nuova scheda",
     list: "Le tue schede",
     name: "Nome della scheda",
@@ -239,10 +237,8 @@ export const training = {
       lines: "Aggiungi almeno un esercizio.",
       gone: "Questa scheda non c'è più.",
     },
-    /** Its box in the Library (W-42): its two halves, its exercises changed in place. */
+    /** Its box in the Library (W-42): its exercises changed in place. */
     box: {
-      sessions: "Sessioni",
-      none: "Nessuna sessione ancora.",
       add: "Aggiungi un esercizio",
       off: "Togli",
       place: (name: string) => "Che posto ha " + name,

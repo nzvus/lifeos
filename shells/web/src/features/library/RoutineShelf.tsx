@@ -61,6 +61,7 @@ export function RoutineShelf({
                     refused: (why: string) => verbs.say(why),
                   }
                 : {})}
+              {...(server.days ? { days: server.days, told: verbs.told } : {})}
             />
           ),
         }))}

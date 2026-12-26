@@ -1,0 +1,25 @@
+# The days of a scheda in its box (2026-12-26-front-map, 4; W-219, PAT-13)
+
+## `ThingDays`, `DayKeys`
+- Kind: Time
+- Asked: «the days of a thing first under its title», «the keys of the opened day that plan it, move it, take it out»
+- Found: Time used: it draws the days, this reads them and fills the opened one; MonthDot passed over: it marks a day with its voto; DateNav passed over: it moves Oggi from day to day, all things; MonthGrid used, inside Time; ClockPicker used: it opens under «Cambia ora»; DayHours passed over: it draws one day's energy by the hour; DayPlanBar passed over: a ciclo's menu for today; useOpenMove passed over: Time opens and shuts its day; useHourKey passed over: it saves an hour of the clock's own keys, here the key says the hour it saves; LiveKeys passed over: a legend of marks; useSideMove passed over: a strip's swipe; ShutBox passed over: a thing's shut row
+- For: to see when a scheda was done and is planned, and plan, move or take out one day of it: some times a week, one touch to look, one more to do
+- Shows: the days; opened, what is there and at what hour, then its keys
+- Grows: the same tile, from the row to the month; a day grows in place under it, its hour and «Ripeti» under its keys
+- States: days.tsv, 16 states by 7 touches, each tried on the box (`thing-days.test.ts`); waiting: the row's own height; no answer: «Riprova»; refused: why, and the day read again; a chosen hour or repeat kept; one, two uses; 320 px: two keys a line; make, change, undo, delete: a key each, «Annulla»
+- Also: esercizio, pasto, cibo, assunzione, percorso take them with a line each in `PLANS` (`plans/day-keys.ts`), one after the other
+- Behind: core's `readThingDays`, `logThing`, `repeat-day.ts`: there already; two small reads more, `readRoutineSession`, `whatMade`
+- Goes: the date chips of a scheda (slot `uses`), its half «Sessioni», `readRoutineSessions` with its cut at 12
+
+## `PlanBox.time`
+- Kind: Time
+- Asked: «the days of a thing first under its title»
+- Found: Time used: this is its place, given as a function since it comes late; MonthDot passed over: it marks a day with its voto; DateNav passed over: it moves Oggi from day to day, all things; ClockPicker passed over: it is one key's, under the opened day; MonthGrid used, inside Time; ThingDays used: it is what a scheda gives it; DayKeys used, inside it
+- Goes: the row of picks a scheda put among its instruments
+
+## `{common.verbs.retry}`, `{label[k]}`
+- Kind: Key
+- Asked: «the word on a key that asks the server again»
+- Found: Key used: these are words on it; SavedForm passed over: it sends a form, and this is a read; ThingDays used: they are its keys; Confirm passed over: it asks before a delete, here «Annulla» comes after; ClockKey passed over: it starts and stops a rest; BandRows passed over: it draws foods against their range; BlockHead passed over: it heads a block of the gym; Choices passed over: it picks one of a few, here nothing is picked; MoreKey used, inside Time, for more days; List passed over: it draws rows, not one key; useInside used: it brings the grown part these keys stand in; icon passed over: why: a key says in words what it does and at what hour, as the approved drawing (r-previsto, r-vuoto)
+- Goes: nothing, because the approved drawing has words on these keys

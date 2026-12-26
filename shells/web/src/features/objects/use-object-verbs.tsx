@@ -5,6 +5,7 @@ import type { PrepsOf } from "@/features/box/preps-row";
 import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
 import type { RoutineOffer } from "@/features/library/RoutineExercises";
+import type { DaysServer } from "@/features/library/thing-day";
 /**
  * A catalog object's verbs (PAT-16…24, MOD-20), shared by its page and by its box in the Library
  * (PAT-101): «Parti da» opens the type's form from it, «Unisci» its sheet, the rest
@@ -42,10 +43,9 @@ export type ExerciseView = {
   ground: GroundView | null;
 };
 
-/** A routine's box read on open (W-129 (24)): its sessions, and the picked one as the gym draws it. */
+/** A routine's box read on open (W-129 (24)): one of its sessions as the gym draws it. */
 export type RoutineView = {
-  sessions: { id: string; day: string }[];
-  /** The session shown: the picked one, else its last. */
+  /** The session shown: the opened day's, else its last, else «la prossima». */
   on: string;
   ground: GroundView | null;
   voto: BoxEntry["score"] | null;
@@ -75,7 +75,9 @@ export type VerbServer = {
   exercise?: {
     view: (exerciseId: string, sessionId?: string) => Promise<ExerciseView | null>;
   };
-  /** A routine's box read on open: its sessions, the picked one's ground (W-129 (24)). */
+  /** The days of a thing, read as its box opens, and their keys (W-219). */
+  days?: DaysServer;
+  /** A routine's box read on open: a session's ground (W-129 (24)). */
   routine?: {
     view: (routineId: string, sessionId?: string) => Promise<RoutineView | null>;
     /** The exercises its add offers, read when it opens (W-10). */
@@ -362,6 +364,18 @@ export function useObjectVerbs(server: VerbServer) {
     router.refresh();
     return null;
   };
+  /** What a key did, in its own words, with «Annulla»; `undone`: told once it is put back. */
+  const told = (text: string, token: string | null, undone?: () => void) =>
+    say(
+      text,
+      token
+        ? undoing(async () => {
+            const r = await server.revert(token);
+            if (r.ok) undone?.();
+            return r;
+          })
+        : undefined,
+    );
   /** One value saved in place. */
   const editValue = server.edit
     ? (type: string, id: string, key: string, value: number | string | boolean | null) =>
@@ -423,6 +437,7 @@ export function useObjectVerbs(server: VerbServer) {
     sheet,
     toast,
     say,
+    told,
     saved,
     editValue,
     editEstimate,

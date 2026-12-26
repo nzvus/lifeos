@@ -142,7 +142,7 @@ const HANDS: Record<string, Record<string, Shape>> = {
     cube: "cube",
   },
   // its sessions, one picked, drawn as the gym draws it (W-129 (24))
-  routine: { exercises: "cube", uses: "pick" },
+  routine: { exercises: "cube" },
   // a route: its way and its numbers, each a tile changed where it is (Q-100 (a))
   route: {
     mode: "tile",
