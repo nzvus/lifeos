@@ -21,13 +21,14 @@ let db: Db;
 let close: () => Promise<void>;
 let a: Owner;
 let b: Owner;
-beforeAll(async () => {
+const open = async () => {
   const t = await createTestDb();
   db = t.db as unknown as Db;
   close = t.close;
   a = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
   b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
-});
+};
+beforeAll(open);
 afterAll(() => close());
 beforeEach(async () => {
   await db.delete(entries);
@@ -301,6 +302,10 @@ describe("a pasto's ruolo follows its hour when the hour gave it (FD-10)", () =>
 });
 
 it("«Annulla» after it gives every row back equal (PAT-21)", async () => {
+  // a database of its own: each read checks again every answer its database gave before
+  // (`db/conditional.ts`, `sweep`), so this loop paid for all the tests above
+  await close();
+  await open();
   const id = await add("sleep", "2026-06-10T21:30Z", "2026-06-11T05:00Z");
   const meal = await add("meal", "2026-06-11T11:00Z", null);
   await db.insert(entryValues).values([
