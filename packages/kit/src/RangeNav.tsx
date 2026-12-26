@@ -6,8 +6,8 @@
  * opens its page. Links, not state: every period is its own page, so a
  * server page renders it. Scores (0–100) colour the dots when given.
  */
-import { monthOf } from "./calendar";
 import { F } from "./format";
+import { MonthDot, MonthGrid } from "./MonthGrid";
 import { Swipe } from "./Swipe";
 
 export type RangePreset = { label: string; href: string; on: boolean };
@@ -36,7 +36,6 @@ export function RangeNav({
   dayHref: (day: string) => string;
   scores?: Record<string, number>;
 }) {
-  const m = monthOf(to);
   const days = Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
   return (
     <div className="k-dn">
@@ -66,41 +65,25 @@ export function RangeNav({
         prevLabel="Periodo prima"
         nextLabel="Periodo dopo"
       >
-        <div className="k-month" role="grid" aria-label={"Il mese di " + F.month(to)}>
-          {["L", "M", "M", "G", "V", "S", "D"].map((h, i) => (
-            <span key={i} className="h">
-              {h}
-            </span>
-          ))}
-          {Array.from({ length: m.lead }, (_, i) => (
-            <span key={"b" + i} className="c out" />
-          ))}
-          {m.days.map((d) => (
-            <a
-              key={d}
-              href={dayHref(d)}
-              className={
-                "c" +
-                (d === today ? " today" : "") +
-                (d > today ? " future" : "") +
-                (d >= from && d <= to ? " inrange" : "")
-              }
-              aria-label={
+        <MonthGrid
+          day={to}
+          label={"Il mese di " + F.month(to)}
+          cell={(d) => {
+            const inside = d >= from && d <= to;
+            const when = d === today ? "today" : d > today ? "future" : "";
+            return {
+              href: dayHref(d),
+              mark: [when, inside ? "inrange" : ""].filter(Boolean).join(" "),
+              label:
                 F.day(d) +
-                (d >= from && d <= to ? ", nel periodo" : "") +
-                (scores[d] !== undefined ? ", voto " + scores[d] : "")
-              }
-            >
-              <span>{Number(d.slice(8))}</span>
-              <span
-                className="dot"
-                style={{
-                  background: d === today ? "transparent" : F.judge(scores[d]).tone,
-                }}
-              />
-            </a>
-          ))}
-        </div>
+                (inside ? ", nel periodo" : "") +
+                (scores[d] !== undefined ? ", voto " + scores[d] : ""),
+              drawn: (
+                <MonthDot tone={d === today ? "transparent" : F.judge(scores[d]).tone} />
+              ),
+            };
+          }}
+        />
       </Swipe>
     </div>
   );

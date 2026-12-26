@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **33** · screen components outside the kit: **135** · kit pieces: **137**
+- routes: **33** · screen components outside the kit: **136** · kit pieces: **138**
 - components that take input (a form, a field): **22**
 - components where a quantity, a time or a date is typed: **11**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **8**
@@ -121,7 +121,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ## 4. The kit's pieces and who uses them
 | piece | used by (files) | where |
 |---|---|---|
-| `Key` | 25 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/elenco/shelves.tsx, app/(app)/oggi/andamento/quality-section.tsx … (25) |
+| `Key` | 26 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/elenco/shelves.tsx, app/(app)/kit/days-sample.tsx … (26) |
 | `Say` | 25 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (25) |
 | `Box` | 22 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (22) |
 | `Group` | 22 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/oggi/andamento/quality-section.tsx, app/(device)/locale/day-here.tsx … (22) |
@@ -131,8 +131,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Field` | 15 | app/(app)/kit/clock-sample.tsx, features/account/OwnDay.tsx, features/account/SettingsForm.tsx … (15) |
 | `FormError` | 15 | app/(app)/[area]/[type]/[id]/log-recipe.tsx, features/account/SettingsForm.tsx, features/account/TrackerForm.tsx … (15) |
 | `PlanBox` | 12 | app/(app)/kit/measures-sample.tsx, app/(app)/kit/preps-sample.tsx, app/(app)/kit/progress-sample.tsx … (12) |
+| `InfoTile` | 10 | app/(app)/kit/days-sample.tsx, app/(app)/kit/edit-sections.tsx, app/(app)/kit/list-sample.tsx … (10) |
 | `List` | 10 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (10) |
-| `InfoTile` | 9 | app/(app)/kit/edit-sections.tsx, app/(app)/kit/list-sample.tsx, features/account/SettingsRow.tsx … (9) |
 | `ShutBox` | 9 | app/(app)/kit/addtile-sample.tsx, app/(app)/kit/collection-sample.tsx, app/(app)/kit/ingredient-sample.tsx … (9) |
 | `FactRow` | 7 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx … (7) |
 | `MealBox` | 7 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, app/(app)/kit/asked-sample.tsx, app/(app)/kit/state-sample.tsx … (7) |
@@ -225,6 +225,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Stats` | 1 | app/(app)/[area]/andamento/money-page.tsx |
 | `StepTiles` | 1 | app/(app)/kit/live-sample.tsx |
 | `SwipeRow` | 1 | features/day/EntryRow.tsx |
+| `Time` | 1 | app/(app)/kit/days-sample.tsx |
 | `Timer` | 1 | features/gallery/Pieces.tsx |
 | `Trend` | 1 | app/(app)/kit/progress-sample.tsx |
 | `Weather` | 1 | features/day/WeatherCard.tsx |
@@ -279,7 +280,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi` | vecchia | ⊕'s sheet; PAT-60 one grammar not yet | 0 | 0 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 4 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
-| `/kit` | — | the gallery (PAT-94) | 32 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 33 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/locale` | — | Oggi's page kept on the device, at the switch's level «oggi» (W-237 A2); drawn as /oggi/[[...day]] | 17 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 16 | 0 |
