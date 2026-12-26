@@ -27,6 +27,14 @@ stiamo facendo? […] 3 yc»: the parts that do not touch the week of Oggi in Ch
    the app on one phone, both offline, both writing; the start's time beside today's, seven turns each.
 7. **The user's page**, in Italian, and the file. They install it.
 
+**Step 1 seen, 26 Dec** (simulated phone, web view 133, made-up account, today's app and site): the switch works as it is. The web
+view answers `browser`, not `standalone`; the service worker, the caches and the store (20 tables) stand; with the site out of
+reach and the app started from shut, Oggi opens from the device. **Not right:** `navigator.onLine` said true there, with flight
+mode asked for. Guess, to prove: the app lacks `ACCESS_NETWORK_STATE`. If so «online» is never heard, and a refused device stands aside with no network.
+
+**Steps 2, 3, 4 written** (6445fd7b), not seen on a phone. The row is drawn where the app has the ring's hand (`ring.ts`), so no hand of its own.
+**Updates:** the pages come from the site, kept anew by the service worker at an opening with network; only a new hand needs a new file.
+
 ## Two stores on one phone
 The app's store and Chrome's are two devices to the server, each with its own id and outbox. Both send; what both
 changed is joined by Q-647 (a). Offline they can differ until each has been opened with network; after that they are equal. To be **shown** in 6, not assumed.
