@@ -6,9 +6,10 @@
  * options of a choice. Posted as one JSON value; core/kinds `buildUserKind`
  * checks it and the errors come back by field.
  */
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Field, FormError, Group, Key, Say, BareField } from "@lifeos/kit";
 import { tracker } from "@/i18n/tracker";
+import { lostHere, useSaved } from "../posted";
 
 export type TrackerState = { errors: Record<string, string>; n: number };
 type Row = { id: number; label: string; type: string; unit: string; choices: string };
@@ -22,7 +23,7 @@ export function TrackerForm({
 }: {
   action: (s: TrackerState, d: FormData) => Promise<TrackerState>;
 }) {
-  const [state, submit, pending] = useActionState(action, { errors: {}, n: 0 });
+  const [state, submit, pending] = useSaved(action, { errors: {}, n: 0 }, lostHere);
   const [rows, setRows] = useState<Row[]>([]);
   const [next, setNext] = useState(1);
   const e = state.errors;

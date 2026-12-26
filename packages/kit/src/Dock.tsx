@@ -58,9 +58,8 @@ export type DockStepTile = {
   was?: string;
   less?: { aria: string; onClick: () => void };
   more?: { aria: string; onClick: () => void };
-  /** Typed in place (W-48): the number as typed («500», «1:30»), its unit, and what it sets;
-   * `grouped`: a count or seconds, «1.000» is a thousand. */
-  typed?: { value: string; unit?: string; grouped?: true; onSet: (n: number) => void };
+  /** Typed in place (W-48): the number as typed («500», «1:30»), its unit, and what it sets. */
+  typed?: { value: string; unit?: string; grouped?: boolean; onSet: (n: number) => void };
 };
 
 export type DockEdit = {

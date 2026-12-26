@@ -5,8 +5,7 @@ The master is fleet's features/hooks/backlog-check.py (P-071); a repo's copy is
 
 Fails (exit 1) on:
   - a Ready item with no `**Left:**` line (Ready = only what Claude can do now);
-  - a Ready item whose `**Left:**` says it waits («nothing until», «nothing before», «not before»,
-    «on <a future date>», a `**Waits on:**` line, or only steps past the repo's current ones:
+  - a Ready item whose `**Left:**` says it waits («on <a future date>», a `**Waits on:**` line, or only steps past the repo's current ones:
     `steps_from` in .claude/fleet.toml names the file whose «**Next» paragraph says them): it
     belongs under «Later» (fleet P-106: 44 of 69 Ready items in three repos named a wait, 18 Dec);
   - a «Later» item with no `**Waits on:**` line, or whose `**Waits on:**` names a date now past or
@@ -22,7 +21,7 @@ Fails (exit 1) on:
     (gone, P-106: one «Needs you» since lifeos Q-599 (a));
   - a line of the inbox's Done whose words are now in another section than it says;
   - an open inbox line whose ids, among this backlog's, are all under Done (a folder backlog: `status: done`):
-    its job landed and the line did not move (P-116); an id the backlog does not hold is not counted;
+    its job landed and the line did not move (P-116; not a line dated after the item closed); an id the backlog does not hold is not counted;
   - a closed entry («Decided by Claude», «Proposed differently», «Done») older than the repo's
     `archive_days` (.claude/fleet.toml; none = 7) still in the backlog: `--archive` moves each,
     word for word, to the same section of BACKLOG_ARCHIVE.md beside it (newest on top);
@@ -58,7 +57,7 @@ except ImportError:  # no checklog beside it, or an older one: the note is still
     alarm = ran = lambda *_a, **_k: ""
 try:  # P-108: the one reader of a heading's lines; without it every count would be wrong, so stop, loud
     from checklog import (asked_gap, backlog_items, fleet_home, names_user, label_text, near_day, waits_on, A_DAY,
-                          ITEM_ID, MONTHS, PARKED)
+                          unsaid, ITEM_ID, MONTHS, PARKED)
 except ImportError:
     sys.exit("backlog-check: no checklog.py with backlog_items() and fleet_home() beside it (copy fleet features/hooks/checklog.py; "
              "`fleet.py conform` names the gap)")
@@ -322,10 +321,37 @@ def handoff_archive(path, arch):
     print(f"backlog-check --archive: HANDOFF.md, {len(lines) - i} lines moved to {arch.name}")
 
 
+def dates_in(text):
+    """Every date a text names, read as `entry_date` reads them but keeping the future ones."""
+    days = []
+    for m in re.finditer(r"\b(20\d\d)-(\d\d)-(\d\d)\b", text):
+        try:
+            days.append(datetime.date(int(m[1]), int(m[2]), int(m[3])))
+        except ValueError:
+            pass
+    for m in re.finditer(r"\b(\d{1,2}) (%s)[a-z]*\b(?: (20\d\d))?" % "|".join(MONTHS), text):
+        try:
+            d = datetime.date(int(m[3] or TODAY.year), MONTHS.index(m[2]) + 1, int(m[1]))
+        except ValueError:
+            continue
+        days.append(d if m[3] or (TODAY - d).days < 180 else d.replace(year=d.year + 1))   # «3 Jan», read in December
+    return days
+
+
+def closed_on(path, i):
+    """The newest day, not to come, in the done item's head (in a pattern: its status line); None = no day there."""
+    if FOLDER:
+        heads = [l for f in path.glob(f"{i}-*.md") for l in f.read_text(encoding="utf-8").split("\n") if l.startswith("status:")]
+    else:
+        heads = [it.split("\n")[0] for it in items(path).get("done", []) if (m := ITEM_ID.search(it)) and m[0] == i]
+    return max((d for h in heads for d in dates_in(h) if d <= TODAY), default=None)
+
+
 def inbox_done(done, open_ids):
     """An open inbox line whose ids, among this backlog's, are all done: its job landed, the line did not move
     (P-116, the user's yc 21 Dec). An id the backlog does not hold (another repo's, in passing) is never counted;
-    a line that also names an open item stays open. [(line number, ids)]."""
+    a line that also names an open item stays open, and so does one written after the item closed, by its own newest
+    day: a new word on a finished job (473d405d). A line, or an item, with no day counts as before. [(line number, ids)]."""
     if not inbox.is_file():
         return []
     out, section = [], ""
@@ -335,7 +361,10 @@ def inbox_done(done, open_ids):
         elif section == "open" and line.startswith("- "):
             ids = set(ITEM_ID.findall(line))
             if (hit := sorted(ids & done)) and not ids & open_ids:
-                out.append((n, hit))
+                said = max((d for d in dates_in(line) if d <= TODAY), default=None)
+                closed = [closed_on(BACKLOG, i) for i in hit]
+                if not (said and all(closed) and said > max(closed)):
+                    out.append((n, hit))
     return out
 
 
@@ -385,29 +414,11 @@ def flat(s):
     return re.sub(r"\s+", " ", s)
 
 
-def dates_in(text):
-    """Every date a text names, read as `entry_date` reads them but keeping the future ones."""
-    days = []
-    for m in re.finditer(r"\b(20\d\d)-(\d\d)-(\d\d)\b", text):
-        try:
-            days.append(datetime.date(int(m[1]), int(m[2]), int(m[3])))
-        except ValueError:
-            pass
-    for m in re.finditer(r"\b(\d{1,2}) (%s)[a-z]*\b(?: (20\d\d))?" % "|".join(MONTHS), text):
-        try:
-            d = datetime.date(int(m[3] or TODAY.year), MONTHS.index(m[2]) + 1, int(m[1]))
-        except ValueError:
-            continue
-        days.append(d if m[3] or (TODAY - d).days < 180 else d.replace(year=d.year + 1))   # «3 Jan», read in December
-    return days
-
-
 def line_of(item, mark):
     m = re.search(re.escape(mark) + r"(.*)", item)
     return m[1].strip() if m else ""
 
 
-WAITS = re.compile(r"\bnothing (?:\w+ )?(?:until|before)\b|\bnot before\b", re.I)
 ID = re.compile(r"\b[A-Z]{1,4}-?\d+\b")
 
 
@@ -423,10 +434,8 @@ def now_steps():
 
 
 def waits(left):
-    """Why a Ready item's Left says it waits, or ''."""
-    m = WAITS.search(left)
-    if m:
-        return "«" + m[0] + "»"
+    """Why a Ready item's Left says it waits, or ''. A day only: a phrase («nothing before …») took a step that could move
+    for a wait (ac48462e); a wait is `**Waits on:**`, an id or a repo."""
     if re.match(r"on \d", left) and any(d > TODAY for d in dates_in(left[:24])):
         return "«" + left[:12] + "…», a day still to come"
     return ""   # the steps, the ids and the repos: checklog.waits_on (P-112)
@@ -513,8 +522,12 @@ def untold(back):
         return label_text(i, "**Waits on:**")
     was, now = (collections.Counter(on(i) for i in x) for x in (old, back.get("later", [])))
     names = {(name(i), on(i)) for i in old}
-    return [(i, why) for i in back.get("later", []) if not PARKED.search(i) and names_user(i)
-            and (name(i), on(i)) not in names and now[on(i)] > was[on(i)] and (why := asked_gap(i))]
+    new = [i for i in back.get("later", []) if not PARKED.search(i) and names_user(i)
+           and (name(i), on(i)) not in names and now[on(i)] > was[on(i)]]
+    for i in new:   # a note, no fault: the words may be in a chat of the other computer (P-132)
+        if (m := re.search(r"«([^»]+)»,? \(?" + A_DAY, label_text(i, "**Not asked:**"))) and (why := unsaid(m[1], m[2])):
+            print(f"NOTE {name(i)}: the user's words in its **Not asked:**: {why}")
+    return [(i, why) for i in new if (why := asked_gap(i))]
 
 
 back = items(BACKLOG)

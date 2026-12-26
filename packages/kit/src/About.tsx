@@ -4,7 +4,7 @@
  * Q-316 (a); change 2026-12-04-stato §4, task 6). The words are the app's (PAT-81: the kit knows
  * no type), given once to the whole page by `AboutWords`, keyed `<family>:<key>` («group:meat»,
  * «nutrient:protein»); a piece asks for its key. One look: the explained fact's tile (`InfoTile`
- * `explain`, W-51) — shut, the name and one line; tapped, the whole text and its source.
+ * `explain`, W-51) — shut, its name in bold and two lines; tapped, the whole text and its source.
  */
 import { useEffect, useState, type ReactNode } from "react";
 import { Held, holdWords, usePageWords } from "./about-words";
@@ -14,7 +14,14 @@ import { WORDS } from "./words";
 import type { Term } from "./terms";
 
 /** `how`: where it is judged, the «?» at the tile's right end (W-116, InfoTile `why`). */
-export type AboutText = { what: string; touches: string; source?: string; how?: string };
+/** `name`: the thing's own, said first in bold where the caller gives no `title`. */
+export type AboutText = {
+  name?: string;
+  what: string;
+  touches: string;
+  source?: string;
+  how?: string;
+};
 
 const NO_TERMS: Readonly<Record<string, Term>> = {};
 
@@ -58,16 +65,17 @@ export function AboutTile({
   /** A tap outside it shuts it (Q-472 (b)): the caller's state, and the row its key stands in. */
   shut?: Shut;
   of: string;
-  /** None when the text names it already («Vitamina C: …»). */
+  /** None: the name its words carry (a nutrient's, «Vitamina C»). */
   title?: string;
   tone?: string;
 }) {
   const a = useAbout(of);
   if (!a) return null;
+  const name = title ?? a.name ?? "";
   return (
     <InfoTile
       key={of}
-      {...(title ? { title } : {})}
+      title={name}
       text={
         (whole ? a.what.replace(WORDS.per100, "") : a.what) +
         " " +
@@ -78,9 +86,7 @@ export function AboutTile({
       explain={{ ...(tone ? { tone } : {}), ...(a.source ? { source: a.source } : {}) }}
       {...(shut ? { shut } : {})}
       // every info tile ends with its «?» (W-116; W-41's look): to where it is judged
-      {...(a.how
-        ? { why: { href: a.how, label: WORDS.how + ": " + (title ?? of) } }
-        : {})}
+      {...(a.how ? { why: { href: a.how, label: WORDS.how + ": " + name } } : {})}
     />
   );
 }

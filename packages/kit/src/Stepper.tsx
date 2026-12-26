@@ -70,22 +70,29 @@ export function Stepper(p: StepperProps) {
 
 /**
  * A typed number, his way (W-48): «1,5» or «1.5», «250 ml» (the unit dropped), «1:30» (minutes
- * and seconds → 90); null when it is not a number above 0. In g and ml (the tile's `unit`), and
- * where the tile is `grouped`, «1.000» is a thousand.
+ * and seconds → 90); null when it is not a number above 0. In g and ml (the tile's `unit`)
+ * «1.000» is a thousand, as where the tile says it is `grouped`.
  */
-export function readTyped(text: string, unit?: string, grouped = false): number | null {
+export function readTyped(
+  text: string,
+  unit?: string,
+  grouped = inGrams(unit),
+): number | null {
   const t = text.trim().replace(/\s*[a-zà-ü]+$/i, "");
   const clock = /^(\d+):([0-5]\d)$/.exec(t);
-  const n = clock
-    ? Number(clock[1]) * 60 + Number(clock[2])
-    : typedNumber(t, grouped || inGrams(unit));
+  const n = clock ? Number(clock[1]) * 60 + Number(clock[2]) : typedNumber(t, grouped);
   return n !== null && n > 0 ? n : null;
 }
 
 /** A stepped number typed over itself; its caller shows it at once and keeps its own bounds. */
 const typedEditor = (
   label: string,
-  t: NonNullable<StepEndsProps["typed"]>,
+  t: {
+    value: string;
+    unit?: string | undefined;
+    grouped?: boolean | undefined;
+    onSet: (n: number) => void;
+  },
 ): ValueEditor<string> => ({
   value: t.value,
   text: t.value,
@@ -117,8 +124,7 @@ export type StepEndsProps = {
     | {
         value: string;
         unit?: string | undefined;
-        /** A count or seconds: «1.000» is a thousand. */
-        grouped?: true;
+        grouped?: boolean | undefined;
         onSet: (n: number) => void;
       }
     | undefined;
@@ -271,7 +277,7 @@ export type StepAction = {
   onMinus: () => void;
   onPlus: () => void;
   /** Typed in place (W-48): the number as typed («1,5», «250»), its unit, and what it sets. */
-  typed?: { value: string; unit?: string; onSet: (n: number) => void };
+  typed?: { value: string; unit?: string; grouped?: boolean; onSet: (n: number) => void };
   /** Its prefix is a time he changes: held, it is typed where it is («08:42»). */
   prefixSave?: (time: string) => Promise<string | null>;
   /** Told when its tile opens and shuts (the water's open drink, Q-511 (a)). */

@@ -10,6 +10,7 @@
  */
 import { eq, sql } from "drizzle-orm";
 import * as z from "zod";
+import { oneMoment } from "../account/export";
 import { V2_TABLES, type V2TableKey, type V2Tables } from "../account/export-file";
 import type { Db } from "../db/db";
 import { user } from "../db/schema/auth";
@@ -39,22 +40,18 @@ export type Load = {
  * export's file does: without `userId` (the loader sets the owner), dates as their JSON.
  */
 export async function readLoad(db: Db, owner: Owner): Promise<Load> {
-  return db.transaction(
-    async (tx) => {
-      const t = tx as unknown as Db;
-      const [who] = await t
-        .select({ id: user.id, name: user.name, email: user.email })
-        .from(user)
-        .where(eq(user.id, owner.id));
-      if (!who) throw new Error("readLoad: no such owner");
-      const [last] = await t
-        .select({ seq: sql<number | null>`max(${changes.seq})`.mapWith(Number) })
-        .from(changes)
-        .where(ownedBy(changes, owner));
-      return { owner: who, mark: last?.seq ?? 0, tables: await ownerRows(t, owner) };
-    },
-    { isolationLevel: "repeatable read", accessMode: "read only" },
-  );
+  return oneMoment(db, async (t) => {
+    const [who] = await t
+      .select({ id: user.id, name: user.name, email: user.email })
+      .from(user)
+      .where(eq(user.id, owner.id));
+    if (!who) throw new Error("readLoad: no such owner");
+    const [last] = await t
+      .select({ seq: sql<number | null>`max(${changes.seq})`.mapWith(Number) })
+      .from(changes)
+      .where(ownedBy(changes, owner));
+    return { owner: who, mark: last?.seq ?? 0, tables: await ownerRows(t, owner) };
+  });
 }
 
 /**

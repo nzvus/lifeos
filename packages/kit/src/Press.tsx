@@ -6,6 +6,7 @@
 import type { ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
+import { SavedForm } from "./SavedForm";
 
 /**
  * `main`: the page's one; `side`: beside it, or alone in a form; `do`, `act`: in a row its keys
@@ -45,8 +46,8 @@ export function Key({
 }: {
   rank?: KeyRank;
   href?: string;
-  /** It sends its form; an action of its own instead of the form's. */
-  sends?: true | ((data: FormData) => void | Promise<void>);
+  /** It sends its form. */
+  sends?: true;
   /** What it does on the server, with no form around it: it is one of its own. */
   does?: (data: FormData) => void | Promise<void>;
   onPress?: () => void;
@@ -89,13 +90,12 @@ export function Key({
       aria-pressed={on}
       aria-busy={busy}
       disabled={off}
-      {...(typeof sends === "function" ? { formAction: sends } : {})}
       {...(onPress ? { onClick: onPress } : {})}
     >
       {children}
     </button>
   );
-  return does ? <form action={does}>{key}</form> : key;
+  return does ? <SavedForm send={does}>{key}</SavedForm> : key;
 }
 
 export type Option = {
