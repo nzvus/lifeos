@@ -4,7 +4,7 @@
  * 107 foods whose source was «valori tipici … stima dell'agente», a guess any free text let pass.
  * So the script refuses, before its dry run, a value whose source names no row:
  * - a database row with its id: `USDA SR Legacy 173110`, `USDA FDC 170393`, `USDA R6 0155`,
- *   `CREA 000070`, `CIQUAL 20047`;
+ *   `USDA SR28 NDB 09433` (its refuse: the share not eaten), `CREA 000070`, `CIQUAL 20047`;
  * - a product barcode (a valid GTIN, e.g. «Open Food Facts 4335619031630»);
  * - a label read on a photo or screenshot («label … photo 29 Nov»);
  * - his own word («his word …»);
@@ -19,7 +19,7 @@
 import { isValidGtin } from "../packages/core/src/food/barcode";
 
 const DB_ROW =
-  /\b(USDA\b(?:\s+R6\b)?[^«\d]{0,30}\d{3,}|CREA\b[^«\d]{0,20}\d{3,}|CIQUAL\b\s*\d{3,})/i;
+  /\b(USDA\b(?:\s+R6\b|\s+SR28 NDB\b)?[^«\d]{0,30}\d{3,}|CREA\b[^«\d]{0,20}\d{3,}|CIQUAL\b\s*\d{3,})/i;
 const LABEL = /\b(label|etichetta)\b.*\b(photo|foto|screenshot)\b/i;
 const HIS_WORD = /\bhis word\b/i;
 const ROW_AND_RULE =
