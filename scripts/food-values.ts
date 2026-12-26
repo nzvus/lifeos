@@ -10,7 +10,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { doubts } from "../packages/core/src/food/plausible";
-import { namesARow } from "./fill-sources";
+import { namesARow, novaByRule } from "./fill-sources";
 
 export type Rows = Readonly<Record<string, Readonly<Record<string, number | string>>>>;
 /** «cibo» or «cibo › marca», a field, its number, its source, the file that wrote it last. */
@@ -94,7 +94,7 @@ export function held(
 }
 
 const CITED =
-  /\b(USDA SR Legacy \d+|CIQUAL \d+|CREA \d{6}|USDA retention factors R6 \d+) «([^»]*)»/g;
+  /\b(USDA SR Legacy \d+|CIQUAL \d+|CREA \d{6}|Open Food Facts \d{8,14}|USDA retention factors R6 \d+) «([^»]*)»/g;
 const NOTE = / \(Includes foods for USDA's Food Distribution Program\)/;
 
 /** A row's fat kinds fitted to the food's own fat, whole or without its saturates. */
@@ -106,6 +106,11 @@ export function computed(
   h: Held,
   rows: Rows,
 ): { value: number } | { fault: string } | null {
+  const group = novaByRule(h.source);
+  if (group !== null)
+    return h.field === "nova"
+      ? { value: group }
+      : { fault: `a NOVA rule gives no ${h.field}` };
   const cited = [...h.source.matchAll(CITED)].map((m) => ({ key: m[1]!, name: m[2]! }));
   if (cited.length === 0) return null;
   for (const c of cited) {
@@ -124,11 +129,13 @@ export function computed(
       ? xs.reduce((a, x) => a + (x as number), 0) / xs.length
       : null;
   };
-  let field = h.field === "salt" ? "na" : h.field;
+  // a table holds the sodium, a label (Open Food Facts) the salt itself
+  const salted = h.field === "salt" && foods.some((c) => "salt" in rows[c.key]!);
+  let field = h.field === "salt" && !salted ? "na" : h.field;
   if (/without its .* added folic acid/.test(h.source)) field = "folateFood";
   let value = read(field);
   if (value === null) return { fault: `the row holds no ${field}` };
-  if (h.field === "salt") value *= 0.0025;
+  if (field === "na" && h.field === "salt") value *= 0.0025;
   // the US carbs hold the fibre, the EU label's do not (Reg. 1169/2011)
   if (h.field === "carbs" && foods.some((c) => c.key.startsWith("USDA")))
     value -= read("fibre") ?? 0;
