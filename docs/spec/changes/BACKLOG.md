@@ -73,7 +73,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-280** **«Ripeti» and the clock hold up in daily use** (the list left by PL-44)
   **Outcome:** a scroll begun on any row of tiles moves the page, a message says what really happened, and a day turned in mid save still offers «Annulla».
   **Why:** faults found by the lead of «Ripeti» on 25 Dec, not the user's words. That is version one's thing 1, and its week of use allows mends.
-  **Left:** (1) [not begun] a scroll begun on a sideways row (filters, a box's actions, its halves) does nothing on Chrome 159: try `overscroll-behavior-y: auto` in
+  **Half done, unchecked, on local branches, 26 Dec** (`worktree-agent-…`): (1) `adb70bfa4790bcd1f`; (2) (3) `a3147323088d93dd0`; (5) `ae6d8e6c5da9000bc`.
+  **Left:** (1) [half] a scroll begun on a sideways row (filters, a box's actions, its halves) does nothing on Chrome 159: try `overscroll-behavior-y: auto` in
   the shared rule, as «Ripeti»'s days have, against the stretch on the phone (§241).
   (2) [not begun] the day's toasts say «Non è stato salvato» also when only the answer was lost.
   (3) [not begun] a day turned while a save or a delete is on its way (2,5 s) shows no toast and no «Annulla» on the new day.
@@ -93,15 +94,16 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** open any food that is eaten and each number comes from a label, a barcode or a row of a food table. None is a guess.
   **Why:** «quindi tu hai scritto i valori a caso […] Cercali meglio. Questo vale per tutti i dati allora» (14 Dec); the rest: words § W-201, § W-241, § W-248.
   **Left:**
-  (1) [not begun] the food's water: all 101 live values are Claude's estimates (export of 20 Dec) and since #734 the day counts them; 20 more live foods have none.
-  Each from the table row its food already cites.
-  (2) [half] the numbers marked `v1` or `typed`: count again after the fill of 25 Dec, then the most eaten first. On 20 Dec 72 of 143 such foods and marche were never
-  logged: those last.
-  (3) [half] four labels, the milk's calcium (its marca says 120, the food 2000), the mozzarella's calcium, one pack called «confezione»: the only one of the six on a
-  live food. One list for the user, then one fill.
-  (4) [half] on the user's next export: a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs, the fill of 25 Dec.
+  (1) [half] the food's water: 101 estimates of 121 live foods become 0 (107 with a row's value, 14 with none): `scripts/data/foods-fill-2026-12-26-w201-water.json`,
+  proven on a copy. The day's total moves on 6 of 30 days, by up to 228 ml: the user reads `LIFEOS/review/2026-12-26/w201/water-by-day.md` first, then runs the fill.
+  (2) [half] 423 numbers in `foods-fill-2026-12-26-w201-values.json`, run before the water's: live foods logged since 1 Oct with no source 562 → 89 on the copy. Never logged: 647, last.
+  (3) [half] one list for the user, read off the packs: the whole table of gnocchetti 500 g, peanut butter, cocoa, frozen berries, pistachio cream, peanut powder, creatine, coffee
+  capsules, salsa datterino; the net weight and barcode of the passata Ciliegino; the ingredients of the 12 foods with no NOVA. The milk's calcium is settled: 200 mg per 100 ml.
+  (4) [half] on the user's next export: a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs, the three fills.
+  (5) [not begun] the script reaches neither a pack's own label (gnocchi 1.000 g: salt, saturates) nor an edible share; pasta integrale and lenticchie rosse seem to count fibre twice.
   **Here:** `scripts/audit-foods.ts` finds what does not hold in an export; `scripts/fill-foods.ts` writes a file of `scripts/data` (`correct` replaces a number);
   `scripts/food-values.ts` refuses a number its row does not give; `make-food-sources.py` reads water from the USDA, CIQUAL and CREA tables.
+  **Decided:** 26 Dec: NOVA by the published definition on the food's own ingredients, or by barcode; a cited row gives its water only within 5 g of the label.
   **Decided:** a pack's name is its weight (FD-03, `pack-name.ts`). No table row: no value, never 0. The user runs the fill, dry first.
   **Not in it:** a pack with a name of its own, parked by the user (14 Dec: «Poi in futuro vedremo»). The 6 archived foods, last eaten 26 Nov. The 4 live foods with a
   guessed origin: a tap on «Origine», in build with W-56.
@@ -111,7 +113,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-266** **The day's bar, its last three faults**
   **Outcome:** a day said roughly is said and read without anything covering the bar, at any size of phone.
   **Why:** «dobbiamo poter mettere a segnare un qualcosa di grossolano» (24 Dec); built in #690; the rest: words § W-266.
-  **Left:** one job:
+  **Left:** one job, half done and unchecked on local branch `worktree-agent-adb70bfa4790bcd1f`:
   (1) [not begun] the toast stands over the bar for 5 s after the tick;
   (2) [not begun] after Enter on the tick, the right arrow turns the day: it must stay the bar's;
   (3) [not begun] at 320 the scale's numbers overlap on a day of 20,000 kcal.
