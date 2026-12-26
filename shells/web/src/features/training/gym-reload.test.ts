@@ -12,6 +12,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }))
 vi.mock("./pausa-push", () => ({ usePausaPush: () => {} }));
 
 import type { SetInput } from "@lifeos/core/training/set-input";
+import { training } from "@/i18n/training";
 import { done, exercise, online, open, phone, T0, wait } from "./test-gym";
 import type { GymExercise } from "./gym-types";
 
@@ -321,7 +322,7 @@ describe("what the phone kept, not as it should be", () => {
       phone.set(KEY, JSON.stringify({ sent }));
       expect(open([exercise()]).shown("reps")).toBe("8");
     });
-  it("full: the set waits in memory, is sent when it can, and he is told it is not kept", async () => {
+  it("full: the set waits in memory, is sent when it can, and he is told it is not saved", async () => {
     vi.stubGlobal("localStorage", {
       getItem: () => null,
       setItem: () => {
@@ -335,6 +336,7 @@ describe("what the phone kept, not as it should be", () => {
       .mockResolvedValue({ position: 1 });
     const see = open([exercise()], { tick });
     await doSet(see);
+    expect(see.word()).toBe(training.gym.notSaved);
     online();
     await wait(0);
     expect(tick).toHaveBeenCalledTimes(2);

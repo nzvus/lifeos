@@ -215,6 +215,8 @@ describe("any run of taps, saves and reloads", () => {
     const tokens = new Map<string, { entry: unknown; row: Row }>();
     return {
       kept,
+      /** Every id it ever stored. */
+      known,
       of,
       end,
       add,
@@ -398,9 +400,8 @@ describe("any run of taps, saves and reloads", () => {
       };
       const finish = send(of, () => {
         over = true;
-        // one the server has only waits to be told so: its answer was lost
-        const there = (id: string) => s.kept.some((e) => e.sets.some((r) => r.id === id));
-        if (waiting().some((w) => !w.off && !there(w.id)))
+        // one the server has, or had till another device took it off, only waits to be told so
+        if (waiting().some((w) => !w.off && !s.known.has(w.id)))
           fault = "finished with a set that waits";
       });
       of.see = open(s.page(), { ...acts, finish }, {}, of.react);
@@ -412,8 +413,9 @@ describe("any run of taps, saves and reloads", () => {
       const d = x?.done[lit];
       return d && { d, t: own(d.startedAt) };
     };
-    const inQueue = (d: DoneSet) =>
-      waiting().some((w) => w.id === d.id) || !!record().gone?.includes(d.id!);
+    /** Kept by the phone until it lands: one taken off, or put back by the server, is not. */
+    const inQueue = (d: DoneSet) => waiting().some((w) => w.id === d.id);
+    const takenOff = (d: DoneSet) => !!record().gone?.includes(d.id!);
     /** A number stepped on a done set: queued, it is the last word; else its save may fail. */
     const step = async (k: string, up: boolean, on: DoneSet | undefined) => {
       const t = own(on?.startedAt);
@@ -425,11 +427,13 @@ describe("any run of taps, saves and reloads", () => {
       } catch {
         return; // no «−» at its least
       }
+      // another tab took it off, this one drew it still: the tap finds it gone, and its tiles go
+      if (!tab.see!.has(k) && takenOff(on)) return;
       let v = tab.see!.shown(k).replace(",", ".").replace("—", "");
       // a set another tab did may be the last now, its RIR the one asked: a tap's own is by its rule
       if (k === "rir")
         v = up ? String(was === "—" ? 0 : +was + 1) : +was ? String(+was - 1) : "";
-      const queued = flown || inQueue(on);
+      const queued = inQueue(on) || (flown && !takenOff(on));
       t.n[k] = queued ? [v] : [...(t.n[k] ?? []), v];
       if (k === "rir") seen.rir++;
       else seen.changed++;
@@ -437,7 +441,7 @@ describe("any run of taps, saves and reloads", () => {
     let begun: {
       entry: string;
       exerciseId: string | null;
-      /** The sets done there when it began. */
+      /** The sets done there when its clock last began. */
       had: number;
       from: number;
       sx?: number;
@@ -516,6 +520,9 @@ describe("any run of taps, saves and reloads", () => {
         // past the setup, or the change: the next tap is the set's
         await wait(11 + pick(20));
         see.shown("reps");
+        // the clock knows its set by the ones done there when it last began: its side's, too
+        const on = see.all().find((e) => e.entryId === begun?.entry);
+        if (begun && on) begun.had = on.done.length;
       } else if (what === 8) {
         if (!begun) see.go(pick(s.page().length));
       } else if (what === 9) {
