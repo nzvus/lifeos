@@ -6,8 +6,9 @@
  * field; what was typed is kept. `UseRuleForm` is its twin for his numbers of «preferito» and
  * «disusato» (MOD-20; his W-78, Q-315 (a)): the same shell, five numbers.
  */
-import { useActionState, type ReactNode } from "react";
-import { Field, Group, Key, Say } from "@lifeos/kit";
+import type { ReactNode } from "react";
+import { Field, FormError, Group, Key, Say } from "@lifeos/kit";
+import { lostHere, useSaved } from "../posted";
 
 export type SettingsState = {
   errors: Record<string, string>;
@@ -29,15 +30,15 @@ function Saved({
 }: FormProps & {
   fields: (v: Record<string, string>, e: Record<string, string>) => ReactNode;
 }) {
-  const [state, submit, pending] = useActionState(action, {
-    errors: {},
-    values: initial,
-    saved: false,
-    n: 0,
-  });
+  const [state, submit, pending] = useSaved(
+    action,
+    { errors: {}, values: initial, saved: false, n: 0 },
+    (...lost) => ({ ...lostHere(...lost), saved: false }),
+  );
   return (
     <Group key={state.n} holds="fields" send={submit}>
       {fields(state.values, state.errors)}
+      <FormError text={state.errors["form"]} />
       <Group flow="line" holds="things">
         <Key rank="main" sends busy={pending}>
           Salva
@@ -203,6 +204,7 @@ function SettingsFields({
         type="stepper"
         unit="min"
         step={5}
+        grouped
         defaultValue={v["slackMin"] ?? "20"}
         error={e["slackMin"]}
         help="Quello che metti entro questi minuti da adesso è fatto; dopo, è previsto."

@@ -64,6 +64,7 @@ import { saveDock, type Dock } from "@lifeos/core/account/dock";
 import { changeGymSet, changeGymSide } from "../palestra/set-acts";
 import { setSource } from "@lifeos/core/food/set-source";
 import { SOURCES } from "@lifeos/core/food/source";
+import { REPEAT_ACTS } from "./repeat-acts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -778,4 +779,6 @@ export const DAY_ACTS = {
   // a finished session's set, on its cube (W-129 (23), ACT-13, TR-13)
   changeGymSet,
   changeGymSide,
+  // «Ripeti» on an entry (PL-44)
+  ...REPEAT_ACTS,
 };

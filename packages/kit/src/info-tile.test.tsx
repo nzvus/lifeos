@@ -105,6 +105,14 @@ describe("one shape for every information tile (PAT-51, VIS-111; the user's 26 D
         '<b class="nm">Regolarità</b><span class="nt"> · 12 su 20</span>: Quanto',
       );
   });
+  it("no name only where it stands whole under the head that says it", () => {
+    const html = renderToStaticMarkup(
+      <InfoTile text={T.text} explain={{ open: true }} />,
+    );
+    expect(html).toContain('<span class="ln">Quanto le notti si somigliano.</span>');
+    // @ts-expect-error a shut explained fact always says its name
+    renderToStaticMarkup(<InfoTile text={T.text} explain={{}} />);
+  });
   it("no words: the name alone, with no colon after it", () => {
     expect(
       renderToStaticMarkup(<InfoTile title="Sale" text="" explain={{}} />),

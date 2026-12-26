@@ -6,7 +6,7 @@
  * PL-03). The search holds both: picking a type puts it alone, picking an object takes the
  * type away. «Annulla» + «Salva»; a refused save comes back with the lines and its words.
  */
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import {
   Banner,
   Composer,
@@ -19,6 +19,7 @@ import {
   Section,
 } from "@lifeos/kit";
 import { plan } from "@/i18n/plan";
+import { lostHere, useSaved } from "../posted";
 import { KIND_KEY } from "./block-keys";
 
 /** A line as the page gives it: an object (`id`) with servings, or a type (`kind:<key>`). */
@@ -55,11 +56,11 @@ export function BlockComposer({
   hour: number;
   action: (prev: BlockState, data: FormData) => Promise<BlockState>;
 }) {
-  const [state, submit, pending] = useActionState(action, {
-    errors: {},
-    lines: initial,
-    n: 0,
-  });
+  const [state, submit, pending] = useSaved(
+    action,
+    { errors: {}, lines: initial, n: 0 },
+    lostHere,
+  );
   return (
     <Draft key={state.n} {...{ title, back, options, hour, state, submit, pending }} />
   );

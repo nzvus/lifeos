@@ -6,6 +6,7 @@
 import type { ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
+import { SavedForm } from "./SavedForm";
 
 /** What saving or asking sends: the action's own form, or a plain address asked with GET. */
 export type Send = ((data: FormData) => void | Promise<void>) | { get: string };
@@ -170,6 +171,12 @@ export function Group({
   children: ReactNode;
 }) {
   const cls = FLOW[flow](APART[holds]);
+  if (typeof send === "function")
+    return (
+      <SavedForm send={send} className={cls}>
+        {children}
+      </SavedForm>
+    );
   if (send)
     return (
       <form {...formOf(send)} className={cls}>

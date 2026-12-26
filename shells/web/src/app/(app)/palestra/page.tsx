@@ -4,7 +4,7 @@
  * is for today: a past session is edited from its day.
  */
 import { startEntry } from "@/features/training/present";
-import { Box, PageHeader } from "@lifeos/kit";
+import { Box, Key, PageHeader } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -29,20 +29,16 @@ export default async function GymStartPage() {
       <section className="k-section g2" aria-label="Scegli la scheda">
         <h2>Da una scheda</h2>
         {routines.map((r) => (
-          <form key={r.id} action={startGym.bind(null, r.id)}>
-            <button type="submit" className="k-pick">
-              <Box density="row" rail={false} entry={startEntry(r)} />
-            </button>
-          </form>
+          <Key key={r.id} rank="whole" does={startGym.bind(null, r.id)}>
+            <Box density="row" rail={false} entry={startEntry(r)} />
+          </Key>
         ))}
         {routines.length === 0 && <p className="k-help">Nessuna scheda: inizia senza.</p>}
       </section>
       <section className="k-section g2" aria-label="Senza scheda">
-        <form action={startGym.bind(null, "")}>
-          <button type="submit" className="k-btn secondary k-grow">
-            Inizia senza scheda
-          </button>
-        </form>
+        <Key wide does={startGym.bind(null, "")}>
+          Inizia senza scheda
+        </Key>
       </section>
     </main>
   );

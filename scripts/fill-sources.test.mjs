@@ -12,6 +12,7 @@ describe("namesARow (W-205, PRD-22)", () => {
     "USDA SR Legacy 173110 «Beef, ground, 93% lean meat / 7% fat, raw»",
     "USDA FDC 170393 Carrots, raw: sodium 69 mg/100 g × 2.5 = 0.17 g salt",
     "estimate: nearest generic, mean of USDA SR Legacy 168139 «Popcorn»",
+    "USDA SR28 NDB 09433 «Clementines, raw»: refuse 23 % (peel and seeds)",
     "USDA R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED»",
     "CREA 000800 «Pasta di semola»",
     "CIQUAL 20047",
@@ -21,6 +22,7 @@ describe("namesARow (W-205, PRD-22)", () => {
     "his word 14 Dec: «credo sia 1 euro»",
     "derived from its own sugars (label) + rule WHO free sugars (WHO 2015): honey",
     "derived from its own protein + rule DIAAS ≥ 100 high (milk 1.14, Phillips 2017)",
+    "derived from its own ingredients «Carote» + rule NOVA group 1 (Monteiro et al. 2019)",
   ])("passes a named row: %s", (s) => expect(namesARow(s)).toBe(true));
 
   it.each([
@@ -28,8 +30,13 @@ describe("namesARow (W-205, PRD-22)", () => {
     "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors",
     "label Naturelle «6 uova fresche grandi»",
     "Open Food Facts 4335619031631",
+    "USDA SR28 «Clementines, raw»",
     "derived from its own sugars + rule by eye",
     "rule WHO free sugars (WHO 2015)",
+    "NOVA 1",
+    "derived from its own ingredients + rule NOVA group 1 (Monteiro et al. 2019)",
+    "derived from its own ingredients «Carote» + rule NOVA group 5 (Monteiro et al. 2019)",
+    "derived from its own ingredients «Carote» + rule NOVA group 1 (Rossi 2020)",
     "",
   ])("refuses a guess: %s", (s) => expect(namesARow(s)).toBe(false));
 });

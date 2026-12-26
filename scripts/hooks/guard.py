@@ -5,8 +5,10 @@
              blocked unless a change folder is open (PRD-41: the spec changes only through one).
   pre-push   PreToolUse Bash: a `git push` is blocked while `docs/spec/map.md` is stale or check.py has errors
              (`map.mjs --check`; new files pushed with an old map were red three times),
-             or a cheap whole-repo part fails: cpd, replaced, the English names, css-check, reads.mjs
-             (`lint_parts`; RULES_LOG 15 Dec: #578 red on 3 Italian names).
+             or a cheap whole-repo part fails: cpd, replaced, the English names, css-check, reads.mjs,
+             old-forms and two tests (`lint_parts`; RULES_LOG 15 Dec: #578 red on 3 Italian names),
+             or a page asks the browser for more script than its most (`weight_check`: a build, only
+             when what the browser gets changed).
              Also any `sed -i` substitution with no line address and no count of exactly 1
              checked before it (global P-039; 1 Dec it changed two models, `grep -c` said 2).
              Also a `gh pr create` without `--draft` (one draft PR a session, marked ready once:
@@ -50,6 +52,7 @@ ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().par
 WORKSPACES = (".", "packages/kit")  # the app at the root (v1 retired 6 Nov), the kit
 CODE = (".ts", ".tsx")
 STATE = ROOT / ".claude/hooks-state"
+START_AT = time.monotonic()  # the hook is killed 600 s after it
 CHECK = "lifeos guard"  # its row in fleet:features/checks.md
 
 
@@ -227,6 +230,14 @@ def pre_push(data: dict) -> int:
         return refuse("push-tests",
               "Blocked: related tests or typecheck fail in a touched workspace (PAT-91; "
               "RULES_LOG 2 Dec). Fix, then push.\n\n" + "\n\n".join(failures)[-3000:])
+    try:
+        failures = weight_check()
+    except LaneBusy as e:
+        return refuse("lane-busy", f"Blocked: {e}, so the pages were not weighed. Push again.")
+    if failures:
+        return refuse("push-weight",
+              "Blocked: the build or the pages' weight, as in CI's build job (12 of the 48 commits "
+              "red there, 23 to 26 Dec).\n\n" + "\n\n".join(failures)[-3000:])
     return 0
 
 
@@ -263,13 +274,27 @@ def suppressions(ws: str) -> list[str]:
 
 
 GENERIC = {"index.ts", "index.tsx", "page.tsx", "layout.tsx", "route.ts", "README.md",
-           "package.json", "types.ts", "schema.ts", "utils.ts"}
+           "package.json", "types.ts", "schema.ts", "utils.ts",
+           "proposal.md", "delta.md", "tasks.md"}  # every change folder has these three
+
+
+def branch_base() -> str:
+    """The commit of main this branch stands on."""
+    return subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT,
+                          capture_output=True, text=True).stdout.strip() or "HEAD"
+
+
+def content(paths: list[str], first: str = "") -> str:
+    """What these files hold now, as one stamp; a deleted one counts too."""
+    digest = hashlib.sha256(first.encode())
+    for f in paths:
+        digest.update(f.encode() + ((ROOT / f).read_bytes() if (ROOT / f).is_file() else b"-"))
+    return digest.hexdigest()
 
 
 def changed_paths() -> list[str]:
     """Every path this branch touches, any kind, deleted and renamed-away ones too."""
-    base = subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT,
-                          capture_output=True, text=True).stdout.strip() or "HEAD"
+    base = branch_base()
     names = set()
     for cmd in (["git", "diff", "--name-only", "--no-renames", base],
                 ["git", "ls-files", "--others", "--exclude-standard"]):
@@ -293,18 +318,37 @@ def text_tests(paths: list[str]) -> list[str]:
             terms.add(name)
     if not terms:
         return []
-    args = ["git", "grep", "-l", "-F"]
+    args = ["git", "grep", "-F"]
     for t in sorted(terms):
         args += ["-e", t]
     out = subprocess.run(args + ["--", "*.test.ts", "*.test.tsx", "*.test.mjs"], cwd=ROOT,
-                         capture_output=True, text=True).stdout.split()
-    return sorted(set(out))
+                         capture_output=True, text=True).stdout.splitlines()
+    # a comment that cites a document does not read it: one in a database test ran that test on
+    # every push of a change folder (26 Dec)
+    return sorted({name for name, _, line in (hit.partition(":") for hit in out)
+                   if not COMMENT.match(line)})
+
+
+COMMENT = re.compile(r"\s*(?://|/\*|\*)")
+
+
+def light(tests: list[str]) -> bool:
+    """Tests that need no turn in the lane: none starts a database, and one worker is enough. The
+    two that name BACKLOG.md take 33 s and 0.5 GB, yet a push of text waited 240 s behind other
+    sessions' builds and was refused, four times in a row (26 Dec). Never with memory short."""
+    if any(".db.test." in t or "pglite" in (ROOT / t).read_text(encoding="utf-8").lower()
+           for t in tests):
+        return False
+    try:
+        kb = int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text()).group(1))
+    except (OSError, AttributeError):
+        return False
+    return kb >= 6_000_000
 
 
 def changed_files() -> list[str]:
     """Files changed on this branch (committed or not) plus untracked ones."""
-    base = subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT,
-                          capture_output=True, text=True).stdout.strip() or "HEAD"
+    base = branch_base()
     names = set()
     for cmd in (["git", "diff", "--name-only", base],
                 ["git", "ls-files", "--others", "--exclude-standard"]):
@@ -318,6 +362,7 @@ def changed_files() -> list[str]:
 # as text, CLAUDE.md rule 6. Undo: `git revert` of this commit.
 
 
+ONE_WORKER = ["--maxWorkers=1"]
 # The whole-repo parts of `npm run lint` that take under 2 s together (measured 15 Dec: 0.06,
 # 1.0, 0.04, 0.09 s); eslint runs per file in post-edit, map.mjs and check.py above.
 LINT_PARTS = (
@@ -325,10 +370,16 @@ LINT_PARTS = (
     ["node", "scripts/replaced.mjs"],
     ["node", "scripts/wall.mjs"],
     ["node", "scripts/reuse.mjs"],
+    ["node", "scripts/front-map.mjs", "--check"],
     ["npx", "--no-install", "tsx", "scripts/rename/left.ts", "--check"],
     ["python3", "scripts/css-check.py"],
     # not in `npm run lint`: CI's `reads.test.mjs` runs it (2,4 s; 22 Dec, red on a new reader with no kind)
     ["node", "scripts/reads.mjs"],
+    # CI's tests that read the whole repo, so no changed file's import leads to them (0,6 and 1,7 s;
+    # red in #759, and on 24 Dec «zod by its pieces» and the glossary)
+    ["node", "scripts/old-forms.mjs"],
+    ["npx", "--no-install", "vitest", "run", *ONE_WORKER,
+     "scripts/client-weight.test.mjs", "shells/web/src/i18n/glossary.test.ts"],
 )
 
 
@@ -420,15 +471,15 @@ def related_checks() -> list[str]:
     (the kit's suite runs only from `packages/kit`). A state that passed is not run again."""
     files = changed_files()
     paths = changed_paths()
-    if not files and not text_tests(paths):
+    tests = text_tests(paths)
+    if not files and not tests:
         return []
-    digest = hashlib.sha256()
-    for f in paths:
-        digest.update(f.encode() + ((ROOT / f).read_bytes() if (ROOT / f).is_file() else b"-"))
+    now = content(paths)
     stamp = STATE / "stop-passed"
-    if stamp.exists() and stamp.read_text() == digest.hexdigest():
+    if stamp.exists() and stamp.read_text() == now:
         return []
-    held = lane()  # noqa: F841  kept open: closing it frees the lane
+    alone = not files and light(tests)  # no code of a workspace: only tests that read a text
+    held = None if alone else lane()  # noqa: F841  kept open: closing it frees the lane
     failures = []
     for ws in WORKSPACES:
         mine = [str(Path(f).relative_to(ws)) for f in files if workspace(f) == ws]
@@ -444,18 +495,55 @@ def related_checks() -> list[str]:
         if code != 0:
             failures.append(f"tsc in {ws}:\n{out[-2500:]}")
     by_ws: dict[str, list[str]] = {}
-    for t in text_tests(changed_paths()):
+    for t in tests:
         by_ws.setdefault(workspace(t) or ".", []).append(t)
-    for ws, tests in by_ws.items():
-        wait_for_vitest()
-        code, out = run(["npx", "--no-install", "vitest", "run", *workers(), "--passWithNoTests",
-                         *[t if ws == "." else str(Path(t).relative_to(ws)) for t in tests]], ROOT / ws, timeout=540)
+    for ws, named in by_ws.items():
+        if not alone:
+            wait_for_vitest()
+        code, out = run(["npx", "--no-install", "vitest", "run", *(ONE_WORKER if alone else workers()),
+                         "--passWithNoTests",
+                         *[t if ws == "." else str(Path(t).relative_to(ws)) for t in named]],
+                        ROOT / ws, timeout=540)
         if code != 0:
             failures.append(f"tests naming a changed file, in {ws}:\n{out[-2500:]}")
     if not failures:
         STATE.mkdir(parents=True, exist_ok=True)
-        stamp.write_text(digest.hexdigest())
+        stamp.write_text(now)
     return failures
+
+
+# What changes the script a page asks for. Of 190 commits in CI, 23 to 26 Dec, the 12 red on weight
+# all touched these; none of the 45 with core or texts alone did, so those push as fast as before.
+BROWSER = re.compile(r"(?:shells/web|packages/(?:kit|app))/src/.*\.tsx?$"
+                     r"|package-lock\.json$|shells/web/next\.config\.ts$|scripts/client-weight\.mjs$")
+CODE_READ = re.compile(r".*\.(?:tsx?|mjs|json)$")
+WEIGHT_NEEDS = 90  # s: 11 with Next's cache, 19 without, the computer free (26 Dec)
+
+
+def weight_check() -> list[str]:
+    """A build and each page's weight as CI will read it (`scripts/push-weight.mjs`), when what the
+    browser gets changed; a state that passed is not built again. Not here, by their cost: the
+    layout spec (187 s a run, 78 runs for the 16 reds CI's own 6 minutes found, 23 to 26 Dec) and
+    the kit's photos. It ends inside the hook's time, or refuses."""
+    paths = [p for p in changed_paths() if CODE_READ.match(p) and ".test." not in p]
+    if not any(map(BROWSER.match, paths)) or not (ROOT / "scripts/push-weight.mjs").is_file():
+        return []
+    now = content(paths, branch_base())
+    stamp = STATE / "weight-passed"
+    if stamp.exists() and stamp.read_text() == now:
+        return []
+    left = 570 - (time.monotonic() - START_AT)
+    if left < WEIGHT_NEEDS:
+        return [f"{left:.0f} s left of the hook's own, too few for the build: the pages were not "
+                "weighed. Push again: the tests that passed are not run twice."]
+    held = lane(min(240, left - WEIGHT_NEEDS + 1))  # noqa: F841  kept open, as above
+    for cmd in (["npm", "run", "build"], ["node", "scripts/push-weight.mjs"]):
+        code, out = run(cmd, ROOT, timeout=max(1, int(570 - (time.monotonic() - START_AT))))
+        if code != 0:
+            return [f"{' '.join(cmd)}:\n{out[-2500:]}"]
+    STATE.mkdir(parents=True, exist_ok=True)
+    stamp.write_text(now)
+    return []
 
 
 def refusals(today) -> dict[str, int]:

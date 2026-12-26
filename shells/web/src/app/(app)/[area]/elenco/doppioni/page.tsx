@@ -5,7 +5,7 @@
  * answer keeps what was logged (ADR-0007); «Sono diversi» is remembered.
  */
 import { notFound } from "next/navigation";
-import { PageHeader } from "@lifeos/kit";
+import { Group, Key, PageHeader } from "@lifeos/kit";
 import { ownerToday } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -60,16 +60,12 @@ export default async function TwinsPage({
               «{x.gone.name}» e «{x.keep.name}»: lo stesso esercizio
             </span>
             <div className="k-line g2 wrap">
-              <form action={asOne.bind(null, x.keep.id, x.gone.id)}>
-                <button type="submit" className="k-btn primary">
-                  Uniscili in «{x.keep.name}»
-                </button>
-              </form>
-              <form action={notTwins.bind(null, x.keep.id, x.gone.id)}>
-                <button type="submit" className="k-btn link">
-                  Sono diversi
-                </button>
-              </form>
+              <Key rank="main" does={asOne.bind(null, x.keep.id, x.gone.id)}>
+                Uniscili in «{x.keep.name}»
+              </Key>
+              <Key rank="quiet" does={notTwins.bind(null, x.keep.id, x.gone.id)}>
+                Sono diversi
+              </Key>
             </div>
           </div>
         ))}
@@ -78,7 +74,7 @@ export default async function TwinsPage({
             <span className="k-label">
               «{t.a.name}» e «{t.b.name}»
             </span>
-            <form action={asBrand.bind(null, t.a.id, t.b.id)} className="k-line g2 wrap">
+            <Group flow="wrap" send={asBrand.bind(null, t.a.id, t.b.id)}>
               <input
                 className="k-text"
                 name="brand"
@@ -87,27 +83,20 @@ export default async function TwinsPage({
                 aria-label={"Marca di «" + t.a.name + "»"}
                 style={{ flex: 1, minWidth: "8rem" }}
               />
-              <button
-                type="submit"
-                className={"k-btn " + (t.propose === "brand" ? "primary" : "secondary")}
-              >
+              <Key rank={t.propose === "brand" ? "main" : "side"} sends>
                 È una marca di «{t.b.name}»
-              </button>
-            </form>
+              </Key>
+            </Group>
             <div className="k-line g2 wrap">
-              <form action={asOne.bind(null, t.b.id, t.a.id)}>
-                <button
-                  type="submit"
-                  className={"k-btn " + (t.propose === "merge" ? "primary" : "secondary")}
-                >
-                  Sono la stessa cosa: uniscili
-                </button>
-              </form>
-              <form action={notTwins.bind(null, t.a.id, t.b.id)}>
-                <button type="submit" className="k-btn link">
-                  Sono diversi
-                </button>
-              </form>
+              <Key
+                rank={t.propose === "merge" ? "main" : "side"}
+                does={asOne.bind(null, t.b.id, t.a.id)}
+              >
+                Sono la stessa cosa: uniscili
+              </Key>
+              <Key rank="quiet" does={notTwins.bind(null, t.a.id, t.b.id)}>
+                Sono diversi
+              </Key>
             </div>
           </div>
         ))}

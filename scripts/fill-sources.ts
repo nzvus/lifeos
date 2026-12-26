@@ -4,13 +4,14 @@
  * 107 foods whose source was «valori tipici … stima dell'agente», a guess any free text let pass.
  * So the script refuses, before its dry run, a value whose source names no row:
  * - a database row with its id: `USDA SR Legacy 173110`, `USDA FDC 170393`, `USDA R6 0155`,
- *   `CREA 000070`, `CIQUAL 20047`;
+ *   `USDA SR28 NDB 09433` (its refuse: the share not eaten), `CREA 000070`, `CIQUAL 20047`;
  * - a product barcode (a valid GTIN, e.g. «Open Food Facts 4335619031630»);
  * - a label read on a photo or screenshot («label … photo 29 Nov»);
  * - his own word («his word …»);
  * - a value derived from the food's own row by a named rule with its reference and year
  *   («derived from its own sugars + rule WHO free sugars (WHO 2015)»; Q-549 (a)): a class of his
  *   own macro (a kind) that no table holds.
+ * - a NOVA class by its published definition and the food's own ingredients (`novaByRule`).
  * A value taken out (`correct` with `num` null) needs none. Prices and groups are out:
  * shortcut: a price's source is a receipt, a shop page or his word, never a guessed number; a
  * group is a name, not a value — add them here if a guessed price is ever found.
@@ -18,11 +19,28 @@
 import { isValidGtin } from "../packages/core/src/food/barcode";
 
 const DB_ROW =
-  /\b(USDA\b(?:\s+R6\b)?[^«\d]{0,30}\d{3,}|CREA\b[^«\d]{0,20}\d{3,}|CIQUAL\b\s*\d{3,})/i;
+  /\b(USDA\b(?:\s+R6\b|\s+SR28 NDB\b)?[^«\d]{0,30}\d{3,}|CREA\b[^«\d]{0,20}\d{3,}|CIQUAL\b\s*\d{3,})/i;
 const LABEL = /\b(label|etichetta)\b.*\b(photo|foto|screenshot)\b/i;
 const HIS_WORD = /\bhis word\b/i;
 const ROW_AND_RULE =
   /\bderived from its own (?:protein|sugars|carbs)\b.*\brule\b.*\b(?:19|20)\d{2}\b/i;
+
+/**
+ * A NOVA class no table holds (W-201): the group its own ingredients give by the published
+ * definition (Monteiro et al. 2019, FAO, ISBN 978-92-5-131701-3, Table 1): 1 «methods that do not
+ * add salt, sugar, oils or fats or other food substances to the original food»; 2 «substances
+ * obtained directly from group 1 foods or from nature» (oils, sugar, honey, starches, salt);
+ * 3 «made by adding salt, oil, sugar or other group 2 ingredients to group 1 foods»; 4 holds
+ * «additives whose function is to make the final product palatable or more appealing such as
+ * flavours, […] emulsifiers, and sweeteners, thickeners, […] gelling […] agents».
+ */
+const NOVA_RULE =
+  /^derived from its own ingredients «[^»]+» \+ rule NOVA group ([1-4]) \(Monteiro et al\. 2019\)$/;
+/** The group such a source gives; null for any other source. */
+export const novaByRule = (source: string): number | null => {
+  const m = NOVA_RULE.exec(source);
+  return m && Number(m[1]);
+};
 
 /** True when `source` names the row a value comes from. */
 export function namesARow(source: string): boolean {
@@ -30,7 +48,8 @@ export function namesARow(source: string): boolean {
     DB_ROW.test(source) ||
     LABEL.test(source) ||
     HIS_WORD.test(source) ||
-    ROW_AND_RULE.test(source)
+    ROW_AND_RULE.test(source) ||
+    NOVA_RULE.test(source)
   )
     return true;
   return (source.match(/\b\d{8,14}\b/g) ?? []).some(isValidGtin);

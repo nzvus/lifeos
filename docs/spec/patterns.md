@@ -482,9 +482,9 @@ A screen is only a composition of these pieces (PRD-18).
   a capo», in place of Q-471 (A)'s title on its own line): the name in bold, its note quieter, a colon, the text on the same
   line. The name is said once: no text of `i18n/about.ts` begins with it (`about.test.ts`); no other file draws the tile
   (`info-tile.test.tsx`).
-  **A «cos'è» tile** (`InfoTile` `explain`; Q-472 (b), Q-473 (C); his W-131, W-150) has always a name, and two lines; a
-  tap shows the whole text and its source in place, a tap again folds it; the corner «opens» only where there is more; no
-  «?». WHEN he opened it and taps outside it THEN it shuts, and that tap does its own job; a scroll keeps it; the tiles
+  **A «cos'è» tile** (`InfoTile` `explain`; Q-472 (b), Q-473 (C); his W-131, W-150) has a name (but on «Come valutiamo»,
+  whole under its slider, whose head says it), and two lines; a tap shows the whole text and its source in place, a tap
+  again folds it; the corner «opens» only where there is more; no «?». WHEN he opened it and taps outside it THEN it shuts, and that tap does its own job; a scroll keeps it; the tiles
   nobody opened stay (the gym's advice, «Come valutiamo»). Its words wear the app's own look: a nutrient its colour and
   icon, a criterion its type, a judged number its mark (VIS-21); a rule's percentage stays plain.
 - **PAT-98** A score is its number in the judgement's colour, with no word beside it; WHEN the app
@@ -556,8 +556,8 @@ A screen is only a composition of these pieces (PRD-18).
   will say** (Q-270 (a)): a food and a saved meal the kcal one tap writes, an intake its dose, a kind its
   last number; no line under it. WHEN a pick is drawn before the server answers THEN its box shows the
   same glyph, time and value as the server's entry. Where: an empty time of the day, the dock open, a
-  meal's lines, the first food of a meal made in the Library, a merge in place, the gym's «+» and «Cambia»
-  (W-117); a food's marche and confezioni keep the «+» at the head of their own row (PAT-103).
+  meal's lines, a scheda's exercises, the first food of a meal made in the Library, a merge in place, the gym's
+  «+» and «Cambia» (W-117); a food's marche and confezioni keep the «+» at the head of their own row (PAT-103).
   — Today: built (kit `AddTile`, `MergeInPlace`; web `features/add`; tests kit `add-tile.test.tsx`,
   `core/things/things.test.ts`).
 - **PAT-61** **ObjectForm**: generated from the type's fields (labels, units, help, ranges);
@@ -582,7 +582,7 @@ A screen is only a composition of these pieces (PRD-18).
   its search `FoodSearch` on `Find`). WHEN a type's lines have no quantity (a routine's
   exercises) THEN its lines have no stepper and move up and down («Su» / «Giù»); the order is
   what it posts (`counted={false}`, `readOrder`; the routine's `RoutineComposer`, change
-  2026-11-07-exercise-scheda). A session is not composed: gym mode is its own full screen of
+  2026-11-07-exercise-scheda: only behind its old page since 26 Dec, a scheda is filled in its box, TR-05). A session is not composed: gym mode is its own full screen of
   kit pieces (`Timer`, `Box`, `Find`; PAT-01's exception, TR-07) and follows its routine (Q-13
   «a», his «decidi tu» 7 Nov, change 2026-11-07-gym-mode-q13). A line may be `fixed`: no
   stepper, its quantity posted as it is (a blocco's type, PL-03). A cycle's steps are composed as

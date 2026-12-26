@@ -9,13 +9,13 @@ A change is one or more **rounds** of the method (`docs/decisions/0064-*`): Disc
 (**stop A**: his word on the ORCA rows and the conflicts) → Develop → Deliver (**stop B**: his word
 on the photos). Every round covers every object in its scope — never one thing first.
 
-One change per macro session; one change a lane, three lanes at most: each lane's ground is written before it
+One change per backlog item; one change a lane, three lanes at most: each lane's ground is written before it
 starts, and two changes never share a spec page (W-243, 22 Dec; it answers Q-309 (a)); the spec (`docs/spec/` outside `changes/`) is edited only while one
 is open (the `pre-edit` hook blocks it otherwise).
 
 ## 0. Triage (every request of his, before anything else)
 1. His words go in at once: the open change's `proposal.md`, else `changes/BACKLOG.md` (PRD-43),
-   placed and formalized as the `triage` skill says (its macro session, the older item it joins).
+   placed and formalized as the `triage` skill says (the item whose outcome they serve, written again).
 2. Name the **zoom** — the highest level it changes: Z1 purpose `product.md` · Z2 system
    `product.md` map + `model.md` layers · Z3 patterns `patterns.md` + `visual.md` · Z4 objects
    `docs/spec/orca/` · Z5 details `domains/`. A detail that contradicts a level above goes up.

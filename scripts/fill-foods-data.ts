@@ -17,8 +17,9 @@ export type Data = Packs & {
   /** A food's label values set to a photo's, his own included, on his word (Q-146 (a)). */
   label?: {
     cibo: string;
-    /** The label of a marca already there, in place of the cibo's own. */
+    /** The label of a marca already there, in place of the cibo's own; of its `pack`, by name. */
     marca?: string;
+    pack?: string;
     values: Record<string, string>;
     source: string;
   }[];
@@ -76,8 +77,9 @@ export type Data = Packs & {
    */
   correct?: {
     cibo: string;
-    /** The value of a marca already there. */
+    /** The value of a marca already there; of its `pack`, by name. */
     marca?: string;
+    pack?: string;
     field: string;
     num: string | null;
     was: string;

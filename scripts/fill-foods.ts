@@ -8,6 +8,9 @@
  * (`fill-scores.ts`, W-241); --write writes it, in one transaction.
  * Running it twice writes nothing the second time.
  *
+ * The food's water too (W-201, W-248), its edible share, and a pack's own label (`pack`, W-201),
+ * as any other field.
+ *
  * Also (Q-118, W-35, 30 Nov): makes the foods he bought that do not exist yet, archives the foods he
  * named (never deletes: «ripristina» undoes it), and gives a new pack its barcode.
  * And (his 12 Dec): a barcode on a pack he has, a pack with no price, a receipt's purchase on a
@@ -17,6 +20,7 @@
  */
 import { readFileSync } from "node:fs";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import * as z from "zod";
 import { createDb, createLocalDb } from "../packages/core/src/db/client";
 import {
   catalogItems,
@@ -27,6 +31,7 @@ import {
 } from "../packages/core/src/db/schema";
 import { addEntryLine, removeEntryLine } from "../packages/core/src/entries/write";
 import { SNAPSHOT_FIELDS } from "../packages/core/src/food/choices";
+import { EDIBLE_FIELD } from "../packages/core/src/food/edible";
 import { ICONS } from "../packages/kit/src/icons.generated";
 import { F } from "../packages/kit/src/format";
 import {
@@ -41,7 +46,9 @@ import {
   setPackPrice,
   setPackSize,
 } from "../packages/core/src/food/edit";
+import { WATER_FIELD } from "../packages/core/src/food/water";
 import { act } from "../packages/core/src/verbs";
+import { call, defineVerb } from "../packages/core/src/verbs/door";
 import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-admin";
 import { ownedBy } from "../packages/core/src/identity/owner";
 import type { Data } from "./fill-foods-data";
@@ -191,6 +198,56 @@ const kept: string[] = [];
 const missing = new Set<string>();
 const as = (source: string) => ({ source, confidence: "0.8" });
 
+/**
+ * A food's or marca's water per 100 g (W-201, W-248): no screen writes it, so the app's own verbs
+ * refuse the field; here it goes through the same door, so the list of changes holds it (ADR-0070).
+ */
+const setWaterVerb = defineVerb({
+  name: "fillWater",
+  input: z.object({
+    itemId: z.string(),
+    num: z.coerce.number().min(0).max(100).nullable(),
+    source: z.string(),
+  }),
+  write: async (w, { itemId, num, source }) => {
+    await w.drop(
+      catalogValues,
+      and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, WATER_FIELD))!,
+    );
+    if (num !== null)
+      await w.add(catalogValues, [
+        { itemId, field: WATER_FIELD, num: String(num), ...as(source) },
+      ]);
+  },
+});
+type Holder = { id: string; at: string; type: "food" | "product" | "format" };
+const EDITED = new Set<string>([...SNAPSHOT_FIELDS, EDIBLE_FIELD]);
+/**
+ * One value written, or with null taken out: a label's or the edible share by the edit verb, the
+ * water by its own, a kind or a micro as an estimate; each keeps its source.
+ */
+const setValue = async (
+  tx: Tx,
+  { id, at, type }: Holder,
+  field: string,
+  num: string | null,
+  source: string,
+) => {
+  if (EDITED.has(field)) {
+    const r = await act(tx, owner, "edit", type, id, {
+      values: { [field]: num === null ? null : Number(num) },
+      sources: { [field]: as(source) },
+    });
+    if (!r.ok) throw new Error(`${at} ${field}: ${r.refused}`);
+    return;
+  }
+  const r =
+    field === WATER_FIELD
+      ? await call(tx, owner, setWaterVerb, { itemId: id, num, source })
+      : await setEstimate(tx, owner, id, field, num, as(source));
+  if (r === "gone" || r === "field") throw new Error(`${at} ${field}: ${r}`);
+};
+
 for (const r of data.restore ?? []) {
   if (knownFoods.has(r.cibo.toLowerCase())) {
     kept.push(`${r.cibo}: live already (kept)`);
@@ -227,17 +284,20 @@ for (const r of data.restore ?? []) {
   });
 }
 
-/** A live food, or its live marca when one is named, and what to call it. */
-const holderOf = (r: { cibo: string; marca?: string }) => {
-  const c = knownFoods.get(r.cibo.toLowerCase());
-  const at = r.marca ? `${r.cibo} › ${r.marca}` : r.cibo;
-  const b = items.find(
-    (i) =>
-      i.catalog === "product" &&
-      i.parentId === c?.id &&
-      norm(i.name) === norm(r.marca ?? ""),
-  );
-  return { at, c: r.marca ? b : c, type: r.marca ? "product" : "food" } as const;
+/** A live food, its live marca or that one's pack when named, and what to call it. */
+const holderOf = (r: { cibo: string; marca?: string; pack?: string }) => {
+  if (r.pack && !r.marca) throw new Error(`${r.cibo} › ${r.pack}: a pack with no marca`);
+  const under = (catalog: string, parentId: string | undefined, name: string) =>
+    items.find(
+      (i) =>
+        i.catalog === catalog && i.parentId === parentId && norm(i.name) === norm(name),
+    );
+  let c = knownFoods.get(r.cibo.toLowerCase());
+  if (r.marca) c = c && under("product", c.id, r.marca);
+  if (r.pack) c = c && under("format", c.id, r.pack);
+  const at = [r.cibo, r.marca, r.pack].filter(Boolean).join(" › ");
+  const type: Holder["type"] = r.pack ? "format" : r.marca ? "product" : "food";
+  return { at, c, type };
 };
 
 for (const l of data.label ?? []) {
@@ -497,19 +557,8 @@ for (const f of data.fill) {
   }
   steps.push({
     what: `${f.cibo} · ${f.field} = ${f.num}  [${f.source}]`,
-    run: async (tx) => {
-      // a label value (fibre) through the edit verb, its source kept; a kind or micro as an estimate
-      if ((SNAPSHOT_FIELDS as readonly string[]).includes(f.field)) {
-        const r = await act(tx, owner, "edit", "food", c.id(), {
-          values: { [f.field]: Number(f.num) },
-          sources: { [f.field]: as(f.source) },
-        });
-        if (!r.ok) throw new Error(`${f.cibo} ${f.field}: ${r.refused}`);
-        return;
-      }
-      const r = await setEstimate(tx, owner, c.id(), f.field, f.num, as(f.source));
-      if (r === "gone" || r === "field") throw new Error(`${f.cibo} ${f.field}: ${r}`);
-    },
+    run: (tx) =>
+      setValue(tx, { id: c.id(), at: f.cibo, type: "food" }, f.field, f.num, f.source),
   });
 }
 
@@ -533,18 +582,7 @@ for (const k of data.correct ?? []) {
   }
   steps.push({
     what: `${at} · ${k.field}: ${now} → ${k.num ?? "none"}  [${k.source}]`,
-    run: async (tx) => {
-      if (k.num !== null && (SNAPSHOT_FIELDS as readonly string[]).includes(k.field)) {
-        const e = await act(tx, owner, "edit", type, c.id, {
-          values: { [k.field]: Number(k.num) },
-          sources: { [k.field]: as(k.source) },
-        });
-        if (!e.ok) throw new Error(`${at} ${k.field}: ${e.refused}`);
-        return;
-      }
-      const r = await setEstimate(tx, owner, c.id, k.field, k.num, as(k.source));
-      if (r === "gone" || r === "field") throw new Error(`${at} ${k.field}: ${r}`);
-    },
+    run: (tx) => setValue(tx, { id: c.id, at, type }, k.field, k.num, k.source),
   });
 }
 
@@ -590,10 +628,8 @@ for (const b of data.brands) {
         const own = b.label && { values: b.label, sources };
         id = await makeBrand(tx, c.id(), b.name, own);
       }
-      for (const [field, v] of todo) {
-        const r = await setEstimate(tx, owner, id, field, v.num, as(v.source));
-        if (r === "gone" || r === "field") throw new Error(`${b.name} ${field}: ${r}`);
-      }
+      const holder: Holder = { id, at: b.name, type: "product" };
+      for (const [field, v] of todo) await setValue(tx, holder, field, v.num, v.source);
     },
   });
 }

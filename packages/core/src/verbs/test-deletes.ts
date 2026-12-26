@@ -174,6 +174,7 @@ export const DELETES: Record<string, readonly string[]> = {
   saveExerciseSettings: ["catalog_values:restS", "catalog_values:setupS"],
   saveRoutineFromSession: ["catalog_parts"],
   setRoutineExercises: ["catalog_parts"],
+  changeRoutineExercise: ["catalog_parts"],
   // «Ripeti» (PL-44): how a blocco repeated before, and the row still planned of it
   repeatEntry: [
     "catalog_parts",

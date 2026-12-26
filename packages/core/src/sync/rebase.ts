@@ -14,6 +14,8 @@
  * - **Taken away there, changed here:** it comes back whole, with what was changed.
  * - **A line added on both:** both stay, this device's after the others'.
  * - **A pasto put in the Elenco on both under one name:** the one already there is kept for both.
+ * - **A thing repeated on both («Ripeti», PL-44):** one repeat, the one there, on the days of both;
+ *   one of that name at another hour, or of other foods, stays beside it with a number.
  * - **A drink undone there («Annulla»), changed here:** it stays undone; the change goes aside.
  * What no rule joins (a cibo of one name made on both, two entries of one blocco, that drink) is
  * set aside alone, kept on the device, and all the others go (Q-683 (a), in place of the stop of
@@ -35,6 +37,14 @@ import type { Unsent } from "./apart";
 import { applyRows, brokenRule, owned, type Listed } from "./batch";
 import { addChange, sideOf } from "./list";
 import { putAside } from "./outbox";
+import {
+  comesBack,
+  daysOfBoth,
+  numbered,
+  sameRepeat,
+  titled,
+  type Repeat,
+} from "./repeats";
 
 type Row = Record<string, unknown>;
 /** A row as it was and as it is left; null: no row. */
@@ -235,7 +245,7 @@ class Merge {
   private deleted: Set<string>;
   /** Taken away here. */
   private gone = new Set<string>();
-  /** A saved pasto of this device whose name another holds there: that one. */
+  /** A saved pasto, or a repeat, of this device whose name another holds there: that one. */
   private twin = new Map<string, string>();
 
   constructor(
@@ -411,7 +421,8 @@ class Merge {
   /**
    * Two things of one name, one on each side: the one there, for both, when this device made its
    * own from an entry (a pasto put in the Elenco, and each typed line of it): what it is made of is
-   * in the entry's lines. So too one that comes back (`comeBack`) after its name was taken there.
+   * in the entry's lines. So too one that comes back (`comeBack`) after its name was taken there,
+   * and a repeat (`repeatTwin`), after the things it holds.
    */
   private async twins() {
     const all = [...this.mine.values()];
@@ -434,10 +445,15 @@ class Merge {
       const id = String(left?.["id"]);
       if (table === "catalog_items" && !was && saved.has(id)) await this.twinOf(left!);
     }
+    for (const { table, was, left } of all)
+      if (table === "catalog_items" && !was && comesBack(left))
+        await this.repeatTwin(left!);
     const back = [...this.out.values()];
     for (const { table, was, left } of back)
-      if (table === "catalog_items" && !was && left) await this.twinOf(left);
+      if (table === "catalog_items" && !was && left)
+        await (comesBack(left) ? this.repeatTwin(left) : this.twinOf(left));
     if (!this.twin.size) return;
+    await this.oneADay();
     for (const { table, left } of back)
       if (left)
         this.put(table, this.dropped(table, left) ? null : this.renamed(left), left);
@@ -459,6 +475,100 @@ class Merge {
     const there = await liveTwin(this.t, this.owner, catalog!, name!, parentId, id);
     // one this device takes away leaves its name to the new one
     if (there && !this.gone.has(there)) this.twin.set(id, there);
+  }
+
+  /** A blocco's rows, as this merge has them; `mine`: with what this device wrote of it. */
+  private async repeat(id: string, mine: boolean): Promise<Repeat> {
+    const rows = async (table: string, by: string) => {
+      const at = new Map<string, Row>();
+      const add = (r: Row) => void (r[by] === id && at.set(placeOf(table, r), r));
+      (await rowsAt(this.t, this.owner, table, by, [id])).forEach(add);
+      for (const [p, r] of this.now) if (p.startsWith(table + "[")) add(r);
+      for (const [p, n] of mine ? this.mine : []) {
+        if (n.left && n.table === table) add(n.left);
+        if (!n.left) at.delete(p);
+      }
+      return [...at.values()].map(this.renamed);
+    };
+    const values = await rows("catalog_values", "itemId");
+    return {
+      item: (await rows("catalog_items", "id"))[0]!,
+      values: new Map(values.map((r) => [String(r["field"]), r])),
+      parts: await rows("catalog_parts", "itemId"),
+    };
+  }
+
+  /**
+   * A repeat of this device's whose name one there has (PL-44): the same thing at the same place
+   * is that one, on the days of both; any other takes the next free number, as one made beside it
+   * would (`freeName`), so neither goes.
+   */
+  private async repeatTwin(item: Row) {
+    if (item[BIN]) return;
+    const id = String(item["id"]);
+    const mine = await this.repeat(id, true);
+    const [full, catalog] = [String(mine.item["name"]), String(item["catalog"])];
+    const own = new Set(
+      [...this.mine.values(), ...this.out.values()].flatMap(({ table, left: r }) =>
+        table === "catalog_items" && comesBack(r) && r!["id"] !== id
+          ? [String(r!["name"]).toLowerCase()]
+          : [],
+      ),
+    );
+    let name = full;
+    for (let n = 1; ; n += 1) {
+      const at = await liveTwin(this.t, this.owner, catalog, name, null, id);
+      const there = at && !this.gone.has(at) ? at : null;
+      if (there && (await this.joins(mine, there))) return;
+      if (!there && (name === full || !own.has(name.toLowerCase()))) break;
+      name = numbered(mine, n);
+    }
+    if (name === full) return;
+    this.write("catalog_items", { ...mine.item, name });
+    for (const r of titled(mine)) this.write("catalog_values", r);
+  }
+
+  /** A row of this device's own thing, written otherwise than it was. */
+  private write(table: string, r: Row) {
+    const p = placeOf(table, r);
+    const n = this.mine.get(p);
+    if (n) n.left = r;
+    if (this.now.has(p)) this.put(table, r, r);
+    else if (!n) this.mine.set(p, { table, was: null, left: r });
+  }
+
+  /** The repeat `there` for this one too, where they are one: it takes its days. */
+  private async joins(mine: Repeat, there: string) {
+    const [id, its] = [mine.item["id"], await this.repeat(there, false)];
+    const one = [...this.mine].some(
+      ([p, { table, left }]) =>
+        table === "entries" &&
+        left?.["blockId"] === id &&
+        this.now.get(p)?.["blockId"] === there,
+    );
+    if (!sameRepeat(mine, its, one)) return false;
+    this.twin.set(String(id), there);
+    for (const [was, left] of daysOfBoth(mine, its)) {
+      this.load("catalog_values", [was]);
+      this.put("catalog_values", left, was);
+    }
+    return true;
+  }
+
+  /** One entry a day is a repeat's (PL-40): where the one there has its own, this one is no one's. */
+  private async oneADay() {
+    const ids = [...new Set(this.twin.values())];
+    const rows = await rowsAt(this.t, this.owner, "entries", "blockId", ids);
+    const key = (r: Row, block: unknown) => [r["day"], block].join();
+    const has = new Map(rows.map((r) => [key(r, r["blockId"]), r["id"]]));
+    for (const n of this.mine.values()) {
+      const to = n.table === "entries" && this.twin.get(n.left?.["blockId"] as string);
+      if (!to) continue;
+      const k = key(n.left!, to);
+      if (!has.has(k)) has.set(k, n.left!["id"]);
+      else if (has.get(k) !== n.left!["id"])
+        n.left = { ...n.left!, blockId: n.was?.["blockId"] ?? null };
+    }
   }
 
   /** A twin's own row, or a row of it; a ricetta under it is not: it goes under the one there. */

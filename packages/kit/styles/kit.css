@@ -5842,17 +5842,19 @@ html {
 }
 /* the one shape (`InfoTile`'s `Run`, PAT-51): the name first in bold, its note quieter, then the
    text on the same line; nothing of it is a line of its own */
-:is(.k-infotile, .k-choiceopt) .ln {
+.k-infotile .ln {
   min-width: 0;
-  line-height: 16px;
-  font-size: var(--fs-b3);
 }
-:is(.k-infotile, .k-choiceopt) .nm {
+/* only the run's own: a drawing in the tile (`DrawnTile`) keeps its name as it is drawn elsewhere */
+.k-infotile .ln > .nm {
   font-weight: 600;
   color: var(--ink);
 }
-.k-infotile .nt {
+.k-infotile .ln > .nt {
   color: var(--muted);
+}
+.k-choiceopt > .ln > .nm {
+  font-weight: 600;
 }
 .k-kinerr {
   color: var(--tomato);
@@ -6717,6 +6719,10 @@ button.k-kname::after {
 }
 .k-box.bands .k-xor > .k-xorhalf + .k-xorhalf {
   border-left: 0;
+}
+/* two halves are equal, in line with the two keys above them (VIS-63), whatever their words */
+.k-box.bands .k-zones > .k-xor > .k-xorhalf {
+  flex: 1 1 0;
 }
 /* the band a half opens: no frame of its own, its tiles inside */
 .k-box.bands .k-xorpanel {
@@ -11130,8 +11136,9 @@ body > .k-page {
   opacity: 0.5;
 }
 /* an explained fact (InfoTile `explain`; Q-235 (a), W-51): the look approved on the voto's picked
-   criterion (W-41) — its colour a strip on the left, two lines (`Run`, PAT-51); a tap shows it whole in place, its source under it; no «?» (W-150); the corner «a tap
-   opens» (`.k-opens`, Q-462 (A)) in its colour where a tap shows more */
+   criterion (W-41) — its colour a strip on the left, two lines (`Run`, PAT-51); a tap shows it whole
+   in place, its source under it; no «?» (W-150); the corner «a tap opens» (`.k-opens`, Q-462 (A))
+   in its colour where a tap shows more */
 .k-infotile.explain {
   position: relative;
   display: flex;
@@ -11174,6 +11181,8 @@ body > .k-page {
   -webkit-tap-highlight-color: transparent;
 }
 .k-infotile.explain .ln {
+  font-size: 12px;
+  line-height: 16px;
   color: color-mix(in srgb, var(--ink) 85%, transparent);
   display: -webkit-box;
   -webkit-line-clamp: 2;

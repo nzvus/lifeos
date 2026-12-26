@@ -7,6 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { localWorkers } from "../vitest.config";
+import { over } from "./push-weight.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "guards-"));
@@ -353,6 +354,72 @@ except g.LaneBusy: print("busy")
     expect(parts).toContain("tsx scripts/rename/left.ts --check");
     // 22 Dec: a new reader with no kind, red in CI's reads.test.mjs only
     expect(parts).toContain("node scripts/reads.mjs");
+    // 26 Dec (#759, and two reds of 24 Dec): whole-repo tests no changed file's import leads to
+    expect(parts).toContain("node scripts/old-forms.mjs");
+    const tests = parts.find((c) => c.startsWith("vitest run "));
+    expect(tests).toContain("shells/web/src/i18n/glossary.test.ts");
+    expect(tests).toContain("scripts/client-weight.test.mjs");
+  });
+
+  it("weighs the pages before a push that changed what the browser gets, and no other (26 Dec)", () => {
+    const code = `
+import importlib.util, sys, tempfile
+from pathlib import Path
+s = importlib.util.spec_from_file_location("g", sys.argv[1])
+g = importlib.util.module_from_spec(s); s.loader.exec_module(g)
+g.ROOT = Path(tempfile.mkdtemp()); g.STATE = g.ROOT / "state"
+g.lane = lambda limit=240: None
+ran, red = [], ""
+def run(cmd, cwd, timeout=300):
+    line = " ".join(cmd); ran.append(line)
+    return (1, "/x: 384.1 KB") if red and red in line else (0, "")
+g.run = run
+def put(p, text):
+    (g.ROOT / p).parent.mkdir(parents=True, exist_ok=True); (g.ROOT / p).write_text(text)
+put("scripts/push-weight.mjs", "")
+def push(*paths):
+    ran.clear(); g.changed_paths = lambda: list(paths)
+    said = g.weight_check()
+    return " + ".join(ran) + (" | " + " ".join(said).replace("\\n", " ") if said else "")
+page = "shells/web/src/features/day/a.tsx"
+put(page, "1")
+print(push("docs/spec/changes/BACKLOG.md", "scripts/check.py"))
+print(push("packages/core/src/energy/day.ts"))
+print(push("shells/web/src/features/day/a.test.ts", "packages/kit/styles/kit.css"))
+red = "push-weight"
+print(push(page))
+print(push(page))  # a red one is not kept as passed
+red = "build"
+print(push(page))
+red = ""
+print(push(page))
+print(push(page, "docs/x.md"))  # passed: only its text changed since
+put(page, "2")
+print(push(page))
+g.START_AT -= 520  # what is left of the hook's 600 s is too little
+put(page, "3")
+print(push(page))`;
+    const r = spawnSync(
+      "python3",
+      ["-c", code, path.join(ROOT, "scripts/hooks/guard.py")],
+      { encoding: "utf8" },
+    );
+    const both = "npm run build + node scripts/push-weight.mjs";
+    const out = r.stdout.replace(/\n$/, "").split("\n");
+    expect(out.slice(0, 3), r.stderr).toEqual(["", "", ""]);
+    expect(out[3]).toContain(`${both} | `);
+    expect(out[3]).toContain("/x: 384.1 KB");
+    expect(out[4]).toBe(out[3]);
+    expect(out[5]).toMatch(/^npm run build \| /);
+    expect(out.slice(6, 9)).toEqual([both, "", both]);
+    expect(out[9]).toMatch(/^ \| .*push again/i);
+  });
+
+  it("reads a desktop's weight as CI will: 383.2 KB here were 384.1 there (9812f036)", () => {
+    // the two numbers of the real case: CI refused the Library over 384, the desktop's own passed
+    const page = (packed) => [{ page: "/[area]/elenco", packed }];
+    expect(over(page(383.2)).map((p) => p.packed.toFixed(1))).toEqual(["384.1"]);
+    expect(over(page(382.3))).toEqual([]); // main the same day, 383.2 in CI
   });
 
   it("holds a turn that drew for the user and did not say of what (W-207)", () => {
@@ -755,7 +822,10 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     const text = fs.readFileSync(path.join(ROOT, "scripts/hooks/guard.py"), "utf8");
     const calls = text.match(/"--no-install", "vitest", [^\n]*/g) ?? [];
     expect(calls.length).toBeGreaterThan(0);
-    for (const c of calls) expect(c).toContain("*workers()");
+    for (const c of calls)
+      expect(c).toMatch(
+        /\*workers\(\)|\*ONE_WORKER|\*\(ONE_WORKER if alone else workers\(\)\)/,
+      );
     const of = (gb) =>
       spawnSync(
         "python3",
@@ -785,9 +855,47 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     const heavy = fs.readFileSync(path.join(ROOT, "scripts/heavy.sh"), "utf8");
     expect(heavy).toContain("$HOME/.cache/lifeos-heavy.lock");
     const text = fs.readFileSync(path.join(ROOT, "scripts/hooks/guard.py"), "utf8");
-    expect(text.indexOf("held = lane()")).toBeLessThan(
-      text.indexOf('run(["npx", "--no-install", "vitest"'),
-    );
+    const stand = text.indexOf("held = None if alone else lane()");
+    expect(stand).toBeGreaterThan(0);
+    expect(stand).toBeLessThan(text.indexOf('run(["npx", "--no-install", "vitest"'));
+  });
+
+  it("a push of text alone needs no turn in the lane; code and a database test do (26 Dec)", () => {
+    const code = `
+import sys, tempfile
+from pathlib import Path
+sys.path.insert(0, 'scripts/hooks'); import guard as g
+g.STATE = Path(tempfile.mkdtemp())
+ran = []
+g.run = lambda cmd, cwd, timeout=300: (ran.append(cmd), (0, ''))[1]
+g.wait_for_vitest = lambda limit=120: None
+def busy(limit=240): raise g.LaneBusy('busy')
+g.lane = busy
+free = g.light
+def push(*paths):
+    ran.clear()
+    g.changed_paths = lambda: list(paths)
+    g.changed_files = lambda: [p for p in paths if p.endswith('.ts')]
+    try: g.related_checks()
+    except g.LaneBusy: return 'lane'
+    return ' '.join(ran[0][3:]) if ran else 'no test'
+print(free(['packages/core/src/verbs/door.db.test.ts']), free(['scripts/fill-foods.test.mjs']))
+g.light = lambda tests: not any('.db.' in t for t in tests)  # the memory of this computer aside
+print(push('docs/spec/changes/BACKLOG.md'))
+print(push('docs/spec/changes/BACKLOG.md', 'packages/core/src/energy/day.ts'))
+print(push('docs/spec/changes/2099-01-01-x/' + 'tasks.md'))
+g.text_tests = lambda paths: ['packages/core/src/verbs/door.db.test.ts']
+print(push('docs/x.md'))`;
+    const r = spawnSync("python3", ["-c", code], { cwd: ROOT, encoding: "utf8" });
+    const [heavy, text, withCode, folder, database] = r.stdout.trim().split("\n");
+    expect(text, r.stderr).toContain("--maxWorkers=1");
+    expect(text).toContain("scripts/guards.test.mjs");
+    expect([heavy, withCode, folder, database]).toEqual([
+      "False False",
+      "lane",
+      "no test",
+      "lane",
+    ]);
   });
 
   it("a command past its timeout is killed with its children (the 26-minute orphan)", () => {
