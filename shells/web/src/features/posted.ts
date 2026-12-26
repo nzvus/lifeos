@@ -5,8 +5,8 @@
  * save whose answer never came (no network, the server down) is answered here, the same way.
  */
 import { useActionState, useRef } from "react";
-import { stored } from "@lifeos/kit";
-import { formOf, MADE, OPENED, openedOf } from "./typed-over";
+import { MADE, stored } from "@lifeos/kit";
+import { formOf, OPENED, openedOf } from "./typed-over";
 
 export type Posted<V = string> = {
   /** Form name → the error in words. */
