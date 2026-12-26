@@ -2479,6 +2479,985 @@
       "was": "v1",
       "source": "CIQUAL 18100 «Cocoa powder, without sugar, powder, instant»",
       "before": "0.05"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "kcal",
+      "num": "523",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "531"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "fat",
+      "num": "31.8",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "31.5"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "saturatedFat",
+      "num": "19.1",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "18.9"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "carbs",
+      "num": "49.6",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "52.4"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "sugars",
+      "num": "47.1",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "47.7"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "fibre",
+      "num": "8.5",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "7.5"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "protein",
+      "num": "5.4",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "5.7"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "salt",
+      "num": "0.01",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "0.01"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "kcal",
+      "num": "378",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "378"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "fat",
+      "num": "3.8",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "3.8"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "saturatedFat",
+      "num": "1.1",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "1.1"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "carbs",
+      "num": "76.5",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "77"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "sugars",
+      "num": "42",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "42"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "protein",
+      "num": "8.5",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "8.5"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "salt",
+      "num": "0.25",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "0.25"
+    },
+    {
+      "cibo": "Savoiardi",
+      "marca": "Sondey",
+      "field": "salt",
+      "num": "0.25",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "kcal",
+      "num": "245",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "245"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "fat",
+      "num": "2.4",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "2.4"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "saturatedFat",
+      "num": "0.4",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "carbs",
+      "num": "49.8",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "49.8"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "sugars",
+      "num": "38.2",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "38.2"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "fibre",
+      "num": "2.4",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "2.4"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "protein",
+      "num": "4.2",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "4.2"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "salt",
+      "num": "5.45",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "5.45"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "kcal",
+      "num": "2",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "2"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "fat",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "carbs",
+      "num": "0.2",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "sugars",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "fibre",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "protein",
+      "num": "0.2",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "salt",
+      "num": "0.73",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "0.73"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "kcal",
+      "num": "85",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "85"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "fat",
+      "num": "0.3",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "saturatedFat",
+      "num": "0.1",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "carbs",
+      "num": "14",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "14"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "sugars",
+      "num": "14",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "14"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "protein",
+      "num": "5.1",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "5.1"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "kcal",
+      "num": "32",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "32"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "fat",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "0"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "0"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "carbs",
+      "num": "5.3",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "5.3"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "sugars",
+      "num": "5.3",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "5.3"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "fibre",
+      "num": "2",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "2"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "protein",
+      "num": "1.3",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "1.3"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Campo Largo",
+      "field": "salt",
+      "num": "0.4",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524625 «Passata di pomodoro»",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "kcal",
+      "num": "233",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "233"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "fat",
+      "num": "17",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "17"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "saturatedFat",
+      "num": "7.1",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "7.1"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "carbs",
+      "num": "1.1",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "1.1"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "sugars",
+      "num": "0.1",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "protein",
+      "num": "19",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "19"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "salt",
+      "num": "0.275",
+      "was": "typed",
+      "source": "Open Food Facts 20849054 «Macinato di suino»",
+      "before": "0.275"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Suino Italiano",
+      "field": "kcal",
+      "num": "256",
+      "was": "typed",
+      "source": "Open Food Facts 4056489908715 «Macinato di Suino»",
+      "before": "256"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Suino Italiano",
+      "field": "fat",
+      "num": "20",
+      "was": "typed",
+      "source": "Open Food Facts 4056489908715 «Macinato di Suino»",
+      "before": "20"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Suino Italiano",
+      "field": "carbs",
+      "num": "0.5",
+      "was": "typed",
+      "source": "Open Food Facts 4056489908715 «Macinato di Suino»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Suino Italiano",
+      "field": "protein",
+      "num": "18.5",
+      "was": "typed",
+      "source": "Open Food Facts 4056489908715 «Macinato di Suino»",
+      "before": "18.5"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Suino Italiano",
+      "field": "salt",
+      "num": "0.492",
+      "was": "typed",
+      "source": "Open Food Facts 4056489908715 «Macinato di Suino»",
+      "before": "0.49"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "kcal",
+      "num": "416",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "416"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "fat",
+      "num": "12",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "12"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "saturatedFat",
+      "num": "2.9",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "2.9"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "carbs",
+      "num": "60",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "60"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "sugars",
+      "num": "0.5",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "fibre",
+      "num": "13",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "13"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "protein",
+      "num": "9.8",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "9.8"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "salt",
+      "num": "1.1",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "1.1"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "kcal",
+      "num": "590",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "590"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "fat",
+      "num": "45",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "45"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "carbs",
+      "num": "28",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "28"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "sugars",
+      "num": "27",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "27"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "fibre",
+      "num": "10",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "10"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "protein",
+      "num": "13",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "13"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "salt",
+      "num": "0.025",
+      "was": "v1",
+      "source": "Open Food Facts 8002352000976 «Solo tre»",
+      "before": "0.025"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "kcal",
+      "num": "362",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "362"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "fat",
+      "num": "0.7",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "0.7"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "saturatedFat",
+      "num": "0.1",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "carbs",
+      "num": "86",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "86"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "sugars",
+      "num": "0.5",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "protein",
+      "num": "1",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "1"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "salt",
+      "num": "0",
+      "was": "typed",
+      "source": "Open Food Facts 8710522747438 «Amido di riso»",
+      "before": "0"
+    },
+    {
+      "cibo": "Cipolla disidratata in fiocchi",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Cipolla disidratata in fiocchi» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Fiocchi d'avena",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Fiocchi d'avena» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Lamponi surgelati» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Crema 100% nocciole",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Crema 100% nocciole» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Carote",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Carote» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Merluzzo, filetti surgelati",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Merluzzo, filetti surgelati» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Patate",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Patate» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Tahina",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Tahina» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Cacao amaro in polvere",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Cacao amaro in polvere» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Burro di arachidi 100%",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Burro di arachidi 100%» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Paprika affumicata» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Paprika affumicata",
+      "marca": "Minotaur Spices",
+      "field": "nova",
+      "num": "1",
+      "was": "typed",
+      "source": "derived from its own ingredients «Paprika affumicata» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Frutti di bosco surgelati",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Frutti di bosco surgelati» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Crema 100% pistacchi",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Crema 100% pistacchi» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Zucchine fresche» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Cuori di carciofo surgelati» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Noci",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Noci» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Fruttabella",
+      "field": "nova",
+      "num": "1",
+      "was": "typed",
+      "source": "derived from its own ingredients «Noci» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Clementine",
+      "marca": "Lidl",
+      "field": "nova",
+      "num": "1",
+      "was": "typed",
+      "source": "derived from its own ingredients «Clementine» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Passata di pomodoro» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Psillio (bucce)",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Psillio (bucce)» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «100% broccoli» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Sale",
+      "field": "nova",
+      "num": "2",
+      "was": "v1",
+      "source": "derived from its own ingredients «Sale» + rule NOVA group 2 (Monteiro et al. 2019)",
+      "before": "2"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "nova",
+      "num": "2",
+      "was": "typed",
+      "source": "derived from its own ingredients «Amido di riso» + rule NOVA group 2 (Monteiro et al. 2019)",
+      "before": "4"
+    },
+    {
+      "cibo": "Tonno al naturale, sgocciolato",
+      "field": "nova",
+      "num": "3",
+      "was": "v1",
+      "source": "derived from its own ingredients «tonnetto striato, acqua, sale» + rule NOVA group 3 (Monteiro et al. 2019)",
+      "before": "3"
+    },
+    {
+      "cibo": "Crema proteica di arachidi al caramello",
+      "field": "nova",
+      "num": "4",
+      "was": "v1",
+      "source": "derived from its own ingredients «arachidi, proteine, sale marino, aroma» + rule NOVA group 4 (Monteiro et al. 2019)",
+      "before": "4"
+    },
+    {
+      "cibo": "Marmellata di arance",
+      "field": "nova",
+      "num": "4",
+      "was": "v1",
+      "source": "derived from its own ingredients «zucchero, arance, acqua, succo concentrato di limone, gelificante: pectine» + rule NOVA group 4 (Monteiro et al. 2019)",
+      "before": "3"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "nova",
+      "num": "4",
+      "was": "typed",
+      "source": "Open Food Facts 20005832 «Dark chocolate 50% Cocoa»",
+      "before": "4"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "nova",
+      "num": "4",
+      "was": "v1",
+      "source": "Open Food Facts 20423728 «Pesto alla genovese»",
+      "before": "4"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "field": "nova",
+      "num": "4",
+      "was": "v1",
+      "source": "Open Food Facts 4335619244719 «Gnocchis»",
+      "before": "4"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia gnocchi",
+      "field": "nova",
+      "num": "4",
+      "was": "typed",
+      "source": "Open Food Facts 4335619244719 «Gnocchis»",
+      "before": "4"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "nova",
+      "num": "4",
+      "was": "typed",
+      "source": "Open Food Facts 20816353 «Sondey»",
+      "before": "4"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "nova",
+      "num": "4",
+      "was": "typed",
+      "source": "Open Food Facts 4056489918660 «Teriyaki omáčka se sezamem»",
+      "before": "4"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "nova",
+      "num": "4",
+      "was": "v1",
+      "source": "Open Food Facts 5060343742161 «bulk»",
+      "before": "4"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "field": "nova",
+      "num": "4",
+      "was": "typed",
+      "source": "Open Food Facts 8000050029756 «gran brodo  manzo star»",
+      "before": "4"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "nova",
+      "num": "3",
+      "was": "v1",
+      "source": "Open Food Facts 20468583 «Kichererbsen»",
+      "before": "3"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "marca": "Sol&Mar",
+      "field": "nova",
+      "num": "3",
+      "was": "typed",
+      "source": "Open Food Facts 20468583 «Kichererbsen»",
+      "before": "3"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "nova",
+      "num": "3",
+      "was": "typed",
+      "source": "Open Food Facts 4056489524595 «Doppio concentrato»",
+      "before": "3"
+    },
+    {
+      "cibo": "Gallette di mais",
+      "field": "nova",
+      "num": "3",
+      "was": "v1",
+      "source": "Open Food Facts 20850753 «Gallette di mais»",
+      "before": "4"
+    },
+    {
+      "cibo": "Popcorn",
+      "field": "nova",
+      "num": "3",
+      "was": "typed",
+      "source": "Open Food Facts 8002183017556 «Pop»",
+      "before": "3"
     }
   ],
   "fill": [],

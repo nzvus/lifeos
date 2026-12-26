@@ -1,14 +1,16 @@
 """W-201: `food-sources.json`, the rows of the public tables that the fills cite, so CI can compute
 each value again (`scripts/food-values.ts`). A fill that cites a new row: run this again, commit.
-usage: python3 -I make-food-sources.py <sr_dir> <ciqual2020_eng.csv> <retn06.txt> <crea_dir>
+usage: python3 -I make-food-sources.py <sr_dir> <ciqual2020_eng.csv> <retn06.txt> <crea_dir> <off_dir>
 Sources: USDA SR Legacy 2018-04 and Retention Factors R6 (public domain, links in
 make-foods-fill.py); ANSES-CIQUAL 2020 (Open Licence, https://ciqual.anses.fr); CREA, Tabelle di
 composizione degli alimenti (https://www.alimentinutrizione.it/tabelle-nutrizionali/<code>, one
 saved page per code in <crea_dir>, `<code>.html`). Per 100 g, in the app's own units and fields.
+Open Food Facts (ODbL, https://world.openfoodfacts.org/api/v2/product/<barcode>.json, one saved answer per
+barcode in <off_dir>): only the numbers and the NOVA group of a barcode cited with its name.
 Left out: CREA's vitamin A (retinol equivalents, a sixth of beta-carotene, not RAE)."""
 import collections, csv, glob, html, json, os, re, sys
 
-SR, CIQUAL, RETN, CREA = sys.argv[1:5]
+SR, CIQUAL, RETN, CREA, OFF = sys.argv[1:6]
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 SR_IDS = {
@@ -35,6 +37,10 @@ CREA_ROWS = {
     "zn": "Zinco (mg)", "se": "Selenio (μg)", "vitC": "Vitamina C (mg)", "vitE": "Vitamina E (mg)",
     "vitD": "Vitamina D (μg)", "b12": "Vitamina B12 (μg)", "folate": "Folati (μg)",
     "i": "Iodio (μg)",
+}
+OFF_KEYS = {
+    "kcal": "energy-kcal", "fat": "fat", "saturatedFat": "saturated-fat", "carbs": "carbohydrates",
+    "sugars": "sugars", "fibre": "fiber", "protein": "proteins", "salt": "salt", "fat_n3": "alpha-linolenic-acid",
 }
 RETN_IDS = {
     "ca": 301, "fe": 303, "mg": 304, "k": 306, "zn": 309, "vitC": 401, "folate": 417,
@@ -95,6 +101,14 @@ for code in ids(r"CREA (\d{6})"):
         if len(td) > 2:
             cells.setdefault(td[0], td[2])
     put(f"CREA {code}", title, {f: number(cells.get(k)) for f, k in CREA_ROWS.items()})
+
+for code in ids(r"Open Food Facts (\d+) «"):
+    p = json.load(open(f"{OFF}/{code}.json", encoding="utf8"))["product"]
+    assert p["code"] == code, code
+    n = p["nutriments"]
+    v = {f: n.get(k + "_100g") for f, k in OFF_KEYS.items()}
+    v["nova"] = p.get("nova_group")
+    put(f"Open Food Facts {code}", (p.get("product_name") or "").strip() or p["brands"], v)
 
 for line in open(RETN, encoding="latin1"):
     c = [x.strip("~\r\n ") for x in line.split("^")]
