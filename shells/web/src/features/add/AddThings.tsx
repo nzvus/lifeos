@@ -13,6 +13,7 @@ import {
   AddTile,
   NO_HELD,
   ShutBox,
+  stored,
   useHeld,
   type AddResult,
   type Held,
@@ -167,10 +168,13 @@ export function AddThings({
     // a routine or an exercise: the session starts, the server opens the gym (Q-296 (a))
     if (r.thing.starts && acts.start) {
       const go = acts.start;
-      start(async () => {
-        const no = await go(r.thing.key);
-        if (no) say({ text: no });
-      });
+      start(
+        async () =>
+          void (await stored(
+            () => go(r.thing.key),
+            (text) => say({ text }),
+          )),
+      );
       return;
     }
     // drawn at once, before the transition: the rail has it in the tap's frame (Q-265 (a))

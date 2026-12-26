@@ -157,6 +157,7 @@ export const ON: Readonly<Record<string, On>> = {
   createExercise: { on: { types: ["exercise"] }, actions: ["log"] },
   saveExerciseSettings: { on: { types: ["exercise"] }, actions: ["change"] },
   setRoutineExercises: { on: { types: ["routine"] }, actions: ["change"] },
+  changeRoutineExercise: { on: { types: ["routine"] }, actions: ["change"] },
   // «Ripeti» on an entry (PL-44): its blocco made or changed, and stopped
   repeatEntry: { on: { types: ["block"] }, actions: ["log", "change"] },
   stopRepeat: { on: { types: ["block"] }, actions: ["archive"] },

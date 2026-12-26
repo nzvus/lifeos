@@ -10,7 +10,8 @@ text change. The same id on the same day is written once. A false alarm is marke
 
 Besides alarms, so a silent check and a block answered with words can be counted too (the user's yc, 19 Dec,
 /tune-rules question 2 (a)): `ran(check)` adds one line per run to runs-<host>.tsv, and a Stop hook that blocked
-calls `followed(check, key, data)` at the next stop: a tool call since its block is «work», none is «words».
+calls `followed(check, key, data)` at the next stop: a tool call since its block is «work», none is «words»
+(reply-check gives its own answer, «mended» or «ignored»: it asks for words).
 `records(path)` and `blocks(record)` are the one reader of a transcript for every hook.
 `sections(text)` is the one reader of the lines under each `## ` heading (P-108).
 `fleet_home()` is where fleet's checkout belongs, for every hook (P-108: dotfiles' `fleet-path`, the one reader).
@@ -285,9 +286,10 @@ def names_user(item: str) -> bool:
     return bool(THE_USER.search(re.sub(r"«[^»]*»", " ", label_text(item, "**Waits on:**"))))
 
 
-def followed(check: str, key: str, data: dict) -> None:
+def followed(check: str, key: str, data: dict, how: str = "") -> None:
     """At the stop after a block (`stop_hook_active`): was this check's block answered by a tool call, or by words
-    only? Its feedback is the transcript's newest record that holds its alarm tag."""
+    only? Its feedback is the transcript's newest record that holds its alarm tag. `how` = the hook's own answer,
+    logged instead (reply-check: `mended` or `ignored`, P-132)."""
     tag = f"[alarm {alarm_id(check, key)}]"
     recs = [d for d in records(data.get("transcript_path") or "") if not d.get("isSidechain")]
     at = max((i for i, d in enumerate(recs) if d.get("type") == "user"
@@ -296,7 +298,69 @@ def followed(check: str, key: str, data: dict) -> None:
         return
     work = any(b.get("type") == "tool_use" for d in recs[at + 1:] if d.get("type") == "assistant" for b in blocks(d))
     stamp = recs[at].get("timestamp", "")
-    _add({"followed": tag[7:-1], "how": "work" if work else "words", "at": stamp}, unless=f'"at": "{stamp}"' if stamp else "")
+    _add({"followed": tag[7:-1], "how": how or ("work" if work else "words"), "at": stamp}, unless=f'"at": "{stamp}"' if stamp else "")
+
+
+def typed_text(c) -> str | None:
+    """The user's own typed words in a transcript record's content, or None (tool results, meta, echoes)."""
+    if isinstance(c, list):
+        if any(isinstance(x, dict) and x.get("type") == "tool_result" for x in c):
+            return None
+        c = "\n".join(x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text")
+    if not isinstance(c, str) or not c.strip():
+        return None
+    s = c.strip()
+    if s.startswith(("<local-command", "<system-reminder", "Caveat:", "<bash-", "<task-notification",
+                     "This session is being continued", "# The brief of a lead")):
+        return None
+    return s
+
+
+def typed(chat: pathlib.Path, since: str = ""):
+    """(record, words) of each message a person typed in one chat since a day, in order; what was typed while Claude works
+    is an attachment, not a user record (P-122: 114 of 956 were skipped), and its origin says who. A lead's brief and the
+    master's word to a lead («From the master …») come the same way as the user's and are left out."""
+    with chat.open(encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if '"user"' not in line and '"queued_command"' not in line:
+                continue
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            a = r.get("attachment") or {}
+            queued = a.get("type") == "queued_command" and (a.get("origin") or {}).get("kind") == "human"
+            if not (r.get("type") == "user" or queued) or r.get("isMeta") or r.get("isSidechain") or r.get("timestamp", "")[:10] < since:
+                continue
+            s = typed_text(a.get("prompt") if queued else (r.get("message") or {}).get("content"))
+            if s is None or re.match(r"(?:<pasted_content[^>]*>\s*)?From the master\b", s) or "[Request interrupted by user" in s or "<command-name>" in s:
+                continue
+            yield r, s
+
+
+SAID_DAYS = 14  # how far back words with no day are looked for
+
+
+def unsaid(quote: str, day: str = "") -> str:
+    """"" when the words are in one message typed on this computer (that day, or in the last SAID_DAYS), letters and digits
+    alone compared, a cut («…», «[…]») allowed; else why not. A warning, never a refusal: Claude writes the quote and
+    nobody looked for it (P-132, `research_notes/P-132/word-checks.md`), but each computer holds only its own chats."""
+    bare = lambda s: "".join(c for c in s.lower() if c.isalnum())
+    parts = [p for x in re.split(r"\[?(?:…|\.\.\.)\]?", quote) if (p := bare(x))]
+    today = datetime.date.today()
+    at = near_day(day, today) if day else None
+    first, last = (at - datetime.timedelta(1), at + datetime.timedelta(1)) if at else (today - datetime.timedelta(SAID_DAYS), today + datetime.timedelta(1))  # UTC
+    for chat in pathlib.Path("~/.claude/projects").expanduser().glob("*/*.jsonl"):
+        try:
+            if datetime.date.fromtimestamp(chat.stat().st_mtime) < first:
+                continue
+            for r, s in typed(chat, first.isoformat()):
+                if r["timestamp"][:10] <= last.isoformat() and all(p in bare(s) for p in parts):
+                    return ""
+        except OSError:
+            continue
+    when = f"near {day}" if day else f"in the last {SAID_DAYS} days"
+    return f"«{' '.join(quote.split())[:80]}» is in no message typed on {socket.gethostname()} {when}: look on the other computer, or give the user's own words"
 
 
 INPUTS = pathlib.Path(os.environ.get("FLEET_INPUTS")

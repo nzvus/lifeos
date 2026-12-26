@@ -12,6 +12,9 @@ export function formOf(data: FormData): Record<string, string> {
   return form;
 }
 
+/** The id of what a form makes, made with the form: sent again, it is stored once (ADR-0070). */
+export const MADE = "made";
+
 /** What the form was opened with, carried through its refusals (never a field of the form). */
 export const OPENED = "opened";
 
