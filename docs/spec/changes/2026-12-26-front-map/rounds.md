@@ -31,3 +31,8 @@ search are Add, as the percorsi's and a pasto's.
 **Calendar:** nothing: the row of a scheda's sessions stays as it is till the calendar takes its place (W-267).
 **Order:** nothing moves. The four files join with the percorsi's list (`RouteShelf.tsx`) and the pasto's lines (`MealIngredients.tsx`), in the same step as those;
 the scheda's old composer can go then, its job is done here.
+
+## Round 4, 26 Dec 2026
+**Need:** the end of a pausa makes no sound with the screen off in the phone app (W-281, DT-67): `shells/web/src/features/ring/Ring.tsx`, which draws nothing and asks the
+phone to ring. **Kinds:** the frame, as `BandStart` and `AppTimer`: it stands around every signed-in page; the six stand. **Touches:** nothing: no tile, no touch of its own.
+**Calendar:** nothing. **Order:** nothing moves.

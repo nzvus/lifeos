@@ -23,6 +23,7 @@ import {
   NO_HELD,
   useGo,
   useHeld,
+  useUndos,
   type Held,
   Choices,
   OnRail,
@@ -53,7 +54,7 @@ import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings"
 import { isLine } from "@lifeos/core/things/things";
 import { pendingRows, usePending } from "@/features/add/pending";
 import { tapPlanned, type PlanLog } from "./plan-tap";
-import { addOnce, askField, useDayToast } from "./day-toast";
+import { addOnce, askField, askOf, sayOf } from "./day-toast";
 import { kept } from "./kept";
 import type { RepeatActions } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
@@ -216,7 +217,8 @@ export function DayView({
   });
   const rows = [...allRows, ...early.timed].filter((r) => !gone.has(r.id));
   const untimed = [...allUntimed, ...early.untimed].filter((r) => !gone.has(r.id));
-  const { say, ask, keep, toast } = useDayToast(clock?.date);
+  const [say, ask] = [sayOf(clock?.date), askOf(clock?.date)];
+  const keep = useUndos();
   // Once: the toast of what ⊕ ticked, and the address without `?fatto=` (a reload says nothing).
   useEffect(() => {
     if (!arrived) return;
@@ -688,7 +690,6 @@ export function DayView({
           </Key>
         </Group>
       )}
-      {toast}
     </>
   );
 }

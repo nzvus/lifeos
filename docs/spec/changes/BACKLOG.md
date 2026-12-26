@@ -55,10 +55,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** faults found by the lead of «Ripeti» on 25 Dec, not the user's words. That is version one's thing 1, and its week of use allows mends.
   **Left:** (1) [half] a scroll begun on a sideways row moves the page (tried with a real touch in Chrome 153 and 159); left: the look on the user's phone, with the stretch of
   §241, and the gym's chips (`.k-livechip`, their own `touch-action: pan-x`).
-  (2) [half] a lost answer says so in 25 of the day's 31 places; left: a pick and a new thing from the add (`AddThings`, 2), a set changed on the day (3, code shared with
-  the gym), the skip in `DayPlanBar` (1).
-  (3) [half] the toast and its «Annulla» follow to the day on screen, which day they are of said first; left: a pick from the add (`add/pending.tsx`), and an empty past day
-  of Mente or Soldi, which has no dock to draw it: draw it once in `day-drawn.tsx`.
+  (2) [half] a lost answer says so in 28 of the day's 31 places; left: a set changed on the day (3), code shared with the gym.
+  (3) done: the toast and its «Annulla» follow to the day on screen, the day they are of said first; a pick and a new thing from the add too, and an empty past day of
+  Mente or Soldi. One toast, drawn by the page of the day (`add/pending.tsx`); seen in a browser at 360 and 320.
   (4) done: the ruler 114 → 134 px at 320. More needs − and + under it, a new look: not worth a question (undo: draw it, `LIFEOS/review/2026-12-26/w266/clock-*option*`).
   (5) [half] statements, 26 Dec: read 7 → 2, save 32 → 18, stop 14 → 11, the same rows written (450 random worlds, old against new). None at its bound: next, the writes in
   one statement (the Writer's), then the page's second read. The gain on production: not measured.
@@ -591,8 +590,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [done] «Ripeti» on that Oggi, and two repeats of one name joined (26 Dec, c129ff3a). Not seen on a phone.
   (3) [not begun] what the server refused and the phone set aside can be seen and taken back: today a toast counts it, no screen shows it.
   (4) [not begun] the device emptied for a new owner. (5) [not begun] more than two days kept for the start.
-  (6) [half] ×6 the phone's own app: made 23 Dec (#664), a window on the site, not seen on the phone. Left: the switch turned on inside it (no address bar), the store
-  kept there, a pausa's end with the screen off. Then the computer's (it changes Q-585 (a)).
+  (6) [half] ×6 the phone's own app: Oggi on the device by a switch in Impostazioni, off, and the pausa's ring (#778); seen on a simulated phone, `own.md`.
+  Left: the user installs it (`install.md`) and turns it on; `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
+  Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
@@ -666,7 +666,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** a reminder set in lifeos comes at its hour with no network. The morning alarm rings, unless the user, already up, says so when asked.
   **Why:** «nel caso che siano quelle per per svegliarmi non serve che suonino se sono già sveglio, mentre altre sono semplicemente reminder» (26 Dec); words § W-281.
   **Left:** (1) [not begun] trials on the phone by day, about 15 minutes: six, listed in the plan. A ring lost after a swipe or a restart ends the alarm: a reminder only.
-  (2) [not begun] the end of a gym pause with the screen off, on the native ring (it is W-237 (6)'s). (3) [not begun] the reminder, on the same piece.
+  (2) [half] the end of a gym pause with the screen off, on the native ring (`Ring.java`, #778): seen on a simulated phone, not on the user's. (3) [not begun] the reminder, on the same piece.
   (4) [not begun] the alarm: silent nights, then a week beside the present one, counted from zero again after a miss.
   **Here:** the plan, `archive/2026-12-26-studies/alarm.md`, its sources beside it · `shells/phone` (`Band.java`, the shape of a native door) · research R-44.
   **Decided:** by the master, 26 Dec: not sure, it rings; the band never silences it alone; the present alarm stays till a week has shown no miss. By the plan: the website

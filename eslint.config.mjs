@@ -122,8 +122,9 @@ export default tseslint.config(
     rules: SCREEN_RULES,
   },
   // Leaving must reload: nothing of his stays in the page's memory (DT-60).
+  // The device's switch is read from the address of a page load (`device/start.ts`, W-237 (6)).
   {
-    files: ["shells/web/src/features/account/SignOut.tsx"],
+    files: ["shells/web/src/features/account/{SignOut,OwnDay}.tsx"],
     rules: { "lifeos/no-page-load": "off" },
   },
   {

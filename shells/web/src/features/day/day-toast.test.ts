@@ -17,6 +17,7 @@ import { WORDS } from "../../../../../packages/kit/src/words";
 import { heldHere, KeyToast } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import { repeat as W } from "@/i18n/repeat";
+import { AddThings } from "@/features/add/AddThings";
 import { DayDock } from "./DayDock";
 import { DayView, type DayActions } from "./DayView";
 import { EntryRow } from "./EntryRow";
@@ -49,6 +50,18 @@ function all(tree: unknown): El[] {
   return [el, ...all(el.props["children"])];
 }
 type Row = Record<string, (...a: unknown[]) => unknown>;
+/** The toast on screen, as a hand finds it; never two. */
+function toastOf(els: El[]) {
+  const shown = els.filter((e) => e.type === KeyToast);
+  expect(shown.length).toBeLessThan(2);
+  const toast = shown[0]?.props as
+    { text: string; keys: { label: string; onPress: () => void }[] } | undefined;
+  return {
+    text: toast?.text,
+    keys: toast?.keys.map((k) => k.label) ?? [],
+    press: (label: string) => toast!.keys.find((k) => k.label === label)!.onPress(),
+  };
+}
 
 const DAY = "2026-12-23";
 /** A day with one untimed entry, its actions these. */
@@ -75,16 +88,12 @@ function day(actions: Partial<DayActions>, date = DAY, id = "a", more = {}) {
     },
   } as unknown as Parameters<typeof DayView>[0];
   const see = () => {
-    const els = all(draw(() => DayView(props)));
-    const toast = els.find((e) => e.type === KeyToast)?.props as
-      { text: string; keys: { label: string; onPress: () => void }[] } | undefined;
+    const els = all(draw(() => [useDayToast(date), DayView(props)]));
     return {
       row: els.find((e) => e.type === EntryRow)?.props as Row | undefined,
       clear: els.find((e) => e.props["onPress"] && e.props["rank"] === "act")?.props as
         Row | undefined,
-      text: toast?.text,
-      keys: toast?.keys.map((k) => k.label) ?? [],
-      press: (label: string) => toast!.keys.find((k) => k.label === label)!.onPress(),
+      ...toastOf(els),
     };
   };
   see();
@@ -282,7 +291,7 @@ describe("a day turned while a save is on its way", () => {
   it("the day turned to is empty: its dock says it", async () => {
     await row("onIntent", "remove")(day({ removeEntry: async () => ({ undo: "t" }) }));
     leave();
-    const see = piece(() => DayDock(dock({}, NEXT)));
+    const see = piece(() => DayDock(dock({}, NEXT)), NEXT);
     expect([see().text, see().keys]).toEqual(["mer 23 · «Mela» eliminato", ["Annulla"]]);
   });
 
@@ -306,13 +315,11 @@ describe("a day turned while a save is on its way", () => {
   });
 });
 
-/** Any piece of the day, and its toast. */
-function piece(draws: () => unknown) {
+/** Any piece of the day, and the day's toast. */
+function piece(draws: () => unknown, date = DAY) {
   const see = () => {
-    const els = all(draw(draws));
-    const toast = els.find((e) => e.type === KeyToast)?.props as
-      { text: string; keys: { label: string }[] } | undefined;
-    return { els, text: toast?.text, keys: toast?.keys.map((k) => k.label) ?? [] };
+    const els = all(draw(() => [useDayToast(date), draws()]));
+    return { els, ...toastOf(els) };
   };
   see();
   return see;
@@ -364,7 +371,7 @@ describe("the day's other pieces say it on the same toast", () => {
   });
 
   /** The toast alone, for a piece that only says. */
-  const only = () => piece(() => useDayToast(DAY).toast);
+  const only = () => piece(() => null);
   for (const [answer, text] of [
     [lost, W.unanswered],
     [async () => null, NOT_SAVED],
@@ -398,10 +405,9 @@ describe("the day's other pieces say it on the same toast", () => {
           revert: async () => true,
           [action]: answer,
         } as unknown as Parameters<typeof WaterRow>[0]["water"];
-        const see = piece(() => [
-          useDayToast(DAY).toast,
+        const see = piece(() =>
           WaterRow({ water, say: (t, undo) => sayOf(DAY)({ text: t, undo }) }),
-        ]);
+        );
         const box = () => see().els.find((e) => e.props["onOpened"])!.props;
         if (action === "remove") open(box());
         const acts = box()["actions"] as { key: string; onClick: () => void }[];
@@ -429,6 +435,83 @@ describe("the day's other pieces say it on the same toast", () => {
     await landed();
     expect([next().text, next().keys]).toEqual(["mer 23 · Segnato tutto", ["Annulla"]]);
   });
+});
+
+describe("the add of the day", () => {
+  type Acts = Parameters<typeof AddThings>[0]["acts"];
+  const pear = { key: "item:p", id: "p", type: "food", name: "Pera", uses: [] };
+  /** The add open on the day, its two ways to log: a pick, and a new thing by its name. */
+  const add = (acts: Partial<Acts>) => {
+    const things = [{ ...pear, entry: { title: "Pera" }, ahead: true }];
+    const props = {
+      things,
+      pins: [],
+      day: DAY,
+      rankAt: 600,
+      at: 600,
+      acts: { pick: async () => null, revert: async () => true, ...acts },
+    } as unknown as Parameters<typeof AddThings>[0];
+    const see = piece(() => AddThings(props));
+    const tile = () => see().els.find((e) => e.props["onPick"])!.props;
+    return {
+      see,
+      pick: () =>
+        (tile()["onPick"] as (r: unknown) => void)({ ...pear, thing: things[0] }),
+      make: () => (tile()["onMake"] as (name: string) => Promise<string | null>)("Pera"),
+    };
+  };
+  for (const [how, answer, text] of [
+    ["refused", async () => ({ refused: "gone" }), NOT_SAVED],
+    ["no answer", lost, W.unanswered],
+  ] as const) {
+    it("a pick: " + how, async () => {
+      const { see, pick } = add({ pick: answer });
+      pick();
+      await landed();
+      expect([see().text, see().keys]).toEqual([text, []]);
+    });
+    it("a new thing: " + how, async () => {
+      expect(await add({ make: answer }).make()).toBe(text);
+    });
+  }
+
+  it("no answer, picked again: the same one asked, stored once", async () => {
+    const asked = vi.fn<Acts["pick"]>().mockImplementation(lost);
+    const { see, pick } = add({ pick: asked });
+    pick();
+    await landed();
+    asked.mockResolvedValue({ id: "n", undo: "t" });
+    pick();
+    await landed();
+    const [first, again] = asked.mock.calls.map((c) => c[4]!.id);
+    expect([first === again, see().text]).toEqual([true, "Pera · aggiunto"]);
+  });
+
+  for (const way of ["pick", "make"] as const)
+    for (const [how, end, text, keys] of [
+      ["stored", "yes", "Pera · aggiunto", ["Annulla"]],
+      ["no answer", "no", W.unanswered, []],
+    ] as const) {
+      // a new thing's own words are its field's: gone with it
+      if (way === "make" && end === "no") continue;
+      it(`a ${way}, the day turned meanwhile, ${how}: said on the new one`, async () => {
+        let yes: (v: unknown) => void = () => {};
+        let no: (e: Error) => void = () => {};
+        const slow = () => new Promise<never>((y, n) => ([yes, no] = [y as never, n]));
+        const revert = vi.fn(async () => true);
+        void add({ [way]: slow, revert })[way]();
+        leave();
+        const next = day({}, "2026-12-24", "b");
+        if (end === "yes") yes({ id: "n", undo: "t" });
+        else no(new TypeError("Failed to fetch"));
+        await landed();
+        expect([next().text, next().keys]).toEqual(["mer 23 · " + text, keys]);
+        if (end === "no") return;
+        next().press("Annulla");
+        await landed();
+        expect([revert.mock.calls, next().text]).toEqual([[["t"]], undefined]);
+      });
+    }
 });
 
 const SAY = (see: { els: El[] }) =>
