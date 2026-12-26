@@ -55,13 +55,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-280** **«Ripeti» and the clock hold up in daily use** (the list left by PL-44)
   **Outcome:** a scroll begun on any row of tiles moves the page, a message says what really happened, and a day turned in mid save still offers «Annulla».
   **Why:** faults found by the lead of «Ripeti» on 25 Dec, not the user's words. That is version one's thing 1, and its week of use allows mends.
-  **Half done, unchecked, on local branches, 26 Dec** (`worktree-agent-…`): (1) `adb70bfa4790bcd1f`.
-  **Left:** (1) [half] a scroll begun on a sideways row (filters, a box's actions, its halves) does nothing on Chrome 159: try `overscroll-behavior-y: auto` in
-  the shared rule, as «Ripeti»'s days have, against the stretch on the phone (§241).
+  **Left:** (1) [half] a scroll begun on a sideways row moves the page (tried with a real touch in Chrome 153 and 159); left: the look on the user's phone, with the stretch of
+  §241, and the gym's chips (`.k-livechip`, their own `touch-action: pan-x`).
   (2) [half] a lost answer says so in 28 of the day's 31 places; left: a set changed on the day (3), code shared with the gym.
   (3) done: the toast and its «Annulla» follow to the day on screen, the day they are of said first; a pick and a new thing from the add too, and an empty past day of
   Mente or Soldi. One toast, drawn by the page of the day (`add/pending.tsx`); seen in a browser at 360 and 320.
-  (4) [not begun] at 320 a drink's ruler is 114 px wide with a 52 px time on it.
+  (4) done: the ruler 114 → 134 px at 320. More needs − and + under it, a new look: not worth a question (undo: draw it, `LIFEOS/review/2026-12-26/w266/clock-*option*`).
   (5) [half] statements, 26 Dec: read 7 → 2, save 32 → 18, stop 14 → 11, the same rows written (450 random worlds, old against new). None at its bound: next, the writes in
   one statement (the Writer's), then the page's second read. The gain on production: not measured.
   (7) [half] kit photos pass a change under 1 %, so a small mark can go unseen (the seven dots did). Built on branch `w280-shots`: 10 pixels, not 1 %. With it a piece above that
@@ -96,10 +95,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-266** **The day's bar, its last three faults**
   **Outcome:** a day said roughly is said and read without anything covering the bar, at any size of phone.
   **Why:** «dobbiamo poter mettere a segnare un qualcosa di grossolano» (24 Dec); built in #690; the rest: words § W-266.
-  **Left:** one job, half done and unchecked on local branch `worktree-agent-adb70bfa4790bcd1f`:
-  (1) [not begun] the toast stands over the bar for 5 s after the tick;
-  (2) [not begun] after Enter on the tick, the right arrow turns the day: it must stay the bar's;
-  (3) [not begun] at 320 the scale's numbers overlap on a day of 20,000 kcal.
+  **Left:** [half] the three are mended (the toast stands over the bar, the arrows stay the bar's on the tick too, the scale's numbers part up to 150.000 kcal); left: the user's
+  look on the phone.
   **Here:** kit `DayTotal.tsx` (the bar, its two ends, its tick; `dayTotalTop`, `MOST` 20,000), `features/day/SayDay.tsx` (the save and its toast), kit
   `ToastSlot.tsx`.
   **Decided:** BD-46 and the 21 choices of `2026-12-24-rough-day/proposal.md`. The range is the look the user approved (24 Dec).
