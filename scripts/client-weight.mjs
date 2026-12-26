@@ -21,11 +21,11 @@ import { gzipSync } from "node:zlib";
  *  drawing (`useLater`), and seven forms of `…/nuovo` and `…/componi` only there (`own-forms.tsx`).
  *  The numbers are CI's: the same files pack about 0.3 % smaller on the desktop. */
 export const MOST = [
-  [/\/\[\[\.\.\.day\]\]$/, 373.5],
-  [/\]\/elenco$/, 384],
+  [/\/\[\[\.\.\.day\]\]$/, 374],
+  [/\]\/elenco$/, 378.5],
   // Oggi drawn on the device: with its weather, the sign of what waits and its start (25 Dec)
   [/^\/locale$/, 380],
-  [/\/\[type\]\/\[id\]$/, 348],
+  [/\/\[type\]\/\[id\]$/, 344],
   // the gallery, nobody's page: each pair of a value not known and known (25 Dec, PAT-103)
   [/^\/kit$/, 351],
   [/\/sessione\/\[id\]$/, 331],
