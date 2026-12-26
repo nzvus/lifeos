@@ -635,7 +635,9 @@ A screen is only a composition of these pieces (PRD-18).
   «tieni le 20:00» puts the planned time back (still done); «Annulla» after it swaps again (his
   «yc» 15 Nov, proposal §23 Q2). Choices never wrap. Kit ✓ `Toast`, `useToast`, DayView's toast
   (`swapPlannedStart`, `core/entries/write.ts`); both drawn on `<body>` in one slot (kit
-  `ToastSlot`): only the newest shows, and a scroll never moves it (his W-130; 13 Dec, step 1b).
+  `ToastSlot`): only the newest shows, and a scroll never takes it with the page (his W-130; 13 Dec,
+  step 1b). WHEN a bar to pull (`OWN_FINGER`: the day's food, the clock, «Ripeti») stands in its
+  place THEN it stands just over that bar, and moves only as the page does (W-266).
 
 ## 8. Layout and words
 - **PAT-80** Spacing, paddings and radii from tokens only; no inline `style`, no feature CSS.

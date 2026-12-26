@@ -26,19 +26,19 @@
     "compares with a kind's name": 21,
     "writes in core outside the door": 35,
     "set… functions in core": 32,
-    "server actions": 116,
-    "comment lines of history": 1115,
+    "server actions": 119,
+    "comment lines of history": 1118,
     "css rules styling a piece by its place": 862
   },
   "size": {
-    "lines app": 20061,
-    "lines features": 30456,
-    "lines core": 48028,
-    "lines i18n": 2269,
-    "lines kit": 25760,
-    "comment bytes": 1171480,
+    "lines app": 20153,
+    "lines features": 30913,
+    "lines core": 48986,
+    "lines i18n": 2278,
+    "lines kit": 25932,
+    "comment bytes": 1188547,
     "lines src": 12,
-    "lines css": 14803,
-    "lines in all": 141389
+    "lines css": 14808,
+    "lines in all": 143082
   }
 }
