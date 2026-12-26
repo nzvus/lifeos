@@ -115,3 +115,6 @@ app/(app)/oggi/[[...day]]/actions.ts#setTime	time	when	an entry's hour	yes	/[are
 app/(app)/oggi/[[...day]]/actions.ts#swapTime	time	when	two planned hours exchanged	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
 app/(app)/oggi/[[...day]]/plan-actions.ts#moveStep	time	when	a step's hour that day (goes with the cycles)	only on an old page	/[area]/[type]/[id] /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/cycle-extra.tsx	1
 app/(app)/oggi/[[...day]]/repeat-actions.ts#saveEntryRepeat	time	when	an entry repeated	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/[area]/[type]/[id]/routine-actions.ts#newRoutine	add	add	a new scheda of its name alone	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	2
+app/(app)/[area]/[type]/[id]/routine-view.ts#routineOffers	add	search	read: the exercises a scheda can take	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	2
+app/(app)/[area]/[type]/[id]/routine-actions.ts#routineExercise	thing	save	an exercise of a scheda: added, moved, taken off	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	2
