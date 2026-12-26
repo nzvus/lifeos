@@ -90,3 +90,31 @@ describe("a day from its native picker (PAT-61)", () => {
     });
   });
 });
+
+describe("the dot of the thousands (door-7)", () => {
+  const read = (spec: Omit<FormFieldSpec, "key" | "label">, raw: string) => {
+    const r = readForm([{ key: "x", label: "x", ...spec }], () => raw);
+    return r.errors["x"] ? "refused" : r.values["x"];
+  };
+  it("a whole number, a time in minutes, g and ml take it", () => {
+    expect(read({ type: "integer" }, "12.000")).toBe(12000);
+    expect(read({ type: "duration", unit: "min" }, "1.000")).toBe(1000);
+    for (const unit of ["g", "ml", "kcal"])
+      expect(read({ type: "number", unit }, "1.000"), unit).toBe(1000);
+    expect(read({ type: "number", unit: "g" }, "0.125")).toBe(0.125);
+    // over what the field may hold it is refused, never kept as 1
+    expect(read({ type: "number", unit: "kcal", max: 900 }, "1.000")).toBe("refused");
+  });
+  it("a load, a distance, a label's grams (100 at most) are read as a decimal", () => {
+    for (const unit of ["kg", "km", "€"])
+      expect(read({ type: "number", unit }, "1.250"), unit).toBe(1.25);
+    expect(read({ type: "number", unit: "g", max: 100 }, "1.250")).toBe(1.25);
+    expect(read({ type: "number", unit: "km" }, "1.234,5")).toBe(1234.5);
+  });
+  it("its − and + read it the same way", () => {
+    const field = (spec: Omit<FormFieldSpec, "key" | "label">) =>
+      formFields([{ key: "x", label: "x", ...spec }])[0]!.grouped;
+    expect(field({ type: "integer" })).toBe(true);
+    expect(field({ type: "number", unit: "kg" })).toBeUndefined();
+  });
+});

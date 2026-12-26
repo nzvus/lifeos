@@ -123,8 +123,13 @@ export function MicroSky({
   const typed = (b: SkyBar) => {
     const f = factorOf(b.key);
     if (save && b.edit && !self) {
-      const { field, raw } = b.edit;
-      const of = { value: raw, label: b.name, save: (n: number) => save(field, n) };
+      const { field, raw, grouped } = b.edit;
+      const of = {
+        value: raw,
+        label: b.name,
+        grouped,
+        save: (n: number) => save(field, n),
+      };
       return { of: "amount" as const, editor: measureEditor(of)! };
     }
     const to = lit?.save;
