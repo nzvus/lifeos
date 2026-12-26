@@ -59,6 +59,7 @@ export async function planRows(
         blockId: i.blockId,
       })),
       written: input.written,
+      out: input.out,
       history: input.history,
       steps: steps.map((c) => ({
         cycleId: c.cycleId,

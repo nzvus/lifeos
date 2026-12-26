@@ -60,6 +60,8 @@ export type Block = {
   of?: string | null;
   /** The first day it plans (PL-44: the day after «Ripeti»); none: every day. */
   from?: IsoDate | null;
+  /** When it was made, or last started again: what was taken out before is no word on it. */
+  since?: Date;
   defaults: Record<string, unknown>;
   when: BlockWhen;
   durationMin: number | null;
@@ -101,7 +103,11 @@ export function blockWhen(v: Readonly<Record<string, string | undefined>>): Bloc
 /** His live blocchi (not archived, not deleted), with what they hold. */
 export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
   const rows = await db
-    .select({ id: catalogItems.id, name: catalogItems.name })
+    .select({
+      id: catalogItems.id,
+      name: catalogItems.name,
+      since: catalogItems.updatedAt,
+    })
     .from(catalogItems)
     .where(
       and(
@@ -172,6 +178,7 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
         lines,
         of: v[OF] ?? null,
         from: v[FROM] ?? null,
+        since: r.since,
         defaults,
         when: blockWhen(v),
         durationMin: v["durationMin"] ? Number(v["durationMin"]) : null,
