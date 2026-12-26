@@ -20,17 +20,16 @@ import {
 import { listenBack } from "./back";
 import { addDays, shiftMonth } from "./calendar";
 import { F } from "./format";
-import { useStillTap } from "./hold";
+import { useStillTap } from "./still-tap";
 import { useLeave } from "./leave";
 import { MoreKey } from "./List";
 import { MonthGrid } from "./MonthGrid";
 import { cssShare } from "./numbers";
 import { Swipe } from "./Swipe";
 import { OWN_FINGER } from "./swipe-axis";
-import { daySaid, monthSaid, rowTiles, type TimeDays } from "./time-days";
-import { WORDS } from "./words";
+import { daySaid, monthSaid, rowTiles, TIME_WORDS, type TimeDays } from "./time-days";
 
-const W = WORDS.time;
+const W = TIME_WORDS;
 /** Where the row stands as it opens, px from its left: today with the days before it, a day opened. */
 const TODAY_AT = 182;
 const OPEN_AT = 138;

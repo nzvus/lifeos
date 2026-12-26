@@ -6,6 +6,24 @@ import { addDays, iso } from "./calendar";
 import { F } from "./format";
 import { WORDS } from "./words";
 
+/** The piece's own words: here, not in `WORDS`, which every page loads. */
+export const TIME_WORDS = {
+  row: "I giorni: scorri per vedere prima e dopo",
+  month: "Il mese: scorri per quello prima o dopo",
+  toMonth: "Tocca per aprire il mese",
+  toRow: "Tocca per tornare alla riga",
+  prev: "Mese prima",
+  next: "Mese dopo",
+  /** Over the number of empty days folded in one tile. */
+  days: "giorni",
+  today: "oggi",
+  times: (n: number) => (n === 1 ? "fatto" : `fatto ${n} volte`),
+  more: {
+    before: (n: number) => `Mostra di più, prima: altri ${n}`,
+    after: (n: number) => `Mostra di più, dopo: altri ${n}`,
+  },
+};
+
 /** What stands on a day; a day with nothing has none. */
 export type TimeDay = {
   /** How many times it was done; more than one, its mark is fuller. */
@@ -75,7 +93,7 @@ export const monthSaid = (day: string, today: string) =>
 
 /** A day and its state in words: «venerdì 18 dicembre, previsto». */
 export function daySaid(day: string, d: TimeDay | undefined, today: string): string {
-  const W = WORDS.time;
+  const W = TIME_WORDS;
   const done = d?.said ?? (d?.times ? W.times(d.times) : "");
   return [
     F.day(day) + " " + monthSaid(day, today),

@@ -33,6 +33,8 @@ export const WORDS = {
   why: "Perché?",
   unknown: "non so",
   missing: "Manca",
+  /** A weekday on which a thing comes back, in the month's head. */
+  again: "Si ripete",
   showNext: (n: number, rest: number) => `Mostra altri ${n} (ne restano ${rest})`,
   noMatch: "Nessun risultato",
   choiceSearch: (what: string) => `Cerca: ${what.toLowerCase()}`,
@@ -70,24 +72,6 @@ export const WORDS = {
     amounts: "Con le quantità di qui",
     save: "Ripeti",
     stop: "Si ripete: tocca per smettere",
-  },
-  /** The days of one thing (W-219): its month, its row, what a day says to a screen reader. */
-  time: {
-    again: "Si ripete",
-    row: "I giorni: scorri per vedere prima e dopo",
-    month: "Il mese: scorri per quello prima o dopo",
-    toMonth: "Tocca per aprire il mese",
-    toRow: "Tocca per tornare alla riga",
-    prev: "Mese prima",
-    next: "Mese dopo",
-    /** Over the number of empty days folded in one tile. */
-    days: "giorni",
-    today: "oggi",
-    times: (n: number) => (n === 1 ? "fatto" : `fatto ${n} volte`),
-    more: {
-      before: (n: number) => `Mostra di più, prima: altri ${n}`,
-      after: (n: number) => `Mostra di più, dopo: altri ${n}`,
-    },
   },
   /** The day's whole food (BD-46): said by its bar, read by a screen reader. */
   dayTotal: {

@@ -262,9 +262,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [not begun] ×2 a moved card takes its hour by the study's six rules, neighbours keep theirs; quick motion (VIS-90).
   (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first.
   (4) [not begun] «Registra di nuovo», a copy with one key.
-  (5) [not begun] in `core`: a repeat that starts on the day held; one day of a repeat skipped before it is opened; one read of a thing's days, done, planned and to
-  come.
-  (6) [not begun] the calendar, drawn on the page of #758: a line of days that slides through the whole history, with «+N» at its ends, then the month; in the box of
+  (5) [half] in `core`: the read of a thing's days is built (`plans/thing-days.ts`, #766); a repeat that starts on the day opened and one day skipped are in
+  `plans/repeat-day.ts`, #768, which lands after the mends of W-279 in `plans/repeat.ts`.
+  (6) [half] the piece is built, `Time` (the gallery, #773); no box has it yet: the scheda first, after its box's change (#759). The calendar, drawn on the page of #758: a line of days that slides through the whole history, with «+N» at its ends, then the month; in the box of
   a scheda and an esercizio, then pasto, cibo, assunzione, percorso. Looking never writes: only a key in the opened day does.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
   `core/entries/times.ts`, `core/plans/repeat.ts`.

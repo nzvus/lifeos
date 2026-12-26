@@ -53,7 +53,7 @@ export function MonthGrid({
               of={{ ui: "refresh" }}
               size="xs"
               decorative={false}
-              said={WORDS.time.again}
+              said={WORDS.again}
             />
           </span>
         ) : (
