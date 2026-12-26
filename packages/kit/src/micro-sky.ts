@@ -16,6 +16,7 @@ import {
   type NutrientsData,
 } from "./nutrient-rows";
 import { HEAT_COLOR } from "./heat";
+import { groupedNeed } from "./typed-number";
 
 type Micros = NonNullable<NutrientsData["micros"]>;
 type Limits = NonNullable<NutrientsData["limits"]>;
@@ -50,7 +51,7 @@ export type SkyBar = {
   origin: string | null;
   /** Its field («micro:fe», «salt») and stored number, for changing it in place (a food's,
    * Q-239 (a); sale too since W-52 (1)). */
-  edit: { field: string; raw: number } | null;
+  edit: { field: string; raw: number; grouped?: true } | null;
   /** Not stored (a food's own box, W-171): dashed and empty, unlike a stored 0 (PAT-103). */
   unknown?: boolean;
   aria: string;
@@ -214,7 +215,13 @@ export function microSky(
         mean: null,
         origin: i.origin ?? null,
         // not stored: the field opens empty (`MeasureNumber` writes no number for NaN), never «0»
-        edit: i.key ? { field: "micro:" + i.key, raw: i.unknown ? NaN : i.v } : null,
+        edit: i.key
+          ? {
+              field: "micro:" + i.key,
+              raw: i.unknown ? NaN : i.v,
+              ...(groupedNeed(i.t) ? { grouped: true } : {}),
+            }
+          : null,
         ...(i.unknown ? { unknown: true } : {}),
         aria:
           i.name +

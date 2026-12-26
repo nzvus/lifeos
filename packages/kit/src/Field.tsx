@@ -29,6 +29,8 @@ export type FieldProps = {
   defaultValue?: string;
   unit?: string;
   step?: number;
+  /** A stepper where «1.000» is a thousand (`typedNumber`); its reader says the same. */
+  grouped?: boolean;
   options?: FieldOption[];
   /** A list he extends (a ciclo's steps…): always a drop-down, at any length (VIS-85). */
   grows?: boolean;
@@ -81,6 +83,7 @@ export function Field(p: FieldProps) {
           onChange={setV}
           unit={p.unit}
           step={p.step}
+          grouped={p.grouped}
           invalid={!!p.error}
         />
       )}

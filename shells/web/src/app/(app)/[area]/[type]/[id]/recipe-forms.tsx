@@ -5,7 +5,6 @@
  * (`/cibo/pasto/<id>/componi`). His foods and saved meals as choices, today's targets for the
  * meal's score, no day around it.
  */
-import { F } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -15,6 +14,7 @@ import { readFoodChoices, readRecipeChoices } from "@lifeos/core/food/catalog";
 import { everyWay } from "@lifeos/core/food/ways";
 import type { RecipeChoice } from "@lifeos/core/food/choices";
 import { Composer, type MealState } from "@/features/food/Composer";
+import { draftLine, estimateDraft } from "@/features/food/composer";
 import { addContext } from "../../../aggiungi/kinds";
 import type { NewFormRender } from "./new-forms";
 import { createSaved, replaceSaved } from "./recipe-actions";
@@ -28,13 +28,11 @@ function startFrom(r: RecipeChoice | undefined, name: string) {
       values: {
         recipeName: name,
         estimate: "yes",
-        ...Object.fromEntries(
-          Object.entries(r.estimate).map(([f, t]) => ["est." + f, F.input(Number(t), 2)]),
-        ),
+        ...estimateDraft(r.estimate),
       },
     };
   return {
-    lines: r.parts.map((p) => ({ key: p.key, quantity: F.input(Number(p.quantity), 2) })),
+    lines: r.parts.map((p) => draftLine(p.key, p.quantity)),
     values: { recipeName: name },
   };
 }

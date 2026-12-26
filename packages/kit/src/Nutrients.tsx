@@ -115,7 +115,13 @@ export function Nutrients({
   // each cell's number, edited where it is on a long press (his §197, §241 (e)), when the caller lets him
   const editor = (k: string, v: number | undefined, name: string) =>
     edit && v !== undefined
-      ? { value: v, label: name, save: (n: number) => edit.save(k, n) }
+      ? {
+          value: v,
+          label: name,
+          // a label's grams are typed to three decimals, its kcal never
+          grouped: k === KCAL,
+          save: (n: number) => edit.save(k, n),
+        }
       : null;
   // a box whose numbers are not his to type: a hold says why (W-251)
   const no = edit || partial ? null : moved ? WORDS.micros.prep : WORDS.summed;
