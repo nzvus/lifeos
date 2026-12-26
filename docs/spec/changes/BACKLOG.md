@@ -78,19 +78,15 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** open any food that is eaten and each number comes from a label, a barcode or a row of a food table. None is a guess.
   **Why:** «quindi tu hai scritto i valori a caso […] Cercali meglio. Questo vale per tutti i dati allora» (14 Dec); the rest: words § W-201, § W-241, § W-248.
   **Left:**
-  (1) [half] the food's water: 101 estimates of 121 live foods become 0 (107 with a row's value, 14 with none): `scripts/data/foods-fill-2026-12-26-w201-water.json`,
-  proven on a copy. The day's total moves on 6 of 30 days, by up to 228 ml: the user reads `LIFEOS/review/2026-12-26/w201/water-by-day.md` first, then runs the fill.
-  (2) [half] every number still with no source and logged since 1 Oct is on the packs list: 562 → 89 → 70 on the copy, once `foods-fill-2026-12-26-w201-values.json` (423) and
-  `foods-fill-2026-12-26-w201b-rest.json` (355) are run; never logged 646 → 318, last. The rest's fill moves no past day (80 of 80 equal).
-  (3) [half] the packs list, 20 foods, for the user to photograph: `LIFEOS/review/2026-12-26/w201/packs-to-read.md`. Then one more fill.
-  (4) [half] on the user's next export: a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs, the fills. The user runs them, dry first, in this
-  order: `2026-12-24-w201` if it was not, `26-w201-values`, `26-w201-water`, `26-w201b-rest`.
+  (1) [half] the packs list, 20 foods, for the user to photograph: `LIFEOS/review/2026-12-26/w201/packs-to-read.md`. It holds every number still with no source and
+  logged since 1 Oct (562 → 70 on the copy). Then one more fill. Never logged: 318, last.
+  (2) [half] on the user's next export: the audit's count again, a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs.
   **Here:** `scripts/audit-foods.ts` finds what does not hold in an export; `scripts/fill-foods.ts` writes a file of `scripts/data` (`correct` replaces a number);
   `scripts/food-values.ts` refuses a number its row does not give; `make-food-sources.py` reads water from the USDA, CIQUAL and CREA tables.
   **Decided:** 26 Dec: a US row's carbs hold its fibre, a label's do not: taken off (10 foods, none eaten since 1 Oct). A number the old app had stays till the pack is read, never a
   general row over it: 120 of 134 checked on a photo were the label's. Undo: each correction keeps its old number in `was`.
   **Decided:** 26 Dec: NOVA by the published definition on the food's own ingredients, or by barcode; a cited row gives its water only within 5 g of the label.
-  **Decided:** a pack's name is its weight (FD-03, `pack-name.ts`). No table row: no value, never 0. The user runs the fill, dry first.
+  **Decided:** a pack's name is its weight (FD-03, `pack-name.ts`). No table row: no value, never 0. A fill is written on the user's yes, dry first, after a copy.
   **Not in it:** a pack with a name of its own, parked by the user (14 Dec: «Poi in futuro vedremo»). The 6 archived foods, last eaten 26 Nov. The 4 live foods with a
   guessed origin: a tap on «Origine», in build with W-56.
   **Judged by:** the audit's `source` count for foods logged since 1 Oct: 0. The day's water before and after the fill, listed for the user before it is written.
@@ -734,6 +730,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **26 Dec, the four food fills are written on production (W-201; the user's yes, 26 Dec):** 896 values, 142 foods, marche and packs; none had been changed by hand since the
+  export of 20 Dec, so none was left out for that. Seen: the values read back equal to a local copy filled the same way; a second dry run writes nothing; the water of 29 of
+  30 days is the app's own sum, the 30th (20 Dec) had 3 entries logged after the export. The four fills check only a number's source, not the number: a hand edit from «typed» to
+  «typed» would pass, so the old numbers were compared apart. Undo: `LIFEOS/review/2026-12-26/w201/production-write/undo.sh --write` (dry without it), proven on a copy; a value
+  changed since is left and named. The old rows: `foods-before-2026-12-26.json` beside it.
 - **26 Dec, the schede's box and the one shape:** every scheda opens on «Esercizi», as the empty one does (undo: `openParts={open && empty}` in `routine-box.tsx`; the layout check's cases come back); the schede and the percorsi lists load as scripts of their own, 384,1 → 382,1 KB of 384 (74a193b5); in «Come valutiamo» the tile has no name, the slider above says it (undo: `title={p.name}` in `WeightsForm.tsx`). Undo of the rest: `git revert`.
 - **26 Dec, a push weighs the pages and looks for old forms (#764)**, a build of 11 s only when what the browser gets changed: the weight was behind 12 of 48 red commits. This computer packs 0,24 % smaller than CI, so `push-weight.mjs` adds it; within 0,1 KB of a limit it can go either way. Undo: revert b80abac3.
 - **26 Dec, the last forms and taps (W-279), each undone by reverting its commit:** a meal or a movement sent again after a lost answer, its text changed since, updates the one stored (7659aaf5), so the later words stay; `SavedForm` is a new kit piece, as React's own form action empties the fields (4f5c6b55); a half typed value is saved when the page's address changes, dropped when only its field goes, as a bin does (3066ed19); money's «1.000» is asked again: it may mean one euro (9fa904b7).
