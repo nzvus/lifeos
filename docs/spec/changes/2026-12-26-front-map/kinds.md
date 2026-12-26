@@ -17,12 +17,12 @@ One purpose, one touch, in every kind. A dash: the kind has no such touch, and n
 
 | Kind | Tap | Hold | Swipe | Grown, it shows |
 |---|---|---|---|---|
-| Thing | **the same tile grows**; its head shuts it | it is changed itself: its name typed where it stands, its bin and its place beside | an entry or a line only: right done · left taken out, with «Annulla» | its facts, its things, its keys, its time |
+| Thing | **the same tile grows**; its head shuts it | it is changed itself: its name typed where it stands, its bin and its place beside | an entry or a line only, and not in a day opened in a calendar: right done · left taken out, with «Annulla» | its facts, its things, its keys, its time |
 | Fact | **the same tile grows**; again, it shuts | the value under the finger is typed where it stands | — | the whole text; where it comes from; the choices or − + that change it |
 | Choice | chosen, at once | every option in view, each with its words | — | the same, by a tap when they do not fit |
 | Key | it does it, with «Annulla» | — | — | only what it still must ask |
 | Add | **the same tile grows** into the search | — | — | what can come, the most likely first |
-| Time | on its title: **it grows**; on a day: that day opens in place, **and nothing is written** | the same as a tap | the days before and after | line → week → month; in the opened day, its keys |
+| Time | on its title: **it grows**; on a day: that day opens in place, **and nothing is written** | the same as a tap | the days before and after | row → month (Oggi: week → month); in the opened day, its keys |
 
 1. **A tap never opens a tile beside, never asks a second tap to see.** What opens is the tile itself, pushing down what is below
    (the user, 26 Dec: «la stessa si estende, non è che se ne apre un'altra a fianco»).

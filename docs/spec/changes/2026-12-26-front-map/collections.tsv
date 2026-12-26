@@ -1,15 +1,15 @@
 place	file:line	page	direction	holds	today	lies	proposed	step
-Exercise page: its sessions	shells/web/src/app/(app)/[area]/[type]/[id]/exercise-extra.tsx:78	old	down	sessions with their sets	own div, cut at 20; rest unreachable; header counts all	silent	List	S3
+Exercise page: its sessions	shells/web/src/app/(app)/[area]/[type]/[id]/exercise-extra.tsx:78	old	down	sessions with their sets	own div, cut at 20; header counts all; the rest is only in the exercise box of the Elenco	silent	List	S3
 Gym card: muscle rows	shells/web/src/features/training/gym-k.ts:328	in use	down	muscles with sets against their band	cut at 4; rest gone	silent	List (or a fit rule he picks: «four rows fit», W-113)	S1
 Gym card: exercise tiles	shells/web/src/features/training/gym-k.ts:346	in use	grid	exercises of the session, tons	cut at 8; rest gone	silent	List	S1
 Routine box (Elenco): its sessions	packages/core/src/training/log.ts:198	in use	side	finished sessions to pick	VariantRow, SQL LIMIT 12; older unreachable	silent	side row capOf	S1
 Day dock: pinned and taken-out things	packages/core/src/account/dock-row.ts:46	in use	side	his dock things	sideways row; saved list cut at 8 (DOCK_MAX), a 9th pin or removal is dropped	silent	leave: a row, not a list; refuse the 9th in words or lift the cap	S1
 Nutrient bar opened: «da dove» (Il giorno, meal boxes)	packages/kit/src/nutrient-rows.ts:571 (drawn Nutrients.tsx:608, NutrientColumns.tsx:215)	in use	down	foods a macro came from	5 then a row «e altri N» with the summed grams, no tap	said-not-opened	List	S1
-Nutrient bar opened: a kind's foods line	packages/kit/src/nutrient-rows.ts:500	in use	side	foods a kind came from	3 in a text line then «altri N»	said-not-opened	leave: a line inside a row: draw its foods as rows or accept the count (his pick)	S1
-A box's member icons (session exercises)	packages/kit/src/Box.tsx:227	in use	side	exercise icons	7 then «+n», not tappable; names only in aria-label (other parts of the open box not checked)	said-not-opened	side row capOf	S1
+Nutrient bar opened: a kind's foods line	packages/kit/src/nutrient-rows.ts:500	old	side	foods a kind came from	3 in a text line then «altri N»	said-not-opened	leave: a line inside a row: draw its foods as rows or accept the count (his pick)	S3
+A box's member icons (session exercises)	packages/kit/src/Box.tsx:227	none draws it	side	exercise icons	built: 7 then «+n»; no page in use hands it members (`entry-face.ts` 33, `present.ts` 149)	no	leave, or take the prop out	-
 Closed day part: entry icons	packages/kit/src/DayPart.tsx:127	in use	side	entries of a part of the day	first 4 icons; words say n voci; tap opens all	opens	leave: a summary, the part opens	-
 Oggi Corpo: «Allenati» routines	shells/web/src/app/(app)/oggi/day-load.ts:548 (drawn day-drawn.tsx:195)	in use	down	routines	2 then «Altre schede ›» to /palestra (an old page)	opens	leave: a suggestion with its door	-
-Quality box: missing days	shells/web/src/features/progress/quality.ts:35	old	side	days with no data	last 6 then «…»	said-not-opened	List	S3
+Quality box: missing days	shells/web/src/features/progress/quality.ts:35	in use	side	days with no data	last 6 then «…»	said-not-opened	List	S1
 New food: «is it a brand of…»	shells/web/src/features/library/BarcodeBox.tsx:85 (cut library.ts:718)	old	down	likely foods	top 4 guesses, rest dropped	no	leave: ranking of guesses	-
 Composer search: idle recipes and foods	shells/web/src/features/food/FoodSearch.tsx:98,110	old	down	recipes and foods before typing	Find; top 12 recipes, 8 or 4 foods, typing reaches the rest, nothing says so	silent	List (goes with Find)	S3
 Composer: «Pasti adatti», «Per arrivare al blocco»	shells/web/src/features/food/Composer.tsx:607,642	old	down	suggestions	top 2 each	no	leave: ranking	-
@@ -28,7 +28,7 @@ Soldi month: by category and by day	shells/web/src/app/(app)/[area]/andamento/mo
 Tracker page rows	shells/web/src/app/(app)/[area]/andamento/[tracker]/page.tsx:227	old	down	weigh-ins, nights, days	List (10 then «+10»)	opens	List	-
 Andamento «I giorni»	shells/web/src/app/(app)/oggi/andamento/page.tsx:482	old	down	days of the period	List (10 then «+10»)	opens	List	-
 Piano: cicli and blocchi (kit Library)	packages/kit/src/Library.tsx:71 (A piano/plan-list.tsx:28)	old	down	repeating things	List (10 then «+10»)	opens	List	-
-Composer «add ingredient/exercise» (kit Composer, Block, Cycle)	packages/kit/src/Composer.tsx:183; shells/web/src/features/plan/BlockComposer.tsx:122; CycleComposer.tsx:111	old	down	candidates	Find > List (second search)	opens	List	-
+Composer «add ingredient/exercise» (kit Composer, Block, Cycle)	packages/kit/src/Composer.tsx:183; shells/web/src/features/plan/BlockComposer.tsx:122; CycleComposer.tsx:111	old	down	candidates	Find > List; before typing only what was used already (`find.ts` 83)	no	List	-
 MergeSheet (object page only)	packages/kit/src/MergeSheet.tsx:48	old	down	merge candidates	Find > List (second search)	opens	List	-
 Capture sheet	packages/kit/src/Capture.tsx:73,84	gallery only	down	things, types	Find / List	opens	List	-
 Meal box: ingredients	packages/kit/src/IngredientTable.tsx:168 (MealIngredients.tsx:304, EntryRow.tsx:587)	in use	down	lines of a meal	own table, all rows	no	leave: the box's own content, totals = parts	-
@@ -36,7 +36,7 @@ Food box: «Usato in»	shells/web/src/features/library/boxes.tsx:260 (Library.ts
 Voto grid and missing criteria	packages/kit/src/Score.tsx:695,731,750,763	in use	down	criteria	all; scrolls past 5 (VIS-113)	no	leave: PAT-40 exception	-
 Day card: a ring's kinds; micro columns	packages/kit/src/NutrientColumns.tsx:101,133	in use	down	nutrient kinds	scrolls after 6 rows	no	leave: fixed catalog, scroll in place	-
 Nutrient kinds in the bar's accordion	packages/kit/src/Nutrients.tsx:589	in use	down	kinds of a macro	all	no	leave: fixed set	-
-Entry sheet fields; settings, form fields	shells/web/src/features/day/EntrySheet.tsx:102,112	in use	down	fields of a form	all	no	leave: a form, not a list	-
+Entry sheet fields; settings, form fields	shells/web/src/features/day/EntrySheet.tsx:102,112	old	down	fields of a form	all	no	leave: a form, not a list	-
 Come valutiamo: criteria and weights	shells/web/src/app/(app)/oggi/andamento/come-valutiamo/page.tsx:126	in use	down	criteria of a model	all	no	leave: a fixed set he edits whole	-
 Area index (Elenco of Mind, Study...)	shells/web/src/app/(app)/[area]/area-index.tsx:63	in use	down	kinds of an area	all rows	no	leave: fixed short set	-
 Day plan menu: skip a cycle	shells/web/src/features/day/DayPlanBar.tsx:27	in use	down	running cycles	all	no	leave: a menu	-
@@ -44,12 +44,12 @@ Gym end: skipped exercises sentence	shells/web/src/features/training/FinishSheet
 Exercise page records; stats	shells/web/src/app/(app)/[area]/[type]/[id]/exercise-extra.tsx:106	old	down	records (max 3)	all	no	leave: at most 3	-
 Cycle page history	shells/web/src/app/(app)/[area]/[type]/[id]/cycle-extra.tsx:158	old	down	sessions of last 14 days	all, window said in title	no	List	S3
 Palestra: pick a routine	shells/web/src/app/(app)/palestra/page.tsx:31	old	down	routines	all, uncut	no	List	S3
-Obiettivi	shells/web/src/app/(app)/oggi/andamento/obiettivi/page.tsx:112	old	down	goals	all, uncut	no	List	S3
+Obiettivi	shells/web/src/app/(app)/oggi/andamento/obiettivi/page.tsx:112	old	down	goals	uncut, but a goal on a measure no longer logged is left out, unsaid (Q-85 (a))	silent	List	S3
 Cestino	shells/web/src/app/(app)/profilo/cestino/page.tsx:22	old	down	deleted entries, 30 days	all, uncut	no	List	S3
 Doppioni	shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx:56,76	old	down	pairs	all, uncut	no	List	S3
 Legami	shells/web/src/app/(app)/[area]/andamento/legami/page.tsx:81	old	down	fixed pairs	all	no	leave: fixed set	-
 Andamento: energy, domains, own trackers	shells/web/src/app/(app)/oggi/andamento/page.tsx:396,407,414	old	down	boxes	all	no	leave: short fixed sets; own trackers grow	-
-Quality boxes and their issue lines	shells/web/src/app/(app)/oggi/andamento/quality-section.tsx:107	old	down	data issues	all, unbounded	no	List	S3
+Quality boxes and their issue lines	shells/web/src/app/(app)/oggi/andamento/quality-section.tsx:107	in use	down	data issues	all, unbounded	no	List	S2
 Profile kinds, tracker fields	shells/web/src/app/(app)/profilo/page.tsx:81; shells/web/src/features/account/TrackerForm.tsx:72	old	down	kinds, fields	all	no	leave: settings	-
 Composer: the meal's lines	packages/kit/src/Composer.tsx:110	old	down	his lines	all	no	leave: his draft, must be whole	-
 Merge preview lines	packages/kit/src/MergeInPlace.tsx:83; MergeSheet.tsx:85	in use	down	what a merge moves	all	no	leave: a few facts	-
@@ -79,3 +79,5 @@ Oggi: «Senza orario»	shells/web/src/features/day/DayView.tsx:718	in use	down	u
 Week strip and month grid	packages/kit/src/DateNav.tsx:273,331	in use	grid	days	its own time piece, all of the period	no	Time	-
 Month grid again (second copy)	packages/kit/src/RangeNav.tsx:78	old	grid	days	its own time piece, all of the period	no	Time	-
 Day hours chart and hero	packages/kit/src/DayHours.tsx:185	in use	side	lanes, meals over hours	its own time piece, all of the period	no	Time	-
+Gym finish: muscles under 10 sets a week	packages/core/src/engines/training/session.ts:57 (drawn FinishSheet.tsx:65)	in use	down	muscles to add sets for	the 2 most missing; the others go unsaid	silent	say how many more, or List	S1
+Dock: suggested assunzioni	packages/core/src/account/dock-row.ts:104	in use	side	what to log next	4; the dock's edit lists the others	no	leave: a ranking	-

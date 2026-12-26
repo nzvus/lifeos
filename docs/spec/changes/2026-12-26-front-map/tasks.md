@@ -3,10 +3,9 @@
 1. [x] The blind critic, and its finds taken. Places: none.
 2. [x] answered 26 Dec (`proposal.md`); its follow-ups move to 8 (the page: `~/Syncthing/.fleet-carry/from-lifeos/front-map/index.html`, 26 Dec) The user's yes on the page; then `state.json` `approved`, the check in `npm run lint`, `one-app`'s order rewritten. Places: none.
 4. [x] Job 2: the days of one thing, 15 states × 7 touches, the conflicts. Places: none (documents).
-5. [ ] Job 1: the grown tile with no loose text, two or three ways on the fats, «Origine» and one long text, beside today's, 360 px. Places: every grown tile.
-6. [ ] Job 3: the row through the whole history, drawn on a scheda used often and a cibo used rarely. Places: every box with days.
-7. [ ] Job 4: the table of the collections, the check on cut lists and its false alarms. Places: every list. **Begun:** [collections.tsv](collections.tsv), 80 places read in the code by a Reader, not seen on a screen and not yet
-   checked by the Lead: 10 hide something (6 say nothing, 4 say «altri N» and do not open), 7 of them on pages in use. `capOf` «side» has no caller; a scheda's sessions stop at 12 (`training/log.ts` 198), not at 20 (that is the old page).
-   The check, counted on today's screens (`LIFEOS/review/2026-12-26/time-map/cuts.tsv`): an array cut by a number outside `list.ts` flags 22, 8 true and 14 false; over `core` too, 44, 10 true and 34 false. Pick: that shape, with a named helper for what is a ranking.
-8. [ ] The page `~/Syncthing/.fleet-carry/from-lifeos/time-map/`, Italian, with its `reuse.md`; the user's picks; then `state.json` `approved`. Places: none.
+5. [x] Job 1: the grown tile with no loose text: A one sheet (Claude's pick), B all tiles, C the choices speak; three cases each, 360 and 320 px, nothing cut (measured). A bends VIS-111 («each further line is a tile»): the line is the sheet's row; if the user picks A, VIS-111 says so. Places: every grown tile.
+6. [x] Job 3: the row through the whole history (`calendar.md`), on a scheda used often, a cibo used rarely and the steps; row and week made one is the page's question 2. Not tried with a finger. Places: every box with days.
+7. [x] Job 4: [collections.tsv](collections.tsv), 82 places, each checked again in the code by a second Reader (8 of 80 corrected, 2 added), the in-use ones opened by the Lead: 11 hide something, 7 on pages in use. **Not seen on a screen.**
+   **The check on cut lists: dropped for now.** It flags 22 on the screens, 14 of them false: rankings, windows of a chart, rows that fit. A check wrong two times in three is switched off. Taken up again when step S1 of the table has mended the true ones: then what is left can be frozen, and only a new cut asks. Places: every list.
+8. [ ] The page `~/Syncthing/.fleet-carry/from-lifeos/time-map/index.html` is there with its `reuse.md` (26 Dec); **waits for the user's two picks,** then `state.json` `approved`. Places: none.
 3. [ ] Before step 1: the twins of the 69 touches not judged; the map read again after the food box and the gym land. Then the seven steps, a change each. Places: every tile.

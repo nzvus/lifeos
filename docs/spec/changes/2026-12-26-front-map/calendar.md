@@ -14,41 +14,39 @@
 block, and the first opening of *today* writes it planned (PL-40, PL-44); on the days after, it is worked out as they are read and no entry is there; one tap on its ring says done; moved or deleted, that day only. No new table and no migration.
 
 ## The piece
-**Time** is asked with *whose* days (everything · one thing) and draws three levels of the same tile. It opens at the first.
-**Answered 26 Dec** (the master's pick, on the user's «Your call per le tre domande»): line, week, month; and the line scrolls through the whole history, «+N» at its two ends (the user's words, whole, in [proposal.md](proposal.md)). How it is drawn: not yet, job 3 there.
+**Time** is asked with *whose* days (everything · one thing). Of one thing it has two levels, the row and the month: seven cells a finger can touch fill a phone's row, so a row that slides is already the week. It opens at the first.
+**Answered 26 Dec** (the master's pick, on the user's «Your call per le tre domande»): line, week, month; and the line scrolls through the whole history, «+N» at its two ends (the user's words, whole, in [proposal.md](proposal.md)). Drawn 26 Dec, job 3: `LIFEOS/review/2026-12-26/time-map/draw/row.mjs`; the page is `from-lifeos/time-map/`. **Row and week made one is Claude's pick,** asked there.
 
 | Level | One thing (its box in the Elenco) | Everything (Oggi's head) |
 |---|---|---|
-| **Line** | (to be drawn again as a row that scrolls) 14 marks: the last 10 days, today, the next 3; the date of the last and of the next | the week, as today |
-| **Week** | seven columns; each use at its hour, planned hatched | today's third level, the same drawing |
+| **Row** (it is the week too) | the days side by side, sliding: the last ten uses and what lies between, today in view, seven days to come; more than 3 empty past days are one tile with their number; «+10» uses before, «+7» days after | the week, as today, its hours as its second level |
 | **Month** | the grid; a day's mark is fuller the more it was used; planned hatched; what repeats on its weekday's head | today's month, with the day's voto; a day not closed has an open mark, a rough one a wide one |
 
-**The line is one target** (14 marks at 360 px are under 26 px each), but for its two dates, the last and the next, each a key of its own: so the last session stays one tap
-away, as its chip is. Days are touched from the week up. On Oggi the week is the first level and a tap on a day there opens it: only the title and the dots change level, and the title goes
+**In the row each day is a target,** 44 px from one to the next. On Oggi the week is the first level and a tap on a day there opens it: only the title and the dots change level, and the title goes
 straight to the month, as today.
 
 The date chips of a scheda and an esercizio go: the past day tapped is the chip. «La prossima» is the first planned mark, or, with none planned, the proposal as today.
 
-**Drawn 26 Dec:** it stands first under the title. At 320 px: line 36, week 194, month 258 px high, nothing cut; a day of the month is 32 × 36 px, under the 44 of PRD-12 (VIS-05 allows 36 × 46 there): open. In a scheda the day picked is
+**Drawn 26 Dec:** it stands first under the title. The row is 84 px high at 360 and 320, today in view, five or six whole cells at 360 and four or five at 320; a day opened adds 97. The month 258 px at 320; a day of the month is 32 × 36 px, under the 44 of PRD-12 (VIS-05 allows 36 × 46 there): open. In a scheda the day picked is
 drawn by the session's panel that is there already; a pasto has no such panel, and its is not drawn yet. Not drawn: a planned day tapped, a coming day held, a day only a repeat fills.
 
 ## Which touch does what (26 Dec, second study: the user, «senza annullare o confermare, cioè creare cose per sbaglio»)
 **Withdrawn:** a tap on an empty coming day planned it at once; a hold planned it and opened «Ripeti». Both wrote where the user was looking.
 
 **The rule: looking never writes.** A touch on the calendar (a day, the row, «+N», the title, a swipe, back) moves or opens, and creates, confirms or takes out nothing; a value left half typed is saved on its own entry, as everywhere
-(PAT-13). Only a key inside the opened day writes, one act a touch, and each has its «Annulla». Whole, 15 states × 7 touches: [days.tsv](days.tsv). **A key does what its label says or refuses:** the state it names (previsto, fatto) goes
+(PAT-13). Only a key inside the opened day writes, or a value typed there (its lines and entries have no swipe: a finger that slides the days would take one out), one act a touch, and each has its «Annulla». Whole, 16 states × 7 touches: [days.tsv](days.tsv). **A key does what its label says or refuses:** the state it names (previsto, fatto) goes
 with the write; if by then it would be the other one (the hour has come, midnight has passed) nothing is written and the label changes. Two uses on a day: each has its own keys.
 
 | Key in the opened day | Where | What is written | How it is undone |
 |---|---|---|---|
-| **Put** (its label is what it will be: «Previsto lun 21, 18:00», «Fatto sab 12») | every day but one a repeat fills or one planned and never ticked; a scheda or an esercizio not on a past day; a percorso only on coming days until 5 below | one entry, the way of Oggi's add (`logThing`); past, with no hour (never made up, PRD-22) | «Annulla»; later, Take out |
-| **Hour** | a use still planned, today or to come | the entry's hour, and it stays planned; a repeat's: that day only. Before there is a use the hour is only part of Put's label: nothing is written | «Annulla» |
-| **Done**; a scheda: **Start**, or «go on» when its session runs | today, or a past day never ticked; never a day to come | the state; Start goes to the gym, as the ring on Oggi | «Annulla»; later, the ring on that day |
+| **Put** (its label says the act and what it will be: «Prevedi alle 18:00», «Segna fatto»; the day is in the head above it) | every day but one a repeat fills or one planned and never ticked; a scheda or an esercizio not on a past day; a percorso only on coming days until 5 below | one entry, the way of Oggi's add (`logThing`); past, with no hour (never made up, PRD-22) | «Annulla»; later, Take out |
+| **Hour** | a use still planned and not running, today or to come | the entry's hour, and it stays planned; a repeat's: that day only. Before there is a use the hour is only part of Put's label: nothing is written | «Annulla» |
+| **Done**; a scheda: **Start**, or «go on» when its session runs | today; a past day never ticked, but not a scheda; never a day to come | the state, and today the hour of the tick (the planned one is kept, `status.ts`); Start goes to the gym, as the ring on Oggi | «Annulla»; later, the ring on that day; a Start: from the gym |
 | **Take out** | a use that stands by itself. **Inside another thing (a cibo in a pasto, an esercizio in a session) there is none:** it would bin the whole pasto; only To the day. Nor in a session that runs | the entry goes to the Cestino. Where a repeat fills or stands under that day, today too: that day only, both | «Annulla»; later, the Cestino, or Put |
-| **Repeat** (kit `Repeat`, as on the timeline) | today and coming days; not percorso nor esercizio (`whatOf`) | opened: nothing. Its tick: how it comes back. On an empty day its tick puts the thing there too: one command | «Annulla» takes both back; later, the lit tick stops it |
-| **To the day** | every day but in Oggi | nothing: Oggi opens on it (a session of the past is changed there) | back |
+| **Repeat** (kit `Repeat`, as on the timeline) | today and coming days; not percorso nor esercizio (`whatOf`) | opened: nothing. Its tick: how it comes back. On an empty day of a thing that does not repeat yet its tick puts the thing there too, one command: only if that weekday is still chosen and, today, only if the hour is still to come; else the toast says the first day. It never writes a fatto. Where it repeats already it puts nothing on the day | «Annulla» takes both back; later, the lit tick stops it |
+| **To the day** | every day but today, and not in Oggi | nothing: Oggi opens on it (a session of the past is changed there) | back |
 
-**Repeat, from a day:** it opens on that day's weekday, not on every day as on the timeline: the day was chosen. A new one starts on that day. Where the thing repeats already, the panel opens lit on **that** repeat, with its days: a day added there counts from tomorrow, and the toast says from which day («da domani» is wrong for a chosen day). Same piece, same look, same words; not a second way.
+**Repeat, from a day:** it opens on that day's weekday, not on every day as on the timeline: the day was chosen. A new one starts on that day. Where the thing repeats already, the panel opens lit on **that** repeat, with its days: one not yet begun keeps its start; on one that runs a change counts from tomorrow and leaves today's row as it is (the code does neither today). The toast says from which day («da domani» is wrong for a chosen day). With two repeats, a row each by its hour, none opened for the user. Same piece, same look, same words; not a second way.
 
 ## The conflicts, each with its answer
 | Two things that meet | Answer | Rests on |
@@ -68,7 +66,7 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 | Put where a repeat fills the day | not offered: the day has it already. Another hour is the use's own hour | `covers`: one entry stands for one repeat |
 | Take out where a hand-made plan covers a repeat | **both go, for that day,** today too. Taking out only the entry makes the repeat's come back: at once on a day to come, at Oggi's next opening today | tests 3 and 12: seen |
 | one day skipped, the repeat stopped | two keys, far apart: Take out (this day), the lit tick in «Ripeti» (for ever). Each says which in its toast, with words the app has (`i18n/repeat.ts`) | — |
-| the repeat's days changed, a day planned by hand | the hand-made one stays: a change reaches only what the repeat wrote; an hour moved «this day only» must stay too (`moveRows` overwrites it today) | `stillPlanned` |
+| the repeat's days changed, a day planned by hand | the hand-made one stays: a change reaches only what the repeat wrote; an hour moved «this day only» must stay too (`moveRows` overwrites it, and reaches today's row) | `stillPlanned` |
 | a day skipped, then its repeat joined to another or made anew | the skip goes with it: it belongs to the old blocco, and the day would fill again | `moveInto`: to mend |
 | the hour of a planned one moved to now or before | it stays planned until Done. Today it turns **fatto** by itself, on Oggi too | test 13: seen; `times.ts` 148 |
 | planned and repeated by mistake, stopped a day later | the repeat ends, the first entry planned by hand stays: the toast says so | test 8: seen |
@@ -96,9 +94,10 @@ A percorso is planned; its steps are inside the day's count, never added (BD-43)
 
 ## What core lacks, before any build
 1. **Verbs for a repeat's day that has no entry yet:** read, change, stop, move the hour, by blocco and day; today every one asks for a live entry (`repeat.ts` `found`, `readRepeat`). Its row is written first, in the same command.
+   A changed repeat that has not begun keeps its start (`repeat.ts` 522 writes tomorrow: it would fill the days before); today's row is left (329).
 2. **Put and repeat as one verb;** the choice not saved kept by thing and day, not by entry (`kept.ts`).
 3. **One day taken out of a repeat:** no new table. The planned row is written for its blocco and binned in one command; `writtenOn` counts binned rows, so the day is not filled again. Not written where the day holds a row of that blocco
-   already (the unique index, `schema/facts.ts` 97). The Cestino lists it, and giving it back works. It goes along when a repeat joins another.
+   already (the unique index, `schema/facts.ts` 97). The Cestino lists it, and giving it back works. It goes along when a repeat joins another. A purge of the Cestino, if one is built, keeps the rows of a blocco on days to come.
 4. **An hour never changes the state** of a planned entry; Put and Done carry the state they said.
 5. **Percorso:** on a later hour of today it is stored done, on a past day it takes the clock's time now (`logRoute`, `routes.ts` 225). Repeated: not possible (`whatOf`, `madeOf`); only if the user asks.
 6. **A scheda or an esercizio:** planned later today, and done on a past day: neither exists (`planTraining` answers null).
@@ -107,7 +106,7 @@ A percorso is planned; its steps are inside the day's count, never added (BD-43)
 **Proven on a test database, 26 Dec** (made-up data; probe and answers in `LIFEOS/review/2026-12-26/time-map/`): 1 a repeat alone fills a coming day · 2 planned by hand over it: one, not two · 3 the hand-made one taken out: the repeat's comes
 back · 4 written for its blocco and binned: the day stays empty, opened as today too · 5 the day after still repeats · 6 one «Annulla» brings the day back · 7 a repeat made from a coming day starts there, not before · 8 stopped from that
 day: the days after go, that one stays · 9 planned and repeated, one «Annulla» takes both · 12 today, a hand-made one over a repeat taken out: Oggi writes the repeat's again · 13 planned at 21:00, moved at 19:45 to 20:00: stored **fatto**.
-**The blind critic** (opus, 26 Dec, before the page): 22 finds, all taken above. Not checked by it again. **Not seen on a phone:** the back edge, the end of the row, a thumb that stops a running scroll on a key.
+**The blind critic** (opus, 26 Dec, before the page): 22 finds, all taken above. **A second blind reader** (opus, 26 Dec), on every row: 15 finds, all taken: a running session had no row, a lit «Ripeti» on a day taken off stopped the whole repeat, its tick could write a fatto. **Not seen on a phone:** the back edge, the end of the row, a thumb that stops a running scroll on a key.
 
 ## Not decided here
 «Every N days» and «N times a week» are not in `Repeat`: they come back only if the user asks. Dragging a mark to another day waits for W-219 (Q-670). A year in one view: not now.
