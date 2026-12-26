@@ -672,6 +672,20 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Waits on:** the user's test (1); version one's end
   **Not asked:** the test is put to them when version one ends, until 20 Jan 2027.
 
+- **W-281** **A reminder that always comes, and an alarm that asks first when one is already up**
+  **Outcome:** a reminder set in lifeos comes at its hour with no network. The morning alarm rings, unless the user, already up, says so when asked.
+  **Why:** «nel caso che siano quelle per per svegliarmi non serve che suonino se sono già sveglio, mentre altre sono semplicemente reminder» (26 Dec); words § W-281.
+  **Left:** (1) [not begun] trials on the phone by day, about 15 minutes: six, listed in the plan. A ring lost after a swipe or a restart ends the alarm: a reminder only.
+  (2) [not begun] the end of a gym pause with the screen off, on the native ring (it is W-237 (6)'s). (3) [not begun] the reminder, on the same piece.
+  (4) [not begun] the alarm: silent nights, then a week beside the present one, counted from zero again after a miss.
+  **Here:** the plan, `archive/2026-12-26-studies/alarm.md`, its sources beside it · `shells/phone` (`Band.java`, the shape of a native door) · research R-44.
+  **Decided:** by the master, 26 Dec: not sure, it rings; the band never silences it alone; the present alarm stays till a week has shown no miss. By the plan: the website
+  cannot do it; lifeos is never the only alarm; a sign of being up only puts a question first.
+  **Not in it:** a push as an alarm; cancelling on an unlock, on usual hours or on the band's «woke up».
+  **Judged by:** each booked ring has its «sounded» row: 0 missing in 7 mornings and 28 silent night rings.
+  **Waits on:** the master's yes to the plan; W-237 (6), the app on the phone; version one's end
+  **Not asked:** the free way (Samsung's clock, the next ring switched off) is the master's to tell the user first, until 9 Jan 2027.
+
 - **W-243** **The house in order: folders, branches, one skill** (with W-254)
   **Outcome:** nothing done stands among what is open: finished change folders archived, merged branches gone, dead code out. The user sees no change.
   **Why:** Claude's reframe of 22 Dec, not the user's words; for the skill, fleet P-125 (6).
