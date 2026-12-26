@@ -198,23 +198,23 @@ is now (its outcome, its parts, their order), and says which older part it chang
   pasto shows its foods.
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); the rest: words § W-214 (W-200,
   W-148, W-127), § W-56.
-  **Left:** (1) [half] ×3 the tile that grows and one shape for information (bold name, text on the same line): in build with W-56 (`useGrown`, in every `FactRow`).
-  Then all that still opens beside or under (a ring, a criterion, a weather tile), joined to what opened it.
-  (2) [half] the nutrients, one way for kcal, macros, micros and cost: a tap grows that one, with its words and, in a pasto or a day, the foods it comes from, the
-  most first.
+  **Left:** (1) [half] ×3 the tile that grows and one shape for information (bold name, text on the same line): the first build is on `worktree-tile-grows`
+  (`grown.ts` `useGrown`, in every `FactRow`). Then every fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring first.
+  (2) [half] the nutrients, one way for kcal, macros, micros and cost: a tap grows that one, with its words, where its number comes from (the source W-201 names) and,
+  in a pasto or a day, the foods it comes from, the most first. Today the micros and «da dove» are too far apart to be seen in one look (14 Dec).
   (3) [not begun] the micros keep their bars when open, number and percent written along them, in place of the list under them.
-  (4) [half] ×4 every stored value is typed there: an esercizio's muscles and guide cannot be; count the others. A price is typed by a tap today, a ring by a hold:
-  one way.
+  (4) [half] ×4 every stored value is typed there: an esercizio's muscles and guide cannot be; count the others. A price is typed by a tap today, a ring by a hold: by
+  a hold, as the law.
   (5) [not begun] the «↺» in the lower left corner of a value the user set.
-  (6) [half] ×3 the open voto: a bar a part, cut by the criteria; then a sessione's by muscle too.
-  (7) [not begun] every drawing faint behind its number, the tile in its colour.
+  (6) [half] ×3 the open voto: a bar a part, cut by the criteria (Q-651 (a)); then a sessione's by muscle too.
+  (7) [not begun] a drawing faint behind its number, the tile in its colour, where it serves: «magari non ovunque è applicabile»; drawn first.
   (8) [half] the gym's advice still draws a «?»; the `why` handed to explained tiles, which draw none, is dead code.
-  **Here:** kit `FactRow`, `InfoTile`, `value-edit.tsx`; `Nutrients`, `MicroSky`, `RingBar`; `Score`, `ScoreAsk`; `GymK.tsx`, `GymDone.tsx`.
-  **Decided:** the law (`kinds.md`); one «?» stays, in the actions row of a box with a voto (Q-649 (a)); Q-394 (c); Q-651 (a); a voto's rows cut by part are built
-  (Q-637 (a)).
-  **Not in it:** the source of a food's number (W-56). Refused: a second tile beside; name above, text below.
-  **Judged by:** `touches.tsv` read again: 0 facts open beside. The user on a real pasto: vitamina C, grassi and the cost, one tap each.
-  **Waits on:** W-207 (1), (3)
+  **Here:** `2026-12-26-front-map/kinds.md` (the law) and `touches.tsv` (every touch; whoever changes one writes its row again) · kit `FactRow`, `InfoTile`,
+  `value-edit.tsx`; `Nutrients`, `MicroSky`, `RingBar`; `Score`, `ScoreAsk`; `GymK.tsx`, `GymDone.tsx`.
+  **Decided:** the law (`kinds.md`); one «?» stays, in the actions row of a box with a voto (Q-649 (a)); a voto's rows cut by part are built (Q-637 (a)).
+  **Not in it:** which source a food's number has (W-201). Refused: a second tile beside; name above, text below.
+  **Judged by:** `touches.tsv` read again: 0 facts open `beside`. The user on a real pasto: vitamina C, grassi and the cost, one tap each.
+  **Waits on:** W-207 (1), (3); `worktree-tile-grows` merged
 
 - **W-214** **Choice and Key: seen at a glance, icons, one done** (with the look by job of W-251 and W-258)
   **Outcome:** a look at a tile says if it picks or acts. Every common act is an icon. «Fatto» is said and taken back in one place, for every type. What is used most
@@ -329,23 +329,27 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** each tap in a session is drawn at once. The whole screen is reachable at 360 × 649 and a drawing touched grows. Each load says what it is of.
   **Why:** «c'è un caricsmento quando clicco alcuni bottoni, non va bene, rallenta tutto» (2 Dec); «deve essere semplice, intuitivo da vedere» (10 Dec); the rest:
   words § W-34.
-  **Left:** (1) [half] ×2 a done set changed, the number of sets, «Togli» and an added exercise wait 0,3 s or more for the server: drawn at once.
+  **Left:** (1) [half] ×2 a done set changed, the number of sets, an exercise's «Togli» with its «Annulla» and an added exercise wait 0,3 s or more for the server:
+  drawn at once. It needs no picture. Read `gym-land` first: it keeps sets on the phone till they land, and changes the same files.
   (2) [half] the bar of a bodyweight set falls from 82 % to 7 % with 1 kg added: its height counts the reps, the added kilos said beside.
   (3) [half] «per manubrio» on the load tile, one number on tile and bar; one side at a time seen and changed in the gym, today only in the Elenco.
   (4) [half] ×2 the toast covers the RIR tile about 5 s after each set; at 649 px in a pausa the second view's «Oggi» is cut off.
   (5) [not begun] a tap grows the bars, the time chart and the second view; the three legend keys light their marks.
   (6) [half] ×2 one look for the round: «previsto» against «l'ultima volta» on a planned bar (contrast 1,5 : 1), a sign that a held chip has «Cambia». The mark of a
   set's pace (TR-63) has no look yet.
+  (7) [half] all a little bigger and better spaced (30 Nov): on 24 Dec 36 % of the texts were 12 px or less. The numbers against last time told by colour, «tipo quei
+  numeri colorarli» (10 Dec, an example).
   **Here:** `Gym.tsx`, `GymK.tsx`, `use-poi.ts`, `gym-keys.ts` (`chipVerbs`), `gym-k.ts` (`size`: a bar's height), `session-cube.ts`, in
-  `shells/web/src/features/training/`; kit `LiveCard`, `LiveRun`, `Trend`, `useToast`. Local branches, unreviewed: `gym-fix` (part 1, half built; a copy in
-  `~/Syncthing/.fleet-carry/from-lifeos/gym-drawing/`), `gym-why` c3d9a195 (the legend). Walk and photos: `LIFEOS/review/2026-12-24/gym-recount/`.
-  **Decided:** a tap grows the same tile (`kinds.md`, once approved); a load is stored as the total (TR-02); added kilos are added weight (Q-348 (a)); held chip
-  (Q-364 (a)).
-  **Not in it:** dragging the chips to reorder: «basta che clicchi un altro es e faccia prima quello» (9 Dec). `gym-fix` is never pushed again. Refused: more numbers
-  on a bar (Q-430, Q-431), a control band, big green keys, four grey frames.
+  `shells/web/src/features/training/`; kit `LiveCard`, `LiveRun`, `Trend`, `useToast`. Branches, unreviewed: `gym-land` (`use-sent.ts`, ADR-0070; another lead's),
+  `gym-fix` (part 1, half built, far behind main: read it, build anew; a copy in `~/Syncthing/.fleet-carry/from-lifeos/gym-drawing/`), `gym-why` c3d9a195 (the
+  legend). Walk, times and photos: `LIFEOS/review/2026-12-24/gym-recount/`.
+  **Decided:** a tap grows the same tile (`2026-12-26-front-map/kinds.md`, the user's yes 26 Dec); a load is stored as the total (TR-02); added kilos are added weight
+  (Q-348 (a)); held chip (Q-364 (a)).
+  **Not in it:** dragging the chips, or a «dopo» key: the order changes by a tap on another exercise, «basta che clicchi un altro es e faccia prima quello» (9 Dec).
+  `gym-fix` is never pushed again. Refused: more numbers on a bar (Q-430, Q-431), a control band, big green keys, four grey frames.
   **Judged by:** with each answer held 0,4 s, all is redrawn under 50 ms; not more than today's 28 numbers for 6 sets and 5 pauses; the recount's walk again, then a
   real session on the user's phone: only they can say it is simple.
-  **Waits on:** version one's end; parts 5 and 6 on W-207's step 1 (Fact) and the user's look.
+  **Waits on:** version one's end; parts 5 to 7 on W-273 (Fact) and the user's look.
   **Not asked:** the look has no picture yet, it is drawn after version one, until 20 Jan 2027.
 
 - **W-211** **The gym tells you what to do and why, when it helps** (with W-34's and W-272's advice and alerts)
@@ -479,15 +483,18 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 - **W-268** **How filling a meal is**
   **Outcome:** a meal says when it keeps the user full longer than their usual one, and why: «ti tiene di più: più acqua e fibre». Its voto counts it.
-  **Why:** «sazietà generale, che è un segnale che varia nel tempo» (4 Dec, ×3); yes to the hint, «yc per tutto» (25 Dec); the rest: words § W-72.
+  **Why:** the user asked for «sazietà generale, che è un segnale che varia nel tempo» (4 Dec, ×3); the study found no such line holds, and offered this hint: «yc per
+  tutto» (25 Dec); the rest: words § W-72.
   **Left:**
-  (1) [not begun] count on the export: grams per 100 kcal of the kept pasti, as eaten. A food logged raw needs its cottura's yield, or pasta reads light: say how many
-  lines lack one. From the spread, the two edges.
+  (1) [not begun] count on the newest export: grams per 100 kcal of each pasto as logged (what was eaten, not the kept one). A food logged raw needs its cottura's
+  yield (`yieldG`), or pasta reads light: say how many lines have none. The two edges: the 10th and 90th percentile of the pasti (Claude's pick, shown with (2)).
   (2) [not begun] a page for the user: each pasto's voto before and after. Their word before any code goes live.
   (3) [not begun] the part: satiety = the mean of protein, fibre and weight per kcal; before a session weight does not count against.
-  (4) [not begun] the hint, against the user's usual pasto of the same ruolo at the same kcal.
-  **Here:** `core/food/brought.ts` (computes satiety, 7 points of the voto), `engines/judgements/registry.ts` (its weight and cuts), `food/moment.ts` (before a
-  session), `food/states.ts` `yieldG` (the weight a cottura leaves), `features/food/lines-score.ts` (each line's share).
+  (4) [not begun] the hint, a line in the open voto, never a new tile: against the median of the user's pasti of the same ruolo within 15 % of its kcal, said only
+  when it is over a fifth heavier (both numbers Claude's pick, shown with (2)).
+  **Here:** `core/food/brought.ts` (computes satiety, 7 points of the voto, and holds the edges of protein and fibre), `core/food/score.ts` `lineShares` (each line's
+  share), `engines/judgements/registry.ts` (its weight, and the words that say why; the same in `i18n/judgements.ts`), `food/moment.ts` (before a session),
+  `food/states.ts` `yieldG` (the weight a cottura leaves). The rule's row: FD-51, changed with (3).
   **Decided:** weight and water are one term (Holt 1995; `archive/2026-12-25-studies/signals.md` §4); the edges are the app's, marked `*` (FD-51); before a session as
   Q-484 (a).
   **Not in it:** a line by the hour: no model holds and one rating moves more than a meal does (#729). Training, caffeine and water drunk: no usable effect found. A
@@ -702,5 +709,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 ## Decided by Claude
 
 - **26 Dec, this file written again from zero** (W-220): items joined by the outcome they serve, in the order that puts the shared pieces first. Undo: `git revert`; the old file is whole in the archive.
+- **26 Dec, where two of the user's words disagreed, the later one stands** (W-220); undo: write the item again from its section of the words' archive: the «?» (23 Dec over 5 Dec), the day's
+  top redone but drawn first (3 and 23 Dec), portions (8 over 5 Dec), satiety as a hint and no line by the hour (25 over 4 Dec), one rest band (4 Dec over 30 Nov), no dragging of the gym's chips (9 Dec over 30 Nov).
+- **26 Dec, a push of text alone takes no turn in the heavy lane** (PAT-91, #760): its tests need 0.5 GB and half a minute, and it was refused four times behind other sessions' builds. Undo: `git revert`.
+- **26 Dec, W-268's four numbers** (the 10th and 90th percentile, within 15 % of the kcal, over a fifth heavier) are first picks, shown to the user with the page of part (2). Undo: change them there.
 
 ## Done
