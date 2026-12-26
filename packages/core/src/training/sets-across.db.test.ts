@@ -12,10 +12,11 @@ import {
 } from "vitest";
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "../db/db";
-import { trainingSets } from "../db/schema";
+import { entries, trainingSets } from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { readEntry, readEntryWithDays } from "../entries/read";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { setEntryStatus } from "../entries/status";
 import { revert, Writer, type Change } from "../verbs/writer";
 import { call } from "../verbs/door";
 import {
@@ -25,9 +26,11 @@ import {
   checkChange,
   checkSet,
   createExercise,
+  finishSession,
   removeSet,
   startSession,
 } from ".";
+import { readTrainingHistory } from "./history";
 import { removeSetVerb, saveSetVerb } from "./sets";
 
 const T0 = Date.parse("2026-12-23T17:00:00Z");
@@ -289,6 +292,27 @@ describe("a set saved or changed from two screens", () => {
     meanwhile(0, mine);
     expect(await addSet(db, a, mine, ex, 0, set(10), at(90))).toBe(0);
     expect(await counts()).toEqual([[0, 5, null]]);
+  });
+
+  const statusOf = async () =>
+    (await db.select().from(entries).where(eq(entries.id, ex)))[0]!;
+
+  it("finished on another device, then the phone's set lands: it counts as one saved before", async () => {
+    await finishSession(db, a, session, at(600));
+    expect((await statusOf()).status).toBe("skipped");
+    expect(await addSet(db, a, id(), ex, 0, set(8), at(40))).toBe(0);
+    const { status, itemId } = await statusOf();
+    expect(status).toBe("done");
+    const h = await readTrainingHistory(db, a, [itemId!], id(), "2026-12-24");
+    expect(h.byExercise.get(itemId!)?.map((s) => s.sets.length)).toEqual([1]);
+  });
+
+  it("an exercise he skips himself stays skipped with a set, until «Finisci»", async () => {
+    await setEntryStatus(db, a, ex, "skipped");
+    await addSet(db, a, id(), ex, 0, set(8), at(40));
+    expect((await statusOf()).status).toBe("skipped");
+    await finishSession(db, a, session, at(600));
+    expect((await statusOf()).status).toBe("done");
   });
 
   it("a set taken off and put back is the same row, all of it (undo-5)", async () => {

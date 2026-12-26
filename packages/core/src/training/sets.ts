@@ -150,6 +150,18 @@ async function addNew(
   throw new Error("saveSet: the place asked is neither free nor taken");
 }
 
+/** An exercise skipped by its session's «Finisci», done now: a set of it landed after. One he skips
+ * himself in a session that goes on stays so until its «Finisci», as any with a set. */
+async function countsNow(
+  w: Writer,
+  x: { id: string; parentId: string | null; status: string },
+) {
+  if (x.status !== "skipped" || !x.parentId) return;
+  const s = await liveEntry(w.db, w.owner, x.parentId, "session");
+  if (s?.status === "done")
+    await w.change(entries, eq(entries.id, x.id), { status: "done" });
+}
+
 /** How far a phone's clock may run ahead of the server's. */
 const CLOCK_MS = 86_400_000;
 
@@ -278,6 +290,7 @@ export const saveSetVerb = defineVerb({
       );
     if (given) {
       const at = await addNew(w, exerciseEntryId, given, position, rows);
+      if (at !== null) await countsNow(w, x);
       return at;
     }
     for (const [i, r] of rows.entries())
