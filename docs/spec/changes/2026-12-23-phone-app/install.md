@@ -1,4 +1,34 @@
-# Mettere lifeos sul telefono
+# La nuova app di lifeos
+
+Per chi ha già l'app del 23 dicembre. Due minuti, solo con il telefono.
+
+1. Apri **Archivio** → **Memoria interna** → **Syncthing** → **Notes** → **phone** → tocca **lifeos.apk** →
+   **Aggiorna**. **Sopra quella che c'è: non disinstallarla.** Resti dentro. Se la riga **Smartband** dice
+   «nessun file scelto», sceglilo di nuovo: è l'unica cosa che non ho potuto provare.
+2. Apri lifeos con la rete → la **rotellina** in alto a destra → scendi fino a **I tuoi dati**, riga **Oggi su questo telefono** → **Acceso**.
+   Si apre Oggi: lascialo aperto un minuto, la prima volta scarica i tuoi dati.
+3. Prova: modalità aereo, chiudi lifeos, riaprilo. Oggi c'è, e puoi scriverci.
+
+## Cosa cambia
+
+- **Oggi si apre dal telefono**, anche senza rete. Quello che scrivi resta lì e parte quando la rete torna, con lifeos aperto.
+- **La fine della pausa in palestra suona anche a schermo spento.** Alla prima pausa Android chiede se lifeos può
+  mandarti notifiche: tocca **Consenti**. Se durante la pausa esci dalla palestra, in alto compare il segno della sveglia: è lei.
+  Toccando l'avviso torni alla tua sessione.
+- **Solo Oggi funziona senza rete.** La palestra, l'Elenco, il Piano e le altre pagine la vogliono ancora.
+- **Gli aggiornamenti arrivano da soli:** le pagine si rinnovano quando apri lifeos con la rete. Un file nuovo da
+  installare serve solo se l'app impara una cosa nuova del telefono; è raro, e te lo dico io.
+
+## Tornare indietro
+
+- La **rotellina** → **Oggi su questo telefono** → **Spento**, con la rete. Aspetta la scritta **«Spento: tutto è inviato»**:
+  da lì tutto è come prima.
+- **Non disinstallare lifeos** prima di aver letto quella scritta: togliere l'app cancella quello che non è ancora
+  partito. Se è già partito, è al sicuro sul server.
+
+---
+
+# Mettere lifeos sul telefono la prima volta
 
 Una volta sola, circa 10 minuti, **solo con il telefono**: niente cavo, niente PC, niente Debug USB.
 
@@ -31,8 +61,7 @@ Una volta sola, circa 10 minuti, **solo con il telefono**: niente cavo, niente P
   Lo stesso per i passi ora per ora e le fasi del sonno.
 - **Quello che hai scritto tu non cambia mai.** Se hai scritto una notte e la smartband ne ha un'altra, vale la
   tua quando le due sono diverse.
-- **La fine della pausa in palestra non suona a schermo spento.** Per la palestra usa ancora Chrome.
-- **Senza internet non si apre niente:** compare una riga con «Riprova».
+- **Senza internet**, con **Oggi su questo telefono** spento, non si apre niente: compare una riga con «Riprova».
 - **«Esporta»** si apre in Chrome, dove devi essere già dentro.
 - **Il codice a barre dal vivo** non è mai stato provato qui. Da una foto funziona.
 - È la prima volta su un telefono vero: finora è stata provata solo su un Android simulato.
@@ -41,4 +70,5 @@ Una volta sola, circa 10 minuti, **solo con il telefono**: niente cavo, niente P
 
 - **Le pagine sono sempre le ultime**, senza installare niente. Per una versione nuova dell'app, rara: rifai i
   passi 1, 2 e 3 sopra quella che c'è, senza toglierla. Resti dentro e il file resta scelto.
-- **Per toglierla:** tieni premuta l'icona → Disinstalla. I tuoi dati sono sul server, non si perde niente.
+- **Per toglierla:** prima **Oggi su questo telefono** → **Spento** e la scritta «Spento: tutto è inviato»; poi tieni
+  premuta l'icona → Disinstalla.

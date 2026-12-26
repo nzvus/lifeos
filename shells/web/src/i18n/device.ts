@@ -1,3 +1,10 @@
+import { ringHand } from "@lifeos/app/device/ring";
+
+/** Where the store stands: the phone's app keeps its own, beside Chrome's (W-237 (6)). */
+const inApp = () => !!ringHand();
+const whose = () => (inApp() ? "lifeos sul telefono" : "Chrome");
+const again = () => (inApp() ? "lifeos" : "lifeos in Chrome");
+
 /** What a page says of the changes made on the device (ADR-0070); loaded only where it is on. */
 export const device = {
   /** Changes the server would not take, kept on the device (Q-683 (a)). */
@@ -14,17 +21,17 @@ export const device = {
           " modifiche fatte qui non sono ancora inviate: non rifarle, sono conservate.",
     lost: (n: number) =>
       n === 1
-        ? "1 modifica mai inviata è andata persa: i dati di Chrome sono stati cancellati."
+        ? `1 modifica mai inviata è andata persa: i dati di ${whose()} sono stati cancellati.`
         : n +
-          " modifiche mai inviate sono andate perse: i dati di Chrome sono stati cancellati.",
+          ` modifiche mai inviate sono andate perse: i dati di ${whose()} sono stati cancellati.`,
   },
   /** Oggi on the device turned off: what became of the changes made here. */
   left: {
     done: () => "Spento: tutto è inviato.",
     waits: (n: number) =>
       n === 1
-        ? "1 modifica parte quando riapri lifeos in Chrome con la rete."
-        : n + " modifiche partono quando riapri lifeos in Chrome con la rete.",
+        ? `1 modifica parte quando riapri ${again()} con la rete.`
+        : n + ` modifiche partono quando riapri ${again()} con la rete.`,
     kept: (n: number) =>
       n === 1
         ? "1 modifica non accettata: resta qui."
