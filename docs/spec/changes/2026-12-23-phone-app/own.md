@@ -29,11 +29,20 @@ stiamo facendo? […] 3 yc»: the parts that do not touch the week of Oggi in Ch
 
 **Step 1 seen, 26 Dec** (simulated phone, web view 133, made-up account, today's app and site): the switch works as it is. The web
 view answers `browser`, not `standalone`; the service worker, the caches and the store (20 tables) stand; with the site out of
-reach and the app started from shut, Oggi opens from the device. **Not right:** `navigator.onLine` said true there, with flight
-mode asked for. Guess, to prove: the app lacks `ACCESS_NETWORK_STATE`. If so «online» is never heard, and a refused device stands aside with no network.
+reach and the app started from shut, Oggi opens from the device. `navigator.onLine` said true in flight mode there: the app lacked `ACCESS_NETWORK_STATE`; with it, false.
 
-**Steps 2, 3, 4 written** (6445fd7b), not seen on a phone. The row is drawn where the app has the ring's hand (`ring.ts`), so no hand of its own.
+**Steps 2, 3, 4 written** (6445fd7b), seen below. The row is drawn where the app has the ring's hand (`ring.ts`), so no hand of its own.
 **Updates:** the pages come from the site, kept anew by the service worker at an opening with network; only a new hand needs a new file.
+
+**Seen, 26 Dec, evening** (the same phone, the new app and site):
+- Installed over the old one: sign-in and store kept. The row in Profilo turns off and on; Chrome has no such row.
+- No network: three changes kept through a start from shut, sent by themselves once it was back; 20 tables, 5.230 rows equal.
+- Chrome and the app both without network, one glass there and two here: then both equal to the server, 5.236 rows. Not tried: both changing the same row (Q-647 (a) has its tests).
+- The ring, by the gym's note put there by hand: Android asks once; no ring on the gym's page; screen off, home and the app
+  killed: heard as a notification, a tap opens the note's page. Not tried: a real session in the gym, a phone asleep for long.
+- **Found:** a phone cut off as it writes can leave the service worker's cache broken; `/oggi` then fails with the network
+  there too, for ever. The app mends it (`MainActivity` 6; the broken cache is kept, `broken.tar`, `break.sh`).
+  **For a later job:** `sw.js` `day` and `file` should fall back to the network when a cache cannot be read: Chrome's Oggi has the same fault.
 
 ## Two stores on one phone
 The app's store and Chrome's are two devices to the server, each with its own id and outbox. Both send; what both
@@ -50,3 +59,5 @@ scripts · the gym, the Elenco and the other pages on the device · emptying the
 ## Decided by Claude
 1. The ring reads the gym's own note instead of a call added to the gym (the gym is another lead's). Undo: a call in `pausa-push.ts` `keep`.
 2. `setAlarmClock`, though it shows the clock's sign in the bar for the pausa's minutes. Undo: `setExactAndAllowWhileIdle`, which Android may hold back.
+3. The row is drawn where `ring.ts`'s hand is, not by a hand of its own: the first app with one has both. Undo: a hand `Own`.
+4. A broken cache is mended by the app, as `sw.js` is the trial's. Undo: take `MEND` out once `sw.js` falls back.
