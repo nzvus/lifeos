@@ -10,7 +10,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { useUndos } from "./keys";
 import { useLeave } from "./leave";
 import { TOAST_MS, TOAST_START, toastReducer, type ToastData } from "./toast";
-import { ToastSlot } from "./ToastSlot";
+import { readyToast, ToastSlot } from "./ToastSlot";
 import { WORDS } from "./words";
 
 export function Toast({
@@ -58,6 +58,8 @@ export const sayPage = (text: string) => page?.(text);
 /** Its toast, once a page: mounted by the shell, like `Keys`. */
 export function PageSaid() {
   const { say, toast } = useToast();
+  // the page is drawn: here before the first toast
+  useEffect(() => void readyToast(), []);
   useEffect(() => {
     page = say;
     return () => void (page = null);

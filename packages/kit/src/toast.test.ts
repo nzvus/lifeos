@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { liftOver, TOAST_MS, TOAST_START, toastReducer } from "./toast";
+import { liftOver } from "./keep-off";
+import { TOAST_MS, TOAST_START, toastReducer } from "./toast";
 
 describe("Toast (PAT-74, PAT-21)", () => {
   it("shows one at a time: a new one replaces the last, for 5 s", () => {

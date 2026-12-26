@@ -2,6 +2,7 @@
 // a toast, the arrows and its numbers (W-266).
 import { readFileSync } from "node:fs";
 import { devices, expect, test, type Browser, type Page } from "@playwright/test";
+import { TOAST_MS } from "../packages/kit/src/toast";
 import { MADE_UP, NOW } from "./places";
 
 // each test sets its own widths: once is enough
@@ -143,6 +144,13 @@ for (const size of PHONES)
     page,
   }) => {
     await page.setViewportSize(size);
+    // it leaves after 5 s and this looks at it for longer on a slow computer: its way out is a
+    // move of its own, so here it stays
+    await page.addInitScript((ms) => {
+      const real = window.setTimeout;
+      window.setTimeout = ((run: TimerHandler, after?: number, ...more: unknown[]) =>
+        after === ms ? 0 : real(run, after, ...more)) as typeof window.setTimeout;
+    }, TOAST_MS);
     await page.goto("/kit?aperto=toast");
     const toast = page.locator(".k-toasts .k-toast");
     await expect(toast).toBeVisible();

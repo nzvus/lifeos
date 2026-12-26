@@ -12,60 +12,14 @@
 import { useContext, useLayoutEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { SheetInline, useMounted } from "./Sheet";
-import { liftOver } from "./toast";
 
-/** px between a toast and the bar it rose over. */
-const GAP = 8;
-
-/**
- * Keeps the toast off every bar to pull while it is there: the page may scroll, a bar open. Read
- * once a frame at most, and only then moved: on a page at rest the toast is at rest, and under a
- * finger pressed on it («Annulla») it stays till that finger lifts or scrolls the page.
- */
-function keepOff(holder: HTMLElement) {
-  let frame = 0;
-  let pressed = false;
-  const place = () => {
-    frame = 0;
-    const bar = holder.firstElementChild;
-    // one put away (`.k-toasts`) has no place
-    if (!bar?.clientHeight || pressed) return;
-    const up = parseFloat(holder.style.getPropertyValue("--up")) || 0;
-    const { top, bottom } = bar.getBoundingClientRect();
-    const pieces = [...document.querySelectorAll("[data-own-swipe]")].map((p) =>
-      p.getBoundingClientRect(),
-    );
-    const next = liftOver({ top: top + up, bottom: bottom + up }, pieces, GAP);
-    if (Math.abs(next - up) >= 0.5) holder.style.setProperty("--up", next + "px");
-  };
-  const soon = () => {
-    frame ||= requestAnimationFrame(place);
-  };
-  const press = () => {
-    pressed = true;
-  };
-  const lift = () => {
-    if (!pressed) return;
-    pressed = false;
-    soon();
-  };
-  place();
-  const resized = new ResizeObserver(soon);
-  resized.observe(document.body);
-  resized.observe(holder);
-  const off = new AbortController();
-  const { signal } = off;
-  window.addEventListener("scroll", soon, { capture: true, passive: true, signal });
-  window.addEventListener("resize", soon, { signal });
-  holder.addEventListener("pointerdown", press, { signal });
-  window.addEventListener("pointerup", lift, { capture: true, signal });
-  window.addEventListener("pointercancel", lift, { capture: true, signal });
-  return () => {
-    cancelAnimationFrame(frame);
-    resized.disconnect();
-    off.abort();
-  };
-}
+/** `keepOff`, once here; with no network a toast stays in its place, and the next one asks again. */
+let keepOff: typeof import("./keep-off").keepOff | undefined;
+export const readyToast = () =>
+  import("./keep-off").then(
+    (m) => void (keepOff = m.keepOff),
+    () => {},
+  );
 
 export function ToastSlot({ stamp, children }: { stamp: unknown; children: ReactNode }) {
   const inline = useContext(SheetInline);
@@ -85,7 +39,18 @@ export function ToastSlot({ stamp, children }: { stamp: unknown; children: React
     return () => holder.remove();
   }, [holder, inline, stamp]);
   useLayoutEffect(() => {
-    if (holder && mounted && !inline) return keepOff(holder);
+    if (!holder || !mounted || inline) return;
+    let gone = false;
+    let off: (() => void) | undefined;
+    const start = () => {
+      if (!gone) off = keepOff?.(holder);
+    };
+    if (keepOff) start();
+    else void readyToast().then(start);
+    return () => {
+      gone = true;
+      off?.();
+    };
   }, [holder, inline, mounted, stamp]);
   if (inline) return <>{children}</>;
   if (!mounted || !holder) return null;
