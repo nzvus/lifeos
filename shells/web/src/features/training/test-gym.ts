@@ -81,6 +81,8 @@ export function open(
   tab = fake,
 ) {
   tab.leave();
+  // the only tab gone, the browser frees what it held; `gym-runs` ends its tabs' requests itself
+  if (tab === fake) freeLocks();
   const actions = { tick: async () => ({ position: 9 }), ...acts } as never;
   const tree = () =>
     tab.draw(() =>
@@ -199,6 +201,19 @@ export function open(
 }
 export const wait = (s: number) => vi.advanceTimersByTimeAsync(s * 1000);
 
+/** The browser's Web Locks, one name: each asks its turn, the first asked first. */
+const locks = () => {
+  let last: Promise<unknown> = Promise.resolve();
+  const request = (_: string, go: () => unknown) => {
+    const mine = last.then(go);
+    last = mine.catch(() => {});
+    return mine;
+  };
+  return { request };
+};
+
+const freeLocks = () => vi.stubGlobal("navigator", { locks: locks() });
+
 /** The phone's store. */
 export const phone = new Map<string, string>();
 /** What hears the network come back. */
@@ -218,6 +233,7 @@ beforeEach(() => {
     addEventListener: () => {},
     removeEventListener: () => {},
   });
+  freeLocks();
   net.hear = [];
   vi.stubGlobal("window", {
     addEventListener: (k: string, f: () => void) =>

@@ -68,7 +68,7 @@ import { useOwn } from "./use-own";
 import { usePoi } from "./use-poi";
 import { asDone, shownOf } from "./gym-sent";
 import { label as setLabel } from "./session-cube";
-import { useSent } from "./use-sent";
+import { inTurn, useSent } from "./use-sent";
 import { useTyped } from "./use-typed";
 import { shownCube, useRir, whoseRir } from "./use-rir";
 import type { DoneSet, GymActions, GymExercise, Phase, Sides } from "./gym-types";
@@ -119,18 +119,13 @@ export function Gym({
   const live = !session.done;
   const [error, setError] = useState<string | null>(null);
   // the word of a change not stored goes at the next one sent
-  const actions = Object.fromEntries(
-    Object.entries(sent).map(([k, act]) => [
-      k,
-      (...a: unknown[]) => (setError(null), (act as (...a: unknown[]) => unknown)(...a)),
-    ]),
-  ) as unknown as GymActions;
+  const actions = inTurn(sent, () => setError(null));
   const { say, toast } = useToast();
   // The sets done, saved behind (W-54 (1)): drawn done at once, and kept until they are stored.
   const unsent = useSent({
     sessionId: session.id,
     read,
-    actions,
+    actions: sent,
     failed: setError,
     saved: ({ id, entryId, endedAt, input }, place) =>
       say(

@@ -1,5 +1,5 @@
-// What waits on a set, asked of a server that refuses (ADR-0070,
-// TR-07, TR-13): a refused number takes no other with it.
+// What waits on a set, asked of a server that refuses, hangs or is asked by two tabs (ADR-0070,
+// TR-07, TR-13): a refused number takes no other with it, and on one phone the last tap wins.
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("react", async (orig) => ({
@@ -8,9 +8,9 @@ vi.mock("react", async (orig) => ({
 }));
 
 import { checkChange, checkSet, type SetInput } from "@lifeos/core/training/set-input";
-import { exercise, T0, wait } from "./test-gym";
+import { exercise, online, T0, wait } from "./test-gym";
 import { make } from "./test-tabs";
-import { useSent } from "./use-sent";
+import { inTurn, useSent } from "./use-sent";
 
 const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 const set = {
@@ -74,7 +74,7 @@ function server() {
           read,
           actions: actions as never,
           saved: () => {},
-          failed: (why) => void s.said.push(why),
+          failed: (why) => void (why && s.said.push(why)),
         }),
       );
     return {
@@ -151,5 +151,62 @@ describe("a number refused on a set that waits", () => {
     t.change({ reps: "1000" });
     await wait(8);
     expect(s.row).toMatchObject({ reps: "8", loadKg: "45" });
+  });
+});
+
+describe("one phone: the last tap wins", () => {
+  /** Two tabs, both with 9 to send; the second one's lands 3 s late. */
+  const both = async () => {
+    const { s, tab } = server();
+    const [a, b] = [tab(), tab()];
+    a.use().add(set);
+    await wait(0);
+    s.net = false;
+    a.change({ reps: "9" });
+    await wait(0);
+    b.use().open();
+    await wait(0);
+    s.net = true;
+    b.late.first = 3000;
+    online();
+    await wait(1);
+    expect(s.row!.reps).toBe("9");
+    return { s, a };
+  };
+  it("both tabs send 9 when the network is back, 10 is tapped in one: 10 holds", async () => {
+    const { s, a } = await both();
+    a.change({ reps: "10" });
+    await wait(10);
+    expect(s.row!.reps).toBe("10");
+  });
+  it("the same, 10 sent by the page's own row, not by the queue: 10 holds", async () => {
+    const { s, a } = await both();
+    const own = inTurn(a.actions, () => {});
+    void own.change("e", 1, { reps: "10" });
+    await wait(10);
+    expect(s.row!.reps).toBe("10");
+  });
+  it("one unanswered for 30 s that lands after all: the newer one holds", async () => {
+    const { s, tab } = server();
+    const a = tab();
+    a.use().add(set);
+    await wait(0);
+    a.late.first = 40_000;
+    a.change({ reps: "9" });
+    await wait(32);
+    a.late.first = 0;
+    a.change({ reps: "10" });
+    await wait(30);
+    expect(s.row!.reps).toBe("10");
+  });
+  it("a browser with no Web Locks sends all the same", async () => {
+    vi.stubGlobal("navigator", {});
+    const { s, tab } = server();
+    const a = tab();
+    a.use().add(set);
+    await wait(0);
+    a.change({ reps: "9" });
+    await wait(0);
+    expect(s.row!.reps).toBe("9");
   });
 });

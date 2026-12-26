@@ -28,7 +28,8 @@ import type { Change, Sent } from "./gym-sent";
 import type { DoneSet, GymActions, GymExercise } from "./gym-types";
 
 const { notSaved: NOT_SAVED, gone: GONE } = training.gym;
-/** A save that hangs is no answer: the ones behind it, and «Finisci», go on. */
+/** A save that hangs is no answer: «Finisci» says so, and does not wait for ever. The ones behind
+ * it do wait for it, here (`inTurn`) as in Next, which sends a page's actions one at a time. */
 const ANSWER_MS = 30_000;
 /** An answer; undefined: none came. */
 const answer = async <T>(ask: () => Promise<T>): Promise<T | undefined> => {
@@ -45,6 +46,25 @@ const answer = async <T>(ask: () => Promise<T>): Promise<T | undefined> => {
   }
 };
 
+const SETS = ["tick", "change", "side", "untick", "revert"];
+/**
+ * The writes of a set, one at a time on this phone, its other tabs' too, in the order they are
+ * asked: an older number never lands over a newer one. Held until the server answers, however
+ * late. With no Web Locks each tab has Next's own order. `sends`: told as any action goes.
+ */
+export const inTurn = <A extends object>(acts: A, sends: () => void): A =>
+  Object.fromEntries(
+    Object.entries(acts).map(([k, act]) => [
+      k,
+      (...a: unknown[]) => {
+        const go = () => (sends(), act(...a) as Promise<unknown>);
+        return SETS.includes(k)
+          ? (navigator.locks?.request("lifeos:gym", go) ?? go())
+          : go();
+      },
+    ]),
+  ) as A;
+
 export function useSent(p: {
   sessionId: string;
   /** The exercises as the page reads them. */
@@ -52,10 +72,10 @@ export function useSent(p: {
   actions: Pick<GymActions, "tick" | "change" | "side" | "untick">;
   /** A set stored, and where. */
   saved: (s: Sent, place: number) => void;
-  /** Why one is not. */
-  failed: (why: string) => void;
+  /** Why one is not; null: another is sent. */
+  failed: (why: string | null) => void;
 }) {
-  const acts = p.actions;
+  const acts = inTurn(p.actions, () => p.failed(null));
   const [sent, draw] = useState<readonly Sent[]>([]);
   // as they are when an answer comes, not as they were at the tap
   const now = useRef<readonly Sent[]>([]);

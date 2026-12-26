@@ -327,7 +327,8 @@ describe("any run of taps, saves and reloads", () => {
     let calm = false;
     let over = false;
     let fault: string | null = null;
-    let undoing = false;
+    /** «Annulla» of a set just stored, tapped and not yet sent: they wait their turn. */
+    let undoing = 0;
     /** What a tab has on its way: one at a time, as Next sends them. */
     const tabs = [0, 1].map(() => ({
       react: make(),
@@ -385,6 +386,7 @@ describe("any run of taps, saves and reloads", () => {
       const of = tab;
       await shut(of);
       of.line = Promise.resolve();
+      undoing = 0;
       const acts = Object.fromEntries(
         (["tick", "change", "side", "untick", "revert", "swap", "drop"] as const).map(
           (k) => [k, send(of, s[k] as (...a: unknown[]) => unknown)],
@@ -394,8 +396,10 @@ describe("any run of taps, saves and reloads", () => {
       acts["untick"] = (e, p, id) => {
         const t = own(s.of(e).sets.find((r) => r.id === id)?.startedAt);
         // the «Annulla» of a set just stored: which one, only its own «Togli» says
-        if (undoing && t?.off === "no") [t.off, t.moved] = ["maybe", true];
-        undoing = false;
+        if (undoing > 0 && t?.off === "no") {
+          [t.off, t.moved] = ["maybe", true];
+          undoing--;
+        }
         return untick!(e, p, id);
       };
       const finish = send(of, () => {
@@ -597,8 +601,9 @@ describe("any run of taps, saves and reloads", () => {
         const its = taken?.n === n && taken.see === see;
         // the toast of a tab left behind: gone by the time he is back on it
         if (!its && text.startsWith("Serie tolta")) continue;
-        undoing = !its && text.startsWith("Serie salvata");
-        if (!see.undo()) undoing = false;
+        const stored = !its && text.startsWith("Serie salvata") ? 1 : 0;
+        undoing += stored;
+        if (!see.undo()) undoing -= stored;
         else if (its && taken) {
           taken.t.off = taken.queued ? "no" : "maybe";
           taken.t.moved = true;
