@@ -3,7 +3,8 @@
  * same for every form that changes a thing already written. Pure: the server's actions and the
  * browser's `usePosted` read it alike.
  */
-import { typedNumber } from "@lifeos/kit";
+import { MADE, typedNumber } from "@lifeos/kit";
+import { UUID } from "@lifeos/core/shapes";
 
 /** What a form posted, by field name: its text fields only. */
 export function formOf(data: FormData): Record<string, string> {
@@ -13,7 +14,10 @@ export function formOf(data: FormData): Record<string, string> {
 }
 
 /** The id of what a form makes, made with the form: sent again, it is stored once (ADR-0070). */
-export const MADE = "made";
+export function madeOf(data: FormData): string | undefined {
+  const id = data.get(MADE);
+  return typeof id === "string" && UUID.test(id) ? id : undefined;
+}
 
 /** What the form was opened with, carried through its refusals (never a field of the form). */
 export const OPENED = "opened";
