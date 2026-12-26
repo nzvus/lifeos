@@ -43,6 +43,8 @@ export type Fact = {
     save: (value: number) => Promise<string | null>;
     /** Decimals the field starts with (default 1; a factor: 2). */
     digits?: number;
+    /** «1.000» is a thousand (`typedNumber`): grams, minutes, metres. */
+    grouped?: boolean;
     /** Already a field: the number to type first (an estimate just made, Q-277 (a)). */
     open?: boolean;
   };
@@ -230,6 +232,7 @@ export function FactRow({
                 shown={<span className="k-factv">{f.shown}</span>}
                 label={f.label}
                 save={f.edit.save}
+                grouped={f.edit.grouped}
                 tap
                 {...(f.edit.open ? { open: true } : {})}
                 {...(f.edit.digits !== undefined ? { digits: f.edit.digits } : {})}

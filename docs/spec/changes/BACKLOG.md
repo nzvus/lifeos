@@ -576,7 +576,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   kept there, a pausa's end with the screen off. Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
-  (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md` · the offline browser tests (not in CI).
+  (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
   **Decided:** Capacitor on the phone, Chrome's installed app on the computer; the gym and the Elenco before Andamento (Q-643 (a)); a late refused change is set aside
   (Q-683 (a)); on by a link (Q-585 (a)).
   **Not in it:** the band (W-233). During the week: no dump put back, no data script outside the app's own door, no migration without a look at the device's copy.
@@ -588,7 +588,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** steps, sleep and heart come in by themselves, today's too. Touched, each grows: steps by the hour, the night's parts, the pulse over 28 days.
   **Why:** «Inserire automaticamente i dati di sonno e tutti gli altri, i passi e tutte le altre attività» (23 Dec); «Se tocchi le chip si espandono nei grafici […]?»
   (23 Dec); the rest: words § W-233, § W-264.
-  **Left:** (1) [half] ×4 seven mornings with last night there by itself; `week.py` on 29 Dec. Today's data, ×2, seen on a simulated phone only.
+  **Left:** (1) [half] ×4 seven mornings, last night there; `week.py` on 29 Dec. Today's data, ×2, seen on a simulated phone only.
   (2) [half] branch `w233-left`: a send in 2 statements for 7 to 9 (two files conflict); a mark on a night that differs, for the user's look. Small: the server names
   every refused fact at once; the file picker starts in Syncthing › Band.
   (3) [not begun] ×3 one table of what the band gives: N of M taken, N shown, how sure. From the study's table and R-36.
@@ -602,7 +602,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Decided:** by Gadgetbridge's file (Q-624 (a)); a typed night far from the band's wins (Q-657 (a)); «Parametri vitali» shut shows the resting pulse alone (Q-660
   (a)); the past is in (Q-684 (a)); notifications first (Q-625 (a)).
   **Not in it:** the band's calories; its minutes awake in the sleep score; an order of phases. Refused: look 8, with Q-662's pictures.
-  **Judged by:** 7 mornings of 7; parts that add up to the number shown; the picture on a real day at 360.
+  **Judged by:** 7 mornings of 7; parts that add up to the number shown; the picture on a real day.
   **Waits on:** the seven mornings; W-273 for (4); W-237 (6) for (7); version one's end for the rest
   **Not asked:** the app's file is with the user since 23 Dec, until 9 Jan 2027.
 

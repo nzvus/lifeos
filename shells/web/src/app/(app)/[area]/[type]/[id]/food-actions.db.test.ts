@@ -294,3 +294,31 @@ describe("a confezione made on a screen (W-201, FD-03)", () => {
     expect(await ownerTables(db, a)).toEqual(before);
   });
 });
+
+describe("the old form's numbers typed «1.000» (door-7)", () => {
+  const values = async (name: string) =>
+    Object.fromEntries(
+      (
+        await db
+          .select({ field: s.catalogValues.field, num: s.catalogValues.num })
+          .from(s.catalogValues)
+          .where(eq(s.catalogValues.itemId, (await named("food", name))!))
+      ).map((r) => [r.field, r.num === null ? null : Number(r.num)]),
+    );
+  it("a pack and a micro are thousands, a label's grams are a decimal", async () => {
+    const typed = { unit: "g", brand: "Orto", packageSize: "1.230", salt: "1.250" };
+    await expect(
+      saveFood(
+        null,
+        START,
+        form({ name: "Banana secca", ...typed, "x.k": "1.491", "x.zn": "1.250" }),
+      ),
+    ).rejects.toThrow("redirect");
+    expect(await values("Banana secca")).toMatchObject({ k: 1491, zn: 1.25, salt: 1.25 });
+    expect(await packs()).toContain("1.230 g");
+  });
+  it("kcal over what 100 g can hold are refused, never kept as 1", async () => {
+    const r = await saveFood(null, START, form({ name: "Olio finto", kcal: "1.000" }));
+    expect(Object.keys(r.errors)).toEqual(["kcal"]);
+  });
+});

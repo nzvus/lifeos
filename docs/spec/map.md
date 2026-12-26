@@ -53,8 +53,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/food (4)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/food/Composer.tsx` | 734 | Box, Choices, Field, Key, Nutrients, Page, PageHeader, Say, Section | 6 input | 7 |
-| `features/food/EstimateFields.tsx` | 79 | Field, Group, Say | — | 7 |
+| `features/food/Composer.tsx` | 733 | Box, Choices, Field, Key, Nutrients, Page, PageHeader, Say, Section | 6 input | 7 |
+| `features/food/EstimateFields.tsx` | 80 | Field, Group, Say | — | 7 |
 | `features/food/FoodSearch.tsx` | 133 | Find, Glyph, Group, Key | — | 7 |
 | `features/food/MealWhen.tsx` | 117 | Choices, Field, FormError, Group, Section | 2 input | 7 |
 
@@ -66,7 +66,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/library (2)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/library/FoodForm.tsx` | 209 | Field, FormError, Group, Key, Page, PageHeader, Say, Section | 3 input | 5 |
+| `features/library/FoodForm.tsx` | 213 | Field, FormError, Group, Key, Page, PageHeader, Say, Section | 3 input | 5 |
 | `features/library/PantryActions.tsx` | 56 | ObjectForm, Sheet | — | 2 |
 
 ### features/money (1)
