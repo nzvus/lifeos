@@ -72,6 +72,8 @@ const SECTIONS = [
   "giorno-pezzi",
   // the page swipe (PAT-54, his §267 (e)): dragged to the next day
   "scorri",
+  // the days of one thing (W-219): often, rare, both ends, a count, the month, a day opened
+  "giorni",
   "pasto-box",
   "cosa-box",
   // the score open behind its door (VIS-43): the bar of points, what lost, what does not count
@@ -109,6 +111,25 @@ const sameSigns = async (page: Page) => {
 };
 
 /**
+ * Each photographed piece starts at a whole px: at a fraction its lines round another way, so a
+ * piece above grown by half a px changed the photos of those below it (W-280).
+ */
+const wholePx = (page: Page, ids: string[]) =>
+  page.evaluate((ids) => {
+    const top = (el: HTMLElement) => el.getBoundingClientRect().y + window.scrollY;
+    const all = ids
+      .map((id) => document.getElementById(id)!)
+      .sort((a, b) => top(a) - top(b));
+    for (const el of all) {
+      const now = parseFloat(getComputedStyle(el).marginTop);
+      el.style.marginTop = now + Math.ceil(top(el)) - top(el) + "px";
+    }
+    return all
+      .filter((el) => Math.abs(top(el) - Math.round(top(el))) > 0.02)
+      .map((el) => el.id);
+  }, ids);
+
+/**
  * The gallery itself, with its scripts running: right after `goto` the page is often still its
  * loading drawing, the gallery hidden with no size. And three fields are drawn open by the
  * server, but a script lays each over its number: before it they stand over the keys beside them
@@ -131,6 +152,7 @@ test("each piece of the gallery (PAT-94)", async ({ page }) => {
     content:
       ".k-shell > .k-nav { visibility: hidden; } .k-formfoot { position: static; }",
   });
+  expect(await wholePx(page, SECTIONS)).toEqual([]);
   // soft: one run shows every piece that changed, not only the first (CI's images are then
   // taken from its artifact in one round, 25 Nov)
   for (const id of SECTIONS)

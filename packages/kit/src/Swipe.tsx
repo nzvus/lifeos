@@ -22,11 +22,13 @@ export function useSideMove(
   next: string | null,
   keys = false,
   onGo?: () => void,
+  into?: (to: string) => void,
 ) {
   const start = useRef<Drag | null>(null);
   const wheel = useRef({ sum: 0, at: 0 });
   // the app's move when it gave one (task 6, DT-62), else a page load
-  const move = useGo();
+  const page = useGo();
+  const move = into ?? page;
   const go = (to: string | null) => {
     if (!to) return;
     onGo?.();
@@ -86,27 +88,27 @@ export function SideArrows({
   prevLabel,
   nextLabel,
   onGo,
+  move,
 }: {
   prev: string | null;
   next: string | null;
   prevLabel: string;
   nextLabel: string;
   onGo?: () => void;
+  move?: (to: string) => void;
 }) {
-  return (
-    <>
-      {prev && (
-        <a className="k-side prev" href={prev} aria-label={prevLabel} onClick={onGo}>
-          ‹
-        </a>
-      )}
-      {next && (
-        <a className="k-side next" href={next} aria-label={nextLabel} onClick={onGo}>
-          ›
-        </a>
-      )}
-    </>
-  );
+  return [
+    { to: prev, side: "prev", label: prevLabel, sign: "‹" },
+    { to: next, side: "next", label: nextLabel, sign: "›" },
+  ].map(({ to, side, label, sign }) => {
+    if (!to) return null;
+    const own = { className: "k-side " + side, "aria-label": label, children: sign };
+    return move ? (
+      <button key={side} type="button" {...own} onClick={() => move(to)} />
+    ) : (
+      <a key={side} href={to} {...own} onClick={onGo} />
+    );
+  });
 }
 
 export function Swipe({
@@ -117,6 +119,7 @@ export function Swipe({
   prevLabel = "Prima",
   nextLabel = "Dopo",
   onGo,
+  move,
   children,
 }: {
   prev: string | null;
@@ -128,11 +131,13 @@ export function Swipe({
   nextLabel?: string;
   /** Before it goes (DateNav keeps its month open). */
   onGo?: () => void;
+  /** It moves inside its piece, and `prev` and `next` are no pages (`Time`'s months). */
+  move?: (to: string) => void;
   children: ReactNode;
 }) {
-  const move = useSideMove(prev, next, keys, onGo);
+  const side = useSideMove(prev, next, keys, onGo, move);
   return (
-    <div className="k-swipe" aria-label={label} {...move}>
+    <div className="k-swipe" aria-label={label} {...side}>
       {children}
       <SideArrows
         prev={prev}
@@ -140,6 +145,7 @@ export function Swipe({
         prevLabel={prevLabel}
         nextLabel={nextLabel}
         {...(onGo ? { onGo } : {})}
+        {...(move ? { move } : {})}
       />
     </div>
   );

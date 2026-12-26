@@ -25,7 +25,7 @@ import type { Change, Writer } from "../verbs/writer";
 import { DEVICE } from "../band/said";
 import { deviceField } from "./beside";
 import { dayClock, time } from "./inputs";
-import { stateOf, TIMING_DEFAULTS } from "./timing";
+import { stateMoved, TIMING_DEFAULTS } from "./timing";
 
 const thisEntry = (id: string) => eq(entries.id, id);
 
@@ -107,9 +107,9 @@ const unmoved = (
  * A live entry at another minute of its own day (his §241 (j): «nella timeline devi avere modo di
  * modificare l'orario»; ACT on OBJ entry, PAT-13), `minute` its wall clock 0…1439, or with no
  * time (null: «Senza orario»). Its
- * end moves with it, its day stays; the time decides the state again (MOD-15), skipped kept, and
- * a planned one its blocco wrote (PL-40): moved to an hour gone by, only its tick says done. A
- * pasto's ruolo follows (FD-10). A kind the rail shows at its end (`anchor`: a night's waking,
+ * end moves with it, its day stays; the time decides the state again (MOD-15), skipped kept, a
+ * planned one moved to now or later still planned (`stateMoved`), and so is one its blocco wrote
+ * (PL-40) moved to an hour gone by: only its tick says done. A pasto's ruolo follows (FD-10). A kind the rail shows at its end (`anchor`: a night's waking,
  * VIS-60) has that end typed, as on its tile (`setEntryEnd`): its bed stays.
  * Answers the minute it had (null: none), for «Annulla»; undefined when there is no such entry.
  */
@@ -148,7 +148,7 @@ export const setEntryTimeVerb = defineVerb({
     const status =
       row.source === "template" && row.status === "planned"
         ? row.status
-        : stateOf(
+        : stateMoved(
             kindRegistry().get(row.kind),
             row.status,
             startAt,

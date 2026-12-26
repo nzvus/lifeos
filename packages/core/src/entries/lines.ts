@@ -4,7 +4,7 @@
  * with its snapshot per 100 (ADR-0007), only this entry changing. Each a verb through the door
  * (PAT-24), its writes through the Writer.
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { entryLines, entryLineValues } from "../db/schema";
@@ -19,6 +19,16 @@ import { numberRows } from "./line-sources";
 import { lockedKind } from "./values";
 
 const LINE_MAX = 5000;
+
+/** An entry's lines gone, their snapshot first, by name: the cascade would take it unrecorded (no undo). */
+export async function dropLines(w: Writer, id: string) {
+  const lines = w.db
+    .select({ id: entryLines.id })
+    .from(entryLines)
+    .where(and(ownedBy(entryLines, w.owner), eq(entryLines.entryId, id)));
+  await w.drop(entryLineValues, inArray(entryLineValues.lineId, lines));
+  await w.drop(entryLines, eq(entryLines.entryId, id));
+}
 
 /** A composite's lines and their snapshot, through the verb's Writer; their ids. */
 export async function writeLines(

@@ -10,12 +10,13 @@ import { common } from "@/i18n/common";
 export async function startHere(
   key: string,
   go: (to: string) => void,
+  made?: string,
 ): Promise<string | null> {
   try {
     const r = await fetch("/api/palestra", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ key }),
+      body: JSON.stringify({ key, made }),
     });
     if (!r.ok) return common.net.none;
     const { session } = (await r.json()) as { session: string | null };
