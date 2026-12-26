@@ -381,30 +381,10 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
         under.has(id) && (!end.has(under.get(id)!) || !held.has(id));
       const lost = [...ever].filter((id) => !end.has(id) && !taken.has(id) && !went(id));
       expect(lost, log.join(" ")).toEqual([]);
-      // set aside, its rows kept whole: what changed a drink undone on another side, and a repeat
-      // whose name one made on another side has (PL-44; no rule joins them, Q-683 (a)), with what
-      // stands on it
-      const blocks = await server
-        .select({ name: s.catalogItems.name })
-        .from(s.catalogItems)
-        .where(and(ownedBy(s.catalogItems, o), eq(s.catalogItems.catalog, "block")));
-      for (const p of phones) {
-        const repeats = new Set<string>();
+      // set aside: only what changed a drink undone on another side, its rows kept whole
+      for (const p of phones)
         for (const a of await readAside(p.db, o)) {
           saw("aside");
-          const made = a.rows.find(
-            (c) => c.table === "catalog_items" && !c.before.length,
-          );
-          if (a.why.includes("catalog_items_live_name_uq") && made) {
-            expect(made.after).toMatchObject([{ catalog: "block" }]);
-            expect(blocks).toContainEqual({ name: made.after[0]!["name"] });
-            repeats.add(a.changeId);
-            continue;
-          }
-          if (a.why.startsWith("after ") && repeats.has(a.why.slice(6))) {
-            repeats.add(a.changeId);
-            continue;
-          }
           const drinks = a.rows.flatMap((c) =>
             [...c.before, ...c.after].map((x) =>
               String(c.table === "entries" ? x["id"] : x["entryId"]),
@@ -427,7 +407,6 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
             .filter((x) => drinks.includes(String(x["id"])));
           expect(new Set(were.map((x) => x["kind"]))).toEqual(new Set(["water"]));
         }
-      }
       for (const p of phones) await p.close();
       for (const [k, n] of Object.entries(seen)) met[k] = (met[k] ?? 0) + n;
     },
@@ -531,7 +510,7 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
     expect(kept!.rows.flatMap((c) => c.after)).toMatchObject([{ blockId: block!.id }]);
   });
 
-  it("one thing repeated on both: the phone's repeat goes aside, the foods stay (PL-44, Q-683 (a))", async () => {
+  it("one thing repeated on both: one repeat, the foods stay (PL-44, Q-647 (a))", async () => {
     const { o, p, id } = await withMeal();
     const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
     const when = { days: [2, 4], at: { minute: 480 } };
@@ -540,9 +519,8 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
       expect(await repeatEntry(db, o, ask)).toMatchObject({ ok: true, did: "made" });
     const mine = await line(p.db, o, id, 20);
     await after(o, p);
-    expect(p.device.state).toMatchObject({ aside: 1 });
+    expect(await readAside(p.db, o)).toEqual([]);
     expect((await ids(server, o))["entry_lines"]).toContain(mine);
-    // not wanted, but so today: a note typed on it after the repeat would go aside with it
     expect(await readRepeat(p.db, o, id, clock)).toMatchObject(when);
   });
 
