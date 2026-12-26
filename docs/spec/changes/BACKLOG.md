@@ -40,11 +40,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
   plan made by hand over a repeat, taken out, brings the repeat back; a 9th pin, or a 9th thing taken off the dock, is lost on saving (`dock-row.ts`, read only); a
   percorso put later today is stored as done (`log.ts` 372, read only); a repeat that is changed starts again from tomorrow even if it was to begin later, and today's
   row changes too (`plans/repeat.ts` 329 and 522, read only; after W-280 (5) is in main). Each: a red test first.
-  (2) [half] saves with no answer: 36 of 37 places say so (26 Dec); «Annulla» in the day is with W-280. Sent again after a lost answer, «Comprato», «Ne ho», a new goal or thing
-  and the gym's start may be stored twice (read only).
+  (2) [half] saves with no answer: 36 of 37 places say so (26 Dec); «Annulla» in the day is with W-280. What is sent again after a
+  lost answer is stored once (26 Dec); left: `startThing`, a scheda begun from the add, may begin two sessions after 15 seconds (read only).
   (3) [half] a set whose save fails waits on the phone and is sent again; «Finisci» with one unsent does not end, and says so; a RIR changed meanwhile goes with it.
   On local branch `worktree-agent-a1b97845987fbdac0` (60118db2), not merged: its gym files conflict with main (#754 took the first try out).
-  (4) [half] «1.000» read as a thousand in the gym's rest, setup and reps; a price of «1.000» in the pantry is read as 1 € (read only).
+  (4) [half] «1.000» read as a thousand in the gym's rest, setup and reps. `typedCents` (`library/pantry.ts`) has no caller
+  left but its test: delete both.
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
   `useSaved`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
   `audit-2026-12/data-loss-2026-12-24.md`.
@@ -727,6 +728,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **26 Dec, sent again is stored once (ADR-0070, W-279), undone by `git revert 99bbaee1`:** a purchase, a count, a goal, a thing and a gym session: the one stored takes the last text; one deleted since is made new. Closing the «Comprato» sheet ends its id, so a later purchase never writes over an earlier one: closed after a lost answer and typed again, it may be there twice.
 - **26 Dec, the last forms and taps (W-279), each undone by reverting its commit:** a meal or a movement sent again after a lost answer, its text changed since, updates the one stored (7659aaf5), so the later words stay; `SavedForm` is a new kit piece, as React's own form action empties the fields (4f5c6b55); a half typed value is saved when the page's address changes, dropped when only its field goes, as a bin does (3066ed19); money's «1.000» is asked again: it may mean one euro (9fa904b7).
 - **26 Dec, one thing repeated on the phone and on the server before they meet (PL-44, ADR-0070), undone by `git revert c129ff3a`:** same hour: one repeat, on the days of both; another hour, or other foods: both stay, the phone's numbered. Other amounts: the server's repeat keeps its own, those typed on the phone stay in the entry. Stopped on one side only: the live one stays. `sync/rebase.ts` is at 799 of 800 lines: the next change there moves something out first.
 - **26 Dec, this file written again from zero** (W-220): items joined by the outcome they serve, in the order that puts the shared pieces first. Undo: `git revert`; the old file is whole in the archive.
