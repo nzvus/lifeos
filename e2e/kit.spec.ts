@@ -1,5 +1,6 @@
 // PAT-94: the kit gallery's phase 3 pieces, dark, at 390 and 320 px (one project each),
 // compared with the committed images. A changed piece shows here before it reaches a screen.
+import fs from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 // A line too long for its tile rolls by script (`RollText`, W-114), which Playwright's own
@@ -81,8 +82,49 @@ const SECTIONS = [
 ];
 const OPEN = ["altro", "conferma", "perche", "toast", "unisci", "aggiungi"];
 
-test("each piece of the gallery (PAT-94)", async ({ page }) => {
+// Barlow has no «≈», «→», «↓»: each computer draws them with a font of its own, wider or thinner,
+// and the text beside them moves. In the photos one font draws them everywhere: Geist, which `next`
+// carries (W-280).
+const SIGNS = fs.readFileSync(
+  "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf",
+  "base64",
+);
+const FACES: [string, number[]][] = [
+  ["Barlow", [400, 600]],
+  ["Barlow Condensed", [400, 600, 700, 800]],
+];
+const sameSigns = async (page: Page) => {
+  await page.addStyleTag({
+    content: FACES.flatMap(([family, weights]) =>
+      weights.map(
+        (w) =>
+          `@font-face { font-family: "${family}"; font-weight: ${w}; src: url(data:font/ttf;base64,${SIGNS}); unicode-range: U+2190-21FF, U+2248-2265; }`,
+      ),
+    ).join("\n"),
+  });
+  // settled, not all: the stand-in faces are a computer's own fonts, some absent
+  await page.evaluate(async () => {
+    await Promise.allSettled([...document.fonts].map((f) => f.load()));
+  });
+};
+
+/**
+ * The gallery itself, with its scripts running: right after `goto` the page is often still its
+ * loading drawing, the gallery hidden with no size. And three fields are drawn open by the
+ * server, but a script lays each over its number: before it they stand over the keys beside them
+ * (W-280). In the app a field opens by a hold or a tap, so its script is always there.
+ */
+const gallery = async (page: Page) => {
   await page.goto("/kit");
+  await page.waitForFunction(() => {
+    const fields = [...document.querySelectorAll<HTMLElement>(".k-misin")];
+    return fields.length > 0 && fields.every((f) => f.style.left !== "");
+  });
+};
+
+test("each piece of the gallery (PAT-94)", async ({ page }) => {
+  await gallery(page);
+  await sameSigns(page);
   // These photos are the pieces in place: the sticky bar and «Salva» would float over a section
   // as it scrolls into view.
   await page.addStyleTag({
@@ -173,6 +215,7 @@ test("each sheet and the toast open (PAT-23, PAT-73, PAT-51, PAT-74, PAT-18, PAT
 }) => {
   for (const o of OPEN) {
     await page.goto("/kit?aperto=" + o);
+    await sameSigns(page);
     const shown = o === "toast" ? page.locator(".k-toastbar") : page.locator(".k-sheet");
     await expect(shown, o).toBeVisible();
     await expect(page, o).toHaveScreenshot(`open-${o}.png`);
@@ -191,9 +234,10 @@ test("every target takes its own tap: nothing drawn over it (PRD-12, VIS-05)", a
   page,
 }) => {
   // his 13 Dec: the passi's «+500» did nothing — the chip's 44 px touch layer lay over it
-  await page.goto("/kit");
-  const covered = await page.evaluate(() => {
-    const out: string[] = [];
+  await gallery(page);
+  const { covered, checked } = await page.evaluate(() => {
+    const covered: string[] = [];
+    let checked = 0;
     for (const el of document.querySelectorAll<HTMLElement>(
       "button, [role=button], a[href]",
     )) {
@@ -202,20 +246,27 @@ test("every target takes its own tap: nothing drawn over it (PRD-12, VIS-05)", a
       const r = el.getBoundingClientRect();
       if (r.width < 2 || r.height < 2 || getComputedStyle(el).visibility === "hidden")
         continue;
+      checked++;
       const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      // a value being typed: the field lies over its own text (`data-under`), and only there
+      const typed = el.matches("[data-under]") || !!el.querySelector("[data-under]");
+      if (typed && top?.matches(".k-misin")) continue;
       if (!top || !(el === top || el.contains(top)))
-        out.push(
+        covered.push(
           `${el.className} «${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)}» under ${top?.className ?? "nothing"}`,
         );
     }
-    return out;
+    return { covered, checked };
   });
+  // the page itself was looked at, not its loading drawing: there no target has a size
+  expect(checked).toBeGreaterThan(400);
   expect(covered).toEqual([]);
 });
 
 test("the ObjectPage (PAT-30), its top and its end above the bar", async ({ page }) => {
   // Two screens, not one full page: a full-page shot paints the sticky bar halfway down.
   await page.goto("/kit/oggetto");
+  await sameSigns(page);
   await expect(page).toHaveScreenshot("oggetto.png");
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(page).toHaveScreenshot("oggetto-fine.png");
