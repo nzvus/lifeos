@@ -465,6 +465,13 @@ export function FoodPlanBox({
     const shown =
       (mine && sourced(mine, pid)) ??
       (own ? { ...own, ...(r.score ? { score: r.score } : {}) } : undefined);
+    const half = (x: Shown) =>
+      halves(
+        x,
+        own?.usedIn,
+        unit,
+        onEstimate && pid ? (f, n) => onEstimate(pid, f, n) : undefined,
+      );
     return {
       key: p.key,
       label: p.name,
@@ -577,6 +584,8 @@ export function FoodPlanBox({
                   ),
                   ...(x
                     ? {
+                        // its own numbers in «Nutrienti» too, their source not the brand's (MOD-12)
+                        halves: half(base),
                         head: {
                           strip: energyStrip(x.data),
                           ...(x.score ? { score: x.score } : {}),
@@ -591,12 +600,7 @@ export function FoodPlanBox({
       },
       ...(shown
         ? {
-            halves: halves(
-              shown,
-              own?.usedIn,
-              unit,
-              onEstimate && pid ? (f, n) => onEstimate(pid!, f, n) : undefined,
-            ),
+            halves: half(shown),
           }
         : { halves: halves(early(p.values), undefined, unit) }),
     };
