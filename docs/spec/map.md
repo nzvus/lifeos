@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **33** · screen components outside the kit: **131** · kit pieces: **138**
+- routes: **33** · screen components outside the kit: **132** · kit pieces: **137**
 - components that take input (a form, a field): **21**
 - components where a quantity, a time or a date is typed: **11**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **8**
@@ -214,7 +214,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `PrepTiles` | 1 | app/(app)/kit/preps-sample.tsx |
 | `Progress` | 1 | app/(app)/kit/progress-sample.tsx |
 | `RingBar` | 1 | app/(app)/kit/day-card-sample.tsx |
-| `RollText` | 1 | features/shell/AppFrame.tsx |
 | `Score` | 1 | app/(app)/kit/pick-sample.tsx |
 | `ScreenAsk` | 1 | features/training/FinishSheet.tsx |
 | `Sheet` | 1 | features/library/PantryActions.tsx |
@@ -265,7 +264,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | route | state | note | screen files reached | of which take input |
 |---|---|---|---|---|
 | `/` | — | redirect | 0 | 0 |
-| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 17 | 0 |
+| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 16 | 0 |
 | `/[area]/[type]/[id]` | in parte | the ingrediente's and pasto's box redone (#374, #378); other types old | 33 | 13 |
 | `/[area]/[type]/[id]/componi` | vecchia | the composer of 12 Nov | 19 | 10 |
 | `/[area]/andamento` | vecchia | — | 2 | 0 |
@@ -281,8 +280,8 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
 | `/kit` | — | the gallery (PAT-94) | 32 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
-| `/locale` | — | Oggi's page kept on the device, at the switch's level «oggi» (W-237 A2); drawn as /oggi/[[...day]] | 18 | 0 |
-| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 17 | 0 |
+| `/locale` | — | Oggi's page kept on the device, at the switch's level «oggi» (W-237 A2); drawn as /oggi/[[...day]] | 17 | 0 |
+| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 16 | 0 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 33 | 13 |
 | `/oggi/[type]/[id]/componi` | vecchia | the composer | 19 | 10 |
 | `/oggi/andamento` | vecchia | — | 1 | 0 |
