@@ -239,6 +239,27 @@ describe("a pack named with a word, and a value that does not hold (W-201)", () 
     expect((await valuesOf("Nonna")).salt).toEqual([0.4, USDA, 0.8]);
   }, 120_000);
 
+  it("the water is filled, corrected and taken out, each listed as a change (W-248)", async () => {
+    const at = { cibo: "Zuppa finta", field: "water" };
+    const [CARROT, ONION] = [
+      "USDA SR Legacy 170393 «Carrots, raw»",
+      "USDA SR Legacy 170000 «Onions, raw»",
+    ];
+    const listed = () => withDb(async (db) => (await db.select().from(s.changes)).length);
+    const start = await listed();
+    const first = { fill: [{ ...at, num: "88.29", source: CARROT }] };
+    expect(fill(first)).toMatch(/1 to write/);
+    expect((await valuesOf("Zuppa finta")).water).toEqual([88.29, CARROT, 0.8]);
+    expect(fill(first)).toMatch(/0 to write/);
+    fill({ correct: [{ ...at, num: "89.11", was: CARROT, source: ONION }] });
+    expect((await valuesOf("Zuppa finta")).water).toEqual([89.11, ONION, 0.8]);
+    fill({ correct: [{ ...at, num: null, was: ONION, source: "taken out: no row" }] });
+    expect((await valuesOf("Zuppa finta")).water).toBeUndefined();
+    expect(await listed()).toBe(start + 3);
+    const wrong = { ...at, num: "60", source: CARROT };
+    expect(() => fill({ fill: [wrong] })).toThrow(/its row gives 88.29/);
+  }, 120_000);
+
   it("a number its row does not give stops the run", () => {
     const source = "USDA SR Legacy 170393 «Carrots, raw»";
     const fills = [{ cibo: "Zuppa finta", field: "vitC", num: "59", source }];
