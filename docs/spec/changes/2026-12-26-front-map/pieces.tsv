@@ -113,6 +113,7 @@ shells/web/src/app/page.tsx	frame	stays	3	gallery only	1
 shells/web/src/features/account/AuthForm.tsx	frame	stays	68	gallery only	1
 shells/web/src/features/account/SettingsForm.tsx	frame	stays	193	old	1
 shells/web/src/features/account/SettingsRow.tsx	frame	stays	15	old	1
+shells/web/src/features/account/OwnDay.tsx	frame	stays	37	old	1
 shells/web/src/features/account/SignOut.tsx	frame	stays	22	old	1
 shells/web/src/features/account/ThemePicker.tsx	frame	stays	44	old	1
 shells/web/src/features/band/Band.tsx	frame	stays	45	current	1
