@@ -42,6 +42,7 @@ import { act } from "@lifeos/core/verbs/index";
 import { seeded, type Seeded } from "@lifeos/core/verbs/property";
 import { revert, revive, type Change } from "@lifeos/core/verbs/writer";
 import { ACTS, DRAWS, furnish, placeOf, runAct } from "./test-acts";
+import { readRepeat, repeatEntry } from "@lifeos/core/plans/repeat";
 import type { Place } from "../../(app)/oggi/day-acts";
 import { crossDrink, heldThenJoined, there } from "./test-cross";
 import { drawn, ids, phone, type Fault, type Phone, type Routes } from "./test-phone";
@@ -240,7 +241,9 @@ for (const name of ACTS)
     };
     await runAct(await placeOf(db, o, now, keep), name, args);
     return (
-      name === "entryBand" || (await db.$count(s.changes, ownedBy(s.changes, o))) > before
+      name === "entryBand" ||
+      name === "readEntryRepeat" ||
+      (await db.$count(s.changes, ownedBy(s.changes, o))) > before
     );
   };
 WRITES["act:undo"] = async (db, o, r) => {
@@ -378,10 +381,30 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
         under.has(id) && (!end.has(under.get(id)!) || !held.has(id));
       const lost = [...ever].filter((id) => !end.has(id) && !taken.has(id) && !went(id));
       expect(lost, log.join(" ")).toEqual([]);
-      // set aside: only what changed a drink undone on another side, its rows kept whole
-      for (const p of phones)
+      // set aside, its rows kept whole: what changed a drink undone on another side, and a repeat
+      // whose name one made on another side has (PL-44; no rule joins them, Q-683 (a)), with what
+      // stands on it
+      const blocks = await server
+        .select({ name: s.catalogItems.name })
+        .from(s.catalogItems)
+        .where(and(ownedBy(s.catalogItems, o), eq(s.catalogItems.catalog, "block")));
+      for (const p of phones) {
+        const repeats = new Set<string>();
         for (const a of await readAside(p.db, o)) {
           saw("aside");
+          const made = a.rows.find(
+            (c) => c.table === "catalog_items" && !c.before.length,
+          );
+          if (a.why.includes("catalog_items_live_name_uq") && made) {
+            expect(made.after).toMatchObject([{ catalog: "block" }]);
+            expect(blocks).toContainEqual({ name: made.after[0]!["name"] });
+            repeats.add(a.changeId);
+            continue;
+          }
+          if (a.why.startsWith("after ") && repeats.has(a.why.slice(6))) {
+            repeats.add(a.changeId);
+            continue;
+          }
           const drinks = a.rows.flatMap((c) =>
             [...c.before, ...c.after].map((x) =>
               String(c.table === "entries" ? x["id"] : x["entryId"]),
@@ -404,6 +427,7 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
             .filter((x) => drinks.includes(String(x["id"])));
           expect(new Set(were.map((x) => x["kind"]))).toEqual(new Set(["water"]));
         }
+      }
       for (const p of phones) await p.close();
       for (const [k, n] of Object.entries(seen)) met[k] = (met[k] ?? 0) + n;
     },
@@ -505,6 +529,21 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
     expect(p.device.state).toMatchObject({ aside: 1 });
     const [kept] = await readAside(p.db, o);
     expect(kept!.rows.flatMap((c) => c.after)).toMatchObject([{ blockId: block!.id }]);
+  });
+
+  it("one thing repeated on both: the phone's repeat goes aside, the foods stay (PL-44, Q-683 (a))", async () => {
+    const { o, p, id } = await withMeal();
+    const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
+    const when = { days: [2, 4], at: { minute: 480 } };
+    const ask = { id, when, amounts: false, today: TODAY, clock, at: now };
+    for (const db of [server, p.db])
+      expect(await repeatEntry(db, o, ask)).toMatchObject({ ok: true, did: "made" });
+    const mine = await line(p.db, o, id, 20);
+    await after(o, p);
+    expect(p.device.state).toMatchObject({ aside: 1 });
+    expect((await ids(server, o))["entry_lines"]).toContain(mine);
+    // not wanted, but so today: a note typed on it after the repeat would go aside with it
+    expect(await readRepeat(p.db, o, id, clock)).toMatchObject(when);
   });
 
   it("the same, the server's line gone again: the phone's is sent once, and more comes down", async () => {

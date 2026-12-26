@@ -193,6 +193,8 @@ async function set(db: Db, o: Owner, r: Seeded) {
     .orderBy(asc(s.trainingSets.entryId), asc(s.trainingSets.position));
   return all.length ? r.pick(all) : null;
 }
+/** A command of the screen's, none before it lost. */
+const asks = () => ({ id: crypto.randomUUID(), lost: [] });
 const days = (r: Seeded, today: IsoDate) => addDays(today, r.pick([0, 0, -1, -2]));
 
 export const DRAWS: Record<ActName, Draw> = {
@@ -334,6 +336,22 @@ export const DRAWS: Record<ActName, Draw> = {
   changeGymSide: async (db, o, r) => {
     const x = await set(db, o, r);
     return x && [x.entry, x.at, r.pick(["left", "right"]), r.int(1, 30)];
+  },
+  readEntryRepeat: async (db, o, r) => {
+    const e = await entry(db, o, r);
+    return e && [e.id];
+  },
+  saveEntryRepeat: async (db, o, r) => {
+    const e = await entry(db, o, r, eaten);
+    const days = r.pick([[1, 2, 3, 4, 5, 6, 7], [2, 4], [6]]);
+    const at = r.pick([{ minute: r.int(0, 23) * 60 }, { part: "evening" }]);
+    return e && [e.id, { days, at }, r.next() < 0.5, asks()];
+  },
+  stopEntryRepeat: async (db, o, r) => {
+    const all = await db.select().from(s.entries).where(ownedBy(s.entries, o));
+    const of = new Set(all.flatMap((e) => (e.blockId ? [e.id] : [])));
+    const e = await entry(db, o, r, (x) => of.has(x.id));
+    return e && [e.id, asks()];
   },
 };
 
