@@ -44,6 +44,10 @@ reach and the app started from shut, Oggi opens from the device. `navigator.onLi
   goes off, heard 9 ms after it, taken away back on the gym's page; booked too when the page is left with the pausa running and with
   the app killed, the tap opening that session. Finished in mid-pausa: nothing booked. A phone asleep: Android refuses its
   deep sleep while the alarm is booked (`force-idle` stops at INACTIVE), and it came on time.
+- The file with the user's key, minified (version 26122620), over the one of 23 Dec: sign-in kept, the row drawn (so R8 keeps `Ring`),
+  Oggi from shut in flight mode, the ring heard with the app killed, its tap opening the session; no crash. Not tried: the
+  band's file still chosen after the update (none was chosen there); sound and buzz by ear. The simulator tears pages as they scroll,
+  in its Chrome just the same: its graphics, not the app's.
 - The start from the tap, 7 turns each, middle (least to most): first drawing 561 ms (509 to 1.132) from the device, 834 (602 to
   1.254) from the site; all loaded 565 against 626. The site here is a server on the same computer, so its network costs nothing: on a real phone the gap should be wider (guess).
 - **Found:** a phone cut off as it writes can leave the service worker's cache broken; `/oggi` then fails with the network

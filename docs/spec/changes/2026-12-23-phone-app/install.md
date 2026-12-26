@@ -3,8 +3,9 @@
 Per chi ha già l'app del 23 dicembre. Due minuti, solo con il telefono.
 
 1. Apri **Archivio** → **Memoria interna** → **Syncthing** → **Notes** → **phone** → tocca **lifeos.apk** →
-   **Aggiorna**. **Sopra quella che c'è: non disinstallarla.** Resti dentro, e il file della smartband resta scelto.
-2. Apri lifeos con la rete → **Profilo** → in **I tuoi dati**, riga **Oggi su questo telefono** → **Acceso**.
+   **Aggiorna**. **Sopra quella che c'è: non disinstallarla.** Resti dentro. Se la riga **Smartband** dice
+   «nessun file scelto», sceglilo di nuovo: è l'unica cosa che non ho potuto provare.
+2. Apri lifeos con la rete → la **rotellina** in alto a destra → scendi fino a **I tuoi dati**, riga **Oggi su questo telefono** → **Acceso**.
    Si apre Oggi: lascialo aperto un minuto, la prima volta scarica i tuoi dati.
 3. Prova: modalità aereo, chiudi lifeos, riaprilo. Oggi c'è, e puoi scriverci.
 
@@ -12,14 +13,15 @@ Per chi ha già l'app del 23 dicembre. Due minuti, solo con il telefono.
 
 - **Oggi si apre dal telefono**, anche senza rete. Quello che scrivi resta lì e parte quando la rete torna, con lifeos aperto.
 - **La fine della pausa in palestra suona anche a schermo spento.** Alla prima pausa Android chiede se lifeos può
-  mandarti notifiche: tocca **Consenti**. Durante la pausa in alto compare il segno della sveglia: è lei.
+  mandarti notifiche: tocca **Consenti**. Se durante la pausa esci dalla palestra, in alto compare il segno della sveglia: è lei.
+  Toccando l'avviso torni alla tua sessione.
 - **Solo Oggi funziona senza rete.** La palestra, l'Elenco, il Piano e le altre pagine la vogliono ancora.
 - **Gli aggiornamenti arrivano da soli:** le pagine si rinnovano quando apri lifeos con la rete. Un file nuovo da
   installare serve solo se l'app impara una cosa nuova del telefono; è raro, e te lo dico io.
 
 ## Tornare indietro
 
-- **Profilo** → **Oggi su questo telefono** → **Spento**, con la rete. Aspetta la scritta **«Spento: tutto è inviato»**:
+- La **rotellina** → **Oggi su questo telefono** → **Spento**, con la rete. Aspetta la scritta **«Spento: tutto è inviato»**:
   da lì tutto è come prima.
 - **Non disinstallare lifeos** prima di aver letto quella scritta: togliere l'app cancella quello che non è ancora
   partito. Se è già partito, è al sicuro sul server.
