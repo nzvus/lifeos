@@ -243,7 +243,6 @@ function Row({
   }, [sig, publish, r.key]);
   // what he just picked, on the line at once: its words and its voto (W-251)
   const [picked, setPicked] = useState<{ to: string; from: string } | null>(null);
-  const inside = useInside();
   const own = r.metaChoose;
   const now =
     own && picked && picked.from === own.value
@@ -256,6 +255,7 @@ function Row({
   const [choosing, setChoosing] = useState(!!r.metaChoose?.open);
   const shut = useCallback(() => setChoosing(false), []);
   const choices = !!r.metaChoose && choosing && (lit || !light || !!r.metaChoose.open);
+  const inside = useInside(choices);
   // opened by his hand on a line at the end of a band that scrolls inside: the row comes into view
   const swipe = useRef<HTMLDivElement>(null);
   const byHand = useRef(false);

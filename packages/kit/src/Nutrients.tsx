@@ -105,7 +105,7 @@ export function Nutrients({
   const data = moved ? withMoves(given, moved.moves!, moved.movesNote) : given;
   const edit = moved ? undefined : editGiven;
   const from = moved ? undefined : (source ?? given.from);
-  const inside = useInside();
+  const inside = useInside(focus ?? null);
   const main = part !== "rest";
   const rest = part !== "main";
   // a box's rows (W-46 round 7b): the macros as the rings, the kcal a line over them

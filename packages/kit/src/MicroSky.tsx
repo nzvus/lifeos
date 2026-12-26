@@ -80,7 +80,7 @@ export function MicroSky({
     };
     // the bars come after their waiting tile: looked at anew
   }, [waiting]);
-  const inside = useInside();
+  const inside = useInside(open);
   // the micro a hold on its bar opened the label on, its amount then typed at once
   const [held, setHeld] = useState<string | null>(null);
   // why a hold types nothing here, said in the head's own line for as long as it takes to read

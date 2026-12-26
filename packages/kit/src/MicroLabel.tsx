@@ -84,8 +84,10 @@ export function MicroLabel({
       {bars.map((b) => {
         const on = grown.key === b.key;
         const from = source?.(b.edit?.field ?? "micro:" + b.key);
-        // grown, the marked choice says where it comes from: its head only what none says
-        const origin = on ? (sourceWord(from) ?? null) : (from?.word ?? b.origin);
+        // grown, the marked choice says where it comes from: its head only what none says; a number
+        // not this thing's own has no choices, its head goes on saying it
+        const origin =
+          on && from?.choose ? (sourceWord(from) ?? null) : (from?.word ?? b.origin);
         return (
           <Fragment key={b.key}>
             <div

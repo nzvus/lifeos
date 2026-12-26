@@ -138,6 +138,6 @@ export function DayCard({ d }: { d: DayCardData }) {
 
 function PickedKinds({ data, k }: { data: NutrientsData; k: string }) {
   const m = nutrientsL1(data).macros.find((x) => x.key === k);
-  const inside = useInside();
+  const inside = useInside(k);
   return m && inside ? <inside.MacroColumns m={m} /> : null;
 }

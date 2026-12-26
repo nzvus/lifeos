@@ -18,6 +18,8 @@ export function useChosen() {
   const [picks, setPicks] = useState<Readonly<Record<string, Pick>>>({});
   const [no, setNo] = useState<Readonly<Record<string, string>>>({});
   const seq = useRef(0);
+  /** The picks the caller's value has followed: taken back, the old value is his, not a wait. */
+  const followed = useRef(new Set<number>());
   const { say, toast } = useToast();
   const drop = (key: string, n: number) =>
     setPicks((all) => {
@@ -27,7 +29,8 @@ export function useChosen() {
   /** The value to draw: the pick while the caller still has the value it was made on. */
   const now = (key: string, value: string): string => {
     const p = picks[key];
-    return p && p.from === value ? p.to : value;
+    if (p && p.from !== value) followed.current.add(p.n);
+    return p && !followed.current.has(p.n) ? p.to : value;
   };
   const pick = (
     key: string,
