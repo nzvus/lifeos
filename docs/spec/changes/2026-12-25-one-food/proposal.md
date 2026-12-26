@@ -82,6 +82,12 @@
     back, «Tipo», «Nell'Elenco», «Ripeti», the old form. A number changed by hand says none. Only a line with no food says it. No control
     writes «label» or «table» on the day yet: that is the drawing's. Seen on no screen: nothing shows it. Undo: revert its commit.
 
+38. (S6, drawn 26 Dec, waits for the user's look; pictures `from-lifeos/one-food-5`) The origin is a tile «Origine» after «Gruppo», held to pick
+    vegetale, animale or misto. A number's source is the grey word the Elenco already has beside a micro (VIS-23), on the day's foods too;
+    opened, its explanation has three keys under it: etichetta, tabella, stima. Kcal and macros say it only when opened. In the same pictures,
+    the schede's «+» (W-42): the name, then the first esercizio in the window, as a pasto; the box has «Esercizi», each line with its place
+    in the order, held to change it.
+
 **S6 counted, 25 Dec, on the export of 20 Dec in a local copy, before it ran on production (26 Dec, 00:16):** one statement, `ADD COLUMN "source" text`. 28 tables,
 49,532 rows: 0 moved, 0 bytes more on disk, 13 ms. 30,167 numbers, all empty after. An export's text grows by 422 KB (4 %).
 Left: the drawing, with the tap that says «label» or «table». Undo: `DROP COLUMN "source"`, after point 37 is reverted.
