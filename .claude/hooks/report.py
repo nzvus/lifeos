@@ -14,6 +14,7 @@ an environment variable: `claude --bg` runs a lead in a process its daemon start
 State: ~/.cache/fleet/report/<repo>.json (outside the repo; `FLEET_REPORT_STATE` names another folder; a run in a rollout's worktree uses ~/.cache/fleet/trial/report, P-118). Fleet's `review` stays the net for a missed line.
 Master copy: fleet features/hooks/report.py. Every repo's copy is identical (`fleet.py conform`).
 """
+import datetime
 import hashlib
 import json
 import os
@@ -85,16 +86,36 @@ def brought(root: Path, since: float) -> set[str]:
     return out
 
 
-def named(transcript: str) -> str | None:
-    """Every tool input of this session as one text (an Edit's or Write's path, a Bash command, a script it wrote),
-    so a changed file counts only when this session named it (/tune-rules 21 Dec 3a: 5 of 5 words-only replies read
-    «not this session's»: another session, a sync, an agent's worktree). None when there is no transcript.
-    shortcut: a file reached only by a glob (`sed -i *.md`) is not named, so not reported; upgrade if one is missed."""
+def named(transcript: str, root: Path, mem: Path, files: list[str]) -> list[str] | None:
+    """The files of `files` that this session changed (/tune-rules 21 Dec 3a: 5 of 5 words-only replies read «not this
+    session's»: another session, a sync, an agent's worktree): the path of an Edit or a Write, or a file named in any
+    call and written while one of its Bash calls ran. A name alone was enough till 26 Dec 2026, a Read's too: 454 of 849
+    pairs had no change to show. None when there is no transcript.
+    shortcut: a file reached only by a glob (`sed -i *.md`), or written by a command left in the background, is not
+    seen; upgrade if one is missed."""
     recs = records(transcript) if transcript else []
     if not recs:
         return None
-    return "\n".join(json.dumps(b.get("input", {}), ensure_ascii=False)
-                     for d in recs if d.get("type") == "assistant" for b in blocks(d) if b.get("type") == "tool_use")
+    at = lambda d: datetime.datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00")).timestamp() if d.get("timestamp") else 0.0
+    said, edited, ran_at, spans = "", set(), {}, []
+    for d in recs:
+        for b in blocks(d):
+            if d.get("type") == "assistant" and b.get("type") == "tool_use":
+                args = b.get("input") or {}
+                said += json.dumps(args, ensure_ascii=False) + "\n"
+                if b.get("name") in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
+                    edited.add(str(args.get("file_path") or args.get("notebook_path") or ""))
+                elif b.get("name") == "Bash":
+                    ran_at[b.get("id")] = at(d)
+            elif b.get("type") == "tool_result" and b.get("tool_use_id") in ran_at:
+                spans.append((ran_at.pop(b["tool_use_id"]), at(d)))
+
+    def ours(p: str) -> bool:
+        if any(e == p or e.endswith("/" + p) for e in edited):
+            return True
+        f = mem / p.removeprefix("memory/") if p.startswith("memory/") else root / p  # a deleted one has no time: its name in a call is all there is
+        return p in said and (not f.is_file() or any(a - 1 <= f.stat().st_mtime <= z + 1 for a, z in spans))
+    return [p for p in files if ours(p)]
 
 
 def crew_lead(sid: str) -> bool:
@@ -116,6 +137,11 @@ def line_repo(line: str) -> str:
     return m.group(1).rstrip(".") if m else ""
 
 
+def memory(home: Path) -> Path:
+    """The main checkout's, for its worktrees too."""
+    return HOME / ".claude/projects" / re.sub(r"[^A-Za-z0-9]", "-", str(home.resolve())) / "memory"
+
+
 def watched(root: Path, conf: dict, home: Path) -> dict[str, str]:
     pats = WATCH + list(conf.get("watch", []))
     for k, v in conf.get("features", {}).items():
@@ -129,7 +155,7 @@ def watched(root: Path, conf: dict, home: Path) -> dict[str, str]:
         for p in root.glob(pat):
             if p.is_file() and not skipped(p.relative_to(root).as_posix()):
                 out[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()[:12]
-    mem = HOME / ".claude/projects" / re.sub(r"[^A-Za-z0-9]", "-", str(home.resolve())) / "memory"  # the main checkout's, for its worktrees too
+    mem = memory(home)
     for p in sorted(mem.glob("*.md")) if mem.is_dir() else []:
         out[f"memory/{p.name}"] = hashlib.sha256(p.read_bytes()).hexdigest()[:12]
     return out
@@ -172,9 +198,8 @@ def main() -> None:
                      and not skipped(p))  # an old baseline may hold a worktree's files
     pulled = brought(root, old["at"]) if changed and old.get("at") else set()
     changed = [p for p in changed if not (master_copy(p, now.get(p, "")) or other_memory(p, main_root) or p in pulled)]
-    mine = named(event.get("transcript_path") or "")
-    if mine is not None:  # no transcript: every change counts, as before
-        changed = [p for p in changed if p in mine]
+    mine = named(event.get("transcript_path") or "", root, memory(main_root), changed)
+    changed = changed if mine is None else mine  # no transcript: every change counts, as before
     if not changed or lines > old.get("lines", 0) or crew_lead(event.get("session_id") or ""):
         return save()
     key = hashlib.sha256(json.dumps([changed, [now.get(p) for p in changed]]).encode()).hexdigest()[:12]
