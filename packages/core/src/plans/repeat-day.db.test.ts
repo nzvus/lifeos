@@ -538,11 +538,6 @@ describe("a repeat from a day", () => {
         .where(eq(s.entryValues.entryId, (await rows(on(2)))[0]!.id));
       expect(v).toMatchObject({ field: DAY_PART, text: "evening" });
     });
-
-    // an open disagreement, not a fault mended: PL-44 (plan.md) takes today's row along when the
-    // repeat is changed from an entry (`repeat.db.test.ts`, «today's row … at the new hour»),
-    // calendar.md («Repeat, from a day») leaves it; by the blocco it is left (above)
-    it.todo("changed from an entry, today's row stays as it is (`stillPlanned`)");
   });
 
   describe("putAndRepeat: put on an empty day and repeated from it", () => {
