@@ -58,7 +58,10 @@ import { writtenOn } from "./day-blocks";
 import { repeatsOf } from "./write-day";
 
 /** Every ISO weekday, Monday first. */
-const DAYS = [1, 2, 3, 4, 5, 6, 7];
+export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
+/** How a repeat on these weekdays, Monday first, is stored. */
+export const recurrenceOn = (days: number[]) =>
+  JSON.stringify(days.length === 7 ? { type: "daily" } : { type: "weekdays", days });
 
 /** When it comes back: its ISO weekdays, and a clock minute (0…1439) or a part of the day. */
 export type RepeatWhen = {
@@ -242,7 +245,7 @@ async function writeWhen(
   { days, at }: RepeatWhen,
   from: string,
 ) {
-  const set = DAYS.filter((d) => days.includes(d));
+  const set = WEEKDAYS.filter((d) => days.includes(d));
   await w.drop(
     catalogValues,
     and(eq(catalogValues.itemId, blockId), inArray(catalogValues.field, WHEN_FIELDS))!,
@@ -253,12 +256,7 @@ async function writeWhen(
     text: value,
   });
   await w.add(catalogValues, [
-    text(
-      "recurrence",
-      JSON.stringify(
-        set.length === 7 ? { type: "daily" } : { type: "weekdays", days: set },
-      ),
-    ),
+    text("recurrence", recurrenceOn(set)),
     text(FROM, from),
     ...("part" in at
       ? [text(PART, at.part)]
@@ -457,7 +455,7 @@ async function moveInto(
 }
 
 const daysOf = (b: { recurrence: ReturnType<typeof parseRecurrence> }) =>
-  b.recurrence?.type === "weekdays" ? b.recurrence.days : DAYS;
+  b.recurrence?.type === "weekdays" ? b.recurrence.days : WEEKDAYS;
 
 const madeOne = (rows: readonly Change[]) =>
   rows.some((c) => c.table === "catalog_items" && !c.before.length);
@@ -504,7 +502,7 @@ export const repeatEntryVerb = defineVerb({
         its = there;
         old = await blockRow(w.db, w.owner, there);
         const both = [...when.days, ...(old ? daysOf(old) : [])];
-        when = { ...when, days: DAYS.filter((d) => both.includes(d)) };
+        when = { ...when, days: WEEKDAYS.filter((d) => both.includes(d)) };
       }
     }
     if (its && old) {

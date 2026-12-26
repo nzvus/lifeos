@@ -7,7 +7,7 @@ import { formOf } from "@/app/_server/form";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { instantAt } from "@lifeos/core/engines/time";
-import { trashEntry } from "@lifeos/core/entries";
+import { readEntry, trashEntry } from "@lifeos/core/entries";
 import {
   checkAmount,
   createMovement,
@@ -16,22 +16,39 @@ import {
   type Movement,
 } from "@lifeos/core/money";
 import type { MovementState } from "@/features/money/MovementForm";
+import { movementForm } from "@/features/money/movement-form";
+import { OPENED, openedOf, typedOver } from "@/features/typed-over";
 import { ISO_DAY, UUID } from "@lifeos/core/shapes";
 
-/** The form read and checked: the movement, or the form again with the errors in words. */
-async function readForm(prev: MovementState, data: FormData) {
+const GONE = "Questa spesa non c’è più.";
+
+/**
+ * The form read and checked: the movement, or the form again with the errors in words. `id`: the
+ * movement being changed, whose fields left as they were opened stay as it holds them now.
+ */
+async function readForm(prev: MovementState, data: FormData, id?: string) {
   const owner = await requireOwner();
   const db = await getDb();
-  const form = formOf(data);
+  const typed = formOf(data);
   const again = (errors: Record<string, string>): MovementState => ({
     errors,
-    values: form,
+    values: { ...typed, [OPENED]: openedOf(prev) },
     n: prev.n + 1,
   });
   const no = (errors: Record<string, string>) => ({
     ok: false as const,
     state: again(errors),
   });
+  const { clock } = await ownerClock();
+  let form = typed;
+  if (id !== undefined) {
+    const item = UUID.test(id) ? await readEntry(db, owner, id) : null;
+    if (!item?.money) return no({ form: GONE });
+    const now = movementForm(item, item.money, clock.timeZone);
+    form = typedOver(prev, typed, { ...now, day: item.day }, (k, v) =>
+      k === "amount" ? String(checkAmount(v) ?? v) : v,
+    ).form;
+  }
   const day = form["day"] ?? "";
   if (!ISO_DAY.test(day)) return no({ form: "Il giorno non torna: riapri da ⊕." });
   const cents = checkAmount(form["amount"] ?? "");
@@ -40,7 +57,6 @@ async function readForm(prev: MovementState, data: FormData) {
   if ((form["start"] ?? "") !== "" && !t) return no({ start: "Un’ora come 13:30." });
   const cats = await readCategories(db, owner);
   const category = cats.find((c) => c.id === form["category"]) ?? null;
-  const { clock } = await ownerClock();
   const m: Omit<Movement, "id"> = {
     day,
     startAt: t ? instantAt(day, Number(t[1]) * 60 + Number(t[2]), clock) : null,
@@ -69,11 +85,10 @@ export async function changeMovement(
   prev: MovementState,
   data: FormData,
 ): Promise<MovementState> {
-  const r = await readForm(prev, data);
+  const r = await readForm(prev, data, id);
   if (!r.ok) return r.state;
   const { day: _day, ...rest } = r.m;
-  if (!UUID.test(id) || !(await updateMovement(r.db, r.owner, id, rest)))
-    return r.again({ form: "Questa spesa non c’è più." });
+  if (!(await updateMovement(r.db, r.owner, id, rest))) return r.again({ form: GONE });
   revalidatePath("/", "layout");
   redirect("/oggi/" + r.m.day);
 }
