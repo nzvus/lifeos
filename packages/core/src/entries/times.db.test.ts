@@ -9,6 +9,7 @@ import { loadDay } from "../day";
 import type { Db } from "../db/db";
 import { entries, entryValues, settings } from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
+import { instantAt } from "../engines/time";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { call, type Verb } from "../verbs/door";
@@ -323,4 +324,22 @@ it("«Annulla» after it gives every row back equal (PAT-21)", async () => {
       keep: async () => undefined,
     },
   );
+});
+
+it("an hour moved across midnight and the day's start keeps its day (MOD-15)", async () => {
+  const rome = { ...ROME, boundaryMin: 240 };
+  const at = (minute: number) => instantAt(DAY, minute, rome);
+  const move = async (now: number, to: number) => {
+    const more = { status: "planned", startAt: at(1435) } as const;
+    const id = await add("meal", null, null, more);
+    await setEntryTime(db, a, id, to, rome, at(now));
+    const [r] = await db.select().from(entries).where(eq(entries.id, id));
+    return [r!.day, (r!.startAt!.getTime() - at(0).getTime()) / 60_000, r!.status];
+  };
+  // 23:50 now, moved to 00:05: tonight, planned; 00:30 now: to 00:30, 00:40, 00:20, 04:00
+  expect(await move(1430, 5)).toEqual([DAY, 1445, "planned"]);
+  expect(await move(1470, 30)).toEqual([DAY, 1470, "planned"]);
+  expect(await move(1470, 40)).toEqual([DAY, 1480, "planned"]);
+  expect(await move(1470, 20)).toEqual([DAY, 1460, "done"]);
+  expect(await move(1470, 240)).toEqual([DAY, 240, "done"]);
 });

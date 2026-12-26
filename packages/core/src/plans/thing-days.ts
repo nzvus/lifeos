@@ -36,7 +36,7 @@ import {
   startOf,
   type DayBlocksInput,
   type PlanEntry,
-  writtenAndOut,
+  writtenOn,
 } from "./day-blocks";
 import { readDayPlans } from "./read";
 
@@ -180,7 +180,7 @@ export async function readThingDays(
   const input = await planInputWith(
     db,
     owner,
-    { blocks, items: new Map(), history: [], written: new Set(), out: [] },
+    { blocks, items: new Map(), history: [], written: new Set(), binned: [] },
     blocks.flatMap((b) => b.items.map((i) => i.itemId)),
   );
   const ctx: Ctx = { db, owner, today, known, ...kin, input };
@@ -406,7 +406,7 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
   const out = new Map<IsoDate, DayRepeats>();
   const top = { types: "all", only: { top: true }, fields: [] } as const;
   const narrow = ["id", "day", "kind", "itemId", "startAt", "status", "blockId"] as const;
-  const [cycles, past, coming, { written, out: taken }] = await Promise.all([
+  const [cycles, past, coming, { written, binned: gone }] = await Promise.all([
     readDayPlans(db, owner, from, to, today),
     entryRows(db, owner, {
       ...top,
@@ -421,7 +421,7 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
       columns: [...narrow, "plain", "lines", "shown"],
     }),
     // the Cestino too: a blocco written on a day is never written on it again (PL-40)
-    writtenAndOut(db, owner, [from, to], known.clock, blocks),
+    writtenOn(db, owner, [from, to], known.clock, blocks),
   ]);
   const due = (day: IsoDate) =>
     (cycles.get(day)?.cycles ?? []).filter((c) => !c.rest && !c.skipped);
@@ -472,6 +472,7 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
     const rows = written.filter((r) => r.day === day);
     const onDay = new Set(rows.map((r) => r.blockId));
     const binned = new Set(rows.flatMap((r) => (r.deletedAt ? [r.blockId] : [])));
+    const takenOut = gone.filter((r) => r.day === day);
     // what falls on the day whatever it holds, then what is left of it
     const falls = dayBlocks({ ...base, voci: [] });
     const fallen = new Set(falls.flatMap((p) => (p.block ? [p.block.id] : [])));
@@ -480,7 +481,7 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
         ...base,
         voci: there,
         written: onDay,
-        out: taken.filter((v) => v.day === day),
+        binned: takenOut,
       }).flatMap((p): ThingFill[] => {
         const inside = insideOf(its, p.block, p.itemId);
         if (inside === undefined) return [];
@@ -505,6 +506,7 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
         there,
         blocks.filter((b) => fallen.has(b.id) && !onDay.has(b.id)),
         runningOn(blocks, day),
+        takenOut,
       ),
     });
   }

@@ -24,7 +24,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { AREAS } from "../kinds/catalog";
 import { parseRecurrence } from "../kinds/recurrence";
 import type { Change } from "../verbs/writer";
-import { blocksOn, blockWhen, FROM, INTO, OF, type Block } from "./blocks";
+import { blocksOn, blockWhen, FROM, INTO, OF, oneThing, type Block } from "./blocks";
 import { coveredBy, covers, runningOn, type PlanEntry } from "./day-blocks";
 import { keptLines, type repeatLine, type RepeatPart } from "./repeat-lines";
 
@@ -59,8 +59,7 @@ export type Thing = {
 /**
  * The user's live entry of the day, not a part of another, with all a command or the panel asks
  * of it. `all`: every live blocco and the day's entries, though its own blocco is live: a save
- * looks for another at the hour asked. The day's entries name no order, as `writeDayPlan`'s: of two
- * alike the first the database gives stands for the blocco.
+ * looks for another at the hour asked.
  */
 export async function readThing(
   db: Db,
@@ -179,10 +178,6 @@ export const standsAt = ({ when: w }: Pick<Block, "when">, place: Place) =>
   "part" in place
     ? w.kind === "part" && w.part === place.part
     : w.kind === "time" && w.atMin % 1440 === place.minute;
-/** Whether a blocco comes back by days and holds one thing: a repeat (PL-44). */
-export const oneThing = (b: Block) =>
-  (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
-  (!!b.lines || (b.kind === null && b.items.length === 1));
 /** `id`: the blocco the entry stands for; `at`: the one that repeats its thing at a place. */
 export type RepeatsOf = { id: string | null; at: (place: Place) => string | null };
 

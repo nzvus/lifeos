@@ -96,7 +96,7 @@ A percorso is planned; its steps are inside the day's count, never added (BD-43)
 1. **Verbs for a repeat's day that has no entry yet:** read, change, stop, move the hour, by blocco and day; today every one asks for a live entry (`repeat.ts` `found`, `readRepeat`). Its row is written first, in the same command.
    A changed repeat that has not begun keeps its start (`repeat.ts` 522 writes tomorrow: it would fill the days before); today's row is left (329).
 2. **Put and repeat as one verb;** the choice not saved kept by thing and day, not by entry (`kept.ts`).
-3. **One day taken out of a repeat:** no new table. The planned row is written for its blocco and binned in one command; `writtenAndOut` counts binned rows, so the day is not filled again. One put by hand over it becomes that row, and is binned. Not written where the day holds a row of that blocco
+3. **One day taken out of a repeat:** no new table. The planned row is written for its blocco and binned in one command; `writtenOn` counts binned rows, so the day is not filled again. One put by hand over it becomes that row, and is binned. Not written where the day holds a row of that blocco
    already (the unique index, `schema/facts.ts` 97). The Cestino lists it, and giving it back works. It goes along when a repeat joins another. A purge of the Cestino, if one is built, keeps the rows of a blocco on days to come.
 4. **An hour never changes the state** of a planned entry; Put and Done carry the state they said.
 5. **Percorso:** on a later hour of today it is stored done, on a past day it takes the clock's time now (`logRoute`, `routes.ts` 225). Repeated: not possible (`whatOf`, `madeOf`); only if the user asks.

@@ -1,15 +1,21 @@
 // A thing planned by hand over a repeat stands for it on a day to come as on today; taken out,
 // both are gone from that day (PL-40, PL-44).
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { loadDay } from "@lifeos/core/day";
 import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { addDays, instantAt, type IsoDate } from "@lifeos/core/engines/time";
-import { createEntry, trashEntry } from "@lifeos/core/entries";
+import { createEntry } from "@lifeos/core/entries";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
 import { repeatEntry } from "@lifeos/core/plans/repeat";
+import { undo } from "@lifeos/core/verbs";
+import { recorded } from "@lifeos/core/verbs/undo";
+import type { Change } from "@lifeos/core/verbs/writer";
+import { removeEntry, type Place } from "./day-acts";
 import { planRows } from "./plan-rows";
+
+vi.mock("server-only", () => ({}));
 
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 const TODAY = "2026-11-11" as IsoDate;
@@ -74,6 +80,21 @@ it("the repeat's row gives way to the one planned by hand, and does not come bac
   expect(await rows()).toBe(1);
   const own = await oats(LATER, 540, "planned");
   expect(await rows()).toBe(0);
-  await trashEntry(db, a, own);
+  // the timeline's own «Elimina», and its «Annulla»
+  let wrote: Change[] = [];
+  const place: Place = {
+    ...{ db, owner: a, now: instantAt(TODAY, 700, clock), clock: async () => clock },
+    keep: async (write) => {
+      const { value, changes } = await recorded(write);
+      wrote = changes;
+      return { value, undo: "kept" };
+    },
+    landed: () => {},
+  };
+  expect(await removeEntry(place, own)).toMatchObject({ undo: "kept" });
+  expect(await rows()).toBe(0);
+  expect((await loadDay(db, a, LATER)).timed).toEqual([]);
+  expect((await undo(db, a, wrote)).ok).toBe(true);
+  expect((await loadDay(db, a, LATER)).timed).toMatchObject([{ id: own, blockId: null }]);
   expect(await rows()).toBe(0);
 });

@@ -17,7 +17,6 @@ import type { Db } from "../db/db";
 import { pgError, UNIQUE_VIOLATION } from "../db/pg-error";
 import { catalogItems, catalogParts, entries, entryValues } from "../db/schema";
 import { readUserKinds } from "../day";
-import { dayMinute } from "../day/timeline";
 import type { DayClock, IsoDate } from "../engines/time";
 import { checkEntry, createEntry, type CheckedEntry } from "../entries";
 import { DAY_PART } from "../entries/day-part";
@@ -35,6 +34,7 @@ import {
   categories,
   dayBlocks,
   foodsOf,
+  readDayEntries,
   readPlanInput,
   startOf,
   type PlanEntry,
@@ -43,43 +43,6 @@ import {
 } from "./day-blocks";
 import type { Block } from "./blocks";
 import { linesOn } from "./repeat-lines";
-
-/** The day's live top-level entries as the Piano reads them (written ones with their blocco). */
-async function readDayEntries(
-  db: Db,
-  owner: Owner,
-  day: IsoDate,
-  clock: DayClock,
-): Promise<PlanEntry[]> {
-  const rows = await db
-    .select({
-      id: entries.id,
-      kind: entries.kind,
-      itemId: entries.itemId,
-      startAt: entries.startAt,
-      status: entries.status,
-      blockId: entries.blockId,
-    })
-    .from(entries)
-    .where(
-      and(
-        ownedBy(entries, owner),
-        eq(entries.day, day),
-        isNull(entries.parentId),
-        isNull(entries.deletedAt),
-      ),
-    );
-  return rows.map((r) => ({
-    id: r.id,
-    day,
-    kind: r.kind,
-    itemId: r.itemId,
-    category: null,
-    minute: r.startAt ? dayMinute(r.startAt, day, clock) : null,
-    status: r.status,
-    blockId: r.blockId,
-  }));
-}
 
 /** The planned written today (how many); 0 when nothing was due or all is covered. */
 export async function writeDayPlan(
@@ -162,7 +125,7 @@ export const planOn = (
     live: new Set([...input.items].flatMap(([id, it]) => (it.live ? [id] : []))),
     voci: held,
     written: input.written,
-    out: input.out,
+    binned: input.binned,
     history: input.history,
   }).filter((p) => p.block !== null);
 

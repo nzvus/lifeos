@@ -1,0 +1,232 @@
+// A day taken out of a repeat by the entry planned by hand over it (PL-44, PL-40): the entry goes
+// to the Cestino as that repeat's row, so the repeat stays out of that day alone, whatever is
+// changed later, and no other repeat is hidden (`stands-for.ts`).
+import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/pglite";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import * as z from "zod";
+import type { Db } from "../db/db";
+import * as s from "../db/schema";
+import { createTestDb, createTestUser } from "../db/test-db";
+import { instantAt, type IsoDate } from "../engines/time";
+import { restoreEntry, setEntryStatus, trashEntry, trashPlanned } from "../entries";
+import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { act, undo } from "../verbs";
+import { defineVerb, run } from "../verbs/door";
+import { recorded } from "../verbs/undo";
+import { readBlocks } from "./blocks";
+import { readPlanInput } from "./day-blocks";
+import { repeatEntry, stopRepeat, type RepeatWhen } from "./repeat";
+import { nameRow } from "./stands-for";
+import { at8, clock, EVERY_DAY, on, p, repeatBed, TODAY } from "./test-repeat";
+import { writeDayPlan } from "./write-day";
+
+const [TOMORROW, FRIDAY] = [on(1), on(2)];
+const every = (minute: number): RepeatWhen => ({ days: EVERY_DAY, at: { minute } });
+
+describe("a day taken out of a repeat by hand (PL-44)", () => {
+  let db: Db;
+  let close: () => Promise<void>;
+  let a: Owner;
+  let food: string;
+  let n = 0;
+  let statements = 0;
+  const { item, put, rows } = repeatBed(() => ({ db, a, food }));
+  beforeAll(async () => {
+    const t = await createTestDb({ reads: "plain" });
+    // a command's own statements too: they run inside its transaction
+    const logger = { logQuery: () => void (statements += 1) };
+    db = drizzle(t.client, { schema: s, logger }) as unknown as Db;
+    close = t.close;
+  });
+  afterAll(() => close());
+  beforeEach(async () => {
+    a = ownerFromVerifiedSession(
+      await createTestUser(db as never, `out${(n += 1)}@example.test`),
+    );
+    food = await item("food", "Avena");
+  });
+
+  const repeat = (id: string, when = at8, amounts = false) =>
+    repeatEntry(db, a, { id, when, amounts, ...p });
+  const plan = (day: IsoDate, minute: number, what = food) =>
+    put(day, "planned", what, minute);
+  const write = (day = FRIDAY) => writeDayPlan(db, a, day, clock);
+  const minutes = async (day = FRIDAY) =>
+    (await rows(day)).map(
+      (r) => (r.startAt!.getTime() - instantAt(day, 0, clock).getTime()) / 60_000,
+    );
+  const row = async (id: string) =>
+    (await db.select().from(s.entries).where(eq(s.entries.id, id)))[0]!;
+  /** Oats eaten today at eight, repeated from tomorrow. */
+  const oats = async (when = at8) => {
+    const id = await put(TODAY, "done");
+    await repeat(id, when);
+    return id;
+  };
+  /** The same at half past eight in the evening too, a repeat each. */
+  const two = async () => {
+    const id = await oats();
+    await repeat(await plan(TODAY, 1230), every(1230));
+    expect(await readBlocks(db, a)).toHaveLength(2);
+    return id;
+  };
+
+  describe("the repeat is on the days it should be on", () => {
+    it("a weekday added after: what was taken out of that day was never over the repeat", async () => {
+      const id = await oats({ days: [3], at: { minute: 480 } });
+      await trashEntry(db, a, await plan(FRIDAY, 540));
+      await repeat(id);
+      expect(await write()).toBe(1);
+    });
+
+    it("the foods changed after: what was taken out was another thing then", async () => {
+      const id = await oats();
+      const rice = await item("food", "Riso");
+      await trashEntry(db, a, await plan(FRIDAY, 540, rice));
+      await db
+        .update(s.entryLines)
+        .set({ itemId: rice })
+        .where(eq(s.entryLines.entryId, id));
+      await repeat(id, at8, true);
+      expect(await write()).toBe(1);
+    });
+
+    it("two hours, the one taken out stopped after: the other is still there", async () => {
+      const id = await two();
+      await trashEntry(db, a, await plan(FRIDAY, 480));
+      await stopRepeat(db, a, { id, ...p });
+      await write();
+      expect(await minutes()).toEqual([1230]);
+    });
+
+    it("two hours, the one taken out moved onto the other after: that one is still there", async () => {
+      const id = await two();
+      await trashEntry(db, a, await plan(FRIDAY, 480));
+      await repeat(id, every(1230));
+      await write();
+      expect(await minutes()).toEqual([1230]);
+    });
+
+    it("two hours, one in the night: the one of that hour goes", async () => {
+      await oats();
+      await repeat(await plan(TODAY, 1470), every(30));
+      await trashEntry(db, a, await plan(FRIDAY, 1470));
+      await write();
+      expect(await minutes()).toEqual([480]);
+    });
+
+    it("planned by hand, then «Annulla»: the repeat is back", async () => {
+      await oats();
+      const made = await recorded(() => plan(FRIDAY, 540));
+      expect((await undo(db, a, made.changes)).ok).toBe(true);
+      expect(await write()).toBe(1);
+    });
+
+    it("one eaten and then deleted: the repeat is still due", async () => {
+      await oats();
+      const own = await plan(FRIDAY, 540);
+      await setEntryStatus(db, a, own, "done");
+      await trashEntry(db, a, own);
+      expect((await row(own)).blockId).toBeNull();
+      expect(await write()).toBe(1);
+    });
+  });
+
+  describe("the repeat stays out of the day it was taken out of", () => {
+    it("the taking out undone: the one by hand alone, no name on it; put again and taken out: none", async () => {
+      await oats();
+      const own = await plan(FRIDAY, 540);
+      const before = await row(own);
+      const out = await recorded(() => trashEntry(db, a, own));
+      expect((await row(own)).blockId).toBe((await readBlocks(db, a))[0]!.id);
+      expect((await undo(db, a, out.changes)).ok).toBe(true);
+      expect(await row(own)).toEqual(before);
+      expect(await write()).toBe(0);
+      expect((await rows(FRIDAY)).map((r) => r.id)).toEqual([own]);
+      await trashEntry(db, a, own);
+      const again = await plan(FRIDAY, 480);
+      expect(await write()).toBe(0);
+      expect((await rows(FRIDAY)).map((r) => r.id)).toEqual([again]);
+      await trashEntry(db, a, again);
+      expect((await row(again)).blockId).toBeNull();
+      expect(await write()).toBe(0);
+    });
+
+    it("given back from the Cestino: that day's one row of the repeat, as it was", async () => {
+      await oats();
+      const own = await plan(FRIDAY, 540);
+      await trashEntry(db, a, own);
+      expect(await restoreEntry(db, a, own)).toBe(true);
+      expect(await write()).toBe(0);
+      expect(await rows(FRIDAY)).toMatchObject([
+        { id: own, status: "planned", source: "typed" },
+      ]);
+      expect(await minutes()).toEqual([540]);
+    });
+
+    it("the repeat's hour changed after", async () => {
+      const id = await oats();
+      await trashEntry(db, a, await plan(FRIDAY, 540));
+      await repeat(id, every(600));
+      expect(await write()).toBe(0);
+    });
+
+    it("the repeat renamed after, on its page", async () => {
+      await oats();
+      await trashEntry(db, a, await plan(FRIDAY, 540));
+      const [b] = await readBlocks(db, a);
+      const r = await act(db, a, "edit", "block", b!.id, { name: "Colazione" });
+      expect(r.ok).toBe(true);
+      expect(await write()).toBe(0);
+    });
+
+    it("by the other ways too: «Togli i previsti», two at once, and the entry's own act", async () => {
+      await two();
+      const both = [await plan(FRIDAY, 480), await plan(FRIDAY, 1230)];
+      expect((await trashPlanned(db, a, both)).sort()).toEqual([...both].sort());
+      expect(await write()).toBe(0);
+      const own = await plan(TOMORROW, 480);
+      expect((await act(db, a, "trash", "meal", own, {})).ok).toBe(true);
+      await write(TOMORROW);
+      expect(await minutes(TOMORROW)).toEqual([1230]);
+    });
+
+    it("another screen wrote that repeat's row meanwhile: the entry goes all the same, unnamed", async () => {
+      await oats();
+      expect(await write()).toBe(1);
+      const own = await plan(FRIDAY, 540);
+      const [b] = await readBlocks(db, a);
+      const bin = defineVerb({
+        name: "bin",
+        input: z.string(),
+        write: async (w, id) => {
+          await w.change(s.entries, eq(s.entries.id, id), { deletedAt: p.at });
+          await nameRow(w, id, b!.id);
+        },
+      });
+      expect((await run(db, a, bin, own)).ok).toBe(true);
+      expect(await row(own)).toMatchObject({ deletedAt: p.at, blockId: null });
+    });
+  });
+
+  it("the reads: none more for a day's input; a deletion asks only for one planned by hand", async () => {
+    await oats();
+    const count = async (ask: () => Promise<unknown>) => {
+      statements = 0;
+      await ask();
+      return statements;
+    };
+    const input = () => count(() => readPlanInput(db, a, FRIDAY, clock));
+    const plain = await input();
+    const [hand, done] = [await plan(FRIDAY, 540), await put(TODAY, "done")];
+    const eaten = await count(() => trashEntry(db, a, done));
+    const byHand = await count(() => trashEntry(db, a, hand));
+    expect(plain).toBe(5);
+    expect(await input()).toBe(plain);
+    await write(TOMORROW);
+    const written = (await rows(TOMORROW))[0]!.id;
+    expect(await count(() => trashEntry(db, a, written))).toBe(eaten);
+    expect(byHand).toBeGreaterThan(eaten);
+  });
+});

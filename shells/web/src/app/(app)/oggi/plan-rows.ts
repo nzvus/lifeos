@@ -60,7 +60,7 @@ export async function planRows(
         foods: i.lines.flatMap((l) => (l.itemId ? [l.itemId] : [])),
       })),
       written: input.written,
-      out: input.out,
+      binned: input.binned,
       history: input.history,
       steps: steps.map((c) => ({
         cycleId: c.cycleId,

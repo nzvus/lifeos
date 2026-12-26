@@ -60,8 +60,6 @@ export type Block = {
   of?: string | null;
   /** The first day it plans (PL-44: the day after «Ripeti»); none: every day. */
   from?: IsoDate | null;
-  /** When it was made, or last started again: what was taken out before is no word on it. */
-  since?: Date;
   defaults: Record<string, unknown>;
   when: BlockWhen;
   durationMin: number | null;
@@ -106,7 +104,6 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
     .select({
       id: catalogItems.id,
       name: catalogItems.name,
-      since: catalogItems.updatedAt,
     })
     .from(catalogItems)
     .where(
@@ -178,7 +175,6 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
         lines,
         of: v[OF] ?? null,
         from: v[FROM] ?? null,
-        since: r.since,
         defaults,
         when: blockWhen(v),
         durationMin: v["durationMin"] ? Number(v["durationMin"]) : null,
@@ -187,6 +183,11 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
     ];
   });
 }
+
+/** Whether a blocco comes back by days and holds one thing: a repeat (PL-44). */
+export const oneThing = (b: Block) =>
+  (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
+  (!!b.lines || (b.kind === null && b.items.length === 1));
 
 export type BlockDue = { block: Block; itemId: string | null };
 

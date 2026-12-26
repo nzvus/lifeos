@@ -283,6 +283,7 @@ const GROUP = {
     "catalog · archived things of some catalogs, with their uses · own",
   ],
   readCatalogNames: ["O", "catalog · every thing's name · own"],
+  readDayEntries: ["F", "every type · a day's live top voci, narrow · one day (plans/)"],
   readItemUses: ["F", "one type · count by thing · since a day"],
   readClosure: ["O", "decisions · the day's closure · one day"],
   readEntryBand: ["F", "one voce's type · its start or end time · 90 days to today"],
@@ -502,15 +503,12 @@ const HELPERS = {
     "W",
     "the entry a blocco is made from; blockSeedOf, repeatEntry (plans/repeat.ts)",
   ],
-  writtenAndOut: [
+  writtenOn: [
     "W",
-    "the blocchi written on days from…to, and what was taken out; readPlanInput, plansIn (plans/)",
+    "the blocchi written on days from…to, the binned too; readPlanInput, plansIn, nameRepeats (plans/)",
   ],
-  foodsOf: [
-    "W",
-    "the foods of a day's voci a repeat may cover; write-day, writtenAndOut",
-  ],
-  categories: ["W", "the categories of a day's voci; write-day, writtenAndOut"],
+  foodsOf: ["W", "the foods of a day's voci a repeat may cover; write-day, stands-for"],
+  categories: ["W", "the categories of a day's voci; write-day, stands-for"],
   wroteBy: [
     "W",
     "what a command asked again had written; rough.ts, kin.ts, repeat-day.ts",

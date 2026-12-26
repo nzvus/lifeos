@@ -1,13 +1,15 @@
 /**
  * core/entries/trash.ts — an entry to the 30-day trash (`deleted_at`, schema.md) and back, a
  * session's exercises with it. Each a verb through the door (PAT-24), its writes through the
- * Writer; the time it is trashed at is in the input, so a command replays the same rows.
+ * Writer; the time it is trashed at is in the input, so a command replays the same rows. One planned
+ * by hand over a repeat takes that repeat out of the day with it (PL-44, `plans/stands-for.ts`).
  */
 import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { entries } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
+import { nameRepeats } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import { time } from "./inputs";
@@ -35,6 +37,7 @@ export const trashEntryVerb = defineVerb({
       { deletedAt: at },
     );
     if (rows.length > 0) await trashChildren(w, [id], at);
+    await nameRepeats(w, rows);
     return rows.length > 0;
   },
 });
@@ -66,6 +69,7 @@ export const trashPlannedVerb = defineVerb({
     );
     const gone = rows.map((r) => r.id);
     if (gone.length > 0) await trashChildren(w, gone, at);
+    await nameRepeats(w, rows);
     return gone;
   },
 });
