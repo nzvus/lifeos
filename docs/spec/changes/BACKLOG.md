@@ -10,21 +10,6 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
-- **Q-670** *(24 Dec, W-219’s study. **Rests on:** `archive/2026-12-24-w219-timeline.md`, its numbers in `LIFEOS/review/2026-12-24/w219/study.md`: near pasti are common, a drag that starts on the card clashes with the hold that edits and with the scroll)* **How should a card be moved along the timeline, and two pasti joined?**
-  - (a) **recommended:** the hour is the handle: you drag it and the card goes, taking an hour 5 minutes from the card it passed; «Unisci» and «Registra di nuovo» are keys of the open box. Scrolling no longer starts from the hour.
-  - (b) everything by dragging: let go on a card to join, between two to move. A slip can join two pasti.
-  - (c) keys only, no drag.
-  **Answer:** «Q-670 a» (or another letter).
-- **Q-671** *(24 Dec, W-219’s study. **Rests on:** `archive/2026-12-24-w219-timeline.md`, its numbers in `LIFEOS/review/2026-12-24/w219/study.md`: no pasto was ever joined, so no use to count)* **Two pasti become one: whose name and hour stay?**
-  - (a) **recommended:** the earlier one’s.
-  - (b) the bigger one’s.
-  - (c) the app asks each time.
-  **Answer:** «Q-671 a» (or another letter).
-- **Q-672** *(24 Dec, W-219’s study. **Rests on:** `archive/2026-12-24-w219-timeline.md`, its numbers in `LIFEOS/review/2026-12-24/w219/study.md`: the same foods come back in a day hours later, seldom side by side)* **When you log a card again with one key, at what hour does the copy go?**
-  - (a) **recommended:** now; on a past day, 5 minutes after the first.
-  - (b) always right under the first.
-  **Answer:** «Q-672 a» (or another letter).
-
 ## Ready, in order
 
 **Version one** (Q-681 (a)): seven things, all built, then a week of the user's use. Till then only its mends, and faults that lose data. Still open:
@@ -86,7 +71,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   · `features/day/repeat.tsx` (`W.unanswered`, the honest words already written) · `core/plans/repeat.ts` · `scripts/floors.json`, the three `repeat-actions.ts` rows,
   each with its next cut.
   **Decided:** one repeat for a thing at the same hour; a thing a blocco already plans is not planned twice (25 Dec, #696).
-  **Not in it:** «Ripeti» on the Oggi the device draws (`park-device-repeat`: W-237); the calendar (W-219, W-267).
+  **Not in it:** «Ripeti» on the Oggi the device draws (W-237); the calendar (W-219, W-267).
   **Judged by:** (1) on the user's phone, a scroll begun on each kind of row; (2) and (3) a test with the answer dropped and the day turned; (5) the floors' rows
   measured again.
 
@@ -189,8 +174,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** every thing in the app opens, changes and closes the same way, whatever its type. No old page is left.
   **Why:** «ci devono essere pochi tipi di tile che hanno determinate azioni e le azioni devono essere quasi sempre le stesse» (26 Dec); the rest: words § W-207, §
   W-56.
-  **Left:** (1) [half] ×2 the map has the user's yes (26 Dec). Left: their look at the page of the grown tile and of the days (#758); then `approved` in `state.json`,
-  `front-map.mjs --check` in `npm run lint`, the patterns its `delta.md` names written again, the order in `one-app` replaced.
+  **Left:** (1) [half] ×2 the map and its second page have the user's yes (26 Dec), the check runs in `npm run lint`. Left: the patterns its `delta.md` names written again,
+  each with the step that builds it; the order in `one-app` replaced.
   (2) [half] a list cut short says so and opens: 80 lists read in the code, 10 hide something (`collections.tsv`, #758); one «+N» at the end of each, as in the
   Elenco, and a check.
   (3) [not begun] just before the first kind: the map read again as the food box and the gym leave it, and the 69 old touches with no twin judged.
@@ -201,13 +186,13 @@ is now (its outcome, its parts, their order), and says which older part it chang
   and a spesa leave the app; their data stay in the backup.
   **Here:** `2026-12-26-front-map/` (`kinds.md` six kinds and the law, `calendar.md`, five tables, `rounds.md`) · `core/verbs/table.ts` `actionsOf` · `core/kinds`
   (the registry) · the gate against new pieces: `scripts/reuse.mjs`, `scripts/pieces.mjs`, `docs/spec/reuse/README.md`.
-  **Decided:** 26 Dec, on the map's page: the six kinds and the law of touch; line, week and month, the line through the whole history; money leaves. In this app, not
+  **Decided:** 26 Dec, on the map's page: the six kinds and the law of touch; money leaves; on the second page: a grown tile is all
+  tiles, dark ones read, light ones touched (B), and one thing's days have two levels, the row through the whole history and the month. In this app, not
   a second one (Q-680 (a)); keys from the table (Q-559 (a)); by kind, never by page. A need the map does not hold stops the slice and opens a round.
   **Not in it:** the kinds themselves, each its item: W-273 Fact, W-214 Choice and Key, W-42 Thing and Add, W-219 and W-267 Time. Refused: look 8; a new page beside
   the old.
   **Judged by:** `front-map.mjs --check` with no gap; old pages 21 → 0, falling at each step; every page's weight and day change never worse (`floors.json`).
-  **Waits on:** the user's look at `~/Syncthing/.fleet-carry/from-lifeos/time-map/index.html`; version one's end
-  **Not asked:** the lead of #758 puts that page to the user with its picks, until 9 Jan 2027.
+  **Waits on:** version one's end
 
 - **W-273** **Fact: a tap grows the tile itself, and all it knows is in it** (with W-150)
   **Outcome:** any number, word or drawing is tapped and grows where it stands: what it is, where it comes from, what changes it. A vitamin opens itself, and in a
@@ -283,12 +268,15 @@ is now (its outcome, its parts, their order), and says which older part it chang
   a scheda and an esercizio, then pasto, cibo, assunzione, percorso. Looking never writes: only a key in the opened day does.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
   `core/entries/times.ts`, `core/plans/repeat.ts`.
-  **Decided:** a hold on a card never moves it (fleet's gestures); what is planned is written as today (PAT-60, PL-40); one timeline, no table more.
+  **Decided:** 26 Dec, the user's «Yc»: the hour is the handle: dragged, the card goes and takes an hour 5 minutes from the card it passed; «Unisci» and «Registra di
+  nuovo» are keys of the open box; a scroll no longer starts from the hour (Q-670 (a)); two pasti joined keep the earlier one's name and hour (Q-671 (a)); a copy goes
+  now, on a past day 5 minutes after the first (Q-672 (a)); one thing's calendar has two levels, the row and the month. Undo: another letter, before the build here,
+  after it `git revert`. A hold on a card never moves it (fleet's gestures); what is planned is written as today (PAT-60, PL-40); one timeline, no table more.
   **Not in it:** two equal pasti made «× 2» by the app: the user, «poi ci pensiamo» (18 Dec), and the study found them seldom side by side. «Every N days», a year's
   view. The whole day's calendar: W-267.
   **Judged by:** twenty moves on the user's phone: more than one wrong and the drag goes, the keys stay (trial G28). For (6), a scheda's real last month, its last
   session still one tap away.
-  **Waits on:** Q-670, Q-671, Q-672 for (1) to (4); W-42 for all
+  **Waits on:** W-42 for (1) to (4), the same files; nothing for (5); (6) is built and photographed now, live only after version one's trial week
 
 - **W-267** **Time of everything: the head of the day, days open, days to come** (with the planning and the day's top of W-56)
   **Outcome:** the calendar at the top of Oggi grows from week to month in one tile. A day not closed is seen as such. A coming day shows what is planned, and what
@@ -600,7 +588,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   avviarsi» (24 Dec); the rest: words § W-237.
   **Left:** (1) [half] ×5 the week with Oggi on the device, in Chrome on the user's phone. Their times come from the next export (`floors/seen.mjs`); with it the
   water's count, phone against server (`2026-12-18-acqua-local`, task 9).
-  (2) [half] «Ripeti» on that Oggi: branch `park-device-repeat` (2ba12de8). First, `twins()` in `sync/rebase.ts` joins two repeats of one name.
+  (2) [done] «Ripeti» on that Oggi, and two repeats of one name joined (26 Dec, c129ff3a). Not seen on a phone.
   (3) [not begun] what the server refused and the phone set aside can be seen and taken back: today a toast counts it, no screen shows it.
   (4) [not begun] the device emptied for a new owner. (5) [not begun] more than two days kept for the start.
   (6) [half] ×6 the phone's own app: made 23 Dec (#664), a window on the site, not seen on the phone. Left: the switch turned on inside it (no address bar), the store
@@ -694,7 +682,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [half] `2026-12-13-send-changed` archived: its task 5 is W-183's, its task 7 (times on the phone) is `seen.mjs`.
   (2) [half] `2026-12-19-read-door`: task 4 (the week's water through the door, decided, Q-603 (a)) and 7 (the whole export replayed once) done, then archived.
   (3) [half] branches: about 400 local ones are merged into main (26 Dec), with 35 worktrees; deleted by a list, on the user's word. The 58 not merged: each keeps its
-  item, or goes to `archive/`. `form-saves`, `park-device-repeat`, `w233-left`, `gym-why`, `w216-*` hold work an item names.
+  item, or goes to `archive/`. `w233-left`, `gym-why`, `w216-*` hold work an item names.
   (4) [not begun] dead code: `readUsualMeals`, `usualAt` (`core/food/usual.ts`) and `listRows` (`features/library/library.ts`) are called by tests alone.
   (5) [not begun] `autopilot` step 3 cut to what fleet's `features/lead.md` does not say, after its reread of 17 Jan 2027, which needs it whole.
   **Here:** `git branch --merged origin/main` · `git worktree list` · `LIFEOS/review/2026-12-23/branches-24-dec.md` (57 looked at one by one) ·
@@ -739,6 +727,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **26 Dec, one thing repeated on the phone and on the server before they meet (PL-44, ADR-0070), undone by `git revert c129ff3a`:** same hour: one repeat, on the days of both; another hour, or other foods: both stay, the phone's numbered. Other amounts: the server's repeat keeps its own, those typed on the phone stay in the entry. Stopped on one side only: the live one stays. `sync/rebase.ts` is at 799 of 800 lines: the next change there moves something out first.
 - **26 Dec, this file written again from zero** (W-220): items joined by the outcome they serve, in the order that puts the shared pieces first. Undo: `git revert`; the old file is whole in the archive.
 - **26 Dec, `/locale` may weigh 390 KB, not 388 (W-237), undone in `scripts/client-weight.mjs`:** with the forms' saves (#757) it weighs 389,1. The bundler moved the kit's time and recurrence fields (6 KB, forms only) into a file Oggi shares; Oggi itself gained a few hundred bytes. Raised, not cut: which modules share a file is the bundler's choice and changes with each import. The cut, when it is wanted: those two fields loaded when their form opens.
 - **26 Dec, where two of the user's words disagreed, the later one stands** (W-220); undo: write the item again from its section of the words' archive: the «?» (23 Dec over 5 Dec), the day's
