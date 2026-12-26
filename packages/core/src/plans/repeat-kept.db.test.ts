@@ -1,5 +1,5 @@
 // What a repeat keeps of what the user did (PL-44): a day it was taken out of stays without it,
-// and one still to begin keeps its first day.
+// one still to begin keeps its first day, a session begun stays when its repeat ends.
 import { and, eq, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
@@ -9,6 +9,7 @@ import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time
 import { createEntry, restoreEntry, setEntryStatus, trashEntry } from "../entries";
 import { TIMING_DEFAULTS } from "../entries/timing";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { saveSet, setReadiness } from "../training/write";
 import { readBlocks } from "./blocks";
 import { repeatEntry, stopRepeat, type RepeatWhen } from "./repeat";
 import { readThingDays } from "./thing-days";
@@ -167,5 +168,102 @@ describe("what a repeat keeps (PL-44)", () => {
     await repeat(id);
     await repeat(own, at8);
     expect(await from()).toEqual([TOMORROW]);
+  });
+
+  /** A session of a scheda of one exercise, done today at six. */
+  const trained = async () => {
+    const [push, bench] = [
+      await item("routine", "Push"),
+      await item("exercise", "Panca"),
+    ];
+    await db
+      .insert(s.catalogParts)
+      .values({ userId: a.id, itemId: push, position: 0, partItemId: bench });
+    const [e] = await db
+      .insert(s.entries)
+      .values({
+        ...{ userId: a.id, kind: "session", day: TODAY, status: "done", itemId: push },
+        startAt: at(TODAY, 1080),
+      })
+      .returning();
+    return e!.id;
+  };
+  const every = (minute: number): RepeatWhen => ({ days: EVERY_DAY, at: { minute } });
+  const top = async (day: IsoDate) => (await rows(day)).filter((r) => !r.parentId);
+  /** Asked on the day after, once its Piano is written. */
+  const next = (id: string) => ({ id, today: TOMORROW, clock, at: at(TOMORROW, 1200) });
+  const change = (id: string, when: RepeatWhen) =>
+    repeatEntry(db, a, { ...next(id), when, amounts: false });
+
+  /** One set of ten, ended at 18:20 of the day after. */
+  const bench = (exerciseEntryId: string) =>
+    saveSet(
+      ...([db, a, exerciseEntryId, 0] as const),
+      {
+        ...{ reps: 10, loadKg: "60", loadEntry: "total", rir: null },
+        ...{ durationS: null, warmup: false },
+      },
+      at(TOMORROW, 1100),
+    );
+
+  describe("a session begun stays, as one done does (PL-44)", () => {
+    const planned = async () => {
+      const id = await trained();
+      await repeat(id, every(1080));
+      await writeDayPlan(db, a, TOMORROW, clock);
+      const [session] = await top(TOMORROW);
+      const child = (await rows(TOMORROW)).find((r) => r.parentId === session!.id)!;
+      return { id, session: session!.id, child: child.id };
+    };
+    const began = {
+      "with a set": (p: { child: string }) => bench(p.child),
+      "with no set yet, how ready one feels said": (p: { session: string }) =>
+        setReadiness(db, a, p.session, 4),
+    };
+    for (const [name, begin] of Object.entries(began)) {
+      it("the repeat stopped: " + name, async () => {
+        const p = await planned();
+        expect(await begin(p)).toBe(true);
+        const before = await rows(TOMORROW);
+        expect(before).toHaveLength(2);
+        await stopRepeat(db, a, next(p.id));
+        expect(await readBlocks(db, a)).toEqual([]);
+        expect(await rows(TOMORROW)).toEqual(before);
+      });
+
+      it("its weekday taken off, or its hour changed: " + name, async () => {
+        const p = await planned();
+        await begin(p);
+        const before = await rows(TOMORROW);
+        await change(p.id, { days: [1], at: { minute: 600 } });
+        expect(await rows(TOMORROW)).toEqual(before);
+      });
+
+      it("the repeat joined to another: not written a second time: " + name, async () => {
+        const p = await planned();
+        await begin(p);
+        const [own] = await db.select().from(s.entries).where(eq(s.entries.id, p.id));
+        const [early] = await db
+          .insert(s.entries)
+          .values({
+            ...{ userId: a.id, kind: "session", day: TODAY, status: "done" },
+            ...{ itemId: own!.itemId, startAt: at(TODAY, 600) },
+          })
+          .returning();
+        // only on Mondays: the day after today is not one
+        await repeat(early!.id, { days: [1], at: { minute: 600 } });
+        const before = (await rows(TOMORROW)).map((r) => [r.id, r.startAt]);
+        await change(p.id, every(600));
+        expect(await readBlocks(db, a)).toHaveLength(1);
+        expect(await writeDayPlan(db, a, TOMORROW, clock)).toBe(0);
+        expect((await rows(TOMORROW)).map((r) => [r.id, r.startAt])).toEqual(before);
+      });
+    }
+
+    it("one not begun goes, as before", async () => {
+      const p = await planned();
+      await stopRepeat(db, a, next(p.id));
+      expect(await rows(TOMORROW)).toEqual([]);
+    });
   });
 });

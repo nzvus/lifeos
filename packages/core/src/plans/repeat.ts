@@ -7,13 +7,14 @@
  * the row still planned take the new hour, and a row still planned on a weekday taken off goes; one
  * given another hour for that day only stays as it is;
  * the amounts only when asked. Stopped: the blocco is archived and the row still planned goes;
- * what was done, or left planned on a day gone, stays. The same thing at the same hour or part is
- * one repeat, from whatever day it is asked (`repeatsOf`): an entry of it changes and stops that
- * one, and one moved to where another already stands becomes that other, on the days of both.
+ * what was done, a session begun, or what was left planned on a day gone, stays. The same thing at
+ * the same hour or part is one repeat, from whatever day it is asked (`repeatsOf`): an entry of it
+ * changes and stops that one, and one moved to where another already stands becomes that other, on
+ * the days of both.
  * A command whose answer was lost is asked again by its id (`asked`, ADR-0070): stored once, and
  * its «Annulla» goes back before the first.
  */
-import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, not, sql } from "drizzle-orm";
 import * as z from "zod";
 import { NAME_MAX } from "../catalog/family";
 import { liveTwin } from "../catalog/live";
@@ -25,6 +26,7 @@ import {
   catalogValues,
   entries,
   entryValues,
+  trainingSets,
 } from "../db/schema";
 import {
   addDays,
@@ -36,6 +38,7 @@ import {
 } from "../engines/time";
 import { DAY_PART, DAY_PARTS, type DayPart } from "../entries/day-part";
 import { dayClock, time } from "../entries/inputs";
+import { PLANNED_START } from "../entries/status";
 import { trashPlannedVerb } from "../entries/trash";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
@@ -247,7 +250,18 @@ async function freeName(w: Writer, names: readonly string[]) {
   }
 }
 
-/** The rows the blocco wrote from `today` on, still planned: what a change and a stop reach. */
+/**
+ * A session begun, its status planned until it is finished: a set was ever saved in it, or it
+ * holds what only the gym writes (how ready one feels, the hour it was planned for, the end it had
+ * before «Riprendi»). The outer row is named by hand (a column in a subquery prints unqualified).
+ */
+const begun = sql`("entries"."kind" = 'session' and (
+  exists (select 1 from ${trainingSets} s join ${entries} x on x.id = s.entry_id
+    where x.parent_id = "entries"."id")
+  or exists (select 1 from ${entryValues} v where v.entry_id = "entries"."id"
+    and v.field in ('readiness', ${PLANNED_START}, 'finishedAt'))))`;
+
+/** The rows the blocco wrote from `today` on, still to begin: what a change and a stop reach. */
 const stillPlanned = (blockId: string, today: string) =>
   and(
     eq(entries.blockId, blockId),
@@ -255,6 +269,7 @@ const stillPlanned = (blockId: string, today: string) =>
     eq(entries.status, "planned"),
     gte(entries.day, today),
     isNull(entries.deletedAt),
+    not(begun),
   )!;
 
 /** A repeat as it stands: its hour or part (null: placed by another), its days, its first day. */
