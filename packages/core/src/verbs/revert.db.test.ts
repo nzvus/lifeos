@@ -289,6 +289,74 @@ describe("revert: at once and by row (W-250)", () => {
     expect({ ...one, statements: 0 }).toEqual({ ...two, statements: 0 });
   });
 
+  it("a line put back whose entry another device removed since is refused, nothing written (W-237)", async () => {
+    const made = { kind: "meal", day: DAY, status: "done" as const };
+    const food = { quantity: "10", unit: "g", name: "riso", position: 0 };
+    /** `write` through a Writer of its own: what it wrote. */
+    const wrote = (write: (w: Writer) => Promise<unknown>) =>
+      db.transaction(async (tx) => {
+        const w = new Writer(tx as unknown as Db, a);
+        await write(w);
+        return w.changes;
+      });
+    const [id, other, item] = [0, 1, 2].map(() => crypto.randomUUID()) as [
+      string,
+      string,
+      string,
+    ];
+    const added = await wrote((w) => w.add(s.entries, [{ ...made, id }]));
+    await wrote((w) => w.add(s.catalogItems, [{ id: item, catalog: "food", name: "R" }]));
+    await wrote((w) => w.add(s.entries, [{ ...made, id: other, note: "stays" }]));
+    const line = { ...food, id: crypto.randomUUID(), entryId: id };
+    const ofFood = { ...food, id: crypto.randomUUID(), entryId: other, itemId: item };
+    await wrote((w) => w.add(s.entryLines, [line]));
+    await wrote((w) => w.add(s.entryLines, [ofFood]));
+    // the entry's note goes back before the line cannot: it must not stay
+    const removed = await wrote(async (w) => {
+      await w.drop(s.entryLines, eq(s.entryLines.id, line.id));
+      await w.change(s.entries, eq(s.entries.id, other), { note: "changed" });
+    });
+    const itsFood = await wrote((w) =>
+      w.drop(s.entryLines, eq(s.entryLines.id, ofFood.id)),
+    );
+    // the other device's «Annulla» of its add, and a food removed for good
+    expect(await revert(db, a, added)).toEqual({ ok: true });
+    await wrote((w) => w.drop(s.catalogItems, eq(s.catalogItems.id, item)));
+    const now = await all(db);
+    for (const list of [removed, itsFood])
+      for (const way of ["at once", "by row"] as const) {
+        const back: Change[] = [];
+        expect(await revert(db, a, list, back, way), way).toEqual({
+          ok: false,
+          refused: "changed",
+        });
+        expect(back).toEqual([]);
+        expect(await all(db)).toEqual(now);
+      }
+  });
+
+  it("a list out of its order is our fault: thrown, not «changed»", async () => {
+    const list: Change[] = [];
+    await db.transaction(async (tx) => {
+      const w = new Writer(tx as unknown as Db, a);
+      const [e] = await w.add(s.entries, [{ kind: "meal", day: DAY, status: "done" }]);
+      const line = {
+        entryId: e!.id,
+        position: 0,
+        name: "riso",
+        quantity: "1",
+        unit: "g",
+      };
+      await w.add(s.entryLines, [line]);
+      w.changes.length = 0;
+      await w.drop(s.entryLines, eq(s.entryLines.entryId, e!.id));
+      await w.drop(s.entries, eq(s.entries.id, e!.id));
+      list.push(...w.changes);
+    });
+    expect((await byRow([...list].reverse())).said).toBe("23503");
+    expect((await byRow(list)).said).toBe("done");
+  });
+
   it("a list that names another's row writes nothing", async () => {
     const made: Change[] = [];
     await db.transaction(async (tx) => {

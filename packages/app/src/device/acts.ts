@@ -14,7 +14,7 @@ import { readClock } from "@lifeos/core/day/read";
 import type { DayClock } from "@lifeos/core/engines/time";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { onRun } from "@lifeos/core/verbs/door";
-import { revert, type Change } from "@lifeos/core/verbs/writer";
+import { revert, revive, type Change } from "@lifeos/core/verbs/writer";
 import { DEVICE_TOKEN } from "./token";
 
 /** An act by its name, its arguments, the page's clock (an ISO instant). */
@@ -58,7 +58,8 @@ export class Undos {
   keep(changes: Change[]): string | null {
     if (!changes.length) return null;
     const token = DEVICE_TOKEN + crypto.randomUUID();
-    this.held.set(token, changes);
+    // those of a command asked again come from the list, as JSON (`wroteBy`)
+    this.held.set(token, changes.map(revive));
     return token;
   }
 
