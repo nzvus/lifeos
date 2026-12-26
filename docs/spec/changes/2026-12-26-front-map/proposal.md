@@ -1,6 +1,6 @@
 # Change 2026-12-26-front-map — the map before the front end is made again (W-207)
 
-**Status:** a study, 26 Dec. **No app code.** Waits for the user's yes on the page (`from-lifeos/front-map/index.html`). It joins `2026-12-24-one-app` (facts, road, slices),
+**Status:** a study, 26 Dec. **No app code.** The page (`from-lifeos/front-map/index.html`) is answered; a second one, `from-lifeos/time-map/`, comes before any build. It joins `2026-12-24-one-app` (facts, road, slices),
 `archive/2026-12-23-studies/tiles.md` (7 jobs) and `2026-12-17-front-uniform` (reach); where the order differs, § 5 here is the newer one, once approved.
 **Zoom:** Z3 (PAT-13, PAT-30, PAT-102, PAT-103, PAT-108, VIS-111). **ORCA cells:** none added.
 **Premises checked:** § 1's tables against the code, by the script; `calendar.md`'s claims in `repeat-row.ts`, `core/plans/repeat.ts`, `exercise-box.tsx`, `DateNav.tsx`.
@@ -9,6 +9,15 @@
 26 Dec (whole: BACKLOG W-207 and the inbox): «ci devono essere pochi tipi di tile che hanno determinate azioni e le azioni devono essere quasi sempre le stesse, se hanno più o
 meno lo stesso scopo. […] prima di rifare il front-end dovrei prima analizzare tutto e definire tutto e solo quello che andrà fatto. […] per mappare le funzionalità e tutto quello
 che ci serve mostrare, per unificare e bonificare il codice, astrarre. Però questo te l'ho detto mille, mille, mille volte.»
+
+## The answers, 26 Dec 2026
+The user: «Your call per le tre domande». The master's picks: **1a** the law of touch with the six kinds · **2a** line, week, month, with the line scrolling through the whole history · **3a** money (the month, the expenses) leaves
+the app, its data stay in the backup. Undo: edit this folder; nothing is built.
+
+**The user, 26 Dec, on the page** (dictated, whole; a sample of the need, not a specification): «Senti, le cose sembrano andare bene. Your call per le tre domande. Più che altro controlla bene i design. Mi piace quella cosa che hai creato, la con- la tile e la sua estensione informativa o quello che è, come abbiamo fatto sul sul PC con la barra. Però non mi fa impazzire che i tasti che eventualmente compaiono sulla cosa abbiano delle tile e poi il testo libero no, e anche il testo stesso della cioè si crea un po' una cosa strana, però non so come risolverla quella cosa perché di per sé mi va bene che venga unito tutta l'area. Quindi boh, non saprei. E non mi piace nemmeno il testo libero. Quindi capisco, non so. Per il resto, per quanto riguarda invece, eh, controlla meglio il calendario, le palestre, le schede e poi anche il calendario per i passi, le cose. Cosa significa toccare le azioni, aggiungere, togliere la pianificazione o no? Creare una regularità, perché tipo nella timeline abbiamo creato la regularità, nel senso i cicli, quelle cose, no? Come si può fare? Come si minimizza? Si minimizza senza toccare per sbaglio altro, o meglio, senza annullare o confermare, cioè creare cose per sbaglio. Insomma, evitare di creare conflitti tra le azioni, eccetera. Insomma, ce ne sono tante cose che vanno studiate. Ogni volta che crei delle azioni devi studiare i conflitti, cosa indagare come si combinano tra di loro le varie cose. E comunque sì, vorrei preferirei che si aprisse a più livelli, cioè prima quella della settimana dei 7 giorni futuri, poi magari del mese, eccetera. Beh, oddio, no, non necessariamente. No, perché magari io voglio vedere lo storico, quindi magari tipo una cosa a scorrimento orizzontale fino a un certo punto, credo, cioè tutto lo storico, non lo so, magari metti, ah, metti degli tile all'inizio e alla fine della cosa con più tot, come come facciamo già per l'elenco. Ecco, è già è una lista, un elenco, una lista di cose. Come nell'elenco c'abbiamo il più, cos'è, più 10, più 5, non lo so, dovremmo averlo anche qui e in tutti gli altri tipi di elenchi di cose, no? Di visualizzazione anche penso dopo dopo un un tot dovrebbero comparire. Questo è un altro esempio di unificare che non hai colto. cosa altro non hai colto?»
+
+**Second study, the same day.** Job 2, the days of one thing, its touches and conflicts: done, `calendar.md` and `days.tsv`. Job 1 (the grown tile with no loose text, two or three ways, the user picks), job 3 (the row through the whole
+history) and job 4 (what else was not unified): `tasks.md`.
 
 ## 1. Every function
 Read from the code by `scripts/front-map.mjs`; the words and kinds are a judgement (five Readers, the Lead). Nothing was seen on a screen for these tables.
@@ -52,7 +61,7 @@ step**, its touches follow the law everywhere (read again in `touches.tsv`), not
 | 3. Thing and Add | one box; to make a thing is the thing empty, the scheda first | the composers of food and scheda, `MergeSheet`, `/aggiungi/pasto`, the twins' page, the object pages but for blocks and cycles |
 | 4. Time, of one thing | the calendar in scheda and esercizio, then pasto, cibo, assunzione, percorso | the date chips |
 | 5. Time, of everything | the day, the week, the month in Oggi's head; the days not closed (W-267); the days ahead | the Piano's pages, blocks' and cycles' object pages, `Recurrence` |
-| 6. The wide view | Andamento and Obiettivi as the same Facts over more days; Soldi's month and a spesa, once the user says if they stay | their pages, `RangeNav`, `/aggiungi/spesa`, `/voce` |
+| 6. The wide view | Andamento and Obiettivi as the same Facts over more days; Soldi's month and a spesa leave (3a) | their pages, `RangeNav`, `/aggiungi/spesa`, `/voce` |
 | 7. The rest | the gym's end and past in the sessione; Profilo and Cestino written new | the last old pages, 21 → 0 |
 **Against `one-app` §5:** its slices 0 to 7 went by page; here the kinds come first (steps 1 to 3), its slice 5 moves up into step 3, its trial of the wide card opens step 6, its slice 4 is step 5. Its «Q-680 (a), in this app» holds.
 

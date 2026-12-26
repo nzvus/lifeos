@@ -22,7 +22,7 @@ One purpose, one touch, in every kind. A dash: the kind has no such touch, and n
 | Choice | chosen, at once | every option in view, each with its words | — | the same, by a tap when they do not fit |
 | Key | it does it, with «Annulla» | — | — | only what it still must ask |
 | Add | **the same tile grows** into the search | — | — | what can come, the most likely first |
-| Time | on its line or title: **it grows**; on a day: that day's | on a coming day of one thing: plan it there, repeated | the days before and after | line → week → month |
+| Time | on its title: **it grows**; on a day: that day opens in place, **and nothing is written** | the same as a tap | the days before and after | line → week → month; in the opened day, its keys |
 
 1. **A tap never opens a tile beside, never asks a second tap to see.** What opens is the tile itself, pushing down what is below
    (the user, 26 Dec: «la stessa si estende, non è che se ne apre un'altra a fianco»).
@@ -33,14 +33,15 @@ One purpose, one touch, in every kind. A dash: the kind has no such touch, and n
 4. **A fact is written one way:** its name in bold, then what it says, on the same line, going to a second only when it is full (the
    user, 26 Dec, on «vitamina E» and «grassi»). With a drawing: the drawing, the number; the name when grown. It changes §218 (name above the value): fewer facts stand in view before the row scrolls; the page says so.
 5. **To make a thing is the thing itself, empty,** each part of it an Add (the user, 26 Dec, on the schede's «+»).
-6. **A tap outside shuts what is grown, and saves a value being typed**; only Esc drops it (PAT-13, as today).
+6. **A tap outside shuts what is grown, and saves a value being typed**; only Esc drops it (PAT-13, as today). One exception: a day opened in a calendar stays, or a choice not saved would go out of sight ([calendar.md](calendar.md)).
 7. **The innermost tile owns the finger.** A hold on a value is the Fact's, on the rest of the row the Thing's. A calendar grown in a box moves its days, never
    the box nor the page (`OWN_FINGER`, `swipe-axis.ts`).
 8. **Two cases of PAT-103:** a row of small Things keeps its height, and the one tapped grows in width (kept); a pasto held as a line grows where it stands and no longer
    sends the list to that pasto (changed: its name, tapped once grown, goes there).
 9. **How a small tile grows** (drawn 26 Dec): it stays where it is and its own ground runs down into a part as wide as the row, as a folder's tab does. Its
    neighbours do not move sideways. A ring, a micro, «Origine»: the same.
-10. A swipe, a hold and a right click have each their key on a computer (PAT-13).
+10. **Looking never writes** (26 Dec, second study: the user, «creare cose per sbaglio»): a tap that opens, a swipe that moves, a title, «+N» and back write nothing. What writes is a Key, with its words and its «Annulla»; a value typed; or an entry's swipe.
+11. A swipe, a hold and a right click have each their key on a computer (PAT-13).
 
 ## The states, the same for all six
 shut · grown · being changed (one 2 px edge) · planned (hatched) · unknown (dashed, same size) · chosen (ink) · waiting (its own shape,
