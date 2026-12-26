@@ -85,9 +85,9 @@ export async function startGym(
 }
 
 /** The add's tap on a routine or an exercise (`start-thing.ts`): the gym opens, else the refusal. */
-export async function startThing(key: string): Promise<string | null> {
+export async function startThing(key: string, made?: string): Promise<string | null> {
   const { owner, db, now, today } = await gymNow();
-  const session = await startByKey(db, owner, today, now, key);
+  const session = await startByKey(db, owner, today, now, key, made);
   if (!session) return NOT_YOURS;
   revalidatePath("/", "layout");
   redirect("/corpo/sessione/" + session);

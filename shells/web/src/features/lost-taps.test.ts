@@ -145,7 +145,8 @@ describe("a tap whose save has no answer says so", () => {
     said(now());
   });
 
-  it("a scheda picked in the add", async () => {
+  it("a scheda picked in the add, the same session's id when picked again", async () => {
+    const start = vi.fn<Fn>(lost);
     const now = () =>
       draw(() =>
         AddThings({
@@ -154,14 +155,23 @@ describe("a tap whose save has no answer says so", () => {
           day: "2026-12-20",
           rankAt: 600,
           at: null,
-          acts: { pick: lost, revert: lost, start: lost },
+          acts: { pick: lost, revert: lost, start: start as never },
         }),
       );
-    (deep(now(), (o) => !!o["onPick"])["onPick"] as Fn)({
-      thing: { starts: true, key: "item:x" },
-    });
-    await settled();
+    const pick = async (key: string) => {
+      (deep(now(), (o) => !!o["onPick"])["onPick"] as Fn)({
+        thing: { starts: true, key },
+      });
+      await settled();
+    };
+    await pick("item:x");
     said(now());
+    await pick("item:y");
+    await pick("item:x");
+    const [first, other, again] = start.mock.calls.map((c) => c[1]);
+    expect(first).toEqual(expect.any(String));
+    expect(again).toBe(first);
+    expect(other).not.toBe(first);
   });
 
   it("a drink's time on its clock", async () => {
