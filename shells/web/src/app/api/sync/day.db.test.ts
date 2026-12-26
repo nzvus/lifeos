@@ -42,6 +42,7 @@ import { act } from "@lifeos/core/verbs/index";
 import { seeded, type Seeded } from "@lifeos/core/verbs/property";
 import { revert, revive, type Change } from "@lifeos/core/verbs/writer";
 import { ACTS, DRAWS, furnish, placeOf, runAct } from "./test-acts";
+import { readRepeat, repeatEntry } from "@lifeos/core/plans/repeat";
 import type { Place } from "../../(app)/oggi/day-acts";
 import { crossDrink, heldThenJoined, there } from "./test-cross";
 import { drawn, ids, phone, type Fault, type Phone, type Routes } from "./test-phone";
@@ -240,7 +241,9 @@ for (const name of ACTS)
     };
     await runAct(await placeOf(db, o, now, keep), name, args);
     return (
-      name === "entryBand" || (await db.$count(s.changes, ownedBy(s.changes, o))) > before
+      name === "entryBand" ||
+      name === "readEntryRepeat" ||
+      (await db.$count(s.changes, ownedBy(s.changes, o))) > before
     );
   };
 WRITES["act:undo"] = async (db, o, r) => {
@@ -505,6 +508,20 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
     expect(p.device.state).toMatchObject({ aside: 1 });
     const [kept] = await readAside(p.db, o);
     expect(kept!.rows.flatMap((c) => c.after)).toMatchObject([{ blockId: block!.id }]);
+  });
+
+  it("one thing repeated on both: one repeat, the foods stay (PL-44, Q-647 (a))", async () => {
+    const { o, p, id } = await withMeal();
+    const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
+    const when = { days: [2, 4], at: { minute: 480 } };
+    const ask = { id, when, amounts: false, today: TODAY, clock, at: now };
+    for (const db of [server, p.db])
+      expect(await repeatEntry(db, o, ask)).toMatchObject({ ok: true, did: "made" });
+    const mine = await line(p.db, o, id, 20);
+    await after(o, p);
+    expect(await readAside(p.db, o)).toEqual([]);
+    expect((await ids(server, o))["entry_lines"]).toContain(mine);
+    expect(await readRepeat(p.db, o, id, clock)).toMatchObject(when);
   });
 
   it("the same, the server's line gone again: the phone's is sent once, and more comes down", async () => {
