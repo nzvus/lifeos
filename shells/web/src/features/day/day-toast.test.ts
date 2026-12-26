@@ -1,5 +1,5 @@
 // The day's toast (W-280): each save of the day refused, and each one whose answer never came, says
-// which of the two it was. `DayView` itself, drawn by a small React: state by its place and by its
+// which of the two it was, on the day on screen when it comes, turned meanwhile or not. `DayView` itself, drawn by a small React: state by its place and by its
 // day, an effect run once drawn and its end run when the day goes.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -51,6 +51,7 @@ const fake = vi.hoisted(() => {
 });
 vi.mock("react", async (orig) => ({ ...(await orig<object>()), ...fake.react }));
 
+import { undoLast } from "../../../../../packages/kit/src/keys";
 import { WORDS } from "../../../../../packages/kit/src/words";
 import { heldHere, KeyToast } from "@lifeos/kit";
 import { food } from "@/i18n/food";
@@ -63,10 +64,15 @@ const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 const NOT_SAVED = WORDS.form.failed;
 
 // what `useHeld` tells of its lists, and the filters kept
+vi.useFakeTimers({ toFake: ["Date"] });
 vi.stubGlobal("document", { cookie: "" });
 vi.stubGlobal("location", { protocol: "http:" });
 vi.stubGlobal("sessionStorage", { removeItem: () => {} });
-afterEach(() => fake.leave());
+afterEach(() => {
+  // a day left while its toast showed hands it on: the next test starts later than it waits
+  fake.leave();
+  vi.setSystemTime(Date.now() + 60_000);
+});
 
 type El = { type: unknown; props: Record<string, unknown> };
 /** Every element of a drawn tree. */
@@ -183,5 +189,97 @@ describe("a save of the day says what really happened", () => {
     see().press("Annulla");
     await landed();
     expect([see().text, see().keys]).toEqual([WORDS.undone, []]);
+  });
+});
+
+describe("a day turned while a save is on its way", () => {
+  const NEXT = "2026-12-24";
+  /** An action whose answer comes, or is lost, when told; the day it was tapped on is left. */
+  const turned = async (
+    action: "removeEntry" | "changeStatus",
+    end: (answer: (v: unknown) => void, drop: (e: Error) => void) => void,
+    { revert = async () => true, gap = false } = {},
+  ) => {
+    let answer: (v: unknown) => void = () => {};
+    let drop: (e: Error) => void = () => {};
+    const slow = () => new Promise<unknown>((r, no) => ([answer, drop] = [r, no]));
+    const actions = { [action]: slow, revert } as Partial<DayActions>;
+    const see = day(actions);
+    void row("onIntent", action === "removeEntry" ? "remove" : "done")(see);
+    fake.leave();
+    const come = async () => {
+      end(answer, drop);
+      await landed();
+    };
+    if (gap) await come();
+    const next = day(actions, NEXT, "b");
+    if (!gap) await come();
+    return next;
+  };
+  const SAVES = [
+    ["a delete", "removeEntry", { undo: "t" }, "«Mela» eliminato"],
+    ["a save", "changeStatus", { was: "planned", undo: "t" }, "«Mela» segnato fatto"],
+  ] as const;
+
+  for (const [what, action, saved, text] of SAVES) {
+    for (const gap of [false, true])
+      it(`${what}: said on the new day${gap ? ", still loading when it is answered" : ""}, «Annulla» puts back its own`, async () => {
+        const revert = vi.fn(async () => true);
+        const see = await turned(action, (yes) => yes(saved), { revert, gap });
+        // «tieni le 08:00» beside it, on a tick
+        expect([see().text?.startsWith(text), see().keys.at(-1)]).toEqual([
+          true,
+          "Annulla",
+        ]);
+        see().press("Annulla");
+        await landed();
+        expect(revert.mock.calls).toEqual([["t"]]);
+        expect(see().text).toBeUndefined();
+        expect(see().row!["entry"]).toMatchObject({ id: "b" });
+      });
+    it(what + ": its answer dropped, said on the new day", async () => {
+      const see = await turned(action, (_, no) => no(new TypeError("Failed to fetch")));
+      expect([see().text, see().keys]).toEqual([W.unanswered, []]);
+    });
+  }
+
+  it("turned once it was said: still there, its «Annulla» works once", async () => {
+    const revert = vi.fn(async () => true);
+    const actions = { removeEntry: async () => ({ undo: "t" }), revert };
+    await row("onIntent", "remove")(day(actions));
+    fake.leave();
+    const see = day(actions, NEXT, "b");
+    expect([see().text, see().keys]).toEqual(["«Mela» eliminato", ["Annulla"]]);
+    see().press("Annulla");
+    await landed();
+    expect([revert.mock.calls, undoLast()]).toEqual([[["t"]], false]);
+  });
+
+  it("turned while «Annulla» is on its way and lost: offered again on the new day", async () => {
+    let drop: (e: Error) => void = () => {};
+    const revert = vi
+      .fn<DayActions["revert"]>()
+      .mockImplementationOnce(() => new Promise((_, no) => (drop = no)))
+      .mockResolvedValue(true);
+    const actions = { removeEntry: async () => ({ undo: "t" }), revert };
+    const first = day(actions);
+    await row("onIntent", "remove")(first);
+    first().press("Annulla");
+    fake.leave();
+    const see = day(actions, NEXT, "b");
+    expect(see().text).toBeUndefined();
+    drop(new TypeError("Failed to fetch"));
+    await landed();
+    expect([see().text, see().keys]).toEqual([W.unanswered, ["Annulla"]]);
+    see().press("Annulla");
+    await landed();
+    expect([see().text, revert.mock.calls.length]).toEqual([undefined, 2]);
+  });
+
+  it("no day for a while: a later visit does not hear it", async () => {
+    await row("onIntent", "remove")(day({ removeEntry: async () => ({ undo: "t" }) }));
+    fake.leave();
+    vi.setSystemTime(Date.now() + 11_000);
+    expect(day({}, NEXT, "b")().text).toBeUndefined();
   });
 });
