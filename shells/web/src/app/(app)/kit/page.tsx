@@ -57,6 +57,7 @@ import { PickSample } from "./pick-sample";
 import { BalanceSample } from "./balance-sample";
 import { RingsSample } from "./rings-sample";
 import { DayCardSample } from "./day-card-sample";
+import { DaysSample } from "./days-sample";
 import { SwipeSample } from "./swipe-sample";
 import { AskedSample } from "./asked-sample";
 import { StateSample } from "./state-sample";
@@ -684,6 +685,7 @@ export default async function KitPage({
       <DayCardSample />
 
       <SwipeSample />
+      <DaysSample />
 
       <section className="k-section g2" id="pasto-box" aria-label="Il box di un pasto">
         <h2>Il box di un pasto</h2>

@@ -539,6 +539,50 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     expect((await entry(before.id)).e.status).toBe("done");
   });
 
+  it("a route put later today is planned, its run too, as every other kind (MOD-15, PAT-60)", async () => {
+    const made = async (name: string, mode: "walk" | "run") =>
+      createRoute(db, a, {
+        name,
+        mode,
+        distanceKm: 3,
+        durationMin: 20,
+        walkingM: null,
+        mapsUrl: null,
+      });
+    await createExercise(db, a, "Corsa", {
+      pattern: null,
+      equipment: null,
+      sides: "both",
+    });
+    for (const key of [
+      "item:" + (await made("Al parco", "walk")),
+      "item:" + (await made("Giro serale", "run")),
+      "kind:water",
+    ]) {
+      const at = async (minute: number | null, day = "2026-12-03") => {
+        const x = await logThing(db, a, { key, day, minute, amount: 250 }, ctx);
+        if (!x.ok) throw new Error(x.refused);
+        const { status } = (await entry(x.id)).e;
+        expect((await undo(db, a, x.undo!)).ok).toBe(true);
+        return status;
+      };
+      // 18:00, then 10:21: past the slack of 20 minutes
+      expect([key, await at(18 * 60), await at(10 * 60 + 21)]).toEqual([
+        key,
+        "planned",
+        "planned",
+      ]);
+      // now, within the slack, gone by, a day gone: done
+      for (const [minute, day] of [
+        [null, "2026-12-03"],
+        [10 * 60 + 20, "2026-12-03"],
+        [8 * 60, "2026-12-03"],
+        [18 * 60, "2026-12-02"],
+      ] as const)
+        expect([key, minute, await at(minute, day)]).toEqual([key, minute, "done"]);
+    }
+  });
+
   it("a day to come: every thing is saved previsto, a count read now refused (Q-438 (a), Q-440 (a), MOD-15)", async () => {
     const day = "2026-12-04";
     // a kind with a value, no spot: planned with no time

@@ -33,3 +33,13 @@ export function monthOf(s: string): { lead: number; days: string[] } {
     days.push(out(d));
   return { lead: (first.getUTCDay() + 6) % 7, days };
 }
+
+/** The same day of the month `n` months away, clamped to that month's last day. */
+export function shiftMonth(day: string, n: number): string {
+  const y = Number(day.slice(0, 4));
+  const m = Number(day.slice(5, 7)) - 1 + n;
+  const first = new Date(Date.UTC(y, m, 1));
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0));
+  const d = Math.min(Number(day.slice(8)), last.getUTCDate());
+  return first.toISOString().slice(0, 8) + String(d).padStart(2, "0");
+}

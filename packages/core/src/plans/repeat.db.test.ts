@@ -2,7 +2,15 @@
 // (PL-40), done by its tick with the usual amounts, skipped, moved, changed and stopped; one left
 // untapped on a day gone counts nothing (PL-41, PL-42, DT-03); another user's is refused.
 import { and, eq, isNull } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+} from "vitest";
 import { readDay } from "../day";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
@@ -417,6 +425,15 @@ describe("«Ripeti» on an entry (PL-44)", () => {
   ] as unknown as [string, Verb<unknown, unknown>][])(
     "%s undone leaves every table as it was, on random runs (PAT-21, W-225)",
     async (_, verb) => {
+      // a database of its own: a read checks again every answer its database gave before
+      // (`db/conditional.ts`, `sweep`), so a loop paid for all the tests above it
+      const [file, mine] = [db, await createTestDb()];
+      db = mine.db as unknown as Db;
+      onTestFinished(() => {
+        db = file;
+        return mine.close();
+      });
+      a = await user();
       const b = await user();
       const foods = [await item("food", "Avena"), await item("food", "Latte")];
       const push = await item("routine", "Push");

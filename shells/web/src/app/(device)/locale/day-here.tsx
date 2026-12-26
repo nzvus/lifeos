@@ -251,7 +251,8 @@ export function DayHere({ say }: { say: WaterSay }) {
   useEffect(() => (day ? watch(day, say, redraw) : undefined), [day, say, redraw]);
   const online = useOnline();
   const acts = useMemo(() => {
-    const start = (key: string) => startHere(key, (to) => router.push(to));
+    const start = (key: string, made?: string) =>
+      startHere(key, (to) => router.push(to), made);
     // with no network the add offers no session: only the server's page trains it
     const all = online
       ? { ...deviceActs, add: { ...deviceActs.add, start } }

@@ -8,12 +8,12 @@
  * «+» with a name typed logs a meal «stima» of that name at once, its box open (FD-92, Q-277 (a),
  * drawn first as a round); with no `make`, no «+».
  */
-import { useMemo, useTransition } from "react";
+import { useMemo, useRef, useTransition } from "react";
 import {
   AddTile,
   NO_HELD,
   ShutBox,
-  stored,
+  storedOnce,
   useHeld,
   type AddResult,
   type Held,
@@ -41,8 +41,8 @@ export type AddPick = {
   /** «+» with a name: a meal «stima» at the spot's minute (Q-277 (a)). */
   make?: (name: string, day: string, minute: number | null, tap?: Tap) => Promise<Picked>;
   /** A routine or an exercise: its session starts and the gym opens; a refusal, else it goes
-   *  (Q-296 (a)). None (the device's day with no network, W-237): they are not offered. */
-  start?: (key: string) => Promise<string | null>;
+   *  (Q-296 (a)), given the session's id. None (the device's day with no network, W-237): they are not offered. */
+  start?: (key: string, made?: string) => Promise<string | null>;
 };
 
 /** A thing's filter chip: its type, the routines and exercises one, «Allenamenti» (Q-296 (a)). */
@@ -117,6 +117,8 @@ export function AddThings({
   // the day's toast: «Annulla» stays after «×» shuts the add, and once the day is turned
   const say = sayOf(day);
   const starts = !!acts.start;
+  // the session each thing begins: tapped again after a lost answer, one (ADR-0070)
+  const begun = useRef<Record<string, { current: string }>>({});
   const things = useMemo(
     () => withScores(starts ? sent : sent.filter((t) => !t.starts), scores),
     [sent, scores, starts],
@@ -168,13 +170,10 @@ export function AddThings({
     // a routine or an exercise: the session starts, the server opens the gym (Q-296 (a))
     if (r.thing.starts && acts.start) {
       const go = acts.start;
-      start(
-        async () =>
-          void (await stored(
-            () => go(r.thing.key),
-            (text) => say({ text }),
-          )),
-      );
+      const { key } = r.thing;
+      const session = (begun.current[key] ??= { current: "" });
+      const ask = (id: string) => go(key, id);
+      start(async () => void (await storedOnce(session, ask, (text) => say({ text }))));
       return;
     }
     // drawn at once, before the transition: the rail has it in the tap's frame (Q-265 (a))

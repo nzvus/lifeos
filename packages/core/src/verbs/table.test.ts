@@ -124,11 +124,6 @@ describe("the verbs' table (PAT-24, step 4 task 7)", () => {
     expect(writes).toBe(38);
     // ACT-05 «Salva come pasto salvato» (MOD-14, PAT-22) is «start from» in ORCA, saveAs here;
     // ACT-28 a new brand from the food's most used is the brand's own log (createProduct);
-    // ACT-39 «Questa volta» is the old Piano's (`plans/`, not verbs: step 8 removes it)
-    expect(gaps).toEqual([
-      "ACT-05 meal × startFrom",
-      "ACT-28 food × startFrom",
-      "ACT-39 block × skip",
-    ]);
+    expect(gaps).toEqual(["ACT-05 meal × startFrom", "ACT-28 food × startFrom"]);
   });
 });
