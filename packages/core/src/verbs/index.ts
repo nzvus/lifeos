@@ -111,8 +111,8 @@ export const actVerb = defineVerb({
     payload: z.unknown(),
     at: time,
   }),
-  write: async (w, ask): Promise<VerbResult> => {
-    const r = await actIn(w, ask as Ask);
+  write: async (w, ask, given): Promise<VerbResult> => {
+    const r = await actIn(w, ask as Ask, given);
     if (!r.ok && w.changes.length) throw new Refused(r);
     return r;
   },
@@ -126,9 +126,12 @@ export async function act<V extends ActVerb>(
   type: string,
   id: string | null,
   payload: Payloads[V],
+  /** The id of what a «create» makes, when the caller has one (ADR-0070). */
+  made?: string,
 ): Promise<VerbResult> {
   try {
-    const r = await run(db, owner, actVerb, { verb, type, id, payload, at: new Date() });
+    const ask = { verb, type, id, payload, at: new Date() };
+    const r = await run(db, owner, actVerb, ask, { id: made });
     if (!r.ok) return refuse("invalid", r.detail);
     const v = r.value;
     return v.ok && v.undo ? { ...v, undo: r.changes } : v;
@@ -149,6 +152,7 @@ export async function undo(db: Db, owner: Owner, u: Undo): Promise<VerbResult> {
 async function actIn(
   w: Writer,
   { verb, type, id, payload, at }: Ask,
+  given: string | null,
 ): Promise<VerbResult> {
   const t = catalogType(type);
   if (!t) {
@@ -157,7 +161,7 @@ async function actIn(
   }
   if (!t.verbs.includes(verb)) return refuse("verb_not_allowed", verb);
   if (t.storage.table === "kinds") return actOnTracker(w, verb, id, payload, at);
-  if (verb === "create") return create(w, t, payload as Payloads["create"]);
+  if (verb === "create") return create(w, t, payload as Payloads["create"], given);
   if (verb === "saveAs") return saveAs(w, t, id, payload as Payloads["saveAs"]);
   const item = id ? await readItem(w.db, w.owner, t, id) : null;
   if (!item || (item.deletedAt && verb !== "restore")) return refuse("not_found");
@@ -369,6 +373,7 @@ async function create(
   w: Writer,
   t: CatalogType,
   p: Payloads["create"],
+  given: string | null,
 ): Promise<VerbResult> {
   if (t.storage.table !== "catalog_items") return refuse("verb_not_allowed");
   const name = cleanName(p?.name);
@@ -389,13 +394,16 @@ async function create(
       return refuse("invalid", "parent");
   } else if (parentId) return refuse("invalid", "parent");
   const { catalog, flag } = t.storage;
-  if (await nameTaken(w, catalog, parentId, name)) return refuse("name_taken");
-  const [row] = await w.add(catalogItems, [{ catalog, name, parentId }]);
-  await writeValues(w, row!.id, {
+  // the name of the one this ask made already, its answer lost, is its own
+  if (await nameTaken(w, catalog, parentId, name, given ?? undefined))
+    return refuse("name_taken");
+  const said = { catalog, name, parentId };
+  const row = await w.addMade(catalogItems, given, said, isNull(catalogItems.deletedAt));
+  await writeValues(w, row.id, {
     ...(values.data as Values),
     ...(flag ? { [flag]: true } : {}),
   });
-  return done(row!.id);
+  return done(row.id);
 }
 
 /** «Parti da…» (PAT-16): a new object based on it, its values and parts copied, `basedOnId` kept. */

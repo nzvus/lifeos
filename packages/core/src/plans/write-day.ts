@@ -11,19 +11,12 @@
  * until its blocchi exist, Q-18) stays a computed row. Days to come and past days are never
  * written (PL-41, DT-03).
  */
-import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { pgError, UNIQUE_VIOLATION } from "../db/pg-error";
-import {
-  catalogItems,
-  catalogParts,
-  entries,
-  entryLines,
-  entryValues,
-} from "../db/schema";
+import { catalogItems, catalogParts, entries, entryValues } from "../db/schema";
 import { readUserKinds } from "../day";
-import { dayMinute } from "../day/timeline";
 import type { DayClock, IsoDate } from "../engines/time";
 import { checkEntry, createEntry, type CheckedEntry } from "../entries";
 import { DAY_PART } from "../entries/day-part";
@@ -38,52 +31,18 @@ import { kindRegistry, type Kind } from "../kinds";
 import { loggedAs } from "../kinds/catalog";
 import { call, defineVerb } from "../verbs/door";
 import {
+  categories,
   dayBlocks,
+  foodsOf,
+  readDayEntries,
   readPlanInput,
-  runningOn,
   startOf,
   type PlanEntry,
   type DayBlocksInput,
   type PlannedBlock,
 } from "./day-blocks";
+import type { Block } from "./blocks";
 import { linesOn } from "./repeat-lines";
-
-/** The day's live top-level entries as the Piano reads them (written ones with their blocco). */
-async function readDayEntries(
-  db: Db,
-  owner: Owner,
-  day: IsoDate,
-  clock: DayClock,
-): Promise<PlanEntry[]> {
-  const rows = await db
-    .select({
-      id: entries.id,
-      kind: entries.kind,
-      itemId: entries.itemId,
-      startAt: entries.startAt,
-      status: entries.status,
-      blockId: entries.blockId,
-    })
-    .from(entries)
-    .where(
-      and(
-        ownedBy(entries, owner),
-        eq(entries.day, day),
-        isNull(entries.parentId),
-        isNull(entries.deletedAt),
-      ),
-    );
-  return rows.map((r) => ({
-    id: r.id,
-    day,
-    kind: r.kind,
-    itemId: r.itemId,
-    category: null,
-    minute: r.startAt ? dayMinute(r.startAt, day, clock) : null,
-    status: r.status,
-    blockId: r.blockId,
-  }));
-}
 
 /** The planned written today (how many); 0 when nothing was due or all is covered. */
 export async function writeDayPlan(
@@ -108,27 +67,79 @@ export async function writeDayPlanAnd(
   day: IsoDate,
   clock: DayClock,
 ): Promise<{ wrote: number; input: DayBlocksInput }> {
+  const { held, input } = await readPlanDay(db, owner, day, clock);
+  let n = 0;
+  const onDay = new Set(input.written);
+  for (const { e, exercises } of await plannedRows(db, owner, day, clock, held, input)) {
+    try {
+      if (exercises.length)
+        await call(db, owner, writePlannedSessionVerb, { e, exercises });
+      else await createEntry(db, owner, e);
+      n++;
+    } catch (err) {
+      // Another tab wrote it first: never twice (PL-40).
+      if (pgError(err)?.code !== UNIQUE_VIOLATION) throw err;
+    }
+    onDay.add(e.blockId);
+  }
+  return { wrote: n, input: { ...input, written: onDay } };
+}
+
+/**
+ * The day's entries with what says which blocco each stands for (its category, its foods), and
+ * the Piano's input. `more`: a thing that is no blocco yet, whose foods must be read too.
+ */
+export async function readPlanDay(
+  db: Db,
+  owner: Owner,
+  day: IsoDate,
+  clock: DayClock,
+  more: readonly Block[] = [],
+): Promise<{ held: PlanEntry[]; input: DayBlocksInput }> {
   const [dayEntries, input] = await Promise.all([
     readDayEntries(db, owner, day, clock),
     readPlanInput(db, owner, day, clock),
   ]);
   // An activity entry of today with its category covers a blocco of that category: read them.
-  const withCategory = await foodsOf(
-    db,
-    owner,
-    await categories(db, owner, dayEntries),
-    input,
-  );
-  const planned = dayBlocks({
+  const known = await categories(db, owner, dayEntries);
+  const blocks = [...input.blocks, ...more];
+  return { held: await foodsOf(db, owner, known, { blocks }), input };
+}
+
+/** A blocco's entry of a day, as it is written; `exercises`: its routine's. */
+export type PlannedRow = {
+  e: CheckedEntry & { blockId: string };
+  exercises: string[];
+};
+
+/** What the Piano still plans on the day over these entries (`held`): pure, nothing read. */
+export const planOn = (
+  day: IsoDate,
+  held: readonly PlanEntry[],
+  input: DayBlocksInput,
+): PlannedBlock[] =>
+  dayBlocks({
     day,
     blocks: input.blocks,
     kindOf: (id) => input.items.get(id)?.kind ?? null,
     live: new Set([...input.items].flatMap(([id, it]) => (it.live ? [id] : []))),
-    voci: withCategory,
+    voci: held,
     written: input.written,
+    binned: input.binned,
     history: input.history,
   }).filter((p) => p.block !== null);
-  if (planned.length === 0) return { wrote: 0, input };
+
+/** What the Piano still has to write on the day over these entries (`held`), in its order. */
+export async function plannedRows(
+  db: Db,
+  owner: Owner,
+  day: IsoDate,
+  clock: DayClock,
+  held: readonly PlanEntry[],
+  input: DayBlocksInput,
+): Promise<PlannedRow[]> {
+  const planned = planOn(day, held, input);
+  if (planned.length === 0) return [];
   const registry = kindRegistry(await readUserKinds(db, owner));
   // How an object's entry is made, from its catalog type (MOD-14, `loggedAs`): a meal's with
   // its lines, a routine's as a plain session; another object (a route) is not written.
@@ -168,9 +179,7 @@ export async function writeDayPlanAnd(
       p.itemId && madeOf(p.itemId) === "children" ? [p.itemId] : [],
     ),
   );
-  let n = 0;
-  const onDay = new Set(input.written);
-  for (const p of planned) {
+  return planned.flatMap((p) => {
     const e = entryOf(
       p,
       registry.get(p.kind),
@@ -180,21 +189,9 @@ export async function writeDayPlanAnd(
       (id) => lines.get(id) ?? null,
       repeated.get(p.block!.id),
     );
-    if (!e) continue;
-    const written = { ...e, blockId: p.block!.id };
     const own = (p.itemId && exercises.get(p.itemId)) || [];
-    try {
-      if (own.length)
-        await call(db, owner, writePlannedSessionVerb, { e: written, exercises: own });
-      else await createEntry(db, owner, written);
-      n++;
-    } catch (err) {
-      // Another tab wrote it first: never twice (PL-40).
-      if (pgError(err)?.code !== UNIQUE_VIOLATION) throw err;
-    }
-    onDay.add(p.block!.id);
-  }
-  return { wrote: n, input: { ...input, written: onDay } };
+    return e ? [{ e: { ...e, blockId: p.block!.id }, exercises: own }] : [];
+  });
 }
 
 /**
@@ -284,6 +281,7 @@ function entryOf(
       endMin: minute !== null && b.durationMin ? minute + b.durationMin : null,
       values,
       note: "",
+      forPart: p.part !== null,
     },
     clock,
   );
@@ -298,56 +296,4 @@ function entryOf(
         ? [...checked.entry.values, { field: DAY_PART, text: p.part }]
         : checked.entry.values,
   };
-}
-
-/**
- * The foods of the day's entries no running blocco has, when a blocco of foods is there to be covered by
- * one (PL-44): one narrow read, none on a day with no such blocco or no such entry.
- */
-async function foodsOf(
-  db: Db,
-  owner: Owner,
-  dayEntries: PlanEntry[],
-  { blocks }: Pick<DayBlocksInput, "blocks">,
-): Promise<PlanEntry[]> {
-  const kinds = new Set(blocks.flatMap((b) => (b.lines ? [b.kind] : [])));
-  if (kinds.size === 0) return dayEntries;
-  const ids = dayEntries.flatMap((v) =>
-    kinds.has(v.kind) && !(v.blockId && runningOn(blocks, v.day).has(v.blockId))
-      ? [v.id]
-      : [],
-  );
-  if (ids.length === 0) return dayEntries;
-  const rows = await db
-    .select({ entryId: entryLines.entryId, itemId: entryLines.itemId })
-    .from(entryLines)
-    .where(and(ownedBy(entryLines, owner), inArray(entryLines.entryId, ids)));
-  const foods = (id: string) =>
-    rows.flatMap((r) => (r.entryId === id && r.itemId ? [r.itemId] : []));
-  return dayEntries.map((v) => (ids.includes(v.id) ? { ...v, foods: foods(v.id) } : v));
-}
-
-/** The entries's activity categories (one narrow read), for a type blocco with a category. */
-async function categories(
-  db: Db,
-  owner: Owner,
-  dayEntries: readonly PlanEntry[],
-): Promise<PlanEntry[]> {
-  if (dayEntries.length === 0) return [];
-  const rows = await db
-    .select({ entryId: entryValues.entryId, text: entryValues.text })
-    .from(entryValues)
-    .where(
-      and(
-        ownedBy(entryValues, owner),
-        eq(entryValues.field, "category"),
-        isNotNull(entryValues.text),
-        inArray(
-          entryValues.entryId,
-          dayEntries.map((v) => v.id),
-        ),
-      ),
-    );
-  const of = new Map(rows.map((r) => [r.entryId, r.text]));
-  return dayEntries.map((v) => ({ ...v, category: of.get(v.id) ?? null }));
 }

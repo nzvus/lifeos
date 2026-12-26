@@ -8,9 +8,9 @@
  * object, or of its type and category, PL-03). Computed on read, nothing stored (PL-41).
  * `dayBlocks` is pure; `readPlanInput` gathers what it needs in three narrow queries.
  */
-import { and, eq, gte, inArray, isNotNull, isNull, lt } from "drizzle-orm";
+import { and, eq, gte, inArray, isNotNull, isNull, lt, lte, or } from "drizzle-orm";
 import type { Db } from "../db/db";
-import { catalogItems, entries } from "../db/schema";
+import { catalogItems, entries, entryLines, entryValues } from "../db/schema";
 import { dayMinute } from "../day/timeline";
 import {
   apply,
@@ -39,6 +39,9 @@ export type PlanEntry = {
   /** The foods of its lines, when its reader knows them: what a blocco of foods is covered by. */
   foods?: readonly string[];
 };
+
+/** A blocco's row of the day in the Cestino: that day is without it (PL-44); where it stood. */
+export type Binned = { block: Block; minute: number | null };
 
 /** What a blocco, or a ciclo's step, still plans on the day. */
 export type PlannedBlock = {
@@ -111,25 +114,55 @@ export const covers = (b: Block, v: PlanEntry) =>
       ? v.kind === b.kind && (category(b) === null || v.category === category(b))
       : v.itemId !== null && b.items.some((i) => i.itemId === v.itemId);
 
+/** Whether an entry is at a blocco's own hour. */
+const atItsHour = ({ when: w }: Block, { minute }: PlanEntry) =>
+  w.kind === "time" &&
+  minute !== null &&
+  w.atMin % 1440 === ((minute % 1440) + 1440) % 1440;
+
 /**
  * Which entry stands for which blocco (one entry, one blocco), by entry id. One written from a
  * blocco is that blocco's, whatever it holds now; one repeated by hand (PL-44) still stands for
- * another's: its own starts the day after, or was stopped. `due`: those not written that day.
+ * another's: its own starts the day after, or was stopped. Then the one at a blocco's hour; one
+ * put again where a blocco was taken out (`binned`) is that one again, the others still due; then
+ * any. `due`: those not written that day. The entries are taken by hour, whatever order they were
+ * read in: a phone and the server must answer the same.
  */
 export function coveredBy(
   dayEntries: readonly PlanEntry[],
   due: readonly Block[],
   running: ReadonlySet<string>,
+  binned: readonly Binned[] = [],
 ): Map<string, string> {
   const used = new Map<string, string>();
-  for (const v of dayEntries)
+  const byHour = [...dayEntries].sort(
+    (a, b) => (a.minute ?? 1e9) - (b.minute ?? 1e9) || (a.id < b.id ? -1 : 1),
+  );
+  for (const v of byHour)
     if (v.blockId && running.has(v.blockId)) used.set(v.id, v.blockId);
-  for (const b of due) {
-    const v = dayEntries.find((x) => !used.has(x.id) && covers(b, x));
+  const take = (b: Block, fits: (v: PlanEntry) => boolean) => {
+    const v = byHour.find((x) => !used.has(x.id) && covers(b, x) && fits(x));
     if (v) used.set(v.id, b.id);
-  }
+    return !!v;
+  };
+  const left = due.filter((b) => !take(b, (v) => atItsHour(b, v)));
+  for (const { block, minute } of binned) take(block, (v) => v.minute === minute);
+  for (const b of left) take(b, () => true);
   return used;
 }
+
+/** Which entry stands for which of the blocchi that fall on the day, by entry id. */
+export const standsOn = (
+  day: IsoDate,
+  dayEntries: readonly PlanEntry[],
+  p: Pick<DayBlocksInput, "blocks" | "written" | "binned">,
+) =>
+  coveredBy(
+    dayEntries,
+    blocksOn(p.blocks, day).flatMap(({ block: b }) => (p.written.has(b.id) ? [] : [b])),
+    runningOn(p.blocks, day),
+    p.binned,
+  );
 
 /** Each rotation's last done object before the day (PL-02), by blocco id. */
 export function lastDone(
@@ -156,6 +189,8 @@ export function dayBlocks(p: {
   voci: readonly PlanEntry[];
   /** The blocchi written on the day already, a trashed entry included: never twice (PL-40). */
   written?: ReadonlySet<string>;
+  /** Of those, the ones taken out of the day: what is put there again stands for them. */
+  binned?: readonly Binned[];
   /** The entries of the days before: the default time (PL-12) and the rotations' turn (PL-02). */
   history: readonly PlanEntry[];
   /** Each ciclo's step due that day, not a rest and not skipped (PL-31…33). */
@@ -233,6 +268,7 @@ export function dayBlocks(p: {
           planEntries,
           due.map((d) => d.block),
           running,
+          withSteps ? p.binned : [],
         ),
       ].map(([id, b]) => [id, "block:" + b]),
     );
@@ -303,19 +339,80 @@ export function dayBlocks(p: {
     .sort((a, b) => (a.minute ?? 1e9) - (b.minute ?? 1e9));
 }
 
-/** The blocchi written on the day already, a trashed entry included (PL-40: never twice). */
-export async function writtenOn(
+/** The day's live top-level entries as the Piano reads them (written ones with their blocco). */
+export async function readDayEntries(
   db: Db,
   owner: Owner,
   day: IsoDate,
-): Promise<Set<string>> {
+  clock: DayClock,
+  /** These too, though in the Cestino. */
+  also: readonly string[] = [],
+): Promise<PlanEntry[]> {
   const rows = await db
-    .select({ blockId: entries.blockId })
+    .select({
+      id: entries.id,
+      kind: entries.kind,
+      itemId: entries.itemId,
+      startAt: entries.startAt,
+      status: entries.status,
+      blockId: entries.blockId,
+    })
     .from(entries)
     .where(
-      and(ownedBy(entries, owner), eq(entries.day, day), isNotNull(entries.blockId)),
+      and(
+        ownedBy(entries, owner),
+        eq(entries.day, day),
+        isNull(entries.parentId),
+        or(isNull(entries.deletedAt), inArray(entries.id, [...also])),
+      ),
     );
-  return new Set(rows.flatMap((r) => (r.blockId ? [r.blockId] : [])));
+  return rows.map((r) => ({
+    id: r.id,
+    day,
+    kind: r.kind,
+    itemId: r.itemId,
+    category: null,
+    minute: r.startAt ? dayMinute(r.startAt, day, clock) : null,
+    status: r.status,
+    blockId: r.blockId,
+  }));
+}
+
+/**
+ * The blocchi written on the days from…to, a trashed entry included (PL-40: never twice), each
+ * row with its day; `binned`: those in the Cestino, of a blocco still there.
+ */
+export async function writtenOn(
+  db: Db,
+  owner: Owner,
+  [from, to]: readonly [IsoDate, IsoDate],
+  clock: DayClock,
+  blocks: readonly Block[] | Promise<readonly Block[]>,
+) {
+  const rows = await db
+    .select({
+      day: entries.day,
+      blockId: entries.blockId,
+      startAt: entries.startAt,
+      deletedAt: entries.deletedAt,
+    })
+    .from(entries)
+    .where(
+      and(
+        ownedBy(entries, owner),
+        gte(entries.day, from),
+        lte(entries.day, to),
+        isNotNull(entries.blockId),
+      ),
+    );
+  const written = rows.map((r) => ({ ...r, blockId: r.blockId! }));
+  const byId = new Map((await blocks).map((b) => [b.id, b]));
+  const binned = written.flatMap(({ day, blockId, startAt, deletedAt }) => {
+    const block = deletedAt && byId.get(blockId);
+    const minute = startAt ? dayMinute(startAt, day, clock) : null;
+    return block ? [{ day, block, minute }] : [];
+  });
+  return { written, binned };
 }
 
 /** How far back the Piano reads his entries: four of each weekday (PL-12) and a rotation's turn. */
@@ -342,8 +439,9 @@ export async function readPlanInput(
   stepItems: readonly string[] = [],
 ) {
   const from = addDays(day, -PLAN_HISTORY_DAYS);
-  const [blocks, past, written] = await Promise.all([
-    readBlocks(db, owner),
+  const blocksRead = readBlocks(db, owner);
+  const [blocks, past, { written, binned }] = await Promise.all([
+    blocksRead,
     db
       .select({
         id: entries.id,
@@ -364,7 +462,7 @@ export async function readPlanInput(
           isNull(entries.deletedAt),
         ),
       ),
-    writtenOn(db, owner, day),
+    writtenOn(db, owner, [day, day], clock, blocksRead),
   ]);
   const items = await readPlanItems(db, owner, [
     ...new Set([...blocks.flatMap((b) => b.items.map((i) => i.itemId)), ...stepItems]),
@@ -379,7 +477,13 @@ export async function readPlanInput(
     status: v.status,
     blockId: v.blockId,
   }));
-  return { blocks, items, history, written };
+  return {
+    blocks,
+    items,
+    history,
+    written: new Set(written.map((r) => r.blockId)),
+    binned,
+  };
 }
 
 /** The Piano's input of one day, as `readPlanInput` answers it. */
@@ -433,4 +537,56 @@ export async function planInputWith(
   if (missing.length === 0) return input;
   const more = await readPlanItems(db, owner, missing);
   return { ...input, items: new Map([...input.items, ...more]) };
+}
+
+/**
+ * The foods of the day's entries no running blocco has, when a blocco of foods is there to be
+ * covered by one (PL-44): one narrow read, none on a day with no such blocco or no such entry.
+ */
+export async function foodsOf<T extends PlanEntry>(
+  db: Db,
+  owner: Owner,
+  dayEntries: T[],
+  { blocks }: { blocks: readonly Block[] },
+): Promise<T[]> {
+  const kinds = new Set(blocks.flatMap((b) => (b.lines ? [b.kind] : [])));
+  if (kinds.size === 0) return dayEntries;
+  const ids = dayEntries.flatMap((v) =>
+    kinds.has(v.kind) && !(v.blockId && runningOn(blocks, v.day).has(v.blockId))
+      ? [v.id]
+      : [],
+  );
+  if (ids.length === 0) return dayEntries;
+  const rows = await db
+    .select({ entryId: entryLines.entryId, itemId: entryLines.itemId })
+    .from(entryLines)
+    .where(and(ownedBy(entryLines, owner), inArray(entryLines.entryId, ids)));
+  const foods = (id: string) =>
+    rows.flatMap((r) => (r.entryId === id && r.itemId ? [r.itemId] : []));
+  return dayEntries.map((v) => (ids.includes(v.id) ? { ...v, foods: foods(v.id) } : v));
+}
+
+/** The entries's activity categories (one narrow read), for a type blocco with a category. */
+export async function categories<T extends PlanEntry>(
+  db: Db,
+  owner: Owner,
+  dayEntries: readonly T[],
+): Promise<T[]> {
+  if (dayEntries.length === 0) return [];
+  const rows = await db
+    .select({ entryId: entryValues.entryId, text: entryValues.text })
+    .from(entryValues)
+    .where(
+      and(
+        ownedBy(entryValues, owner),
+        eq(entryValues.field, "category"),
+        isNotNull(entryValues.text),
+        inArray(
+          entryValues.entryId,
+          dayEntries.map((v) => v.id),
+        ),
+      ),
+    );
+  const of = new Map(rows.map((r) => [r.entryId, r.text]));
+  return dayEntries.map((v) => ({ ...v, category: of.get(v.id) ?? null }));
 }
