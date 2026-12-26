@@ -2,8 +2,9 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { SourcedData } from "@lifeos/kit";
+import type { withSource } from "@lifeos/kit";
 
+type SourcedData = ReturnType<typeof withSource>;
 type Own = { misure?: { nutrients?: SourcedData } };
 type Variant = { slots: readonly unknown[]; children: { own: Record<string, Own> } };
 const drawn = vi.hoisted(() => ({ variants: [] as unknown[] }));
