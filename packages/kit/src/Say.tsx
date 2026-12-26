@@ -1,22 +1,13 @@
 /**
  * Words on a page, by what they are for: `help` explains, `note` is quieter and
  * beside a thing, `text` is read, `number` is a value, `name` heads what is under it, `cap` a
- * day's, `tile` is a fact said in its own tile, `empty` says there is nothing, `refused` why not,
- * `waiting` holds the place of what is still read.
+ * day's, `empty` says there is nothing, `refused` why not, `waiting` holds the place of what is
+ * still read. A fact said in its own tile is `InfoTile`.
  */
 import type { ReactNode } from "react";
 
 export type SayAs =
-  | "help"
-  | "note"
-  | "text"
-  | "number"
-  | "name"
-  | "cap"
-  | "tile"
-  | "empty"
-  | "refused"
-  | "waiting";
+  "help" | "note" | "text" | "number" | "name" | "cap" | "empty" | "refused" | "waiting";
 
 const CLS: Record<SayAs, string> = {
   help: "k-help",
@@ -25,7 +16,6 @@ const CLS: Record<SayAs, string> = {
   number: "k-num",
   name: "k-label",
   cap: "k-cap",
-  tile: "k-infotile",
   empty: "k-empty k-meta",
   refused: "k-kinerr",
   waiting: "k-skel card",

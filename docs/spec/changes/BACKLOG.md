@@ -58,13 +58,14 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-280** **«Ripeti» and the clock hold up in daily use** (the list left by PL-44)
   **Outcome:** a scroll begun on any row of tiles moves the page, a message says what really happened, and a day turned in mid save still offers «Annulla».
   **Why:** faults found by the lead of «Ripeti» on 25 Dec, not the user's words. That is version one's thing 1, and its week of use allows mends.
-  **Half done, unchecked, on local branches, 26 Dec** (`worktree-agent-…`): (1) `adb70bfa4790bcd1f`; (2) (3) `a3147323088d93dd0`; (5) `ae6d8e6c5da9000bc`.
+  **Half done, unchecked, on local branches, 26 Dec** (`worktree-agent-…`): (1) `adb70bfa4790bcd1f`; (2) (3) `a3147323088d93dd0`.
   **Left:** (1) [half] a scroll begun on a sideways row (filters, a box's actions, its halves) does nothing on Chrome 159: try `overscroll-behavior-y: auto` in
   the shared rule, as «Ripeti»'s days have, against the stretch on the phone (§241).
   (2) [not begun] the day's toasts say «Non è stato salvato» also when only the answer was lost.
   (3) [not begun] a day turned while a save or a delete is on its way (2,5 s) shows no toast and no «Annulla» on the new day.
   (4) [not begun] at 320 a drink's ruler is 114 px wide with a 52 px time on it.
-  (5) [not begun] statements: read 7, save 32, stop 14; the six reads that look for a blocco already planning the thing become one.
+  (5) [half] statements, 26 Dec: read 7 → 2, save 32 → 18, stop 14 → 11, the same rows written (450 random worlds, old against new). None at its bound: next, the writes in
+  one statement (the Writer's), then the page's second read. The gain on production: not measured.
   (6) [not begun] `e2e/kit.spec.ts` «every target takes its own tap» fails now and then on main too (2 of 24 runs); the cause is not proven.
   (7) [not begun] kit photos pass a change under 1 %, so a small mark can go unseen (the seven dots did).
   **Here:** `kit.css` (the shared rule and the exception «a scroll begun on a day is the page's») · `DayView.tsx` (`FAILED`, the day's toast) · kit `Toast`, `Repeat`
