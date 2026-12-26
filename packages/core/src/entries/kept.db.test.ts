@@ -1,7 +1,7 @@
 // An hour typed and a state, kept by the entry's own acts (MOD-15, PL-42, PL-44): its tick taken
 // back, and its page saved, never lose the one or say the other by themselves. Made-up rows.
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
@@ -12,6 +12,7 @@ import { recorded } from "../verbs/undo";
 import { DAY_PART } from "./day-part";
 import { setEntryStatus } from "./status";
 import { moveEntry, setEntryTime } from "./times";
+import { updateEntry } from "./write";
 
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 const TODAY = "2026-11-11" as IsoDate;
@@ -141,5 +142,66 @@ describe("for a part of the day, then given an hour: its tick taken back keeps t
     await untick(id);
     expect(await stands(id)).toEqual(["planned", null]);
     expect(await partOf(id)).toBe("evening");
+  });
+});
+
+describe("an entry's page saved says what was typed, never that it was done (MOD-15, PL-42)", () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: NOW }));
+  afterAll(() => void vi.useRealTimers());
+  /** Its page saved, a note typed; `minute`: its hour there. */
+  const save = async (
+    id: string,
+    minute: number | null,
+    status: "planned" | "done" = "planned",
+  ) => {
+    const { kind, day } = await row(id);
+    const startAt = minute === null ? null : at(minute);
+    const typed = { kind, day: day as IsoDate, status, startAt, endAt: null };
+    const e = { ...typed, note: "con calma", values: [] };
+    expect(await updateEntry(db, a, id, e, ["role"])).toBe(true);
+    expect((await row(id)).note).toBe("con calma");
+    return stands(id);
+  };
+
+  it("planned within 20 minutes of now: still planned, its hour kept or moved there", async () => {
+    for (const minute of [1200, 1210, 1220, 1230]) {
+      const id = await planned({ startAt: at(minute) });
+      expect(await save(id, minute)).toEqual(["planned", minute]);
+      const moved = await planned({ startAt: at(1300) });
+      expect(await save(moved, minute)).toEqual(["planned", minute]);
+    }
+  });
+
+  it("its hour gone by and left as it was: still to confirm", async () => {
+    const id = await planned({ startAt: new Date(at(1100).getTime() + 41_000) });
+    expect((await save(id, 1100))[0]).toBe("planned");
+  });
+
+  it("given an hour gone by: done; one its repeat wrote waits for its tick (PL-40)", async () => {
+    expect(await save(await planned({ startAt: at(1300) }), 1100)).toEqual([
+      "done",
+      1100,
+    ]);
+    const its = await planned({ startAt: at(1300), source: "template" });
+    expect(await save(its, 1100)).toEqual(["planned", 1100]);
+  });
+
+  it("«Fatto» chosen there, and one done: as before", async () => {
+    expect(await save(await planned({ startAt: at(1210) }), 1210, "done")).toEqual([
+      "done",
+      1210,
+    ]);
+    const done = await planned({ startAt: at(1150), status: "done" });
+    expect(await save(done, 1210, "done")).toEqual(["done", 1210]);
+    expect(await save(done, 1230, "done")).toEqual(["planned", 1230]);
+  });
+
+  it("for a part of the day, given an hour gone by: its tick taken back keeps that hour", async () => {
+    const id = await planned({}, "evening");
+    expect(await save(id, null)).toEqual(["planned", null]);
+    await andUndone(id, () => save(id, 1100));
+    expect(await stands(id)).toEqual(["done", 1100]);
+    await untick(id);
+    expect(await stands(id)).toEqual(["planned", 1100]);
   });
 });
