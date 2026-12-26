@@ -24,9 +24,6 @@ is now (its outcome, its parts, their order), and says which older part it chang
   - (a) **recommended:** now; on a past day, 5 minutes after the first.
   - (b) always right under the first.
   **Answer:** «Q-672 a» (or another letter).
-- **W-207** **The map of the app's pieces: yes, or what to change**
-  One page: six kinds of tile, what a tap and a hold do on each, one calendar, and the order in which the app's look is made one. Nothing is built on it before your yes.
-  **Yours:** open the page (`from-lifeos/front-map/index.html`, or ask for it) and say yes, or what is wrong. **Closes when:** the user says yes, or what to change.
 
 ## Ready, in order
 
@@ -54,15 +51,17 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-279** **What was typed is never lost nor misread, the last cases**
   **Outcome:** a number means what the user meant in every field, and a save with no answer says so and keeps it.
   **Why:** the twins of the 44 data faults, found by Builders on 26 Dec, not the user's words. Version one stops all work «but for a fault that loses data».
-  **Left:** (1) [half] #754 (branch `data-twins`) green and merged: last run seen red, 26 Dec; a mend was pushed after.
-  (2) [half] saves with no answer: 37 places counted, 8 mended on local branch `form-saves` (426eb8d3), not merged; it meets #754 in `docs/spec/map.md` alone.
+  **Left:** (1) [half] four faults found in today's app, 26 Dec: a planned entry's hour moved to now, or up to 20 minutes ahead, marks it done (`entries/times.ts`); a
+  plan made by hand over a repeat, taken out, brings the repeat back; a 9th pin, or a 9th thing taken off the dock, is lost on saving (`dock-row.ts`, read only); a
+  percorso put later today is stored as done (`log.ts`, read only). Each: a red test first.
+  (2) [half] saves with no answer: 37 places counted, 8 mended in #757 (`form-saves`), not merged.
   (3) [half] a set whose save fails waits on the phone and is sent again; «Finisci» with one unsent does not end, and says so; a RIR changed meanwhile goes with it.
-  On local branch `worktree-agent-a1b97845987fbdac0` (60118db2), not merged: its gym files conflict with #754, which took the first try out.
+  On local branch `worktree-agent-a1b97845987fbdac0` (60118db2), not merged: its gym files conflict with main (#754 took the first try out).
   (4) [not begun] «1.000» read as a thousand in the gym's rest, setup and reps, «Vale come adesso», «Confezioni», and the size of the steps' «+»; «1.234,50» in money.
   (5) [not begun] «back» in the middle of typing a value keeps it: `field-save.ts` drops it when the field leaves the page.
   (6) [not begun] the other 29 places: 6 forms, 13 plain forms, 10 taps. Four forms go with W-207: only the swap to `useSaved`.
   (7) [not begun] a new meal or movement sent twice is stored once; a movement keeps a category that was archived; over 40 foods the refusal shows on a full list.
-  (8) [not begun] `sync/load.ts` and `exportAll` read through one `oneMoment` (`account/export.ts` in #754).
+  (8) [not begun] `sync/load.ts` and `exportAll` read through one `oneMoment` (`account/export.ts`).
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
   `useSaved` on `form-saves`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
   `audit-2026-12/data-loss-2026-12-24.md`.
@@ -132,13 +131,15 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [half] ×3 the schede's «+»: version one's thing 4, in build since 26 Dec (`RoutineExercises.tsx`, a scheda's exercises added in its box). It does not
   wait for the rest.
   (2) [not begun] one box for every thing: `Box`, `PlanBox`, `MealBox`, `EntryRow`'s and the library's joined into `Thing` (33 files).
-  (3) [half] small things grow in their row: packs and sessioni have nothing more to show yet; then every row. A marca's pick read the whole catalogue on 23 Dec: look
-  again.
+  (3) [half] small things grow in their row: packs and sessioni have nothing more to show yet; then every row. A pack with no size says «? g». A marca's pick read the
+  whole catalogue on 23 Dec: look again.
   (4) [half] a pasto's shut row shows its macros beside kcal and voto, drawn as elsewhere (`energyStrip`); to be seen on Oggi, in the Elenco and inside another pasto.
   (5) [not begun] one Add: the «+» of lists, lines, empty hours and joins grows into the same search. In it the sort keys come after seven type chips, none in view at
   360.
   (6) [not begun] the doors left into `/voce/<id>` (`quality.ts`, `tracker.ts`, `money-page.tsx`): in place, or gone with Andamento.
-  (7) [not begun] out: the composers of food and scheda, `MergeSheet`, `/aggiungi/pasto`, the twins' page, the object pages but for blocks and cycles.
+  (7) [not begun] out: the composers of food and scheda, `MergeSheet`, the doors `/aggiungi/pasto`, `/aggiungi/assunzione` and `/percorso/nuovo`, the twins' page, the
+  object pages but for blocks and cycles. What `Composer.tsx` does and the box must keep: the pasto «come sarà» with its voto while it is filled, the mark «presa a
+  dosi».
   **Here:** kit `ThingBox` (`ShutBox`), `VariantRow`, `AddTile`, `ListHead`; `MakeInPlace.tsx`, `AddThings.tsx`; `replaced.json`, `old-forms.mjs` (0 wrong doors on 26
   Dec).
   **Decided:** small and touched it grows in its row (Q-646 (a), PAT-103); the thing empty (the map's law, 5); no figli and genitori (Q-565 (b)).
@@ -172,22 +173,25 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** every thing in the app opens, changes and closes the same way, whatever its type. No old page is left.
   **Why:** «ci devono essere pochi tipi di tile che hanno determinate azioni e le azioni devono essere quasi sempre le stesse» (26 Dec); the rest: words § W-207, §
   W-56.
-  **Left:** (1) [half] ×2 the map (#755, not merged) waits for the user's yes on its page; then `approved` in `state.json`, `front-map.mjs --check` in `npm run lint`,
-  the patterns its `delta.md` names written again, the order in `one-app` replaced.
-  (2) [half] the gate against new pieces: `scripts/reuse.mjs`, `scripts/pieces.mjs`, `docs/spec/reuse/README.md`, on branch `worktree-reuse-gate`, not merged.
+  **Left:** (1) [half] ×2 the map has the user's yes (26 Dec). Left: their look at the page of the grown tile and of the days (#758); then `approved` in `state.json`,
+  `front-map.mjs --check` in `npm run lint`, the patterns its `delta.md` names written again, the order in `one-app` replaced.
+  (2) [half] a list cut short says so and opens: 80 lists read in the code, 10 hide something (`collections.tsv`, #758); one «+N» at the end of each, as in the
+  Elenco, and a check.
   (3) [not begun] just before the first kind: the map read again as the food box and the gym leave it, and the 69 old touches with no twin judged.
   (4) [half] ×7 one place decides the keys of every box, from the verbs' table; today each caller does (8 counted on 17 Dec).
-  (5) [half] a type's filters, sort keys and search declared once (`archive/2026-12-03-one-collection` tasks 3 and 6).
-  (6) [half] ×2 the old pages, 21 of 33 counted 26 Dec, go with the kind that replaces them; last the wide view, then Profilo and Cestino written new.
+  (5) [half] a type's filters, sort keys and search declared once, `list.search` read by the lists, and each list opens on the user's last pick (`lists.<place>`,
+  Q-288 (a)): `archive/2026-12-03-one-collection` tasks 3 and 6.
+  (6) [half] ×2 the old pages, 21 of 33 counted 26 Dec, go with the kind that replaces them; last the wide view, then Profilo and Cestino written new. Soldi's month
+  and a spesa leave the app; their data stay in the backup.
   **Here:** `2026-12-26-front-map/` (`kinds.md` six kinds and the law, `calendar.md`, five tables, `rounds.md`) · `core/verbs/table.ts` `actionsOf` · `core/kinds`
-  (the registry).
-  **Decided:** in this app, not a second one (Q-680 (a)); keys from the table (Q-559 (a)); by kind, never by page. A need the map does not hold stops the slice and
-  opens a round.
+  (the registry) · the gate against new pieces: `scripts/reuse.mjs`, `scripts/pieces.mjs`, `docs/spec/reuse/README.md`.
+  **Decided:** 26 Dec, on the map's page: the six kinds and the law of touch; line, week and month, the line through the whole history; money leaves. In this app, not
+  a second one (Q-680 (a)); keys from the table (Q-559 (a)); by kind, never by page. A need the map does not hold stops the slice and opens a round.
   **Not in it:** the kinds themselves, each its item: W-273 Fact, W-214 Choice and Key, W-42 Thing and Add, W-219 and W-267 Time. Refused: look 8; a new page beside
   the old.
   **Judged by:** `front-map.mjs --check` with no gap; old pages 21 → 0, falling at each step; every page's weight and day change never worse (`floors.json`).
-  **Waits on:** the user's yes on `~/Syncthing/.fleet-carry/from-lifeos/front-map/index.html`; version one's end
-  **Not asked:** the page is with the user since 26 Dec and is not a Q-nn yet, until 9 Jan 2027.
+  **Waits on:** the user's look at `~/Syncthing/.fleet-carry/from-lifeos/time-map/index.html`; version one's end
+  **Not asked:** the lead of #758 puts that page to the user with its picks, until 9 Jan 2027.
 
 - **W-273** **Fact: a tap grows the tile itself, and all it knows is in it** (with W-150)
   **Outcome:** any number, word or drawing is tapped and grows where it stands: what it is, where it comes from, what changes it. A vitamin opens itself, and in a
@@ -216,7 +220,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** a look at a tile says if it picks or acts. Every common act is an icon. «Fatto» is said and taken back in one place, for every type. What is used most
   is nearest.
   **Why:** «va capito al volo cosa fanno se le tocco» (5 Dec); «dovrebbero avere type di icona, non di testo» (9 Dec); the rest: words § W-214, § W-207.
-  **Left:** (1) [not begun] ×2 one flat look for each job (read, change, choose, do); the user's look; «chosen» is said in 3 ways today.
+  **Left:** (1) [not begun] ×2 one flat look for each job (read, change, choose, do); the user's look; «chosen» is said in 3 ways today. The drop-downs go on the
+  pages in use, with a lint rule on `<select>`.
   (2) [not begun] a choice lights the values it moves (the line of portion and brand, the voto), by glow, never by size.
   (3) [half] a tile that steps through a few states names the next; held, it shows them all, «cos'è» first (trials G06, G07).
   (4) [half] ×3 no word keys: «Nell'Elenco» is an icon now; the gym session not walked.
@@ -257,7 +262,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (4) [not begun] «Registra di nuovo», a copy with one key.
   (5) [not begun] in `core`: a repeat that starts on the day held; one day of a repeat skipped before it is opened; one read of a thing's days, done, planned and to
   come.
-  (6) [not begun] the calendar: line, week, month in the box of a scheda and an esercizio, then pasto, cibo, assunzione, percorso. A coming day tapped plans it there.
+  (6) [not begun] the calendar, drawn on the page of #758: a line of days that slides through the whole history, with «+N» at its ends, then the month; in the box of
+  a scheda and an esercizio, then pasto, cibo, assunzione, percorso. Looking never writes: only a key in the opened day does.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
   `core/entries/times.ts`, `core/plans/repeat.ts`.
   **Decided:** a hold on a card never moves it (fleet's gestures); what is planned is written as today (PAT-60, PL-40); one timeline, no table more.
@@ -328,7 +334,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (3) [half] «per manubrio» on the load tile, one number on tile and bar; one side at a time seen and changed in the gym, today only in the Elenco.
   (4) [half] ×2 the toast covers the RIR tile about 5 s after each set; at 649 px in a pausa the second view's «Oggi» is cut off.
   (5) [not begun] a tap grows the bars, the time chart and the second view; the three legend keys light their marks.
-  (6) [half] ×2 one look for the round: «previsto» against «l'ultima volta» on a planned bar (contrast 1,5 : 1), a sign that a held chip has «Cambia».
+  (6) [half] ×2 one look for the round: «previsto» against «l'ultima volta» on a planned bar (contrast 1,5 : 1), a sign that a held chip has «Cambia». The mark of a
+  set's pace (TR-63) has no look yet.
   **Here:** `Gym.tsx`, `GymK.tsx`, `use-poi.ts`, `gym-keys.ts` (`chipVerbs`), `gym-k.ts` (`size`: a bar's height), `session-cube.ts`, in
   `shells/web/src/features/training/`; kit `LiveCard`, `LiveRun`, `Trend`, `useToast`. Local branches, unreviewed: `gym-fix` (part 1, half built; a copy in
   `~/Syncthing/.fleet-carry/from-lifeos/gym-drawing/`), `gym-why` c3d9a195 (the legend). Walk and photos: `LIFEOS/review/2026-12-24/gym-recount/`.
@@ -656,7 +663,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   `.claude/skills/autopilot/SKILL.md`.
   **Decided:** looked at on 24 Dec: 2 kept (`w216-holds`, `wip/archlinux-2026-12-21-review-speed`), 3 parked (`q33-one-box`, `stato-raffreddato`, `w40-round2`), 1
   refused (`w214-down`); all six hold work found nowhere else, so none is deleted.
-  **Not in it:** what the archived folders left unbuilt (words § W-243, last lines): W-42's, W-25's, W-207's, W-80's, W-34's.
+  **Not in it:** what the archived folders left unbuilt: each now in its item (W-42, W-207, W-214, W-211), or dropped with proof in
+  `archive/2026-12-26-backlog-map.tsv`.
   **Judged by:** `check.py` green; only folders with an open task left; the merged list empty, its names and shas logged first; the replay sample equal after (4).
   **Waits on:** the user's word for (3); 17 Jan 2027 for (5); version one's end for the rest
   **Not asked:** one line, «delete the merged branches», asked with the next list of questions, until 9 Jan 2027.

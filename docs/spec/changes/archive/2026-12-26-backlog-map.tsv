@@ -49,7 +49,16 @@ W-243.L1	W-243 (1)	send-changed tasks 5 and 7 are still open boxes
 W-243.L2	W-243 (3)	git branch --merged origin/main, 26 Dec
 W-243.L3 dead code	W-243 (4)	3 of the 6 names have no caller; blockSeedOf (plans/day-type.ts:57), searchRecipes (FoodSearch.tsx:98), usesAtHour (kit/find.ts:87) have one
 W-243.L4 read-door tasks 4 and 7	W-243 (2)	named in no backlog item before
-W-243.L5 left by the archived folders	W-42, W-25, W-207, W-80, W-34	not found by grep in front, food or gym.md: HolidayTile, «come sarà», lists.<place>, the select lint, the letters B H K, «presa a dosi»; TR-30 is in gym-map.tsv
+W-243.L5 «presa a dosi» tile, «come sarà», the three old doors	W-42 (7)	the composer does both today: features/food/Composer.tsx
+W-243.L5 «? g», AddTile for packs	W-42 (3), (5)	
+W-243.L5 kept picks, list.search	W-207 (5)	Q-288 (a); patterns.md «is not built»
+W-243.L5 a lint rule for <select>	W-214 (1)	
+W-243.L5 one save wording	DROPPED	built: `stored` in packages/kit/src/saving.ts says it for every save
+W-243.L5 HolidayTile and the rail's ring in the gallery	DROPPED	the tile became useHoliday, packages/kit/src/holiday.tsx, drawn by DayTotal.tsx, with its test
+W-243.L5 the receipts' letters B, H, K	DROPPED	the user: «se no lascia perdere, lo farò io manualmente, quindi levalo da qua» (BACKLOG_ARCHIVE.md, «Three labels' grams», 18 Dec)
+W-243.L5 TR-30, TR-64	W-211 (3)	gym-map.tsv, W-211.L2 and L3
+W-243.L5 the pace's mark	W-34 (6)	TR-63: «drawn nowhere: its look is not decided»
+W-243.L5 a reorder in the gym	DROPPED	the user, 9 Dec: «basta che clicchi un altro es e faccia prima quello» (W-34, Not in it)
 W-279.L1 the steps' «+», gym fields, settings, packs, money	W-279 (4)	
 W-279.L2 «back»	W-279 (5)	packages/kit/src/field-save.ts:63
 W-279.L3 a session ended with a set not saved	W-279 (3)	60118db2
