@@ -14,6 +14,7 @@ vi.mock("next/navigation", async (orig) => ({
 
 import { draw, leave, page } from "../../../../packages/kit/src/test-react";
 import { AddThings } from "./add/AddThings";
+import { useDayToast } from "./day/day-toast";
 import { WaterRow } from "./day/WaterRow";
 import { PantryActions } from "./library/PantryActions";
 import { useJoin } from "./library/way-of";
@@ -149,7 +150,9 @@ describe("a tap whose save has no answer says so", () => {
   it("a scheda picked in the add, the same session's id when picked again", async () => {
     const start = vi.fn<Fn>(lost);
     const now = () =>
-      draw(() =>
+      draw(() => [
+        // the toast is the day's, drawn by its page
+        useDayToast("2026-12-20"),
         AddThings({
           things: [],
           pins: [],
@@ -158,7 +161,7 @@ describe("a tap whose save has no answer says so", () => {
           at: null,
           acts: { pick: lost, revert: lost, start: start as never },
         }),
-      );
+      ]);
     const pick = async (key: string) => {
       (deep(now(), (o) => !!o["onPick"])["onPick"] as Fn)({
         thing: { starts: true, key },

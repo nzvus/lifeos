@@ -70,15 +70,15 @@ export async function addOnce<T>(
 
 /** A toast, the day it is about, and how long it still shows. */
 type Told = { t: DayToast; day: string | undefined; left: number };
-/** The pieces on screen that can draw it, in order: the first does, and hands it on as it goes. */
-const hosts: ((x: Told) => void)[] = [];
+/** The day on screen, which draws it. */
+let host: ((x: Told) => void) | null = null;
 /** Told with no day on screen: the next one says it. */
 let waiting: { x: Told; since: number } | null = null;
 /** How long it waits: a day that loads slowly, not a later visit. */
 const WAIT_MS = 10_000;
 
 function tell(x: Told) {
-  if (hosts[0]) hosts[0](x);
+  if (host) host(x);
   else waiting = { x, since: Date.now() };
 }
 
@@ -86,8 +86,14 @@ function tell(x: Told) {
 export const sayOf = (day: string | undefined) => (t: DayToast) =>
   tell({ t, day, left: TOAST_MS });
 
-/** A day's `say` and `ask`, and the `toast` to draw once: by every piece that says something. */
-export function useDayToast(day: string | undefined) {
+/** Asks a save of this day: its answer, null once the toast has said why it is not there. */
+export const askOf =
+  (day: string | undefined) =>
+  <T,>(save: Save<T>) =>
+    answered(save, (text) => sayOf(day)({ text }));
+
+/** The toast itself, to draw once: by the page of a day (`PendingEntries`), an empty one too. */
+export function useDayToast(day: string) {
   /** What shows, as it was told; `undo`: its «Annulla» made to work once. */
   const [shown, setShown] = useState<{ x: Told; undo: Undo | undefined } | null>(null);
   const now = useRef<{ x: Told; until: number } | null>(null);
@@ -101,7 +107,7 @@ export function useDayToast(day: string | undefined) {
     if (x) timer.current = setTimeout(() => show(null), x.left);
   };
   // the same at every draw: it reads only refs, `keep` and the state's setter
-  const host = useRef((x: Told) => {
+  const mine = useRef((x: Told) => {
     const run = x.t.undo;
     let lost = false;
     const undo = keep(
@@ -118,32 +124,29 @@ export function useDayToast(day: string | undefined) {
         const t = lost ? { text: W.unanswered, undo: run } : { text };
         const why = { t, day: x.day, left: TOAST_MS };
         // left meanwhile, its undos went with it: the day on screen keeps this one anew
-        if (hosts.includes(host.current)) show(why, again);
+        if (host === mine) show(why, again);
         else tell(why);
       },
     );
     show(x, undo);
-  });
+  }).current;
   useEffect(() => {
-    const mine = host.current;
-    hosts.push(mine);
-    if (waiting && hosts[0] === mine) {
+    host = mine;
+    if (waiting) {
       const { x, since } = waiting;
       waiting = null;
       if (Date.now() - since < WAIT_MS) mine(x);
     }
     return () => {
-      hosts.splice(hosts.indexOf(mine), 1);
+      if (host === mine) host = null;
       const last = now.current;
       show(null);
       if (last) tell({ ...last.x, left: last.until - Date.now() });
     };
   }, []);
-  const say = sayOf(day);
-  /** A save's answer; null once the toast has said why it is not there. */
-  const ask = <T,>(save: Save<T>) => answered(save, (text) => say({ text }));
-  const { t: toast, day: of } = shown?.x ?? {};
-  const drawn = shown && toast && (
+  if (!shown) return null;
+  const { t: toast, day: of } = shown.x;
+  return (
     <KeyToast
       stamp={shown}
       // «questo giorno», «previsti tolti»: said on another day, of which one
@@ -164,5 +167,4 @@ export function useDayToast(day: string | undefined) {
       ]}
     />
   );
-  return { say, ask, keep, toast: drawn };
 }
