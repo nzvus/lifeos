@@ -5,7 +5,7 @@
  * two; NOVA from 1 to 4), saved by the server action the page passes.
  * Errors in words by field; what was typed is kept.
  */
-import { useActionState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   Field,
   PageHeader,
@@ -17,6 +17,7 @@ import {
   Section,
 } from "@lifeos/kit";
 import { OFF_EXTRAS, type OffExtra } from "@lifeos/core/food/off";
+import { usePosted, type Posted } from "../posted";
 import { foodGrouped } from "./food-grouped";
 import { FOOD_FIELDS } from "./library";
 
@@ -28,11 +29,7 @@ const STEP: Record<string, number> = {
   sugars: 0.5,
 };
 
-export type FoodFormState = {
-  errors: Record<string, string>;
-  values: Record<string, string>;
-  n: number;
-};
+export type FoodFormState = Posted;
 
 export function FoodForm({
   initial,
@@ -54,18 +51,12 @@ export function FoodForm({
   /** Drawn under the header (a new food's barcode box). */
   top?: ReactNode;
 }) {
-  const [state, submit, pending] = useActionState(action, {
-    errors: {},
-    values: initial,
-    n: 0,
-  });
-  const v = state.values;
-  const e = state.errors;
+  const { v, e, n, submit, pending } = usePosted(action, initial);
   const extras = (Object.keys(OFF_EXTRAS) as OffExtra[]).filter(
     (k) => (v["x." + k] ?? "") !== "",
   );
   return (
-    <Page key={state.n} send={submit}>
+    <Page key={n} send={submit}>
       <PageHeader
         title={
           productOf ? "Nuova marca" : isNew ? "Nuovo ingrediente" : "Modifica ingrediente"

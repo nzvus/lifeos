@@ -3,7 +3,8 @@
 
 The rule «New chat: yes … the handoff first» failed as text (fleet: 3 cases caught by the user on 15 Dec; a
 replay: 34 sessions in 5 repos; P-098). This hook reads the session's transcript: when the last reply says
-«New chat: yes», or hands the handoff to the user in «Your next step», and the handoff file (`handoff` in
+«New chat: yes» (our own field; the word «handoff» in «Your next step» was read too till 26 Dec 2026, and took «read
+the handoff» for a new one: f129e590), and the handoff file (`handoff` in
 .claude/fleet.toml, else HANDOFF.md) was not written in this session (its mtime is before the session's first
 line, or, in a file that marks read entries `(picked up …)`, its newest entry carries the mark: a pick-up is
 a write, not a handoff), the stop is refused once with the reason, so Claude writes it in the same turn.
@@ -23,7 +24,7 @@ from pathlib import Path
 # of this hook with no checklog.py beside it, and a missing one is a hook error Claude Code shows, not a quiet no-op
 from checklog import alarm, blocks, followed, here, ran, record, records
 
-ASKS = re.compile(r"New chat:\s*\**\s*yes|Your next step:[^\n]*handoff", re.I)
+ASKS = re.compile(r"New chat:\s*\**\s*yes", re.I)
 WRITES = re.compile(r">>?\s*\S*HANDOFF\.md|HANDOFF\.md['\"]?\s*,\s*['\"]?[wa]|git (add|commit)[^\n]*HANDOFF\.md"
                     r"|open\([^)]*HANDOFF\.md[^)]*['\"][wa]", re.I)
 

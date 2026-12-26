@@ -227,8 +227,8 @@ export const refusal = (r: string) =>
   objects.refused[r as keyof typeof objects.refused] ?? objects.refused.other;
 
 /** An answer that never came (no network): a refusal as any other, said by who asked. */
-const heard = (answer: Promise<Answer>): Promise<Answer> =>
-  answer.catch(() => ({ ok: false, refused: "lost" }));
+export const heard = <A extends Answer>(answer: Promise<A>) =>
+  answer.catch((): Extract<Answer, { ok: false }> => ({ ok: false, refused: "lost" }));
 
 export function useObjectVerbs(server: VerbServer) {
   const router = useRouter();

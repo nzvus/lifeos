@@ -1,7 +1,11 @@
 /** A movement as its form's starting values (the form's names): the page's and the save's. Pure. */
-import { F } from "@lifeos/kit";
+import { F, ungrouped } from "@lifeos/kit";
 import type { DayItem } from "@lifeos/core/day";
+import { checkAmount } from "@lifeos/core/money";
 import { formOf } from "@/features/day/entry-form";
+
+/** The amount as typed, in cents: «1.234,50» too, as the app writes it; null: no amount. */
+export const amountCents = (text: string) => checkAmount(ungrouped(text));
 
 export function movementForm(
   item: DayItem,

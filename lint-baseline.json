@@ -12,9 +12,6 @@
   "shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx": {
     "lifeos/no-inline-style": {
       "count": 1
-    },
-    "lifeos/no-raw-form": {
-      "count": 5
     }
   },
   "shells/web/src/app/(app)/aggiungi/pasto/page.tsx": {
@@ -25,16 +22,6 @@
   "shells/web/src/app/(app)/kit/page.tsx": {
     "lifeos/no-inline-style": {
       "count": 6
-    }
-  },
-  "shells/web/src/app/(app)/palestra/page.tsx": {
-    "lifeos/no-raw-form": {
-      "count": 2
-    }
-  },
-  "shells/web/src/app/(app)/profilo/cestino/page.tsx": {
-    "lifeos/no-raw-form": {
-      "count": 1
     }
   },
   "shells/web/src/app/(app)/voce/[id]/page.tsx": {

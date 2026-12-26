@@ -1,0 +1,200 @@
+// The taps that save and whose answer never comes (the audit of 24 Dec; W-279): each says so.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { WORDS } from "../../../../packages/kit/src/words";
+
+vi.mock("react", async (orig) => ({
+  ...(await orig<object>()),
+  ...(await import("../../../../packages/kit/src/test-react")).react,
+}));
+vi.mock("next/navigation", async (orig) => ({
+  ...(await orig<object>()),
+  useRouter: () => ({ refresh: () => {} }),
+}));
+
+import { draw, leave, page } from "../../../../packages/kit/src/test-react";
+import { AddThings } from "./add/AddThings";
+import { WaterRow } from "./day/WaterRow";
+import { PantryActions } from "./library/PantryActions";
+import { useJoin } from "./library/way-of";
+import { ThisTime } from "./plan/ThisTime";
+import { WeightsForm } from "./progress/WeightsForm";
+import { StartButton } from "./training/StartButton";
+
+const FAILED = WORDS.form.failed;
+const lost = () => Promise.reject(new TypeError("Failed to fetch"));
+const settled = () => new Promise((r) => setTimeout(r));
+type Bag = Record<string, unknown>;
+type Fn = (...a: unknown[]) => unknown;
+
+/** The first thing drawn, at any depth, that `is` picks: a panel or an action is a prop too. */
+function deep(tree: unknown, is: (o: Bag) => boolean): Bag {
+  const seen = new Set<unknown>();
+  const queue = [tree];
+  while (queue.length) {
+    const o = queue.shift();
+    if (!o || typeof o !== "object" || seen.has(o)) continue;
+    seen.add(o);
+    if (is(o as Bag)) return o as Bag;
+    queue.push(...Object.values(o));
+  }
+  throw new Error("not drawn");
+}
+const said = (tree: unknown) =>
+  expect(() => deep(tree, (o) => o["text"] === FAILED)).not.toThrow();
+
+beforeEach(() => {
+  vi.stubGlobal("window", page);
+  vi.stubGlobal("document", page);
+  vi.stubGlobal("location", { hash: "" });
+});
+afterEach(() => {
+  leave();
+  vi.unstubAllGlobals();
+});
+
+describe("a tap whose save has no answer says so", () => {
+  it("«Inizia» on a scheda", async () => {
+    const now = () => draw(() => StartButton({ label: "Inizia", start: lost }));
+    (deep(now(), (o) => !!o["onClick"])["onClick"] as Fn)();
+    await settled();
+    said(now());
+  });
+
+  const time = () =>
+    draw(() =>
+      ThisTime({
+        fam: "train",
+        steps: [
+          { label: "Spinta", position: 0 },
+          { label: "Riposo", position: null },
+        ],
+        current: 0,
+        skipped: false,
+        choose: lost,
+        skip: lost,
+        line: "Spinta",
+        at: "18:00",
+        moved: true,
+        move: lost,
+      }),
+    );
+  const field = (name: string) =>
+    deep(time(), (o) => o["name"] === name && !!o["onChange"]);
+  it.each<[string, () => void]>([
+    ["«Salta»", () => (deep(time(), (o) => !!o["aria"])["onClick"] as Fn)()],
+    ["«Passo»", () => (field("passo")["onChange"] as Fn)("rest")],
+    ["«Ora»", () => (field("ora")["onChange"] as Fn)("19:30")],
+    ["«↺»", () => (deep(time(), (o) => o["children"] === "↺")["onClick"] as Fn)()],
+  ])("«Questa volta»: %s", async (what, tap) => {
+    vi.useFakeTimers();
+    const before = deep(
+      time(),
+      (o) => "props" in o && (o["props"] as Bag)["name"] === "passo",
+    );
+    tap();
+    await vi.advanceTimersByTimeAsync(800);
+    vi.useRealTimers();
+    said(time());
+    // the list back on the day's step: the same one can be picked again
+    const after = deep(
+      time(),
+      (o) => "props" in o && (o["props"] as Bag)["name"] === "passo",
+    );
+    expect(after["key"] !== before["key"]).toBe(what === "«Passo»");
+  });
+
+  it("«Valori consigliati»", async () => {
+    const now = () =>
+      draw(() =>
+        WeightsForm({
+          parts: [],
+          of: { fam: "food" },
+          since: "2026-12-01",
+          save: lost,
+          reset: lost,
+        }),
+      );
+    (deep(now(), (o) => o["children"] === "Valori consigliati")["onPress"] as Fn)();
+    await settled();
+    said(now());
+  });
+
+  it("a scheda picked in the add", async () => {
+    const now = () =>
+      draw(() =>
+        AddThings({
+          things: [],
+          pins: [],
+          day: "2026-12-20",
+          rankAt: 600,
+          at: null,
+          acts: { pick: lost, revert: lost, start: lost },
+        }),
+      );
+    (deep(now(), (o) => !!o["onPick"])["onPick"] as Fn)({
+      thing: { starts: true, key: "item:x" },
+    });
+    await settled();
+    said(now());
+  });
+
+  it("a drink's time on its clock", async () => {
+    const say = vi.fn();
+    const now = () =>
+      draw(() =>
+        WaterRow({
+          water: {
+            day: "2026-12-20",
+            say: {} as never,
+            entry: { fam: "drink", title: "Acqua" },
+            minute: 600,
+            drinks: [{ id: "d", time: "10:00", ml: 250 }],
+            add: lost,
+            setMl: lost,
+            remove: lost,
+            setTime: lost,
+            revert: lost,
+          },
+          say,
+        }),
+      );
+    const tap = deep(now(), (o) => !!o["prefixTap"])["prefixTap"] as { onClick: Fn };
+    tap.onClick();
+    (deep(now(), (o) => !!o["onSave"] && "value" in o)["onSave"] as Fn)("11:00");
+    await settled();
+    expect(say).toHaveBeenCalledWith(FAILED);
+  });
+
+  it("two meals joined, and its «Annulla» told to the toast", async () => {
+    const say = vi.fn();
+    const join = vi.fn<Fn>(lost);
+    const server = { meal: { join }, revert: lost };
+    const dish = { id: "a", title: "Riso", ways: 1 };
+    const others = [{ id: "b", name: "Riso 2", node: null, ways: 1 }];
+    const row = () => draw(() => useJoin(server as never, say).actions(dish, others));
+    const key = (k: string) => row().find((a) => a.key === k) as unknown as Bag;
+    (key("join")["onClick"] as Fn)();
+    (deep(key("join")["opened"], (o) => !!o["onPick"])["onPick"] as Fn)(others[0]);
+    (key("join")["onClick"] as Fn)();
+    await settled();
+    expect(say).toHaveBeenCalledWith(FAILED);
+    // tried again: asked again, and what undoes it is the toast's to hear
+    join.mockImplementation(async () => ({ ok: true, undo: "t", did: "same" }));
+    (key("join")["onClick"] as Fn)();
+    await settled();
+    const undo = say.mock.calls.at(-1)![1] as () => Promise<unknown>;
+    await expect(undo()).rejects.toThrow("Failed to fetch");
+  });
+
+  it("«Comprato» in its sheet: said there, what was typed stays", async () => {
+    const forms = [{ label: "Comprato", title: "Comprato", submit: "Salva", fields: [] }];
+    const now = () =>
+      draw(() =>
+        PantryActions({ errors: {}, forms: forms.map((f) => ({ ...f, action: lost })) }),
+      );
+    (deep(now(), (o) => o["children"] === "Comprato")["onClick"] as Fn)();
+    const form = () => deep(now(), (o) => !!o["submitLabel"]);
+    await (form()["action"] as Fn)(new FormData());
+    expect(form()["error"]).toBe(FAILED);
+  });
+});
