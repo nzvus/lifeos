@@ -1,0 +1,262 @@
+/**
+ * core/plans/repeat-read.ts — what «Ripeti» (PL-44, `repeat.ts`) knows of an entry before it
+ * answers or writes: all of it in one statement (W-280 (5); `floors.json` box-open, tap-changed
+ * P1), then judged here with no other read, but one: the hours his meals part the day at, asked
+ * only of an entry whose thing repeats in a part of the day and not at its hour.
+ */
+import { eq, inArray, sql } from "drizzle-orm";
+import { readClock } from "../day";
+import { dayMinute } from "../day/timeline";
+import type { Db } from "../db/db";
+import {
+  catalogItems,
+  catalogParts,
+  catalogValues,
+  changes,
+  entries,
+  entryLines,
+  entryLineValues,
+  entryValues,
+} from "../db/schema";
+import type { DayClock, IsoDate } from "../engines/time";
+import { DAY_PARTS, partBounds, type DayPart } from "../entries/day-part";
+import { ownedBy, type Owner } from "../identity/owner";
+import { AREAS } from "../kinds/catalog";
+import { parseRecurrence } from "../kinds/recurrence";
+import type { Change } from "../verbs/writer";
+import { blocksOn, blockWhen, FROM, INTO, OF, type Block } from "./blocks";
+import { coveredBy, covers, runningOn, type PlanEntry } from "./day-blocks";
+import { keptLines, type repeatLine, type RepeatPart } from "./repeat-lines";
+
+type Values = Record<string, string | undefined>;
+/** An entry as «Ripeti» knows it: `readThing`'s one row. */
+export type Thing = {
+  id: string;
+  kind: string;
+  day: IsoDate;
+  blockId: string | null;
+  itemId: string | null;
+  /** Its saved pasto's or its routine's, as `catalog`. */
+  name: string | null;
+  catalog: string | null;
+  values: Values;
+  lines: Parameters<typeof repeatLine>[0][];
+  /** Its own blocco, those that one was moved into, and with `all` or none its own every live one. */
+  blocks: {
+    id: string;
+    name: string;
+    live: boolean;
+    values: Values;
+    parts: RepeatPart[];
+  }[];
+  /** The day's live entries, itself too, and the blocchi written on it, one trashed too. */
+  onDay: (Omit<PlanEntry, "day" | "minute"> & { startAt: string | null })[];
+  written: string[];
+  /** What the commands `lost` wrote, the first first. */
+  lost: { id: string; rows: Change[] }[];
+};
+
+/**
+ * The user's live entry of the day, not a part of another, with all a command or the panel asks
+ * of it. `all`: every live blocco and the day's entries, though its own blocco is live: a save
+ * looks for another at the hour asked. The day's entries name no order, as `writeDayPlan`'s: of two
+ * alike the first the database gives stands for the blocco.
+ */
+export async function readThing(
+  db: Db,
+  owner: Owner,
+  id: string,
+  p: { all?: boolean; lost?: readonly string[] } = {},
+): Promise<Thing | undefined> {
+  const said = sql`trim_scale(num)::text, text, bool::text`;
+  const [row] = await db.select({ e: sql<Thing>`e` }).from(sql`(
+    with recursive it as (
+      select id, kind, day, block_id, item_id from ${entries}
+      where ${ownedBy(entries, owner)} and ${eq(entries.id, id)}
+        and parent_id is null and deleted_at is null),
+    own(id) as (
+      select block_id from it union
+      select text::uuid from ${catalogValues} join own on item_id = own.id
+      where ${ownedBy(catalogValues, owner)} and field = ${INTO}),
+    blocks as (
+      select id, name, archived_at is null as live from ${catalogItems}
+      where ${ownedBy(catalogItems, owner)} and catalog = 'block' and deleted_at is null),
+    look as (select 1 where ${p.all === true} or not exists (
+      select from it join blocks on blocks.id = block_id and live
+        join ${catalogValues} on catalog_values.item_id = blocks.id
+      where ${ownedBy(catalogValues, owner)} and field = 'recurrence'
+        and text not like '%inCycle%')),
+    on_day as (
+      select entries.* from ${entries} join it using (day)
+      where ${ownedBy(entries, owner)} and exists (select from look))
+    select json_build_object(
+      'id', it.id, 'kind', it.kind, 'day', it.day,
+      'blockId', it.block_id, 'itemId', it.item_id,
+      'name', catalog_items.name, 'catalog', catalog_items.catalog,
+      'values', (select coalesce(json_object_agg(field, coalesce(${said})), '{}') from ${entryValues}
+        where ${ownedBy(entryValues, owner)} and entry_id = it.id),
+      'lines', (select coalesce(json_agg(json_build_object(
+          'itemId', item_id, 'productId', product_id, 'formatId', format_id,
+          'name', name, 'quantity', quantity::text, 'unit', unit,
+          'values', coalesce(v.nums, '{}'), 'sources', v.sources) order by position), '[]')
+        from ${entryLines} left join lateral (
+          select json_object_agg(field, num::text) as nums,
+            json_object_agg(field, source) filter (where source is not null) as sources
+          from ${entryLineValues}
+          where ${ownedBy(entryLineValues, owner)} and line_id = entry_lines.id) v on true
+        where ${ownedBy(entryLines, owner)} and entry_id = it.id),
+      'blocks', (select coalesce(json_agg(json_build_object(
+          'id', id, 'name', name, 'live', live,
+          'values', (select coalesce(json_object_agg(field, coalesce(${said}, ref_item_id::text)), '{}')
+            from ${catalogValues}
+            where ${ownedBy(catalogValues, owner)} and item_id = blocks.id),
+          'parts', (select coalesce(json_agg(json_build_object(
+              'position', position, 'partItemId', part_item_id,
+              'quantity', quantity::text, 'unit', unit, 'defaults', defaults)
+              order by position), '[]')
+            from ${catalogParts}
+            where ${ownedBy(catalogParts, owner)} and item_id = blocks.id))
+          order by name), '[]')
+        from blocks
+        where id in (select id from own) or live and exists (select from look)),
+      'onDay', (select coalesce(json_agg(json_build_object(
+          'id', id, 'kind', kind, 'itemId', item_id, 'startAt', start_at,
+          'status', status, 'blockId', block_id,
+          'category', (select text from ${entryValues}
+            where ${ownedBy(entryValues, owner)} and entry_id = on_day.id
+              and field = 'category'),
+          'foods', (select coalesce(json_agg(item_id), '[]') from ${entryLines}
+            where ${ownedBy(entryLines, owner)} and entry_id = on_day.id
+              and item_id is not null))), '[]')
+        from on_day where parent_id is null and deleted_at is null),
+      'written', (select coalesce(json_agg(block_id), '[]') from on_day
+        where block_id is not null),
+      'lost', (select coalesce(json_agg(json_build_object('id', change_id, 'rows', rows)
+          order by seq), '[]') from ${changes}
+        where ${ownedBy(changes, owner)}
+          and ${inArray(changes.changeId, [...(p.lost ?? [])])})) as e
+    from it left join ${catalogItems}
+      on catalog_items.id = it.item_id and ${ownedBy(catalogItems, owner)}) as one`);
+  return row?.e;
+}
+
+/** A blocco's `defaults`; anything else than an object is none. */
+function defaultsOf(text: string | undefined): Record<string, unknown> {
+  try {
+    const d: unknown = JSON.parse(text || "{}");
+    return d && typeof d === "object" && !Array.isArray(d) ? { ...d } : {};
+  } catch {
+    return {};
+  }
+}
+
+/** The live blocchi read with the entry, as `readBlocks` answers them; no name for the day. */
+function liveBlocks(e: Thing): Block[] {
+  return e.blocks.flatMap(({ id, name, live, values: v, parts }): Block[] => {
+    const recurrence = parseRecurrence(v["recurrence"]);
+    const area = AREAS.find((a) => a === v["area"]);
+    if (!live || !recurrence || !area) return [];
+    const defaults = defaultsOf(v["defaults"]);
+    const lines = v["kind"] ? keptLines(parts, defaults) : null;
+    const items = lines
+      ? []
+      : parts.map((p) => ({ itemId: p.partItemId, quantity: p.quantity }));
+    const durationMin = v["durationMin"] ? Number(v["durationMin"]) : null;
+    return [
+      {
+        ...{ id, name, area, items, lines, defaults, recurrence, durationMin },
+        ...{ kind: v["kind"] ?? null, of: v[OF] ?? null, from: v[FROM] ?? null },
+        when: blockWhen(v),
+      },
+    ];
+  });
+}
+
+/** The hour (a wall minute) or the part of the day a thing is repeated at. */
+type Place = { minute: number } | { part: DayPart };
+/** `id`: the blocco the entry stands for; `at`: the one that repeats its thing at a place. */
+export type RepeatsOf = { id: string | null; at: (place: Place) => string | null };
+
+/**
+ * The repeats there are of an entry's thing, among the blocchi that come back by days and hold
+ * this one thing (PL-44), whatever the day it is asked from: the same thing at the same hour or
+ * part is the same repeat, or it would be planned twice. Its own is that one, else the one it
+ * fulfils that day; never a type's, a rotation, a ciclo's.
+ */
+export async function repeatsOf(
+  db: Db,
+  owner: Owner,
+  e: Thing,
+  clock: DayClock,
+): Promise<RepeatsOf> {
+  const { day } = e;
+  const blocks = liveBlocks(e);
+  const oneThing = (b: Block) =>
+    (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
+    (!!b.lines || (b.kind === null && b.items.length === 1));
+  // the entry is judged by what it holds: with its own blocco it would stand for that one
+  const known = e.onDay.map(({ startAt, ...v }): PlanEntry => ({
+    ...v,
+    day,
+    minute: startAt ? dayMinute(new Date(startAt), day, clock) : null,
+    ...(v.id === e.id ? { blockId: null } : {}),
+  }));
+  const entry = known.find((v) => v.id === e.id);
+  const its = entry ? blocks.filter((b) => oneThing(b) && covers(b, entry)) : [];
+  if (!entry || !its.length) return { id: null, at: () => null };
+  const at: RepeatsOf["at"] = (place) =>
+    its.find(({ when: w }) =>
+      "part" in place
+        ? w.kind === "part" && w.part === place.part
+        : w.kind === "time" && w.atMin % 1440 === place.minute,
+    )?.id ?? null;
+  if (entry.minute !== null) {
+    const minute = entry.minute;
+    let same = at({ minute: ((minute % 1440) + 1440) % 1440 });
+    if (!same && its.some((b) => b.when.kind === "part")) {
+      const { roleBounds } = await readClock(db, owner);
+      const bounds = partBounds(clock.boundaryMin, roleBounds);
+      const part = DAY_PARTS.find((p) => minute >= bounds[p][0] && minute < bounds[p][1]);
+      same = part ? at({ part }) : null;
+    }
+    if (same) return { id: same, at };
+  }
+  const due = blocksOn(blocks, day).flatMap(({ block }) =>
+    e.written.includes(block.id) ? [] : [block],
+  );
+  const stands = coveredBy(known, due, runningOn(blocks, day)).get(e.id);
+  return { id: its.find((b) => b.id === stands)?.id ?? null, at };
+}
+
+/** A blocco of the user as it was read, archived or not; null when there is none to change. */
+export function blockRow(e: Thing, id: string) {
+  const row = e.blocks.find((b) => b.id === id);
+  if (!row) return null;
+  const recurrence = parseRecurrence(row.values["recurrence"]);
+  // one that comes with a ciclo's step is the ciclo's: «Ripeti» makes its own beside it
+  return recurrence?.type === "inCycle" ? null : { ...row, recurrence };
+}
+
+/** The blocco of this id, or the one it was moved into (`moveInto`). */
+function standing(e: Thing, id: string) {
+  const seen = new Set<string>();
+  let at = { blockId: id, old: blockRow(e, id) };
+  for (;;) {
+    seen.add(at.blockId);
+    const into = at.old?.live ? undefined : at.old?.values[INTO];
+    const old = into && !seen.has(into) ? blockRow(e, into) : null;
+    if (!into || !old) return at;
+    at = { blockId: into, old };
+  }
+}
+
+/** The blocco an entry repeats by: its own, else the one that repeats its thing already. */
+export async function itsBlock(db: Db, owner: Owner, e: Thing, clock: DayClock) {
+  const its = e.blockId ? standing(e, e.blockId) : null;
+  // one it was moved into is its own, stopped or not
+  if (its && (its.old?.live || its.blockId !== e.blockId)) return { ...its, same: null };
+  const same = await repeatsOf(db, owner, e, clock);
+  return same.id
+    ? { blockId: same.id, old: blockRow(e, same.id), same }
+    : { blockId: e.blockId, old: its?.old ?? null, same };
+}

@@ -5,7 +5,7 @@
  * tap opens a day, «+N» brings the next ones. The thing, its days and its numbers are made up.
  */
 import { useState, type ComponentProps } from "react";
-import { addDays, F, Key, Say, Time, type TimeDays } from "@lifeos/kit";
+import { addDays, F, InfoTile, Key, Time, type TimeDays } from "@lifeos/kit";
 
 const TODAY = "2026-12-16";
 const every = (from: string, by: number, n: number): TimeDays =>
@@ -84,7 +84,7 @@ function Sample({ fam = "train", ...s }: Omit<Shown, "key">) {
         >
           {(day) => (
             <div className="k-stack g1">
-              <Say as="tile">{F.day(day)}</Say>
+              <InfoTile text={F.day(day)} />
               <Key rank="side">Vai al giorno</Key>
             </div>
           )}

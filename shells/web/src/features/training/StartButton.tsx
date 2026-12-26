@@ -1,6 +1,9 @@
 "use client";
-/** «Inizia» (TR-07): the routine's one primary — a session starts from it, then gym mode. */
-import { useTransition } from "react";
+/**
+ * «Inizia» (TR-07): the routine's one primary — a session starts from it, then gym mode. Not
+ * started, it says so beside it.
+ */
+import { FormError, useTapSave } from "@lifeos/kit";
 
 export function StartButton({
   label,
@@ -9,16 +12,19 @@ export function StartButton({
   label: string;
   start: () => Promise<void>;
 }) {
-  const [busy, go] = useTransition();
+  const { busy, refused, save } = useTapSave();
   return (
-    <button
-      type="button"
-      className="k-btn primary"
-      disabled={busy}
-      aria-busy={busy || undefined}
-      onClick={() => go(() => start())}
-    >
-      {label}
-    </button>
+    <>
+      <button
+        type="button"
+        className="k-btn primary"
+        disabled={busy}
+        aria-busy={busy || undefined}
+        onClick={() => save(start)}
+      >
+        {label}
+      </button>
+      <FormError text={refused} />
+    </>
   );
 }

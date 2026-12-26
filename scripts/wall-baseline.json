@@ -40,8 +40,8 @@
     "k-word": 3
   },
   "shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx": {
-    "className": 17,
-    "k-word": 20,
+    "className": 11,
+    "k-word": 14,
     "style": 1
   },
   "shells/web/src/app/(app)/loading.tsx": {
@@ -49,12 +49,12 @@
     "k-word": 7
   },
   "shells/web/src/app/(app)/palestra/page.tsx": {
-    "className": 6,
-    "k-word": 7
+    "className": 4,
+    "k-word": 4
   },
   "shells/web/src/app/(app)/profilo/cestino/page.tsx": {
-    "className": 7,
-    "k-word": 7
+    "className": 5,
+    "k-word": 5
   },
   "shells/web/src/app/(auth)/layout.tsx": {
     "className": 5,

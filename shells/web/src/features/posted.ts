@@ -4,9 +4,9 @@
  * action answers the errors in words and what was typed, and the form is drawn again from them. A
  * save whose answer never came (no network, the server down) is answered here, the same way.
  */
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 import { stored } from "@lifeos/kit";
-import { formOf, OPENED, openedOf } from "./typed-over";
+import { formOf, MADE, OPENED, openedOf } from "./typed-over";
 
 export type Posted<V = string> = {
   /** Form name → the error in words. */
@@ -35,13 +35,24 @@ export function lostPost(
   };
 }
 
-/** React's `useActionState`, with `lost` for the state when the save had no answer. */
+/** The same for a form that holds what is typed itself: it is not drawn again, only says why. */
+export const lostHere = <S extends object>(prev: S, _: FormData, why: string) => ({
+  ...prev,
+  errors: { form: why },
+});
+
+/**
+ * React's `useActionState`, with `lost` for the state when the save had no answer. Each save
+ * carries the one id of what the form makes (`MADE`).
+ */
 export function useSaved<S>(
   action: (prev: S, data: FormData) => Promise<S>,
   first: S,
   lost: (prev: S, data: FormData, why: string) => S,
 ) {
+  const made = useRef("");
   return useActionState<S, FormData>(async (prev, data) => {
+    data.set(MADE, (made.current ||= crypto.randomUUID()));
     let next = prev as S;
     await stored(
       async () => {
