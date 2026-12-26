@@ -3,7 +3,7 @@ import type { DayItem } from "@lifeos/core/day";
 import { item as entry } from "@lifeos/core/day/test-day";
 import type { TrainingHistory } from "@lifeos/core/training/history";
 import { gymCard } from "./GymK";
-import { cubeOfExercise, sessionCube, WEEK_BAND } from "./session-cube";
+import { cubeOfExercise, sessionCube, WEEK_BAND, weekGroups } from "./session-cube";
 import { drawnAsCube, drawnAsRoutine } from "./session-score";
 
 const item = (more: Partial<DayItem>) => entry("session", more);
@@ -119,6 +119,22 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
       ["parte alta della schiena", 12],
     ]);
     expect(cube.groups[0]!.band).toEqual(WEEK_BAND);
+    // the end of the session asks every muscle of the week, the least first, by the same count:
+    // one trained on another day too (TR-34), and the cube's are among them
+    const week = weekGroups(
+      [
+        { exerciseId: "bench", sets: 6 },
+        { exerciseId: "row", sets: 12 },
+        { exerciseId: "squat", sets: 3 },
+      ],
+      new Map([...muscles, ["squat", ["quads", "glutes"]]]),
+    );
+    expect(week.map((g) => [g.name, g.sets])).toEqual([
+      ["quadricipiti", 3],
+      ["petto", 6],
+      ["parte alta della schiena", 12],
+    ]);
+    expect(week).toEqual(expect.arrayContaining(cube.groups));
   });
 
   it("each set stands against the record before today, beside what was proposed; the muscle is its colour (§287)", () => {

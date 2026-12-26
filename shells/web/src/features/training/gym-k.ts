@@ -291,6 +291,21 @@ export function setBars(
   });
 }
 
+/** A muscle's week as a row: the card's, and the end of the session's (nothing planned any more). */
+export function weekRow(g: CubeData["groups"][number], plan = 0) {
+  const j: Judged | undefined =
+    g.sets > g.band[1] ? "fair" : g.sets >= g.band[0] ? "good" : undefined;
+  return {
+    key: g.name,
+    name: g.name,
+    ...(g.hue ? { hue: g.hue } : {}),
+    value: g.sets,
+    plan,
+    band: g.band,
+    ...(j ? { judged: j } : {}),
+  };
+}
+
 /** The session view's three blocks (W-112, W-113). */
 export function sessionView(cube: CubeData) {
   const hueOf = new Map(cube.parts.map((p) => [p.key, p.hue]));
@@ -325,19 +340,7 @@ export function sessionView(cube: CubeData) {
   const groups = [...cube.groups].sort(
     (a, b) => Number(mine.has(b.name)) - Number(mine.has(a.name)),
   );
-  const rows = groups.map((g) => {
-    const j: Judged | undefined =
-      g.sets > g.band[1] ? "fair" : g.sets >= g.band[0] ? "good" : undefined;
-    return {
-      key: g.name,
-      name: g.name,
-      ...(g.hue ? { hue: g.hue } : {}),
-      value: g.sets,
-      plan: planned(g.name),
-      band: g.band,
-      ...(j ? { judged: j } : {}),
-    };
-  });
+  const rows = groups.map((g) => weekRow(g, planned(g.name)));
   const tiles = cube.parts.map((p) => {
     const done = tons(p.sets);
     const plan = tons(columns(p).map(({ s }) => ({ ...s, planned: false })));

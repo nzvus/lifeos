@@ -5,13 +5,30 @@
  * only from here; «Continua» goes back.
  */
 import { useState } from "react";
-import { F, Key, Say, ScreenAsk, Group, useNext } from "@lifeos/kit";
+import {
+  BandRows,
+  BlockHead,
+  F,
+  Group,
+  Key,
+  LiveChips,
+  Say,
+  ScreenAsk,
+  useNext,
+  type CubeData,
+} from "@lifeos/kit";
+import { training } from "@/i18n/training";
 import type { GymExercise } from "./Gym";
+import { liveChips, weekRow } from "./gym-k";
 import { workDone } from "./gym-parts";
+
+const W = training.gym;
 
 export function FinishSheet({
   exercises,
-  toAdd,
+  cube,
+  week,
+  onPick,
   routine,
   onSaveRoutine,
   minutes,
@@ -20,8 +37,11 @@ export function FinishSheet({
   onFinish,
 }: {
   exercises: GymExercise[];
-  /** Muscles under their weekly sets, with an exercise of the person's for each. */
-  toAdd: string[];
+  cube: CubeData;
+  /** Each muscle of the week, the least trained first (`weekGroups`). */
+  week: CubeData["groups"];
+  /** Back to an exercise with no set, by its chip's key. */
+  onPick: (key: string) => void;
   routine: { name: string } | null;
   onSaveRoutine: () => Promise<boolean>;
   minutes: number | null;
@@ -33,8 +53,13 @@ export function FinishSheet({
   const [saved, setSaved] = useState<string | null>(null);
   const work = exercises.reduce((n, e) => n + workDone(e), 0);
   const warm = exercises.reduce((n, e) => n + e.done.filter((d) => d.warmup).length, 0);
-  const add = useNext(toAdd.length, 2);
-  const untouched = exercises.filter((e) => e.done.length === 0);
+  // the gym's own chips, left out as they will be; their names, not their symbols: they are read
+  const untouched = liveChips(cube, exercises)
+    .filter((_, i) => exercises[i]?.done.length === 0)
+    .map(({ symbol: _symbol, ...c }) => ({ ...c, off: true }));
+  const under = week.filter((g) => g.sets < g.band[0]);
+  // two rows: «Salva nella routine» stays in view under them (W-207 (2))
+  const add = useNext(under.length, 2, 10, true);
   return (
     <ScreenAsk
       label="Finire l’allenamento"
@@ -59,18 +84,26 @@ export function FinishSheet({
         {warm > 0 && <>, più {F.plural(warm, "di riscaldamento", "di riscaldamento")}</>}.
       </Say>
       {untouched.length > 0 && (
-        <Say as="text">
-          Senza serie, segnati come saltati: {untouched.map((e) => e.name).join(", ")}.
-        </Say>
+        <Group>
+          <BlockHead icon={{ icon: "barbell" }} name="Senza serie" unit="saltati" />
+          <LiveChips
+            label="Senza serie, segnati come saltati"
+            chips={untouched}
+            lit={null}
+            pick={onPick}
+          />
+        </Group>
       )}
-      {toAdd.length > 0 && (
-        <Group holds="words">
-          <Say as="text">Sotto le 10 serie a settimana:</Say>
-          <Say as="help" list={toAdd.slice(0, add.shown)} />
-          {add.more}
-          <Say as="help">
-            Se hai tempo, aggiungilo ora da «Poi», o mettilo nella routine.
-          </Say>
+      {under.length > 0 && (
+        <Group>
+          <BlockHead
+            icon={{ icon: "target" }}
+            name={W.week}
+            unit={W.weekUnit}
+            about="chart:week"
+            more={add.more}
+          />
+          <BandRows rows={under.slice(0, add.shown).map((g) => weekRow(g))} />
         </Group>
       )}
       {(routine || saved) && (

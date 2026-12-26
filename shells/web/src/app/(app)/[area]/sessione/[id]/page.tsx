@@ -43,7 +43,7 @@ import { doneSetsOf, pausesOf } from "@/features/training/done-set";
 import { exerciseTrend } from "@/features/training/exercise-trend";
 import { bestE1rm } from "@lifeos/core/training/log";
 import { loadKey } from "@/features/training/gym-live";
-import { sessionCube } from "@/features/training/session-cube";
+import { sessionCube, weekGroups } from "@/features/training/session-cube";
 import { placesToday, scoredExercise } from "@/features/training/session-score";
 import { changedOf } from "@/features/training/gym-opened";
 import {
@@ -324,11 +324,12 @@ export default async function GymPage({
     ...(scoredBox?.score ? { score: scoredBox.score } : {}),
   };
   // The session as its cube (PAT-106): what is done solid, what is proposed dashed.
+  const muscles = new Map(catalog.map((e) => [e.id, e.muscles]));
   const cubeOf = (list: readonly ReturnType<typeof readAt>[]) =>
     sessionCube(
       session,
       history,
-      new Map(catalog.map((e) => [e.id, e.muscles])),
+      muscles,
       week,
       session.day,
       list.map((x) => x.proposed),
@@ -365,6 +366,7 @@ export default async function GymPage({
           parts: await held(cube.parts),
           sessions: await held(cube.sessions),
         },
+        week: weekGroups(week, muscles),
         toAdd,
         routine,
       }}

@@ -84,6 +84,33 @@ const inWeeks = (d: string, day: string) =>
   Date.parse(d) >= Date.parse(day) - WEEKS_DAYS * 864e5;
 
 /**
+ * The week's sets of each main muscle, the least first (TR-25's «sets per muscle»), against the
+ * band: the session's own in its cube, all of them where it ends (TR-34). Pure.
+ */
+export function weekGroups(
+  week: readonly { exerciseId: string; sets: number }[],
+  muscles: ReadonlyMap<string, string[]>,
+  of: (muscle: string) => boolean = () => true,
+): CubeData["groups"] {
+  const perMuscle = new Map<string, number>();
+  for (const w of week) {
+    const main = muscles.get(w.exerciseId)?.[0];
+    if (main && of(main)) perMuscle.set(main, (perMuscle.get(main) ?? 0) + w.sets);
+  }
+  return [...perMuscle.entries()]
+    .map(([m, n]) => {
+      const fam = familyOf(m);
+      return {
+        name: MUSCLE_WORDS[m] ?? m,
+        sets: n,
+        band: WEEK_BAND,
+        ...(fam ? { hue: fam } : {}),
+      };
+    })
+    .sort((a, b) => a.sets - b.sets);
+}
+
+/**
  * `proposed`: what the gym proposed for each exercise today (its working sets, `adviseExercise`),
  * by the child's index — drawn dashed behind what was done (his §287). `last`: the last time's
  * sets each proposal started from (TR-20, `ExerciseAdvice.last`), by the same index.
@@ -210,27 +237,10 @@ export function sessionCube(
         : {}),
     };
   });
-  // each exercise's sets of the week count for its main muscle (TR-25's «sets per muscle»)
-  const perMuscle = new Map<string, number>();
-  for (const w of week) {
-    const main = muscles.get(w.exerciseId)?.[0];
-    if (main) perMuscle.set(main, (perMuscle.get(main) ?? 0) + w.sets);
-  }
   const mine = new Set(
     s.children.flatMap((c) => muscles.get(c.item?.id ?? "")?.[0] ?? []),
   );
-  const groups = [...perMuscle.entries()]
-    .filter(([m]) => mine.has(m))
-    .map(([m, n]) => {
-      const fam = familyOf(m);
-      return {
-        name: MUSCLE_WORDS[m] ?? m,
-        sets: n,
-        band: WEEK_BAND,
-        ...(fam ? { hue: fam } : {}),
-      };
-    })
-    .sort((a, b) => a.sets - b.sets);
+  const groups = weekGroups(week, muscles, (m) => mine.has(m));
   // its routine's earlier sessions in the 12 weeks, then today's (VIS-115, Q-182 (a), as
   // `sessionTrend`): never another routine's that shares an exercise. A session of no routine has
   // no earlier one to stand against, so today's stands alone (TR-22 «with no comparable: nothing»).

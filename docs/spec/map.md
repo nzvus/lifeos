@@ -10,7 +10,7 @@ file counts it. A row here is a fact about the code, not a decision; the target 
 - components where a quantity, a time or a date is typed: **11**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **8**
 - components with an inline `style`: **0**
-- kit pieces no screen uses: **28** · components no route reaches: **10**
+- kit pieces no screen uses: **25** · components no route reaches: **10**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -147,11 +147,11 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ClockKey` | 4 | app/(app)/kit/live-run-sample.tsx, app/(app)/kit/live-sample.tsx, features/training/Gym.tsx … (4) |
 | `Composer` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
 | `Find` | 4 | features/food/FoodSearch.tsx, features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx … (4) |
+| `LiveChips` | 4 | app/(app)/kit/live-run-sample.tsx, app/(app)/kit/touch-sample.tsx, features/training/FinishSheet.tsx … (4) |
 | `LiveStrip` | 4 | app/(app)/kit/live-run-sample.tsx, app/(app)/kit/live-sample.tsx, features/training/GymDone.tsx … (4) |
 | `ClockPicker` | 3 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx, features/day/WaterRow.tsx |
 | `Collection` | 3 | app/(app)/kit/collection-sample.tsx, features/library/Library.tsx, features/library/ShelfList.tsx |
 | `ListHead` | 3 | app/(app)/kit/listhead-sample.tsx, features/library/Library.tsx, features/library/MakeInPlace.tsx |
-| `LiveChips` | 3 | app/(app)/kit/live-run-sample.tsx, app/(app)/kit/touch-sample.tsx, features/training/Gym.tsx |
 | `ObjectActions` | 3 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `ObjectForm` | 3 | features/gallery/Pieces.tsx, features/library/PantryActions.tsx, features/objects/NewObjectForm.tsx |
 | `OnRail` | 3 | features/day/DayView.tsx, features/day/EntryRow.tsx, features/day/Timeline.tsx |
@@ -190,8 +190,11 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `AboutTile` | 1 | app/(app)/kit/choice-sample.tsx |
 | `AboutWords` | 1 | features/shell/AppWords.tsx |
 | `BandBar` | 1 | features/gallery/Pieces.tsx |
+| `BandRows` | 1 | features/training/FinishSheet.tsx |
+| `BlockHead` | 1 | features/training/FinishSheet.tsx |
 | `CameraView` | 1 | features/library/BarcodeBox.tsx |
 | `Capture` | 1 | features/gallery/Pieces.tsx |
+| `ChipRow` | 1 | features/progress/MissingDays.tsx |
 | `ChoiceList` | 1 | app/(app)/kit/choicelist-sample.tsx |
 | `ContextLine` | 1 | features/gallery/Pieces.tsx |
 | `Cube` | 1 | app/(app)/kit/progress-sample.tsx |
@@ -232,11 +235,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `WeatherTile` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `Why` | 1 | features/gallery/Pieces.tsx |
 | `Band` | 0 | **no screen** (inside the kit only, or unused) |
-| `BandRows` | 0 | **no screen** (inside the kit only, or unused) |
 | `BarPiece` | 0 | **no screen** (inside the kit only, or unused) |
-| `BlockHead` | 0 | **no screen** (inside the kit only, or unused) |
 | `ChartHead` | 0 | **no screen** (inside the kit only, or unused) |
-| `ChipRow` | 0 | **no screen** (inside the kit only, or unused) |
 | `DoneCells` | 0 | **no screen** (inside the kit only, or unused) |
 | `DoneDay` | 0 | **no screen** (inside the kit only, or unused) |
 | `FitLine` | 0 | **no screen** (inside the kit only, or unused) |

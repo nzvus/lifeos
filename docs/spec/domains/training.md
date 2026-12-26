@@ -223,8 +223,9 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   wired, removes the set without saying why; the night not used).
 - **TR-34** **Cosa aggiungere**: a muscle under 10 weekly sets → one of *his* exercises for it,
   in the summary, in the routine and, live, as the advice of now (PAT-63), only when the score has lost nothing and
-  never while a set runs (W-129 (30)); over 20 → nothing added.
-  [TRAIN-08, se §5.4] — Today: built (`missingVolume`, `gym-control.ts` `liveAdvice`).
+  never while a set runs (W-129 (30)); over 20 → nothing added. The sheet that ends a session shows those muscles as
+  the card's own rows and count (`weekGroups`, PAT-40); the exercise is said by «da aggiungere», for the least trained.
+  [TRAIN-08, se §5.4] — Today: built (`missingVolume`, `gym-control.ts` `liveAdvice`, `FinishSheet`).
 - **TR-35** Order proposals, never automatic: a tap on another exercise's chip does that one first (W-129
   (32); «Dopo» is gone); «Cambia» (another of his exercises, not begun); superset offered when the
   estimate exceeds the time left. [TRAIN-08, se §5.2] — Today: partial (no time-short offer).

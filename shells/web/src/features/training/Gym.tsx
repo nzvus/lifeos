@@ -99,7 +99,9 @@ export function Gym({
     before: Fact[];
     /** The session as its cube (PAT-106): every exercise, what is done and what is proposed. */
     cube: CubeData;
-    /** «Cosa aggiungere» lines (TR-34): for the advice tile and the end summary. */
+    /** The week's sets by muscle, all of them (TR-34): the end's rows. */
+    week: CubeData["groups"];
+    /** «Cosa aggiungere» lines (TR-34): for the advice tile. */
     toAdd: string[];
     /** The routine when today's exercises or order differ from it: offered to save. */
     routine: { name: string } | null;
@@ -749,7 +751,9 @@ export function Gym({
         {ending && (
           <FinishSheet
             exercises={exercises}
-            toAdd={session.toAdd}
+            cube={cube}
+            week={session.week}
+            onPick={(k) => (setEnding(false), goTo(partIndex(k)))}
             routine={session.routine}
             onSaveRoutine={() => stored(() => actions.saveRoutine(session.id), say)}
             minutes={minutes}
