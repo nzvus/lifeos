@@ -17,6 +17,8 @@ import {
   dropExercise,
   saveRoutineFromSession,
   setRoutineExercises,
+  changeRoutineExercise,
+  withExercise,
   readExercises,
   readHistory,
   readRoutines,
@@ -35,6 +37,28 @@ const typed = (reps: string, loadKg = "", rir = "", durationS = "") => ({
   rir,
   durationS,
   warmup: false,
+});
+
+describe("a scheda's exercises after one change (W-42)", () => {
+  const all = new Set(["a", "b", "c", "x"]);
+  it("adds at the end once, moves to a place, takes off", () => {
+    expect(withExercise([], all, "a", "end")).toEqual(["a"]);
+    expect(withExercise(["a", "b"], all, "a", "end")).toEqual(["a", "b"]);
+    expect(withExercise(["a", "b", "c"], all, "c", 1)).toEqual(["c", "a", "b"]);
+    expect(withExercise(["a", "b", "c"], all, "a", 2)).toEqual(["b", "a", "c"]);
+    expect(withExercise(["a", "b", "c"], all, "a", 9)).toEqual(["b", "c", "a"]);
+    expect(withExercise(["a", "b"], all, "a", null)).toEqual(["b"]);
+    expect(withExercise(["a"], all, "b", 1)).toBeNull();
+  });
+  it("an archived one stays in it, and the places are the ones he sees", () => {
+    const shown = new Set(["a", "b", "c"]);
+    expect(withExercise(["x", "a", "b", "c"], shown, "c", 2)).toEqual([
+      "x",
+      "a",
+      "c",
+      "b",
+    ]);
+  });
 });
 
 describe("a set typed in the gym", () => {
@@ -409,6 +433,56 @@ describe("a session in gym mode", () => {
     expect(await order()).toEqual([curl, bench]);
     expect(await setRoutineExercises(db, a, push, [bench, curl])).toBe("ok");
     expect(await order()).toEqual([bench, curl]);
+  });
+
+  it("W-42 one exercise of a scheda added, moved, taken off; another's is refused; sessions stay", async () => {
+    const list = async (owner = a) =>
+      readRoutines(db, owner, "2026-10-20", await readExercises(db, owner), {
+        empty: true,
+      });
+    const order = async () =>
+      (await list()).find((r) => r.id === push)!.exercises.map((e) => e.exerciseId);
+    const change = (exerciseId: string, to: number | "end" | null, owner = a) =>
+      changeRoutineExercise(db, owner, { routineId: push, exerciseId, to });
+    const sessions = () =>
+      db.select().from(s.entries).where(eq(s.entries.userId, a.id)).orderBy(s.entries.id);
+    const before = await sessions();
+
+    expect(await order()).toEqual([bench, curl]);
+    expect(await change(curl, 1)).toBe("ok");
+    expect(await order()).toEqual([curl, bench]);
+    expect(await change(curl, 99)).toBe("ok"); // past the last: the last
+    expect(await order()).toEqual([bench, curl]);
+    // another person's: refused, whole, on his scheda and with her exercise
+    expect(await change(curl, null, b)).toBe("gone");
+    expect(await change(push, "end")).toBe("gone"); // not an exercise
+    const hers = (await createExercise(db, b, "Suo", {
+      pattern: null,
+      equipment: null,
+      sides: "both",
+    })) as { id: string };
+    expect(await change(hers.id, "end")).toBe("gone");
+    expect(await order()).toEqual([bench, curl]);
+
+    // taken off one by one: the empty scheda stays, only where it is filled
+    expect(await change(bench, null)).toBe("ok");
+    expect(await change(bench, null)).toBe("gone"); // no longer in it
+    expect(await change(bench, 1)).toBe("gone"); // nor put back by a move
+    expect(await change(curl, null)).toBe("ok");
+    expect(await order()).toEqual([]);
+    expect(
+      (await readRoutines(db, a, "2026-10-20", await readExercises(db, a))).some(
+        (r) => r.id === push,
+      ),
+    ).toBe(false);
+    expect((await list(b)).some((r) => r.id === push)).toBe(false);
+
+    // two at once: both are there; asked twice, once
+    await Promise.all([change(bench, "end"), change(curl, "end"), change(curl, "end")]);
+    expect((await order()).sort()).toEqual([bench, curl].sort());
+    await change(bench, 1);
+    expect(await order()).toEqual([bench, curl]);
+    expect(await sessions()).toEqual(before);
   });
 
   it("gives each exercise its last two sessions, leaving out the one being trained", async () => {

@@ -13,7 +13,7 @@
  * is left out by every read of what he did.
  */
 import { EQUIPMENT, SIDES, type Sides } from "../engines/training/equipment";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import {
@@ -236,6 +236,7 @@ async function writeRoutineParts(
     .where(and(ownedBy(catalogParts, w.owner), eq(catalogParts.itemId, routine)));
   const kept = new Map(before.map((p) => [p.partItemId, p]));
   await w.drop(catalogParts, eq(catalogParts.itemId, routine));
+  // the last one taken off leaves it empty (`changeRoutineExercise`)
   await w.add(
     catalogParts,
     order.map((partItemId, position) => ({
@@ -250,6 +251,91 @@ async function writeRoutineParts(
 }
 
 /**
+ * A live routine of his, its row held until the write is done: one change at a time on a scheda, so
+ * the second waits here, then reads the exercises the first left.
+ */
+async function holdRoutine(w: Writer, id: string): Promise<boolean> {
+  const [row] = await w.db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, w.owner),
+        eq(catalogItems.id, id),
+        eq(catalogItems.catalog, "routine"),
+        isNull(catalogItems.deletedAt),
+      ),
+    )
+    .for("update");
+  return !!row;
+}
+
+/**
+ * A routine's exercises after one change (W-42): `id` at the place `to` (from 1) among the ones
+ * shown, at the end, or off (null). The ones not `shown` (archived) keep their place. Null: it is not
+ * in it, so it has no place to change. Pure.
+ */
+export function withExercise(
+  order: readonly string[],
+  shown: ReadonlySet<string>,
+  id: string,
+  to: number | "end" | null,
+): string[] | null {
+  if (to === "end") return order.includes(id) ? [...order] : [...order, id];
+  if (!order.includes(id)) return null;
+  const rest = order.filter((x) => x !== id);
+  if (to === null) return rest;
+  const next = rest.filter((x) => shown.has(x))[to - 1];
+  const at = next === undefined ? rest.length : rest.indexOf(next);
+  return [...rest.slice(0, at), id, ...rest.slice(at)];
+}
+
+/**
+ * One exercise of a routine added at the end, moved to a place (from 1) or taken off (null), from
+ * its box (W-42, PAT-13). Only the change is asked, never the whole order, and it is made on what
+ * the routine holds then (`holdRoutine`), so two at once lose no exercise. The sessions done are
+ * their own rows: none changes. "gone": the routine, or the exercise, is not a live one of his, or
+ * is no longer in it. A verb through the door (PAT-24).
+ */
+export const changeRoutineExerciseVerb = defineVerb({
+  name: "changeRoutineExercise",
+  input: z.object({
+    routineId: z.string(),
+    exerciseId: z.string(),
+    to: z.union([z.number().int().min(1), z.literal("end"), z.null()]),
+  }),
+  write: async (w, { routineId, exerciseId, to }): Promise<"ok" | "gone"> => {
+    if (!(await holdRoutine(w, routineId))) return "gone";
+    if (to === "end" && !(await liveItem(w.db, w.owner, exerciseId, "exercise")))
+      return "gone";
+    const parts = await w.db
+      .select({
+        id: catalogParts.partItemId,
+        away: sql<boolean>`${catalogItems.archivedAt} is not null or ${catalogItems.deletedAt} is not null`,
+      })
+      .from(catalogParts)
+      .innerJoin(catalogItems, eq(catalogItems.id, catalogParts.partItemId))
+      .where(and(ownedBy(catalogParts, w.owner), eq(catalogParts.itemId, routineId)))
+      .orderBy(catalogParts.position);
+    const was = parts.map((p) => p.id);
+    const shown = new Set(parts.flatMap((p) => (p.away ? [] : [p.id])));
+    const order = withExercise(was, shown, exerciseId, to);
+    if (!order) return "gone";
+    // as it was: nothing written, nothing for «Annulla»
+    if (order.join() !== was.join()) await writeRoutineParts(w, routineId, order);
+    return "ok";
+  },
+});
+
+export function changeRoutineExercise(
+  db: Db,
+  owner: Owner,
+  change: { routineId: string; exerciseId: string; to: number | "end" | null },
+): Promise<"ok" | "gone"> {
+  return call(db, owner, changeRoutineExerciseVerb, change);
+}
+
+/**
  * A routine composed (PAT-62; change 2026-11-07-exercise-scheda): its exercises, in his order,
  * only his live ones, each once. "gone" when the routine is not a live one of his, "empty" with
  * no exercise left. A verb through the door (PAT-24).
@@ -258,7 +344,7 @@ export const setRoutineExercisesVerb = defineVerb({
   name: "setRoutineExercises",
   input: z.object({ routineId: z.string(), exerciseIds: z.array(z.string()) }),
   write: async (w, { routineId, exerciseIds }): Promise<"ok" | "gone" | "empty"> => {
-    if (!(await liveItem(w.db, w.owner, routineId, "routine"))) return "gone";
+    if (!(await holdRoutine(w, routineId))) return "gone";
     const ids = [...new Set(exerciseIds)];
     const live = ids.length
       ? await w.db
