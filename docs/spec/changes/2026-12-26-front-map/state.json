@@ -1,0 +1,12 @@
+{
+  "approved": null,
+  "kinds": [
+    "thing",
+    "fact",
+    "choice",
+    "key",
+    "add",
+    "time",
+    "frame"
+  ]
+}

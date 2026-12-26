@@ -17,9 +17,9 @@ One purpose, one touch, in every kind. A dash: the kind has no such touch, and n
 
 | Kind | Tap | Hold | Swipe | Grown, it shows |
 |---|---|---|---|---|
-| Thing | **the same tile grows**; its head shuts it | its name is typed where it stands | in a list, right: done · left: taken out, with «Annulla» | its facts, its things, its keys, its time |
+| Thing | **the same tile grows**; its head shuts it | it is changed itself: its name typed where it stands, its bin and its place beside | in a list, right: done · left: taken out, with «Annulla» | its facts, its things, its keys, its time |
 | Fact | **the same tile grows**; again, it shuts | the value under the finger is typed where it stands | — | the whole text; where it comes from; the choices or − + that change it |
-| Choice | chosen, at once | the words of that option («cos'è») | — | every option, when they do not fit |
+| Choice | chosen, at once | every option in view, each with its words | — | the same, by a tap when they do not fit |
 | Key | it does it, with «Annulla» | — | — | only what it still must ask |
 | Add | **the same tile grows** into the search | — | — | what can come, the most likely first |
 | Time | on its shut line: **it grows**; on a day: that day's | on a day: change what is planned there | the days before and after | line → week → month |
@@ -41,3 +41,17 @@ at its own height) · refused (the old value back, why in the toast). A state ch
 
 ## Time, whole (4)
 [calendar.md](calendar.md).
+
+## What fits no kind, named
+Of 527 touches on the pages in use, 490 fall in the six kinds, 35 in the frame, 2 in none.
+| Case | Where it goes |
+|---|---|
+| a search field (`Find`, the search in `ChoiceList`) | the grown Add, or the grown Choice; never a tile alone |
+| the camera of a code | the grown Add of a cibo or a marca |
+| join two things, a Key that needs a second thing | the Key grows into an Add's search (built so for ricette, `way-of.tsx`); the sheet goes |
+| the live session: a serie, the rest that runs | a Thing (the serie) whose Facts are grown from the start, − and + in view; the running rest is a Fact. Lead 01c6cc72's ground now: read again when it lands |
+| a held chip in the gym that turns the row into its verbs | the Thing's hold, as above; the look is that lead's |
+| the dock | a row of Keys that log; its count is a Fact |
+| a slider (the voto's weights) | the grown Fact's own field |
+| a link out (a percorso's map) | a Key |
+| two measures compared, Soldi's month | not decided: the user's word (`2026-12-24-one-app` §2) |

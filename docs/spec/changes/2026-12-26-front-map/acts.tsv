@@ -1,0 +1,117 @@
+act	kind	purpose	what	on a page in use	pages	called from	round
+app/(app)/[area]/[type]/[id]/actions.ts#objectCreate	add	add	a new thing by its form	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/block-forms.tsx app/(app)/[area]/[type]/[id]/cycle-forms.tsx	1
+app/(app)/[area]/[type]/[id]/exercise-actions.ts#newExercise	add	add	a new esercizio	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#addBrand	add	add	a marca in a cibo	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#addBrandFromCode	add	add	a marca from a code	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#addPack	add	add	a confezione in a marca	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#newFood	add	add	a new cibo	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#newFoodFromCode	add	add	a new cibo from a code	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#newIntake	add	add	a new assunzione	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/kin-actions.ts#heldAdd	add	add	a pasto into a pasto	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/kin-actions.ts#newMeal	add	add	a new pasto	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/kin-actions.ts#wayAdd	add	add	a new ricetta of a pasto	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/route-actions.ts#newRoute	add	add	a new percorso	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/tracker-actions.ts#createTracker	add	add	a new thing to measure	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/new-forms.tsx	1
+app/(app)/aggiungi/spesa/actions.ts#saveMovement	add	add	a spesa	only on an old page	/aggiungi/spesa	app/(app)/aggiungi/spesa/page.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#addLine	add	add	a line in a pasto of the day	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/[[...day]]/actions.ts#logPick	add	add	a thing put on the day	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/aggiungi/add-acts.ts app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/[[...day]]/actions.ts#makeEstimate	add	add	a rough pasto by its name	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/aggiungi/add-acts.ts	1
+app/(app)/palestra/actions.ts#addGymExercise	add	add	an esercizio in the session	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#barcodeLookup	add	search	a code read: what it is	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#offerFromCode	add	search	a code's values shown on the cibo, before a yes	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/line-foods.ts#lineFoods	add	search	read: what can go in a line	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodPreps	choice	choose	a line's cotture	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/kin-actions.ts#mealTurn	choice	choose	pasto or ingrediente	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/oggi/[[...day]]/actions.ts#saveEntryChoice	choice	choose	an entry's state	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/palestra/actions.ts#readinessGym	choice	choose	how ready one is	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/[area]/[type]/[id]/meal-preps.ts#mealPreps	choice	grow	read: what cotture a line may have	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#counted	fact	step	how much of a confezione is left (waits with the pantry)	only on an old page	/[area]/[type]/[id] /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/food-extra.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#setServings	fact	step	how many portions	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/palestra/actions.ts#restGym	fact	step	the rest	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/palestra/actions.ts#setsGym	fact	step	how many serie	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/[area]/[type]/[id]/actions.ts#objectEdit	fact	type	one value of a thing	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/object-route.tsx app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#estimateSet	fact	type	a value of a rough food	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#packPrice	fact	type	a confezione's price	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#setPack	fact	type	a confezione's size	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/kin-actions.ts#heldSet	fact	type	how much of a pasto held in a pasto	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/aggiungi/spesa/actions.ts#changeMovement	fact	type	a spesa changed	only on an old page	/voce/[id]	app/(app)/voce/[id]/page.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#logSteps	fact	type	the steps' count	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-page.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#saveEntryNote	fact	type	an entry's note	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/[[...day]]/actions.ts#saveEntryNum	fact	type	an entry's number	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/[[...day]]/actions.ts#sayDay	fact	type	a day closed, or said roughly	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-page.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#setDrinkMl	fact	type	a drink's ml	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-page.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#setLineQuantity	fact	type	a line's amount	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/andamento/come-valutiamo/actions.ts#saveWeightsForm	fact	type	a voto's weights	yes	/oggi/andamento/come-valutiamo	app/(app)/oggi/andamento/come-valutiamo/page.tsx	1
+app/(app)/palestra/actions.ts#changeGymSet	fact	type	a serie's numbers	yes	/[area]/[[...day]] /[area]/sessione/[id] /oggi/[[...day]]	app/(app)/[area]/sessione/[id]/page.tsx app/(app)/oggi/day-actions.ts	1
+app/(app)/palestra/actions.ts#changeGymSide	fact	type	one side's numbers	yes	/[area]/[[...day]] /[area]/sessione/[id] /oggi/[[...day]]	app/(app)/[area]/sessione/[id]/page.tsx app/(app)/oggi/day-actions.ts	1
+app/(app)/palestra/actions.ts#setupGym	fact	type	the bench, the bar, the place	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/profilo/actions.ts#savePlaceForm	fact	type	the place, for the weather	only on an old page	/profilo	app/(app)/profilo/page.tsx	1
+app/(app)/profilo/actions.ts#saveRackForm	fact	type	the weights one owns	only on an old page	/profilo	app/(app)/profilo/page.tsx	1
+app/(app)/profilo/actions.ts#saveSettingsForm	fact	type	the settings	only on an old page	/profilo	app/(app)/profilo/page.tsx	1
+app/(app)/profilo/actions.ts#saveUseRuleForm	fact	type	when a thing is «disusato»	only on an old page	/profilo	app/(app)/profilo/page.tsx	1
+app/(app)/voce/[id]/actions.ts#updateSheet	fact	type	an entry by its form (goes: in place)	only on an old page	/voce/[id]	app/(app)/voce/[id]/page.tsx	1
+app/(app)/band-actions.ts#putBand	frame	other	the band's data written	yes	/[area]/[[...day]] /oggi/[[...day]] /profilo shell	app/_server/band.ts	1
+app/(app)/oggi/[[...day]]/actions.ts#addWater	key	add	a glass	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-page.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#logIntake	key	add	an assunzione from the dock	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-page.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#logNow	key	add	a thing from the dock	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/recipe-actions.ts app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/palestra/actions.ts#startGym	key	begin	a session from a scheda	yes	/[area]/[[...day]] /[area]/[type]/[id] /oggi/[[...day]] /oggi/[type]/[id] /palestra	app/(app)/[area]/[type]/[id]/routine-extra.tsx app/(app)/oggi/day-page.tsx app/(app)/palestra/page.tsx	1
+app/(app)/palestra/actions.ts#startThing	key	begin	a session from a thing	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/aggiungi/add-acts.ts	1
+app/(app)/[area]/elenco/doppioni/actions.ts#notTwins	key	choose	two things said different	only on an old page	/[area]/elenco/doppioni	app/(app)/[area]/elenco/doppioni/page.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#saveDockPins	key	choose	what the dock holds	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-page.tsx	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#bought	key	confirm	a confezione bought (waits with the pantry)	only on an old page	/[area]/[type]/[id] /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/food-extra.tsx	1
+app/(app)/[area]/[type]/[id]/recipe-actions.ts#logRecipeNow	key	confirm	a pasto put on today from its page	only on an old page	/[area]/[type]/[id] /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/log-recipe.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#changeStatus	key	confirm	done or planned	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/palestra/actions.ts#finishGym	key	confirm	the session ended	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/palestra/actions.ts#tickSet	key	confirm	a serie done	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/palestra/actions.ts#untickSet	key	confirm	a serie not done	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/[area]/[type]/[id]/actions.ts#objectMerge	key	move	two things made one	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/object-route.tsx app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/kin-actions.ts#mealJoin	key	move	a pasto made a ricetta of another	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/elenco/doppioni/actions.ts#asBrand	key	move	a cibo made a marca of another	only on an old page	/[area]/elenco/doppioni	app/(app)/[area]/elenco/doppioni/page.tsx	1
+app/(app)/[area]/elenco/doppioni/actions.ts#asOne	key	move	two twins made one	only on an old page	/[area]/elenco/doppioni	app/(app)/[area]/elenco/doppioni/page.tsx	1
+app/(app)/[area]/[type]/[id]/actions.ts#objectMergePreview	key	other	what joining two things would move	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/object-route.tsx app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/actions.ts#objectVerb	key	remove	a thing: archived, back, deleted	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/object-route.tsx app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#binBrand	key	remove	a marca	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#binPack	key	remove	a confezione	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/aggiungi/spesa/actions.ts#removeMovement	key	remove	a spesa	only on an old page	/voce/[id]	app/(app)/voce/[id]/page.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#removeEntry	key	remove	an entry	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/[[...day]]/actions.ts#removeLine	key	remove	a line of a pasto of the day	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/[[...day]]/actions.ts#removePlanned	key	remove	every planned left on a day gone	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/palestra/actions.ts#dropGymExercise	key	remove	an esercizio out of the session	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/palestra/actions.ts#removeGym	key	remove	a session thrown away	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/palestra/actions.ts#skipGymExercise	key	remove	an esercizio not done today	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/[area]/[type]/[id]/actions.ts#objectUndo	key	restore	the last change of a thing	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/object-route.tsx app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#binBack	key	restore	a marca or confezione just taken off	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/oggi/[[...day]]/actions.ts#revertChange	key	restore	the last change of the day	yes	/[area]/[[...day]] /[area]/elenco /[area]/sessione/[id] /oggi/[[...day]]	app/(app)/[area]/[type]/[id]/verb-server.ts app/(app)/[area]/sessione/[id]/page.tsx app/(app)/aggiungi/add-acts.ts app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/andamento/come-valutiamo/actions.ts#resetWeights	key	restore	the weights as advised	yes	/oggi/andamento/come-valutiamo	app/(app)/oggi/andamento/come-valutiamo/page.tsx	1
+app/(app)/palestra/actions.ts#reopenGym	key	restore	an ended session open again	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/profilo/cestino/actions.ts#restoreFromTrash	key	restore	a thing back from the Cestino	only on an old page	/profilo/cestino	app/(app)/profilo/cestino/page.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#saveToLibrary	key	save	an entry kept in the Elenco	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/palestra/actions.ts#saveRoutineGym	key	save	the scheda as done today	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFood	thing	add	a pasto's line put in, changed, taken out	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodBrand	thing	choose	a line's marca and confezione	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/oggi/[[...day]]/actions.ts#setLineBrand	thing	choose	a line's marca and confezione, on the day	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/palestra/actions.ts#swapGym	thing	choose	an esercizio in the place of another	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
+app/(app)/[area]/[type]/[id]/exercise-view.ts#exerciseView	thing	grow	read: an esercizio opened, one of its sessions	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-view.ts#foodView	thing	grow	read: a cibo opened	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/routine-view.ts#routineView	thing	grow	read: a scheda opened, one of its sessions	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#saveFood	thing	save	a cibo by its form (goes: each value in place)	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/food-forms.tsx	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#saveProduct	thing	save	a marca by its form (goes: each value in place)	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/food-forms.tsx	1
+app/(app)/[area]/[type]/[id]/recipe-actions.ts#createSaved	thing	save	a pasto by its composer (goes: made in place)	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/recipe-forms.tsx	1
+app/(app)/[area]/[type]/[id]/recipe-actions.ts#replaceSaved	thing	save	a pasto's lines by its composer (goes: in place)	only on an old page	/[area]/[type]/[id]/componi /oggi/[type]/[id]/componi	app/(app)/[area]/[type]/[id]/recipe-forms.tsx	1
+app/(app)/[area]/[type]/[id]/routine-actions.ts#saveRoutine	thing	save	a scheda by its composer (goes: made in place)	yes	/[area]/[type]/[id] /[area]/[type]/[id]/componi /[area]/elenco /oggi/[type]/[id] /oggi/[type]/[id]/componi	app/(app)/[area]/[type]/[id]/routine-forms.tsx	1
+app/(app)/aggiungi/pasto/actions.ts#saveMeal	thing	save	a pasto of the day by its form (goes: in place)	only on an old page	/aggiungi/pasto	app/(app)/aggiungi/pasto/page.tsx	1
+app/(app)/oggi/andamento/obiettivi/nuovo/actions.ts#saveGoal	thing	save	a goal made, changed	only on an old page	/oggi/andamento/obiettivi/nuovo	app/(app)/oggi/andamento/obiettivi/nuovo/page.tsx	1
+app/(app)/voce/[id]/actions.ts#updateMeal	thing	save	a pasto of the day by its form (goes: in place)	only on an old page	/voce/[id]	app/(app)/voce/[id]/page.tsx	1
+app/(app)/[area]/[type]/[id]/actions.ts#objectRename	thing	type	a thing's name	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/object-route.tsx app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/oggi/[[...day]]/plan-actions.ts#chooseStep	time	choose	another step on a day (goes with the cycles)	only on an old page	/[area]/[type]/[id] /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/cycle-extra.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#entryBand	time	grow	read: the hours it is usually done	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/[[...day]]/repeat-actions.ts#readEntryRepeat	time	grow	read: how an entry repeats	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/[[...day]]/plan-actions.ts#skipStep	time	remove	a cycle's step skipped (goes with the cycles)	yes	/[area]/[[...day]] /[area]/[type]/[id] /oggi/[[...day]] /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/cycle-extra.tsx app/(app)/oggi/day-page.tsx	1
+app/(app)/oggi/[[...day]]/repeat-actions.ts#stopEntryRepeat	time	remove	a repeat stopped	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/[area]/[type]/[id]/block-actions.ts#saveBlockWhat	time	when	what a repeat holds	only on an old page	/[area]/[type]/[id]/componi /oggi/[type]/[id]/componi	app/(app)/[area]/[type]/[id]/block-forms.tsx	1
+app/(app)/[area]/[type]/[id]/cycle-actions.ts#saveCycleSteps	time	when	the steps of a cycle (goes: no block, no cycle by hand)	only on an old page	/[area]/[type]/[id]/componi /oggi/[type]/[id]/componi	app/(app)/[area]/[type]/[id]/cycle-forms.tsx	1
+app/(app)/oggi/[[...day]]/actions.ts#setEnd	time	when	a night's or a span's end	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/[[...day]]/actions.ts#setTime	time	when	an entry's hour	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/[[...day]]/actions.ts#swapTime	time	when	two planned hours exchanged	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/[[...day]]/plan-actions.ts#moveStep	time	when	a step's hour that day (goes with the cycles)	only on an old page	/[area]/[type]/[id] /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/cycle-extra.tsx	1
+app/(app)/oggi/[[...day]]/repeat-actions.ts#saveEntryRepeat	time	when	an entry repeated	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1

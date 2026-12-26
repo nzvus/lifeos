@@ -1,0 +1,16 @@
+# The map's rounds (6): a need found while building
+
+The user, 26 Dec: «se nel development uscirà fuori qualcos'altro, qualche altra necessità, dovremmo rivalutare di nuovo tutto lo studio da capo».
+
+**The rule.** A page, an act that writes or a drawing file that the map does not hold stops its slice. It is not patched in: the map is read again whole and a round is
+written here, before its code goes on. A round says, each by its name: **Need:** what came out, in the user's words where there are some ·
+**Kinds:** which of the six holds it, or why the six change · **Touches:** what the law gives it, or what the law changes for every tile ·
+**Calendar:** what it does to `calendar.md` · **Order:** which steps move. «Nothing» is an answer, written. A round that changes the six kinds or the law goes to the
+user, on the page, before any build.
+
+**What holds it.** `node scripts/front-map.mjs --check` compares the code with `screens.tsv`, `acts.tsv` and `pieces.tsv`. It fails on anything not there, on a kind
+that is none of the six, and on a row of a later round that this file does not name. Until the user's yes it only warns (`state.json`, `approved`), so that the
+mends of today are not stopped. **What it does not see:** a new touch or a new state inside a file already there; that is `touches.tsv`, read again at each step's end.
+
+## Round 1, 26 Dec 2026
+The study.
