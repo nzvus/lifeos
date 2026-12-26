@@ -17,6 +17,8 @@ export const TIME_WORDS = {
   /** Over the number of empty days folded in one tile. */
   days: "giorni",
   today: "oggi",
+  /** A weekday on which it comes back, in the month's head. */
+  again: "Si ripete",
   times: (n: number) => (n === 1 ? "fatto" : `fatto ${n} volte`),
   more: {
     before: (n: number) => `Mostra di più, prima: altri ${n}`,

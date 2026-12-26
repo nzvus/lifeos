@@ -20,6 +20,7 @@ import {
 import { listenBack } from "./back";
 import { addDays, shiftMonth } from "./calendar";
 import { F } from "./format";
+import { Glyph } from "./Glyph";
 import { useStillTap } from "./still-tap";
 import { useLeave } from "./leave";
 import { MoreKey } from "./List";
@@ -292,7 +293,16 @@ export function Time({
             <MonthGrid
               day={seen}
               label={title}
-              repeats={repeats}
+              sign={(n) =>
+                repeats.includes(n) && (
+                  <Glyph
+                    of={{ ui: "refresh" }}
+                    size="xs"
+                    decorative={false}
+                    said={W.again}
+                  />
+                )
+              }
               cell={(day) => ({
                 mark: marks(day),
                 label: daySaid(day, days[day], today),

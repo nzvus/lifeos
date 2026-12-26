@@ -33,8 +33,6 @@ export const WORDS = {
   why: "Perché?",
   unknown: "non so",
   missing: "Manca",
-  /** A weekday on which a thing comes back, in the month's head. */
-  again: "Si ripete",
   showNext: (n: number, rest: number) => `Mostra altri ${n} (ne restano ${rest})`,
   noMatch: "Nessun risultato",
   choiceSearch: (what: string) => `Cerca: ${what.toLowerCase()}`,

@@ -29,13 +29,13 @@ describe("MonthGrid", () => {
       <MonthGrid
         day="2026-12-16"
         label="Dicembre"
-        repeats={[2]}
+        sign={(n) => n === 2 && <i>+</i>}
         cell={(d) => ({ label: d, press: { "data-day": d } })}
       />,
     );
     expect(h.match(/<button /g)).toHaveLength(31);
     expect(h.match(/<span class="c out"><\/span>/g)).toHaveLength(1);
     expect(h.match(/class="h again"/g)).toHaveLength(1);
-    expect(h).toContain('aria-label="Si ripete"');
+    expect(h).toContain('<span class="h again">M<i>+</i></span>');
   });
 });

@@ -56,6 +56,23 @@ it("a day says its state in words", () => {
   );
 });
 
+it("what comes back signs its weekday in the month's head, and says so", () => {
+  const signed = draw(() =>
+    Time({
+      days: {},
+      from: TODAY,
+      to: TODAY,
+      today: TODAY,
+      startLevel: 1,
+      repeats: [2],
+      children: () => null,
+    }),
+  );
+  const drawn = all(signed);
+  expect(drawn.filter((e) => e.props["className"] === "h again")).toHaveLength(1);
+  expect(drawn.filter((e) => e.props["said"] === "Si ripete")).toHaveLength(1);
+});
+
 type Props = Record<string, unknown>;
 type El = { type: unknown; props: Props };
 /** Every element drawn, the kit's own pieces in it drawn too. */

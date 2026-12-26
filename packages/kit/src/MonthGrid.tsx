@@ -6,8 +6,6 @@
  */
 import type { ComponentProps, ReactNode } from "react";
 import { monthOf } from "./calendar";
-import { Glyph } from "./Glyph";
-import { WORDS } from "./words";
 
 export type MonthCell = {
   /** What it is, in the stylesheet's words: «today», «future». */
@@ -32,36 +30,28 @@ export const MonthDot = ({ tone }: { tone: string }) => (
 export function MonthGrid({
   day,
   label,
-  repeats = [],
+  sign,
   cell,
 }: {
   /** Any day of the month. */
   day: string;
   label: string;
-  /** The weekdays on which something comes back, Monday 1 … Sunday 7: their letter says so. */
-  repeats?: readonly number[];
+  /** What stands by a weekday's letter, Monday 1 … Sunday 7: what comes back on it (`Time`). */
+  sign?: (weekday: number) => ReactNode;
   cell: (day: string) => MonthCell;
 }) {
   const m = monthOf(day);
   return (
     <div className="k-month" role="grid" aria-label={label}>
-      {["L", "M", "M", "G", "V", "S", "D"].map((h, i) =>
-        repeats.includes(i + 1) ? (
-          <span key={i} className="h again">
+      {["L", "M", "M", "G", "V", "S", "D"].map((h, i) => {
+        const signed = sign?.(i + 1);
+        return (
+          <span key={i} className={signed ? "h again" : "h"}>
             {h}
-            <Glyph
-              of={{ ui: "refresh" }}
-              size="xs"
-              decorative={false}
-              said={WORDS.again}
-            />
+            {signed}
           </span>
-        ) : (
-          <span key={i} className="h">
-            {h}
-          </span>
-        ),
-      )}
+        );
+      })}
       {Array.from({ length: m.lead }, (_, i) => (
         <span key={"b" + i} className="c out" />
       ))}

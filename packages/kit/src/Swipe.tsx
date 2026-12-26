@@ -97,38 +97,18 @@ export function SideArrows({
   onGo?: () => void;
   move?: (to: string) => void;
 }) {
-  if (move)
-    return [
-      { to: prev, side: "prev", label: prevLabel, sign: "‹" },
-      { to: next, side: "next", label: nextLabel, sign: "›" },
-    ].map(
-      ({ to, side, label, sign }) =>
-        to && (
-          <button
-            key={side}
-            type="button"
-            className={"k-side " + side}
-            aria-label={label}
-            onClick={() => move(to)}
-          >
-            {sign}
-          </button>
-        ),
+  return [
+    { to: prev, side: "prev", label: prevLabel, sign: "‹" },
+    { to: next, side: "next", label: nextLabel, sign: "›" },
+  ].map(({ to, side, label, sign }) => {
+    if (!to) return null;
+    const own = { className: "k-side " + side, "aria-label": label, children: sign };
+    return move ? (
+      <button key={side} type="button" {...own} onClick={() => move(to)} />
+    ) : (
+      <a key={side} href={to} {...own} onClick={onGo} />
     );
-  return (
-    <>
-      {prev && (
-        <a className="k-side prev" href={prev} aria-label={prevLabel} onClick={onGo}>
-          ‹
-        </a>
-      )}
-      {next && (
-        <a className="k-side next" href={next} aria-label={nextLabel} onClick={onGo}>
-          ›
-        </a>
-      )}
-    </>
-  );
+  });
 }
 
 export function Swipe({
