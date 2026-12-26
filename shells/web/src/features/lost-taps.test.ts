@@ -60,6 +60,20 @@ describe("a tap whose save has no answer says so", () => {
     said(now());
   });
 
+  it("«Inizia» sent again: the same session's id", async () => {
+    const start = vi.fn<Fn>(lost);
+    const now = () => draw(() => StartButton({ label: "Inizia", start: start as never }));
+    const tap = async () => {
+      (deep(now(), (o) => !!o["onClick"])["onClick"] as Fn)();
+      await settled();
+    };
+    await tap();
+    await tap();
+    const [first, again] = start.mock.calls.map((c) => c[0]);
+    expect(first).toEqual(expect.any(String));
+    expect(again).toBe(first);
+  });
+
   const time = () =>
     draw(() =>
       ThisTime({
@@ -101,6 +115,18 @@ describe("a tap whose save has no answer says so", () => {
       (o) => "props" in o && (o["props"] as Bag)["name"] === "passo",
     );
     expect(after["key"] !== before["key"]).toBe(what === "«Passo»");
+  });
+
+  it("«Questa volta»: an hour not saved is still in its field, opened again", async () => {
+    vi.useFakeTimers();
+    (field("ora")["onChange"] as Fn)("19:30");
+    await vi.advanceTimersByTimeAsync(800);
+    vi.useRealTimers();
+    expect(field("ora")["defaultValue"]).toBe("19:30");
+    // «↺» gives the line its own time back: the one typed goes
+    (deep(time(), (o) => o["children"] === "↺")["onClick"] as Fn)();
+    await settled();
+    expect(field("ora")["defaultValue"]).toBe("18:00");
   });
 
   it("«Valori consigliati»", async () => {
@@ -196,5 +222,24 @@ describe("a tap whose save has no answer says so", () => {
     const form = () => deep(now(), (o) => !!o["submitLabel"]);
     await (form()["action"] as Fn)(new FormData());
     expect(form()["error"]).toBe(FAILED);
+  });
+
+  it("«Comprato» sent again is the same purchase; the sheet opened anew, another", async () => {
+    const ids: unknown[] = [];
+    const action = (data: FormData) => (ids.push(data.get("made")), lost());
+    const form = { label: "Comprato", title: "", submit: "Salva", fields: [], action };
+    const now = () => draw(() => PantryActions({ errors: {}, forms: [form] }));
+    const open = () =>
+      (deep(now(), (o) => o["children"] === "Comprato")["onClick"] as Fn)();
+    const send = () =>
+      (deep(now(), (o) => !!o["submitLabel"])["action"] as Fn)(new FormData());
+    open();
+    await send();
+    await send();
+    open();
+    await send();
+    expect(ids[0]).toEqual(expect.any(String));
+    expect(ids[1]).toBe(ids[0]);
+    expect(ids[2]).not.toBe(ids[0]);
   });
 });

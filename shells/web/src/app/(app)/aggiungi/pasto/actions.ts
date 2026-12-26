@@ -21,11 +21,10 @@ import { recipeName } from "@lifeos/core/food/recipes";
 import { everyWay } from "@lifeos/core/food/ways";
 import { ESTIMATE_CONFIDENCE } from "@lifeos/core/food/meal";
 import { kindRegistry } from "@lifeos/core/kinds";
-import { UUID } from "@lifeos/core/shapes";
 import { errorWords } from "@/features/day/entry-form";
 import type { MealState } from "@/features/food/Composer";
 import { mealErrors, parseLines } from "@/features/food/composer";
-import { MADE } from "@/features/typed-over";
+import { madeOf } from "@/features/typed-over";
 import { addContext } from "../kinds";
 import { formLines, mealExtras, mealInput, recipeOf, saveAsRecipe } from "./meal-input";
 
@@ -33,7 +32,7 @@ export async function saveMeal(prev: MealState, data: FormData): Promise<MealSta
   const owner = await requireOwner();
   const db = await getDb();
   const typed = formOf(data);
-  const made = UUID.test(typed[MADE] ?? "") ? typed[MADE] : undefined;
+  const made = madeOf(data);
   // sent again after an answer that never came: the meal it was saved as then is its own, not a
   // name taken
   const own =
