@@ -5751,10 +5751,10 @@ html {
   background: var(--grown);
 }
 /* the tile stands right above this end: one edge, no round corner */
-.k-grownpart[data-under~="start"] {
+.k-grownpart[data-join~="start"] {
   border-top-left-radius: 0;
 }
-.k-grownpart[data-under~="end"] {
+.k-grownpart[data-join~="end"] {
   border-top-right-radius: 0;
 }
 :is(.k-msky-label, .k-kcols) > .k-grownpart {

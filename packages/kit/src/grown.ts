@@ -38,7 +38,7 @@ function join(tile: Element, part: HTMLElement) {
   const t = tile.getBoundingClientRect();
   const p = part.getBoundingClientRect();
   tile.parentElement?.style.setProperty("--bridge", Math.max(0, p.top - t.bottom) + "px");
-  part.dataset.under =
+  part.dataset.join =
     (t.left < p.left + 1 ? "start " : "") + (t.right > p.right - 1 ? "end" : "");
 }
 
