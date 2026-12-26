@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { InfoTile } from "./InfoTile";
@@ -24,7 +26,11 @@ describe("InfoTile — an explained fact, whole in place on a tap (PAT-51, VIS-1
 
   it("open from the start: whole, its source, no fold to tap, no corner", () => {
     const html = renderToStaticMarkup(
-      <InfoTile text="Tutto il testo." explain={{ open: true, source: "OMS 2015" }} />,
+      <InfoTile
+        title="Sale"
+        text="Tutto il testo."
+        explain={{ open: true, source: "OMS 2015" }}
+      />,
     );
     expect(html).toContain('class="k-infotile explain whole"');
     expect(html).toContain("OMS 2015");
@@ -68,5 +74,56 @@ describe("InfoTile — an explained fact, whole in place on a tap (PAT-51, VIS-1
     expect(html).toContain("k-infotile explain");
     // no «?» (Q-471 (A), W-150)
     expect(html).not.toContain("<a ");
+  });
+});
+
+describe("one shape for every information tile (PAT-51, VIS-111; the user's 26 Dec)", () => {
+  const T = { title: "Regolarità", text: "Quanto le notti si somigliano." };
+  const all = {
+    plain: <InfoTile {...T} />,
+    doubt: <InfoTile {...T} doubt />,
+    why: <InfoTile {...T} why={{ href: "/x", label: "Perché" }} />,
+    explain: <InfoTile {...T} explain={{ source: "Phillips 2017" }} />,
+    open: (
+      <InfoTile {...T} explain={{ open: true, tone: "red", source: "Phillips 2017" }} />
+    ),
+    shut: <InfoTile {...T} explain={{}} shut={{ run: () => {} }} />,
+  };
+  const run =
+    '<span class="ln"><b class="nm">Regolarità</b>: Quanto le notti si somigliano.</span>';
+  it.each(Object.entries(all))(
+    "%s: the name in bold, a colon, the text, one run",
+    (_, tile) => {
+      expect(renderToStaticMarkup(tile)).toContain(run);
+    },
+  );
+  it("a note stays on the run, between the name and its colon", () => {
+    for (const more of [{}, { explain: {} }])
+      expect(
+        renderToStaticMarkup(<InfoTile {...T} {...more} note="· 12 su 20" />),
+      ).toContain(
+        '<b class="nm">Regolarità</b><span class="nt"> · 12 su 20</span>: Quanto',
+      );
+  });
+  it("no words: the name alone, with no colon after it", () => {
+    expect(
+      renderToStaticMarkup(<InfoTile title="Sale" text="" explain={{}} />),
+    ).toContain('<b class="nm">Sale</b></span>');
+  });
+
+  // a second shape can only come back by a hand-made tile: the class is one file's
+  it("its class is written in InfoTile.tsx only", () => {
+    const root = path.resolve(__dirname, "../../..");
+    const files = ["packages", "shells"].flatMap((d) =>
+      fs
+        .readdirSync(path.join(root, d), { recursive: true, encoding: "utf8" })
+        .filter((f) => /\.tsx?$/.test(f) && !/node_modules|\.next|\.test\./.test(f))
+        .map((f) => path.join(d, f)),
+    );
+    expect(files.length).toBeGreaterThan(500);
+    const by = files.filter((f) =>
+      fs.readFileSync(path.join(root, f), "utf8").includes("k-infotile"),
+    );
+    expect(by).toEqual([path.join("packages", "kit", "src", "InfoTile.tsx")]);
   });
 });

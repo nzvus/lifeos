@@ -37,7 +37,7 @@ describe("MergeInPlace (PAT-18: «Unisci» in place, no sheet; Q-381 (a))", () =
       />,
     );
     expect(html).toContain("<b>Porridge Proteico</b>");
-    expect(html).toContain('class="k-infotile">I suoi 3 usi passano qui.');
+    expect(html).toContain('class="ln">I suoi 3 usi passano qui.');
     expect(html).toContain("Non si può annullare.");
     expect(html.indexOf("Scegli un altro")).toBeLessThan(html.indexOf(">Unisci<"));
     expect(html).not.toContain("<b>Dolce Avena</b>");

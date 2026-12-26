@@ -72,6 +72,7 @@ export function WeightsForm({
         >
           {/* the same tile as in the score, shown whole here (W-51: «si vedesse tutto il testo») */}
           <InfoTile
+            title={p.name}
             text={p.why}
             explain={{ tone: tint(`crit-${(i % 6) + 1}`), open: true }}
           />

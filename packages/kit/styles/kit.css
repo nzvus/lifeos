@@ -5796,6 +5796,19 @@ html {
 .k-infotile > .k-tree {
   flex: 1;
 }
+/* the one shape (`InfoTile`'s `Run`, PAT-51): the name first in bold, its note quieter, then the
+   text on the same line; nothing of it is a line of its own */
+.k-infotile .ln {
+  min-width: 0;
+  line-height: 16px;
+}
+.k-infotile .nm {
+  font-weight: 600;
+  color: var(--ink);
+}
+.k-infotile .nt {
+  color: var(--muted);
+}
 .k-kinerr {
   color: var(--tomato);
 }
@@ -8328,10 +8341,6 @@ body > .k-page {
 .k-infotile.doubt {
   color: var(--ink);
   box-shadow: inset 0 0 0 1.5px var(--warn);
-}
-.k-infotile.doubt b {
-  font-family: var(--font-display);
-  font-weight: 600;
 }
 
 /* ---------- Andamento (proposals of 24 Nov, §258–§259): the tile is the instrument, with levels
@@ -11080,8 +11089,7 @@ body > .k-page {
   opacity: 0.5;
 }
 /* an explained fact (InfoTile `explain`; Q-235 (a), W-51): the look approved on the voto's picked
-   criterion (W-41) — its colour a strip on the left, the title a line, the text two lines (Q-471
-   (A)); a tap shows it whole in place, its source under it; no «?» (W-150); the corner «a tap
+   criterion (W-41) — its colour a strip on the left, two lines (`Run`, PAT-51); a tap shows it whole in place, its source under it; no «?» (W-150); the corner «a tap
    opens» (`.k-opens`, Q-462 (A)) in its colour where a tap shows more */
 .k-infotile.explain {
   position: relative;
@@ -11115,34 +11123,15 @@ body > .k-page {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.k-infotile.explain .hd {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-}
-.k-infotile.explain .hd > span {
-  font-weight: 400;
-  color: var(--muted);
-  /* cut by its line's «…» on purpose (the title's), not a spill */
-  text-overflow: ellipsis;
-}
 .k-infotile.explain .ln {
   font-size: 12px;
-  line-height: 16px;
-  color: var(--ink);
-  opacity: 0.85;
+  color: color-mix(in srgb, var(--ink) 85%, transparent);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-/* whole: every line of it and the title unclipped (his 3 Dec: «fino a mostrare il testo completo») */
-.k-infotile.explain.whole .hd {
-  white-space: normal;
-}
+/* whole: every line of it (his 3 Dec: «fino a mostrare il testo completo») */
 .k-infotile.explain.whole .ln {
   display: block;
   -webkit-line-clamp: unset;
@@ -11165,15 +11154,9 @@ body > .k-page {
   vertical-align: 0;
   margin-right: 3px;
 }
-.k-infotile.explain .hd .k-term {
-  font-weight: 700;
-}
 .k-infotile.explain .k-term.crit {
   font-family: var(--font-display);
   letter-spacing: 0.02em;
-}
-.k-infotile.explain .ln:empty {
-  display: none;
 }
 .k-infotile.explain .src {
   font-size: 12px;

@@ -5,6 +5,7 @@
  * boxes, part by part. Names and numbers are made up.
  */
 import {
+  DrawnTile,
   Judge,
   MealBox,
   MeasureView,
@@ -57,18 +58,18 @@ export function StateSample() {
       <div data-state="sky-landed">
         <MicroSky micros={FULL_MICROS} limits={[SALT]} reading="food" />
       </div>
-      <div className="k-infotile" data-state="judge-none">
+      <DrawnTile state="judge-none">
         <Unknown missing={["la cena"]} />
-      </div>
-      <div className="k-infotile" data-state="judge-known">
+      </DrawnTile>
+      <DrawnTile state="judge-known">
         <Judge score={71} />
-      </div>
-      <div className="k-infotile" data-state="view-none">
+      </DrawnTile>
+      <DrawnTile state="view-none">
         <MeasureView
           view={{ piece: "unknown", level: 0, name: "Sonno", missing: ["la notte"] }}
         />
-      </div>
-      <div className="k-infotile" data-state="view-known">
+      </DrawnTile>
+      <DrawnTile state="view-known">
         <MeasureView
           view={{
             piece: "tree",
@@ -77,7 +78,7 @@ export function StateSample() {
             node: { name: "Sonno", v: 6.5, t: 8, unit: "h", color: "var(--ink)" },
           }}
         />
-      </div>
+      </DrawnTile>
     </section>
   );
 }
