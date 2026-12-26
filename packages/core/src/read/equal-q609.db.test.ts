@@ -329,7 +329,11 @@ describe("Q-609 (a): a session's sets in the session's own order, through the do
     await set(b, 1, 180);
 
     const [now] = await readSessions(db, owner, day, day);
-    const [heap] = await oldReadSessions(db, owner, day, day);
+    // the heap's order as his data had it, made by hand: with no ORDER BY the database
+    // promises none, and this test was red by luck (W-250)
+    const [inB, inA] = now!.exercises;
+    const [b0, b1, b2] = inB!.sets;
+    const heap = { ...now!, exercises: [inA!, { ...inB!, sets: [b2!, b0!, b1!] }] };
     // in place: B 0–60, 180–240, 360–420 s, then A 540–600 s
     expect(
       now!.exercises.flatMap((e) => e.sets.map((x) => (x.start! - t0) / 1000)),
@@ -352,11 +356,11 @@ describe("Q-609 (a): a session's sets in the session's own order, through the do
       }).restMin;
     // three rests of 2 min in place; the heap's A, B2, B0, B1 has one (60 → 180 s)
     expect(rests(now!)).toBe(6);
-    expect(rests(heap!)).toBe(2);
+    expect(rests(heap)).toBe(2);
     // and the cost moves with them
     const body = { kg: 80, bmr: 1800 };
     expect(priceSession(now!, body).prior.low).toBeGreaterThan(
-      priceSession(heap!, body).prior.low,
+      priceSession(heap, body).prior.low,
     );
   });
 });
