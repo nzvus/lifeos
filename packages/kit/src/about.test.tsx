@@ -1,3 +1,4 @@
+import "./testing/inside";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AboutTile, AboutWords } from "./About";
@@ -44,8 +45,8 @@ describe("About — a thing's «cos'è» in place, from the app's words (PAT-51,
     expect(html).toBe("");
   });
 
-  it("a fact row stays one row until a tile with a «cos'è» is tapped", () => {
-    const html = renderToStaticMarkup(
+  const legumes = (open: boolean) =>
+    renderToStaticMarkup(
       <AboutWords words={words}>
         <FactRow
           label="Altri valori"
@@ -54,13 +55,19 @@ describe("About — a thing's «cos'è» in place, from the app's words (PAT-51,
               key: "group",
               label: "Gruppo",
               shown: "Legumi",
-              about: { of: "group:legumes", title: "Legumi" },
+              about: { of: "group:legumes", title: "Legumi", open },
             },
           ]}
         />
       </AboutWords>,
     );
-    expect(html).toContain("k-facts");
+  it("a fact's «cos'è» is the same tile grown, its text whole under it, each piece a tile (PAT-13; the user's 26 Dec)", () => {
+    expect(legumes(false)).toMatch(/class="k-facthead"[^>]*aria-expanded="false"/);
+    expect(legumes(false)).not.toContain("k-infotile");
+    const html = legumes(true);
+    expect(html).toMatch(/class="k-facthead"[^>]*aria-expanded="true"/);
+    // with no second tap: its source is there, and no loose words
+    expect(html).toMatch(/k-grownpart.*<b>Legumi<\/b>.*<b>fonte<\/b> EFSA FoodEx2/);
     expect(html).not.toContain("k-infotile");
   });
 });

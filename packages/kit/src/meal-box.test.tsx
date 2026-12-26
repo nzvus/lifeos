@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import "./testing/inside";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MicroSky } from "./MicroSky";
 import { MealBox } from "./MealBox";

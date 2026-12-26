@@ -17,10 +17,11 @@ import {
 } from "react";
 import type { CriteriaData } from "./Score";
 import { RowScore } from "./Box";
-import { ChoiceList, type ChoiceOption, type ChoiceSort } from "./ChoiceList";
+import type { ChoiceList, ChoiceOption, ChoiceSort } from "./ChoiceList";
+import { useInside } from "./inside-late";
 import { inGrams } from "./typed-number";
 import { MeasureNumber } from "./MeasureNumber";
-import { factorsBy } from "./PrepTiles";
+import { factorsBy } from "./prep-factors";
 import { Glyph } from "./Glyph";
 import { PRICE_LIT, usePartLight } from "./part-light";
 import { lineKeys } from "./keys";
@@ -254,6 +255,7 @@ function Row({
   const [choosing, setChoosing] = useState(!!r.metaChoose?.open);
   const shut = useCallback(() => setChoosing(false), []);
   const choices = !!r.metaChoose && choosing && (lit || !light || !!r.metaChoose.open);
+  const inside = useInside(choices);
   // opened by his hand on a line at the end of a band that scrolls inside: the row comes into view
   const swipe = useRef<HTMLDivElement>(null);
   const byHand = useRef(false);
@@ -404,8 +406,8 @@ function Row({
         </div>
       </div>
       {/* under the line, outside its swipe: the «Togli» underlay stays the row's height */}
-      {choices && r.metaChoose && (
-        <ChoiceList
+      {choices && inside && r.metaChoose && (
+        <inside.ChoiceList
           row
           label={r.metaChoose.label}
           value={r.metaChoose.value}

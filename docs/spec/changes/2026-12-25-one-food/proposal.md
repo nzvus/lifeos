@@ -88,6 +88,27 @@
     the schede's «+» (W-42): the name, then the first esercizio in the window, as a pasto; the box has «Esercizi», each line with its place
     in the order, held to change it.
 
+39. (S6, the user's 26 Dec on the pictures: «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco… ci devono essere
+    pochi tipi di tile»; «metti in grassetto all'inizio senza andare a capo») Every information tile has one shape: its name in bold, a
+    colon, its text on the same line (PAT-51). Counted: 33 of 33 places. Undo: revert its commit.
+40. (S6) A tile with choices or words grows itself, in its place (PAT-13), over Q-393 (a) and Q-653 (a). One piece, `useGrown`, in every
+    `FactRow`: food, esercizio, giro, gym. A yes/no or a choice of up to four with no words still turns at a tap (W-124).
+41. (S6) «Origine» as point 38 says it, but opened by a tap, as «Gruppo» is. Nothing else reads it: no voto and no number moves.
+42. (S6) A number's source is said and changed in the number's own tile, over point 38's three keys under the text. A micro's and a
+    kind's row grows, its «cos'è» and the three choices in it; the kcal's and a macro's info tile holds them. One verb, `setSource`,
+    for the Elenco and the day. Undo: revert its commit; no row is lost, the sources said until then stay.
+43. (S6) Found: a kind typed by hand is grams because its source is «typed» (Q-689 (a)); another word would have made it a share, and
+    moved it (2 g of pectine on 3 of fibre shown as 3). So its hand is kept in front, «typed:label». Three reads ask `isTyped`.
+44. (S6) The open food's label sources are one read more, on that box alone; the list reads none.
+45. (S6) Found: the three choices were written and tested, and stood on no screen. A box draws its micros in two places, its measures
+    (`PlanBox` `misure`) and the half «Nutrienti»; the source was handed to the half alone. Now the numbers carry it (`withSource`), so a
+    place that draws them has it. Still so: a number a marca takes from its cibo says its word there and is changed on the cibo's box.
+46. (S6, the user's pick of 26 Dec, way B of `from-lifeos/time-map`; `2026-12-26-front-map/kinds.md` 9) What a grown tile holds is built: one
+    area hung from the tile, all tiles inside (`GrownPart`, PAT-13), over points 40 and 42's texts in the tile's own frame. A micro's text is two,
+    «serve a» and «sta in»; «conta in» and «fonte» have a tile each, as nothing the app said is dropped. A choice's words show on the one that
+    is on. A fact's name and value stand on one line (`kinds.md` 4, over §218). A macro's and the kcal's area stands in «Nutrienti», not under
+    the ring: W-273. Undo: revert its commits.
+
 **S6 counted, 25 Dec, on the export of 20 Dec in a local copy, before it ran on production (26 Dec, 00:16):** one statement, `ADD COLUMN "source" text`. 28 tables,
 49,532 rows: 0 moved, 0 bytes more on disk, 13 ms. 30,167 numbers, all empty after. An export's text grows by 422 KB (4 %).
 Left: the drawing, with the tap that says «label» or «table». Undo: `DROP COLUMN "source"`, after point 37 is reverted.

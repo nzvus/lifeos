@@ -10,12 +10,11 @@ import { doubtWords } from "@/features/food/doubt-words";
 import { packOwnValue } from "@lifeos/core/food/pack-label";
 import {
   F,
-  ICONS,
   IngredientTable,
   InfoTile,
   KCAL,
   MICRO,
-  Nutrients,
+  OwnNutrients,
   PlanBox,
   Preview,
   type BoxEntry,
@@ -28,6 +27,7 @@ import {
   brandTint,
   SHUT_ROW,
   Say,
+  withSource,
 } from "@lifeos/kit";
 import type { TurnTo } from "@lifeos/core/food/turn";
 import { boughtText, OFF_OWN, PREP_PREFIX } from "@lifeos/core/food/states";
@@ -38,12 +38,15 @@ import { estimateField, FIELD } from "@/features/box/typed-field";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import { useCodePreview } from "./code-preview";
 import { doseFacts, usualFacts } from "./dose-facts";
+import { natureFacts, type NatureField } from "./nature-facts";
 import { useFoodPreps } from "./food-preps";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
 import { packSize } from "./pack-size";
 import { pickProduct, type FoodView, type LibraryRow, type Product } from "./library";
 import { useCallback, useEffect, useState } from "react";
+import { numberSources } from "@/features/box/number-source";
+import type { SourceKind } from "@lifeos/core/food/source";
 
 export { doubtWords };
 
@@ -57,7 +60,7 @@ const W = foodWords.brands;
 
 /**
  * Its other values as tiles (his §217–§218: all shown, each label value edited in place): the
- * limits, NOVA, its price, its packs, its group.
+ * limits, NOVA, its price, its packs, what it is.
  */
 type Packs = NonNullable<Product["packs"]>;
 /** A brand's packs changed in place (his §221): one added, or one's size. */
@@ -72,7 +75,8 @@ function facts(
   perKg: number | null,
   save: Save | undefined,
   packs?: Packs,
-  group?: Group,
+  /** What it is, after its numbers (`natureFacts`). */
+  nature: readonly Fact[] = [],
   pack?: PackSave,
 ): Fact[] {
   const label = (k: string, name: string, unit: string): Fact => ({
@@ -157,45 +161,9 @@ function facts(
             },
           ]
         : []),
-    // held, the group is the drop-down of the icons' groups (Q-51 (a), his §311)
-    ...(group
-      ? [
-          {
-            key: "group",
-            label: W.facts.group,
-            shown: group.word,
-            // a tap says what the group is and what it changes (Q-304 (a))
-            ...(group.key
-              ? { about: { of: "group:" + group.key, title: group.word } }
-              : {}),
-            ...(group.save
-              ? {
-                  choose: {
-                    value: group.key,
-                    options: GROUPS,
-                    // each group's «cos'è» in the row (Q-507 (C))
-                    of: "group",
-                    save: group.save,
-                  },
-                }
-              : {}),
-          },
-        ]
-      : []),
+    ...nature,
   ];
 }
-
-/** A food's group: its key, its word, its save (Q-51 (a)). */
-type Group = {
-  key: string;
-  word: string;
-  save?: (key: string) => Promise<string | null>;
-};
-/** The groups he picks from: the icons' list, in its order (VIS-30). */
-const GROUPS = Object.entries(ICONS.foodGroups).map(([value, [label]]) => ({
-  value,
-  label,
-}));
 
 /** «Nutrienti» (the measure picked, in depth) | «Usato in» (the meals with it), his §217. */
 function halves(
@@ -222,7 +190,7 @@ function halves(
     first: KCAL,
     panel: (picked) =>
       picked === MICRO || picked === KCAL ? (
-        <Nutrients
+        <OwnNutrients
           key={picked}
           data={x.data}
           chips={false}
@@ -231,7 +199,7 @@ function halves(
           {...edit}
         />
       ) : picked ? (
-        <Nutrients
+        <OwnNutrients
           key={picked}
           data={x.data}
           part="main"
@@ -320,13 +288,14 @@ export function FoodPlanBox({
   onPack,
   onPackPrice,
   onEstimate,
+  onSource,
   onCode,
   sources,
   startOpen,
   onRename,
   onRenameBrand,
   onBin,
-  onGroup,
+  onNature,
   onStart,
   onDoseName,
   onTurn,
@@ -340,8 +309,12 @@ export function FoodPlanBox({
   onOpen?: () => Promise<FoodView | null>;
   /** The page's render: a save refreshes the page, and an open box reads itself again. */
   stamp?: string;
-  /** Its group picked in place (Q-51 (a)): by the food's id; a refusal, or null. */
-  onGroup?: (foodId: string, group: string) => Promise<string | null>;
+  /** Its group or its origin picked in place (Q-51 (a), FD-94): a refusal, or null. */
+  onNature?: (
+    foodId: string,
+    field: NatureField,
+    value: string,
+  ) => Promise<string | null>;
   /** A long press on the title renames it (his §241 (e)): a refusal, or null. */
   onRename?: (name: string) => Promise<string | null>;
   /** A long press on a brand's tile renames it (his §311): by its id; a refusal, or null. */
@@ -354,6 +327,8 @@ export function FoodPlanBox({
     field: string,
     value: number | null,
   ) => Promise<string | null>;
+  /** Where a number of the food or the brand comes from (MOD-12): a refusal, or null. */
+  onSource?: (itemId: string, field: string, to: SourceKind) => Promise<string | null>;
   /** How the food is bought, set on it (W-141 M2). */
   onStart?: (foodId: string, start: string) => Promise<string | null>;
   /** What an assunzione's dose is called, typed on its tile (W-42): a refusal, or null. */
@@ -431,7 +406,19 @@ export function FoodPlanBox({
     },
     [reset],
   );
-  const own = view?.food;
+  /** Its numbers with where each comes from, said and changed on that thing (MOD-12). */
+  const sourced = <T extends Shown>(x: T, id?: string | null): T => ({
+    ...x,
+    data: withSource(
+      x.data,
+      numberSources(
+        x.data.sources,
+        onSource && id ? (f, to) => onSource(id, f, to) : undefined,
+      ),
+    ),
+  });
+  // a field its brands hold is not in its own (`library-data`)
+  const own = view && sourced(view.food, r.foodId);
   const isHeld = (field: string) => own?.held?.includes(field) ?? false;
   const unit = r.unit === "ml" ? "ml" : "g";
   const tell = (answer: Promise<string | null>) =>
@@ -461,17 +448,11 @@ export function FoodPlanBox({
         : {}),
     },
   );
-  const group = r.of?.["group"];
-  const groupWord = group ? ICONS.foodGroups[group]?.[0] : undefined;
   const cents = r.values["cents"];
-  const groupFact: Group | undefined =
-    groupWord !== undefined || (onGroup && r.foodId)
-      ? {
-          key: group ?? "",
-          word: groupWord ?? "—",
-          ...(onGroup && r.foodId ? { save: (g: string) => onGroup(r.foodId!, g) } : {}),
-        }
-      : undefined;
+  const nature = natureFacts(
+    r.of,
+    onNature && r.foodId ? (f, v) => onNature(r.foodId!, f, v) : undefined,
+  );
   // each brand keeps its colour while a preview adds one: the new one's last (Q-464)
   const order = [
     ...(r.products ?? []).map((p) => p.key).sort(),
@@ -480,9 +461,20 @@ export function FoodPlanBox({
   const variant = (p: Product) => {
     // a brand not written yet (a barcode's preview, Q-464 (P1)): no key of it writes
     const pid = cp.isNew(p.key) ? undefined : p.id;
+    const mine = view?.products[p.key];
     const shown =
-      view?.products[p.key] ??
-      (own ? { ...own, ...(r.score ? { score: r.score } : {}) } : undefined);
+      (mine && sourced(mine, pid)) ??
+      // none of its own yet: the food's, whose source is not this brand's to change
+      (view
+        ? { ...sourced(view.food), ...(r.score ? { score: r.score } : {}) }
+        : undefined);
+    const half = (x: Shown, id: string | undefined) =>
+      halves(
+        x,
+        own?.usedIn,
+        unit,
+        onEstimate && id ? (f, n) => onEstimate(id, f, n) : undefined,
+      );
     return {
       key: p.key,
       label: p.name,
@@ -524,7 +516,7 @@ export function FoodPlanBox({
           ...usualFacts(p.usual, unit, saver("food", r.foodId)),
           ...marked(
             // the packs and the price are the row under the brand now (W-40 zone 1)
-            facts(p.values, null, saver("product", pid), undefined, groupFact).filter(
+            facts(p.values, null, saver("product", pid), undefined, nature).filter(
               (f) => f.key !== "price",
             ),
             own?.doubts,
@@ -583,7 +575,10 @@ export function FoodPlanBox({
         own: Object.fromEntries(
           (p.packs ?? []).flatMap((k) => {
             const x = view?.products[p.key]?.packs?.[k.id];
-            const base = x ?? shown;
+            // not written yet, no key of it writes on its brand (Q-464 (P1))
+            const writes = cp.isNewPack(k.id) ? undefined : pid;
+            const its = x ?? mine;
+            const base = its ? sourced(its, writes) : shown;
             if (!base) return [];
             return [
               [
@@ -593,6 +588,8 @@ export function FoodPlanBox({
                     base,
                     cp.isNewPack(k.id) ? undefined : packSaver(k.id, p.values, pid),
                   ),
+                  // its own numbers in «Nutrienti» too, their source not the brand's (MOD-12)
+                  ...(x || !writes ? { halves: half(base, writes) } : {}),
                   ...(x
                     ? {
                         head: {
@@ -609,12 +606,7 @@ export function FoodPlanBox({
       },
       ...(shown
         ? {
-            halves: halves(
-              shown,
-              own?.usedIn,
-              unit,
-              onEstimate && pid ? (f, n) => onEstimate(pid!, f, n) : undefined,
-            ),
+            halves: half(shown, pid),
           }
         : { halves: halves(early(p.values), undefined, unit) }),
     };
@@ -719,7 +711,7 @@ export function FoodPlanBox({
                 cents !== undefined ? cents / 10 : null,
                 ownSaver(),
                 ps.flatMap((p) => p.packs ?? []),
-                groupFact,
+                nature,
               ),
               own?.doubts,
             ),

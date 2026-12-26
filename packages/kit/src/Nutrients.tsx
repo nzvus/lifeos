@@ -24,14 +24,13 @@ import {
   NAME,
   nutrientsL1,
   withMoves,
-  type NutrientsData,
 } from "./nutrient-rows";
-import { AboutTile } from "./About";
+import { useInside } from "./inside-late";
 import { energyL1 } from "./energy-rows";
 import { Band } from "./Band";
 import { WORDS } from "./words";
-import { EnergyColumns, MacroColumns } from "./NutrientColumns";
 import { MicroSky } from "./MicroSky";
+import type { SourcedData, SourceFor } from "./number-source";
 
 /**
  * `part`: «main» the kcal, the foods and the four macros; «rest» the limits and the vitamins
@@ -54,7 +53,10 @@ export function Nutrients({
   openFirst,
   asks = false,
   whole = false,
+  source,
 }: {
+  /** Where each number comes from, by its cell's key: in its open tile, changed there (MOD-12). */
+  source?: SourceFor | undefined;
   /** Its numbers are a portion's, not per 100 g (`AboutTile`). */
   whole?: boolean;
   /**
@@ -62,7 +64,8 @@ export function Nutrients({
    * empty, typed where they stand.
    */
   asks?: boolean;
-  data: NutrientsData;
+  /** With `from`, where each of its numbers comes from (`withSource`): `source` wins over it. */
+  data: SourcedData;
   part?: "all" | "main" | "rest";
   /** The part lit by its place, the rest dimmed (a meal in its day, §143); overrides a tap. */
   lit?: string | null;
@@ -101,6 +104,8 @@ export function Nutrients({
   const moved = lit0?.self && lit0.moves?.length ? lit0 : null;
   const data = moved ? withMoves(given, moved.moves!, moved.movesNote) : given;
   const edit = moved ? undefined : editGiven;
+  const from = moved ? undefined : (source ?? given.from);
+  const inside = useInside(focus ?? null);
   const main = part !== "rest";
   const rest = part !== "main";
   // a box's rows (W-46 round 7b): the macros as the rings, the kcal a line over them
@@ -287,26 +292,26 @@ export function Nutrients({
                 foods={data.foods}
                 waiting={partial}
                 whole={whole}
+                {...(from ? { source: from } : {})}
               />
             );
+          // only a tap picks the others: their pieces come late (W-237)
+          if (!focus || !inside) return null;
+          const { EnergyColumns, MacroColumns, MeasureAbout } = inside;
+          const said = { of: "nutrient:" + focus, whole, from: from?.(focus) };
           // the picked measure says what it is first (Q-304 (a)), as the score's picked criterion
           if (focus === KCAL)
             return energy || kcalMissing ? (
               <>
-                <AboutTile of={"nutrient:" + KCAL} title="Kcal" whole={whole} />
+                <MeasureAbout {...said} title="Kcal" />
                 {energy && <EnergyColumns e={energy} />}
               </>
             ) : null;
           const m = macros.find((x) => x.key === focus);
           return m ? (
             <>
-              <AboutTile
-                of={"nutrient:" + m.key}
-                title={NAME[m.key]}
-                tone={MACRO_COLOR[m.key]}
-                whole={whole}
-              />
-              <MacroColumns m={m} save={edit?.save} />
+              <MeasureAbout {...said} title={NAME[m.key]} tone={MACRO_COLOR[m.key]} />
+              <MacroColumns m={m} save={edit?.save} {...(from ? { source: from } : {})} />
             </>
           ) : null;
         })()}
@@ -347,6 +352,7 @@ export function Nutrients({
           waiting={partial}
           asks={asks}
           whole={whole}
+          {...(from ? { source: from } : {})}
         />
       )}
       {main && inline && !(onPick && rings) && (
