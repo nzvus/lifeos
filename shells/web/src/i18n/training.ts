@@ -239,5 +239,14 @@ export const training = {
       lines: "Aggiungi almeno un esercizio.",
       gone: "Questa scheda non c'è più.",
     },
+    /** Its box in the Library (W-42): its two halves, its exercises changed in place. */
+    box: {
+      sessions: "Sessioni",
+      none: "Nessuna sessione ancora.",
+      add: "Aggiungi un esercizio",
+      off: "Togli",
+      place: (name: string) => "Che posto ha " + name,
+      open: (name: string) => "Apri " + name,
+    },
   },
 } as const;

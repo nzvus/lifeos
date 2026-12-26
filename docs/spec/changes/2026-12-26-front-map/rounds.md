@@ -19,3 +19,15 @@ The study.
 **Need:** a plain form or a tap whose save gets no answer said nothing, and the form lost what was typed (W-279, a fault that loses data; #769): `packages/kit/src/SavedForm.tsx`, with
 `useTapSave`, in the kit. **Kinds:** Key: it is the key's own sending, drawn by `Key does` and `Group send` in place of their bare form; the six stand. **Touches:**
 nothing: the same tap, the words of the refusal under it. **Calendar:** nothing. **Order:** nothing moves; it joins Key's one piece with `Press.tsx`.
+
+## Round 3, 26 Dec 2026
+A scheda made and filled in its own box (W-42, #759): asked the same day as the study and built beside it, so the study did not hold it.
+
+**Need:** «Un'unica via di visualizzazione, mostri quella già completa, semplicemente vuota e aggiungi semplicemente la possibilità di aggiungere esercizi». Its acts:
+`app/(app)/[area]/[type]/[id]/routine-actions.ts#newRoutine` · `app/(app)/[area]/[type]/[id]/routine-view.ts#routineOffers` · `app/(app)/[area]/[type]/[id]/routine-actions.ts#routineExercise`. Its files: `shells/web/src/features/library/RoutineExercises.tsx` · `shells/web/src/features/library/RoutineShelf.tsx` · `shells/web/src/features/library/own-shelves.tsx` · `shells/web/src/features/library/use-shelf.tsx`.
+**Kinds:** the six hold it, none changes. The scheda is a Thing, its «Esercizi» the Thing's own lines as a pasto's ingredients (`IngredientTable`); «+» and the
+search are Add, as the percorsi's and a pasto's.
+**Touches:** nothing new in the law: a tap opens, a place is typed as a number is, a swipe takes a line off, a tap on a session done goes to its page.
+**Calendar:** nothing: the row of a scheda's sessions stays as it is till the calendar takes its place (W-267).
+**Order:** nothing moves. The four files join with the percorsi's list (`RouteShelf.tsx`) and the pasto's lines (`MealIngredients.tsx`), in the same step as those;
+the scheda's old composer can go then, its job is done here.

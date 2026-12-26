@@ -251,3 +251,7 @@ shells/web/src/features/day/DayPlanBar.tsx	time	joins	32	current	1
 shells/web/src/features/day/DayView.tsx	time	joins	639	current	1
 shells/web/src/features/day/Timeline.tsx	time	joins	188	current	1
 shells/web/src/features/day/repeat.tsx	time	joins	115	current	1
+shells/web/src/features/library/RoutineExercises.tsx	thing	joins	129	current	3
+shells/web/src/features/library/RoutineShelf.tsx	thing	joins	72	current	3
+shells/web/src/features/library/own-shelves.tsx	thing	joins	24	current	3
+shells/web/src/features/library/use-shelf.tsx	thing	data	90	current	3

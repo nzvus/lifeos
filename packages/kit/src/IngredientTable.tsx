@@ -281,7 +281,8 @@ function Row({
         }}
         {...(r.editable ? { "aria-keyshortcuts": "Delete" } : {})}
       >
-        {r.editable && (
+        {/* only while the line is off it: at rest it is words under words */}
+        {r.editable && dx !== 0 && (
           <span className="k-iunder" aria-hidden="true">
             {words.remove}
           </span>
