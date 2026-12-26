@@ -215,6 +215,27 @@ describe("the hour typed on the rail is the one it shows (VIS-60)", () => {
   });
 });
 
+describe("an hour moved never says a thing was done (MOD-15)", () => {
+  const now = new Date("2026-06-11T18:00:30Z"); // 20:00:30
+  const move = async (hm: string, status: "planned" | "done") => {
+    const id = await add("water", "2026-06-11T19:30:00.000Z", null, { status });
+    await setEntryTime(db, a, id, m(hm), ROME, now);
+    const [r] = await db.select().from(entries).where(eq(entries.id, id));
+    return r!.status;
+  };
+
+  it("a planned one moved to now, or up to 20 minutes ahead, is still planned", async () => {
+    for (const hm of ["20:00", "20:01", "20:20", "20:21", "22:00"])
+      expect([hm, await move(hm, "planned")]).toEqual([hm, "planned"]);
+  });
+
+  it("moved to an hour gone by it is done, and one done stays done within the slack, as before", async () => {
+    expect(await move("19:59", "planned")).toBe("done");
+    expect(await move("20:20", "done")).toBe("done");
+    expect(await move("20:30", "done")).toBe("planned");
+  });
+});
+
 describe("a pasto's ruolo follows its hour when the hour gave it (FD-10)", () => {
   const meal = async (role: string | null, source: string | null) => {
     const id = await add("meal", "2026-06-11T11:00Z", null); // 13:00
