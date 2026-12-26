@@ -7047,7 +7047,7 @@ button.k-kname::after {
   align-items: center;
   gap: 5px;
   min-height: var(--cell-h);
-  padding: 2px 9px;
+  padding: 2px var(--cell-x);
   border-radius: 8px;
   background: var(--vtile);
 }
