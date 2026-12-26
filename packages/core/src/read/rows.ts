@@ -10,6 +10,7 @@
  */
 import {
   and,
+  desc,
   eq,
   gte,
   ilike,
@@ -17,6 +18,7 @@ import {
   isNotNull,
   isNull,
   lte,
+  ne,
   or,
   sql,
   type Column,
@@ -53,6 +55,8 @@ import { decodeWhole, wholeOf, type Whole } from "./whole";
 export const SET_FIELDS = ["workingSets", "tonnageKg"] as const;
 /** An interval's minutes from its start to its end (`readMinutes`' rule: none without both). */
 export const SPAN_FIELD = "spanMin";
+/** The route a session was done on (TRAIN-37), a word of its own (`logActivity`). */
+export const ROUTE_FIELD = "routeId";
 
 export type LineRow = {
   id: string;
@@ -109,6 +113,8 @@ export type AskedRow = EntryRow & {
   createdAt: Date;
   /** The parent's item: a session's routine, for its exercise. */
   parentItemId: string | null;
+  /** The blocco it was written from (PL-40). */
+  blockId: string | null;
   /** Its thing's words in the catalog (`RowSpec.things`: an exercise's `pattern`). */
   things: Record<string, string>;
   /** The entry whole, every column of it and of what hangs from it (`whole.ts`; `readDays`). */
@@ -138,7 +144,14 @@ const OWN_COLUMNS: readonly (keyof EntryRow)[] = [
   "sets",
   "fulfilled",
 ];
-const ASKED_ONLY = ["createdAt", "parentItemId", "things", "whole", "shown"] as const;
+const ASKED_ONLY = [
+  "createdAt",
+  "parentItemId",
+  "blockId",
+  "things",
+  "whole",
+  "shown",
+] as const;
 
 export type Rows = {
   entries: EntryRow[];
@@ -182,7 +195,13 @@ export type RowSpec<
     items?: readonly string[];
     /** Whose choice field holds this word (an activity's `category`, slice 6). */
     choice?: { field: string; is: string };
+    /** The uses of these things (`plans/thing-days.ts`): the voce is of one, or holds it as a
+     * line, as a child not skipped, or as the route it was done on; not one skipped, nor a
+     * planned one that a live entry fulfils. */
+    uses?: readonly string[];
   };
+  /** Only the first rows of the frame, or its last ones; in the same order. */
+  most?: { first: number } | { last: number };
   /** The row's columns that leave the database; all when not said (the door's). */
   columns?: readonly K[];
   /** Its lines, their snapshot's fields and their things' catalog numbers. */
@@ -280,7 +299,7 @@ export async function entryRows<
   /** One statement, on a device that remembers too (`weeks.ts` asks its weeks so). */
   alone = false,
 ): Promise<{ entries: Narrow<K, L>[]; settings: Omit<Rows, "entries"> | null }> {
-  if (!alone && remembers(db)) {
+  if (!alone && !spec.most && remembers(db)) {
     const all = spec.columns ?? (OWN_COLUMNS as readonly K[]);
     const ask = (one: RowSpec<K, L>) => entryRows(db, owner, one, true);
     const entries = await byWeeks(db, owner, spec, all, ask);
@@ -346,9 +365,36 @@ export async function entryRows<
           and ${inArray(catalogValues.field, [...things])})`
       : undefined,
   );
+  /** `only.uses`, of the row `e` of `t`. */
+  const usesOf = (
+    t: typeof entries | typeof parent,
+    e: string,
+    things: readonly string[],
+  ) =>
+    and(
+      ne(t.status, "skipped"),
+      sql`not ${fulfilledIn(e)}`,
+      or(
+        inArray(t.itemId, [...things]),
+        sql`exists (select 1 from ${entryLines}
+          where ${entryLines.entryId} = ${sql.raw(e)}.id and ${ownedBy(entryLines, owner)}
+            and ${inArray(entryLines.itemId, [...things])})`,
+        sql`exists (select 1 from entries ch
+          where ch.parent_id = ${sql.raw(e)}.id and ch.user_id = ${owner.id}
+            and ch.deleted_at is null and ch.status <> 'skipped'
+            and ${inArray(sql`ch.item_id`, [...things])})`,
+        sql`exists (select 1 from ${entryValues}
+          where ${entryValues.entryId} = ${sql.raw(e)}.id and ${ownedBy(entryValues, owner)}
+            and ${entryValues.field} = ${ROUTE_FIELD}
+            and ${inArray(entryValues.text, [...things])})`,
+      ),
+    );
   /** The rows the frame and `only` keep, of `t` (the select's table, or its parents'). */
   const framed = (t: typeof entries | typeof parent) =>
     and(
+      only.uses
+        ? usesOf(t, t === entries ? '"entries"' : '"parent"', only.uses)
+        : undefined,
       spec.types === "all" ? undefined : inArray(t.kind, [...spec.types]),
       "session" in f
         ? or(eq(t.id, f.session), eq(t.parentId, f.session))
@@ -446,6 +492,7 @@ export async function entryRows<
         where ${catalogItems.id} = ${outer("item_id")} and ${ownedBy(catalogItems, owner)})`
       : sql<string | null>`null`,
     createdAt: entries.createdAt,
+    blockId: entries.blockId,
     parentItemId: sql<string | null>`(select pp.item_id from entries pp
       where pp.id = ${outer("parent_id")} and pp.user_id = ${owner.id})`,
     things:
@@ -509,16 +556,24 @@ export async function entryRows<
         : {}),
     } as Record<string, SQL>)
     .from(entries);
-  const rows = (await (
+  const most = spec.most;
+  const all = (
     spec.clock
       ? query.leftJoin(
           settings,
           and(eq(settings.userId, entries.userId), ownedBy(settings, owner)),
         )
       : query
-  )
-    .where(and(...where))
-    .orderBy(entries.day, entries.startAt, entries.id)) as Record<string, unknown>[];
+  ).where(and(...where));
+  const order = [entries.day, entries.startAt, entries.id];
+  const last = most && "last" in most;
+  const got = (await (!most
+    ? all.orderBy(...order)
+    : last
+      ? all.orderBy(...order.map((c) => desc(c))).limit(most.last)
+      : all.orderBy(...order).limit(most.first))) as Record<string, unknown>[];
+  // on a copy: the rows given may be remembered
+  const rows = last ? [...got].reverse() : got;
   const first = rows[0] as
     { timeZone?: string; boundaryMin?: number; timing?: unknown } | undefined;
   return {
