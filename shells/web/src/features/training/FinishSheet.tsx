@@ -5,7 +5,7 @@
  * only from here; «Continua» goes back.
  */
 import { useState } from "react";
-import { F, Key, Say, ScreenAsk, Group } from "@lifeos/kit";
+import { F, Key, Say, ScreenAsk, Group, useNext } from "@lifeos/kit";
 import type { GymExercise } from "./Gym";
 import { workDone } from "./gym-parts";
 
@@ -33,6 +33,7 @@ export function FinishSheet({
   const [saved, setSaved] = useState<string | null>(null);
   const work = exercises.reduce((n, e) => n + workDone(e), 0);
   const warm = exercises.reduce((n, e) => n + e.done.filter((d) => d.warmup).length, 0);
+  const add = useNext(toAdd.length, 2);
   const untouched = exercises.filter((e) => e.done.length === 0);
   return (
     <ScreenAsk
@@ -65,7 +66,8 @@ export function FinishSheet({
       {toAdd.length > 0 && (
         <Group holds="words">
           <Say as="text">Sotto le 10 serie a settimana:</Say>
-          <Say as="help" list={toAdd} />
+          <Say as="help" list={toAdd.slice(0, add.shown)} />
+          {add.more}
           <Say as="help">
             Se hai tempo, aggiungilo ora da «Poi», o mettilo nella routine.
           </Say>
