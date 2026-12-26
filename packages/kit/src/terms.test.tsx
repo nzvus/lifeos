@@ -41,7 +41,7 @@ describe("a «cos'è» tile draws the app's words with their kit look (Q-473 (C)
 
   it("no terms given: the text as it was", () => {
     expect(tile("Zuccheri liberi.", {})).toContain(
-      '<span class="ln">Zuccheri liberi.</span>',
+      '<b class="nm">T</b>: Zuccheri liberi.</span>',
     );
   });
 });

@@ -118,7 +118,7 @@ describe("AddTile (PAT-109: one add tile for every add)", () => {
     const html = renderToStaticMarkup(
       <AddTile results={[]} onPick={noop} words={words} defaultOpen />,
     );
-    expect(html).toContain('<p class="k-infotile">Niente</p>');
+    expect(html).toContain('<p class="k-infotile"><span class="ln">Niente</span></p>');
     // the add is the one collection (PAT-110): its 12 px between head, band and rows
     expect(html).toContain('class="k-addtile"><section class="k-stack g3 k-collection"');
   });

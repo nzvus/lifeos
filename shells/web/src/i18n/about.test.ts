@@ -14,6 +14,8 @@ import { ICONS, MACRO_KINDS } from "@lifeos/kit";
 import { ABOUT, ABOUT_FOR_KIT } from "./about";
 import { MODEL_WORDS } from "./judgements";
 import { plan } from "./plan";
+import { EQUIPMENT_WORDS, PATTERN_WORDS, SIDES_WORDS } from "./training";
+import { MUSCLE_WORDS } from "@/features/training/present";
 import baseline from "./about-baseline.json";
 
 /** The food fields every food carries (catalog.ts `LABEL_FIELDS`, and NOVA). */
@@ -122,6 +124,34 @@ describe("the «cos'è» texts (Q-304 (a), PAT-112)", () => {
       // two lines shut at 360 px, the whole on a second tap (Q-235 (a)): kept short
       expect(a.what.length + a.touches.length, k).toBeLessThanOrEqual(240);
     }
+  });
+
+  it("PAT-51: a tile says the thing's name first, so no text begins with it; a nutrient has its own", () => {
+    const group = Object.entries(ICONS.foodGroups).map(([k, g]) => ["group:" + k, g[0]]);
+    const words = Object.entries({
+      pattern: PATTERN_WORDS,
+      equipment: EQUIPMENT_WORDS,
+      sides: SIDES_WORDS,
+      muscle: MUSCLE_WORDS,
+    }).flatMap(([f, w]) => Object.entries(w).map(([k, l]) => [f + ":" + k, l]));
+    const named = Object.entries(ABOUT).flatMap(([k, a]) =>
+      a.name ? [[k, a.name]] : [],
+    );
+    expect(named.length).toBe(
+      Object.keys(ABOUT).filter((k) => k.startsWith("nutrient:")).length,
+    );
+    const bare = (t: string) =>
+      t.toLowerCase().replace(/^(il|lo|la|i|gli|le|un|una|l'|un')\s*/, "");
+    const twice = [...group, ...words, ...named].filter(([k, name]) => {
+      const text = ABOUT[k!]?.what;
+      const own = bare(name!.split(" (")[0]!);
+      return (
+        text &&
+        bare(text).startsWith(own) &&
+        !/^\p{L}/u.test(bare(text).slice(own.length))
+      );
+    });
+    expect(twice).toEqual([]);
   });
 
   it("each kind the kit's macro columns draw finds its text under the key it asks", () => {
