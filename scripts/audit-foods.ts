@@ -9,7 +9,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { fills } from "./food-values";
+import { fills, sources } from "./food-values";
 import { audit, GROUND, reference, type Kind, type Tables } from "./audit-foods-rules";
 
 const [file, flag, out] = process.argv.slice(2);
@@ -37,7 +37,7 @@ if (raw.format !== "lifeos-v2-export" || !raw.tables) {
   console.error(`not a v2 export: format ${raw.format}`);
   process.exit(2);
 }
-const found = audit(raw.tables, reference(fills()));
+const found = audit(raw.tables, reference(fills()), sources());
 
 const kinds = (Object.keys(GROUND) as Kind[]).map((kind) => {
   const of = found.filter((f) => f.kind === kind);

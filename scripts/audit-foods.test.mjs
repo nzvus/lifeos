@@ -139,6 +139,23 @@ describe("values of another nature or limit", () => {
     expect(found[0].proposed).toEqual({ value: "81", source: USDA });
   });
 
+  it("carbs that hold the fibre too: the cited US row's whole carbs (W-201)", () => {
+    const row = "USDA SR Legacy 101 «Pasta, dry»";
+    const rows = {
+      "USDA SR Legacy 101": { name: "Pasta, dry", carbs: 73.4, fibre: 9.2 },
+    };
+    const of = (carbs) =>
+      audit(
+        tables([food({ unit: "g", carbs: [carbs, row], fibre: [9.2, row] })]),
+        new Map(),
+        rows,
+      );
+    expect(of(73.4)).toMatchObject([
+      { kind: "row", field: "carbs", proposed: { value: "64.2", source: row } },
+    ]);
+    expect(of(64.2)).toEqual([]);
+  });
+
   it("a confezione: a word for its name, no size, another weight, unit or price", () => {
     const g = { unit: "g" };
     const found = audit(
