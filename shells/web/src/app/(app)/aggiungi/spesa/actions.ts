@@ -9,14 +9,13 @@ import { getDb } from "@/app/_server/runtime";
 import { instantAt } from "@lifeos/core/engines/time";
 import { readEntry, trashEntry } from "@lifeos/core/entries";
 import {
-  checkAmount,
   createMovement,
   readCategories,
   updateMovement,
   type Movement,
 } from "@lifeos/core/money";
 import type { MovementState } from "@/features/money/MovementForm";
-import { movementForm } from "@/features/money/movement-form";
+import { amountCents, movementForm } from "@/features/money/movement-form";
 import { OPENED, openedOf, typedOver } from "@/features/typed-over";
 import { ISO_DAY, UUID } from "@lifeos/core/shapes";
 
@@ -46,12 +45,12 @@ async function readForm(prev: MovementState, data: FormData, id?: string) {
     if (!item?.money) return no({ form: GONE });
     const now = movementForm(item, item.money, clock.timeZone);
     form = typedOver(prev, typed, { ...now, day: item.day }, (k, v) =>
-      k === "amount" ? String(checkAmount(v) ?? v) : v,
+      k === "amount" ? String(amountCents(v) ?? v) : v,
     ).form;
   }
   const day = form["day"] ?? "";
   if (!ISO_DAY.test(day)) return no({ form: "Il giorno non torna: riapri da ⊕." });
-  const cents = checkAmount(form["amount"] ?? "");
+  const cents = amountCents(form["amount"] ?? "");
   if (cents === null) return no({ amount: "Scrivi quanto, per esempio 12,50." });
   const t = /^(\d{2}):(\d{2})$/.exec(form["start"] ?? "");
   if ((form["start"] ?? "") !== "" && !t) return no({ start: "Un’ora come 13:30." });

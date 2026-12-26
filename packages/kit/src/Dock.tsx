@@ -18,7 +18,7 @@ import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { lineKeys } from "./keys";
 import { MeasureNumber } from "./MeasureNumber";
-import { StepEnds } from "./Stepper";
+import { StepEnds, type StepTyped } from "./Stepper";
 
 export type DockChip = {
   key: string;
@@ -58,8 +58,7 @@ export type DockStepTile = {
   was?: string;
   less?: { aria: string; onClick: () => void };
   more?: { aria: string; onClick: () => void };
-  /** Typed in place (W-48): the number as typed («500», «1:30»), its unit, and what it sets. */
-  typed?: { value: string; unit?: string; onSet: (n: number) => void };
+  typed?: StepTyped;
 };
 
 export type DockEdit = {

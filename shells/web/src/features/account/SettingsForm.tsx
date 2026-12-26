@@ -203,6 +203,7 @@ function SettingsFields({
         type="stepper"
         unit="min"
         step={5}
+        grouped
         defaultValue={v["slackMin"] ?? "20"}
         error={e["slackMin"]}
         help="Quello che metti entro questi minuti da adesso è fatto; dopo, è previsto."
