@@ -18,6 +18,7 @@ const SAMPLES: { key: string; meals: typeof DAY; said: DaySaid }[] = [
   { key: "empty", meals: [], said: null },
   { key: "most", meals: DAY.map((m) => ({ ...m, kcal: 14 * m.kcal })), said: null },
   { key: "both", meals: DAY, said: { low: 3200, high: 4400 } },
+  ...[3000, 9500, 11000, 12500, 15000, 20000, 30000, 45000].map((k) => ({ key: "tmp" + k, meals: [{ key: "a", kcal: k, moment: "lunch" }], said: null })), // TMP-LEAD
   { key: "passed", meals: DAY, said: { low: 1200, high: 2600 } },
 ];
 

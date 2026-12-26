@@ -6,7 +6,8 @@
  * it says «all logged»; pulled, it says the range. Lit on a range, a tap only opens the bar to be
  * changed, its handles where they were: the range holds till another is said, and ticked unchanged
  * it is lit again. Lit on «all logged», it opens the day. A finger drags the nearest end sideways,
- * a tap brings it there, up and down is the page's. It keeps its fingers (`OWN_FINGER`). Its place
+ * a tap brings it there, up and down is the page's. It keeps its fingers (`OWN_FINGER`) and its
+ * arrows, on the tick too, which keeps the focus while it saves (W-266). Its place
  * saves, says `said` back, and keeps what was pulled and not said (`draft`, as «Ripeti»'s).
  */
 import {
@@ -190,7 +191,6 @@ export function DayTotal({
     const to = { Home: eaten, End: top }[e.key] ?? r[end] + (JUMP[e.key] ?? NaN);
     if (on || Number.isNaN(to)) return;
     e.preventDefault();
-    // the page's own ← → turn the day
     e.stopPropagation();
     put(end, r, to);
   };
@@ -226,6 +226,10 @@ export function DayTotal({
       role="group"
       aria-label={W.name}
       {...OWN_FINGER}
+      onKeyDown={(e) => {
+        // the page's own ← → turn the day, whatever here has the focus
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") e.stopPropagation();
+      }}
     >
       <div className="k-daytotal-tile" ref={holiday.from}>
         <span className="k-daytotal-says">
@@ -275,11 +279,12 @@ export function DayTotal({
         type="button"
         className={"k-repeat-key tick" + (on ? " on" : "")}
         aria-pressed={on}
-        disabled={saving}
+        // never `disabled`: the browser would take the focus away, and give the page its arrows
+        aria-disabled={saving}
         aria-label={on ? W.open : whole ? W.whole : W.rough(size)}
         onPointerDown={key.onPointerDown}
         onClick={(e) => {
-          if (!key.own(e)) return;
+          if (saving || !key.own(e)) return;
           // the second tap of a double one: said once, not said and opened again. The key's own
           // clock: the browser counts a tap on the bar beside it too
           const twice = e.timeStamp - last.current < TWICE_MS;

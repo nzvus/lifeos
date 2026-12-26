@@ -547,11 +547,30 @@ describe("BD-46: the day's whole food on its bar", () => {
     expect(b.told).toEqual([{ low: null, high: 4000 }]);
   });
 
-  it("while it saves the tick waits", () => {
+  it("while it saves the tick waits, and keeps the focus: it is never `disabled` (W-266)", () => {
     const b = bar();
-    expect(b.of("k-repeat-key")["disabled"]).toBe(false);
+    expect(b.of("k-repeat-key")["aria-disabled"]).toBe(false);
     b.day.saving = true;
-    expect(b.of("k-repeat-key")["disabled"]).toBe(true);
+    expect(b.of("k-repeat-key")).toMatchObject({ "aria-disabled": true });
+    expect(b.of("k-repeat-key")).not.toHaveProperty("disabled");
+    b.tick();
+    expect(b.told).toEqual([]);
+    b.day.saving = false;
+    b.tick();
+    expect(b.told).toEqual(["whole"]);
+  });
+
+  it("← → anywhere on it, its tick too, never turn the day; other keys go on (W-266)", () => {
+    const b = bar();
+    b.tick();
+    const root = b.see()[0]!;
+    const stopped = (key: string) => {
+      const stopPropagation = vi.fn();
+      call(root, "onKeyDown", { key, stopPropagation });
+      return stopPropagation.mock.calls.length;
+    };
+    expect(["ArrowLeft", "ArrowRight", "z", "Escape"].map(stopped)).toEqual([1, 1, 0, 0]);
+    expect(b.ends()).toEqual([1640, 1640]);
   });
 
   it("the ends never cross, nor go under the log or past the bar's end", () => {
