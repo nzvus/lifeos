@@ -34,7 +34,8 @@
     "2026-12-25-join": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts` and `e2e/made-up-rough.ts`, not the user's data, the clock at 16 Dec 17:30 UTC. Branch `recipe-ways`, 7 calls an item.",
     "2026-12-25-repeat": "As `2026-12-22`, on the same i5-14600K, a made-up account (`e2e/made-up.ts`, ANALYZEd), the clock at 16 Dec 17:30 UTC, 7 calls an item, code 67e0ec07; other jobs beside it, not alone in the timing lane: the statements and the bytes hold, the ms are only an order of size. More statements than on 24 Dec (6, 25 and 12): a command asked twice is stored once, and a thing a blocco already plans is found, not planned again. The save measured makes a new repeat; one that changes a repeat already there also looks for another at the new hour: not measured.",
     "2026-12-26-repeat": "As `2026-12-25-repeat` (the same made-up account and clock), on the archlinux desktop, one heavy job at a time but not a quiet machine: the statements and the bytes hold, the ms are only read against the other build of the same run. 15 calls an item, code 890a3f58; main 1f67c575 in the same run: 7, 32 and 14 statements, 8,8, 87,9 and 62,9 ms. The panel is a repeated entry's; the save makes a new repeat.",
-    "2026-12-25-weather": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data; the weather service answered by `scripts/floors/stand-in.mjs`, so its own time is not in the ms. Branch `device-whole`, 7 calls an item."
+    "2026-12-25-weather": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data; the weather service answered by `scripts/floors/stand-in.mjs`, so its own time is not in the ms. Branch `device-whole`, 7 calls an item.",
+    "2026-12-27-scheda-days": "As `2026-12-26-repeat` (the made-up account of `e2e/made-up.ts`, the clock at 16 Dec 17:30 UTC), on the archlinux desktop, in the heavy jobs' queue but not a quiet machine: the statements and the bytes hold, the ms are only an order of size. 7 calls an item, code 9d39ae54; main not measured in the same run."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -390,10 +391,10 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/routine-view.ts#routineView": {
       "state": "open",
-      "now": "27 ms · 4 KB (/corpo/elenco)",
+      "now": "12 statements · 13 ms · 11,4 KB back — a scheda's last session as its box draws it (/corpo/elenco?vista=schede)",
       "bound": "box-open",
-      "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
-      "next": "the ms above one read, not split yet (W-185 row 3)"
+      "by": "run `2026-12-27-scheda-days` (`runs`)",
+      "next": "12 statements to one read of the session, its sets and the ones before it"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/tracker-actions.ts#createTracker": {
       "state": "open",
@@ -1220,6 +1221,20 @@
       "bound": "file-export",
       "by": "run `2026-12-22` (`runs`)",
       "next": "21 statements, one a table, to one select of each table as JSON (`first-load` P3); only `next start` sends the 9,6 MB plain (Next flushes a streamed answer's headers before its compression sees them; 858,7 KB with gzip): Vercel's edge compresses a route's JSON, seen 24 Dec on `/api/health`, not on this route; streamed, not one string made in memory"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/thing-days.ts#thingDays": {
+      "state": "open",
+      "now": "23 statements · 25 ms · 2,4 KB back — a scheda's days as its box opens (/corpo/elenco?vista=schede)",
+      "bound": "box-open",
+      "by": "run `2026-12-27-scheda-days` (`runs`)",
+      "next": "the thing read by 4 statements to one; the days with a use, asked 3 times (before, after, the next), to one; then the repeats and the ciclo's turns into one read"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/thing-days.ts#thingDayAct": {
+      "state": "open",
+      "now": "47 statements (8 write, 2 BEGIN and COMMIT) · 82 ms · 25,1 KB back — a scheda planned on a day to come (/corpo/elenco?vista=schede)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-27-scheda-days` (`runs`)",
+      "next": "8 write statements to one CTE, the BEGIN and COMMIT with them; the settings, read 3 times, to once; the 25,1 KB back are the page's whole list, where only the day and the scheda's last use read what was written. Measured for «Prevedi» alone: the hour, start, take out, repeat and stop are not"
     }
   }
 }
