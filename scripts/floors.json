@@ -22,6 +22,7 @@
     "day-weather": "For any design. P1: a day's weather is made outside, and only the weather service knows it. P2: it changes by the hour, so one answer serves an hour. P3: the city is among the rows the device holds, so the server need read none of his to know which weather is asked. P4: the device lacks only the values drawn. So: 0 statements, one answer from outside an hour, and those values sent once an hour; 0 B while what is kept is fresh."
   },
   "runs": {
+    "2026-12-26-change": "As `2026-12-26-gym`, 3 calls an item, branch `w250-cut`: a changed big piece goes as its difference from the one held, and a list's marks as a held list's with a stretch replaced (W-250). The two gym rows alone were written again; the other actions got lighter too: 106 of the ledger's, called once each with their page and Oggi held, 6.186 to 4.570 KB in all, each of 513 lists rebuilt with the server's own marks (`LIFEOS/review/2026-12-26/w250/prove.mts`).",
     "2026-12-26-gym": "As `2026-12-22`, on the same i5-14600K, the same copy of the data of 20 Dec with the 22 migrations, 3 calls an item, code 44041046 (the add's scores apart from its things, Oggi's lists named).",
     "2026-12-24-locale": "`node scripts/floors/run.mjs --only page:/locale` (W-185), code 54336556, made-up data (`e2e/made-up.ts`), else as the run `2026-12-22`.",
     "2026-12-22": "`node scripts/floors/run.mjs` (W-185), code 5ba4dd59, `next build` and `next start` on an Intel i5-14600K, node v26.15.1, PGlite on the disk, no network in any number. His data of 20 Dec, 20 migrations applied, ANALYZEd, the clock at 20 Dec 21:00. The app started new for each item; one call not counted, then 7: the median of the ms, of the statements (every one that reached the database: BEGIN and COMMIT too, and the check of what the server keeps) and of the bytes, uncompressed. An action is called as the app's script calls it from the page it is pressed on, that page just loaded; its effect seen in the tables, all put back before the next. An outside service is a local stand-in. The server's database was opened by a page first; opened by a route first (`--first route`) a page and an action's answer read again everything (the report of W-185, job L5). Raw: `LIFEOS/review/2026-12-22/l5/raw/full/`.",
@@ -703,10 +704,10 @@
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#finishGym": {
       "state": "open",
-      "now": "26 statements (6 write, 2 BEGIN and COMMIT) · 333 ms · 523,8 KB back (91,6 compressed), 185 when the page it lands on was held too · 2 outside requests (a local stand-in) — the session ended (/corpo/sessione/[id], one set done)",
+      "now": "26 statements (6 write, 2 BEGIN and COMMIT) · 333 ms · 523,8 KB back (91,6 compressed), 79,4 when the page it lands on was held too · 2 outside requests (a local stand-in) — the session ended (/corpo/sessione/[id], one set done)",
       "bound": "save-and-move",
-      "by": "run `2026-12-26-gym` (`runs`)",
-      "next": "Not yet split by part since the add's scores went apart: first what the KB with the landing held are made of (the session's row sent whole, the day card's hours); 6 write statements (entries, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 13 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
+      "by": "run `2026-12-26-change` (`runs`)",
+      "next": "Split by part (`LIFEOS/review/2026-12-26/w250/tree.mjs`): of the 79,4 KB, 20 are the add's scores: 134 go again and 265 of their numbers changed; one new criterion's words shift the place of all the later ones, so a place that does not shift is the next cut, against a heavier first load (floors.md 7); 13 the four rows of the day, 5 the add's marks; 6 write statements (entries, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 13 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#readinessGym": {
       "state": "open",
@@ -717,10 +718,10 @@
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#removeGym": {
       "state": "open",
-      "now": "8 statements (3 write, 2 BEGIN and COMMIT) · 183 ms · 488,4 KB back (86,1 compressed), 145,2 when the page it lands on was held too · 2 outside requests (a local stand-in) — a session deleted (/corpo/sessione/[id])",
+      "now": "8 statements (3 write, 2 BEGIN and COMMIT) · 183 ms · 488,4 KB back (86,1 compressed), 65,5 when the page it lands on was held too · 2 outside requests (a local stand-in) — a session deleted (/corpo/sessione/[id])",
       "bound": "save-and-move",
-      "by": "run `2026-12-26-gym` (`runs`)",
-      "next": "Not yet split by part since the add's scores went apart: first what the KB with the landing held are made of (the session's row sent whole, the day card's hours); 3 write statements (entries ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
+      "by": "run `2026-12-26-change` (`runs`)",
+      "next": "Split by part: of the 65,5 KB, 20 are the add's scores, as `finishGym`; 3 write statements (entries ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#reopenGym": {
       "state": "open",

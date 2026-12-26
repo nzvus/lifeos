@@ -43,6 +43,10 @@ goes whole (the server's memory of pieces is per process).
 ## Consequences
 - A tap's answer no longer carries a held list; a list changed in one piece costs that piece.
 - A new client piece that takes a big list takes it as `Held<T>` and reads it with `useHeld`.
+- **Update, 26 Dec (W-250):** a piece over 1.000 characters that changed goes as its difference
+  from its own older self the phone holds (`Change`), and a list's marks as a held list's with one
+  stretch replaced. The server keeps the big pieces it sent, 8 million characters at most a
+  process; one it forgot goes whole. A page load is as before. Undo: revert that commit alone.
 - The server's 350 ms do not move: W-185's next cut (a piece not computed again when nothing it
   reads was written) is its own step, on the same marks.
 - Undo: revert the slice's commit; nothing is stored, no migration.
