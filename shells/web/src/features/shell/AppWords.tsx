@@ -6,23 +6,14 @@
  * by a tap»). They are read only after a tap, so their script is asked for once the page is drawn
  * (W-237): 7.5 KB less before the first tap; a tile open before they come fills when they do.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { AboutWords } from "@lifeos/kit";
+import { useLater } from "@/features/later";
 
-type Words = typeof import("@/i18n/about");
+const words = () => import("@/i18n/about");
 
 export function AppWords({ children }: { children: ReactNode }) {
-  const [m, setWords] = useState<Words | null>(null);
-  useEffect(() => {
-    if (m) return;
-    const load = () => void import("@/i18n/about").then(setWords, () => {});
-    // where there is no idle callback (Safari), the next turn
-    if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 2000 });
-    else setTimeout(load, 1);
-    // no network and not kept: again when it is back
-    window.addEventListener("online", load);
-    return () => window.removeEventListener("online", load);
-  }, [m]);
+  const m = useLater(words);
   return (
     <AboutWords words={m?.ABOUT_FOR_KIT ?? NONE} terms={m?.ABOUT_TERMS ?? NONE}>
       {children}

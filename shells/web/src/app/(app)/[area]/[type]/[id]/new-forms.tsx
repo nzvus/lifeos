@@ -4,7 +4,7 @@
  * with a specialisation brings its own editor (PAT-61).
  */
 import { PageHeader, Page, Section } from "@lifeos/kit";
-import { TrackerForm } from "@/features/account/TrackerForm";
+import { TrackerForm } from "./own-forms";
 import { tracker } from "@/i18n/tracker";
 import { composeBlock, newBlock } from "./block-forms";
 import { composeCycle, newCycle } from "./cycle-forms";
