@@ -58,10 +58,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Half done, unchecked, on local branches, 26 Dec** (`worktree-agent-…`): (1) `adb70bfa4790bcd1f`.
   **Left:** (1) [half] a scroll begun on a sideways row (filters, a box's actions, its halves) does nothing on Chrome 159: try `overscroll-behavior-y: auto` in
   the shared rule, as «Ripeti»'s days have, against the stretch on the phone (§241).
-  (2) [half] a lost answer says so in 25 of the day's 31 places; left: a pick and a new thing from the add (`AddThings`, 2), a set changed on the day (3, code shared with
-  the gym), the skip in `DayPlanBar` (1).
-  (3) [half] the toast and its «Annulla» follow to the day on screen, which day they are of said first; left: a pick from the add (`add/pending.tsx`), and an empty past day
-  of Mente or Soldi, which has no dock to draw it: draw it once in `day-drawn.tsx`.
+  (2) [half] a lost answer says so in 28 of the day's 31 places; left: a set changed on the day (3), code shared with the gym.
+  (3) done: the toast and its «Annulla» follow to the day on screen, the day they are of said first; a pick and a new thing from the add too, and an empty past day of
+  Mente or Soldi. One toast, drawn by the page of the day (`add/pending.tsx`); seen in a browser at 360 and 320.
   (4) [not begun] at 320 a drink's ruler is 114 px wide with a 52 px time on it.
   (5) [half] statements, 26 Dec: read 7 → 2, save 32 → 18, stop 14 → 11, the same rows written (450 random worlds, old against new). None at its bound: next, the writes in
   one statement (the Writer's), then the page's second read. The gain on production: not measured.
