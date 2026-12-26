@@ -735,6 +735,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2d5c47dd); a bar lit moves the lit exercise there (41f5b472); of several numbers refused together each is sent alone, the good are stored (688cadfc); a new set goes to the
   next free place, never over another device's (bce138d1); one landed after «Finisci» makes its skipped exercise done (72e427e3, before bce138d1); a phone's set writes go one
   at a time, its tabs' too, by a Web Lock (54100d86, before 688cadfc). Between two devices the change that arrives last wins, as before.
+  The finished session's box is a script of its own, fetched after the drawing: the gym's page 330,5 → 262,5 KB, its limit 331 → 264 (6d5c624a; the limit goes back first).
 - **26 Dec, the last four faults of the day's plan (W-279), each undone by reverting its commit:** a session begun, «readiness» alone included, stays on «Togli i previsti» and on a
   day taken out of its repeat (685c4c6c); an entry for a part of the day, done at an hour of its own, is for that hour and no more for the part (0778ce46); a planned entry
   saved from its page stays planned unless «Fatto» is chosen or it is given an hour gone by (bc8ed9a2); an entry with a repeat of its own, taken out where it stood for another,
