@@ -71,7 +71,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   · `features/day/repeat.tsx` (`W.unanswered`, the honest words already written) · `core/plans/repeat.ts` · `scripts/floors.json`, the three `repeat-actions.ts` rows,
   each with its next cut.
   **Decided:** one repeat for a thing at the same hour; a thing a blocco already plans is not planned twice (25 Dec, #696).
-  **Not in it:** «Ripeti» on the Oggi the device draws (`park-device-repeat`: W-237); the calendar (W-219, W-267).
+  **Not in it:** «Ripeti» on the Oggi the device draws (W-237); the calendar (W-219, W-267).
   **Judged by:** (1) on the user's phone, a scroll begun on each kind of row; (2) and (3) a test with the answer dropped and the day turned; (5) the floors' rows
   measured again.
 
@@ -588,7 +588,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   avviarsi» (24 Dec); the rest: words § W-237.
   **Left:** (1) [half] ×5 the week with Oggi on the device, in Chrome on the user's phone. Their times come from the next export (`floors/seen.mjs`); with it the
   water's count, phone against server (`2026-12-18-acqua-local`, task 9).
-  (2) [half] «Ripeti» on that Oggi: branch `park-device-repeat` (2ba12de8). First, `twins()` in `sync/rebase.ts` joins two repeats of one name.
+  (2) [done] «Ripeti» on that Oggi, and two repeats of one name joined (26 Dec, c129ff3a). Not seen on a phone.
   (3) [not begun] what the server refused and the phone set aside can be seen and taken back: today a toast counts it, no screen shows it.
   (4) [not begun] the device emptied for a new owner. (5) [not begun] more than two days kept for the start.
   (6) [half] ×6 the phone's own app: made 23 Dec (#664), a window on the site, not seen on the phone. Left: the switch turned on inside it (no address bar), the store
@@ -682,7 +682,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [half] `2026-12-13-send-changed` archived: its task 5 is W-183's, its task 7 (times on the phone) is `seen.mjs`.
   (2) [half] `2026-12-19-read-door`: task 4 (the week's water through the door, decided, Q-603 (a)) and 7 (the whole export replayed once) done, then archived.
   (3) [half] branches: about 400 local ones are merged into main (26 Dec), with 35 worktrees; deleted by a list, on the user's word. The 58 not merged: each keeps its
-  item, or goes to `archive/`. `form-saves`, `park-device-repeat`, `w233-left`, `gym-why`, `w216-*` hold work an item names.
+  item, or goes to `archive/`. `w233-left`, `gym-why`, `w216-*` hold work an item names.
   (4) [not begun] dead code: `readUsualMeals`, `usualAt` (`core/food/usual.ts`) and `listRows` (`features/library/library.ts`) are called by tests alone.
   (5) [not begun] `autopilot` step 3 cut to what fleet's `features/lead.md` does not say, after its reread of 17 Jan 2027, which needs it whole.
   **Here:** `git branch --merged origin/main` · `git worktree list` · `LIFEOS/review/2026-12-23/branches-24-dec.md` (57 looked at one by one) ·
@@ -727,6 +727,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **26 Dec, one thing repeated on the phone and on the server before they meet (PL-44, ADR-0070), undone by `git revert c129ff3a`:** same hour: one repeat, on the days of both; another hour, or other foods: both stay, the phone's numbered. Other amounts: the server's repeat keeps its own, those typed on the phone stay in the entry. Stopped on one side only: the live one stays. `sync/rebase.ts` is at 799 of 800 lines: the next change there moves something out first.
 - **26 Dec, this file written again from zero** (W-220): items joined by the outcome they serve, in the order that puts the shared pieces first. Undo: `git revert`; the old file is whole in the archive.
 - **26 Dec, `/locale` may weigh 390 KB, not 388 (W-237), undone in `scripts/client-weight.mjs`:** with the forms' saves (#757) it weighs 389,1. The bundler moved the kit's time and recurrence fields (6 KB, forms only) into a file Oggi shares; Oggi itself gained a few hundred bytes. Raised, not cut: which modules share a file is the bundler's choice and changes with each import. The cut, when it is wanted: those two fields loaded when their form opens.
 - **26 Dec, where two of the user's words disagreed, the later one stands** (W-220); undo: write the item again from its section of the words' archive: the «?» (23 Dec over 5 Dec), the day's
