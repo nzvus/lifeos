@@ -152,7 +152,7 @@ for (const [f, m] of mods)
     u.line = at(node);
     u.lines = m.sf.getLineAndCharacterOfPosition(node.getEnd()).line + 1 - u.line + 1;
     u.server = m.server && [...m.exports.values()].some((e) => e.name === name);
-    const visit = (n, tag) => {
+    const visit = (n) => {
       if (ts.isTypeNode(n)) return;
       if (
         ts.isPropertyAccessExpression(n) &&
