@@ -43,10 +43,6 @@ const FROM =
   "where «Parti da…» would open its type's form: no row of the Library offers that verb";
 /** What stays, by file and by the text found: why. */
 export const ALLOWED = {
-  [APP + "/[area]/elenco/shelves.tsx"]: {
-    "/corpo/scheda/nuovo":
-      "a scheda is its exercises in order, put together only there (`features/training`)",
-  },
   [WEB + "/features/progress/quality.ts"]: {
     "/voce/":
       "«Con quali dati» opens a voce that looks wrong; its doors wait for Andamento (decided 13 Dec)",
