@@ -78,7 +78,6 @@ packages/kit/src/ObjectForm.tsx	frame	goes	42	old	1
 packages/app/src/device/DeviceStart.tsx	frame	stays	8	current	1
 packages/kit/src/Banner.tsx	frame	stays	20	current	1
 packages/kit/src/Frame.tsx	frame	stays	152	current	1
-packages/kit/src/KeyToast.tsx	frame	stays	25	current	1
 packages/kit/src/NavBar.tsx	frame	stays	64	current	1
 packages/kit/src/PageHeader.tsx	frame	stays	58	current	1
 packages/kit/src/PageSwipe.tsx	frame	stays	95	current	1
@@ -88,6 +87,7 @@ packages/kit/src/SidewaysWheel.tsx	frame	stays	53	current	1
 packages/kit/src/Swipe.tsx	frame	stays	125	current	1
 packages/kit/src/Toast.tsx	frame	stays	79	current	1
 packages/kit/src/ToastSlot.tsx	frame	stays	21	current	1
+shells/web/src/features/day/day-toast.tsx	frame	joins	168	current	1
 packages/kit/src/go.tsx	frame	stays	49	current	1
 shells/web/src/app/(app)/[area]/[[...day]]/page.tsx	frame	stays	8	current	1
 shells/web/src/app/(app)/[area]/elenco/page.tsx	frame	stays	24	current	1

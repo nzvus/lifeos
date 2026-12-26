@@ -95,7 +95,6 @@ export { Skyline } from "./Skyline";
 export { Weather, type WeatherData } from "./Weather";
 export { LineCells } from "./LineCells";
 export { CameraView } from "./CameraView";
-export { KeyToast } from "./KeyToast";
 export { ScreenAsk } from "./ScreenAsk";
 export { Drop } from "./Drop";
 export { Stats } from "./Stats";
@@ -190,7 +189,7 @@ export {
 } from "./Collection";
 export { Find, type FindItem } from "./Find";
 export { TOAST_MS, toastReducer, type ToastData } from "./toast";
-export { PageSaid, sayPage, Toast, useToast } from "./Toast";
+export { KeyToast, PageSaid, sayPage, Toast, useToast } from "./Toast";
 export { Keys, useUndos } from "./keys";
 export { MADE, stored, storedOnce } from "./saving";
 export { useTapSave } from "./SavedForm";
