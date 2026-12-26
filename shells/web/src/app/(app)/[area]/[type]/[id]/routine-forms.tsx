@@ -9,7 +9,7 @@ import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { localParts, logicalDay } from "@lifeos/core/engines/time";
 import { readExercises, readRoutines } from "@lifeos/core/training";
-import { RoutineComposer } from "@/features/training/RoutineComposer";
+import { RoutineComposer } from "./own-forms";
 import { training } from "@/i18n/training";
 import type { NewFormRender } from "./new-forms";
 import { saveRoutine } from "./routine-actions";
