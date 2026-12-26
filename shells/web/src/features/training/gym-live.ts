@@ -5,6 +5,10 @@
 import type { SetInput } from "@lifeos/core/training/write";
 import type { DoneSet, GymExercise } from "./Gym";
 
+/** The working sets done: warm-ups do not count towards the proposed ones. */
+export const workDone = (x: { done: readonly { warmup: boolean }[] }) =>
+  x.done.filter((d) => !d.warmup).length;
+
 export type NextSet = {
   warmup: boolean;
   /** Its place among its kind (1 = first) and how many are planned. */
@@ -80,9 +84,10 @@ export type Place = {
 const doneOn = (x: Place) => x.done?.length ?? 0;
 const placeOf = (x: Place) => x.entryId + ":" + (x.exerciseId ?? "") + ":";
 
-/** Which set comes now on an exercise: the exercise in its place, the sets done, the ramp. */
+/** Which set comes now on an exercise: the exercise in its place, the sets done; a warm-up's ramp
+ * too (a working set has none: the page drops the ramp once one is read back). */
 export const setKey = (x: Place, warmup: boolean, ramp: number) =>
-  placeOf(x) + doneOn(x) + ":" + warmup + ":" + ramp;
+  placeOf(x) + doneOn(x) + (warmup ? ":warm:" + ramp : ":work");
 
 /** Is the set of `key` still to do: its exercise there, not changed, no more sets done on it
  * (here or on another device). */
@@ -123,6 +128,10 @@ export const untyped =
   <T extends Typed>(key: string, k: keyof T, v: unknown) =>
   (now: T): T =>
     now.key === key ? without(now, k, v) : now;
+
+/** A done set's own name: its id, wherever it is; one read without, its place. */
+export const doneKey = (entryId: string, d: Pick<DoneSet, "id" | "position">) =>
+  d.id ?? entryId + ":" + d.position;
 
 /** The exercise's index a cube part's key names (`id:index`, `session-cube.ts`). */
 export const partIndex = (key: string) => Number(key.slice(key.lastIndexOf(":") + 1));

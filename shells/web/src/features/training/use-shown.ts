@@ -31,5 +31,10 @@ export function useShown<V>() {
     if (ok) kept.current.set(key, v);
     return ok;
   };
-  return [by, put] as const;
+  /** What is drawn is told by another from here on. */
+  const drop = (key: string) => {
+    kept.current.delete(key);
+    setBy((b) => without(b, key, b[key]));
+  };
+  return [by, put, drop] as const;
 }

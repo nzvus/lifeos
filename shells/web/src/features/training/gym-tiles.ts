@@ -6,10 +6,9 @@ import { stored, type DockStepTile } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 import type { SetInput } from "@lifeos/core/training/write";
 import type { DoneSet, GymActions, GymExercise } from "./Gym";
-import { changed } from "./gym-live";
+import { changed, doneKey, workDone } from "./gym-live";
 import { rampStep, stepTiles, type Ramp } from "./gym-control";
 import { sizeSets } from "@lifeos/core/training/plan";
-import { workDone } from "./gym-parts";
 import { useShown } from "./use-shown";
 
 const W = training.gym;
@@ -247,23 +246,27 @@ export function usePairSteps(c: {
   steps: readonly DockStepTile[];
   fixed: { e: Pick<GymExercise, "entryId">; d: DoneSet } | null;
   save: GymActions["side"];
+  /** Takes a side of a set not known stored (`useSent`); false: it is stored. */
+  waiting?: (d: DoneSet, c: { left?: number; right?: number }) => boolean;
   failed: (why: string) => void;
 }): DockStepTile[] {
-  const [by, show] = useShown<number>();
+  const [by, show, drop] = useShown<number>();
   const s = c.fixed?.d.sides;
   const [count, ...rest] = c.steps;
   if (!c.fixed || !count || s?.left == null || s.right == null) return [...c.steps];
   const { e, d } = c.fixed;
   const tile = (side: "left" | "right", read: number): DockStepTile => {
-    const k = e.entryId + ":" + d.position + ":" + side;
+    const k = doneKey(e.entryId, d) + ":" + side;
     const v = by[k] ?? read;
-    const put = (_: string, n: number) =>
+    const put = (_: string, n: number) => {
+      if (c.waiting?.(d, { [side]: n })) return drop(k);
       void show(
         k,
         n,
-        () => c.save(e.entryId, d.position, side, n),
+        () => c.save(e.entryId, d.position, side, n, d.id),
         (why) => c.failed(why),
       );
+    };
     const t = stepTiles({
       timed: count.key === "dur",
       reps: v,

@@ -2,227 +2,19 @@
 // the tab between sets (the twins of gym-5, audit of 24 Dec; TR-07, TR-13). The real screen drawn
 // by a small React: state by its place, effects after each draw; a reload is a new screen on the
 // same phone (its localStorage).
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CubeData } from "@lifeos/kit";
+import { describe, expect, it, vi } from "vitest";
 
-const fake = vi.hoisted(() => {
-  type Slot = { v?: unknown; deps?: unknown[] | undefined; off?: unknown };
-  let slots: Slot[] = [];
-  let at = 0;
-  let after: (() => void)[] = [];
-  let moved = false;
-  const slot = (init: () => Slot) => (slots[at++] ??= init());
-  const useState = (init: unknown) => {
-    const s = slot(() => ({ v: typeof init === "function" ? init() : init }));
-    const set = (n: unknown) => {
-      const v = typeof n === "function" ? (n as (v: unknown) => unknown)(s.v) : n;
-      if (!Object.is(v, s.v)) moved = true;
-      s.v = v;
-    };
-    return [s.v, set];
-  };
-  const useEffect = (run: () => unknown, deps?: unknown[]) => {
-    const s = slot(() => ({}));
-    const same = s.deps && deps?.every((d, i) => Object.is(d, s.deps![i]));
-    if (same) return;
-    s.deps = deps;
-    after.push(() => {
-      if (typeof s.off === "function") s.off();
-      s.off = run();
-    });
-  };
-  return {
-    react: {
-      useState,
-      useReducer: (r: (s: unknown, e: unknown) => unknown, init: unknown) => {
-        const [v, set] = useState(init) as [
-          unknown,
-          (f: (s: unknown) => unknown) => void,
-        ];
-        return [v, (e: unknown) => set((s) => r(s, e))];
-      },
-      useRef: (v: unknown) => slot(() => ({ v: { current: v } })).v,
-      useCallback: (f: unknown) => f,
-      useMemo: (f: () => unknown) => f(),
-      useContext: (c: { _currentValue: unknown }) => c._currentValue,
-      useEffect,
-      useLayoutEffect: () => {},
-    },
-    /** Drawn until nothing moves, its effects run. */
-    draw<T>(f: () => T): T {
-      for (let n = 0; ; n++) {
-        at = 0;
-        moved = false;
-        const tree = f();
-        const run = after;
-        after = [];
-        run.forEach((r) => r());
-        if (!moved || n > 9) return tree;
-      }
-    },
-    leave() {
-      for (const s of slots) if (typeof s.off === "function") s.off();
-      slots = [];
-    },
-  };
-});
-vi.mock("react", async (orig) => ({ ...(await orig<object>()), ...fake.react }));
+vi.mock("react", async (orig) => ({
+  ...(await orig<object>()),
+  ...(await import("./test-tabs")).fake.react,
+}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("./pausa-push", () => ({ usePausaPush: () => {} }));
 
-import { Gym } from "./Gym";
-import type { DoneSet, GymActions, GymExercise } from "./gym-types";
-
-const T0 = 1_800_000_000_000;
-const done = (position: number): DoneSet => ({
-  position,
-  reps: 8,
-  loadKg: "40",
-  rir: 3,
-  durationS: null,
-  warmup: false,
-  loadEntry: "total",
-  restBeforeS: null,
-  endedAt: T0 - 30_000,
-});
-const planned = { reps: 8, loadKg: "40", durationS: null };
-const exercise = (over: Partial<GymExercise> = {}): GymExercise => ({
-  entryId: "e",
-  exerciseId: "x",
-  name: "Rematore",
-  pattern: null,
-  of: {},
-  unilateral: false,
-  dumbbells: false,
-  stepKg: 2.5,
-  proposed: [planned, planned, planned] as GymExercise["proposed"],
-  skipped: false,
-  warmups: [],
-  ramps: [],
-  lastSets: [],
-  records: {},
-  dropReps: 0,
-  restS: 90,
-  restWords: "",
-  sideS: null,
-  betweenS: null,
-  setupS: 5,
-  done: [done(0)],
-  ...over,
-});
-const part = (e: GymExercise) => ({
-  key: e.exerciseId + ":0",
-  name: e.name,
-  groups: ["dorsali"],
-  hue: "back",
-  sets: [{ work: 320, label: "8 × 40 kg", load: "40", reps: 8 }],
-  plan: [{ work: 320, label: "8 × 40 kg", load: "40", reps: 8 }],
-  last: [],
-  over: [],
-});
-
-type Props = Record<string, unknown>;
-/** The first props of a drawn tree that `is` picks. */
-function props(tree: unknown, is: (p: Props) => boolean): Props | undefined {
-  const seen: unknown[] = [tree];
-  while (seen.length) {
-    const n = seen.shift();
-    if (Array.isArray(n)) seen.push(...n);
-    else if (n && typeof n === "object" && "props" in n) {
-      const p = n.props as Props;
-      if (is(p)) return p;
-      seen.push(p["children"]);
-    }
-  }
-  return undefined;
-}
-type Tile = {
-  key: string;
-  shown: string;
-  more?: { onClick: () => void };
-  less?: { onClick: () => void };
-};
-
-/** The gym opened on this phone, what was open before dropped (a reload). */
-function open(
-  list: GymExercise[],
-  acts: Partial<Record<keyof GymActions, (...a: never[]) => unknown>> = {},
-  session: { id?: string; done?: boolean } = {},
-) {
-  fake.leave();
-  const actions = { tick: async () => ({ position: 9 }), ...acts } as never;
-  const tree = () =>
-    fake.draw(() =>
-      Gym({
-        session: {
-          id: "s",
-          entry: { title: "Schiena" } as never,
-          startedAt: null,
-          done: false,
-          readiness: null,
-          warmupRestS: 60,
-          transitionS: 90,
-          secPerRep: 3,
-          before: [],
-          cube: {
-            parts: list.map(part),
-            groups: [],
-            sessions: [{ work: 0, today: true, parts: {} }],
-            words: { done: "", plan: "", last: "" },
-          } as unknown as CubeData,
-          toAdd: [],
-          routine: null,
-          ...session,
-        },
-        exercises: list,
-        catalog: [],
-        actions,
-      }),
-    );
-  const at = (is: (p: Props) => boolean) => props(tree(), is)!;
-  const tile = (k: string) =>
-    (at((p) => Array.isArray(p["steps"]))["steps"] as Tile[]).find((t) => t.key === k)!;
-  tree();
-  return {
-    shown: (k: string) => tile(k).shown,
-    more: (k: string) => tile(k).more!.onClick(),
-    less: (k: string) => tile(k).less!.onClick(),
-    clock: () => at((p) => "share" in p)["clock"],
-    tap: () => (at((p) => "share" in p)["onClick"] as () => void)(),
-    /** An exercise's chip, by its place. */
-    go: (i: number) => (at((p) => "chips" in p)["pick"] as (k: string) => void)("x:" + i),
-    finish: () => {
-      (at((p) => "onFinish" in p && "verbs" in p)["onFinish"] as () => void)();
-      return (
-        at((p) => "onFinish" in p && "onBack" in p)["onFinish"] as () => Promise<void>
-      )();
-    },
-    remove: () => (at((p) => "onConfirm" in p)["onConfirm"] as () => Promise<void>)(),
-  };
-}
-const wait = (s: number) => vi.advanceTimersByTimeAsync(s * 1000);
-
-let phone: Map<string, string>;
-beforeEach(() => {
-  vi.useFakeTimers({ now: T0 });
-  phone = new Map();
-  vi.stubGlobal("localStorage", {
-    getItem: (k: string) => phone.get(k) ?? null,
-    setItem: (k: string, v: string) => void phone.set(k, v),
-    removeItem: (k: string) => void phone.delete(k),
-  });
-  vi.stubGlobal("document", {
-    visibilityState: "visible",
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  });
-  vi.stubGlobal("window", {});
-});
-afterEach(() => {
-  fake.leave();
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-});
+import type { SetInput } from "@lifeos/core/training/set-input";
+import { training } from "@/i18n/training";
+import { done, exercise, online, open, phone, T0, wait } from "./test-gym";
+import type { GymExercise } from "./gym-types";
 
 describe("numbers typed for the next set, then a reload", () => {
   const typed = (list = [exercise()]) => {
@@ -312,17 +104,10 @@ describe("numbers typed for the next set, then a reload", () => {
     expect(open([exercise()]).shown("kg")).toBe("42,5");
   });
 
-  it("the set saved: nothing is kept; not saved: a reload has its numbers", async () => {
-    const tick = async (see: ReturnType<typeof open>) => {
-      for (const _ of ["start", "go", "done"]) see.tap();
-      await wait(0);
-    };
-    typed();
-    const lost = () => Promise.reject(new TypeError("Failed to fetch"));
-    await tick(open([exercise()], { tick: lost }));
-    const again = open([exercise()]);
-    expect([again.shown("kg"), again.shown("reps")]).toEqual(["42,5", "7"]);
-    await tick(again);
+  it("the set saved: nothing is kept", async () => {
+    const see = typed();
+    for (const _ of ["start", "go", "done"]) see.tap();
+    await wait(0);
     expect(phone.size).toBe(0);
   });
 
@@ -401,6 +186,20 @@ describe("the first side done, then a reload (TR-13)", () => {
     expect(tick.mock.calls[0]?.[3]).toMatchObject({ startedAt: T0 + 5_000, sides: sx });
   });
 
+  it("its exercise taken off while it runs: the clock stops, nothing is stored on another", async () => {
+    const stored: unknown[] = [];
+    const tick = async (e: string) => (stored.push(e), { position: 0 });
+    const [mine, other] = [exercise({ entryId: "d", done: [] }), exercise({ done: [] })];
+    const see = open([mine, other], { tick });
+    see.tap();
+    await wait(20);
+    see.read([other]);
+    await wait(1);
+    expect(see.word()).toBe("Questa serie non c’è più.");
+    expect(JSON.parse(phone.get("lifeos:gym:s") ?? "{}")).not.toHaveProperty("from");
+    expect(stored).toEqual([]);
+  });
+
   it("the set done on another device meanwhile: no clock, no side left of it", async () => {
     await firstSide();
     const see = open([uni({ done: [done(0), done(1)] })]);
@@ -454,8 +253,92 @@ describe("the session over: nothing is kept on the phone", () => {
 
   it("finished on another device: gone when it is opened here", () => {
     typed({});
-    fake.leave();
     open([exercise()], {}, { done: true });
     expect(phone.size).toBe(0);
+  });
+});
+
+type Act = (...a: unknown[]) => Promise<unknown>;
+const lost = () => Promise.reject(new TypeError("Failed to fetch"));
+const KEY = "lifeos:gym:s";
+/** What the phone keeps, the oldest first. */
+const waiting = () =>
+  (
+    (
+      JSON.parse(phone.get(KEY) ?? "{}") as {
+        sent?: { input: SetInput; endedAt: number }[];
+      }
+    ).sent ?? []
+  ).sort((a, b) => a.endedAt - b.endedAt);
+const doSet = async (see: ReturnType<typeof open>) => {
+  see.tap();
+  await wait(25);
+  see.shown("reps");
+  see.tap();
+  await wait(0);
+};
+
+describe("a load typed on a ramp", () => {
+  it("each warm-up and the first working set keep their own load", async () => {
+    const two = [
+      { reps: 10, loadKg: "20" },
+      { reps: 6, loadKg: "30" },
+    ];
+    const tick = vi.fn<Act>(lost);
+    const see = open(
+      [exercise({ done: [], warmups: two, ramps: [[], [two[0]!], two] })],
+      { tick },
+    );
+    see.tap();
+    await wait(10);
+    see.more("kg");
+    await wait(10);
+    see.shown("kg");
+    see.tap();
+    await wait(0);
+    see.more("kg");
+    see.more("kg");
+    await doSet(see);
+    see.more("kg");
+    see.more("kg");
+    see.more("kg");
+    await doSet(see);
+    const at = waiting();
+    expect(at.map((s) => [s.input.loadKg, s.input.warmup])).toEqual([
+      ["22.5", true],
+      ["35", true],
+      ["47.5", false],
+    ]);
+  });
+});
+
+describe("what the phone kept, not as it should be", () => {
+  for (const [what, sent] of Object.entries({
+    "a null": [null],
+    "an old shape": [{ id: "a", entryId: "e", exerciseId: "x", position: 1 }],
+    "not a list": { a: 1 },
+  }))
+    it("sent holds " + what + ": the gym opens", () => {
+      phone.set(KEY, JSON.stringify({ sent }));
+      expect(open([exercise()]).shown("reps")).toBe("8");
+    });
+  it("full: the set waits in memory, is sent when it can, and he is told it is not saved", async () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {
+        throw new DOMException("full", "QuotaExceededError");
+      },
+      removeItem: () => {},
+    });
+    const tick = vi
+      .fn<Act>()
+      .mockImplementationOnce(lost)
+      .mockResolvedValue({ position: 1 });
+    const see = open([exercise()], { tick });
+    await doSet(see);
+    expect(see.word()).toBe(training.gym.notSaved);
+    online();
+    await wait(0);
+    expect(tick).toHaveBeenCalledTimes(2);
   });
 });
