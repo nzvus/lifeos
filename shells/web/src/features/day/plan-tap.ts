@@ -8,8 +8,8 @@ import { add as W } from "@/i18n/add";
 import { repeat as REPEAT } from "@/i18n/repeat";
 import type { usePending } from "@/features/add/pending";
 import type { PlanRow } from "./block-items";
-import { oneAdd } from "@/features/add/one-add";
 import { undoOf, type Picked, type Tap } from "@/features/add/things-view";
+import { addOnce, askField, type DayToast } from "./day-toast";
 
 /** What the day passes for it (`DayActions`). */
 export type PlanLog = {
@@ -27,7 +27,7 @@ export function tapPlanned(
   r: Pick<PlanRow, "block" | "href" | "title" | "minute">,
   day: string,
   acts: PlanLog & { revert: (token: string) => Promise<boolean> },
-  say: (t: { text: string; undo?: () => Promise<unknown> }) => void,
+  say: (t: DayToast) => void,
   pending: ReturnType<typeof usePending>,
   go: (to: string) => void,
 ): void {
@@ -40,12 +40,16 @@ export function tapPlanned(
   const { id, kind } = r.block;
   const { pick } = acts;
   const at = r.minute < 1439 ? r.minute : null;
-  void oneAdd([id, day, at], (made) =>
-    pick("kind:" + kind, day, at, id, { id: made }),
-  ).then((p) => {
-    if (!p || !("id" in p)) return say({ text: W.inPlace.failed });
-    pending?.open(p.id);
-    const undo = undoOf(acts.revert, p);
-    say({ text: r.title + " · " + W.inPlace.logged, ...(undo ? { undo } : {}) });
-  });
+  void askField(
+    async () => {
+      const p = await addOnce([id, day, at], (made) =>
+        pick("kind:" + kind, day, at, id, { id: made }),
+      );
+      return p && "id" in p ? p : null;
+    },
+    (p) => {
+      pending?.open(p.id);
+      say({ text: r.title + " · " + W.inPlace.logged, undo: undoOf(acts.revert, p) });
+    },
+  ).then((why) => why && say({ text: why }));
 }
