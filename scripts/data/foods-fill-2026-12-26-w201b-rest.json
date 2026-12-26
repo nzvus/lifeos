@@ -1,0 +1,2897 @@
+{
+  "correct": [
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia gnocchi",
+      "pack": "1.000 g",
+      "field": "salt",
+      "num": null,
+      "was": "v1",
+      "source": "taken out: an old estimate; its marca holds the label of this pack",
+      "before": "0.8"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia gnocchi",
+      "pack": "1.000 g",
+      "field": "saturatedFat",
+      "num": null,
+      "was": "v1",
+      "source": "taken out: an old estimate; its marca holds the label of this pack",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "marca": "Mutti",
+      "field": "fibre",
+      "num": null,
+      "was": "v1",
+      "source": "taken out: the label prints no fibre (photo 14 Sep); the cibo's own row is read",
+      "before": "1.5"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "marca": "Coop",
+      "field": "nova",
+      "num": null,
+      "was": "typed",
+      "source": "taken out: typed, no source; the cibo's own is read",
+      "before": "3"
+    },
+    {
+      "cibo": "Popcorn",
+      "marca": "Pata",
+      "field": "edible",
+      "num": null,
+      "was": "typed",
+      "source": "taken out: typed, no source; no share means all of it is eaten",
+      "before": "100"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "field": "nova",
+      "num": "3",
+      "was": "v1",
+      "source": "derived from its own ingredients «soia, frumento, sale» + rule NOVA group 3 (Monteiro et al. 2019)",
+      "before": "3"
+    },
+    {
+      "cibo": "Inulina in polvere",
+      "field": "nova",
+      "num": "4",
+      "was": "v1",
+      "source": "derived from its own ingredients «Inulin (Fructo-Oligosaccharide)» + rule NOVA group 4 (Monteiro et al. 2019)",
+      "before": "2"
+    },
+    {
+      "cibo": "Creatina",
+      "field": "nova",
+      "num": "4",
+      "was": "v1",
+      "source": "derived from its own ingredients «creatina monoidrato» + rule NOVA group 4 (Monteiro et al. 2019)",
+      "before": "4"
+    },
+    {
+      "cibo": "Creatina",
+      "field": "creatine",
+      "num": "100",
+      "was": "v1",
+      "source": "label Profuel creatine: 3,41 g of creatine monohydrate in a portion of 3,41 g, photo 12 Dec",
+      "before": "100"
+    },
+    {
+      "cibo": "Creatina",
+      "field": "fat",
+      "num": "0",
+      "was": "v1",
+      "source": "label Profuel creatine: 3,41 g of creatine monohydrate in a portion of 3,41 g, so nothing else, photo 12 Dec",
+      "before": "0"
+    },
+    {
+      "cibo": "Creatina",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "v1",
+      "source": "label Profuel creatine: 3,41 g of creatine monohydrate in a portion of 3,41 g, so nothing else, photo 12 Dec",
+      "before": "0"
+    },
+    {
+      "cibo": "Creatina",
+      "field": "carbs",
+      "num": "0",
+      "was": "v1",
+      "source": "label Profuel creatine: 3,41 g of creatine monohydrate in a portion of 3,41 g, so nothing else, photo 12 Dec",
+      "before": "0"
+    },
+    {
+      "cibo": "Creatina",
+      "field": "sugars",
+      "num": "0",
+      "was": "v1",
+      "source": "label Profuel creatine: 3,41 g of creatine monohydrate in a portion of 3,41 g, so nothing else, photo 12 Dec",
+      "before": "0"
+    },
+    {
+      "cibo": "Creatina",
+      "field": "fibre",
+      "num": "0",
+      "was": "v1",
+      "source": "label Profuel creatine: 3,41 g of creatine monohydrate in a portion of 3,41 g, so nothing else, photo 12 Dec",
+      "before": "0"
+    },
+    {
+      "cibo": "Creatina",
+      "field": "salt",
+      "num": "0",
+      "was": "v1",
+      "source": "label Profuel creatine: 3,41 g of creatine monohydrate in a portion of 3,41 g, so nothing else, photo 12 Dec",
+      "before": "0"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "field": "sugars",
+      "num": "1.9",
+      "was": "v1",
+      "source": "CREA 005130 «Carciofi, surgelati»",
+      "before": "1"
+    },
+    {
+      "cibo": "Crema 100% pistacchi",
+      "field": "sugars",
+      "num": "7.66",
+      "was": "v1",
+      "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+      "before": "7.7"
+    },
+    {
+      "cibo": "Crema 100% pistacchi",
+      "field": "salt",
+      "num": "0.0025",
+      "was": "v1",
+      "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+      "before": "0.01"
+    },
+    {
+      "cibo": "Pasta integrale",
+      "field": "carbs",
+      "num": "64.17",
+      "was": "USDA SR Legacy 169738 «Pasta, whole-wheat, dry (Includes foods for USDA's Food Distribution Program)»; salt = sodium × 2.5",
+      "source": "USDA SR Legacy 169738 «Pasta, whole-wheat, dry (Includes foods for USDA's Food Distribution Program)»: carbs − fibre (EU label)",
+      "before": "73.37"
+    },
+    {
+      "cibo": "Riso integrale",
+      "field": "carbs",
+      "num": "72.65",
+      "was": "USDA SR Legacy 169703 «Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)»; salt = sodium × 2.5",
+      "source": "USDA SR Legacy 169703 «Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)»: carbs − fibre (EU label)",
+      "before": "76.25"
+    },
+    {
+      "cibo": "Lenticchie rosse",
+      "field": "carbs",
+      "num": "52.3",
+      "was": "USDA SR Legacy 174284 «Lentils, pink or red, raw»; salt = sodium × 2.5",
+      "source": "USDA SR Legacy 174284 «Lentils, pink or red, raw»: carbs − fibre (EU label)",
+      "before": "63.1"
+    },
+    {
+      "cibo": "Spinaci surgelati",
+      "field": "carbs",
+      "num": "1.31",
+      "was": "USDA SR Legacy 169287 «Spinach, frozen, chopped or leaf, unprepared (Includes foods for USDA's Food Distribution Program)»; salt = sodium × 2.5",
+      "source": "USDA SR Legacy 169287 «Spinach, frozen, chopped or leaf, unprepared (Includes foods for USDA's Food Distribution Program)»: carbs − fibre (EU label)",
+      "before": "4.21"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "field": "carbs",
+      "num": "3.6",
+      "was": "v1",
+      "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»: carbs − fibre (EU label)",
+      "before": "3.6"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "field": "sugars",
+      "num": "3.24",
+      "was": "v1",
+      "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+      "before": "3.2"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "field": "fat",
+      "num": "0.39",
+      "was": "v1",
+      "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "field": "saturatedFat",
+      "num": "0.117",
+      "was": "v1",
+      "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "field": "fibre",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+      "before": "0"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "field": "salt",
+      "num": "0.09",
+      "was": "v1",
+      "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+      "before": "0.09"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "marca": "Lidl",
+      "field": "carbs",
+      "num": "3.6",
+      "was": "typed",
+      "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»: carbs − fibre (EU label)",
+      "before": "3.6"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "marca": "Lidl",
+      "field": "sugars",
+      "num": "3.24",
+      "was": "typed",
+      "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+      "before": "3.2"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "marca": "Lidl",
+      "field": "fat",
+      "num": "0.39",
+      "was": "typed",
+      "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "marca": "Lidl",
+      "field": "saturatedFat",
+      "num": "0.117",
+      "was": "typed",
+      "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "marca": "Lidl",
+      "field": "fibre",
+      "num": "0",
+      "was": "typed",
+      "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+      "before": "0"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "marca": "Lidl",
+      "field": "salt",
+      "num": "0.09",
+      "was": "typed",
+      "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+      "before": "0.09"
+    },
+    {
+      "cibo": "Ketchup",
+      "field": "kcal",
+      "num": "101",
+      "was": "v1",
+      "source": "USDA SR Legacy 168556 «Catsup»",
+      "before": "101"
+    },
+    {
+      "cibo": "Ketchup",
+      "field": "protein",
+      "num": "1.04",
+      "was": "v1",
+      "source": "USDA SR Legacy 168556 «Catsup»",
+      "before": "1"
+    },
+    {
+      "cibo": "Ketchup",
+      "field": "fat",
+      "num": "0.1",
+      "was": "v1",
+      "source": "USDA SR Legacy 168556 «Catsup»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Ketchup",
+      "field": "saturatedFat",
+      "num": "0.014",
+      "was": "v1",
+      "source": "USDA SR Legacy 168556 «Catsup»",
+      "before": "0"
+    },
+    {
+      "cibo": "Ketchup",
+      "field": "fibre",
+      "num": "0.3",
+      "was": "v1",
+      "source": "USDA SR Legacy 168556 «Catsup»",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Ketchup",
+      "field": "salt",
+      "num": "2.2675",
+      "was": "v1",
+      "source": "USDA SR Legacy 168556 «Catsup»",
+      "before": "2.3"
+    },
+    {
+      "cibo": "Ketchup",
+      "marca": "Heinz",
+      "field": "kcal",
+      "num": "101",
+      "was": "typed",
+      "source": "USDA SR Legacy 168556 «Catsup»",
+      "before": "101"
+    },
+    {
+      "cibo": "Ketchup",
+      "marca": "Heinz",
+      "field": "protein",
+      "num": "1.04",
+      "was": "typed",
+      "source": "USDA SR Legacy 168556 «Catsup»",
+      "before": "1"
+    },
+    {
+      "cibo": "Ketchup",
+      "marca": "Heinz",
+      "field": "fat",
+      "num": "0.1",
+      "was": "typed",
+      "source": "USDA SR Legacy 168556 «Catsup»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Ketchup",
+      "marca": "Heinz",
+      "field": "saturatedFat",
+      "num": "0.014",
+      "was": "typed",
+      "source": "USDA SR Legacy 168556 «Catsup»",
+      "before": "0"
+    },
+    {
+      "cibo": "Ketchup",
+      "marca": "Heinz",
+      "field": "fibre",
+      "num": "0.3",
+      "was": "typed",
+      "source": "USDA SR Legacy 168556 «Catsup»",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Ketchup",
+      "marca": "Heinz",
+      "field": "salt",
+      "num": "2.2675",
+      "was": "typed",
+      "source": "USDA SR Legacy 168556 «Catsup»",
+      "before": "2.3"
+    },
+    {
+      "cibo": "Maionese",
+      "field": "kcal",
+      "num": "680",
+      "was": "v1",
+      "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+      "before": "680"
+    },
+    {
+      "cibo": "Maionese",
+      "field": "protein",
+      "num": "0.96",
+      "was": "v1",
+      "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+      "before": "1"
+    },
+    {
+      "cibo": "Maionese",
+      "field": "carbs",
+      "num": "0.57",
+      "was": "v1",
+      "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»: carbs − fibre (EU label)",
+      "before": "0.6"
+    },
+    {
+      "cibo": "Maionese",
+      "field": "sugars",
+      "num": "0.57",
+      "was": "v1",
+      "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+      "before": "0.6"
+    },
+    {
+      "cibo": "Maionese",
+      "field": "fibre",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+      "before": "0"
+    },
+    {
+      "cibo": "Maionese",
+      "marca": "Calvé",
+      "field": "kcal",
+      "num": "680",
+      "was": "typed",
+      "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+      "before": "680"
+    },
+    {
+      "cibo": "Maionese",
+      "marca": "Calvé",
+      "field": "protein",
+      "num": "0.96",
+      "was": "typed",
+      "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+      "before": "1"
+    },
+    {
+      "cibo": "Maionese",
+      "marca": "Calvé",
+      "field": "carbs",
+      "num": "0.57",
+      "was": "typed",
+      "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»: carbs − fibre (EU label)",
+      "before": "0.6"
+    },
+    {
+      "cibo": "Maionese",
+      "marca": "Calvé",
+      "field": "sugars",
+      "num": "0.57",
+      "was": "typed",
+      "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+      "before": "0.6"
+    },
+    {
+      "cibo": "Maionese",
+      "marca": "Calvé",
+      "field": "fibre",
+      "num": "0",
+      "was": "typed",
+      "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+      "before": "0"
+    },
+    {
+      "cibo": "Miele",
+      "field": "kcal",
+      "num": "304",
+      "was": "v1",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "304"
+    },
+    {
+      "cibo": "Miele",
+      "field": "protein",
+      "num": "0.3",
+      "was": "v1",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Miele",
+      "field": "sugars",
+      "num": "82.12",
+      "was": "v1",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "82.1"
+    },
+    {
+      "cibo": "Miele",
+      "field": "fat",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "0"
+    },
+    {
+      "cibo": "Miele",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "0"
+    },
+    {
+      "cibo": "Miele",
+      "field": "fibre",
+      "num": "0.2",
+      "was": "v1",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Miele",
+      "field": "salt",
+      "num": "0.01",
+      "was": "v1",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "0.01"
+    },
+    {
+      "cibo": "Miele",
+      "field": "carbs",
+      "num": "82.2",
+      "was": "v1",
+      "source": "USDA SR Legacy 169640 «Honey»: carbs − fibre (EU label)",
+      "before": "82.4"
+    },
+    {
+      "cibo": "Miele",
+      "marca": "Coop",
+      "field": "kcal",
+      "num": "304",
+      "was": "typed",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "304"
+    },
+    {
+      "cibo": "Miele",
+      "marca": "Coop",
+      "field": "protein",
+      "num": "0.3",
+      "was": "typed",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Miele",
+      "marca": "Coop",
+      "field": "sugars",
+      "num": "82.12",
+      "was": "typed",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "82.1"
+    },
+    {
+      "cibo": "Miele",
+      "marca": "Coop",
+      "field": "fat",
+      "num": "0",
+      "was": "typed",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "0"
+    },
+    {
+      "cibo": "Miele",
+      "marca": "Coop",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "typed",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "0"
+    },
+    {
+      "cibo": "Miele",
+      "marca": "Coop",
+      "field": "fibre",
+      "num": "0.2",
+      "was": "typed",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Miele",
+      "marca": "Coop",
+      "field": "salt",
+      "num": "0.01",
+      "was": "typed",
+      "source": "USDA SR Legacy 169640 «Honey»",
+      "before": "0.01"
+    },
+    {
+      "cibo": "Miele",
+      "marca": "Coop",
+      "field": "carbs",
+      "num": "82.2",
+      "was": "typed",
+      "source": "USDA SR Legacy 169640 «Honey»: carbs − fibre (EU label)",
+      "before": "82.4"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "field": "kcal",
+      "num": "584",
+      "was": "v1",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "584"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "field": "protein",
+      "num": "20.78",
+      "was": "v1",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "20.8"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "field": "carbs",
+      "num": "11.4",
+      "was": "v1",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»: carbs − fibre (EU label)",
+      "before": "11.4"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "field": "sugars",
+      "num": "2.62",
+      "was": "v1",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "2.6"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "field": "fat",
+      "num": "51.46",
+      "was": "v1",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "51.5"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "field": "saturatedFat",
+      "num": "4.455",
+      "was": "v1",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "4.5"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "field": "fibre",
+      "num": "8.6",
+      "was": "v1",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "8.6"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "field": "salt",
+      "num": "0.0225",
+      "was": "v1",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "0.02"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "marca": "Baule Volante",
+      "field": "kcal",
+      "num": "584",
+      "was": "typed",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "584"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "marca": "Baule Volante",
+      "field": "protein",
+      "num": "20.78",
+      "was": "typed",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "20.8"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "marca": "Baule Volante",
+      "field": "carbs",
+      "num": "11.4",
+      "was": "typed",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»: carbs − fibre (EU label)",
+      "before": "11.4"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "marca": "Baule Volante",
+      "field": "sugars",
+      "num": "2.62",
+      "was": "typed",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "2.6"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "marca": "Baule Volante",
+      "field": "fat",
+      "num": "51.46",
+      "was": "typed",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "51.5"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "marca": "Baule Volante",
+      "field": "saturatedFat",
+      "num": "4.455",
+      "was": "typed",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "4.5"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "marca": "Baule Volante",
+      "field": "fibre",
+      "num": "8.6",
+      "was": "typed",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "8.6"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "marca": "Baule Volante",
+      "field": "salt",
+      "num": "0.0225",
+      "was": "typed",
+      "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+      "before": "0.02"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "field": "kcal",
+      "num": "628",
+      "was": "v1",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "628"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "field": "protein",
+      "num": "14.95",
+      "was": "v1",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "15"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "field": "carbs",
+      "num": "7",
+      "was": "v1",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»: carbs − fibre (EU label)",
+      "before": "7"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "field": "sugars",
+      "num": "4.34",
+      "was": "v1",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "4.3"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "field": "fat",
+      "num": "60.75",
+      "was": "v1",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "60.8"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "field": "saturatedFat",
+      "num": "4.464",
+      "was": "v1",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "4.5"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "field": "fibre",
+      "num": "9.7",
+      "was": "v1",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "9.7"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "field": "salt",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "0"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "marca": "Gioie di frutta",
+      "field": "kcal",
+      "num": "628",
+      "was": "typed",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "628"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "marca": "Gioie di frutta",
+      "field": "protein",
+      "num": "14.95",
+      "was": "typed",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "15"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "marca": "Gioie di frutta",
+      "field": "carbs",
+      "num": "7",
+      "was": "typed",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»: carbs − fibre (EU label)",
+      "before": "7"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "marca": "Gioie di frutta",
+      "field": "sugars",
+      "num": "4.34",
+      "was": "typed",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "4.3"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "marca": "Gioie di frutta",
+      "field": "fat",
+      "num": "60.75",
+      "was": "typed",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "60.8"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "marca": "Gioie di frutta",
+      "field": "saturatedFat",
+      "num": "4.464",
+      "was": "typed",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "4.5"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "marca": "Gioie di frutta",
+      "field": "fibre",
+      "num": "9.7",
+      "was": "typed",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "9.7"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "marca": "Gioie di frutta",
+      "field": "salt",
+      "num": "0",
+      "was": "typed",
+      "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+      "before": "0"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "field": "protein",
+      "num": "0.49",
+      "was": "v1",
+      "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "field": "carbs",
+      "num": "17.03",
+      "was": "v1",
+      "source": "USDA SR Legacy 172241 «Vinegar, balsamic»: carbs − fibre (EU label)",
+      "before": "17"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "field": "sugars",
+      "num": "14.95",
+      "was": "v1",
+      "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+      "before": "15"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "field": "fat",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+      "before": "0"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+      "before": "0"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "field": "salt",
+      "num": "0.0575",
+      "was": "v1",
+      "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+      "before": "0.06"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "marca": "Due Vittorie",
+      "field": "protein",
+      "num": "0.49",
+      "was": "typed",
+      "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "marca": "Due Vittorie",
+      "field": "carbs",
+      "num": "17.03",
+      "was": "typed",
+      "source": "USDA SR Legacy 172241 «Vinegar, balsamic»: carbs − fibre (EU label)",
+      "before": "17"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "marca": "Due Vittorie",
+      "field": "sugars",
+      "num": "14.95",
+      "was": "typed",
+      "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+      "before": "15"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "marca": "Due Vittorie",
+      "field": "fat",
+      "num": "0",
+      "was": "typed",
+      "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+      "before": "0"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "marca": "Due Vittorie",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "typed",
+      "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+      "before": "0"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "marca": "Due Vittorie",
+      "field": "salt",
+      "num": "0.0575",
+      "was": "typed",
+      "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+      "before": "0.06"
+    },
+    {
+      "cibo": "Cipolla",
+      "field": "kcal",
+      "num": "40",
+      "was": "v1",
+      "source": "USDA SR Legacy 170000 «Onions, raw»",
+      "before": "40"
+    },
+    {
+      "cibo": "Cipolla",
+      "field": "protein",
+      "num": "1.1",
+      "was": "v1",
+      "source": "USDA SR Legacy 170000 «Onions, raw»",
+      "before": "1.1"
+    },
+    {
+      "cibo": "Cipolla",
+      "field": "carbs",
+      "num": "7.64",
+      "was": "v1",
+      "source": "USDA SR Legacy 170000 «Onions, raw»: carbs − fibre (EU label)",
+      "before": "7.6"
+    },
+    {
+      "cibo": "Cipolla",
+      "field": "sugars",
+      "num": "4.24",
+      "was": "v1",
+      "source": "USDA SR Legacy 170000 «Onions, raw»",
+      "before": "4.2"
+    },
+    {
+      "cibo": "Cipolla",
+      "field": "fat",
+      "num": "0.1",
+      "was": "v1",
+      "source": "USDA SR Legacy 170000 «Onions, raw»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Cipolla",
+      "field": "saturatedFat",
+      "num": "0.042",
+      "was": "v1",
+      "source": "USDA SR Legacy 170000 «Onions, raw»",
+      "before": "0"
+    },
+    {
+      "cibo": "Cipolla",
+      "field": "fibre",
+      "num": "1.7",
+      "was": "v1",
+      "source": "USDA SR Legacy 170000 «Onions, raw»",
+      "before": "1.7"
+    },
+    {
+      "cibo": "Cipolla",
+      "field": "salt",
+      "num": "0.01",
+      "was": "v1",
+      "source": "USDA SR Legacy 170000 «Onions, raw»",
+      "before": "0.01"
+    },
+    {
+      "cibo": "Aceto di vino",
+      "field": "kcal",
+      "num": "19",
+      "was": "v1",
+      "source": "USDA SR Legacy 172240 «Vinegar, red wine»",
+      "before": "19"
+    },
+    {
+      "cibo": "Aceto di vino",
+      "field": "protein",
+      "num": "0.04",
+      "was": "v1",
+      "source": "USDA SR Legacy 172240 «Vinegar, red wine»",
+      "before": "0"
+    },
+    {
+      "cibo": "Aceto di vino",
+      "field": "carbs",
+      "num": "0.27",
+      "was": "v1",
+      "source": "USDA SR Legacy 172240 «Vinegar, red wine»: carbs − fibre (EU label)",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Aceto di vino",
+      "field": "sugars",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 172240 «Vinegar, red wine»",
+      "before": "0"
+    },
+    {
+      "cibo": "Aceto di vino",
+      "field": "fat",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 172240 «Vinegar, red wine»",
+      "before": "0"
+    },
+    {
+      "cibo": "Aceto di vino",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 172240 «Vinegar, red wine»",
+      "before": "0"
+    },
+    {
+      "cibo": "Aceto di vino",
+      "field": "fibre",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 172240 «Vinegar, red wine»",
+      "before": "0"
+    },
+    {
+      "cibo": "Aceto di vino",
+      "field": "salt",
+      "num": "0.02",
+      "was": "v1",
+      "source": "USDA SR Legacy 172240 «Vinegar, red wine»",
+      "before": "0.02"
+    },
+    {
+      "cibo": "Aglio",
+      "field": "kcal",
+      "num": "149",
+      "was": "v1",
+      "source": "USDA SR Legacy 169230 «Garlic, raw»",
+      "before": "149"
+    },
+    {
+      "cibo": "Aglio",
+      "field": "protein",
+      "num": "6.36",
+      "was": "v1",
+      "source": "USDA SR Legacy 169230 «Garlic, raw»",
+      "before": "6.4"
+    },
+    {
+      "cibo": "Aglio",
+      "field": "carbs",
+      "num": "30.96",
+      "was": "v1",
+      "source": "USDA SR Legacy 169230 «Garlic, raw»: carbs − fibre (EU label)",
+      "before": "31"
+    },
+    {
+      "cibo": "Aglio",
+      "field": "sugars",
+      "num": "1",
+      "was": "v1",
+      "source": "USDA SR Legacy 169230 «Garlic, raw»",
+      "before": "1"
+    },
+    {
+      "cibo": "Aglio",
+      "field": "fat",
+      "num": "0.5",
+      "was": "v1",
+      "source": "USDA SR Legacy 169230 «Garlic, raw»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Aglio",
+      "field": "saturatedFat",
+      "num": "0.089",
+      "was": "v1",
+      "source": "USDA SR Legacy 169230 «Garlic, raw»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Aglio",
+      "field": "fibre",
+      "num": "2.1",
+      "was": "v1",
+      "source": "USDA SR Legacy 169230 «Garlic, raw»",
+      "before": "2.1"
+    },
+    {
+      "cibo": "Aglio",
+      "field": "salt",
+      "num": "0.0425",
+      "was": "v1",
+      "source": "USDA SR Legacy 169230 «Garlic, raw»",
+      "before": "0.04"
+    },
+    {
+      "cibo": "Basilico fresco",
+      "field": "kcal",
+      "num": "23",
+      "was": "v1",
+      "source": "USDA SR Legacy 172232 «Basil, fresh»",
+      "before": "23"
+    },
+    {
+      "cibo": "Basilico fresco",
+      "field": "protein",
+      "num": "3.15",
+      "was": "v1",
+      "source": "USDA SR Legacy 172232 «Basil, fresh»",
+      "before": "3.1"
+    },
+    {
+      "cibo": "Basilico fresco",
+      "field": "sugars",
+      "num": "0.3",
+      "was": "v1",
+      "source": "USDA SR Legacy 172232 «Basil, fresh»",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Basilico fresco",
+      "field": "fat",
+      "num": "0.64",
+      "was": "v1",
+      "source": "USDA SR Legacy 172232 «Basil, fresh»",
+      "before": "0.6"
+    },
+    {
+      "cibo": "Basilico fresco",
+      "field": "saturatedFat",
+      "num": "0.041",
+      "was": "v1",
+      "source": "USDA SR Legacy 172232 «Basil, fresh»",
+      "before": "0"
+    },
+    {
+      "cibo": "Basilico fresco",
+      "field": "fibre",
+      "num": "1.6",
+      "was": "v1",
+      "source": "USDA SR Legacy 172232 «Basil, fresh»",
+      "before": "1.6"
+    },
+    {
+      "cibo": "Basilico fresco",
+      "field": "salt",
+      "num": "0.01",
+      "was": "v1",
+      "source": "USDA SR Legacy 172232 «Basil, fresh»",
+      "before": "0.01"
+    },
+    {
+      "cibo": "Basilico fresco",
+      "field": "carbs",
+      "num": "1.05",
+      "was": "v1",
+      "source": "USDA SR Legacy 172232 «Basil, fresh»: carbs − fibre (EU label)",
+      "before": "2.7"
+    },
+    {
+      "cibo": "Cannella",
+      "field": "kcal",
+      "num": "247",
+      "was": "v1",
+      "source": "USDA SR Legacy 171320 «Spices, cinnamon, ground»",
+      "before": "247"
+    },
+    {
+      "cibo": "Cannella",
+      "field": "protein",
+      "num": "3.99",
+      "was": "v1",
+      "source": "USDA SR Legacy 171320 «Spices, cinnamon, ground»",
+      "before": "4"
+    },
+    {
+      "cibo": "Cannella",
+      "field": "carbs",
+      "num": "27.49",
+      "was": "v1",
+      "source": "USDA SR Legacy 171320 «Spices, cinnamon, ground»: carbs − fibre (EU label)",
+      "before": "27.5"
+    },
+    {
+      "cibo": "Cannella",
+      "field": "sugars",
+      "num": "2.17",
+      "was": "v1",
+      "source": "USDA SR Legacy 171320 «Spices, cinnamon, ground»",
+      "before": "2.2"
+    },
+    {
+      "cibo": "Cannella",
+      "field": "fat",
+      "num": "1.24",
+      "was": "v1",
+      "source": "USDA SR Legacy 171320 «Spices, cinnamon, ground»",
+      "before": "1.2"
+    },
+    {
+      "cibo": "Cannella",
+      "field": "saturatedFat",
+      "num": "0.345",
+      "was": "v1",
+      "source": "USDA SR Legacy 171320 «Spices, cinnamon, ground»",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Cannella",
+      "field": "fibre",
+      "num": "53.1",
+      "was": "v1",
+      "source": "USDA SR Legacy 171320 «Spices, cinnamon, ground»",
+      "before": "53.1"
+    },
+    {
+      "cibo": "Cannella",
+      "field": "salt",
+      "num": "0.025",
+      "was": "v1",
+      "source": "USDA SR Legacy 171320 «Spices, cinnamon, ground»",
+      "before": "0.03"
+    },
+    {
+      "cibo": "Capperi sotto aceto",
+      "field": "kcal",
+      "num": "23",
+      "was": "v1",
+      "source": "USDA SR Legacy 172238 «Capers, canned»",
+      "before": "23"
+    },
+    {
+      "cibo": "Capperi sotto aceto",
+      "field": "protein",
+      "num": "2.36",
+      "was": "v1",
+      "source": "USDA SR Legacy 172238 «Capers, canned»",
+      "before": "2.4"
+    },
+    {
+      "cibo": "Capperi sotto aceto",
+      "field": "carbs",
+      "num": "1.69",
+      "was": "v1",
+      "source": "USDA SR Legacy 172238 «Capers, canned»: carbs − fibre (EU label)",
+      "before": "1.7"
+    },
+    {
+      "cibo": "Capperi sotto aceto",
+      "field": "sugars",
+      "num": "0.41",
+      "was": "v1",
+      "source": "USDA SR Legacy 172238 «Capers, canned»",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Capperi sotto aceto",
+      "field": "fat",
+      "num": "0.86",
+      "was": "v1",
+      "source": "USDA SR Legacy 172238 «Capers, canned»",
+      "before": "0.9"
+    },
+    {
+      "cibo": "Capperi sotto aceto",
+      "field": "saturatedFat",
+      "num": "0.233",
+      "was": "v1",
+      "source": "USDA SR Legacy 172238 «Capers, canned»",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Capperi sotto aceto",
+      "field": "fibre",
+      "num": "3.2",
+      "was": "v1",
+      "source": "USDA SR Legacy 172238 «Capers, canned»",
+      "before": "3.2"
+    },
+    {
+      "cibo": "Coca-Cola Zero",
+      "field": "kcal",
+      "num": "1",
+      "was": "v1",
+      "source": "USDA SR Legacy 174850 «Beverages, carbonated, low calorie, cola or pepper-type, with aspartame, without caffeine»",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Coca-Cola Zero",
+      "field": "sugars",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 174850 «Beverages, carbonated, low calorie, cola or pepper-type, with aspartame, without caffeine»",
+      "before": "0"
+    },
+    {
+      "cibo": "Coca-Cola Zero",
+      "field": "fat",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 174850 «Beverages, carbonated, low calorie, cola or pepper-type, with aspartame, without caffeine»",
+      "before": "0"
+    },
+    {
+      "cibo": "Coca-Cola Zero",
+      "field": "saturatedFat",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 174850 «Beverages, carbonated, low calorie, cola or pepper-type, with aspartame, without caffeine»",
+      "before": "0"
+    },
+    {
+      "cibo": "Coca-Cola Zero",
+      "field": "fibre",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 174850 «Beverages, carbonated, low calorie, cola or pepper-type, with aspartame, without caffeine»",
+      "before": "0"
+    },
+    {
+      "cibo": "Coca-Cola Zero",
+      "field": "salt",
+      "num": "0.01",
+      "was": "v1",
+      "source": "USDA SR Legacy 174850 «Beverages, carbonated, low calorie, cola or pepper-type, with aspartame, without caffeine»",
+      "before": "0.02"
+    },
+    {
+      "cibo": "Cocco rapè",
+      "field": "kcal",
+      "num": "660",
+      "was": "v1",
+      "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»",
+      "before": "660"
+    },
+    {
+      "cibo": "Cocco rapè",
+      "field": "protein",
+      "num": "6.88",
+      "was": "v1",
+      "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»",
+      "before": "6.9"
+    },
+    {
+      "cibo": "Cocco rapè",
+      "field": "carbs",
+      "num": "7.35",
+      "was": "v1",
+      "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»: carbs − fibre (EU label)",
+      "before": "7.4"
+    },
+    {
+      "cibo": "Cocco rapè",
+      "field": "sugars",
+      "num": "7.35",
+      "was": "v1",
+      "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»",
+      "before": "7.4"
+    },
+    {
+      "cibo": "Cocco rapè",
+      "field": "fat",
+      "num": "64.53",
+      "was": "v1",
+      "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»",
+      "before": "64.5"
+    },
+    {
+      "cibo": "Cocco rapè",
+      "field": "saturatedFat",
+      "num": "57.218",
+      "was": "v1",
+      "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»",
+      "before": "57.2"
+    },
+    {
+      "cibo": "Cocco rapè",
+      "field": "fibre",
+      "num": "16.3",
+      "was": "v1",
+      "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»",
+      "before": "16.3"
+    },
+    {
+      "cibo": "Cocco rapè",
+      "field": "salt",
+      "num": "0.0925",
+      "was": "v1",
+      "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»",
+      "before": "0.09"
+    },
+    {
+      "cibo": "Cumino",
+      "field": "kcal",
+      "num": "375",
+      "was": "v1",
+      "source": "USDA SR Legacy 170923 «Spices, cumin seed»",
+      "before": "375"
+    },
+    {
+      "cibo": "Cumino",
+      "field": "protein",
+      "num": "17.81",
+      "was": "v1",
+      "source": "USDA SR Legacy 170923 «Spices, cumin seed»",
+      "before": "17.8"
+    },
+    {
+      "cibo": "Cumino",
+      "field": "carbs",
+      "num": "33.74",
+      "was": "v1",
+      "source": "USDA SR Legacy 170923 «Spices, cumin seed»: carbs − fibre (EU label)",
+      "before": "33.7"
+    },
+    {
+      "cibo": "Cumino",
+      "field": "sugars",
+      "num": "2.25",
+      "was": "v1",
+      "source": "USDA SR Legacy 170923 «Spices, cumin seed»",
+      "before": "2.3"
+    },
+    {
+      "cibo": "Cumino",
+      "field": "fat",
+      "num": "22.27",
+      "was": "v1",
+      "source": "USDA SR Legacy 170923 «Spices, cumin seed»",
+      "before": "22.3"
+    },
+    {
+      "cibo": "Cumino",
+      "field": "saturatedFat",
+      "num": "1.535",
+      "was": "v1",
+      "source": "USDA SR Legacy 170923 «Spices, cumin seed»",
+      "before": "1.5"
+    },
+    {
+      "cibo": "Cumino",
+      "field": "fibre",
+      "num": "10.5",
+      "was": "v1",
+      "source": "USDA SR Legacy 170923 «Spices, cumin seed»",
+      "before": "10.5"
+    },
+    {
+      "cibo": "Cumino",
+      "field": "salt",
+      "num": "0.42",
+      "was": "v1",
+      "source": "USDA SR Legacy 170923 «Spices, cumin seed»",
+      "before": "0.42"
+    },
+    {
+      "cibo": "Curcuma",
+      "field": "kcal",
+      "num": "312",
+      "was": "v1",
+      "source": "USDA SR Legacy 172231 «Spices, turmeric, ground»",
+      "before": "312"
+    },
+    {
+      "cibo": "Curcuma",
+      "field": "protein",
+      "num": "9.68",
+      "was": "v1",
+      "source": "USDA SR Legacy 172231 «Spices, turmeric, ground»",
+      "before": "9.7"
+    },
+    {
+      "cibo": "Curcuma",
+      "field": "carbs",
+      "num": "44.44",
+      "was": "v1",
+      "source": "USDA SR Legacy 172231 «Spices, turmeric, ground»: carbs − fibre (EU label)",
+      "before": "44.4"
+    },
+    {
+      "cibo": "Curcuma",
+      "field": "sugars",
+      "num": "3.21",
+      "was": "v1",
+      "source": "USDA SR Legacy 172231 «Spices, turmeric, ground»",
+      "before": "3.2"
+    },
+    {
+      "cibo": "Curcuma",
+      "field": "fat",
+      "num": "3.25",
+      "was": "v1",
+      "source": "USDA SR Legacy 172231 «Spices, turmeric, ground»",
+      "before": "3.3"
+    },
+    {
+      "cibo": "Curcuma",
+      "field": "saturatedFat",
+      "num": "1.838",
+      "was": "v1",
+      "source": "USDA SR Legacy 172231 «Spices, turmeric, ground»",
+      "before": "1.8"
+    },
+    {
+      "cibo": "Curcuma",
+      "field": "fibre",
+      "num": "22.7",
+      "was": "v1",
+      "source": "USDA SR Legacy 172231 «Spices, turmeric, ground»",
+      "before": "22.7"
+    },
+    {
+      "cibo": "Curcuma",
+      "field": "salt",
+      "num": "0.0675",
+      "was": "v1",
+      "source": "USDA SR Legacy 172231 «Spices, turmeric, ground»",
+      "before": "0.07"
+    },
+    {
+      "cibo": "Curry in polvere",
+      "field": "kcal",
+      "num": "325",
+      "was": "v1",
+      "source": "USDA SR Legacy 170924 «Spices, curry powder»",
+      "before": "325"
+    },
+    {
+      "cibo": "Curry in polvere",
+      "field": "protein",
+      "num": "14.29",
+      "was": "v1",
+      "source": "USDA SR Legacy 170924 «Spices, curry powder»",
+      "before": "14.3"
+    },
+    {
+      "cibo": "Curry in polvere",
+      "field": "sugars",
+      "num": "2.76",
+      "was": "v1",
+      "source": "USDA SR Legacy 170924 «Spices, curry powder»",
+      "before": "2.8"
+    },
+    {
+      "cibo": "Curry in polvere",
+      "field": "fat",
+      "num": "14.01",
+      "was": "v1",
+      "source": "USDA SR Legacy 170924 «Spices, curry powder»",
+      "before": "14"
+    },
+    {
+      "cibo": "Curry in polvere",
+      "field": "salt",
+      "num": "0.13",
+      "was": "v1",
+      "source": "USDA SR Legacy 170924 «Spices, curry powder»",
+      "before": "0.13"
+    },
+    {
+      "cibo": "Erba cipollina",
+      "field": "kcal",
+      "num": "30",
+      "was": "v1",
+      "source": "USDA SR Legacy 169994 «Chives, raw»",
+      "before": "30"
+    },
+    {
+      "cibo": "Erba cipollina",
+      "field": "protein",
+      "num": "3.27",
+      "was": "v1",
+      "source": "USDA SR Legacy 169994 «Chives, raw»",
+      "before": "3.3"
+    },
+    {
+      "cibo": "Erba cipollina",
+      "field": "carbs",
+      "num": "1.85",
+      "was": "v1",
+      "source": "USDA SR Legacy 169994 «Chives, raw»: carbs − fibre (EU label)",
+      "before": "1.9"
+    },
+    {
+      "cibo": "Erba cipollina",
+      "field": "sugars",
+      "num": "1.85",
+      "was": "v1",
+      "source": "USDA SR Legacy 169994 «Chives, raw»",
+      "before": "1.9"
+    },
+    {
+      "cibo": "Erba cipollina",
+      "field": "fat",
+      "num": "0.73",
+      "was": "v1",
+      "source": "USDA SR Legacy 169994 «Chives, raw»",
+      "before": "0.7"
+    },
+    {
+      "cibo": "Erba cipollina",
+      "field": "saturatedFat",
+      "num": "0.146",
+      "was": "v1",
+      "source": "USDA SR Legacy 169994 «Chives, raw»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Erba cipollina",
+      "field": "fibre",
+      "num": "2.5",
+      "was": "v1",
+      "source": "USDA SR Legacy 169994 «Chives, raw»",
+      "before": "2.5"
+    },
+    {
+      "cibo": "Erba cipollina",
+      "field": "salt",
+      "num": "0.0075",
+      "was": "v1",
+      "source": "USDA SR Legacy 169994 «Chives, raw»",
+      "before": "0.01"
+    },
+    {
+      "cibo": "Mandorle a lamelle",
+      "field": "kcal",
+      "num": "579",
+      "was": "v1",
+      "source": "USDA SR Legacy 170567 «Nuts, almonds»",
+      "before": "579"
+    },
+    {
+      "cibo": "Mandorle a lamelle",
+      "field": "protein",
+      "num": "21.15",
+      "was": "v1",
+      "source": "USDA SR Legacy 170567 «Nuts, almonds»",
+      "before": "21.2"
+    },
+    {
+      "cibo": "Mandorle a lamelle",
+      "field": "carbs",
+      "num": "9.05",
+      "was": "v1",
+      "source": "USDA SR Legacy 170567 «Nuts, almonds»: carbs − fibre (EU label)",
+      "before": "9.1"
+    },
+    {
+      "cibo": "Mandorle a lamelle",
+      "field": "sugars",
+      "num": "4.35",
+      "was": "v1",
+      "source": "USDA SR Legacy 170567 «Nuts, almonds»",
+      "before": "4.4"
+    },
+    {
+      "cibo": "Mandorle a lamelle",
+      "field": "fat",
+      "num": "49.93",
+      "was": "v1",
+      "source": "USDA SR Legacy 170567 «Nuts, almonds»",
+      "before": "49.9"
+    },
+    {
+      "cibo": "Mandorle a lamelle",
+      "field": "saturatedFat",
+      "num": "3.802",
+      "was": "v1",
+      "source": "USDA SR Legacy 170567 «Nuts, almonds»",
+      "before": "3.8"
+    },
+    {
+      "cibo": "Mandorle a lamelle",
+      "field": "fibre",
+      "num": "12.5",
+      "was": "v1",
+      "source": "USDA SR Legacy 170567 «Nuts, almonds»",
+      "before": "12.5"
+    },
+    {
+      "cibo": "Mandorle a lamelle",
+      "field": "salt",
+      "num": "0.0025",
+      "was": "v1",
+      "source": "USDA SR Legacy 170567 «Nuts, almonds»",
+      "before": "0"
+    },
+    {
+      "cibo": "Melone cantalupo",
+      "field": "kcal",
+      "num": "34",
+      "was": "v1",
+      "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»",
+      "before": "34"
+    },
+    {
+      "cibo": "Melone cantalupo",
+      "field": "protein",
+      "num": "0.84",
+      "was": "v1",
+      "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»",
+      "before": "0.8"
+    },
+    {
+      "cibo": "Melone cantalupo",
+      "field": "fat",
+      "num": "0.19",
+      "was": "v1",
+      "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Melone cantalupo",
+      "field": "saturatedFat",
+      "num": "0.051",
+      "was": "v1",
+      "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»",
+      "before": "0"
+    },
+    {
+      "cibo": "Melone cantalupo",
+      "field": "fibre",
+      "num": "0.9",
+      "was": "v1",
+      "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»",
+      "before": "0.9"
+    },
+    {
+      "cibo": "Melone cantalupo",
+      "field": "salt",
+      "num": "0.04",
+      "was": "v1",
+      "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»",
+      "before": "0.03"
+    },
+    {
+      "cibo": "Menta fresca",
+      "field": "kcal",
+      "num": "70",
+      "was": "v1",
+      "source": "USDA SR Legacy 173474 «Peppermint, fresh»",
+      "before": "70"
+    },
+    {
+      "cibo": "Menta fresca",
+      "field": "protein",
+      "num": "3.75",
+      "was": "v1",
+      "source": "USDA SR Legacy 173474 «Peppermint, fresh»",
+      "before": "3.8"
+    },
+    {
+      "cibo": "Menta fresca",
+      "field": "carbs",
+      "num": "6.89",
+      "was": "v1",
+      "source": "USDA SR Legacy 173474 «Peppermint, fresh»: carbs − fibre (EU label)",
+      "before": "6.9"
+    },
+    {
+      "cibo": "Menta fresca",
+      "field": "fat",
+      "num": "0.94",
+      "was": "v1",
+      "source": "USDA SR Legacy 173474 «Peppermint, fresh»",
+      "before": "0.9"
+    },
+    {
+      "cibo": "Menta fresca",
+      "field": "saturatedFat",
+      "num": "0.246",
+      "was": "v1",
+      "source": "USDA SR Legacy 173474 «Peppermint, fresh»",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Menta fresca",
+      "field": "fibre",
+      "num": "8",
+      "was": "v1",
+      "source": "USDA SR Legacy 173474 «Peppermint, fresh»",
+      "before": "8"
+    },
+    {
+      "cibo": "Menta fresca",
+      "field": "salt",
+      "num": "0.0775",
+      "was": "v1",
+      "source": "USDA SR Legacy 173474 «Peppermint, fresh»",
+      "before": "0.08"
+    },
+    {
+      "cibo": "Noce moscata",
+      "field": "kcal",
+      "num": "525",
+      "was": "v1",
+      "source": "USDA SR Legacy 171326 «Spices, nutmeg, ground»",
+      "before": "525"
+    },
+    {
+      "cibo": "Noce moscata",
+      "field": "protein",
+      "num": "5.84",
+      "was": "v1",
+      "source": "USDA SR Legacy 171326 «Spices, nutmeg, ground»",
+      "before": "5.8"
+    },
+    {
+      "cibo": "Noce moscata",
+      "field": "carbs",
+      "num": "28.49",
+      "was": "v1",
+      "source": "USDA SR Legacy 171326 «Spices, nutmeg, ground»: carbs − fibre (EU label)",
+      "before": "28.5"
+    },
+    {
+      "cibo": "Noce moscata",
+      "field": "sugars",
+      "num": "2.99",
+      "was": "v1",
+      "source": "USDA SR Legacy 171326 «Spices, nutmeg, ground»",
+      "before": "3"
+    },
+    {
+      "cibo": "Noce moscata",
+      "field": "fat",
+      "num": "36.31",
+      "was": "v1",
+      "source": "USDA SR Legacy 171326 «Spices, nutmeg, ground»",
+      "before": "36.3"
+    },
+    {
+      "cibo": "Noce moscata",
+      "field": "saturatedFat",
+      "num": "25.94",
+      "was": "v1",
+      "source": "USDA SR Legacy 171326 «Spices, nutmeg, ground»",
+      "before": "25.9"
+    },
+    {
+      "cibo": "Noce moscata",
+      "field": "fibre",
+      "num": "20.8",
+      "was": "v1",
+      "source": "USDA SR Legacy 171326 «Spices, nutmeg, ground»",
+      "before": "20.8"
+    },
+    {
+      "cibo": "Noce moscata",
+      "field": "salt",
+      "num": "0.04",
+      "was": "v1",
+      "source": "USDA SR Legacy 171326 «Spices, nutmeg, ground»",
+      "before": "0.04"
+    },
+    {
+      "cibo": "Olio extravergine d'oliva",
+      "field": "kcal",
+      "num": "884",
+      "was": "v1",
+      "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»",
+      "before": "884"
+    },
+    {
+      "cibo": "Olio extravergine d'oliva",
+      "field": "protein",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»",
+      "before": "0"
+    },
+    {
+      "cibo": "Olio extravergine d'oliva",
+      "field": "carbs",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»: carbs − fibre (EU label)",
+      "before": "0"
+    },
+    {
+      "cibo": "Olio extravergine d'oliva",
+      "field": "sugars",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»",
+      "before": "0"
+    },
+    {
+      "cibo": "Olio extravergine d'oliva",
+      "field": "fat",
+      "num": "100",
+      "was": "v1",
+      "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»",
+      "before": "100"
+    },
+    {
+      "cibo": "Olio extravergine d'oliva",
+      "field": "fibre",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»",
+      "before": "0"
+    },
+    {
+      "cibo": "Olio extravergine d'oliva",
+      "field": "salt",
+      "num": "0.005",
+      "was": "v1",
+      "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»",
+      "before": "0"
+    },
+    {
+      "cibo": "Origano secco",
+      "field": "kcal",
+      "num": "265",
+      "was": "v1",
+      "source": "USDA SR Legacy 171328 «Spices, oregano, dried»",
+      "before": "265"
+    },
+    {
+      "cibo": "Origano secco",
+      "field": "protein",
+      "num": "9",
+      "was": "v1",
+      "source": "USDA SR Legacy 171328 «Spices, oregano, dried»",
+      "before": "9"
+    },
+    {
+      "cibo": "Origano secco",
+      "field": "carbs",
+      "num": "26.42",
+      "was": "v1",
+      "source": "USDA SR Legacy 171328 «Spices, oregano, dried»: carbs − fibre (EU label)",
+      "before": "26.4"
+    },
+    {
+      "cibo": "Origano secco",
+      "field": "sugars",
+      "num": "4.09",
+      "was": "v1",
+      "source": "USDA SR Legacy 171328 «Spices, oregano, dried»",
+      "before": "4.1"
+    },
+    {
+      "cibo": "Origano secco",
+      "field": "fat",
+      "num": "4.28",
+      "was": "v1",
+      "source": "USDA SR Legacy 171328 «Spices, oregano, dried»",
+      "before": "4.3"
+    },
+    {
+      "cibo": "Origano secco",
+      "field": "saturatedFat",
+      "num": "1.551",
+      "was": "v1",
+      "source": "USDA SR Legacy 171328 «Spices, oregano, dried»",
+      "before": "1.6"
+    },
+    {
+      "cibo": "Origano secco",
+      "field": "fibre",
+      "num": "42.5",
+      "was": "v1",
+      "source": "USDA SR Legacy 171328 «Spices, oregano, dried»",
+      "before": "42.5"
+    },
+    {
+      "cibo": "Origano secco",
+      "field": "salt",
+      "num": "0.0625",
+      "was": "v1",
+      "source": "USDA SR Legacy 171328 «Spices, oregano, dried»",
+      "before": "0.06"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "kcal",
+      "num": "395",
+      "was": "v1",
+      "source": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain»",
+      "before": "395"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "protein",
+      "num": "13.35",
+      "was": "v1",
+      "source": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain»",
+      "before": "13.4"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "carbs",
+      "num": "67.48",
+      "was": "v1",
+      "source": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain»: carbs − fibre (EU label)",
+      "before": "67.5"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "sugars",
+      "num": "6.2",
+      "was": "v1",
+      "source": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain»",
+      "before": "6.2"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "fat",
+      "num": "5.3",
+      "was": "v1",
+      "source": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain»",
+      "before": "5.3"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "saturatedFat",
+      "num": "1.203",
+      "was": "v1",
+      "source": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain»",
+      "before": "1.2"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "fibre",
+      "num": "4.5",
+      "was": "v1",
+      "source": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain»",
+      "before": "4.5"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "salt",
+      "num": "1.83",
+      "was": "v1",
+      "source": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain»",
+      "before": "1.8"
+    },
+    {
+      "cibo": "Pepe nero macinato",
+      "field": "kcal",
+      "num": "251",
+      "was": "v1",
+      "source": "USDA SR Legacy 170931 «Spices, pepper, black»",
+      "before": "251"
+    },
+    {
+      "cibo": "Pepe nero macinato",
+      "field": "protein",
+      "num": "10.39",
+      "was": "v1",
+      "source": "USDA SR Legacy 170931 «Spices, pepper, black»",
+      "before": "10.4"
+    },
+    {
+      "cibo": "Pepe nero macinato",
+      "field": "carbs",
+      "num": "38.65",
+      "was": "v1",
+      "source": "USDA SR Legacy 170931 «Spices, pepper, black»: carbs − fibre (EU label)",
+      "before": "38.7"
+    },
+    {
+      "cibo": "Pepe nero macinato",
+      "field": "sugars",
+      "num": "0.64",
+      "was": "v1",
+      "source": "USDA SR Legacy 170931 «Spices, pepper, black»",
+      "before": "0.6"
+    },
+    {
+      "cibo": "Pepe nero macinato",
+      "field": "fat",
+      "num": "3.26",
+      "was": "v1",
+      "source": "USDA SR Legacy 170931 «Spices, pepper, black»",
+      "before": "3.3"
+    },
+    {
+      "cibo": "Pepe nero macinato",
+      "field": "saturatedFat",
+      "num": "1.392",
+      "was": "v1",
+      "source": "USDA SR Legacy 170931 «Spices, pepper, black»",
+      "before": "1.4"
+    },
+    {
+      "cibo": "Pepe nero macinato",
+      "field": "fibre",
+      "num": "25.3",
+      "was": "v1",
+      "source": "USDA SR Legacy 170931 «Spices, pepper, black»",
+      "before": "25.3"
+    },
+    {
+      "cibo": "Pepe nero macinato",
+      "field": "salt",
+      "num": "0.05",
+      "was": "v1",
+      "source": "USDA SR Legacy 170931 «Spices, pepper, black»",
+      "before": "0.05"
+    },
+    {
+      "cibo": "Peperoncino secco",
+      "field": "protein",
+      "num": "12.01",
+      "was": "v1",
+      "source": "USDA SR Legacy 170932 «Spices, pepper, red or cayenne»",
+      "before": "12"
+    },
+    {
+      "cibo": "Peperoncino secco",
+      "field": "carbs",
+      "num": "29.43",
+      "was": "v1",
+      "source": "USDA SR Legacy 170932 «Spices, pepper, red or cayenne»: carbs − fibre (EU label)",
+      "before": "29.4"
+    },
+    {
+      "cibo": "Peperoncino secco",
+      "field": "sugars",
+      "num": "10.34",
+      "was": "v1",
+      "source": "USDA SR Legacy 170932 «Spices, pepper, red or cayenne»",
+      "before": "10.3"
+    },
+    {
+      "cibo": "Peperoncino secco",
+      "field": "fat",
+      "num": "17.27",
+      "was": "v1",
+      "source": "USDA SR Legacy 170932 «Spices, pepper, red or cayenne»",
+      "before": "17.3"
+    },
+    {
+      "cibo": "Peperoncino secco",
+      "field": "saturatedFat",
+      "num": "3.26",
+      "was": "v1",
+      "source": "USDA SR Legacy 170932 «Spices, pepper, red or cayenne»",
+      "before": "3.3"
+    },
+    {
+      "cibo": "Peperoncino secco",
+      "field": "fibre",
+      "num": "27.2",
+      "was": "v1",
+      "source": "USDA SR Legacy 170932 «Spices, pepper, red or cayenne»",
+      "before": "27.2"
+    },
+    {
+      "cibo": "Peperoncino secco",
+      "field": "salt",
+      "num": "0.075",
+      "was": "v1",
+      "source": "USDA SR Legacy 170932 «Spices, pepper, red or cayenne»",
+      "before": "0.08"
+    },
+    {
+      "cibo": "Prezzemolo fresco",
+      "field": "kcal",
+      "num": "36",
+      "was": "v1",
+      "source": "USDA SR Legacy 170416 «Parsley, fresh»",
+      "before": "36"
+    },
+    {
+      "cibo": "Prezzemolo fresco",
+      "field": "protein",
+      "num": "2.97",
+      "was": "v1",
+      "source": "USDA SR Legacy 170416 «Parsley, fresh»",
+      "before": "3"
+    },
+    {
+      "cibo": "Prezzemolo fresco",
+      "field": "carbs",
+      "num": "3.03",
+      "was": "v1",
+      "source": "USDA SR Legacy 170416 «Parsley, fresh»: carbs − fibre (EU label)",
+      "before": "3"
+    },
+    {
+      "cibo": "Prezzemolo fresco",
+      "field": "sugars",
+      "num": "0.85",
+      "was": "v1",
+      "source": "USDA SR Legacy 170416 «Parsley, fresh»",
+      "before": "0.9"
+    },
+    {
+      "cibo": "Prezzemolo fresco",
+      "field": "fat",
+      "num": "0.79",
+      "was": "v1",
+      "source": "USDA SR Legacy 170416 «Parsley, fresh»",
+      "before": "0.8"
+    },
+    {
+      "cibo": "Prezzemolo fresco",
+      "field": "saturatedFat",
+      "num": "0.132",
+      "was": "v1",
+      "source": "USDA SR Legacy 170416 «Parsley, fresh»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Prezzemolo fresco",
+      "field": "fibre",
+      "num": "3.3",
+      "was": "v1",
+      "source": "USDA SR Legacy 170416 «Parsley, fresh»",
+      "before": "3.3"
+    },
+    {
+      "cibo": "Prezzemolo fresco",
+      "field": "salt",
+      "num": "0.14",
+      "was": "v1",
+      "source": "USDA SR Legacy 170416 «Parsley, fresh»",
+      "before": "0.14"
+    },
+    {
+      "cibo": "Rosmarino fresco",
+      "field": "kcal",
+      "num": "131",
+      "was": "v1",
+      "source": "USDA SR Legacy 173473 «Rosemary, fresh»",
+      "before": "131"
+    },
+    {
+      "cibo": "Rosmarino fresco",
+      "field": "protein",
+      "num": "3.31",
+      "was": "v1",
+      "source": "USDA SR Legacy 173473 «Rosemary, fresh»",
+      "before": "3.3"
+    },
+    {
+      "cibo": "Rosmarino fresco",
+      "field": "carbs",
+      "num": "6.6",
+      "was": "v1",
+      "source": "USDA SR Legacy 173473 «Rosemary, fresh»: carbs − fibre (EU label)",
+      "before": "6.6"
+    },
+    {
+      "cibo": "Rosmarino fresco",
+      "field": "fat",
+      "num": "5.86",
+      "was": "v1",
+      "source": "USDA SR Legacy 173473 «Rosemary, fresh»",
+      "before": "5.9"
+    },
+    {
+      "cibo": "Rosmarino fresco",
+      "field": "saturatedFat",
+      "num": "2.838",
+      "was": "v1",
+      "source": "USDA SR Legacy 173473 «Rosemary, fresh»",
+      "before": "2.8"
+    },
+    {
+      "cibo": "Rosmarino fresco",
+      "field": "fibre",
+      "num": "14.1",
+      "was": "v1",
+      "source": "USDA SR Legacy 173473 «Rosemary, fresh»",
+      "before": "14.1"
+    },
+    {
+      "cibo": "Rosmarino fresco",
+      "field": "salt",
+      "num": "0.065",
+      "was": "v1",
+      "source": "USDA SR Legacy 173473 «Rosemary, fresh»",
+      "before": "0.07"
+    },
+    {
+      "cibo": "Salsa barbecue",
+      "field": "kcal",
+      "num": "172",
+      "was": "v1",
+      "source": "USDA SR Legacy 174523 «Sauce, barbecue»",
+      "before": "172"
+    },
+    {
+      "cibo": "Salsa barbecue",
+      "field": "protein",
+      "num": "0.82",
+      "was": "v1",
+      "source": "USDA SR Legacy 174523 «Sauce, barbecue»",
+      "before": "0.8"
+    },
+    {
+      "cibo": "Salsa barbecue",
+      "field": "sugars",
+      "num": "33.24",
+      "was": "v1",
+      "source": "USDA SR Legacy 174523 «Sauce, barbecue»",
+      "before": "33.2"
+    },
+    {
+      "cibo": "Salsa barbecue",
+      "field": "fat",
+      "num": "0.63",
+      "was": "v1",
+      "source": "USDA SR Legacy 174523 «Sauce, barbecue»",
+      "before": "0.6"
+    },
+    {
+      "cibo": "Salsa barbecue",
+      "field": "saturatedFat",
+      "num": "0.045",
+      "was": "v1",
+      "source": "USDA SR Legacy 174523 «Sauce, barbecue»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Salsa barbecue",
+      "field": "fibre",
+      "num": "0.9",
+      "was": "v1",
+      "source": "USDA SR Legacy 174523 «Sauce, barbecue»",
+      "before": "0.9"
+    },
+    {
+      "cibo": "Salsa barbecue",
+      "field": "salt",
+      "num": "2.5675",
+      "was": "v1",
+      "source": "USDA SR Legacy 174523 «Sauce, barbecue»",
+      "before": "2.6"
+    },
+    {
+      "cibo": "Salsa barbecue",
+      "field": "carbs",
+      "num": "39.87",
+      "was": "v1",
+      "source": "USDA SR Legacy 174523 «Sauce, barbecue»: carbs − fibre (EU label)",
+      "before": "40.8"
+    },
+    {
+      "cibo": "Salvia secca",
+      "field": "kcal",
+      "num": "315",
+      "was": "v1",
+      "source": "USDA SR Legacy 170935 «Spices, sage, ground»",
+      "before": "315"
+    },
+    {
+      "cibo": "Salvia secca",
+      "field": "protein",
+      "num": "10.63",
+      "was": "v1",
+      "source": "USDA SR Legacy 170935 «Spices, sage, ground»",
+      "before": "10.6"
+    },
+    {
+      "cibo": "Salvia secca",
+      "field": "carbs",
+      "num": "20.43",
+      "was": "v1",
+      "source": "USDA SR Legacy 170935 «Spices, sage, ground»: carbs − fibre (EU label)",
+      "before": "20.4"
+    },
+    {
+      "cibo": "Salvia secca",
+      "field": "sugars",
+      "num": "1.71",
+      "was": "v1",
+      "source": "USDA SR Legacy 170935 «Spices, sage, ground»",
+      "before": "1.7"
+    },
+    {
+      "cibo": "Salvia secca",
+      "field": "fat",
+      "num": "12.75",
+      "was": "v1",
+      "source": "USDA SR Legacy 170935 «Spices, sage, ground»",
+      "before": "12.8"
+    },
+    {
+      "cibo": "Salvia secca",
+      "field": "saturatedFat",
+      "num": "7.03",
+      "was": "v1",
+      "source": "USDA SR Legacy 170935 «Spices, sage, ground»",
+      "before": "7"
+    },
+    {
+      "cibo": "Salvia secca",
+      "field": "fibre",
+      "num": "40.3",
+      "was": "v1",
+      "source": "USDA SR Legacy 170935 «Spices, sage, ground»",
+      "before": "40.3"
+    },
+    {
+      "cibo": "Salvia secca",
+      "field": "salt",
+      "num": "0.0275",
+      "was": "v1",
+      "source": "USDA SR Legacy 170935 «Spices, sage, ground»",
+      "before": "0.03"
+    },
+    {
+      "cibo": "Sciroppo d'acero",
+      "field": "kcal",
+      "num": "260",
+      "was": "v1",
+      "source": "USDA SR Legacy 169661 «Syrups, maple»",
+      "before": "260"
+    },
+    {
+      "cibo": "Sciroppo d'acero",
+      "field": "protein",
+      "num": "0.04",
+      "was": "v1",
+      "source": "USDA SR Legacy 169661 «Syrups, maple»",
+      "before": "0"
+    },
+    {
+      "cibo": "Sciroppo d'acero",
+      "field": "carbs",
+      "num": "67.04",
+      "was": "v1",
+      "source": "USDA SR Legacy 169661 «Syrups, maple»: carbs − fibre (EU label)",
+      "before": "67"
+    },
+    {
+      "cibo": "Sciroppo d'acero",
+      "field": "sugars",
+      "num": "60.46",
+      "was": "v1",
+      "source": "USDA SR Legacy 169661 «Syrups, maple»",
+      "before": "60.5"
+    },
+    {
+      "cibo": "Sciroppo d'acero",
+      "field": "fat",
+      "num": "0.06",
+      "was": "v1",
+      "source": "USDA SR Legacy 169661 «Syrups, maple»",
+      "before": "0.1"
+    },
+    {
+      "cibo": "Sciroppo d'acero",
+      "field": "saturatedFat",
+      "num": "0.007",
+      "was": "v1",
+      "source": "USDA SR Legacy 169661 «Syrups, maple»",
+      "before": "0"
+    },
+    {
+      "cibo": "Sciroppo d'acero",
+      "field": "fibre",
+      "num": "0",
+      "was": "v1",
+      "source": "USDA SR Legacy 169661 «Syrups, maple»",
+      "before": "0"
+    },
+    {
+      "cibo": "Sciroppo d'acero",
+      "field": "salt",
+      "num": "0.03",
+      "was": "v1",
+      "source": "USDA SR Legacy 169661 «Syrups, maple»",
+      "before": "0.03"
+    },
+    {
+      "cibo": "Semi di chia",
+      "field": "kcal",
+      "num": "486",
+      "was": "v1",
+      "source": "USDA SR Legacy 170554 «Seeds, chia seeds, dried»",
+      "before": "486"
+    },
+    {
+      "cibo": "Semi di chia",
+      "field": "protein",
+      "num": "16.54",
+      "was": "v1",
+      "source": "USDA SR Legacy 170554 «Seeds, chia seeds, dried»",
+      "before": "16.5"
+    },
+    {
+      "cibo": "Semi di chia",
+      "field": "carbs",
+      "num": "7.72",
+      "was": "v1",
+      "source": "USDA SR Legacy 170554 «Seeds, chia seeds, dried»: carbs − fibre (EU label)",
+      "before": "7.7"
+    },
+    {
+      "cibo": "Semi di chia",
+      "field": "fat",
+      "num": "30.74",
+      "was": "v1",
+      "source": "USDA SR Legacy 170554 «Seeds, chia seeds, dried»",
+      "before": "30.7"
+    },
+    {
+      "cibo": "Semi di chia",
+      "field": "saturatedFat",
+      "num": "3.33",
+      "was": "v1",
+      "source": "USDA SR Legacy 170554 «Seeds, chia seeds, dried»",
+      "before": "3.3"
+    },
+    {
+      "cibo": "Semi di chia",
+      "field": "fibre",
+      "num": "34.4",
+      "was": "v1",
+      "source": "USDA SR Legacy 170554 «Seeds, chia seeds, dried»",
+      "before": "34.4"
+    },
+    {
+      "cibo": "Semi di chia",
+      "field": "salt",
+      "num": "0.04",
+      "was": "v1",
+      "source": "USDA SR Legacy 170554 «Seeds, chia seeds, dried»",
+      "before": "0.04"
+    },
+    {
+      "cibo": "Semi di lino",
+      "field": "kcal",
+      "num": "534",
+      "was": "v1",
+      "source": "USDA SR Legacy 169414 «Seeds, flaxseed»",
+      "before": "534"
+    },
+    {
+      "cibo": "Semi di lino",
+      "field": "protein",
+      "num": "18.29",
+      "was": "v1",
+      "source": "USDA SR Legacy 169414 «Seeds, flaxseed»",
+      "before": "18.3"
+    },
+    {
+      "cibo": "Semi di lino",
+      "field": "carbs",
+      "num": "1.58",
+      "was": "v1",
+      "source": "USDA SR Legacy 169414 «Seeds, flaxseed»: carbs − fibre (EU label)",
+      "before": "1.6"
+    },
+    {
+      "cibo": "Semi di lino",
+      "field": "sugars",
+      "num": "1.55",
+      "was": "v1",
+      "source": "USDA SR Legacy 169414 «Seeds, flaxseed»",
+      "before": "1.6"
+    },
+    {
+      "cibo": "Semi di lino",
+      "field": "fat",
+      "num": "42.16",
+      "was": "v1",
+      "source": "USDA SR Legacy 169414 «Seeds, flaxseed»",
+      "before": "42.2"
+    },
+    {
+      "cibo": "Semi di lino",
+      "field": "saturatedFat",
+      "num": "3.663",
+      "was": "v1",
+      "source": "USDA SR Legacy 169414 «Seeds, flaxseed»",
+      "before": "3.7"
+    },
+    {
+      "cibo": "Semi di lino",
+      "field": "fibre",
+      "num": "27.3",
+      "was": "v1",
+      "source": "USDA SR Legacy 169414 «Seeds, flaxseed»",
+      "before": "27.3"
+    },
+    {
+      "cibo": "Semi di lino",
+      "field": "salt",
+      "num": "0.075",
+      "was": "v1",
+      "source": "USDA SR Legacy 169414 «Seeds, flaxseed»",
+      "before": "0.08"
+    },
+    {
+      "cibo": "Semi di zucca",
+      "field": "kcal",
+      "num": "559",
+      "was": "v1",
+      "source": "USDA SR Legacy 170556 «Seeds, pumpkin and squash seed kernels, dried»",
+      "before": "559"
+    },
+    {
+      "cibo": "Semi di zucca",
+      "field": "protein",
+      "num": "30.23",
+      "was": "v1",
+      "source": "USDA SR Legacy 170556 «Seeds, pumpkin and squash seed kernels, dried»",
+      "before": "30.2"
+    },
+    {
+      "cibo": "Semi di zucca",
+      "field": "carbs",
+      "num": "4.71",
+      "was": "v1",
+      "source": "USDA SR Legacy 170556 «Seeds, pumpkin and squash seed kernels, dried»: carbs − fibre (EU label)",
+      "before": "4.7"
+    },
+    {
+      "cibo": "Semi di zucca",
+      "field": "sugars",
+      "num": "1.4",
+      "was": "v1",
+      "source": "USDA SR Legacy 170556 «Seeds, pumpkin and squash seed kernels, dried»",
+      "before": "1.4"
+    },
+    {
+      "cibo": "Semi di zucca",
+      "field": "fat",
+      "num": "49.05",
+      "was": "v1",
+      "source": "USDA SR Legacy 170556 «Seeds, pumpkin and squash seed kernels, dried»",
+      "before": "49"
+    },
+    {
+      "cibo": "Semi di zucca",
+      "field": "saturatedFat",
+      "num": "8.659",
+      "was": "v1",
+      "source": "USDA SR Legacy 170556 «Seeds, pumpkin and squash seed kernels, dried»",
+      "before": "8.7"
+    },
+    {
+      "cibo": "Semi di zucca",
+      "field": "fibre",
+      "num": "6",
+      "was": "v1",
+      "source": "USDA SR Legacy 170556 «Seeds, pumpkin and squash seed kernels, dried»",
+      "before": "6"
+    },
+    {
+      "cibo": "Semi di zucca",
+      "field": "salt",
+      "num": "0.0175",
+      "was": "v1",
+      "source": "USDA SR Legacy 170556 «Seeds, pumpkin and squash seed kernels, dried»",
+      "before": "0.02"
+    },
+    {
+      "cibo": "Senape",
+      "field": "protein",
+      "num": "3.74",
+      "was": "v1",
+      "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»",
+      "before": "3.7"
+    },
+    {
+      "cibo": "Senape",
+      "field": "carbs",
+      "num": "1.83",
+      "was": "v1",
+      "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»: carbs − fibre (EU label)",
+      "before": "1.8"
+    },
+    {
+      "cibo": "Senape",
+      "field": "sugars",
+      "num": "0.92",
+      "was": "v1",
+      "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»",
+      "before": "0.9"
+    },
+    {
+      "cibo": "Senape",
+      "field": "fat",
+      "num": "3.34",
+      "was": "v1",
+      "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»",
+      "before": "3.3"
+    },
+    {
+      "cibo": "Senape",
+      "field": "saturatedFat",
+      "num": "0.214",
+      "was": "v1",
+      "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Senape",
+      "field": "fibre",
+      "num": "4",
+      "was": "v1",
+      "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»",
+      "before": "4"
+    },
+    {
+      "cibo": "Senape",
+      "field": "salt",
+      "num": "2.76",
+      "was": "v1",
+      "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»",
+      "before": "2.8"
+    },
+    {
+      "cibo": "Succo di limone",
+      "field": "kcal",
+      "num": "22",
+      "was": "v1",
+      "source": "USDA SR Legacy 167747 «Lemon juice, raw»",
+      "before": "22"
+    },
+    {
+      "cibo": "Succo di limone",
+      "field": "protein",
+      "num": "0.35",
+      "was": "v1",
+      "source": "USDA SR Legacy 167747 «Lemon juice, raw»",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Succo di limone",
+      "field": "sugars",
+      "num": "2.52",
+      "was": "v1",
+      "source": "USDA SR Legacy 167747 «Lemon juice, raw»",
+      "before": "2.5"
+    },
+    {
+      "cibo": "Succo di limone",
+      "field": "fat",
+      "num": "0.24",
+      "was": "v1",
+      "source": "USDA SR Legacy 167747 «Lemon juice, raw»",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Succo di limone",
+      "field": "saturatedFat",
+      "num": "0.04",
+      "was": "v1",
+      "source": "USDA SR Legacy 167747 «Lemon juice, raw»",
+      "before": "0"
+    },
+    {
+      "cibo": "Succo di limone",
+      "field": "fibre",
+      "num": "0.3",
+      "was": "v1",
+      "source": "USDA SR Legacy 167747 «Lemon juice, raw»",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Succo di limone",
+      "field": "salt",
+      "num": "0.0025",
+      "was": "v1",
+      "source": "USDA SR Legacy 167747 «Lemon juice, raw»",
+      "before": "0"
+    },
+    {
+      "cibo": "Succo di limone",
+      "field": "carbs",
+      "num": "6.6",
+      "was": "v1",
+      "source": "USDA SR Legacy 167747 «Lemon juice, raw»: carbs − fibre (EU label)",
+      "before": "6.9"
+    }
+  ],
+  "fill": [
+    {
+      "cibo": "Macinato magro di bovino",
+      "field": "nova",
+      "num": "4",
+      "source": "Open Food Facts 4335619031630 «Macinato Magro»"
+    },
+    {
+      "cibo": "Uova",
+      "field": "nova",
+      "num": "1",
+      "source": "Open Food Facts 8002790066299 «Uova grandi fresche da galline allevate a terra nei territori della Lombardia»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "nova",
+      "num": "1",
+      "source": "derived from its own ingredients «Arance» + rule NOVA group 1 (Monteiro et al. 2019)"
+    },
+    {
+      "cibo": "Clementine",
+      "field": "nova",
+      "num": "1",
+      "source": "derived from its own ingredients «Clementine» + rule NOVA group 1 (Monteiro et al. 2019)"
+    },
+    {
+      "cibo": "Soia Granulare",
+      "field": "nova",
+      "num": "4",
+      "source": "derived from its own ingredients «soya protein, caramel colour (E150)» + rule NOVA group 4 (Monteiro et al. 2019)"
+    },
+    {
+      "cibo": "Clementine",
+      "field": "edible",
+      "num": "77",
+      "source": "USDA SR28 NDB 09433 «Clementines, raw»: refuse 23 % (peel and seeds)"
+    }
+  ],
+  "brands": []
+}

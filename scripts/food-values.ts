@@ -13,7 +13,7 @@ import { doubts } from "../packages/core/src/food/plausible";
 import { namesARow, novaByRule } from "./fill-sources";
 
 export type Rows = Readonly<Record<string, Readonly<Record<string, number | string>>>>;
-/** «cibo» or «cibo › marca», a field, its number, its source, the file that wrote it last. */
+/** «cibo», «cibo › marca» or «cibo › marca › pack», a field, its number, its source, the file that wrote it last. */
 export type Held = {
   item: string;
   field: string;
@@ -29,6 +29,7 @@ export type Fault = Held & {
 type Entry = {
   cibo?: string;
   marca?: string;
+  pack?: string;
   name?: string;
   to?: string;
   field?: string;
@@ -63,7 +64,8 @@ export function held(
         source,
         file: f.file,
       });
-    const nameOf = (e: Entry) => (e.marca ? `${e.cibo} › ${e.marca}` : e.cibo!);
+    const nameOf = (e: Entry) =>
+      [e.cibo, e.marca, e.pack].filter((x) => x !== undefined).join(" › ");
     for (const e of list("renames")) {
       const from = nameOf(e);
       const to = e.marca ? `${e.cibo} › ${e.to}` : e.to!;
@@ -94,7 +96,7 @@ export function held(
 }
 
 const CITED =
-  /\b(USDA SR Legacy \d+|CIQUAL \d+|CREA \d{6}|Open Food Facts \d{8,14}|USDA retention factors R6 \d+) «([^»]*)»/g;
+  /\b(USDA SR Legacy \d+|USDA SR28 NDB \d{5}|CIQUAL \d+|CREA \d{6}|Open Food Facts \d{8,14}|USDA retention factors R6 \d+) «([^»]*)»/g;
 const NOTE = / \(Includes foods for USDA's Food Distribution Program\)/;
 
 /** A row's fat kinds fitted to the food's own fat, whole or without its saturates. */
@@ -150,7 +152,7 @@ export function computed(
 }
 
 /** Two decimals are kept, and a scale's three. */
-const near = (a: number, b: number) =>
+export const near = (a: number, b: number) =>
   Math.abs(a - b) <= Math.max(0.011, 0.006 * Math.abs(b));
 
 export function faults(all: readonly Held[], rows: Rows): Fault[] {
