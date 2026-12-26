@@ -1,5 +1,5 @@
 act	kind	purpose	what	on a page in use	pages	called from	round
-app/(app)/[area]/[type]/[id]/actions.ts#objectCreate	add	add	a new thing by its form	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/block-forms.tsx app/(app)/[area]/[type]/[id]/cycle-forms.tsx	1
+app/(app)/[area]/[type]/[id]/actions.ts#objectCreate	add	add	a new thing by its form	only on an old page	/[area]/[type]/[id] /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/block-forms.tsx app/(app)/[area]/[type]/[id]/cycle-forms.tsx	1
 app/(app)/[area]/[type]/[id]/exercise-actions.ts#newExercise	add	add	a new esercizio	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
 app/(app)/[area]/[type]/[id]/food-actions.ts#addBrand	add	add	a marca in a cibo	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
 app/(app)/[area]/[type]/[id]/food-actions.ts#addBrandFromCode	add	add	a marca from a code	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
@@ -11,7 +11,7 @@ app/(app)/[area]/[type]/[id]/kin-actions.ts#heldAdd	add	add	a pasto into a pasto
 app/(app)/[area]/[type]/[id]/kin-actions.ts#newMeal	add	add	a new pasto	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
 app/(app)/[area]/[type]/[id]/kin-actions.ts#wayAdd	add	add	a new ricetta of a pasto	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
 app/(app)/[area]/[type]/[id]/route-actions.ts#newRoute	add	add	a new percorso	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
-app/(app)/[area]/[type]/[id]/tracker-actions.ts#createTracker	add	add	a new thing to measure	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/new-forms.tsx	1
+app/(app)/[area]/[type]/[id]/tracker-actions.ts#createTracker	add	add	a new thing to measure	only on an old page	/[area]/[type]/[id] /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/new-forms.tsx	1
 app/(app)/aggiungi/spesa/actions.ts#saveMovement	add	add	a spesa	only on an old page	/aggiungi/spesa	app/(app)/aggiungi/spesa/page.tsx	1
 app/(app)/oggi/[[...day]]/actions.ts#addLine	add	add	a line in a pasto of the day	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
 app/(app)/oggi/[[...day]]/actions.ts#logPick	add	add	a thing put on the day	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/aggiungi/add-acts.ts app/(app)/oggi/day-actions.ts	1
@@ -94,11 +94,11 @@ app/(app)/palestra/actions.ts#swapGym	thing	choose	an esercizio in the place of 
 app/(app)/[area]/[type]/[id]/exercise-view.ts#exerciseView	thing	grow	read: an esercizio opened, one of its sessions	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
 app/(app)/[area]/[type]/[id]/food-view.ts#foodView	thing	grow	read: a cibo opened	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
 app/(app)/[area]/[type]/[id]/routine-view.ts#routineView	thing	grow	read: a scheda opened, one of its sessions	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
-app/(app)/[area]/[type]/[id]/food-actions.ts#saveFood	thing	save	a cibo by its form (goes: each value in place)	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/food-forms.tsx	1
-app/(app)/[area]/[type]/[id]/food-actions.ts#saveProduct	thing	save	a marca by its form (goes: each value in place)	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/food-forms.tsx	1
-app/(app)/[area]/[type]/[id]/recipe-actions.ts#createSaved	thing	save	a pasto by its composer (goes: made in place)	yes	/[area]/[type]/[id] /[area]/elenco /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/recipe-forms.tsx	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#saveFood	thing	save	a cibo by its form (goes: each value in place)	only on an old page	/[area]/[type]/[id] /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/food-forms.tsx	1
+app/(app)/[area]/[type]/[id]/food-actions.ts#saveProduct	thing	save	a marca by its form (goes: each value in place)	only on an old page	/[area]/[type]/[id] /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/food-forms.tsx	1
+app/(app)/[area]/[type]/[id]/recipe-actions.ts#createSaved	thing	save	a pasto by its composer (goes: made in place)	only on an old page	/[area]/[type]/[id] /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/recipe-forms.tsx	1
 app/(app)/[area]/[type]/[id]/recipe-actions.ts#replaceSaved	thing	save	a pasto's lines by its composer (goes: in place)	only on an old page	/[area]/[type]/[id]/componi /oggi/[type]/[id]/componi	app/(app)/[area]/[type]/[id]/recipe-forms.tsx	1
-app/(app)/[area]/[type]/[id]/routine-actions.ts#saveRoutine	thing	save	a scheda by its composer (goes: made in place)	yes	/[area]/[type]/[id] /[area]/[type]/[id]/componi /[area]/elenco /oggi/[type]/[id] /oggi/[type]/[id]/componi	app/(app)/[area]/[type]/[id]/routine-forms.tsx	1
+app/(app)/[area]/[type]/[id]/routine-actions.ts#saveRoutine	thing	save	a scheda by its composer (goes: made in place)	only on an old page	/[area]/[type]/[id] /[area]/[type]/[id]/componi /oggi/[type]/[id] /oggi/[type]/[id]/componi	app/(app)/[area]/[type]/[id]/routine-forms.tsx	1
 app/(app)/aggiungi/pasto/actions.ts#saveMeal	thing	save	a pasto of the day by its form (goes: in place)	only on an old page	/aggiungi/pasto	app/(app)/aggiungi/pasto/page.tsx	1
 app/(app)/oggi/andamento/obiettivi/nuovo/actions.ts#saveGoal	thing	save	a goal made, changed	only on an old page	/oggi/andamento/obiettivi/nuovo	app/(app)/oggi/andamento/obiettivi/nuovo/page.tsx	1
 app/(app)/voce/[id]/actions.ts#updateMeal	thing	save	a pasto of the day by its form (goes: in place)	only on an old page	/voce/[id]	app/(app)/voce/[id]/page.tsx	1

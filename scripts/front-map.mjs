@@ -132,6 +132,10 @@ const origin = (file, name, seen = new Set()) => {
   return null;
 };
 
+/** Read for one word of it, drawn by nobody there: `file -> name` (`old-forms.mjs` says the same). */
+const READ_ONLY = new Set([
+  "shells/web/src/app/(app)/oggi/elenco/library-data.ts NEW_FORMS",
+]);
 const units = new Map(); // id -> unit
 const idOf = (o) => rel(o.file) + "#" + o.name;
 for (const [f, m] of mods)
@@ -171,7 +175,7 @@ for (const [f, m] of mods)
             : m.units.has(n.text) && n.text !== name
               ? { file: f, name: n.text }
               : null;
-        if (o) u.names.add(idOf(o));
+        if (o && !READ_ONLY.has(`${u.file} ${o.name}`)) u.names.add(idOf(o));
       }
       // a touch handed as data: `{ label, onClick: … }`; the tag is the object's own word
       if (ts.isObjectLiteralExpression(n) && n.properties.length > 1) {

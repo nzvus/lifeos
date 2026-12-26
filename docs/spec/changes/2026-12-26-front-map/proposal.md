@@ -15,16 +15,16 @@ Read from the code by `scripts/front-map.mjs`; the words and kinds are a judgeme
 | Table | Holds | Count |
 |---|---|---|
 | [screens.tsv](screens.tsv) | each page, what it shows, which acts it reaches, where it goes | 33 of 33: 6 in use, 1 the device's, 21 old, 3 sign-in, 2 gallery |
-| [acts.tsv](acts.tsv) | each act that writes or reads on a touch, its kind, page and caller | 116 of 116; 23 only on an old page |
-| [touches.tsv](touches.tsv) | each touch: gesture, purpose, kind; on an old page, its twin on a page in use | 890 of 890 read: 527 real on pages in use, 150 on old ones, the rest only hand one on |
+| [acts.tsv](acts.tsv) | each act that writes or reads on a touch, its kind, page and caller | 116 of 116; 29 only on an old page |
+| [touches.tsv](touches.tsv) | each touch: gesture, purpose, kind; on an old page, its twin on a page in use | 890 of 890 read: 447 real on pages in use, 230 on old ones (69 of these with no twin judged), the rest only hand one on |
 | [facts.tsv](facts.tsv) | each fact shown, its kind, its drawing, its pages | 129: the 121 of 24 Dec, 8 added from the specs, not counted again |
 | [pieces.tsv](pieces.tsv) | each drawing file, its kind, what becomes of it, its lines | 249 of 249 |
 
-**What the touches say** (pages in use): 21 touches open something *beside* or under what was touched, which the user refused. A value is typed by a tap in some tiles, by a
+**What the touches say** (pages in use): at least 25 touches open something *beside* or under what was touched, which the user refused. A value is typed by a tap in some tiles, by a
 hold in others, by both in a third group. A thing is taken off in five ways (a swipe, a bin, a cross, a word, a hold and then a bin); done is said in four (the ring, a swipe,
 a tick, the band). A hold means four things: type, show the verbs, show the options, pick a serie. A «+» is three pieces, «join» two.
 
-**Only on an old page, so to be placed first** (96 touches): goals; money; a new scheda; settings, theme, place, rack, exports, the Cestino's «restore»; every trend, its period, «Legami»;
+**Only on an old page, so to be placed first** (107 touches, more among the 69): a new thing to measure; goals; money; a new scheda; settings, theme, place, rack, exports, the Cestino's «restore»; every trend, its period, «Legami»;
 twins («are different», «a marca of»); «bought», «I have»; blocks and cycles; an empty session. Their new places: `2026-12-24-one-app/tasks.md`, last table, and `screens.tsv`.
 
 ## 2. The kinds: [kinds.md](kinds.md) · 4. The calendar: [calendar.md](calendar.md) · 6. The rule: [rounds.md](rounds.md)
@@ -48,16 +48,16 @@ step**, its touches follow the law everywhere (read again in `touches.tsv`), not
 | Step | What goes live | What leaves |
 |---|---|---|
 | 1. Fact | every fact and information tile grows in place, one way to write it, tap and hold as the law | the tiles beside; the «cos'è» of its own |
-| 2. Choice and Key | one look of «chosen», one of «does»; join grows | `MergeSheet`, the drop-downs |
-| 3. Thing and Add | one box; to make a thing is the thing empty, the scheda first | the composers, `/aggiungi`, `/voce`, the object pages: 9 old pages |
+| 2. Choice and Key | one look of «chosen», one of «does»; join grows | the drop-downs on the pages in use |
+| 3. Thing and Add | one box; to make a thing is the thing empty, the scheda first | the composers of food and scheda, `MergeSheet`, `/aggiungi/pasto`, the twins' page, the object pages but for blocks and cycles |
 | 4. Time, of one thing | the calendar in scheda and esercizio, then pasto, cibo, assunzione, percorso | the date chips |
-| 5. Time, of everything | the day, the week, the month in Oggi's head; the days not closed (W-267); the days ahead | the Piano's pages, cycles, `RangeNav`, `Recurrence` |
-| 6. The wide view | Andamento and Obiettivi as the same Facts over more days | their pages |
+| 5. Time, of everything | the day, the week, the month in Oggi's head; the days not closed (W-267); the days ahead | the Piano's pages, blocks' and cycles' object pages, `Recurrence` |
+| 6. The wide view | Andamento and Obiettivi as the same Facts over more days; Soldi's month and a spesa, once the user says if they stay | their pages, `RangeNav`, `/aggiungi/spesa`, `/voce` |
 | 7. The rest | the gym's end and past in the sessione; Profilo and Cestino written new | the last old pages, 21 → 0 |
 **Against `one-app` §5:** its slices 0 to 7 went by page; here the kinds come first (steps 1 to 3), its slice 5 moves up into step 3, its trial of the wide card opens step 6, its slice 4 is step 5. Its «Q-680 (a), in this app» holds.
 
 ## Decided by Claude (undo: edit this folder)
-Six kinds, not the 7 jobs or 11 pieces: a voto and a drawing are Facts, the 11 are what is drawn inside. · A picked marca is a Thing, not a Choice. · A tap that types stays only where the fact has nothing more to say. ·
+Six kinds, not the 7 jobs or 11 pieces: a voto and a drawing are Facts, the 11 are what is drawn inside. · The blind critic (opus, 26 Dec): 14 finds, all taken; 0 of 15 acts wrong, 4 of 25 touches (all «reached», counted again). · A picked marca is a Thing, not a Choice. · A tap that types stays only where the fact has nothing more to say. ·
 The check warns until the user's yes, then fails. · No year view, no «every N days».
 
 ## Not done

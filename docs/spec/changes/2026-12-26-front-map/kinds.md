@@ -17,12 +17,12 @@ One purpose, one touch, in every kind. A dash: the kind has no such touch, and n
 
 | Kind | Tap | Hold | Swipe | Grown, it shows |
 |---|---|---|---|---|
-| Thing | **the same tile grows**; its head shuts it | it is changed itself: its name typed where it stands, its bin and its place beside | in a list, right: done · left: taken out, with «Annulla» | its facts, its things, its keys, its time |
+| Thing | **the same tile grows**; its head shuts it | it is changed itself: its name typed where it stands, its bin and its place beside | an entry or a line only: right done · left taken out, with «Annulla» | its facts, its things, its keys, its time |
 | Fact | **the same tile grows**; again, it shuts | the value under the finger is typed where it stands | — | the whole text; where it comes from; the choices or − + that change it |
 | Choice | chosen, at once | every option in view, each with its words | — | the same, by a tap when they do not fit |
 | Key | it does it, with «Annulla» | — | — | only what it still must ask |
 | Add | **the same tile grows** into the search | — | — | what can come, the most likely first |
-| Time | on its shut line: **it grows**; on a day: that day's | on a day: change what is planned there | the days before and after | line → week → month |
+| Time | on its line or title: **it grows**; on a day: that day's | on a coming day of one thing: plan it there, repeated | the days before and after | line → week → month |
 
 1. **A tap never opens a tile beside, never asks a second tap to see.** What opens is the tile itself, pushing down what is below
    (the user, 26 Dec: «la stessa si estende, non è che se ne apre un'altra a fianco»).
@@ -33,7 +33,12 @@ One purpose, one touch, in every kind. A dash: the kind has no such touch, and n
 4. **A fact is written one way:** its name in bold, then what it says, on the same line, going to a second only when it is full (the
    user, 26 Dec, on «vitamina E» and «grassi»). With a drawing: the drawing, the number; the name when grown.
 5. **To make a thing is the thing itself, empty,** each part of it an Add (the user, 26 Dec, on the schede's «+»).
-6. A tap outside shuts without writing. A swipe, a hold and a right click have each their key on a computer (PAT-13).
+6. **A tap outside shuts what is grown, and saves a value being typed**; only Esc drops it (PAT-13, as today).
+7. **The innermost tile owns the finger.** A hold on a value is the Fact's, on the rest of the row the Thing's. A calendar grown in a box moves its days, never
+   the box nor the page (`OWN_FINGER`, `swipe-axis.ts`).
+8. **Two cases of PAT-103:** a row of small Things keeps its height, and the one tapped grows in width (kept); a pasto held as a line grows where it stands and no longer
+   sends the list to that pasto (changed: its name, tapped once grown, goes there).
+9. A swipe, a hold and a right click have each their key on a computer (PAT-13).
 
 ## The states, the same for all six
 shut · grown · being changed (one 2 px edge) · planned (hatched) · unknown (dashed, same size) · chosen (ink) · waiting (its own shape,
@@ -43,7 +48,7 @@ at its own height) · refused (the old value back, why in the toast). A state ch
 [calendar.md](calendar.md).
 
 ## What fits no kind, named
-Of 527 touches on the pages in use, 490 fall in the six kinds, 35 in the frame, 2 in none.
+Of 447 touches on the pages in use, 424 fall in the six kinds, 21 in the frame, 2 in none.
 | Case | Where it goes |
 |---|---|
 | a search field (`Find`, the search in `ChoiceList`) | the grown Add, or the grown Choice; never a tile alone |
