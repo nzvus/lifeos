@@ -123,6 +123,23 @@ it("an empty one shows no session, no score, no place that waits (PRD-22)", () =
   expect(box(row("Svuotata", [], true)).instruments).toHaveLength(1);
 });
 
+it("«Sessioni» holds the sessions done, each the door to its page; with none it says so", () => {
+  const r = row("Gambe", ["Squat"], true);
+  const day = (id: string, d: string) => ({ id, day: d });
+  seen.view = { sessions: [day("b", "2026-12-15"), day("a", "2026-12-12")], on: "b" };
+  const html = drawn(box(r), "sessions");
+  const doors = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+  expect(doors).toEqual(["/corpo/sessione/b", "/corpo/sessione/a"]);
+  for (const said of ["Martedì", "15 dic", "Sabato", "12 dic"])
+    expect(html).toContain(said);
+  // exercises and none done yet
+  seen.view = { sessions: [], on: "next" };
+  expect(drawn(box(r), "sessions")).toContain(W.box.none);
+  // while they are read its place waits: never a half that opens on nothing
+  seen.view = null;
+  expect(drawn(box(r), "sessions")).toContain('aria-busy="true"');
+});
+
 it("a scheda opens on its exercises, empty or not", () => {
   for (const r of [row("Vuota", []), row("Gambe", ["Squat"], true)])
     expect(box(r).openParts).toBe(true);

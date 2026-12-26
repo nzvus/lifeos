@@ -9,7 +9,7 @@
  * its exercises added, moved, taken off. It opens on «Esercizi», one with no exercise as any other.
  */
 import { useCallback, useState } from "react";
-import { F, InfoTile, PlanBox, SHUT_ROW, type BoxEntry } from "@lifeos/kit";
+import { F, FactRow, InfoTile, PlanBox, Say, SHUT_ROW, type BoxEntry } from "@lifeos/kit";
 import { planBox } from "@/features/box/plan";
 import type { Answer, RoutineView } from "@/features/objects/use-object-verbs";
 import { usePickedView } from "./picked-view";
@@ -29,6 +29,23 @@ export type RoutineRow = {
 };
 
 const W = training.routine;
+
+/** «Sessioni»: each one done, the door to its page; the row above only picks the one drawn. */
+function SessionsHalf({ sessions }: { sessions: RoutineView["sessions"] | undefined }) {
+  if (!sessions) return <Say as="waiting" />;
+  if (!sessions.length) return <InfoTile text={W.box.none} />;
+  return (
+    <FactRow
+      label={W.box.sessions}
+      facts={sessions.map((s) => ({
+        key: s.id,
+        label: F.Day(s.day).split(" ")[0]!,
+        shown: F.date(s.day),
+        href: "/corpo/sessione/" + s.id,
+      }))}
+    />
+  );
+}
 
 export function RoutinePlanBox({
   r,
@@ -143,7 +160,7 @@ export function RoutinePlanBox({
               first: "sessions",
               panel: (picked: string | null) =>
                 picked ? (
-                  bare && <InfoTile text={W.box.none} />
+                  <SessionsHalf sessions={bare ? [] : view?.sessions} />
                 ) : (
                   <RoutineExercises
                     id={r.id}
