@@ -36,10 +36,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-279** **What was typed is never lost nor misread, the last cases**
   **Outcome:** a number means what the user meant in every field, and a save with no answer says so and keeps it.
   **Why:** the twins of the 44 data faults, found by Builders on 26 Dec, not the user's words. Version one stops all work «but for a fault that loses data».
-  **Left:** (1) [half] the day's plan, 26 Dec: an hour moved, a percorso put later, a plan by hand over a repeat (once on a day, and out of it when taken
-  out), a repeat still to begin, a session begun: mended with #768, the dock's ninth pin with #766. Left, all read only: «Togli i previsti» bins a session that is running
-  (`trashPlanned`); a row for a part of the day, moved to an hour, ticked and unticked, loses the hour (`entries/status.ts`); a planned entry saved from `/voce/<id>`
-  within 20 minutes of its hour turns done (`updateEntry`, `entries/write.ts`); a hand entry linked to a repeat not running that day, taken out, brings back the one it covers.
+  **Left:** (1) [done] the day's plan, 26 Dec: mended with #768, the dock's ninth pin with #766, the last four with this line's commit (a session begun stays on «Togli i
+  previsti», an hour kept through a tick, a planned entry saved from its page stays planned, a covered repeat stays out).
   (2) [half] saves with no answer: 36 of 37 places say so (26 Dec); «Annulla» in the day is with W-280. What is sent again after a
   lost answer is stored once (26 Dec), a scheda begun from the add too.
   (3) [half] a set whose save fails waits on the phone and is sent again; «Finisci» with one unsent does not end, and says so; a RIR changed meanwhile goes with it.
@@ -729,6 +727,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **26 Dec, the last four faults of the day's plan (W-279), each undone by reverting its commit:** a session begun, «readiness» alone included, stays on «Togli i previsti» and on a
+  day taken out of its repeat (685c4c6c); an entry for a part of the day, done at an hour of its own, is for that hour and no more for the part (0778ce46); a planned entry
+  saved from its page stays planned unless «Fatto» is chosen or it is given an hour gone by (bc8ed9a2); an entry with a repeat of its own, taken out where it stood for another,
+  becomes that other's row, and stays so if given back from the Cestino (88440477). A session with only «readiness» said is still counted in «Togli i previsti (n)», and stays.
 - **26 Dec, one day taken out of a repeat (PL-44, W-279):** an entry planned by hand over a repeat, deleted, becomes that repeat's row of the day, in the same command, so the repeat stays out that day only; never for a type's, a rotation's or a ciclo's blocco (undo: `git revert b748f3ed`; it brings back days that hide a repeat). A session with only «readiness» said counts as begun and stays when its repeat stops (undo: `git revert 87f91fad`). «Ripeti» on an entry with no repeat of its own starts the day after, though one was to begin later (undo: `git revert 6a064f25`). An hour moved to now, or later, stays planned (undo: `git revert 89eb97ce`).
 - **26 Dec, sent again is stored once (ADR-0070, W-279), undone by `git revert 99bbaee1`:** a purchase, a count, a goal, a thing and a gym session, begun from the add too: the one stored takes the last text; one deleted since is made new. Closing the «Comprato» sheet ends its id, so a later purchase never writes over an earlier one: closed after a lost answer and typed again, it may be there twice.
 - **26 Dec, what a page does not draw at once comes after it (W-237), undone by `git revert 03b06fc0 a399d12f`:** the day pages stood at their most, 384 KB in CI, and four pull requests were red for 0,1 to 0,4 KB. The gym's pieces of a session's box and the lines that roll come when the browser is idle; seven create and compose forms only with their own pages, which the Elenco and an object's page loaded and never drew. In CI: the day 384,0 → 372,1 KB, the Elenco 382,1 → 376,5, an object 347,7 → 341,8. The limits came down with them. With no network a session's open box shows its cube, to read only, until its script comes.

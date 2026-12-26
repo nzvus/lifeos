@@ -462,9 +462,10 @@ export function DayView({
         });
       },
     );
-  // Every planned row of the day, filtered or not: the action says how many.
+  // Every planned row of the day, filtered or not: the action says how many. A session in progress
+  // stays (`trashPlanned`).
   const plannedIds = [...rows, ...untimed]
-    .filter((r) => r.status === "planned")
+    .filter((r) => r.status === "planned" && !r.running)
     .map((r) => r.id);
   const clearPlanned = async () => {
     const ids = plannedIds;

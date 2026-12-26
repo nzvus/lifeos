@@ -165,6 +165,12 @@ describe("a save of the day says what really happened", () => {
   });
 });
 
+it("«Togli i previsti»: a session in progress is not counted, nor offered alone (W-279)", () => {
+  const more = { type: "session", running: true };
+  expect(day({}, DAY, "a", { running: false })().clear).toBeDefined();
+  expect(day({}, DAY, "a", more)().clear).toBeUndefined();
+});
+
 describe("a day turned while a save is on its way", () => {
   const NEXT = "2026-12-24";
   /** An action whose answer comes, or is lost, when told; the day it was tapped on is left. */
