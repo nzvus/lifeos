@@ -8,6 +8,7 @@ import type { CubeData } from "@lifeos/kit";
 import { liveCube, withShown, type Shown } from "./gym-control";
 import { training } from "@/i18n/training";
 import { doneKey } from "./gym-live";
+export { flownSet } from "./gym-sent";
 import { useShown } from "./use-shown";
 import { workDone } from "./gym-parts";
 import type { DoneSet, GymActions, GymExercise } from "./gym-types";
@@ -85,26 +86,6 @@ export function shownCube(c: {
   );
   return withShown(liveCube(saved, c.at, c.x, c.warmToDo), c.at, c.x, [], c.keyed);
 }
-
-/** A set tapped done, as the page will read it back: for what is asked of it meanwhile. */
-export const flownSet = (
-  position: number,
-  s: Shown,
-  durationS: number | null,
-  perDb: boolean,
-  endedAt: number,
-  rir: number | null = null,
-): DoneSet => ({
-  position,
-  reps: s.reps,
-  loadKg: s.kg === null ? null : String(s.kg),
-  rir: s.warmup ? null : rir,
-  durationS,
-  warmup: s.warmup,
-  loadEntry: perDb && s.kg !== null ? "per_dumbbell" : "total",
-  restBeforeS: null,
-  endedAt,
-});
 
 /** Which set a RIR is of (W-129 (3)): its place, and its exercise when not the lit one. */
 export function whoseRir(r: RepSet, lit: GymExercise | undefined): string {

@@ -2,13 +2,13 @@
  * The sets done whose save has not landed (ADR-0070, TR-07, TR-13), pure: each with the id it is
  * stored by however often it is sent, its exercise, its own times and sides. They wait in the
  * order they were done and are drawn done on their own exercise; what is changed on one that may
- * be stored already is sent after it, as a change.
+ * be stored already is sent after it, as a change. No `"use client"` file is
+ * imported here: read by the server, it would put the gym in every page with a session (W-237).
  */
 import type { SetInput } from "@lifeos/core/training/write";
 import { nextPosition } from "@lifeos/core/engines/training/sides";
 import type { Shown } from "./gym-control";
 import type { DoneSet, GymExercise, Sides } from "./gym-types";
-import { flownSet } from "./use-rir";
 
 /** What is changed of a set: its numbers, or one side's count (TR-13). */
 export type Change = { input?: Partial<SetInput>; left?: number; right?: number };
@@ -139,6 +139,26 @@ export const changedSent = (s: Sent, c: Change): Sent => {
   const next = { ...s, later: both(s.later, c) };
   return s.asked || s.place !== undefined ? next : whole(next);
 };
+
+/** A set tapped done, as the page will read it back: for what is asked of it meanwhile. */
+export const flownSet = (
+  position: number,
+  s: Shown,
+  durationS: number | null,
+  perDb: boolean,
+  endedAt: number,
+  rir: number | null = null,
+): DoneSet => ({
+  position,
+  reps: s.reps,
+  loadKg: s.kg === null ? null : String(s.kg),
+  rir: s.warmup ? null : rir,
+  durationS,
+  warmup: s.warmup,
+  loadEntry: perDb && s.kg !== null ? "per_dumbbell" : "total",
+  restBeforeS: null,
+  endedAt,
+});
 
 const num = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
 

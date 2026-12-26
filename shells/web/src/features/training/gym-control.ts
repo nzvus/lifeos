@@ -14,7 +14,7 @@ import {
 import { rackNext, type Rack } from "@lifeos/core/engines/training/equipment";
 import { training } from "@/i18n/training";
 import type { GymExercise, Phase } from "./Gym";
-import { workDone } from "./gym-parts";
+import { workDone } from "./gym-live";
 import { heightOf } from "./session-cube";
 
 const W = training.gym;

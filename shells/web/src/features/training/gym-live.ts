@@ -5,6 +5,10 @@
 import type { SetInput } from "@lifeos/core/training/write";
 import type { DoneSet, GymExercise } from "./Gym";
 
+/** The working sets done: warm-ups do not count towards the proposed ones. */
+export const workDone = (x: { done: readonly { warmup: boolean }[] }) =>
+  x.done.filter((d) => !d.warmup).length;
+
 export type NextSet = {
   warmup: boolean;
   /** Its place among its kind (1 = first) and how many are planned. */

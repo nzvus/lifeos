@@ -3,12 +3,10 @@
  * rebuilt from the last saved set, where to go after a set (TR-12).
  */
 import type { DoneSet, GymExercise } from "./Gym";
-import { toDo, type Place, type Typed } from "./gym-live";
+import { toDo, workDone, type Place, type Typed } from "./gym-live";
 import { isSent, type Sent } from "./gym-sent";
 
-/** The working sets done: warm-ups do not count towards the proposed ones. */
-export const workDone = (x: { done: readonly { warmup: boolean }[] }) =>
-  x.done.filter((d) => !d.warmup).length;
+export { workDone };
 
 /** One side at a time (TR-13), sx done: when it began and ended, and what it reached. */
 export type FirstSide = { from: number; end: number; count: number | null };

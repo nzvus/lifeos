@@ -6,10 +6,9 @@ import { stored, type DockStepTile } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 import type { SetInput } from "@lifeos/core/training/write";
 import type { DoneSet, GymActions, GymExercise } from "./Gym";
-import { changed, doneKey } from "./gym-live";
+import { changed, doneKey, workDone } from "./gym-live";
 import { rampStep, stepTiles, type Ramp } from "./gym-control";
 import { sizeSets } from "@lifeos/core/training/plan";
-import { workDone } from "./gym-parts";
 import { useShown } from "./use-shown";
 
 const W = training.gym;
