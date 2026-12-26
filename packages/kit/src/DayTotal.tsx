@@ -57,6 +57,20 @@ export function dayTotalTop(eaten: number, high = 0): number {
   return Math.max(eaten, Math.min(MOST, Math.max(4 * MARK, need)));
 }
 
+/** So near the bar's end (its share) a number would stand on the tick beside it. */
+const LAST = 0.92;
+/**
+ * The scale's numbers: every 2.000, wider apart on a longer bar, so that none touches the next on
+ * the narrowest phone (W-266); a number of five digits takes more room. Pure.
+ */
+export function dayTotalMarks(top: number): number[] {
+  let step = MARK;
+  while (top > 5 * step + MARK) step *= 2;
+  return Array.from({ length: Math.ceil(top / step) }, (_, i) => i * step).filter(
+    (v) => v <= LAST * top,
+  );
+}
+
 /** One finger on the bar: where it landed, what it found, the end it moves, the way it went. */
 type Press = {
   x: number;
@@ -210,7 +224,6 @@ export function DayTotal({
       onKeyDown={keys(end)}
     />
   );
-  const marks = top > 6 * MARK ? 2 * MARK : MARK;
   let run = 0;
   return (
     <div
@@ -266,13 +279,11 @@ export function DayTotal({
           <i className="k-daytotal-span" />
           {handle("low")}
           {handle("high")}
-          {Array.from({ length: Math.ceil(top / marks) }, (_, i) => i * marks).map(
-            (v) => (
-              <small key={v} aria-hidden="true" style={{ left: pc(v) }}>
-                {F.n(v, 0)}
-              </small>
-            ),
-          )}
+          {dayTotalMarks(top).map((v) => (
+            <small key={v} aria-hidden="true" style={{ left: pc(v) }}>
+              {F.n(v, 0)}
+            </small>
+          ))}
         </div>
       </div>
       <button
