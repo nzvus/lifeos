@@ -28,6 +28,32 @@ export function sourcesOf(
   return said.length ? Object.fromEntries(said) : undefined;
 }
 
+/** One line's own numbers, per 100, and the sources they say. */
+export async function ownNumbers(w: Writer, lineId: string) {
+  const rows = await w.db
+    .select({
+      field: entryLineValues.field,
+      num: entryLineValues.num,
+      source: entryLineValues.source,
+    })
+    .from(entryLineValues)
+    .where(and(ownedBy(entryLineValues, w.owner), eq(entryLineValues.lineId, lineId)));
+  return { rows, sources: sourcesOf(rows) };
+}
+
+/** A line's numbers as rows to write, each with the source it says. Pure. */
+export const numberRows = (
+  lineId: string,
+  per100: Readonly<Record<string, string>>,
+  sources: Sources = {},
+) =>
+  Object.entries(per100).map(([field, num]) => ({
+    lineId,
+    field,
+    num,
+    source: sources[field] ?? null,
+  }));
+
 /** What the saved pasto `itemId`, and those it holds, say of their numbers; typed ones say none. */
 const ofSaved = (w: Writer, itemId: string): Promise<Known[]> =>
   w.db

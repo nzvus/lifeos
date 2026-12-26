@@ -23,7 +23,6 @@ import {
   catalogValues,
   entries,
   entryLines,
-  entryLineValues,
   entryValues,
 } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -32,7 +31,7 @@ import { liveTwin } from "../catalog/live";
 import { WAY_FIELD } from "../kinds/object-types";
 import { levelOf } from "../kinds/traits";
 import { goneBrandLines, storedBrand } from "../catalog/offered";
-import { sourcesOf } from "../entries/line-sources";
+import { ownNumbers } from "../entries/line-sources";
 import { linkEntryItemVerb } from "../entries/write";
 import { defineVerb, run, within } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
@@ -377,18 +376,9 @@ async function readEntryRows(w: Writer, id: string) {
   // a stima's line: the one with no food, its label numbers per 100 of its amount (FD-92)
   const bare = lines.filter((l) => l.itemId === null);
   const one = bare.length === 1 ? bare[0]! : null;
-  const per100 = one
-    ? await w.db
-        .select({
-          field: entryLineValues.field,
-          num: entryLineValues.num,
-          source: entryLineValues.source,
-        })
-        .from(entryLineValues)
-        .where(and(ownedBy(entryLineValues, w.owner), eq(entryLineValues.lineId, one.id)))
-    : [];
+  const own = one && (await ownNumbers(w, one.id));
   const totals: Record<string, string> = {};
-  for (const v of per100)
+  for (const v of own?.rows ?? [])
     if (isMealEstimateField(v.field))
       totals[v.field] = round((Number(v.num) * Number(one!.quantity)) / 100);
   // an imported line's real grams were its quantity: kept as its weight (W-56)
@@ -405,7 +395,7 @@ async function readEntryRows(w: Writer, id: string) {
     lines,
     estimate: one && lines.length === 1 ? totals : null,
     /** Where the stima's numbers come from, by field. */
-    sources: sourcesOf(per100),
+    sources: own?.sources,
     /** The stima among its foods, if one: its name and totals. */
     beside: one && lines.length > 1 ? { line: one, totals } : null,
   };

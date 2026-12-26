@@ -18,20 +18,15 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { madeOf } from "../kinds/traits";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { sourcesOf } from "./line-sources";
+import { checkedLine } from "./inputs";
+import { numberRows, ownNumbers } from "./line-sources";
 import { lockedKind } from "./values";
 
 export const ASIDE_FIELD = "aside";
 
-const kept = z.object({
-  name: z.string(),
-  quantity: z.string(),
-  unit: z.string(),
-  per100: z.record(z.string(), z.string()),
-  sources: z.record(z.string(), z.string()).optional(),
-  itemId: z.string().nullable(),
-  confidence: z.string(),
-});
+const kept = checkedLine
+  .omit({ productId: true, formatId: true })
+  .extend({ confidence: z.string() });
 type Aside = z.infer<typeof kept>;
 
 /** The line a stored `aside` holds; null for none, or a text that is not one. Pure. */
@@ -91,15 +86,7 @@ export async function setAside(w: Writer, id: string): Promise<void> {
     .select({ itemId: entries.itemId, confidence: entries.confidence })
     .from(entries)
     .where(and(ownedBy(entries, w.owner), eq(entries.id, id)));
-  const nums = await w.db
-    .select({
-      field: entryLineValues.field,
-      num: entryLineValues.num,
-      source: entryLineValues.source,
-    })
-    .from(entryLineValues)
-    .where(and(ownedBy(entryLineValues, w.owner), eq(entryLineValues.lineId, l.id)));
-  const sources = sourcesOf(nums);
+  const { rows: nums, sources } = await ownNumbers(w, l.id);
   const aside: Aside = {
     name: l.name,
     quantity: l.quantity,
@@ -140,15 +127,7 @@ export async function takeBack(w: Writer, id: string): Promise<boolean> {
       unit: a.unit,
     },
   ]);
-  await w.add(
-    entryLineValues,
-    Object.entries(a.per100).map(([field, num]) => ({
-      lineId: made!.id,
-      field,
-      num,
-      source: a.sources?.[field] ?? null,
-    })),
-  );
+  await w.add(entryLineValues, numberRows(made!.id, a.per100, a.sources));
   await w.drop(entryValues, valueAt(id, ASIDE_FIELD));
   await w.drop(entryValues, valueAt(id, "estimated"));
   await w.add(entryValues, [{ entryId: id, field: "estimated", bool: true }]);

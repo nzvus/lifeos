@@ -15,6 +15,7 @@ import type { Writer } from "../verbs/writer";
 import { nextPosition, setAside, takeBack } from "./aside";
 import type { CheckedLine } from "./check";
 import { checkedLine, type Line } from "./inputs";
+import { numberRows } from "./line-sources";
 import { lockedKind } from "./values";
 
 const LINE_MAX = 5000;
@@ -46,14 +47,10 @@ export async function writeLines(
   );
   await w.add(
     entryLineValues,
-    made.flatMap((m) =>
-      Object.entries(lines[m.position - from]!.per100).map(([field, num]) => ({
-        lineId: m.id,
-        field,
-        num,
-        source: lines[m.position - from]!.sources?.[field] ?? null,
-      })),
-    ),
+    made.flatMap((m) => {
+      const { per100, sources } = lines[m.position - from]!;
+      return numberRows(m.id, per100, sources);
+    }),
   );
   return made.map((m) => m.id);
 }

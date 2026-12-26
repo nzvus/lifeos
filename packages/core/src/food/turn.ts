@@ -25,7 +25,7 @@ import {
 } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { LABEL_FIELDS } from "../kinds/catalog";
-import { sourcesOf, type Sources } from "../entries/line-sources";
+import { numberRows, sourcesOf, type Sources } from "../entries/line-sources";
 import { OF } from "../plans/blocks";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
@@ -140,15 +140,7 @@ async function rewriteLine(
 ) {
   await w.change(entryLines, eq(entryLines.id, l.id), { itemId, quantity });
   await w.drop(entryLineValues, eq(entryLineValues.lineId, l.id));
-  await w.add(
-    entryLineValues,
-    Object.entries(values).map(([field, num]) => ({
-      lineId: l.id,
-      field,
-      num,
-      source: sources[field] ?? null,
-    })),
-  );
+  await w.add(entryLineValues, numberRows(l.id, values, sources));
 }
 
 const holder = and(
