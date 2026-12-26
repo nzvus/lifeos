@@ -17,5 +17,5 @@
    [ ] On the phone: the agent holds «; wv)», the time to read a month, the open page redrawn after a write.
 5. [ ] 7 mornings: last night there within a minute of opening; the sign-in holds; the file read unasked; the
    phone's battery page before and after. One missed: why, first.
-6. [ ] The app of its own (W-237 (6), W-281 (2); `own.md`, 26 Dec). Places: a row in Impostazioni, in the phone app only.
+6. [ ] (built and seen on the simulated phone, #778; left: the user installs it) The app of its own (W-237 (6), W-281 (2); `own.md`, 26 Dec). Places: a row in Impostazioni, in the phone app only.
    Its seven steps in order; nothing of Chrome's trial changes.

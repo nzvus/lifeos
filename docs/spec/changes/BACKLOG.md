@@ -598,8 +598,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [done] «Ripeti» on that Oggi, and two repeats of one name joined (26 Dec, c129ff3a). Not seen on a phone.
   (3) [not begun] what the server refused and the phone set aside can be seen and taken back: today a toast counts it, no screen shows it.
   (4) [not begun] the device emptied for a new owner. (5) [not begun] more than two days kept for the start.
-  (6) [half] ×6 the phone's own app: made 23 Dec (#664), a window on the site, not seen on the phone. Left: the switch turned on inside it (no address bar), the store
-  kept there, a pausa's end with the screen off. Then the computer's (it changes Q-585 (a)).
+  (6) [half] ×6 the phone's own app: Oggi on the device by a switch in Impostazioni, off, and the pausa's ring (#778); seen on a simulated phone, `own.md`.
+  Left: the user installs it (`install.md`) and turns it on; `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
+  Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
@@ -673,7 +674,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** a reminder set in lifeos comes at its hour with no network. The morning alarm rings, unless the user, already up, says so when asked.
   **Why:** «nel caso che siano quelle per per svegliarmi non serve che suonino se sono già sveglio, mentre altre sono semplicemente reminder» (26 Dec); words § W-281.
   **Left:** (1) [not begun] trials on the phone by day, about 15 minutes: six, listed in the plan. A ring lost after a swipe or a restart ends the alarm: a reminder only.
-  (2) [not begun] the end of a gym pause with the screen off, on the native ring (it is W-237 (6)'s). (3) [not begun] the reminder, on the same piece.
+  (2) [half] the end of a gym pause with the screen off, on the native ring (`Ring.java`, #778): seen on a simulated phone, not on the user's. (3) [not begun] the reminder, on the same piece.
   (4) [not begun] the alarm: silent nights, then a week beside the present one, counted from zero again after a miss.
   **Here:** the plan, `archive/2026-12-26-studies/alarm.md`, its sources beside it · `shells/phone` (`Band.java`, the shape of a native door) · research R-44.
   **Decided:** by the master, 26 Dec: not sure, it rings; the band never silences it alone; the present alarm stays till a week has shown no miss. By the plan: the website

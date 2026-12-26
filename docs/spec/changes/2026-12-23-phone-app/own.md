@@ -39,7 +39,11 @@ reach and the app started from shut, Oggi opens from the device. `navigator.onLi
 - No network: three changes kept through a start from shut, sent by themselves once it was back; 20 tables, 5.230 rows equal.
 - Chrome and the app both without network, one glass there and two here: then both equal to the server, 5.236 rows. Not tried: both changing the same row (Q-647 (a) has its tests).
 - The ring, by the gym's note put there by hand: Android asks once; no ring on the gym's page; screen off, home and the app
-  killed: heard as a notification, a tap opens the note's page. Not tried: a real session in the gym, a phone asleep for long.
+  killed: heard as a notification, a tap opens the note's page.
+- The ring, by a real session in the gym (a scheda started, sets done, its pausa shortened): booked at its very end when the screen
+  goes off, heard 9 ms after it, taken away back on the gym's page; booked too when the page is left with the pausa running and with
+  the app killed, the tap opening that session. Finished in mid-pausa: nothing booked. A phone asleep: Android refuses its
+  deep sleep while the alarm is booked (`force-idle` stops at INACTIVE), and it came on time.
 - The start from the tap, 7 turns each, middle (least to most): first drawing 561 ms (509 to 1.132) from the device, 834 (602 to
   1.254) from the site; all loaded 565 against 626. The site here is a server on the same computer, so its network costs nothing: on a real phone the gap should be wider (guess).
 - **Found:** a phone cut off as it writes can leave the service worker's cache broken; `/oggi` then fails with the network
