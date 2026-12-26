@@ -15180,3 +15180,38 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-time.month .k-timeground {
   margin: var(--sp-1) 0 0;
 }
+.k-time.k-skel {
+  height: calc(var(--day-h) + var(--day-head) + var(--sp-1) * 2 + var(--day-inset));
+}
+/* what the opened day says and its keys: grown parts on this one ground, never a second. A tile to
+   read, a clock and «Ripeti» take a line; the keys are light, two a line, an odd first one alone */
+.k-timeground .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
+  padding: 0;
+  background: none;
+}
+.k-timeground > * + * {
+  margin-top: var(--sp-1);
+}
+.k-timeground > .k-grownpart > :is(span, div) {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.k-timeground .k-grownpart > .k-btn:is(.k-box.bands .k-btn.act, *) {
+  flex: 1 1 calc(50% - var(--sp-1) / 2);
+  min-width: 0;
+  height: auto;
+  min-height: var(--touch);
+  border: 0;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: none;
+  color: var(--ink);
+  white-space: normal;
+}
+.k-timeground .k-grownpart > .k-btn:first-of-type:nth-last-of-type(odd) {
+  flex-basis: 100%;
+}
+.k-timeground .k-grownpart > .k-btn.danger:is(.k-box.bands .k-btn.act, *) {
+  color: var(--tomato);
+}

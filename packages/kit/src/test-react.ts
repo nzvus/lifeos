@@ -4,9 +4,16 @@
  * `beforeunload`, `pagehide`, `visibilitychange`. The piece's own handlers are called from the
  * tree it draws. Used with `vi.mock("react", …)`.
  */
-type Slot = { v: unknown; deps?: readonly unknown[] | undefined; end?: unknown };
+type Slot = {
+  v: unknown;
+  set?: (n: unknown) => void;
+  deps?: readonly unknown[] | undefined;
+  end?: unknown;
+};
 let slots: Slot[] = [];
 let at = 0;
+/** Drawn by `onPage`. */
+let inPage = false;
 const slot = (init: () => unknown): Slot => (slots[at++] ??= { v: init() });
 const call = (f: unknown) => (typeof f === "function" ? (f as () => unknown)() : f);
 
@@ -14,7 +21,9 @@ const useState = (init: unknown) => {
   const s = slot(() => call(init));
   const set = (n: unknown) =>
     void (s.v = typeof n === "function" ? (n as (v: unknown) => unknown)(s.v) : n);
-  return [s.v, set];
+  // on a page one for good, as React's; alone (`draw`) one a drawing
+  if (inPage) s.set ??= set;
+  return [s.v, s.set ?? set];
 };
 const useLayoutEffect = (run: () => unknown, deps?: readonly unknown[]) => {
   const s = slot(() => null);
@@ -31,7 +40,12 @@ export const react = {
     return [s.v, (e: unknown) => void (s.v = r(s.v, e))];
   },
   useRef: (v: unknown) => slot(() => ({ current: v })).v,
-  useCallback: (f: unknown) => f,
+  useCallback: (f: unknown, deps?: readonly unknown[]) => {
+    const s = slot(() => f);
+    if (!deps?.every((d, i) => Object.is(d, s.deps?.[i]))) s.v = f;
+    s.deps = deps;
+    return s.v;
+  },
   useMemo: (f: () => unknown) => f(),
   useContext: (c: { _currentValue: unknown }) => c._currentValue,
   useSyncExternalStore: (_: unknown, now: () => unknown) => now(),
@@ -51,6 +65,68 @@ export function leave() {
 }
 
 type Props = Record<string, unknown>;
+export type El = { type: unknown; key: string | null; props: Props };
+type Context = { _currentValue: unknown };
+const isContext = (t: unknown): t is Context =>
+  !!t && typeof t === "object" && "_currentValue" in t;
+
+/**
+ * A whole tree on the page, each piece in it drawn too, its state its own by its place and key:
+ * one that goes is taken off, one that comes starts anew. `draw` answers every element, in order.
+ */
+export function onPage(root: () => unknown) {
+  const held = new Map<string, Slot[]>();
+  const off = (all: Slot[] | undefined) => {
+    for (const s of all ?? []) call(s.end);
+  };
+  const once = () => {
+    const seen = new Set<string>();
+    const out: El[] = [];
+    const walk = (n: unknown, place: string): void => {
+      if (Array.isArray(n))
+        return n.forEach((x, i) =>
+          walk(x, place + "/" + ((x as El | null)?.key ?? "#" + i)),
+        );
+      const e = n as El | null;
+      if (!e || typeof e !== "object" || !e.props) return;
+      out.push(e);
+      const { type: t, props } = e;
+      const piece = (
+        typeof t === "function" ? t : (t as { render?: unknown })?.render
+      ) as ((p: Props) => unknown) | undefined;
+      if (piece) {
+        const id = place + ":" + piece.name + ":" + (e.key ?? "");
+        seen.add(id);
+        const was = [slots, at] as const;
+        [slots, at, inPage] = [held.get(id) ?? [], 0, true];
+        const drawn = piece(props);
+        held.set(id, slots);
+        [slots, at, inPage] = [...was, false];
+        return walk(drawn, id);
+      }
+      if (!isContext(t)) return walk(props["children"], place + ">" + String(t));
+      const was = t._currentValue;
+      t._currentValue = props["value"];
+      walk(props["children"], place + ">c");
+      t._currentValue = was;
+    };
+    walk(root(), "");
+    for (const [id, all] of held)
+      if (!seen.has(id)) {
+        held.delete(id);
+        off(all);
+      }
+    return out;
+  };
+  return {
+    // again until it stands still: its effects, then what they set
+    draw: () => (once(), once(), once()),
+    leave: () => {
+      for (const all of held.values()) off(all);
+      held.clear();
+    },
+  };
+}
 /** The first props of a drawn tree that `is` picks. */
 export function find(tree: unknown, is: (p: Props) => boolean): Props {
   const seen: unknown[] = [tree];
