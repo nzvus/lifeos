@@ -8,6 +8,7 @@ import type { FieldProps } from "./Field";
 import { readRecurrence } from "./recurrence";
 import { WORDS } from "./words";
 import { ISO_DAY } from "./calendar";
+import { groupedField, typedNumber } from "./typed-number";
 
 export type FormFieldSpec = {
   key: string;
@@ -69,6 +70,7 @@ export function formFields(
           ...base,
           type: "stepper",
           step: f.step ?? (f.type === "number" ? 0.5 : 1),
+          ...(groupedField(f) ? { grouped: true } : {}),
         };
       case "scale":
         return {
@@ -129,7 +131,7 @@ export function readForm(
       f.type === "duration" ||
       f.type === "scale"
     ) {
-      const n = Number(raw.replace(",", "."));
+      const n = typedNumber(raw, groupedField(f)) ?? NaN;
       if (!Number.isFinite(n)) errors[f.key] = WORDS.form.number;
       else if (f.type !== "number" && !Number.isInteger(n))
         errors[f.key] = WORDS.form.whole;

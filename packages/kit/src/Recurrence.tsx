@@ -17,6 +17,7 @@ import {
   type RecurrenceKind,
 } from "./recurrence";
 import { Stepper } from "./Stepper";
+import { ungrouped } from "./typed-number";
 import { WORDS } from "./words";
 import { addDays } from "./calendar";
 
@@ -41,7 +42,7 @@ export function Recurrence({
   const r = readRecurrence(value);
   const set = (x: Value) => onChange(JSON.stringify(x));
   const int = (s: string, lo: number, hi: number) => {
-    const n = Number(s.replace(",", "."));
+    const n = Number(ungrouped(s, true).replace(",", "."));
     return Number.isInteger(n) ? Math.min(hi, Math.max(lo, n)) : null;
   };
   return (
