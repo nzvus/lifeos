@@ -78,19 +78,15 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** open any food that is eaten and each number comes from a label, a barcode or a row of a food table. None is a guess.
   **Why:** «quindi tu hai scritto i valori a caso […] Cercali meglio. Questo vale per tutti i dati allora» (14 Dec); the rest: words § W-201, § W-241, § W-248.
   **Left:**
-  (1) [half] the food's water: 101 estimates of 121 live foods become 0 (107 with a row's value, 14 with none): `scripts/data/foods-fill-2026-12-26-w201-water.json`,
-  proven on a copy. The day's total moves on 6 of 30 days, by up to 228 ml: the user reads `LIFEOS/review/2026-12-26/w201/water-by-day.md` first, then runs the fill.
-  (2) [half] every number still with no source and logged since 1 Oct is on the packs list: 562 → 89 → 70 on the copy, once `foods-fill-2026-12-26-w201-values.json` (423) and
-  `foods-fill-2026-12-26-w201b-rest.json` (355) are run; never logged 646 → 318, last. The rest's fill moves no past day (80 of 80 equal).
-  (3) [half] the packs list, 20 foods, for the user to photograph: `LIFEOS/review/2026-12-26/w201/packs-to-read.md`. Then one more fill.
-  (4) [half] on the user's next export: a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs, the fills. The user runs them, dry first, in this
-  order: `2026-12-24-w201` if it was not, `26-w201-values`, `26-w201-water`, `26-w201b-rest`.
+  (1) [half] the packs list, 20 foods, for the user to photograph: `LIFEOS/review/2026-12-26/w201/packs-to-read.md`. It holds every number still with no source and
+  logged since 1 Oct (562 → 70 on the copy). Then one more fill. Never logged: 318, last.
+  (2) [half] on the user's next export: the audit's count again, a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs.
   **Here:** `scripts/audit-foods.ts` finds what does not hold in an export; `scripts/fill-foods.ts` writes a file of `scripts/data` (`correct` replaces a number);
   `scripts/food-values.ts` refuses a number its row does not give; `make-food-sources.py` reads water from the USDA, CIQUAL and CREA tables.
   **Decided:** 26 Dec: a US row's carbs hold its fibre, a label's do not: taken off (10 foods, none eaten since 1 Oct). A number the old app had stays till the pack is read, never a
   general row over it: 120 of 134 checked on a photo were the label's. Undo: each correction keeps its old number in `was`.
   **Decided:** 26 Dec: NOVA by the published definition on the food's own ingredients, or by barcode; a cited row gives its water only within 5 g of the label.
-  **Decided:** a pack's name is its weight (FD-03, `pack-name.ts`). No table row: no value, never 0. The user runs the fill, dry first.
+  **Decided:** a pack's name is its weight (FD-03, `pack-name.ts`). No table row: no value, never 0. A fill is written on the user's yes, dry first, after a copy.
   **Not in it:** a pack with a name of its own, parked by the user (14 Dec: «Poi in futuro vedremo»). The 6 archived foods, last eaten 26 Nov. The 4 live foods with a
   guessed origin: a tap on «Origine», in build with W-56.
   **Judged by:** the audit's `source` count for foods logged since 1 Oct: 0. The day's water before and after the fill, listed for the user before it is written.
@@ -742,6 +738,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **26 Dec, one thing repeated on the phone and on the server before they meet (PL-44, ADR-0070), undone by `git revert c129ff3a`:** same hour: one repeat, on the days of both; another hour, or other foods: both stay, the phone's numbered. Other amounts: the server's repeat keeps its own, those typed on the phone stay in the entry. Stopped on one side only: the live one stays. `sync/rebase.ts` is at 799 of 800 lines: the next change there moves something out first.
 - **26 Dec, this file written again from zero** (W-220): items joined by the outcome they serve, in the order that puts the shared pieces first. Undo: `git revert`; the old file is whole in the archive.
 - **26 Dec, `/locale` may weigh 390 KB, not 388 (W-237), undone in `scripts/client-weight.mjs`:** with the forms' saves (#757) it weighs 389,1. The bundler moved the kit's time and recurrence fields (6 KB, forms only) into a file Oggi shares; Oggi itself gained a few hundred bytes. Raised, not cut: which modules share a file is the bundler's choice and changes with each import. The cut, when it is wanted: those two fields loaded when their form opens.
+- **26 Dec, the four food fills are written on production (W-201; the user's yes, 26 Dec):** 896 values, 142 foods, marche and packs; none had been changed by hand since the
+  export of 20 Dec, so none was left out for that. Seen: the values read back equal to a local copy filled the same way; a second dry run writes nothing; the water of 29 of
+  30 days is the app's own sum, the 30th (20 Dec) had 3 entries logged after the export. The four fills check only a number's source, not the number: a hand edit from «typed» to
+  «typed» would pass, so the old numbers were compared apart. Undo: `LIFEOS/review/2026-12-26/w201/production-write/undo.sh --write` (dry without it), proven on a copy; a value
+  changed since is left and named. The old rows: `foods-before-2026-12-26.json` beside it.
 - **26 Dec, where two of the user's words disagreed, the later one stands** (W-220); undo: write the item again from its section of the words' archive: the «?» (23 Dec over 5 Dec), the day's
   top redone but drawn first (3 and 23 Dec), portions (8 over 5 Dec), satiety as a hint and no line by the hour (25 over 4 Dec), one rest band (4 Dec over 30 Nov), no dragging of the gym's chips (9 Dec over 30 Nov).
 - **26 Dec, a push of text alone takes no turn in the heavy lane** (PAT-91, #760): its tests need 0.5 GB and half a minute, and it was refused four times behind other sessions' builds. Undo: `git revert`.
