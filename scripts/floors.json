@@ -22,6 +22,7 @@
     "day-weather": "For any design. P1: a day's weather is made outside, and only the weather service knows it. P2: it changes by the hour, so one answer serves an hour. P3: the city is among the rows the device holds, so the server need read none of his to know which weather is asked. P4: the device lacks only the values drawn. So: 0 statements, one answer from outside an hour, and those values sent once an hour; 0 B while what is kept is fresh."
   },
   "runs": {
+    "2026-12-26-gym": "As `2026-12-22`, on the same i5-14600K, the same copy of the data of 20 Dec with the 22 migrations, 3 calls an item, code 44041046 (the add's scores apart from its things, Oggi's lists named).",
     "2026-12-24-locale": "`node scripts/floors/run.mjs --only page:/locale` (W-185), code 54336556, made-up data (`e2e/made-up.ts`), else as the run `2026-12-22`.",
     "2026-12-22": "`node scripts/floors/run.mjs` (W-185), code 5ba4dd59, `next build` and `next start` on an Intel i5-14600K, node v26.15.1, PGlite on the disk, no network in any number. His data of 20 Dec, 20 migrations applied, ANALYZEd, the clock at 20 Dec 21:00. The app started new for each item; one call not counted, then 7: the median of the ms, of the statements (every one that reached the database: BEGIN and COMMIT too, and the check of what the server keeps) and of the bytes, uncompressed. An action is called as the app's script calls it from the page it is pressed on, that page just loaded; its effect seen in the tables, all put back before the next. An outside service is a local stand-in. The server's database was opened by a page first; opened by a route first (`--first route`) a page and an action's answer read again everything (the report of W-185, job L5). Raw: `LIFEOS/review/2026-12-22/l5/raw/full/`.",
     "2026-12-23": "As `2026-12-22`, on the x1yoga (i7-1185G7), other jobs beside it: the statements and the bytes hold, the ms are high (2 to 4 times) and only read against the other build of the same run. Code cbdd6544 (the ricette) against main 87d83de9, a copy of the user's data up to 21 Dec, ANALYZEd, 7 calls an item; the pages by the same app and clock (`scripts/floors/app.mjs`), four addresses.",
@@ -702,10 +703,10 @@
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#finishGym": {
       "state": "open",
-      "now": "23 statements (5 write, 2 BEGIN and COMMIT) · 471 ms · 736,7 KB back, 541,3 when the page it lands on was held too · 2 outside requests (a local stand-in) — the session ended (/corpo/sessione/[id], one set done)",
+      "now": "26 statements (6 write, 2 BEGIN and COMMIT) · 333 ms · 523,8 KB back (91,6 compressed), 185 when the page it lands on was held too · 2 outside requests (a local stand-in) — the session ended (/corpo/sessione/[id], one set done)",
       "bound": "save-and-move",
-      "by": "run `2026-12-22` (`runs`)",
-      "next": "The big part is the add's list, the landing held or not: a session moves the day's targets (BD-31), so one number changes in about 110 of 227 things' scores and each goes again with its criteria's words (397,2 of 474,6 KB, main 72fb4687, 24 Dec, a copy with less on the day than `2026-12-22`): the numbers apart from the words, on Oggi's page. And the phone names its 16 newest lists only: after 4 to 6 sets none of Oggi's is told (the store simulated), so a real session's end is the first number; 5 write statements (entries ×3, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 13 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
+      "by": "run `2026-12-26-gym` (`runs`)",
+      "next": "Not yet split by part since the add's scores went apart: first what the KB with the landing held are made of (the session's row sent whole, the day card's hours); 6 write statements (entries, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 13 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#readinessGym": {
       "state": "open",
@@ -716,10 +717,10 @@
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#removeGym": {
       "state": "open",
-      "now": "8 statements (3 write, 2 BEGIN and COMMIT) · 205 ms · 701,1 KB back, 500,7 when the page it lands on was held too · 2 outside requests (a local stand-in) — a session deleted (/corpo/sessione/[id])",
+      "now": "8 statements (3 write, 2 BEGIN and COMMIT) · 183 ms · 488,4 KB back (86,1 compressed), 145,2 when the page it lands on was held too · 2 outside requests (a local stand-in) — a session deleted (/corpo/sessione/[id])",
       "bound": "save-and-move",
-      "by": "run `2026-12-22` (`runs`)",
-      "next": "The big part is the add's list, the landing held or not: a session moves the day's targets (BD-31), so one number changes in about 110 of 227 things' scores and each goes again with its criteria's words (393,2 of 435,9 KB, main 72fb4687, 24 Dec, a copy with less on the day than `2026-12-22`): the numbers apart from the words, on Oggi's page. And the phone names its 16 newest lists only: after 4 to 6 sets none of Oggi's is told (the store simulated), so a real session's end is the first number; 3 write statements (entries ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
+      "by": "run `2026-12-26-gym` (`runs`)",
+      "next": "Not yet split by part since the add's scores went apart: first what the KB with the landing held are made of (the session's row sent whole, the day card's hours); 3 write statements (entries ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#reopenGym": {
       "state": "open",
