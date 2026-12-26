@@ -1,6 +1,6 @@
 /** Tests for features/library/pantry.ts: the Pantry's words and typed amounts. */
 import { describe, expect, it } from "vitest";
-import { stockWords as words, typedAmount, typedCents } from "./pantry";
+import { stockWords as words, typedAmount } from "./pantry";
 
 // F puts no-break spaces between a number and its unit.
 const stockWords = (...a: Parameters<typeof words>) => {
@@ -27,9 +27,6 @@ describe("typed amounts", () => {
     expect(typedAmount("1,5")).toBe("1.5");
     expect(typedAmount(" ")).toBeNull();
     expect(typedAmount("1,5 kg")).toBeNaN();
-    expect(typedCents("3,98")).toBe(398);
-    expect(typedCents("")).toBeNull();
-    expect(typedCents("tre")).toBeNaN();
   });
 });
 
@@ -39,6 +36,5 @@ describe("the dot of the thousands (door-7)", () => {
     expect(typedAmount("1.234,5", true)).toBe("1234.5");
     expect(typedAmount("0.125", true)).toBe("0.125");
     expect(typedAmount("1.250")).toBe("1.25");
-    expect(typedCents("1.250")).toBe(125);
   });
 });

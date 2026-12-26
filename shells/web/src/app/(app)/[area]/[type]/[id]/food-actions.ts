@@ -11,7 +11,9 @@ import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import type { Db } from "@lifeos/core/db/db";
 import type { Owner } from "@lifeos/core/identity/owner";
-import { typedAmount, typedCents } from "@/features/library/pantry";
+import { typedAmount } from "@/features/library/pantry";
+import { amountCents } from "@/features/money/movement-form";
+import { madeOf } from "@/features/typed-over";
 import { logCount, logPurchase } from "@lifeos/core/pantry";
 import { SNAPSHOT_FIELDS } from "@lifeos/core/food/choices";
 import {
@@ -517,23 +519,30 @@ export async function bought(
     typeof data.get(k) === "string" ? (data.get(k) as string) : "";
   const quantity = typedAmount(str("quantity"), true);
   const packages = typedAmount(str("packages"), true);
-  const price = typedCents(str("price"));
+  // read as money's own field reads it: «1.000», which may be one euro, is asked again
+  const euro = str("price").trim();
+  const price = euro === "" ? null : /^0+([.,]0*)?$/.test(euro) ? 0 : amountCents(euro);
   if (typeof quantity !== "string" || Number(quantity) <= 0)
     redirect(back(foodId, "quantity"));
   if (typeof packages === "number") redirect(back(foodId, "packages"));
-  if (Number.isNaN(price)) redirect(back(foodId, "price"));
+  if (euro !== "" && price === null) redirect(back(foodId, "price"));
   const shop = str("shop").trim().slice(0, 60) || null;
   const { clock } = await ownerClock();
   const now = new Date();
-  await logPurchase(await getDb(), owner, {
-    itemId,
-    day: logicalDay(now, clock),
-    at: now,
-    quantity,
-    packages: packages as string | null,
-    priceCents: price,
-    shop,
-  });
+  await logPurchase(
+    await getDb(),
+    owner,
+    {
+      itemId,
+      day: logicalDay(now, clock),
+      at: now,
+      quantity,
+      packages: packages as string | null,
+      priceCents: price,
+      shop,
+    },
+    madeOf(data),
+  );
   revalidatePath("/", "layout");
   redirect(back(foodId));
 }
@@ -547,12 +556,17 @@ export async function counted(foodId: string, data: FormData): Promise<void> {
   if (typeof q !== "string") redirect(back(foodId, "left"));
   const { clock } = await ownerClock();
   const now = new Date();
-  await logCount(await getDb(), owner, {
-    foodId,
-    day: logicalDay(now, clock),
-    at: now,
-    quantity: q,
-  });
+  await logCount(
+    await getDb(),
+    owner,
+    {
+      foodId,
+      day: logicalDay(now, clock),
+      at: now,
+      quantity: q,
+    },
+    madeOf(data),
+  );
   revalidatePath("/", "layout");
   redirect(back(foodId));
 }

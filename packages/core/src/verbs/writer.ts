@@ -243,6 +243,34 @@ export class Writer {
     return after;
   }
 
+  /**
+   * Adds the row its screen made the id of (`made`) once (ADR-0070): there already, asked again
+   * after a lost answer, it takes what `row` says now. `live`: which of them still
+   * stand; one deleted since is not brought back, a new row is added.
+   */
+  async addMade<T extends OwnedTable & { id: PgColumn }>(
+    table: T,
+    made: string | null,
+    row: Omit<T["$inferInsert"], "userId" | "id">,
+    live?: SQL,
+  ): Promise<T["$inferSelect"]> {
+    type New = Omit<T["$inferInsert"], "userId">;
+    if (made) {
+      const [first] = await this.add(table, [{ ...row, id: made } as unknown as New], {
+        orNothing: true,
+      });
+      if (first) return first;
+      const [had] = await this.change(
+        table,
+        and(eq(table.id, made), live)!,
+        row as unknown as Partial<T["$inferInsert"]>,
+      );
+      if (had) return had;
+    }
+    const [one] = await this.add(table, [row as unknown as New]);
+    return one!;
+  }
+
   /** Updates the owner's rows that match; answers them as stored. */
   async change<T extends OwnedTable>(
     table: T,

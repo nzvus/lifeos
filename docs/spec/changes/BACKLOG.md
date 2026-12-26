@@ -40,11 +40,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
   plan made by hand over a repeat, taken out, brings the repeat back; a 9th pin, or a 9th thing taken off the dock, is lost on saving (`dock-row.ts`, read only); a
   percorso put later today is stored as done (`log.ts` 372, read only); a repeat that is changed starts again from tomorrow even if it was to begin later, and today's
   row changes too (`plans/repeat.ts` 329 and 522, read only; after W-280 (5) is in main). Each: a red test first.
-  (2) [half] saves with no answer: 36 of 37 places say so (26 Dec); «Annulla» in the day is with W-280. Sent again after a lost answer, «Comprato», «Ne ho», a new goal or thing
-  and the gym's start may be stored twice (read only).
+  (2) [half] saves with no answer: 36 of 37 places say so (26 Dec); «Annulla» in the day is with W-280. What is sent again after a
+  lost answer is stored once (26 Dec), a scheda begun from the add too.
   (3) [half] a set whose save fails waits on the phone and is sent again; «Finisci» with one unsent does not end, and says so; a RIR changed meanwhile goes with it.
   On local branch `worktree-agent-a1b97845987fbdac0` (60118db2), not merged: its gym files conflict with main (#754 took the first try out).
-  (4) [half] «1.000» read as a thousand in the gym's rest, setup and reps; a price of «1.000» in the pantry is read as 1 € (read only).
+  (4) [half] «1.000» read as a thousand in the gym's rest, setup and reps.
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
   `useSaved`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
   `audit-2026-12/data-loss-2026-12-24.md`.
@@ -734,6 +734,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **26 Dec, sent again is stored once (ADR-0070, W-279), undone by `git revert 99bbaee1`:** a purchase, a count, a goal, a thing and a gym session, begun from the add too: the one stored takes the last text; one deleted since is made new. Closing the «Comprato» sheet ends its id, so a later purchase never writes over an earlier one: closed after a lost answer and typed again, it may be there twice.
 - **26 Dec, what a page does not draw at once comes after it (W-237), undone by `git revert 03b06fc0 a399d12f`:** the day pages stood at their most, 384 KB in CI, and four pull requests were red for 0,1 to 0,4 KB. The gym's pieces of a session's box and the lines that roll come when the browser is idle; seven create and compose forms only with their own pages, which the Elenco and an object's page loaded and never drew. In CI: the day 384,0 → 372,1 KB, the Elenco 382,1 → 376,5, an object 347,7 → 341,8. The limits came down with them. With no network a session's open box shows its cube, to read only, until its script comes.
 - **26 Dec, the schede's box and the one shape:** every scheda opens on «Esercizi», as the empty one does (undo: `openParts={open && empty}` in `routine-box.tsx`; the layout check's cases come back); the schede and the percorsi lists load as scripts of their own, 384,1 → 382,1 KB of 384 (74a193b5); in «Come valutiamo» the tile has no name, the slider above says it (undo: `title={p.name}` in `WeightsForm.tsx`). Undo of the rest: `git revert`.
 - **26 Dec, a push weighs the pages and looks for old forms (#764)**, a build of 11 s only when what the browser gets changed: the weight was behind 12 of 48 red commits. This computer packs 0,24 % smaller than CI, so `push-weight.mjs` adds it; within 0,1 KB of a limit it can go either way. Undo: revert b80abac3.
