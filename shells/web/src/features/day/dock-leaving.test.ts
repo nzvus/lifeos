@@ -52,6 +52,8 @@ describe("the dock's step", () => {
     vi.useFakeTimers();
     vi.stubGlobal("window", page);
     vi.stubGlobal("document", page);
+    // Node 22 (CI) has none
+    vi.stubGlobal("sessionStorage", { getItem: () => null, removeItem: () => {} });
     saved = [];
     edit().onToggle();
   });
