@@ -11,3 +11,15 @@
 - States: waiting and no network: the line ends with its «…», as under reduced motion; asked again when the network is back; the others are `RollText`'s
 - Also: the gym's pieces in a session's row of the day take the same `useLater` in this change (`session-ground.ts`)
 - Behind: nothing
+
+## `BarcodeBox`, `BlockComposer`, `CycleComposer`, `FoodForm`, `NewObjectForm`, `RoutineComposer`, `TrackerForm`
+- Kind: Frame
+- Asked: «a form drawn from a script of its own»; «a page never loads what it does not draw»
+- Found: RoutineShelf used, RouteShelf used: the same way of `own-shelves.tsx`; the seven forms used, whole and unchanged: these are their doors in `own-forms.tsx`; AppWords passed over: `useLater` draws nothing till the page is idle, a form is the page's first drawing; Go, AppLinks passed over: they move between pages; AppTimer passed over: it times the waits; AuthForm passed over: the sign-in's, on a page of its own already; FormError, SavedForm passed over: a save's refusal; ToastSlot passed over: where a toast is drawn; PageSwipe passed over: a finger's swipe; SignOut passed over: it ends the session; useHeld passed over: lists of data, not scripts; RollText passed over: a line that rolls
+- Goes: the forms' names in the pages' own files `*-forms.tsx`
+- For: an object's page and the Elenco are lighter; no touch
+- Shows: nothing of its own: the form, drawn by the server as before
+- Grows: no
+- States: waiting: a move to the form keeps the page the user is on; no network: the app's page of a page that failed, as when the form's own page is not fetched; the others are the form's
+- Also: the seven forms take it in this change; the pasto's old `Composer` does not: its box replaces it (W-42)
+- Behind: nothing
