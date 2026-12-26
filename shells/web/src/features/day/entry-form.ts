@@ -21,6 +21,7 @@ import type { DayItem } from "@lifeos/core/day";
 import type { EntryErrors, EntryInput } from "@lifeos/core/entries";
 import { addDays, localParts, wallToDay, type IsoDate } from "@lifeos/core/engines/time";
 import type { Field, Kind } from "@lifeos/core/kinds";
+import { saysNumber, type Says } from "../typed-over";
 import { CHOICES, FIELDS, keyWords, NAMES } from "./words";
 
 /** Form names: a kind's field is "v.<key>", so it never meets the sheet's own. */
@@ -287,29 +288,12 @@ export function formOf(item: DayItem, timeZone: string): Record<string, string> 
   return out;
 }
 
-/** What the sheet was opened with, carried through its refusals (never a field of the form). */
-export const OPENED = "opened";
+export { OPENED, typedOver } from "../typed-over";
 
-/**
- * The sheet as it is to be saved (MOD-11, BD-44): what was typed on it, and every field left as it
- * was opened as the entry holds it now — changed since on another device or by the band, an old
- * sheet never puts it back.
- */
-export function typedOver(
-  prev: { values: Record<string, string>; n: number },
-  form: Record<string, string>,
-  now: Record<string, string>,
-): { form: Record<string, string>; opened: string } {
-  const opened =
-    prev.n === 0 ? JSON.stringify(prev.values) : (prev.values[OPENED] ?? "{}");
-  const was = JSON.parse(opened) as Record<string, string>;
-  return {
-    form: Object.fromEntries(
-      Object.entries(form).map(([k, v]) => [
-        k,
-        v === (was[k] ?? "") ? (now[k] ?? "") : v,
-      ]),
-    ),
-    opened,
+/** What a sheet's field says, its number as `readRest` reads it (`typedOver`). */
+export const sheetSays =
+  (kind: Kind): Says =>
+  (name, text) => {
+    const f = kind.fields.find((x) => VALUE + x.key === name);
+    return f && NUMBERS.has(f.type) ? saysNumber(text, groupedField(f)) : text;
   };
-}
