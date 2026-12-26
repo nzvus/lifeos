@@ -15209,7 +15209,9 @@ button.k-blockhead[aria-pressed="true"] > span {
   color: var(--ink);
   white-space: normal;
 }
-.k-timeground .k-grownpart > .k-btn:first-of-type:nth-last-of-type(odd) {
+.k-timeground
+  .k-grownpart
+  > .k-btn:first-of-type:nth-last-of-type(odd):is(.k-box.bands .k-btn.act, *) {
   flex-basis: 100%;
 }
 .k-timeground .k-grownpart > .k-btn.danger:is(.k-box.bands .k-btn.act, *) {
