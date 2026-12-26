@@ -18,14 +18,39 @@ import {
 } from "react";
 import { HELD_COOKIE } from "./held-name";
 
-/** A list as it travels: `m` alone when the phone holds it; else its pieces' marks and the new ones. */
+/** A list as it travels: `m` alone when the phone holds it; else its pieces' marks (`ms`, or `as`: a
+ * held list's with one stretch replaced) and the new ones. */
 export type Held<T> = {
   m: string;
   ms?: string[];
+  as?: Stretch;
   add?: Record<string, T>;
+  by?: Record<string, Differs>;
   /** The list itself, made on this phone (`heldHere`): nothing travelled, nothing to keep. */
   here?: readonly T[];
 };
+
+/** Of the held list `of`, `out` marks from `at` on are `put` (`core/held.ts`). */
+type Stretch = Record<"at" | "out", number> & { of: string; put: string[] };
+/** A big piece that is the held one `of`, but for `to`. */
+type Differs = { of: string; to: Change };
+/** The fields to `set`, those changed inside (`in`) and gone (`out`); a list's new length `n`. */
+type Change = Partial<{
+  n: number;
+  out: string[];
+  in: { [field: string]: Change };
+  set: object;
+}>;
+
+/** The value `to` makes out of `old`, which stays as it is: what did not change is shared. */
+export function changed(old: unknown, to: Change): unknown {
+  const was = old as Record<string, unknown>;
+  const v = (Array.isArray(old) ? [...old] : { ...was }) as Record<string, unknown>;
+  for (const k of to.out ?? []) delete v[k];
+  if (to.n !== undefined) (v as unknown as unknown[]).length = to.n;
+  for (const [k, c] of Object.entries(to.in ?? {})) v[k] = changed(was[k], c);
+  return Object.assign(v, to.set);
+}
 
 /** A list the phone made itself (the device draws the page, W-237 A2). */
 export const heldHere = <T>(list: readonly T[]): Held<T> => ({ m: "", here: list });
@@ -67,16 +92,21 @@ export function heldStore(keep = KEEP, told = TOLD): HeldStore {
       gone.delete(h.m);
       const had = lists.get(h.m);
       if (had) return had as readonly T[];
-      if (!h.ms) return null;
+      const like = h.as && marks.get(h.as.of);
+      const ms = like ? like.toSpliced(h.as!.at, h.as!.out, ...h.as!.put) : h.ms;
+      if (!ms) return null;
       for (const [k, v] of Object.entries(h.add ?? {}))
         if (!pieces.has(k)) pieces.set(k, v);
+      for (const [k, c] of Object.entries(h.by ?? {}))
+        if (!pieces.has(k) && pieces.has(c.of))
+          pieces.set(k, changed(pieces.get(c.of), c.to));
       const out: T[] = [];
-      for (const k of h.ms) {
+      for (const k of ms) {
         if (!pieces.has(k)) return null;
         out.push(pieces.get(k) as T);
       }
       lists.set(h.m, out);
-      marks.set(h.m, h.ms);
+      marks.set(h.m, ms);
       trim();
       return out;
     },

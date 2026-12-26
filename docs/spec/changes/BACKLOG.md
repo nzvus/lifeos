@@ -55,7 +55,7 @@ the trial card of the week. A look not yet seen by the user still waits for thei
 | 4 | Adding never opens an old page (W-42) | done 25 Dec (#697) | left: the schede's «+», drawn 26 Dec (`from-lifeos/one-food-5`), not built, waits for the user's look; the user's look on their phone |
 | 5 | From the day to the Elenco with one icon (W-159, W-56) | done 25 Dec (#726, #728, #731, #732) | the light at every entry's edge is #727, the user's «yc» of 25 Dec; left: one food (W-56, Q-685) |
 | 6 | Food values to trust (W-201, W-246) | the user, then a script | the fill ran on 25 Dec (174 values); left: the milk's and four other labels, the sizes of six packs called «confezione», then a named source for 1.290 values of the first app, the most eaten first |
-| 7 | The app opens and changes day without waiting (W-237) | lifeos 2 (24 Dec, #650 and `a2-oggi-offline`); #677 with lifeos 1 | #650 (day change): the phone, the user's look, merge. `a2-oggi-offline` (Oggi drawn from the device at once): the start measured on the simulated phone, part by part; build, look, merge. Ready and not merged: Oggi light after a gym session (`gym-answers`, 43d00145), the add's scores split (471 → 99 KB, given to #650's lead). #677: the pixel noise, the swipe, merge |
+| 7 | The app opens and changes day without waiting (W-237) | lifeos 2 (24 Dec, #650 and `a2-oggi-offline`); #677 with lifeos 1 | #650 (day change): the phone, the user's look, merge. `a2-oggi-offline` (Oggi drawn from the device at once): the start measured on the simulated phone, part by part; build, look, merge. Merged: Oggi light after a gym session (43d00145), the add's scores split. #677: the pixel noise, the swipe, merge |
 
 **The next list** is everything below this line, in the three lanes and in «Later», and with it: the steps hour by hour and all the
 band gives (N of M); the calendar's mark for days not closed; the gym's save page; writing with no network (`a3-oggi-writes`);
@@ -155,7 +155,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   - [half] The water row in the add shows the last glass made, whatever the order of the rows (23 Dec): 430 of 430 seen on the laptop; waits on the laptop
   **Left:** 430 of 430, with `a1/mend/mixed-two.mts` on x1yoga; a kind a device writes: the row skips the device’s entry, the tap does not.
 - **W-250** **What the speed run found** *(words whole: `archive/2026-12-25-backlog-words.md` § W-250)*
-  - [half] What the speed run found: ending or removing a gym session sends too much (22 Dec): the session's row, the day card's hours; nobody on it
+  - [half] What the speed run found: ending or removing a gym session sends too much (22 Dec): 185 → 79,4 KB ending and 145,2 → 65,5 removing, with Oggi held (26 Dec); left, the add's scores: 20 KB for 265 numbers that changed
   **Measured again 26 Dec, main 44041046, the data of 20 Dec:** ending 736,7 → 523,8 KB back, 541,3 → 185 with Oggi held; removing 701,1 → 488,4, 500,7 → 145,2 (22 Dec → now; compressed 91,6 and 86,1).
   **Left:** split the 185 and 145 KB by part, then cut: the session's row sent whole, the day card's hours. The test that failed by luck, 26 Dec: it leaned on the order of a read with no ORDER BY, now written by hand (`equal-q609.db.test.ts`); the red itself not reproduced, 5 of 5 tries gave the same order.
 - **W-243** **The house in order** *(words whole: `archive/2026-12-25-backlog-words.md` § W-243)*
@@ -372,6 +372,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Decided by Claude
 
+- **26 Dec, a changed big piece goes as its difference (W-250), undone by reverting its commit:** (1) one mechanism under every held list (`core/held.ts`, `kit/held.ts`; ADR-0066's update), not a split of the meal's row alone: 106 actions answer 26 % less. (2) The server keeps the pieces it sent, 8 million characters at most a process. (3) The add's scores are left at 20 KB: smaller, they would make the first load heavier.
 - **26 Dec, the lead heir of cb6386de:** W-240: this repo is public, so of Bognár 2002, which prints no licence, only the median, the lowest and the highest per stato
   and gruppo are kept, never its tables; USDA's rows are public domain; of Lee and Bureau the few numbers used. Undo: `git revert`, the first script is in `LIFEOS/review/2026-12-11/`.
   W-261: until Barlow arrives the phone's own font is drawn at Barlow's width and height, in place of asking for more fonts first: that would weigh on every page.
