@@ -5,8 +5,8 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **33** · screen components outside the kit: **135** · kit pieces: **137**
-- components that take input (a form, a field): **21**
+- routes: **33** · screen components outside the kit: **137** · kit pieces: **137**
+- components that take input (a form, a field): **22**
 - components where a quantity, a time or a date is typed: **11**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **8**
 - components with an inline `style`: **0**
@@ -37,10 +37,11 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 28 | ClockPicker, Field | — | 1 |
 
-### features/account (4)
+### features/account (5)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `features/account/AuthForm.tsx` | 80 | — | 2 input, 1 form | 2 |
+| `features/account/OwnDay.tsx` | 38 | Field | — | 1 |
 | `features/account/SettingsForm.tsx` | 227 | Field, FormError, Group, Key, Say | — | 1 |
 | `features/account/ThemePicker.tsx` | 56 | Field | — | 1 |
 | `features/account/TrackerForm.tsx` | 137 | BareField, Field, FormError, Group, Key, Say | 1 input | 0 |
@@ -127,8 +128,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `PageHeader` | 22 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (22) |
 | `Section` | 22 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (22) |
 | `Page` | 19 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (19) |
+| `Field` | 15 | app/(app)/kit/clock-sample.tsx, features/account/OwnDay.tsx, features/account/SettingsForm.tsx … (15) |
 | `FormError` | 15 | app/(app)/[area]/[type]/[id]/log-recipe.tsx, features/account/SettingsForm.tsx, features/account/TrackerForm.tsx … (15) |
-| `Field` | 14 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (14) |
 | `PlanBox` | 12 | app/(app)/kit/measures-sample.tsx, app/(app)/kit/preps-sample.tsx, app/(app)/kit/progress-sample.tsx … (12) |
 | `InfoTile` | 10 | app/(app)/kit/days-sample.tsx, app/(app)/kit/edit-sections.tsx, app/(app)/kit/list-sample.tsx … (10) |
 | `List` | 10 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (10) |
@@ -291,7 +292,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/oggi/elenco` | rifinita | a redirect since 29 Nov (W-07): the last area's Elenco | 0 | 0 |
 | `/oggi/piano` | vecchia | as /[area]/piano | 1 | 0 |
 | `/palestra` | vecchia | the gym's start | 0 | 0 |
-| `/profilo` | vecchia | — | 5 | 2 |
+| `/profilo` | vecchia | — | 6 | 3 |
 | `/profilo/cestino` | vecchia | — | 0 | 0 |
 | `/sign-in` | — | auth | 1 | 1 |
 | `/sign-up` | — | auth | 1 | 1 |

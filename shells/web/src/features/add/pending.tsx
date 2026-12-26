@@ -14,7 +14,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { F, useToast, type BoxEntry } from "@lifeos/kit";
+import { F, type BoxEntry } from "@lifeos/kit";
+import { useDayToast } from "@/features/day/day-toast";
 
 export type PendingEntry = {
   /** Its own key until the server gives the entry's id. */
@@ -33,8 +34,6 @@ type Store = {
   /** The server's id for it, or null: refused, taken away. */
   settle: (tmp: string, id: string | null) => void;
   drop: (ids: readonly string[]) => void;
-  /** The page's toast: a pick's «Annulla» outlives the add that made it («×» shuts the add). */
-  say: (text: string, undo?: () => unknown) => void;
   /** The entry whose box opens when the rail draws it (an estimate just made, Q-277 (a)). */
   opened: string | null;
   open: (id: string | null) => void;
@@ -43,7 +42,9 @@ type Store = {
 const Ctx = createContext<Store | null>(null);
 let seq = 0;
 
-export function PendingEntries({ children }: { children: ReactNode }) {
+/** The page of a day keeps them, and draws what the day says: one toast for all its pieces. */
+export function PendingEntries({ day, children }: { day: string; children: ReactNode }) {
+  const toast = useDayToast(day);
   const [list, setList] = useState<readonly PendingEntry[]>([]);
   const put = useCallback((p: Omit<PendingEntry, "tmp">) => {
     const tmp = "pending:" + ++seq;
@@ -68,11 +69,10 @@ export function PendingEntries({ children }: { children: ReactNode }) {
       ),
     [],
   );
-  const { say, toast } = useToast();
   const [opened, open] = useState<string | null>(null);
   const store = useMemo(
-    () => ({ list, put, settle, drop, say, opened, open }),
-    [list, put, settle, drop, say, opened],
+    () => ({ list, put, settle, drop, opened, open }),
+    [list, put, settle, drop, opened],
   );
   return (
     <Ctx.Provider value={store}>

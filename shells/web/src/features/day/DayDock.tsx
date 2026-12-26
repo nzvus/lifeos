@@ -30,7 +30,7 @@ import {
   type DockStep,
 } from "@lifeos/core/account/dock-row";
 import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings";
-import { addOnce, askField, useDayToast } from "./day-toast";
+import { addOnce, askField, askOf, sayOf } from "./day-toast";
 import { undoOf, type Made, type StepsAsk, type Tap } from "@/features/add/things-view";
 import { common } from "@/i18n/common";
 import { add as AW } from "@/i18n/add";
@@ -103,7 +103,7 @@ export function DayDock({
 }) {
   // taken here, not when the add opens: the phone holds the list from the page's first paint
   const { things, scores } = useAddThings(add);
-  const { say, ask, toast } = useDayToast(day);
+  const [say, ask] = [sayOf(day), askOf(day)];
   // the two glasses write on the device when it holds his data (acqua-local slice 8)
   const glasses = useWaterHere(day)?.acts ?? {
     add: actions.addWater,
@@ -330,7 +330,7 @@ export function DayDock({
   const chips = row.flatMap((id) =>
     id === DOCK_WATER ? [glass(250), glass(500)] : (chip(id) ?? []),
   );
-  if (chips.length === 0 && all.length === 0 && !water) return toast;
+  if (chips.length === 0 && all.length === 0 && !water) return null;
   return (
     <Dock
       label={W.title}
@@ -420,8 +420,6 @@ export function DayDock({
           put: W.putOf,
         },
       }}
-    >
-      {toast}
-    </Dock>
+    />
   );
 }
