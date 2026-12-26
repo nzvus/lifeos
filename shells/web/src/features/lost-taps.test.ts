@@ -103,6 +103,18 @@ describe("a tap whose save has no answer says so", () => {
     expect(after["key"] !== before["key"]).toBe(what === "«Passo»");
   });
 
+  it("«Questa volta»: an hour not saved is still in its field, opened again", async () => {
+    vi.useFakeTimers();
+    (field("ora")["onChange"] as Fn)("19:30");
+    await vi.advanceTimersByTimeAsync(800);
+    vi.useRealTimers();
+    expect(field("ora")["defaultValue"]).toBe("19:30");
+    // «↺» gives the line its own time back: the one typed goes
+    (deep(time(), (o) => o["children"] === "↺")["onClick"] as Fn)();
+    await settled();
+    expect(field("ora")["defaultValue"]).toBe("18:00");
+  });
+
   it("«Valori consigliati»", async () => {
     const now = () =>
       draw(() =>
