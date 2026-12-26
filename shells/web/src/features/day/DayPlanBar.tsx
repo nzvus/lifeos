@@ -4,8 +4,8 @@
  * day only (PL-43). The button opens a panel: each ciclo's step skipped, or back. Day models
  * and «Cambia la giornata» are gone (PL-61, MOD-32; change 2026-11-07-piano).
  */
-import { useState, useTransition } from "react";
-import { Drop, FormError, Key, stored } from "@lifeos/kit";
+import { useState } from "react";
+import { Drop, FormError, Key, useTapSave } from "@lifeos/kit";
 
 export function DayPlanBar({
   steps,
@@ -15,11 +15,7 @@ export function DayPlanBar({
   skip: (cycleId: string, skipped: boolean) => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
-  const [pending, start] = useTransition();
-  const [refused, setRefused] = useState("");
-  const save = async (cycleId: string, skipped: boolean) => {
-    if (await stored(() => skip(cycleId, skipped), setRefused)) setRefused("");
-  };
+  const { busy: pending, refused, save } = useTapSave();
   if (steps.length === 0) return null;
   return (
     <Drop
@@ -33,7 +29,7 @@ export function DayPlanBar({
           key={s.cycleId}
           rank="quiet"
           off={pending}
-          onPress={() => start(() => save(s.cycleId, !s.skipped))}
+          onPress={() => save(() => skip(s.cycleId, !s.skipped))}
         >
           {s.skipped
             ? "Annulla il salto di «" + s.label + "»"

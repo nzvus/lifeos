@@ -19,8 +19,20 @@ describe("About — a thing's «cos'è» in place, from the app's words (PAT-51,
       </AboutWords>,
     );
     expect(html).toContain("k-infotile explain");
-    expect(html).toContain("Semi secchi di leguminose. Conta in: Il disegno del cibo.");
+    expect(html).toContain(
+      '<b class="nm">Legumi</b>: Semi secchi di leguminose. Conta in: Il disegno del cibo.',
+    );
     expect(html).not.toContain("EFSA FoodEx2");
+  });
+
+  it("with no title, the name its words carry (a nutrient's)", () => {
+    const vitE = { name: "Vitamina E", what: "Protegge i grassi.", touches: "Il cielo." };
+    const html = renderToStaticMarkup(
+      <AboutWords words={{ "nutrient:vitE": vitE }}>
+        <AboutTile of="nutrient:vitE" />
+      </AboutWords>,
+    );
+    expect(html).toContain('<b class="nm">Vitamina E</b>: Protegge i grassi.');
   });
 
   it("draws nothing for a key with no text", () => {

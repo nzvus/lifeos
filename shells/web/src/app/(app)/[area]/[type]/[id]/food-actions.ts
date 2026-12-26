@@ -516,7 +516,7 @@ export async function bought(
   const str = (k: string) =>
     typeof data.get(k) === "string" ? (data.get(k) as string) : "";
   const quantity = typedAmount(str("quantity"), true);
-  const packages = typedAmount(str("packages"));
+  const packages = typedAmount(str("packages"), true);
   const price = typedCents(str("price"));
   if (typeof quantity !== "string" || Number(quantity) <= 0)
     redirect(back(foodId, "quantity"));

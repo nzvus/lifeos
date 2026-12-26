@@ -375,6 +375,10 @@ const GROUP = {
   readPantry: ["F", "tracked foods · stock (bought − used) · at now"],
   readBlocks: ["O", "catalog · every blocco (old Piano) · own"],
   readBlockWhat: ["O", "catalog · one blocco's parts (old Piano) · own"],
+  readThing: [
+    "O",
+    "one voce · its lines, its blocco, the day's voci and lost commands, for «Ripeti», in one statement (W-280) · own",
+  ],
   readRepeat: [
     "O",
     "catalog · the blocco an entry repeats by or stands for, its days and hour · own",
@@ -494,15 +498,15 @@ const HELPERS = {
     "W",
     "the entry a blocco is made from; blockSeedOf, repeatEntry (plans/repeat.ts)",
   ],
-  blockRow: [
+  readBlockOf: [
     "W",
-    "the blocco a repeat's command changes (plans/repeat.ts, repeat-day.ts)",
+    "the blocco a repeat's command changes, by its id (plans/repeat-day.ts)",
   ],
-  writtenOn: [
+  writtenOn: ["W", "the blocchi written on a day; readPlanInput, moveInto (plans/)"],
+  wroteBy: [
     "W",
-    "the blocchi written on a day; readPlanInput, repeatsOf, link (plans/)",
+    "what a command asked again had written; rough.ts, kin.ts, repeat-day.ts",
   ],
-  wroteBy: ["W", "what a command asked again had written; repeatEntry, stopRepeat"],
   checkDatabase: ["N", "`select 1`; /api/health"],
   createProductFrom: ["W", "a product made from another; food-actions.ts:229"],
   entryRows: ["D", "the door: type × field × frame, one query"],
@@ -522,6 +526,10 @@ const HELPERS = {
   ],
   keepDeviceRow: ["W", "the device row kept; device.ts:256"],
   keptNames: ["O", "names of items, trashed too; oggi/day-brands.ts:124"],
+  onceById: [
+    "W",
+    "the entry an id already made, read only when its write failed; things/log.ts, the add's forms",
+  ],
   lineValues: ["M", "a line's numbers by field; account/csv.ts:125"],
   listBlocks: ["O", "his blocchi; piano/plan-list.tsx:19"],
   listObjects: ["O", "a catalog's live objects; verbs/index.ts:233, three pages"],

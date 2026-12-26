@@ -22,11 +22,11 @@ import {
   entryLines,
   entryValues,
 } from "../db/schema";
-import { readClock, readUserKinds } from "../day";
+import { readUserKinds } from "../day";
 import { dayMinute } from "../day/timeline";
 import type { DayClock, IsoDate } from "../engines/time";
 import { checkEntry, createEntry, type CheckedEntry } from "../entries";
-import { DAY_PART, DAY_PARTS, partBounds, type DayPart } from "../entries/day-part";
+import { DAY_PART } from "../entries/day-part";
 import { checkedEntry } from "../entries/inputs";
 import { createEntryVerb } from "../entries/write";
 import { readFoodChoices, readRecipeChoices } from "../food/catalog";
@@ -37,10 +37,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind } from "../kinds";
 import { loggedAs } from "../kinds/catalog";
 import { call, defineVerb } from "../verbs/door";
-import { blocksOn, readBlocks, type Block } from "./blocks";
 import {
-  coveredBy,
-  covers,
   dayBlocks,
   readPlanInput,
   runningOn,
@@ -48,8 +45,8 @@ import {
   type PlanEntry,
   type DayBlocksInput,
   type PlannedBlock,
-  writtenOn,
 } from "./day-blocks";
+import type { Block } from "./blocks";
 import { linesOn } from "./repeat-lines";
 
 /** The day's live top-level entries as the Piano reads them (written ones with their blocco). */
@@ -87,67 +84,6 @@ async function readDayEntries(
     status: r.status,
     blockId: r.blockId,
   }));
-}
-
-/** The hour (a wall minute) or the part of the day a thing is repeated at. */
-type Place = { minute: number } | { part: DayPart };
-/** Whether a blocco's own hour, or part of the day, is this one. */
-export const standsAt = ({ when: w }: Block, place: Place) =>
-  "part" in place
-    ? w.kind === "part" && w.part === place.part
-    : w.kind === "time" && w.atMin % 1440 === place.minute;
-/** `id`: the blocco the entry stands for; `at`: the one that repeats its thing at a place. */
-export type RepeatsOf = { id: string | null; at: (place: Place) => string | null };
-
-/** Whether a blocco comes back by days and holds one thing: a repeat (PL-44). */
-export const oneThing = (b: Block) =>
-  (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
-  (!!b.lines || (b.kind === null && b.items.length === 1));
-
-/**
- * The repeats there are of an entry's thing, among the blocchi that come back by days and hold
- * this one thing (PL-44), whatever the day it is asked from: the same thing at the same hour or
- * part is the same repeat, or it would be planned twice. Its own is that one, else the one it
- * fulfils that day; never a type's, a rotation, a ciclo's.
- */
-export async function repeatsOf(
-  db: Db,
-  owner: Owner,
-  id: string,
-  day: IsoDate,
-  clock: DayClock,
-): Promise<RepeatsOf> {
-  const none: RepeatsOf = { id: null, at: () => null };
-  const blocks = await readBlocks(db, owner);
-  if (!blocks.some(oneThing)) return none;
-  // it is judged by what it holds: with its own blocco its foods would not be read
-  const dayEntries = (await readDayEntries(db, owner, day, clock)).map((v) =>
-    v.id === id ? { ...v, blockId: null } : v,
-  );
-  const known = await foodsOf(db, owner, await categories(db, owner, dayEntries), {
-    blocks,
-  });
-  const entry = known.find((v) => v.id === id);
-  const its = entry ? blocks.filter((b) => oneThing(b) && covers(b, entry)) : [];
-  if (!entry || !its.length) return none;
-  const at = (place: Place) => its.find((b) => standsAt(b, place))?.id ?? null;
-  if (entry.minute !== null) {
-    const minute = entry.minute;
-    let same = at({ minute: ((minute % 1440) + 1440) % 1440 });
-    if (!same && its.some((b) => b.when.kind === "part")) {
-      const { roleBounds } = await readClock(db, owner);
-      const bounds = partBounds(clock.boundaryMin, roleBounds);
-      const part = DAY_PARTS.find((p) => minute >= bounds[p][0] && minute < bounds[p][1]);
-      same = part ? at({ part }) : null;
-    }
-    if (same) return { id: same, at };
-  }
-  const written = await writtenOn(db, owner, day);
-  const due = blocksOn(blocks, day).flatMap(({ block }) =>
-    written.has(block.id) ? [] : [block],
-  );
-  const stands = coveredBy(known, due, runningOn(blocks, day)).get(id);
-  return { id: its.find((b) => b.id === stands)?.id ?? null, at };
 }
 
 /** The planned written today (how many); 0 when nothing was due or all is covered. */

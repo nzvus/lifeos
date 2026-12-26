@@ -43,32 +43,27 @@ import { startSessionVerb } from "../training/session";
 import { anySet } from "../training/sets";
 import { defineVerb, within } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
-import { blocksOn, blockWhen, FROM, type Block } from "./blocks";
+import { blocksOn, FROM, type Block } from "./blocks";
 import { coveredBy, covers, runningOn, type PlanEntry } from "./day-blocks";
 import {
   asked,
-  blockRow,
   command,
   daysOf,
   end,
   moveInto,
   moveRows,
+  placeOf,
   repeatEntryVerb,
   repeatWhen,
-  standing,
-  writeWhen,
+  whenValues,
+  writeBlock,
   WEEKDAYS,
   type Asked,
   type RepeatNow,
   type RepeatWhen,
 } from "./repeat";
-import {
-  oneThing,
-  plannedRows,
-  readPlanDay,
-  standsAt,
-  writePlannedSessionVerb,
-} from "./write-day";
+import { blockRow, oneThing, readBlockOf, standing, standsAt } from "./repeat-read";
+import { plannedRows, readPlanDay, writePlannedSessionVerb } from "./write-day";
 
 /**
  * Why nothing was written. `gone`: not a live repeat of the user's; `past`: a day gone;
@@ -293,7 +288,7 @@ export type RepeatSet = {
 
 /** A repeat as it stands now, and its first day from `day` on. */
 async function asSet(w: Writer, id: string, day: IsoDate): Promise<RepeatSet | null> {
-  const { blockId, old } = await standing(w.db, w.owner, id);
+  const { blockId, old } = standing(await readBlockOf(w.db, w.owner, id), id);
   if (!old) return null;
   const [days, from] = [daysOf(old), old.values[FROM]];
   const first = firstOn(days, from && from > day ? from : day);
@@ -328,9 +323,9 @@ export const changeRepeatOfVerb = defineVerb({
         : p.when.days;
       // shortcut: a day skipped of the one that goes is not skipped of the one that stays
       // (`moveInto`, repeat.ts): mended there
-      if (into) await moveInto(w, own.id, into.id, tomorrow, p.at);
+      if (into) await moveInto(w, null, own.id, into.id, tomorrow, p.at);
       const id = into?.id ?? own.id;
-      await writeWhen(w, id, { days, at }, from);
+      await writeBlock(w, id, { what: null, when: whenValues({ days, at }, from) });
       await moveRows(w, id, tomorrow, { days, at }, p.clock, p.at);
     }
     const set = await asSet(w, p.blockId, tomorrow);
@@ -352,7 +347,7 @@ export const stopRepeatOfVerb = defineVerb({
     const { before, done } = await lostOnes(w, p.asked);
     if (done) return { ok: true, before };
     await lock(w, p.blockId);
-    if (!(await blockRow(w.db, w.owner, p.blockId))?.live) return no("gone");
+    if (!(await readRepeatOf(w.db, w.owner, p.blockId))) return no("gone");
     const row = await rowOf(w.db, w.owner, p.blockId, p.today);
     if (row && (await anySet(w, row.id))) return no("running");
     await end(w, p.blockId, p.today, p.at);
@@ -373,16 +368,8 @@ export async function readRepeatOf(
   owner: Owner,
   blockId: string,
 ): Promise<RepeatNow | null> {
-  const b = await blockRow(db, owner, blockId);
-  if (!b?.live) return null;
-  const w = blockWhen(b.values);
-  const at =
-    w.kind === "time"
-      ? { minute: w.atMin % 1440 }
-      : w.kind === "part"
-        ? { part: w.part }
-        : null;
-  return { days: daysOf(b), at, differs: false };
+  const b = blockRow(await readBlockOf(db, owner, blockId), blockId);
+  return b?.live ? { days: daysOf(b), at: placeOf(b.values), differs: false } : null;
 }
 
 /** A food, a meal saved or a routine, as one tap takes it (`logThing`); null: none of them. */

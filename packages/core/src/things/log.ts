@@ -28,6 +28,7 @@ import { NAP_UNDER_MS } from "../band/which";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { checkEntry, type CheckedLine } from "../entries/check";
+import { onceById } from "../entries/once";
 import { createEntry, readingOf, setEntryNum } from "../entries/write";
 import {
   NEW_LINE_GRAMS,
@@ -114,31 +115,20 @@ async function withUndo(fn: (into: Change[]) => Promise<Wrote>): Promise<Logged>
   return value.ok ? { ...value, undo: into } : value;
 }
 
-/**
- * An add tried again after its answer was lost: its id is taken, so what is stored is the answer
- * (no undo: the rows are not this ask's). Read only when the write failed. The first one deleted
- * since: a new entry.
- */
-async function onceById(
+/** An add tried again after its answer was lost: no undo, the rows are not this ask's. */
+const addOnce = (
   db: Db,
   owner: Owner,
-  ctx: LogContext,
+  { id: made, ...rest }: LogContext,
   log: (ctx: LogContext) => Promise<Logged>,
-): Promise<Logged> {
-  const { id, ...rest } = ctx;
-  if (!id) return log(rest);
-  try {
-    return await log(ctx);
-  } catch (lost) {
-    const [there] = await db
-      .select({ kind: entries.kind, deletedAt: entries.deletedAt })
-      .from(entries)
-      .where(and(ownedBy(entries, owner), eq(entries.id, id)));
-    if (!there) throw lost;
-    if (there.deletedAt) return log(rest);
-    return { ok: true, id, kind: there.kind, undo: [] };
-  }
-}
+): Promise<Logged> =>
+  onceById(
+    db,
+    owner,
+    made,
+    (id) => log(id ? { ...rest, id } : rest),
+    (id, kind) => ({ ok: true, id, kind, undo: [] }),
+  );
 
 /** The day a tap is for (`drawnToday`). */
 export const tapDay = (
@@ -188,7 +178,7 @@ export function logThing(
   // the count shown was another day's
   const more = ask.more && day !== ask.day ? { ...ask.more, shown: 0 } : ask.more;
   const now = { ...ask, day, ...(more ? { more } : {}) };
-  return onceById(db, owner, ctx, (c) =>
+  return addOnce(db, owner, ctx, (c) =>
     withUndo((into) => logOne(db, owner, now, c, into)),
   );
 }
@@ -586,7 +576,7 @@ export function logEstimate(
   ctx: LogContext,
 ): Promise<Logged> {
   const now = { ...ask, day: tapDay(ask, ctx.today) };
-  return onceById(db, owner, ctx, (c) =>
+  return addOnce(db, owner, ctx, (c) =>
     withUndo((into) => estimateOne(db, owner, now, c, into)),
   );
 }

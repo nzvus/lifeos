@@ -8,7 +8,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { PickInPlace, type PlanAction } from "@lifeos/kit";
-import { refusal, type VerbServer } from "@/features/objects/use-object-verbs";
+import { heard, refusal, type VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
 import type { LibraryRow, MealWay } from "./library";
 
@@ -102,7 +102,7 @@ export function joined(
 
 export function useJoin(
   server: VerbServer,
-  say: (text: string, undo?: () => void) => void,
+  say: (text: string, undo?: () => unknown) => void,
 ) {
   const router = useRouter();
   // the box whose join is open; the meal picked, drawn in it and not joined yet
@@ -119,10 +119,7 @@ export function useJoin(
     const pair = other.id + ">" + dish.id;
     if (sent.current === pair) return;
     sent.current = pair;
-    const r = await join!(other.id, dish.id).catch(() => {
-      sent.current = null;
-      throw new Error("join");
-    });
+    const r = await heard(join!(other.id, dish.id));
     if (!r.ok) {
       sent.current = null;
       return say(refusal(r.refused));
@@ -134,10 +131,12 @@ export function useJoin(
         ? w.join.one(dish.title)
         : w.join.two(dish.title, dish.ways + other.ways),
       undo
-        ? () => {
+        ? async () => {
             shut();
             sent.current = null;
-            void server.revert(undo).then(() => router.refresh());
+            const back = await server.revert(undo);
+            router.refresh();
+            return back.ok;
           }
         : undefined,
     );

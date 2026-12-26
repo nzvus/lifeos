@@ -87,6 +87,10 @@ describe("the dot of the thousands (door-7)", () => {
     for (const unit of [undefined, "kg", "s"])
       expect(readTyped("1.250", unit)).toBe(1.25);
   });
+  it("a tile that says it is `grouped` reads a thousand with no unit (the dock's steps)", () => {
+    expect(readTyped("1.000", undefined, true)).toBe(1000);
+    expect(readTyped("2.500", undefined, true)).toBe(2500);
+  });
   it("− and + go on from the number as it is read", () => {
     expect(stepBy("1.000", 250, true)).toBe("1250");
     expect(stepBy("1.250", 0.5)).toBe("1,75");

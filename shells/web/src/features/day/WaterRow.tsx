@@ -194,7 +194,7 @@ function useDrinkSteps(
   ) {
     const minute = Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
     waiting.flush(d.id);
-    const r = await setTime(d.id, minute);
+    const r = await setTime(d.id, minute).catch(() => null);
     if (!r) return FAILED;
     say?.("Acqua alle " + t, water && undoOf(water.revert, r));
     return null;

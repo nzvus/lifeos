@@ -54,7 +54,7 @@ export {
 } from "./Dock";
 export { BarcodeBand, type BarcodeState } from "./BarcodeBand";
 export { Preview, type PreviewMark } from "./Preview";
-export { InfoTile, type InfoTileData } from "./InfoTile";
+export { DrawnTile, InfoTile, type InfoTileData } from "./InfoTile";
 export { AboutTile, AboutWords, useAbout, type AboutText } from "./About";
 export type { Term } from "./terms";
 export { ListHead } from "./ListHead";
@@ -190,6 +190,7 @@ export { TOAST_MS, toastReducer, type ToastData } from "./toast";
 export { PageSaid, sayPage, Toast, useToast } from "./Toast";
 export { Keys, useUndos } from "./keys";
 export { stored } from "./saving";
+export { useTapSave } from "./SavedForm";
 export { ToastSlot } from "./ToastSlot";
 export { Sheet, SheetInline } from "./Sheet";
 export { useLeave, useOpenMove } from "./leave";

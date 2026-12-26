@@ -96,6 +96,7 @@ import { writePlannedSessionVerb } from "../plans/write-day";
 import { createUserKindVerb } from "../kinds/user";
 import { createRouteVerb } from "../movement/routes";
 import {
+  changeRoutineExerciseVerb,
   createExerciseVerb,
   saveExerciseSettingsVerb,
   saveRoutineFromSessionVerb,
@@ -214,6 +215,7 @@ export const THING_VERBS = [
   createUserKindVerb,
   createRouteVerb,
   saveExerciseSettingsVerb,
+  changeRoutineExerciseVerb,
   createExerciseVerb,
   saveRoutineFromSessionVerb,
   setRoutineExercisesVerb,
