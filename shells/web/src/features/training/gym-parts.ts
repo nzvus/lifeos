@@ -14,12 +14,22 @@ export type FirstSide = { from: number; end: number; count: number | null };
 /** The set in progress: `key`, which one (`setKey`); `from`: when its clock began, dx's once a
  * pair's `first` side is done. */
 type Begun = { entryId: string; from: number; key?: string; first?: FirstSide };
+/** A set tapped done whose save has not landed: its clock, when it ended, its numbers, and the id
+ * it is saved by, however often it is sent (ADR-0070). */
+export type Sent = Begun & {
+  id: string;
+  end: number;
+  warmup: boolean;
+  rir: number | null;
+  typed: Typed;
+};
 /** What he typed for a set not done yet, and the ramps' lengths he chose (Q-112 (a)). */
 type Draft = { typed?: Typed | undefined; warm?: Record<string, number> };
+type Kept = Partial<Begun> & Draft & { sent?: Sent[] };
 const KEY = (sessionId: string) => "lifeos:gym:" + sessionId;
 
 /** What the phone keeps of a session until it is done, one record; never needed to train. */
-function kept(sessionId: string): Partial<Begun> & Draft {
+function kept(sessionId: string): Kept {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(KEY(sessionId)) ?? "null");
     return v && typeof v === "object" ? v : {};
@@ -27,7 +37,7 @@ function kept(sessionId: string): Partial<Begun> & Draft {
     return {};
   }
 }
-function keep(sessionId: string, v: Partial<Begun> & Draft): void {
+function keep(sessionId: string, v: Kept): void {
   try {
     const text = JSON.stringify(v);
     if (text === "{}") localStorage.removeItem(KEY(sessionId));
@@ -39,12 +49,13 @@ function keep(sessionId: string, v: Partial<Begun> & Draft): void {
 
 /** The set in progress, kept on the phone (null clears it). */
 export function rememberSet(sessionId: string, begun: Begun | null): void {
-  const { typed, warm } = kept(sessionId);
-  keep(sessionId, { ...begun, ...(typed && { typed }), ...(warm && { warm }) });
+  const { typed, warm, sent } = kept(sessionId);
+  const rest = { ...(typed && { typed }), ...(warm && { warm }), ...(sent && { sent }) };
+  keep(sessionId, { ...begun, ...rest });
 }
 
 export function recallSet(sessionId: string): Begun | null {
-  const { typed: _typed, warm: _warm, ...v } = kept(sessionId);
+  const { typed: _typed, warm: _warm, sent: _sent, ...v } = kept(sessionId);
   return typeof v.entryId === "string" && typeof v.from === "number"
     ? (v as Begun)
     : null;
@@ -67,6 +78,36 @@ export function recallDraft(sessionId: string): Draft {
     ...(warm && typeof warm === "object" && { warm }),
   };
 }
+
+/** The sets sent and not known saved, in the order they were done. */
+export function recallSent(sessionId: string): Sent[] {
+  const { sent } = kept(sessionId);
+  return Array.isArray(sent) ? sent : [];
+}
+/** A set sent, or its numbers changed before it is sent again. */
+export function rememberSent(sessionId: string, s: Sent): void {
+  const sent = [...recallSent(sessionId).filter((o) => o.id !== s.id), s];
+  sent.sort((a, b) => a.end - b.end);
+  keep(sessionId, { ...kept(sessionId), sent });
+}
+/** The set of `id` is saved, or thrown away. */
+export function forgetSent(sessionId: string, id: string): void {
+  const { sent: _sent, ...rest } = kept(sessionId);
+  const sent = recallSent(sessionId).filter((o) => o.id !== id);
+  keep(sessionId, { ...rest, ...(sent.length > 0 && { sent }) });
+}
+/** Has the page read `s` back? By its own start or end: another device's set has others. */
+export const isRead = (
+  s: Sent,
+  exercises: readonly Pick<GymExercise, "entryId" | "done">[],
+): boolean =>
+  exercises.some(
+    (e) =>
+      e.entryId === s.entryId &&
+      e.done.some(
+        (d) => d.startedAt === (s.first?.from ?? s.from) || d.endedAt === s.end,
+      ),
+  );
 
 /** The session is over, or deleted: nothing of it stays on the phone. */
 export const forgetGym = (sessionId: string) => keep(sessionId, {});

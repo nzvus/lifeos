@@ -65,7 +65,9 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   primary per state («Serie fatta» · the next set's tile). The next set starts at his tap on the
   key, then the setup runs (TR-62); a tap on a bar only lights its set (W-129 (4)).
   Rebuilt from saved instants on every load; the next set's numbers as typed and the ramp's length stay on the phone, by
-  session, until that set is saved, here or on another device, or the session ends (`use-typed.ts`). **A past set** (a tap on its bar, ACT-13)
+  session, until that set is saved, here or on another device, or the session ends (`use-typed.ts`). A set whose save has not landed stays there too, a
+  reload included: it is on the key again, and «Serie fatta» saves it once, with its own times and sides (ADR-0070,
+  `use-sent.ts`). **A past set** (a tap on its bar, ACT-13)
   is changed in place with its times kept, or taken («Togli», with «Annulla»); one more is the next set. «Rifai» is
   gone (his W-129 (5), over Q-120 (a): «Ha senso solo eliminarla oppure modificarla»). At rest − / +
   act on the next set (Q-116 (a)). [Q-101 (a); Q-116] — Today: built (`Gym.tsx`, `gym-keys.ts` `gymVerbs`). **The pausa's length
