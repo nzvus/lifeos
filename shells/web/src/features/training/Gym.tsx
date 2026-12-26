@@ -7,7 +7,7 @@
  * tiles, what is asked, the key that is the clock). Over: its box (`GymDone.tsx`).
  * The lit set is the next one; a tap on a done bar lights that one instead: − / + save at each tap with its times kept (ACT-13), «Togli» takes it (W-129 (5)). Each set is saved the moment it ends; a reload resumes it.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ActionRow,
   Banner,
@@ -25,8 +25,8 @@ import {
 } from "@lifeos/kit";
 import type { SetInput } from "@lifeos/core/training/write";
 import { training } from "@/i18n/training";
+import { useLater } from "@/features/later";
 import { FinishSheet } from "./FinishSheet";
-import { GymDone } from "./GymDone";
 import {
   advance,
   keyClock,
@@ -74,6 +74,9 @@ import { shownCube, useRir, whoseRir } from "./use-rir";
 import type { DoneSet, GymActions, GymExercise, Phase, Sides } from "./gym-types";
 
 const W = training.gym;
+// The box of a session over, a script of its own (W-237): a live one asks for it once it is drawn.
+const over = () => import("./GymDone").then((m) => ({ default: m.GymDone }));
+const GymDone = lazy(over);
 
 export type { DoneSet, GymActions, GymExercise, Phase } from "./gym-types";
 
@@ -117,6 +120,7 @@ export function Gym({
   onOpen?: (entryId: string | null) => void;
 }) {
   const live = !session.done;
+  useLater(over, { wanted: live });
   const [error, setError] = useState<string | null>(null);
   // the word of a change not stored goes at the next one sent
   const actions = inTurn(sent, () => setError(null));
