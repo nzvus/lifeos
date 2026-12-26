@@ -120,11 +120,11 @@ test("a scroll begun on a sideways row moves the page, one along it the row alon
   const day = await mine(browser, PHONES[0]!);
   await day.goto("/oggi");
   await day.waitForLoadState("networkidle");
-  const oggi = await tryRows(day, gallery.unseen);
+  const today = await tryRows(day, gallery.unseen);
   await day.context().close();
-  expect(oggi.bad).toEqual([]);
+  expect(today.bad).toEqual([]);
   // drawn neither in the gallery nor on Oggi: not tried
-  expect(oggi.unseen).toEqual([".k-tabs", ".k-at-facts"]);
+  expect(today.unseen).toEqual([".k-tabs", ".k-at-facts"]);
 });
 
 /** The pieces a toast stands on, by their class. */
