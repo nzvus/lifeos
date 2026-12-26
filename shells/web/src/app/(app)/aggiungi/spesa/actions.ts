@@ -17,7 +17,7 @@ import {
 } from "@lifeos/core/money";
 import type { MovementState } from "@/features/money/MovementForm";
 import { amountCents, movementForm } from "@/features/money/movement-form";
-import { MADE, OPENED, openedOf, typedOver } from "@/features/typed-over";
+import { madeOf, OPENED, openedOf, typedOver } from "@/features/typed-over";
 import { ISO_DAY, UUID } from "@lifeos/core/shapes";
 
 const GONE = "Questa spesa non c’è più.";
@@ -68,7 +68,7 @@ async function readForm(prev: MovementState, data: FormData, id?: string) {
     method: form["method"] === "cash" ? "cash" : "card",
     note: (form["note"] ?? "").trim().slice(0, 200),
   };
-  const made = UUID.test(form[MADE] ?? "") ? form[MADE] : undefined;
+  const made = madeOf(data);
   return { ok: true as const, db, owner, m, made, again };
 }
 

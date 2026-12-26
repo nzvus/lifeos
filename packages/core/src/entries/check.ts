@@ -23,6 +23,8 @@ export type EntryInput = {
   /** Field key → the form's raw value ("" = not given). */
   values: Record<string, string>;
   note: string;
+  /** Planned for a part of the day: an interval too then has no start, none is made up (PRD-22). */
+  forPart?: boolean;
 };
 
 type FieldError =
@@ -151,7 +153,8 @@ export function checkEntry(
     else values.push(r.value);
   }
   const interval = kind.shape === "interval";
-  if (interval && input.startMin === null) errors["start"] = "start_required";
+  if (interval && input.startMin === null && !input.forPart)
+    errors["start"] = "start_required";
   if (
     interval &&
     input.startMin !== null &&

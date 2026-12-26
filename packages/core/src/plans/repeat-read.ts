@@ -4,7 +4,7 @@
  * P1), then judged here with no other read, but one: the hours his meals part the day at, asked
  * only of an entry whose thing repeats in a part of the day and not at its hour.
  */
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { readClock } from "../day";
 import { dayMinute } from "../day/timeline";
 import type { Db } from "../db/db";
@@ -24,7 +24,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { AREAS } from "../kinds/catalog";
 import { parseRecurrence } from "../kinds/recurrence";
 import type { Change } from "../verbs/writer";
-import { blocksOn, blockWhen, FROM, INTO, OF, type Block } from "./blocks";
+import { blocksOn, blockWhen, FROM, INTO, OF, oneThing, type Block } from "./blocks";
 import { coveredBy, covers, runningOn, type PlanEntry } from "./day-blocks";
 import { keptLines, type repeatLine, type RepeatPart } from "./repeat-lines";
 
@@ -59,8 +59,7 @@ export type Thing = {
 /**
  * The user's live entry of the day, not a part of another, with all a command or the panel asks
  * of it. `all`: every live blocco and the day's entries, though its own blocco is live: a save
- * looks for another at the hour asked. The day's entries name no order, as `writeDayPlan`'s: of two
- * alike the first the database gives stands for the blocco.
+ * looks for another at the hour asked.
  */
 export async function readThing(
   db: Db,
@@ -174,6 +173,11 @@ function liveBlocks(e: Thing): Block[] {
 
 /** The hour (a wall minute) or the part of the day a thing is repeated at. */
 type Place = { minute: number } | { part: DayPart };
+/** Whether a blocco's own hour, or part of the day, is this one. */
+export const standsAt = ({ when: w }: Pick<Block, "when">, place: Place) =>
+  "part" in place
+    ? w.kind === "part" && w.part === place.part
+    : w.kind === "time" && w.atMin % 1440 === place.minute;
 /** `id`: the blocco the entry stands for; `at`: the one that repeats its thing at a place. */
 export type RepeatsOf = { id: string | null; at: (place: Place) => string | null };
 
@@ -191,9 +195,6 @@ export async function repeatsOf(
 ): Promise<RepeatsOf> {
   const { day } = e;
   const blocks = liveBlocks(e);
-  const oneThing = (b: Block) =>
-    (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
-    (!!b.lines || (b.kind === null && b.items.length === 1));
   // the entry is judged by what it holds: with its own blocco it would stand for that one
   const known = e.onDay.map(({ startAt, ...v }): PlanEntry => ({
     ...v,
@@ -204,12 +205,7 @@ export async function repeatsOf(
   const entry = known.find((v) => v.id === e.id);
   const its = entry ? blocks.filter((b) => oneThing(b) && covers(b, entry)) : [];
   if (!entry || !its.length) return { id: null, at: () => null };
-  const at: RepeatsOf["at"] = (place) =>
-    its.find(({ when: w }) =>
-      "part" in place
-        ? w.kind === "part" && w.part === place.part
-        : w.kind === "time" && w.atMin % 1440 === place.minute,
-    )?.id ?? null;
+  const at: RepeatsOf["at"] = (place) => its.find((b) => standsAt(b, place))?.id ?? null;
   if (entry.minute !== null) {
     const minute = entry.minute;
     let same = at({ minute: ((minute % 1440) + 1440) % 1440 });
@@ -228,8 +224,48 @@ export async function repeatsOf(
   return { id: its.find((b) => b.id === stands)?.id ?? null, at };
 }
 
+/** A blocco as it is stored, without what it holds. */
+type Stored = Omit<Thing["blocks"][number], "parts">;
+
+/** The blocco of this id, and those it was moved into: what `standing` asks, with no entry. */
+export async function readBlockOf(db: Db, owner: Owner, id: string) {
+  const blocks: Stored[] = [];
+  for (let next: string | undefined = id; next && !blocks.some((b) => b.id === next);) {
+    const rows = await db
+      .select({
+        name: catalogItems.name,
+        archivedAt: catalogItems.archivedAt,
+        field: catalogValues.field,
+        text: catalogValues.text,
+        ref: catalogValues.refItemId,
+      })
+      .from(catalogItems)
+      .leftJoin(
+        catalogValues,
+        and(ownedBy(catalogValues, owner), eq(catalogValues.itemId, catalogItems.id)),
+      )
+      .where(
+        and(
+          ownedBy(catalogItems, owner),
+          eq(catalogItems.id, next),
+          eq(catalogItems.catalog, "block"),
+          isNull(catalogItems.deletedAt),
+        ),
+      );
+    const [row] = rows;
+    if (!row) break;
+    const values: Values = Object.fromEntries(
+      rows.flatMap((r) => (r.field ? [[r.field, r.text ?? r.ref ?? undefined]] : [])),
+    );
+    const live = row.archivedAt === null;
+    blocks.push({ id: next, name: row.name, live, values });
+    next = live ? undefined : values[INTO];
+  }
+  return { blocks };
+}
+
 /** A blocco of the user as it was read, archived or not; null when there is none to change. */
-export function blockRow(e: Thing, id: string) {
+export function blockRow<B extends Stored>(e: { blocks: readonly B[] }, id: string) {
   const row = e.blocks.find((b) => b.id === id);
   if (!row) return null;
   const recurrence = parseRecurrence(row.values["recurrence"]);
@@ -238,7 +274,7 @@ export function blockRow(e: Thing, id: string) {
 }
 
 /** The blocco of this id, or the one it was moved into (`moveInto`). */
-function standing(e: Thing, id: string) {
+export function standing<B extends Stored>(e: { blocks: readonly B[] }, id: string) {
   const seen = new Set<string>();
   let at = { blockId: id, old: blockRow(e, id) };
   for (;;) {

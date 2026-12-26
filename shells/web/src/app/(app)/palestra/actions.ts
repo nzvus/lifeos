@@ -7,6 +7,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { setEntryStatus, trashEntry } from "@lifeos/core/entries";
+import { onceById } from "@lifeos/core/entries/once";
 import { redirect } from "next/navigation";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
@@ -50,29 +51,43 @@ async function gymNow() {
   return { owner, db, now, today: logicalDay(now, clock) };
 }
 
-/** Starts a session today, from one of the person's routines or from none. */
-export async function startGym(routineId: string): Promise<void> {
+/**
+ * Starts a session today, from one of the person's routines or from none. Its key sends
+ * the session's id last: sent again after a lost answer, the one begun is opened.
+ */
+export async function startGym(
+  routineId: string,
+  ...sent: (FormData | string)[]
+): Promise<void> {
   const { owner, db, now, today } = await gymNow();
   const routine = routineId
     ? (await readRoutines(db, owner, today, await readExercises(db, owner))).find(
         (r) => r.id === routineId,
       )
     : undefined;
-  const id = await startSession(db, owner, {
+  const session = {
     day: today,
     startAt: now,
     tappedAt: now,
     routineId: routine?.id ?? null,
     exerciseIds: routine?.exercises.map((e) => e.exerciseId) ?? [],
-  });
+  };
+  const made = sent.at(-1);
+  const id = await onceById(
+    db,
+    owner,
+    typeof made === "string" && UUID.test(made) ? made : undefined,
+    (its) => startSession(db, owner, session, undefined, its),
+    (its) => its,
+  );
   revalidatePath("/", "layout");
   redirect("/corpo/sessione/" + id);
 }
 
 /** The add's tap on a routine or an exercise (`start-thing.ts`): the gym opens, else the refusal. */
-export async function startThing(key: string): Promise<string | null> {
+export async function startThing(key: string, made?: string): Promise<string | null> {
   const { owner, db, now, today } = await gymNow();
-  const session = await startByKey(db, owner, today, now, key);
+  const session = await startByKey(db, owner, today, now, key, made);
   if (!session) return NOT_YOURS;
   revalidatePath("/", "layout");
   redirect("/corpo/sessione/" + session);
