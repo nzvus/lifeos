@@ -35,7 +35,12 @@ export type RepeatPart = {
 
 const worth = z.object({ name: z.string(), per100: z.record(z.string(), z.string()) });
 const loose = z.array(
-  worth.extend({ position: z.number(), quantity: z.string(), unit: z.string() }),
+  worth.extend({
+    position: z.number(),
+    quantity: z.string(),
+    unit: z.string(),
+    sources: z.record(z.string(), z.string()).optional(),
+  }),
 );
 
 /** An entry's line as a blocco repeats it. */
@@ -87,6 +92,7 @@ export function storedLines(lines: readonly RepeatLine[]) {
               quantity: l.quantity,
               unit: l.unit,
               per100: l.per100,
+              ...(l.sources ? { sources: l.sources } : {}),
             },
           ],
     ),

@@ -78,10 +78,13 @@
 36. (S6) The food's origin needs no migration: `origin` is a value of the Elenco already (FD-94), on 117 foods of the export
     (plant, animal, mixed). A tile beside «Gruppo» and NOVA; its look, and the number's, are drawn before they are built.
 
-**S6 counted, 25 Dec, on the export of 20 Dec in a local copy; never run on production:** one statement, `ADD COLUMN "source" text`. 28 tables,
+37. (S6) A number keeps its source each time its line is written again (`entries/line-sources.ts`): logged from a saved pasto, set aside and
+    back, «Tipo», «Nell'Elenco», «Ripeti», the old form. A number changed by hand says none. Only a line with no food says it. No control
+    writes «label» or «table» on the day yet: that is the drawing's. Seen on no screen: nothing shows it. Undo: revert its commit.
+
+**S6 counted, 25 Dec, on the export of 20 Dec in a local copy, before it ran on production (26 Dec, 00:16):** one statement, `ADD COLUMN "source" text`. 28 tables,
 49,532 rows: 0 moved, 0 bytes more on disk, 13 ms. 30,167 numbers, all empty after. An export's text grows by 422 KB (4 %).
-Left after «migrate»: the writers (typed by eye, from a label, from a table), the two that write a number again (`aside.ts`, `lines.ts`),
-the carry to the Elenco and back (`to-library.ts`, `turn.ts`), the drawing. Undo: `DROP COLUMN "source"`, before any writer lands.
+Left: the drawing, with the tap that says «label» or «table». Undo: `DROP COLUMN "source"`, after point 37 is reverted.
 
 **Found, not mended:** on an ingrediente «Tipo» is the last of six tiles, seen after a swipe (360 and 320); a voce's cost is
 said «≈» as an ingrediente and not as a pasto; the numbers a pasto does not know, dashed on its voce, are not listed on the

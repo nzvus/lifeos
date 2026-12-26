@@ -18,6 +18,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { madeOf } from "../kinds/traits";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
+import { sourcesOf } from "./line-sources";
 import { lockedKind } from "./values";
 
 export const ASIDE_FIELD = "aside";
@@ -27,6 +28,7 @@ const kept = z.object({
   quantity: z.string(),
   unit: z.string(),
   per100: z.record(z.string(), z.string()),
+  sources: z.record(z.string(), z.string()).optional(),
   itemId: z.string().nullable(),
   confidence: z.string(),
 });
@@ -90,9 +92,14 @@ export async function setAside(w: Writer, id: string): Promise<void> {
     .from(entries)
     .where(and(ownedBy(entries, w.owner), eq(entries.id, id)));
   const nums = await w.db
-    .select({ field: entryLineValues.field, num: entryLineValues.num })
+    .select({
+      field: entryLineValues.field,
+      num: entryLineValues.num,
+      source: entryLineValues.source,
+    })
     .from(entryLineValues)
     .where(and(ownedBy(entryLineValues, w.owner), eq(entryLineValues.lineId, l.id)));
+  const sources = sourcesOf(nums);
   const aside: Aside = {
     name: l.name,
     quantity: l.quantity,
@@ -100,6 +107,7 @@ export async function setAside(w: Writer, id: string): Promise<void> {
     per100: Object.fromEntries(
       nums.flatMap((v) => (v.num === null ? [] : [[v.field, String(Number(v.num))]])),
     ),
+    ...(sources ? { sources } : {}),
     itemId: e!.itemId,
     confidence: e!.confidence,
   };
@@ -134,7 +142,12 @@ export async function takeBack(w: Writer, id: string): Promise<boolean> {
   ]);
   await w.add(
     entryLineValues,
-    Object.entries(a.per100).map(([field, num]) => ({ lineId: made!.id, field, num })),
+    Object.entries(a.per100).map(([field, num]) => ({
+      lineId: made!.id,
+      field,
+      num,
+      source: a.sources?.[field] ?? null,
+    })),
   );
   await w.drop(entryValues, valueAt(id, ASIDE_FIELD));
   await w.drop(entryValues, valueAt(id, "estimated"));

@@ -25,6 +25,7 @@ import {
 } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { LABEL_FIELDS } from "../kinds/catalog";
+import { sourcesOf, type Sources } from "../entries/line-sources";
 import { OF } from "../plans/blocks";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
@@ -111,18 +112,22 @@ const ofEntry = and(
   eq(entries.userId, entryLines.userId),
 )!;
 
-/** The lines' own numbers, by line. */
+/** The lines' own numbers, by line, and the source each says. */
 async function numbersOf(w: Writer, ids: readonly string[]) {
   const out = new Map<string, Record<string, string>>(ids.map((id) => [id, {}]));
-  if (ids.length === 0) return out;
+  const said = new Map<string, Record<string, string>>(ids.map((id) => [id, {}]));
+  if (ids.length === 0) return { numbers: out, said };
   const rows = await w.db
     .select()
     .from(entryLineValues)
     .where(
       and(ownedBy(entryLineValues, w.owner), inArray(entryLineValues.lineId, [...ids])),
     );
-  for (const r of rows) out.get(r.lineId)![r.field] = r.num;
-  return out;
+  for (const r of rows) {
+    out.get(r.lineId)![r.field] = r.num;
+    if (r.source !== null) said.get(r.lineId)![r.field] = r.source;
+  }
+  return { numbers: out, said };
 }
 
 async function rewriteLine(
@@ -131,12 +136,18 @@ async function rewriteLine(
   itemId: string | null,
   quantity: string,
   values: Readonly<Record<string, string>>,
+  sources: Sources,
 ) {
   await w.change(entryLines, eq(entryLines.id, l.id), { itemId, quantity });
   await w.drop(entryLineValues, eq(entryLineValues.lineId, l.id));
   await w.add(
     entryLineValues,
-    Object.entries(values).map(([field, num]) => ({ lineId: l.id, field, num })),
+    Object.entries(values).map(([field, num]) => ({
+      lineId: l.id,
+      field,
+      num,
+      source: sources[field] ?? null,
+    })),
   );
 }
 
@@ -281,7 +292,7 @@ async function toFood(
   const mine = lines.filter(
     (l) => l.of === id || l.name.toLowerCase() === item.name.toLowerCase(),
   );
-  const numbers = await numbersOf(
+  const { numbers, said } = await numbersOf(
     w,
     mine.map((l) => l.id),
   );
@@ -295,7 +306,8 @@ async function toFood(
     const per100 = Object.fromEntries(
       Object.entries(values).map(([f, v]) => [f, scaled(v, q / quantity)]),
     );
-    await rewriteLine(w, l, id, String(quantity), { ...per100, [GRAMS_FIELD]: "100" });
+    const own = { ...per100, [GRAMS_FIELD]: "100" };
+    await rewriteLine(w, l, id, String(quantity), own, said.get(l.id)!);
   }
   const left = new Set(lines.filter((l) => !mine.includes(l)).map((l) => l.entryId));
   for (const e of new Set(mine.map((l) => l.entryId)))
@@ -357,7 +369,7 @@ async function toMeal(
     .from(entryLines)
     .innerJoin(entries, ofEntry)
     .where(and(ownedBy(entryLines, w.owner), eq(entryLines.itemId, id)));
-  const numbers = await numbersOf(
+  const { numbers, said } = await numbersOf(
     w,
     lines.map((l) => l.id),
   );
@@ -398,15 +410,22 @@ async function toMeal(
     const q = Number(l.quantity);
     // its portion's line × k where two decimals say it, else its own amount as one portion
     const share = (q / grams) * MEAL_ESTIMATE_GRAMS;
-    const said = Math.abs(+share.toFixed(2) - share) < 1e-9 ? +share.toFixed(2) : 0;
-    const quantity = said > 0 ? said : MEAL_ESTIMATE_GRAMS;
+    const two = Math.abs(+share.toFixed(2) - share) < 1e-9 ? +share.toFixed(2) : 0;
+    const quantity = two > 0 ? two : MEAL_ESTIMATE_GRAMS;
     const per = Object.fromEntries(
       Object.entries(own)
         .filter(([f]) => f !== GRAMS_FIELD)
         .map(([f, v]) => [f, scaled(v, q / quantity)]),
     );
     const weight = scaled(q, MEAL_ESTIMATE_GRAMS / quantity);
-    await rewriteLine(w, l, null, String(quantity), { ...per, [GRAMS_FIELD]: weight });
+    // with no food any more, a number still the food's says the source that one has
+    const its = rows.filter(
+      (r) =>
+        r.source !== "typed" && r.num !== null && Number(own[r.field]) === Number(r.num),
+    );
+    const from = { ...sourcesOf(its), ...said.get(l.id) };
+    const typed = { ...per, [GRAMS_FIELD]: weight };
+    await rewriteLine(w, l, null, String(quantity), typed, from);
     // alone and of its weight, the voce is that pasto's again; of another, a rough food of its own
     if (count.get(l.entryId) === 1 && q === grams && l.of === null)
       await w.change(entries, eq(entries.id, l.entryId), { itemId: id });

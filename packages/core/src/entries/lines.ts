@@ -51,6 +51,7 @@ export async function writeLines(
         lineId: m.id,
         field,
         num,
+        source: lines[m.position - from]!.sources?.[field] ?? null,
       })),
     ),
   );
