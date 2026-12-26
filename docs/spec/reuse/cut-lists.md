@@ -12,14 +12,19 @@
 - Found: BlockHead used; PairTiles, BandRows passed over: a «+N» under their rows is 50 px the gym's card has not at 360 × 649 (W-113); DateNav, PageHeader passed over: a day's and a page's head; LiveHead, LiveKeys passed over: the whole session's head and legend, not one block's
 - Goes: nothing, because the head alone stays when all the rows fit
 
-## `MissingDays`
+## `MissingDays`, `ChipRow.more`
 - Kind: Fact
 - Asked: «days with no data in one line»; «a line of words that shows more of them on a tap»
-- Found: List passed over: the days are words of one line, a row each would change the page's look; DateNav passed over: it moves between days; PrepTiles passed over: a cibo's states; MeasureDays passed over: columns of a measure, and these days have none; InfoTile, AboutWords, SecondLine passed over: a tile of whole words, with no more to show; WeatherCard passed over: the weather grown; FactRow passed over: a thing's values, each in a tile; PrepTilesWaiting passed over: a row not read yet; Trend, Nutrients, Progress, PartsBand, ContextLine, FitLine, StackCells passed over: each draws a measure, not dates in words
-- Goes: the «…» at the end of the line
+- Found: ChipRow used, each day a chip that only names; List passed over: a row each would change the page's look; DateNav passed over: it moves between days; Time passed over: a whole calendar, and these are the few days without; PrepTiles passed over: a cibo's states; MeasureDays passed over: columns of a measure, and these days have none; InfoTile, AboutWords, SecondLine passed over: a tile of whole words, with no more to show; DrawnTile passed over: a drawing with no words; WeatherCard passed over: the weather grown; FactRow passed over: a thing's values, each in a tile; PrepTilesWaiting passed over: a row not read yet; Trend, Nutrients, Progress, PartsBand, ContextLine, FitLine, StackCells passed over: each draws a measure, not dates
+- Goes: the dates in words, the «…» at their end
 - For: which days have no data, all of them; a tap for each ten more, once a week at most
-- Shows: how many are missing, the last six days, «+N»
-- Grows: the same tile, in its line, the days before put in front
-- States: none missing: no line; seven or fewer: all shown, no key; thirty: three taps, the line wraps at 320; it writes nothing and asks nothing of the network
-- Also: nothing else cuts dates in a line
+- Shows: how many are missing, the last six days, the newest first, «+N»
+- Grows: the same tile, in its row, the days before put after
+- States: none missing: no row; seven or fewer: all shown, no key; thirty: three taps, the row wraps at 320; it writes nothing and asks nothing of the network
+- Also: a `ChipRow` with no «+N» stays sideways: its chips are all there
 - Behind: nothing
+
+## The end of a session (`FinishSheet`): nothing new
+- Asked: «the muscles under 10 sets»; «the exercises with no set»
+- Found: BlockHead, BandRows used, as the card's «Settimana», from one count (`weekGroups`, `weekRow`); LiveChips used, as the gym's row, each off as it will be, a tap goes back to it
+- Goes: two bullets and three sentences of free text; the exercise beside each muscle (the card's «da aggiungere» says the first one); «aggiungilo ora da «Poi»», a place the gym no longer has

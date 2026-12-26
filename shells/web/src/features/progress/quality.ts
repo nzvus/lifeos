@@ -10,7 +10,7 @@ import type { QualityReport } from "@lifeos/core/engines/quality";
 export type QualityLine = {
   text: string;
   href: string | null;
-  /** The days it names, after its words, the oldest first. */
+  /** The days it names, under its words, the oldest first. */
   days?: string[];
 };
 
@@ -32,7 +32,7 @@ export function qualityBox(p: {
   const lines: QualityLine[] = [];
   if (missed.length)
     lines.push({
-      text: "Mancano " + F.plural(missed.length, "giorno", "giorni") + ": ",
+      text: "Mancano " + F.plural(missed.length, "giorno", "giorni"),
       href: null,
       days: missed.map((d) => F.date(d)),
     });

@@ -1,9 +1,9 @@
 "use client";
 /**
- * «Mancano 15 giorni: …» in «Con quali dati»: the last six days, and a «+N» that puts the ones
- * before them in the same line (PAT-40).
+ * «Mancano 15 giorni» in «Con quali dati»: a chip a day, the newest first, the last six; a «+N»,
+ * the last chip of the row, brings the ones before them (PAT-40).
  */
-import { Say, useNext } from "@lifeos/kit";
+import { ChipRow, Say, useNext } from "@lifeos/kit";
 import type { QualityLine } from "./quality";
 
 export function MissingDays({ text, days = [] }: Pick<QualityLine, "text" | "days">) {
@@ -11,9 +11,16 @@ export function MissingDays({ text, days = [] }: Pick<QualityLine, "text" | "day
   return (
     <>
       <Say as="help" inline>
-        {text + days.slice(-shown).join(", ")}
+        {text}
       </Say>
-      {more}
+      <ChipRow
+        label={text}
+        items={days
+          .slice(-shown)
+          .reverse()
+          .map((d) => ({ key: d, label: d }))}
+        more={more}
+      />
     </>
   );
 }

@@ -28,7 +28,7 @@ describe("«Qualità dei dati» in words", () => {
     expect(b.entry.value).toBe("3/4");
     expect(b.lines[0]!.days).toEqual(["22 ott"]);
     expect(b.lines.map((l) => l.text)).toEqual([
-      "Mancano 1 giorno: ",
+      "Mancano 1 giorno",
       "Valore fuori misura il 21 ott: 756 kg",
       "Salto strano il 21 ott: da 75.6 kg a 756 kg (forse l’unità sbagliata)",
       "Salto strano il 23 ott: da 756 kg a 75.4 kg (forse l’unità sbagliata)",
@@ -51,10 +51,12 @@ describe("«Qualità dei dati» in words", () => {
     });
     expect(b.lines[0]!.days).toHaveLength(19);
     const html = renderToStaticMarkup(createElement(MissingDays, b.lines[0]!));
-    expect(html).toContain(
-      "Mancano 19 giorni: 14 ott, 15 ott, 16 ott, 17 ott, 18 ott, 19 ott<",
+    expect(html).toContain("Mancano 19 giorni<");
+    // a chip a day, the newest first, and «+N» the last chip of the same row
+    expect([...html.matchAll(/<span>([^<]*)<\/span>/g)].map((m) => m[1])).toEqual(
+      [19, 18, 17, 16, 15, 14].map((d) => d + " ott"),
     );
-    expect(html).toContain(">+10</button>");
+    expect(html).toMatch(/<div class="k-chips"[^>]*>.*>\+10<\/button><\/div>$/);
     expect(html).toContain("(ne restano 13)");
   });
 });
