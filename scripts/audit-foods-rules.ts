@@ -10,7 +10,7 @@ import { isPackName } from "../packages/core/src/food/pack-name";
 import { doubts } from "../packages/core/src/food/plausible";
 import { LABEL_FIELDS } from "../packages/core/src/kinds/catalog";
 import { namesARow } from "./fill-sources";
-import { held, type Fill } from "./food-values";
+import { computed, held, near, type Fill, type Rows } from "./food-values";
 
 export type Item = {
   id: string;
@@ -72,6 +72,9 @@ export const GROUND = {
   copy: "a value copied from its cibo and since changed there: any difference",
   lostSource:
     "equal to its cibo's value, whose source names a row: the copy dropped it (W-201)",
+  row:
+    "the row its source cites gives another number (scripts/food-values.ts): among them a US row's " +
+    "carbs, which hold the fibre the label counts apart",
   source: "W-205's rule: the source names no row (scripts/fill-sources.ts namesARow)",
   packWord: "W-201: a confezione's name is a weight (core/food/pack-name.ts)",
   packSize: "a confezione's name, its size and its prices' weight are one number, over 0",
@@ -123,7 +126,12 @@ const apart = (field: string, a: number, b: number) => {
 };
 const text = (n: number) => String(Math.round(n * 1000) / 1000);
 
-export function audit(t: Tables, ref: Reference = new Map()): Finding[] {
+export function audit(
+  t: Tables,
+  ref: Reference = new Map(),
+  /** The public tables' rows the fills cite (`food-sources.json`). */
+  tableRows: Rows = {},
+): Finding[] {
   const out: Finding[] = [];
   const items = new Map(
     t.catalog_items
@@ -279,6 +287,15 @@ export function audit(t: Tables, ref: Reference = new Map()): Finding[] {
           continue;
         }
       }
+      const given = computed(
+        { item: path(i), field, num: now, source: v.source, file: "" },
+        tableRows,
+      );
+      if (given && "value" in given && !near(now, given.value))
+        add("row", i, field, text(now), "its cited row gives another number", {
+          value: text(given.value),
+          source: v.source,
+        });
       if (!namesARow(v.source))
         add("source", i, field, text(now), sourceKind(v.source), known(root, field));
     }
