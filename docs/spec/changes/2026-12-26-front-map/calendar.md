@@ -1,0 +1,53 @@
+# One piece for the days: past, planned, repeated (2026-12-26-front-map, 4)
+
+## What is there today (read in the code, 26 Dec)
+| What | Piece | Where | It lacks |
+|---|---|---|---|
+| the week, its bars, its 24 hours; the month under the title | kit `DateNav` (428 lines) | Oggi | the days of one thing; the mark of a day not closed (W-267) |
+| a period and its month | kit `RangeNav` (107) | Andamento's old pages | the same grid, drawn a second time |
+| a thing's own past | a row of date chips (`pick`, slot `uses`), with «La prossima» on a scheda | scheda, esercizio | days between, frequency; cibi and pasti say only «82 volte» |
+| repeat: weekdays, an hour or a part of the day | kit `Repeat` (206), `core/plans/repeat.ts` (668) | an entry on Oggi | not from the Elenco; not seen on a calendar |
+| how often, six ways | kit `Recurrence` (183), engine `recurrence.ts` | the old Piano's forms | in place; it goes with those pages |
+| the hour | kit `ClockPicker` (428) | every hour typed | nothing: it stays, as the drawing of an hour inside Time |
+
+**What the timeline's planning already does, and stays the one way to write:** a thing added on a coming day is saved planned (PAT-60, Q-438 (a)); «Ripeti» stores a
+block, and the first opening of a day writes it planned (PL-40, PL-44); one tap on its ring says done; moved or deleted, that day only. No new table and no migration.
+
+## The piece
+**Time** is asked with *whose* days (everything · one thing) and draws three levels of the same tile. It opens at the first.
+
+| Level | One thing (its box in the Elenco) | Everything (Oggi's head) |
+|---|---|---|
+| **Line** | 14 marks: the last 10 days, today, the next 3; the date of the last and of the next | the week, as today |
+| **Week** | seven columns; each use at its hour, planned hatched | today's third level, the same drawing |
+| **Month** | the grid; a day's mark is fuller the more it was used; planned hatched; what repeats on its weekday's head | today's month, with the day's voto; a day not closed has an open mark, a rough one a wide one |
+
+| Touch | One thing | Everything |
+|---|---|---|
+| tap on the line, or on the title | the next level; on the last, back to the line | the same |
+| tap on a past day | that use grows under the calendar: the session, the pasto of that day | that day |
+| tap on a coming day, empty | **the thing is planned there**, at its usual hour, «Annulla» in the toast | that day |
+| tap on a planned day | that planned use grows: its hour, «Ripeti», take it out | that day |
+| hold a coming day | «Ripeti» on that weekday, already set | — |
+| swipe | the days before, after | the same |
+
+The date chips of a scheda and an esercizio go: the past day tapped is the chip. «La prossima» is the first planned mark, or, with none planned, the proposal
+as today.
+
+## Which things of the Elenco
+| Thing | Its past | Planned on a day | Repeated | What is missing in `core` |
+|---|---|---|---|---|
+| pasto, with its ricette | yes | yes | yes | nothing |
+| cibo | yes, its pasti too, marked lighter | yes, as a pasto of one line | yes | the days of a cibo inside pasti: a count today, not days |
+| assunzione | yes | yes | yes | nothing |
+| scheda | yes | yes | yes | nothing |
+| esercizio | yes | **only inside a scheda or a session** | through its scheda | nothing: a day tapped offers its schede |
+| percorso | yes | yes | **no** | `repeat.ts` takes foods and routines only (`whatOf`); a trip is not written by a block |
+| marca, confezione | inside their cibo's calendar, by their colour | with the cibo | with the cibo | — |
+| goal | its days are a line, not a mark: a Fact | — | — | — |
+
+One read is new: a thing's days in a span, done, planned and to come (`dayBlocks` for those not written yet), through the read door (PAT-114, `ask` cut per day and per thing).
+
+## Not decided here
+«Every N days» and «N times a week» exist in the engine and are not in `Repeat`: they come back only if the user asks. Dragging a planned mark to another day waits for
+W-219 (Q-670). A year in one view: not now, no question needs it.

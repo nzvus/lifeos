@@ -1,0 +1,43 @@
+# The kinds of tile and the one law of touch (2026-12-26-front-map, 2)
+
+A **kind** is what a tile is *for*. What it draws (a ring, a bar, a line, words, an icon) is a drawing inside it, and a drawing has no
+touch of its own. Six kinds; a bar, a page's head, a toast, a sheet are the frame, not tiles.
+
+| Kind | In the code | On the user's page | What it is | Examples today |
+|---|---|---|---|---|
+| **Thing** | `Thing` | Cosa | a thing with a name, that holds the others | pasto, cibo, marca, ricetta, scheda, esercizio, sessione, sonno, a goal; a line of a pasto |
+| **Fact** | `Fact` | Dato | one thing known about it: a number, words, a drawing | kcal, a macro, a micro, voto, price, «Origine», a note, a «cos'è», an advice, the weather |
+| **Choice** | `Choice` | Scelta | one or more out of a few words | raw · cooked, a sort key, a filter, an area, yes · no |
+| **Key** | `Key` | Tasto | it does one thing | delete, done, join, start, scan, save |
+| **Add** | `Add` | Più | the place of a thing not there yet | «+» at a list's head, in an empty hour, in a pasto's lines |
+| **Time** | `Time` | Tempo | days, and what stands on them | the week strip, the month, a scheda's sessions, «Ripeti», an entry's hour |
+
+## The law
+One purpose, one touch, in every kind. A dash: the kind has no such touch, and nothing happens.
+
+| Kind | Tap | Hold | Swipe | Grown, it shows |
+|---|---|---|---|---|
+| Thing | **the same tile grows**; its head shuts it | its name is typed where it stands | in a list, right: done · left: taken out, with «Annulla» | its facts, its things, its keys, its time |
+| Fact | **the same tile grows**; again, it shuts | the value under the finger is typed where it stands | — | the whole text; where it comes from; the choices or − + that change it |
+| Choice | chosen, at once | the words of that option («cos'è») | — | every option, when they do not fit |
+| Key | it does it, with «Annulla» | — | — | only what it still must ask |
+| Add | **the same tile grows** into the search | — | — | what can come, the most likely first |
+| Time | on its shut line: **it grows**; on a day: that day's | on a day: change what is planned there | the days before and after | line → week → month |
+
+1. **A tap never opens a tile beside, never asks a second tap to see.** What opens is the tile itself, pushing down what is below
+   (the user, 26 Dec: «la stessa si estende, non è che se ne apre un'altra a fianco»).
+2. **A grown fact can be changed there.** So a tap and a hold reach the same end: the tap by way of the explanation, the hold at once.
+   A fact with nothing more to say grows into its own field: that is why a tap on the grams types them today.
+3. **A choice between things is not a Choice.** A marca, a ricetta, a session are Things, small, in a row: the tap that picks one grows it
+   (PAT-103, Q-646 (a)).
+4. **A fact is written one way:** its name in bold, then what it says, on the same line, going to a second only when it is full (the
+   user, 26 Dec, on «vitamina E» and «grassi»). With a drawing: the drawing, the number; the name when grown.
+5. **To make a thing is the thing itself, empty,** each part of it an Add (the user, 26 Dec, on the schede's «+»).
+6. A tap outside shuts without writing. A swipe, a hold and a right click have each their key on a computer (PAT-13).
+
+## The states, the same for all six
+shut · grown · being changed (one 2 px edge) · planned (hatched) · unknown (dashed, same size) · chosen (ink) · waiting (its own shape,
+at its own height) · refused (the old value back, why in the toast). A state changes the line and the fill, never the size or place.
+
+## Time, whole (4)
+[calendar.md](calendar.md).
