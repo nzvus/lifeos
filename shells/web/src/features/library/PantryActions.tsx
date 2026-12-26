@@ -5,11 +5,12 @@
  * food's page keeps ⊕ and no sticky «Salva» of its own (PAT-01). A refused value comes back
  * with the sheet open on it; one with no answer keeps what was typed, and says so (PAT-72).
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
+  MADE,
   ObjectForm,
   Sheet,
-  stored,
+  storedOnce,
   type FormFieldSpec,
   type FormValue,
 } from "@lifeos/kit";
@@ -33,7 +34,10 @@ export function PantryActions({
   const refused = forms.findIndex((f) => f.fields.some((x) => errors[x.key]));
   const [open, setOpen] = useState<number | null>(refused >= 0 ? refused : null);
   const [lost, setLost] = useState("");
+  // what the open form makes: sent again after a lost answer, it is stored once
+  const made = useRef("");
   const show = (i: number | null) => {
+    made.current = "";
     setLost("");
     setOpen(i);
   };
@@ -54,7 +58,8 @@ export function PantryActions({
             submitLabel={f.submit}
             {...(lost ? { error: lost } : {})}
             action={async (data) => {
-              if (await stored(() => f.action(data), setLost)) setLost("");
+              const send = (id: string) => (data.set(MADE, id), f.action(data));
+              if (await storedOnce(made, send, setLost)) setLost("");
             }}
           />
         )}

@@ -13,6 +13,7 @@ import type { Db } from "@lifeos/core/db/db";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { typedAmount } from "@/features/library/pantry";
 import { amountCents } from "@/features/money/movement-form";
+import { madeOf } from "@/features/typed-over";
 import { logCount, logPurchase } from "@lifeos/core/pantry";
 import { SNAPSHOT_FIELDS } from "@lifeos/core/food/choices";
 import {
@@ -528,15 +529,20 @@ export async function bought(
   const shop = str("shop").trim().slice(0, 60) || null;
   const { clock } = await ownerClock();
   const now = new Date();
-  await logPurchase(await getDb(), owner, {
-    itemId,
-    day: logicalDay(now, clock),
-    at: now,
-    quantity,
-    packages: packages as string | null,
-    priceCents: price,
-    shop,
-  });
+  await logPurchase(
+    await getDb(),
+    owner,
+    {
+      itemId,
+      day: logicalDay(now, clock),
+      at: now,
+      quantity,
+      packages: packages as string | null,
+      priceCents: price,
+      shop,
+    },
+    madeOf(data),
+  );
   revalidatePath("/", "layout");
   redirect(back(foodId));
 }
@@ -550,12 +556,17 @@ export async function counted(foodId: string, data: FormData): Promise<void> {
   if (typeof q !== "string") redirect(back(foodId, "left"));
   const { clock } = await ownerClock();
   const now = new Date();
-  await logCount(await getDb(), owner, {
-    foodId,
-    day: logicalDay(now, clock),
-    at: now,
-    quantity: q,
-  });
+  await logCount(
+    await getDb(),
+    owner,
+    {
+      foodId,
+      day: logicalDay(now, clock),
+      at: now,
+      quantity: q,
+    },
+    madeOf(data),
+  );
   revalidatePath("/", "layout");
   redirect(back(foodId));
 }

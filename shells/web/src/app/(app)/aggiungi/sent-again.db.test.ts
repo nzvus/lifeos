@@ -15,7 +15,10 @@ import { opened } from "@/features/test-form";
 import EntryEditPage from "../voce/[id]/page";
 import MealPage from "./pasto/page";
 import MovementPage from "./spesa/page";
-import { bought } from "../[area]/[type]/[id]/food-actions";
+import { objectCreate } from "../[area]/[type]/[id]/actions";
+import { bought, counted } from "../[area]/[type]/[id]/food-actions";
+import { saveGoal } from "../oggi/andamento/obiettivi/nuovo/actions";
+import { startGym } from "../palestra/actions";
 import { saveSettingsForm } from "../profilo/actions";
 
 const state = vi.hoisted(() => ({}) as { db?: unknown; owner?: unknown; at?: unknown });
@@ -196,4 +199,131 @@ it("«Confezioni» and «Vale come adesso» read «1.000» as a thousand", async
     saved: false,
     errors: { slackMin: expect.any(String) },
   });
+});
+
+/** What a form posts, with the id its screen made. */
+const posted = (made: string, typed: Record<string, string>) => {
+  const data = new FormData();
+  for (const [k, v] of Object.entries({ ...typed, made })) data.set(k, v);
+  return data;
+};
+
+describe("sent again after a lost answer, stored once", () => {
+  const made = () => crypto.randomUUID();
+  const numbers = async () =>
+    (await stored()).map((e) =>
+      Object.fromEntries(
+        Object.entries(e!.values).map(([k, v]) => [k, Number(v) || String(v)]),
+      ),
+    );
+
+  it("«Comprato»: one purchase, as typed the last time; deleted since, a new one", async () => {
+    const id = made();
+    const buy = (typed: Record<string, string>) =>
+      saved(bought(rice, rice, posted(id, typed)));
+    await buy({ quantity: "500", price: "3,98", shop: "Lidl" });
+    await buy({ quantity: "500", price: "3,98", shop: "Lidl" });
+    expect(await numbers()).toEqual([{ quantity: 500, priceCents: 398, shop: "Lidl" }]);
+    await buy({ quantity: "1.000", price: "3,98" });
+    expect(await numbers()).toEqual([{ quantity: 1000, priceCents: 398 }]);
+    await trashEntry(db, a, (await stored())[0]!.id);
+    await buy({ quantity: "250" });
+    expect(await numbers()).toEqual([{ quantity: 250 }]);
+    await saved(bought(rice, rice, posted(made(), { quantity: "250" })));
+    expect(await stored()).toHaveLength(2);
+  });
+
+  it("«Ne ho»: one count", async () => {
+    const id = made();
+    await saved(counted(rice, posted(id, { left: "300" })));
+    await saved(counted(rice, posted(id, { left: "200" })));
+    expect(await numbers()).toEqual([{ quantity: 200 }]);
+  });
+
+  it("another person's id is never written over", async () => {
+    const id = made();
+    await saved(counted(rice, posted(id, { left: "300" })));
+    const mine = a;
+    const b = ownerFromVerifiedSession(
+      await createTestUser(db as TestDb, "other" + n + "@example.com"),
+    );
+    state.owner = b;
+    const [theirs] = await db
+      .insert(s.catalogItems)
+      .values({ userId: b.id, catalog: "food", name: "Rice" })
+      .returning({ id: s.catalogItems.id });
+    const taken = counted(theirs!.id, posted(id, { left: "9" }));
+    await expect(taken).rejects.not.toThrow(/^\//);
+    a = mine;
+    expect(await numbers()).toEqual([{ quantity: 300 }]);
+  });
+
+  it("a new goal: one, with the value typed since", async () => {
+    const id = made();
+    const first = { errors: {}, values: {}, n: 0 };
+    const goal = (value: string) =>
+      saved(saveGoal(first, posted(id, { kind: "steps", value })));
+    await goal("8000");
+    await goal("8000");
+    await goal("9000");
+    const rows = await db.select().from(s.goals).where(eq(s.goals.userId, a.id));
+    expect(rows.map((r) => Number(r.value))).toEqual([9000]);
+  });
+
+  it("a new object: one, its own name not «taken», nor a second under a new name", async () => {
+    const id = made();
+    const first = { errors: {}, values: {}, n: 0 };
+    const route = (name: string, distanceKm: string) =>
+      objectCreate("route", "", first, posted(id, { name, mode: "walk", distanceKm }));
+    const rows = async () =>
+      db
+        .select({ name: s.catalogItems.name, km: s.catalogValues.num })
+        .from(s.catalogItems)
+        .innerJoin(s.catalogValues, eq(s.catalogValues.itemId, s.catalogItems.id))
+        .where(
+          and(
+            eq(s.catalogItems.userId, a.id),
+            eq(s.catalogItems.catalog, "route"),
+            eq(s.catalogValues.field, "distanceKm"),
+          ),
+        );
+    await saved(route("Casa", "2"));
+    await saved(route("Casa", "2"));
+    expect(await rows()).toMatchObject([{ name: "Casa" }]);
+    await saved(route("Casa e lavoro", "3"));
+    const now = await rows();
+    expect(now.map((r) => [r.name, Number(r.km)])).toEqual([["Casa e lavoro", 3]]);
+    // another form's own is still told the name is taken
+    const other = posted(made(), { name: "Casa e lavoro", mode: "walk" });
+    expect(await objectCreate("route", "", first, other)).toMatchObject({
+      errors: { name: expect.any(String) },
+    });
+  });
+
+  it("a session: one, though sent again after more than one tap's time", async () => {
+    const id = made();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      await saved(startGym("", id));
+      vi.setSystemTime(Date.now() + 40_000);
+      // from a form of its own the id comes after the form
+      await saved(startGym("", new FormData(), id));
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(await stored()).toHaveLength(1);
+  });
+});
+
+it("a price of «1.000», which may be one euro, is asked again; «0» is free", async () => {
+  const buy = (price: string) => bought(rice, rice, posted("", { quantity: "5", price }));
+  await expect(buy("1.000")).rejects.toThrow("?dispensa=price");
+  expect(await stored()).toHaveLength(0);
+  await expect(buy("0")).rejects.toThrow(rice + "#dispensa");
+  await expect(buy("1.234,50")).rejects.toThrow(rice + "#dispensa");
+  const prices = await db
+    .select({ num: s.entryValues.num })
+    .from(s.entryValues)
+    .where(and(eq(s.entryValues.userId, a.id), eq(s.entryValues.field, "priceCents")));
+  expect(prices.map((p) => Number(p.num)).sort((x, y) => x - y)).toEqual([0, 123450]);
 });

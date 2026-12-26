@@ -8,6 +8,7 @@ import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { checkGoal, createGoal } from "@lifeos/core/goals";
 import { ungrouped } from "@lifeos/kit";
+import { madeOf } from "@/features/typed-over";
 import type { GoalFormState } from "@/features/progress/GoalForm";
 
 const WORDS = {
@@ -42,7 +43,7 @@ export async function saveGoal(
       values: form,
       n: prev.n + 1,
     };
-  await createGoal(db, owner, checked, today);
+  await createGoal(db, owner, checked, today, madeOf(data));
   revalidatePath("/", "layout");
   redirect("/oggi/andamento/obiettivi");
 }

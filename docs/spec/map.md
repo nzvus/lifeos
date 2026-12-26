@@ -67,7 +67,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `features/library/FoodForm.tsx` | 204 | Field, FormError, Group, Key, Page, PageHeader, Say, Section | 3 input | 5 |
-| `features/library/PantryActions.tsx` | 65 | ObjectForm, Sheet | — | 2 |
+| `features/library/PantryActions.tsx` | 70 | ObjectForm, Sheet | — | 2 |
 
 ### features/money (1)
 | component | lines | kit pieces | by hand | routes |
@@ -85,7 +85,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 |---|---|---|---|---|
 | `features/plan/BlockComposer.tsx` | 156 | Banner, Composer, Find, Page, PageHeader, Say, Section | — | 5 |
 | `features/plan/CycleComposer.tsx` | 140 | Banner, Composer, Find, Group, Key, Page, PageHeader, Say | — | 5 |
-| `features/plan/ThisTime.tsx` | 154 | Box, Field, FormError | — | 2 |
+| `features/plan/ThisTime.tsx` | 167 | Box, Field, FormError | — | 2 |
 
 ### features/progress (1)
 | component | lines | kit pieces | by hand | routes |

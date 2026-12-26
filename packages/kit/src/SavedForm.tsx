@@ -4,17 +4,21 @@
  * (PAT-72, `stored`). The form is never emptied by its own save: what was typed stays to be sent
  * again, where React's own form action puts every field back.
  */
-import { useState, useTransition, type ReactNode } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
 import { FormError } from "./Field";
-import { stored } from "./saving";
+import { storedOnce } from "./saving";
 
-/** `save(run)` starts one; `busy` while it goes; `refused`: why the last one was not stored. */
+/**
+ * `save(run)` starts one, given the id of what it may make (`storedOnce`); `busy` while it goes;
+ * `refused`: why the last one was not stored.
+ */
 export function useTapSave() {
   const [busy, start] = useTransition();
   const [refused, setRefused] = useState("");
-  const save = (run: () => unknown) =>
+  const made = useRef("");
+  const save = (run: (made: string) => unknown) =>
     start(async () => {
-      if (await stored(run, setRefused)) setRefused("");
+      if (await storedOnce(made, run, setRefused)) setRefused("");
     });
   return { busy, refused, save };
 }
@@ -24,7 +28,8 @@ export function SavedForm({
   className,
   children,
 }: {
-  send: (data: FormData) => void | Promise<void>;
+  /** Given the form and the id of what it may make (`storedOnce`). */
+  send: (data: FormData, made?: string) => void | Promise<void>;
   className?: string;
   children: ReactNode;
 }) {
@@ -38,7 +43,7 @@ export function SavedForm({
         onSubmit={(e) => {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
-          save(() => send(data));
+          save((made) => send(data, made));
         }}
       >
         {children}

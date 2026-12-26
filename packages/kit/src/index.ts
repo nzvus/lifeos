@@ -189,7 +189,7 @@ export { Find, type FindItem } from "./Find";
 export { TOAST_MS, toastReducer, type ToastData } from "./toast";
 export { PageSaid, sayPage, Toast, useToast } from "./Toast";
 export { Keys, useUndos } from "./keys";
-export { stored } from "./saving";
+export { MADE, stored, storedOnce } from "./saving";
 export { useTapSave } from "./SavedForm";
 export { ToastSlot } from "./ToastSlot";
 export { Sheet, SheetInline } from "./Sheet";
