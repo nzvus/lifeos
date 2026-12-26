@@ -10,7 +10,6 @@ import {
   dockBack,
   dockLeft,
   dockRow,
-  DOCK_MAX,
   DOCK_STEP,
   readDock,
   saveDock,
@@ -21,7 +20,7 @@ import {
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 describe("the dock he edits (PAT-99)", () => {
-  it("pins are ids, once each, at most the dock's length", () => {
+  it("pins are ids, once each, however many (PAT-40: nothing dropped in silence)", () => {
     expect(cleanPins(null)).toEqual([]);
     expect(cleanPins([id(1), "x", 3, id(1), id(2)])).toEqual([id(1), id(2)]);
     // the steps and the water are things of the dock too (his 29 Nov)
@@ -30,7 +29,7 @@ describe("the dock he edits (PAT-99)", () => {
       id(1),
       "steps",
     ]);
-    expect(cleanPins(Array.from({ length: 12 }, (_, i) => id(i)))).toHaveLength(DOCK_MAX);
+    expect(cleanPins(Array.from({ length: 12 }, (_, i) => id(i)))).toHaveLength(12);
   });
 
   it("the row: his pins in his order, then four guessed assunzioni, the passi, the water last", () => {
@@ -174,6 +173,14 @@ describe("the dock he edits (PAT-99)", () => {
         dockStep: kept.step,
       });
       expect(await readDock(db, b)).toEqual(none);
+      // a ninth put in, a ninth taken out: both kept, and read back whole
+      const many = {
+        ...kept,
+        pins: Array.from({ length: 9 }, (_, i) => id(i)),
+        off: Array.from({ length: 9 }, (_, i) => id(20 + i)),
+      };
+      expect(await saveDock(db, a, many)).toEqual(many);
+      expect(await readDock(db, a)).toEqual(many);
       await saveDock(db, a, {});
       expect(await readDock(db, a)).toEqual(none);
     });

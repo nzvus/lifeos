@@ -1,8 +1,9 @@
 """W-201: `food-sources.json`, the rows of the public tables that the fills cite, so CI can compute
 each value again (`scripts/food-values.ts`). A fill that cites a new row: run this again, commit.
-usage: python3 -I make-food-sources.py <sr_dir> <ciqual2020_eng.csv> <retn06.txt> <crea_dir> <off_dir>
+usage: python3 -I make-food-sources.py <sr_dir> <ciqual2020_eng.csv> <retn06.txt> <crea_dir> <off_dir> <FOOD_DES.txt>
 Sources: USDA SR Legacy 2018-04 and Retention Factors R6 (public domain, links in
-make-foods-fill.py); ANSES-CIQUAL 2020 (Open Licence, https://ciqual.anses.fr); CREA, Tabelle di
+make-foods-fill.py), SR28's FOOD_DES for the refuse, the share not eaten, which
+SR Legacy's files leave out (USDA ARS, `sr28asc.zip`, public domain); ANSES-CIQUAL 2020 (Open Licence, https://ciqual.anses.fr); CREA, Tabelle di
 composizione degli alimenti (https://www.alimentinutrizione.it/tabelle-nutrizionali/<code>, one
 saved page per code in <crea_dir>, `<code>.html`). Per 100 g, in the app's own units and fields.
 Open Food Facts (ODbL, https://world.openfoodfacts.org/api/v2/product/<barcode>.json, one saved answer per
@@ -10,7 +11,7 @@ barcode in <off_dir>): only the numbers and the NOVA group of a barcode cited wi
 Left out: CREA's vitamin A (retinol equivalents, a sixth of beta-carotene, not RAE)."""
 import collections, csv, glob, html, json, os, re, sys
 
-SR, CIQUAL, RETN, CREA, OFF = sys.argv[1:6]
+SR, CIQUAL, RETN, CREA, OFF, DES = sys.argv[1:7]
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 SR_IDS = {
@@ -80,6 +81,12 @@ for i, fdc in sr.items():
     if ala is not None:
         v["fat_n3"] = round(ala + sum(n.get(k, 0) for k in (1278, 1272, 1280)), 4)
     put(f"USDA SR Legacy {i}", names[fdc], v)
+
+refused = ids(r"SR28 NDB (\d{5})")
+for line in open(DES, encoding="latin1"):
+    c = [x.strip("~\r\n ") for x in line.split("^")]
+    if c[0] in refused:
+        put(f"USDA SR28 NDB {c[0]}", c[2], {"edible": 100 - float(c[8] or 0)})
 
 want = ids(r"CIQUAL (\d+) «")
 for r in csv.DictReader(open(CIQUAL)):

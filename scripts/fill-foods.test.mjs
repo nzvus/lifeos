@@ -260,6 +260,58 @@ describe("a pack named with a word, and a value that does not hold (W-201)", () 
     expect(() => fill({ fill: [wrong] })).toThrow(/its row gives 88.29/);
   }, 120_000);
 
+  const packValues = () =>
+    withDb(async (db) => {
+      const rows = await db
+        .select({ v: s.catalogValues, brand: s.catalogItems.parentId })
+        .from(s.catalogValues)
+        .innerJoin(s.catalogItems, eq(s.catalogItems.id, s.catalogValues.itemId))
+        .where(eq(s.catalogItems.name, "1.000\u00a0g"));
+      const [brandRow] = await db
+        .select()
+        .from(s.catalogItems)
+        .where(eq(s.catalogItems.name, "Nonna"));
+      return Object.fromEntries(
+        rows
+          .filter((r) => r.brand === brandRow.id && r.v.num !== null)
+          .map(({ v }) => [v.field, [Number(v.num), v.source]]),
+      );
+    });
+
+  it("a pack's own label is written, corrected and taken out, its marca's kept (W-201)", async () => {
+    const at = { cibo: "Zuppa finta", marca: "Nonna", pack: "1.000 g" };
+    const size = { size: [1000, "typed"] };
+    const label = { label: [{ ...at, values: { salt: "0.8" }, source: OFF }] };
+    expect(fill(label)).toMatch(/1 to write/);
+    expect(await packValues()).toEqual({ ...size, salt: [0.8, OFF] });
+    expect(fill(label)).toMatch(/0 to write/);
+    const to = { ...at, field: "salt" };
+    fill({ correct: [{ ...to, num: "0.6", was: OFF, source: USDA }] });
+    expect(await packValues()).toEqual({ ...size, salt: [0.6, USDA] });
+    const out = { correct: [{ ...to, num: null, was: USDA, source: "taken out: x" }] };
+    expect(fill(out)).toMatch(/1 to write/);
+    expect(await packValues()).toEqual(size);
+    expect(fill(out)).toMatch(/0 to write/);
+    expect((await valuesOf("Nonna")).salt).toEqual([0.4, USDA, 0.8]);
+    const gone = { ...to, pack: "2.000 g", num: "1", was: OFF, source: OFF };
+    expect(fill({ correct: [gone] })).toMatch(/no cibo named: .*Nonna › 2\.000 g/);
+  }, 120_000);
+
+  it("the edible share is filled, kept, refused off its row and taken out (W-201)", async () => {
+    const source = "USDA SR28 NDB 09433 «Clementines, raw»: refuse 23 %";
+    const at = { cibo: "Zuppa finta", field: "edible" };
+    const share = async () => (await valuesOf("Zuppa finta")).edible;
+    const wrong = { fill: [{ ...at, num: "80", source }] };
+    expect(() => fill(wrong)).toThrow(/its row gives 77/);
+    expect(await share()).toBeUndefined();
+    const right = { fill: [{ ...at, num: "77", source }] };
+    expect(fill(right)).toMatch(/1 to write/);
+    expect(await share()).toEqual([77, source, 0.8]);
+    expect(fill(right)).toMatch(/0 to write/);
+    fill({ correct: [{ ...at, num: null, was: source, source: "taken out: x" }] });
+    expect(await share()).toBeUndefined();
+  }, 120_000);
+
   it("a number its row does not give stops the run", () => {
     const source = "USDA SR Legacy 170393 «Carrots, raw»";
     const fills = [{ cibo: "Zuppa finta", field: "vitC", num: "59", source }];
