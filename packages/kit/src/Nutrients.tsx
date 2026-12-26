@@ -11,6 +11,7 @@
  */
 import { NumUnit } from "./NumUnit";
 import { useState, type CSSProperties } from "react";
+import { MoreKey } from "./List";
 import { MeasureCell } from "./MeasureNumber";
 import { usePartLight } from "./part-light";
 import { MacroRings } from "./MacroRings";
@@ -23,6 +24,7 @@ import {
   MACRO_COLOR,
   NAME,
   nutrientsL1,
+  SOURCES_SHOWN,
   withMoves,
 } from "./nutrient-rows";
 import { useInside } from "./inside-late";
@@ -515,7 +517,8 @@ export function Nutrients({
             {more && (
               <div className={"k-reveal" + (isOpen ? " on" : "")}>
                 <div>
-                  <MacroKinds m={m} />
+                  {/* shut, its «da dove» starts again from the first ones */}
+                  <MacroKinds key={String(isOpen)} m={m} open={isOpen} />
                 </div>
               </div>
             )}
@@ -589,7 +592,15 @@ const coveredPct = (summary: string) => {
 };
 
 /** A macro's kinds, where it came from and its notes — its row open, or the box's «Nutrienti» band. */
-function MacroKinds({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][number] }) {
+function MacroKinds({
+  m,
+  open,
+}: {
+  m: ReturnType<typeof nutrientsL1>["macros"][number];
+  open: boolean;
+}) {
+  const [whole, setWhole] = useState(false);
+  const n = whole ? 0 : m.sources.length - SOURCES_SHOWN;
   return (
     <div className="k-kinds">
       {m.kinds.map((k) => (
@@ -611,11 +622,11 @@ function MacroKinds({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][number]
       {m.sources.length > 0 && (
         <>
           <span className="k-cap">da dove</span>
-          {m.sources.map((s, n) => (
+          {(n > 0 ? m.sources.slice(0, SOURCES_SHOWN) : m.sources).map((s, i) => (
             <div
-              key={s.name + ":" + n}
+              key={s.name + ":" + i}
               className="k-src"
-              style={{ opacity: s.faint ? 0.6 : s.dim ? 0.3 : 1 }}
+              style={{ opacity: s.dim ? 0.3 : 1 }}
             >
               <span className="k-body k-clip">{s.name}</span>
               <span className="k-bar">
@@ -624,6 +635,14 @@ function MacroKinds({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][number]
               <span className="k-num b3 k-right">{s.g}</span>
             </div>
           ))}
+          {/* a shut row's key is no stop of the keyboard */}
+          {open && n > 0 && (
+            <MoreKey
+              n={n}
+              label={WORDS.showNext(n, n)}
+              press={{ onClick: () => setWhole(true) }}
+            />
+          )}
         </>
       )}
       {m.extras.length > 0 && (

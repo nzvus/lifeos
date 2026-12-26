@@ -113,7 +113,7 @@ describe("Nutrients L1", () => {
     expect(m!.sources).toEqual([]);
   });
 
-  it("shades by kind in the fixed order, and lists five sources then the rest", () => {
+  it("shades by kind in the fixed order, and gives every source, the largest full (W-207)", () => {
     const [m] = nutrientsL1({
       macros: [
         {
@@ -144,7 +144,8 @@ describe("Nutrients L1", () => {
       ["C", "5", "50%"],
       ["D", "3", "30%"],
       ["E", "2", "20%"],
-      ["e altri 2", "2", "0%"],
+      ["F", "1,5", "15%"],
+      ["G", "0,5", "5%"],
     ]);
   });
 
