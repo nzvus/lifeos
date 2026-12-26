@@ -401,7 +401,7 @@ export function Gym({
     const { e, d } = fixed;
     const input = changed(d, { [k]: t[k] });
     // one not known stored: drawn and sent with what waits on it
-    if (unsent.change(d, { input })) return;
+    if (unsent.change(d, { input })) return setTyped(untyped(key, k, mine[k]));
     setTyped(t);
     void stored(
       () => actions.change(e.entryId, d.position, input, d.id),

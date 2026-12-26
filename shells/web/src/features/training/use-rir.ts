@@ -37,14 +37,15 @@ export function useRir(
   /** Takes a change of a set not known stored; false: the set is not one of those (`useSent`). */
   waiting: (d: DoneSet, c: { input: Partial<SetInput> }) => boolean,
 ) {
-  const [rirBy, put] = useShown<number | null>();
+  const [rirBy, put, drop] = useShown<number | null>();
   return {
     /** What a new working set's RIR starts on, with what he stepped meanwhile (Q-423 (a)). */
     carried: (entryId: string, sets: readonly DoneSet[]) =>
       carriedRir(entryId, sets, rirBy),
     changeRir: async (e: GymExercise, d: DoneSet, input: Partial<SetInput>) => {
-      if (waiting(d, { input })) return null;
       const k = doneKey(e.entryId, d);
+      // the queue's number is the one drawn, never one stepped here before it
+      if (waiting(d, { input })) return (drop(k), null);
       let no: string | null = null;
       const rir = input.rir ? Number(input.rir) : null;
       await put(

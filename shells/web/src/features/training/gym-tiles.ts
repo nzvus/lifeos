@@ -251,7 +251,7 @@ export function usePairSteps(c: {
   waiting?: (d: DoneSet, c: { left?: number; right?: number }) => boolean;
   failed: (why: string) => void;
 }): DockStepTile[] {
-  const [by, show] = useShown<number>();
+  const [by, show, drop] = useShown<number>();
   const s = c.fixed?.d.sides;
   const [count, ...rest] = c.steps;
   if (!c.fixed || !count || s?.left == null || s.right == null) return [...c.steps];
@@ -260,7 +260,7 @@ export function usePairSteps(c: {
     const k = doneKey(e.entryId, d) + ":" + side;
     const v = by[k] ?? read;
     const put = (_: string, n: number) => {
-      if (c.waiting?.(d, { [side]: n })) return;
+      if (c.waiting?.(d, { [side]: n })) return drop(k);
       void show(
         k,
         n,

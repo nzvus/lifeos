@@ -421,6 +421,49 @@ describe("a change that waits against a newer one", () => {
   });
 });
 
+describe("a stored set changed here, then changed in another tab of the phone, not landed", () => {
+  const at = { startedAt: T0 - 60_000, endedAt: T0 - 30_000 };
+  const one = { ...done(0), id: "a", ...at };
+  const sides = { leftEnd: T0 - 50_000, rightStart: T0 - 40_000, left: 8, right: 8 };
+  for (const [k, up, last] of [
+    ["reps", "9", "8"],
+    ["kg", "42,5", "40"],
+    ["rir", "4", "3"],
+    ["repsDx", "9", "8"],
+  ] as const)
+    it(k + ": the next tap draws the number it sends", async () => {
+      const pair = k === "repsDx";
+      const row = pair ? { ...one, sides } : one;
+      const change = vi.fn<Tick>(async () => null);
+      const side = vi.fn<Tick>(async () => true);
+      const see = open([exercise({ done: [row], unilateral: pair })], { change, side });
+      see.bar(0);
+      see.more(k);
+      await wait(0);
+      expect(see.shown(k)).toBe(up);
+      // the other tab's, as the phone keeps it
+      const n = { reps: "8", loadKg: "40", rir: "3", durationS: "" };
+      const input = { ...n, warmup: false, perDumbbell: false };
+      const theirs = {
+        id: "a",
+        entryId: "e",
+        exerciseId: "x",
+        input,
+        sides: null,
+        ...at,
+      };
+      const later = { input: { durationS: "1" } };
+      const sent = [{ ...theirs, asked: true, later }];
+      phone.set("lifeos:gym:s", JSON.stringify({ sent }));
+      see.less(k);
+      await wait(0);
+      expect(see.shown(k)).toBe(last);
+      const [was] = (pair ? side : change).mock.calls.slice(-1);
+      expect(JSON.stringify(was)).toContain(pair ? '"right",8' : '"' + last + '"');
+      expect(waiting()).toEqual([]);
+    });
+});
+
 describe("places that move under a lit waiting set", () => {
   it("another device's set read in its place: a tap changes the lit one, not that", async () => {
     const change = vi.fn<Tick>(async () => null);
