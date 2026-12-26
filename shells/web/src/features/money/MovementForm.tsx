@@ -26,7 +26,13 @@ export function MovementForm({
   backHref: string;
   action: PostAction;
 }) {
-  const { v, e, n, submit, pending } = usePosted(action, initial);
+  // «Elimina» is the form's too: one that has no answer is said, and what was typed stays
+  const save: PostAction = async (prev, data) => {
+    if (!remove || !data.has("remove")) return action(prev, data);
+    await remove();
+    return prev;
+  };
+  const { v, e, n, submit, pending } = usePosted(save, initial);
   const groups = [...new Set(categories.map((c) => c.group))];
   return (
     <form key={n} action={submit} className="k-page">
@@ -118,7 +124,12 @@ export function MovementForm({
         />
         <FormError text={e["form"]} />
         {remove && (
-          <button type="submit" formAction={remove} className="k-btn secondary danger">
+          <button
+            type="submit"
+            name="remove"
+            value="yes"
+            className="k-btn secondary danger"
+          >
             Elimina
           </button>
         )}

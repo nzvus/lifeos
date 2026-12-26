@@ -11,6 +11,6 @@ shells/web/src/app/(app)/aggiungi/pasto/meal-input.ts	1	an old page (rule 12, W-
 shells/web/src/app/(app)/aggiungi/pasto/page.tsx	2	an old page (rule 12, W-42)	step 9
 shells/web/src/app/(app)/[area]/andamento/[tracker]/page.tsx	1	Andamento, a page to redo whole (rule 12)	step 8, session 11
 shells/web/src/app/(app)/oggi/andamento/page.tsx	1	Andamento, a page to redo whole (rule 12)	step 8, session 11
-shells/web/src/app/(app)/voce/[id]/page.tsx	2	an old page (rule 12, W-42)	step 9
+shells/web/src/app/(app)/voce/[id]/page.tsx	1	an old page (rule 12, W-42)	step 9
 shells/web/src/features/food/Composer.tsx	1	the intake flag's own field (rule 4)	FD-64's flag
 shells/web/src/features/progress/GoalForm.tsx	3	Obiettivi, a page to redo whole (rule 12)	step 8, session 11

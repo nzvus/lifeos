@@ -3,9 +3,11 @@
 
 Compares docs/spec/changes/BACKLOG.md as it is now with a git revision (default HEAD):
 - every item head (`- **Q-12**`, `- **W-7**`) of the old file is still a head in the new one
-  (open, under «Done», or in `archive/BACKLOG-done-*.md`): ids stay, an item is closed, never deleted;
+  (open, under «Done», or in `archive/BACKLOG-done-*.md`), or stands in the head of the open item that
+  took it in, «(with W-251, W-262)»: ids stay, an item is closed or joined, never deleted;
 - every «quote» of 40 characters or more in the old file is in the new one word for word,
-  there, in the archive of «Done», or in an open change's proposal (his words moved there);
+  there, in the archive of «Done», in the words' archive (`*-backlog-words.md`), in a backlog kept
+  whole (`*-backlog-before.md`), or in an open change's proposal (his words moved there);
 - the counts per section, before and after.
 Exit 1 on a lost head or quote. Usage: sweep-check.py [revision]
 """
@@ -18,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 REL = "docs/spec/changes/BACKLOG.md"
 HEAD = re.compile(r"^- \*\*((?:Q|W)-\d+)\*\*")
+JOINED = re.compile(r"\((?:with|made of) ([^()]*)\)")
 QUOTE = re.compile(r"«([^«»]{40,})»")
 
 
@@ -30,6 +33,16 @@ def heads(text: str) -> dict[str, str]:
         m = HEAD.match(line)
         if m:
             out.setdefault(m.group(1), sec)
+    return out
+
+
+def joined(text: str) -> dict[str, str]:
+    """The ids an open item's head says it took in, each with that item."""
+    out = {}
+    for line in text.splitlines():
+        m = HEAD.match(line)
+        for group in JOINED.findall(line) if m else []:
+            out.update({i: m.group(1) for i in re.findall(r"\b[QW]-\d+\b", group)})
     return out
 
 
@@ -46,11 +59,14 @@ done = "".join(
     p.read_text(encoding="utf-8")
     for p in [*sorted(CH.glob("archive/BACKLOG-done-*.md")), *CH.glob("BACKLOG_ARCHIVE.md")]
 )
-around = new + done + "".join(p.read_text(encoding="utf-8") for p in CH.glob("*/proposal.md"))
+kept = [*CH.glob("archive/*-backlog-words.md"), *CH.glob("archive/*-backlog-before.md"), *CH.glob("*/proposal.md")]
+around = new + done + "".join(p.read_text(encoding="utf-8") for p in kept)
 
 old_heads, new_heads = heads(old), heads(new)
 for h in heads(done):  # closed and moved to the archive file: still a head, under «Done»
     new_heads.setdefault(h, "Done (archive)")
+for h, into in joined(new).items():
+    new_heads.setdefault(h, f"joined, in {into}")
 lost_heads = sorted(set(old_heads) - set(new_heads), key=lambda i: (i[0], int(i[2:])))
 new_flat = flat(around)
 lost_quotes = [q for q in dict.fromkeys(QUOTE.findall(flat(old))) if q not in new_flat]
