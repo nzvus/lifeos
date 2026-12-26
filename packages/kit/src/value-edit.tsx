@@ -27,6 +27,7 @@ import { useFieldSave } from "./field-save";
 import { useHold } from "./hold";
 import { F } from "./format";
 import { useToast } from "./Toast";
+import { typedNumber } from "./typed-number";
 import { WORDS } from "./words";
 import { placeField, writeSaid } from "./value-place";
 
@@ -45,21 +46,6 @@ export type ValueEditor<T> = {
   aria: string;
   mode: "decimal" | "numeric" | "text";
 };
-
-/** Thousands as the app writes them: «12.000», «1.234,5»; never «0.125». */
-const GROUPED = /^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/;
-
-/**
- * A typed number: a decimal comma or dot, and the dot of the thousands where nothing else can be
- * meant (a comma after it, or two dots) or where the field is `grouped`: a count or a weight in
- * grams, never typed to three decimals (door-7). null: not a number. Pure.
- */
-export function typedNumber(raw: string, grouped = false): number | null {
-  const t = raw.trim();
-  const dots = GROUPED.test(t) && (grouped || t.includes(",") || t.split(".").length > 2);
-  const n = Number((dots ? t.replaceAll(".", "") : t).replace(",", "."));
-  return t !== "" && Number.isFinite(n) ? n : null;
-}
 
 /** A number typed in place: a decimal comma, never under 0; `above` refuses 0 too (a weight). */
 export function numberEditor(e: {

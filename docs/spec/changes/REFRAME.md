@@ -80,7 +80,7 @@ gym's 18. The weather, the sign-in and the barcode search need the network, alwa
 | W-154 | W-181 every fact's history |
 | W-201 | W-176 the photos' leftovers |
 | W-56 | W-55 the whole stima |
-| W-72 | «Left by the archive» of 4 Dec |
+| W-72 | «Left by the archive» of 4 Dec; studied 25 Dec (`archive/2026-12-25-studies/signals.md`), split in W-268 to W-270, the water mended (#734) |
 
 ### Done already: 10, moved to Done
 W-133 (one clock, the likely and the advised hours, 13 Dec; its rest is in W-219 and W-34) · W-145 · W-151 ·

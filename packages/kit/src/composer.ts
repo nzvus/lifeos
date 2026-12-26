@@ -4,6 +4,7 @@
  * there adds nothing (its stepper is the place to change it); the posted form is read back as
  * typed numbers, a line without a valid quantity being an error to show, never a guess.
  */
+import { typedNumber } from "./typed-number";
 import { WORDS } from "./words";
 
 export type ComposerLineData = { key: string; quantity: string };
@@ -37,9 +38,8 @@ export function readLines(get: (name: string) => string | null): {
   for (let i = 0; ; i++) {
     const key = get(`line.${i}.key`);
     if (key === null) break;
-    const raw = (get(`line.${i}`) ?? "").trim().replace(",", ".");
-    const q = Number(raw);
-    if (!raw || !Number.isFinite(q) || q <= 0) errors[`line.${i}`] = WORDS.form.number;
+    const q = typedNumber(get(`line.${i}`) ?? "");
+    if (q === null || q <= 0) errors[`line.${i}`] = WORDS.form.number;
     else lines.push({ key, quantity: q });
   }
   return { lines, errors };

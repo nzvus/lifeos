@@ -17,6 +17,7 @@ import {
   Section,
 } from "@lifeos/kit";
 import { OFF_EXTRAS, type OffExtra } from "@lifeos/core/food/off";
+import { foodGrouped } from "./food-grouped";
 import { FOOD_FIELDS } from "./library";
 
 /** How much a stepper's − and + move each value (kcal by 10, salt by a tenth). */
@@ -132,6 +133,7 @@ export function FoodForm({
               type="stepper"
               unit={v["unit"] ?? "g"}
               step={50}
+              grouped
               placeholder="–"
               defaultValue={v["packageSize"] ?? ""}
               error={e["packageSize"]}
@@ -160,6 +162,7 @@ export function FoodForm({
               type="stepper"
               unit={u}
               step={STEP[f] ?? 1}
+              grouped={foodGrouped(f)}
               placeholder="–"
               defaultValue={v[f] ?? ""}
               error={e[f]}
@@ -187,6 +190,7 @@ export function FoodForm({
                   type="stepper"
                   unit={OFF_EXTRAS[k][2]}
                   step={1}
+                  grouped={foodGrouped("x." + k)}
                   placeholder="–"
                   defaultValue={v["x." + k] ?? ""}
                   error={e["x." + k]}

@@ -355,3 +355,16 @@ describe("W-122: no voce has a page from the day; a sessione keeps its gym mode"
     expect(present(item("session", { id: "x" })).href).toBe("/corpo/sessione/x");
   });
 });
+
+it("kcal of a stima or a session, and minutes, take the dot of the thousands (door-7)", () => {
+  const grouped = (d: ReturnType<typeof details>) =>
+    d.stats.filter((x) => x.grouped).map((x) => x.key);
+  const estimate = item("meal", {
+    values: { estimated: true },
+    lines: [{ ...line("Pizza", "", "100", "0"), itemId: null, values: {} }],
+  });
+  expect(grouped(details(estimate))).toEqual(["stima:kcal"]);
+  expect(grouped(details(item("weigh_in", { values: { weightKg: "75.6" } })))).toEqual(
+    [],
+  );
+});

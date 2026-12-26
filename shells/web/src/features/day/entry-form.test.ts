@@ -257,3 +257,17 @@ describe("editing a logged entry", () => {
     expect(managedFields(reg.get("activity"))).not.toContain("project");
   });
 });
+
+describe("the dot of the thousands (door-7)", () => {
+  const read = (kind: string, field: string, raw: string) =>
+    readEntryForm(reg.get(kind), "2026-10-15", { ["v." + field]: raw }, 240).values[
+      field
+    ];
+  it("steps, ml and minutes take it; a weight and a distance never do", () => {
+    expect(read("water", "ml", "1.000")).toBe("1000");
+    expect(read("steps", "steps", "12.000")).toBe("12000");
+    expect(read("steps", "walkingMin", "1.000")).toBe("1000");
+    expect(read("weigh_in", "weightKg", "75.125")).toBe("75.125");
+    expect(read("trip", "distanceKm", "1.250")).toBe("1.250");
+  });
+});

@@ -12,8 +12,8 @@ order comes first: his understanding, then code quality, then speed (CLAUDE.md, 
 abstraction or a refactor he asked for (W-178) counts as asked.
 
 - **Before code: does it need to exist?** Say in one line what you leave out.
-- **Use what is here first:** this repo (a kit piece, a `core/` helper; never a third copy, PRD-53),
-  then the standard library, then a package already installed. A new dependency only with a
+- **Use what is here first:** `node scripts/pieces.mjs --kind <kind> «the job»`; what is new on screen has its
+  block (`docs/spec/reuse/README.md`, held by lint). Then the standard library, then a package already installed. A new dependency only with a
   reason he reads in the PR.
 - **No option, setting or abstraction nobody asked for.** His words, the spec or an ID count as
   asking.

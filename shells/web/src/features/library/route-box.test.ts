@@ -62,3 +62,14 @@ describe("a percorso's box (PAT-108, ATT-88…91)", () => {
     ).toThrow(/colour/);
   });
 });
+
+it("metres and minutes take the dot of the thousands, km never (door-7)", () => {
+  const f = routeFacts(home, async () => null);
+  expect(f.map((x) => x.edit?.grouped ?? false)).toEqual([
+    false,
+    false,
+    true,
+    true,
+    false,
+  ]);
+});

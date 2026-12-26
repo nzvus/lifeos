@@ -355,6 +355,37 @@ except g.LaneBusy: print("busy")
     expect(parts).toContain("node scripts/reads.mjs");
   });
 
+  it("holds a turn that drew for the user and did not say of what (W-207)", () => {
+    const dir = tmp();
+    const log = path.join(dir, "t.jsonl");
+    fs.writeFileSync(
+      log,
+      '{"timestamp":"2026-12-26T08:00:00.000Z","text":"cp x ~/y from-lifeos/mine/index.html"}\n',
+    );
+    for (const d of ["mine", "another"]) {
+      fs.mkdirSync(path.join(dir, d));
+      fs.writeFileSync(path.join(dir, d, "index.html"), "<p>");
+    }
+    const out = execFileSync(
+      "python3",
+      [
+        "-c",
+        "import importlib.util,json,sys;s=importlib.util.spec_from_file_location('g',sys.argv[1]);" +
+          "g=importlib.util.module_from_spec(s);s.loader.exec_module(g);" +
+          "print(json.dumps(g.drawings({'transcript_path':sys.argv[2]})))",
+        path.join(ROOT, "scripts/hooks/guard.py"),
+        log,
+      ],
+      {
+        encoding: "utf8",
+        env: { ...process.env, CLAUDE_PROJECT_DIR: ROOT, LIFEOS_DRAWINGS: dir },
+      },
+    );
+    const said = JSON.parse(out);
+    expect(said).toHaveLength(1);
+    expect(said[0]).toContain("mine/reuse.md is not there");
+  });
+
   it("is wired in .claude/settings.json for each event", () => {
     const s = JSON.parse(
       fs.readFileSync(path.join(ROOT, ".claude/settings.json"), "utf8"),

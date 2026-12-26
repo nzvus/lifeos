@@ -18,6 +18,7 @@ import {
 import type { CriteriaData } from "./Score";
 import { RowScore } from "./Box";
 import { ChoiceList, type ChoiceOption, type ChoiceSort } from "./ChoiceList";
+import { inGrams } from "./typed-number";
 import { MeasureNumber } from "./MeasureNumber";
 import { factorsBy } from "./PrepTiles";
 import { Glyph } from "./Glyph";
@@ -366,7 +367,7 @@ function Row({
                 aria={words.edit(r.name)}
                 digits={2}
                 above
-                grouped={r.unit === "g" || r.unit === "ml"}
+                grouped={inGrams(r.unit)}
                 save={async (v) => (await onSet(v)) ?? null}
                 tap
                 onOpen={() => onEdit(true)}

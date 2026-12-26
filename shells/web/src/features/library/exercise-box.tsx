@@ -76,7 +76,15 @@ export function exerciseFacts(x: NonNullable<Exercise["set"]>, save?: Save): Fac
     key,
     label: W[key],
     shown: x[key] != null ? F.num(x[key]!, unit) : "—",
-    ...(save ? { edit: { value: x[key] ?? 0, save: (n: number) => save(key, n) } } : {}),
+    ...(save
+      ? {
+          edit: {
+            value: x[key] ?? 0,
+            grouped: key !== "loadStepKg",
+            save: (n: number) => save(key, n),
+          },
+        }
+      : {}),
   });
   const muscles = x.muscles ?? [];
   return [

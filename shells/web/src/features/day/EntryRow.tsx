@@ -366,6 +366,7 @@ export function EntryRow({
                 value: x.num,
                 save: (n: number) => onField(x.key, x.label, n),
                 ...(x.whole ? { digits: 0 } : {}),
+                ...(x.grouped ? { grouped: true } : {}),
                 // an estimate just made: its kcal is the field to type first (Q-277 (a))
                 ...(startOpen && x.key === "stima:kcal" && Number.isNaN(x.num)
                   ? { open: true }

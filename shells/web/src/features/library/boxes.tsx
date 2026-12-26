@@ -105,7 +105,7 @@ function facts(
             key: "pack:new",
             label: W.facts.packs,
             shown: W.facts.newPack,
-            edit: { value: 0, save: (n: number) => pack.add(n) },
+            edit: { value: 0, grouped: true, save: (n: number) => pack.add(n) },
           },
           ...(packs ?? []).flatMap((p): Fact[] => [
             {
@@ -113,7 +113,13 @@ function facts(
               label: W.facts.pack,
               shown: p.name,
               ...(p.size !== null
-                ? { edit: { value: p.size, save: (n: number) => pack.set(p.id, n) } }
+                ? {
+                    edit: {
+                      value: p.size,
+                      grouped: true,
+                      save: (n: number) => pack.set(p.id, n),
+                    },
+                  }
                 : {}),
             },
             // its price beside it, held to type it (his Q-52 (a)); a pack needs its size first

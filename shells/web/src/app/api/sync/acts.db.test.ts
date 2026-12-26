@@ -227,6 +227,17 @@ describe("each act on the device and on the server (W-237 A3)", () => {
     await inStep("after");
   });
 
+  it("a command asked again, its answer lost: «Annulla» puts back what the first wrote (ADR-0070)", async () => {
+    const start = await inStep("the start");
+    const by = { id: crypto.randomUUID(), lost: [] };
+    const say = () => deviceActs.sayDay(TODAY, { low: 900, high: 1400 }, by);
+    await say();
+    const again = await say();
+    expect(again).toMatchObject({ undo: expect.any(String) });
+    expect(await deviceActs.revert(again!.undo!)).toBe(true);
+    expect(await inStep("put back")).toEqual(start);
+  });
+
   it("arguments off their shape write nothing, as on the server", async () => {
     const start = await inStep("the start");
     for (const name of ACTS)

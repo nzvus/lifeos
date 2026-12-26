@@ -51,8 +51,11 @@ export function keyOf(table: OwnedTable): string[] {
 export const keyText = (keys: string[], row: Row) =>
   JSON.stringify(keys.map((k) => row[k]));
 
-/** A foreign key into a table: the table under it, its columns, and the parent's keys they hold. */
-type Under = { child: OwnedTable; cols: PgColumn[]; parent: string[] };
+/**
+ * A foreign key into a table: the table under it, its columns, and the parent's keys they hold;
+ * `goes`: a row under a dropped one goes with it, by the cascade.
+ */
+type Under = { child: OwnedTable; cols: PgColumn[]; parent: string[]; goes: boolean };
 
 /**
  * Each owned table's foreign keys into it, from the owned tables (every such key is in one: each
@@ -67,7 +70,7 @@ for (const child of TABLES.values())
       (f) => names.find(([, c]) => c.name === f.name)![0],
     );
     const list = UNDER.get(ref.foreignTable) ?? [];
-    list.push({ child, cols: ref.columns, parent });
+    list.push({ child, cols: ref.columns, parent, goes: fk.onDelete === "cascade" });
     UNDER.set(ref.foreignTable, list);
   }
 
@@ -419,10 +422,63 @@ export async function revert(
     return { ok: true };
   } catch (e) {
     // a row put back finds its place taken since: changed too
-    if (e instanceof Changed || pgError(e)?.code === "23505")
+    const code = pgError(e)?.code;
+    if (e instanceof Changed || code === "23505")
+      return { ok: false, refused: "changed" };
+    // a row put back finds the one it belongs to removed since: changed too; any other is ours
+    if (code === "23503" && (await parentGone(db, owner, changes)))
       return { ok: false, refused: "changed" };
     throw e;
   }
+}
+
+/**
+ * Whether a row the changes put back points to one that is gone, and by another's write: these
+ * changes neither dropped it by name, nor could have by the cascade of a row they dropped (a list
+ * that lost a row so does not say it: our fault, thrown). Asked after a 23503, the transaction
+ * undone. The one case left thrown though another's: an entry dropped under another entry, which
+ * nothing but a revert does.
+ */
+async function parentGone(db: Db, owner: Owner, changes: Change[]): Promise<boolean> {
+  const taken = new Set<PgTable>();
+  const take = (table: PgTable) => {
+    for (const { child, goes } of UNDER.get(table) ?? [])
+      if (goes && !taken.has(child)) {
+        taken.add(child);
+        take(child);
+      }
+  };
+  for (const c of changes) {
+    const table = TABLES.get(c.table)!;
+    const left = new Set(c.after.map((r) => keyText(keyOf(table), r)));
+    if (c.before.some((r) => !left.has(keyText(keyOf(table), r)))) take(table);
+  }
+  for (const [name, up] of TABLES) {
+    if (taken.has(up)) continue;
+    const own = getTableColumns(up) as Record<string, PgColumn>;
+    for (const { child, cols, parent } of UNDER.get(up) ?? []) {
+      const fields = Object.entries(getTableColumns(child));
+      const held = cols.map((c) => fields.find(([, x]) => x.name === c.name)![0]);
+      const back = new Set(
+        changes
+          .filter((c) => c.table === name)
+          .flatMap((c) => c.before.map((r) => keyText(parent, r))),
+      );
+      for (const c of changes) {
+        if (TABLES.get(c.table) !== child) continue;
+        for (const row of c.before) {
+          if (held.some((k) => row[k] == null) || back.has(keyText(held, row))) continue;
+          const at = and(...parent.map((k, i) => eq(own[k]!, row[held[i]!])));
+          const [there] = await db
+            .select({ one: sql`1` })
+            .from(up as PgTable)
+            .where(and(ownedBy(up, owner), at));
+          if (!there) return true;
+        }
+      }
+    }
+  }
+  return false;
 }
 
 class Changed extends Error {}

@@ -4,7 +4,7 @@
  * sideways row of tiles in the box. «+» first,
  * as small as a chip; then a tile per variant, its name and a short value (€/kg), the one on in
  * its colour; a tap on another redraws the box with it. «+» opens a name field in the row
- * itself: Enter (or leaving it) makes the new one, Esc puts the «+» back; a refusal is written
+ * itself: Enter (or leaving it, its box or the page) makes the new one, Esc puts the «+» back; a refusal is written
  * under the row. A tile held (his §311: «si deve poter cambiare qualsiasi tile che apporta un
  * dato», «come per i titoli», PAT-13) is a field with its name where it was: Enter or leaving
  * renames it through `onRename`, Esc puts it back; a tap still picks. The field lies over the name
@@ -36,6 +36,7 @@ import { ICONS } from "./icons.generated";
 import { MeasureNumber } from "./MeasureNumber";
 import { nameEditor, numberEditor, useValueEdit, type ValueEditor } from "./value-edit";
 import { useRowSlide } from "./row-slide";
+import { useWaits } from "./waits";
 import { WORDS } from "./words";
 
 /** What a chip that opens when touched says (W-214, Q-646 (a)). */
@@ -373,6 +374,12 @@ export function VariantRow({
   const slide = useRowSlide(row, on, !items.some(opens));
   const lone = loneSymbols(items);
   const { naming, setNaming, busy, error, setError, make: save } = useNaming(onAdd);
+  // the new one's name, made once: a page left or a box taken off says no blur (PAT-13)
+  const typing = useWaits<string>((name) => void save(name));
+  const named = (name: string) => {
+    typing.drop();
+    void save(name);
+  };
   // the tile being typed: the row's «+» is its bin meanwhile, in the same box
   const [held, setHeld] = useState(() => items.find((v) => v.held)?.key);
   const going = items.find((v) => v.key === held && v.onRemove);
@@ -406,14 +413,16 @@ export function VariantRow({
               placeholder={words.name}
               autoFocus
               disabled={busy}
+              onChange={(e) => typing.keep(e.currentTarget.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") void save(e.currentTarget.value);
+                if (e.key === "Enter") named(e.currentTarget.value);
                 if (e.key === "Escape") {
+                  typing.drop();
                   setNaming(false);
                   setError(null);
                 }
               }}
-              onBlur={(e) => void save(e.currentTarget.value)}
+              onBlur={(e) => named(e.currentTarget.value)}
             />
           ) : going ? (
             <button

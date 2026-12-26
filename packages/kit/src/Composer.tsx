@@ -25,6 +25,7 @@ import {
 import { Field } from "./Field";
 import { lineKeys } from "./keys";
 import { Find, type FindItem } from "./Find";
+import { inGrams } from "./typed-number";
 import { WORDS } from "./words";
 
 export type ComposerLine = ComposerLineData & {
@@ -165,6 +166,7 @@ export function Composer<T extends FindItem>({
                     type="stepper"
                     unit={l.unit}
                     step={l.step}
+                    grouped={inGrams(l.unit)}
                     defaultValue={l.quantity}
                     error={errors[`line.${i}`]}
                     onChange={(q) => set(setQuantity(lines, l.key, q))}

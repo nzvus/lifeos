@@ -14,16 +14,17 @@ import { gzipSync } from "node:zlib";
  *  the day's own bar, 1 to 2 KB (BD-46), and two meals joined, a rough one typed in its box, 1 to
  *  2 KB (W-159, W-56), and the numbers set aside and a ricetta offered, 0.9 KB on Oggi (Q-685).
  *  25 Dec, lowered 5 to 7 KB: the «cos'è» texts come after the page is drawn (`AppWords`, W-56).
+ *  26 Dec, 1 KB: what is typed is kept however its place is left, «1.000» read as said (PAT-13).
  *  The numbers are CI's: the same files pack about 0.3 % smaller on the desktop. */
 export const MOST = [
-  [/\]\/elenco$|\/\[\[\.\.\.day\]\]$/, 383],
+  [/\]\/elenco$|\/\[\[\.\.\.day\]\]$/, 384],
   // Oggi drawn on the device: with its weather, the sign of what waits and its start (25 Dec)
   [/^\/locale$/, 388],
   [/\/\[type\]\/\[id\]$/, 348],
   // the gallery, nobody's page: each pair of a value not known and known (25 Dec, PAT-103)
   [/^\/kit$/, 351],
   [/\/sessione\/\[id\]$/, 331],
-  [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 315],
+  [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 316],
   [/./, 240],
 ];
 const most = (page) => MOST.find(([is]) => is.test(page))[1];

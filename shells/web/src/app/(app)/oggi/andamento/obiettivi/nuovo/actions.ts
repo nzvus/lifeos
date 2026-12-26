@@ -7,6 +7,7 @@ import { formOf } from "@/app/_server/form";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { checkGoal, createGoal } from "@lifeos/core/goals";
+import { ungrouped } from "@lifeos/kit";
 import type { GoalFormState } from "@/features/progress/GoalForm";
 
 const WORDS = {
@@ -26,7 +27,8 @@ export async function saveGoal(
   const checked = checkGoal(
     {
       kind: form["kind"] ?? "",
-      value: form["value"] ?? "",
+      // «10.000» steps, as the app writes them; a weight or hours stop under a thousand: refused
+      value: ungrouped(form["value"] ?? "", true),
       by: form["by"] ?? "",
       weekdays: form["weekdays"] ?? "",
     },

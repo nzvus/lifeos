@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # scripts/reuse.mjs reads what the branch adds to main
       - uses: actions/setup-node@v7
         with:
           node-version: 22

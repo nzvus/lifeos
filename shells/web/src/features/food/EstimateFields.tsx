@@ -66,6 +66,7 @@ export function EstimateFields({
           type="stepper"
           unit={ESTIMATE_LABELS[f][1]}
           step={ESTIMATE_STEP[f]}
+          grouped={f === "kcal"}
           required={f === "kcal"}
           placeholder={f === "kcal" ? "" : "se non lo sai, lascia vuoto"}
           defaultValue={typed[f] ?? ""}

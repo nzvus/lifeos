@@ -2,13 +2,15 @@
 /**
  * InPlace (PAT-13): a value that becomes editable where it is. At rest, one row — its label and
  * its value — that is the whole target; tapped, the kit's `Field` for its type. Leaving the field
- * (or Enter) saves through `onSave`, which answers an error to show or null; Esc puts it back.
+ * (or Enter), the piece or the page saves through `onSave`, which answers an error to show or
+ * null; Esc puts it back.
  * No `/modifica` page. The caller shows the toast «Salvato · Annulla» (PAT-21).
  */
 import { useEffect, useRef, useState } from "react";
 import { Field } from "./Field";
 import { formFields, type FormFieldSpec, type FormValue } from "./form";
 import { inPlaceCommit } from "./inplace";
+import { useWaits } from "./waits";
 import { WORDS } from "./words";
 
 export function InPlace({
@@ -36,12 +38,16 @@ export function InPlace({
         ?.querySelector<HTMLElement>("input:not([type=hidden]), select, button")
         ?.focus();
   }, [editing, initiallyEditing]);
+  // changed and not saved yet: the page left or the piece taken off says no blur (PAT-13)
+  const typing = useWaits<true>(() => void commit());
   const close = () => {
+    typing.drop();
     setEditing(false);
     setError(null);
   };
   const commit = async () => {
     if (!form.current || busy) return;
+    typing.drop();
     const raw = String(new FormData(form.current).get(spec.key) ?? "");
     const c = inPlaceCommit(spec, raw, value);
     if (c.kind === "error") return setError(c.error);
@@ -80,7 +86,7 @@ export function InPlace({
         if (e.key === "Escape") close();
       }}
     >
-      <Field {...field} />
+      <Field {...field} onChange={() => typing.keep(true)} />
     </form>
   );
 }

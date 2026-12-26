@@ -14,6 +14,7 @@ import {
   Dock,
   F,
   useToast,
+  useWaits,
   type DockChip,
   type DockStepTile,
   type DockThing,
@@ -129,12 +130,7 @@ export function DayDock({
   const [mine, setMine] = useState(dock);
   // his row while he edits: what he sees is his last tap, never a save still on its way
   const [order, setOrder] = useState<string[] | null>(null);
-  const waiting = useRef<DockPrefs | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sent = useRef(0);
-  useEffect(() => {
-    if (!waiting.current) setMine(dock);
-  }, [dock]);
   // shown at once, the day's when it comes back
   const [count, setCount] = useState(steps);
   const [guessed, setGuessed] = useState(guess);
@@ -146,16 +142,11 @@ export function DayDock({
   const byId = new Map(all.map((q) => [q.foodId, q]));
   const named = (id: string) => id === DOCK_STEPS || id === DOCK_WATER;
   const has = (id: string) => (id === DOCK_WATER ? water : named(id) || byId.has(id));
-  // each tap is kept at once on the screen and saved when the taps pause (or the edit shuts):
-  // five taps on a stepper are one save, and only the last answer is taken
-  const send = () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    const next = waiting.current;
-    if (!next) return;
-    waiting.current = null;
+  // each tap is kept at once on the screen and saved when the taps pause (or the edit, the dock or
+  // the page is left): five taps on a stepper are one save, and only the last answer is taken
+  const waiting = useWaits<DockPrefs>((next) => {
     const n = ++sent.current;
-    const mineStill = () => n === sent.current && !waiting.current;
+    const mineStill = () => n === sent.current && !waiting.has();
     void actions.save(next).then(
       (kept) => mineStill() && setMine(kept),
       () => {
@@ -165,17 +156,13 @@ export function DayDock({
         say(W.failed);
       },
     );
-  };
-  const flush = useRef(send);
+  }, SAVE_MS);
   useEffect(() => {
-    flush.current = send;
-  });
-  useEffect(() => () => flush.current(), []);
+    if (!waiting.has()) setMine(dock);
+  }, [dock, waiting]);
   const keep = (next: DockPrefs) => {
     setMine(next);
-    waiting.current = next;
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => flush.current(), SAVE_MS);
+    waiting.keep(next);
   };
   const run = async (key: string, work: () => Promise<void>) => {
     setBusy(key);
@@ -306,7 +293,7 @@ export function DayDock({
   };
   const toggle = () => {
     if (edit) {
-      send();
+      waiting.flush();
       setOrder(null);
     }
     setEdit(!edit);
@@ -380,7 +367,8 @@ export function DayDock({
                   // typed by hand (W-48): by hundreds, 100 … 5 000; the water's two glasses are not typed
                   typed: {
                     value: String(mine.step.steps),
-                    onSet: (n: number) =>
+                    // typed, it is whole: no other tap to wait for
+                    onSet: (n: number) => {
                       keep({
                         ...mine,
                         step: {
@@ -393,7 +381,9 @@ export function DayDock({
                             ),
                           ),
                         },
-                      }),
+                      });
+                      waiting.flush();
+                    },
                   },
                 },
               ]

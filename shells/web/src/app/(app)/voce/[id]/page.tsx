@@ -25,6 +25,7 @@ import { entryForm, formOf } from "@/features/day/entry-form";
 import { foodIds } from "@lifeos/core/day/food-ids";
 import { presentDay } from "@/features/day/nutrients";
 import { Composer } from "@/features/food/Composer";
+import { draftLine, estimateDraft } from "@/features/food/composer";
 import { addContext } from "../../aggiungi/kinds";
 import { isEaten } from "@lifeos/core/kinds";
 import { updateMeal, updateSheet } from "./actions";
@@ -73,12 +74,7 @@ export default async function EntryEditPage({
       ? {
           estimate: "yes",
           estName: est.name,
-          ...Object.fromEntries(
-            Object.entries(est.totals).map(([f, t]) => [
-              "est." + f,
-              F.input(Number(t), 2),
-            ]),
-          ),
+          ...estimateDraft(est.totals),
         }
       : {};
     return (
@@ -88,10 +84,9 @@ export default async function EntryEditPage({
         recipes={recipes}
         initialRecipe={item.item?.id ?? ""}
         extraChoices={lineChoices(item.lines, kinds)}
-        initialLines={(est ? [] : item.lines).map((l) => ({
-          key: "line:" + l.id,
-          quantity: F.input(Number(l.quantity), 2),
-        }))}
+        initialLines={(est ? [] : item.lines).map((l) =>
+          draftLine("line:" + l.id, l.quantity),
+        )}
         title="Modifica pasto"
         repeatHref={"/aggiungi/pasto?da=" + id}
         backLabel={dayLabel}

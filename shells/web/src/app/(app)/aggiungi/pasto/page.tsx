@@ -24,7 +24,7 @@ import { presentDay } from "@/features/day/nutrients";
 import { Composer } from "@/features/food/Composer";
 import { readEntry } from "@lifeos/core/entries";
 import { typedEstimate } from "@lifeos/core/food/meal";
-import { repeatLines } from "@/features/food/composer";
+import { draftLine, estimateDraft, repeatLines } from "@/features/food/composer";
 import { addContext } from "../kinds";
 import { usualQty } from "@lifeos/core/food/choices";
 import { saveMeal } from "./actions";
@@ -107,10 +107,7 @@ export default async function MealPage({
         : from
           ? {
               initialRecipe: from.recipeId,
-              initialLines: from.parts.map((p) => ({
-                key: p.key,
-                quantity: F.input(Number(p.quantity), 2),
-              })),
+              initialLines: from.parts.map((p) => draftLine(p.key, p.quantity)),
             }
           : one
             ? {
@@ -159,24 +156,14 @@ export default async function MealPage({
           ? {
               estimate: "yes",
               estName: from.name,
-              ...Object.fromEntries(
-                Object.entries(from.estimate).map(([f, t]) => [
-                  "est." + f,
-                  F.input(Number(t), 2),
-                ]),
-              ),
+              ...estimateDraft(from.estimate),
             }
           : {}),
         ...(typed
           ? {
               estimate: "yes",
               estName: typed.name,
-              ...Object.fromEntries(
-                Object.entries(typed.totals).map(([f, t]) => [
-                  "est." + f,
-                  F.input(Number(t), 2),
-                ]),
-              ),
+              ...estimateDraft(typed.totals),
             }
           : {}),
       }}

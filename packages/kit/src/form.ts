@@ -8,6 +8,7 @@ import type { FieldProps } from "./Field";
 import { readRecurrence } from "./recurrence";
 import { WORDS } from "./words";
 import { ISO_DAY } from "./calendar";
+import { groupedField, typedNumber } from "./typed-number";
 
 export type FormFieldSpec = {
   key: string;
@@ -38,11 +39,17 @@ export type FormFieldSpec = {
 
 export type FormValue = string | number | boolean | null;
 
-/** A value as the field shows it: numbers with his decimal comma, text untouched. */
-const asText = (v: FormValue | undefined): string => {
+const NUMBERS: readonly FormFieldSpec["type"][] = ["number", "integer", "duration"];
+
+/**
+ * A value as the field shows it: a number with his decimal comma, a database's number as text too
+ * (its dot would be read as the thousands', door-7); any other text untouched.
+ */
+const asText = (type: FormFieldSpec["type"], v: FormValue | undefined): string => {
   if (v === null || v === undefined) return "";
   if (typeof v === "boolean") return v ? "yes" : "no";
-  return typeof v === "number" ? fmt(v) : v;
+  if (typeof v === "number") return fmt(v);
+  return NUMBERS.includes(type) && /^-?\d+\.\d+$/.test(v) ? fmt(Number(v)) : v;
 };
 
 /** Each declared field as the kit's `Field`. */
@@ -55,7 +62,7 @@ export function formFields(
     const base = {
       name: f.key,
       label: f.label,
-      defaultValue: asText(values[f.key]),
+      defaultValue: asText(f.type, values[f.key]),
       error: errors[f.key],
       ...(f.required ? { required: true } : {}),
       ...(f.help ? { help: f.help } : {}),
@@ -69,6 +76,7 @@ export function formFields(
           ...base,
           type: "stepper",
           step: f.step ?? (f.type === "number" ? 0.5 : 1),
+          ...(groupedField(f) ? { grouped: true } : {}),
         };
       case "scale":
         return {
@@ -129,7 +137,7 @@ export function readForm(
       f.type === "duration" ||
       f.type === "scale"
     ) {
-      const n = Number(raw.replace(",", "."));
+      const n = typedNumber(raw, groupedField(f)) ?? NaN;
       if (!Number.isFinite(n)) errors[f.key] = WORDS.form.number;
       else if (f.type !== "number" && !Number.isInteger(n))
         errors[f.key] = WORDS.form.whole;

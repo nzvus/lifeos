@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FoodChoice } from "@lifeos/core/food/choices";
 import {
+  amountOf,
   clockMinute,
   closeTheGap,
   fittingRecipes,
@@ -233,5 +234,26 @@ describe("the composer against the meal's block", () => {
       block,
     );
     expect(fits.map((f) => f.recipe.name)).toEqual(["Merluzzo"]);
+  });
+});
+
+describe("the dot of the thousands (door-7)", () => {
+  it("a line's g or ml, posted and previewed, are a thousand", () => {
+    expect(
+      parseLines('[{"key":"a","quantity":"1.000"},{"key":"b","quantity":"60,5"}]'),
+    ).toEqual([
+      { key: "a", quantity: "1000" },
+      { key: "b", quantity: "60,5" },
+    ]);
+    expect(amountOf("1.000")).toBe("1000");
+    expect(amountOf("1.234,5")).toBe("1234.5");
+    // porzioni
+    expect(quantityOf("1.250")).toBe("1.250");
+  });
+  it("an estimate's kcal are; its grams are a decimal", () => {
+    expect(estimateTotals({ kcal: "1.000", salt: "1.250" })).toEqual({
+      kcal: 1000,
+      salt: 1.25,
+    });
   });
 });

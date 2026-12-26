@@ -43,7 +43,7 @@ export function MeasureNumber({
   /** 0 is refused too (a line's weight). */
   above?: boolean;
   /** «1.000» is a thousand (`typedNumber`): a weight in grams. */
-  grouped?: boolean;
+  grouped?: boolean | undefined;
   /** Already a field: the number to type first. */
   open?: boolean;
   /** Drawn open for a photo (the gallery): it never takes the focus, so the page stays put. */
@@ -87,6 +87,8 @@ export function MeasureNumber({
 export type MeasureEditor = {
   value: number;
   label: string;
+  /** «1.000» is a thousand (`typedNumber`): kcal, a micro counted in hundreds. */
+  grouped?: boolean | undefined;
   save: (n: number) => Promise<string | null>;
 } | null;
 

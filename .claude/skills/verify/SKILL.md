@@ -24,7 +24,7 @@ description: Check a lifeos v2 UI change on the phone before the PR - photos of 
    first, what is largest, what is far apart, and why; no action at the end of a list (at its
    head, or on the thing); write the answer in the PR.
 4. `node scripts/ui-check.mjs --pages <the touched addresses>` at `--width 390` and `320`, the
-   totals compared before (`git stash push -u`) and after; `--crawl` only when a shared kit piece
+   totals compared before (on `origin/main`, in a worktree of its own: the stash is shared between worktrees) and after; `--crawl` only when a shared kit piece
    changed, one width per run (each under 10 min; 4 Dec: both widths ran past it). `--list` names
    targets under 44 px. `--compare` is trusted only once W-30 rebuilds the baseline (it is older
    than /cibo and /corpo/andamento). A new failure is fixed, not added to `scripts/ui-baseline.json`.

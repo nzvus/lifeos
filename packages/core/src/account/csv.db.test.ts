@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
@@ -76,6 +77,56 @@ describe("one kind's entries as a table", () => {
       "372",
       "13.5",
     ]);
+  });
+
+  it("is one moment: a meal changed while it is read is as it was before, whole (as export.ts)", async () => {
+    const t = await createTestDb({ reads: "plain" });
+    const its = t.db as unknown as Db;
+    const c = ownerFromVerifiedSession(await createTestUser(t.db, "c@example.test"));
+    const [meal] = await its
+      .insert(s.entries)
+      .values({
+        userId: c.id,
+        kind: "meal",
+        day: "2026-10-23",
+        status: "done",
+        note: "with oats",
+      })
+      .returning();
+    const [oats] = await its
+      .insert(s.entryLines)
+      .values({
+        ...{ userId: c.id, entryId: meal!.id, position: 0 },
+        ...{ name: "Oats", quantity: "50", unit: "g" },
+      })
+      .returning();
+    // the change lands after `entries` is read and before `entry_lines` is
+    const query = t.client.query.bind(t.client);
+    let changed = false;
+    t.client.query = (async (...args: Parameters<typeof query>) => {
+      if (!changed && args[0].includes('from "entry_lines"')) {
+        changed = true;
+        await its
+          .update(s.entries)
+          .set({ note: "with rice" })
+          .where(eq(s.entries.id, meal!.id));
+        await its
+          .update(s.entryLines)
+          .set({ name: "Rice" })
+          .where(eq(s.entryLines.id, oats!.id));
+      }
+      return query(...args);
+    }) as typeof t.client.query;
+    const transaction = vi.spyOn(its, "transaction");
+    const { rows } = await readKindTable(its, c, "meal", "Europe/Rome");
+    expect(rows.map((r) => [r[5], r.at(-1)])).toEqual([["Oats", "with oats"]]);
+    // PGlite has one connection, so nothing lands inside a transaction: the level is what holds
+    // it on the server
+    expect(transaction).toHaveBeenCalledWith(expect.anything(), {
+      isolationLevel: "repeatable read",
+      accessMode: "read only",
+    });
+    await t.close();
   });
 
   it("the day's energy reads a meal's macros by line, servings applied (digerire, Q-190)", async () => {
