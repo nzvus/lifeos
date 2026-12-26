@@ -7,6 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { localWorkers } from "../vitest.config";
+import { MOST } from "./client-weight.mjs";
 import { over } from "./push-weight.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -416,10 +417,13 @@ print(push(page))`;
   });
 
   it("reads a desktop's weight as CI will: 383.2 KB here were 384.1 there (9812f036)", () => {
-    // the two numbers of the real case: CI refused the Library over 384, the desktop's own passed
+    // the real case: CI refused the Library over 384, the desktop's own passed, 0.8 under it;
+    // the limit has come down since, so each is as far under today's as it was under that one
+    const most = MOST.find(([is]) => is.test("/[area]/elenco"))[1];
     const page = (packed) => [{ page: "/[area]/elenco", packed }];
-    expect(over(page(383.2)).map((p) => p.packed.toFixed(1))).toEqual(["384.1"]);
-    expect(over(page(382.3))).toEqual([]); // main the same day, 383.2 in CI
+    const [red] = over(page(most - 0.8));
+    expect((red.packed - most).toFixed(1)).toBe("0.1");
+    expect(over(page(most - 1.7))).toEqual([]); // main the same day, 383.2 in CI
   });
 
   it("holds a turn that drew for the user and did not say of what (W-207)", () => {
