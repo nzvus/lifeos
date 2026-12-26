@@ -347,6 +347,7 @@ LINT_PARTS = (
     ["node", "scripts/replaced.mjs"],
     ["node", "scripts/wall.mjs"],
     ["node", "scripts/reuse.mjs"],
+    ["node", "scripts/front-map.mjs", "--check"],
     ["npx", "--no-install", "tsx", "scripts/rename/left.ts", "--check"],
     ["python3", "scripts/css-check.py"],
     # not in `npm run lint`: CI's `reads.test.mjs` runs it (2,4 s; 22 Dec, red on a new reader with no kind)
