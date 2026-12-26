@@ -38,7 +38,16 @@ export function routeFacts(r: RouteRow, save?: Save): Fact[] {
     key,
     label: W[key]!,
     shown: r[key] === null ? "—" : F.num(r[key], unit),
-    ...(save ? { edit: { value: r[key] ?? 0, save: (n: number) => save(key, n) } } : {}),
+    ...(save
+      ? {
+          edit: {
+            value: r[key] ?? 0,
+            // «1.250» km are a kilometre and a quarter; metres and minutes are whole
+            grouped: key !== "distanceKm",
+            save: (n: number) => save(key, n),
+          },
+        }
+      : {}),
   });
   return [
     {

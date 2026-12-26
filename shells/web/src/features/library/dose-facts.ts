@@ -21,7 +21,7 @@ export function usualFacts(
 ): Fact[] {
   if (!usual) return [];
   const edit = (value: number) =>
-    save ? { edit: { value, save: (n: number) => save("dose", n) } } : {};
+    save ? { edit: { value, grouped: true, save: (n: number) => save("dose", n) } } : {};
   return [
     {
       key: "usual",
@@ -75,6 +75,7 @@ export function doseFacts(
           ? {
               edit: {
                 value: now ?? NaN,
+                grouped: unit === "mg",
                 save: (n: number) => save.carried!(key, per100Of(n, dose, edible)),
               },
             }

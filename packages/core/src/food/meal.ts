@@ -98,7 +98,8 @@ export const ESTIMATE_CONFIDENCE = "0.60";
  * Typed totals as the meal's one line (migration.md): no food, 100 g, the
  * totals as its values per 100, so every sum reads it like any line. Kcal
  * are needed; the rest is optional and a field left empty stays unknown
- * (absent), never 0 (ledger FOOD-25, FOOD-41); all at most 2 decimals.
+ * (absent), never 0 (ledger FOOD-25, FOOD-41); all at most 4 decimals, as stored: one
+ * opened again and left is itself.
  */
 export function checkEstimate(
   typed: Partial<Record<EstimateField, string>>,
@@ -114,7 +115,7 @@ export function checkEstimate(
       if (f === "kcal") at[f] = "required";
       continue;
     }
-    if (!/^\d+(\.\d{1,2})?$/.test(raw)) at[f] = "number";
+    if (!/^\d+(\.\d{1,4})?$/.test(raw)) at[f] = "number";
     else if (!mealEstimateFits(f, Number(raw))) at[f] = "too_much";
     else per100[f] = raw;
   }
