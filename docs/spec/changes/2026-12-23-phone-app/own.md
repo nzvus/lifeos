@@ -40,6 +40,8 @@ reach and the app started from shut, Oggi opens from the device. `navigator.onLi
 - Chrome and the app both without network, one glass there and two here: then both equal to the server, 5.236 rows. Not tried: both changing the same row (Q-647 (a) has its tests).
 - The ring, by the gym's note put there by hand: Android asks once; no ring on the gym's page; screen off, home and the app
   killed: heard as a notification, a tap opens the note's page. Not tried: a real session in the gym, a phone asleep for long.
+- The start from the tap, 7 turns each, middle (least to most): first drawing 561 ms (509 to 1.132) from the device, 834 (602 to
+  1.254) from the site; all loaded 565 against 626. The site here is a server on the same computer, so its network costs nothing: on a real phone the gap should be wider (guess).
 - **Found:** a phone cut off as it writes can leave the service worker's cache broken; `/oggi` then fails with the network
   there too, for ever. The app mends it (`MainActivity` 6; the broken cache is kept, `broken.tar`, `break.sh`).
   **For a later job:** `sw.js` `day` and `file` should fall back to the network when a cache cannot be read: Chrome's Oggi has the same fault.
