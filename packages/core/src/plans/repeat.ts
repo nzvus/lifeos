@@ -26,7 +26,6 @@ import {
   catalogValues,
   entries,
   entryValues,
-  trainingSets,
 } from "../db/schema";
 import {
   addDays,
@@ -36,9 +35,9 @@ import {
   type DayClock,
   type IsoDate,
 } from "../engines/time";
+import { begun } from "../entries/begun";
 import { DAY_PART, DAY_PARTS, type DayPart } from "../entries/day-part";
 import { dayClock, time } from "../entries/inputs";
-import { PLANNED_START } from "../entries/status";
 import { trashPlannedVerb } from "../entries/trash";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
@@ -249,17 +248,6 @@ async function freeName(w: Writer, names: readonly string[]) {
       return { name, title: n === 1 ? null : title };
   }
 }
-
-/**
- * A session begun, its status planned until it is finished: a set was ever saved in it, or it
- * holds what only the gym writes (how ready one feels, the hour it was planned for, the end it had
- * before «Riprendi»). The outer row is named by hand (a column in a subquery prints unqualified).
- */
-const begun = sql`("entries"."kind" = 'session' and (
-  exists (select 1 from ${trainingSets} s join ${entries} x on x.id = s.entry_id
-    where x.parent_id = "entries"."id")
-  or exists (select 1 from ${entryValues} v where v.entry_id = "entries"."id"
-    and v.field in ('readiness', ${PLANNED_START}, 'finishedAt'))))`;
 
 /** The rows the blocco wrote from `today` on, still to begin: what a change and a stop reach. */
 const stillPlanned = (blockId: string, today: string) =>

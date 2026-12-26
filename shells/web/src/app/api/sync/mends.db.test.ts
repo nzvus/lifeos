@@ -15,7 +15,7 @@ import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { createEntry, readEntry } from "@lifeos/core/entries";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
-import { startSession } from "@lifeos/core/training";
+import { saveSet, startSession } from "@lifeos/core/training";
 import { BAND_ACTS } from "../../(app)/band-acts";
 import { DAY_ACTS } from "../../(app)/oggi/day-acts";
 import { drawn, phone, type Phone } from "./test-phone";
@@ -236,4 +236,46 @@ it("a number typed on an estimate is its total, whatever its porzioni (estimates
     .where(and(eq(s.entryLines.entryId, id), eq(s.entryLineValues.field, "kcal")));
   expect((Number(l!.per100) * Number(l!.grams) * 2) / 100).toBeCloseTo(700, 1);
   await inStep();
+});
+
+it("a session begun, here or on the server meanwhile, stays when the planned are taken out (PL-44)", async () => {
+  const tenReps = {
+    ...({ reps: 10, loadKg: "60", loadEntry: "total", rir: null } as const),
+    ...{ durationS: null, warmup: false },
+  };
+  const next = async () => {
+    const [bench] = await server
+      .select({ id: s.catalogItems.id })
+      .from(s.catalogItems)
+      .where(eq(s.catalogItems.catalog, "exercise"));
+    const id = await startSession(server, owner, {
+      ...{ day: DAY, startAt: new Date("2026-06-11T17:00:00Z"), routineId: null },
+      exerciseIds: [bench!.id],
+    });
+    await inStep();
+    const [kid] = await server
+      .select({ id: s.entries.id })
+      .from(s.entries)
+      .where(eq(s.entries.parentId, id));
+    return { id, kid: kid!.id };
+  };
+  const set = (kid: string) => saveSet(server, owner, kid, 0, tenReps, new Date(now));
+  const live = async (db: Db, id: string) =>
+    (await db.select().from(s.entries).where(eq(s.entries.id, id)))[0]!.deletedAt ===
+    null;
+
+  const known = await next();
+  await set(known.kid);
+  await inStep();
+  expect(await act("removePlanned", [known.id])).toMatchObject({ gone: [] });
+  expect(await live(p.db, known.id)).toBe(true);
+
+  const unknown = await next();
+  await set(unknown.kid);
+  expect(await act("removePlanned", [unknown.id])).toMatchObject({ gone: [unknown.id] });
+  await inStep();
+  expect([await live(server, unknown.id), await live(p.db, unknown.id)]).toEqual([
+    true,
+    true,
+  ]);
 });

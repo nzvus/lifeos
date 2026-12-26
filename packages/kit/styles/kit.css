@@ -5505,7 +5505,8 @@ html {
 /* VIS-108 (his §152): a row that must be one line, drawn smaller as a whole when its room is too
    narrow (FitLine sets --fit, never under 0.8); past the floor it may wrap */
 .k-fit {
-  zoom: var(--fit, 1);
+  --fit: 1;
+  zoom: var(--fit);
   flex-wrap: nowrap;
   white-space: nowrap;
 }

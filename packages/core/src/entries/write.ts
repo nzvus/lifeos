@@ -14,8 +14,9 @@ import { and, eq, inArray, isNull, ne, type SQL } from "drizzle-orm";
 import * as z from "zod";
 import { DEVICE } from "../band/said";
 import type { Db } from "../db/db";
-import { entries, entryValues } from "../db/schema";
+import { entries, entryValues, settings } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
+import { kindRegistry } from "../kinds";
 import type { IsoDate } from "../engines/time";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
@@ -25,10 +26,11 @@ import { deviceField, putBeside, sameMinute } from "./beside";
 import { checkedEntry, time } from "./inputs";
 import { withSources } from "./line-sources";
 import { dropLines, writeLines } from "./lines";
-import { stateAt, TIMING_DEFAULTS } from "./timing";
+import { PAST_PLAN, setEntryStatus, swapPlannedStart, type Status } from "./status";
+import { stateAt, stateMoved, TIMING_DEFAULTS, timingOf } from "./timing";
 
 export { setEntryChoice, setEntryNum, setEntryServings } from "./values";
-export { setEntryStatus, swapPlannedStart, type Status } from "./status";
+export { setEntryStatus, swapPlannedStart, type Status };
 export { moveEntry, setEntryEnd, setEntryTime } from "./times";
 export { restoreEntry, trashEntry, trashPlanned } from "./trash";
 export {
@@ -299,6 +301,25 @@ export const updateEntryVerb = defineVerb({
   },
 });
 
+/**
+ * The state an entry saved from its page takes. One planned, and not said done there, says when and
+ * never that it was done: left at its hour, or written by its repeat (PL-40), it waits for its tick
+ * (PL-42); given another hour, as one moved on the rail (`stateMoved`).
+ */
+function stateSaved(
+  was: { status: Status; kind: string; startAt: Date | null; source: string },
+  e: CheckedEntry,
+  slackMin: number,
+  now: Date,
+): Status {
+  if (was.status !== "planned" || e.status !== "planned")
+    return statusAt(e.status, e.startAt, now, slackMin);
+  const left = sameMinute(e.startAt, was.startAt) === was.startAt;
+  if (left || was.source === "template") return "planned";
+  const kind = kindRegistry().get(was.kind);
+  return stateMoved(kind, "planned", e.startAt, slackMin, now);
+}
+
 export async function updateEntry(
   db: Db,
   owner: Owner,
@@ -306,12 +327,27 @@ export async function updateEntry(
   e: CheckedEntry,
   managed: readonly string[],
 ): Promise<boolean> {
-  const { slackMin } = await readTiming(db, owner);
-  const status = statusAt(e.status, e.startAt, undefined, slackMin);
+  const now = new Date();
+  // with the user's slack, in one read (`statements.db.test.ts`)
+  const [was] = await db
+    .select({
+      status: entries.status,
+      kind: entries.kind,
+      startAt: entries.startAt,
+      source: entries.source,
+      prefs: settings.prefs,
+    })
+    .from(entries)
+    .leftJoin(settings, eq(settings.userId, entries.userId))
+    .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)));
+  if (!was) return false;
+  const status = stateSaved(was, e, timingOf(was.prefs).slackMin, now);
+  // done by the hour typed there: what the plan before it kept goes (`status.ts`)
+  const past = was.status === "planned" && status === "done" && e.startAt;
   return call(db, owner, updateEntryVerb, {
     id,
     e: { ...e, status },
-    managed: [...managed],
-    now: new Date(),
+    managed: past ? [...managed, ...PAST_PLAN] : [...managed],
+    now,
   });
 }

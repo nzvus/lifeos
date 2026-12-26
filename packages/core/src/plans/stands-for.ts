@@ -12,21 +12,39 @@ import { entries } from "../db/schema";
 import type { IsoDate } from "../engines/time";
 import type { Writer } from "../verbs/writer";
 import { oneThing, readBlocks } from "./blocks";
-import { categories, foodsOf, readDayEntries, standsOn, writtenOn } from "./day-blocks";
+import {
+  categories,
+  foodsOf,
+  readDayEntries,
+  runningOn,
+  standsOn,
+  writtenOn,
+} from "./day-blocks";
 
 type Gone = Pick<
   typeof entries.$inferSelect,
-  "id" | "day" | "status" | "parentId" | "blockId"
+  "id" | "day" | "status" | "parentId" | "blockId" | "source"
 >;
 
-/** Of the entries a command has just binned, those planned by hand: each its repeat's row. */
+/**
+ * Of the entries a command has just binned, those planned by hand: each its repeat's row. One
+ * repeated itself, its own repeat not begun that day or stopped, stood for another's (`coveredBy`)
+ * and takes that name; a row a repeat wrote never does: it goes with its own.
+ */
 export async function nameRepeats(w: Writer, gone: readonly Gone[]) {
-  const byHand = gone.filter((r) => r.status === "planned" && !r.parentId && !r.blockId);
-  if (!byHand.length) return;
+  const planned = gone.filter(
+    (r) =>
+      r.status === "planned" && !r.parentId && (!r.blockId || r.source !== "template"),
+  );
+  if (!planned.length) return;
   const { db, owner } = w;
   const blocks = await readBlocks(db, owner);
   const repeats = new Set(blocks.filter(oneThing).map((b) => b.id));
   if (!repeats.size) return;
+  const byHand = planned.filter(
+    (r) => !r.blockId || !runningOn(blocks, r.day as IsoDate).has(r.blockId),
+  );
+  if (!byHand.length) return;
   const { clock } = await readClock(db, owner);
   for (const day of new Set(byHand.map((r) => r.day as IsoDate))) {
     const ids = byHand.filter((r) => r.day === day).map((r) => r.id);
@@ -34,7 +52,10 @@ export async function nameRepeats(w: Writer, gone: readonly Gone[]) {
     const held = await foodsOf(db, owner, await categories(db, owner, there), { blocks });
     const { written, binned } = await writtenOn(db, owner, [day, day], clock, blocks);
     const has = new Set(written.map((r) => r.blockId));
-    const stands = standsOn(day, held, { blocks, written: has, binned });
+    // taken out of the day: only what was on it, not the entry itself by its own repeat's name
+    const running = runningOn(blocks, day);
+    const out = binned.filter((b) => running.has(b.block.id));
+    const stands = standsOn(day, held, { blocks, written: has, binned: out });
     for (const id of ids) {
       const its = stands.get(id);
       if (its && repeats.has(its) && !has.has(its)) await nameRow(w, id, its);
