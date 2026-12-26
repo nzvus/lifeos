@@ -56,27 +56,21 @@
       "file": "shells/web/src/features/training/FinishSheet.tsx",
       "by": "the sessione's box, round K (PAT-106; W-129)",
       "where": "everywhere",
-      "importers": [
-        "shells/web/src/features/training/Gym.tsx"
-      ]
+      "importers": ["shells/web/src/features/training/Gym.tsx"]
     },
     {
       "piece": "GymDone",
       "file": "shells/web/src/features/training/GymDone.tsx",
       "by": "the sessione's box, round K (PAT-106; W-129)",
       "where": "everywhere; with it go the gym's PlanBox and ActionRow, which stay current elsewhere",
-      "importers": [
-        "shells/web/src/features/training/Gym.tsx"
-      ]
+      "importers": ["shells/web/src/features/training/Gym.tsx"]
     },
     {
       "piece": "Capture",
       "file": "packages/kit/src/Capture.tsx",
       "by": "AddTile (PAT-109)",
       "where": "everywhere",
-      "importers": [
-        "shells/web/src/features/gallery/Pieces.tsx"
-      ]
+      "importers": ["shells/web/src/features/gallery/Pieces.tsx"]
     }
   ],
   "classes": [
@@ -100,6 +94,7 @@
         "packages/kit/src/ObjectForm.tsx",
         "packages/kit/src/Recurrence.tsx",
         "packages/kit/src/Timer.tsx",
+        "packages/kit/src/Toast.tsx",
         "shells/web/src/app/(app)/[area]/[type]/[id]/block-extra.tsx",
         "shells/web/src/app/(app)/[area]/[type]/[id]/cycle-extra.tsx",
         "shells/web/src/app/(app)/[area]/[type]/[id]/extras.tsx",
