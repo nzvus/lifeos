@@ -21,7 +21,7 @@ const yesNo = [
 ];
 
 /** «Gruppo», shut or drawn grown. */
-const gruppo = (open: boolean) => (
+const groupRow = (open: boolean) => (
   <FactRow
     label="Valori"
     facts={[
@@ -48,11 +48,11 @@ export function ChoiceSample() {
     <div className="k-stack">
       {/* a box of its own: a tap here shuts a grown tile elsewhere, and its box with it */}
       <div className="k-box food bands">
-        <div className="k-stack g1">{gruppo(false)}</div>
+        <div className="k-stack g1">{groupRow(false)}</div>
       </div>
       <div className="k-box food bands">
         <div className="k-stack g1">
-          {gruppo(true)}
+          {groupRow(true)}
           <AboutTile of="group:veg" title="Verdura" />
           <FactRow
             label="Muscoli"
