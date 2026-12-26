@@ -9,8 +9,6 @@
 import { median } from "../engines/stats";
 import { UUID } from "../shapes";
 
-/** More than this is a list, not a dock. */
-export const DOCK_MAX = 8;
 /** The «assunzioni» in the row while he pinned fewer: the guesses fill it up to here. */
 const DOCK_ROW = 4;
 
@@ -40,10 +38,13 @@ export function dockOf(prefs: unknown): Dock {
   };
 }
 
-/** Pure: what was stored or sent, as things — once each, at most `DOCK_MAX`. */
+/**
+ * Pure: what was stored or sent, as things — once each, however many: the row scrolls, and one
+ * put in or taken out was dropped unsaid past the eighth (PAT-40, W-207 (2)).
+ */
 export function cleanPins(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
-  return [...new Set(raw.filter(isThing))].slice(0, DOCK_MAX);
+  return [...new Set(raw.filter(isThing))];
 }
 
 /** Pure: the steps as stored or sent; what is not a step falls back to the standard. */
