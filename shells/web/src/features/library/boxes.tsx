@@ -464,13 +464,16 @@ export function FoodPlanBox({
     const mine = view?.products[p.key];
     const shown =
       (mine && sourced(mine, pid)) ??
-      (own ? { ...own, ...(r.score ? { score: r.score } : {}) } : undefined);
-    const half = (x: Shown) =>
+      // none of its own yet: the food's, whose source is not this brand's to change
+      (view
+        ? { ...sourced(view.food), ...(r.score ? { score: r.score } : {}) }
+        : undefined);
+    const half = (x: Shown, id: string | undefined) =>
       halves(
         x,
         own?.usedIn,
         unit,
-        onEstimate && pid ? (f, n) => onEstimate(pid, f, n) : undefined,
+        onEstimate && id ? (f, n) => onEstimate(id, f, n) : undefined,
       );
     return {
       key: p.key,
@@ -572,7 +575,10 @@ export function FoodPlanBox({
         own: Object.fromEntries(
           (p.packs ?? []).flatMap((k) => {
             const x = view?.products[p.key]?.packs?.[k.id];
-            const base = x ? sourced(x, pid) : shown;
+            // not written yet, no key of it writes on its brand (Q-464 (P1))
+            const writes = cp.isNewPack(k.id) ? undefined : pid;
+            const its = x ?? mine;
+            const base = its ? sourced(its, writes) : shown;
             if (!base) return [];
             return [
               [
@@ -582,10 +588,10 @@ export function FoodPlanBox({
                     base,
                     cp.isNewPack(k.id) ? undefined : packSaver(k.id, p.values, pid),
                   ),
+                  // its own numbers in «Nutrienti» too, their source not the brand's (MOD-12)
+                  ...(x || !writes ? { halves: half(base, writes) } : {}),
                   ...(x
                     ? {
-                        // its own numbers in «Nutrienti» too, their source not the brand's (MOD-12)
-                        halves: half(base),
                         head: {
                           strip: energyStrip(x.data),
                           ...(x.score ? { score: x.score } : {}),
@@ -600,7 +606,7 @@ export function FoodPlanBox({
       },
       ...(shown
         ? {
-            halves: half(shown),
+            halves: half(shown, pid),
           }
         : { halves: halves(early(p.values), undefined, unit) }),
     };
