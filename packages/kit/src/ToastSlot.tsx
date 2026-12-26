@@ -6,10 +6,20 @@
  * page and past it (measured 13 Dec at 360 × 649: «Noci · aggiunto» at 712, then 1 075 px). Every
  * toast of the page goes in one slot and each new one (`stamp`) moves to its end: only the newest
  * shows (kit.css `.k-toasts`). Like `Sheet`, in place under `SheetInline` (server-markup tests).
+ * Its place is the page's (kit.css `.k-toastbar`); a bar to pull that stands there (`OWN_FINGER`:
+ * the day's food, the clock, «Ripeti») is never covered: the toast rises just over it (W-266).
  */
 import { useContext, useLayoutEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { SheetInline, useMounted } from "./Sheet";
+
+/** `keepOff`, once here; with no network a toast stays in its place, and the next one asks again. */
+let keepOff: typeof import("./keep-off").keepOff | undefined;
+export const readyToast = () =>
+  import("./keep-off").then(
+    (m) => void (keepOff = m.keepOff),
+    () => {},
+  );
 
 export function ToastSlot({ stamp, children }: { stamp: unknown; children: ReactNode }) {
   const inline = useContext(SheetInline);
@@ -28,6 +38,20 @@ export function ToastSlot({ stamp, children }: { stamp: unknown; children: React
     slot.append(holder);
     return () => holder.remove();
   }, [holder, inline, stamp]);
+  useLayoutEffect(() => {
+    if (!holder || !mounted || inline) return;
+    let gone = false;
+    let off: (() => void) | undefined;
+    const start = () => {
+      if (!gone) off = keepOff?.(holder);
+    };
+    if (keepOff) start();
+    else void readyToast().then(start);
+    return () => {
+      gone = true;
+      off?.();
+    };
+  }, [holder, inline, mounted, stamp]);
   if (inline) return <>{children}</>;
   if (!mounted || !holder) return null;
   return createPortal(children, holder);

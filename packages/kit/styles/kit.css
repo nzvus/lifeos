@@ -2733,6 +2733,8 @@ span.k-head {
   right: 0;
   bottom: 96px;
   z-index: 4;
+  /* over a bar to pull that stands in its place (`ToastSlot`, W-266) */
+  translate: 0 calc(-1 * var(--up, 0px));
   display: flex;
   justify-content: center;
   padding: 0 16px;
@@ -7602,7 +7604,10 @@ a.k-head.k-namego {
 
 /* A row that scrolls sideways never scrolls or stretches up and down: overflow-x: auto makes
    overflow-y auto too, and Android's stretch overscroll then pulled every row of tiles like
-   elastic while the page scrolled (his §241 (b), 23 Nov). One rule for every sideways row. */
+   elastic while the page scrolled (his §241 (b), 23 Nov). `overflow-y: hidden` alone ends that: a
+   finger scrolls no such row up and down, so nothing of its own stretches. Its up and down goes to
+   the page: `overscroll-behavior-y: none` kept it, and the page stood still (W-280). One rule for
+   every sideways row. */
 :is(
   .k-tabs,
   .k-dockrow,
@@ -7620,7 +7625,7 @@ a.k-head.k-namego {
   .k-choices
 ) {
   overflow-y: hidden;
-  overscroll-behavior: none;
+  overscroll-behavior-x: none;
 }
 
 /* Edge to edge (his §241 (f), 23 Nov: «tagli troppo lo schermo… la barra di sopra delle notifiche
@@ -8048,8 +8053,9 @@ body > .k-page {
   flex-direction: column;
   gap: var(--sp-1);
 }
-/* in a box, its rows stand edge to edge as the box's own */
-.k-box.bands .k-zones > .k-repeat {
+/* in a box, its rows stand edge to edge as the box's own; a drink's clock too: at 320 the box's
+   20 px were a sixth of its ruler (W-280) */
+.k-box.bands .k-zones > :is(.k-repeat, [data-keeps-step]) {
   padding: 0;
 }
 .k-repeat > .k-skel {
@@ -8105,11 +8111,6 @@ body > .k-page {
   margin: calc(-1 * var(--sp-1)) 0;
   padding: var(--sp-1) 0;
   scroll-padding: 0;
-}
-/* a scroll begun on a day is the page's: a sideways row's `overscroll-behavior: none` keeps it (as
-   strong as that rule, which counts its longest name) */
-.k-repeat > .k-repeat-line > .k-hrow.k-hrow {
-  overscroll-behavior-y: auto;
 }
 .k-repeat-key {
   position: relative;
@@ -8169,7 +8170,7 @@ body > .k-page {
   background: var(--herb);
   color: var(--paper);
 }
-.k-repeat-key:disabled {
+.k-repeat-key:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.35;
 }
 /* a part of the day on its key, the band's sun (`DayPart`) */
