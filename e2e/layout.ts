@@ -373,8 +373,11 @@ export function measureConformity() {
   for (let n = w3.nextNode(); n; n = w3.nextNode()) {
     const el = n.parentElement;
     if (!el || !n.textContent?.trim() || !shown(el)) continue;
-    // the week and the hours are instruments, as above
-    if (el.closest("svg, select, textarea, .k-sr, .k-week, .k-month, .k-rail")) continue;
+    // the week, the row of days and the hours are instruments, as above
+    if (
+      el.closest("svg, select, textarea, .k-sr, .k-week, .k-timerow, .k-month, .k-rail")
+    )
+      continue;
     let s: Element | null = el;
     while (s && s !== main && !painted(s)) s = s.parentElement;
     if (!s) continue;
