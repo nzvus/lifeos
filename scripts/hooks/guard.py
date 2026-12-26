@@ -39,6 +39,7 @@ import signal
 import subprocess
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 # each run and refusal in fleet's one log (W-228, fleet P-111): the copy beside the repo's other hooks
@@ -323,6 +324,7 @@ LINT_PARTS = (
     ["node", "scripts/cpd.mjs"],
     ["node", "scripts/replaced.mjs"],
     ["node", "scripts/wall.mjs"],
+    ["node", "scripts/reuse.mjs"],
     ["npx", "--no-install", "tsx", "scripts/rename/left.ts", "--check"],
     ["python3", "scripts/css-check.py"],
     # not in `npm run lint`: CI's `reads.test.mjs` runs it (2,4 s; 22 Dec, red on a new reader with no kind)
@@ -493,6 +495,35 @@ def prompt(data: dict) -> int:
     return 0
 
 
+DRAWINGS = Path(os.environ.get("LIFEOS_DRAWINGS") or
+                Path.home() / "Syncthing/.fleet-carry/from-lifeos")
+
+
+def drawings(data: dict) -> list[str]:
+    """The drawings this session made for the user with no answer beside them (W-207): a page of
+    DRAWINGS written since the session began and named in what it did."""
+    log = Path(data.get("transcript_path") or "/nowhere")
+    if not log.is_file() or not DRAWINGS.is_dir() or not (ROOT / "scripts/reuse.mjs").is_file():
+        return []
+    with log.open(errors="replace") as h:
+        began = next((m[1] for m in (re.search(r'"timestamp":"([^"]+)"', line) for line in h) if m), "")
+    if not began:
+        return []
+    since = datetime.fromisoformat(began.replace("Z", "+00:00")).timestamp()
+    new = [p.parent for p in DRAWINGS.glob("*/index.html") if p.stat().st_mtime > since]
+    if not new:
+        return []
+    said = log.read_text(errors="replace")
+    out = []
+    for d in new:
+        if f"from-lifeos/{d.name}" not in said:
+            continue
+        code, text = run(["node", "scripts/reuse.mjs", "--drawing", str(d)], ROOT, 60)
+        if code != 0:
+            out.append(text[-1500:])
+    return out
+
+
 def stop(data: dict) -> int:
     if data.get("stop_hook_active"):
         followed(CHECK, "stop-tests", data)  # was the block answered with work, or with words?
@@ -502,10 +533,12 @@ def stop(data: dict) -> int:
         # the push guard runs the same checks: a turn is not held for a busy lane
         print(json.dumps({"systemMessage": f"Not checked at this stop: {e}."}))
         return 0
-    if not failures:
+    drawn = drawings(data)
+    if not failures and not drawn:
         return 0
-    reason = "Related tests or typecheck fail on the changed files (PAT-91):\n\n" + \
-        "\n\n".join(failures)
+    reason = "\n\n".join(
+        (["Related tests or typecheck fail on the changed files (PAT-91):", *failures] if failures else [])
+        + (["A drawing for the user does not say what it is made of (W-207):", *drawn] if drawn else []))
     if data.get("stop_hook_active"):
         # Already blocked once this turn: tell the user, never loop.
         print(json.dumps({"systemMessage": reason[:1500]}))

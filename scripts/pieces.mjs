@@ -4,6 +4,7 @@
 // `core` exports. Each with its job (the first sentence written over it), what a finger does on it,
 // how many files use it, and what replaced it. Asked in English or Italian.
 // usage: node scripts/pieces.mjs <words of the job> [--all] [--n 12]
+//        --kind Thing|Fact|Choice|Key|Add|Time|Frame|hook   only that kind, what leaves apart: twice as sure
 //        node scripts/pieces.mjs --name <Name>        one piece, whole: its text, props, users
 //        node scripts/pieces.mjs --json               every row
 import fs from "node:fs";
@@ -13,10 +14,14 @@ import ts from "typescript";
 import { parse, relTo, walk } from "./source.mjs";
 
 const HERE = path.resolve(import.meta.dirname, "..");
+const MAP = "docs/spec/changes/2026-12-26-front-map/pieces.tsv";
 const AREAS = [
   ["kit", "packages/kit/src"],
   ["screen", "shells/web/src/features"],
   ["core", "packages/core/src"],
+  // before 13 Dec the app was at the root: an old commit is asked too
+  ["screen", "src/features"],
+  ["core", "src/core"],
 ];
 
 /** The user's words and the code's, one idea a line; a word asked brings its line. */
@@ -111,15 +116,31 @@ const HAND = [
   ["grows", /\b(useOpenMove|aria-expanded|setOpen|useLevel\w*)\b/],
 ];
 
+/** Each drawing file's kind and what becomes of it: the map's table (2026-12-26-front-map). */
+function kindsOf(root) {
+  const f = path.join(root, MAP);
+  const rows = fs.existsSync(f) ? fs.readFileSync(f, "utf8").split("\n").slice(1) : [];
+  return new Map(
+    rows
+      .map((l) => l.split("\t"))
+      .map(([file, kind, fate]) => [
+        path.basename(file),
+        { kind, leaves: fate === "goes" },
+      ]),
+  );
+}
+
 /** Every named thing of the code with its job. `root`: a checkout. */
 export function index(root = HERE) {
   const rel = relTo(root);
   const rows = [];
   const uses = new Map();
+  const kinds = kindsOf(root);
+  const list = path.join(root, "scripts/replaced.json");
   const replaced = new Map(
-    JSON.parse(
-      fs.readFileSync(path.join(root, "scripts/replaced.json"), "utf8"),
-    ).pieces.map((p) => [p.file, p.by]),
+    (fs.existsSync(list) ? JSON.parse(fs.readFileSync(list, "utf8")).pieces : []).map(
+      (p) => [p.file, p.by],
+    ),
   );
   for (const [area, dir] of AREAS)
     for (const f of walk(path.join(root, dir))) {
@@ -164,6 +185,7 @@ export function index(root = HERE) {
             job: jobOf(doc),
             doc: own ? own + " " + headDoc : doc,
             hand: HAND.filter(([, re]) => re.test(body)).map(([w]) => w),
+            ...(/^use[A-Z]/.test(name) ? { kind: "hook" } : kinds.get(path.basename(f))),
             gone: replaced.get(rel(f)) ?? null,
           });
         }
@@ -174,7 +196,9 @@ export function index(root = HERE) {
 }
 
 /** The rows that answer, best first: a word of the name counts most, then the job, then the rest. */
-export function ask(rows, question) {
+export function ask(rows, question, kind = null) {
+  if (kind)
+    rows = rows.filter((r) => !r.leaves && (r.kind ?? kind) === kind.toLowerCase());
   const asked = [...new Set(wordsOf(question))];
   const sets = rows.map((r) => ({
     r,
@@ -210,7 +234,7 @@ export function ask(rows, question) {
 }
 
 const line = (r) =>
-  `${r.name}  [${r.area}] ${r.file}:${r.line} · ${r.uses} files${r.hand.length ? " · " + r.hand.join(" ") : ""}` +
+  `${r.name}  [${r.area}${r.kind ? ", " + r.kind : ""}${r.leaves ? ", leaves" : ""}] ${r.file}:${r.line} · ${r.uses} files${r.hand.length ? " · " + r.hand.join(" ") : ""}` +
   `${r.gone ? ` · REPLACED by ${r.gone}` : ""}\n    ${r.job || "(nothing written over it)"}`;
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
@@ -221,6 +245,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   };
   const n = Number(take("--n") ?? 12);
   const name = take("--name");
+  const kind = take("--kind");
   const all = args.includes("--all");
   const rows = index();
   if (args.includes("--json")) console.log(JSON.stringify(rows));
@@ -233,10 +258,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       console.error("usage: node scripts/pieces.mjs <words of the job>");
       process.exit(2);
     }
-    const found = ask(rows, q).filter((r) => all || r.area !== "core");
+    const found = ask(rows, q, kind).filter((r) => all || r.area !== "core");
     const core = ask(rows, q).filter((r) => r.area === "core");
     for (const r of found.slice(0, n)) console.log(line(r));
-    if (!all && core.length) {
+    if (!all && !kind && core.length) {
       console.log("— in core:");
       for (const r of core.slice(0, 4)) console.log(line(r));
     }
