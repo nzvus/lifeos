@@ -64,7 +64,8 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   states while it runs, **set** and **pausa**, between prima and finita (⇄ Riprendi); one
   primary per state («Serie fatta» · the next set's tile). The next set starts at his tap on the
   key, then the setup runs (TR-62); a tap on a bar only lights its set (W-129 (4)).
-  Rebuilt from saved instants on every load. **A past set** (a tap on its bar, ACT-13)
+  Rebuilt from saved instants on every load; the next set's numbers as typed and the ramp's length stay on the phone, by
+  session, until that set is saved, here or on another device, or the session ends (`use-typed.ts`). **A past set** (a tap on its bar, ACT-13)
   is changed in place with its times kept, or taken («Togli», with «Annulla»); one more is the next set. «Rifai» is
   gone (his W-129 (5), over Q-120 (a): «Ha senso solo eliminarla oppure modificarla»). At rest − / +
   act on the next set (Q-116 (a)). [Q-101 (a); Q-116] — Today: built (`Gym.tsx`, `gym-keys.ts` `gymVerbs`). **The pausa's length
@@ -107,7 +108,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   halves, sx · dx, each in its judged colour; one number when equal, one in each half when they differ (Q-419 (a)); the
   day's narrow cube keeps one column. [TRAIN-05, TRAIN-31, TRAIN-32, tr §5.4] — Today: built (`unilateralRests`,
   `sides.ts` `pairSides`, `core/training/side.ts` `changeSide`, `gym-k.ts` `halvesOf`). A reload between the two
-  taps shows the first side again.
+  taps goes on with dx, sx kept on the phone (`gym-parts.ts`; the twin of gym-5).
 - **TR-63** **The verdict of a pausa and of a set's pace** [Q-352 (a), Q-354 (a); Singer 2024, Schoenfeld 2015, Enes 2025; ACSM
   2026 gives no number for a rest]. A measured working rest is **corta** under 60 s, **nella fascia** 60 s – 3 min,
   **lunga** over (its time, never an error): one band for every exercise. A set is **lenta** over 10 s a rep, **troppo
