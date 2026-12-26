@@ -6,7 +6,7 @@
  * model, estimated) and the note. Pure: tested without a browser.
  */
 import { hasLines, hasParts } from "@lifeos/core/kinds/traits";
-import { F } from "@lifeos/kit";
+import { F, groupedField } from "@lifeos/kit";
 import { common } from "@/i18n/common";
 import type { DayItem } from "@lifeos/core/day";
 import { costWords, entryCost } from "@lifeos/core/food/cost";
@@ -31,6 +31,8 @@ export type Details = {
     num?: number;
     /** A whole number (steps, ml): «12.000» typed is twelve thousand (door-7). */
     whole?: true;
+    /** Minutes, kcal: «1.000» typed is a thousand too, its decimals kept (door-7). */
+    grouped?: true;
 
     /**
      * A yes/no or a choice he can change where it is (Q-51 (a); Q-386 (a)): its value and its
@@ -159,9 +161,6 @@ const FIELD_FAM: Record<string, string> = {
   afterTraining: "train",
 };
 
-const isWhole = (i: DayItem, key: string) =>
-  i.kind.fields.some((f) => f.key === key && f.type === "integer");
-
 /** The field types its box shows as tiles and changes where they are (Q-387 (a)). */
 const IN_BOX = ["number", "integer", "scale", "boolean", "choice"];
 
@@ -247,7 +246,11 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     stats.sort((a, b) => at(a.key) - at(b.key));
   }
   for (const x of stats) {
-    if (x.num !== undefined && isWhole(i, x.key)) x.whole = true;
+    if (x.num !== undefined) {
+      const f = i.kind.fields.find((y) => y.key === x.key);
+      if (f?.type === "integer") x.whole = true;
+      else if (f && groupedField(f)) x.grouped = true;
+    }
     const fam = FIELD_FAM[x.key];
     if (fam) x.drawn = { field: x.key, fam, quiet: x.value === "no" || x.value === "—" };
   }
@@ -329,6 +332,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
         label,
         value: Number.isNaN(v) ? "—" : F.num(v, unit),
         num: v,
+        ...(f === "kcal" ? { grouped: true as const } : {}),
       });
     }
   }

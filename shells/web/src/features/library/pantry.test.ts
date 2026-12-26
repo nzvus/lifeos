@@ -32,3 +32,13 @@ describe("typed amounts", () => {
     expect(typedCents("tre")).toBeNaN();
   });
 });
+
+describe("the dot of the thousands (door-7)", () => {
+  it("a pack bought or left is in g or ml; a price is not", () => {
+    expect(typedAmount("1.000", true)).toBe("1000");
+    expect(typedAmount("1.234,5", true)).toBe("1234.5");
+    expect(typedAmount("0.125", true)).toBe("0.125");
+    expect(typedAmount("1.250")).toBe("1.25");
+    expect(typedCents("1.250")).toBe(125);
+  });
+});

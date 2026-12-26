@@ -7,7 +7,7 @@
  * asks for. Plus the words for core's line errors.
  */
 import type { MacroKey, NutrientsData } from "@lifeos/kit";
-import { F, tint } from "@lifeos/kit";
+import { F, tint, ungrouped } from "@lifeos/kit";
 import {
   usualQty,
   weighed,
@@ -54,9 +54,35 @@ export function clockMinute(t: string): number | null {
 
 /** "60,5" → "60.5"; anything else that is not a positive number → null. */
 export function quantityOf(q: string): string | null {
-  const s = q.trim().replace(",", ".");
+  const s = ungrouped(q).trim().replace(",", ".");
   return /^\d+(\.\d+)?$/.test(s) && Number(s) > 0 ? s : null;
 }
+
+/** A line's g or ml, or kcal, as typed: «1.000» is a thousand (door-7). */
+export const amountOf = (q: string): string | null => quantityOf(ungrouped(q, true));
+
+/**
+ * The typed lines without the dots of their thousands, for the sums below and for the server. Those
+ * take a stored amount too («133.333»), so none of them reads a text as typed: it is read here.
+ */
+export const typedLines = (lines: readonly DraftLine[]): DraftLine[] =>
+  lines.map((l) => ({ key: l.key, quantity: ungrouped(l.quantity, true) }));
+
+/** An amount the app puts in a line's field: a decimal comma, the two decimals its column keeps. */
+export const draftLine = (key: string, quantity: string | number): DraftLine => ({
+  key,
+  quantity: F.input(Number(quantity), 2),
+});
+
+/** A rough meal's stored totals as its form opens with them: every decimal they have. */
+export const estimateDraft = (
+  totals: Readonly<Record<string, string | undefined>>,
+): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(totals).flatMap(([f, v]) =>
+      v === undefined ? [] : [["est." + f, F.input(Number(v), 4)]],
+    ),
+  );
 
 /** Field → the meal's total, as numbers (for drawing; the server keeps them exact). */
 export function mealTotals(
@@ -231,7 +257,7 @@ export function closeTheGap(
       {
         key: c.key,
         name: c.name,
-        quantity: String(now + more),
+        quantity: draftLine(c.key, now + more).quantity,
         protein: more * per(c, "protein"),
         kcal: more * per(c, "kcal"),
         raise: true,
@@ -248,7 +274,7 @@ export function closeTheGap(
       return {
         key: c.key,
         name: c.name,
-        quantity: String(q),
+        quantity: draftLine(c.key, q).quantity,
         protein: q * per(c, "protein"),
         kcal: q * per(c, "kcal"),
         raise: false,
@@ -356,7 +382,7 @@ export function estimateTotals(
   const k = Number(quantityOf(servings) ?? "1");
   const out: Record<string, number> = {};
   for (const f of ESTIMATE_FIELDS) {
-    const q = quantityOf(typed[f] ?? "");
+    const q = (f === "kcal" ? amountOf : quantityOf)(typed[f] ?? "");
     if (q !== null) out[f] = Number(q) * k;
   }
   return out;
@@ -367,7 +393,7 @@ export function parseLines(raw: string): LineInput[] {
   try {
     const x: unknown = JSON.parse(raw);
     if (!Array.isArray(x) || x.length > 100) return [];
-    return x.flatMap((l: unknown) => {
+    const lines = x.flatMap((l: unknown) => {
       const o = l as Partial<LineInput> | null;
       return o !== null &&
         typeof o === "object" &&
@@ -376,6 +402,7 @@ export function parseLines(raw: string): LineInput[] {
         ? [{ key: o.key, quantity: o.quantity }]
         : [];
     });
+    return typedLines(lines);
   } catch {
     return [];
   }
@@ -411,8 +438,7 @@ export function repeatLines(
     if (!l.itemId) continue;
     const key = l.productId ? l.itemId + ":" + l.productId : l.itemId;
     const k = choiceKeys.has(key) ? key : choiceKeys.has(l.itemId) ? l.itemId : null;
-    if (k && !out.some((x) => x.key === k))
-      out.push({ key: k, quantity: String(Number(l.quantity)).replace(".", ",") });
+    if (k && !out.some((x) => x.key === k)) out.push(draftLine(k, l.quantity));
   }
   return { lines: out, dropped: lines.length - out.length };
 }

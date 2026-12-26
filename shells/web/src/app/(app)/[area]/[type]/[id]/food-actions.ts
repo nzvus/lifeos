@@ -5,7 +5,7 @@
  * written. Its values are edited in place through `core/verbs` (PAT-13), not here.
  */
 import { revalidatePath } from "next/cache";
-import { F } from "@lifeos/kit";
+import { F, ungrouped } from "@lifeos/kit";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -50,6 +50,7 @@ import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { likelyFoods } from "@/features/library/library";
 import { RECIPE_WORDS } from "@/features/food/composer";
 import { food as foodWords } from "@/i18n/food";
+import { foodGrouped } from "@/features/library/food-grouped";
 import type { FoodFormState } from "@/features/library/FoodForm";
 
 const WORDS: Record<FoodValueError, string> = {
@@ -78,6 +79,10 @@ async function nearFood(
   return near[0]?.name ?? null;
 }
 
+/** A number of the food's form as typed, without the dots of its thousands (door-7). */
+const typedIn = (form: Record<string, string>, field: string) =>
+  ungrouped(form[field] ?? "", foodGrouped(field));
+
 /** «Nuovo cibo»: creates it, then its page (or back to the composer). */
 export async function saveFood(
   /** Where a new food goes once made (the composer), checked by the page. */
@@ -95,7 +100,7 @@ export async function saveFood(
   });
   const checked = checkFood(
     form["name"] ?? "",
-    Object.fromEntries(SNAPSHOT_FIELDS.map((f) => [f, form[f] ?? ""])),
+    Object.fromEntries(SNAPSHOT_FIELDS.map((f) => [f, typedIn(form, f)])),
   );
   if (!checked.ok) {
     const errors: Record<string, string> = {};
@@ -122,7 +127,7 @@ export async function saveFood(
   const extra: Record<string, string> = {};
   const bad: Record<string, string> = {};
   for (const k of [...Object.keys(OFF_EXTRAS).map((x) => "x." + x), "packageSize"]) {
-    const raw = (form[k] ?? "").trim().replace(",", ".");
+    const raw = typedIn(form, k).trim().replace(",", ".");
     if (raw === "") continue;
     if (!/^\d{1,6}(\.\d{1,3})?$/.test(raw)) bad[k] = WORDS.number;
     else extra[k.replace(/^x\./, "")] = raw;
@@ -168,7 +173,7 @@ export async function saveProduct(
   });
   const checked = checkFood(
     form["name"] ?? "",
-    Object.fromEntries(SNAPSHOT_FIELDS.map((f) => [f, form[f] ?? ""])),
+    Object.fromEntries(SNAPSHOT_FIELDS.map((f) => [f, typedIn(form, f)])),
   );
   if (!checked.ok) {
     const errors: Record<string, string> = {};
@@ -178,7 +183,7 @@ export async function saveProduct(
   }
   const db = await getDb();
   const barcode = isValidGtin(form["barcode"] ?? "") ? form["barcode"]! : null;
-  const typed = (form["packageSize"] ?? "").trim().replace(",", ".");
+  const typed = typedIn(form, "packageSize").trim().replace(",", ".");
   const size = /^\d+(\.\d+)?$/.test(typed) ? typed : null;
   const unit = form["unit"] === "ml" ? "ml" : "g";
   if ((barcode || typed) && !packName(size, unit))
@@ -528,7 +533,7 @@ export async function bought(
   const owner = await requireOwner();
   const str = (k: string) =>
     typeof data.get(k) === "string" ? (data.get(k) as string) : "";
-  const quantity = typedAmount(str("quantity"));
+  const quantity = typedAmount(str("quantity"), true);
   const packages = typedAmount(str("packages"));
   const price = typedCents(str("price"));
   if (typeof quantity !== "string" || Number(quantity) <= 0)
@@ -555,6 +560,7 @@ export async function counted(foodId: string, data: FormData): Promise<void> {
   const owner = await requireOwner();
   const q = typedAmount(
     typeof data.get("left") === "string" ? (data.get("left") as string) : "",
+    true,
   );
   if (typeof q !== "string") redirect(back(foodId, "left"));
   const { clock } = await ownerClock();

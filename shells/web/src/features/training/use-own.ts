@@ -5,7 +5,7 @@
  * its clock go back. Split from Gym.tsx.
  */
 import { useEffect, useRef, type RefObject } from "react";
-import { rememberSet } from "./gym-parts";
+import { moveSet } from "./gym-parts";
 import type { GymActions, GymExercise, Phase } from "./gym-types";
 import { useShown } from "./use-shown";
 
@@ -33,7 +33,7 @@ export function useOwn(p: {
     if (at.kind === "setup") {
       const from = at.from + seconds * 1000;
       p.setStart.current = from;
-      rememberSet(p.sessionId, { entryId: x.entryId, from });
+      moveSet(p.sessionId, from);
     }
     clock.current = { ...at, seconds };
     p.setPhase(clock.current);
