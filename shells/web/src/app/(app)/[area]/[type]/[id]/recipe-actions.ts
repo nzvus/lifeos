@@ -24,33 +24,47 @@ import {
 } from "@lifeos/core/food/recipes";
 import type { MealState } from "@/features/food/Composer";
 import { parseLines, RECIPE_WORDS } from "@/features/food/composer";
+import { errorsAt, mealOver, savedMeal } from "@/features/food/meal-form";
+import { OPENED, openedOf } from "@/features/typed-over";
 import { formLines } from "../../../aggiungi/pasto/meal-input";
 import { readRecipeName } from "@lifeos/core/food/kin";
 import { logNow } from "@/app/(app)/oggi/[[...day]]/actions";
 
 const NO_FOOD = "Aggiungi almeno un ingrediente, o scrivi una stima.";
 
-/** `id`: the meal being changed, whose longer old name may stay (the name cap, §158). */
+/**
+ * `id`: the meal being changed, whose longer old name may stay (the name cap, §158), and whose
+ * name and foods left as they were opened stay as they are now (MOD-11).
+ */
 async function read(prev: MealState, data: FormData, id?: string) {
   const owner = await requireOwner();
   const db = await getDb();
-  const form = formOf(data);
-  const lines = parseLines(form["lines"] ?? "");
+  const typed = formOf(data);
+  const drawn = parseLines(typed["lines"] ?? "");
   const today = await ownerToday();
   const choices = await readFoodChoices(db, owner, today);
+  const { form, lines } = id
+    ? mealOver(
+        prev,
+        typed,
+        savedMeal(await readRecipeChoices(db, owner, today, choices), id, true),
+      )
+    : { form: typed, lines: drawn.map((l, at) => ({ ...l, at })) };
   const checked = formLines(form, lines, choices);
   const name = recipeName(
     form["recipeName"] ?? "",
     id ? await readRecipeName(db, owner, id) : null,
   );
-  const errors: Record<string, string> = checked.ok ? {} : { ...checked.errors };
+  const errors: Record<string, string> = checked.ok
+    ? {}
+    : errorsAt(checked.errors, lines);
   if (!name.ok) errors["recipeName"] = RECIPE_WORDS[name.error];
   if (checked.ok && !checked.estimate && !checked.lines.some((l) => l.itemId))
     errors["lines"] = NO_FOOD;
   const again = (more: Record<string, string> = {}): MealState => ({
     errors: { ...errors, ...more },
-    values: form,
-    lines,
+    values: { ...typed, [OPENED]: openedOf(prev) },
+    lines: drawn,
     n: prev.n + 1,
   });
   return { owner, db, form, today, choices, checked, name, errors, again };

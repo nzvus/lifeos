@@ -23,12 +23,12 @@ import {
   errorWords,
   formOf as asForm,
   managedFields,
-  OPENED,
   readEntryForm,
-  typedOver,
 } from "@/features/day/entry-form";
+import { OPENED, openedOf, typedOver } from "@/features/typed-over";
 import type { MealState } from "@/features/food/Composer";
 import { mealErrors, parseLines } from "@/features/food/composer";
+import { errorsAt, loggedMeal, mealOver } from "@/features/food/meal-form";
 import { addContext } from "../../aggiungi/kinds";
 import {
   formLines,
@@ -88,21 +88,25 @@ export async function updateMeal(
 ): Promise<MealState> {
   const owner = await requireOwner();
   const db = await getDb();
-  const form = formOf(data);
-  const lines = parseLines(form["lines"] ?? "");
+  const typed = formOf(data);
+  const drawn = parseLines(typed["lines"] ?? "");
   const again = (errors: Record<string, string>) => ({
     errors,
-    values: form,
-    lines,
+    values: { ...typed, [OPENED]: openedOf(prev) },
+    lines: drawn,
     n: prev.n + 1,
   });
   const item = await readEntry(db, owner, id);
   if (!item || !isEaten(item.kind.key)) return again({ form: GONE });
   const ctx = await addContext(db, owner, item.day);
+  // the recipe it was of stays allowed even if archived since; else one of the person's own
+  const linked = item.item?.id ?? null;
+  const { form, lines } = mealOver(prev, typed, {
+    ...loggedMeal(item, ctx.clock.timeZone),
+    recipe: linked ?? "",
+  });
   const foods = await readFoodChoices(db, owner, ctx.today);
   const choices = [...lineChoices(item.lines), ...foods];
-  // The recipe it was of stays allowed even if archived since; else one of the person's own.
-  const linked = item.item?.id ?? null;
   const recipe =
     form["recipe"] === linked
       ? linked
@@ -121,7 +125,7 @@ export async function updateMeal(
   if (!checkedLines.ok || !entry.ok || Object.keys(extras.errors).length > 0)
     return again({
       ...mealErrors(entry.ok ? null : entry.errors, null, errorWords),
-      ...(checkedLines.ok ? {} : checkedLines.errors),
+      ...(checkedLines.ok ? {} : errorsAt(checkedLines.errors, lines)),
       ...extras.errors,
     });
   // An estimate composed with foods becomes typed food; a converted one with foods keeps its confidence.

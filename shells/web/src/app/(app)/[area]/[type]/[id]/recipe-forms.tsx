@@ -5,7 +5,6 @@
  * (`/cibo/pasto/<id>/componi`). His foods and saved meals as choices, today's targets for the
  * meal's score, no day around it.
  */
-import { F } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -13,31 +12,11 @@ import { readMicroTargets } from "@lifeos/core/day";
 import { readTargetsFor } from "@lifeos/core/energy";
 import { readFoodChoices, readRecipeChoices } from "@lifeos/core/food/catalog";
 import { everyWay } from "@lifeos/core/food/ways";
-import type { RecipeChoice } from "@lifeos/core/food/choices";
 import { Composer, type MealState } from "@/features/food/Composer";
+import { savedMeal } from "@/features/food/meal-form";
 import { addContext } from "../../../aggiungi/kinds";
 import type { NewFormRender } from "./new-forms";
 import { createSaved, replaceSaved } from "./recipe-actions";
-
-/** A saved meal's foods or typed totals as the composer's starting values. */
-function startFrom(r: RecipeChoice | undefined, name: string) {
-  if (!r) return { lines: [], values: { recipeName: name } };
-  if (r.estimate)
-    return {
-      lines: [],
-      values: {
-        recipeName: name,
-        estimate: "yes",
-        ...Object.fromEntries(
-          Object.entries(r.estimate).map(([f, t]) => ["est." + f, F.input(Number(t), 2)]),
-        ),
-      },
-    };
-  return {
-    lines: r.parts.map((p) => ({ key: p.key, quantity: F.input(Number(p.quantity), 2) })),
-    values: { recipeName: name },
-  };
-}
 
 async function SavedComposer({
   from,
@@ -62,10 +41,8 @@ async function SavedComposer({
   ]);
   const dishes = await readRecipeChoices(db, owner, today, choices);
   const recipes = everyWay(dishes);
-  const base = recipes.find((r) => r.recipeId === from);
-  // a dish keeps its own name, whatever its first way is called
-  const name = (dishes.find((r) => r.recipeId === from) ?? base)?.name;
-  const start = startFrom(base, editing && name ? name : "");
+  const start = savedMeal(dishes, from, editing);
+  const name = start.values["recipeName"] ?? "";
   return (
     <Composer
       choices={choices}
@@ -77,10 +54,10 @@ async function SavedComposer({
       refs={{ targets, micros, weights: (await ownerClock()).weights }}
       roleBounds={roleBounds}
       initial={start.values}
-      backLabel={editing ? (name ?? "Pasto") : "Pasti salvati"}
+      backLabel={editing ? name || "Pasto" : "Pasti salvati"}
       backHref={backHref}
       action={action}
-      saved={{ name: start.values.recipeName }}
+      saved={{ name }}
     />
   );
 }

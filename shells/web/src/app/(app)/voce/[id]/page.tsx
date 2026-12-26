@@ -19,18 +19,19 @@ import {
 } from "@lifeos/core/food/catalog";
 import { everyWay } from "@lifeos/core/food/ways";
 import { lineChoices } from "@lifeos/core/food/choices";
-import { typedEstimate } from "@lifeos/core/food/meal";
 import { EntrySheet } from "@/features/day/EntrySheet";
 import { entryForm, formOf } from "@/features/day/entry-form";
 import { foodIds } from "@lifeos/core/day/food-ids";
 import { presentDay } from "@/features/day/nutrients";
 import { Composer } from "@/features/food/Composer";
+import { loggedMeal } from "@/features/food/meal-form";
 import { addContext } from "../../aggiungi/kinds";
 import { isEaten } from "@lifeos/core/kinds";
 import { updateMeal, updateSheet } from "./actions";
 import { changeMovement, removeMovement } from "../../aggiungi/spesa/actions";
 import { readCategories } from "@lifeos/core/money";
 import { MovementForm } from "@/features/money/MovementForm";
+import { movementForm } from "@/features/money/movement-form";
 import { categoryOptions } from "@/features/money/options";
 import { UUID } from "@lifeos/core/shapes";
 
@@ -48,7 +49,6 @@ export default async function EntryEditPage({
   const ctx = await addContext(db, owner, item.day);
   const dayHref = item.day === ctx.today ? "/oggi" : "/oggi/" + item.day;
   const dayLabel = item.day === ctx.today ? "Oggi" : F.Day(item.day);
-  const initial = formOf(item, ctx.clock.timeZone);
 
   if (isEaten(item.kind.key)) {
     const [choices, dayData, targets, micros] = await Promise.all([
@@ -63,24 +63,10 @@ export default async function EntryEditPage({
       timed: dayData.timed.filter((i) => i.id !== id),
       untimed: dayData.untimed.filter((i) => i.id !== id),
     };
-    const role = item.values["role"];
     // no choices on this old page (rule 12, session 11): a food reads its own values, not its brands's
     const kinds = await readFoodEstimates(db, owner, foodIds(dayData), []);
     const recipes = everyWay(await readRecipeChoices(db, owner, ctx.today, choices));
-    // A meal typed as an estimate opens as typed.
-    const est = typedEstimate(item.values, item.lines);
-    const typed = est
-      ? {
-          estimate: "yes",
-          estName: est.name,
-          ...Object.fromEntries(
-            Object.entries(est.totals).map(([f, t]) => [
-              "est." + f,
-              F.input(Number(t), 2),
-            ]),
-          ),
-        }
-      : {};
+    const meal = loggedMeal(item, ctx.clock.timeZone);
     return (
       <Composer
         when={{ today: ctx.today, clock: ctx.clock, slackMin: ctx.timing.slackMin }}
@@ -88,10 +74,7 @@ export default async function EntryEditPage({
         recipes={recipes}
         initialRecipe={item.item?.id ?? ""}
         extraChoices={lineChoices(item.lines, kinds)}
-        initialLines={(est ? [] : item.lines).map((l) => ({
-          key: "line:" + l.id,
-          quantity: F.input(Number(l.quantity), 2),
-        }))}
+        initialLines={meal.lines}
         title="Modifica pasto"
         repeatHref={"/aggiungi/pasto?da=" + id}
         backLabel={dayLabel}
@@ -100,16 +83,7 @@ export default async function EntryEditPage({
         dayNutrients={presentDay(others, targets, kinds, micros)?.nutrients ?? null}
         refs={{ targets, micros, weights: (await ownerClock()).weights }}
         roleBounds={ctx.roleBounds}
-        initial={{
-          ...initial,
-          role: typeof role === "string" ? role : "",
-          ...(item.kind.key === "intake" ? { kind: "intake" } : {}),
-          servings:
-            typeof item.values["servings"] === "string"
-              ? F.input(Number(item.values["servings"]), 2)
-              : "1",
-          ...typed,
-        }}
+        initial={meal.values}
         backHref={dayHref}
         action={updateMeal.bind(null, id)}
       />
@@ -118,19 +92,12 @@ export default async function EntryEditPage({
 
   // A movement opens its own form (V-11), with what it holds and «Elimina».
   if (item.kind.key === "movement" && item.money) {
-    const m = item.money;
     return (
       <MovementForm
         categories={categoryOptions(await readCategories(db, owner))}
         initial={{
           day: item.day,
-          direction: m.amountCents > 0 ? "in" : "out",
-          amount: F.input(Math.abs(m.amountCents) / 100, 2),
-          category: m.categoryId ?? "",
-          shop: m.shop,
-          note: item.note,
-          method: m.method === "cash" ? "cash" : "card",
-          start: initial["start"] ?? "",
+          ...movementForm(item, item.money, ctx.clock.timeZone),
         }}
         backHref={dayHref}
         backLabel={dayLabel}
@@ -146,7 +113,7 @@ export default async function EntryEditPage({
       form={entryForm(kind)}
       day={item.day}
       dayLabel={dayLabel}
-      initial={initial}
+      initial={formOf(item, ctx.clock.timeZone)}
       closeHref={dayHref}
       action={updateSheet.bind(null, id)}
       boundaryMin={ctx.clock.boundaryMin}
