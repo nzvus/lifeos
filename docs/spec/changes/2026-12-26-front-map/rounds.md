@@ -37,7 +37,7 @@ The grown tile built as the user picked it (1b), on what was built before the st
 
 **Need:** «Etichetta tabella e stima sono valori che devono poter essere modificabili», «mi sta bene che venga unito tutta l'area», «non mi piace nemmeno il testo
 libero». Its act: `app/(app)/[area]/[type]/[id]/food-actions.ts#sourceSet`. Its files: `packages/kit/src/GrownPart.tsx`,
-`packages/kit/src/OwnNutrients.tsx` (the numbers of a thing whose source can be picked).
+`packages/kit/src/OwnNutrients.tsx` (the numbers of a thing whose source can be picked), `packages/kit/src/MicroLabel.tsx` (taken out of `MicroSky`).
 **Kinds:** the six hold it, none changes. `GrownPart` is what a grown Fact shows, and a Choice inside it is `ChoiceList`; the act is that Choice's, written on the number's own row.
 **Touches:** as the law: a tap grows the same tile, again shuts it, a tap outside or Esc too; a tap on a choice picks, saves and shuts. Gone: the row of choices beside a pinned tile and the text under a row.
 **Calendar:** nothing.

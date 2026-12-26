@@ -226,19 +226,20 @@ packages/kit/src/MergeSheet.tsx#MergeSheet/Sheet2	current	none	pass	page	frame	M
 packages/kit/src/MergeSheet.tsx#MergeSheet/button1	current	tap	cancel	action	key	Choose another: leaves the preview, back to the finder	
 packages/kit/src/MergeSheet.tsx#MergeSheet/button2	current	tap	confirm	thing	key	Red Unisci key merges the two things, not undoable	
 packages/kit/src/MergeSheet.tsx#MergeSheet/{onConfirm}1	current	none	pass	thing	frame	Confirm and close handed to the merge steps	
-packages/kit/src/MicroSky.tsx#MicroLine/button1	current	tap	type	value	fact	Micro amount or factor tapped is typed in place	
-packages/kit/src/MicroSky.tsx#MicroLine/button2	current	tap	grow	part	fact	Micro's line tapped grows itself: what it is for, where it is, its source; again shuts	
-packages/kit/src/MicroSky.tsx#MicroLine/span1	current	hold+key	type	part	fact	Micro line held types its value, or says why not	
-packages/kit/src/MicroSky.tsx#MicroLine/useHold()1	current	hold	explain	part	fact	Holding an untypeable micro line says why it cannot change	
-packages/kit/src/MicroSky.tsx#MicroLine/useValueEdit()1	current	hold+key	type	value	fact	Edit engine of the micro line's number	
-packages/kit/src/MicroSky.tsx#MicroLine/{onClick}1	current	none	pass	value	fact	Press handlers with tap removed, spread on the line	
-packages/kit/src/MicroSky.tsx#MicroSky/MicroLine1	current	none	pass	part	fact	Micro line; hands on about and refusal	
-packages/kit/src/MicroSky.tsx#MicroSky/SourceTiles1	current	none	pass	option	choice	Hands the shutting of the grown micro to its source	
+packages/kit/src/MicroLabel.tsx#MicroLabel/MicroLine1	current	none	pass	part	fact	Micro line; hands on about and refusal	
+packages/kit/src/MicroLabel.tsx#MicroLabel/SourceTiles1	current	none	pass	option	choice	Hands the shutting of the grown micro to its source	
+packages/kit/src/MicroLabel.tsx#MicroLabel/{b.name}1	current	none	pass	value	fact	Amount save wrapped into a micro's editor	
+packages/kit/src/MicroLabel.tsx#MicroLabel/{save}1	current	none	pass	value	fact	Factor save wrapped into a micro's editor	
+packages/kit/src/MicroLabel.tsx#MicroLine/button1	current	tap	type	value	fact	Micro amount or factor tapped is typed in place	
+packages/kit/src/MicroLabel.tsx#MicroLine/button2	current	tap	grow	part	fact	Micro's line tapped grows itself: what it is for, where it is, its source; again shuts	
+packages/kit/src/MicroLabel.tsx#MicroLine/span1	current	hold+key	type	part	fact	Micro line held types its value, or says why not	
+packages/kit/src/MicroLabel.tsx#MicroLine/useHold()1	current	hold	explain	part	fact	Holding an untypeable micro line says why it cannot change	
+packages/kit/src/MicroLabel.tsx#MicroLine/useValueEdit()1	current	hold+key	type	value	fact	Edit engine of the micro line's number	
+packages/kit/src/MicroLabel.tsx#MicroLine/{onClick}1	current	none	pass	value	fact	Press handlers with tap removed, spread on the line	
+packages/kit/src/MicroSky.tsx#MicroSky/MicroLabel1	current	none	pass	value	fact	The label under the skyline; hands on the saves and why not	
 packages/kit/src/MicroSky.tsx#MicroSky/button1	current	tap	grow	value	fact	Missing-micros tile opens the micro label	
 packages/kit/src/MicroSky.tsx#MicroSky/button2	current	tap+hold	grow	value	fact	Tap opens micro label; hold opens it typing that micro	
 packages/kit/src/MicroSky.tsx#MicroSky/useHold()1	current	hold	type	value	fact	Holding a micro bar opens the label typing it	
-packages/kit/src/MicroSky.tsx#MicroSky/{b.name}1	current	none	pass	value	fact	Amount save wrapped into a micro's editor	
-packages/kit/src/MicroSky.tsx#MicroSky/{save}1	current	none	pass	value	fact	Factor save wrapped into a micro's editor	
 packages/kit/src/NavBar.tsx#AreaFilter/a1	current	tap	filter	option	choice	Area chip shows only that area (a link)	
 packages/kit/src/NavBar.tsx#NavBar/a1	current	tap	go	page	frame	Bottom bar place opens that page	
 "packages/kit/src/NutrientColumns.tsx#MacroColumns/{k.name + "": % dell'amido""}1"	current	none	pass	value	fact	Resistant starch share's save, data handed to the column	

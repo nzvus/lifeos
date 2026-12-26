@@ -31,7 +31,8 @@ packages/kit/src/EnergyBars.tsx	fact	drawing	161	current	1
 packages/kit/src/Glyph.tsx	fact	drawing	74	current	1
 packages/kit/src/GroundSlot.tsx	fact	drawing	30	current	1
 packages/kit/src/MacroRings.tsx	fact	drawing	347	current	1
-packages/kit/src/MicroSky.tsx	fact	drawing	450	current	1
+packages/kit/src/MicroLabel.tsx	fact	joins	234	current	4
+packages/kit/src/MicroSky.tsx	fact	drawing	347	current	1
 packages/kit/src/NutrientColumns.tsx	fact	drawing	176	current	1
 packages/kit/src/Nutrients.tsx	fact	drawing	645	current	1
 packages/kit/src/OwnNutrients.tsx	fact	joins	48	current	4

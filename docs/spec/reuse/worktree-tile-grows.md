@@ -27,7 +27,7 @@
 ## `withSource`, `Nutrients.source`, `MicroSky.source`, `MacroColumns.source`
 - Kind: Fact
 - Asked: «where a food's number comes from, said and changed on the number»
-- Found: Nutrients used; useSources used; AboutWords used in the open tile; MacroRings passed over: the four squares have no room for a word; DayTotal passed over: a day's sum has no single source; SayDay passed over: it types the day's kcal, its sources are not kept; Score passed over: a judgement computed on read, never typed; LibraryMealBox passed over: it only hands MealBox its preps; MakeInPlace passed over: it searches a list and makes a thing, no number in it
+- Found: Nutrients used; useSources used; AboutWords used in the open tile; MacroRings passed over: the four squares have no room for a word; DayTotal passed over: a day's sum has no single source; SayDay passed over: it types the day's kcal, its sources are not kept; Score passed over: a judgement computed on read, never typed; LibraryMealBox passed over: it only hands MealBox its preps; MakeInPlace passed over: it searches a list and makes a thing, no number in it; MicroSky used
 - Goes: nothing, because the grey word beside a micro stays and is only read from here
 
 ## `MeasureAbout`, `OwnNutrients`
@@ -41,3 +41,15 @@
 - Also: an ingrediente, a marca, a typed pasto, a rough food of the day
 - Behind: nothing
 - Goes: `aboutOf` of `Nutrients`
+
+## `MicroLabel`
+- Kind: Fact
+- Asked: «the vitamins and minerals of a food as a label, a line each, its number typed in place», «a micro line held to type its number»
+- Found: MicroSky used: this is its label, taken out unchanged so it comes late; GrownPart, AboutTiles and SourceTiles used; useValueEdit used; Nutrients passed over: the whole of a food's numbers, it holds MicroSky; DrawnTile passed over: a drawing with no words; InfoTile passed over: a hint, no number; FactRow passed over: a sideways row, a label is two columns; MiniScore and RowScore passed over: a score in a shut row, nothing typed; FitLine passed over: it only fits a line of words in its width; OwnNutrients passed over: it wraps the whole and hands the source here; IngredientTable passed over: a pasto's lines, each a food with its row's swipe; EditTile and MeasureNumber passed over: one measure's tile, here the hold is the whole line's (Q-490 (A)); BandRows, BlockHead and PairTiles passed over: the gym's live keys; ContextLine passed over: what surrounded an entry, beside it
+- For: to read a food's micros and mend one, some times a week
+- Shows: each micro's name, amount and share of the need; where its number comes from
+- Grows: the same tile: a line grows itself, one at a time
+- States: unknown: «—»; seen after a prep: its factor; 320 px: the source gives way with «…», the number stays
+- Also: an ingrediente, a marca, a pasto, a rough food of the day, the day's card
+- Behind: nothing
+- Goes: the label drawn inside `MicroSky`
