@@ -196,6 +196,18 @@ describe("«Tipo» (W-56, FD-92)", () => {
     expect(f.drawing).toMatchObject({ group: "grain" });
   });
 
+  it("a kind typed by hand, then said from its label, is grams still: a pasto again (Q-689 (a))", async () => {
+    const id = await saved();
+    await turnFood(db, a, id, "food");
+    await db
+      .update(s.catalogValues)
+      .set({ source: "typed:label" })
+      .where(
+        and(eq(s.catalogValues.itemId, id), eq(s.catalogValues.field, "protein_high")),
+      );
+    expect(await turnFood(db, a, id, "recipe")).toEqual({ ok: true });
+  });
+
   it.each(["food", "recipe"] as const)(
     "3 one «Annulla» puts all back: to %s",
     async (to) => {

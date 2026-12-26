@@ -26,7 +26,7 @@ import {
 import { ownedBy, type Owner } from "../identity/owner";
 import { LABEL_FIELDS } from "../kinds/catalog";
 import { numberRows, type Sources } from "../entries/line-sources";
-import { sourcesOf } from "./source";
+import { isTyped, sourcesOf } from "./source";
 import { OF } from "../plans/blocks";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
@@ -349,11 +349,10 @@ async function toMeal(
   if (await hasUnder(w, id)) return no("brands");
   if (rows.some((r) => r.field === INTAKE_FIELDS[0] && r.bool)) return no("intake");
   if (rows.some((r) => OWN_FACTORS.has(r.field))) return no("preps");
-  // a kind from a source is a share of its macro, a pasto's is grams (Q-689 (a))
+  // a kind from a source is a share of its macro; typed, whatever source is said, it is grams as
+  // a pasto's (Q-689 (a))
   if (
-    rows.some(
-      (r) => ONLY_FOOD.has(r.field) || (KINDS.has(r.field) && r.source !== "typed"),
-    )
+    rows.some((r) => ONLY_FOOD.has(r.field) || (KINDS.has(r.field) && !isTyped(r.source)))
   )
     return no("values");
   const parts = await partsHolding(w, id);
