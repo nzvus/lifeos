@@ -14816,3 +14816,255 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-box.bands .k-zones > .k-actrow > .k-btn.act::before {
   inset-inline: calc(var(--gap) / -2);
 }
+
+/* ---------- the days of one thing (`Time`, W-219; calendar.md): a row that slides, a month, a day
+   opened on one ground with its cell. The drawing the user said yes to (26 Dec), its sizes measured. */
+.k-time {
+  --day-w: 42px;
+  --day-h: 46px;
+  --day-gap: 2px;
+  --day-inset: 6px;
+  --day-side: 10px;
+  --day-line: 1.5px;
+  --day-lh: 13px;
+  --day-head: 24px;
+  --day-join: 8px;
+  --day-fold: 52px;
+  --day-dash: 5px;
+  --hue: var(--fam);
+  --day-used: color-mix(in oklab, var(--hue) 58%, var(--paper));
+  --day-ground: color-mix(in srgb, var(--ink) 15%, transparent);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--r-control);
+  background: var(--tile-bg);
+  color: var(--ink);
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+:is(.k-time, .k-box.bands .k-zones > .k-time) {
+  padding: var(--sp-1) 0 var(--day-inset);
+}
+:is(.k-time, .k-box.bands .k-zones > .k-time).month {
+  padding: var(--day-inset) var(--day-side);
+}
+.k-time button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.k-time button:focus-visible {
+  outline: var(--ring) solid var(--focus);
+  outline-offset: calc(var(--ring) * -1);
+}
+/* the title and its two dots are one key; its finger's room is the tile's own edge above it and
+   the gap under it, never a day */
+.k-timehead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--day-head);
+  margin-bottom: var(--sp-1);
+  padding: 0 var(--day-side);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 var(--ctl-fs) / var(--ctl-lh) var(--font-display);
+}
+.k-timehead::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--sp-1) * -1) 0;
+}
+.k-timehead > :first-child::first-letter {
+  text-transform: uppercase;
+}
+.k-time.month > .k-timehead {
+  margin-bottom: var(--day-inset);
+  padding: 0;
+}
+.k-timerow {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--day-gap);
+  padding-inline: var(--day-inset) calc(var(--day-inset) * 2);
+  overflow: auto hidden;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+}
+.k-time.has > div > .k-timerow {
+  height: calc(var(--day-h) + var(--day-join));
+}
+.k-timeday,
+.k-timerow > .k-listnext {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--day-w);
+  min-width: 0;
+  height: var(--day-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+}
+.k-timeday {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink);
+  font: 600 var(--ctl-fs) / var(--ctl-lh) var(--font-display);
+}
+.k-timeday > small {
+  position: relative;
+  font: 400 var(--fs-b4) / var(--day-lh) var(--font-body);
+  opacity: 0.75;
+}
+.k-timeday > b {
+  position: relative;
+  font: inherit;
+}
+:is(.k-timerow, .k-box.bands .k-timerow) > .k-listnext {
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  box-shadow: none;
+  color: var(--hue);
+  font-size: var(--fs-d4);
+}
+/* a stretch of empty days: no tile, a dash at each side */
+.k-timeday.folded {
+  width: var(--day-fold);
+  background: none;
+  color: var(--muted);
+}
+.k-timeday.folded::before,
+.k-timeday.folded::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 0;
+  width: var(--day-dash);
+  height: var(--day-line);
+  background: var(--muted);
+  opacity: 0.6;
+}
+.k-timeday.folded::after {
+  left: auto;
+  right: 0;
+}
+/* the month's days, as keys */
+.k-time .k-month .c {
+  height: var(--touch-dense);
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--ink);
+}
+.k-time .k-month .c > span {
+  position: relative;
+  z-index: 1;
+}
+.k-month .h.again {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--day-gap);
+  color: var(--ink);
+  font-weight: 700;
+}
+.k-time .k-side {
+  border: 0;
+  background: none;
+}
+/* one mark a day, the same at both levels */
+.k-time :is(.k-timeday, .k-month .c).future {
+  color: var(--muted);
+}
+.k-time :is(.k-timeday, .k-month .c).used {
+  background: var(--day-used);
+  color: var(--ink);
+}
+.k-time :is(.k-timeday, .k-month .c).twice {
+  background: var(--hue);
+  color: var(--paper);
+}
+.k-time :is(.k-timeday, .k-month .c).planned {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--hue) 80%, transparent);
+  color: var(--ink);
+}
+.k-time :is(.k-timeday, .k-month .c).planned:not(.opened)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--hue) 34%, transparent) 0 var(--ring),
+    transparent var(--ring) var(--day-inset)
+  );
+}
+.k-time :is(.k-timeday, .k-month .c).today {
+  box-shadow: inset 0 0 0 var(--day-line) var(--ink);
+}
+.k-time .k-month .c.today {
+  box-shadow: inset 0 0 0 var(--day-line) var(--muted);
+}
+/* a count: as high as it is against its goal, the goal a line across */
+.k-time .fill {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--day-used);
+  opacity: 0.5;
+}
+.k-time .fill.met {
+  opacity: 1;
+}
+.k-time .goal {
+  position: absolute;
+  inset-inline: 0;
+  height: var(--day-line);
+  background: var(--ink);
+  opacity: 0.55;
+}
+/* the day opened: its cell runs down into its part, one ground */
+.k-time :is(.k-timeday, .k-month .c).opened {
+  background: var(--day-ground);
+  box-shadow: none;
+  color: var(--ink);
+}
+.k-time .k-timeday.opened {
+  overflow: visible;
+  border-radius: var(--r-control) var(--r-control) 0 0;
+}
+.k-timeday.opened::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: var(--day-join);
+  background: var(--day-ground);
+}
+.k-timeday.opened > .fill {
+  border-radius: var(--r-control) var(--r-control) 0 0;
+}
+.k-time .k-month .c.opened {
+  box-shadow: inset 0 0 0 var(--ring) var(--ink);
+}
+.k-timeopen:not(.on) {
+  transition-duration: var(--t-leave);
+}
+.k-timeground {
+  margin: 0 var(--day-inset);
+  padding: var(--sp-1);
+  border-radius: var(--r-control);
+  background: var(--day-ground);
+}
+.k-time.month .k-timeground {
+  margin: var(--sp-1) 0 0;
+}

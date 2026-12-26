@@ -118,6 +118,8 @@ export { Go, isHere, useGo, useGoLinks, useGoNew } from "./go";
 export { SidewaysWheel, wheelSideways, WHEEL_TURN_MS } from "./SidewaysWheel";
 export { RollText, rollAt, ROLL_SPEED, ROLL_REST } from "./RollText";
 export { List } from "./List";
+export { Time, type TimeLevel } from "./Time";
+export { type TimeDay, type TimeDays } from "./time-days";
 export { listWindow, LIST_WINDOW } from "./list";
 export { Chart, chartGeometry, type ChartData } from "./Chart";
 export { Progress, type ProgressData } from "./Progress";

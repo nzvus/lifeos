@@ -74,6 +74,20 @@ export const WORDS = {
   /** The days of one thing (W-219): its month, its row, what a day says to a screen reader. */
   time: {
     again: "Si ripete",
+    row: "I giorni: scorri per vedere prima e dopo",
+    month: "Il mese: scorri per quello prima o dopo",
+    toMonth: "Tocca per aprire il mese",
+    toRow: "Tocca per tornare alla riga",
+    prev: "Mese prima",
+    next: "Mese dopo",
+    /** Over the number of empty days folded in one tile. */
+    days: "giorni",
+    today: "oggi",
+    times: (n: number) => (n === 1 ? "fatto" : `fatto ${n} volte`),
+    more: {
+      before: (n: number) => `Mostra di più, prima: altri ${n}`,
+      after: (n: number) => `Mostra di più, dopo: altri ${n}`,
+    },
   },
   /** The day's whole food (BD-46): said by its bar, read by a screen reader. */
   dayTotal: {
