@@ -44,16 +44,17 @@ is now (its outcome, its parts, their order), and says which older part it chang
 **Beside it**, a lead a line; a new look waits for its kind:
 * gym: W-34 · W-211 · W-272 · W-33 · W-271 · W-247 · W-160
 * food: W-56 · W-268 · W-269 · W-159 · W-276 · W-25
-* house: W-237 · W-233 · W-183 · W-275 · W-243
+* house: W-282 · W-237 · W-233 · W-183 · W-275 · W-243
 
 **By date or the user's word:** W-243 (5) 17 Jan · W-221 2 Feb · W-278 when they are back in the gym.
 
 - **W-279** **What was typed is never lost nor misread, the last cases**
   **Outcome:** a number means what the user meant in every field, and a save with no answer says so and keeps it.
   **Why:** the twins of the 44 data faults, found by Builders on 26 Dec, not the user's words. Version one stops all work «but for a fault that loses data».
-  **Left:** (1) [half] four faults found in today's app, 26 Dec: a planned entry's hour moved to now, or up to 20 minutes ahead, marks it done (`entries/times.ts`); a
+  **Left:** (1) [half] five faults found in today's app, 26 Dec: a planned entry's hour moved to now, or up to 20 minutes ahead, marks it done (`entries/times.ts`); a
   plan made by hand over a repeat, taken out, brings the repeat back; a 9th pin, or a 9th thing taken off the dock, is lost on saving (`dock-row.ts`, read only); a
-  percorso put later today is stored as done (`log.ts`, read only). Each: a red test first.
+  percorso put later today is stored as done (`log.ts` 372, read only); a repeat that is changed starts again from tomorrow even if it was to begin later, and today's
+  row changes too (`plans/repeat.ts` 329 and 522, read only; after W-280 (5) is in main). Each: a red test first.
   (2) [half] saves with no answer: 37 places counted, 8 mended (#757); the other 29: 6 forms, 13 plain forms, 10 taps. Four forms go with W-207: only the swap to
   `useSaved`.
   (3) [half] a set whose save fails waits on the phone and is sent again; «Finisci» with one unsent does not end, and says so; a RIR changed meanwhile goes with it.
@@ -120,6 +121,19 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not in it:** the four levels in words, refused 24 Dec. The mark of an open day in the calendar: W-267.
   **Judged by:** made-up days of 0, 3,000 and 20,000 kcal at 320 and 360: no number touches another, the toast covers no part of the bar. Then the user's look on the
   phone.
+
+- **W-282** **Lifeos's own checks ask the code, not a word list**
+  **Outcome:** a check fails on the fault it names, and passes only when the fault is not there. The user sees no change.
+  **Why:** the user, 26 Dec, in fleet: a list of words cannot judge a meaning; six places here (words § W-282).
+  **Left:** (1) [not begun] `scripts/hooks/spec_reminder.py`: only a head's or a mark's own id settles a question.
+  (2) [not begun] `scripts/check.py`: the «needs a study» list and the rule that knows one sentence («so «yc» does not take it») deleted, the label kept.
+  (3) [not begun] `scripts/check.py` `CODE_FILE`: a premise's file exists at that path. That it was read is for the PR's Checker, not for a script.
+  (4) [not begun] `scripts/fill-sources.ts` lets any number of the right shape pass: `fill-foods.ts` looks the row up before its dry run, as `food-values.ts` does in CI.
+  (5) [not begun] `scripts/reuse.mjs`: the rule of three words a reason goes; the search stays; a PR's Checker reads the reasons beside the diff.
+  **Here:** `~/Projects/fleet/research_notes/P-132/word-checks.md` (each check, with its line and its record) · the tests beside each script.
+  **Decided:** fleet's list of 26 Dec, opened again there for the five of lifeos it checked.
+  **Not in it:** the checks on form, where the words are the thing checked.
+  **Judged by:** for each, a made-up case the old check passed now fails, and one it wrongly failed now passes; the repo's own files stay green.
 
 ## Later
 
@@ -199,7 +213,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); the rest: words § W-214 (W-200,
   W-148, W-127), § W-56.
   **Left:** (1) [half] ×3 the tile that grows and one shape for information (bold name, text on the same line): the first build is on `worktree-tile-grows`
-  (`grown.ts` `useGrown`, in every `FactRow`). Then every fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring first.
+  (`grown.ts` `useGrown`, in every `FactRow`). The tile and what it grows are one joined area («mi va bene che venga unito tutta l'area», 26 Dec). Nothing goes live with
+  bare words over boxed keys («non mi piace nemmeno il testo libero»): the inside's look is the user's pick on #758's page. Then every fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring first.
   (2) [half] the nutrients, one way for kcal, macros, micros and cost: a tap grows that one, with its words, where its number comes from (the source W-201 names) and,
   in a pasto or a day, the foods it comes from, the most first. Today the micros and «da dove» are too far apart to be seen in one look (14 Dec).
   (3) [not begun] the micros keep their bars when open, number and percent written along them, in place of the list under them.
