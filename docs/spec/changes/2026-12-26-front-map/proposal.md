@@ -3,6 +3,7 @@
 **Status:** a study, 26 Dec. **No app code.** Waits for the user's yes on the page (`from-lifeos/front-map/index.html`). It joins `2026-12-24-one-app` (facts, road, slices),
 `archive/2026-12-23-studies/tiles.md` (7 jobs) and `2026-12-17-front-uniform` (reach); where the order differs, § 5 here is the newer one, once approved.
 **Zoom:** Z3 (PAT-13, PAT-30, PAT-102, PAT-103, PAT-108, VIS-111). **ORCA cells:** none added.
+**Premises checked:** § 1's tables against the code, by the script; `calendar.md`'s claims in `repeat-row.ts`, `core/plans/repeat.ts`, `exercise-box.tsx`, `DateNav.tsx`.
 
 ## The user's words
 26 Dec (whole: BACKLOG W-207 and the inbox): «ci devono essere pochi tipi di tile che hanno determinate azioni e le azioni devono essere quasi sempre le stesse, se hanno più o
