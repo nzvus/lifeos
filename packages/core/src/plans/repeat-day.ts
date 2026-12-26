@@ -64,8 +64,7 @@ import {
   repeatEntryVerb,
   repeatWhen,
   standOf,
-  whenValues,
-  writeBlock,
+  writeWhen,
   WEEKDAYS,
   type Asked,
   type RepeatNow,
@@ -359,7 +358,7 @@ export const changeRepeatOfVerb = defineVerb({
       const by = { today: tomorrow, clock, at: p.at };
       const came = into && (await moveInto(w, null, standOf(own), standOf(into), by));
       const { id, at: was } = standOf(into ?? own);
-      await writeBlock(w, id, { what: null, when: whenValues({ days, at }, from) });
+      await writeWhen(w, id, { days, at }, from);
       await moveRows(w, id, tomorrow, { days, at }, { clock, at: p.at, was, came });
     }
     const set = await asSet(w, p.blockId, tomorrow);

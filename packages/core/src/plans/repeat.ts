@@ -162,7 +162,7 @@ function heldBy(what: What) {
 const WHAT_FIELDS = ["kind", "defaults", OF];
 
 /** Its days and its hour or part, from `from` on. */
-export function whenValues({ days, at }: RepeatWhen, from: string): BlockValue[] {
+function whenValues({ days, at }: RepeatWhen, from: string): BlockValue[] {
   return [
     { field: "recurrence", text: recurrenceOn(WEEKDAYS.filter((d) => days.includes(d))) },
     { field: FROM, text: from },
@@ -176,32 +176,42 @@ export function whenValues({ days, at }: RepeatWhen, from: string): BlockValue[]
 }
 const WHEN_FIELDS = ["when", "at", PART, "anchor", "offsetMin", "recurrence", FROM, INTO];
 
-/**
- * The blocco written, a statement a table: its days and hour whole — it stands by itself again —,
- * and what it holds when it is given. `made`: it is new, with these values more: nothing to drop.
- */
-export async function writeBlock(
+const valuesNamed = (blockId: string, fields: string[]) =>
+  and(eq(catalogValues.itemId, blockId), inArray(catalogValues.field, fields))!;
+const ofBlock = (blockId: string, values: BlockValue[]) =>
+  values.map((v) => ({ itemId: blockId, ...v }));
+
+/** A blocco's days and hour written whole: it stands by itself again; what it holds is as it was. */
+export async function writeWhen(
   w: Writer,
   blockId: string,
-  p: { what: What | null; when: BlockValue[]; made?: BlockValue[] },
+  when: RepeatWhen,
+  from: string,
 ) {
-  const { parts, values } = p.what ? heldBy(p.what) : { parts: [], values: [] };
+  await w.drop(catalogValues, valuesNamed(blockId, WHEN_FIELDS));
+  await w.add(catalogValues, ofBlock(blockId, whenValues(when, from)));
+}
+
+/**
+ * The blocco written whole, a statement a table: its days and hour, and what it holds. `made`: it
+ * is new, with these values more: nothing to drop.
+ */
+async function writeBlock(
+  w: Writer,
+  blockId: string,
+  p: { what: What; when: BlockValue[]; made?: BlockValue[] },
+) {
+  const { parts, values } = heldBy(p.what);
   if (!p.made) {
-    if (p.what) await w.drop(catalogParts, eq(catalogParts.itemId, blockId));
-    const fields = [...(p.what ? WHAT_FIELDS : []), ...WHEN_FIELDS];
-    await w.drop(
-      catalogValues,
-      and(eq(catalogValues.itemId, blockId), inArray(catalogValues.field, fields))!,
-    );
+    await w.drop(catalogParts, eq(catalogParts.itemId, blockId));
+    await w.drop(catalogValues, valuesNamed(blockId, [...WHAT_FIELDS, ...WHEN_FIELDS]));
   }
   await w.add(
     catalogParts,
     parts.map((x) => ({ itemId: blockId, ...x })),
   );
-  await w.add(
-    catalogValues,
-    [...(p.made ?? []), ...values, ...p.when].map((v) => ({ itemId: blockId, ...v })),
-  );
+  const all = [...(p.made ?? []), ...values, ...p.when];
+  await w.add(catalogValues, ofBlock(blockId, all));
 }
 
 /**
@@ -483,10 +493,9 @@ export const repeatEntryVerb = defineVerb({
       if (takes && !what) return { ok: false, refused: "cannot" };
       if (!old.live)
         await w.change(catalogItems, eq(catalogItems.id, its), { archivedAt: null });
-      await writeBlock(w, its, {
-        what,
-        when: whenValues(when, firstDay(starts, today, e.day)),
-      });
+      const from = firstDay(starts, today, e.day);
+      if (what) await writeBlock(w, its, { what, when: whenValues(when, from) });
+      else await writeWhen(w, its, when, from);
       const { clock, at } = p;
       await moveRows(w, its, today, when, { clock, at, was: standOfRow(old).at, came });
       await link(w, e, its);
