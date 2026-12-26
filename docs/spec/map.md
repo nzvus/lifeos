@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **33** · screen components outside the kit: **127** · kit pieces: **137**
+- routes: **33** · screen components outside the kit: **128** · kit pieces: **137**
 - components that take input (a form, a field): **21**
 - components where a quantity, a time or a date is typed: **11**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **8**
@@ -120,7 +120,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ## 4. The kit's pieces and who uses them
 | piece | used by (files) | where |
 |---|---|---|
-| `Say` | 24 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (24) |
+| `Say` | 25 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (25) |
 | `Box` | 22 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (22) |
 | `Key` | 22 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/elenco/shelves.tsx, app/(app)/oggi/andamento/quality-section.tsx … (22) |
 | `PageHeader` | 22 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (22) |
@@ -285,7 +285,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 33 | 13 |
 | `/oggi/[type]/[id]/componi` | vecchia | the composer | 19 | 10 |
 | `/oggi/andamento` | vecchia | — | 1 | 0 |
-| `/oggi/andamento/come-valutiamo` | rifinita | his «vanno bene» 20 Nov | 2 | 0 |
+| `/oggi/andamento/come-valutiamo` | rifinita | his «vanno bene» 20 Nov | 3 | 0 |
 | `/oggi/andamento/obiettivi` | vecchia | — | 0 | 0 |
 | `/oggi/andamento/obiettivi/nuovo` | vecchia | — | 1 | 1 |
 | `/oggi/elenco` | rifinita | a redirect since 29 Nov (W-07): the last area's Elenco | 0 | 0 |

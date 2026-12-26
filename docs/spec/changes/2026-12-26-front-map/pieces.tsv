@@ -67,6 +67,7 @@ packages/kit/src/Why.tsx	fact	joins	43	gallery only	1
 packages/kit/src/value-edit.tsx	fact	joins	281	current	1
 shells/web/src/features/day/SayDay.tsx	fact	joins	61	current	1
 shells/web/src/features/day/WeatherCard.tsx	fact	joins	74	current	1
+shells/web/src/features/progress/MissingDays.tsx	fact	stays	19	current	1
 shells/web/src/features/progress/WeightsForm.tsx	fact	joins	82	current	1
 packages/kit/src/BareField.tsx	frame	goes	78	old	1
 packages/kit/src/Field.tsx	frame	goes	142	old	1

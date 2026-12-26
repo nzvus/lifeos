@@ -1,5 +1,8 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { quality } from "@lifeos/core/engines/quality";
+import { MissingDays } from "./MissingDays";
 import { qualityBox } from "./quality";
 
 describe("«Qualità dei dati» in words", () => {
@@ -23,12 +26,35 @@ describe("«Qualità dei dati» in words", () => {
       dayOf: (id) => ({ a: "2026-10-20", b: "2026-10-21", c: "2026-10-23" })[id] ?? null,
     });
     expect(b.entry.value).toBe("3/4");
+    expect(b.lines[0]!.days).toEqual(["22 ott"]);
     expect(b.lines.map((l) => l.text)).toEqual([
-      "Mancano 1 giorno: 22 ott",
+      "Mancano 1 giorno: ",
       "Valore fuori misura il 21 ott: 756 kg",
       "Salto strano il 21 ott: da 75.6 kg a 756 kg (forse l’unità sbagliata)",
       "Salto strano il 23 ott: da 756 kg a 75.4 kg (forse l’unità sbagliata)",
     ]);
     expect(b.lines[1]!.href).toBe("/voce/b");
+  });
+
+  it("every missing day is there, the last six seen and «+N» for the ones before (PAT-40)", () => {
+    const b = qualityBox({
+      fam: "body",
+      title: "Pesate",
+      days: 20,
+      report: quality({
+        entries: [{ id: "a", day: "2026-10-20", value: 75 }],
+        window: { from: "2026-10-01", to: "2026-10-20" },
+        expected: () => true,
+      }),
+      show: String,
+      dayOf: () => null,
+    });
+    expect(b.lines[0]!.days).toHaveLength(19);
+    const html = renderToStaticMarkup(createElement(MissingDays, b.lines[0]!));
+    expect(html).toContain(
+      "Mancano 19 giorni: 14 ott, 15 ott, 16 ott, 17 ott, 18 ott, 19 ott<",
+    );
+    expect(html).toContain(">+10</button>");
+    expect(html).toContain("(ne restano 13)");
   });
 });

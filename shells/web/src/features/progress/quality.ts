@@ -7,7 +7,12 @@
 import { F, type BoxEntry } from "@lifeos/kit";
 import type { QualityReport } from "@lifeos/core/engines/quality";
 
-type QualityLine = { text: string; href: string | null };
+export type QualityLine = {
+  text: string;
+  href: string | null;
+  /** The days it names, after its words, the oldest first. */
+  days?: string[];
+};
 
 export function qualityBox(p: {
   fam: string;
@@ -27,16 +32,9 @@ export function qualityBox(p: {
   const lines: QualityLine[] = [];
   if (missed.length)
     lines.push({
-      text:
-        "Mancano " +
-        F.plural(missed.length, "giorno", "giorni") +
-        ": " +
-        missed
-          .slice(-6)
-          .map((d) => F.date(d))
-          .join(", ") +
-        (missed.length > 6 ? "…" : ""),
+      text: "Mancano " + F.plural(missed.length, "giorno", "giorni") + ": ",
       href: null,
+      days: missed.map((d) => F.date(d)),
     });
   for (const i of r.issues) {
     const day = (id: string) => (p.dayOf(id) ? " il " + F.date(p.dayOf(id)!) : "");
