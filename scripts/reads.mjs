@@ -386,6 +386,10 @@ const GROUP = {
   readPlanInput: ["C", "readBlocks + 28 days of voci → the old Piano's input · one day"],
   readPlanDay: ["C", "readPlanInput + the day's voci with their foods · one day"],
   readDayPlans: ["C", "readCycles + readSessionKeys → the old Piano · days from…to"],
+  readThingDays: [
+    "C",
+    "one thing's uses (a pasto, a cibo, an assunzione, a scheda, an esercizio, a percorso), and what its repeats fill · its last ten uses, 7 days on, or days from…to (W-219)",
+  ],
   readSessionKeys: ["F", "session · routine and exercises · since a day"],
   readQualityEntries: ["F", "one type · one field (or none) · days from…to (coverage)"],
   readQualityKinds: [

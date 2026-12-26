@@ -81,13 +81,15 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:**
   (1) [half] the food's water: 101 estimates of 121 live foods become 0 (107 with a row's value, 14 with none): `scripts/data/foods-fill-2026-12-26-w201-water.json`,
   proven on a copy. The day's total moves on 6 of 30 days, by up to 228 ml: the user reads `LIFEOS/review/2026-12-26/w201/water-by-day.md` first, then runs the fill.
-  (2) [half] 423 numbers in `foods-fill-2026-12-26-w201-values.json`, run before the water's: live foods logged since 1 Oct with no source 562 → 89 on the copy. Never logged: 647, last.
-  (3) [half] one list for the user, read off the packs: the whole table of gnocchetti 500 g, peanut butter, cocoa, frozen berries, pistachio cream, peanut powder, creatine, coffee
-  capsules, salsa datterino; the net weight and barcode of the passata Ciliegino; the ingredients of the 12 foods with no NOVA. The milk's calcium is settled: 200 mg per 100 ml.
-  (4) [half] on the user's next export: a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs, the three fills.
-  (5) [not begun] the script reaches neither a pack's own label (gnocchi 1.000 g: salt, saturates) nor an edible share; pasta integrale and lenticchie rosse seem to count fibre twice.
+  (2) [half] every number still with no source and logged since 1 Oct is on the packs list: 562 → 89 → 70 on the copy, once `foods-fill-2026-12-26-w201-values.json` (423) and
+  `foods-fill-2026-12-26-w201b-rest.json` (355) are run; never logged 646 → 318, last. The rest's fill moves no past day (80 of 80 equal).
+  (3) [half] the packs list, 20 foods, for the user to photograph: `LIFEOS/review/2026-12-26/w201/packs-to-read.md`. Then one more fill.
+  (4) [half] on the user's next export: a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs, the fills. The user runs them, dry first, in this
+  order: `2026-12-24-w201` if it was not, `26-w201-values`, `26-w201-water`, `26-w201b-rest`.
   **Here:** `scripts/audit-foods.ts` finds what does not hold in an export; `scripts/fill-foods.ts` writes a file of `scripts/data` (`correct` replaces a number);
   `scripts/food-values.ts` refuses a number its row does not give; `make-food-sources.py` reads water from the USDA, CIQUAL and CREA tables.
+  **Decided:** 26 Dec: a US row's carbs hold its fibre, a label's do not: taken off (10 foods, none eaten since 1 Oct). A number the old app had stays till the pack is read, never a
+  general row over it: 120 of 134 checked on a photo were the label's. Undo: each correction keeps its old number in `was`.
   **Decided:** 26 Dec: NOVA by the published definition on the food's own ingredients, or by barcode; a cited row gives its water only within 5 g of the label.
   **Decided:** a pack's name is its weight (FD-03, `pack-name.ts`). No table row: no value, never 0. The user runs the fill, dry first.
   **Not in it:** a pack with a name of its own, parked by the user (14 Dec: «Poi in futuro vedremo»). The 6 archived foods, last eaten 26 Nov. The 4 live foods with a
