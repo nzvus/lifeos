@@ -60,14 +60,14 @@ import {
   untyped,
   type Typed,
 } from "./gym-live";
-import { afterSet, rememberSet, workDone, type FirstSide, type Sent } from "./gym-parts";
+import { afterSet, forgetGym, recallSet, rememberSet, resumed } from "./gym-parts";
+import { restAfterLast, workDone, type FirstSide } from "./gym-parts";
 import { oneAdd } from "@/features/add/one-add";
 import { askedSteps, footCounts, usePairSteps, useSets, type AskStep } from "./gym-tiles";
 import { loadKeys, timed } from "./present";
 import { signal, useAwake, useNow, usePausaPush, useSide } from "./use-gym";
 import { useOwn } from "./use-own";
 import { usePoi } from "./use-poi";
-import { useSent } from "./use-sent";
 import { useTyped } from "./use-typed";
 import { flownSet, shownCube, useRir, whoseRir } from "./use-rir";
 import type { DoneSet, GymActions, GymExercise, Phase, Sides } from "./gym-types";
@@ -168,22 +168,6 @@ export function Gym({
   // one side at a time (TR-13), sx done: its start, its end and what it reached, from the first
   // tap on; then the keys set dx's — the set is saved as two rows
   const first = useRef<FirstSide | null>(null);
-  // The seconds between «Parti» or sx's end and the clock (TR-62, TR-13).
-  const placing = (e: GymExercise) =>
-    Math.max(0, (first.current ? e.betweenS : null) ?? setupOf(e));
-  // a set whose save has not landed, on the key again as it was done; the clock the phone kept
-  const kept = useSent({
-    session,
-    live,
-    exercises,
-    placing,
-    setAt,
-    setPhase,
-    setStart,
-    first,
-    draft,
-  });
-  const { again } = kept;
   const poi = usePoi({ actions, catalog, say, no: setError });
 
   const x = exercises[Math.min(at, exercises.length - 1)];
@@ -218,7 +202,7 @@ export function Gym({
 
   const nextKey = soon && next ? setKey(soon, next.warmup, ramp.length) : "";
   const key = fixed ? "fix:" + fixed.e.entryId + ":" + fixed.d.position : nextKey;
-  const mine: Typed = again && !fixed ? again.typed : typed.key === key ? typed : { key };
+  const mine: Typed = typed.key === key ? typed : { key };
   const perDb = past ? past.d.loadEntry === "per_dumbbell" : !!x?.dumbbells;
   const isTimed = past
     ? past.d.durationS !== null && past.d.reps === null
@@ -237,7 +221,7 @@ export function Gym({
   const reps = mine.reps ?? base.reps;
   const dur = mine.dur ?? base.dur;
   const kg = mine.kg ?? (base.kg != null ? Number(base.kg) / (perDb ? 2 : 1) : null);
-  const warm = again?.warmup ?? !!next?.warmup;
+  const warm = !!next?.warmup;
   // A set's clock (one side at a time: `first`, `sideStage`): kept on the phone too, so a reload or a killed tab resumes it.
   const begin = (e: GymExercise, from: number) => {
     setStart.current = from;
@@ -265,17 +249,44 @@ export function Gym({
     setFinding(null);
     count(setupOf(x));
   };
+  // The seconds between «Parti» or sx's end and the clock (TR-62, TR-13).
+  const placing = (e: GymExercise) =>
+    Math.max(0, (first.current ? e.betweenS : null) ?? setupOf(e));
+  // On opening: a set begun before a reload goes on; else the rest after the last saved set.
+  useEffect(() => {
+    if (!live) return forgetGym(session.id);
+    draft.back(exercises);
+    const begun = resumed(recallSet(session.id), exercises);
+    if (begun) {
+      const { from } = begun;
+      first.current = begun.first ?? null;
+      setAt(begun.at);
+      setStart.current = from;
+      // still in its setup (TR-62)
+      const seconds = placing(exercises[begun.at]!);
+      if (begun.setup) setPhase({ kind: "setup", from: from - seconds * 1000, seconds });
+      else setPhase({ kind: "set", from });
+      return;
+    }
+    rememberSet(session.id, null);
+    const rest = restAfterLast(exercises, session);
+    if (rest) setPhase({ kind: "rest", ...rest });
+    // Once, on opening: later phases come from his taps.
+  }, []);
+
   const goTo = (i: number) => {
     setFix(null);
-    kept.pick(i);
+    setAt(i);
   };
 
   /** The set as the keys set it, when it began and ended (his tap less the setup, TR-62);
    * its clock let go. */
   const taken = (
     e: GymExercise,
-  ): Pick<Sent, "rir" | "end" | "from" | "first"> & {
+  ): {
+    rir: number | null;
     startedAt: number | null;
+    endedAt: number;
     sides: Sides | null;
     input: SetInput;
   } => {
@@ -286,26 +297,18 @@ export function Gym({
       sx && setStart.current !== null
         ? { leftEnd: sx.end, rightStart: setStart.current, left: sx.count }
         : null;
-    // a pair's end is dx's: never before a second after dx began; one sent again keeps its own
-    const end =
-      again?.end ?? setEnd(Date.now(), setupOf(e), sides?.rightStart ?? startedAt);
-    const from = setStart.current ?? end;
     first.current = null;
     setStart.current = null;
-    // the one begun meanwhile, when this one is sent again, goes on after it
-    if (!again) rememberSet(session.id, null);
+    rememberSet(session.id, null);
     // a working set starts on the RIR of the one before it (Q-423 (a))
-    const rir = again
-      ? again.rir
-      : warm
-        ? null
-        : carried(e.entryId, [...e.done, ...flying(e).map((v) => v.d)]);
+    const rir = warm
+      ? null
+      : carried(e.entryId, [...e.done, ...flying(e).map((v) => v.d)]);
     return {
       rir,
       startedAt,
-      end,
-      from,
-      ...(sx && { first: sx }),
+      // a pair's end is dx's: never before a second after dx began
+      endedAt: setEnd(Date.now(), setupOf(e), sides?.rightStart ?? startedAt),
       sides,
       input: {
         reps: isTimed || reps === null ? "" : String(reps),
@@ -320,12 +323,11 @@ export function Gym({
   /**
    * A new set done (W-54 (1), his 2 Dec «c'è un caricamento… rallenta tutto»): drawn done, the
    * pausa begun and the next exercise chosen on the tap; saved behind. A refusal takes it back:
-   * the set undrawn, on the key again with its own times (`useSent`), the refusal's word.
+   * the set undrawn, the control back on its exercise, the refusal's word.
    */
   const tickNow = async (e: GymExercise) => {
     setError(null);
-    const { startedAt, sides, input, ...clock } = taken(e);
-    const { rir, end: endedAt } = clock;
+    const { rir, startedAt, endedAt, sides, input } = taken(e);
     // its place: after the saved ones and the ones still being saved (a pair takes two)
     const position = nextPosition([...e.done, ...flying(e).map((v) => v.d)]);
     const shown: Shown = {
@@ -334,6 +336,7 @@ export function Gym({
       warmup: warm,
       ...(sides ? { sidesDone: 2 as const, sx: sides.left ?? null } : {}),
     };
+    const from = at;
     const after = afterSet(exercises, at, warm, session);
     // the pausa he stepped on this exercise, before the page reads it back
     const { next: to, ...rest } =
@@ -344,38 +347,27 @@ export function Gym({
     };
     setSaving((v) => [...v, { entryId: e.entryId, position, s: shown, d }]);
     setJust({ entryId: e.entryId, position });
-    const typedNow: Typed = {
-      key: again?.typed.key ?? key,
-      ...(reps !== null && { reps }),
-      ...(kg !== null && { kg }),
-      ...(dur !== null && { dur }),
-    };
-    const it: { set?: Sent } = {};
-    // its id is its own however often it is sent, after a reload too: saved, it is one set
-    const sent = oneAdd(["set", e.entryId, startedAt ?? endedAt], (made) => {
-      const id = again?.id ?? made;
-      it.set = { id, entryId: e.entryId, warmup: warm, typed: typedNow, ...clock };
-      kept.send(it.set);
-      return actions.tick(e.entryId, position, input, { id, startedAt, endedAt, sides });
-    });
-    if (!again || !kept.goOn()) {
-      setPhase(to === -1 ? { kind: "idle" } : { kind: "rest", from: endedAt, ...rest });
-      if (to !== at && to !== -1) setAt(to);
-    }
+    if (to === -1) setPhase({ kind: "idle" });
+    else setPhase({ kind: "rest", from: endedAt, ...rest });
+    if (to !== at && to !== -1) setAt(to);
     const back = (word: string) => {
       setSaving((v) =>
         v.filter((y) => !(y.entryId === e.entryId && y.position === position)),
       );
       setJust(null);
-      if (it.set) kept.failed(it.set);
+      setAt(from);
+      setPhase({ kind: "idle" });
       setError(word);
     };
+    const sent = oneAdd(["set", e.entryId, position], (id) =>
+      actions.tick(e.entryId, position, input, { id, startedAt, endedAt, sides }),
+    );
     // its place there: another when a second screen saved a set in this one
     const stood = sent.then((r) => (r && "position" in r ? r.position : position));
     land(e.entryId, position, stood);
     const r = await sent;
     if (!r || "refused" in r) return back(r ? r.refused : W.notSaved);
-    if (it.set) kept.saved(it.set);
+    draft.landed(key);
     const there = await stood;
     setJust((j) =>
       j?.entryId === e.entryId && j.position === position ? { ...j, position: there } : j,
@@ -419,7 +411,7 @@ export function Gym({
   // overwrites the one before it. Not stored: the page's own number again, and why.
   const put = (k: "reps" | "dur" | "kg", v: number) => {
     const t: Typed = { ...mine, [k]: Math.round(v * 100) / 100 };
-    if (!fixed) return again ? kept.retype(again, t) : draft.type(t);
+    if (!fixed) return draft.type(t);
     setTyped(t);
     void stored(
       () => change(fixed.e, fixed.d, changed(fixed.d, { [k]: t[k] })),
@@ -552,7 +544,12 @@ export function Gym({
         if (phase.kind === "rest" && fixed.d === lastEnded?.d) setPhase({ kind: "idle" });
         await poi.take(fixed.e, fixed.d);
       },
-      cancel: kept.cancel,
+      cancel: () => {
+        setStart.current = null;
+        rememberSet(session.id, null);
+        const rest = restAfterLast(exercises, session);
+        setPhase(rest ? { kind: "rest", ...rest } : { kind: "idle" });
+      },
       remove: () => setRemoving(true),
     },
   });

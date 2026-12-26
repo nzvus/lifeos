@@ -155,20 +155,6 @@ describe("a set saved or changed from two screens", () => {
     expect(await addSet(db, b, id(), ex, 2, set(7), at(120))).toBeNull();
   });
 
-  it("a pair sent twice, its first answer lost, is one pair with its own times", async () => {
-    const mine = id();
-    const pair = {
-      startedAt: at(0),
-      sides: { leftEnd: at(40), rightStart: at(50), left: 8 },
-    };
-    for (const _ of [1, 2])
-      expect(await addSet(db, a, mine, ex, 0, set(10), at(90), pair)).toBe(0);
-    expect((await rows()).map((r) => [r.reps, r.startedAt, r.endedAt])).toEqual([
-      [8, at(0), at(40)],
-      [10, at(50), at(90)],
-    ]);
-  });
-
   it("a set taken off and put back is the same row, all of it (undo-5)", async () => {
     await db.insert(trainingSets).values({
       userId: a.id,
