@@ -27,18 +27,18 @@
     "writes in core outside the door": 35,
     "set… functions in core": 32,
     "server actions": 116,
-    "comment lines of history": 1113,
-    "css rules styling a piece by its place": 863
+    "comment lines of history": 1115,
+    "css rules styling a piece by its place": 862
   },
   "size": {
     "lines app": 20061,
-    "lines features": 30238,
-    "lines core": 47961,
-    "lines i18n": 2231,
-    "lines kit": 25571,
-    "comment bytes": 1164762,
+    "lines features": 30456,
+    "lines core": 48028,
+    "lines i18n": 2269,
+    "lines kit": 25760,
+    "comment bytes": 1171480,
     "lines src": 12,
-    "lines css": 14818,
-    "lines in all": 140892
+    "lines css": 14803,
+    "lines in all": 141389
   }
 }

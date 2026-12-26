@@ -10,6 +10,9 @@
 import { MODEL_WORDS } from "./judgements";
 
 type About = {
+  /** Its name, where no place gives one (a nutrient): its tile says it first, in bold (PAT-51),
+   * so no text begins with the name of its own thing (`about.test.ts`). */
+  name?: string;
   /** «Cos'è»: one sentence. */
   what: string;
   /** «Cosa tocca»: where the app uses it. */
@@ -34,33 +37,31 @@ const group = (what: string, touches = GROUP_TOUCHES): About => ({
 const GROUPS: Record<string, About> = {
   meat: group("Carni di animali terrestri, fresche o lavorate, salumi compresi."),
   fish: group("Pesci, molluschi e crostacei, freschi, surgelati o in scatola."),
-  eggs: group("Uova, e i piatti in cui l'uovo è l'ingrediente principale."),
+  eggs: group("Anche i piatti in cui l'uovo è l'ingrediente principale."),
   dairy: group("Latte, yogurt, formaggi e gli altri derivati del latte."),
   legumes: group(
     "Semi secchi di leguminose: ceci, fagioli, lenticchie, piselli; la soia a parte.",
   ),
-  soy: group("Soia e i suoi derivati: tofu, tempeh, bevanda di soia."),
+  soy: group("I semi e i loro derivati: tofu, tempeh, bevanda di soia."),
   grains_whole: group(
-    "Cereali con tutto il chicco, crusca e germe: pasta e pane integrali, avena, riso integrale.",
+    "Con tutto il chicco, crusca e germe: pasta e pane integrali, avena, riso integrale.",
   ),
-  grains_refined: group(
-    "Cereali senza crusca e germe: pasta, pane e riso bianchi, farina 00.",
-  ),
+  grains_refined: group("Senza crusca e germe: pasta, pane e riso bianchi, farina 00."),
   tubers: group("Patate e gli altri tuberi ricchi di amido."),
   veg: group("Ortaggi, verdure a foglia e funghi."),
-  fruit: group("Frutta fresca, surgelata o essiccata."),
+  fruit: group("Fresca, surgelata o essiccata."),
   nuts: group(
     "Frutta a guscio e semi oleosi, e le loro creme: noci, mandorle, arachidi, sesamo.",
   ),
   oils: group("Oli, burro e gli altri grassi da condimento."),
   sweets: group("Zucchero, miele, dolciumi, biscotti e dolci."),
-  drinks: group("Bevande: acqua, caffè, tè, succhi, bibite."),
-  supplements: group("Integratori: proteine in polvere, creatina, vitamine in dose."),
+  drinks: group("Acqua, caffè, tè, succhi, bibite."),
+  supplements: group("Proteine in polvere, creatina, vitamine in dose."),
   herbs: group(
     "Erbe aromatiche e spezie, in piccole quantità.",
     "Il disegno del cibo; da solo non ha un voto. Nella «Varietà» conta solo oltre il 10 % delle kcal.",
   ),
-  sauces: group("Salse e condimenti pronti: passata, pesto, maionese, ketchup."),
+  sauces: group("Quelli pronti: passata, pesto, maionese, ketchup."),
 };
 
 const LABEL = "Reg. UE 1169/2011 (etichetta)";
@@ -68,48 +69,57 @@ const DAY_BAR = "la sua barra nel giorno";
 
 const BASE: Record<string, About> = {
   kcal: {
+    name: "Kcal",
     what: "L'energia, per 100 g.",
     touches:
       "La «Porzione» del pasto e il bersaglio del giorno; il voto misura tutto il resto ogni 100 kcal.",
     source: LABEL,
   },
   protein: {
-    what: "Le proteine, per 100 g.",
+    name: "Proteine",
+    what: "Il totale, per 100 g.",
     touches: `«Densità di nutrienti» (pesate per qualità), «Sazietà», «Porzione», ${DAY_BAR}.`,
     source: "FAO 2013 (DIAAS)",
   },
   carbs: {
-    what: "I carboidrati disponibili, per 100 g: la fibra è a parte.",
+    name: "Carboidrati",
+    what: "I disponibili, per 100 g: la fibra è a parte.",
     touches: `«Qualità dei carboidrati» (grammi per grammo di fibra), ${DAY_BAR}.`,
     source: LABEL,
   },
   sugars: {
-    what: "Tutti gli zuccheri, per 100 g: liberi e naturali insieme.",
+    name: "Zuccheri",
+    what: "Il totale, per 100 g: liberi e naturali insieme.",
     touches:
       "La sua barra nel giorno; il voto conta solo i liberi (i tipi dei carboidrati).",
     source: LABEL,
   },
   fat: {
-    what: "I grassi totali, per 100 g.",
+    name: "Grassi",
+    what: "Il totale, per 100 g.",
     touches: `«Qualità dei grassi» (dai suoi tipi), ${DAY_BAR}.`,
     source: LABEL,
   },
   saturatedFat: {
-    what: "I grassi saturi, per 100 g.",
+    name: "Grassi saturi",
+    what: "Il totale, per 100 g.",
     touches: `«Limiti rispettati» del pasto, ${DAY_BAR}.`,
     source: "OMS 2023: meno del 10 % delle kcal",
   },
   fibre: {
-    what: "La fibra alimentare, per 100 g.",
+    name: "Fibra",
+    what: "Quella alimentare, per 100 g.",
     touches: `«Densità di nutrienti», «Sazietà», «Qualità dei carboidrati», ${DAY_BAR}.`,
     source: "EFSA 2010: 25 g al giorno",
   },
   salt: {
-    what: "Il sale, per 100 g: il sodio per 2,5.",
+    name: "Sale",
+    what: "Il totale, per 100 g: il sodio per 2,5.",
     touches: `«Limiti rispettati» del pasto (come sodio), ${DAY_BAR}.`,
     source: "OMS 2012: meno di 5 g al giorno",
   },
   nova: {
+    name: "NOVA",
     what: "Quanto è trasformato: da 1, non trasformato, a 4, ultra-trasformato.",
     touches: "niente: si vede accanto al pasto, fuori dal voto.",
     source: "Monteiro 2019 (NOVA)",
@@ -123,93 +133,111 @@ const FIBRE_PART = "Una parte della barra della fibra del giorno.";
 
 const KINDS: Record<string, About> = {
   protein_high: {
-    what: "Proteine di qualità alta, DIAAS 100 o più: uova, latte, carne, pesce.",
+    name: "Proteine di qualità alta",
+    what: "DIAAS 100 o più: uova, latte, carne, pesce.",
     touches: "«Densità di nutrienti», per intero.",
     source: FAO,
   },
   protein_medium: {
-    what: "Proteine di qualità media, DIAAS 75–99: soia, ceci, piselli.",
+    name: "Proteine di qualità media",
+    what: "DIAAS 75–99: soia, ceci, piselli.",
     touches: "«Densità di nutrienti», all'80 %.",
     source: FAO,
   },
   protein_low: {
-    what: "Proteine di qualità bassa, DIAAS sotto 75: cereali, frutta secca.",
+    name: "Proteine di qualità bassa",
+    what: "DIAAS sotto 75: cereali, frutta secca.",
     touches: "«Densità di nutrienti», al 60 %.",
     source: FAO,
   },
   carbs_whole: {
-    what: "Amidi di cereali integrali e di cibi non raffinati.",
+    name: "Amidi integrali",
+    what: "Da cereali integrali e da cibi non raffinati.",
     touches: `${CARBS_Q}: la parte buona, piena da tre quarti dei carboidrati.`,
     source: "kinds.md; FoodEx2",
   },
   carbs_refined: {
-    what: "Amidi di cereali raffinati: pane, pasta, riso bianchi.",
+    name: "Amidi raffinati",
+    what: "Da cereali raffinati: pane, pasta, riso bianchi.",
     touches: `${CARBS_Q}: abbassano la parte buona.`,
     source: "kinds.md; FoodEx2",
   },
   carbs_intrinsic: {
-    what: "Zuccheri dentro il cibo intero: frutta, verdura, e quelli del latte.",
+    name: "Zuccheri di frutta e latte",
+    what: "Quelli dentro il cibo intero: frutta, verdura, e quelli del latte.",
     touches: `${CARBS_Q}: contano come parte buona; non sono un limite.`,
     source: "OMS 2015",
   },
   carbs_free: {
-    what: "Zuccheri liberi: quelli aggiunti, più miele, sciroppi e succhi.",
+    name: "Zuccheri liberi",
+    what: "Quelli aggiunti, più miele, sciroppi e succhi.",
     touches: "«Limiti rispettati»: meno del 10 % delle kcal del giorno.",
     source: "OMS 2015",
   },
   fat_mufa: {
-    what: "Grassi monoinsaturi: olio d'oliva, avocado, frutta secca.",
+    name: "Grassi monoinsaturi",
+    what: "Olio d'oliva, avocado, frutta secca.",
     touches: FAT_Q + ".",
     source: "AHA",
   },
   fat_pufa6: {
-    what: "Grassi polinsaturi omega-6: oli di semi, noci.",
+    name: "Omega-6",
+    what: "Grassi polinsaturi: oli di semi, noci.",
     touches: FAT_Q + "; una sua fascia nel giorno.",
     source: "AHA; EFSA 2010",
   },
   fat_n3: {
-    what: "Omega-3: ALA da semi e noci, EPA e DHA dal pesce.",
+    name: "Omega-3",
+    what: "ALA da semi e noci, EPA e DHA dal pesce.",
     touches: `«Densità di nutrienti», ${FAT_Q}; una sua fascia nel giorno.`,
     source: "EFSA 2010: ALA 0,5 % delle kcal",
   },
   fat_sfa: {
-    what: "Grassi saturi, come tipo dei grassi.",
+    name: "Grassi saturi",
+    what: "Un tipo dei grassi.",
     touches: FAT_Q + ": il lato da tenere basso.",
     source: "AHA",
   },
   fat_trans: {
-    what: "Grassi trans: industriali, da oli parzialmente idrogenati, e naturali di latte e carne.",
+    name: "Grassi trans",
+    what: "Industriali, da oli parzialmente idrogenati, e naturali di latte e carne.",
     touches: "«Limiti rispettati»; una sua fascia nel giorno: il meno possibile.",
     source: "OMS 2023: sotto l'1 % delle kcal",
   },
   fibre_insoluble: {
-    what: "Fibra insolubile: crusca, bucce, verdure. Dà volume, regola l'intestino.",
+    name: "Fibra insolubile",
+    what: "Crusca, bucce, verdure. Dà volume, regola l'intestino.",
     touches: FIBRE_PART,
     source: "EFSA 2010",
   },
   fibre_resistant: {
-    what: "Amido resistente: arriva al colon; pasta e patate cotte e raffreddate, legumi.",
+    name: "Amido resistente",
+    what: "Arriva al colon; pasta e patate cotte e raffreddate, legumi.",
     touches: FIBRE_PART,
     source: "EFSA 2010",
   },
   fibre_betaglucan: {
-    what: "Beta-glucani: fibra solubile di avena e orzo; abbassa il colesterolo LDL.",
+    name: "Beta-glucani",
+    what: "Fibra solubile di avena e orzo; abbassa il colesterolo LDL.",
     touches: FIBRE_PART,
     source: "EFSA 2011: 3 g al giorno",
   },
   fibre_pectin: {
-    what: "Pectina: fibra solubile della frutta, mele e agrumi; forma un gel.",
+    name: "Pectina",
+    what: "Fibra solubile della frutta, mele e agrumi; forma un gel.",
     touches: FIBRE_PART,
     source: "EFSA 2010",
   },
   fibre_inulin: {
-    what: "Inulina e FOS: fibra prebiotica di cicoria, carciofi, cipolla.",
+    name: "Inulina e FOS",
+    what: "Fibra prebiotica di cicoria, carciofi, cipolla.",
     touches:
       "Una parte della barra della fibra; una sua fascia nel giorno, perché troppa gonfia.",
     source: "EFSA 2010",
   },
   fibre_gos: {
-    what: "GOS, galatto-oligosaccaridi: fibra prebiotica dei legumi.",
+    name: "GOS",
+    what: "Galatto-oligosaccaridi, fibra prebiotica dei legumi.",
     touches: FIBRE_PART,
     source: "EFSA 2010",
   },
@@ -219,68 +247,86 @@ const DRV = "EFSA, valori di riferimento (DRV)";
 /** `DENSITY_MICROS` in `core/food/score.ts`: they count in the score as well as in the day. */
 const DENSE = "«Densità di nutrienti» del pasto e il cielo dei micro del giorno.";
 const SKY = "Il cielo dei micro del giorno.";
-const micro = (what: string, touches = DENSE): About => ({ what, touches, source: DRV });
+const micro = (name: string, what: string, touches = DENSE): About => ({
+  name,
+  what,
+  touches,
+  source: DRV,
+});
 
 const MICROS: Record<string, About> = {
   vitA: micro(
-    "Vitamina A: vista, pelle, difese. Fegato, latticini; carote e verdure arancioni.",
+    "Vitamina A",
+    "Vista, pelle, difese. Fegato, latticini; carote e verdure arancioni.",
   ),
   vitC: micro(
-    "Vitamina C: difese, collagene, aiuta il ferro dei vegetali. Agrumi, peperoni, kiwi; la cottura ne toglie.",
+    "Vitamina C",
+    "Difese, collagene, aiuta il ferro dei vegetali. Agrumi, peperoni, kiwi; la cottura ne toglie.",
   ),
   vitD: micro(
-    "Vitamina D: ossa e muscoli. Viene soprattutto dal sole; nel cibo, pesce grasso e uova. Qui conta solo il cibo, il sole no: per questo non entra tra i «coperti».",
+    "Vitamina D",
+    "Ossa e muscoli. Viene soprattutto dal sole; nel cibo, pesce grasso e uova. Qui conta solo il cibo, il sole no: per questo non entra tra i «coperti».",
   ),
   vitE: micro(
-    "Vitamina E: protegge i grassi delle cellule. Oli, frutta secca, semi.",
+    "Vitamina E",
+    "Protegge i grassi delle cellule. Oli, frutta secca, semi.",
     SKY,
   ),
   vitK: micro(
-    "Vitamina K: coagulazione del sangue, ossa. Verdure a foglia verde, broccoli.",
+    "Vitamina K",
+    "Coagulazione del sangue, ossa. Verdure a foglia verde, broccoli.",
     SKY,
   ),
   choline: micro(
-    "Colina: fegato, membrane delle cellule, nervi. Uova, carne, pesce, legumi. Il corpo ne fa un po', non abbastanza.",
+    "Colina",
+    "Fegato, membrane delle cellule, nervi. Uova, carne, pesce, legumi. Il corpo ne fa un po', non abbastanza.",
     SKY,
   ),
   zn: micro(
-    "Zinco: difese, pelle, ormoni. Carne, formaggi, legumi, cereali integrali; i fitati di avena e semi ne fanno assorbire meno, e l'obiettivo ne tiene conto.",
+    "Zinco",
+    "Difese, pelle, ormoni. Carne, formaggi, legumi, cereali integrali; i fitati di avena e semi ne fanno assorbire meno, e l'obiettivo ne tiene conto.",
     SKY,
   ),
-  b12: micro("Vitamina B12: sangue e nervi. Solo da cibi animali o integratori.", SKY),
-  folate: micro("Folati (B9): la formazione delle cellule. Verdure a foglia, legumi."),
-  ca: micro("Calcio: ossa e muscoli. Latticini, acque calciche, verdure a foglia."),
-  fe: micro("Ferro: porta l'ossigeno. Carne, legumi; dai vegetali se ne assorbe meno."),
+  b12: micro("Vitamina B12", "Sangue e nervi. Solo da cibi animali o integratori.", SKY),
+  folate: micro("Folati (B9)", "La formazione delle cellule. Verdure a foglia, legumi."),
+  ca: micro("Calcio", "Ossa e muscoli. Latticini, acque calciche, verdure a foglia."),
+  fe: micro("Ferro", "Porta l'ossigeno. Carne, legumi; dai vegetali se ne assorbe meno."),
   mg: micro(
-    "Magnesio: muscoli, nervi, energia. Frutta secca, cereali integrali, legumi.",
+    "Magnesio",
+    "Muscoli, nervi, energia. Frutta secca, cereali integrali, legumi.",
   ),
-  k: micro("Potassio: pressione e muscoli. Patate, legumi, frutta, verdura."),
+  k: micro("Potassio", "Pressione e muscoli. Patate, legumi, frutta, verdura."),
   na: micro(
-    "Sodio: l'equilibrio dei liquidi. Quasi tutto viene dal sale.",
+    "Sodio",
+    "L'equilibrio dei liquidi. Quasi tutto viene dal sale.",
     "Il cielo dei micro del giorno; nel voto del pasto il sodio si legge dal sale.",
   ),
-  i: micro("Iodio: la tiroide. Sale iodato, pesce, latticini.", SKY),
+  i: micro("Iodio", "La tiroide. Sale iodato, pesce, latticini.", SKY),
   se: micro(
-    "Selenio: difese antiossidanti, tiroide. Pesce, uova, noci del Brasile.",
+    "Selenio",
+    "Difese antiossidanti, tiroide. Pesce, uova, noci del Brasile.",
     SKY,
   ),
 };
 
 const COMPOUNDS: Record<string, About> = {
   caffeine: {
-    what: "Caffeina, per 100 g: caffè, tè, energy drink.",
+    name: "Caffeina",
+    what: "Il totale, per 100 g: caffè, tè, energy drink.",
     touches:
       "La sua barra nel giorno: al massimo 400 mg al giorno e 200 mg per volta; l'ultima dose lontana dal sonno.",
     source: "EFSA 2015; Gardiner 2023",
   },
   creatine: {
-    what: "Creatina, per 100 g: integratore, carne, pesce.",
+    name: "Creatina",
+    what: "Il totale, per 100 g: integratore, carne, pesce.",
     touches:
       "Le riserve del muscolo giorno per giorno: piene in 3–4 settimane a 3–5 g al giorno.",
     source: "Hultman 1996; ISSN 2017",
   },
   taurine: {
-    what: "Taurina, per 100 g: energy drink, carne, pesce.",
+    name: "Taurina",
+    what: "Il totale, per 100 g: energy drink, carne, pesce.",
     touches: "La sua barra nel giorno: al massimo 3 g al giorno.",
     source: "Shao e Hathcock 2008; EFSA 2009",
   },
@@ -417,8 +463,8 @@ const PATTERNS: Record<string, About> = {
   plank: pattern(
     "Tieni il corpo dritto e fermo sugli avambracci: plank; si misura in secondi.",
   ),
-  run: pattern("Corsa, all'aperto o sul tapis roulant; si misura in minuti."),
-  bike: pattern("Bici o cyclette; si misura in minuti."),
+  run: pattern("All'aperto o sul tapis roulant; si misura in minuti."),
+  bike: pattern("Anche la cyclette; si misura in minuti."),
 };
 
 const MUSCLE_TOUCHES =
@@ -432,32 +478,24 @@ const muscle = (what: string): About => ({
 
 const MUSCLES: Record<string, About> = {
   chest: muscle("Il gran pettorale: porta il braccio avanti e verso il centro."),
-  front_delts: muscle("Il deltoide anteriore: alza il braccio davanti a te."),
-  side_delts: muscle(
-    "Il deltoide laterale: alza il braccio di lato; fa le spalle larghe.",
-  ),
-  rear_delts: muscle("Il deltoide posteriore: porta il braccio indietro."),
-  triceps: muscle("Il tricipite, dietro il braccio: distende il gomito."),
-  biceps: muscle(
-    "Il bicipite, davanti al braccio: piega il gomito e gira il palmo in su.",
-  ),
-  forearms: muscle(
-    "Gli avambracci: chiudono la mano e muovono il polso; tengono la presa.",
-  ),
+  front_delts: muscle("Alza il braccio davanti a te."),
+  side_delts: muscle("Alza il braccio di lato; fa le spalle larghe."),
+  rear_delts: muscle("Porta il braccio indietro."),
+  triceps: muscle("Dietro il braccio: distende il gomito."),
+  biceps: muscle("Davanti al braccio: piega il gomito e gira il palmo in su."),
+  forearms: muscle("Chiudono la mano e muovono il polso; tengono la presa."),
   lats: muscle("Il gran dorsale: tira il braccio giù e indietro; fa la schiena larga."),
   upper_back: muscle(
     "Trapezio e romboidi, tra le scapole: avvicinano e abbassano le scapole.",
   ),
   lower_back: muscle("Gli erettori della colonna, in basso: tengono la schiena dritta."),
   abs: muscle("Il retto dell'addome: avvicina il petto al bacino."),
-  obliques: muscle("Gli obliqui, sui fianchi: ruotano e piegano il busto di lato."),
-  glutes: muscle("I glutei: distendono l'anca, come quando ti alzi."),
-  quads: muscle("Il quadricipite, davanti alla coscia: distende il ginocchio."),
-  hamstrings: muscle(
-    "I femorali, dietro la coscia: piegano il ginocchio e distendono l'anca.",
-  ),
-  adductors: muscle("Gli adduttori, all'interno della coscia: chiudono le gambe."),
-  calves: muscle("I polpacci: ti portano sulle punte."),
+  obliques: muscle("Sui fianchi: ruotano e piegano il busto di lato."),
+  glutes: muscle("Distendono l'anca, come quando ti alzi."),
+  quads: muscle("Davanti alla coscia: distende il ginocchio."),
+  hamstrings: muscle("Dietro la coscia: piegano il ginocchio e distendono l'anca."),
+  adductors: muscle("All'interno della coscia: chiudono le gambe."),
+  calves: muscle("Ti portano sulle punte."),
 };
 
 const EQUIPMENT_TOUCHES =
@@ -470,19 +508,19 @@ const equipment = (what: string, touches = EQUIPMENT_TOUCHES): About => ({
 
 const EQUIPMENTS: Record<string, About> = {
   barbell: equipment(
-    "Il bilanciere, con i dischi: carichi il totale.",
+    "Con i dischi: carichi il totale.",
     "Di base il carico cresce di 2,5 kg dai 20 kg in su, di 1 kg sotto, se non ne hai segnato un altro; e il disegno dell'esercizio.",
   ),
   dumbbell: equipment(
-    "I manubri, uno per mano: il carico è quello di uno.",
+    "Uno per mano: il carico è quello di uno.",
     "Il carico sale al manubrio dopo: quello della tua rastrelliera se l'hai segnata, se no 1 kg sotto i 10 kg e 2 kg da lì; e il disegno.",
   ),
   cable: equipment(
-    "Il cavo con la carrucola e il pacco pesi.",
+    "Con la carrucola e il pacco pesi.",
     "Di base il carico cresce di 2,5 kg a tocco, se non ne hai segnato o imparato un altro; e il disegno dell'esercizio.",
   ),
   machine: equipment(
-    "Una macchina guidata con il pacco pesi o i dischi.",
+    "Guidata, con il pacco pesi o i dischi.",
     "Di base il carico cresce di 5 kg a tocco, se non ne hai segnato o imparato un altro; e il disegno dell'esercizio.",
   ),
   bodyweight: equipment("Il tuo peso, senza attrezzi o con un peso in più."),
@@ -498,8 +536,8 @@ const sides = (what: string): About => ({
 
 const SIDES: Record<string, About> = {
   both: sides("I due lati lavorano insieme: una serie è un'unica volta."),
-  one_at_a_time: sides("Un lato alla volta: ogni lato fa la sua serie, poi l'altro."),
-  per_side: sides("Insieme, ma scrivi il carico di un lato: il totale è il doppio."),
+  one_at_a_time: sides("Ogni lato fa la sua serie, poi l'altro."),
+  per_side: sides("Scrivi il carico di un lato: il totale è il doppio."),
 };
 
 /**

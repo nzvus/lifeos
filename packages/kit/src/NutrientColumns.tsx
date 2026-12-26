@@ -143,7 +143,7 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
           )}
         </div>
       </div>
-      {/* the tapped kind's text under its section, across it; the text names it (no title) */}
+      {/* the tapped kind's text under its section, across it, named by its words */}
       {opened?.about && (
         <AboutTile
           of={opened.about}

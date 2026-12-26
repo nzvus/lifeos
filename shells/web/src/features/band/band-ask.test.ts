@@ -43,7 +43,7 @@ it("every reason has its words in the tile, with the one key that chooses the fi
     const html = renderToStaticMarkup(
       createElement(PickFile, { hand, user, trouble, title: W.title }),
     );
-    expect(html, trouble).toContain(`<b>Smartband</b>: ${W.trouble[trouble]}`);
+    expect(html, trouble).toContain(`<b class="nm">Smartband</b>: ${W.trouble[trouble]}`);
     expect(html.match(/<button/g), trouble).toHaveLength(1);
   }
 });

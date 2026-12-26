@@ -469,9 +469,13 @@ A screen is only a composition of these pieces (PRD-18).
   band, formula version. No page writes an explanation by hand; where the day's targets come from
   («dispendio ≈ … per il ritmo dell'obiettivo») is said once, in Goals (his 15 Nov). From a score it is
   first the criterion's «Come valutiamo» tile, in place (VIS-113). Kit ✓ `Why`. [n05, MOD-40]
-  **A «cos'è» tile** (kit `InfoTile` `explain`; Q-471 (A), Q-472 (b), Q-473 (C); his W-131, W-150): the title and two lines; a
-  tap shows the whole text and its source in place, a tap again folds it; the corner «opens» only where there is more; no
-  «?». WHEN he opened it and taps outside it THEN it shuts, and that tap does its own job; a scroll keeps it; the tiles
+  **Every information tile has one shape** (kit `InfoTile`; the user's 26 Dec, «metti in grassetto all'inizio senza andare
+  a capo», in place of Q-471 (A)'s title on its own line): the name in bold, its note quieter, a colon, the text on the same
+  line. The name is said once: no text of `i18n/about.ts` begins with it (`about.test.ts`); no other file draws the tile
+  (`info-tile.test.tsx`).
+  **A «cos'è» tile** (`InfoTile` `explain`; Q-472 (b), Q-473 (C); his W-131, W-150) has a name (but on «Come valutiamo»,
+  whole under its slider, whose head says it), and two lines; a tap shows the whole text and its source in place, a tap
+  again folds it; the corner «opens» only where there is more; no «?». WHEN he opened it and taps outside it THEN it shuts, and that tap does its own job; a scroll keeps it; the tiles
   nobody opened stay (the gym's advice, «Come valutiamo»). Its words wear the app's own look: a nutrient its colour and
   icon, a criterion its type, a judged number its mark (VIS-21); a rule's percentage stays plain.
 - **PAT-98** A score is its number in the judgement's colour, with no word beside it; WHEN the app
