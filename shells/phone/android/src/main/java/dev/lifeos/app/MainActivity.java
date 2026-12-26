@@ -14,12 +14,15 @@ import com.getcapacitor.BridgeWebViewClient;
 
 /**
  * lifeos on the phone (ADR-0069): Capacitor's window on the deployed site (`capacitor.config.json`),
- * and the four things a web view does not do by itself. The band is `Band.java`.
+ * and the five things a web view does not do by itself. The band is `Band.java`, the ring `Ring.java`.
  */
 public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle state) {
+        // Started again by Android, or from the recent apps: the tap in its intent is an old one.
+        boolean old = state != null || (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        if (old) Ring.forget(getIntent());
         super.onCreate(state);
         if (getBridge() == null) return; // no web view on this phone: Capacitor says so
         WebView web = getBridge().getWebView();
@@ -50,5 +53,21 @@ public class MainActivity extends BridgeActivity {
     public void onPause() {
         super.onPause();
         CookieManager.getInstance().flush();
+    }
+
+    // 5. A tap on the ring opens its page, unless it is the one shown. Capacitor calls this at the
+    // app's start too, just after it asked for the first page: this one then takes its place.
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (getBridge() == null || intent == null) return;
+        String path = Ring.asked(intent);
+        if (path == null) return;
+        Ring.forget(intent);
+        WebView web = getBridge().getWebView();
+        Uri shown = web.getUrl() == null ? Uri.EMPTY : Uri.parse(web.getUrl());
+        Uri site = Uri.parse(getBridge().getServerUrl());
+        boolean here = path.equals(shown.getEncodedPath()) && site.getAuthority().equals(shown.getAuthority());
+        if (!here) web.loadUrl(site.getScheme() + "://" + site.getAuthority() + path);
     }
 }
