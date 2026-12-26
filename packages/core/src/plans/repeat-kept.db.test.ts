@@ -147,4 +147,25 @@ describe("what a repeat keeps (PL-44)", () => {
       expect(await writeDayPlan(db, a, TOMORROW, clock)).toBe(1);
     });
   });
+
+  it("one still to begin keeps its first day when changed, moved onto another or started again (PL-44)", async () => {
+    const { food, id } = await oats();
+    const DAY = addDays(TODAY, 5);
+    const own = await byHand(food, DAY, 480);
+    const from = async () => (await readBlocks(db, a)).map((b) => b.from);
+    const every = (minute: number): RepeatWhen => ({ days: EVERY_DAY, at: { minute } });
+    await repeat(own);
+    expect(await from()).toEqual([addDays(DAY, 1)]);
+    await repeat(own, every(555));
+    expect(await from()).toEqual([addDays(DAY, 1)]);
+    expect(await writeDayPlan(db, a, TOMORROW, clock)).toBe(0);
+    // stopped and started again on that same day
+    await stopRepeat(db, a, ask(own));
+    await repeat(own, every(555));
+    expect(await from()).toEqual([addDays(DAY, 1)]);
+    // moved onto one that runs already: that one goes on
+    await repeat(id);
+    await repeat(own, at8);
+    expect(await from()).toEqual([TOMORROW]);
+  });
 });
