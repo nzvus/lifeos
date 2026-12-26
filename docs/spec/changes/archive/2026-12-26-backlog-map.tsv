@@ -15,7 +15,7 @@ W-257.1	W-183 (4)	core/things/uses.ts:94 leaves DEVICE out; core/things/log.ts:6
 W-250.1	DROPPED	cut done 9a25eb07 (#752); the 20 KB left on purpose, «Decided by Claude» 26 Dec (3); W-183 «Decided» says so
 W-243.1	W-243 (1), (3)	
 W-275.1	W-275 (1) to (5)	
-W-279.1	W-279 (1) to (8)	
+W-279.1	W-279 (1) to (7)	
 W-264.1	W-233 (4)	
 W-254.1	W-243 (5)	
 W-237.L1	W-237 (1); the three «during it» rules: Not in it	
@@ -63,8 +63,8 @@ W-279.L1 the steps' «+», gym fields, settings, packs, money	W-279 (4)
 W-279.L2 «back»	W-279 (5)	packages/kit/src/field-save.ts:63
 W-279.L3 a session ended with a set not saved	W-279 (3)	60118db2
 W-279.L4 a RIR stepped while a save fails	W-279 (3)	60118db2
-W-279.L5 oneMoment	W-279 (8)	core/sync/load.ts, its own transaction
-W-279.L6 29 saves	W-279 (6)	the count is src.md's, not counted again
+W-279.L5 oneMoment	W-279 (6)	core/sync/load.ts, its own transaction
+W-279.L6 29 saves	W-279 (2)	the count is src.md's, not counted again
 W-279.L7 stored twice, archived category, over 40 foods	W-279 (7)	
 W-275.L1 the voice test	W-275 (1)	
 W-275.L2 the study	W-275 (2)	

@@ -54,16 +54,16 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [half] four faults found in today's app, 26 Dec: a planned entry's hour moved to now, or up to 20 minutes ahead, marks it done (`entries/times.ts`); a
   plan made by hand over a repeat, taken out, brings the repeat back; a 9th pin, or a 9th thing taken off the dock, is lost on saving (`dock-row.ts`, read only); a
   percorso put later today is stored as done (`log.ts`, read only). Each: a red test first.
-  (2) [half] saves with no answer: 37 places counted, 8 mended in #757 (`form-saves`), not merged.
+  (2) [half] saves with no answer: 37 places counted, 8 mended (#757); the other 29: 6 forms, 13 plain forms, 10 taps. Four forms go with W-207: only the swap to
+  `useSaved`.
   (3) [half] a set whose save fails waits on the phone and is sent again; «Finisci» with one unsent does not end, and says so; a RIR changed meanwhile goes with it.
   On local branch `worktree-agent-a1b97845987fbdac0` (60118db2), not merged: its gym files conflict with main (#754 took the first try out).
   (4) [not begun] «1.000» read as a thousand in the gym's rest, setup and reps, «Vale come adesso», «Confezioni», and the size of the steps' «+»; «1.234,50» in money.
   (5) [not begun] «back» in the middle of typing a value keeps it: `field-save.ts` drops it when the field leaves the page.
-  (6) [not begun] the other 29 places: 6 forms, 13 plain forms, 10 taps. Four forms go with W-207: only the swap to `useSaved`.
   (7) [not begun] a new meal or movement sent twice is stored once; a movement keeps a category that was archived; over 40 foods the refusal shows on a full list.
-  (8) [not begun] `sync/load.ts` and `exportAll` read through one `oneMoment` (`account/export.ts`).
+  (6) [not begun] `sync/load.ts` and `exportAll` read through one `oneMoment` (`account/export.ts`).
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
-  `useSaved` on `form-saves`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
+  `useSaved`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
   `audit-2026-12/data-loss-2026-12-24.md`.
   **Decided:** the thousands' dot by field, never for a load, a price or B12, D, E, iron, zinc (26 Dec).
   **Not in it:** the name after «+» in the Elenco: its field is also the search. A new word: those of `stored` serve.
@@ -709,6 +709,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 ## Decided by Claude
 
 - **26 Dec, this file written again from zero** (W-220): items joined by the outcome they serve, in the order that puts the shared pieces first. Undo: `git revert`; the old file is whole in the archive.
+- **26 Dec, `/locale` may weigh 390 KB, not 388 (W-237), undone in `scripts/client-weight.mjs`:** with the forms' saves (#757) it weighs 389,1. The bundler moved the kit's time and recurrence fields (6 KB, forms only) into a file Oggi shares; Oggi itself gained a few hundred bytes. Raised, not cut: which modules share a file is the bundler's choice and changes with each import. The cut, when it is wanted: those two fields loaded when their form opens.
 - **26 Dec, where two of the user's words disagreed, the later one stands** (W-220); undo: write the item again from its section of the words' archive: the «?» (23 Dec over 5 Dec), the day's
   top redone but drawn first (3 and 23 Dec), portions (8 over 5 Dec), satiety as a hint and no line by the hour (25 over 4 Dec), one rest band (4 Dec over 30 Nov), no dragging of the gym's chips (9 Dec over 30 Nov).
 - **26 Dec, a push of text alone takes no turn in the heavy lane** (PAT-91, #760): its tests need 0.5 GB and half a minute, and it was refused four times behind other sessions' builds. Undo: `git revert`.
