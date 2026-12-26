@@ -173,10 +173,10 @@ export async function writeDayPlanAnd(
   day: IsoDate,
   clock: DayClock,
 ): Promise<{ wrote: number; input: DayBlocksInput }> {
-  const { voci, input } = await readPlanDay(db, owner, day, clock);
+  const { held, input } = await readPlanDay(db, owner, day, clock);
   let n = 0;
   const onDay = new Set(input.written);
-  for (const { e, exercises } of await plannedRows(db, owner, day, clock, voci, input)) {
+  for (const { e, exercises } of await plannedRows(db, owner, day, clock, held, input)) {
     try {
       if (exercises.length)
         await call(db, owner, writePlannedSessionVerb, { e, exercises });
@@ -201,7 +201,7 @@ export async function readPlanDay(
   day: IsoDate,
   clock: DayClock,
   more: readonly Block[] = [],
-): Promise<{ voci: PlanEntry[]; input: DayBlocksInput }> {
+): Promise<{ held: PlanEntry[]; input: DayBlocksInput }> {
   const [dayEntries, input] = await Promise.all([
     readDayEntries(db, owner, day, clock),
     readPlanInput(db, owner, day, clock),
@@ -209,7 +209,7 @@ export async function readPlanDay(
   // An activity entry of today with its category covers a blocco of that category: read them.
   const known = await categories(db, owner, dayEntries);
   const blocks = [...input.blocks, ...more];
-  return { voci: await foodsOf(db, owner, known, { blocks }), input };
+  return { held: await foodsOf(db, owner, known, { blocks }), input };
 }
 
 /** A blocco's entry of a day, as it is written; `exercises`: its routine's. */
@@ -218,13 +218,13 @@ export type PlannedRow = {
   exercises: string[];
 };
 
-/** What the Piano still has to write on the day over these entries (`voci`), in its order. */
+/** What the Piano still has to write on the day over these entries (`held`), in its order. */
 export async function plannedRows(
   db: Db,
   owner: Owner,
   day: IsoDate,
   clock: DayClock,
-  voci: readonly PlanEntry[],
+  held: readonly PlanEntry[],
   input: DayBlocksInput,
 ): Promise<PlannedRow[]> {
   const planned = dayBlocks({
@@ -232,7 +232,7 @@ export async function plannedRows(
     blocks: input.blocks,
     kindOf: (id) => input.items.get(id)?.kind ?? null,
     live: new Set([...input.items].flatMap(([id, it]) => (it.live ? [id] : []))),
-    voci,
+    voci: held,
     written: input.written,
     history: input.history,
   }).filter((p) => p.block !== null);

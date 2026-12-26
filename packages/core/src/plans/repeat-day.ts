@@ -146,18 +146,18 @@ async function rowOf(db: Db, owner: Owner, blockId: string, day: string) {
 async function onDay(w: Writer, blockId: string, p: { day: string; clock: DayClock }) {
   await lock(w, blockId);
   const day = p.day as IsoDate;
-  const { voci, input } = await readPlanDay(w.db, w.owner, day, p.clock);
+  const { held, input } = await readPlanDay(w.db, w.owner, day, p.clock);
   if (!input.blocks.some((b) => b.id === blockId)) return null;
   const falls = blocksOn(input.blocks, day).map((d) => d.block);
   const stands = coveredBy(
-    voci,
+    held,
     falls.filter((b) => !input.written.has(b.id)),
     runningOn(input.blocks, day),
   );
   const own = await rowOf(w.db, w.owner, blockId, day);
   /** Writes a blocco's row, whatever stands for it now; its id, none when it makes no entry. */
   const write = async (id: string) => {
-    const others = voci.flatMap((v) => {
+    const others = held.flatMap((v) => {
       const its = stands.get(v.id);
       return its && its !== id ? [{ ...v, blockId: its }] : [];
     });
@@ -171,7 +171,7 @@ async function onDay(w: Writer, blockId: string, p: { day: string; clock: DayClo
     own,
     stands,
     /** The entry put by hand that stands for it. */
-    hand: own ? undefined : voci.find((v) => stands.get(v.id) === blockId),
+    hand: own ? undefined : held.find((v) => stands.get(v.id) === blockId),
     due: falls.some((b) => b.id === blockId),
     write,
   };
@@ -309,7 +309,7 @@ export const changeRepeatOfVerb = defineVerb({
     const tomorrow = addDays(today, 1);
     if (!done) {
       await lock(w, p.blockId);
-      const { voci, input } = await readPlanDay(w.db, w.owner, today, p.clock);
+      const { held, input } = await readPlanDay(w.db, w.owner, today, p.clock);
       const own = input.blocks.find((b) => b.id === p.blockId);
       if (!own) return no("gone");
       if (!oneThing(own)) return no("cannot");
@@ -318,7 +318,7 @@ export const changeRepeatOfVerb = defineVerb({
       const both = into ? [own, into] : [own];
       const ids = both.map((b) => b.id);
       // the change counts from tomorrow: today's, when Oggi has not written it yet, stays
-      for (const r of await plannedRows(w.db, w.owner, today, p.clock, voci, input))
+      for (const r of await plannedRows(w.db, w.owner, today, p.clock, held, input))
         if (ids.includes(r.e.blockId)) await within(w, writePlannedSessionVerb, r);
       // one not yet begun keeps its first day; of two made one, the first of either
       const [began] = both.map((b) => b.from ?? today).sort();
@@ -474,10 +474,10 @@ export const putAndRepeatVerb = defineVerb({
     if (p.day < p.today) return no("past");
     const thing = await thingOf(w, p.key, p.today as IsoDate);
     if (!thing) return no("cannot");
-    const { voci, input } = await readPlanDay(w.db, w.owner, day, p.clock, [thing.block]);
+    const { held, input } = await readPlanDay(w.db, w.owner, day, p.clock, [thing.block]);
     const [its] = repeatOf(input.blocks, thing.block);
     if (its) return { ...no("repeats"), blockId: its.id };
-    if (voci.some((v) => v.status !== "skipped" && covers(thing.block, v)))
+    if (held.some((v) => v.status !== "skipped" && covers(thing.block, v)))
       return no("there");
 
     const { at, days } = p.when;

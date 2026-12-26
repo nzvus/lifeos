@@ -129,8 +129,8 @@ describe("a repeat from a day", () => {
   const all = () => ownerTables(db, a);
   /** What a day shows: its live entries, and what repeats fill it with, worked out. */
   const shows = async (day: IsoDate) => {
-    const { voci, input } = await readPlanDay(db, a, day, clock);
-    const more = await plannedRows(db, a, day, clock, voci, input);
+    const { held, input } = await readPlanDay(db, a, day, clock);
+    const more = await plannedRows(db, a, day, clock, held, input);
     return [(await rows(day)).length, more.length];
   };
   const minuteOf = (r: { startAt: Date | null }, day: IsoDate) =>
