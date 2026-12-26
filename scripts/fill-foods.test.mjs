@@ -267,13 +267,13 @@ describe("a pack named with a word, and a value that does not hold (W-201)", () 
         .from(s.catalogValues)
         .innerJoin(s.catalogItems, eq(s.catalogItems.id, s.catalogValues.itemId))
         .where(eq(s.catalogItems.name, "1.000\u00a0g"));
-      const [nonna] = await db
+      const [brandRow] = await db
         .select()
         .from(s.catalogItems)
         .where(eq(s.catalogItems.name, "Nonna"));
       return Object.fromEntries(
         rows
-          .filter((r) => r.brand === nonna.id && r.v.num !== null)
+          .filter((r) => r.brand === brandRow.id && r.v.num !== null)
           .map(({ v }) => [v.field, [Number(v.num), v.source]]),
       );
     });
