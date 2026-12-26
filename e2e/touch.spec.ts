@@ -84,13 +84,15 @@ async function tryRows(page: Page, kinds: string[]) {
       e.scrollIntoView({ block: "center", behavior: "instant" });
       e.scrollLeft = 0;
       const r = e.getBoundingClientRect();
-      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      // up, or down where the page ends
+      const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, dy: left > 120 ? -120 : 120 };
     });
     const where = () => row.evaluate((e) => [scrollY, e.scrollLeft, e.scrollTop]);
     const from = await where();
-    await drag(at.x, at.y, 0, -120);
+    await drag(at.x, at.y, 0, at.dy);
     const down = await where();
-    if (down[0]! - from[0]! < 60 || down[1] !== from[1] || down[2] !== 0)
+    if (Math.abs(down[0]! - from[0]!) < 60 || down[1] !== from[1] || down[2] !== 0)
       bad.push(`${kind}: up and down ${from} → ${down}`);
     if (!wide) continue;
     await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), from[0]!);
@@ -175,6 +177,18 @@ for (const size of PHONES)
       bad.push(...(await covered(page)).map((c) => `${c} ${i}`));
     }
     expect(bad).toEqual([]);
+
+    // pressed, it waits for the press to end
+    await only(".k-daytotal");
+    await page.waitForTimeout(60);
+    const at = (await toast.boundingBox())!;
+    await page.mouse.move(at.x + 30, at.y + at.height / 2);
+    await page.mouse.down();
+    await page.evaluate(() => scrollBy({ top: 20, behavior: "instant" }));
+    await page.waitForTimeout(60);
+    expect((await toast.boundingBox())!.y).toBe(at.y);
+    await page.mouse.up();
+    await expect.poll(async () => (await toast.boundingBox())!.y).toBeLessThan(at.y - 15);
 
     // a slow scroll over the day's bar: the toast moves only in a frame the page moved in
     await only(".k-daytotal");
