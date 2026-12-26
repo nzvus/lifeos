@@ -1,44 +1,31 @@
 // A repeat acted on from a day (PL-44, PL-40, W-219; change 2026-12-26-front-map, calendar.md):
 // one day taken out, its hour or its tick with no entry there yet, the whole repeat by its blocco,
 // a thing put on a day and repeated from it. Each one command: undone whole or refused whole.
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
-import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time";
-import { createEntry, restoreEntry, setEntryStatus } from "../entries";
+import { instantAt, type IsoDate } from "../engines/time";
+import { restoreEntry, setEntryStatus } from "../entries";
 import { DAY_PART } from "../entries/day-part";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { undo } from "../verbs";
-import type { Verb } from "../verbs/door";
-import { ownerTables, seeded, strayId, undoLoop } from "../verbs/property";
+import { ownerTables } from "../verbs/property";
 import { recorded } from "../verbs/undo";
 import { revive } from "../verbs/writer";
 import { readBlocks } from "./blocks";
 import { repeatEntry, type RepeatWhen } from "./repeat";
 import {
   changeRepeatOf,
-  changeRepeatOfVerb,
   onRepeatDay,
-  onRepeatDayVerb,
   putAndRepeat,
-  putAndRepeatVerb,
   readRepeatOf,
   skipDay,
-  skipDayVerb,
   stopRepeatOf,
-  stopRepeatOfVerb,
 } from "./repeat-day";
 import { plannedRows, readPlanDay, writeDayPlan } from "./write-day";
-
-const clock: DayClock = { timeZone: "Europe/Rome", boundaryMin: 240 };
-const TODAY = "2026-11-11" as IsoDate; // a Wednesday
-const on = (n: number) => addDays(TODAY, n);
-const NOW = instantAt(TODAY, 1200, clock); // 20:00
-const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
-const at8: RepeatWhen = { days: EVERY_DAY, at: { minute: 480 } };
-const p = { today: TODAY, clock, at: NOW };
+import { at8, clock, EVERY_DAY, NOW, on, p, repeatBed, TODAY } from "./test-repeat";
 
 describe("a repeat from a day", () => {
   let db: Db;
@@ -46,6 +33,7 @@ describe("a repeat from a day", () => {
   let a: Owner;
   let food: string;
   let n = 0;
+  const { item, put, repeated, routine, rows } = repeatBed(() => ({ db, a, food }));
   beforeAll(async () => {
     const t = await createTestDb();
     db = t.db as unknown as Db;
@@ -56,76 +44,11 @@ describe("a repeat from a day", () => {
     ownerFromVerifiedSession(
       await createTestUser(db as never, `day${(n += 1)}@example.test`),
     );
-  const item = async (catalog: string, name: string) => {
-    const [r] = await db
-      .insert(s.catalogItems)
-      .values({ userId: a.id, catalog, name })
-      .returning({ id: s.catalogItems.id });
-    return r!.id;
-  };
   beforeEach(async () => {
     a = await user();
     food = await item("food", "Avena");
   });
 
-  /** These oats put by hand on a day; planned today, they are at 22:00, still to come. */
-  const put = (
-    day: IsoDate,
-    status: "done" | "planned" = "planned",
-    itemId = food,
-    minute = day === TODAY && status === "planned" ? 1320 : 480,
-  ) =>
-    createEntry(
-      db,
-      a,
-      {
-        kind: "meal",
-        day,
-        status,
-        startAt: instantAt(day, minute, clock),
-        endAt: null,
-        note: "",
-        values: [],
-        lines: [
-          {
-            itemId,
-            productId: null,
-            name: "Avena",
-            quantity: "60",
-            unit: "g",
-            per100: { kcal: "370" },
-          },
-        ],
-      },
-      NOW,
-    );
-  /** Eaten on `day` and repeated from the day after it; the blocco. */
-  const repeated = async (day = TODAY, when = at8) => {
-    const minute = "minute" in when.at ? when.at.minute : 480;
-    const id = await put(day, day > TODAY ? "planned" : "done", food, minute);
-    const r = await repeatEntry(db, a, { id, when, amounts: false, ...p, today: day });
-    return r.ok ? r.blockId : "";
-  };
-  const routine = async () => {
-    const push = await item("routine", "Push");
-    const lift = await item("exercise", "Panca");
-    await db
-      .insert(s.catalogParts)
-      .values({ userId: a.id, itemId: push, partItemId: lift, position: 0 });
-    return push;
-  };
-  const rows = (day: IsoDate, owner = a) =>
-    db
-      .select()
-      .from(s.entries)
-      .where(
-        and(
-          eq(s.entries.userId, owner.id),
-          eq(s.entries.day, day),
-          isNull(s.entries.parentId),
-          isNull(s.entries.deletedAt),
-        ),
-      );
   const all = () => ownerTables(db, a);
   /** What a day shows: its live entries, and what repeats fill it with, worked out. */
   const shows = async (day: IsoDate) => {
@@ -601,58 +524,4 @@ describe("a repeat from a day", () => {
       }
     });
   });
-
-  it.each([
-    ["skipDay", skipDayVerb],
-    ["onRepeatDay", onRepeatDayVerb],
-    ["changeRepeatOf", changeRepeatOfVerb],
-    ["stopRepeatOf", stopRepeatOfVerb],
-    ["putAndRepeat", putAndRepeatVerb],
-  ] as unknown as [string, Verb<unknown, unknown>][])(
-    "%s undone leaves every table as it was, on random runs (PAT-21, W-225)",
-    async (_, verb) => {
-      const b = await user();
-      const milk = await item("food", "Latte");
-      const free = [await item("food", "Riso"), await routine()];
-      const blocks = [
-        await repeated(on(-1)),
-        await repeated(on(-1), { days: [3, 4, 6], at: { part: "evening" } }),
-        await repeated(on(-1), { days: EVERY_DAY, at: { minute: 600 } }),
-      ];
-      await put(on(2), "planned", milk);
-      await put(on(3));
-      for (const k of [0, 1, 4]) await writeDayPlan(db, a, on(k), clock);
-      // today's row, ticked once and planned again by its hour: the hour it was planned at is kept
-      const kept = (await rows(TODAY)).find((x) => x.startAt);
-      await db.insert(s.entryValues).values({
-        ...{ userId: a.id, entryId: kept!.id, field: "plannedStart" },
-        text: NOW.toISOString(),
-      });
-      const r = seeded(20261226);
-      const input = (name: string) => ({
-        ...p,
-        at: NOW.toISOString(),
-        ...(name === "putAndRepeat"
-          ? { key: "item:" + (r.next() < 0.05 ? strayId(r) : r.pick(free)) }
-          : { blockId: r.next() < 0.05 ? strayId(r) : r.pick(blocks) }),
-        day: on(r.int(-1, 6)),
-        act: r.pick([
-          { do: "time", minute: r.int(0, 1439) },
-          { do: "done" },
-          { do: "start" },
-        ]),
-        when: {
-          days: r.pick([EVERY_DAY, [1], [3, 6, 7]]),
-          at: r.pick([
-            { minute: r.int(0, 1439) },
-            { minute: 600 },
-            { part: "morning" },
-            { part: "evening" },
-          ]),
-        },
-      });
-      await undoLoop({ db, a, b }, [verb], verb, r, input, { keep: async () => {} });
-    },
-    120_000,
-  );
 });
