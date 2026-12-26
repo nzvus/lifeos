@@ -27,6 +27,7 @@ import {
   type Part,
 } from "../catalog/family";
 import { checkedLine } from "../entries/inputs";
+import type { Sources } from "../entries/line-sources";
 import { liveItem, liveTwin } from "../catalog/live";
 import { lineAsShown } from "../catalog/offered";
 import { madeOf } from "../kinds/traits";
@@ -264,11 +265,20 @@ const totalRows = (
   id: string,
   totals: MealEstimateTotals,
   fields = MEAL_ESTIMATE_FIELDS,
+  sources: Sources = {},
 ) =>
   fields.flatMap((field) =>
     totals[field] === undefined
       ? []
-      : [{ itemId: id, field, num: totals[field], confidence: ESTIMATE_CONFIDENCE }],
+      : [
+          {
+            itemId: id,
+            field,
+            num: totals[field],
+            confidence: ESTIMATE_CONFIDENCE,
+            ...(sources[field] ? { source: sources[field] } : {}),
+          },
+        ],
   );
 const markRow = (id: string) => ({ itemId: id, field: ESTIMATE_MARK, bool: true });
 
@@ -293,6 +303,7 @@ async function rewriteEstimate(
   id: string,
   totals: MealEstimateTotals,
   fields: readonly string[],
+  sources?: Sources,
 ): Promise<void> {
   const was = await savedNumbers(w, id, fields);
   const moved = fields.filter((f) =>
@@ -308,7 +319,7 @@ async function rewriteEstimate(
     );
   await w.add(catalogValues, [
     ...(was.has(ESTIMATE_MARK) ? [] : [markRow(id)]),
-    ...totalRows(id, totals, moved),
+    ...totalRows(id, totals, moved, sources),
   ]);
 }
 
@@ -391,7 +402,8 @@ export const replaceRecipeVerb = defineVerb({
     await w.drop(catalogParts, eq(catalogParts.itemId, id));
     if (checked.estimate) {
       const fields = checked.whole ? MEAL_ESTIMATE_FIELDS : ESTIMATE_FIELDS;
-      await rewriteEstimate(w, id, checked.lines[0]!.per100, fields);
+      const [typed] = checked.lines;
+      await rewriteEstimate(w, id, typed!.per100, fields, typed!.sources);
     } else {
       await w.drop(
         catalogValues,
@@ -422,13 +434,19 @@ export const ESTIMATE_MARK = "estimate";
 /** Creates a saved estimate: the totals typed so far (none: all unknown); returns its id. */
 export const createEstimateRecipeVerb = defineVerb({
   name: "createEstimateRecipe",
-  input: z.object({ name: z.string(), totals: z.record(z.string(), z.string()) }),
-  write: async (w, { name, totals }, given): Promise<string> => {
+  input: z.object({
+    name: z.string(),
+    totals: z.record(z.string(), z.string()),
+    /** Where each comes from, by field; typed by hand when not said. */
+    sources: z.record(z.string(), z.string()).optional(),
+  }),
+  write: async (w, { name, totals, sources }, given): Promise<string> => {
     const [row] = await w.add(catalogItems, [
       { ...(given ? { id: given } : {}), catalog: "recipe", name },
     ]);
     const id = row!.id;
-    await w.add(catalogValues, [markRow(id), ...totalRows(id, totals)]);
+    const values = totalRows(id, totals, MEAL_ESTIMATE_FIELDS, sources);
+    await w.add(catalogValues, [markRow(id), ...values]);
     return id;
   },
 });

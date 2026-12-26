@@ -17,6 +17,8 @@ export const checkedLine = z.object({
   quantity: z.string(),
   unit: z.string(),
   per100: z.record(z.string(), z.string()),
+  /** Where its own numbers come from, by field (`line-sources.ts`). */
+  sources: z.record(z.string(), z.string()).optional(),
 });
 export type Line = z.infer<typeof checkedLine>;
 

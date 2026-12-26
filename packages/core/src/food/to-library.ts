@@ -23,7 +23,6 @@ import {
   catalogValues,
   entries,
   entryLines,
-  entryLineValues,
   entryValues,
 } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -32,6 +31,7 @@ import { liveTwin } from "../catalog/live";
 import { WAY_FIELD } from "../kinds/object-types";
 import { levelOf } from "../kinds/traits";
 import { goneBrandLines, storedBrand } from "../catalog/offered";
+import { ownNumbers } from "../entries/line-sources";
 import { linkEntryItemVerb } from "../entries/write";
 import { defineVerb, run, within } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
@@ -376,14 +376,9 @@ async function readEntryRows(w: Writer, id: string) {
   // a stima's line: the one with no food, its label numbers per 100 of its amount (FD-92)
   const bare = lines.filter((l) => l.itemId === null);
   const one = bare.length === 1 ? bare[0]! : null;
-  const per100 = one
-    ? await w.db
-        .select({ field: entryLineValues.field, num: entryLineValues.num })
-        .from(entryLineValues)
-        .where(and(ownedBy(entryLineValues, w.owner), eq(entryLineValues.lineId, one.id)))
-    : [];
+  const own = one && (await ownNumbers(w, one.id));
   const totals: Record<string, string> = {};
-  for (const v of per100)
+  for (const v of own?.rows ?? [])
     if (isMealEstimateField(v.field))
       totals[v.field] = round((Number(v.num) * Number(one!.quantity)) / 100);
   // an imported line's real grams were its quantity: kept as its weight (W-56)
@@ -399,6 +394,8 @@ async function readEntryRows(w: Writer, id: string) {
     label: label?.text ?? "",
     lines,
     estimate: one && lines.length === 1 ? totals : null,
+    /** Where the stima's numbers come from, by field. */
+    sources: own?.sources,
     /** The stima among its foods, if one: its name and totals. */
     beside: one && lines.length > 1 ? { line: one, totals } : null,
   };
@@ -422,16 +419,16 @@ async function savedTotals(w: Writer, id: string) {
  */
 async function heldEstimate(
   w: Writer,
-  { line, totals }: { line: Line; totals: Record<string, string> },
-  day: string,
+  { beside, day, sources }: Entry & { beside: NonNullable<Entry["beside"]> },
 ): Promise<Part | null> {
+  const { line, totals } = beside;
   const own = nameOf(line.name, [line]);
   for (const name of [own, ...[...dayNames(day)].map((d) => `${own}, ${d}`)]) {
     const twin = await liveTwin(w.db, w.owner, "recipe", name);
     const its = twin && (await savedTotals(w, twin));
     if (twin && !(its && sameTotals(totals, its))) continue;
     const partItemId =
-      twin ?? (await within(w, createEstimateRecipeVerb, { name, totals }));
+      twin ?? (await within(w, createEstimateRecipeVerb, { name, totals, sources }));
     return { partItemId, quantity: "1", unit: null, defaults: {} };
   }
   return null;
@@ -529,7 +526,7 @@ async function offered(
     if (made === "gone") return { ok: false, refused: "gone" };
     if (made === "taken") continue;
     if (typed) {
-      const lines = [mealEstimateLine(called, typed)];
+      const lines = [{ ...mealEstimateLine(called, typed), sources: entry.sources }];
       const checked = { lines, estimate: true, whole: true };
       await within(w, replaceRecipeVerb, { id: made.id, name: called, checked });
     } else {
@@ -593,8 +590,9 @@ async function shelve(
   );
   // numbers typed beside them, held by no part of its meal: a part too, never left out unsaid (W-56)
   if (saved && entry.beside && foods.length < entry.lines.length) {
-    const part = await heldEstimate(w, entry.beside, entry.day);
-    const { line } = entry.beside;
+    const { beside } = entry;
+    const part = await heldEstimate(w, { ...entry, beside });
+    const { line } = beside;
     if (!part) return { ok: false, refused: "taken", name: line.name };
     foods = withHeld(foods, line, part.partItemId);
   }
@@ -620,7 +618,7 @@ async function shelve(
         id: saved,
         name,
         checked: {
-          lines: [mealEstimateLine(name, estimate)],
+          lines: [{ ...mealEstimateLine(name, estimate), sources: entry.sources }],
           estimate: true,
           whole: true,
         },
@@ -698,7 +696,7 @@ async function shelve(
     const all = withHeld(foods, beside.line, "");
     return offered(w, entry, all, another, name, as, given);
   }
-  const besideHeld = beside && (await heldEstimate(w, beside, entry.day));
+  const besideHeld = beside && (await heldEstimate(w, { ...entry, beside }));
   if (beside && !besideHeld)
     return { ok: false, refused: "taken", name: beside.line.name };
   if (another && beside) {
@@ -706,7 +704,12 @@ async function shelve(
     return offered(w, entry, all, another, name, as, given);
   }
   const made = estimate
-    ? await within(w, createEstimateRecipeVerb, { name, totals: estimate }, given)
+    ? await within(
+        w,
+        createEstimateRecipeVerb,
+        { name, totals: estimate, sources: entry.sources },
+        given,
+      )
     : await within(w, createRecipeVerb, { name, lines: [], basedOnId: null }, given);
   if (!estimate)
     await within(w, setRecipePartsVerb, {

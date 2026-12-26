@@ -182,7 +182,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   - [not begun] An estimate can be made straight in the library (3 Dec): a new meal in the library asks for a first ingredient; after S2 of `2026-12-25-one-food`
   - [half] An estimate can be put in a meal beside real ingredients, making a proper meal (3 Dec): on the day, a food takes the estimate's place, its numbers set aside, one tap back (S1, 25 Dec); the library's way not seen
   - [not begun] A meal can hold ingredients that are not listed in the library (3 Dec): on the day, yes (S1); in a saved meal, nothing
-  - [half] Each value of an estimate says where it comes from (3 Dec): S6 of `2026-12-25-one-food`: the migration is written and counted (#747, a draft); waits on «migrate», then the writers and the drawing
+  - [half] Each value of an estimate says where it comes from (3 Dec): S6 of `2026-12-25-one-food`: the column is on production (#747) and each number keeps its source when written again; waits on the user's look at the pictures, then the tap that writes it
   - [done] From the day, one key keeps an estimate so it can be used again; An estimate's name can be changed after it is written; An estimate can repeat by itself in the plan; One key on every food of the day copies it into the library, whatever it is; Foods added by hand on the day become one meal in the library, already filled in; An estimate has a price.
   **Found 25 Dec** (local branch `label-asks`, unfinished; `2026-12-24-recipe-rough/proposal.md`, «For the one food»):
   (1) a number a rough meal does not say counts as 0 in the day's macros, limits, voto and Andamento; only the micros' drawing is right.

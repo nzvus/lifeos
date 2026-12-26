@@ -120,6 +120,7 @@ async function linesOf(db: Db, owner: Owner, id: string): Promise<RepeatLine[]> 
       line: entryLines,
       field: entryLineValues.field,
       num: entryLineValues.num,
+      source: entryLineValues.source,
     })
     .from(entryLines)
     .leftJoin(
@@ -129,13 +130,14 @@ async function linesOf(db: Db, owner: Owner, id: string): Promise<RepeatLine[]> 
     .where(and(ownedBy(entryLines, owner), eq(entryLines.entryId, id)))
     .orderBy(entryLines.position);
   const lines = new Map<string, Parameters<typeof repeatLine>[0]>();
-  for (const { line, field, num } of rows) {
+  for (const { line, field, num, source } of rows) {
     const { itemId, productId, formatId, name, quantity, unit } = line;
     const l = lines.get(line.id) ?? {
       ...{ itemId, productId, formatId, name, quantity, unit },
       values: {},
     };
     if (field !== null) l.values[field] = String(num);
+    if (field !== null && source !== null) l.sources = { ...l.sources, [field]: source };
     lines.set(line.id, l);
   }
   return [...lines.values()].map(repeatLine);

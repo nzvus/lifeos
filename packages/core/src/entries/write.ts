@@ -23,6 +23,7 @@ import { NOTE_MAX, type CheckedEntry } from "./check";
 import { readTiming } from "../account/timing";
 import { deviceField, putBeside, sameMinute } from "./beside";
 import { checkedEntry, time } from "./inputs";
+import { withSources } from "./line-sources";
 import { writeLines } from "./lines";
 import { stateAt, TIMING_DEFAULTS } from "./timing";
 
@@ -85,7 +86,7 @@ export const createEntryVerb = defineVerb({
     ]);
     const id = row!.id;
     await w.add(entryValues, valueRows(id, e.values));
-    await writeLines(w, id, e.lines ?? []);
+    await writeLines(w, id, await withSources(w, e.lines ?? [], { saved: e.itemId }));
     return id;
   },
 });
@@ -290,6 +291,7 @@ export const updateEntryVerb = defineVerb({
       ),
     );
     if (e.lines !== undefined) {
+      const written = await withSources(w, e.lines, { entry: id, saved: e.itemId });
       // the snapshot first, by name: the lines' cascade would take it unrecorded (no undo)
       const lines = w.db
         .select({ id: entryLines.id })
@@ -297,7 +299,7 @@ export const updateEntryVerb = defineVerb({
         .where(and(ownedBy(entryLines, w.owner), eq(entryLines.entryId, id)));
       await w.drop(entryLineValues, inArray(entryLineValues.lineId, lines));
       await w.drop(entryLines, eq(entryLines.entryId, id));
-      await writeLines(w, id, e.lines);
+      await writeLines(w, id, written);
     }
     return true;
   },

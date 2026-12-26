@@ -55,6 +55,8 @@ export type CheckedLine = {
   quantity: string;
   unit: string;
   per100: Record<string, string>;
+  /** Where its own numbers come from, by field (`line-sources.ts`); absent on most lines. */
+  sources?: Record<string, string> | undefined;
 };
 
 export type CheckedEntry = {
