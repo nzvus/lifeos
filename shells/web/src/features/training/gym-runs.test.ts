@@ -21,7 +21,11 @@ import { useSent } from "./use-sent";
 const GONE = training.gym.gone;
 const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 const record = () =>
-  JSON.parse(phone.get("lifeos:gym:s") ?? "{}") as { sent?: Sent[]; gone?: string[] };
+  JSON.parse(phone.get("lifeos:gym:s") ?? "{}") as {
+    sent?: Sent[];
+    gone?: string[];
+    from?: number;
+  };
 const waiting = () => record().sent ?? [];
 
 describe("two tabs, one phone, one server", () => {
@@ -115,6 +119,16 @@ describe("two tabs, one phone, one server", () => {
     t.b().change({ id: "id1" }, { input: { reps: "9" } });
     await wait(0);
     await back(t);
+    expect(t.rows.get("id1")?.reps).toBe("9");
+  });
+  it("stored by the other, then changed here: the change is sent, not lost", async () => {
+    const t = await both("refuse");
+    t.mode.now = "ok";
+    t.b().add({ ...set, id: "id2", endedAt: T0 + 20 });
+    await wait(1);
+    expect(waiting()).toEqual([]);
+    t.a().change({ id: "id1" }, { input: { reps: "9" } });
+    await wait(1);
     expect(t.rows.get("id1")?.reps).toBe("9");
   });
   it("landed with its answer lost, taken off elsewhere: not stored again, nor waited for", async () => {
@@ -216,11 +230,7 @@ describe("any run of taps, saves and reloads", () => {
         if (known.has(s.id)) return { refused: "No.", off: true };
         if (s.exerciseId !== e.exerciseId) return { refused: "No." };
         const { reps, rir, loadKg } = input as SetInput;
-        const free = !e.sets.some(
-          (o) =>
-            o.position + size(o) > Number(asked) && o.position < Number(asked) + size(s),
-        );
-        const position = free ? Number(asked) : end(e);
+        const position = Math.max(Number(asked), end(e));
         const right = String((s.sides as { right?: number } | null)?.right ?? reps);
         const n = s.sides
           ? { reps: String(s.sides.left ?? reps), repsDx: right, rir, kg: loadKg }
@@ -373,21 +383,19 @@ describe("any run of taps, saves and reloads", () => {
       const of = tab;
       await shut(of);
       of.line = Promise.resolve();
-      const untick = (e: unknown, p: unknown, id: unknown) => {
-        const t = own(s.of(e).sets.find((r) => r.id === id)?.startedAt);
-        // the «Annulla» of a set just stored: which one, only its own «Togli» says
-        if (undoing && t?.off === "no")
-          [t.off, t.moved, undoing] = ["maybe", true, false];
-        return s.untick(e, p, id);
-      };
       const acts = Object.fromEntries(
         (["tick", "change", "side", "untick", "revert", "swap", "drop"] as const).map(
-          (k) => [
-            k,
-            send(of, (k === "untick" ? untick : s[k]) as (...a: unknown[]) => unknown),
-          ],
+          (k) => [k, send(of, s[k] as (...a: unknown[]) => unknown)],
         ),
       );
+      const { untick } = acts;
+      acts["untick"] = (e, p, id) => {
+        const t = own(s.of(e).sets.find((r) => r.id === id)?.startedAt);
+        // the «Annulla» of a set just stored: which one, only its own «Togli» says
+        if (undoing && t?.off === "no") [t.off, t.moved] = ["maybe", true];
+        undoing = false;
+        return untick!(e, p, id);
+      };
       const finish = send(of, () => {
         over = true;
         if (waiting().some((w) => !w.off)) fault = "finished with a set that waits";
@@ -421,6 +429,8 @@ describe("any run of taps, saves and reloads", () => {
     };
     let begun: {
       entry: string;
+      /** The sets done there when it began. */
+      had: number;
       from: number;
       sx?: number;
       right?: number;
@@ -429,7 +439,8 @@ describe("any run of taps, saves and reloads", () => {
     /** The finder open for «Cambia», on which exercise. */
     let finding: string | null = null;
     /** The last set taken off, and whether its «Togli» was only the phone's. */
-    let taken: { t: Truth; queued: boolean; n: number } | null = null;
+    let taken: { t: Truth; queued: boolean; n: number; see: typeof tab.see } | null =
+      null;
     const log: string[] = [];
     const told = (no: string | null) =>
       no && "seed " + seed + " " + no + " · " + log.join(" ");
@@ -437,6 +448,13 @@ describe("any run of taps, saves and reloads", () => {
       const what = pick(22);
       const see = tab.see!;
       log.push(what + "@" + (Date.now() - T0));
+      if (begun && s.of(begun.entry).gone) {
+        // its «Togli» was on the way when the set began: the clock stops, never another's
+        see.read(s.page());
+        await wait(1);
+        if (record().from !== undefined) return told("runs on an exercise taken off");
+        begun = null;
+      }
       const { x } = see.card();
       if (what < 8) {
         if (!x) continue;
@@ -448,7 +466,7 @@ describe("any run of taps, saves and reloads", () => {
         );
         see.tap();
         const now = Date.now();
-        if (!begun) begun = { entry: x.entryId, from: now + 5000 };
+        if (!begun) begun = { entry: x.entryId, had: x.done.length, from: now + 5000 };
         else if (x.unilateral && begun.sx === undefined) {
           begun.sx = Math.max(begun.from + 1000, now - 5000);
           begun.right = now + 10_000;
@@ -489,6 +507,12 @@ describe("any run of taps, saves and reloads", () => {
       } else if (what === 9) {
         await load();
         finding = null;
+        // not taken up: only with one more set there by now, from another device
+        if (begun && record().from === undefined) {
+          const e = tab.see!.all().find((o) => o.entryId === begun!.entry);
+          if (e && e.done.length <= begun.had) return told("its clock is lost");
+          begun = null;
+        }
       } else if (what === 10) {
         // another tab of this phone, once this one's saves are answered
         if (begun) continue;
@@ -546,11 +570,13 @@ describe("any run of taps, saves and reloads", () => {
         const { n, text } = see.said();
         // «Cambia» undone under a set that runs: it is of the exercise on the screen, as any
         if (begun && text.includes("→")) continue;
-        if (!see.undo()) continue;
-        if (n === taken?.n) {
+        const its = taken?.n === n && taken.see === see;
+        undoing = !its && text.startsWith("Serie salvata");
+        if (!see.undo()) undoing = false;
+        else if (its && taken) {
           taken.t.off = taken.queued ? "no" : "maybe";
           taken.t.moved = true;
-        } else if (text.startsWith("Serie salvata")) undoing = true;
+        }
       } else if (what === 15 || what === 16) {
         // a done set's bar, then its numbers; or «Togli»
         if (!x || begun || x.done.length === 0) continue;
@@ -565,7 +591,7 @@ describe("any run of taps, saves and reloads", () => {
           const before = see.said().n;
           if (!queued) await wait(40);
           const { n } = see.said();
-          if (queued || n !== before) taken = { t: on.t, queued, n };
+          if (queued || n !== before) taken = { t: on.t, queued, n, see };
           seen.off++;
         } else {
           const keys = ["reps", "repsDx", "kg", "rir"];
@@ -606,13 +632,16 @@ describe("any run of taps, saves and reloads", () => {
         const what = JSON.stringify(t) + " waits " + JSON.stringify(here);
         if (at.length > 1) return "stored twice " + what;
         if (at.length === 0) {
+          const on = s.of(t.entry);
+          const there = !on.gone && on.exerciseId === t.exerciseId;
           if (t.off !== "no") {
-            if (end && t.off === "yes" && here.some((o) => !o.off)) return "back " + what;
+            // its exercise gone too, nobody can be asked: «Finisci» says it
+            if (end && t.off === "yes" && there && here.some((o) => !o.off))
+              return "back " + what;
             continue;
           }
           if (here.length !== 1) return "lost " + what;
-          const e = s.of(t.entry);
-          if (end && !e.gone && e.exerciseId === t.exerciseId) return "not sent " + what;
+          if (end && there) return "not sent " + what;
           continue;
         }
         const [{ e, r }] = at as [(typeof at)[number]];

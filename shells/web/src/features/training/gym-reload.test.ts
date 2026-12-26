@@ -185,6 +185,20 @@ describe("the first side done, then a reload (TR-13)", () => {
     expect(tick.mock.calls[0]?.[3]).toMatchObject({ startedAt: T0 + 5_000, sides: sx });
   });
 
+  it("its exercise taken off while it runs: the clock stops, nothing is stored on another", async () => {
+    const stored: unknown[] = [];
+    const tick = async (e: string) => (stored.push(e), { position: 0 });
+    const [mine, other] = [exercise({ entryId: "d", done: [] }), exercise({ done: [] })];
+    const see = open([mine, other], { tick });
+    see.tap();
+    await wait(20);
+    see.read([other]);
+    await wait(1);
+    expect(see.word()).toBe("Questa serie non c’è più.");
+    expect(JSON.parse(phone.get("lifeos:gym:s") ?? "{}")).not.toHaveProperty("from");
+    expect(stored).toEqual([]);
+  });
+
   it("the set done on another device meanwhile: no clock, no side left of it", async () => {
     await firstSide();
     const see = open([uni({ done: [done(0), done(1)] })]);

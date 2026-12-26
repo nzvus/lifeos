@@ -289,6 +289,22 @@ export function Gym({
     // Once, on opening: later phases come from his taps.
   }, []);
 
+  /** The set that runs is let go. */
+  const stop = () => {
+    first.current = null;
+    setStart.current = null;
+    rememberSet(session.id, null);
+    const rest = restAfterLast(exercises, session);
+    setPhase(rest ? { kind: "rest", ...rest } : { kind: "idle" });
+  };
+  // its exercise taken off meanwhile: it is never another's
+  const orphan = found === -1 && (phase.kind === "setup" || phase.kind === "set");
+  useEffect(() => {
+    if (!orphan) return;
+    stop();
+    setError(W.gone);
+  }, [orphan]);
+
   const goTo = (i: number) => {
     setFix(null);
     setAt(i);
@@ -365,7 +381,7 @@ export function Gym({
 
   const elapsed = now !== null && phase.kind !== "idle" ? (now - phase.from) / 1000 : 0;
   // the setup over: one buzz «via», the set's clock from that instant (TR-62)
-  const via = now !== null ? setupEnd(phase, now) : null;
+  const via = now !== null && !orphan ? setupEnd(phase, now) : null;
   useEffect(() => {
     if (via === null) return;
     signal();
@@ -524,12 +540,7 @@ export function Gym({
         if (back) return say(W.taken(fixed.e.name), back);
         if (await poi.take(fixed.e, fixed.d)) unsent.gone(fixed.d.id);
       },
-      cancel: () => {
-        setStart.current = null;
-        rememberSet(session.id, null);
-        const rest = restAfterLast(exercises, session);
-        setPhase(rest ? { kind: "rest", ...rest } : { kind: "idle" });
-      },
+      cancel: stop,
       remove: () => setRemoving(true),
     },
   });

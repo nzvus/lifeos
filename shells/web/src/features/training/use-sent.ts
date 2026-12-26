@@ -67,14 +67,19 @@ export function useSent(p: {
     now.current = [...all].sort((a, b) => a.endedAt - b.endedAt);
     draw(now.current);
   };
-  /** The phone's record again: what another tab changed, added or took off. */
+  /** The phone's record again: what another tab changed, added or took off. One that waits here and
+   * no more there, another tab stored with its changes: sent again it only says where it is. */
   const again = () => {
     if (!keeps.current) return;
     const { sent: there, gone } = recallSent(p.sessionId);
     const mine = now.current.filter((s) => !gone.includes(s.id));
     const all = mine.map((s) => {
       const o = there.find((x) => x.id === s.id);
-      if (!o || JSON.stringify(o) === JSON.stringify(s)) return s;
+      if (!o)
+        return waits(s) && !s.off && (s.later || !s.asked)
+          ? { ...landed(s), asked: true }
+          : s;
+      if (JSON.stringify(o) === JSON.stringify(s)) return s;
       return s.place === undefined || o.back ? o : { ...o, place: s.place };
     });
     all.push(...there.filter((o) => !mine.some((s) => s.id === o.id)));

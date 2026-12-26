@@ -92,23 +92,17 @@ type SaveOpts = {
 
 /**
  * Where a new set goes, or where it is when it was stored already (tried again, `id`): the place
- * asked, or, when another screen saved a set there since, after the last one.
+ * asked, or, when that is not past the ones there, after the last: a page not read back since may
+ * ask for a place taken, or let free by a «Togli» on another screen.
  */
-async function placeFor(
-  w: Writer,
-  entryId: string,
-  id: string,
-  asked: number,
-  rows: 1 | 2,
-) {
+async function placeFor(w: Writer, entryId: string, id: string, asked: number) {
   const there = await w.db
     .select({ id: trainingSets.id, position: trainingSets.position })
     .from(trainingSets)
     .where(and(ownedBy(trainingSets, w.owner), eq(trainingSets.entryId, entryId)));
   const own = there.find((r) => r.id === id);
   if (own) return { stored: own.position };
-  const taken = there.some((r) => r.position >= asked && r.position < asked + rows);
-  return { free: taken ? Math.max(...there.map((r) => r.position)) + 1 : asked };
+  return { free: Math.max(asked, ...there.map((r) => r.position + 1)) };
 }
 
 /** Was this set stored once? The list of changes holds every row a write took off (DT-66). `ended`:
@@ -170,7 +164,7 @@ export const saveSetVerb = defineVerb({
     const x = await liveEntry(w.db, owner, exerciseEntryId, "session_exercise");
     if (!x) return null;
     const where = given
-      ? await placeFor(w, exerciseEntryId, given, asked, opts.sides ? 2 : 1)
+      ? await placeFor(w, exerciseEntryId, given, asked)
       : { free: asked };
     // stored already, its answer lost: what is there may have been changed since (ACT-13)
     if ("stored" in where) return where.stored;

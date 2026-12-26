@@ -173,6 +173,13 @@ describe("a set saved or changed from two screens", () => {
     expect(await addSet(db, b, mine, ex, 0, set(8), at(100))).toBeNull();
   });
 
+  it("a place let free before the sets there is not taken: a new set goes after them", async () => {
+    for (const p of [0, 1]) await addSet(db, a, id(), ex, p, set(8), at(100 + p));
+    expect(await removeSet(db, a, ex, 0)).toBe(true);
+    // a page that never read those two asks for the first place
+    expect(await addSet(db, a, id(), ex, 0, set(9), at(300))).toBe(2);
+  });
+
   it("a change, a side, a «Togli» by the set's id never touch another in its place", async () => {
     const [mine, other] = [id(), id()];
     await addSet(db, a, mine, ex, 0, set(8), at(100));
