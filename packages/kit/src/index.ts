@@ -54,7 +54,7 @@ export {
 } from "./Dock";
 export { BarcodeBand, type BarcodeState } from "./BarcodeBand";
 export { Preview, type PreviewMark } from "./Preview";
-export { InfoTile, type InfoTileData } from "./InfoTile";
+export { DrawnTile, InfoTile, type InfoTileData } from "./InfoTile";
 export { AboutTile, AboutWords, useAbout, type AboutText } from "./About";
 export type { Term } from "./terms";
 export { ListHead } from "./ListHead";

@@ -26,6 +26,7 @@ import { ENGINE_SAMPLES } from "./engine-samples";
 import {
   Box,
   Chart,
+  DrawnTile,
   DayPart,
   EmptyTime,
   F,
@@ -597,9 +598,9 @@ export default async function KitPage({
               {s.cls} · {s.asked}
             </span>
             {s.view.piece === "unknown" ? (
-              <div className="k-infotile">
+              <DrawnTile>
                 <MeasureView view={s.view} />
-              </div>
+              </DrawnTile>
             ) : (
               <MeasureView view={s.view} />
             )}
