@@ -7644,6 +7644,11 @@ a.k-head.k-namego {
 .k-box.bands > .k-artclip {
   z-index: 3;
 }
+/* only its keys under a box's facts: the drawing stays in that last row, clear of a value (VIS-111) */
+.k-box.bands:has(> .k-bin > .k-zones > .k-facts + .k-actrow:last-child) > .k-artclip {
+  top: calc(100% - 45px);
+  border-radius: 0 0 var(--r) var(--r);
+}
 .k-row .k-box.bands .k-art,
 .k-box.bands .k-art {
   display: block;

@@ -242,6 +242,8 @@ export async function measureEdits() {
       await wait(300);
       await settled(box);
       if (tile.matches(".k-grown")) said.push("stays grown after Esc");
+      // the row slid to bring it in sight and stays there: slid back, every piece is where it was
+      row.scrollLeft = before.left;
       const back = apart(rest, places(box), still)[0];
       if (back) said.push(`shut, a piece is not where it was (${back[0].className})`);
     }
