@@ -12,6 +12,7 @@
 import { NumUnit } from "./NumUnit";
 import { useState, type CSSProperties } from "react";
 import { MoreKey } from "./List";
+import { listWindow } from "./list";
 import { MeasureCell } from "./MeasureNumber";
 import { usePartLight } from "./part-light";
 import { MacroRings } from "./MacroRings";
@@ -600,7 +601,11 @@ function MacroKinds({
   open: boolean;
 }) {
   const [whole, setWhole] = useState(false);
-  const n = whole ? 0 : m.sources.length - SOURCES_SHOWN;
+  const { shown, rest: n } = listWindow(
+    m.sources.length,
+    0,
+    whole ? Infinity : SOURCES_SHOWN,
+  );
   return (
     <div className="k-kinds">
       {m.kinds.map((k) => (
@@ -622,7 +627,7 @@ function MacroKinds({
       {m.sources.length > 0 && (
         <>
           <span className="k-cap">da dove</span>
-          {(n > 0 ? m.sources.slice(0, SOURCES_SHOWN) : m.sources).map((s, i) => (
+          {m.sources.slice(0, shown).map((s, i) => (
             <div
               key={s.name + ":" + i}
               className="k-src"

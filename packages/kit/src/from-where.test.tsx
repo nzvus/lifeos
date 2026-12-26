@@ -1,5 +1,5 @@
 // «Da dove» shows its first five foods, the rest on the «+N» at its end, where it stands (W-207
-// (2), PAT-40): in every place that draws it, a macro's and the kcal's.
+// (2), PAT-40): in every place that draws a macro's. The kcal's was never cut: all its foods.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react", async (orig) => ({
@@ -69,8 +69,6 @@ const PLACES: Record<string, (n: number) => unknown> = {
     <MacroColumns m={nutrientsL1(day(n)).macros[0]!} />
   ),
   "a pasto's box, a macro picked": (n) => <Nutrients data={meal(n)} focus="protein" />,
-  "a pasto's box, the kcal picked": (n) => <Nutrients data={meal(n)} focus="kcal" />,
-  "the kcal's columns": (n) => <EnergyColumns e={energyL1(meal(n))!} />,
   "a macro's row open": (n) => (
     <Nutrients
       data={{ ...meal(n), macros: meal(n).macros.slice(0, 1) }}
@@ -100,13 +98,14 @@ describe.each(Object.entries(PLACES))("«da dove»: %s", (_, place) => {
       .sort((a, b) => b.kcal - a.kcal)
       .map((f) => f.name);
 
-  it("five foods or fewer: all of them, no key", () => {
-    for (const n of [2, 5]) {
+  // one row behind the key is no saving (`listWindow`)
+  it("six foods or fewer: all of them, no key", () => {
+    for (const n of [2, 5, 6]) {
       leave();
       expect(see(n)).toEqual({ rows: largest(n), keys: [], title: true });
     }
   });
-  it.each([6, 8])("%i foods: the five largest, then «+N»; a tap shows all", (n) => {
+  it.each([7, 8])("%i foods: the five largest, then «+N»; a tap shows all", (n) => {
     const shut = see(n);
     expect(shut.rows).toEqual(largest(n).slice(0, 5));
     expect(shut.keys.map(words)).toEqual(["+" + (n - 5)]);
@@ -123,6 +122,13 @@ describe.each(Object.entries(PLACES))("«da dove»: %s", (_, place) => {
   it("one food alone: still no «da dove»", () => {
     expect(see(1)).toEqual({ rows: [], keys: [], title: false });
   });
+});
+
+it("the kcal's foods are all there, as they were", () => {
+  leave();
+  const drawn = all(draw(() => <EnergyColumns e={energyL1(meal(8))!} />));
+  expect(drawn.some((e) => /k-listnext/.test(String(e.props["className"])))).toBe(false);
+  expect(words(drawn[0])).toContain("cibo 7");
 });
 
 it("another macro's «da dove» starts shut: a key of its own", () => {

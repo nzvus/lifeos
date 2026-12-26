@@ -9,6 +9,7 @@ import { useGrown } from "./grown";
 import { sourceWord, type NumberSource, type SourceFor } from "./number-source";
 import { Glyph } from "./Glyph";
 import { MoreKey } from "./List";
+import { listWindow } from "./list";
 import { MeasureNumber } from "./MeasureNumber";
 import { KINDS, nutrientsL1, SOURCES_SHOWN } from "./nutrient-rows";
 import { energyL1 } from "./energy-rows";
@@ -159,13 +160,10 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
 /** «Da dove»: the first foods, the rest on the «+N» under them (W-207, PAT-40). */
 function FromWhere({ rows }: { rows: ColumnRow[] }) {
   const [whole, setWhole] = useState(false);
-  const n = whole ? 0 : rows.length - SOURCES_SHOWN;
+  const { shown, rest: n } = listWindow(rows.length, 0, whole ? Infinity : SOURCES_SHOWN);
   return (
     <>
-      <SideColumns
-        side={WORDS.fromWhere}
-        rows={n > 0 ? rows.slice(0, SOURCES_SHOWN) : rows}
-      />
+      <SideColumns side={WORDS.fromWhere} rows={rows.slice(0, shown)} />
       {n > 0 && (
         <MoreKey
           n={n}
@@ -261,7 +259,7 @@ export function EnergyColumns({ e }: { e: NonNullable<ReturnType<typeof energyL1
   return (
     <div className="k-stack k-kcolumns">
       <SideColumns side={WORDS.byMacro} rows={e.byMacro} />
-      <FromWhere rows={e.byFood} />
+      <SideColumns side={WORDS.fromWhere} rows={e.byFood} />
     </div>
   );
 }

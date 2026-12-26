@@ -179,7 +179,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [half] ×2 the map and its second page have the user's yes (26 Dec), the check runs in `npm run lint`. Left: the patterns its `delta.md` names written again,
   each with the step that builds it; the order in `one-app` replaced.
   (2) [half] a list cut short says so and opens: 80 lists read in the code, 10 hide something (`collections.tsv`, #758); one «+N» at the end of each, as in the
-  Elenco, and a check.
+  Elenco, and a check. Built: a macro's «da dove» (27 Dec); the gym's lists wait in #776. Left with them: a kind's own line, «· altri N», in the old rows.
   (3) [not begun] just before the first kind: the map read again as the food box and the gym leave it, and the 69 old touches with no twin judged.
   (4) [half] ×7 one place decides the keys of every box, from the verbs' table; today each caller does (8 counted on 17 Dec).
   (5) [half] a type's filters, sort keys and search declared once, `list.search` read by the lists, and each list opens on the user's last pick (`lists.<place>`,
@@ -731,6 +731,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, a macro's «da dove» (W-207 (2), PAT-40), undone by reverting its pull request:** the summed grams of «e altri N» go, its foods say them once opened; six foods are all
+  shown, one behind a key saves nothing (`listWindow`); the kcal's foods stay all in view, as they were; a kind's «· altri N», in the old rows only, waits for those pages.
 - **26 Dec, a gym set kept till it lands (W-279, ADR-0070), each undone by reverting its commit:** a set taken off elsewhere stays off when the phone's clock runs up to a day ahead
   (2d5c47dd); a bar lit moves the lit exercise there (41f5b472); of several numbers refused together each is sent alone, the good are stored (688cadfc); a new set goes to the
   next free place, never over another device's (bce138d1); one landed after «Finisci» makes its skipped exercise done (72e427e3, before bce138d1); a phone's set writes go one

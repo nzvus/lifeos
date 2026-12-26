@@ -396,6 +396,7 @@ A screen is only a composition of these pieces (PRD-18).
   the page, so a tap asks the server nothing. VIS-110's one exception: the next rows continue the list,
   they do not act on it (his pick, 21 Nov). Inside a piece the rows are what matters, worst first, and the rest is
   one condensed thing: a score's grid scrolls past 5 (VIS-113), the micros are their skyline (VIS-50).
+  A macro's «da dove» shows its first 5 foods, then «+N» with all the others: one tap, in place (W-207 (2)).
   A sideways row of his things was to show 6 tiles, then «+n», and a window that scrolls down to hold a capped
   list (W-58, Q-267 (a)): the engine counts it (`capOf` «side»), no row uses it yet. Kit ✓ `List`, `list.ts`.
   [UI-41, UI-100]
