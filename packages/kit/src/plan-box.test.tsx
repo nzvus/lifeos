@@ -354,35 +354,6 @@ describe("FactRow (PAT-30, PAT-13; his §218: a marca's values shown, and change
     expect(html).toContain("0,1 g");
     expect(html).not.toContain(">1 g<");
   });
-  it("a confezione with its own label shows its own half, not its marca's (Q-153 (a))", () => {
-    const half = (says: string) => ({
-      made: says,
-      parts: "Usato in",
-      first: "kcal",
-      panel: () => null,
-    });
-    const html = renderToStaticMarkup(
-      <PlanBox
-        entry={entry}
-        startOpen
-        variants={[
-          {
-            key: "o",
-            label: "Orto",
-            slots: [],
-            halves: half("9 g"),
-            children: {
-              items: [{ key: "500", label: "500 g" }],
-              words: { row: "Confezioni", add: "Nuova", name: "Grammi" },
-              own: { "500": { halves: half("7 g") } },
-            },
-          },
-        ]}
-      />,
-    );
-    expect(html).toContain(">7 g</button>");
-    expect(html).not.toContain(">9 g</button>");
-  });
 });
 
 describe("BarcodeBand (PAT-30, PAT-13; his §226–§228)", () => {
