@@ -71,6 +71,10 @@ export const WORDS = {
     save: "Ripeti",
     stop: "Si ripete: tocca per smettere",
   },
+  /** The days of one thing (W-219): its month, its row, what a day says to a screen reader. */
+  time: {
+    again: "Si ripete",
+  },
   /** The day's whole food (BD-46): said by its bar, read by a screen reader. */
   dayTotal: {
     name: "Il cibo di tutta la giornata",

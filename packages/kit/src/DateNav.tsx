@@ -45,9 +45,11 @@ export type DayBars = {
   train?: "done" | "planned" | null;
   habits?: number | null;
 };
-import { addDays, monthOf, weekOf } from "./calendar";
+import { addDays, shiftMonth, weekOf } from "./calendar";
+export { shiftMonth };
 import { F } from "./format";
 import { cssShare } from "./numbers";
+import { MonthDot, MonthGrid } from "./MonthGrid";
 
 export function DateNav({
   day,
@@ -116,7 +118,6 @@ export function DateNav({
       ? weekBase + addDays(day, n * 7)
       : href(addDays(day, byWeek ? n * 7 : n));
   const away = week ? !days.includes(today) : day !== today;
-  const m = monthOf(day);
   const weekMove = useSideMove(
     levelKey ? step(-1, true) : null,
     levelKey ? step(1, true) : null,
@@ -319,32 +320,16 @@ export function DateNav({
             nextLabel="Mese dopo"
             onGo={keepMonth}
           >
-            <div className="k-month" role="grid" aria-label="Il mese">
-              {["L", "M", "M", "G", "V", "S", "D"].map((h, i) => (
-                <span key={i} className="h">
-                  {h}
-                </span>
-              ))}
-              {Array.from({ length: m.lead }, (_, i) => (
-                <span key={"b" + i} className="c out" />
-              ))}
-              {m.days.map((d) => (
-                <a
-                  key={d}
-                  href={href(d)}
-                  className={
-                    "c" + (d === today ? " today" : "") + (d > today ? " future" : "")
-                  }
-                  aria-label={said(d)}
-                >
-                  <span>{Number(d.slice(8))}</span>
-                  <span
-                    className="dot"
-                    style={{ background: d === today ? "transparent" : bar(d) }}
-                  />
-                </a>
-              ))}
-            </div>
+            <MonthGrid
+              day={day}
+              label="Il mese"
+              cell={(d) => ({
+                href: href(d),
+                mark: d === today ? "today" : d > today ? "future" : "",
+                label: said(d),
+                drawn: <MonthDot tone={d === today ? "transparent" : bar(d)} />,
+              })}
+            />
           </Swipe>
         </div>
       </div>
@@ -353,16 +338,6 @@ export function DateNav({
 }
 
 const MONTH_KEY = "k-dn-month";
-
-/** The same day of the month `n` months away, clamped to that month's last day. */
-export function shiftMonth(day: string, n: number): string {
-  const y = Number(day.slice(0, 4));
-  const m = Number(day.slice(5, 7)) - 1 + n;
-  const first = new Date(Date.UTC(y, m, 1));
-  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0));
-  const d = Math.min(Number(day.slice(8)), last.getUTCDate());
-  return first.toISOString().slice(0, 8) + String(d).padStart(2, "0");
-}
 
 function DayBarsMark({ b }: { b: DayBars | undefined }) {
   const h = (v: number | null | undefined) =>

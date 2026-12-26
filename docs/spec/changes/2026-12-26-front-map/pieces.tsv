@@ -241,6 +241,7 @@ packages/kit/src/DateNav.tsx	time	joins	370	current	1
 packages/kit/src/DayHours.tsx	time	joins	297	current	1
 packages/kit/src/DayPart.tsx	time	joins	204	current	1
 packages/kit/src/Rail.tsx	time	joins	55	current	1
+packages/kit/src/MonthGrid.tsx	time	joins	0	current	1
 packages/kit/src/Repeat.tsx	time	joins	173	current	1
 packages/kit/src/TimeInput.tsx	time	joins	51	old	1
 packages/kit/src/holiday.tsx	time	joins	74	current	1
