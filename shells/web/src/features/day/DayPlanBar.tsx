@@ -5,7 +5,8 @@
  * and «Cambia la giornata» are gone (PL-61, MOD-32; change 2026-11-07-piano).
  */
 import { useState, useTransition } from "react";
-import { Drop, FormError, Key, stored } from "@lifeos/kit";
+import { Drop, FormError, Key } from "@lifeos/kit";
+import { askField } from "./day-toast";
 
 export function DayPlanBar({
   steps,
@@ -18,7 +19,8 @@ export function DayPlanBar({
   const [pending, start] = useTransition();
   const [refused, setRefused] = useState("");
   const save = async (cycleId: string, skipped: boolean) => {
-    if (await stored(() => skip(cycleId, skipped), setRefused)) setRefused("");
+    const done = async () => (await skip(cycleId, skipped), true);
+    setRefused((await askField(done, () => {})) ?? "");
   };
   if (steps.length === 0) return null;
   return (

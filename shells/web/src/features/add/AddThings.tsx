@@ -14,7 +14,6 @@ import {
   NO_HELD,
   ShutBox,
   useHeld,
-  useToast,
   type AddResult,
   type Held,
 } from "@lifeos/kit";
@@ -23,7 +22,7 @@ import { isTraining, rankNow, thingFacts } from "@lifeos/core/things/things";
 import { common } from "@/i18n/common";
 import { add as W } from "@/i18n/add";
 import { usePending } from "./pending";
-import { oneAdd } from "./one-add";
+import { addOnce, askField, sayOf } from "@/features/day/day-toast";
 import { undoOf, type AddThing, type Made, type Picked, type Tap } from "./things-view";
 import { withScores, type DayScore } from "./day-bound";
 import { whole, type Vote, type VoteWords } from "./votes";
@@ -113,10 +112,9 @@ export function AddThings({
   onPicked?: () => void;
 }) {
   const [busy, start] = useTransition();
-  const own = useToast();
   const pending = usePending();
-  // the page's toast when it keeps one: «Annulla» stays after «×» shuts the add
-  const say = pending?.say ?? own.say;
+  // the day's toast: «Annulla» stays after «×» shuts the add, and once the day is turned
+  const say = sayOf(day);
   const starts = !!acts.start;
   const things = useMemo(
     () => withScores(starts ? sent : sent.filter((t) => !t.starts), scores),
@@ -152,13 +150,26 @@ export function AddThings({
       })
     );
   };
+  /** The thing logged, asked by its own id (`oneAdd`); a refusal is a no. */
+  const made = async (
+    what: Parameters<typeof addOnce>[0],
+    send: (tap: Tap) => Promise<Picked>,
+  ) => {
+    const p = await addOnce(what, (id) => send({ id, drawnToday }));
+    return p && "id" in p ? p : null;
+  };
+  /** Logged: its box opens on the rail, lit, its amount ready (Q-382 (a)); said with «Annulla». */
+  const logged = (name: string, m: Made) => {
+    pending?.open(m.id);
+    say({ text: name + " · " + W.inPlace.logged, undo: undoPick(m) });
+  };
   const pick = (r: AddResult & { thing: AddThing }) => {
     // a routine or an exercise: the session starts, the server opens the gym (Q-296 (a))
     if (r.thing.starts && acts.start) {
       const go = acts.start;
       start(async () => {
         const no = await go(r.thing.key);
-        if (no) say(no);
+        if (no) say({ text: no });
       });
       return;
     }
@@ -169,52 +180,49 @@ export function AddThings({
         : null;
     onPicked?.();
     start(async () => {
-      const p = await oneAdd([r.thing.key, day, at], (id) =>
-        acts.pick(r.thing.key, day, at, undefined, { id, drawnToday }),
+      const { key } = r.thing;
+      const why = await askField(
+        () => made([key, day, at], (tap) => acts.pick(key, day, at, undefined, tap)),
+        (m) => {
+          // on another day than the page's: not on its rail
+          if (tmp) pending!.settle(tmp, m.day ? null : m.id);
+          logged(r.name, m);
+        },
       );
-      const m = p && "id" in p ? p : null;
-      // on another day than the page's: not on its rail
-      if (tmp) pending!.settle(tmp, m && !m.day ? m.id : null);
-      // the new entry opens on the rail, lit by the open box's halo, its amount ready (Q-382 (a))
-      if (m) pending?.open(m.id);
-      if (m) say(r.name + " · " + W.inPlace.logged, undoPick(m));
-      else say(W.inPlace.failed);
+      if (why === null) return;
+      if (tmp) pending!.settle(tmp, null);
+      say({ text: why });
     });
   };
   const make = acts.make
-    ? async (name: string) => {
-        const p = await oneAdd(["make", name, day, at], (id) =>
-          acts.make!(name, day, at, { id, drawnToday }),
-        );
-        if (!p || !("id" in p)) return W.inPlace.failed;
-        pending?.open(p.id);
-        say(name + " · " + W.inPlace.logged, undoPick(p));
-        onClose?.();
-        return null;
-      }
+    ? (name: string) =>
+        askField(
+          () => made(["make", name, day, at], (tap) => acts.make!(name, day, at, tap)),
+          (m) => {
+            logged(name, m);
+            onClose?.();
+          },
+        )
     : undefined;
   return (
-    <>
-      <AddTile
-        results={results}
-        types={types}
-        // what he hardly uses, out until this is on or the search names it (MOD-20)
-        filters={disusedFilter(things, common.list.disused)}
-        sorts={W.sorts}
-        onPick={pick}
-        busy={busy}
-        {...(make ? { onMake: make } : {})}
-        words={{
-          add: W.inPlace.title,
-          search: W.search.label(things.length),
-          name: W.inPlace.name,
-          close: W.inPlace.close,
-          none: W.inPlace.none,
-        }}
-        {...(onClose ? { onClose } : { defaultOpen: true })}
-        {...(onShut ? { onShut } : {})}
-      />
-      {pending ? null : own.toast}
-    </>
+    <AddTile
+      results={results}
+      types={types}
+      // what he hardly uses, out until this is on or the search names it (MOD-20)
+      filters={disusedFilter(things, common.list.disused)}
+      sorts={W.sorts}
+      onPick={pick}
+      busy={busy}
+      {...(make ? { onMake: make } : {})}
+      words={{
+        add: W.inPlace.title,
+        search: W.search.label(things.length),
+        name: W.inPlace.name,
+        close: W.inPlace.close,
+        none: W.inPlace.none,
+      }}
+      {...(onClose ? { onClose } : { defaultOpen: true })}
+      {...(onShut ? { onShut } : {})}
+    />
   );
 }
