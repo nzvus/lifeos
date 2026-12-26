@@ -50,6 +50,7 @@ import {
   command,
   daysOf,
   end,
+  firstDay,
   moveInto,
   moveRows,
   placeOf,
@@ -316,8 +317,8 @@ export const changeRepeatOfVerb = defineVerb({
       for (const r of await plannedRows(w.db, w.owner, today, p.clock, held, input))
         if (ids.includes(r.e.blockId)) await within(w, writePlannedSessionVerb, r);
       // one not yet begun keeps its first day; of two made one, the first of either
-      const [began] = both.map((b) => b.from ?? today).sort();
-      const from = began! > tomorrow ? began! : tomorrow;
+      const starts = both.map((b) => b.from ?? today);
+      const from = firstDay(starts, today, today);
       const days = into
         ? WEEKDAYS.filter((d) => [...p.when.days, ...daysOf(into)].includes(d))
         : p.when.days;

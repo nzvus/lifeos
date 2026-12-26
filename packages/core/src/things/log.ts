@@ -23,13 +23,14 @@
  * only a count read now (steps) is refused there (`future`).
  */
 import { and, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { readTiming } from "../account/timing";
 import { DEVICE } from "../band/said";
 import { NAP_UNDER_MS } from "../band/which";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { checkEntry, type CheckedLine } from "../entries/check";
 import { onceById } from "../entries/once";
-import { createEntry, readingOf, setEntryNum } from "../entries/write";
+import { createEntry, readingOf, setEntryNum, statusAt } from "../entries/write";
 import {
   NEW_LINE_GRAMS,
   usualQty,
@@ -337,8 +338,8 @@ async function planTraining(
 /**
  * A route: its trip, ending now or lasting from the spot's minute (BD-43); a run's
  * route is a run on it, never a trip too (TRAIN-37, ADR-0060). Unknown: refused.
- * On a day to come it is planned (Q-440 (a)); with no spot, at this minute of that day, as on
- * a day gone (`tripEnd`).
+ * Later today, or on a day to come, it is planned (MOD-15, Q-440 (a)); with no spot, at this
+ * minute of that day, as on a day gone (`tripEnd`).
  */
 async function logRoute(
   db: Db,
@@ -359,7 +360,6 @@ async function logRoute(
         )
       : undefined;
   const minutes = route.durationMin ?? (run ? 30 : 15);
-  const status = ask.day > ctx.today ? ("planned" as const) : ("done" as const);
   const end = tripEnd({
     day: ask.day,
     today: ctx.today,
@@ -368,6 +368,14 @@ async function logRoute(
     now: ctx.now,
     clock: ctx.clock,
   });
+  // MOD-15 as every kind (`createEntry`): the hour it starts at decides; with none it ends now
+  const start = new Date(end.getTime() - minutes * 60_000);
+  const later =
+    ask.day > ctx.today ||
+    (ask.minute !== null &&
+      statusAt("done", start, ctx.now, (await readTiming(db, owner)).slackMin) ===
+        "planned");
+  const status = later ? "planned" : "done";
   const entry = run
     ? await logActivity(
         db,

@@ -203,6 +203,17 @@ export async function writeBlock(
   );
 }
 
+/**
+ * The first day a repeat asked now writes: the day after the entry it is asked on, or after today.
+ * One already there keeps its own while that is still to come (the earliest of `starts`).
+ */
+export function firstDay(starts: readonly string[], today: IsoDate, day: string): string {
+  const next = addDays(today, 1);
+  const [own] = [...starts].sort();
+  if (own !== undefined) return own > next ? own : next;
+  return addDays(day > today ? (day as IsoDate) : today, 1);
+}
+
 /** As many whole names as `max` holds; the first alone is cut when it does not fit. Pure. */
 export function namesIn(names: readonly string[], max: number): string {
   const [first = "", ...more] = names.map((n) => n.trim());
@@ -377,6 +388,7 @@ export const repeatEntryVerb = defineVerb({
     let { blockId: its, old } = it;
     const today = p.today as IsoDate;
     let when = p.when;
+    const starts = old?.live ? [old.values[FROM] ?? today] : [];
     if (!it.done) {
       const same = it.same ?? (await repeatsOf(w.db, w.owner, e, p.clock));
       const there = same.at(p.when.at);
@@ -385,6 +397,7 @@ export const repeatEntryVerb = defineVerb({
         if (its && old?.live) await moveInto(w, e, its, there, today, p.at);
         its = there;
         old = blockRow(e, there);
+        if (old?.live) starts.push(old.values[FROM] ?? today);
         const both = [...when.days, ...(old ? daysOf(old) : [])];
         when = { ...when, days: WEEKDAYS.filter((d) => both.includes(d)) };
       }
@@ -399,7 +412,10 @@ export const repeatEntryVerb = defineVerb({
       if (takes && !what) return { ok: false, refused: "cannot" };
       if (!old.live)
         await w.change(catalogItems, eq(catalogItems.id, its), { archivedAt: null });
-      await writeBlock(w, its, { what, when: whenValues(when, addDays(today, 1)) });
+      await writeBlock(w, its, {
+        what,
+        when: whenValues(when, firstDay(starts, today, e.day)),
+      });
       await moveRows(w, its, today, when, p.clock, p.at);
       await link(w, e, its);
       return { ...said, days: when.days };
@@ -415,7 +431,7 @@ export const repeatEntryVerb = defineVerb({
     const blockId = row!.id;
     await writeBlock(w, blockId, {
       what,
-      when: whenValues(p.when, addDays(e.day > today ? e.day : today, 1)),
+      when: whenValues(p.when, firstDay([], today, e.day)),
       made: [
         { field: "area", text: what.area },
         ...(title ? [{ field: TITLE, text: title }] : []),

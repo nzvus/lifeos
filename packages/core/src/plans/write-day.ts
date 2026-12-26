@@ -11,17 +11,11 @@
  * until its blocchi exist, Q-18) stays a computed row. Days to come and past days are never
  * written (PL-41, DT-03).
  */
-import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { pgError, UNIQUE_VIOLATION } from "../db/pg-error";
-import {
-  catalogItems,
-  catalogParts,
-  entries,
-  entryLines,
-  entryValues,
-} from "../db/schema";
+import { catalogItems, catalogParts, entries, entryValues } from "../db/schema";
 import { readUserKinds } from "../day";
 import { dayMinute } from "../day/timeline";
 import type { DayClock, IsoDate } from "../engines/time";
@@ -38,9 +32,10 @@ import { kindRegistry, type Kind } from "../kinds";
 import { loggedAs } from "../kinds/catalog";
 import { call, defineVerb } from "../verbs/door";
 import {
+  categories,
   dayBlocks,
+  foodsOf,
   readPlanInput,
-  runningOn,
   startOf,
   type PlanEntry,
   type DayBlocksInput,
@@ -170,6 +165,7 @@ export async function plannedRows(
     live: new Set([...input.items].flatMap(([id, it]) => (it.live ? [id] : []))),
     voci: held,
     written: input.written,
+    out: input.out,
     history: input.history,
   }).filter((p) => p.block !== null);
   if (planned.length === 0) return [];
@@ -328,56 +324,4 @@ function entryOf(
         ? [...checked.entry.values, { field: DAY_PART, text: p.part }]
         : checked.entry.values,
   };
-}
-
-/**
- * The foods of the day's entries no running blocco has, when a blocco of foods is there to be covered by
- * one (PL-44): one narrow read, none on a day with no such blocco or no such entry.
- */
-async function foodsOf(
-  db: Db,
-  owner: Owner,
-  dayEntries: PlanEntry[],
-  { blocks }: Pick<DayBlocksInput, "blocks">,
-): Promise<PlanEntry[]> {
-  const kinds = new Set(blocks.flatMap((b) => (b.lines ? [b.kind] : [])));
-  if (kinds.size === 0) return dayEntries;
-  const ids = dayEntries.flatMap((v) =>
-    kinds.has(v.kind) && !(v.blockId && runningOn(blocks, v.day).has(v.blockId))
-      ? [v.id]
-      : [],
-  );
-  if (ids.length === 0) return dayEntries;
-  const rows = await db
-    .select({ entryId: entryLines.entryId, itemId: entryLines.itemId })
-    .from(entryLines)
-    .where(and(ownedBy(entryLines, owner), inArray(entryLines.entryId, ids)));
-  const foods = (id: string) =>
-    rows.flatMap((r) => (r.entryId === id && r.itemId ? [r.itemId] : []));
-  return dayEntries.map((v) => (ids.includes(v.id) ? { ...v, foods: foods(v.id) } : v));
-}
-
-/** The entries's activity categories (one narrow read), for a type blocco with a category. */
-async function categories(
-  db: Db,
-  owner: Owner,
-  dayEntries: readonly PlanEntry[],
-): Promise<PlanEntry[]> {
-  if (dayEntries.length === 0) return [];
-  const rows = await db
-    .select({ entryId: entryValues.entryId, text: entryValues.text })
-    .from(entryValues)
-    .where(
-      and(
-        ownedBy(entryValues, owner),
-        eq(entryValues.field, "category"),
-        isNotNull(entryValues.text),
-        inArray(
-          entryValues.entryId,
-          dayEntries.map((v) => v.id),
-        ),
-      ),
-    );
-  const of = new Map(rows.map((r) => [r.entryId, r.text]));
-  return dayEntries.map((v) => ({ ...v, category: of.get(v.id) ?? null }));
 }

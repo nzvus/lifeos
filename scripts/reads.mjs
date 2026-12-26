@@ -502,7 +502,16 @@ const HELPERS = {
     "W",
     "the blocco a repeat's command changes, by its id (plans/repeat-day.ts)",
   ],
-  writtenOn: ["W", "the blocchi written on a day; readPlanInput, moveInto (plans/)"],
+  writtenOn: ["W", "the blocchi written on a day; moveInto (plans/)"],
+  writtenAndOut: [
+    "W",
+    "`writtenOn` for days from…to, and what was taken out; readPlanInput, plansIn (plans/)",
+  ],
+  foodsOf: [
+    "W",
+    "the foods of a day's voci a repeat may cover; write-day, writtenAndOut",
+  ],
+  categories: ["W", "the categories of a day's voci; write-day, writtenAndOut"],
   wroteBy: [
     "W",
     "what a command asked again had written; rough.ts, kin.ts, repeat-day.ts",
