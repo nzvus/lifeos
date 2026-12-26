@@ -9,6 +9,7 @@ vi.mock("react", async (orig) => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("./pausa-push", () => ({ usePausaPush: () => {} }));
 
+import { checkSet, type SetInput } from "@lifeos/core/training/set-input";
 import { training } from "@/i18n/training";
 import { done, exercise, online, open, phone, T0, wait } from "./gym-screen.fake";
 
@@ -38,9 +39,38 @@ const sentBy = (tick: { mock: { calls: unknown[][] } }, n: number) => {
     timing: { id: string; startedAt: number; endedAt: number };
   };
 };
+/** What the phone keeps, the oldest first. */
 const waiting = () =>
-  (JSON.parse(phone.get("lifeos:gym:s") ?? "{}") as { sent?: { id: string }[] }).sent ??
-  [];
+  (
+    (
+      JSON.parse(phone.get("lifeos:gym:s") ?? "{}") as {
+        sent?: { id: string; endedAt: number }[];
+      }
+    ).sent ?? []
+  ).sort((a, b) => a.endedAt - b.endedAt);
+/** The refusals of the server's own check. */
+const real: Tick = async (_e, position, input) => {
+  const c = checkSet(input as SetInput);
+  return c.ok ? { position } : { refused: c.error };
+};
+/** The page's row for a tick sent. */
+const row = (call: unknown[], position: number, over = {}) => {
+  const [, , input, t] = call as [
+    string,
+    number,
+    SetInput,
+    { startedAt: number; endedAt: number },
+  ];
+  return {
+    ...done(position),
+    reps: Number(input.reps),
+    loadKg: input.loadKg,
+    rir: input.rir === "" ? null : Number(input.rir),
+    startedAt: t.startedAt,
+    endedAt: t.endedAt,
+    ...over,
+  };
+};
 
 describe("a set done whose save does not land waits aside, whole (ADR-0070, TR-07, TR-13)", () => {
   const kinds = {
@@ -134,7 +164,9 @@ describe("a set done whose save does not land waits aside, whole (ADR-0070, TR-0
     const change = vi.fn<Tick>(async () => null);
     open([exercise({ done: [] })], { tick, change });
     await wait(1);
-    expect(change.mock.calls).toEqual([["e", 0, { rir: "0" }]]);
+    expect(change.mock.calls).toEqual([
+      ["e", 0, { rir: "0" }, sentBy(tick, 0).timing.id],
+    ]);
     expect(tick.mock.calls.map((c) => c[1])).toEqual([0, 1, 2]);
     const starts = [0, 1, 2].map((n) => sentBy(tick, n).timing.startedAt);
     expect(starts).toEqual([...starts].sort((a, b) => a - b));
@@ -164,7 +196,9 @@ describe("a set done whose save does not land waits aside, whole (ADR-0070, TR-0
       expect(see.shown("rir")).toBe("2");
       online();
       await wait(0);
-      expect(change.mock.calls).toEqual([["e", 1, { rir: "2" }]]);
+      expect(change.mock.calls).toEqual([
+        ["e", 1, { rir: "2" }, sentBy(tick, 0).timing.id],
+      ]);
       expect(waiting()).toEqual([]);
     });
 
@@ -225,7 +259,7 @@ describe("a set done whose save does not land waits aside, whole (ADR-0070, TR-0
     see.bar(1);
     see.verb("take");
     await wait(0);
-    expect(untick.mock.calls).toEqual([["e", 1]]);
+    expect(untick.mock.calls).toEqual([["e", 1, sentBy(tick, 0).timing.id]]);
     expect(waiting()).toEqual([]);
   });
 
@@ -263,217 +297,325 @@ describe("a set done whose save does not land waits aside, whole (ADR-0070, TR-0
   });
 });
 
-describe("any run of taps, saves and reloads", () => {
-  type Row = ReturnType<typeof sentBy>["timing"] & {
-    exerciseId: string;
-    position: number;
-    sides: { leftEnd: number; rightStart: number } | null;
-  };
-  const seen = { done: 0, waited: 0, twice: 0, off: 0 };
-  /** The server's part, as `addSet`, `removeSet` and `substituteExercise` do it. */
-  const server = () => {
-    const kept = ["e", "f", "g"].map((entryId, i) => ({
-      entryId,
-      exerciseId: "x" + i,
-      unilateral: i === 1,
-      sets: [] as Row[],
-    }));
-    const of = (id: unknown) => kept.find((e) => e.entryId === id)!;
-    return {
-      kept,
-      tick: (entry: unknown, asked: unknown, _input: unknown, t: unknown) => {
-        const e = of(entry);
-        const row = t as Row;
-        const own = e.sets.find((s) => s.id === row.id);
-        if (own) seen.twice++;
-        if (own) return { position: own.position };
-        if (row.exerciseId !== e.exerciseId) return { refused: "No." };
-        const rows = row.sides ? 2 : 1;
-        const last = Math.max(-1, ...e.sets.map((s) => s.position + (s.sides ? 1 : 0)));
-        const free = !e.sets.some(
-          (s) =>
-            s.position + (s.sides ? 1 : 0) >= Number(asked) &&
-            s.position < Number(asked) + rows,
-        );
-        const position = free ? Number(asked) : last + 1;
-        e.sets.push({ ...row, position });
-        return { position };
-      },
-      untick: (entry: unknown, position: unknown) => {
-        const e = of(entry);
-        const there = e.sets.find((s) => s.position === position);
-        e.sets = e.sets.filter((s) => s !== there);
-        return there ? { undo: null } : false;
-      },
-      page: () =>
-        kept.map((e) =>
-          exercise({
-            entryId: e.entryId,
-            exerciseId: e.exerciseId,
-            unilateral: e.unilateral,
-            betweenS: 10,
-            done: [...e.sets]
-              .sort((a, b) => a.position - b.position)
-              .map((s) => ({
-                ...done(s.position),
-                startedAt: s.startedAt,
-                endedAt: s.endedAt,
-                sides: s.sides && { ...s.sides, left: 8, right: 8 },
-              })),
-          }),
-        ),
-    };
-  };
+describe("its exercise changed or taken out by another device", () => {
+  it("swapped back by another door: the set is still seen, or Finish says it", async () => {
+    const cold = exercise({ done: [] });
+    const finish = vi.fn(async () => {});
+    const see = open([cold], { tick: lost, finish });
+    await doSet(see);
+    see.read([{ ...cold, exerciseId: "y" }]);
+    await wait(1);
+    await see.finish();
+    expect(waiting()).toHaveLength(1);
+    // finished with one set never stored and not a word
+    expect([finish.mock.calls.length, see.word()]).not.toEqual([1, undefined]);
+  });
+  it("its exercise removed: the session is not finished without a word", async () => {
+    const f = exercise({ entryId: "f", exerciseId: "z" });
+    const finish = vi.fn(async () => {});
+    const see = open([exercise(), f], { tick: lost, finish });
+    await doSet(see);
+    see.read([f]);
+    await wait(1);
+    await see.finish();
+    expect(waiting()).toHaveLength(1);
+    expect([finish.mock.calls.length, see.word()]).not.toEqual([1, undefined]);
+  });
+});
 
-  /** One run by its seed: what went wrong, or null. */
-  async function run(seed: number): Promise<string | null> {
-    let n = seed * 7919 + 1;
-    const chance = () => (n = (n * 48271) % 2147483647) / 2147483647;
-    const pick = (k: number) => Math.floor(chance() * k);
-    phone.clear();
-    const s = server();
-    let calm = false;
-    let page = 0;
+describe("«Finisci» and «Elimina» with a save on its way", () => {
+  it("a save that hangs: Finish answers within two minutes", async () => {
+    const finish = vi.fn(async () => {});
+    const see = open([exercise()], { tick: () => new Promise(() => {}), finish });
+    await doSet(see);
     let over = false;
-    let see!: ReturnType<typeof open>;
-    /** An action of this page: it lands, fails, or lands with its answer lost, after a while. */
-    const send =
-      (mine: number, act: (...a: unknown[]) => unknown) =>
-      (...a: unknown[]) =>
-        new Promise((yes, no) => {
-          const how = calm ? 0 : pick(3);
-          setTimeout(
-            () => {
-              const r = how === 1 ? null : act(...a);
-              // the page it was asked by is gone: its answer too
-              if (mine !== page) return;
-              if (how > 0) return no(new TypeError("Failed to fetch"));
-              yes(r);
-              see.read(s.page());
-            },
-            calm ? 0 : pick(4) * 3000,
-          );
-        });
-    const load = () => {
-      const mine = ++page;
-      see = open(s.page(), {
-        tick: send(mine, s.tick),
-        untick: send(mine, (e, p) => {
-          const row = s.kept
-            .find((x) => x.entryId === e)!
-            .sets.find((o) => o.position === p);
-          if (row) undone.add(row.startedAt);
-          return s.untick(e, p);
-        }),
-        finish: send(mine, () => void (over = true)),
-      });
-    };
-    const undone = new Set<number>();
-    const truth: { entry: string; exerciseId: string; row: Partial<Row> }[] = [];
-    let begun: { entry: number; from: number; sx?: number; right?: number } | null = null;
-    load();
-    const log: string[] = [];
-    for (let k = 0; k < 45 && !over; k++) {
-      const what = pick(12);
-      log.push(what + "@" + (Date.now() - T0) / 1000);
-      if (what < 7) {
-        const lit = see.lit();
-        const e = s.kept[begun?.entry ?? lit]!;
-        if (begun && begun.entry !== lit)
-          return "lit " + lit + ", begun on " + begun.entry;
-        see.tap();
-        const now = Date.now();
-        if (!begun) begun = { entry: lit, from: now + 5000 };
-        else if (e.unilateral && begun.sx === undefined) {
-          begun.sx = Math.max(begun.from + 1000, now - 5000);
-          begun.right = now + 10_000;
-        } else {
-          const from = begun.right ?? begun.from;
-          truth.push({
-            entry: e.entryId,
-            exerciseId: e.exerciseId,
-            row: {
-              startedAt: begun.from,
-              endedAt: Math.max(from + 1000, now - 5000),
-              sides: begun.right
-                ? expect.objectContaining({ leftEnd: begun.sx, rightStart: begun.right })
-                : null,
-            },
-          });
-          begun = null;
-        }
-        // past the setup, or the change: the next tap is the set's
-        await wait(11 + pick(20));
-        see.shown("reps");
-      } else if (what === 7) {
-        if (!begun) see.go(pick(3));
-      } else if (what === 8) load();
-      else if (what === 9) {
-        const e = s.kept[pick(3)]!;
-        // «Cambia», here or on another device: only before its first set
-        if (e.sets.length === 0 && begun?.entry !== s.kept.indexOf(e)) {
-          e.exerciseId = e.exerciseId.endsWith("b")
-            ? e.exerciseId.slice(0, -1)
-            : e.exerciseId + "b";
-          see.read(s.page());
-        }
-      } else if (what === 10) see.undo();
-      else if (!begun && pick(3) === 0) await Promise.race([see.finish(), wait(60)]);
-      else online();
-      await wait(pick(8));
-    }
-    const kept = () =>
-      waiting() as unknown as { startedAt: number; exerciseId: string }[];
-    const fault = (end: boolean) => {
-      for (const t of truth) {
-        const at = s.kept.flatMap((e) =>
-          e.sets.filter((r) => r.startedAt === t.row.startedAt).map((r) => ({ e, r })),
-        );
-        if (undone.has(t.row.startedAt!) && at.length === 0) continue;
-        const here = kept().filter((o) => o.startedAt === t.row.startedAt);
-        if (at.length > 1) return "stored twice";
-        if (at.length === 0) {
-          if (here.length !== 1) return "lost " + JSON.stringify(t);
-          const e = s.kept.find((x) => x.entryId === t.entry)!;
-          if (end && e.exerciseId === t.exerciseId) return "not sent";
-          continue;
-        }
-        const [{ e, r }] = at as [(typeof at)[number]];
-        if (e.entryId !== t.entry || r.exerciseId !== t.exerciseId) return "elsewhere";
-        expect(r).toMatchObject(t.row);
-      }
-      for (const e of s.kept) {
-        const starts = [...e.sets]
-          .sort((a, b) => a.position - b.position)
-          .map((r) => r.startedAt);
-        if (starts.some((x, i) => i > 0 && x < starts[i - 1]!)) return "out of order";
-        if (e.sets.length > truth.length) return "one more";
-      }
-      return null;
-    };
-    const told = (no: string | null) =>
-      no && no + " · seed " + seed + " · " + log.join(" ");
-    await wait(60);
-    seen.done += truth.length;
-    seen.waited += waiting().length;
-    seen.off += undone.size;
-    const no = fault(false);
-    if (no) return told(no);
-    calm = true;
-    load();
-    await wait(60);
-    return told(fault(true));
-  }
+    void see.finish().then(() => (over = true));
+    await wait(120);
+    expect(over || finish.mock.calls.length > 0).toBe(true);
+  });
+  it("deleted with a save on its way: nothing is left on the phone", async () => {
+    let no!: (e: Error) => void;
+    const see = open([exercise()], {
+      tick: () => new Promise((_, n) => (no = n)),
+      remove: async () => {},
+    });
+    await doSet(see);
+    await see.remove();
+    no(new Error());
+    await wait(1);
+    expect(phone.size).toBe(0);
+  });
+});
 
-  it("each set is stored once, in order, on its exercise, with its own times, or it waits", async () => {
-    const faults: string[] = [];
-    Object.assign(seen, { done: 0, waited: 0, twice: 0, off: 0 });
-    for (let seed = 1; seed <= 150; seed++) {
-      const no = await run(seed);
-      if (no) faults.push(no);
+describe("a change that waits against a newer one", () => {
+  it("RIR stepped in flight, its change lost, the page read, stepped again: the last holds", async () => {
+    let yes!: (v: unknown) => void;
+    const tick = vi.fn<Tick>(() => new Promise((y) => (yes = y)));
+    const store = { rir: 3 as number };
+    let net = false;
+    const change = vi.fn<Tick>(async (_e, _p, c) => {
+      if (!net) return lost();
+      store.rir = Number((c as { rir: string }).rir);
+      return null;
+    });
+    const see = open([exercise()], { tick, change });
+    await doSet(see);
+    see.less("rir"); // 2
+    yes({ position: 1 });
+    await wait(0);
+    const page = () => [
+      exercise({ done: [done(0), row(tick.mock.calls[0]!, 1, { rir: store.rir })] }),
+    ];
+    see.read(page()); // the tick's own answer draws the page
+    await wait(0);
+    const shown = see.shown("rir");
+    net = true;
+    see.less("rir");
+    await wait(0);
+    see.less("rir");
+    await wait(0);
+    const last = see.shown("rir");
+    see.read(page());
+    await wait(0);
+    see.read(page());
+    await wait(0);
+    expect({ shown, last, stored: String(store.rir) }).toEqual({
+      shown: "2",
+      last: "0",
+      stored: "0",
+    });
+  });
+  it("RIR of a set taken off does not stick to the next one in its place", async () => {
+    let n = 0;
+    const tick = vi.fn<Tick>((_e, position) =>
+      ++n === 1 ? Promise.resolve({ position }) : lost(),
+    );
+    const see = open([exercise()], {
+      tick,
+      change: async () => null,
+      untick: async () => ({ undo: null }),
+    });
+    await doSet(see);
+    see.less("rir");
+    await wait(0);
+    see.less("rir"); // 1, stored
+    await wait(0);
+    see.shown("rir");
+    expect(see.undo()).toBe(true);
+    await wait(30);
+    see.shown("reps");
+    await doSet(see); // in its place, waits; carried from set 0: 3
+    const first = see.shown("rir");
+    see.more("rir");
+    await wait(0);
+    const second = see.shown("rir");
+    const kept = waiting()[0] as unknown as {
+      input: { rir: string };
+      later?: { input: { rir: string } };
+    };
+    expect({ first, second, kept: kept.later?.input.rir ?? kept.input.rir }).toEqual({
+      first: "3",
+      second: "4",
+      kept: "4",
+    });
+  });
+});
+
+describe("places that move under a lit waiting set", () => {
+  it("another device's set read in its place: a tap changes the lit one, not that", async () => {
+    const change = vi.fn<Tick>(async () => null);
+    const see = open([exercise()], { tick: lost, change });
+    await doSet(see);
+    see.bar(1);
+    see.shown("reps");
+    see.read([
+      exercise({
+        done: [done(0), { ...done(1), reps: 5, startedAt: T0 + 1, endedAt: T0 + 2 }],
+      }),
+    ]);
+    see.more("reps");
+    await wait(0);
+    expect(change).not.toHaveBeenCalled();
+  });
+  it("«Annulla» of the set before, one waiting lit: the tap is still its own", async () => {
+    const tick = vi
+      .fn<Tick>()
+      .mockResolvedValueOnce({ position: 1 })
+      .mockImplementation(lost);
+    const see = open([exercise({ proposed: Array(6).fill(exercise().proposed[0]) })], {
+      tick,
+      untick: async () => ({ undo: null }),
+    });
+    for (const _ of [1, 2, 3]) {
+      await doSet(see);
+      await wait(30);
     }
-    expect(faults).toEqual([]);
-    // the runs did meet what they are for
-    for (const n of Object.values(seen)) expect(n).toBeGreaterThan(30);
-  }, 120_000);
+    const [b] = waiting();
+    see.bar(2);
+    see.shown("reps");
+    expect(see.undo()).toBe(true);
+    await wait(0);
+    see.more("reps");
+    await wait(0);
+    const of = waiting().map((s) => {
+      const v = s as unknown as {
+        id: string;
+        input: SetInput;
+        later?: { input?: SetInput };
+      };
+      return [v.id === b!.id, v.later?.input?.reps ?? v.input.reps];
+    });
+    expect(of).toEqual([
+      [true, "9"],
+      [false, "8"],
+    ]);
+  });
+  it("a set landed on f, a page read before it: f still draws it", async () => {
+    const e = exercise();
+    const f = exercise({ entryId: "f", exerciseId: "z", done: [] });
+    const tick = vi.fn<Tick>(async () => ({ position: 0 }));
+    const see = open([e, f], { tick });
+    see.go(1);
+    await doSet(see);
+    see.read([{ ...e }, { ...f }]);
+    see.go(1);
+    await wait(30);
+    await doSet(see);
+    // drawn, the next one goes after it; vanished, it is asked in its place
+    expect(tick.mock.calls.map((c) => c.slice(0, 2))).toEqual([
+      ["f", 0],
+      ["f", 1],
+    ]);
+  });
+});
+
+describe("a set refused for good", () => {
+  const blank = exercise({
+    done: [],
+    proposed: [{ reps: null, loadKg: null, durationS: null }] as never,
+  });
+  it("no reps: can be put right on its bar, and Finish goes", async () => {
+    const finish = vi.fn(async () => {});
+    const tick = vi.fn<Tick>(real);
+    const see = open([blank], { tick, finish });
+    see.tap();
+    await wait(25);
+    see.has("kg");
+    see.tap();
+    await wait(0);
+    expect(see.word()).toBe("empty");
+    see.bar(0);
+    see.more("reps");
+    await wait(0);
+    expect(waiting()).toEqual([]);
+    await see.finish();
+    expect(finish).toHaveBeenCalledTimes(1);
+  });
+  it("no network, taken off, then refused: Finish is not shut for ever", async () => {
+    const finish = vi.fn(async () => {});
+    const tick = vi.fn<Tick>().mockImplementationOnce(lost).mockImplementation(real);
+    const see = open([blank], { tick, finish });
+    see.tap();
+    await wait(25);
+    see.has("kg");
+    see.tap();
+    await wait(0);
+    see.bar(0);
+    see.verb("take");
+    await wait(0);
+    // refused, it is nothing to store: the first press finishes
+    await see.finish();
+    expect([finish.mock.calls.length, waiting().length]).toEqual([1, 0]);
+  });
+  it("one refused: a set of another exercise is stored", async () => {
+    const f = exercise({ entryId: "f", exerciseId: "z" });
+    const tick = vi.fn<Tick>(async (e) =>
+      e === "e" ? { refused: "No." } : { position: 1 },
+    );
+    const see = open([exercise(), f], { tick });
+    await doSet(see);
+    see.go(1);
+    await doSet(see);
+    expect(waiting()).toHaveLength(1);
+  });
+});
+
+describe("a save with no answer at all", () => {
+  it("the next set is begun and done, and both wait", async () => {
+    const see = open([exercise()], { tick: () => new Promise(() => {}) });
+    await doSet(see);
+    await wait(30);
+    await doSet(see);
+    expect(waiting()).toHaveLength(2);
+  });
+});
+
+describe("«Cambia» and «Togli» of an exercise with a set that waits (TR-07)", () => {
+  const cold = exercise({ done: [] });
+  /** The gym, its exercise as «Cambia» leaves it. */
+  const gym = () => {
+    let list = [cold];
+    const finish = vi.fn(async () => {});
+    const drop = vi.fn<Tick>(async () => true);
+    const swap = vi.fn<Tick>(async (_e, id) => {
+      const was = list[0]!.exerciseId;
+      list = [{ ...cold, exerciseId: id as string }];
+      see.read(list);
+      return was;
+    });
+    const see = open(list, { tick: lost, swap, drop, finish });
+    return { see, swap, drop, finish };
+  };
+  const after = async ({ see, finish }: ReturnType<typeof gym>) => {
+    await wait(0);
+    const drawn = see.card().x!.done.length;
+    await see.finish();
+    return { drawn, finished: finish.mock.calls.length, kept: waiting().length };
+  };
+  it("opened while the set runs, picked after its save failed: refused, and said", async () => {
+    const g = gym();
+    g.see.tap();
+    await wait(10);
+    expect(g.see.chip("swap")).toBe(true);
+    await wait(10);
+    g.see.tap();
+    await wait(0);
+    expect(g.see.word()).toBe(NOT_SAVED);
+    await g.see.pick("y");
+    expect(g.see.word()).toBe(NOT_SAVED);
+    expect(g.swap).not.toHaveBeenCalled();
+    expect(await after(g)).toEqual({ drawn: 1, finished: 0, kept: 1 });
+  });
+  it("changed, a set on the new one not saved, then the toast's «Annulla»: refused", async () => {
+    const g = gym();
+    g.see.chip("swap");
+    await g.see.pick("y");
+    await doSet(g.see);
+    expect(waiting()).toHaveLength(1);
+    g.see.undo();
+    await wait(0);
+    expect(g.swap).toHaveBeenCalledTimes(1);
+    expect(await after(g)).toEqual({ drawn: 1, finished: 0, kept: 1 });
+  });
+  it("taken out of the session: refused, and the set is still there", async () => {
+    const g = gym();
+    await doSet(g.see);
+    g.see.chip("drop");
+    await wait(0);
+    expect(g.drop).not.toHaveBeenCalled();
+    expect(g.see.word()).toBe(NOT_SAVED);
+    expect(await after(g)).toEqual({ drawn: 1, finished: 0, kept: 1 });
+  });
+  it("changed by another device: «Finisci» asks of the set; taken off, it finishes", async () => {
+    const finish = vi.fn(async () => {});
+    const see = open([cold], { tick: lost, finish });
+    await doSet(see);
+    see.read([{ ...cold, exerciseId: "y" }]);
+    await see.finish();
+    expect(see.asked()).toBe("Rematore · 8 × 40\u00a0kg");
+    expect(waiting()).toEqual([]);
+    await see.finish();
+    expect(finish).toHaveBeenCalledTimes(1);
+    expect(see.asked()).toBe(false);
+  });
 });

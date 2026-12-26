@@ -1,24 +1,45 @@
 "use client";
 /**
  * The sets done, saved behind (W-54 (1), ADR-0070, TR-07): drawn done at the tap and sent one at a
- * time, the oldest first. One not saved waits on the phone, a reload included, and is sent again
- * with the next save, on opening and when the network is back; it never stops the next set. After
- * it, on its exercise, the others wait: they are stored in the order they were done. Split from Gym.tsx.
+ * time, the oldest first, and what is changed on one after it. One not saved waits on the phone, a
+ * reload included, and is sent again with the next save, on opening and when the network is back; it
+ * never stops the next set. After it, on its exercise, the others wait: they are stored in the order
+ * they were done. A set is known by its id everywhere, never by its place, and the phone's record is
+ * read again before each send: another tab may have changed it or taken it off. Split from Gym.tsx.
  */
 import { useEffect, useRef, useState } from "react";
 import { training } from "@/i18n/training";
-import { forgetSent, recallSent, rememberSent } from "./gym-parts";
-import { changedSent, isOn, readAt, waits, whole, withSent } from "./gym-sent";
+import { keepSent, recallSent } from "./gym-parts";
+import {
+  afresh,
+  changedSent,
+  isAstray,
+  isOn,
+  isRow,
+  landed,
+  readAt,
+  waits,
+  whole,
+  withSent,
+} from "./gym-sent";
 import type { Change, Sent } from "./gym-sent";
-import type { GymActions, GymExercise } from "./gym-types";
+import type { DoneSet, GymActions, GymExercise } from "./gym-types";
 
-const NOT_SAVED = training.gym.notSaved;
+const { notSaved: NOT_SAVED, gone: GONE } = training.gym;
+/** A save that hangs is no answer: the ones behind it, and «Finisci», go on. */
+const ANSWER_MS = 30_000;
 /** An answer; undefined: none came. */
 const answer = async <T>(ask: () => Promise<T>): Promise<T | undefined> => {
+  let late: ReturnType<typeof setTimeout> | undefined;
   try {
-    return await ask();
+    const never = new Promise<undefined>((r) => {
+      late = setTimeout(() => r(undefined), ANSWER_MS);
+    });
+    return await Promise.race([ask(), never]);
   } catch {
     return undefined;
+  } finally {
+    clearTimeout(late);
   }
 };
 
@@ -35,95 +56,126 @@ export function useSent(p: {
   const [sent, draw] = useState<readonly Sent[]>([]);
   // as they are when an answer comes, not as they were at the tap
   const now = useRef<readonly Sent[]>([]);
+  // the phone keeps what it is told; once it did not (full), only this page knows
+  const keeps = useRef(true);
   const read = useRef(p.read);
   useEffect(() => {
     read.current = p.read;
   });
   const get = (id: string) => now.current.find((s) => s.id === id);
-  const put = (s: Sent) => {
-    const there = now.current.some((o) => o.id === s.id);
-    now.current = there
-      ? now.current.map((o) => (o.id === s.id ? s : o))
-      : [...now.current, s].sort((a, b) => a.endedAt - b.endedAt);
+  const set = (all: readonly Sent[]) => {
+    now.current = [...all].sort((a, b) => a.endedAt - b.endedAt);
     draw(now.current);
-    if (waits(s)) rememberSent(p.sessionId, s);
-    else forgetSent(p.sessionId, s.id);
   };
+  /** The phone's record again: what another tab changed, added or took off. */
+  const again = () => {
+    if (!keeps.current) return;
+    const { sent: there, gone } = recallSent(p.sessionId);
+    const mine = now.current.filter((s) => !gone.includes(s.id));
+    const all = mine.map((s) => {
+      const o = there.find((x) => x.id === s.id);
+      if (!o || JSON.stringify(o) === JSON.stringify(s)) return s;
+      return s.place === undefined || o.back ? o : { ...o, place: s.place };
+    });
+    all.push(...there.filter((o) => !mine.some((s) => s.id === o.id)));
+    if (all.length !== now.current.length || all.some((s) => !now.current.includes(s)))
+      set(all);
+  };
+  const tell = (id: string, s: Sent | null, off = false) => {
+    keeps.current = keepSent(p.sessionId, id, s, off) && keeps.current;
+  };
+  const put = (s: Sent) => {
+    set([...now.current.filter((o) => o.id !== s.id), s]);
+    tell(s.id, waits(s) ? s : null);
+  };
+  /** Taken off: no tab sends it any more. */
   const drop = (id: string) => {
-    now.current = now.current.filter((s) => s.id !== id);
-    draw(now.current);
-    forgetSent(p.sessionId, id);
+    set(now.current.filter((s) => s.id !== id));
+    tell(id, null, true);
+  };
+  const anew = (s: Sent) => {
+    drop(s.id);
+    put(afresh(s));
   };
 
-  /** Stored, and where; or why not. */
-  const store = async (s: Sent): Promise<number | string> => {
-    const there = s.place ?? readAt(s, read.current);
+  /** Stored, and where; or why not; null: it is not to be stored. */
+  const store = async (s: Sent): Promise<number | string | null> => {
+    // put back after its «Togli»: the page may show it still, only the server knows
+    const there = s.place ?? (s.back ? undefined : readAt(s, read.current));
     if (there !== undefined) return there;
     put({ ...s, asked: true });
     const position =
       withSent(read.current, now.current)
         .flatMap((e) => e.done)
-        .find((d) => d.flown?.id === s.id)?.position ?? 0;
-    const { id, entryId, exerciseId, startedAt, endedAt, sides } = s;
+        .find((d) => d.id === s.id)?.position ?? 0;
+    const { id, entryId, exerciseId, startedAt, endedAt, input, sides } = whole(s);
     const timing = { id, exerciseId, startedAt, endedAt, sides };
-    const r = await answer(() => p.actions.tick(entryId, position, s.input, timing));
-    if (r && "position" in r) {
-      if (!get(id)?.off) p.saved(s, r.position);
+    const r = await answer(() => p.actions.tick(entryId, position, input, timing));
+    again();
+    const mine = get(id);
+    if (!r) return NOT_SAVED;
+    if ("position" in r) {
+      if (mine && !mine.off) p.saved(mine, r.position);
       return r.position;
     }
-    // refused: not stored, so what is changed on it is its own again
-    const mine = get(id);
-    if (r && mine) put({ ...whole(mine), asked: false });
-    return r ? r.refused : NOT_SAVED;
+    if (!mine) return null;
+    // not there, and taken off: here, or since it was stored on another device
+    if (mine.off || (r.off && !mine.back)) {
+      drop(id);
+      return null;
+    }
+    if (r.off) {
+      anew(mine);
+      return null;
+    }
+    // refused: what is changed on it is its own again, but for one an earlier send may have stored
+    put(s.asked ? mine : { ...whole(mine), asked: false });
+    return r.refused;
   };
   /** What was done on it since it was asked: taken off, or changed. Why not, or null. */
   const follow = async (id: string, place: number): Promise<string | null> => {
     for (;;) {
+      again();
       const s = get(id);
       if (!s) return null;
       const { entryId, later } = s;
+      const { back: _back, ...at } = { ...s, place };
+      put(at);
       if (s.off) {
-        put({ ...s, place });
-        if ((await answer(() => p.actions.untick(entryId, place))) === undefined)
-          return NOT_SAVED;
+        const r = await answer(() => p.actions.untick(entryId, place, id));
+        if (r === undefined) return NOT_SAVED;
+        again();
         const mine = get(id);
         // «Annulla» meanwhile: it is a set to store again
-        if (mine && !mine.off) put({ ...whole(mine), asked: false, place: undefined });
+        if (mine && !mine.off) anew(mine);
         else drop(id);
         return null;
       }
-      if (!later) {
-        put({ ...s, place });
-        return null;
-      }
-      put({ ...s, place });
+      if (!later) return null;
       const { input, left, right } = later;
+      const side = (which: "left" | "right", n: number) => async () =>
+        (await p.actions.side(entryId, place, which, n, id)) ? null : NOT_SAVED;
       const asks = [
-        ...(input ? [() => p.actions.change(entryId, place, input)] : []),
-        ...([["left", left] as const, ["right", right] as const] as const).flatMap(
-          ([side, n]) =>
-            n === undefined
-              ? []
-              : [
-                  async () =>
-                    (await p.actions.side(entryId, place, side, n)) ? null : NOT_SAVED,
-                ],
-        ),
+        ...(input ? [() => p.actions.change(entryId, place, input, id)] : []),
+        ...(left !== undefined ? [side("left", left)] : []),
+        ...(right !== undefined ? [side("right", right)] : []),
       ];
       for (const ask of asks) {
         const no = await answer(ask);
         if (no === undefined) return NOT_SAVED;
-        if (no !== null) {
-          // refused: the stored numbers hold, and nothing waits for it
-          const mine = get(id);
-          if (mine) put({ ...mine, later: undefined });
-          p.failed(no);
-          return null;
-        }
+        if (no === null) continue;
+        // refused: the stored numbers hold, and nothing waits for it
+        again();
+        const mine = get(id);
+        if (no === GONE) drop(id);
+        else if (mine) put({ ...mine, later: undefined });
+        p.failed(no);
+        return null;
       }
+      again();
       const mine = get(id);
       // changed again meanwhile: once more, with all of it
-      if (mine && mine.later === later) put(whole(mine));
+      if (mine && JSON.stringify(mine.later) === JSON.stringify(later)) put(landed(mine));
     }
   };
 
@@ -133,6 +185,7 @@ export function useSent(p: {
     const shut = new Set<string>();
     let why: string | null = null;
     for (;;) {
+      again();
       const s = now.current.find(
         (o) =>
           waits(o) &&
@@ -143,7 +196,7 @@ export function useSent(p: {
       if (!s) break;
       seen.add(s.id);
       const place = await store(s);
-      const no = typeof place === "string" ? place : await follow(s.id, place);
+      const no = typeof place === "number" ? await follow(s.id, place) : place;
       if (no === null) continue;
       why ??= no;
       shut.add(s.entryId);
@@ -160,12 +213,12 @@ export function useSent(p: {
     return mine;
   };
 
-  const again = useRef(flush);
+  const send = useRef(flush);
   useEffect(() => {
-    again.current = flush;
+    send.current = flush;
   });
   useEffect(() => {
-    const back = () => void (now.current.some(waits) && again.current());
+    const back = () => void (now.current.some(waits) && send.current());
     window.addEventListener("online", back);
     return () => window.removeEventListener("online", back);
   }, []);
@@ -173,12 +226,14 @@ export function useSent(p: {
   useEffect(() => {
     if (now.current.some((s) => waits(s) && readAt(s, p.read) !== undefined))
       void flush();
-    const over = now.current.filter(
-      (s) => !waits(s) && p.read.some((e) => e.done.some((d) => d.position === s.place)),
-    );
-    if (over.length === 0) return;
-    now.current = now.current.filter((s) => !over.includes(s));
-    draw(now.current);
+    const over = (s: Sent) =>
+      !waits(s) &&
+      p.read.some(
+        (e) =>
+          e.entryId === s.entryId &&
+          e.done.some((d) => isRow(s, d) || d.position === s.place),
+      );
+    if (now.current.some(over)) set(now.current.filter((s) => !over(s)));
   }, [p.read]);
 
   return {
@@ -186,8 +241,7 @@ export function useSent(p: {
     exercises: withSent(p.read, sent),
     /** On opening: the ones the phone kept, sent again; the exercises with them. */
     open: (): GymExercise[] => {
-      now.current = recallSent(p.sessionId);
-      draw(now.current);
+      set(recallSent(p.sessionId).sent);
       if (now.current.length > 0) void flush();
       return withSent(p.read, now.current);
     },
@@ -195,35 +249,49 @@ export function useSent(p: {
       put(s);
       void flush();
     },
-    change: (id: string, c: Change) => {
-      const s = get(id);
-      if (!s) return;
+    /** Changes one of them: sent after it; false: the page's own row. */
+    change: (d: Pick<DoneSet, "id">, c: Change): boolean => {
+      again();
+      const s = d.id === undefined ? undefined : get(d.id);
+      if (!s) return false;
       put(changedSent(s, c));
       void flush();
+      return true;
     },
-    /** «Togli» one that waits: what puts it back. */
-    takeOff: (id: string) => {
-      const s = get(id);
-      if (!s) return () => {};
-      if (s.asked) put({ ...s, off: true });
-      else drop(id);
+    /** «Togli» one that waits: what puts it back; null: none waits. */
+    takeOff: (d: Pick<DoneSet, "id">): (() => void) | null => {
+      again();
+      const s = d.id === undefined ? undefined : get(d.id);
+      if (!s || !waits(s)) return null;
+      // on an exercise no more there it can be asked of nobody
+      if (s.asked && !isAstray(s, read.current)) put({ ...s, off: true });
+      else drop(s.id);
       void flush();
       return () => {
-        const mine = get(id);
-        put(
-          mine
-            ? { ...mine, off: false }
-            : { ...whole(s), asked: false, place: undefined },
-        );
+        again();
+        const mine = get(s.id);
+        // its «Togli» may have landed: asked again, and stored again if it did
+        if (mine) put({ ...mine, off: false, back: true, place: undefined });
+        else put(afresh(s));
         void flush();
       };
     },
     /** A stored one taken off before the page read it. */
-    gone: (entryId: string, place: number) => {
-      const s = now.current.find((o) => o.entryId === entryId && o.place === place);
-      if (s) drop(s.id);
+    gone: (id: string | undefined) => {
+      if (id !== undefined && get(id)) drop(id);
     },
+    /** Does one wait on this exercise? Sent again now: until it is stored the exercise stays. */
+    holds: (entryId: string): boolean => {
+      again();
+      const has = now.current.some((s) => s.entryId === entryId && waits(s) && !s.off);
+      if (has) void flush();
+      return has;
+    },
+    /** One that waits with no exercise to be stored on: it stops «Finisci» until it is taken off. */
+    astray: sent.find((s) => isAstray(s, p.read)),
     /** All sent: null, or why one is not. */
-    all: flush,
+    all: async (): Promise<string | null> =>
+      (await flush()) ??
+      (now.current.some((s) => isAstray(s, read.current)) ? NOT_SAVED : null),
   };
 }

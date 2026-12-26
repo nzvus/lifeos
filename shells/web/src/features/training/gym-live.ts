@@ -125,6 +125,10 @@ export const untyped =
   (now: T): T =>
     now.key === key ? without(now, k, v) : now;
 
+/** A done set's own name: its id, wherever it is; one read without, its place. */
+export const doneKey = (entryId: string, d: Pick<DoneSet, "id" | "position">) =>
+  d.id ?? entryId + ":" + d.position;
+
 /** The exercise's index a cube part's key names (`id:index`, `session-cube.ts`). */
 export const partIndex = (key: string) => Number(key.slice(key.lastIndexOf(":") + 1));
 export const partKey = (x: GymExercise, i: number) => (x.exerciseId ?? "") + ":" + i;

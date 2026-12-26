@@ -24,8 +24,12 @@ export type Sent = {
   asked?: boolean;
   /** Changed since it was asked. */
   later?: Change | undefined;
+  /** Changed and stored: drawn over the page's row until the page is read again. */
+  told?: Change;
   /** Taken off since it was asked. */
   off?: boolean;
+  /** Put back after its «Togli» was sent: found taken off, it is stored again. */
+  back?: boolean;
   /** Stored, and where. */
   place?: number | undefined;
 };
@@ -35,14 +39,31 @@ type On = Pick<GymExercise, "entryId" | "exerciseId" | "done">;
 export const isOn = (s: Sent, e: On) =>
   s.entryId === e.entryId && s.exerciseId === e.exerciseId;
 
-/** Where the page reads it, by its own start or end: another screen's set has others. */
+/** Is this row it: by its id; a row read without one, by its own start or end. */
+export const isRow = (s: Sent, d: DoneSet) =>
+  d.id !== undefined
+    ? d.id === s.id
+    : d.endedAt === s.endedAt || (s.startedAt !== null && d.startedAt === s.startedAt);
+
+/** Where the page reads it. */
 export const readAt = (s: Sent, exercises: readonly On[]): number | undefined =>
-  exercises
-    .find((e) => isOn(s, e))
-    ?.done.find(
-      (d) =>
-        d.endedAt === s.endedAt || (s.startedAt !== null && d.startedAt === s.startedAt),
-    )?.position;
+  exercises.find((e) => isOn(s, e))?.done.find((d) => isRow(s, d))?.position;
+
+/** It waits, and its exercise is no more in the session (another device's «Cambia», «Togli»). */
+export const isAstray = (s: Sent, exercises: readonly On[]) =>
+  waits(s) && !s.off && !exercises.some((e) => isOn(s, e));
+
+/** What the phone kept, read back: is it a set that can be sent? */
+export const isSent = (v: unknown): v is Sent => {
+  const s = v as Partial<Sent> | null;
+  const n = s?.input as Partial<Record<string, unknown>> | null | undefined;
+  return (
+    typeof s?.id === "string" &&
+    typeof s.entryId === "string" &&
+    typeof s.endedAt === "number" &&
+    ["reps", "loadKg", "rir", "durationS"].every((k) => typeof n?.[k] === "string")
+  );
+};
 
 /** Has it something still to send? */
 export const waits = (s: Sent) => s.place === undefined || !!s.later || !!s.off;
@@ -52,6 +73,10 @@ const both = (a: Change | undefined, b: Change): Change => ({
   ...b,
   ...((a?.input || b.input) && { input: { ...a?.input, ...b.input } }),
 });
+
+/** What waited on it is stored. */
+export const landed = (s: Sent): Sent =>
+  s.later ? { ...whole(s), told: both(s.told, s.later) } : s;
 
 /** Its numbers with what was changed since. */
 export function whole(s: Sent): Sent {
@@ -65,6 +90,12 @@ export function whole(s: Sent): Sent {
   };
   return { ...rest, input: { ...s.input, ...c.input }, sides };
 }
+
+/** Stored again, a new set: one taken off never comes back under its id. */
+export const afresh = (s: Sent): Sent => {
+  const { asked: _a, off: _o, back: _b, place: _p, ...rest } = whole(s);
+  return { ...rest, id: crypto.randomUUID() };
+};
 
 /** Changed: at once while it was never asked, else sent after it. */
 export const changedSent = (s: Sent, c: Change): Sent => {
@@ -86,6 +117,7 @@ export function asDone(sent: Sent, position: number): DoneSet {
   };
   const count = reps ?? dur ?? null;
   return {
+    id,
     ...flownSet(position, shown, dur!, !!perDumbbell, endedAt, num(input.rir)),
     startedAt,
     sides: sides && {
@@ -93,26 +125,43 @@ export function asDone(sent: Sent, position: number): DoneSet {
       left: sides.left ?? count,
       right: sides.right ?? count,
     },
-    flown: { id, waits: waits(sent) },
+    flown: true,
   };
 }
 
-/** The exercises with the sets sent and not read back, each after the ones there. */
+/** The page's row, what is changed on it and not read back drawn over it: only that. */
+function under(d: DoneSet, s: Sent): DoneSet {
+  if (!s.later && !s.told) return d;
+  const { input = {}, ...side } = both(s.told, s.later ?? {});
+  const now = asDone({ ...s, input: { ...s.input, ...input } }, d.position);
+  return {
+    ...d,
+    id: s.id,
+    ...(input.reps !== undefined && { reps: now.reps }),
+    ...(input.durationS !== undefined && { durationS: now.durationS }),
+    ...(input.rir !== undefined && { rir: now.rir }),
+    ...(input.loadKg !== undefined && { loadKg: now.loadKg, loadEntry: now.loadEntry }),
+    ...(d.sides && { sides: { ...d.sides, ...side } }),
+  };
+}
+
+/** The exercises with the sets sent and not read back, each after the ones there; one read back is
+ * the page's row, less what waits on it: its changes, its «Togli». */
 export const withSent = <E extends On>(
   exercises: readonly E[],
   sent: readonly Sent[],
 ): E[] =>
   exercises.map((e) => {
-    const mine = sent.filter(
-      (s) =>
-        isOn(s, e) &&
-        !s.off &&
-        readAt(s, [e]) === undefined &&
-        !e.done.some((d) => d.position === s.place),
-    );
+    const mine = sent.filter((s) => isOn(s, e));
     if (mine.length === 0) return e;
-    const done = [...e.done];
-    for (const s of mine) done.push(asDone(s, s.place ?? nextPosition(done)));
+    const done = e.done.flatMap((d) => {
+      const s = mine.find((o) => isRow(o, d));
+      if (s?.off) return [];
+      return [s ? under(d, s) : d];
+    });
+    for (const s of mine)
+      if (!s.off && !e.done.some((d) => isRow(s, d) || d.position === s.place))
+        done.push(asDone(s, s.place ?? nextPosition(done)));
     return { ...e, done };
   });
 

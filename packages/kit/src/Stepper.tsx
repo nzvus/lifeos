@@ -70,29 +70,31 @@ export function Stepper(p: StepperProps) {
 
 /**
  * A typed number, his way (W-48): «1,5» or «1.5», «250 ml» (the unit dropped), «1:30» (minutes
- * and seconds → 90); null when it is not a number above 0. In g and ml (the tile's `unit`)
- * «1.000» is a thousand.
+ * and seconds → 90); null when it is not a number above 0. In g and ml (the tile's `unit`), and
+ * where the tile is `grouped`, «1.000» is a thousand.
  */
-export function readTyped(text: string, unit?: string): number | null {
+export function readTyped(text: string, unit?: string, grouped = false): number | null {
   const t = text.trim().replace(/\s*[a-zà-ü]+$/i, "");
   const clock = /^(\d+):([0-5]\d)$/.exec(t);
   const n = clock
     ? Number(clock[1]) * 60 + Number(clock[2])
-    : typedNumber(t, inGrams(unit));
+    : typedNumber(t, grouped || inGrams(unit));
   return n !== null && n > 0 ? n : null;
 }
 
 /** A stepped number typed over itself; its caller shows it at once and keeps its own bounds. */
 const typedEditor = (
   label: string,
-  t: { value: string; unit?: string | undefined; onSet: (n: number) => void },
+  t: NonNullable<StepEndsProps["typed"]>,
 ): ValueEditor<string> => ({
   value: t.value,
   text: t.value,
   parse: (raw) =>
-    readTyped(raw, t.unit) === null ? { refused: WORDS.form.number } : { ok: raw.trim() },
+    readTyped(raw, t.unit, t.grouped) === null
+      ? { refused: WORDS.form.number }
+      : { ok: raw.trim() },
   save: (raw) => {
-    t.onSet(readTyped(raw, t.unit)!);
+    t.onSet(readTyped(raw, t.unit, t.grouped)!);
     return Promise.resolve(null);
   },
   said: (raw) => raw,
@@ -112,7 +114,14 @@ export type StepEndsProps = {
   /** Typeable (W-48, «modificare anche la cifra manualmente»): the number as typed, its unit, and
    * what a typed number sets; the place keeps its own bounds. */
   typed?:
-    { value: string; unit?: string | undefined; onSet: (n: number) => void } | undefined;
+    | {
+        value: string;
+        unit?: string | undefined;
+        /** A count or seconds: «1.000» is a thousand. */
+        grouped?: true;
+        onSet: (n: number) => void;
+      }
+    | undefined;
   /** The prefix (a drink's time) tapped: what it opens (the entry's clock, Q-511 (a)). */
   prefixTap?: StepEnd | undefined;
   /** The ends: none when it cannot go further (drawn, disabled). */
@@ -149,7 +158,7 @@ export function StepEnds(p: StepEndsProps) {
   // the number being typed: saved once, by whichever leaves it first — the field, a touch outside
   // (which shuts the piece before its field is left), the piece or the page (PAT-13)
   const typing = useWaits<string>((text) => {
-    const n = readTyped(text, p.typed?.unit);
+    const n = readTyped(text, p.typed?.unit, p.typed?.grouped);
     setDraft(null);
     if (n !== null) p.typed?.onSet(n);
     // the old one is back: said why, as every value's refusal (PAT-13)

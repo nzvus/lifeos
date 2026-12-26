@@ -12,9 +12,11 @@ import { call } from "../verbs/door";
 import {
   addSet,
   changeSet,
+  changeSide,
   checkChange,
   checkSet,
   createExercise,
+  removeSet,
   startSession,
 } from ".";
 import { removeSetVerb } from "./sets";
@@ -157,6 +159,36 @@ describe("a set saved or changed from two screens", () => {
     expect(await addSet(db, a, mine, ex, 0, set(8), at(100))).toBe(1);
     expect((await counts())[1]).toEqual([1, 12, null]);
     expect(await addSet(db, b, id(), ex, 2, set(7), at(120))).toBeNull();
+  });
+
+  it("a set taken off elsewhere stays off when the phone sends it again", async () => {
+    const [mine, other] = [id(), id()];
+    const send = () => addSet(db, a, mine, ex, 0, set(8), at(100));
+    expect(await send()).toBe(0);
+    expect(await removeSet(db, a, ex, 0)).toBe(true);
+    expect(await send()).toBe("off");
+    expect(await rows()).toEqual([]);
+    // the same tap on another set, and another person's list, know nothing of it
+    expect(await addSet(db, a, other, ex, 0, set(9), at(200))).toBe(0);
+    expect(await addSet(db, b, mine, ex, 0, set(8), at(100))).toBeNull();
+  });
+
+  it("a change, a side, a «Togli» by the set's id never touch another in its place", async () => {
+    const [mine, other] = [id(), id()];
+    await addSet(db, a, mine, ex, 0, set(8), at(100));
+    await removeSet(db, a, ex, 0);
+    const sides = { leftEnd: at(220), rightStart: at(230) };
+    await addSet(db, a, other, ex, 0, set(9), at(300), { startedAt: at(200), sides });
+    const c = checkChange({ reps: "12" });
+    if (!c.ok) throw new Error(c.error);
+    expect(await changeSet(db, a, ex, 0, c.set, mine)).toBe(false);
+    expect(await changeSide(db, a, ex, 0, "left", 3, mine)).toBe(false);
+    expect(await removeSet(db, a, ex, 0, mine)).toBe(false);
+    expect((await counts()).map((r) => r[1])).toEqual([9, 9]);
+    expect(await changeSide(db, a, ex, 0, "left", 7, other)).toBe(true);
+    expect((await counts()).map((r) => r[1])).toEqual([7, 9]);
+    expect(await removeSet(db, a, ex, 0, other)).toBe(true);
+    expect(await rows()).toEqual([]);
   });
 
   it("a pair sent twice, its first answer lost, is one pair with its own times", async () => {

@@ -1,6 +1,7 @@
 // The gym's real screen on a phone that can be reloaded, for its tests: drawn by `gym-react.fake.ts`.
 import { afterEach, beforeEach, vi } from "vitest";
 import type { CubeData } from "@lifeos/kit";
+import { training } from "@/i18n/training";
 import { Gym } from "./Gym";
 import { fake } from "./gym-react.fake";
 import type { DoneSet, GymActions, GymExercise } from "./gym-types";
@@ -81,11 +82,13 @@ export function open(
   list: GymExercise[],
   acts: Partial<Record<keyof GymActions, (...a: never[]) => unknown>> = {},
   session: { id?: string; done?: boolean } = {},
+  /** The tab it is open in. */
+  tab = fake,
 ) {
-  fake.leave();
+  tab.leave();
   const actions = { tick: async () => ({ position: 9 }), ...acts } as never;
   const tree = () =>
-    fake.draw(() =>
+    tab.draw(() =>
       Gym({
         session: {
           id: "s",
@@ -108,7 +111,7 @@ export function open(
           ...session,
         },
         exercises: list,
-        catalog: [],
+        catalog: [{ id: "x", name: "Rematore" }] as never,
         actions,
       }),
     );
@@ -143,6 +146,43 @@ export function open(
       return true;
     },
     lit: () => Number(String(at((p) => "chips" in p)["lit"]).split(":")[1]),
+    /** The exercise the card draws, and which of its done sets is lit. */
+    card: () => {
+      const p = at((q) => "onPick" in q && "aim" in q);
+      return { x: p["x"] as GymExercise | undefined, lit: p["lit"] as number };
+    },
+    /** The exercises, the sets that wait drawn on them. */
+    all: () => at((p) => "exercises" in p && "aim" in p)["exercises"] as GymExercise[],
+    /** A verb of the lit exercise, its chip held; none: false. */
+    chip: (key: string) => {
+      const x = at((p) => "chips" in p);
+      (x["onHold"] as (k: string) => void)(String(x["lit"]));
+      const { verbs, onShut } = at((p) => "chips" in p)["held"] as {
+        verbs: Verb[];
+        onShut: () => void;
+      };
+      const verb = verbs.find((v) => v.key === key);
+      (verb?.onClick ?? onShut)();
+      return !!verb;
+    },
+    /** An exercise picked in the finder, when it is open. */
+    pick: async (id: string) => {
+      const p = props(tree(), (q) => "catalog" in q && "onPick" in q);
+      await (p?.["onPick"] as ((i: string) => Promise<void>) | undefined)?.(id);
+    },
+    /** What «Finisci» asks of a set with no exercise to be stored on: taken off; none: false. */
+    asked: () => {
+      const p = props(tree(), (q) => "onConfirm" in q && q["verb"] === training.gym.take);
+      if (!p?.["open"]) return false;
+      (p["onConfirm"] as () => void)();
+      return String(p["question"]);
+    },
+    /** What the toast says, and which one it is. */
+    said: () =>
+      (at((q) => "onUndo" in q)["toast"] as { n: number; text: string } | null) ?? {
+        n: 0,
+        text: "",
+      },
     word: () => props(tree(), (p) => typeof p["text"] === "string")?.["text"],
     clock: () => at((p) => "share" in p)["clock"],
     tap: () => (at((p) => "share" in p)["onClick"] as () => void)(),
@@ -154,7 +194,12 @@ export function open(
         at((p) => "onFinish" in p && "onBack" in p)["onFinish"] as () => Promise<void>
       )();
     },
-    remove: () => (at((p) => "onConfirm" in p)["onConfirm"] as () => Promise<void>)(),
+    remove: () =>
+      (
+        at((p) => "onConfirm" in p && p["verb"] === training.gym.remove)[
+          "onConfirm"
+        ] as () => Promise<void>
+      )(),
   };
 }
 export const wait = (s: number) => vi.advanceTimersByTimeAsync(s * 1000);

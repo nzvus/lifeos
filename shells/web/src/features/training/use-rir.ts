@@ -7,12 +7,12 @@ import type { SetInput } from "@lifeos/core/training/write";
 import type { CubeData } from "@lifeos/kit";
 import { liveCube, withShown, type Shown } from "./gym-control";
 import { training } from "@/i18n/training";
+import { doneKey } from "./gym-live";
 import { useShown } from "./use-shown";
 import { workDone } from "./gym-parts";
 import type { DoneSet, GymActions, GymExercise } from "./gym-types";
 
 type RepSet = { e: GymExercise; d: DoneSet };
-const keyOf = (entryId: string, position: number) => entryId + ":" + position;
 
 /**
  * The RIR a new working set starts on (Q-423 (a), his W-129 (28), (31)): the one he gave the
@@ -28,42 +28,36 @@ export function carriedRir(
     .filter((d) => !d.warmup)
     .reduce<DoneSet | null>((a, d) => (a && a.position > d.position ? a : d), null);
   if (!last) return null;
-  const k = keyOf(entryId, last.position);
+  const k = doneKey(entryId, last);
   return k in stepped ? (stepped[k] ?? null) : last.rir;
 }
 
 export function useRir(
   actions: Pick<GymActions, "change">,
-  waiting: (id: string, c: { input: Partial<SetInput> }) => void,
+  /** Takes a change of a set not known stored; false: the set is not one of those (`useSent`). */
+  waiting: (d: DoneSet, c: { input: Partial<SetInput> }) => boolean,
 ) {
   const [rirBy, put] = useShown<number | null>();
-  /** A set's numbers changed (ACT-13): one not known stored, in what waits (`useSent`). */
-  const change = async (e: GymExercise, d: DoneSet, input: Partial<SetInput>) => {
-    if (!d.flown?.waits) return actions.change(e.entryId, d.position, input);
-    waiting(d.flown.id, { input });
-    return null;
-  };
   return {
-    change,
     /** What a new working set's RIR starts on, with what he stepped meanwhile (Q-423 (a)). */
     carried: (entryId: string, sets: readonly DoneSet[]) =>
       carriedRir(entryId, sets, rirBy),
     changeRir: async (e: GymExercise, d: DoneSet, input: Partial<SetInput>) => {
-      if (d.flown?.waits) return change(e, d, input);
-      const k = keyOf(e.entryId, d.position);
+      if (waiting(d, { input })) return null;
+      const k = doneKey(e.entryId, d);
       let no: string | null = null;
       const rir = input.rir ? Number(input.rir) : null;
       await put(
         k,
         rir,
-        () => change(e, d, input),
+        () => actions.change(e.entryId, d.position, input, d.id),
         (why) => (no = why),
       );
       return no;
     },
     /** A set with the RIR he stepped on it, before the page reads it back. */
     withRir: <R extends RepSet | null>(r: R): R => {
-      const k = r ? keyOf(r.e.entryId, r.d.position) : "";
+      const k = r ? doneKey(r.e.entryId, r.d) : "";
       return r && k in rirBy ? { ...r, d: { ...r.d, rir: rirBy[k] ?? null } } : r;
     },
   };

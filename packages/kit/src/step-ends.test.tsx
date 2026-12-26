@@ -87,6 +87,11 @@ describe("the dot of the thousands (door-7)", () => {
     for (const unit of [undefined, "kg", "s"])
       expect(readTyped("1.250", unit)).toBe(1.25);
   });
+  it("in a tile of a count or of seconds too, never in a load's", () => {
+    expect(readTyped("1.000", undefined, true)).toBe(1000);
+    expect(readTyped("1:30", undefined, true)).toBe(90);
+    expect(readTyped("62.5", undefined, true)).toBe(62.5);
+  });
   it("− and + go on from the number as it is read", () => {
     expect(stepBy("1.000", 250, true)).toBe("1250");
     expect(stepBy("1.250", 0.5)).toBe("1,75");

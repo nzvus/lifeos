@@ -508,6 +508,25 @@ describe("the look of the control (PAT-63, TR-07; his §20, Q-123 (a), Q-125 (1)
     expect(even).toEqual([75]);
   });
 
+  it("«1.000» typed in a count or in seconds is a thousand, never in a load (PAT-61)", () => {
+    const [reps, kg] = stepTiles({
+      timed: false,
+      reps: 8,
+      dur: null,
+      kg: 40,
+      perDb: false,
+      stepKg: 2.5,
+      put: () => {},
+    });
+    const [rest, setup] = [restTile(90, () => {}), setupTile(5, () => {})];
+    expect([rest, setup, reps, kg].map((t) => t!.typed!.grouped)).toEqual([
+      true,
+      true,
+      true,
+      undefined,
+    ]);
+  });
+
   it("the time left: each working serie to do at his seconds a rep, the pausa between them, the change between esercizi; done and skipped count for nothing", () => {
     const t = { secPerRep: 3, transitionS: 60 };
     // 10 + 9 + 8 reps × 3 s, two pause of 100 s

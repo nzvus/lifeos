@@ -1,6 +1,9 @@
 // A small React for the gym's tests: state by its place, effects after each draw, drawn until
-// nothing moves. `vi.mock("react", …)` puts it in the screen's place of the real one.
-const make = () => {
+// nothing moves. `vi.mock("react", …)` puts `fake.react` in the screen's place of the real one; a
+// second one (`make`) is a second tab: the hooks are those of the one being drawn.
+type Hooks = Record<string, (...a: never[]) => unknown>;
+let drawn: Hooks;
+export const make = () => {
   type Slot = { v?: unknown; deps?: unknown[] | undefined; off?: unknown };
   let slots: Slot[] = [];
   let at = 0;
@@ -26,28 +29,29 @@ const make = () => {
       s.off = run();
     });
   };
-  return {
-    react: {
-      useState,
-      useReducer: (r: (s: unknown, e: unknown) => unknown, init: unknown) => {
-        const [v, set] = useState(init) as [
-          unknown,
-          (f: (s: unknown) => unknown) => void,
-        ];
-        return [v, (e: unknown) => set((s) => r(s, e))];
-      },
-      useRef: (v: unknown) => slot(() => ({ v: { current: v } })).v,
-      useCallback: (f: unknown) => f,
-      useMemo: (f: () => unknown) => f(),
-      useContext: (c: { _currentValue: unknown }) => c._currentValue,
-      useEffect,
-      useLayoutEffect: () => {},
+  const hooks: Hooks = {
+    useState,
+    useReducer: (r: (s: unknown, e: unknown) => unknown, init: unknown) => {
+      const [v, set] = useState(init) as [unknown, (f: (s: unknown) => unknown) => void];
+      return [v, (e: unknown) => set((s) => r(s, e))];
     },
+    useRef: (v: unknown) => slot(() => ({ v: { current: v } })).v,
+    useCallback: (f: unknown) => f,
+    useMemo: (f: () => unknown) => f(),
+    useContext: (c: { _currentValue: unknown }) => c._currentValue,
+    useEffect,
+    useLayoutEffect: () => {},
+  };
+  return {
+    react: Object.fromEntries(
+      Object.keys(hooks).map((k) => [k, (...a: never[]) => drawn[k]!(...a)]),
+    ),
     /** Drawn until nothing moves, its effects run. */
     draw<T>(f: () => T): T {
       for (let n = 0; ; n++) {
         at = 0;
         moved = false;
+        drawn = hooks;
         const tree = f();
         const run = after;
         after = [];

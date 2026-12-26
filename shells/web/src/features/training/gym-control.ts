@@ -185,6 +185,7 @@ export function setupTile(setupS: number, put: (setupS: number) => void): DockSt
     // held, typed as the pausa's (W-251): a hold on it was only its «cos'è»
     typed: {
       value: String(setupS),
+      grouped: true,
       onSet: (s: number) => put(Math.min(SETUP_MAX_S, Math.round(s))),
     },
   };
@@ -211,6 +212,7 @@ export function restTile(restS: number, put: (restS: number) => void): DockStepT
     // typed by hand (W-48): «1:30» or «90», within 15 s … 10 min
     typed: {
       value: F.clock(restS),
+      grouped: true,
       onSet: (s: number) =>
         put(Math.min(REST_MAX_S, Math.max(REST_STEP_S, Math.round(s)))),
     },
@@ -414,6 +416,8 @@ export function stepTiles(s: {
     // typed by hand (W-48): never under its least, on its grain
     typed: {
       value: value === null ? "" : F.input(value, 2),
+      // a count, never a load (`groupedField`)
+      ...(key !== "kg" ? { grouped: true as const } : {}),
       onSet: (n: number) =>
         s.put(
           key,

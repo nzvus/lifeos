@@ -56,6 +56,7 @@ import {
   planAim,
   setKey,
   untyped,
+  doneKey,
   type Typed,
 } from "./gym-live";
 import { afterSet, forgetGym, recallSet, rememberSet, resumed } from "./gym-parts";
@@ -65,7 +66,8 @@ import { loadKeys, timed } from "./present";
 import { signal, useAwake, useNow, usePausaPush, useSide } from "./use-gym";
 import { useOwn } from "./use-own";
 import { usePoi } from "./use-poi";
-import { shownOf } from "./gym-sent";
+import { asDone, shownOf } from "./gym-sent";
+import { label as setLabel } from "./session-cube";
 import { useSent } from "./use-sent";
 import { useTyped } from "./use-typed";
 import { shownCube, useRir, whoseRir } from "./use-rir";
@@ -74,7 +76,6 @@ import type { DoneSet, GymActions, GymExercise, Phase, Sides } from "./gym-types
 const W = training.gym;
 
 export type { DoneSet, GymActions, GymExercise, Phase } from "./gym-types";
-type Ref = { entryId: string; position: number };
 
 export function Gym({
   session,
@@ -131,13 +132,13 @@ export function Gym({
     read,
     actions,
     failed: setError,
-    saved: ({ entryId, endedAt, input }, place) =>
+    saved: ({ id, entryId, endedAt, input }, place) =>
       say(
         W.saved(input.warmup) + " · " + read.find((e) => e.entryId === entryId)?.name,
         async () => {
-          const off = await actions.untick(entryId, place);
+          const off = await actions.untick(entryId, place, id);
           if (off) {
-            unsent.gone(entryId, place);
+            unsent.gone(id);
             setJust(null);
             // its own pausa ends with it; a set begun since goes on
             setPhase((p) =>
@@ -152,18 +153,25 @@ export function Gym({
   const open = (e: GymExercise) =>
     !e.skipped && workDone(e) < Math.max(1, e.proposed.length);
   const firstOpen = exercises.findIndex(open);
-  const [at, setAt] = useState(firstOpen === -1 ? 0 : firstOpen);
+  // the lit exercise, by its own id: another device's «Togli» before it never moves a set that runs
+  const spotOf = (i: number) => ({ i, id: exercises[i]?.entryId });
+  const [spot, setSpot] = useState(spotOf(Math.max(0, firstOpen)));
+  const found = exercises.findIndex((e) => e.entryId === spot.id);
+  const at = found === -1 ? Math.min(spot.i, Math.max(0, exercises.length - 1)) : found;
+  const setAt = (i: number) => setSpot(spotOf(i));
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const now = useNow();
   useAwake(live);
   const [busy, setBusy] = useState(false);
   // RIR as he steps it (W-129 (3)): on the set just done, saved or still on its way
-  const { change, changeRir, withRir, carried } = useRir(actions, unsent.change);
+  const { changeRir, withRir, carried } = useRir(actions, unsent.change);
   // «Finisci» opens the summary; the session ends only from there.
   const [ending, setEnding] = useState(false);
+  // «Finisci» stopped by a set whose exercise is no more there: asked whether to take it off
+  const [asking, setAsking] = useState(false);
   const [removing, setRemoving] = useState(false);
-  // A done set tapped on its bar: lit, its numbers on the step tiles (ACT-13).
-  const [fix, setFix] = useState<Ref | null>(null);
+  // A done set tapped on its bar (`doneKey`): lit, its numbers on the step tiles (ACT-13).
+  const [fix, setFix] = useState<string | null>(null);
   // The set just done: its RIR is asked after an exercise's last one (TR-32).
   const [just, setJust] = useState<{ entryId: string; endedAt: number } | null>(null);
   // The lit set's numbers as he changed them, for that set only; the ramps' lengths he chose.
@@ -185,18 +193,16 @@ export function Gym({
   // one side at a time (TR-13), sx done: its start, its end and what it reached, from the first
   // tap on; then the keys set dx's — the set is saved as two rows
   const first = useRef<FirstSide | null>(null);
-  const poi = usePoi({ actions, catalog, say, no: setError });
+  const poi = usePoi({ actions, catalog, say, holds: unsent.holds, no: setError });
 
-  const x = exercises[Math.min(at, exercises.length - 1)];
+  const x = exercises[at];
   useLayoutEffect(() => onOpen?.(x?.entryId ?? null), [onOpen, x?.entryId]);
   // the ones the page has not read back yet
   const flying = (e: GymExercise) => e.done.filter((d) => d.flown);
-  const find = (ref: Ref | null) => {
-    const e = ref ? exercises.find((y) => y.entryId === ref.entryId) : undefined;
-    const d = e?.done.find((s) => s.position === ref?.position);
-    return e && d ? { e, d } : null;
-  };
-  const fixed = find(fix);
+  const fixed =
+    exercises
+      .flatMap((e) => e.done.map((d) => ({ e, d })))
+      .find(({ e, d }) => doneKey(e.entryId, d) === fix) ?? null;
   /** The saved set the control is on, when it is not the next one. */
   const past = fixed;
 
@@ -209,7 +215,7 @@ export function Gym({
   const next = x ? nextSet({ ...x, warmups: [...ramp] }) : null;
 
   const nextKey = x && next ? setKey(x, next.warmup, ramp.length) : "";
-  const key = fixed ? "fix:" + fixed.e.entryId + ":" + fixed.d.position : nextKey;
+  const key = fixed ? "fix:" + fix : nextKey;
   const mine: Typed = typed.key === key ? typed : { key };
   const perDb = past ? past.d.loadEntry === "per_dumbbell" : !!x?.dumbbells;
   const isTimed = past
@@ -230,6 +236,7 @@ export function Gym({
   // A set's clock (one side at a time: `first`, `sideStage`): kept on the phone too, so a reload or a killed tab resumes it.
   const begin = (e: GymExercise, from: number) => {
     setStart.current = from;
+    setAt(at);
     const sx = first.current;
     const begun = { entryId: e.entryId, key: nextKey, from };
     rememberSet(session.id, sx ? { ...begun, first: sx } : begun);
@@ -375,9 +382,13 @@ export function Gym({
   const put = (k: "reps" | "dur" | "kg", v: number) => {
     const t: Typed = { ...mine, [k]: Math.round(v * 100) / 100 };
     if (!fixed) return draft.type(t);
+    const { e, d } = fixed;
+    const input = changed(d, { [k]: t[k] });
+    // one not known stored: drawn and sent with what waits on it
+    if (unsent.change(d, { input })) return;
     setTyped(t);
     void stored(
-      () => change(fixed.e, fixed.d, changed(fixed.d, { [k]: t[k] })),
+      () => actions.change(e.entryId, d.position, input, d.id),
       (why) => {
         setTyped(untyped(key, k, t[k]));
         setError(why);
@@ -417,12 +428,8 @@ export function Gym({
     usePairSteps({
       steps,
       fixed,
-      save: async (id, position, side, n) => {
-        const { flown } = fixed!.d;
-        if (!flown?.waits) return actions.side(id, position, side, n);
-        unsent.change(flown.id, { [side]: n });
-        return true;
-      },
+      save: actions.side,
+      waiting: unsent.change,
       failed: setError,
     }),
     li >= 0 ? (past?.e ?? x)?.lastSets[li] : undefined,
@@ -513,9 +520,9 @@ export function Gym({
         setFix(null);
         // the rest counted from this set ends with it
         if (phase.kind === "rest" && fixed.d === lastEnded?.d) setPhase({ kind: "idle" });
-        const { flown, position } = fixed.d;
-        if (flown?.waits) return say(W.taken(fixed.e.name), unsent.takeOff(flown.id));
-        if (await poi.take(fixed.e, fixed.d)) unsent.gone(fixed.e.entryId, position);
+        const back = unsent.takeOff(fixed.d);
+        if (back) return say(W.taken(fixed.e.name), back);
+        if (await poi.take(fixed.e, fixed.d)) unsent.gone(fixed.d.id);
       },
       cancel: () => {
         setStart.current = null;
@@ -538,7 +545,7 @@ export function Gym({
   );
   // The lit set's column on the cube: a saved one's own, else the first still to do.
   const place = (r: { e: GymExercise; d: DoneSet } | null) =>
-    r && r.e === x ? r.e.done.findIndex((d) => d.position === r.d.position) : -1;
+    r && r.e === x ? r.e.done.indexOf(r.d) : -1;
   const lit = x ? (place(fixed) !== -1 ? place(fixed) : x.done.length) : -1;
   const cube = shownCube({
     cube: session.cube,
@@ -579,6 +586,10 @@ export function Gym({
       onConfirm={() => leave(() => actions.remove(session.id), true)}
     />
   );
+
+  // a set not stored whose exercise another device changed or took off
+  const lone = unsent.astray;
+  const loneName = catalog.find((c) => c.id === lone?.exerciseId)?.name ?? W.count;
 
   // Round K (W-107…W-113): the head, the exercises's row, the card, the foot; a session over: its box
   // the lit exercise's counts while no set runs (Q-376 (a)), in the place of «in posizione»
@@ -634,7 +645,7 @@ export function Gym({
                 : null
             }
             verbs={headVerbs({ running, remove: () => setRemoving(true) })}
-            onFinish={() => setEnding(true)}
+            onFinish={() => (setAsking(false), setEnding(true))}
           />
           <LiveChips
             label={W.chips}
@@ -696,13 +707,8 @@ export function Gym({
               // a bar never starts a set nor ends a pausa (W-129 (4)): the key is the clock's
               // only door; a done bar lights, tapped again (or one to do) it goes back
               const d = x?.done[i];
-              const pick = x && d ? d : null;
-              const lit = fix?.entryId === x?.entryId && fix?.position === pick?.position;
-              setFix(
-                x && pick && !lit
-                  ? { entryId: x.entryId, position: pick.position }
-                  : null,
-              );
+              const pick = x && d ? doneKey(x.entryId, d) : null;
+              setFix(pick === fix ? null : pick);
             }}
           />
         </Section>
@@ -715,7 +721,7 @@ export function Gym({
           />
           {setVerbs.length > 0 && <ActionRow actions={setVerbs} />}
         </GymFoot>
-        {ending && (
+        {ending && !(asking && lone) && (
           <FinishSheet
             exercises={exercises}
             toAdd={session.toAdd}
@@ -726,8 +732,25 @@ export function Gym({
             onBack={() => setEnding(false)}
             // the sets that wait first: one still not stored, and the session goes on
             onFinish={() =>
-              leave(async () => (await unsent.all()) ?? actions.finish(session.id))
+              leave(async () => {
+                const why = await unsent.all();
+                setAsking(why !== null);
+                return why ?? actions.finish(session.id);
+              })
             }
+          />
+        )}
+        {lone && (
+          <Confirm
+            open={ending && asking}
+            question={loneName + " · " + setLabel(asDone(lone, 0))}
+            detail={W.notSaved}
+            verb={W.take}
+            onCancel={() => setEnding(false)}
+            onConfirm={() => {
+              setAsking(false);
+              say(W.taken(loneName), unsent.takeOff(lone) ?? undefined);
+            }}
           />
         )}
         {confirm}
@@ -751,7 +774,7 @@ export function Gym({
       onSet={(part, i) => {
         const e = exercises[partIndex(part)];
         const d = e?.done[i];
-        if (e && d) setFix({ entryId: e.entryId, position: d.position });
+        if (e && d) setFix(doneKey(e.entryId, d));
       }}
       error={error}
       main={main}

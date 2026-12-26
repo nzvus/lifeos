@@ -3,11 +3,12 @@
  * a ticked set saved, its numbers changed, one side's count, a set taken out. Each keeps the
  * rules it had in `write.ts` and `side.ts` (TR-06, TR-13, ACT-13), and writes through the Writer.
  */
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, gt, gte, isNull, sql } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { readClock } from "../day/read";
 import { entries, entryValues, trainingSets } from "../db/schema";
+import { changes } from "../db/schema/changes";
 import { logicalDay } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
@@ -110,8 +111,27 @@ async function placeFor(
   return { free: taken ? Math.max(...there.map((r) => r.position)) + 1 : asked };
 }
 
+/** Was this set stored once? The list of changes holds every row a write took off (DT-66). `ended`:
+ * when it was done, so nothing before it is looked at. */
+async function wasStored(w: Writer, id: string, ended: Date) {
+  const row = JSON.stringify([{ table: "training_sets", before: [{ id }] }]);
+  const [line] = await w.db
+    .select({ seq: changes.seq })
+    .from(changes)
+    .where(
+      and(
+        ownedBy(changes, w.owner),
+        gte(changes.createdAt, ended),
+        sql`${changes.rows} @> ${row}::jsonb`,
+      ),
+    )
+    .limit(1);
+  return !!line;
+}
+
 /**
- * Saves a ticked set at its position; its position, or null if not this owner's. With the id the
+ * Saves a ticked set at its position; its position, null if not this owner's, "off" when it was
+ * stored and taken off since (another device's «Togli»; the phone, its answer lost, sends it again). With the id the
  * screen made for it (`addSet`) it is a new set, and never replaces another (`placeFor`); with
  * none it replaces what was there.
  * With `sides` (TR-13, one side at a time): two rows, sx then dx at the next position, each
@@ -141,7 +161,11 @@ export const saveSetVerb = defineVerb({
       })
       .default({}),
   }),
-  write: async (w, { exerciseEntryId, position: asked, set, at, opts }, given) => {
+  write: async (
+    w,
+    { exerciseEntryId, position: asked, set, at, opts },
+    given,
+  ): Promise<number | null | "off"> => {
     const owner = w.owner;
     const x = await liveEntry(w.db, owner, exerciseEntryId, "session_exercise");
     if (!x) return null;
@@ -150,6 +174,7 @@ export const saveSetVerb = defineVerb({
       : { free: asked };
     // stored already, its answer lost: what is there may have been changed since (ACT-13)
     if ("stored" in where) return where.stored;
+    if (given && (await wasStored(w, given, at))) return "off";
     if (opts.exerciseId && x.itemId !== opts.exerciseId) return null;
     const position = where.free;
     if (position < 0 || position > 99) return null;
@@ -239,7 +264,8 @@ export async function saveSet(
   return (await call(db, owner, saveSetVerb, input)) !== null;
 }
 
-/** A new set, its id made by the screen: where it went; null if not this owner's. */
+/** A new set, its id made by the screen: where it went; null if not this owner's; "off": it was
+ * stored, and taken off since. */
 export function addSet(
   db: Db,
   owner: Owner,
@@ -249,7 +275,7 @@ export function addSet(
   set: CheckedSet,
   at: Date,
   opts: SaveOpts = {},
-): Promise<number | null> {
+): Promise<number | null | "off"> {
   const input = { exerciseEntryId, position, set, at, opts };
   return call(db, owner, saveSetVerb, input, undefined, id);
 }
@@ -267,11 +293,14 @@ export const changeSetVerb = defineVerb({
     exerciseEntryId: z.string(),
     position: z.number().int(),
     set: checkedSet.partial(),
+    /** The set's own, when known (`hasTwin`). */
+    id: z.string().optional(),
   }),
-  write: async (w, { exerciseEntryId, position, set }) => {
+  write: async (w, { exerciseEntryId, position, set, id }) => {
     const x = await liveEntry(w.db, w.owner, exerciseEntryId, "session_exercise");
     if (!x) return false;
-    const twin = await hasTwin(w.db, w.owner, exerciseEntryId, position);
+    const twin = await hasTwin(w.db, w.owner, exerciseEntryId, position, id);
+    if (twin === false) return false;
     const { reps, durationS, ...rest } = set;
     const to = Object.fromEntries(
       Object.entries({
@@ -293,16 +322,23 @@ export function changeSet(
   exerciseEntryId: string,
   position: number,
   set: Partial<CheckedSet>,
+  id?: string,
 ): Promise<boolean> {
-  return call(db, owner, changeSetVerb, { exerciseEntryId, position, set });
+  return call(db, owner, changeSetVerb, { exerciseEntryId, position, set, id });
 }
 
 /** Takes a set out, a pair's two rows together (TR-13); false if there was none of this owner's. */
 export const removeSetVerb = defineVerb({
   name: "removeSet",
-  input: z.object({ exerciseEntryId: z.string(), position: z.number().int() }),
-  write: async (w, { exerciseEntryId, position }) => {
-    const twin = await hasTwin(w.db, w.owner, exerciseEntryId, position);
+  input: z.object({
+    exerciseEntryId: z.string(),
+    position: z.number().int(),
+    /** The set's own, when known (`hasTwin`). */
+    id: z.string().optional(),
+  }),
+  write: async (w, { exerciseEntryId, position, id }) => {
+    const twin = await hasTwin(w.db, w.owner, exerciseEntryId, position, id);
+    if (twin === false) return false;
     return (await w.drop(trainingSets, at2(exerciseEntryId, position, !!twin)!)) > 0;
   },
 });
@@ -312,6 +348,7 @@ export function removeSet(
   owner: Owner,
   exerciseEntryId: string,
   position: number,
+  id?: string,
 ): Promise<boolean> {
-  return call(db, owner, removeSetVerb, { exerciseEntryId, position });
+  return call(db, owner, removeSetVerb, { exerciseEntryId, position, id });
 }

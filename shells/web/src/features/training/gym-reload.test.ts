@@ -11,7 +11,8 @@ vi.mock("react", async (orig) => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("./pausa-push", () => ({ usePausaPush: () => {} }));
 
-import { done, exercise, open, phone, T0, wait } from "./gym-screen.fake";
+import type { SetInput } from "@lifeos/core/training/set-input";
+import { done, exercise, online, open, phone, T0, wait } from "./gym-screen.fake";
 import type { GymExercise } from "./gym-types";
 
 describe("numbers typed for the next set, then a reload", () => {
@@ -239,5 +240,89 @@ describe("the session over: nothing is kept on the phone", () => {
     typed({});
     open([exercise()], {}, { done: true });
     expect(phone.size).toBe(0);
+  });
+});
+
+type Act = (...a: unknown[]) => Promise<unknown>;
+const lost = () => Promise.reject(new TypeError("Failed to fetch"));
+const KEY = "lifeos:gym:s";
+/** What the phone keeps, the oldest first. */
+const waiting = () =>
+  (
+    (
+      JSON.parse(phone.get(KEY) ?? "{}") as {
+        sent?: { input: SetInput; endedAt: number }[];
+      }
+    ).sent ?? []
+  ).sort((a, b) => a.endedAt - b.endedAt);
+const doSet = async (see: ReturnType<typeof open>) => {
+  see.tap();
+  await wait(25);
+  see.shown("reps");
+  see.tap();
+  await wait(0);
+};
+
+describe("a load typed on a ramp", () => {
+  it("each warm-up and the first working set keep their own load", async () => {
+    const two = [
+      { reps: 10, loadKg: "20" },
+      { reps: 6, loadKg: "30" },
+    ];
+    const tick = vi.fn<Act>(lost);
+    const see = open(
+      [exercise({ done: [], warmups: two, ramps: [[], [two[0]!], two] })],
+      { tick },
+    );
+    see.tap();
+    await wait(10);
+    see.more("kg");
+    await wait(10);
+    see.shown("kg");
+    see.tap();
+    await wait(0);
+    see.more("kg");
+    see.more("kg");
+    await doSet(see);
+    see.more("kg");
+    see.more("kg");
+    see.more("kg");
+    await doSet(see);
+    const at = waiting();
+    expect(at.map((s) => [s.input.loadKg, s.input.warmup])).toEqual([
+      ["22.5", true],
+      ["35", true],
+      ["47.5", false],
+    ]);
+  });
+});
+
+describe("what the phone kept, not as it should be", () => {
+  for (const [what, sent] of Object.entries({
+    "a null": [null],
+    "an old shape": [{ id: "a", entryId: "e", exerciseId: "x", position: 1 }],
+    "not a list": { a: 1 },
+  }))
+    it("sent holds " + what + ": the gym opens", () => {
+      phone.set(KEY, JSON.stringify({ sent }));
+      expect(open([exercise()]).shown("reps")).toBe("8");
+    });
+  it("full: the set waits in memory, is sent when it can, and he is told it is not kept", async () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {
+        throw new DOMException("full", "QuotaExceededError");
+      },
+      removeItem: () => {},
+    });
+    const tick = vi
+      .fn<Act>()
+      .mockImplementationOnce(lost)
+      .mockResolvedValue({ position: 1 });
+    const see = open([exercise()], { tick });
+    await doSet(see);
+    online();
+    await wait(0);
+    expect(tick).toHaveBeenCalledTimes(2);
   });
 });

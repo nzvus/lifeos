@@ -100,7 +100,7 @@ async function writeSet<S, T>(
 /** Saves a set. `timing.startedAt` is when it began (epoch ms: the end of his setup, TR-07,
  * TR-62); `timing.endedAt` when it ended (his tap less the setup's seconds, TR-62): never before
  * its start nor after now. Where it went: after the last set, when another screen saved one in its
- * place; tried again with its `id`, its own place. */
+ * place; tried again with its `id`, its own place; `off`: taken off since it was stored. */
 export async function tickSet(
   entryId: string,
   position: number,
@@ -121,7 +121,7 @@ export async function tickSet(
       right?: number | null;
     } | null;
   },
-): Promise<{ position: number } | { refused: string }> {
+): Promise<{ position: number } | { refused: string; off?: true }> {
   if (!UUID.test(timing?.id)) return { refused: GONE };
   const ms = (v: number | null | undefined) =>
     typeof v === "number" && Number.isFinite(v) ? v : null;
@@ -157,7 +157,8 @@ export async function tickSet(
         : {}),
     }),
   );
-  return "saved" in r ? { position: r.saved } : r;
+  if ("refused" in r) return r;
+  return r.saved === "off" ? { refused: GONE, off: true } : { position: r.saved };
 }
 
 /** Where a saved set is changed (`set-acts.ts`); the gym's page is drawn again by each action. */
@@ -175,8 +176,9 @@ export async function changeGymSet(
   entryId: string,
   position: number,
   input: Partial<SetInput>,
+  id?: string,
 ): Promise<string | null> {
-  const no = await sets.changeGymSet(await setsHere(), entryId, position, input);
+  const no = await sets.changeGymSet(await setsHere(), entryId, position, input, id);
   revalidatePath("/corpo/sessione", "layout");
   return no;
 }
@@ -187,8 +189,10 @@ export async function changeGymSide(
   position: number,
   side: "left" | "right",
   count: number,
+  id?: string,
 ): Promise<boolean> {
-  const done = await sets.changeGymSide(await setsHere(), entryId, position, side, count);
+  const at = await setsHere();
+  const done = await sets.changeGymSide(at, entryId, position, side, count, id);
   revalidatePath("/corpo/sessione", "layout");
   return done;
 }
@@ -197,12 +201,13 @@ export async function changeGymSide(
 export async function untickSet(
   entryId: string,
   position: number,
+  id?: string,
 ): Promise<{ undo: string | null } | false> {
-  if (!UUID.test(entryId) || !Number.isInteger(position)) return false;
+  if (!sets.isPlace(entryId, position, id)) return false;
   const db = await getDb();
   const owner = await requireOwner();
   const { value, undo } = await withUndo(owner, () =>
-    removeSet(db, owner, entryId, position),
+    removeSet(db, owner, entryId, position, id),
   );
   revalidatePath("/corpo/sessione", "layout");
   return value && { undo };

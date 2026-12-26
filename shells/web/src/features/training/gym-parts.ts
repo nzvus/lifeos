@@ -4,7 +4,7 @@
  */
 import type { DoneSet, GymExercise } from "./Gym";
 import { toDo, type Place, type Typed } from "./gym-live";
-import type { Sent } from "./gym-sent";
+import { isSent, type Sent } from "./gym-sent";
 
 /** The working sets done: warm-ups do not count towards the proposed ones. */
 export const workDone = (x: { done: readonly { warmup: boolean }[] }) =>
@@ -17,7 +17,7 @@ export type FirstSide = { from: number; end: number; count: number | null };
 type Begun = { entryId: string; from: number; key?: string; first?: FirstSide };
 /** What he typed for a set not done yet, and the ramps' lengths he chose (Q-112 (a)). */
 type Draft = { typed?: Typed | undefined; warm?: Record<string, number> };
-type Kept = Partial<Begun> & Draft & { sent?: Sent[] };
+type Kept = Partial<Begun> & Draft & { sent?: Sent[]; gone?: string[] };
 const KEY = (sessionId: string) => "lifeos:gym:" + sessionId;
 
 /** What the phone keeps of a session until it is done, one record; never needed to train. */
@@ -29,25 +29,26 @@ function kept(sessionId: string): Kept {
     return {};
   }
 }
-function keep(sessionId: string, v: Kept): void {
+function keep(sessionId: string, v: Kept): boolean {
   try {
     const text = JSON.stringify(v);
     if (text === "{}") localStorage.removeItem(KEY(sessionId));
     else localStorage.setItem(KEY(sessionId), text);
+    return true;
   } catch {
     // Private mode or blocked storage: a reload just starts idle.
+    return false;
   }
 }
 
 /** The set in progress, kept on the phone (null clears it). */
 export function rememberSet(sessionId: string, begun: Begun | null): void {
-  const { typed, warm, sent } = kept(sessionId);
-  const rest = { ...(typed && { typed }), ...(warm && { warm }), ...(sent && { sent }) };
+  const { entryId: _e, from: _f, key: _k, first: _s, ...rest } = kept(sessionId);
   keep(sessionId, { ...begun, ...rest });
 }
 
 export function recallSet(sessionId: string): Begun | null {
-  const { typed: _typed, warm: _warm, sent: _sent, ...v } = kept(sessionId);
+  const { typed: _typed, warm: _warm, sent: _sent, gone: _gone, ...v } = kept(sessionId);
   return typeof v.entryId === "string" && typeof v.from === "number"
     ? (v as Begun)
     : null;
@@ -71,25 +72,40 @@ export function recallDraft(sessionId: string): Draft {
   };
 }
 
-/** The sets done and not known stored, the oldest first. */
-export function recallSent(sessionId: string): Sent[] {
-  const { sent } = kept(sessionId);
-  return Array.isArray(sent) ? [...sent].sort((a, b) => a.endedAt - b.endedAt) : [];
+/** The sets done and not known stored, the oldest first; `gone`: the ones taken off here, in
+ * another tab too, which are never sent. */
+export function recallSent(sessionId: string): { sent: Sent[]; gone: string[] } {
+  const { sent, gone } = kept(sessionId);
+  const off = Array.isArray(gone) ? gone : [];
+  return {
+    sent: (Array.isArray(sent) ? sent : [])
+      .filter((s) => isSent(s) && !off.includes(s.id))
+      .sort((a, b) => a.endedAt - b.endedAt),
+    gone: off,
+  };
 }
-export function rememberSent(sessionId: string, s: Sent): void {
-  const others = recallSent(sessionId).filter((o) => o.id !== s.id);
-  keep(sessionId, { ...kept(sessionId), sent: [...others, s] });
-}
-export function forgetSent(sessionId: string, id: string): void {
-  const { sent: _sent, ...rest } = kept(sessionId);
-  const sent = recallSent(sessionId).filter((o) => o.id !== id);
-  keep(sessionId, { ...rest, ...(sent.length > 0 && { sent }) });
+/** One set as it waits; null: it waits no more (`off`: taken off). False: the phone did not keep it. */
+export function keepSent(
+  sessionId: string,
+  id: string,
+  s: Sent | null,
+  off = false,
+): boolean {
+  const { sent: _sent, gone: _gone, ...rest } = kept(sessionId);
+  const was = recallSent(sessionId);
+  const sent = [...was.sent.filter((o) => o.id !== id), ...(s ? [s] : [])];
+  const gone = [...was.gone, ...(off ? [id] : [])];
+  return keep(sessionId, {
+    ...rest,
+    ...(sent.length > 0 && { sent }),
+    ...(gone.length > 0 && { gone }),
+  });
 }
 
 /** The session is over: nothing of it stays on the phone, but a set done and never stored;
  * deleted (`all`): not that either. */
 export function forgetGym(sessionId: string, all = false): void {
-  const sent = all ? [] : recallSent(sessionId);
+  const sent = all ? [] : recallSent(sessionId).sent;
   keep(sessionId, sent.length > 0 ? { sent } : {});
 }
 
