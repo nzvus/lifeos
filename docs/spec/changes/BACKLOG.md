@@ -363,10 +363,6 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   - [not begun] Four guessed origins and the water values a script cannot write, and six archived foods (22 Dec): counted again, then written or dropped; waits on the laptop's newest export
   **Left:** counted again on the newest export; then written by a script he runs, or a line that says it is not worth doing.
   **Waits on:** the laptop, where the newest export is.
-- **W-249** **Two reads to time** *(words whole: `archive/2026-12-25-backlog-words.md` § W-249)*
-  - [not begun] Two database reads timed: the muscles' days and the search for a binned parent (22 Dec): both; nobody on it
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
 - **PL-44, the hour's clock and the sideways rows** (25 Dec, the lead of `ripeti`): (1) a scroll begun on a sideways row (the day's filters, a box's actions, its halves) does nothing on Chrome 159: try `overscroll-behavior-y: auto` in the shared rule, on the phone against the §241 stretch; «Ripeti»'s days are mended. (2) At 320 a drink's ruler is 114 px with a 52 px time on it. (3) Kit photos pass a change under 1 %: small marks can go unseen (the seven dots did). (4) Other toasts of the day say «Non è stato salvato» when only the answer is lost. (5) «Ripeti»'s statements rose (read 6→7, save 25→32, stop 12→14): the six reads that look for a blocco already planning the thing, to one. (6) `e2e/kit.spec.ts:111` «every target takes its own tap» is unstable, on main's code too (2 of 24 runs; 6 of 48 with «Ripeti»): gallery fields still open when it measures, cause not proven. (7) A day turned while a save is on its way (2,5 s) shows no toast and no «Annulla» on the new day; a slow delete too, so it is the day's shared toast.
   **Waits on:** version one's end.
 
@@ -440,6 +436,9 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Done
 
+- **W-249** (to Done 26 Dec) Two reads timed, on a copy of the local data. The muscles' days stay written by hand: through the door 70 KB for 4 and 7,3 ms
+  for 2,8. The search for a binned parent is gone from a request of top rows only (the quality page's two reads): 0,1 to 0,34 ms less, no row changed, held by
+  `read/rows.db.test.ts`. Tool: `LIFEOS/review/2026-12-26/w249/run.sh`. Words whole: `archive/2026-12-25-backlog-words.md` § W-249.
 - **W-261** (to Done 26 Dec) At 320 the day card dropped 16 px when Barlow arrived (a line of the head went from three rows to two), and the month's name 3 px at 360 and 390.
   A stand-in font as wide and as high (`tokens.css`): 0 px, held by `e2e/font.spec.ts`. Not seen on a phone. Words whole: `archive/2026-12-25-backlog-words.md` § W-261.
 - **W-240** (to Done 26 Dec) The 48 wrong cooking factors are gone (22 Dec, `migrate`), and the factors' generator is in the repo: `scripts/states-factors.py`, its data
