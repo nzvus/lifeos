@@ -30,7 +30,7 @@ backlog = BACKLOG.read_text(encoding="utf-8").splitlines() if BACKLOG.exists() e
 open_items = [l[2:] for l in section(backlog, "Needs you", "Ready, in order")
               if re.match(r"^- \*\*(Q|W)-\d+\*\* ", l)]
 # The sweep is due past this many items under «Needs you» (was «Needs your answer», fleet P-106) (his 4 Dec, W-75: «il numero…
-# aumenta»; Q-307 (a)): `/triage tutto` groups by macro session and closes what is obsolete.
+# aumenta»; Q-307 (a)): `/triage tutto` joins what is one job and closes what is obsolete.
 SWEEP_OVER = 30
 HEAD = 160
 to_answer = [l for l in section(backlog, "Needs you") if re.match(r"^- \*\*(Q|W)-\d+\*\* ", l)]
@@ -93,7 +93,9 @@ _props = [l for c in open_changes if (CHANGES / c / "proposal.md").exists()
           for l in (CHANGES / c / "proposal.md").read_text(encoding="utf-8").splitlines()]
 answers = list(dict.fromkeys(q for l in _live + _props for q in ASKED.findall(l)))
 _settled: set[str] = set()
-_done_files = sorted(CHANGES.glob("archive/BACKLOG-done-*.md")) if CHANGES.exists() else []
+# and `backlog-check.py --archive`'s own file: left out, seven questions answered on 18 Dec stood as
+# open while an old proposal still named them (26 Dec)
+_done_files = sorted([*CHANGES.glob("archive/BACKLOG-done-*.md"), *CHANGES.glob("BACKLOG_ARCHIVE.md")]) if CHANGES.exists() else []
 _archived = [l for f in _done_files for l in f.read_text(encoding="utf-8").splitlines()]
 # a fixed mark settles its question wherever it lies: an answered block moved to the archive by a
 # sweep keeps settling a question an open proposal still names (sweep of 6 Dec: Q-411 (A), Q-413 (A))
@@ -135,7 +137,7 @@ due = [
       if refused_today else []),
     *([f"DUE: /triage — {len(inbox_open)} open inbox line(s)"] if inbox_open else []),
     *([f"DUE: /triage tutto — {len(to_answer)} items under «Needs you» (over {SWEEP_OVER}): "
-       "the sweep by macro session; his words to type: «triage tutto»"] if len(to_answer) > SWEEP_OVER else []),
+       "the sweep of the whole backlog; his words to type: «triage tutto»"] if len(to_answer) > SWEEP_OVER else []),
     *([f"DUE: /tune-rules — {len(rules_open)} open entries in RULES_LOG.md (two alike are enough)"]
       if len(rules_open) >= 2 else []),
     *([f"DUE: his answer on {', '.join(answers)} — open each, write it out whole with your pick"]
@@ -194,7 +196,7 @@ text = [
     "SPEC FIRST: read docs/spec/product.md, model.md, patterns.md (and the domains/ file you touch) "
     "before any design or code; cite the requirement IDs you follow (PRD-, MOD-, PAT-, VIS-, FD-, TR-, BD-, PL-, DT-). "
     "Every request or opinion of the user goes at once, in his words, into the open change's proposal.md "
-    "or docs/spec/changes/BACKLOG.md — chat words too, and never only stored: placed in their macro session and "
+    "or docs/spec/changes/BACKLOG.md — chat words too, and never only stored: placed in the item whose outcome they serve and "
     "formalized in the same commit (the `/triage` skill's three steps). A spec change is a folder in docs/spec/changes/ (proposal, delta, tasks).",
     f"Open change: {', '.join(open_changes) if open_changes else 'none'}",
     *due,
