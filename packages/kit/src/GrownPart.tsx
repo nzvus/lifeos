@@ -8,14 +8,13 @@
  * of it: its users have it from `useInside`, never by an import (`inside-late.ts`).
  */
 import type { ReactNode } from "react";
-import { useAbout } from "./About";
+import { AboutTile, useAbout } from "./About";
 import { afterName } from "./after-name";
 import { ChoiceList } from "./ChoiceList";
 import type { Grown } from "./grown";
+import { useGrowing } from "./growing";
 import { sourceWord, type NumberSource } from "./number-source";
 import { WORDS } from "./words";
-
-export { ChoiceList };
 
 export function GrownPart({
   grown,
@@ -27,12 +26,14 @@ export function GrownPart({
   label: string;
   children: ReactNode;
 }) {
+  const part = useGrowing(grown);
   return (
     <div
+      ref={part}
       className={"k-grownpart" + (grown ? "" : " alone")}
       role="group"
       aria-label={label}
-      {...grown?.part}
+      onKeyDown={grown?.onKeyDown}
     >
       {children}
     </div>
@@ -98,5 +99,30 @@ export function SourceTiles({
       {word && <ReadTile name={WORDS.numberFrom}>{word}</ReadTile>}
       {from?.choose && <ChoiceList inside {...from.choose} onShut={onShut} />}
     </>
+  );
+}
+
+/** The picked measure's «cos'è»: all tiles, with its source, where the number says one (MOD-12). */
+export function MeasureAbout({
+  of,
+  title,
+  tone,
+  whole,
+  from,
+}: {
+  of: string;
+  title: string;
+  tone?: string;
+  whole: boolean;
+  from: NumberSource | undefined;
+}) {
+  if (!from?.word && !from?.choose)
+    return <AboutTile of={of} title={title} whole={whole} {...(tone ? { tone } : {})} />;
+  return (
+    <GrownPart label={title}>
+      <AboutTiles of={of} title={title} whole={whole} />
+      {/* the measure stays open after a pick: its area is not one that grew for it */}
+      <SourceTiles from={from} onShut={() => {}} />
+    </GrownPart>
   );
 }

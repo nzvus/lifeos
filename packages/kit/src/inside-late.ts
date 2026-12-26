@@ -1,12 +1,13 @@
 "use client";
 /**
- * What a grown tile holds (`GrownPart`), asked for once the page is drawn, as the words it says are
- * (`AppWords`, W-237): nothing of it is in a page's first load, and it is there before a finger is.
- * A tap that comes first waits for it (`useGrown`); with no network it is asked again at the next.
+ * What only a tap draws — what a grown tile holds, a picked measure's kinds (`inside.ts`) — asked
+ * for once the page is drawn, as the words it says are (`AppWords`, W-237): nothing of it is in a
+ * page's first load, and it is there before a finger is. A tap that comes first waits for it; with
+ * no network it is asked again at the next (`useGrown`).
  */
 import { useEffect, useSyncExternalStore } from "react";
 
-export type Inside = typeof import("./GrownPart");
+export type Inside = typeof import("./inside");
 
 let inside: Inside | null = null;
 const heard = new Set<() => void>();
@@ -14,7 +15,7 @@ const heard = new Set<() => void>();
 export const loadInside = (): Promise<Inside> =>
   inside
     ? Promise.resolve(inside)
-    : import("./GrownPart").then((m) => {
+    : import("./inside").then((m) => {
         inside = m;
         for (const f of heard) f();
         return m;

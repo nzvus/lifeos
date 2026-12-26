@@ -1,4 +1,3 @@
-"use client";
 /**
  * number-source.ts — where a number comes from, said and changed inside its own open tile (PAT-13,
  * VIS-23; the user's 26 Dec). The kit knows no source (PAT-81): the caller answers, for a number's
@@ -7,7 +6,6 @@
  * are the kit's own `ChoiceList`, `inside` the tile, for a micro, a kind, a macro and the kcal alike.
  */
 import type { ChoiceOption } from "./ChoiceList";
-import { useChosen } from "./chosen";
 import type { NutrientsData } from "./nutrient-rows";
 
 export type NumberSource = {
@@ -34,35 +32,6 @@ export const withSource = (
   data: NutrientsData,
   from: SourceFor | undefined,
 ): SourcedData => (from ? { ...data, from } : data);
-
-/** The sources with the last pick drawn at once, before the server has answered (W-251). */
-export function useSources(source: SourceFor | undefined): {
-  of: SourceFor;
-  toast: ReturnType<typeof useChosen>["toast"];
-} {
-  const chosen = useChosen();
-  return {
-    toast: chosen.toast,
-    of: (key) => {
-      const from = source?.(key);
-      const c = from?.choose;
-      if (!c) return from;
-      const value = chosen.now(key, c.value);
-      return {
-        word:
-          value === c.value ? from.word : c.options.find((o) => o.value === value)?.label,
-        choose: {
-          ...c,
-          value,
-          save: (to) => {
-            chosen.pick(key, c.value, to, c.save);
-            return Promise.resolve(null);
-          },
-        },
-      };
-    },
-  };
-}
 
 /** The word beside the choices: none where the marked one says the same (rule 03). */
 export const sourceWord = (from: NumberSource | undefined): string | undefined => {

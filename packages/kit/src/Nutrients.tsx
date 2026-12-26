@@ -25,14 +25,12 @@ import {
   nutrientsL1,
   withMoves,
 } from "./nutrient-rows";
-import { AboutTile } from "./About";
 import { useInside } from "./inside-late";
 import { energyL1 } from "./energy-rows";
 import { Band } from "./Band";
 import { WORDS } from "./words";
-import { EnergyColumns, MacroColumns } from "./NutrientColumns";
 import { MicroSky } from "./MicroSky";
-import { useSources, type SourcedData, type SourceFor } from "./number-source";
+import type { SourcedData, SourceFor } from "./number-source";
 
 /**
  * `part`: «main» the kcal, the foods and the four macros; «rest» the limits and the vitamins
@@ -106,25 +104,8 @@ export function Nutrients({
   const moved = lit0?.self && lit0.moves?.length ? lit0 : null;
   const data = moved ? withMoves(given, moved.moves!, moved.movesNote) : given;
   const edit = moved ? undefined : editGiven;
-  const sources = useSources(moved ? undefined : (source ?? given.from));
-  /** The picked measure's «cos'è»: all tiles, with its source, where the number says one (MOD-12). */
+  const from = moved ? undefined : (source ?? given.from);
   const inside = useInside();
-  const aboutOf = (key: string, title: string, tone?: string) => {
-    const of = "nutrient:" + key;
-    const from = sources.of(key);
-    if (!from?.word && !from?.choose)
-      return (
-        <AboutTile of={of} title={title} whole={whole} {...(tone ? { tone } : {})} />
-      );
-    if (!inside) return null;
-    return (
-      <inside.GrownPart label={title}>
-        <inside.AboutTiles of={of} title={title} whole={whole} />
-        {/* the measure stays open after a pick: its area is not one that grew for it */}
-        <inside.SourceTiles from={from} onShut={() => {}} />
-      </inside.GrownPart>
-    );
-  };
   const main = part !== "rest";
   const rest = part !== "main";
   // a box's rows (W-46 round 7b): the macros as the rings, the kcal a line over them
@@ -311,26 +292,29 @@ export function Nutrients({
                 foods={data.foods}
                 waiting={partial}
                 whole={whole}
-                source={sources.of}
+                {...(from ? { source: from } : {})}
               />
             );
+          // only a tap picks the others: their pieces come late (W-237)
+          if (!focus || !inside) return null;
+          const { EnergyColumns, MacroColumns, MeasureAbout } = inside;
+          const said = { of: "nutrient:" + focus, whole, from: from?.(focus) };
           // the picked measure says what it is first (Q-304 (a)), as the score's picked criterion
           if (focus === KCAL)
             return energy || kcalMissing ? (
               <>
-                {aboutOf(KCAL, "Kcal")}
+                <MeasureAbout {...said} title="Kcal" />
                 {energy && <EnergyColumns e={energy} />}
               </>
             ) : null;
           const m = macros.find((x) => x.key === focus);
           return m ? (
             <>
-              {aboutOf(m.key, NAME[m.key], MACRO_COLOR[m.key])}
-              <MacroColumns m={m} save={edit?.save} source={sources.of} />
+              <MeasureAbout {...said} title={NAME[m.key]} tone={MACRO_COLOR[m.key]} />
+              <MacroColumns m={m} save={edit?.save} {...(from ? { source: from } : {})} />
             </>
           ) : null;
         })()}
-      {sources.toast}
       {main && rings && kcalCell && <div className="k-nkcal">{kcalCell}</div>}
       {main && rings && (
         <MacroRings
@@ -368,7 +352,7 @@ export function Nutrients({
           waiting={partial}
           asks={asks}
           whole={whole}
-          source={sources.of}
+          {...(from ? { source: from } : {})}
         />
       )}
       {main && inline && !(onPick && rings) && (

@@ -23,7 +23,7 @@ import { EnergyBars } from "./EnergyBars";
 import type { EnergyData } from "./energy";
 import { MacroRings } from "./MacroRings";
 import { MicroSky } from "./MicroSky";
-import { MacroColumns } from "./NutrientColumns";
+import { useInside } from "./inside-late";
 import { RingBar } from "./RingBar";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
 import { WeatherTile } from "./WeatherTile";
@@ -138,5 +138,6 @@ export function DayCard({ d }: { d: DayCardData }) {
 
 function PickedKinds({ data, k }: { data: NutrientsData; k: string }) {
   const m = nutrientsL1(data).macros.find((x) => x.key === k);
-  return m ? <MacroColumns m={m} /> : null;
+  const inside = useInside();
+  return m && inside ? <inside.MacroColumns m={m} /> : null;
 }

@@ -5860,6 +5860,12 @@ html {
   background: color-mix(in srgb, var(--ink) 14%, transparent);
   box-shadow: none;
 }
+.k-choicelist.inside .k-chip.k-listnext {
+  height: auto;
+}
+.k-choicelist.inside input.k-kinnew::placeholder {
+  color: var(--muted);
+}
 .k-choicelist.inside .k-chip.k-choiceopt {
   justify-content: center;
   min-height: var(--cell-h, 36px);
@@ -7039,7 +7045,6 @@ button.k-kname::after {
 .k-box.bands .k-kinrow.k-facts > .k-fact {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 5px;
   min-height: var(--cell-h);
   padding: 2px var(--cell-x);
@@ -7058,6 +7063,10 @@ button.k-kname::after {
   overflow: hidden;
   isolation: isolate;
   background: color-mix(in srgb, var(--fam) 22%, var(--vtile));
+}
+/* its words end before its drawing (VIS-111) */
+.k-box.bands .k-kinrow.k-facts > .k-fact.drawn {
+  padding-right: 36px;
 }
 .k-factart {
   position: absolute;

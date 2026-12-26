@@ -133,6 +133,7 @@ export {
 } from "./Cube";
 export { Field, FormError, type FieldOption, type FieldProps } from "./Field";
 export { KCAL, MICRO, Nutrients } from "./Nutrients";
+export { OwnNutrients } from "./OwnNutrients";
 export { MicroSky } from "./MicroSky";
 export { Score, ScoreBars, type CriteriaData, type CriteriaFilter } from "./Score";
 export { Trend, type TrendData } from "./Trend";
@@ -278,4 +279,5 @@ export {
   type ClockWords,
 } from "./ClockPicker";
 export { brandTint } from "./brand-tint";
-export { PrepTiles, factorsBy, type PrepOption, type PrepTouch } from "./PrepTiles";
+export { PrepTiles, type PrepOption, type PrepTouch } from "./PrepTiles";
+export { factorsBy } from "./prep-factors";

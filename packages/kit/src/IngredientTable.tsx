@@ -17,10 +17,11 @@ import {
 } from "react";
 import type { CriteriaData } from "./Score";
 import { RowScore } from "./Box";
-import { ChoiceList, type ChoiceOption, type ChoiceSort } from "./ChoiceList";
+import type { ChoiceList, ChoiceOption, ChoiceSort } from "./ChoiceList";
+import { useInside } from "./inside-late";
 import { inGrams } from "./typed-number";
 import { MeasureNumber } from "./MeasureNumber";
-import { factorsBy } from "./PrepTiles";
+import { factorsBy } from "./prep-factors";
 import { Glyph } from "./Glyph";
 import { PRICE_LIT, usePartLight } from "./part-light";
 import { lineKeys } from "./keys";
@@ -242,6 +243,7 @@ function Row({
   }, [sig, publish, r.key]);
   // what he just picked, on the line at once: its words and its voto (W-251)
   const [picked, setPicked] = useState<{ to: string; from: string } | null>(null);
+  const inside = useInside();
   const own = r.metaChoose;
   const now =
     own && picked && picked.from === own.value
@@ -404,8 +406,8 @@ function Row({
         </div>
       </div>
       {/* under the line, outside its swipe: the «Togli» underlay stays the row's height */}
-      {choices && r.metaChoose && (
-        <ChoiceList
+      {choices && inside && r.metaChoose && (
+        <inside.ChoiceList
           row
           label={r.metaChoose.label}
           value={r.metaChoose.value}

@@ -8,7 +8,8 @@
  */
 import type { ComponentProps, ReactNode } from "react";
 import type { BoxEntry } from "./Box";
-import { KCAL, MICRO, Nutrients } from "./Nutrients";
+import { KCAL, MICRO } from "./Nutrients";
+import { OwnNutrients } from "./OwnNutrients";
 import { energyStrip, type NutrientsData } from "./nutrient-rows";
 import type { Fact } from "./FactRow";
 import type { FactEdit } from "./SmallFact";
@@ -137,7 +138,7 @@ export function MealBox({
               first: KCAL,
               panel: (picked: string | null) =>
                 picked === MICRO || picked === KCAL ? (
-                  <Nutrients
+                  <OwnNutrients
                     key={picked}
                     data={data}
                     chips={false}
@@ -146,7 +147,7 @@ export function MealBox({
                     {...edit}
                   />
                 ) : picked ? (
-                  <Nutrients
+                  <OwnNutrients
                     key={picked}
                     data={data}
                     part="main"

@@ -14,7 +14,7 @@ import {
   InfoTile,
   KCAL,
   MICRO,
-  Nutrients,
+  OwnNutrients,
   PlanBox,
   Preview,
   type BoxEntry,
@@ -190,7 +190,7 @@ function halves(
     first: KCAL,
     panel: (picked) =>
       picked === MICRO || picked === KCAL ? (
-        <Nutrients
+        <OwnNutrients
           key={picked}
           data={x.data}
           chips={false}
@@ -199,7 +199,7 @@ function halves(
           {...edit}
         />
       ) : picked ? (
-        <Nutrients
+        <OwnNutrients
           key={picked}
           data={x.data}
           part="main"

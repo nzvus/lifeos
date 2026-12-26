@@ -23,6 +23,7 @@ export type { StepAction } from "./Stepper";
 import { Trend, type TrendData } from "./Trend";
 import { Score } from "./Score";
 import { Nutrients } from "./Nutrients";
+import { OwnNutrients } from "./OwnNutrients";
 import type { NutrientsData } from "./nutrient-rows";
 import { ThingBox, type ThingBoxPlace } from "./ThingBox";
 import { Box, type BoxDoor, type BoxEntry } from "./Box";
@@ -369,7 +370,7 @@ export function PlanBox({
     ) : "facts" in m ? (
       <FactRow facts={m.facts} label={m.label} />
     ) : (
-      <Nutrients
+      <OwnNutrients
         data={m.nutrients}
         part="main"
         chips={false}
