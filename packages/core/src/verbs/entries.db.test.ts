@@ -381,6 +381,10 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
       { field: "ml", num: "250" },
       { field: "dayPart", text: "morning" },
     ]);
+    // one given an hour of its own since: done at that hour, it is for the part no more
+    await entry({ kind: "meal", day: TODAY, status: "planned", startAt: t(45) }, [
+      { field: "dayPart", text: "evening" },
+    ]);
     return { foods: foods.map((f) => f.id), meal };
   }
 

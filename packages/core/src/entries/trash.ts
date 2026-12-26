@@ -4,7 +4,7 @@
  * Writer; the time it is trashed at is in the input, so a command replays the same rows. One planned
  * by hand over a repeat takes that repeat out of the day with it (PL-44, `plans/stands-for.ts`).
  */
-import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, not, or } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { entries } from "../db/schema";
@@ -12,6 +12,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { nameRepeats } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
+import { begun } from "./begun";
 import { time } from "./inputs";
 
 /**
@@ -52,7 +53,10 @@ export function trashEntry(
   return call(db, owner, trashEntryVerb, { id, at: new Date() }, into);
 }
 
-/** «Togli i previsti»: of these entries, those still planned go to the trash; answers which did. */
+/**
+ * «Togli i previsti»: of these entries, those still planned go to the trash; answers which did. A
+ * session begun, planned until it is finished, stays with its sets (`begun.ts`).
+ */
 export const trashPlannedVerb = defineVerb({
   name: "trashPlanned",
   input: z.object({ ids: z.array(z.string()), at: time }),
@@ -63,6 +67,7 @@ export const trashPlannedVerb = defineVerb({
       and(
         inArray(entries.id, ids),
         eq(entries.status, "planned"),
+        not(begun),
         isNull(entries.deletedAt),
       )!,
       { deletedAt: at },
