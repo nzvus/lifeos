@@ -7,6 +7,10 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <!-- navigator.vibrate: a held press, the end of a pausa. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Ring.java: the end of a pausa on time while the phone sleeps (given at the install), and
+         its notification (asked in the gym). -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Gadgetbridge's three names (Band.java): Android hides other apps unless they are named. -->
     <queries>
@@ -34,5 +38,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The end of a pausa: only our own alarm calls it. -->
+        <receiver
+            android:name=".Ring$End"
+            android:exported="false" />
     </application>
 </manifest>

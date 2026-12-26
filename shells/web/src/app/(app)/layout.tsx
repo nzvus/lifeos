@@ -5,6 +5,7 @@
 import { Suspense, type ReactNode } from "react";
 import { bandUser } from "@/app/_server/band";
 import { BandStart } from "@/features/band/Band";
+import { RingStart } from "@/features/ring/Ring";
 import { AppFrame } from "@/features/shell/AppFrame";
 import Loading from "./loading";
 
@@ -19,9 +20,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <AppFrame
       wait={<Loading />}
       after={
-        <Suspense fallback={null}>
-          <BandHere />
-        </Suspense>
+        <>
+          <Suspense fallback={null}>
+            <BandHere />
+          </Suspense>
+          <Suspense fallback={null}>
+            <RingStart />
+          </Suspense>
+        </>
       }
     >
       {children}

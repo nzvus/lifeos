@@ -19,3 +19,8 @@ The study.
 **Need:** a plain form or a tap whose save gets no answer said nothing, and the form lost what was typed (W-279, a fault that loses data; #769): `packages/kit/src/SavedForm.tsx`, with
 `useTapSave`, in the kit. **Kinds:** Key: it is the key's own sending, drawn by `Key does` and `Group send` in place of their bare form; the six stand. **Touches:**
 nothing: the same tap, the words of the refusal under it. **Calendar:** nothing. **Order:** nothing moves; it joins Key's one piece with `Press.tsx`.
+
+## Round 3, 26 Dec 2026
+**Need:** the end of a pausa makes no sound with the screen off in the phone app (W-281, DT-67): `shells/web/src/features/ring/Ring.tsx`, which draws nothing and asks the
+phone to ring. **Kinds:** the frame, as `BandStart` and `AppTimer`: it stands around every signed-in page; the six stand. **Touches:** nothing: no tile, no touch of its own.
+**Calendar:** nothing. **Order:** nothing moves.
