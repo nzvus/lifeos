@@ -36,10 +36,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-279** **What was typed is never lost nor misread, the last cases**
   **Outcome:** a number means what the user meant in every field, and a save with no answer says so and keeps it.
   **Why:** the twins of the 44 data faults, found by Builders on 26 Dec, not the user's words. Version one stops all work «but for a fault that loses data».
-  **Left:** (1) [half] five faults found in today's app, 26 Dec: a planned entry's hour moved to now, or up to 20 minutes ahead, marks it done (`entries/times.ts`); a
-  plan made by hand over a repeat, taken out, brings the repeat back; a 9th pin, or a 9th thing taken off the dock, is lost on saving (`dock-row.ts`, read only); a
-  percorso put later today is stored as done (`log.ts` 372, read only); a repeat that is changed starts again from tomorrow even if it was to begin later, and today's
-  row changes too (`plans/repeat.ts` 329 and 522, read only; after W-280 (5) is in main). Each: a red test first.
+  **Left:** (1) [half] the day's plan, 26 Dec: an hour moved, a percorso put later, a plan by hand over a repeat (once on a day, and out of it when taken
+  out), a repeat still to begin, a session begun: mended with #768, the dock's ninth pin with #766. Left, all read only: «Togli i previsti» bins a session that is running
+  (`trashPlanned`); a row for a part of the day, moved to an hour, ticked and unticked, loses the hour (`entries/status.ts`); a planned entry saved from `/voce/<id>`
+  within 20 minutes of its hour turns done (`updateEntry`, `entries/write.ts`); a hand entry linked to a repeat not running that day, taken out, brings back the one it covers.
   (2) [half] saves with no answer: 36 of 37 places say so (26 Dec); «Annulla» in the day is with W-280. Sent again after a lost answer, «Comprato», «Ne ho», a new goal or thing
   and the gym's start may be stored twice (read only).
   (3) [half] a set whose save fails waits on the phone and is sent again; «Finisci» with one unsent does not end, and says so; a RIR changed meanwhile goes with it.
@@ -734,6 +734,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **26 Dec, one day taken out of a repeat (PL-44, W-279):** an entry planned by hand over a repeat, deleted, becomes that repeat's row of the day, in the same command, so the repeat stays out that day only; never for a type's, a rotation's or a ciclo's blocco (undo: `git revert b748f3ed`; it brings back days that hide a repeat). A session with only «readiness» said counts as begun and stays when its repeat stops (undo: `git revert 87f91fad`). «Ripeti» on an entry with no repeat of its own starts the day after, though one was to begin later (undo: `git revert 6a064f25`). An hour moved to now, or later, stays planned (undo: `git revert 89eb97ce`).
 - **26 Dec, what a page does not draw at once comes after it (W-237), undone by `git revert 03b06fc0 a399d12f`:** the day pages stood at their most, 384 KB in CI, and four pull requests were red for 0,1 to 0,4 KB. The gym's pieces of a session's box and the lines that roll come when the browser is idle; seven create and compose forms only with their own pages, which the Elenco and an object's page loaded and never drew. In CI: the day 384,0 → 372,1 KB, the Elenco 382,1 → 376,5, an object 347,7 → 341,8. The limits came down with them. With no network a session's open box shows its cube, to read only, until its script comes.
 - **26 Dec, the schede's box and the one shape:** every scheda opens on «Esercizi», as the empty one does (undo: `openParts={open && empty}` in `routine-box.tsx`; the layout check's cases come back); the schede and the percorsi lists load as scripts of their own, 384,1 → 382,1 KB of 384 (74a193b5); in «Come valutiamo» the tile has no name, the slider above says it (undo: `title={p.name}` in `WeightsForm.tsx`). Undo of the rest: `git revert`.
 - **26 Dec, a push weighs the pages and looks for old forms (#764)**, a build of 11 s only when what the browser gets changed: the weight was behind 12 of 48 red commits. This computer packs 0,24 % smaller than CI, so `push-weight.mjs` adds it; within 0,1 KB of a limit it can go either way. Undo: revert b80abac3.
