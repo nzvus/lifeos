@@ -94,7 +94,9 @@ export default async function EntryEditPage({
   if (item.kind.key === "movement" && item.money) {
     return (
       <MovementForm
-        categories={categoryOptions(await readCategories(db, owner))}
+        categories={categoryOptions(
+          await readCategories(db, owner, item.money.categoryId),
+        )}
         initial={{
           day: item.day,
           ...movementForm(item, item.money, ctx.clock.timeZone),

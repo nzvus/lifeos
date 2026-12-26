@@ -56,6 +56,7 @@ const { GET } = await import("./load/route");
 const actions = {
   ...(await import("../../(app)/oggi/[[...day]]/actions")),
   ...(await import("../../(app)/oggi/[[...day]]/plan-actions")),
+  ...(await import("../../(app)/oggi/[[...day]]/repeat-actions")),
   ...(await import("../../(app)/palestra/actions")),
 } as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>;
 
@@ -155,6 +156,7 @@ const NO_UNDO: ActName[] = [
   "saveDockPins",
   "skipStep",
   "entryBand",
+  "readEntryRepeat",
   "changeGymSet",
   "changeGymSide",
 ];
@@ -200,13 +202,17 @@ describe("each act on the device and on the server (W-237 A3)", () => {
         async (t) => answerOf(await here("revert", [t])).value as boolean,
       );
 
-      const theirs = await actions[name]!(...args);
+      // another tap: a command has its own id, else it is the one stored before
+      const tap = args.map((x) =>
+        typeof x === "object" && x && "lost" in x ? { ...x, id: crypto.randomUUID() } : x,
+      );
+      const theirs = await actions[name]!(...tap);
       expect(told(theirs, known), what).toBe(told(mine.value, known));
       expect(rowsTold(await inStep(what), known), what).toEqual(rowsTold(left, known));
       await back(theirs, (t) => actions["revertChange"]!(t));
       if (changed) wrote++;
     }
-    if (name === "entryBand") return;
+    if (name === "entryBand" || name === "readEntryRepeat") return;
     expect(wrote, "runs that wrote").toBeGreaterThan(0);
     if (!NO_UNDO.includes(name)) expect(undone).toBeGreaterThan(0);
   });
@@ -236,6 +242,42 @@ describe("each act on the device and on the server (W-237 A3)", () => {
     expect(again).toMatchObject({ undo: expect.any(String) });
     expect(await deviceActs.revert(again!.undo!)).toBe(true);
     expect(await inStep("put back")).toEqual(start);
+  });
+
+  it("«Ripeti» as the page asks it: made, read, asked again, stopped, each put back (PL-44)", async () => {
+    const start = await inStep("the start");
+    const lines = await p.db
+      .select()
+      .from(s.entryLines)
+      .where(ownedBy(s.entryLines, owner));
+    const meal = { id: lines[0]!.entryId };
+    const { read, save, stop } = deviceActs.repeat!;
+    expect(await read(meal.id)).toBeNull();
+    const when = { days: [2, 4], at: { minute: 480 } };
+    const by = { id: crypto.randomUUID(), lost: [] };
+    const made = await save(meal.id, when, false, by);
+    expect(made).toMatchObject({ did: "made", days: [2, 4], undo: expect.any(String) });
+    expect(await read(meal.id)).toEqual({ ...when, differs: false });
+    // the same command again, its answer lost: the one repeat, and its «Annulla» is the first's
+    const again = await save(meal.id, when, false, by);
+    expect(again).toMatchObject({ did: "made", days: [2, 4], undo: expect.any(String) });
+    const repeats = await inStep("made");
+    expect(await actions["readEntryRepeat"]!(meal.id)).toEqual({
+      ...when,
+      differs: false,
+    });
+    const stopped = await stop(meal.id, { id: crypto.randomUUID(), lost: [] });
+    expect(await read(meal.id)).toBeNull();
+    expect(await deviceActs.revert(stopped!.undo!)).toBe(true);
+    expect(await inStep("stopped, put back")).toEqual(repeats);
+    expect(await deviceActs.revert(again!.undo!)).toBe(true);
+    expect(await inStep("put back")).toEqual(start);
+    // not known here: the page says it could not read it, never «it does not repeat»
+    const real = state.asked;
+    state.asked = async () => ({ off: true });
+    await expect(read(meal.id)).rejects.toThrow();
+    expect(await save(meal.id, when, false, by)).toBeNull();
+    state.asked = real;
   });
 
   it("arguments off their shape write nothing, as on the server", async () => {
@@ -273,8 +315,8 @@ describe("each act on the device and on the server (W-237 A3)", () => {
     // every name it asks for is an act of the shell's
     const names: string[] = [];
     state.asked = async (a: { name: string }) => (names.push(a.name), { off: true });
-    const { add, serie: sets, ...own } = deviceActs;
-    for (const [k, f] of [own, add, sets!].flatMap((o) => Object.entries(o)))
+    const { add, serie: sets, repeat, ...own } = deviceActs;
+    for (const [k, f] of [own, add, sets!, repeat!].flatMap((o) => Object.entries(o)))
       if (typeof f === "function" && k !== "revert")
         await (f as () => Promise<unknown>)().catch((e: Error) =>
           expect(e.message).toBe("not saved on the device"),

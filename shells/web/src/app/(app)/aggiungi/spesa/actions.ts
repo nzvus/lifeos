@@ -8,16 +8,16 @@ import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { instantAt } from "@lifeos/core/engines/time";
 import { readEntry, trashEntry } from "@lifeos/core/entries";
+import { onceById } from "@lifeos/core/entries/once";
 import {
-  checkAmount,
   createMovement,
   readCategories,
   updateMovement,
   type Movement,
 } from "@lifeos/core/money";
 import type { MovementState } from "@/features/money/MovementForm";
-import { movementForm } from "@/features/money/movement-form";
-import { OPENED, openedOf, typedOver } from "@/features/typed-over";
+import { amountCents, movementForm } from "@/features/money/movement-form";
+import { MADE, OPENED, openedOf, typedOver } from "@/features/typed-over";
 import { ISO_DAY, UUID } from "@lifeos/core/shapes";
 
 const GONE = "Questa spesa non c’è più.";
@@ -41,21 +41,23 @@ async function readForm(prev: MovementState, data: FormData, id?: string) {
   });
   const { clock } = await ownerClock();
   let form = typed;
+  let held: string | null = null;
   if (id !== undefined) {
     const item = UUID.test(id) ? await readEntry(db, owner, id) : null;
     if (!item?.money) return no({ form: GONE });
     const now = movementForm(item, item.money, clock.timeZone);
+    held = item.money.categoryId;
     form = typedOver(prev, typed, { ...now, day: item.day }, (k, v) =>
-      k === "amount" ? String(checkAmount(v) ?? v) : v,
+      k === "amount" ? String(amountCents(v) ?? v) : v,
     ).form;
   }
   const day = form["day"] ?? "";
   if (!ISO_DAY.test(day)) return no({ form: "Il giorno non torna: riapri da ⊕." });
-  const cents = checkAmount(form["amount"] ?? "");
+  const cents = amountCents(form["amount"] ?? "");
   if (cents === null) return no({ amount: "Scrivi quanto, per esempio 12,50." });
   const t = /^(\d{2}):(\d{2})$/.exec(form["start"] ?? "");
   if ((form["start"] ?? "") !== "" && !t) return no({ start: "Un’ora come 13:30." });
-  const cats = await readCategories(db, owner);
+  const cats = await readCategories(db, owner, held);
   const category = cats.find((c) => c.id === form["category"]) ?? null;
   const m: Omit<Movement, "id"> = {
     day,
@@ -66,7 +68,8 @@ async function readForm(prev: MovementState, data: FormData, id?: string) {
     method: form["method"] === "cash" ? "cash" : "card",
     note: (form["note"] ?? "").trim().slice(0, 200),
   };
-  return { ok: true as const, db, owner, m, again };
+  const made = UUID.test(form[MADE] ?? "") ? form[MADE] : undefined;
+  return { ok: true as const, db, owner, m, made, again };
 }
 
 export async function saveMovement(
@@ -75,7 +78,15 @@ export async function saveMovement(
 ): Promise<MovementState> {
   const r = await readForm(prev, data);
   if (!r.ok) return r.state;
-  await createMovement(r.db, r.owner, r.m);
+  const { db, owner, m } = r;
+  // sent again after an answer that never came: stored once, with what was typed since
+  await onceById(
+    db,
+    owner,
+    r.made,
+    (id) => createMovement(db, owner, m, id),
+    async (id) => (await updateMovement(db, owner, id, m), id),
+  );
   revalidatePath("/", "layout");
   redirect("/oggi/" + r.m.day);
 }

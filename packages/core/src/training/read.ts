@@ -196,12 +196,17 @@ export async function readExercises(
     .sort((a, b) => a.name.localeCompare(b.name, "it"));
 }
 
-/** The owner's live routines, most trained first, each with its exercises in order. */
+/**
+ * The owner's live routines, most trained first, each with its exercises in order. One with no
+ * exercise is only for where it is filled (`empty`: the Library, its box): it starts nothing, so
+ * the gym, the day and the add never offer it, as a pasto with no food (W-244).
+ */
 export async function readRoutines(
   db: Db,
   owner: Owner,
   today: IsoDate,
   exercises: readonly ExerciseChoice[],
+  { empty = false }: { empty?: boolean } = {},
 ): Promise<RoutineChoice[]> {
   const routines = await db
     .select({
@@ -245,7 +250,7 @@ export async function readRoutines(
         .sort((a, b) => a.position - b.position)
         .map((p) => ({ exerciseId: p.partItemId, name: name.get(p.partItemId)! })),
     }))
-    .filter((r) => r.exercises.length > 0)
+    .filter((r) => empty || r.exercises.length > 0)
     .sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name, "it"));
 }
 

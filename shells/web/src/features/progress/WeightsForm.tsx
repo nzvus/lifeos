@@ -7,7 +7,18 @@
  * its minimum.
  */
 import { useState, useSyncExternalStore } from "react";
-import { F, InfoTile, type GlyphOf, Group, Key, Say, Slider, tint } from "@lifeos/kit";
+import {
+  F,
+  FormError,
+  InfoTile,
+  type GlyphOf,
+  Group,
+  Key,
+  Say,
+  Slider,
+  tint,
+  useTapSave,
+} from "@lifeos/kit";
 
 type WeightPart = {
   key: string;
@@ -49,6 +60,8 @@ export function WeightsForm({
     () => location.hash,
     () => "",
   );
+  // «Valori consigliati» is a save of its own, beside the form's
+  const back = useTapSave();
   const total = Object.values(w).reduce((a, b) => a + b, 0) || 1;
   const changed = parts.some((p) => w[p.key] !== p.value);
   return (
@@ -70,7 +83,8 @@ export function WeightsForm({
           said={"Peso di " + p.name + ", tra " + p.min + " e " + p.max}
           onValue={(v) => setW({ ...w, [p.key]: v })}
         >
-          {/* the same tile as in the score, shown whole here (W-51: «si vedesse tutto il testo») */}
+          {/* the same tile as in the score, shown whole here (W-51: «si vedesse tutto il testo»);
+              its name is the slider's, right above */}
           <InfoTile
             text={p.why}
             explain={{ tone: tint(`crit-${(i % 6) + 1}`), open: true }}
@@ -96,11 +110,12 @@ export function WeightsForm({
           Salva i pesi
         </Key>
         {since && (
-          <Key rank="act" sends={reset}>
+          <Key rank="act" onPress={() => back.save(reset)}>
             Valori consigliati
           </Key>
         )}
       </Group>
+      <FormError text={back.refused} />
     </Group>
   );
 }

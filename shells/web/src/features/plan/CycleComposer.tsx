@@ -7,7 +7,7 @@
  * (Full body A, B, A): each line has its own key — a kept step its id, a new one `new.N.<what>`.
  * «Annulla» + «Salva». A refused save comes back with the lines as they were and its words.
  */
-import { useActionState, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Banner,
   Composer,
@@ -21,6 +21,7 @@ import {
   Say,
 } from "@lifeos/kit";
 import { plan } from "@/i18n/plan";
+import { lostHere, useSaved } from "../posted";
 import { newStepKey } from "./cycle-keys";
 
 export type CycleStepLine = {
@@ -53,11 +54,11 @@ export function CycleComposer({
   hour: number;
   action: (prev: CycleState, data: FormData) => Promise<CycleState>;
 }) {
-  const [state, submit, pending] = useActionState(action, {
-    errors: {},
-    lines: initial,
-    n: 0,
-  });
+  const [state, submit, pending] = useSaved(
+    action,
+    { errors: {}, lines: initial, n: 0 },
+    lostHere,
+  );
   return (
     <Draft key={state.n} {...{ title, back, candidates, hour, state, submit, pending }} />
   );

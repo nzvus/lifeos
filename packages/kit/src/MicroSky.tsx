@@ -301,7 +301,7 @@ export function MicroSky({
               onAbout={() => setAbout((k) => (k === b.key ? null : b.key))}
               onNo={() => setWhy(no)}
             />,
-            // its «cos'è» under its line of the label, across it; its text names it (no title)
+            // its «cos'è» under its line of the label, across it, named by its words
             ...(about === b.key
               ? [
                   <AboutTile
