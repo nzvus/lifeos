@@ -5,6 +5,8 @@ import { readEntry } from "../entries";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { checkActivity, logActivity, paceSPerKm } from "./activity";
 import * as schema from "../db/schema";
+import { finishSession } from "./session";
+import { readExerciseLog } from "./log";
 
 describe("an activity done (activity.md)", () => {
   it("checks minutes, km with a comma, effort 0–10", () => {
@@ -61,5 +63,22 @@ describe("an activity done (activity.md)", () => {
     expect(s.children[0]!.sets).toMatchObject([
       { durationS: 1800, distanceM: "4500.0", speedKmh: "9.00", done: true },
     ]);
+  });
+
+  it("planned later, then finished in the gym: it and its exercise done, its end kept", async () => {
+    const [run] = await db
+      .insert(schema.catalogItems)
+      .values({ userId: a.id, catalog: "exercise", name: "Corsa lunga" })
+      .returning({ id: schema.catalogItems.id });
+    const end = new Date("2026-10-29T18:30:00Z");
+    const id = await logActivity(db, a, {
+      ...{ day: "2026-10-29", exerciseId: run!.id, label: "Corsa lunga", end },
+      ...{ activity: { minutes: 30, km: 3, rpe: null }, status: "planned" },
+    });
+    await finishSession(db, a, id, new Date(+end + 600_000));
+    const s = (await readEntry(db, a, id))!;
+    expect([s.status, s.end]).toEqual(["done", end]);
+    expect(s.children.map((c) => c.status)).toEqual(["done"]);
+    expect((await readExerciseLog(db, a, run!.id)).get(run!.id)).toHaveLength(1);
   });
 });

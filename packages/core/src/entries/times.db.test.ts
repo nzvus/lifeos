@@ -9,6 +9,7 @@ import { loadDay } from "../day";
 import type { Db } from "../db/db";
 import { entries, entryValues, settings } from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
+import { instantAt } from "../engines/time";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { call, type Verb } from "../verbs/door";
@@ -20,13 +21,14 @@ let db: Db;
 let close: () => Promise<void>;
 let a: Owner;
 let b: Owner;
-beforeAll(async () => {
+const open = async () => {
   const t = await createTestDb();
   db = t.db as unknown as Db;
   close = t.close;
   a = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
   b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
-});
+};
+beforeAll(open);
 afterAll(() => close());
 beforeEach(async () => {
   await db.delete(entries);
@@ -215,6 +217,27 @@ describe("the hour typed on the rail is the one it shows (VIS-60)", () => {
   });
 });
 
+describe("an hour moved never says a thing was done (MOD-15)", () => {
+  const now = new Date("2026-06-11T18:00:30Z"); // 20:00:30
+  const move = async (hm: string, status: "planned" | "done") => {
+    const id = await add("water", "2026-06-11T19:30:00.000Z", null, { status });
+    await setEntryTime(db, a, id, m(hm), ROME, now);
+    const [r] = await db.select().from(entries).where(eq(entries.id, id));
+    return r!.status;
+  };
+
+  it("a planned one moved to now, or up to 20 minutes ahead, is still planned", async () => {
+    for (const hm of ["20:00", "20:01", "20:20", "20:21", "22:00"])
+      expect([hm, await move(hm, "planned")]).toEqual([hm, "planned"]);
+  });
+
+  it("moved to an hour gone by it is done, and one done stays done within the slack, as before", async () => {
+    expect(await move("19:59", "planned")).toBe("done");
+    expect(await move("20:20", "done")).toBe("done");
+    expect(await move("20:30", "done")).toBe("planned");
+  });
+});
+
 describe("a pasto's ruolo follows its hour when the hour gave it (FD-10)", () => {
   const meal = async (role: string | null, source: string | null) => {
     const id = await add("meal", "2026-06-11T11:00Z", null); // 13:00
@@ -279,6 +302,10 @@ describe("a pasto's ruolo follows its hour when the hour gave it (FD-10)", () =>
 });
 
 it("«Annulla» after it gives every row back equal (PAT-21)", async () => {
+  // a database of its own: each read checks again every answer its database gave before
+  // (`db/conditional.ts`, `sweep`), so this loop paid for all the tests above
+  await close();
+  await open();
   const id = await add("sleep", "2026-06-10T21:30Z", "2026-06-11T05:00Z");
   const meal = await add("meal", "2026-06-11T11:00Z", null);
   await db.insert(entryValues).values([
@@ -302,4 +329,22 @@ it("«Annulla» after it gives every row back equal (PAT-21)", async () => {
       keep: async () => undefined,
     },
   );
+});
+
+it("an hour moved across midnight and the day's start keeps its day (MOD-15)", async () => {
+  const rome = { ...ROME, boundaryMin: 240 };
+  const at = (minute: number) => instantAt(DAY, minute, rome);
+  const move = async (now: number, to: number) => {
+    const more = { status: "planned", startAt: at(1435) } as const;
+    const id = await add("meal", null, null, more);
+    await setEntryTime(db, a, id, to, rome, at(now));
+    const [r] = await db.select().from(entries).where(eq(entries.id, id));
+    return [r!.day, (r!.startAt!.getTime() - at(0).getTime()) / 60_000, r!.status];
+  };
+  // 23:50 now, moved to 00:05: tonight, planned; 00:30 now: to 00:30, 00:40, 00:20, 04:00
+  expect(await move(1430, 5)).toEqual([DAY, 1445, "planned"]);
+  expect(await move(1470, 30)).toEqual([DAY, 1470, "planned"]);
+  expect(await move(1470, 40)).toEqual([DAY, 1480, "planned"]);
+  expect(await move(1470, 20)).toEqual([DAY, 1460, "done"]);
+  expect(await move(1470, 240)).toEqual([DAY, 240, "done"]);
 });

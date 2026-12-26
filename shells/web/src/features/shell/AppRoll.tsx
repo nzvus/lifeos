@@ -1,14 +1,23 @@
 "use client";
 /**
- * The lines too long for their tile roll (`RollText`, W-114, W-117) from a script of its own, asked
- * for once the page is drawn (W-237): a line rests at its start for longer than that anyway, and
- * till then it ends with its «…».
+ * What moves a row or a line without a finger, from scripts of its own, asked for once the page is
+ * drawn (W-237): the lines too long for their tile roll (`RollText`, W-114, W-117), which rest at
+ * their start for longer than that anyway and till then end with their «…»; and the wheel of a
+ * mouse moves a sideways row (`SidewaysWheel`, W-15).
  */
 import { useLater } from "@/features/later";
 
-const roll = () => import("@lifeos/kit/RollText").then((m) => m.RollText);
+const moves = () =>
+  Promise.all([import("@lifeos/kit/RollText"), import("@lifeos/kit/SidewaysWheel")]);
 
 export function AppRoll() {
-  const Roll = useLater(roll);
-  return Roll ? <Roll /> : null;
+  const m = useLater(moves);
+  if (!m) return null;
+  const [{ RollText }, { SidewaysWheel }] = m;
+  return (
+    <>
+      <RollText />
+      <SidewaysWheel />
+    </>
+  );
 }

@@ -39,6 +39,7 @@ import { addChange, sideOf } from "./list";
 import { putAside } from "./outbox";
 import {
   comesBack,
+  dayHeldBy,
   daysOfBoth,
   numbered,
   sameRepeat,
@@ -452,8 +453,8 @@ class Merge {
     for (const { table, was, left } of back)
       if (table === "catalog_items" && !was && left)
         await (comesBack(left) ? this.repeatTwin(left) : this.twinOf(left));
-    if (!this.twin.size) return;
     await this.oneADay();
+    if (!this.twin.size) return;
     for (const { table, left } of back)
       if (left)
         this.put(table, this.dropped(table, left) ? null : this.renamed(left), left);
@@ -557,12 +558,12 @@ class Merge {
 
   /** One entry a day is a repeat's (PL-40): where the one there has its own, this one is no one's. */
   private async oneADay() {
-    const ids = [...new Set(this.twin.values())];
+    const ids = [...this.mine.values()].flatMap((n) => dayHeldBy(n, this.twin) ?? []);
     const rows = await rowsAt(this.t, this.owner, "entries", "blockId", ids);
     const key = (r: Row, block: unknown) => [r["day"], block].join();
     const has = new Map(rows.map((r) => [key(r, r["blockId"]), r["id"]]));
     for (const n of this.mine.values()) {
-      const to = n.table === "entries" && this.twin.get(n.left?.["blockId"] as string);
+      const to = dayHeldBy(n, this.twin);
       if (!to) continue;
       const k = key(n.left!, to);
       if (!has.has(k)) has.set(k, n.left!["id"]);
