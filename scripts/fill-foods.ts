@@ -8,6 +8,8 @@
  * (`fill-scores.ts`, W-241); --write writes it, in one transaction.
  * Running it twice writes nothing the second time.
  *
+ * The food's water too (W-201, W-248), as any other field.
+ *
  * Also (Q-118, W-35, 30 Nov): makes the foods he bought that do not exist yet, archives the foods he
  * named (never deletes: «ripristina» undoes it), and gives a new pack its barcode.
  * And (his 12 Dec): a barcode on a pack he has, a pack with no price, a receipt's purchase on a
@@ -17,6 +19,7 @@
  */
 import { readFileSync } from "node:fs";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import * as z from "zod";
 import { createDb, createLocalDb } from "../packages/core/src/db/client";
 import {
   catalogItems,
@@ -41,7 +44,9 @@ import {
   setPackPrice,
   setPackSize,
 } from "../packages/core/src/food/edit";
+import { WATER_FIELD } from "../packages/core/src/food/water";
 import { act } from "../packages/core/src/verbs";
+import { call, defineVerb } from "../packages/core/src/verbs/door";
 import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-admin";
 import { ownedBy } from "../packages/core/src/identity/owner";
 import type { Data } from "./fill-foods-data";
@@ -190,6 +195,40 @@ const steps: Step[] = [];
 const kept: string[] = [];
 const missing = new Set<string>();
 const as = (source: string) => ({ source, confidence: "0.8" });
+
+/**
+ * A food's or marca's water per 100 g (W-201, W-248): no screen writes it, so the app's own verbs
+ * refuse the field; here it goes through the same door, so the list of changes holds it (ADR-0070).
+ */
+const setWaterVerb = defineVerb({
+  name: "fillWater",
+  input: z.object({
+    itemId: z.string(),
+    num: z.coerce.number().min(0).max(100).nullable(),
+    source: z.string(),
+  }),
+  write: async (w, { itemId, num, source }) => {
+    await w.drop(
+      catalogValues,
+      and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, WATER_FIELD))!,
+    );
+    if (num !== null)
+      await w.add(catalogValues, [
+        { itemId, field: WATER_FIELD, num: String(num), ...as(source) },
+      ]);
+  },
+});
+/** A value that is no label's: the water by its own verb, the others by the app's. */
+const setValue = (
+  tx: Tx,
+  itemId: string,
+  field: string,
+  num: string | null,
+  source: string,
+) =>
+  field === WATER_FIELD
+    ? call(tx, owner, setWaterVerb, { itemId, num, source })
+    : setEstimate(tx, owner, itemId, field, num, as(source));
 
 for (const r of data.restore ?? []) {
   if (knownFoods.has(r.cibo.toLowerCase())) {
@@ -507,7 +546,7 @@ for (const f of data.fill) {
         if (!r.ok) throw new Error(`${f.cibo} ${f.field}: ${r.refused}`);
         return;
       }
-      const r = await setEstimate(tx, owner, c.id(), f.field, f.num, as(f.source));
+      const r = await setValue(tx, c.id(), f.field, f.num, f.source);
       if (r === "gone" || r === "field") throw new Error(`${f.cibo} ${f.field}: ${r}`);
     },
   });
@@ -542,7 +581,7 @@ for (const k of data.correct ?? []) {
         if (!e.ok) throw new Error(`${at} ${k.field}: ${e.refused}`);
         return;
       }
-      const r = await setEstimate(tx, owner, c.id, k.field, k.num, as(k.source));
+      const r = await setValue(tx, c.id, k.field, k.num, k.source);
       if (r === "gone" || r === "field") throw new Error(`${at} ${k.field}: ${r}`);
     },
   });
@@ -591,7 +630,7 @@ for (const b of data.brands) {
         id = await makeBrand(tx, c.id(), b.name, own);
       }
       for (const [field, v] of todo) {
-        const r = await setEstimate(tx, owner, id, field, v.num, as(v.source));
+        const r = await setValue(tx, id, field, v.num, v.source);
         if (r === "gone" || r === "field") throw new Error(`${b.name} ${field}: ${r}`);
       }
     },
