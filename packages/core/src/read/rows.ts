@@ -403,7 +403,10 @@ export async function entryRows<
           )
         : framed(entries),
     ),
-    live('"entries"'),
+    // only top rows asked: no parent to look for in the trash (0,1 to 0,3 ms a request, W-249)
+    only.top && !also && !spec.children?.length
+      ? isNull(entries.deletedAt)
+      : live('"entries"'),
     lines?.needed
       ? sql`exists (select 1 from ${entryLines} where ${keptLines})`
       : undefined,

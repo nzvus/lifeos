@@ -433,8 +433,8 @@ export function historyOf(
  * included — so the oldest session of a history has its own four weeks — with the log's first
  * day. A cardio trains no muscle here: the standard is about strength work (ACSM 2026, WHO
  * 2020). One statement, a row a muscle: the sets stay in the database (the door would bring
- * every one of 148 days, PAT-114). Answers by exercise from the catalog as read: null for a
- * cardio, or an exercise with no muscle.
+ * every one of 148 days, PAT-114: 70 KB for 4, 7,3 ms for 2,8, W-249). Answers by exercise from
+ * the catalog as read: null for a cardio, or an exercise with no muscle.
  */
 export async function readMuscleDays(
   db: Db,
