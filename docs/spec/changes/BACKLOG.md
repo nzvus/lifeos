@@ -32,12 +32,6 @@ new line, never folded in another. A thing that needs a study first says `study 
   - (a) **recommended:** now; on a past day, 5 minutes after the first.
   - (b) always right under the first.
   **Answer:** «Q-672 a» (or another letter).
-- **Q-684** *(25 Dec, W-233, BD-44. **Rests on:** `scripts/band/past.ts`; its count and what would move are in the user's private review folder, `2026-12-25/band-past/count.md`; nothing written)* **Your band's old days in Mi Fitness, from before the app read the band: put them in?** The days you typed stay yours, whole. The steps have a day's total and no hour.
-  - (a) **recommended:** all. Each row carries a mark: one command takes them all out again.
-  - (b) only from the first day you wrote in the app.
-  - (c) no.
-  **Answered 25 Dec:** Q-684 (a), all the days, through fleet’s master.
-  **Yours:** run the command the master gives you, on production. **Closes when:** the master says it is written. It writes through the app’s own door, so a device that holds a copy hears of it.
 
 ## Ready, in order
 
@@ -50,7 +44,7 @@ the trial card of the week. A look not yet seen by the user still waits for thei
 | # | What | Owner | What is left |
 |---|---|---|---|
 | 1 | What repeats is on the day, one tap (PL-40, PL-44) | done 25 Dec (#696) | the user's look on their phone; the key on the Oggi the device draws (`device-acts.ts`, `repeat: undefined`); two new messages to read («Nessuna risposta: non so se è salvato. Riprova.», «Non riesco a leggere come si ripete. Riprova.») |
-| 2 | The band in Oggi, today too (W-233) | the lead of `band-seen` (lifeos 1) | 9bcfa6f3 says in Oggi when no file is chosen and sends before Gadgetbridge is asked: typecheck, build, the simulated phone (being mended) to prove the step that broke; #675 after the first real read. To build: read the file at each opening when it is newer; «Smartband» says up to which hour. The past: the road is built (#723), the write waits for the user's yes (Q-684) |
+| 2 | The band in Oggi, today too (W-233) | built; the user | the row «Smartband» reads a newer file at each opening and says up to which hour (`BandBox.tsx`, read 26 Dec); the past is written (Q-684, 25 Dec). Left: the user's look on their phone, 7 mornings of use |
 | 3 | A rough kcal total for a day not closed | done 25 Dec (#690) | the day's own bar, a range pulled with two handles (BD-46); migration 0020 run on production first (run 51746966433). Left: the user's look on their phone; the calendar's mark is on the next list (W-267) |
 | 4 | Adding never opens an old page (W-42) | done 25 Dec (#697) | left: the schede's «+», drawn 26 Dec (`from-lifeos/one-food-5`), not built, waits for the user's look; the user's look on their phone |
 | 5 | From the day to the Elenco with one icon (W-159, W-56) | done 25 Dec (#726, #728, #731, #732) | the light at every entry's edge is #727, the user's «yc» of 25 Dec; left: one food (W-56, Q-685) |
@@ -76,9 +70,9 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 - **W-233** **The band in the app** *(words whole: `archive/2026-12-25-backlog-words.md` § W-233)*
   - [half] **×4** The band's sleep and steps go into the app by themselves (20 Dec): seen to work every morning on the user's phone; the other activities are not taken; waits on the user's use for 7 mornings
   - [half] **×3** Everything else the band measures (heart, stress, oxygen, workouts) is in the app too (23 Dec): their drawing; the workouts; a table of all the band gives against what is taken
-  - [half] **×2** Today's band data shows during the day, not only when the day is over (24 Dec): seen only on a simulated phone; the settings row that says up to which hour; waits on the user's look on the phone
+  - [half] **×2** Today's band data shows during the day, not only when the day is over (24 Dec): seen only on a simulated phone; the settings row says up to which hour; waits on the user's look on the phone
   - [half] **×2** See how the steps grow through the hours of the day, not one total (24 Dec): drawn on no screen
-  - [half] The days before, already in the band's own app, are in the app too (24 Dec): the write on production; waits on a session that writes it
+  - [done] The days before, already in the band's own app, are in the app too (24 Dec): written 25 Dec (Q-684)
   - [not begun] Our own things on the band itself, with their own logo (22 Dec): nothing on the wrist is built; waits on the band's first weeks of use
   - [done] The band's data comes in every so often without slowing the app or using up its database; A review of how everything was designed, with the coming ecosystem of apps and devices in mind.
   **Left:** what the lines above say, in that order.
@@ -434,6 +428,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Done
 
+- **Q-684** (to Done 26 Dec) *(25 Dec, W-233, BD-44)* The band's old days in Mi Fitness, from before the app read the band: put them in? **Answered 25 Dec:** (a), all the days. **Written 25 Dec** on production by fleet's master: 643 entries (174 sleeps, 275 days of steps, 194 of the body's numbers); the days the user typed stayed. Undo: `scripts/band/past.ts --taken`, then `--out <n>`.
 - **W-274** (to Done 26 Dec) *(26 Dec, a fleet session's line in the inbox; joins W-215)* The kit photos run in parts side by side: four, since three left one of 324 s of
   tests. First run, #753: the same 89 tests, the longest part 343 s against 700 in the middle before, the whole run 357 s. The line's words: «The checks on GitHub end
   sooner: kit-shots is the longest job in 31 of 31 runs, 700 s in the middle against 385 s for the next».
