@@ -173,6 +173,12 @@ export const ON: Readonly<Record<string, On>> = {
   // «Ripeti» on an entry (PL-44): its blocco made or changed, and stopped
   repeatEntry: { on: { types: ["block"] }, actions: ["log", "change"] },
   stopRepeat: { on: { types: ["block"] }, actions: ["archive"] },
+  // the same from a day of it with no entry yet, by its blocco; that day alone skipped or acted on
+  putAndRepeat: { on: { types: ["block"] }, actions: ["log"] },
+  changeRepeatOf: { on: { types: ["block"] }, actions: ["change"] },
+  stopRepeatOf: { on: { types: ["block"] }, actions: ["archive"] },
+  skipDay: { on: { types: ["block"] }, actions: ["skip"] },
+  onRepeatDay: { on: { types: ["block"] }, actions: ["change"] },
   // the days and nights a device counted (W-233): the band's rows, written by the band alone
   putBand: { on: { types: ["steps", "sleep", "vitals"] }, actions: ["log", "change"] },
   // the waits his phone timed (OBJ-87, DT-64; Q-552 (a))

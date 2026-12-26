@@ -17,7 +17,7 @@ import { whyNot } from "./saving";
 import { WORDS } from "./words";
 
 /** Being typed in: its letters, its arrows and its own Ctrl+Z are the field's. */
-const inField = (t: EventTarget | null) =>
+export const inField = (t: EventTarget | null) =>
   !!(t as Element | null)?.closest?.("input, textarea, select, [contenteditable]");
 
 /** The page's undos, the newest last. */

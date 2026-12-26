@@ -86,6 +86,13 @@ import { createWayVerb, makeWayOfVerb } from "../food/way-verbs";
 import { createGoalVerb } from "../goals/write";
 import { recordTimingsVerb } from "../measures/timings";
 import { repeatEntryVerb, stopRepeatVerb } from "../plans/repeat";
+import {
+  changeRepeatOfVerb,
+  onRepeatDayVerb,
+  putAndRepeatVerb,
+  skipDayVerb,
+  stopRepeatOfVerb,
+} from "../plans/repeat-day";
 import { writePlannedSessionVerb } from "../plans/write-day";
 import { createUserKindVerb } from "../kinds/user";
 import { createRouteVerb } from "../movement/routes";
@@ -219,11 +226,17 @@ export const THING_VERBS = [
 /** «Nell'Elenco»: a food voce into the Elenco, by its kind (W-56, Q-263 (a); `food/to-library.ts`). */
 export const LIBRARY_VERBS = [toLibraryVerb] as const;
 
-/** «Ripeti» (PL-44) and the planned session a day's Piano writes (PL-40). */
+/** «Ripeti» (PL-44), from an entry and from a day, and the planned session a day's Piano writes
+ * (PL-40). */
 export const PLAN_VERBS = [
   repeatEntryVerb,
   stopRepeatVerb,
   writePlannedSessionVerb,
+  skipDayVerb,
+  onRepeatDayVerb,
+  changeRepeatOfVerb,
+  stopRepeatOfVerb,
+  putAndRepeatVerb,
 ] as const;
 
 /** The waits his phone timed (DT-64; Q-552 (a)): the app's own record, in his export. */

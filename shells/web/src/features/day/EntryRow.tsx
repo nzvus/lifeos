@@ -5,7 +5,8 @@
  * to the axis it starts on, so the page still scrolls. What happens next (the server, the toast's
  * Undo) is the day's: this component only says which.
  */
-import { useSessionGround, type SetActions } from "./set-fix";
+import type { SetActions } from "./set-fix";
+import { useGround } from "./session-ground";
 import type { SetPart } from "@/features/training/done-set";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
@@ -214,15 +215,10 @@ export function EntryRow({
   onRefused?: (why: string) => void;
 }) {
   // a finished session drawn as the gym draws it, its set changed in place (W-129 (23))
-  const ground = useSessionGround({
-    cube: entry.cube,
-    serie: entry.serie,
-    pauses: entry.pauses,
-    title: entry.title,
-    // only a done session is changed here; one in corso is the gym's (Q-435 (a))
-    actions: status === "done" ? set : undefined,
-    failed: (t) => onSetFail?.(t),
-  });
+  const [open, setOpen] = useState(false);
+  // only a done session is changed here; one in corso is the gym's (Q-435 (a))
+  const fix = { actions: status === "done" ? set : undefined, failed: onSetFail };
+  const { drawn, keeper } = useGround(entry, fix, open);
   // the search that adds a food to this entry, opened from the table's first row (his §261)
   const [adding, setAdding] = useState(false);
   // a food on its way: the search waits for the answer, and stays where it was not saved
@@ -463,7 +459,6 @@ export function EntryRow({
   const told = (saved: Promise<string | null>) =>
     void saved.then((why) => why && onRefused?.(why));
   const aside = useAsideTile(entry.id ?? "", entry.details?.aside, onChoice, told);
-  const [open, setOpen] = useState(false);
   // an entry just added starts open: the page scrolls until its last row, the amount, is 8 px
   // above the dock (his W-119, Q-382 (a)); already in sight, nothing moves. Drawn first as the
   // pick's short line, it grows when the server's entry comes: checked again as it grows, 3 s
@@ -501,6 +496,7 @@ export function EntryRow({
 
   return (
     <>
+      {keeper}
       <SwipeRow
         ref={self}
         by={dx}
@@ -710,12 +706,12 @@ export function EntryRow({
                     },
                   }
                 : {}),
-              instruments: entry.cube
+              instruments: drawn
                 ? [
                     {
                       slot: grownSlot(type) ?? "grown",
                       key: "cube",
-                      ...(ground ? { ground } : { cube: entry.cube }),
+                      ...drawn,
                     },
                   ]
                 : entry.trend

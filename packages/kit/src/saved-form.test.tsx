@@ -11,6 +11,7 @@ vi.mock("react", async (orig) => ({
 import { Group } from "./Frame";
 import { Key } from "./Press";
 import { SavedForm } from "./SavedForm";
+import { storedOnce } from "./saving";
 import { draw, find, leave, page } from "./test-react";
 import { WORDS } from "./words";
 
@@ -55,5 +56,24 @@ describe.each(Object.entries(FORMS))("%s", (_, made) => {
     await submit(save);
     expect(save).toHaveBeenCalledOnce();
     expect(says(save)).toBe("");
+  });
+
+  it("sent again with the same id while its answer is lost, a new one after", async () => {
+    const ids: unknown[] = [];
+    const send = (then: () => Promise<void>) => (_: FormData, made?: string) => {
+      ids.push(made);
+      return then();
+    };
+    const to = Object.assign(new Error("to"), { digest: "NEXT_REDIRECT;push;/;307;" });
+    await submit(send(lost));
+    await submit(send(async () => {}));
+    await submit(send(async () => {}));
+    expect(ids[0]).toEqual(expect.any(String));
+    expect(ids[1]).toBe(ids[0]);
+    expect(ids[2]).not.toBe(ids[1]);
+    // the server sends to another page: stored too
+    const made = { current: "" };
+    await expect(storedOnce(made, () => Promise.reject(to), vi.fn())).rejects.toBe(to);
+    expect(made.current).toBe("");
   });
 });

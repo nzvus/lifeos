@@ -36,15 +36,15 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-279** **What was typed is never lost nor misread, the last cases**
   **Outcome:** a number means what the user meant in every field, and a save with no answer says so and keeps it.
   **Why:** the twins of the 44 data faults, found by Builders on 26 Dec, not the user's words. Version one stops all work «but for a fault that loses data».
-  **Left:** (1) [half] five faults found in today's app, 26 Dec: a planned entry's hour moved to now, or up to 20 minutes ahead, marks it done (`entries/times.ts`); a
-  plan made by hand over a repeat, taken out, brings the repeat back; a 9th pin, or a 9th thing taken off the dock, is lost on saving (`dock-row.ts`, read only); a
-  percorso put later today is stored as done (`log.ts` 372, read only); a repeat that is changed starts again from tomorrow even if it was to begin later, and today's
-  row changes too (`plans/repeat.ts` 329 and 522, read only; after W-280 (5) is in main). Each: a red test first.
-  (2) [half] saves with no answer: 36 of 37 places say so (26 Dec); «Annulla» in the day is with W-280. Sent again after a lost answer, «Comprato», «Ne ho», a new goal or thing
-  and the gym's start may be stored twice (read only).
+  **Left:** (1) [half] the day's plan, 26 Dec: an hour moved, a percorso put later, a plan by hand over a repeat (once on a day, and out of it when taken
+  out), a repeat still to begin, a session begun: mended with #768, the dock's ninth pin with #766. Left, all read only: «Togli i previsti» bins a session that is running
+  (`trashPlanned`); a row for a part of the day, moved to an hour, ticked and unticked, loses the hour (`entries/status.ts`); a planned entry saved from `/voce/<id>`
+  within 20 minutes of its hour turns done (`updateEntry`, `entries/write.ts`); a hand entry linked to a repeat not running that day, taken out, brings back the one it covers.
+  (2) [half] saves with no answer: 36 of 37 places say so (26 Dec); «Annulla» in the day is with W-280. What is sent again after a
+  lost answer is stored once (26 Dec), a scheda begun from the add too.
   (3) [half] a set whose save fails waits on the phone and is sent again; «Finisci» with one unsent does not end, and says so; a RIR changed meanwhile goes with it.
   On local branch `worktree-agent-a1b97845987fbdac0` (60118db2), not merged: its gym files conflict with main (#754 took the first try out).
-  (4) [half] «1.000» read as a thousand in the gym's rest, setup and reps; a price of «1.000» in the pantry is read as 1 € (read only).
+  (4) [half] «1.000» read as a thousand in the gym's rest, setup and reps.
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
   `useSaved`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
   `audit-2026-12/data-loss-2026-12-24.md`.
@@ -78,19 +78,15 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** open any food that is eaten and each number comes from a label, a barcode or a row of a food table. None is a guess.
   **Why:** «quindi tu hai scritto i valori a caso […] Cercali meglio. Questo vale per tutti i dati allora» (14 Dec); the rest: words § W-201, § W-241, § W-248.
   **Left:**
-  (1) [half] the food's water: 101 estimates of 121 live foods become 0 (107 with a row's value, 14 with none): `scripts/data/foods-fill-2026-12-26-w201-water.json`,
-  proven on a copy. The day's total moves on 6 of 30 days, by up to 228 ml: the user reads `LIFEOS/review/2026-12-26/w201/water-by-day.md` first, then runs the fill.
-  (2) [half] every number still with no source and logged since 1 Oct is on the packs list: 562 → 89 → 70 on the copy, once `foods-fill-2026-12-26-w201-values.json` (423) and
-  `foods-fill-2026-12-26-w201b-rest.json` (355) are run; never logged 646 → 318, last. The rest's fill moves no past day (80 of 80 equal).
-  (3) [half] the packs list, 20 foods, for the user to photograph: `LIFEOS/review/2026-12-26/w201/packs-to-read.md`. Then one more fill.
-  (4) [half] on the user's next export: a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs, the fills. The user runs them, dry first, in this
-  order: `2026-12-24-w201` if it was not, `26-w201-values`, `26-w201-water`, `26-w201b-rest`.
+  (1) [half] the packs list, 20 foods, for the user to photograph: `LIFEOS/review/2026-12-26/w201/packs-to-read.md`. It holds every number still with no source and
+  logged since 1 Oct (562 → 70 on the copy). Then one more fill. Never logged: 318, last.
+  (2) [half] on the user's next export: the audit's count again, a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs.
   **Here:** `scripts/audit-foods.ts` finds what does not hold in an export; `scripts/fill-foods.ts` writes a file of `scripts/data` (`correct` replaces a number);
   `scripts/food-values.ts` refuses a number its row does not give; `make-food-sources.py` reads water from the USDA, CIQUAL and CREA tables.
   **Decided:** 26 Dec: a US row's carbs hold its fibre, a label's do not: taken off (10 foods, none eaten since 1 Oct). A number the old app had stays till the pack is read, never a
   general row over it: 120 of 134 checked on a photo were the label's. Undo: each correction keeps its old number in `was`.
   **Decided:** 26 Dec: NOVA by the published definition on the food's own ingredients, or by barcode; a cited row gives its water only within 5 g of the label.
-  **Decided:** a pack's name is its weight (FD-03, `pack-name.ts`). No table row: no value, never 0. The user runs the fill, dry first.
+  **Decided:** a pack's name is its weight (FD-03, `pack-name.ts`). No table row: no value, never 0. A fill is written on the user's yes, dry first, after a copy.
   **Not in it:** a pack with a name of its own, parked by the user (14 Dec: «Poi in futuro vedremo»). The 6 archived foods, last eaten 26 Nov. The 4 live foods with a
   guessed origin: a tap on «Origine», in build with W-56.
   **Judged by:** the audit's `source` count for foods logged since 1 Oct: 0. The day's water before and after the fill, listed for the user before it is written.
@@ -269,9 +265,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [not begun] ×2 a moved card takes its hour by the study's six rules, neighbours keep theirs; quick motion (VIS-90).
   (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first.
   (4) [not begun] «Registra di nuovo», a copy with one key.
-  (5) [not begun] in `core`: a repeat that starts on the day held; one day of a repeat skipped before it is opened; one read of a thing's days, done, planned and to
-  come.
-  (6) [not begun] the calendar, drawn on the page of #758: a line of days that slides through the whole history, with «+N» at its ends, then the month; in the box of
+  (5) [half] in `core`: the read of a thing's days is built (`plans/thing-days.ts`, #766); a repeat that starts on the day opened and one day skipped are in
+  `plans/repeat-day.ts`, #768, which lands after the mends of W-279 in `plans/repeat.ts`.
+  (6) [half] the piece is built, `Time` (the gallery, #773); no box has it yet: the scheda first, after its box's change (#759). The calendar, drawn on the page of #758: a line of days that slides through the whole history, with «+N» at its ends, then the month; in the box of
   a scheda and an esercizio, then pasto, cibo, assunzione, percorso. Looking never writes: only a key in the opened day does.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
   `core/entries/times.ts`, `core/plans/repeat.ts`.
@@ -734,12 +730,20 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **26 Dec, one day taken out of a repeat (PL-44, W-279):** an entry planned by hand over a repeat, deleted, becomes that repeat's row of the day, in the same command, so the repeat stays out that day only; never for a type's, a rotation's or a ciclo's blocco (undo: `git revert b748f3ed`; it brings back days that hide a repeat). A session with only «readiness» said counts as begun and stays when its repeat stops (undo: `git revert 87f91fad`). «Ripeti» on an entry with no repeat of its own starts the day after, though one was to begin later (undo: `git revert 6a064f25`). An hour moved to now, or later, stays planned (undo: `git revert 89eb97ce`).
+- **26 Dec, sent again is stored once (ADR-0070, W-279), undone by `git revert 99bbaee1`:** a purchase, a count, a goal, a thing and a gym session, begun from the add too: the one stored takes the last text; one deleted since is made new. Closing the «Comprato» sheet ends its id, so a later purchase never writes over an earlier one: closed after a lost answer and typed again, it may be there twice.
+- **26 Dec, what a page does not draw at once comes after it (W-237), undone by `git revert 03b06fc0 a399d12f`:** the day pages stood at their most, 384 KB in CI, and four pull requests were red for 0,1 to 0,4 KB. The gym's pieces of a session's box and the lines that roll come when the browser is idle; seven create and compose forms only with their own pages, which the Elenco and an object's page loaded and never drew. In CI: the day 384,0 → 372,1 KB, the Elenco 382,1 → 376,5, an object 347,7 → 341,8. The limits came down with them. With no network a session's open box shows its cube, to read only, until its script comes.
 - **26 Dec, the schede's box and the one shape:** every scheda opens on «Esercizi», as the empty one does (undo: `openParts={open && empty}` in `routine-box.tsx`; the layout check's cases come back); the schede and the percorsi lists load as scripts of their own, 384,1 → 382,1 KB of 384 (74a193b5); in «Come valutiamo» the tile has no name, the slider above says it (undo: `title={p.name}` in `WeightsForm.tsx`). Undo of the rest: `git revert`.
 - **26 Dec, a push weighs the pages and looks for old forms (#764)**, a build of 11 s only when what the browser gets changed: the weight was behind 12 of 48 red commits. This computer packs 0,24 % smaller than CI, so `push-weight.mjs` adds it; within 0,1 KB of a limit it can go either way. Undo: revert b80abac3.
 - **26 Dec, the last forms and taps (W-279), each undone by reverting its commit:** a meal or a movement sent again after a lost answer, its text changed since, updates the one stored (7659aaf5), so the later words stay; `SavedForm` is a new kit piece, as React's own form action empties the fields (4f5c6b55); a half typed value is saved when the page's address changes, dropped when only its field goes, as a bin does (3066ed19); money's «1.000» is asked again: it may mean one euro (9fa904b7).
 - **26 Dec, one thing repeated on the phone and on the server before they meet (PL-44, ADR-0070), undone by `git revert c129ff3a`:** same hour: one repeat, on the days of both; another hour, or other foods: both stay, the phone's numbered. Other amounts: the server's repeat keeps its own, those typed on the phone stay in the entry. Stopped on one side only: the live one stays. `sync/rebase.ts` is at 799 of 800 lines: the next change there moves something out first.
 - **26 Dec, this file written again from zero** (W-220): items joined by the outcome they serve, in the order that puts the shared pieces first. Undo: `git revert`; the old file is whole in the archive.
 - **26 Dec, `/locale` may weigh 390 KB, not 388 (W-237), undone in `scripts/client-weight.mjs`:** with the forms' saves (#757) it weighs 389,1. The bundler moved the kit's time and recurrence fields (6 KB, forms only) into a file Oggi shares; Oggi itself gained a few hundred bytes. Raised, not cut: which modules share a file is the bundler's choice and changes with each import. The cut, when it is wanted: those two fields loaded when their form opens.
+- **26 Dec, the four food fills are written on production (W-201; the user's yes, 26 Dec):** 896 values, 142 foods, marche and packs; none had been changed by hand since the
+  export of 20 Dec, so none was left out for that. Seen: the values read back equal to a local copy filled the same way; a second dry run writes nothing; the water of 29 of
+  30 days is the app's own sum, the 30th (20 Dec) had 3 entries logged after the export. The four fills check only a number's source, not the number: a hand edit from «typed» to
+  «typed» would pass, so the old numbers were compared apart. Undo: `LIFEOS/review/2026-12-26/w201/production-write/undo.sh --write` (dry without it), proven on a copy; a value
+  changed since is left and named. The old rows: `foods-before-2026-12-26.json` beside it.
 - **26 Dec, where two of the user's words disagreed, the later one stands** (W-220); undo: write the item again from its section of the words' archive: the «?» (23 Dec over 5 Dec), the day's
   top redone but drawn first (3 and 23 Dec), portions (8 over 5 Dec), satiety as a hint and no line by the hour (25 over 4 Dec), one rest band (4 Dec over 30 Nov), no dragging of the gym's chips (9 Dec over 30 Nov).
 - **26 Dec, a push of text alone takes no turn in the heavy lane** (PAT-91, #760): its tests need 0.5 GB and half a minute, and it was refused four times behind other sessions' builds. Undo: `git revert`.
