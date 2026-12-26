@@ -2,8 +2,9 @@
  * core/plans/repeat-day.ts — a repeat acted on from a day (PL-44, PL-40, W-219; change
  * 2026-12-26-front-map, `calendar.md`): on the days to come a repeat is worked out as they are
  * read and no entry is there, so these verbs take its blocco and the day, not an entry.
- * `skipDay`: one day taken out: its planned row is written and binned, so the day is not filled
- * again (`writtenOn` counts it) and the Cestino gives it back. `onRepeatDay`: its row written,
+ * `skipDay`: one day taken out: its planned row is written and binned (one put by hand over it
+ * becomes that row), so the day is not filled
+ * again (`writtenAndOut` counts it) and the Cestino gives it back. `onRepeatDay`: its row written,
  * then the entry's own verb on it (its hour, its tick; a scheda's start needs the row alone).
  * `changeRepeatOf`, `stopRepeatOf`, `readRepeatOf`: the whole repeat, no row needed; a change
  * counts from tomorrow, one not begun keeps its first day. `putAndRepeat`: a thing that does not
@@ -43,8 +44,14 @@ import { startSessionVerb } from "../training/session";
 import { anySet } from "../training/sets";
 import { defineVerb, within } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
-import { blocksOn, FROM, type Block } from "./blocks";
-import { coveredBy, covers, runningOn, type PlanEntry } from "./day-blocks";
+import { blocksOn, blockWhen, FROM, type Block } from "./blocks";
+import {
+  coveredBy,
+  covers,
+  runningOn,
+  type DayBlocksInput,
+  type PlanEntry,
+} from "./day-blocks";
 import {
   asked,
   command,
@@ -56,6 +63,7 @@ import {
   placeOf,
   repeatEntryVerb,
   repeatWhen,
+  standOf,
   whenValues,
   writeBlock,
   WEEKDAYS,
@@ -64,7 +72,7 @@ import {
   type RepeatWhen,
 } from "./repeat";
 import { blockRow, oneThing, readBlockOf, standing, standsAt } from "./repeat-read";
-import { plannedRows, readPlanDay, writePlannedSessionVerb } from "./write-day";
+import { planOn, plannedRows, readPlanDay, writePlannedSessionVerb } from "./write-day";
 
 /**
  * Why nothing was written. `gone`: not a live repeat of the user's; `past`: a day gone;
@@ -163,12 +171,33 @@ async function onDay(w: Writer, blockId: string, p: { day: string; clock: DayClo
       if (r.e.blockId === id) made.push(await within(w, writePlannedSessionVerb, r));
     return made;
   };
+  /** The blocchi that fill the day over these entries. */
+  const fills = (over: PlanEntry[], more: Partial<DayBlocksInput> = {}) =>
+    planOn(day, over, { ...input, ...more })
+      .map((x) => x.block!.id)
+      .sort();
+  const hand = own ? undefined : held.find((v) => stands.get(v.id) === blockId);
+  /** Whether, `hand` gone and the day so changed, the same others fill it as now, and no more. */
+  const asNow = (more: Partial<DayBlocksInput>) => {
+    const rest = held.filter((v) => v !== hand);
+    return fills(rest, more).join() === fills(held).join();
+  };
   return {
     own,
     stands,
     /** The entry put by hand that stands for it. */
-    hand: own ? undefined : held.find((v) => stands.get(v.id) === blockId),
+    hand,
     due: falls.some((b) => b.id === blockId),
+    /** One put by hand over it was taken out of the day: it is out with that one. */
+    out: fills(held, { out: [] }).includes(blockId) && !fills(held).includes(blockId),
+    /**
+     * `hand` binned is enough alone to keep it out. As its row (its blocco named) an entry says
+     * so for good, but what was taken out before may then stand for another repeat of the thing.
+     */
+    alone: (at: Date) =>
+      !!hand &&
+      !asNow({ written: new Set([...input.written, blockId]) }) &&
+      asNow({ out: [...input.out, { ...hand, at }] }),
     write,
   };
 }
@@ -187,13 +216,17 @@ export const skipDayVerb = defineVerb({
     if (!d) return no("gone");
     const there = d.own ?? d.hand;
     // out of the day already; one stored as skipped is drawn as an empty day (PAT-15)
-    if (d.own?.deletedAt || there?.status === "skipped") return said;
+    if (d.own?.deletedAt || d.out || there?.status === "skipped") return said;
     if (there?.status === "done") return no("done");
     if (there && (await anySet(w, there.id))) return no("running");
     if (!there && !d.due) return no("not_due");
+    // one put by hand over it becomes its row, so the day is not filled again
+    const named = d.hand && !d.hand.blockId;
+    if (named && !d.alone(p.at))
+      await w.change(entries, eq(entries.id, d.hand!.id), { blockId: p.blockId });
     // its own row there, only another repeat this one stood for (it was made from it, and starts
     // later) can still fill the day
-    const fills = d.own ? d.stands.get(d.own.id) : p.blockId;
+    const fills = d.own ? d.stands.get(d.own.id) : named ? undefined : p.blockId;
     const made = fills && !(fills === p.blockId && d.own) ? await d.write(fills) : [];
     if (!there && !made.length) return no("cannot");
     const ids = [...made, ...(there ? [there.id] : [])];
@@ -227,7 +260,7 @@ export const onRepeatDayVerb = defineVerb({
     if (p.act.do !== "time" && p.day !== p.today) return no("not_today");
     const d = await onDay(w, p.blockId, p);
     if (!d) return no("gone");
-    if (d.own?.deletedAt || d.own?.status === "skipped") return no("out");
+    if (d.own?.deletedAt || d.out || d.own?.status === "skipped") return no("out");
     if (d.own?.status === "done") return no("done");
     if (d.hand) return no("there");
     if (d.own && p.act.do === "time" && (await anySet(w, d.own.id))) return no("running");
@@ -322,12 +355,12 @@ export const changeRepeatOfVerb = defineVerb({
       const days = into
         ? WEEKDAYS.filter((d) => [...p.when.days, ...daysOf(into)].includes(d))
         : p.when.days;
-      // shortcut: a day skipped of the one that goes is not skipped of the one that stays
-      // (`moveInto`, repeat.ts): mended there
-      if (into) await moveInto(w, null, own.id, into.id, tomorrow, p.at);
-      const id = into?.id ?? own.id;
+      const { clock } = p;
+      const by = { today: tomorrow, clock, at: p.at };
+      const came = into && (await moveInto(w, null, standOf(own), standOf(into), by));
+      const { id, at: was } = standOf(into ?? own);
       await writeBlock(w, id, { what: null, when: whenValues({ days, at }, from) });
-      await moveRows(w, id, tomorrow, { days, at }, p.clock, p.at);
+      await moveRows(w, id, tomorrow, { days, at }, { clock, at: p.at, was, came });
     }
     const set = await asSet(w, p.blockId, tomorrow);
     return set ? { ok: true, ...set, before } : no("gone");
@@ -370,7 +403,8 @@ export async function readRepeatOf(
   blockId: string,
 ): Promise<RepeatNow | null> {
   const b = blockRow(await readBlockOf(db, owner, blockId), blockId);
-  return b?.live ? { days: daysOf(b), at: placeOf(b.values), differs: false } : null;
+  if (!b?.live) return null;
+  return { days: daysOf(b), at: placeOf(blockWhen(b.values)), differs: false };
 }
 
 /** A food, a meal saved or a routine, as one tap takes it (`logThing`); null: none of them. */

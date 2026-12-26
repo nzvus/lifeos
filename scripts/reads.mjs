@@ -383,7 +383,11 @@ const GROUP = {
     "O",
     "catalog · the blocco an entry repeats by or stands for, its days and hour · own",
   ],
-  readRepeatOf: ["O", "catalog · one blocco's days and hour, by its id (W-219) · own"],
+  readBlockOf: [
+    "O",
+    "catalog · one blocco as stored, by its id, and those it was moved into (W-219) · own",
+  ],
+  readRepeatOf: ["C", "readBlockOf → its days and hour (W-219)"],
   readEntryRepeat: ["C", "readRepeat, asked by the entry's key in Oggi (PL-44)"],
   readCycles: ["O", "catalog · every ciclo (old Piano) · own"],
   readCycleBook: ["O", "catalog · cicli with steps and items (old Piano) · own"],
@@ -498,14 +502,9 @@ const HELPERS = {
     "W",
     "the entry a blocco is made from; blockSeedOf, repeatEntry (plans/repeat.ts)",
   ],
-  readBlockOf: [
-    "W",
-    "the blocco a repeat's command changes, by its id (plans/repeat-day.ts)",
-  ],
-  writtenOn: ["W", "the blocchi written on a day; moveInto (plans/)"],
   writtenAndOut: [
     "W",
-    "`writtenOn` for days from…to, and what was taken out; readPlanInput, plansIn (plans/)",
+    "the blocchi written on days from…to, and what was taken out; readPlanInput, plansIn (plans/)",
   ],
   foodsOf: [
     "W",

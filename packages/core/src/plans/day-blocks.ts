@@ -338,23 +338,9 @@ export function dayBlocks(p: {
     .sort((a, b) => (a.minute ?? 1e9) - (b.minute ?? 1e9));
 }
 
-/** The blocchi written on the day already, a trashed entry included (PL-40: never twice). */
-export async function writtenOn(
-  db: Db,
-  owner: Owner,
-  day: IsoDate,
-): Promise<Set<string>> {
-  const rows = await db
-    .select({ blockId: entries.blockId })
-    .from(entries)
-    .where(
-      and(ownedBy(entries, owner), eq(entries.day, day), isNotNull(entries.blockId)),
-    );
-  return new Set(rows.flatMap((r) => (r.blockId ? [r.blockId] : [])));
-}
-
 /**
- * `writtenOn` for the days from…to, each row with its day, and what was planned by hand and taken
+ * The blocchi written on the days from…to, a trashed entry included (PL-40: never twice), each
+ * row with its day, and what was planned by hand and taken
  * out while still planned: one read, then what those were of, only when there is one and a blocco
  * to stand for. One done and then deleted is no word on the plan: its blocco is still due.
  */

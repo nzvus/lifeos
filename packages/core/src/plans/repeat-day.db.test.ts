@@ -7,7 +7,7 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { instantAt, type IsoDate } from "../engines/time";
-import { restoreEntry, setEntryStatus } from "../entries";
+import { restoreEntry, setEntryStatus, trashEntry } from "../entries";
 import { DAY_PART } from "../entries/day-part";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { undo } from "../verbs";
@@ -52,10 +52,22 @@ describe("a repeat from a day", () => {
   const all = () => ownerTables(db, a);
   /** What a day shows: its live entries, and what repeats fill it with, worked out. */
   const shows = async (day: IsoDate) => {
-    const { held, input } = await readPlanDay(db, a, day, clock);
-    const more = await plannedRows(db, a, day, clock, held, input);
-    return [(await rows(day)).length, more.length];
+    return [(await rows(day)).length, (await plan(day)).length];
   };
+  const plan = async (day: IsoDate) => {
+    const { held, input } = await readPlanDay(db, a, day, clock);
+    return (await plannedRows(db, a, day, clock, held, input)).map((r) => r.e);
+  };
+  /** The repeat changed: by its blocco, or from an entry of it. */
+  const join = (
+    from: string,
+    id: string,
+    blockId: string,
+    when: RepeatWhen,
+  ): Promise<unknown> =>
+    from === "from an entry"
+      ? repeatEntry(db, a, { id, when, amounts: false, ...p })
+      : changeRepeatOf(db, a, { blockId, when, ...p });
   const minuteOf = (r: { startAt: Date | null }, day: IsoDate) =>
     r.startAt && (r.startAt.getTime() - instantAt(day, 0, clock).getTime()) / 60_000;
   /** Done, seen to change something, then undone whole; what it answered. */
@@ -217,7 +229,101 @@ describe("a repeat from a day", () => {
       expect(await all()).toEqual(before);
     });
 
-    it.todo("a day skipped stays skipped when its repeat joins another (`moveInto`)");
+    it.each(["by its blocco", "from an entry"])(
+      "it stays skipped when its repeat joins another, unless the other filled it too (%s)",
+      async (from) => {
+        const sat = { days: [6], at: { minute: 600 } };
+        const fri = { days: [5], at: { minute: 600 } };
+        for (const [other, day] of [
+          [fri, [0, 0]],
+          [sat, [0, 1]],
+        ] as const) {
+          a = await user();
+          food = await item("food", "Avena");
+          const b = await repeated(on(-1), { days: [4, 6], at: { minute: 480 } });
+          const [entry] = await rows(on(-1));
+          const into = await repeated(on(-1), other);
+          await skip(b);
+          expect(await shows(D)).toEqual(day);
+          const when: RepeatWhen = { days: [4, 6], at: { minute: 600 } };
+          await andUndone(() => join(from, entry!.id, b, when));
+          await join(from, entry!.id, b, when);
+          expect((await readBlocks(db, a)).map((x) => x.id)).toEqual([into]);
+          expect(await shows(D)).toEqual(day);
+          expect(await writeDayPlan(db, a, D, clock)).toBe(day[1]);
+          expect(await shows(on(1))).toEqual([0, 1]);
+          expect(await shows(on(10))).toEqual([0, 1]);
+        }
+      },
+    );
+
+    it("one put by hand over it and taken out already: out, nothing more is written", async () => {
+      const b = await repeated();
+      await trashEntry(db, a, await put(D));
+      expect(await shows(D)).toEqual([0, 0]);
+      const before = await all();
+      expect(await skip(b)).toEqual({ ok: true, before: [] });
+      await refused("out", () =>
+        onRepeatDay(db, a, {
+          blockId: b,
+          day: D,
+          act: { do: "time", minute: 600 },
+          ...p,
+        }),
+      );
+      expect(await all()).toEqual(before);
+    });
+
+    /** Oats at eight and at twenty, each a repeat: both fill `D`. */
+    const twice = async () => [
+      await repeated(),
+      await repeated(TODAY, { days: EVERY_DAY, at: { minute: 1200 } }),
+    ];
+    // taken out after the repeats were made, as it is on the screen
+    const now = () => ({ day: D, ...p, at: new Date() });
+
+    it("two repeats, one of them under a hand-made one: the other still fills the day", async () => {
+      const [b] = await twice();
+      await put(D, "planned", food, 840);
+      expect(await shows(D)).toEqual([1, 1]);
+      await andUndone(() => skipDay(db, a, { blockId: b!, ...now() }));
+      await skipDay(db, a, { blockId: b!, ...now() });
+      expect(await shows(D)).toEqual([0, 1]);
+      expect((await plan(D))[0]).toMatchObject({
+        blockId: expect.not.stringMatching(b!),
+      });
+    });
+
+    it.each([0, 1])(
+      "two repeats under two hand-made ones: one goes, the other stays (%i)",
+      async (i) => {
+        const both = await twice();
+        await put(D, "planned", food, 840);
+        await put(D, "planned", food, 900);
+        expect(await shows(D)).toEqual([2, 0]);
+        await skipDay(db, a, { blockId: both[i]!, ...now() });
+        expect(await shows(D)).toEqual([1, 0]);
+      },
+    );
+
+    it("one put by hand and taken out before, then put again: the other repeat still fills the day", async () => {
+      const [b] = await twice();
+      await trashEntry(db, a, await put(D, "planned", food, 840));
+      expect(await shows(D)).toEqual([0, 1]);
+      await put(D, "planned", food, 840);
+      expect(await shows(D)).toEqual([1, 1]);
+      await skipDay(db, a, { blockId: b!, ...now() });
+      expect(await shows(D)).toEqual([0, 1]);
+    });
+
+    it("the hand-made one given back: it stands for the repeat again, once", async () => {
+      const b = await repeated();
+      const id = await put(D);
+      await skip(b);
+      expect(await restoreEntry(db, a, id)).toBe(true);
+      expect((await rows(D)).map((r) => r.id)).toEqual([id]);
+      expect(await shows(D)).toEqual([1, 0]);
+    });
   });
 
   describe("onRepeatDay: a day of it with no entry yet", () => {
@@ -306,6 +412,7 @@ describe("a repeat from a day", () => {
   });
 
   describe("the whole repeat, by its blocco", () => {
+    const D = on(3);
     const change = (blockId: string, when: RepeatWhen, owner = a) =>
       changeRepeatOf(db, owner, { blockId, when, ...p });
     const fromOf = async (id: string) =>
@@ -388,11 +495,53 @@ describe("a repeat from a day", () => {
       await refused("gone", () => stopRepeatOf(db, stranger, { blockId: b, ...p }));
     });
 
-    // faults of repeat.ts, mended there: these verbs call its `moveRows`
-    it.todo(
-      "an hour moved for one day to come stays when the repeat changes (`moveRows`)",
+    it.each(["by its blocco", "from an entry"])(
+      "an hour moved for one day to come stays when the repeat changes or joins another; the others take the new one (%s)",
+      async (from) => {
+        for (const joins of [false, true]) {
+          a = await user();
+          food = await item("food", "Avena");
+          const b = await repeated(on(-1));
+          const [entry] = await rows(on(-1));
+          if (joins) await repeated(on(-1), { days: [7], at: { minute: 720 } });
+          for (const k of [2, 3, 5]) await writeDayPlan(db, a, on(k), clock);
+          for (const k of [3, 5])
+            await onRepeatDay(db, a, {
+              ...{ blockId: b, day: on(k), act: { do: "time", minute: 600 }, ...p },
+            });
+          // its weekday taken off, too: what was put on that day by hand stays (Monday, on(5))
+          const when: RepeatWhen = { days: [2, 3, 4, 5, 6, 7], at: { minute: 720 } };
+          await andUndone(() => join(from, entry!.id, b, when));
+          await join(from, entry!.id, b, when);
+          const at = async (k: number) =>
+            (await rows(on(k))).map((x) => [x.status, minuteOf(x, on(k))]);
+          expect([await at(2), await at(3), await at(5)]).toEqual([
+            [["planned", 720]],
+            [["planned", 600]],
+            [["planned", 600]],
+          ]);
+          expect(await shows(on(3))).toEqual([1, 0]);
+        }
+      },
     );
-    it.todo("changed from an entry, one not begun keeps its first day (`repeatEntry`)");
+
+    it("given another part of the day, or an hour in place of one, that day keeps it", async () => {
+      const b = await repeated(on(-1), { days: EVERY_DAY, at: { part: "morning" } });
+      for (const k of [2, 3]) await writeDayPlan(db, a, on(k), clock);
+      const act = { do: "time", minute: 600 } as const;
+      await onRepeatDay(db, a, { blockId: b, day: D, act, ...p });
+      await change(b, { days: EVERY_DAY, at: { part: "evening" } });
+      expect(minuteOf((await rows(D))[0]!, D)).toBe(600);
+      const [v] = await db
+        .select()
+        .from(s.entryValues)
+        .where(eq(s.entryValues.entryId, (await rows(on(2)))[0]!.id));
+      expect(v).toMatchObject({ field: DAY_PART, text: "evening" });
+    });
+
+    // an open disagreement, not a fault mended: PL-44 (plan.md) takes today's row along when the
+    // repeat is changed from an entry (`repeat.db.test.ts`, «today's row … at the new hour»),
+    // calendar.md («Repeat, from a day») leaves it; by the blocco it is left (above)
     it.todo("changed from an entry, today's row stays as it is (`stillPlanned`)");
   });
 

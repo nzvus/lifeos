@@ -149,16 +149,13 @@ export type PlannedRow = {
   exercises: string[];
 };
 
-/** What the Piano still has to write on the day over these entries (`held`), in its order. */
-export async function plannedRows(
-  db: Db,
-  owner: Owner,
+/** What the Piano still plans on the day over these entries (`held`): pure, nothing read. */
+export const planOn = (
   day: IsoDate,
-  clock: DayClock,
   held: readonly PlanEntry[],
   input: DayBlocksInput,
-): Promise<PlannedRow[]> {
-  const planned = dayBlocks({
+): PlannedBlock[] =>
+  dayBlocks({
     day,
     blocks: input.blocks,
     kindOf: (id) => input.items.get(id)?.kind ?? null,
@@ -168,6 +165,17 @@ export async function plannedRows(
     out: input.out,
     history: input.history,
   }).filter((p) => p.block !== null);
+
+/** What the Piano still has to write on the day over these entries (`held`), in its order. */
+export async function plannedRows(
+  db: Db,
+  owner: Owner,
+  day: IsoDate,
+  clock: DayClock,
+  held: readonly PlanEntry[],
+  input: DayBlocksInput,
+): Promise<PlannedRow[]> {
+  const planned = planOn(day, held, input);
   if (planned.length === 0) return [];
   const registry = kindRegistry(await readUserKinds(db, owner));
   // How an object's entry is made, from its catalog type (MOD-14, `loggedAs`): a meal's with
