@@ -301,6 +301,7 @@ const exact = (rows: EntryRow[]) =>
 
 describe("the door's rows by spec (PAT-114, DT-30)", () => {
   let db: Db;
+  let asked = "";
   let statements = 0;
   let close: () => Promise<void>;
   const people: {
@@ -317,6 +318,7 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
     close = t.close;
     const query = t.client.query.bind(t.client);
     t.client.query = ((...args: Parameters<typeof query>) => {
+      asked = args[0];
       statements += 1;
       return query(...args);
     }) as typeof t.client.query;
@@ -400,6 +402,20 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
         expect(seen.every((id) => ids.has(id) && !other.has(id))).toBe(true);
       }
     }
+  });
+
+  it("only top rows asked: no search for a trashed parent; any other row, the search (W-249)", async () => {
+    const { owner } = people[0]!;
+    const base: RowSpec = { types: ["weigh_in"], frame: {}, fields: [], columns: ["id"] };
+    const searches = async (sp: RowSpec) => {
+      await entryRows(db, owner, sp);
+      return asked.includes("p.deleted_at is not null");
+    };
+    const top = { ...base, only: { top: true } };
+    expect(await searches(top)).toBe(false);
+    expect(await searches(base)).toBe(true);
+    expect(await searches({ ...top, children: ["session_exercise"] })).toBe(true);
+    expect(await searches({ ...top, also: { types: ["meal"], frame: {} } })).toBe(true);
   });
 
   it("a spec with `also` answers the plain selects of both frames, in one statement, his rows only (slice 4)", async () => {
