@@ -148,10 +148,14 @@ describe("a set saved or changed from two screens", () => {
     const mine = id();
     expect(await addSet(db, a, mine, ex, 0, set(8), at(100))).toBe(1);
     expect(await addSet(db, a, mine, ex, 0, set(7), at(110))).toBe(1);
+    // nothing written the second time: what is there may be another device's change since
     expect(await counts()).toEqual([
       [0, 10, null],
-      [1, 7, null],
+      [1, 8, null],
     ]);
+    await change({ reps: "12" }, 1);
+    expect(await addSet(db, a, mine, ex, 0, set(8), at(100))).toBe(1);
+    expect((await counts())[1]).toEqual([1, 12, null]);
     expect(await addSet(db, b, id(), ex, 2, set(7), at(120))).toBeNull();
   });
 
@@ -167,6 +171,14 @@ describe("a set saved or changed from two screens", () => {
       [8, at(0), at(40)],
       [10, at(50), at(90)],
     ]);
+  });
+
+  it("a set is stored only on the exercise it was done on", async () => {
+    const other = { exerciseId: id() };
+    expect(await addSet(db, a, id(), ex, 0, set(8), at(40), other)).toBeNull();
+    expect(await rows()).toEqual([]);
+    const own = { exerciseId: (await readEntry(db, a, session))!.children[0]!.item!.id };
+    expect(await addSet(db, a, id(), ex, 0, set(8), at(40), own)).toBe(0);
   });
 
   it("a set taken off and put back is the same row, all of it (undo-5)", async () => {

@@ -1,9 +1,8 @@
 "use client";
 /**
  * Gym's RIR as he steps it (TR-32; W-129 (3)): shown at once, and a set still being saved
- * takes its changes once it has landed — never the set before it. Split from Gym.tsx.
+ * keeps its changes with it — never the set before it. Split from Gym.tsx.
  */
-import { useRef } from "react";
 import type { SetInput } from "@lifeos/core/training/write";
 import type { CubeData } from "@lifeos/kit";
 import { liveCube, withShown, type Shown } from "./gym-control";
@@ -33,28 +32,24 @@ export function carriedRir(
   return k in stepped ? (stepped[k] ?? null) : last.rir;
 }
 
-export function useRir(actions: Pick<GymActions, "change">) {
+export function useRir(
+  actions: Pick<GymActions, "change">,
+  waiting: (id: string, c: { input: Partial<SetInput> }) => void,
+) {
   const [rirBy, put] = useShown<number | null>();
-  const landing = useRef(new Map<string, Promise<number>>());
-  /** A set's numbers changed (ACT-13): one still being saved, once it is there. */
+  /** A set's numbers changed (ACT-13): one not known stored, in what waits (`useSent`). */
   const change = async (e: GymExercise, d: DoneSet, input: Partial<SetInput>) => {
-    const at = await landing.current.get(keyOf(e.entryId, d.position));
-    return actions.change(e.entryId, at ?? d.position, input);
+    if (!d.flown?.waits) return actions.change(e.entryId, d.position, input);
+    waiting(d.flown.id, { input });
+    return null;
   };
   return {
     change,
     /** What a new working set's RIR starts on, with what he stepped meanwhile (Q-423 (a)). */
     carried: (entryId: string, sets: readonly DoneSet[]) =>
       carriedRir(entryId, sets, rirBy),
-    /** A set on its way to the server: its changes wait for `sent`, its place there. */
-    land: (entryId: string, position: number, sent: Promise<number>) => {
-      const k = keyOf(entryId, position);
-      const at = sent.catch(() => position);
-      landing.current.set(k, at);
-      // landed: that place is the page's to say
-      void at.then(() => landing.current.get(k) === at && landing.current.delete(k));
-    },
     changeRir: async (e: GymExercise, d: DoneSet, input: Partial<SetInput>) => {
+      if (d.flown?.waits) return change(e, d, input);
       const k = keyOf(e.entryId, d.position);
       let no: string | null = null;
       const rir = input.rir ? Number(input.rir) : null;

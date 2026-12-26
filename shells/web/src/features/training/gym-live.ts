@@ -80,9 +80,10 @@ export type Place = {
 const doneOn = (x: Place) => x.done?.length ?? 0;
 const placeOf = (x: Place) => x.entryId + ":" + (x.exerciseId ?? "") + ":";
 
-/** Which set comes now on an exercise: the exercise in its place, the sets done, the ramp. */
+/** Which set comes now on an exercise: the exercise in its place, the sets done; a warm-up's ramp
+ * too (a working set has none: the page drops the ramp once one is read back). */
 export const setKey = (x: Place, warmup: boolean, ramp: number) =>
-  placeOf(x) + doneOn(x) + ":" + warmup + ":" + ramp;
+  placeOf(x) + doneOn(x) + (warmup ? ":warm:" + ramp : ":work");
 
 /** Is the set of `key` still to do: its exercise there, not changed, no more sets done on it
  * (here or on another device). */

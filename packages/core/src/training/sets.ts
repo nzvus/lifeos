@@ -78,6 +78,8 @@ async function trulyStarts(w: Writer, sessionId: string | null, at: Date) {
 }
 
 type SaveOpts = {
+  /** The exercise it was done on: refused when another took its place («Cambia»). */
+  exerciseId?: string;
   startedAt?: Date | null;
   sides?: {
     leftEnd: Date;
@@ -88,7 +90,7 @@ type SaveOpts = {
 };
 
 /**
- * Where a new set goes: its own place when it was stored already (tried again, `id`), the place
+ * Where a new set goes, or where it is when it was stored already (tried again, `id`): the place
  * asked, or, when another screen saved a set there since, after the last one.
  */
 async function placeFor(
@@ -103,9 +105,9 @@ async function placeFor(
     .from(trainingSets)
     .where(and(ownedBy(trainingSets, w.owner), eq(trainingSets.entryId, entryId)));
   const own = there.find((r) => r.id === id);
-  if (own) return own.position;
+  if (own) return { stored: own.position };
   const taken = there.some((r) => r.position >= asked && r.position < asked + rows);
-  return taken ? Math.max(...there.map((r) => r.position)) + 1 : asked;
+  return { free: taken ? Math.max(...there.map((r) => r.position)) + 1 : asked };
 }
 
 /**
@@ -126,6 +128,7 @@ export const saveSetVerb = defineVerb({
     at: time,
     opts: z
       .object({
+        exerciseId: z.string().optional(),
         startedAt: time.nullable().optional(),
         sides: z
           .object({
@@ -142,9 +145,13 @@ export const saveSetVerb = defineVerb({
     const owner = w.owner;
     const x = await liveEntry(w.db, owner, exerciseEntryId, "session_exercise");
     if (!x) return null;
-    const position = given
+    const where = given
       ? await placeFor(w, exerciseEntryId, given, asked, opts.sides ? 2 : 1)
-      : asked;
+      : { free: asked };
+    // stored already, its answer lost: what is there may have been changed since (ACT-13)
+    if ("stored" in where) return where.stored;
+    if (opts.exerciseId && x.itemId !== opts.exerciseId) return null;
+    const position = where.free;
     if (position < 0 || position > 99) return null;
     const two = opts.sides;
     const paired =

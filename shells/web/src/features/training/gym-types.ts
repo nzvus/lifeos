@@ -24,6 +24,8 @@ export type DoneSet = {
   startedAt?: number | null;
   /** One side at a time (TR-13): stored as two rows, sx then dx — when sx ended and dx began. */
   sides?: Sides | null;
+  /** Done here and not read back by the page yet; `waits`: not known stored (`gym-sent.ts`). */
+  flown?: { id: string; waits: boolean };
 };
 export type Sides = {
   leftEnd: number;
@@ -87,6 +89,8 @@ export type GymActions = {
     input: SetInput,
     timing: {
       id: string;
+      /** The exercise it was done on: never stored on another put in its place. */
+      exerciseId?: string | null;
       startedAt?: number | null;
       endedAt?: number | null;
       sides?: Sides | null;

@@ -4,6 +4,7 @@
  */
 import type { DoneSet, GymExercise } from "./Gym";
 import { toDo, type Place, type Typed } from "./gym-live";
+import type { Sent } from "./gym-sent";
 
 /** The working sets done: warm-ups do not count towards the proposed ones. */
 export const workDone = (x: { done: readonly { warmup: boolean }[] }) =>
@@ -14,15 +15,6 @@ export type FirstSide = { from: number; end: number; count: number | null };
 /** The set in progress: `key`, which one (`setKey`); `from`: when its clock began, dx's once a
  * pair's `first` side is done. */
 type Begun = { entryId: string; from: number; key?: string; first?: FirstSide };
-/** A set tapped done whose save has not landed: its clock, when it ended, its numbers, and the id
- * it is saved by, however often it is sent (ADR-0070). */
-export type Sent = Begun & {
-  id: string;
-  end: number;
-  warmup: boolean;
-  rir: number | null;
-  typed: Typed;
-};
 /** What he typed for a set not done yet, and the ramps' lengths he chose (Q-112 (a)). */
 type Draft = { typed?: Typed | undefined; warm?: Record<string, number> };
 type Kept = Partial<Begun> & Draft & { sent?: Sent[] };
@@ -79,38 +71,27 @@ export function recallDraft(sessionId: string): Draft {
   };
 }
 
-/** The sets sent and not known saved, in the order they were done. */
+/** The sets done and not known stored, the oldest first. */
 export function recallSent(sessionId: string): Sent[] {
   const { sent } = kept(sessionId);
-  return Array.isArray(sent) ? sent : [];
+  return Array.isArray(sent) ? [...sent].sort((a, b) => a.endedAt - b.endedAt) : [];
 }
-/** A set sent, or its numbers changed before it is sent again. */
 export function rememberSent(sessionId: string, s: Sent): void {
-  const sent = [...recallSent(sessionId).filter((o) => o.id !== s.id), s];
-  sent.sort((a, b) => a.end - b.end);
-  keep(sessionId, { ...kept(sessionId), sent });
+  const others = recallSent(sessionId).filter((o) => o.id !== s.id);
+  keep(sessionId, { ...kept(sessionId), sent: [...others, s] });
 }
-/** The set of `id` is saved, or thrown away. */
 export function forgetSent(sessionId: string, id: string): void {
   const { sent: _sent, ...rest } = kept(sessionId);
   const sent = recallSent(sessionId).filter((o) => o.id !== id);
   keep(sessionId, { ...rest, ...(sent.length > 0 && { sent }) });
 }
-/** Has the page read `s` back? By its own start or end: another device's set has others. */
-export const isRead = (
-  s: Sent,
-  exercises: readonly Pick<GymExercise, "entryId" | "done">[],
-): boolean =>
-  exercises.some(
-    (e) =>
-      e.entryId === s.entryId &&
-      e.done.some(
-        (d) => d.startedAt === (s.first?.from ?? s.from) || d.endedAt === s.end,
-      ),
-  );
 
-/** The session is over, or deleted: nothing of it stays on the phone. */
-export const forgetGym = (sessionId: string) => keep(sessionId, {});
+/** The session is over: nothing of it stays on the phone, but a set done and never stored;
+ * deleted (`all`): not that either. */
+export function forgetGym(sessionId: string, all = false): void {
+  const sent = all ? [] : recallSent(sessionId);
+  keep(sessionId, sent.length > 0 ? { sent } : {});
+}
 
 /** A set begun longer ago than this was left there, not still running. */
 const RESUME_SET_MS = 20 * 60_000;

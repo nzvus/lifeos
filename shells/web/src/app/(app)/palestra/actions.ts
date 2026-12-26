@@ -108,6 +108,8 @@ export async function tickSet(
   timing: {
     /** The set's id, made on the screen (ADR-0070). */
     id: string;
+    /** The exercise it was done on (another may have taken its place). */
+    exerciseId?: string | null;
     startedAt?: number | null;
     endedAt?: number | null;
     /** One side at a time (TR-13): when sx ended and dx began — the set is two rows. */
@@ -141,6 +143,7 @@ export async function tickSet(
   });
   const r = await writeSet(entryId, position, checked, (db, owner, set) =>
     addSet(db, owner, timing.id, entryId, position, set, new Date(end), {
+      ...(timing.exerciseId ? { exerciseId: String(timing.exerciseId) } : {}),
       startedAt: from === null ? null : new Date(from),
       ...(left !== null && right !== null
         ? {
