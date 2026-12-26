@@ -7,10 +7,10 @@
  * did not reach the server.
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { KeyToast } from "./KeyToast";
 import { useUndos } from "./keys";
 import { useLeave } from "./leave";
 import { TOAST_MS, TOAST_START, toastReducer, type ToastData } from "./toast";
-import { ToastSlot } from "./ToastSlot";
 import { WORDS } from "./words";
 
 export function Toast({
@@ -34,18 +34,12 @@ export function Toast({
   const t = toast ?? (shown ? last : null);
   if (!t) return null;
   return (
-    <ToastSlot stamp={t.n}>
-      <div className={"k-toastbar" + (leaving ? " is-leaving" : "")}>
-        <div className="k-toast" role="status">
-          <span>{t.text}</span>
-          {t.undoable && (
-            <button type="button" className="k-btn link" onClick={() => onUndo(t.n)}>
-              {WORDS.undo}
-            </button>
-          )}
-        </div>
-      </div>
-    </ToastSlot>
+    <KeyToast
+      stamp={t.n}
+      text={t.text}
+      keys={t.undoable ? [{ label: WORDS.undo, onPress: () => onUndo(t.n) }] : []}
+      leaving={leaving}
+    />
   );
 }
 

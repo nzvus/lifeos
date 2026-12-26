@@ -1,30 +1,37 @@
 "use client";
 /**
  * A toast with keys of the caller's («Annulla», and another way out beside it): the page holds it
- * and takes it away. A toast that ends by itself is `useToast`'s.
+ * and takes it away. One that ends by itself is `useToast`'s, drawn by this too.
+ * Its keys are plain buttons: every page can say something, and `Key` would go with it to each.
  */
-import { Key } from "./Press";
 import { ToastSlot } from "./ToastSlot";
 
 export function KeyToast({
   stamp,
   text,
   keys,
+  leaving,
 }: {
   /** Another one: drawn over the last. */
   stamp: unknown;
   text: string;
   keys: readonly { label: string; onPress: () => void }[];
+  leaving?: boolean;
 }) {
   return (
     <ToastSlot stamp={stamp}>
-      <div className="k-toastbar">
+      <div className={"k-toastbar" + (leaving ? " is-leaving" : "")}>
         <div className="k-toast" role="status">
           <span>{text}</span>
           {keys.map((k) => (
-            <Key key={k.label} rank="quiet" onPress={k.onPress}>
+            <button
+              key={k.label}
+              type="button"
+              className="k-btn link"
+              onClick={k.onPress}
+            >
               {k.label}
-            </Key>
+            </button>
           ))}
         </div>
       </div>

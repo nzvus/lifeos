@@ -377,6 +377,7 @@ export function DayDock({
                   // typed by hand (W-48): by hundreds, 100 … 5 000; the water's two glasses are not typed
                   typed: {
                     value: String(mine.step.steps),
+                    grouped: true,
                     // typed, it is whole: no other tap to wait for
                     onSet: (n: number) => {
                       keep({
