@@ -482,7 +482,9 @@ export const repeatEntryVerb = defineVerb({
     const today = p.today as IsoDate;
     let when = p.when;
     let came: Map<string, boolean> | undefined;
-    const starts = old?.live ? [old.values[FROM] ?? today] : [];
+    // an entry with no repeat of its own counts from the day after, on one still to begin too
+    const starts: string[] = it.same ? [firstDay([], today, e.day)] : [];
+    if (old?.live) starts.push(old.values[FROM] ?? today);
     if (!it.done) {
       const same = it.same ?? (await repeatsOf(w.db, w.owner, e, p.clock));
       const there = same.at(p.when.at);

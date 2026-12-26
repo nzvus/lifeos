@@ -131,6 +131,16 @@ describe("a day taken out of a repeat by hand (PL-44)", () => {
       expect((await row(own)).blockId).toBeNull();
       expect(await write()).toBe(1);
     });
+
+    it("asked on today's entry while one is still to begin: it begins the day after", async () => {
+      const id = await put(TODAY, "done");
+      await repeat(await plan(on(5), 480));
+      await repeat(id);
+      expect((await readBlocks(db, a)).map((b) => b.from)).toEqual([TOMORROW]);
+      // its own now: changed, it keeps the day it began
+      await repeat(id, every(555));
+      expect((await readBlocks(db, a)).map((b) => b.from)).toEqual([TOMORROW]);
+    });
   });
 
   describe("the repeat stays out of the day it was taken out of", () => {
