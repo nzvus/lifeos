@@ -32,6 +32,7 @@
     "2026-12-24-adding": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data. Branch `adding-alone`, code 26656bd7, 7 calls an item.",
     "2026-12-25-join": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts` and `e2e/made-up-rough.ts`, not the user's data, the clock at 16 Dec 17:30 UTC. Branch `recipe-ways`, 7 calls an item.",
     "2026-12-25-repeat": "As `2026-12-22`, on the same i5-14600K, a made-up account (`e2e/made-up.ts`, ANALYZEd), the clock at 16 Dec 17:30 UTC, 7 calls an item, code 67e0ec07; other jobs beside it, not alone in the timing lane: the statements and the bytes hold, the ms are only an order of size. More statements than on 24 Dec (6, 25 and 12): a command asked twice is stored once, and a thing a blocco already plans is found, not planned again. The save measured makes a new repeat; one that changes a repeat already there also looks for another at the new hour: not measured.",
+    "2026-12-26-repeat": "As `2026-12-25-repeat` (the same made-up account and clock), on the archlinux desktop, one heavy job at a time but not a quiet machine: the statements and the bytes hold, the ms are only read against the other build of the same run. 15 calls an item, code 890a3f58; main 1f67c575 in the same run: 7, 32 and 14 statements, 8,8, 87,9 and 62,9 ms. The panel is a repeated entry's; the save makes a new repeat.",
     "2026-12-25-weather": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data; the weather service answered by `scripts/floors/stand-in.mjs`, so its own time is not in the ms. Branch `device-whole`, 7 calls an item."
   },
   "rows": {
@@ -655,24 +656,24 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#readEntryRepeat": {
       "state": "open",
-      "now": "7 statements · 9,1 ms · 0,1 KB back — how a pasto repeats, its panel opened (/oggi)",
+      "now": "2 statements · 5,6 ms · 0,1 KB back — how a pasto repeats, its panel opened (/oggi)",
       "bound": "box-open",
-      "by": "run `2026-12-25-repeat` (`runs`)",
-      "next": "7 statements to one: the entry with its blocco's values, its parts and its own lines in one select"
+      "by": "run `2026-12-26-repeat` (`runs`)",
+      "next": "the user's clock, read before it (1), into the same statement"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#saveEntryRepeat": {
       "state": "open",
-      "now": "32 statements (10 write, 2 BEGIN and COMMIT) · 91 ms · 31,4 KB back with the page's lists held, 141,2 with none · 2 outside requests (a local stand-in) — a pasto repeated every day (/oggi)",
+      "now": "18 statements (5 write, 2 BEGIN and COMMIT) · 82 ms · 32,1 KB back with the page's lists held, 141,9 with none · 2 outside requests (a local stand-in) — a pasto repeated every day (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2026-12-25-repeat` (`runs`)",
-      "next": "10 write statements (the blocco, its parts and values, the entry's link, changes) to one CTE, the BEGIN and COMMIT with them; the reads that find a blocco already planning this thing (6) and the command's own answer (1) to one; the 31,4 KB back are whole pieces of the page, where only the row's key and the coming days read what was written"
+      "by": "run `2026-12-26-repeat` (`runs`)",
+      "next": "the free name (1) into the read, the lock (1) kept: a tap that waited must see what the first wrote; 5 write statements (the blocco, its parts, its values, the entry's link, changes) to one CTE, the BEGIN and COMMIT with them; the 32,1 KB back are whole pieces of the page, where only the row's key and the coming days read what was written"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#stopEntryRepeat": {
       "state": "open",
-      "now": "14 statements (2 write, 2 BEGIN and COMMIT) · 64 ms · 27,9 KB back with the page's lists held, 136,1 with none · 2 outside requests (a local stand-in) — a pasto no longer repeated (/oggi)",
+      "now": "11 statements (2 write, 2 BEGIN and COMMIT) · 63 ms · 28,6 KB back with the page's lists held, 136,9 with none · 2 outside requests (a local stand-in) — a pasto no longer repeated (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2026-12-25-repeat` (`runs`)",
-      "next": "2 write statements and the reads before them to one CTE; the 27,9 KB back are whole pieces of the page, not the rows gone"
+      "by": "run `2026-12-26-repeat` (`runs`)",
+      "next": "the rows still planned (1) into the read; 2 write statements to one CTE, the BEGIN and COMMIT with them; the 28,6 KB back are whole pieces of the page, not the rows gone"
     },
     "action:shells/web/src/app/(app)/oggi/andamento/come-valutiamo/actions.ts#resetWeights": {
       "state": "open",

@@ -1,5 +1,5 @@
 /** Settings → Trash (V-14): what was removed in the last 30 days, each with «Ripristina». */
-import { F, PageHeader } from "@lifeos/kit";
+import { F, Group, Key, PageHeader } from "@lifeos/kit";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { readTrash, TRASH_DAYS } from "@lifeos/core/entries";
@@ -20,19 +20,15 @@ export default async function TrashPage() {
       <section className="k-section g2" aria-label="Voci eliminate">
         {trash.length === 0 && <p className="k-help">Il cestino è vuoto.</p>}
         {trash.map((t) => (
-          <form
-            key={t.id}
-            action={restoreFromTrash.bind(null, t.id)}
-            className="k-line between"
-          >
+          <Group key={t.id} flow="ends" send={restoreFromTrash.bind(null, t.id)}>
             <span className="k-body">
               {NAMES[t.kind] ?? t.kind}
               <span className="k-meta"> · del {F.Day(t.day)}</span>
             </span>
-            <button type="submit" className="k-chip">
+            <Key rank="chip" sends>
               Ripristina
-            </button>
-          </form>
+            </Key>
+          </Group>
         ))}
       </section>
     </main>

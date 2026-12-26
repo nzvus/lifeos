@@ -16,6 +16,11 @@ mends of today are not stopped. **What it does not see:** a new touch or a new s
 The study.
 
 ## Round 2, 26 Dec 2026
+**Need:** a plain form or a tap whose save gets no answer said nothing, and the form lost what was typed (W-279, a fault that loses data; #769): `packages/kit/src/SavedForm.tsx`, with
+`useTapSave`, in the kit. **Kinds:** Key: it is the key's own sending, drawn by `Key does` and `Group send` in place of their bare form; the six stand. **Touches:**
+nothing: the same tap, the words of the refusal under it. **Calendar:** nothing. **Order:** nothing moves; it joins Key's one piece with `Press.tsx`.
+
+## Round 3, 26 Dec 2026
 A scheda made and filled in its own box (W-42, #759): asked the same day as the study and built beside it, so the study did not hold it.
 
 **Need:** «Un'unica via di visualizzazione, mostri quella già completa, semplicemente vuota e aggiungi semplicemente la possibilità di aggiungere esercizi». Its acts:

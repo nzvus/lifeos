@@ -5,6 +5,7 @@
  * is missing is said to a screen reader only. `tile`: in a tile of its own, where it stands alone
  * in a section (VIS-111).
  */
+import { DrawnTile } from "./InfoTile";
 import { unknownWords } from "./why";
 
 export function Unknown({
@@ -33,5 +34,5 @@ export function Unknown({
         <b className="k-num b2">—</b>
       </span>
     );
-  return tile ? <div className="k-infotile">{drawn}</div> : drawn;
+  return tile ? <DrawnTile>{drawn}</DrawnTile> : drawn;
 }

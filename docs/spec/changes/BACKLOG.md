@@ -40,14 +40,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
   plan made by hand over a repeat, taken out, brings the repeat back; a 9th pin, or a 9th thing taken off the dock, is lost on saving (`dock-row.ts`, read only); a
   percorso put later today is stored as done (`log.ts` 372, read only); a repeat that is changed starts again from tomorrow even if it was to begin later, and today's
   row changes too (`plans/repeat.ts` 329 and 522, read only; after W-280 (5) is in main). Each: a red test first.
-  (2) [half] saves with no answer: 37 places counted, 8 mended (#757); the other 29: 6 forms, 13 plain forms, 10 taps. Four forms go with W-207: only the swap to
-  `useSaved`.
+  (2) [half] saves with no answer: 36 of 37 places say so (26 Dec); «Annulla» in the day is with W-280. Sent again after a lost answer, «Comprato», «Ne ho», a new goal or thing
+  and the gym's start may be stored twice (read only).
   (3) [half] a set whose save fails waits on the phone and is sent again; «Finisci» with one unsent does not end, and says so; a RIR changed meanwhile goes with it.
   On local branch `worktree-agent-a1b97845987fbdac0` (60118db2), not merged: its gym files conflict with main (#754 took the first try out).
-  (4) [not begun] «1.000» read as a thousand in the gym's rest, setup and reps, «Vale come adesso», «Confezioni», and the size of the steps' «+»; «1.234,50» in money.
-  (5) [not begun] «back» in the middle of typing a value keeps it: `field-save.ts` drops it when the field leaves the page.
-  (7) [not begun] a new meal or movement sent twice is stored once; a movement keeps a category that was archived; over 40 foods the refusal shows on a full list.
-  (6) [not begun] `sync/load.ts` and `exportAll` read through one `oneMoment` (`account/export.ts`).
+  (4) [half] «1.000» read as a thousand in the gym's rest, setup and reps; a price of «1.000» in the pantry is read as 1 € (read only).
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
   `useSaved`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
   `audit-2026-12/data-loss-2026-12-24.md`.
@@ -58,13 +55,14 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-280** **«Ripeti» and the clock hold up in daily use** (the list left by PL-44)
   **Outcome:** a scroll begun on any row of tiles moves the page, a message says what really happened, and a day turned in mid save still offers «Annulla».
   **Why:** faults found by the lead of «Ripeti» on 25 Dec, not the user's words. That is version one's thing 1, and its week of use allows mends.
-  **Half done, unchecked, on local branches, 26 Dec** (`worktree-agent-…`): (1) `adb70bfa4790bcd1f`; (2) (3) `a3147323088d93dd0`; (5) `ae6d8e6c5da9000bc`.
+  **Half done, unchecked, on local branches, 26 Dec** (`worktree-agent-…`): (1) `adb70bfa4790bcd1f`; (2) (3) `a3147323088d93dd0`.
   **Left:** (1) [half] a scroll begun on a sideways row (filters, a box's actions, its halves) does nothing on Chrome 159: try `overscroll-behavior-y: auto` in
   the shared rule, as «Ripeti»'s days have, against the stretch on the phone (§241).
   (2) [not begun] the day's toasts say «Non è stato salvato» also when only the answer was lost.
   (3) [not begun] a day turned while a save or a delete is on its way (2,5 s) shows no toast and no «Annulla» on the new day.
   (4) [not begun] at 320 a drink's ruler is 114 px wide with a 52 px time on it.
-  (5) [not begun] statements: read 7, save 32, stop 14; the six reads that look for a blocco already planning the thing become one.
+  (5) [half] statements, 26 Dec: read 7 → 2, save 32 → 18, stop 14 → 11, the same rows written (450 random worlds, old against new). None at its bound: next, the writes in
+  one statement (the Writer's), then the page's second read. The gain on production: not measured.
   (6) [not begun] `e2e/kit.spec.ts` «every target takes its own tap» fails now and then on main too (2 of 24 runs); the cause is not proven.
   (7) [not begun] kit photos pass a change under 1 %, so a small mark can go unseen (the seven dots did).
   **Here:** `kit.css` (the shared rule and the exception «a scroll begun on a day is the page's») · `DayView.tsx` (`FAILED`, the day's toast) · kit `Toast`, `Repeat`
@@ -729,6 +727,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **26 Dec, the last forms and taps (W-279), each undone by reverting its commit:** a meal or a movement sent again after a lost answer, its text changed since, updates the one stored (7659aaf5), so the later words stay; `SavedForm` is a new kit piece, as React's own form action empties the fields (4f5c6b55); a half typed value is saved when the page's address changes, dropped when only its field goes, as a bin does (3066ed19); money's «1.000» is asked again: it may mean one euro (9fa904b7).
 - **26 Dec, one thing repeated on the phone and on the server before they meet (PL-44, ADR-0070), undone by `git revert c129ff3a`:** same hour: one repeat, on the days of both; another hour, or other foods: both stay, the phone's numbered. Other amounts: the server's repeat keeps its own, those typed on the phone stay in the entry. Stopped on one side only: the live one stays. `sync/rebase.ts` is at 799 of 800 lines: the next change there moves something out first.
 - **26 Dec, this file written again from zero** (W-220): items joined by the outcome they serve, in the order that puts the shared pieces first. Undo: `git revert`; the old file is whole in the archive.
 - **26 Dec, `/locale` may weigh 390 KB, not 388 (W-237), undone in `scripts/client-weight.mjs`:** with the forms' saves (#757) it weighs 389,1. The bundler moved the kit's time and recurrence fields (6 KB, forms only) into a file Oggi shares; Oggi itself gained a few hundred bytes. Raised, not cut: which modules share a file is the bundler's choice and changes with each import. The cut, when it is wanted: those two fields loaded when their form opens.
