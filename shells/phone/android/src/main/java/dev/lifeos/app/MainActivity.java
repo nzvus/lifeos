@@ -14,9 +14,16 @@ import com.getcapacitor.BridgeWebViewClient;
 
 /**
  * lifeos on the phone (ADR-0069): Capacitor's window on the deployed site (`capacitor.config.json`),
- * and the five things a web view does not do by itself. The band is `Band.java`, the ring `Ring.java`.
+ * and the six things a web view does not do by itself. The band is `Band.java`, the ring `Ring.java`.
  */
 public class MainActivity extends BridgeActivity {
+
+    /** Only the pages' files go, and come again from the site; the day's store is not among them. */
+    private static final String MEND =
+        "caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('oggi-')).map(n=>caches.delete(n))))" +
+        ".finally(()=>location.replace('/oggi'))";
+    private boolean mended;
+    private boolean mending;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -40,6 +47,14 @@ public class MainActivity extends BridgeActivity {
         getBridge().setWebViewClient(new BridgeWebViewClient(getBridge()) {
             @Override
             public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse answer) {}
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (!mending || !url.startsWith(getBridge().getServerUrl())) return;
+                mending = false;
+                view.evaluateJavascript(MEND, null);
+            }
         });
 
         // 3. A web view drops a download without a word: the phone's browser takes it.
@@ -53,6 +68,25 @@ public class MainActivity extends BridgeActivity {
     public void onPause() {
         super.onPause();
         CookieManager.getInstance().flush();
+    }
+
+    // 6. The files Oggi opens from can be cut by a phone that dies as they are written: the page
+    // then fails with the network there too, and Android calls nothing of ours (seen 26 Dec). So it
+    // is looked at a moment after each opening; from another page of the site the files are taken
+    // away, and Oggi comes anew.
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (getBridge() == null) return;
+        WebView web = getBridge().getWebView();
+        web.postDelayed(
+            () -> web.evaluateJavascript("location.protocol", (at) -> {
+                if (mended || !at.contains("chrome-error")) return;
+                mended = mending = true; // once: were it something else, it stays said
+                web.loadUrl(getBridge().getServerUrl() + "/profilo");
+            }),
+            3000
+        );
     }
 
     // 5. A tap on the ring opens its page, unless it is the one shown. Capacitor calls this at the
