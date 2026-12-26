@@ -303,7 +303,7 @@ describe("any run of taps, saves and reloads", () => {
   };
 
   /** One run by its seed: what went wrong, or null. */
-  async function run(seed: number): Promise<string | null> {
+  async function run(seed: number, ended: { shut?: () => Promise<void> }) {
     let n = seed * 7919 + 1;
     const chance = () => (n = (n * 48271) % 2147483647) / 2147483647;
     const pick = (k: number) => Math.floor(chance() * k);
@@ -328,6 +328,9 @@ describe("any run of taps, saves and reloads", () => {
       flight: null as (() => unknown) | null,
     }));
     let tab = tabs[0]!;
+    ended.shut = async () => {
+      for (const t of tabs) await shut(t);
+    };
     /** An action of this page: it lands, fails, or lands with its answer lost, after a while. */
     const send = (of: typeof tab, act: (...a: unknown[]) => unknown) => {
       const mine = of.page;
@@ -336,10 +339,10 @@ describe("any run of taps, saves and reloads", () => {
           () =>
             new Promise((yes, no) => {
               // the page it waits on is gone: never sent
-              if (mine !== of.page) return;
+              if (mine !== of.page) return no(new TypeError());
               const how = calm ? 0 : pick(3);
               const land = () => (how === 1 ? null : act(...a));
-              of.flight = land;
+              of.flight = () => (land(), no(new TypeError()));
               setTimeout(
                 () => {
                   if (mine !== of.page) return;
@@ -357,12 +360,18 @@ describe("any run of taps, saves and reloads", () => {
         return sent;
       };
     };
-    const load = () => {
-      const of = tab;
+    /** The page of a tab goes: what it had on its way landed or not, the rest is never sent. */
+    const shut = async (of: typeof tab) => {
       of.page++;
       of.just = null;
       of.flight?.();
       of.flight = null;
+      of.react.leave();
+      await wait(0);
+    };
+    const load = async () => {
+      const of = tab;
+      await shut(of);
       of.line = Promise.resolve();
       const untick = (e: unknown, p: unknown, id: unknown) => {
         const t = own(s.of(e).sets.find((r) => r.id === id)?.startedAt);
@@ -385,7 +394,7 @@ describe("any run of taps, saves and reloads", () => {
       });
       of.see = open(s.page(), { ...acts, finish }, {}, of.react);
     };
-    load();
+    await load();
     /** The set the control is on, when it is a done one. */
     const lit = () => {
       const { x, lit } = tab.see!.card();
@@ -478,7 +487,7 @@ describe("any run of taps, saves and reloads", () => {
       } else if (what === 8) {
         if (!begun) see.go(pick(s.page().length));
       } else if (what === 9) {
-        load();
+        await load();
         finding = null;
       } else if (what === 10) {
         // another tab of this phone, once this one's saves are answered
@@ -487,7 +496,7 @@ describe("any run of taps, saves and reloads", () => {
         tab = tabs[1 - tabs.indexOf(tab)]!;
         finding = null;
         seen.tab++;
-        if (!tab.see) load();
+        if (!tab.see) await load();
       } else if (what === 11) {
         // «Cambia» or «Togli» on another device: an exercise with no set, any exercise
         const e = s.kept[pick(3)]!;
@@ -527,6 +536,7 @@ describe("any run of taps, saves and reloads", () => {
         if (!r) continue;
         s.untick(e.entryId, r.position, r.id);
         const t = own(r.startedAt)!;
+        if (!t) return told("no truth " + JSON.stringify([r, truth]));
         t.off = waiting().some((w) => w.startedAt === r.startedAt && w.back)
           ? "maybe"
           : "yes";
@@ -636,7 +646,7 @@ describe("any run of taps, saves and reloads", () => {
     const no = check(false);
     if (no) return told(no);
     calm = true;
-    load();
+    await load();
     await wait(90);
     const last = check(true);
     if (last) return told(last);
@@ -647,17 +657,22 @@ describe("any run of taps, saves and reloads", () => {
       if (!over && tab.see!.asked()) seen.astray++;
     }
     const stuck = over ? fault : "never finished";
-    for (const t of tabs) t.react.leave();
     return told(stuck);
   }
 
   it("each set is stored once, in order, on its exercise, as it was left, or it waits", async () => {
     const faults: string[] = [];
     for (const k of Object.keys(seen)) seen[k as keyof typeof seen] = 0;
-    for (let seed = 1; seed <= Number(process.env["RUNS"] ?? 150); seed++) {
-      const no = await run(seed).catch(
+    for (
+      let seed = Number(process.env["FROM"] ?? 1);
+      seed <= Number(process.env["RUNS"] ?? 150);
+      seed++
+    ) {
+      const ended: Parameters<typeof run>[1] = {};
+      const no = await run(seed, ended).catch(
         (e: unknown) => "seed " + seed + " " + String((e as Error).stack),
       );
+      await ended.shut?.();
       if (no) faults.push(no);
     }
     expect(faults).toEqual([]);
