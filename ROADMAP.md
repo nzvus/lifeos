@@ -22,7 +22,7 @@ The plan of record: `docs/spec/changes/archive/2026-12-13-rethink/proposal.md` �
 defects of today's pieces (**done 13 Dec**: toasts on `<body>`, the rest measured) · 2 names and folders (**done 14 Dec**, #573, #575) · 3 one registry (**done 15 Dec**, #576) · 4 one write door (**done 15 Dec**, #578) · 5 one read
 door · 6 the app holds his data · 7 Oggi in the app · 8 il tempo zoomed out + the one migration ·
 9 the rest · 10 the server to its routes · 11 the phone shell · 12 kit and use · 13 spec and process.
-The macro sessions' items are done inside the step their «Sweep 13 Dec» line names (BACKLOG).
+The backlog's items follow the order at the head of its «Ready, in order» (26 Dec).
 **Next (Q-571 (a), his «ap yc» 18 Dec; the review of 17 Dec, §3 option B):** steps 6 and 7 for one job
 only — acqua — end to end on his S22, before step 5 whole: the local store, the outbox, the sync, the
 tap on Oggi; the read door grows only by what that slice reads. The path stops there if the tap is not
