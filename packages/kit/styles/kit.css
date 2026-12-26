@@ -7052,6 +7052,11 @@ button.k-kname::after {
   background: var(--vtile);
 }
 .k-box.bands .k-kinrow.k-facts > .k-fact > .k-factlabel {
+  /* no room for both: the name ends in «…», the value stays whole (VIS-10) */
+  flex-shrink: 1000;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--ink);
   font: 700 var(--ctl-fs) var(--font-display);
 }
