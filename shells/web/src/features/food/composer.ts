@@ -58,8 +58,31 @@ export function quantityOf(q: string): string | null {
   return /^\d+(\.\d+)?$/.test(s) && Number(s) > 0 ? s : null;
 }
 
-/** A line's g or ml, or kcal, the same way: «1.000» is a thousand (door-7). */
+/** A line's g or ml, or kcal, as typed: «1.000» is a thousand (door-7). */
 export const amountOf = (q: string): string | null => quantityOf(ungrouped(q, true));
+
+/**
+ * The typed lines without the dots of their thousands, for the sums below and for the server. Those
+ * take a stored amount too («133.333»), so none of them reads a text as typed: it is read here.
+ */
+export const typedLines = (lines: readonly DraftLine[]): DraftLine[] =>
+  lines.map((l) => ({ key: l.key, quantity: ungrouped(l.quantity, true) }));
+
+/** An amount the app puts in a line's field: a decimal comma, the two decimals its column keeps. */
+export const draftLine = (key: string, quantity: string | number): DraftLine => ({
+  key,
+  quantity: F.input(Number(quantity), 2),
+});
+
+/** A rough meal's stored totals as its form opens with them: every decimal they have. */
+export const estimateDraft = (
+  totals: Readonly<Record<string, string | undefined>>,
+): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(totals).flatMap(([f, v]) =>
+      v === undefined ? [] : [["est." + f, F.input(Number(v), 4)]],
+    ),
+  );
 
 /** Field → the meal's total, as numbers (for drawing; the server keeps them exact). */
 export function mealTotals(
@@ -69,7 +92,7 @@ export function mealTotals(
 ): Record<string, number> {
   const snap = lines.flatMap((l) => {
     const c = choices.get(l.key);
-    const q = amountOf(l.quantity);
+    const q = quantityOf(l.quantity);
     return c && q ? [{ quantity: q, values: weighed(c) }] : [];
   });
   return Object.fromEntries(
@@ -89,7 +112,7 @@ export function mealKinds(
   return macroKinds(
     lines.flatMap((l) => {
       const c = choices.get(l.key);
-      const q = amountOf(l.quantity);
+      const q = quantityOf(l.quantity);
       return c && q
         ? [
             {
@@ -162,7 +185,7 @@ export function mealFoods(
   const times = quantityOf(servings) ?? "1";
   return lines.flatMap((l) => {
     const c = choices.get(l.key);
-    const q = amountOf(l.quantity);
+    const q = quantityOf(l.quantity);
     if (!c || !q) return [];
     const one = [
       {
@@ -227,14 +250,14 @@ export function closeTheGap(
   const by = new Map(choices.map((c) => [c.key, c]));
   const raise = lines.flatMap((l) => {
     const c = by.get(l.key);
-    const now = Number(amountOf(l.quantity) ?? 0);
+    const now = Number(quantityOf(l.quantity) ?? 0);
     if (!c || !dense(c) || now <= 0) return [];
     const more = Math.min(step(gap / per(c, "protein")), now);
     return [
       {
         key: c.key,
         name: c.name,
-        quantity: String(now + more),
+        quantity: draftLine(c.key, now + more).quantity,
         protein: more * per(c, "protein"),
         kcal: more * per(c, "kcal"),
         raise: true,
@@ -251,7 +274,7 @@ export function closeTheGap(
       return {
         key: c.key,
         name: c.name,
-        quantity: String(q),
+        quantity: draftLine(c.key, q).quantity,
         protein: q * per(c, "protein"),
         kcal: q * per(c, "kcal"),
         raise: false,
@@ -370,15 +393,16 @@ export function parseLines(raw: string): LineInput[] {
   try {
     const x: unknown = JSON.parse(raw);
     if (!Array.isArray(x) || x.length > 100) return [];
-    return x.flatMap((l: unknown) => {
+    const lines = x.flatMap((l: unknown) => {
       const o = l as Partial<LineInput> | null;
       return o !== null &&
         typeof o === "object" &&
         typeof o.key === "string" &&
         typeof o.quantity === "string"
-        ? [{ key: o.key, quantity: ungrouped(o.quantity, true) }]
+        ? [{ key: o.key, quantity: o.quantity }]
         : [];
     });
+    return typedLines(lines);
   } catch {
     return [];
   }
@@ -414,8 +438,7 @@ export function repeatLines(
     if (!l.itemId) continue;
     const key = l.productId ? l.itemId + ":" + l.productId : l.itemId;
     const k = choiceKeys.has(key) ? key : choiceKeys.has(l.itemId) ? l.itemId : null;
-    if (k && !out.some((x) => x.key === k))
-      out.push({ key: k, quantity: String(Number(l.quantity)).replace(".", ",") });
+    if (k && !out.some((x) => x.key === k)) out.push(draftLine(k, l.quantity));
   }
   return { lines: out, dropped: lines.length - out.length };
 }
@@ -458,7 +481,7 @@ export function composerScore(
   return linesScore(
     lines.flatMap((l) => {
       const c = by.get(l.key);
-      const q = amountOf(l.quantity);
+      const q = quantityOf(l.quantity);
       return c && q
         ? [{ key: l.key, quantity: q, values: weighed(c), estimates: c.estimates }]
         : [];

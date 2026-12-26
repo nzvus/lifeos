@@ -70,6 +70,9 @@ import {
   macroStrip,
   mealTotals,
   amountOf,
+  draftLine,
+  quantityOf,
+  typedLines,
   type DraftLine,
   type Slot,
 } from "./composer";
@@ -276,15 +279,16 @@ function Draft({
   const ofEstimate = ofRecipe?.estimate !== undefined;
   const e = state.errors;
   const v = state.values;
+  const read = typedLines(lines);
   const totals = estimate
     ? estimateTotals(typed, servings)
-    : mealTotals(lines, by, servings);
+    : mealTotals(read, by, servings);
   const at = clockMinute(start);
   const auto = at === null ? "" : mealRoleAt(at, roleBounds);
   const roleWord = ROLE_WORDS[role || auto];
   // The meal's block in the day's model: its bars, the gap, the meals that fit.
   const slot = slots[role || auto] ?? null;
-  const gap = estimate || recipeMode ? null : closeTheGap(totals, slot, lines, choices);
+  const gap = estimate || recipeMode ? null : closeTheGap(totals, slot, read, choices);
   const fitting =
     estimate || recipeMode || tab !== "foods" ? [] : fittingRecipes(recipes, by, slot);
   // An «assunzione» (coffee, creatine, a supplement; capture.md §4): no role, never a meal.
@@ -301,7 +305,7 @@ function Draft({
         )["kcal"] ?? null)
       : null;
   // The meal's score as it is built (E7 FOOD; Today scores the logged meal the same way).
-  const score = estimate || !refs ? undefined : composerScore(lines, by, servings, refs);
+  const score = estimate || !refs ? undefined : composerScore(read, by, servings, refs);
   const scanHref = "/cibo/cibo/nuovo?torna=" + encodeURIComponent(backHref);
   const lineKcal = (c: FoodChoice | undefined, q: string) =>
     c && amountOf(q) ? (Number(weighed(c)["kcal"] ?? 0) * Number(amountOf(q))) / 100 : 0;
@@ -328,7 +332,7 @@ function Draft({
       setTyped(
         Object.fromEntries(
           ESTIMATE_FIELDS.flatMap((f) =>
-            r.estimate![f] === undefined ? [] : [[f, F.input(Number(r.estimate![f]), 2)]],
+            r.estimate![f] === undefined ? [] : [[f, F.input(Number(r.estimate![f]), 4)]],
           ),
         ),
       );
@@ -341,10 +345,7 @@ function Draft({
     const fresh = r.parts.filter(
       (p) => by.has(p.key) && !lines.some((l) => l.key === p.key),
     );
-    setLines([
-      ...lines,
-      ...fresh.map((p) => ({ key: p.key, quantity: F.input(Number(p.quantity), 2) })),
-    ]);
+    setLines([...lines, ...fresh.map((p) => draftLine(p.key, p.quantity))]);
     if (!recipe) setRecipe(r.recipeId);
     setQuery("");
   };
@@ -353,7 +354,7 @@ function Draft({
     const usual = usualQty(c, (role || auto || null) as MealRole | null);
     setLines([
       ...lines,
-      { key: c.key, quantity: usual ? F.input(usual.value, 2) : DEFAULT_QTY },
+      usual ? draftLine(c.key, usual.value) : { key: c.key, quantity: DEFAULT_QTY },
     ]);
     setQuery("");
   };
@@ -587,8 +588,8 @@ function Draft({
             <Nutrients
               data={mealNutrients(
                 totals,
-                estimate ? undefined : mealKinds(lines, by, servings),
-                estimate ? undefined : mealFoods(lines, by, servings),
+                estimate ? undefined : mealKinds(read, by, servings),
+                estimate ? undefined : mealFoods(read, by, servings),
                 slot,
               )}
             />
@@ -650,7 +651,7 @@ function Draft({
                     ...withDrawing(drawingOf(c)),
                     title:
                       (x.raise ? "Porta " + x.name + " a " : x.name + " ") +
-                      F.num(Number(x.quantity), c?.unit ?? "g"),
+                      F.num(Number(quantityOf(x.quantity)), c?.unit ?? "g"),
                     value: F.signed(x.protein, "g"),
                     meta: F.signed(x.kcal, "kcal") + " · proteine",
                   }}

@@ -35,7 +35,7 @@ export function typedAmount(
     .trim()
     .replace(",", ".");
   if (t === "") return null;
-  return /^\d{1,7}(\.\d{1,3})?$/.test(t) ? new Big(t).toString() : NaN;
+  return /^\d{1,7}(\.\d{1,4})?$/.test(t) ? new Big(t).toString() : NaN;
 }
 
 /** A typed price in euro ("3,98") → cents; empty → null; anything else → NaN. */

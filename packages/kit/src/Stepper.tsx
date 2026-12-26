@@ -23,11 +23,12 @@ type StepperProps = {
   invalid?: boolean | undefined;
 };
 
-/** "75,6" + 0,5 → "76,1": the stepper keeps the person's decimal comma. */
+/** "75,6" + 0,5 → "76,1": the stepper keeps the person's decimal comma, and the four
+ * decimals a column holds. */
 export function stepBy(v: string, by: number, grouped = false): string {
   const x = Number(ungrouped(v, grouped).replace(",", ".") || "0");
   if (!Number.isFinite(x)) return v;
-  const next = Math.max(0, Math.round((x + by) * 100) / 100);
+  const next = Math.max(0, Math.round((x + by) * 1e4) / 1e4);
   return String(next).replace(".", ",");
 }
 
