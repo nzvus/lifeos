@@ -57,6 +57,7 @@ export async function planRows(
         minute: i.minute,
         status: i.status,
         blockId: i.blockId,
+        foods: i.lines.flatMap((l) => (l.itemId ? [l.itemId] : [])),
       })),
       written: input.written,
       out: input.out,
