@@ -31,13 +31,7 @@ import { usePageWords, type PageWords } from "./about-words";
 import { marked } from "./terms";
 
 /** An explained fact: its colour, its source, shown whole from the start. */
-type Explain = {
-  tone?: string;
-  source?: string;
-  open?: boolean;
-  /** Under the text, inside the same tile: a number's source (`ChoiceList` `inside`). */
-  more?: ReactNode;
-};
+type Explain = { tone?: string; source?: string; open?: boolean };
 
 type Said = {
   text: string;
@@ -66,9 +60,8 @@ export function InfoTile(d: InfoTileData) {
   return d.explain ? <Explained {...d} explain={d.explain} /> : <Plain {...d} />;
 }
 
-/** The one shape: «**name** · note: text», one run of words that breaks only where a line ends;
- * a choice with its words is one too (`ChoiceList`). */
-export function Run({ title, note, text, terms }: Said & { terms?: PageWords["terms"] }) {
+/** The one shape: «**name** · note: text», one run of words that breaks only where a line ends. */
+function Run({ title, note, text, terms }: Said & { terms?: PageWords["terms"] }) {
   return (
     <span className="ln">
       {title && <b className="nm">{title}</b>}
@@ -139,9 +132,7 @@ function Explained({
     <div
       ref={tile}
       className={
-        "k-infotile explain" +
-        (whole ? " whole" : "") +
-        (explain.more ? " holds" : more ? " k-opens" : "")
+        "k-infotile explain" + (whole ? " whole" : "") + (more ? " k-opens" : "")
       }
       style={explain.tone ? ({ "--id": explain.tone } as CSSProperties) : undefined}
     >
@@ -151,14 +142,13 @@ function Explained({
         <button
           ref={txt}
           type="button"
-          className={"txt" + (explain.more && more ? " k-opens" : "")}
+          className="txt"
           aria-expanded={whole}
           onClick={() => setWhole((w) => !w)}
         >
           {said}
         </button>
       )}
-      {explain.more}
     </div>
   );
 }

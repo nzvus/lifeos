@@ -60,14 +60,13 @@ describe("About — a thing's «cos'è» in place, from the app's words (PAT-51,
         />
       </AboutWords>,
     );
-  it("a fact's «cos'è» is the same tile grown, its text whole inside it (PAT-13; the user's 26 Dec)", () => {
+  it("a fact's «cos'è» is the same tile grown, its text whole under it, each piece a tile (PAT-13; the user's 26 Dec)", () => {
     expect(legumes(false)).toMatch(/class="k-facthead"[^>]*aria-expanded="false"/);
     expect(legumes(false)).not.toContain("k-infotile");
     const html = legumes(true);
     expect(html).toMatch(/class="k-facthead"[^>]*aria-expanded="true"/);
-    // inside the tile, not under the row, and with no second tap: its source is there
-    expect(html).toMatch(
-      /data-f="group".*k-infotile explain whole.*EFSA FoodEx2.*<\/span><\/div>$/,
-    );
+    // with no second tap: its source is there, and no loose words
+    expect(html).toMatch(/k-grownpart.*<b>Legumi<\/b>.*<b>fonte<\/b> EFSA FoodEx2/);
+    expect(html).not.toContain("k-infotile");
   });
 });

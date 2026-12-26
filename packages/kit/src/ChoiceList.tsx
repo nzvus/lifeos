@@ -8,9 +8,10 @@
  * Replaces, as callers move onto it, every `<select>` (`Field`, `Recurrence`, the forms). The kit
  * knows no type (PAT-81).
  *
- * `inside`: the choices of a tile that grew to hold them (`useGrown`, PAT-13): the tile shuts, the
- * one on is always among the first drawn, and a choice with its words (`what`) is one run,
- * «**vegetale**: Da una pianta: …», all of it to be read before it is picked (Q-507 (C)).
+ * `inside`: the choices of a tile that grew to hold them (`GrownPart`, PAT-13): light tiles side by
+ * side, three a line when they are three, else two; the one on is ink, always among the first
+ * drawn, and says its words after its name (`what`), a line of its own (the user's 26 Dec, way B,
+ * in place of Q-507 (C)'s words on every choice).
  *
  * `row` (Q-409 (c), his W-145 «preferisco sotto», 5 Dec): a line's brand · confezione — the same
  * tiles in one sideways row under the line, at the Library's own height, no sort band and no
@@ -26,7 +27,7 @@ import { RowScore } from "./Box";
 import { collect, type Way } from "./collection";
 import { pickSort } from "./Collection";
 import type { FieldOption } from "./Field";
-import { Run } from "./InfoTile";
+import { afterName } from "./after-name";
 import { List } from "./List";
 import { LIST_WINDOW } from "./list";
 import { useRowSlide } from "./row-slide";
@@ -45,7 +46,7 @@ export type ChoiceOption = FieldOption & {
   tint?: string;
   /** What its tile says small and open (`VariantTile`); without it, its `sub`. */
   face?: VariantFace;
-  /** Its «cos'è», after its word on the same line. */
+  /** Its «cos'è», after its word on the same line while it is the one on (`inside`). */
   what?: string | undefined;
   /** Its score, in the line's own score cell beside the tile (Q-184 (a), his «B» 4 Dec). */
   score?: CriteriaData;
@@ -179,7 +180,13 @@ export function ChoiceList({
         aria-pressed={on}
         onClick={() => pick(o.value)}
       >
-        {o.what ? <Run title={o.label} text={o.what} /> : o.label}
+        {on && o.what ? (
+          <span className="k-choicewhat">
+            <b>{o.label}</b> {afterName(o.what)}
+          </span>
+        ) : (
+          o.label
+        )}
         {o.sub && <span className="k-choicesub">{o.sub}</span>}
       </button>
     );
@@ -187,7 +194,16 @@ export function ChoiceList({
   return (
     <div
       ref={box}
-      className={"k-stack g1 k-choicelist" + (row ? " row" : inside ? " inside" : "")}
+      className={
+        "k-stack g1 k-choicelist" +
+        (row
+          ? " row"
+          : inside
+            ? " inside" +
+              (options.some((o) => o.what) ? " worded" : "") +
+              (rows.length <= 3 ? " few" : "")
+            : "")
+      }
       role="group"
       aria-label={label}
       onKeyDown={(e) => e.key === "Escape" && onShut()}

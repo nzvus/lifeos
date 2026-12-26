@@ -18,6 +18,8 @@ import type { Term } from "./terms";
 export type AboutText = {
   name?: string;
   what: string;
+  /** The same as `what`, each half with its name («serve a», «sta in»): a grown tile's (`AboutTiles`). */
+  says?: readonly (readonly [name: string, text: string])[];
   touches: string;
   source?: string;
   how?: string;
@@ -59,16 +61,7 @@ export function AboutTile({
   tone,
   shut,
   whole = false,
-  open = false,
-  note,
-  more,
 }: {
-  /** Quieter, after its name: where its number comes from. */
-  note?: string | undefined;
-  /** Under its text, inside the tile (InfoTile `explain.more`). */
-  more?: ReactNode;
-  /** Whole from the start: inside the tile that grew to show it (`useGrown`). */
-  open?: boolean;
   /** Its numbers are not per 100 g here (a meal, a day, a food typed whole): not said (W-56). */
   whole?: boolean;
   /** A tap outside it shuts it (Q-472 (b)): the caller's state, and the row its key stands in. */
@@ -85,7 +78,6 @@ export function AboutTile({
     <InfoTile
       key={of}
       title={name}
-      {...(note ? { note } : {})}
       text={
         (whole ? a.what.replace(WORDS.per100, "") : a.what) +
         " " +
@@ -93,12 +85,7 @@ export function AboutTile({
         ": " +
         a.touches
       }
-      explain={{
-        ...(tone ? { tone } : {}),
-        ...(a.source ? { source: a.source } : {}),
-        ...(open ? { open } : {}),
-        ...(more ? { more } : {}),
-      }}
+      explain={{ ...(tone ? { tone } : {}), ...(a.source ? { source: a.source } : {}) }}
       {...(shut ? { shut } : {})}
       // every info tile ends with its «?» (W-116; W-41's look): to where it is judged
       {...(a.how ? { why: { href: a.how, label: WORDS.how + ": " + name } } : {})}

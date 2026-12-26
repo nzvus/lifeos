@@ -13,18 +13,19 @@
  *
  * One tile, one move (his 26 Dec: «tocchi, la stessa si estende, non è che se ne apre un'altra a
  * fianco»): a tile with more to show — a choice of more than four, one whose choices have words, a
- * «cos'è» — is the same tile grown in its place, what it holds inside it (`useGrown`,
- * `ChoiceList`), the row's others still there. No drop-down. It replaces the row that turned into
+ * «cos'è» — is the same tile grown in its place, what it holds in one area with it
+ * (`useGrown`, `GrownPart`), the row's others where they were. No drop-down. It replaces the row that turned into
  * its choices (R5, Q-393 (a)) and the tile opened under the row (Q-304 (a)).
  */
 import { useChosen } from "./chosen";
-import { useGrown } from "./grown";
-import { useRef, useState } from "react";
+import { useGrown, type Grown } from "./grown";
+import { useState } from "react";
 import { ChoiceList } from "./ChoiceList";
 import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
 import { MeasureNumber } from "./MeasureNumber";
-import { AboutTile, useAboutFamily } from "./About";
+import { useAboutFamily } from "./About";
+import { AboutTiles, GrownPart } from "./GrownPart";
 import { nameEditor, useValueEdit } from "./value-edit";
 import { WORDS } from "./words";
 import { Glyph } from "./Glyph";
@@ -124,6 +125,7 @@ export function FactRow({
       (f) => f.about?.open || (f.choose?.open && (!cycles(f.choose) || f.choose.of)),
     )?.key,
   );
+  const open = facts.find((f) => f.key === grown.key);
   if (facts.length === 0) return null;
   return (
     <>
@@ -143,26 +145,51 @@ export function FactRow({
           ),
         )}
       </div>
+      {open && <FactPart key={open.key} f={open} grown={grown} />}
       {chosen.toast}
     </>
   );
 }
 
-/** One tile, at rest and grown: the same element, its label and value its head. */
+/** Only shown, with a «cos'è»: a tile he changes says it in its choices (Q-506 (a), Q-507 (C)). */
+const saysOf = (f: Fact) =>
+  f.about && !f.choose && !f.edit && !f.text ? f.about : undefined;
+
+/** What a grown tile holds: its choices, or its «cos'è». */
+function FactPart({ f, grown }: { f: Fact; grown: Grown }) {
+  const what = useAboutFamily(f.choose?.of);
+  const says = saysOf(f);
+  return (
+    <GrownPart grown={grown} label={f.label}>
+      {f.choose && (
+        <ChoiceList
+          inside
+          label={f.label}
+          value={f.choose.value}
+          options={f.choose.options.map((o) => ({ ...o, what: what(o.value)?.what }))}
+          {...(f.choose.none !== undefined ? { none: f.choose.none } : {})}
+          save={f.choose.save}
+          onShut={grown.shut}
+        />
+      )}
+      {says && <AboutTiles of={says.of} title={says.title} />}
+    </GrownPart>
+  );
+}
+
+/** One tile, at rest and grown: the same element at the same place and size. */
 function FactTile({
   f,
   grown,
   refused,
 }: {
   f: Fact;
-  grown: ReturnType<typeof useGrown>;
+  grown: Grown;
   /** Its last pick, not saved: why. */
   refused: string | undefined;
 }) {
-  const what = useAboutFamily(f.choose?.of);
   const on = grown.key === f.key;
-  // only shown, with a «cos'è»: a tile he changes says it in its choices (Q-506 (a), Q-507 (C))
-  const says = f.about && !f.choose && !f.edit && !f.text ? f.about : undefined;
+  const says = saysOf(f);
   return (
     <span
       data-f={f.key}
@@ -189,7 +216,7 @@ function FactTile({
           choose={f.choose}
           refused={refused}
           grown={on}
-          onGrow={(from) => grown.toggle(f.key, from)}
+          onGrow={() => grown.toggle(f.key)}
         />
       ) : f.edit ? (
         <MeasureNumber
@@ -210,7 +237,7 @@ function FactTile({
           className="k-facthead"
           aria-label={f.label + ": " + f.shown}
           aria-expanded={on}
-          onClick={(e) => grown.toggle(f.key, e.currentTarget)}
+          onClick={() => grown.toggle(f.key)}
         >
           <span className="k-factv">{f.shown}</span>
         </button>
@@ -218,18 +245,6 @@ function FactTile({
         <span className="k-factv">{f.shown}</span>
       )}
       {f.note && <span className="k-factnote">{f.note}</span>}
-      {on && f.choose && (
-        <ChoiceList
-          inside
-          label={f.label}
-          value={f.choose.value}
-          options={f.choose.options.map((o) => ({ ...o, what: what(o.value)?.what }))}
-          {...(f.choose.none !== undefined ? { none: f.choose.none } : {})}
-          save={f.choose.save}
-          onShut={grown.shut}
-        />
-      )}
-      {on && says && <AboutTile of={says.of} title={says.title} open />}
     </span>
   );
 }
@@ -305,17 +320,15 @@ function ChoiceHold({
   shown: string;
   choose: NonNullable<Fact["choose"]>;
   grown: boolean;
-  onGrow: (from: Element) => void;
+  onGrow: () => void;
 }) {
-  const key = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
-  const { holding, handlers } = useHold(() => key.current && onGrow(key.current));
+  const { holding, handlers } = useHold(onGrow);
   const flips = cycles(choose) && !choose.of && !grown;
   const states = statesOf(choose);
   const next = states[(states.indexOf(choose.value) + 1) % states.length]!;
   return (
     <button
-      ref={key}
       type="button"
       className={"k-misnum " + (flips ? "k-hold" : "k-tap") + (holding ? " holding" : "")}
       aria-label={label + ": " + shown}
@@ -324,8 +337,8 @@ function ChoiceHold({
       {...(flips ? { "aria-busy": busy } : { "aria-expanded": grown })}
       disabled={busy}
       {...handlers}
-      onClick={async (e) => {
-        if (!flips) return onGrow(e.currentTarget);
+      onClick={async () => {
+        if (!flips) return onGrow();
         setBusy(true);
         await choose.save(next);
         setBusy(false);

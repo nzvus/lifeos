@@ -6,6 +6,10 @@
 export const WORDS = {
   /** An about text: before what it changes in the app («cosa tocca», Q-304 (a)). */
   touches: "Conta in",
+  /** The same, as a tile's name: whose words they are (`GrownPart`). */
+  aboutSource: "fonte",
+  /** Where a number comes from, when none of its choices says it: «tuo», «CIQUAL». */
+  numberFrom: "numero",
   /** The «?» of an about text: where it is judged (W-116). */
   how: "Come valutiamo",
   /** The vitamins-and-minerals cell among the macros (his §174). */

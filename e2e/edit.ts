@@ -193,7 +193,7 @@ export async function measureEdits() {
       Math.abs(d(before.row, row.getBoundingClientRect().height)) > 1
     )
       said.push(`row ${d(before.row, row.getBoundingClientRect().height)} px`);
-    // a grown tile stands at its row's left edge: its place is its own, not a scroll
+    // a grown tile cut by its row's end is brought in sight by the least
     if (row.isConnected && !grew && Math.abs(row.scrollLeft - before.left) > 1)
       said.push("row scrolls");
     const at = spot.getBoundingClientRect().top;
@@ -212,15 +212,31 @@ export async function measureEdits() {
       const now = places(box);
       const m = apart(rest, now, still).filter(([x]) => {
         const was = rest.get(x)!;
-        // above it, wholly: not a piece it is in, nor one beside or under it
+        // above it, wholly: not a piece it is in, nor one under it
         return !own.has(x) && was[1] + was[3] <= top + 0.75;
       })[0];
       if (m) said.push(`it moves what is above it (${m[0].className})`);
       if (Math.abs(now.get(tile)![1] - top) > 0.75) said.push("its top edge moves");
-      for (const c of tile.querySelectorAll(".k-choiceopt, .k-infotile")) {
-        const q = c.getBoundingClientRect();
-        if (q.left < t.left || q.right > t.right || q.bottom > t.bottom)
-          said.push(`«${text(c)}» leaves its tile`);
+      // its size stays, its neighbours do not move sideways past what the row slid (`kinds.md` 9)
+      const slid = row.scrollLeft - before.left;
+      const beside = [...row.children].find((x) => {
+        const was = rest.get(x);
+        return was && Math.abs(now.get(x)![0] + slid - was[0]) > 0.75;
+      });
+      if (beside) said.push(`a tile beside moves (${beside.className})`);
+      if (Math.abs(t.width - rest.get(tile)![2]) > 0.75) said.push("its width changes");
+      // what it holds is one area with it: as wide as its row, no gap, nothing out of it
+      const part = box.querySelector(".k-grownpart:not(.alone)");
+      const p = part?.getBoundingClientRect();
+      if (!part || !p) said.push("nothing under it");
+      else {
+        if (t.left < p.left - 1 || t.right > p.right + 1)
+          said.push("it stands beside its part");
+        for (const c of part.querySelectorAll(".k-choiceopt, .k-readtile")) {
+          const q = c.getBoundingClientRect();
+          if (q.left < p.left || q.right > p.right || q.bottom > p.bottom)
+            said.push(`«${text(c)}» leaves its tile`);
+        }
       }
       e.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       await wait(300);

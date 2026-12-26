@@ -64,8 +64,8 @@ export function useSources(source: SourceFor | undefined): {
   };
 }
 
-/** The word a number's text carries: none where the choice marked under it says the same (rule 03). */
-export const sourceNote = (from: NumberSource | undefined): string | undefined => {
+/** The word beside the choices: none where the marked one says the same (rule 03). */
+export const sourceWord = (from: NumberSource | undefined): string | undefined => {
   const on = from?.choose?.options.find((o) => o.value === from.choose!.value)?.label;
-  return from?.word && from.word !== on ? "· " + from.word : undefined;
+  return from?.word && from.word !== on ? from.word : undefined;
 };

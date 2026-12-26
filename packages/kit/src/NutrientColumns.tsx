@@ -4,10 +4,10 @@
  * micros, the energy's pieces — moved out of `Nutrients.tsx` unchanged (its size, W-40).
  */
 import { usePartLight } from "./part-light";
-import { AboutTile } from "./About";
-import { ChoiceList } from "./ChoiceList";
+import { Fragment } from "react";
+import { AboutTiles, GrownPart, SourceTiles } from "./GrownPart";
 import { useGrown } from "./grown";
-import type { NumberSource, SourceFor } from "./number-source";
+import { sourceWord, type NumberSource, type SourceFor } from "./number-source";
 import { Glyph } from "./Glyph";
 import { MeasureNumber } from "./MeasureNumber";
 import { KINDS, nutrientsL1 } from "./nutrient-rows";
@@ -58,7 +58,9 @@ type ColumnRow = {
 type Save = ((key: string, value: number) => Promise<string | null>) | undefined;
 
 /** A row's name: its icon, the name, where its number comes from. */
-function Name({ r }: { r: ColumnRow }) {
+function Name({ r, on = false }: { r: ColumnRow; on?: boolean }) {
+  // grown, the marked choice says it (rule 03)
+  const from = on && r.from?.choose ? sourceWord(r.from) : (r.from?.word ?? r.origin);
   return (
     <>
       {r.icon && <Glyph of={{ nutrient: r.icon }} size="xs" />}
@@ -75,9 +77,7 @@ function Name({ r }: { r: ColumnRow }) {
           />
         </span>
       ) : (
-        (r.from?.word ?? r.origin) && (
-          <span className="k-korigin"> · {r.from?.word ?? r.origin}</span>
-        )
+        from && <span className="k-korigin"> · {from}</span>
       )}
     </>
   );
@@ -91,9 +91,13 @@ function Name({ r }: { r: ColumnRow }) {
 function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
   const grown = useGrown();
   if (rows.length === 0) return null;
+  const open = rows.some((r) => r.key === grown.key && r.about && !r.originEdit);
   return (
     <div className="k-kcols" role="group" aria-label={side}>
-      <span className="k-kside" style={{ gridRow: "1 / span " + rows.length }}>
+      <span
+        className="k-kside"
+        style={{ gridRow: "1 / span " + (rows.length + (open ? 1 : 0)) }}
+      >
         <span>{side}</span>
       </span>
       {rows.map((r) => {
@@ -101,51 +105,50 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
         const says = r.originEdit ? undefined : r.about;
         const on = !!says && grown.key === r.key;
         return (
-          <div
-            key={r.key}
-            className={"k-krow" + (on ? " k-grown" : "")}
-            {...(says ? grown.tile(r.key) : {})}
-          >
-            <div className="k-kcells">
-              <div className={"k-kcell" + (r.dim ? " dim" : "")}>
-                {/* a kind's whole cell is the tap for its «cos'è» (Q-304 (a), as a micro's line) */}
-                {says ? (
-                  <button
-                    type="button"
-                    className="k-kname k-clip"
-                    aria-expanded={on}
-                    onClick={(e) => grown.toggle(r.key, e.currentTarget)}
-                  >
-                    <Name r={r} />
-                  </button>
-                ) : (
-                  <span className="k-kname k-clip">
-                    <Name r={r} />
+          <Fragment key={r.key}>
+            <div
+              className={"k-krow" + (on ? " k-grown" : "")}
+              {...(says ? grown.tile(r.key) : {})}
+            >
+              <div className="k-kcells">
+                <div className={"k-kcell" + (r.dim ? " dim" : "")}>
+                  {/* a kind's whole cell is the tap for its «cos'è» (Q-304 (a), as a micro's line) */}
+                  {says ? (
+                    <button
+                      type="button"
+                      className="k-kname k-clip"
+                      aria-expanded={on}
+                      onClick={() => grown.toggle(r.key)}
+                    >
+                      <Name r={r} on={on} />
+                    </button>
+                  ) : (
+                    <span className="k-kname k-clip">
+                      <Name r={r} />
+                    </span>
+                  )}
+                  <span className="k-bar">
+                    <i style={{ width: r.w, background: r.c }} />
+                    {r.mark && <span className="k-mark" style={{ left: r.mark }} />}
+                    {r.marks?.map((x) => (
+                      <span key={x} className="k-mark" style={{ left: x }} />
+                    ))}
                   </span>
-                )}
-                <span className="k-bar">
-                  <i style={{ width: r.w, background: r.c }} />
-                  {r.mark && <span className="k-mark" style={{ left: r.mark }} />}
-                  {r.marks?.map((x) => (
-                    <span key={x} className="k-mark" style={{ left: x }} />
-                  ))}
+                </div>
+              </div>
+              <div className="k-knums">
+                <span className="k-num b3">
+                  {r.edit ? <MeasureNumber {...r.edit} shown={r.v} tap /> : r.v}
                 </span>
               </div>
             </div>
-            <div className="k-knums">
-              <span className="k-num b3">
-                {r.edit ? <MeasureNumber {...r.edit} shown={r.v} tap /> : r.v}
-              </span>
-            </div>
             {on && (
-              <>
-                <AboutTile of={says} open />
-                {r.from?.choose && (
-                  <ChoiceList inside {...r.from.choose} onShut={grown.shut} />
-                )}
-              </>
+              <GrownPart grown={grown} label={r.name}>
+                <AboutTiles of={says} />
+                <SourceTiles from={r.from} headSays onShut={grown.shut} />
+              </GrownPart>
             )}
-          </div>
+          </Fragment>
         );
       })}
     </div>

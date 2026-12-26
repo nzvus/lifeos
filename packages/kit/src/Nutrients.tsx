@@ -26,18 +26,13 @@ import {
   withMoves,
 } from "./nutrient-rows";
 import { AboutTile } from "./About";
-import { ChoiceList } from "./ChoiceList";
+import { AboutTiles, GrownPart, SourceTiles } from "./GrownPart";
 import { energyL1 } from "./energy-rows";
 import { Band } from "./Band";
 import { WORDS } from "./words";
 import { EnergyColumns, MacroColumns } from "./NutrientColumns";
 import { MicroSky } from "./MicroSky";
-import {
-  sourceNote,
-  useSources,
-  type SourcedData,
-  type SourceFor,
-} from "./number-source";
+import { useSources, type SourcedData, type SourceFor } from "./number-source";
 
 /**
  * `part`: «main» the kcal, the foods and the four macros; «rest» the limits and the vitamins
@@ -112,16 +107,21 @@ export function Nutrients({
   const data = moved ? withMoves(given, moved.moves!, moved.movesNote) : given;
   const edit = moved ? undefined : editGiven;
   const sources = useSources(moved ? undefined : (source ?? given.from));
-  /** A measure's number, in its «cos'è»: its source, and its choices inside the same tile. */
-  const fromOf = (key: string) => {
+  /** The picked measure's «cos'è»: all tiles, with its source, where the number says one (MOD-12). */
+  const aboutOf = (key: string, title: string, tone?: string) => {
+    const of = "nutrient:" + key;
     const from = sources.of(key);
-    return {
-      note: sourceNote(from),
-      // the measure stays open after a pick: its tile is not one that grew for it
-      ...(from?.choose
-        ? { more: <ChoiceList inside {...from.choose} onShut={() => {}} /> }
-        : {}),
-    };
+    if (!from?.word && !from?.choose)
+      return (
+        <AboutTile of={of} title={title} whole={whole} {...(tone ? { tone } : {})} />
+      );
+    return (
+      <GrownPart label={title}>
+        <AboutTiles of={of} title={title} whole={whole} />
+        {/* the measure stays open after a pick: its area is not one that grew for it */}
+        <SourceTiles from={from} onShut={() => {}} />
+      </GrownPart>
+    );
   };
   const main = part !== "rest";
   const rest = part !== "main";
@@ -316,25 +316,14 @@ export function Nutrients({
           if (focus === KCAL)
             return energy || kcalMissing ? (
               <>
-                <AboutTile
-                  of={"nutrient:" + KCAL}
-                  title="Kcal"
-                  whole={whole}
-                  {...fromOf(KCAL)}
-                />
+                {aboutOf(KCAL, "Kcal")}
                 {energy && <EnergyColumns e={energy} />}
               </>
             ) : null;
           const m = macros.find((x) => x.key === focus);
           return m ? (
             <>
-              <AboutTile
-                of={"nutrient:" + m.key}
-                title={NAME[m.key]}
-                tone={MACRO_COLOR[m.key]}
-                whole={whole}
-                {...fromOf(m.key)}
-              />
+              {aboutOf(m.key, NAME[m.key], MACRO_COLOR[m.key])}
               <MacroColumns m={m} save={edit?.save} source={sources.of} />
             </>
           ) : null;

@@ -4,6 +4,7 @@ packages/kit/src/BarcodeBand.tsx	add	joins	118	current	1
 packages/kit/src/CameraView.tsx	add	joins	20	old	1
 packages/kit/src/EmptyState.tsx	add	joins	24	gallery only	1
 packages/kit/src/Find.tsx	add	joins	94	current	1
+packages/kit/src/GrownPart.tsx	fact	joins	97	current	4
 packages/kit/src/MergeInPlace.tsx	add	joins	88	current	1
 shells/web/src/features/add/AddThings.tsx	add	joins	156	current	1
 shells/web/src/features/add/LineAdd.tsx	add	joins	90	current	1

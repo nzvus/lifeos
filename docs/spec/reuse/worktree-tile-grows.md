@@ -12,26 +12,20 @@
 - Found: ChoiceList used; FactRow used, it holds the list in its own tile; Drop passed over: its list hangs over the page; PrepTiles passed over: made for the stato of a line, with its grams; PrepTilesWaiting passed over: it stands for preps being read; ChipRow passed over: a sideways row with no room for what each choice means; Choices passed over: bare keys of one word, no line that says what one is
 - Goes: the second list of choices of `FactRow` (`Choices`), which drew its own keys
 
-## `AboutTile.open`, `AboutTile.note`, `AboutTile.more`
+## `GrownPart`, `ReadTile`, `AboutTiles`, `SourceTiles`, `.k-grownpart`, `.k-readtile`, `.k-choicewhat`
 - Kind: Fact
-- Asked: «what a thing is, its whole text and its source, inside the open tile»
-- Found: AboutTile used; AboutWords used, the words it says; InfoTile used, the ground and the line; FactRow used, it opens the text in its tile; Progress passed over: it follows a measure in time, no text of a thing
+- Asked: «what a thing is, its whole text and its source, inside the open tile», «one line to read: its name in bold and what it says»
+- Found: AboutTile passed over: one tile with a whole text and a coloured strip, folded at two lines; InfoTile passed over: the same shape with a colon, for a line outside a grown tile; AboutWords used, the words it says; useAbout used; ChoiceList used for the choices; FactRow used, it hangs the part from its tile; Progress passed over: it follows a measure in time, no text of a thing; DrawnTile passed over: it holds a drawing alone and a grown tile is words to read; ChartHead passed over: the top of a chart; Trend passed over: lines over time; ContextLine passed over: what surrounded an entry, beside it; LineAddRead passed over: it adds a food to a line
+- For: to understand a value and change it, some times a day: one tap
+- Shows: what it is, in its halves; what it counts in; whose words; where the number comes from
+- Grows: the same tile, one level, its ground runs down into the row's width
+- States: unknown: the dash stays in the head and the tiles below; a refused pick: the tile's red edge; 320 px: a tile a line where two do not fit, nothing cut
+- Also: every `FactRow`, the micros' label, the kinds' rows, the kcal's and the macros' area in «Nutrienti»; the voto's criteria and the rings are the front map's first step
+- Behind: nothing
 - Goes: the text tiles opened under a row, each with its own way to shut
 
-## `withSource`, `Nutrients.source`, `MicroSky.source`, `MacroColumns.source`, `MealBox.source`
+## `withSource`, `Nutrients.source`, `MicroSky.source`, `MacroColumns.source`
 - Kind: Fact
 - Asked: «where a food's number comes from, said and changed on the number»
 - Found: Nutrients used; useSources used; AboutWords used in the open tile; MacroRings passed over: the four squares have no room for a word; DayTotal passed over: a day's sum has no single source; SayDay passed over: it types the day's kcal, its sources are not kept; Score passed over: a judgement computed on read, never typed; LibraryMealBox passed over: it only hands MealBox its preps
 - Goes: nothing, because the grey word beside a micro stays and is only read from here
-
-## `Run`, `DrawnTile`
-- Kind: Fact
-- Asked: «a line of information with its name in bold and its text», «a tile that only shows a drawing, no tap»
-- Found: InfoTile used, both are its two bodies; AboutTile used, it says its text with Run; AboutWords used, the same; useAbout used, it gives the text; useAboutFamily passed over: it reads many texts at once, this draws one; RollText passed over: it slides one line too long, a text must break; Why passed over: it is the open «Perché?» and holds an InfoTile; Cube passed over: a chart cut by chips, not words; Trend passed over: lines over the weeks; EditTile passed over: a tap picks it and a hold types; Unknown passed over: it says a number is missing; List passed over: rows of things that open; PlanBox passed over: the whole box of a planned thing; BandRows passed over: bars against a range
-- Goes: the title on a line of its own (`.hd`), eight information tiles written by hand, `Say as="tile"`
-- For: reading what a thing is; many times a day, no touch to read two lines, one for the rest
-- Shows: the name, its note, the text
-- Grows: the same tile, two lines to the whole text, in its place
-- States: the longest text at 320 breaks inside the line; a drawing has no words; the others are the caller's
-- Also: every information tile (33 of 33 places) takes the shape in this change
-- Behind: nothing

@@ -103,6 +103,11 @@
 45. (S6) Found: the three choices were written and tested, and stood on no screen. A box draws its micros in two places, its measures
     (`PlanBox` `misure`) and the half «Nutrienti»; the source was handed to the half alone. Now the numbers carry it (`withSource`), so a
     place that draws them has it. Still so: a number a marca takes from its cibo says its word there and is changed on the cibo's box.
+46. (S6, the user's pick of 26 Dec, way B of `from-lifeos/time-map`; `2026-12-26-front-map/kinds.md` 9) What a grown tile holds is built: one
+    area hung from the tile, all tiles inside (`GrownPart`, PAT-13), over points 40 and 42's texts in the tile's own frame. A micro's text is two,
+    «serve a» and «sta in»; «conta in» and «fonte» have a tile each, as nothing the app said is dropped. A choice's words show on the one that
+    is on. A fact's name and value stand on one line (`kinds.md` 4, over §218). A macro's and the kcal's area stands in «Nutrienti», not under
+    the ring: W-273. Undo: revert its commits.
 
 **S6 counted, 25 Dec, on the export of 20 Dec in a local copy, before it ran on production (26 Dec, 00:16):** one statement, `ADD COLUMN "source" text`. 28 tables,
 49,532 rows: 0 moved, 0 bytes more on disk, 13 ms. 30,167 numbers, all empty after. An export's text grows by 422 KB (4 %).

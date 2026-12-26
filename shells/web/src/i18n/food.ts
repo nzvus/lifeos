@@ -83,16 +83,13 @@ export const food = {
     /** A brand's tile held (his §311): its field's name. */
     rename: "Nuovo nome della marca",
     /** A food's or brand's other values as tiles in its box (his §218), and its halves. */
-    /** Where a number comes from, said in its open tile (MOD-12): each with its words. */
+    /** Where a number comes from, said in its open tile (MOD-12). */
     source: {
       label: "Da dove viene",
       of: {
-        label: { label: "etichetta", what: "scritto sulla confezione." },
-        table: {
-          label: "tabella",
-          what: "da una tabella dei cibi (CIQUAL, USDA, CREA).",
-        },
-        estimate: { label: "stima", what: "a occhio, o preso da un cibo simile." },
+        label: { label: "etichetta" },
+        table: { label: "tabella" },
+        estimate: { label: "stima" },
       },
     },
     facts: {

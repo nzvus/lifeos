@@ -13,12 +13,18 @@
  * the label, anywhere on it. A tap on the amount types it too. Where nothing can be typed (a
  * meal's or a day's sum, a food seen after a prep) the hold says so in the tile's own head line.
  */
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { ChartHead } from "./ChartHead";
-import { ChoiceList } from "./ChoiceList";
-import { AboutTile } from "./About";
+import { AboutTiles, GrownPart, SourceTiles } from "./GrownPart";
 import { useGrown } from "./grown";
-import type { SourceFor } from "./number-source";
+import { sourceWord, type SourceFor } from "./number-source";
 import { Glyph } from "./Glyph";
 import { useHold } from "./hold";
 import { measureEditor } from "./MeasureNumber";
@@ -50,7 +56,7 @@ export function MicroSky({
   source?: SourceFor;
   /** Asked for (a food typed whole, W-56): none known, the chart is one line, opened by a tap. */
   asks?: boolean;
-  /** Not per 100 g (`AboutTile`). */
+  /** Not per 100 g (`AboutTiles`). */
   whole?: boolean;
   micros: NutrientsData["micros"];
   limits?: NutrientsData["limits"];
@@ -296,36 +302,37 @@ export function MicroSky({
           {bars.map((b) => {
             const on = grown.key === b.key;
             const from = source?.(b.edit?.field ?? "micro:" + b.key);
+            // grown, the marked choice says where it comes from: its head only what none says
+            const origin = on ? (sourceWord(from) ?? null) : (from?.word ?? b.origin);
             return (
-              // tapped, the row itself grows: its «cos'è» and where its number comes from (PAT-13)
-              <div
-                key={b.key}
-                className={"k-msky-cell" + (on ? " k-grown" : "")}
-                {...grown.tile(b.key)}
-              >
-                <MicroLine
-                  // held anew, the line is typed anew
-                  key={held === b.key ? "held" : "line"}
-                  b={b}
-                  origin={from?.word ?? b.origin}
-                  day={day}
-                  factor={factorOf(b.key)}
-                  typed={typed(b)}
-                  ownFactor={!!lit?.save}
-                  start={held === b.key}
-                  about={on}
-                  onAbout={(at) => grown.toggle(b.key, at)}
-                  onNo={() => setWhy(no)}
-                />
+              <Fragment key={b.key}>
+                <div
+                  className={"k-msky-cell" + (on ? " k-grown" : "")}
+                  {...grown.tile(b.key)}
+                >
+                  <MicroLine
+                    // held anew, the line is typed anew
+                    key={held === b.key ? "held" : "line"}
+                    b={b}
+                    origin={origin}
+                    day={day}
+                    factor={factorOf(b.key)}
+                    typed={typed(b)}
+                    ownFactor={!!lit?.save}
+                    start={held === b.key}
+                    about={on}
+                    onAbout={() => grown.toggle(b.key)}
+                    onNo={() => setWhy(no)}
+                  />
+                </div>
                 {on && (
-                  <>
-                    <AboutTile of={"nutrient:" + b.key} whole={whole} open />
-                    {from?.choose && (
-                      <ChoiceList inside {...from.choose} onShut={grown.shut} />
-                    )}
-                  </>
+                  // across the label, under its line: the micro beside it keeps its place
+                  <GrownPart grown={grown} label={b.name}>
+                    <AboutTiles of={"nutrient:" + b.key} whole={whole} />
+                    <SourceTiles from={from} headSays onShut={grown.shut} />
+                  </GrownPart>
                 )}
-              </div>
+              </Fragment>
             );
           })}
         </div>
@@ -375,7 +382,7 @@ function MicroLine({
   ownFactor: boolean;
   start: boolean;
   about: boolean;
-  onAbout: (at: Element) => void;
+  onAbout: () => void;
   /** Held where nothing can be typed. */
   onNo: () => void;
 }) {
@@ -421,7 +428,7 @@ function MicroLine({
         className="k-msky-name"
         aria-label={b.name}
         aria-expanded={about}
-        onClick={(e) => !edit.editing && onAbout(e.currentTarget)}
+        onClick={() => !edit.editing && onAbout()}
       >
         {b.sym}
         {origin && <span className="k-korigin"> · {origin}</span>}

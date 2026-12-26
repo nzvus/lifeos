@@ -1,4 +1,4 @@
-// Q-506 (a), Q-507 (C), PAT-13: a choice he changes says each option's «cos'è» inside its grown tile; no hold explains (R6).
+// Q-506 (a), PAT-13 (the user's 26 Dec, way B, in place of Q-507 (C)): grown, the choice that is on says its «cos'è»; no hold explains (R6).
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AboutWords } from "./About";
@@ -34,14 +34,16 @@ const sides = (open: boolean, of?: string) => (
   </AboutWords>
 );
 
-describe("Q-507 (C) every choice with its words, read before it is picked", () => {
-  it("a worded choice, even of two, grows its tile, each choice its name in bold and its words on the line", () => {
+describe("a grown choice: all tiles, the one on with its words (PAT-13, way B)", () => {
+  it("a worded choice, even of two, grows its tile: the one on its name in bold and its words on the line, the other its name", () => {
     const html = renderToStaticMarkup(sides(true, "sides"));
     expect(html).toContain("k-grown");
-    const run = (name: string, text: string) =>
-      `<span class="ln"><b class="nm">${name}</b>: ${text}</span>`;
-    expect(html).toContain(run("Insieme", "Le due braccia insieme."));
-    expect(html).toContain(run("Un lato", "Un lato alla volta."));
+    expect(html).toMatch(
+      /k-choiceopt on" aria-pressed="true"><span class="k-choicewhat"><b>Insieme<\/b> le due braccia insieme<\/span>/,
+    );
+    expect(html).toMatch(/k-choiceopt" aria-pressed="false">Un lato<\/button>/);
+    // in the area under the row, not in the tile nor in a tile beside
+    expect(html).toMatch(/<\/span><\/div><div class="k-grownpart" role="group"/);
   });
   it("shut, its tile has no hold (R6: a hold never explains)", () => {
     const html = renderToStaticMarkup(sides(false, "sides"));

@@ -31,3 +31,13 @@ search are Add, as the percorsi's and a pasto's.
 **Calendar:** nothing: the row of a scheda's sessions stays as it is till the calendar takes its place (W-267).
 **Order:** nothing moves. The four files join with the percorsi's list (`RouteShelf.tsx`) and the pasto's lines (`MealIngredients.tsx`), in the same step as those;
 the scheda's old composer can go then, its job is done here.
+
+## Round 4, 26 Dec 2026
+The grown tile built as the user picked it (1b), on what was built before the study (2026-12-25-one-food, S6).
+
+**Need:** «Etichetta tabella e stima sono valori che devono poter essere modificabili», «mi sta bene che venga unito tutta l'area», «non mi piace nemmeno il testo
+libero». Its act: `app/(app)/[area]/[type]/[id]/food-actions.ts#sourceSet`. Its file: `packages/kit/src/GrownPart.tsx`.
+**Kinds:** the six hold it, none changes. `GrownPart` is what a grown Fact shows, and a Choice inside it is `ChoiceList`; the act is that Choice's, written on the number's own row.
+**Touches:** as the law: a tap grows the same tile, again shuts it, a tap outside or Esc too; a tap on a choice picks, saves and shuts. Gone: the row of choices beside a pinned tile and the text under a row.
+**Calendar:** nothing.
+**Order:** the first step (a Fact grown) is begun: a fact's tile, a micro, a kind. Left of it: a macro's ring, which still opens «Nutrienti» (W-273), the voto's criteria.

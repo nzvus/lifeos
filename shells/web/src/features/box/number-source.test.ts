@@ -15,13 +15,12 @@ describe("a number's source (MOD-12)", () => {
     expect(words).toEqual([undefined, "CIQUAL", "etichetta", "tuo"]);
   });
 
-  it("three choices with their words, the one it is marked", () => {
+  it("three choices, the one it is marked", () => {
     expect(of("micro:fe")!.choose!.options.map((o) => o.label)).toEqual([
       "etichetta",
       "tabella",
       "stima",
     ]);
-    expect(of("micro:fe")!.choose!.options.every((o) => o.what)).toBe(true);
     const on = ["kcal", "micro:fe", "kind:fiber:pectin"].map((k) => of(k)!.choose!.value);
     expect(on).toEqual(["", "table", "label"]);
   });

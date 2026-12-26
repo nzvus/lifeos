@@ -51,8 +51,8 @@ describe("where a measure comes from, inside its open tile (MOD-12, PAT-13; his 
     label: "Da dove viene",
     value: "label",
     options: [
-      { value: "label", label: "etichetta", what: "scritto sulla confezione." },
-      { value: "table", label: "tabella", what: "da una tabella." },
+      { value: "label", label: "etichetta" },
+      { value: "table", label: "tabella" },
     ],
     save: async () => null,
   };
@@ -63,18 +63,23 @@ describe("where a measure comes from, inside its open tile (MOD-12, PAT-13; his 
         <Nutrients data={data} focus="protein" {...(source ? { source } : {})} />
       </AboutWords>,
     );
-  it("the choices stand in the measure's own tile, the one on marked, its word said once", () => {
+  it("the choices stand in the measure's own area, all tiles, the one on marked, its word said once", () => {
     const h = open(() => ({ word: "etichetta", choose }));
-    const tile = h.slice(h.indexOf("k-infotile explain holds"));
-    expect(tile).toContain("k-choicelist inside");
-    expect(tile.match(/aria-pressed="true"/g)).toHaveLength(1);
-    expect(h).not.toContain("· etichetta");
+    const area = h.slice(h.indexOf("k-grownpart alone"));
+    expect(area).toContain(
+      '<span class="k-readtile"><b>Proteine</b> costruiscono</span>',
+    );
+    expect(area).toContain("k-choicelist inside");
+    expect(area.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(h.match(/etichetta/g)).toHaveLength(1);
   });
   it("a table is named beside its choices; a number not its own says only its word", () => {
-    expect(open(() => ({ word: "CIQUAL", choose }))).toContain("· CIQUAL");
+    expect(open(() => ({ word: "CIQUAL", choose }))).toContain("<b>numero</b> CIQUAL");
     const read = open(() => ({ word: "CIQUAL" }));
-    expect(read).toContain("· CIQUAL");
+    expect(read).toContain("<b>numero</b> CIQUAL");
     expect(read).not.toContain("k-choicelist");
-    expect(open()).not.toContain('class="nt"');
+    // no source said: the information tile as everywhere (PAT-51)
+    expect(open()).toContain("k-infotile explain");
+    expect(open()).not.toContain("k-grownpart");
   });
 });

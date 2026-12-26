@@ -135,17 +135,19 @@ A screen is only a composition of these pieces (PRD-18).
   gym's steppers, the dock's chips that add. No dashed line under a number (W-126): a micro's row, the dock's count, a night's two
   ends are each a cell with the corner (Q-490 (A), Q-491 (B), Q-494 (B)).
   **A hold means one thing**: it changes the thing itself — its name, its number, its bin — never a second pick, never its
-  «cos'è» (Q-506 (a)). WHEN a choice has words THEN its tap grows its tile, whatever their count, each choice with its own
-  «cos'è», read before it is picked (Q-507 (C)).
+  «cos'è» (Q-506 (a)). WHEN a choice has words THEN its tap grows its tile, whatever their count; the one
+  on says its «cos'è» (over Q-507 (C)'s words on every choice; the user's 26 Dec, way B).
   **The same tile grows** (the user's 26 Dec: «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco», «ci
   devono essere pochi tipi di tile»; over Q-393 (a)'s row of choices, Q-653 (a)'s rolling line and, here only, «no piece
-  moves»). WHEN a fact's tile with choices or with words is tapped THEN that tile, in its own place in the row, takes the
-  row's width and grows down: its label and value stay at its head, inside it are its «cos'è», or its choices, the one on
-  marked, a choice with words one line («**vegetale**: Da una pianta…», PAT-51). What is below makes room; what is above and
-  the tile's top never move. One tap picks, saves, and it shrinks back to its value; a tap on its head or outside, or Esc,
-  shuts it unchanged; a refusal leaves the tile red at its edge, why in its title and in the toast. The row's other tiles
-  wait out of sight and come back where they were, its scroll too. A choice longer than ten is PAT-111's list, the one on in
-  view. A number typed where it stands never grows.
+  moves»). WHEN a fact's tile with choices or with words, a micro's line or a kind's row is tapped THEN that tile stays
+  where it is, at its size, and its ground runs down into a part as wide as its row (`useGrown`, `GrownPart`): one area.
+  Its neighbours do not move sideways nor change order; what is below makes room. **Inside, all is tiles** (`kinds.md` 9:
+  «mi sta bene che venga unito tutta l'area», «non mi piace nemmeno il testo libero»): a dark one is read, its name in bold
+  and what it says on the same line («**serve a** vista, pelle, difese»); a light one is touched; the chosen one is ink.
+  Two short ones share a line, a line is always full. WHEN a choice inside is on THEN the head does not say it too
+  (rule 03); a word none of them says («tuo», «CIQUAL») stays on the head. One tap picks, saves and shuts it; a tap on the
+  tile or outside, or Esc, shuts it unchanged; a refusal leaves the tile red at its edge, why in its title and in the toast.
+  A choice longer than ten is PAT-111's list, the one on in view. A number typed where it stands never grows.
   **An open piece says whose it is** (Q-461 (A) «Cornice»; his W-148): the key has the 2 px edge, its piece a frame in the
   same colour, one frame around both where they touch; a piece opened inside it the same at 1 px; what the pick changed
   glows in that colour. It opens right under its key's row or in the key's place, whole in view inside a panel that
