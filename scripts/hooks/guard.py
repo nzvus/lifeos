@@ -510,13 +510,15 @@ def drawings(data: dict) -> list[str]:
     if not began:
         return []
     since = datetime.fromisoformat(began.replace("Z", "+00:00")).timestamp()
-    new = [p.parent for p in DRAWINGS.glob("*/index.html") if p.stat().st_mtime > since]
+    new = sorted({p.parent for p in DRAWINGS.glob("*/*.html") if p.stat().st_mtime > since})
     if not new:
         return []
     said = log.read_text(errors="replace")
     out = []
     for d in new:
-        if f"from-lifeos/{d.name}" not in said:
+        # written by this session, not only read or listed: the Write tool, or a command that copies there
+        there = rf'from-lifeos/{re.escape(d.name)}(?![\w-])'
+        if not re.search(rf'"file_path":"[^"]*{there}|(?:\b(?:cp|mv|rsync|tee)\b|>)[^\n]{{0,300}}?{there}', said):
             continue
         code, text = run(["node", "scripts/reuse.mjs", "--drawing", str(d)], ROOT, 60)
         if code != 0:

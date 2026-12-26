@@ -81,6 +81,41 @@ describe("what counts as new", () => {
   });
 });
 
+describe("what the pre-mortem of 26 Dec got through", () => {
+  const all = (found, asked = "search an exercise by name to add", rows = ROWS) =>
+    faultsOf(
+      block(
+        `- Kind: Add\n- Asked: «${asked}»\n- Goes: the old search\n- Found: ${found}`,
+      ),
+      rows,
+      {},
+    ).join("\n");
+  it("a piece the map does not know yet still answers, whatever the kind", () => {
+    const bare = ROWS.map(({ kind: _, ...r }) => r);
+    expect(all("none", undefined, bare)).toContain("the search answers AddTile");
+  });
+  it("a question that finds nothing is no answer", () => {
+    expect(all("none", "zzzz")).toContain("finds too little");
+  });
+  it("one reason for two pieces is no reason", () => {
+    expect(
+      all("AddTile passed over: not what I need; Find passed over: not what I need"),
+    ).toContain("one reason given to two");
+  });
+  it("`export { }`, a default, a word in braces, and the app's own sheet are seen", () => {
+    const f = "shells/web/src/features/a/Pop.tsx";
+    expect(names(f, "function Pop() { return null }\nexport { Pop };")).toEqual([
+      "piece Pop",
+    ]);
+    expect(
+      names(f, 'export default function () { return <button>{"Nell\'Elenco"}</button> }'),
+    ).toHaveLength(2);
+    expect(names("shells/web/src/app/app.css", ".pop { top: 0.5px }")).toEqual([
+      "look .pop",
+    ]);
+  });
+});
+
 describe("what a block must answer", () => {
   it("each of the first answers, used or passed over with a reason", () => {
     const f = (found) => faultsOf(block(SMALL + `- Found: ${found}`), ROWS, {});
@@ -96,8 +131,8 @@ describe("what a block must answer", () => {
       ROWS,
       { whole: true },
     );
-    expect(f).toHaveLength(6);
-    expect(f.at(-1)).toContain("nothing opens beside");
+    expect(f).toHaveLength(7);
+    expect(f.join()).toMatch(/nothing opens beside.*a second question/);
   });
   it("a word key weighs the icon; a state names who draws it already", () => {
     const b = block(SMALL + "- Found: AddTile used; Find used");

@@ -360,7 +360,7 @@ except g.LaneBusy: print("busy")
     const log = path.join(dir, "t.jsonl");
     fs.writeFileSync(
       log,
-      '{"timestamp":"2026-12-26T08:00:00.000Z","text":"cp x from-lifeos/mine/index.html"}\n',
+      '{"timestamp":"2026-12-26T08:00:00.000Z","text":"cp x ~/y from-lifeos/mine/index.html"}\n',
     );
     for (const d of ["mine", "another"]) {
       fs.mkdirSync(path.join(dir, d));
@@ -376,7 +376,10 @@ except g.LaneBusy: print("busy")
         path.join(ROOT, "scripts/hooks/guard.py"),
         log,
       ],
-      { encoding: "utf8", env: { ...process.env, LIFEOS_DRAWINGS: dir } },
+      {
+        encoding: "utf8",
+        env: { ...process.env, CLAUDE_PROJECT_DIR: ROOT, LIFEOS_DRAWINGS: dir },
+      },
     );
     const said = JSON.parse(out);
     expect(said).toHaveLength(1);

@@ -14,7 +14,10 @@ import ts from "typescript";
 import { parse, relTo, walk } from "./source.mjs";
 
 const HERE = path.resolve(import.meta.dirname, "..");
-const MAP = "docs/spec/changes/2026-12-26-front-map/pieces.tsv";
+/** The map's table of kinds, while its change is open and once it is archived. */
+const MAPS = ["", "archive/"].map(
+  (d) => `docs/spec/changes/${d}2026-12-26-front-map/pieces.tsv`,
+);
 const AREAS = [
   ["kit", "packages/kit/src"],
   ["screen", "shells/web/src/features"],
@@ -118,8 +121,8 @@ const HAND = [
 
 /** Each drawing file's kind and what becomes of it: the map's table (2026-12-26-front-map). */
 function kindsOf(root) {
-  const f = path.join(root, MAP);
-  const rows = fs.existsSync(f) ? fs.readFileSync(f, "utf8").split("\n").slice(1) : [];
+  const f = MAPS.map((m) => path.join(root, m)).find((m) => fs.existsSync(m));
+  const rows = f ? fs.readFileSync(f, "utf8").split("\n").slice(1) : [];
   return new Map(
     rows
       .map((l) => l.split("\t"))
@@ -197,8 +200,9 @@ export function index(root = HERE) {
 
 /** The rows that answer, best first: a word of the name counts most, then the job, then the rest. */
 export function ask(rows, question, kind = null) {
-  if (kind)
-    rows = rows.filter((r) => !r.leaves && (r.kind ?? kind) === kind.toLowerCase());
+  // a piece newer than the map has no kind yet: it answers for every kind
+  const of = kind?.toLowerCase();
+  if (of) rows = rows.filter((r) => !r.leaves && (!r.kind || r.kind === of));
   const asked = [...new Set(wordsOf(question))];
   const sets = rows.map((r) => ({
     r,
@@ -226,6 +230,7 @@ export function ask(rows, question, kind = null) {
       const near = r.area === "kit" ? 1.3 : r.piece ? 1.1 : 0.8;
       return {
         ...r,
+        hits,
         score: score * near * (0.5 + hits / (2 * asked.length)) * (r.gone ? 0.6 : 1),
       };
     })

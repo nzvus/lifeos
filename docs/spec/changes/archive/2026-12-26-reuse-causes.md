@@ -26,6 +26,14 @@ refusal of 26 Dec on «Origine» is of that kind: the drawing copied exactly the
 16), a new component, hook or package (5, 7, 9, 13, 14), a pasted window in a drawing (3), a key with a word (4, 10). In 1, 2 and 6 that work
 added nothing in code: only a law «one job, one way» can meet them.
 
+## What the gate built that day stops, played back on them
+
+`scripts/reuse.mjs`, `docs/spec/reuse/README.md`. **10 of 17 stopped:** 1, 2, 3, 4, 5, 8, 9, 10, 12, 13; of these 1, 3 and 12 were drawings, so they rest
+on the Stop hook and on a block filled in truly. **5 asked, the right piece not shown** (11, 14, 15a, 15b, 16): the maker has to weigh the pieces of the kind, no more.
+1 asked, and rightly made (7). 1 not seen (6: two rules of the spec). The search, with questions written blind by an agent that did not know the answers: the right piece among
+the answers in 7 of 10 cases. On the last 40 merges that touched the front end it asks 12 for a block, 4 of them for nothing the user would see (0619db68, 0801b642, 44b22f2b, f07e1733).
+A blind pre-mortem (opus) made 12 finds: 9 mended, 3 left (a reason is not judged by a script; a pull request already green is not asked; two branches that meet: the later answers).
+
 ## The cases
 
 | #   | What                                             | Made in                                                                | What stood already                                                              | What a script could have seen                                        |

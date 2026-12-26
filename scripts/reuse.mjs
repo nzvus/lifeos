@@ -21,6 +21,7 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const HOME = "docs/spec/reuse";
 /** How many answers must be weighed. */
 export const FIRST = 5;
+const ANY = 3;
 export const KINDS = ["Thing", "Fact", "Choice", "Key", "Add", "Time", "Frame"];
 const SMALL = ["Kind", "Asked", "Found", "Goes"];
 const WHOLE = ["For", "Shows", "Grows", "States", "Also", "Behind", ...SMALL];
@@ -53,7 +54,9 @@ export function thingsOf(file, text) {
   const put = (kind, name) => out.set(`${kind} ${name}`, { kind, name, file });
   if (file.endsWith(".css")) {
     const css = text.replace(/\/\*[\s\S]*?\*\//g, "");
-    for (const m of css.matchAll(/\.(k-[a-z][\w-]*)/g)) put("look", "." + m[1]);
+    // the app's own sheet holds none of the kit's names: every class of it counts
+    const all = isKit(file) ? /\.(k-[a-z][\w-]*)/g : /\.([a-z][\w-]*)(?=[^;{}]*\{)/g;
+    for (const m of css.matchAll(all)) put("look", "." + m[1]);
     const STATE =
       /\.(k-[a-z][\w-]*)(?:\.k-[\w-]+)*(\.(?:is-)?(?:held|holding|open|on|chosen|editing|pressed)(?![\w-])|\[aria-(?:pressed|selected|expanded|checked)[^\]]*\])/g;
     for (const m of css.matchAll(STATE)) put("look", `.${m[1]}${m[2]}`);
@@ -85,10 +88,20 @@ export function thingsOf(file, text) {
     }
     return [];
   };
+  // `export { A }` and `export default A`
+  const given = new Set(
+    sf.statements.flatMap((s) =>
+      ts.isExportDeclaration(s) && s.exportClause && ts.isNamedExports(s.exportClause)
+        ? s.exportClause.elements.map((e) => (e.propertyName ?? e.name).getText(sf))
+        : ts.isExportAssignment(s)
+          ? [s.expression.getText(sf)]
+          : [],
+    ),
+  );
   for (const s of sf.statements) {
-    if (!s.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
+    const out = s.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
     const fns = ts.isFunctionDeclaration(s)
-      ? [[s.name?.text, s]]
+      ? [[s.name?.text ?? path.basename(file, ".tsx"), s]]
       : ts.isVariableStatement(s)
         ? s.declarationList.declarations.map((d) => {
             let v = d.initializer;
@@ -97,7 +110,12 @@ export function thingsOf(file, text) {
           })
         : [];
     for (const [name, fn] of fns) {
-      if (!name || !fn || !(ts.isFunctionLike(fn) || ts.isFunctionDeclaration(fn)))
+      if (
+        !name ||
+        !(out || given.has(name)) ||
+        !fn ||
+        !(ts.isFunctionLike(fn) || ts.isFunctionDeclaration(fn))
+      )
         continue;
       if (/^use[A-Z]/.test(name)) {
         if (FINGER.test(fn.getText(sf))) put("hook", name);
@@ -127,7 +145,8 @@ export function thingsOf(file, text) {
         !ts.isJsxSelfClosingElement(body[0])
       ) {
         const w = body[0].getText(sf).trim();
-        if (/^\{\w+[.[][\w.[\]"]+\}$/.test(w) || /^[^{<]/.test(w)) put("word", w);
+        if (/^\{\w+[.[][\w.[\]"]+\}$/.test(w) || /^([^{<]|\{["'`])/.test(w))
+          put("word", w);
       }
     }
     ts.forEachChild(n, visit);
@@ -136,14 +155,17 @@ export function thingsOf(file, text) {
   return out;
 }
 
-/** What `head` (a ref, or null: the files as they are) has and `base` had nowhere. */
-export function added(base, head = null, root = ROOT) {
+/** What `head` (a ref, or null: the files as they are) has and `base` had nowhere; `gone`, a set, is
+ *  given the names that left. */
+export function added(base, head = null, root = ROOT, gone = null) {
   const range = head ? [base, head] : [base];
   const names = git(root, "diff", "--name-only", "--no-renames", ...range).split("\n");
   if (!head)
     names.push(...git(root, "ls-files", "--others", "--exclude-standard").split("\n"));
   const files = [...new Set(names)].filter(
-    (f) => (FRONT.test(f) || /^packages\/kit\/styles\/.*\.css$/.test(f)) && !sample(f),
+    (f) =>
+      (FRONT.test(f) || /^(packages\/kit\/styles|shells\/web\/src)\/.*\.css$/.test(f)) &&
+      !sample(f),
   );
   const at = (ref, f) => {
     try {
@@ -155,10 +177,13 @@ export function added(base, head = null, root = ROOT) {
   };
   const was = new Map();
   const is = new Map();
+  // each name with the files that hold it: a second piece of a name is new, a moved one is not
+  const read = (into, f, text) => {
+    for (const [k, v] of thingsOf(f, text)) into.set(k, [...(into.get(k) ?? []), v]);
+  };
   for (const f of files) {
-    const [a, b] = [at(base, f), at(head, f)];
-    for (const [k, v] of thingsOf(f, a)) was.set(k, v);
-    for (const [k, v] of thingsOf(f, b)) is.set(k, v);
+    read(was, f, at(base, f));
+    read(is, f, at(head, f));
   }
   const pkgs = (ref) =>
     new Set(
@@ -174,8 +199,14 @@ export function added(base, head = null, root = ROOT) {
     );
   const old = pkgs(base);
   for (const p of pkgs(head))
-    if (!old.has(p)) is.set(`package ${p}`, { kind: "package", name: p, file: p });
-  const news = [...is].filter(([k]) => !was.has(k)).map(([, v]) => v);
+    if (!old.has(p)) is.set(`package ${p}`, [{ kind: "package", name: p, file: p }]);
+  const news = [...is].flatMap(([k, now]) => {
+    const old = was.get(k) ?? [];
+    if (!old.length) return now.slice(0, 1);
+    if (now[0].kind !== "piece" || now.length <= old.length) return [];
+    return now.filter((n) => !old.some((o) => o.file === n.file)).slice(0, 1);
+  });
+  for (const [k, old] of was) if (!is.has(k)) for (const o of old) gone?.add(o.name);
   // a new piece answers for its own options
   const pieces = new Set(news.filter((n) => n.kind === "piece").map((n) => n.name));
   return news.filter((n) => n.kind !== "option" || !pieces.has(n.name.split(".")[0]));
@@ -208,7 +239,8 @@ const questions = (s) => [...s.matchAll(/«([^»]+)»/g)].map((m) => m[1]);
 const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** The classes that draw a state today, by the state's word. */
-const drawing = (looks, state) => looks.filter((l) => l.endsWith(state)).slice(0, 6);
+const one = (l) => l.replace(/\.(is-)?(held|holding|pressed|editing)$/, ".held");
+const drawing = (looks, state) => looks.filter((l) => one(l).endsWith(one(state)));
 
 /** What is wrong with a block. `rows`: the index, `looks`: the states drawn, both without what
  *  the branch adds; `news`: what the block answers for. */
@@ -236,12 +268,16 @@ export function faultsOf(block, rows, { whole, news = [], looks = [] }) {
     const same = state ? drawing(looks, state) : [];
     if (same.length && !same.some((l) => (fields.Found ?? "").includes(l)))
       out.push(
-        `${at}: «${state.slice(1)}» is drawn already by ${same.join(", ")}: one of them, used or passed over why?`,
+        `${at}: «${state.slice(1)}» is drawn already by ${same.slice(0, 6).join(", ")}: one of them, used or passed over why?`,
       );
   }
   if (/^(nothing|none|no)\W*$/i.test(fields.Goes?.trim() ?? ""))
     out.push(`${at}: nothing goes, and it does not say why`);
   const qs = questions(fields.Asked ?? "");
+  if (whole && qs.length === 1)
+    out.push(
+      `${at}: a second question: one on what it does for the user, one on how it behaves`,
+    );
   if (fields.Asked && !qs.length)
     out.push(`${at}: «Asked» holds no question between « »`);
   const kind =
@@ -249,17 +285,32 @@ export function faultsOf(block, rows, { whole, news = [], looks = [] }) {
       ? "hook"
       : /^\w+/.exec(fields.Kind ?? "")?.[0];
   const missed = new Map();
-  for (const q of qs)
-    for (const r of ask(rows, q, kind).slice(0, FIRST))
+  for (const q of qs) {
+    const near = ask(rows, q, kind);
+    const pool = rows.filter(
+      (r) => !r.leaves && (!r.kind || r.kind === kind?.toLowerCase()),
+    );
+    if (near.length < Math.min(FIRST, pool.length) || (near[0]?.hits ?? 0) < 2)
+      out.push(
+        `${at}: «${q}» finds too little: ask it in other words, the job in 5 to 10 of them`,
+      );
+    // and the first of any kind: the kind is said by who builds, and may be the wrong one
+    for (const r of [...near.slice(0, FIRST), ...ask(rows, q).slice(0, ANY)])
       if (!new RegExp(`(?<![\\w])${escaped(r.name)}(?![\\w])`).test(fields.Found ?? ""))
         missed.set(r.name, r);
+  }
   for (const r of missed.values())
     out.push(
-      `${at}: the search answers ${r.name} (${r.file}: ${r.job || "no text over it"}); used, or passed over why?`,
+      `${at}: the search answers ${r.name} (${r.file}: ${r.job || "no text over it"}); used, or passed over why? (it may be new on main since your block)`,
     );
   for (const part of (fields.Found ?? "").split(";"))
     if (/passed over/.test(part) && !/passed over: *\S+ +\S+ +\S+/.test(part))
       out.push(`${at}: «${part.trim()}» has no reason`);
+  const why = [...(fields.Found ?? "").matchAll(/passed over: *([^;]+)/g)].map((m) =>
+    m[1].trim().toLowerCase(),
+  );
+  if (new Set(why).size < why.length)
+    out.push(`${at}: one reason given to two pieces: say it of each, on what it does`);
   return out;
 }
 
@@ -274,12 +325,23 @@ function main() {
     const f = path.join(drawing, "reuse.md");
     if (!fs.existsSync(f))
       return [`${f} is not there: a drawing says what it is made of (${HOME}/README.md)`];
-    const blocks = blocksOf(fs.readFileSync(f, "utf8"), f);
+    const text = fs.readFileSync(f, "utf8");
+    if (/^not a drawing: \S+ \S+/i.test(text)) return [];
+    const blocks = blocksOf(text, f);
     if (!blocks.length) return [`${f} has no block`];
     return blocks.flatMap((b) => faultsOf(b, front(index(ROOT)), { whole: true }));
   }
-  const base = git(ROOT, "merge-base", "HEAD", val("--base") ?? "origin/main").trim();
-  const news = added(base);
+  const main = val("--base") ?? "origin/main";
+  let base;
+  try {
+    base = git(ROOT, "merge-base", "HEAD", main).trim();
+  } catch {
+    return [
+      `${main} is not here, or shares no commit: git fetch --unshallow origin main`,
+    ];
+  }
+  const gone = new Set();
+  const news = added(base, null, ROOT, gone);
   if (args.includes("--list")) {
     for (const n of news) console.log(`${n.kind}\t${n.name}\t${n.file}`);
     return [];
@@ -295,10 +357,12 @@ function main() {
   for (const n of news) {
     const b = blocks.find((x) => x.names.includes(n.name));
     if (!b) out.push(`${n.file}: new ${n.kind} ${n.name}, with no block in ${HOME}/`);
+    else if (gone.has(b.fields.Renamed?.replaceAll("`", "").trim())) continue;
     else used.set(b, [...(used.get(b) ?? []), n]);
   }
   const fresh = new Set(news.map((n) => n.name));
-  const rows = front(index(ROOT)).filter((r) => !fresh.has(r.name));
+  const made = new Set(news.map((n) => `${n.name} ${n.file}`));
+  const rows = front(index(ROOT)).filter((r) => !made.has(`${r.name} ${r.file}`));
   const css = path.join(ROOT, "packages/kit/styles/kit.css");
   const looks = [...thingsOf(css, fs.readFileSync(css, "utf8")).values()]
     .map((t) => t.name)

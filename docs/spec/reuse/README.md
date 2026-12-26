@@ -9,7 +9,7 @@ The why, 17 cases: `../changes/archive/2026-12-26-reuse-causes.md`. The six kind
 first five. The best answer adds nothing: use the piece as it is, then no block is needed. A fault seen on one tile is mended in the shared piece.
 
 One file a branch, `docs/spec/reuse/<branch>.md` (a drawing for the user: `reuse.md` beside its `index.html`, whole). One block may answer for many
-names; the check asks its question again, and each of the five first answers is named: `used`, or `passed over: why`, the reason on the piece itself.
+names; the check asks its question again, and each of its first answers (five of the kind, three of any) is named: `used`, or `passed over: why`, the reason on the piece itself.
 
 ## The small block: a prop, a class, a hook, a word
 ```
@@ -19,9 +19,9 @@ names; the check asks its question again, and each of the five first answers is 
 - Found: ChoiceList used; ChipRow passed over: it cannot hold a thing's tile; …
 - Goes: the «Media» tile of `boxes.tsx`   (or: nothing, because …)
 ```
-A state (`.held`, `.open`…) names one class that draws it already. A word key says `icon passed over: why`.
+A piece only renamed: `- Renamed: Old`, nothing else. A state (`.held`, `.open`…) names one class that draws it already. A word key says `icon passed over: why`.
 
-## The whole block: a new component, a package, a drawing. The same four, and
+## The whole block: a new component, a package, a drawing. The same four, two questions asked (what it does, how it behaves), and
 ```
 - For: what it does for the user, how often a day, so how many touches it may cost
 - Shows: the facts, the most important first
@@ -30,4 +30,4 @@ A state (`.held`, `.open`…) names one class that draws it already. A word key 
 - Also: which old things would take the new behaviour, and is it better for them; then they take it in this change, or the item that does it
 - Behind: data, core, sync: what it asks of each | nothing
 ```
-A drawing's heading names what is new in it, or says `real pieces only`.
+A drawing's heading names what is new in it, or says `real pieces only`; a page that is no drawing has a `reuse.md` of one line, `not a drawing: why`.
