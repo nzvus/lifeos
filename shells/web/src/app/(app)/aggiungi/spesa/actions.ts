@@ -45,7 +45,9 @@ async function readForm(prev: MovementState, data: FormData, id?: string) {
     const item = UUID.test(id) ? await readEntry(db, owner, id) : null;
     if (!item?.money) return no({ form: GONE });
     const now = movementForm(item, item.money, clock.timeZone);
-    form = typedOver(prev, typed, { ...now, day: item.day }).form;
+    form = typedOver(prev, typed, { ...now, day: item.day }, (k, v) =>
+      k === "amount" ? String(checkAmount(v) ?? v) : v,
+    ).form;
   }
   const day = form["day"] ?? "";
   if (!ISO_DAY.test(day)) return no({ form: "Il giorno non torna: riapri da ⊕." });

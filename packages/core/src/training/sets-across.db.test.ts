@@ -5,7 +5,7 @@ import { asc, eq } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { trainingSets } from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
-import { readEntry } from "../entries/read";
+import { readEntry, readEntryWithDays } from "../entries/read";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { revert, type Change } from "../verbs/writer";
 import { call } from "../verbs/door";
@@ -40,6 +40,7 @@ describe("a set saved or changed from two screens", () => {
   let a: Owner;
   let b: Owner;
   let ex: string;
+  let session: string;
   beforeAll(async () => {
     const t = await createTestDb();
     db = t.db as unknown as Db;
@@ -62,6 +63,7 @@ describe("a set saved or changed from two screens", () => {
       routineId: null,
       exerciseIds: [made.id],
     });
+    session = sid;
     ex = (await readEntry(db, a, sid))!.children[0]!.id;
   });
   const rows = () =>
@@ -76,6 +78,11 @@ describe("a set saved or changed from two screens", () => {
     if (!r.ok) throw new Error(r.error);
     return changeSet(db, a, ex, position, r.set);
   };
+
+  it("a session opens for its own user alone: what a phone keeps by its id is theirs", async () => {
+    expect((await readEntryWithDays(db, a, session))?.item.id).toBe(session);
+    expect(await readEntryWithDays(db, b, session)).toBeNull();
+  });
 
   it("each number changed alone keeps the others as stored (gym-2)", async () => {
     await addSet(db, a, id(), ex, 0, set(8), at(40));
@@ -146,6 +153,20 @@ describe("a set saved or changed from two screens", () => {
       [1, 7, null],
     ]);
     expect(await addSet(db, b, id(), ex, 2, set(7), at(120))).toBeNull();
+  });
+
+  it("a pair sent twice, its first answer lost, is one pair with its own times", async () => {
+    const mine = id();
+    const pair = {
+      startedAt: at(0),
+      sides: { leftEnd: at(40), rightStart: at(50), left: 8 },
+    };
+    for (const _ of [1, 2])
+      expect(await addSet(db, a, mine, ex, 0, set(10), at(90), pair)).toBe(0);
+    expect((await rows()).map((r) => [r.reps, r.startedAt, r.endedAt])).toEqual([
+      [8, at(0), at(40)],
+      [10, at(50), at(90)],
+    ]);
   });
 
   it("a set taken off and put back is the same row, all of it (undo-5)", async () => {

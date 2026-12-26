@@ -24,6 +24,7 @@ import {
   formOf as asForm,
   managedFields,
   readEntryForm,
+  sheetSays,
 } from "@/features/day/entry-form";
 import { OPENED, openedOf, typedOver } from "@/features/typed-over";
 import type { MealState } from "@/features/food/Composer";
@@ -56,7 +57,8 @@ export async function updateSheet(
   const item = await readEntry(db, owner, id);
   if (!item) return { errors: { form: GONE }, values: typed, n: prev.n + 1 };
   const ctx = await addContext(db, owner, item.day);
-  const { form, opened } = typedOver(prev, typed, asForm(item, ctx.clock.timeZone));
+  const now = asForm(item, ctx.clock.timeZone);
+  const { form, opened } = typedOver(prev, typed, now, sheetSays(item.kind));
   const again = (errors: Record<string, string>) => ({
     errors,
     values: { ...typed, [OPENED]: opened },

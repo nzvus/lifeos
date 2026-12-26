@@ -72,6 +72,27 @@ export const loadKey = (kg: string | null) => String(Number(kg ?? 0));
 /** A saved set's numbers as stepped on the keys; `key`: which set they are of. */
 export type Typed = { key: string; reps?: number; kg?: number; dur?: number };
 
+export type Place = {
+  entryId: string;
+  exerciseId?: string | null;
+  done?: readonly unknown[];
+};
+const doneOn = (x: Place) => x.done?.length ?? 0;
+const placeOf = (x: Place) => x.entryId + ":" + (x.exerciseId ?? "") + ":";
+
+/** Which set comes now on an exercise: the exercise in its place, the sets done, the ramp. */
+export const setKey = (x: Place, warmup: boolean, ramp: number) =>
+  placeOf(x) + doneOn(x) + ":" + warmup + ":" + ramp;
+
+/** Is the set of `key` still to do: its exercise there, not changed, no more sets done on it
+ * (here or on another device). */
+export const toDo = (key: string, exercises: readonly Place[]): boolean =>
+  exercises.some(
+    (e) =>
+      key.startsWith(placeOf(e)) &&
+      parseInt(key.slice(placeOf(e).length), 10) >= doneOn(e),
+  );
+
 /**
  * What changed of a saved set, and nothing else (ACT-13): the page may not have read back the tap
  * before, nor another screen's. The load as he types it.

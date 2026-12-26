@@ -9,28 +9,20 @@ import type { RecipeChoice } from "@lifeos/core/food/choices";
 import { everyWay } from "@lifeos/core/food/ways";
 import { typedEstimate, type LineInput } from "@lifeos/core/food/meal";
 import { formOf } from "@/features/day/entry-form";
-import { typedOver } from "../typed-over";
-import { parseLines } from "./composer";
+import { saysNumber, typedOver, type Says } from "../typed-over";
+import { draftLine, estimateDraft, parseLines } from "./composer";
 
 /** Under it and a line's key, the food the line is of: "<food>" or "<food>:<product>". */
 const FOOD = "food.";
 
 export type MealForm = { lines: LineInput[]; values: Record<string, string> };
 
-const totals = (of: Readonly<Record<string, string | undefined>>) =>
-  Object.fromEntries(
-    Object.entries(of).map(([f, t]) => ["est." + f, F.input(Number(t), 2)]),
-  );
-
 /** A logged meal: its lines each a choice of its own; one typed as an estimate opens as typed. */
 export function loggedMeal(item: DayItem, timeZone: string): MealForm {
   const { role, servings } = item.values;
   const est = typedEstimate(item.values, item.lines);
   return {
-    lines: (est ? [] : item.lines).map((l) => ({
-      key: "line:" + l.id,
-      quantity: F.input(Number(l.quantity), 2),
-    })),
+    lines: (est ? [] : item.lines).map((l) => draftLine("line:" + l.id, l.quantity)),
     values: {
       ...formOf(item, timeZone),
       role: typeof role === "string" ? role : "",
@@ -41,8 +33,10 @@ export function loggedMeal(item: DayItem, timeZone: string): MealForm {
           l.itemId ? l.itemId + (l.productId ? ":" + l.productId : "") : l.name,
         ]),
       ),
-      servings: typeof servings === "string" ? F.input(Number(servings), 2) : "1",
-      ...(est ? { estimate: "yes", estName: est.name, ...totals(est.totals) } : {}),
+      servings: typeof servings === "string" ? F.input(Number(servings), 4) : "1",
+      ...(est
+        ? { estimate: "yes", estName: est.name, ...estimateDraft(est.totals) }
+        : {}),
     },
   };
 }
@@ -59,13 +53,10 @@ export function savedMeal(
   const r = everyWay(dishes).find((x) => x.recipeId === id);
   const name = (named && (dishes.find((x) => x.recipeId === id) ?? r)?.name) || "";
   return {
-    lines: (r && !r.estimate ? r.parts : []).map((p) => ({
-      key: p.key,
-      quantity: F.input(Number(p.quantity), 2),
-    })),
+    lines: (r && !r.estimate ? r.parts : []).map((p) => draftLine(p.key, p.quantity)),
     values: {
       recipeName: name,
-      ...(r?.estimate ? { estimate: "yes", ...totals(r.estimate) } : {}),
+      ...(r?.estimate ? { estimate: "yes", ...estimateDraft(r.estimate) } : {}),
     },
   };
 }
@@ -102,13 +93,25 @@ export function linesOver(
   return [
     ...here.flatMap(([food, l]) => {
       const line = is.get(food);
-      if (before.get(food)?.quantity === l.quantity)
-        return line ? [{ ...line, at: l.at }] : [];
-      return [{ ...l, key: line && before.has(food) ? line.key : l.key }];
+      const had = before.get(food);
+      if (had && amount(had) === amount(l)) return line ? [{ ...line, at: l.at }] : [];
+      return [{ ...l, key: line && had ? line.key : l.key }];
     }),
     ...[...is].flatMap(([food, l]) => (before.has(food) || drawn.has(food) ? [] : [l])),
   ];
 }
+
+/** A line's amount, however it is written: g and ml, «1.000» a thousand. */
+const amount = (l: LineInput) => saysNumber(l.quantity, true);
+
+/** What a composer's field says, its numbers as the save reads them. */
+const says: Says = (k, text) => {
+  if (k === "lines")
+    return JSON.stringify(parseLines(text).map((l) => [l.key, amount(l)]));
+  return k === "servings" || k.startsWith("est.")
+    ? saysNumber(text, k === "est.kcal")
+    : text;
+};
 
 /** The fields that say what the meal is made of: its foods, or an estimate's totals. */
 const made = (k: string) =>
@@ -129,7 +132,7 @@ export function mealOver(
     recipe: meal.recipe ?? "",
     lines: JSON.stringify(meal.lines),
   };
-  const { form, opened } = typedOver(prev, typed, now);
+  const { form, opened } = typedOver(prev, typed, now, says);
   const was = JSON.parse(opened) as Record<string, string>;
   const linesOf = (f: Record<string, string>) => parseLines(f["lines"] ?? "");
   if ((now["estimate"] ?? "") === (was["estimate"] ?? ""))
@@ -138,7 +141,9 @@ export function mealOver(
       opened,
       lines: linesOver({ lines: linesOf(was), values: was }, linesOf(typed), meal),
     };
-  const mine = Object.keys(typed).some((k) => made(k) && typed[k] !== (was[k] ?? ""));
+  const mine = Object.keys(typed).some(
+    (k) => made(k) && says(k, typed[k]!) !== says(k, was[k] ?? ""),
+  );
   const of = mine ? typed : now;
   for (const k of Object.keys({ ...typed, ...now })) if (made(k)) form[k] = of[k] ?? "";
   return { form, opened, lines: linesOf(of).map((l, at) => (mine ? { ...l, at } : l)) };

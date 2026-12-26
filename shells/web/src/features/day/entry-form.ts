@@ -16,11 +16,12 @@
  *   03:00 logged at 09:00 is this morning's, never tomorrow night's; on a past
  *   day's page the page's own date. The start is the latest time before it.
  */
-import { F, type BoxEntry, type FieldProps } from "@lifeos/kit";
+import { F, groupedField, ungrouped, type BoxEntry, type FieldProps } from "@lifeos/kit";
 import type { DayItem } from "@lifeos/core/day";
 import type { EntryErrors, EntryInput } from "@lifeos/core/entries";
 import { addDays, localParts, wallToDay, type IsoDate } from "@lifeos/core/engines/time";
 import type { Field, Kind } from "@lifeos/core/kinds";
+import { saysNumber, type Says } from "../typed-over";
 import { CHOICES, FIELDS, keyWords, NAMES } from "./words";
 
 /** Form names: a kind's field is "v.<key>", so it never meets the sheet's own. */
@@ -59,6 +60,7 @@ function field(f: Field): FieldProps {
         type: "stepper",
         ...(f.unit ? { unit: f.unit } : {}),
         step: STEP[f.key] ?? 1,
+        ...(groupedField(f) ? { grouped: true } : {}),
       };
     case "scale":
       return {
@@ -139,12 +141,12 @@ export function readEntryForm(
   nowMin: number | null = null,
 ): EntryInput {
   if (kind.anchor === "end" && kind.shape === "interval")
-    return { ...readRest(day, form), ...placeByEnd(form, boundaryMin, nowMin) };
+    return { ...readRest(kind, day, form), ...placeByEnd(form, boundaryMin, nowMin) };
   const startMin = clockToDayMin(form["start"] ?? "", boundaryMin);
   let endMin =
     kind.shape === "interval" ? clockToDayMin(form["end"] ?? "", boundaryMin) : null;
   if (startMin !== null && endMin !== null && endMin < startMin) endMin += 1440;
-  return { ...readRest(day, form), startMin, endMin };
+  return { ...readRest(kind, day, form), startMin, endMin };
 }
 
 /** A span placed by its end, as minutes of the page's day (start before end, under 24 h). */
@@ -192,10 +194,16 @@ function placeEnd(clock: number, boundaryMin: number, nowMin: number | null): nu
   return options.find((m) => m <= cap) ?? clock - 1440;
 }
 
-function readRest(day: IsoDate, form: Record<string, string>) {
+const NUMBERS = new Set<Field["type"]>(["number", "integer", "duration"]);
+
+function readRest(kind: Kind, day: IsoDate, form: Record<string, string>) {
   const values: Record<string, string> = {};
-  for (const [k, v] of Object.entries(form))
-    if (k.startsWith(VALUE)) values[k.slice(VALUE.length)] = v;
+  for (const [k, v] of Object.entries(form)) {
+    if (!k.startsWith(VALUE)) continue;
+    const key = k.slice(VALUE.length);
+    const f = kind.fields.find((x) => x.key === key);
+    values[key] = f && NUMBERS.has(f.type) ? ungrouped(v, groupedField(f)) : v;
+  }
   return {
     day,
     status: form["status"] === "planned" ? ("planned" as const) : ("done" as const),
@@ -281,3 +289,11 @@ export function formOf(item: DayItem, timeZone: string): Record<string, string> 
 }
 
 export { OPENED, typedOver } from "../typed-over";
+
+/** What a sheet's field says, its number as `readRest` reads it (`typedOver`). */
+export const sheetSays =
+  (kind: Kind): Says =>
+  (name, text) => {
+    const f = kind.fields.find((x) => VALUE + x.key === name);
+    return f && NUMBERS.has(f.type) ? saysNumber(text, groupedField(f)) : text;
+  };

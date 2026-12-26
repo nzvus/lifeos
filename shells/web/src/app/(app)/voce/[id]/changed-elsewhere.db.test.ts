@@ -2,7 +2,7 @@
 // here: only what was typed here is saved. The real pages, forms and actions.
 import type { ReactElement } from "react";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser, type TestDb } from "@lifeos/core/db/test-db";
@@ -261,5 +261,121 @@ describe("a movement in its form", () => {
       e.money!.method,
       e.start!.toISOString(),
     ]).toEqual(["pane", -1590, "Conad", "cash", at("11:15").toISOString()]);
+  });
+});
+
+// The app writes 133.333 as «133,333»: left so it was not typed, and «1.000» over «1000» neither.
+describe("a number opened, left or written the same, and changed on another device", () => {
+  const estimateOf = async (id: string) =>
+    Number((await readEntry(db, a, id))!.lines[0]!.values["kcal"]);
+  const entry = async (kind: string, values: { field: string; num: string }[]) => {
+    const [row] = await db
+      .insert(s.entries)
+      .values({ userId: a.id, kind, day: DAY, status: "done", source: "typed" })
+      .returning({ id: s.entries.id });
+    await db
+      .insert(s.entryValues)
+      .values(values.map((v) => ({ ...v, userId: a.id, entryId: row!.id })));
+    return row!.id;
+  };
+  const written = async (id: string, l: object, more: object[] = []) =>
+    updateEntry(
+      db,
+      a,
+      id,
+      {
+        kind: "meal",
+        day: DAY,
+        status: "done",
+        startAt: at("13:00"),
+        endAt: null,
+        note: "",
+        values: [{ field: "role", text: "lunch" }, ...more],
+        lines: [l],
+      } as unknown as CheckedEntry,
+      ["role", "servings", "estimated"],
+    );
+  const estimated = { field: "estimated", bool: true };
+
+  for (const [n, same] of [
+    ["133.333", "133,333"],
+    ["1.125", "1,125"],
+    ["1000", "1.000"],
+  ] as const) {
+    it(n + ": an estimate's kcal, a line's grams, the servings", async () => {
+      const est = await entry("meal", [{ field: "servings", num: "1" }]);
+      await written(est, line(null, "Pizza", "100", n), [estimated]);
+      for (const typed of [{}, { "est.kcal": same }]) {
+        const form = await page(est);
+        await written(est, line(null, "Pizza", "100", "700.25"), [estimated]);
+        await saved(form.save({ note: "x", ...typed }));
+        expect(await estimateOf(est)).toBe(700.25);
+        await written(est, line(null, "Pizza", "100", n), [estimated]);
+        // nobody changed it: stored as it was, never a thousand times it
+        await saved((await page(est)).save({ note: "y", ...typed }));
+        expect(await estimateOf(est)).toBe(Number(n));
+      }
+
+      const id = await entry("meal", [{ field: "servings", num: n }]);
+      const servings = { field: "servings", num: n };
+      await written(id, line(rice, "Rice", n), [servings]);
+      const kept = Number((await readEntry(db, a, id))!.lines[0]!.quantity);
+      await saved((await page(id)).save({ note: "x" }));
+      const left = (await readEntry(db, a, id))!;
+      expect([Number(left.lines[0]!.quantity), Number(left.values["servings"])]).toEqual([
+        kept,
+        Number(n),
+      ]);
+      const form = await page(id);
+      const [l] = JSON.parse(form.fields["lines"]!) as [object];
+      await written(id, line(rice, "Rice", "210.5"), [{ ...servings, num: "3" }]);
+      const quantity = n === "1000" ? same : (l as { quantity: string }).quantity;
+      await saved(form.save({ note: "y", lines: JSON.stringify([{ ...l, quantity }]) }));
+      const now = (await readEntry(db, a, id))!;
+      expect([Number(now.lines[0]!.quantity), Number(now.values["servings"])]).toEqual([
+        210.5, 3,
+      ]);
+    });
+
+    it(n + ": the entry sheet's minutes", async () => {
+      const id = await entry("steps", [
+        { field: "steps", num: "8000" },
+        { field: "walkingMin", num: n },
+      ]);
+      const minutes = async () =>
+        Number((await readEntry(db, a, id))!.values["walkingMin"]);
+      const set = (num: string) =>
+        db
+          .update(s.entryValues)
+          .set({ num })
+          .where(
+            and(eq(s.entryValues.entryId, id), eq(s.entryValues.field, "walkingMin")),
+          );
+      for (const typed of [{}, { "v.walkingMin": same }]) {
+        await set(n);
+        await saved((await page(id)).save({ note: "x", ...typed }));
+        expect(await minutes()).toBe(Number(n));
+        const form = await page(id);
+        await set("250");
+        await saved(form.save({ note: "y", ...typed }));
+        expect(await minutes()).toBe(250);
+      }
+    });
+  }
+
+  it("a movement's amount written with its zero is no change", async () => {
+    const m = {
+      startAt: null,
+      cents: -1250,
+      categoryId: null,
+      shop: "",
+      method: "card",
+      note: "",
+    };
+    const id = await createMovement(db, a, { ...m, day: DAY });
+    const form = await page(id);
+    await updateMovement(db, a, id, { ...m, cents: -1590 });
+    await saved(form.save({ amount: "12,50", note: "x" }));
+    expect((await readEntry(db, a, id))!.money!.amountCents).toBe(-1590);
   });
 });

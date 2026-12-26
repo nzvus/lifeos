@@ -53,8 +53,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/food (4)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/food/Composer.tsx` | 734 | Box, Choices, Field, Key, Nutrients, Page, PageHeader, Say, Section | 6 input | 7 |
-| `features/food/EstimateFields.tsx` | 79 | Field, Group, Say | — | 7 |
+| `features/food/Composer.tsx` | 745 | Box, Choices, Field, FormError, Key, Nutrients, Page, PageHeader, Say, Section | 6 input | 7 |
+| `features/food/EstimateFields.tsx` | 80 | Field, Group, Say | — | 7 |
 | `features/food/FoodSearch.tsx` | 133 | Find, Glyph, Group, Key | — | 7 |
 | `features/food/MealWhen.tsx` | 117 | Choices, Field, FormError, Group, Section | 2 input | 7 |
 
@@ -66,13 +66,13 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/library (2)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/library/FoodForm.tsx` | 209 | Field, FormError, Group, Key, Page, PageHeader, Say, Section | 3 input | 5 |
+| `features/library/FoodForm.tsx` | 213 | Field, FormError, Group, Key, Page, PageHeader, Say, Section | 3 input | 5 |
 | `features/library/PantryActions.tsx` | 56 | ObjectForm, Sheet | — | 2 |
 
 ### features/money (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/money/MovementForm.tsx` | 137 | Field, FormError, PageHeader | 1 input, 1 select, 1 form | 2 |
+| `features/money/MovementForm.tsx` | 148 | Field, FormError, PageHeader | 1 input, 1 select, 1 form | 2 |
 
 ### features/objects (2)
 | component | lines | kit pieces | by hand | routes |
@@ -90,7 +90,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/progress (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/progress/GoalForm.tsx` | 124 | Field, PageHeader | 1 form | 1 |
+| `features/progress/GoalForm.tsx` | 125 | Field, FormError, PageHeader | 1 form | 1 |
 
 ### features/training (1)
 | component | lines | kit pieces | by hand | routes |
@@ -129,9 +129,9 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Page` | 19 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (19) |
 | `Field` | 14 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (14) |
 | `PlanBox` | 12 | app/(app)/kit/measures-sample.tsx, app/(app)/kit/preps-sample.tsx, app/(app)/kit/progress-sample.tsx … (12) |
+| `FormError` | 11 | app/(app)/[area]/[type]/[id]/log-recipe.tsx, features/account/TrackerForm.tsx, features/day/DayPlanBar.tsx … (11) |
 | `List` | 10 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (10) |
 | `ShutBox` | 8 | app/(app)/kit/addtile-sample.tsx, app/(app)/kit/collection-sample.tsx, app/(app)/kit/ingredient-sample.tsx … (8) |
-| `FormError` | 7 | features/account/TrackerForm.tsx, features/day/EntrySheet.tsx, features/food/MealWhen.tsx … (7) |
 | `InfoTile` | 7 | app/(app)/kit/edit-sections.tsx, features/account/SettingsRow.tsx, features/band/BandAsk.tsx … (7) |
 | `MealBox` | 7 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, app/(app)/kit/asked-sample.tsx, app/(app)/kit/state-sample.tsx … (7) |
 | `ActionRow` | 6 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, app/(app)/kit/note-sample.tsx … (6) |
