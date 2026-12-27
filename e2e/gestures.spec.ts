@@ -58,6 +58,8 @@ test("a mouse that leaves a small piece by a few px still holds it (PAT-13, W-25
   await drift(-12);
   await expect(field).toHaveCount(0);
   await drift(-5);
+  // the part it is typed in comes late, on a clock that runs
+  await page.clock.resume();
   await expect(field).toHaveCount(1);
 });
 

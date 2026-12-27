@@ -5,7 +5,7 @@
  * pressed, dark is only read. The shut tile says icon and name; its numbers are here. Late, as every
  * grown part (`inside.ts`).
  */
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { usePageWords } from "./about-words";
 import { GrownPart, ReadTile } from "./GrownPart";
 import { Glyph } from "./Glyph";
@@ -32,8 +32,16 @@ function TypedTile<T>({
   open?: boolean;
 }) {
   const edit = useValueEdit(editor, { tap: true, of: ":scope > *", open });
+  // its field gone, the focus is the tile's again: the next Esc shuts the part
+  const tile = useRef<HTMLSpanElement>(null);
+  const typed = useRef(false);
+  useLayoutEffect(() => {
+    if (typed.current && !edit.editing && document.activeElement === document.body)
+      tile.current?.querySelector("button")?.focus({ preventScroll: true });
+    typed.current = edit.editing;
+  }, [edit.editing]);
   return (
-    <span className={"k-growntype" + (name ? " name" : "")}>
+    <span ref={tile} className={"k-growntype" + (name ? " name" : "")}>
       <button
         ref={edit.host}
         type="button"
