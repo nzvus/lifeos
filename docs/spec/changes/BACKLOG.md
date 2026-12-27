@@ -27,7 +27,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 **Thursday 31 Dec, 15:00, nothing before** (the week's limit resets). A lead starts at 1 and asks nothing; this list does not wait for version one's week (the master's order, 27 Dec):
 1. **The grown tile:** W-216 (1) to (3), the press and its one sign; then W-273 (1) and (2), the table and the drawings. The user sees the pictures; W-273 (3) is built after them.
 2. **The calendar:** W-219 (6), on pasto, cibo, assunzione, esercizio and percorso in one pull request. While the pictures of 1 wait, this goes on: its look has the user's yes.
-3. **Beside 1 and 2, from the first hour:** W-284 (2) and (3), goals; (1), the count, is done. It only reads, so it meets nobody's files.
+3. **Beside 1 and 2, from the first hour:** W-284 (4), whether the hour or the day matters; (1) to (3), the count and the goals, are done. It only reads, so it meets nobody's files.
 4. **Then** W-271 (1), the main goal's kind chosen by hand (asked 16 Dec, «mantenimento»); W-160, an export of a part; W-283, the keys Oggi lacks; W-285, the camera's study.
 
 **After them, the front in line** (one `kit.css`): the rest of W-273 · W-219 (1), (2) · W-214 · W-207 · W-42 · W-80 · W-267 · W-265 · W-154.
@@ -178,18 +178,16 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «Dobbiamo unificare la visualizzazione anche di questo» and «queste combinazioni sono già molto disordinate attualmente» (27 Dec); the rest: words § W-284.
   **Left:** study since 2026-12-27, nobody, put off 2026-12-27: the week's limit; from 31 Dec. No build.
   (1) [half] the count is done, 129 of 129 facts, ten mixes: `2026-12-26-front-map/four-questions.md`. Left: 87 rows judged from their line only, read whole before a drawing uses them.
-  (2) [half] the ground is read, `2026-12-26-front-map/goals.md`; left, the ways and a pick. Goals: whose each one is (the norm, the user's, from the main goal, the own usual), who wins; which measures can hold one. A new area of life is a new
-  row, never new code: tried on three goals outside food and gym.
-  (3) [not begun] two worked cases. The calorie gap: against whom. The gym: after a low first set the advice follows it down, the voto still compares every set with the first proposal.
-  Counted, export of 20 Dec, today's proposal replayed (what was on screen then is not stored), 56 sessions, 420 exercises: the first set under it in 155, a later one too in 112, all of
-  them in 73; by 2 reps or more, 92, 65 and 42. «progressione» loses points in 91 of the 155. `LIFEOS/review/2026-12-27/first-set/`, on x1yoga.
+  (2) [done] the goals, on paper, 27 Dec: `2026-12-26-front-map/goals.md`: the row says who set it, norm, usual and what follows from the main goal are worked out on read, one order. Its build is W-271 (4).
+  (3) [done] the two cases, same file. The gap: a recomposition is judged as a loss, 10 weeks of 10. The gym: voto and live colour stay on the plan of before (Q-428, Q-429 (a)); judging later
+  sets on the advice moves the voto by 0.8 of 100 at the median. Left to W-211 (1): the loss said in two, from the first set and from the later ones.
   (4) [not begun] a third: a scheda's planned sessions, each with what is expected of it, and advice on when. First, on the export, if hour, weekday or distance matter beyond chance.
   (5) [not begun] the mixes drawn on real screens beside today's, for the user. Then each owner builds its own: W-154, W-267, W-271, W-211, W-219.
   **Here:** MOD-12, MOD-41, MOD-42, MOD-52 · `2026-12-24-one-app/proposal.md` §2 · `nextTarget` (only the next target), `sessionCuts` (`score.ts`), PAT-63, TR-50 · the old studies, as leads:
   each conclusion checked again on the app of now.
   **Decided:** by the master, till the study: the user's goal decides the colour, the healthy range stays in view, a warning when unsafe (27 Dec; undo: a word). Looking never writes.
   **Leaning, not decided:** place says when, fill says what, sharp to wide says how sure, a line or band says against what, colour only judges; far sessions wider or silent; advice a faint
-  mark on empty days; in the gym two references, the plan of before for the voto and the advice of now for the live colour.
+  mark on empty days.
   **Not in it:** what TR-60 and TR-61 dropped, unless their reason fell: read it first. It does not hold back the calendar, W-219 (6).
   **Judged by:** every fact of `facts.tsv` has its four answers; no sign with two meanings left unnamed; the user tells the states apart on a picture with no words.
 
@@ -446,7 +444,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [half] a tap on the warm-up tile says how many and why these loads (TR-03 has both), beside what a warm-up is.
   (3) [not begun] two rules answered 4 Dec and never built: a step over 10 % waits for more reps (Q-357 (a)); «fermo da n» after 4 sessions (Q-358 (a)). With them,
   count again: a load that drops after the first set never earns a step up (13 of 114 exercises). How a low first set
-  is judged after it: W-284 (3).
+  is judged after it: settled, the plan of before (W-284 (3)).
   (4) [not begun] ×2 which exercise first: the one the user wants to grow, or whose muscle is still fresh; said as advice, never a change.
   (5) [half] the alerts: colour, light, movement, sound for each event; study since 2026-11-30, nobody, put off 2026-12-26: version one first.
   **Here:** branch `gym-why` (cb8f7efc: `engines/training/why.ts`, `set-why.ts`, their tests, the words) · `liveAdvice` (`gym-control.ts`: the one advice above the
@@ -504,8 +502,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «tutte queste cose dipendono dal macro obiettivo» (8 Dec); «Quello che deve cambiare […] i range ottimali e non ottimali di questo deficit» (16 Dec); words
   § W-154.
   **Left:** (1) [half] the main goal's kind chosen by hand: the engine reads four kinds, the form writes none.
-  (2) [half] ×2 the gap judged for keeping and gaining too: today only losing has a range, the others get no colour.
-  (3) [not begun] ×2 the gap's nicer drawing, one of the drawings of W-284 (5). (4) Which measures can hold a goal, whose it is and who wins: W-284 (2).
+  (2) [half] ×2 the gap judged for keeping, gaining and recomposition too: today only losing has a range, and a recomposition gets it, wrongly. The ranges: `goals.md`, case 1.
+  (3) [not begun] ×2 the gap's nicer drawing, one of the drawings of W-284 (5). (4) [not begun] any measure holds a goal, a new area with no code: `2026-12-26-front-map/goals.md`, «The build» 2 and 3.
   (5) then a slice each: steps with an advised number [half]; [not begun] bedtime or hours slept, the advised water, reps or load on an exercise, measuring often enough.
   **Here:** `createGoalVerb` (`packages/core/src/goals/write.ts`: weight, steps, study only) · `weekGoal` (`energy/ensure.ts`: no kind reads as «lose») · `planPace`
   (`engines/targets/pace.ts`: ranges and sources for each kind) · `goalOf` (`features/day/day-energy.ts`: a range only for a cut), `balanceTone`, kit `BalanceTile` ·
@@ -515,7 +513,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not in it:** a goal on every measure («determinate cose […] non serve valutarle», 8 Dec); sleep quality comes last («Forse questo un po' meno»); a patch of the
   old goal pages.
   **Judged by:** the same day under each kind, side by side: one gap, three judgements; every advised number with its source; the old pages gone.
-  **Waits on:** nothing for (1); W-284 (2), (3) for the rest, so that the gap's judgement is built once; part 5 on W-207's step 1 (Fact), its water on W-269.
+  **Waits on:** nothing for (1), (2) and (4); W-284 (5) for (3); part 5 on W-207's step 1 (Fact), its water on W-269.
 
 - **W-247** **The end of a session in the session's own box** (it leaves the place for W-269's weighing)
   **Outcome:** the save key grows the end of the session in place: what was done, what was skipped, what is missing this week, all as tiles. After it the session
@@ -805,6 +803,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, goals on paper: way B, and the gym's two references dropped (W-284 (2), (3)), undone by reverting the commit that brought this line:** the row holds what a person said, the rest
+  is worked out on read, for a norm copied on rows has two homes. A deficit typed by hand will beat the main goal's, the reverse of FD-21, once built; both give 0 today. The live colour stays on
+  the plan, as the user answered on 10 Dec: the master's leaning would have undone it.
 - **27 Dec, the count of W-284 (1) goes by the code, not by a screen, undone by reverting the commit that brought this line:** 42 of 129 facts read whole, 87 from their line and the
   readers' table of 24 Dec, each row saying which. A sign's meanings come from the stylesheet, all its hatches and dashes. Nothing of a look is decided.
 - **27 Dec, the order for 31 Dec and who owns what (the inbox of 27 Dec; W-216, W-273, W-219, W-283, W-284), undone by reverting the commit that brought this line:** the grown tile first, not
