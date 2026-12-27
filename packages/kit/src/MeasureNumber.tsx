@@ -106,6 +106,7 @@ export function MeasureCell({
   style,
   aria,
   pressed,
+  expanded,
   onClick,
   editor,
   no,
@@ -124,6 +125,7 @@ export function MeasureCell({
   style?: CSSProperties | undefined;
   aria: string;
   pressed?: boolean;
+  expanded?: boolean | undefined;
   onClick?: () => void;
   editor: MeasureEditor;
   /** Not his to type (a sum): what a hold says (W-251). */
@@ -144,7 +146,7 @@ export function MeasureCell({
   });
   return (
     <EditTile
-      {...{ edit, className, field, style, aria, pressed, onClick }}
+      {...{ edit, className, field, style, aria, pressed, expanded, onClick }}
       holds={!!editor}
       onPart={(at) => under && setSecond(!!at.closest(".k-under"))}
     >
@@ -170,6 +172,7 @@ export function EditTile({
   style,
   aria,
   pressed,
+  expanded,
   onClick,
   onPart,
   children,
@@ -181,6 +184,8 @@ export function EditTile({
   style?: CSSProperties | undefined;
   aria: string;
   pressed?: boolean | undefined;
+  /** Its part is drawn under its row (`useGrown`). */
+  expanded?: boolean | undefined;
   onClick?: (() => void) | undefined;
   onPart: (at: Element) => void;
   children: ReactNode;
@@ -204,6 +209,7 @@ export function EditTile({
         }
         aria-label={aria}
         {...(pressed !== undefined ? { "aria-pressed": pressed } : {})}
+        {...(expanded !== undefined ? { "aria-expanded": expanded } : {})}
         style={style}
         data-f={field}
       >

@@ -17,7 +17,7 @@ import {
   type MacroKey,
   type NutrientsData,
 } from "./nutrient-rows";
-import { r2 } from "./numbers";
+import { cssShare, r2 } from "./numbers";
 
 type RingPart = {
   key: string;
@@ -70,6 +70,9 @@ const LIMIT_ON: Partial<Record<MacroKey, "sugars" | "sat">> = {
   carbs: "sugars",
   fat: "sat",
 };
+
+/** A limit's short name, on its ring and in the tile the ring grows into. */
+export const LIMIT_WORD = { sugars: "zuccheri", sat: "saturi" } as const;
 
 /** Where the good zone starts and ends; null where it has no such edge. */
 const goodZone = (z: readonly HeatZone[] = []) => {
@@ -192,6 +195,25 @@ function limitOn(d: NutrientsData, k: MacroKey): Ring["limit"] {
         ...(l.atLeast ? { atLeast: true } : {}),
       }
     : null;
+}
+
+/**
+ * What a grown ring says of its limit (W-273): how much of it, of how much, its bar; of the fats
+ * also the rest, never where a part is not known. Pure.
+ */
+export function limitSaid(d: NutrientsData, r: Ring) {
+  const l = r.limit;
+  if (!l) return null;
+  const trans = d.macros.find((m) => m.key === r.key)?.parts?.["trans"] ?? 0;
+  const rest = r2(r.v - l.v - trans);
+  const known = !r.unknown && !r.atLeast && !l.atLeast;
+  return {
+    name: LIMIT_WORD[l.key],
+    v: (l.atLeast ? "≥\u00a0" : "") + F.num(l.v, "g"),
+    of: F.n(l.t, 0),
+    w: cssShare(Math.min(1, l.v / l.t)),
+    rest: l.key === "sat" && known && rest > 0 ? F.num(rest, "g") : null,
+  };
 }
 
 function sum(m: Record<string, number> | undefined) {

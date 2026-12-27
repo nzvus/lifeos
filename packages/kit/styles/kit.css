@@ -5725,7 +5725,7 @@ html {
 .k-grownpart {
   --grown: color-mix(in srgb, var(--ink) 15%, transparent);
 }
-.k-facts.grown {
+.k-facts.grown:is(.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow), *) {
   /* room for the ground to run down in: a sideways row cuts what leaves it */
   padding-bottom: var(--bridge, 4px);
   margin-bottom: calc(-1 * var(--bridge, 4px));
@@ -5750,15 +5750,46 @@ html {
   gap: 4px;
   min-width: 0;
   padding: 4px;
-  border-radius: 8px;
+  border-radius: var(--tl) var(--tr) 8px 8px;
   background: var(--grown);
+}
+.k-grownpart {
+  --tl: 8px;
+  --tr: 8px;
 }
 /* the tile stands right above this end: one edge, no round corner */
 .k-grownpart[data-join~="start"] {
-  border-top-left-radius: 0;
+  --tl: 0;
 }
 .k-grownpart[data-join~="end"] {
-  border-top-right-radius: 0;
+  --tr: 0;
+}
+/* a macro's ring and the kcal's bar grown (W-273): the tile's own ground gives way to the area's */
+.k-grown:is(.k-ring, .k-nkcal) > :is(.k-box.bands .k-nkcal > .k-mcell, *) {
+  background: none;
+  box-shadow: none;
+}
+.k-grown:is(.k-ring, .k-nkcal) > .k-hold::after {
+  display: none;
+}
+.k-grownpart > :is(.k-ringbar, .k-kcolumns) {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+/* a part of the number against its limit: name, bar, amount on one line of their own */
+.k-readtile:has(> .k-track) {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 8px;
+}
+.k-readtile > .k-track {
+  flex: 1;
+  height: 8px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.k-readtile .k-meta {
+  font-size: inherit;
 }
 :is(.k-msky-label, .k-kcols) > .k-grownpart {
   grid-column: 1 / -1;

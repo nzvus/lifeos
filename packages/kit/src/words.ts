@@ -10,6 +10,10 @@ export const WORDS = {
   aboutSource: "fonte",
   /** Where a number comes from, when none of its choices says it: «tuo», «CIQUAL». */
   numberFrom: "numero",
+  /** A macro's grown tile (W-273): what is left of the fats once the saturi are out; it is judged. */
+  unsaturated: "insaturi",
+  inScore: "contano nel voto",
+  kcal: "Kcal",
   /** The «?» of an about text: where it is judged (W-116). */
   how: "Come valutiamo",
   /** The vitamins-and-minerals cell among the macros (his §174). */

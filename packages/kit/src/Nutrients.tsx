@@ -28,7 +28,7 @@ import {
   SOURCES_SHOWN,
   withMoves,
 } from "./nutrient-rows";
-import { useInside } from "./inside-late";
+import { useGrown } from "./grown";
 import { energyL1 } from "./energy-rows";
 import { Band } from "./Band";
 import { WORDS } from "./words";
@@ -108,7 +108,18 @@ export function Nutrients({
   const data = moved ? withMoves(given, moved.moves!, moved.movesNote) : given;
   const edit = moved ? undefined : editGiven;
   const from = moved ? undefined : (source ?? given.from);
-  const inside = useInside(focus ?? null);
+  const grown = useGrown(null, focus ?? null);
+  const inside = grown.inside;
+  // a tap grows the measure where it stands (PAT-13) and picks it: the two stay together, though a
+  // tap outside shuts it and leaves it picked, for the half that shows its kinds
+  const tap = (k: string) => {
+    if ((picked === k) === (grown.key === k)) onPick?.(k);
+    grown.toggle(k);
+  };
+  const partOf = (k: string) =>
+    inside && (
+      <inside.MeasurePart key={k} {...{ grown, data, k, whole }} from={from?.(k)} />
+    );
   const main = part !== "rest";
   const rest = part !== "main";
   // a box's rows (W-46 round 7b): the macros as the rings, the kcal a line over them
@@ -218,12 +229,13 @@ export function Nutrients({
       field={KCAL}
       style={place(KCAL)}
       pressed={picked === KCAL}
+      expanded={rings ? grown.key === KCAL : undefined}
       aria={
         kcalMissing
           ? WORDS.energy + ": non noto"
           : (energy?.aria ?? WORDS.energy + ": 0 kcal")
       }
-      onClick={() => onPick(KCAL)}
+      onClick={() => (rings ? tap : onPick)(KCAL)}
       tap={asks && kcalMissing}
       editor={editor(KCAL, kcalMissing ? NaN : data.kcal?.v, WORDS.energy)}
       no={no}
@@ -304,21 +316,28 @@ export function Nutrients({
           const said = { of: "nutrient:" + focus, whole, from: from?.(focus) };
           // the picked measure says what it is first (Q-304 (a)), as the score's picked criterion
           if (focus === KCAL)
-            return energy || kcalMissing ? (
-              <>
-                <MeasureAbout {...said} title="Kcal" />
-                {energy && <EnergyColumns e={energy} />}
-              </>
+            return energy ? (
+              <EnergyColumns e={energy} />
+            ) : kcalMissing ? (
+              <MeasureAbout {...said} title={WORDS.kcal} />
             ) : null;
           const m = macros.find((x) => x.key === focus);
-          return m ? (
-            <>
-              <MeasureAbout {...said} title={NAME[m.key]} tone={MACRO_COLOR[m.key]} />
-              <MacroColumns m={m} save={edit?.save} {...(from ? { source: from } : {})} />
-            </>
-          ) : null;
+          // what it is, is under its ring (W-273): here only when nothing else is known
+          return !m ? null : edit || m.kinds.length + m.sources.length > 0 ? (
+            <MacroColumns m={m} save={edit?.save} {...(from ? { source: from } : {})} />
+          ) : (
+            <MeasureAbout {...said} title={NAME[m.key]} tone={MACRO_COLOR[m.key]} />
+          );
         })()}
-      {main && rings && kcalCell && <div className="k-nkcal">{kcalCell}</div>}
+      {main && rings && kcalCell && (
+        <div
+          className={"k-nkcal" + (grown.key === KCAL ? " k-grown" : "")}
+          {...grown.tile(KCAL)}
+        >
+          {kcalCell}
+        </div>
+      )}
+      {grown.key === KCAL && partOf(KCAL)}
       {main && rings && (
         <MacroRings
           data={data}
@@ -326,7 +345,8 @@ export function Nutrients({
           lit={lit ?? null}
           id={"box" + (by === "kinds" ? "k" : "f")}
           picked={picked ?? null}
-          onPick={onPick}
+          onPick={tap}
+          grown={grown}
           editor={(k) => {
             const m = data.macros.find((x) => x.key === k);
             // asked for, its field starts empty, never at a 0
@@ -342,6 +362,7 @@ export function Nutrients({
           asks={asks}
         />
       )}
+      {grown.key && grown.key !== KCAL && partOf(grown.key)}
       {/* his 2 Dec «uniformare… micro e limiti»: with the rings, a box draws the day's skyline
           (vitamins, minerals, sale) in place of the micro tile and the three limit tiles —
           sugars and saturi are already the rings' arcs (rule 03) */}

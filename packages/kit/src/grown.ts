@@ -13,8 +13,12 @@
 import { useRef, useState, type KeyboardEvent, type Ref } from "react";
 import { loadInside, useInside } from "./inside-late";
 
-export function useGrown(start: string | null = null) {
-  const inside = useInside();
+export function useGrown(
+  start: string | null = null,
+  /** What else a tap showed of the same late pieces (`useInside`). */
+  tapped: string | null = null,
+) {
+  const inside = useInside(tapped);
   const [key, set] = useState(start);
   /** The tile grown, and how its part goes back up into it (set by the part itself). */
   const at = useRef<HTMLElement | null>(null);

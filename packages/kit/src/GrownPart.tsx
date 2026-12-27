@@ -13,7 +13,11 @@ import { afterName } from "./after-name";
 import { ChoiceList } from "./ChoiceList";
 import type { Grown } from "./grown";
 import { useGrowing } from "./growing";
+import { limitSaid, macroRings } from "./macro-rings";
+import { MacroColumns } from "./NutrientColumns";
+import { NAME, nutrientsL1, type NutrientsData } from "./nutrient-rows";
 import { sourceWord, type NumberSource } from "./number-source";
+import { RingBar } from "./RingBar";
 import { WORDS } from "./words";
 
 export function GrownPart({
@@ -41,7 +45,7 @@ export function GrownPart({
 }
 
 /** One thing to read: its name in bold, then what it says on the same line (`kinds.md` 4). */
-export function ReadTile({ name, children }: { name: string; children: ReactNode }) {
+export function ReadTile({ name, children }: { name: string; children?: ReactNode }) {
   return (
     <span className="k-readtile">
       <b>{name}</b> {children}
@@ -102,7 +106,57 @@ export function SourceTiles({
   );
 }
 
-/** The picked measure's «cos'è»: all tiles, with its source, where the number says one (MOD-12). */
+/**
+ * What a macro's ring, or the kcal's bar, grows into (W-273; the picture the user picked, 26 Dec):
+ * its limit with its bar, the rest of the fats, that it is judged, where its number comes from; then
+ * what it is. Its kinds and foods stay in the half «Nutrienti»; a day has no halves (`day`), so its
+ * bar and its kinds are here.
+ */
+export function MeasurePart({
+  grown,
+  data,
+  k,
+  whole = false,
+  day = false,
+  from,
+}: {
+  grown: Grown;
+  data: NutrientsData;
+  /** «kcal», or a macro's key. */
+  k: string;
+  whole?: boolean;
+  day?: boolean;
+  from?: NumberSource | undefined;
+}) {
+  const of = "nutrient:" + k;
+  const judged = !!useAbout(of)?.how;
+  const ring = macroRings(data).find((r) => r.key === k);
+  const limit = ring && limitSaid(data, ring);
+  const m = day && nutrientsL1(data).macros.find((x) => x.key === k);
+  const title = ring ? NAME[ring.key] : WORDS.kcal;
+  return (
+    <GrownPart grown={grown} label={title}>
+      {day && <RingBar data={data} k={k} />}
+      {limit && (
+        <ReadTile name={limit.name}>
+          <span className="k-track" aria-hidden="true">
+            <span className="k-seg" style={{ width: limit.w, background: ring.color }} />
+          </span>
+          <span>
+            {limit.v} <span className="k-meta">su {limit.of}</span>
+          </span>
+        </ReadTile>
+      )}
+      {limit?.rest && <ReadTile name={WORDS.unsaturated}>{limit.rest}</ReadTile>}
+      {judged && <ReadTile name={WORDS.inScore} />}
+      <SourceTiles from={from} onShut={grown.shut} />
+      {m && <MacroColumns m={m} />}
+      <AboutTiles of={of} title={title} whole={whole} />
+    </GrownPart>
+  );
+}
+
+/** The picked measure's «cos'è», where its half has nothing else to say: all tiles, with its source, where the number says one (MOD-12). */
 export function MeasureAbout({
   of,
   title,
