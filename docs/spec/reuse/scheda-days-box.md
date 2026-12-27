@@ -49,9 +49,9 @@
 - Goes: the words on the keys, but «Vai»
 
 ## `WeekDots`
-- Kind: Mark
-- Asked: «the week's days as dots on a key», «say on a key that the thing repeats»
-- Found: Repeat used: these are the seven dots of its own first tile, taken out of it whole, drawn as there; MonthDot passed over: it marks a day with its voto; SetDots passed over: a serie each, done or not; Progress passed over: a measure in time; DateNav passed over: it moves Oggi from day to day; MoreKey passed over: it brings more days; Say passed over: words, these are marks; useOwnPress passed over: a touch, these have none; useHourKey passed over: it saves an hour; MonthGrid passed over: a month of days, its head has the arrow on the weekday that repeats; ThingDays used: it shows them; DayKeys used: they stand on its «Ripeti»; RangeNav passed over: a period; RepeatWait passed over: the place while it is read; MeasureDays passed over: a measure by day
+- Kind: Time
+- Asked: «the days of the week a thing comes back on, seen before its panel is opened», «seven small dots, lit on some days, inside a key»
+- Found: Repeat used: these are the seven dots of its own first tile, taken out of it whole, drawn as there; MonthDot passed over: it marks a day with its voto; SetDots passed over: a serie each, done or not; Progress passed over: a measure in time; DateNav passed over: it moves Oggi from day to day; MoreKey passed over: it brings more days; Say passed over: words, these are marks; useOwnPress passed over: a touch, these have none; useHourKey passed over: it saves an hour; MonthGrid passed over: a month of days, its head has the arrow on the weekday that repeats; ThingDays used: it shows them; PartSun passed over: a part of the day; ClockPicker passed over: an hour; BandRows passed over: foods against their range; Time passed over: the days by date, not by weekday; DayKeys used: they stand on its «Ripeti»; RangeNav passed over: it moves a period of Andamento, no weekday in it; RepeatWait passed over: the place while it is read; MeasureDays passed over: a measure by day
 - For: to see at a look, before opening anything, that a scheda comes back and on which days
 - Shows: seven dots, lit on its days
 - Grows: no: its key opens «Ripeti»
