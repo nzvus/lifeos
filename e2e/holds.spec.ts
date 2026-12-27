@@ -56,7 +56,8 @@ const KINDS: Kind[] = [
     kind: "the micros' bars: the one under the finger typed",
     at: own("micro", ".k-msky-bars"),
     held: own("micro", FIELD),
-    tap: own("micro", ".k-msky-label"),
+    // the hold opens the label too, with its field
+    tap: own("micro", ".k-msky-label:not(:has(input))"),
   },
   {
     kind: "a micro's line of a sum: why it is not typed",
@@ -147,9 +148,9 @@ const KINDS: Kind[] = [
   },
   {
     kind: "the dock's count",
-    at: at("#dock .k-dockchip.count .k-misnum"),
-    held: at("#dock .k-dockchip.count " + FIELD),
-    tap: at("#dock .k-dockchip.count " + FIELD),
+    at: at("#dock .k-dock >> nth=0 >> .k-dockchip.count .k-misnum"),
+    held: at("#dock .k-dock >> nth=0 >> .k-dockchip.count " + FIELD),
+    tap: at("#dock .k-dock >> nth=0 >> .k-dockchip.count " + FIELD),
   },
   {
     kind: "a kcal asked for",
@@ -215,16 +216,29 @@ async function finger(page: Page, k: Kind) {
   await page.waitForLoadState("networkidle");
   if (k.first) await k.first(page).tap();
   const piece = k.at(page);
-  await piece.evaluate((e) => e.scrollIntoView({ block: "center", inline: "center" }));
-  const r = (await piece.boundingBox())!;
-  // whole pixels: 12 is 12
-  const [x, y] = [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)];
-  const hit = await piece.evaluate(
-    // a part that is no button of its own: its tile hears the finger
-    (e, [x, y]) => (e.closest("button") ?? e).contains(document.elementFromPoint(x!, y!)),
-    [x, y],
-  );
-  expect(hit, "the finger is on the piece").toBe(true);
+  // what the gallery draws late moves what is under it: pressed once it stands still
+  const where = () =>
+    piece.evaluate((e) => {
+      e.scrollIntoView({ block: "center", inline: "center" });
+      const r = e.getBoundingClientRect();
+      // whole pixels: 12 is 12
+      const [x, y] = [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)];
+      // a part that is no button of its own: its tile hears the finger
+      const on = (e.closest("button") ?? e).contains(document.elementFromPoint(x, y));
+      return { x, y, on, page: document.documentElement.scrollHeight };
+    });
+  let last = "";
+  await expect
+    .poll(
+      async () => {
+        const [now, was] = [JSON.stringify(await where()), last];
+        last = now;
+        return now === was && JSON.parse(now).on;
+      },
+      { message: "the finger is on the piece, standing still", intervals: [150] },
+    )
+    .toBe(true);
+  const { x, y } = JSON.parse(last) as { x: number; y: number };
   await page.evaluate(() => {
     const w = window as unknown as { cancels: number };
     w.cancels = 0;
@@ -282,14 +296,19 @@ function recordSigns() {
 const SETTLED = 300;
 const PAST = HOLD_MS + 150;
 
-for (const k of KINDS)
+// its tests one by one over the browsers and CI's four parts: nothing here is written or shared
+test.describe.configure({ mode: "parallel" });
+/** How far and how long is the one hook's own (`hold.test.ts`): in CI pressed on its first kinds. */
+const all = (i: number) => !process.env.CI || i < 3;
+
+for (const [i, k] of KINDS.entries())
   test.describe("held: " + k.kind, () => {
     for (const [press, dx, dy, ms] of [
       ["still", 0, 0, 0],
       ["drifted 12 px sideways", LOCK_PX, 0, 0],
       ["drifted 12 px down", 0, LOCK_PX, 0],
       ["kept 2,5 s", 0, 0, 2500 - HOLD_MS],
-    ] as const)
+    ].filter((_, n) => n === 0 || all(i)) as [string, number, number, number][])
       test(press, async ({ page }) => {
         const f = await finger(page, k);
         await seen(page, k.held, 0, "nothing before the press");
@@ -309,6 +328,7 @@ for (const k of KINDS)
       });
 
     test("16 px sideways, then still: neither a hold nor a tap", async ({ page }) => {
+      test.skip(!all(i), "pressed on the first kinds");
       const f = await finger(page, k);
       await f.down();
       await f.slide(LOCK_PX + 4, 0, 1); // at once: a full computer took 400 ms over four
@@ -335,10 +355,10 @@ for (const k of KINDS)
       await f.down();
       await page.waitForTimeout(PAST);
       await f.up();
-      const all = await signs();
-      if (!k.held) return expect(all, "nothing to change: no sign").toEqual([]);
-      expect(all, "one tile, once").toHaveLength(1);
-      const { after, ...drawn } = all[0]!;
+      const shown = await signs();
+      if (!k.held) return expect(shown, "nothing to change: no sign").toEqual([]);
+      expect(shown, "one tile, once").toHaveLength(1);
+      const { after, ...drawn } = shown[0]!;
       expect(after, "a tap is over by then").toBeGreaterThanOrEqual(SIGN_MS - 5);
       expect(drawn).toEqual({ move: "k-hold 0.28s", filled: true, whole: true });
     });
