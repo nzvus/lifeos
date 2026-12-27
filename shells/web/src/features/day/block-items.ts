@@ -8,7 +8,8 @@
  */
 import { F, readRecurrence, recurrenceText, type BoxEntry } from "@lifeos/kit";
 import type { DayPart } from "@lifeos/core/entries/day-part";
-import { startOf, type PlanItem, type PlannedBlock } from "@lifeos/core/plans";
+import { kindAgain, startOf, type PlanItem, type PlannedBlock } from "@lifeos/core/plans";
+import { writesItself } from "@lifeos/core/plans/repeat-thing";
 import { plan } from "@/i18n/plan";
 
 export type PlanRow = BoxEntry & {
@@ -18,6 +19,8 @@ export type PlanRow = BoxEntry & {
   session?: true;
   /** A blocco of a kind: its ring logs it in place (`logPick`, W-42), no page. */
   block?: { id: string; kind: string; repeats?: true };
+  /** Its repeat's, by its id («block:<id>»): taken out, it skips this day only (`repeat-row.ts`). */
+  comesBack?: true;
   /** The part of the day it is for, when it has no hour (`repeat-row.ts` places it). */
   part?: DayPart;
 };
@@ -102,8 +105,10 @@ export function blockItems(p: {
         meta: [
           // The blocco's name when the row says its object («Cena» · COD al sauce).
           item && own !== item.name ? own : "",
-          b.block?.kind && !item ? p.kindName(b.block.kind) : "",
-          b.durationMin ? F.num(b.durationMin, "min") : "",
+          b.block?.kind && !item && p.kindName(b.block.kind) !== own
+            ? p.kindName(b.block.kind)
+            : "",
+          b.durationMin ? F.hm(b.durationMin) : "",
         ]
           .filter(Boolean)
           .join(" · "),
@@ -114,9 +119,15 @@ export function blockItems(p: {
               block: {
                 id: b.block.id,
                 kind: b.block.kind,
-                ...(b.block.lines ? { repeats: true as const } : {}),
+                ...(b.block.lines || kindAgain(b.block)
+                  ? { repeats: true as const }
+                  : {}),
               },
             }
+          : {}),
+        // a ciclo's turn is skipped by its own key; what makes no entry has no day to skip
+        ...(b.block && !b.step && (!item || writesItself(b.block, item.catalog))
+          ? { comesBack: true as const }
           : {}),
         ...(b.part && b.minute === null ? { part: b.part } : {}),
         ...(href ? { href } : {}),

@@ -237,6 +237,19 @@ const day = [
     { setup: repeated, ok: some },
   ),
   act(
+    REPEAT + "skipRepeat",
+    "tomorrow's row that a repeat fills, taken out (/oggi/<tomorrow>)",
+    (c, i, block) => from(DAY + "/" + tomorrow(c), [block, tomorrow(c), asked()]),
+    {
+      setup: async (c, i) => {
+        const id = await repeated(c, i);
+        const at = await c.one("select block_id from entries where id = $1", 0, [id]);
+        return at.block_id;
+      },
+      ok: some,
+    },
+  ),
+  act(
     TODAY_PAGE + "setDrinkMl",
     "a water's ml (/oggi)",
     async (c, i) => from(DAY, [(await c.one(entry("water"))).id, 260 + i]),

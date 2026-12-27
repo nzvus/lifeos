@@ -19,24 +19,29 @@ import {
   entryValues,
 } from "../db/schema";
 import type { DayClock, IsoDate } from "../engines/time";
-import { DAY_PARTS, partBounds, type DayPart } from "../entries/day-part";
+import { partBounds, type DayPart } from "../entries/day-part";
 import { ownedBy, type Owner } from "../identity/owner";
+import { kindRegistry } from "../kinds";
 import { AREAS } from "../kinds/catalog";
 import { parseRecurrence } from "../kinds/recurrence";
 import type { Change } from "../verbs/writer";
 import { blocksOn, blockWhen, FROM, INTO, OF, oneThing, type Block } from "./blocks";
-import { coveredBy, covers, runningOn, type PlanEntry } from "./day-blocks";
+import { coveredBy, covers, inItsPart, runningOn, type PlanEntry } from "./day-blocks";
+import { thingId } from "./entry-thing";
+import { standsWhen } from "./repeat-kind";
 import { keptLines, type repeatLine, type RepeatPart } from "./repeat-lines";
 
 type Values = Record<string, string | undefined>;
+type Ends = { startAt: string | null; endAt: string | null };
 /** An entry as «Ripeti» knows it: `readThing`'s one row. */
 export type Thing = {
   id: string;
   kind: string;
   day: IsoDate;
   blockId: string | null;
+  /** What it is of (`repeat-thing.ts`): its saved pasto, routine, percorso or one esercizio. */
   itemId: string | null;
-  /** Its saved pasto's or its routine's, as `catalog`. */
+  /** That thing's, as `catalog`. */
   name: string | null;
   catalog: string | null;
   values: Values;
@@ -50,7 +55,7 @@ export type Thing = {
     parts: RepeatPart[];
   }[];
   /** The day's live entries, itself too, and the blocchi written on it, one trashed too. */
-  onDay: (Omit<PlanEntry, "day" | "minute"> & { startAt: string | null })[];
+  onDay: (Omit<PlanEntry, "day" | "minute"> & Ends)[];
   written: string[];
   /** What the commands `lost` wrote, the first first. */
   lost: { id: string; rows: Change[] }[];
@@ -70,7 +75,7 @@ export async function readThing(
   const said = sql`trim_scale(num)::text, text, bool::text`;
   const [row] = await db.select({ e: sql<Thing>`e` }).from(sql`(
     with recursive it as (
-      select id, kind, day, block_id, item_id from ${entries}
+      select id, kind, day, block_id, ${thingId} as item_id from ${entries}
       where ${ownedBy(entries, owner)} and ${eq(entries.id, id)}
         and parent_id is null and deleted_at is null),
     own(id) as (
@@ -86,7 +91,7 @@ export async function readThing(
       where ${ownedBy(catalogValues, owner)} and field = 'recurrence'
         and text not like '%inCycle%')),
     on_day as (
-      select entries.* from ${entries} join it using (day)
+      select entries.*, ${thingId} as thing_id from ${entries} join it using (day)
       where ${ownedBy(entries, owner)} and exists (select from look))
     select json_build_object(
       'id', it.id, 'kind', it.kind, 'day', it.day,
@@ -119,7 +124,7 @@ export async function readThing(
         from blocks
         where id in (select id from own) or live and exists (select from look)),
       'onDay', (select coalesce(json_agg(json_build_object(
-          'id', id, 'kind', kind, 'itemId', item_id, 'startAt', start_at,
+          'id', id, 'kind', kind, 'itemId', thing_id, 'startAt', start_at, 'endAt', end_at,
           'status', status, 'blockId', block_id,
           'category', (select text from ${entryValues}
             where ${ownedBy(entryValues, owner)} and entry_id = on_day.id
@@ -171,6 +176,17 @@ function liveBlocks(e: Thing): Block[] {
   });
 }
 
+const registry = kindRegistry();
+const instant = (t: string | null) => (t ? new Date(t) : null);
+/** An entry's two ends, as they were read. */
+export const endsOf = (e: Ends) => ({
+  startAt: instant(e.startAt),
+  endAt: instant(e.endAt),
+});
+/** Where an entry stands on its day: a night at its waking. */
+const railOf = (kind: string, e: Ends) =>
+  registry.has(kind) ? standsWhen(registry.get(kind), endsOf(e)) : instant(e.startAt);
+
 /** The hour (a wall minute) or the part of the day a thing is repeated at. */
 type Place = { minute: number } | { part: DayPart };
 /** Whether a blocco's own hour, or part of the day, is this one. */
@@ -196,31 +212,34 @@ export async function repeatsOf(
   const { day } = e;
   const blocks = liveBlocks(e);
   // the entry is judged by what it holds: with its own blocco it would stand for that one
-  const known = e.onDay.map(({ startAt, ...v }): PlanEntry => ({
-    ...v,
-    day,
-    minute: startAt ? dayMinute(new Date(startAt), day, clock) : null,
-    ...(v.id === e.id ? { blockId: null } : {}),
-  }));
+  const known = e.onDay.map(({ startAt, endAt, ...v }): PlanEntry => {
+    const at = railOf(v.kind, { startAt, endAt });
+    return {
+      ...v,
+      day,
+      minute: at && dayMinute(at, day, clock),
+      ...(v.id === e.id ? { blockId: null } : {}),
+    };
+  });
   const entry = known.find((v) => v.id === e.id);
   const its = entry ? blocks.filter((b) => oneThing(b) && covers(b, entry)) : [];
   if (!entry || !its.length) return { id: null, at: () => null };
+  const parts = its.some((b) => b.when.kind === "part");
+  const bounds = parts
+    ? partBounds(clock.boundaryMin, (await readClock(db, owner)).roleBounds)
+    : undefined;
   const at: RepeatsOf["at"] = (place) => its.find((b) => standsAt(b, place))?.id ?? null;
   if (entry.minute !== null) {
     const minute = entry.minute;
-    let same = at({ minute: ((minute % 1440) + 1440) % 1440 });
-    if (!same && its.some((b) => b.when.kind === "part")) {
-      const { roleBounds } = await readClock(db, owner);
-      const bounds = partBounds(clock.boundaryMin, roleBounds);
-      const part = DAY_PARTS.find((p) => minute >= bounds[p][0] && minute < bounds[p][1]);
-      same = part ? at({ part }) : null;
-    }
+    const same =
+      at({ minute: ((minute % 1440) + 1440) % 1440 }) ??
+      its.find((b) => inItsPart(b, minute, bounds))?.id;
     if (same) return { id: same, at };
   }
   const due = blocksOn(blocks, day).flatMap(({ block }) =>
     e.written.includes(block.id) ? [] : [block],
   );
-  const stands = coveredBy(known, due, runningOn(blocks, day)).get(e.id);
+  const stands = coveredBy(known, due, runningOn(blocks, day), [], bounds).get(e.id);
   return { id: its.find((b) => b.id === stands)?.id ?? null, at };
 }
 

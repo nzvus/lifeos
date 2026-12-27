@@ -10,7 +10,7 @@ import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { logicalDay } from "@lifeos/core/engines/time";
-import { addEntryLine, setEntryNote } from "@lifeos/core/entries";
+import { addEntryLine, createEntry, setEntryNote } from "@lifeos/core/entries";
 import { readFoodChoices } from "@lifeos/core/food/catalog";
 import {
   ownedBy,
@@ -164,6 +164,17 @@ it("another hour on each side: both stay, the phone's with a number and the thin
   expect((await entry(id)).blockId).toBe(mine.blockId);
 });
 
+it("the entry repeated there repeated here at another hour, its day taken by the other: two", async () => {
+  const { o, p, id, other } = await pizzas(2);
+  const theirs = await repeat(server, o, id);
+  // the one that comes to the day is written before the one that leaves it
+  await repeat(p.db, o, other);
+  const mine = await repeat(p.db, o, id, at9);
+  expect(await after(o, p)).toHaveLength(2);
+  expect((await entry(other)).blockId).toBe(theirs.blockId);
+  expect((await entry(id)).blockId).toBe(mine.blockId);
+});
+
 it("two repeats on each side, made in the other order: two, each at its hour", async () => {
   const { o, p, id, other } = await pizzas(2);
   await repeat(server, o, id);
@@ -267,4 +278,21 @@ it("«Annulla» there after the join: answered, and the phone's note stays", asy
   });
   await after(o, p);
   expect((await entry(id)).note).toBe("telefono");
+});
+
+it("a kind alone repeated on each side at one hour is one repeat; at two, two (W-283)", async () => {
+  const { o, p } = await pizzas();
+  const water = async (db: Db, ml: string) =>
+    createEntry(db, o, {
+      ...{ kind: "water", day: TODAY, status: "done", startAt: now, endAt: null },
+      ...{ note: "", values: [{ field: "ml", num: ml }] },
+    });
+  const theirs = await repeat(server, o, await water(server, "500"));
+  await repeat(p.db, o, await water(p.db, "250"), { ...at8, days: [4, 6] });
+  const all = await after(o, p);
+  expect(all.map((b) => [b.id, b.recurrence])).toEqual([
+    [theirs.blockId, { type: "weekdays", days: [2, 4, 6] }],
+  ]);
+  await repeat(p.db, o, await water(p.db, "250"), at9);
+  expect(await after(o, p)).toHaveLength(2);
 });

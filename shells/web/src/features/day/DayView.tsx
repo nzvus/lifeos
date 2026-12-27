@@ -55,6 +55,8 @@ import { isLine } from "@lifeos/core/things/things";
 import { pendingRows, usePending } from "@/features/add/pending";
 import { tapPlanned, type PlanLog } from "./plan-tap";
 import { addOnce, askField, askOf, sayOf } from "./day-toast";
+import type { Asked } from "@lifeos/core/sync/asked";
+import { askOnce } from "./ask-once";
 import { kept } from "./kept";
 import type { RepeatActions } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
@@ -91,6 +93,8 @@ export type DayActions = PlanLog & {
     status: Status,
   ) => Promise<{ was: Status; undo: string | null } | null>;
   removeEntry: (id: string) => Promise<Saved>;
+  /** A day only its repeat fills, taken out of it, by its blocco (PL-44). */
+  skipRepeat?: (blockId: string, day: string, by: Asked) => Promise<Saved>;
   /** −/+ on an open meal. */
   setServings: (id: string, servings: string) => Promise<Saved>;
   /** «Togli i previsti»: the ids that went to the trash, and the undo. */
@@ -244,10 +248,18 @@ export function DayView({
       return next;
     });
 
+  // a repeat's row has no entry yet: its day is skipped, by its blocco (`block-items`)
+  const skip = (block: string, day: string) =>
+    askOnce(kept.skips, block + day, { lost: [] }, "", async (by) =>
+      actions.skipRepeat ? actions.skipRepeat(block, day, by) : null,
+    );
   const act = async (r: Row, intent: RowIntent) => {
     if (intent === "remove") {
       hide(r.id, true);
-      const gone = await ask(() => actions.removeEntry(r.id));
+      const [, block] = r.id.split("block:");
+      const gone = await ask(() =>
+        block ? skip(block, clock?.date ?? "") : actions.removeEntry(r.id),
+      );
       if (!gone) return hide(r.id, false);
       return say({
         text: r.comesBack ? REPEAT.skipped(called(r)) : "«" + called(r) + "» eliminato",
@@ -256,6 +268,8 @@ export function DayView({
     }
     const changed = await ask(() => actions.changeStatus(r.id, intent));
     if (!changed) return;
+    // a reminder done: its box opens where its number is typed (W-283)
+    if (intent === "done" && r.asks) pending?.open(r.id);
     // Ticked done today from a planned time: it took now; the toast offers the planned one.
     const swap = actions.swapTime;
     const offer =
@@ -513,10 +527,9 @@ export function DayView({
     }
   };
   const active = sel.fam.length + sel.status.length > 0;
-  const ghosts: (Row & { minute: number })[] = fromPlan.map((m) => ({
-    ...m,
-    status: "planned",
-  }));
+  const ghosts: (Row & { minute: number })[] = fromPlan.flatMap((m) =>
+    gone.has(m.id) ? [] : [{ ...m, status: "planned" }],
+  );
   const ghostIds = new Set(ghosts.map((g) => g.id));
   const shown = [...rows, ...(waterRow ? [waterRow] : []), ...(active ? [] : ghosts)]
     .filter((r) => ghostIds.has(r.id) || matches(r, sel))
@@ -641,8 +654,10 @@ export function DayView({
                     proposed
                     mode={mode}
                     onRail={onRail}
-                    onIntent={() =>
-                      tapPlanned(r, clock?.date ?? "", actions, say, pending, go)
+                    onIntent={(i) =>
+                      i === "remove"
+                        ? act(r, i)
+                        : tapPlanned(r, clock?.date ?? "", actions, say, pending, go)
                     }
                   />
                 ) : (

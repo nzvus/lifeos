@@ -1,5 +1,6 @@
 /**
- * What the tests of a planned thing share (PL-44, PL-40, W-219): a scheda, a pasto or a cibo put
+ * What the tests of a planned thing share (PL-44, PL-40, W-219): a scheda, a pasto, a cibo, an
+ * esercizio alone, a percorso walked or run put
  * on a day by hand or by its repeat, where it stands on Oggi and among its days in the Elenco,
  * and Oggi's acts with what each wrote. Made-up data; `at` answers the database and the user as
  * they are when asked. Only tests import it.
@@ -11,12 +12,15 @@ import { createEntry } from "@lifeos/core/entries";
 import { createFood } from "@lifeos/core/food/edit";
 import { createRecipe } from "@lifeos/core/food/recipes";
 import type { Owner } from "@lifeos/core/identity/owner";
+import { createRoute } from "@lifeos/core/movement/routes";
 import { readDayPlans } from "@lifeos/core/plans";
 import { repeatEntry } from "@lifeos/core/plans/repeat";
 import { onRepeatDay } from "@lifeos/core/plans/repeat-day";
 import { clock, EVERY_DAY, on, repeatBed, TODAY } from "@lifeos/core/plans/test-repeat";
+import { thingOf } from "@lifeos/core/plans/repeat-thing";
 import { readThingDays } from "@lifeos/core/plans/thing-days";
 import { writeDayPlan } from "@lifeos/core/plans/write-day";
+import { logThing } from "@lifeos/core/things/log";
 import { startSession } from "@lifeos/core/training";
 import { recorded } from "@lifeos/core/verbs/undo";
 import type { Change } from "@lifeos/core/verbs/writer";
@@ -28,11 +32,13 @@ export const NOW = instantAt(TODAY, 540, clock); // 09:00
 export const [EVENING, NIGHT, BY_HAND] = [1200, 1290, 1140] as const;
 export const p = { today: TODAY, clock, at: NOW };
 
+/** A command as the screen asks it, none before it lost. */
+export const asks = () => ({ id: crypto.randomUUID(), lost: [] as string[] });
 const byHour = (x: number | null, y: number | null) => (x ?? 0) - (y ?? 0);
 /** Where the thing stands on a day, in both places. */
 export const stands = (...minutes: number[]) => ({ onDay: minutes, inDays: minutes });
 
-export const THINGS = ["scheda", "pasto", "cibo"] as const;
+export const THINGS = ["scheda", "pasto", "cibo", "exercise", "walk", "run"] as const;
 export type Kind = (typeof THINGS)[number];
 export type Thing = {
   id: string;
@@ -40,8 +46,29 @@ export type Thing = {
 };
 
 export function planBed(of: () => { db: Db; a: Owner }) {
-  const { routine } = repeatBed(() => ({ ...of(), food: "" }));
+  const { item, routine } = repeatBed(() => ({ ...of(), food: "" }));
+  /** A thing the add itself puts there (`logThing`): an esercizio, a percorso walked or run. */
+  const added = (id: string): Thing => ({
+    id,
+    put: async (day, minute) => {
+      const ask = { key: "item:" + id, day, minute };
+      const now = day < TODAY ? instantAt(day, minute - 60, clock) : NOW;
+      const today = day < TODAY ? day : TODAY;
+      const r = await logThing(of().db, of().a, ask, { clock, now, today, choices: [] });
+      if (!r.ok) throw new Error(r.refused);
+      return r.id;
+    },
+  });
   async function thing(kind: Kind): Promise<Thing> {
+    if (kind === "walk" || kind === "run") {
+      const run = kind === "run";
+      if (run) await item("exercise", "Corsa");
+      const id = await createRoute(of().db, of().a, {
+        ...{ name: run ? "Giro del parco" : "Al lago", mode: run ? "run" : "walk" },
+        ...{ distanceKm: 3, durationMin: 20, walkingM: 3000, mapsUrl: null },
+      });
+      return added(id);
+    }
     if (kind === "scheda") {
       const id = await routine();
       const exercise = (await of().db.query.catalogParts.findFirst({
@@ -55,6 +82,8 @@ export function planBed(of: () => { db: Db; a: Owner }) {
       };
       return { id, put };
     }
+    if (kind !== "pasto" && kind !== "cibo")
+      return added(await item("exercise", "Squat"));
     const food = async (name: string) => {
       const r = await createFood(of().db, of().a, name, "g", { kcal: "370" });
       if (typeof r === "string") throw new Error(r);
@@ -98,17 +127,23 @@ export function planBed(of: () => { db: Db; a: Owner }) {
     return r.blockId;
   }
 
-  /** The hours the thing stands at on Oggi: its entries, and the rows the Piano still plans. */
-  async function onDay(t: Thing, day: IsoDate): Promise<(number | null)[]> {
+  const readDay = async (day: IsoDate) => {
     const { db, a } = of();
     const d = await loadDay(db, a, day);
     const entries = [...d.timed, ...d.untimed];
     const cycles = (await readDayPlans(db, a, day, day, TODAY)).get(day)?.cycles ?? [];
     const nowMinute = day === TODAY ? 540 : null;
     const planned = await planRows(db, a, { day, clock, entries, cycles, nowMinute });
+    return { entries, planned };
+  };
+  /** The rows of a day the Piano still plans, no entry there yet. */
+  const filled = async (day: IsoDate) => (await readDay(day)).planned;
+  /** The hours the thing stands at on Oggi: its entries, and the rows the Piano still plans. */
+  async function onDay(t: Thing, day: IsoDate): Promise<(number | null)[]> {
+    const { entries, planned } = await readDay(day);
     return [
       ...entries.flatMap((i) =>
-        i.item?.id === t.id || i.lines.some((l) => l.itemId === t.id) ? [i.minute] : [],
+        thingOf(i) === t.id || i.lines.some((l) => l.itemId === t.id) ? [i.minute] : [],
       ),
       ...planned.map((r) => r.minute),
     ].sort(byHour);
@@ -123,10 +158,10 @@ export function planBed(of: () => { db: Db; a: Owner }) {
       .flatMap((d) => [...d.uses, ...d.fills].map((x) => x.minute))
       .sort(byHour);
   }
-  const both = async (t: Thing, day: IsoDate) => ({
-    onDay: await onDay(t, day),
-    inDays: await inDays(t, day),
-  });
+  const both = async (t: Thing, day: IsoDate) => {
+    const there = await onDay(t, day);
+    return { onDay: there, inDays: await inDays(t, day) };
+  };
   const others = async (t: Thing, day: IsoDate) => {
     const near = day === TODAY ? [on(1), on(2)] : [TODAY, addDays(day, 1)];
     return [await both(t, near[0]!), await both(t, near[1]!)];
@@ -178,5 +213,5 @@ export function planBed(of: () => { db: Db; a: Owner }) {
     return [...d.timed, ...d.untimed].map((i) => i.id);
   }
 
-  return { thing, repeat, both, others, place, kept, written, entriesOn };
+  return { thing, repeat, both, inDays, others, place, kept, written, filled, entriesOn };
 }

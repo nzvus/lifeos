@@ -45,12 +45,10 @@ import { ACTS, DRAWS, furnish, placeOf, runAct } from "./test-acts";
 import { readRepeat, repeatEntry } from "@lifeos/core/plans/repeat";
 import type { Place } from "../../(app)/oggi/day-acts";
 import { crossDrink, heldThenJoined, there } from "./test-cross";
+import { seededServer } from "./test-ids";
 import { drawn, ids, phone, type Fault, type Phone, type Routes } from "./test-phone";
 
-const state = vi.hoisted(() => ({
-  db: null as unknown,
-  session: null as { user: { id: string } } | null,
-}));
+const state = vi.hoisted(() => ({ db: null as unknown, session: null as unknown }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/app/_server/runtime", () => ({ getDb: async () => state.db }));
 vi.mock("@/app/_server/owner", () => ({ getSession: async () => state.session }));
@@ -71,8 +69,7 @@ const closes: (() => Promise<unknown>)[] = [];
 beforeAll(async () => {
   const t = await createTestDb({ reads: "plain" });
   closes.push(t.close);
-  server = t.db as unknown as Db;
-  state.db = server;
+  state.db = server = t.db as unknown as Db;
 });
 afterAll(async () => {
   for (const c of closes) await c();
@@ -282,6 +279,7 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
   it.each(Array.from({ length: RUNS }, (_, i) => i + 1))(
     "random run %i",
     async (seed) => {
+      await seededServer(seed, server, (db) => void (state.db = server = db));
       const o = await person();
       await furnish(server, o, TODAY);
       const r = seeded(2_237 + seed);
@@ -485,7 +483,7 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
     expect(at.get(mine)!).toBeGreaterThan(at.get(theirs)!);
   });
 
-  it("the Piano of today written on both: the phone's goes aside, so the device only reads it (`day-load.ts`)", async () => {
+  it("the Piano of today written on both: one entry of its blocco, nothing aside (PL-40)", async () => {
     const o = await person();
     const [block] = await server
       .insert(s.catalogItems)
@@ -505,9 +503,9 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
         blockId: block!.id,
       } as never);
     await after(o, p);
-    expect(p.device.state).toMatchObject({ aside: 1 });
-    const [kept] = await readAside(p.db, o);
-    expect(kept!.rows.flatMap((c) => c.after)).toMatchObject([{ blockId: block!.id }]);
+    expect(await readAside(p.db, o)).toEqual([]);
+    const all = await server.select().from(s.entries).where(ownedBy(s.entries, o));
+    expect(all).toMatchObject([{ blockId: block!.id, status: "planned" }]);
   });
 
   it("one thing repeated on both: one repeat, the foods stay (PL-44, Q-647 (a))", async () => {

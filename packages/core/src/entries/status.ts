@@ -11,6 +11,10 @@ import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
 import { kindRegistry } from "../kinds";
+import { hasParts } from "../kinds/traits";
+import { lengthToCome } from "../plans/own-length";
+import { keepRepeat, manyADay } from "../plans/stands-for";
+import { runMoved } from "../training/run";
 import { call, defineVerb } from "../verbs/door";
 import type { CheckedEntry } from "./check";
 import { DAY_PART } from "./day-part";
@@ -56,7 +60,9 @@ const keptStart = (id: string) =>
  * entry of today ticked done takes the tick's time and keeps the planned one
  * in `plannedStart`; back to planned (Undo, «Ripristina») it gets it back.
  * One planned for a part of the day goes back to no hour (`day-part.ts`), but one given an hour of
- * its own to that: ticked where it is, it is for that hour, no more for the part.
+ * its own to that: ticked where it is, it is for that hour, no more for the part. A night or a nap
+ * for a part of the day, ticked, is just over: its blocco's length, ending at the tick (W-283); so is
+ * a percorso. A run's set comes and goes with its tick (`training/run.ts`).
  * An entry marked `timeMode = fixed` (an appointment) keeps its time.
  */
 export const setEntryStatusVerb = defineVerb({
@@ -74,6 +80,7 @@ export const setEntryStatusVerb = defineVerb({
         day: entries.day,
         startAt: entries.startAt,
         endAt: entries.endAt,
+        blockId: entries.blockId,
       })
       .from(entries)
       .where(and(ownedBy(entries, w.owner), thisEntry(id), isNull(entries.deletedAt)))
@@ -92,6 +99,7 @@ export const setEntryStatusVerb = defineVerb({
     const kept = vals.find((v) => v.field === PLANNED_START)?.text ?? null;
     const fixed = vals.some((v) => v.field === "timeMode" && v.text === "fixed");
     let startAt: Date | null | undefined;
+    let endAt: Date | null | undefined;
     // planned again by its hour or its sheet: the hour it has is the planned one, what an
     // earlier tick kept is past
     const past = before.status === "planned" && kept !== null;
@@ -105,6 +113,8 @@ export const setEntryStatusVerb = defineVerb({
       before.day === tick.today &&
       INSTANT.has(before.kind)
     ) {
+      // it stands for its repeat by the hour it leaves
+      if (manyADay(before.kind)) await keepRepeat(w, id);
       startAt = tick.at;
       if (before.startAt)
         await w.add(
@@ -119,7 +129,23 @@ export const setEntryStatusVerb = defineVerb({
       vals.some((v) => v.field === DAY_PART)
     )
       await w.drop(entryValues, valueOf(id, DAY_PART));
-    else if (status === "planned" && kept !== null && !past && INSTANT.has(before.kind)) {
+    else if (
+      tick &&
+      status === "done" &&
+      before.status === "planned" &&
+      !before.startAt &&
+      before.day === tick.today
+    ) {
+      // a night or a nap for a part of the day, ticked: just over, as long as its blocco says
+      const its = await lengthToCome(w.db, w.owner, before);
+      if (its)
+        [startAt, endAt] = [new Date(tick.at.getTime() - its.minutes * 60_000), tick.at];
+    } else if (
+      status === "planned" &&
+      kept !== null &&
+      !past &&
+      INSTANT.has(before.kind)
+    ) {
       startAt = new Date(kept);
       await w.drop(entryValues, keptStart(id));
     } else if (
@@ -127,11 +153,18 @@ export const setEntryStatusVerb = defineVerb({
       before.status === "done" &&
       vals.some((v) => v.field === DAY_PART)
     )
-      startAt = null;
+      [startAt, endAt] = [null, null];
     await w.change(entries, thisEntry(id), {
       status,
       ...(startAt !== undefined ? { startAt } : {}),
+      ...(endAt !== undefined ? { endAt } : {}),
     });
+    if (
+      hasParts(kindRegistry().get(before.kind)) &&
+      status !== "skipped" &&
+      status !== before.status
+    )
+      await runMoved(w, id, status);
     return before.status;
   },
 });

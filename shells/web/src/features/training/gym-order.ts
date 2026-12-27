@@ -18,15 +18,22 @@ function next(): string | undefined {
   }
 }
 
-/** Where each of these takes its order, after the set's id. */
-const AT: Partial<Record<string, number>> = { change: 4, side: 5, untick: 3 };
+/** Where each of these takes its order: the last it takes. */
+const AT: Partial<Record<string, number>> = { tick: 4, change: 4, side: 5, untick: 3 };
 
-/** The writes of a stored set, each with its place, taken as it is sent. */
+/** The writes of a stored set, each with its place, taken as it is sent. A new set needs none: its id
+ * is enough; one put back does (`back`), its «Togli» may land after it. */
 export const ordered = <A extends object>(acts: A): A =>
   Object.fromEntries(
     Object.entries(acts).map(([k, act]) => {
       const at = AT[k];
       if (at === undefined) return [k, act];
-      return [k, (...a: unknown[]) => ((a[at] = next()), act(...a))];
+      return [
+        k,
+        (...a: unknown[]) => {
+          if (k !== "tick" || (a[3] as { back?: true }).back) a[at] = next();
+          return act(...a);
+        },
+      ];
     }),
   ) as A;

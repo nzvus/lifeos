@@ -37,6 +37,8 @@ let p: Phone;
 let asks: Asks;
 const closes: (() => Promise<unknown>)[] = [];
 let session: string;
+/** An old type's blocco: a weighing. */
+let weighing: string;
 beforeAll(async () => {
   setActs({ ...DAY_ACTS, ...BAND_ACTS } as never);
   const t = await createTestDb();
@@ -67,6 +69,18 @@ beforeAll(async () => {
     .insert(s.catalogItems)
     .values({ userId: owner.id, catalog: "exercise", name: "Panca piana" })
     .returning({ id: s.catalogItems.id });
+  const [b] = await server
+    .insert(s.catalogItems)
+    .values({ userId: owner.id, catalog: "block", name: "Peso" })
+    .returning({ id: s.catalogItems.id });
+  weighing = b!.id;
+  await server.insert(s.catalogValues).values(
+    Object.entries({
+      kind: "weigh_in",
+      area: "Corpo",
+      recurrence: '{"type":"daily"}',
+    }).map(([field, text]) => ({ userId: owner.id, itemId: weighing, field, text })),
+  );
   session = await startSession(server, owner, {
     day: DAY,
     startAt: new Date("2026-06-11T16:00:00Z"),
@@ -104,6 +118,31 @@ it("a tap on «Peso» repeats the kg alone, never the last waist (MOD-12)", asyn
   const { id } = picked as { id: string };
   expect((await readEntry(p.db, owner, id))!.values).toEqual({ weightKg: "70.5000" });
   await inStep();
+});
+
+it("«Peso» planned by hand, or by its blocco's ring, holds no number; ticked, none; typed, it (MOD-12)", async () => {
+  const says = async (id: string) => {
+    await inStep();
+    const [here, there] = await Promise.all(
+      [p.db, server].map((db) => readEntry(db, owner, id)),
+    );
+    expect(there).toEqual(here);
+    return [here!.status, here!.values["weightKg"]];
+  };
+  const picked = await act("logPick", "kind:weigh_in", DAY, 1200);
+  const { id } = picked as { id: string };
+  expect(await says(id)).toEqual(["planned", undefined]);
+  expect(await act("changeStatus", id, "done")).toMatchObject({ was: "planned" });
+  expect(await says(id)).toEqual(["done", undefined]);
+  await act("saveEntryNum", id, "weightKg", 69.8);
+  expect(await says(id)).toEqual(["done", "69.8000"]);
+  // typed before any tick: typing it is the measuring, and one «Annulla» takes both back
+  const later = (await act("logPick", "kind:weigh_in", DAY, 1260)) as { id: string };
+  await act("saveEntryNum", later.id, "weightKg", 69.9);
+  expect(await says(later.id)).toEqual(["done", "69.9000"]);
+  // an old type's blocco, its ring tapped
+  const ring = await act("logPick", "kind:weigh_in", DAY, 420, weighing);
+  expect(await says((ring as { id: string }).id)).toEqual(["done", undefined]);
 });
 
 it("a session given a past hour is not done till it is finished (MOD-15, TR-07)", async () => {

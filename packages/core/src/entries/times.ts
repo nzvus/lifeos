@@ -20,6 +20,9 @@ import {
 import { MAX_PIECE_MIN } from "../engines/sleep";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, mealRoleAt } from "../kinds";
+import { lengthToCome } from "../plans/own-length";
+import { spanAt } from "../plans/repeat-kind";
+import { keepRepeat, manyADay } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import { DEVICE } from "../band/said";
@@ -54,6 +57,8 @@ export const moveEntryVerb = defineVerb({
   name: "moveEntry",
   input: z.object({ id: z.string(), startAt: time, endAt: time.nullable() }),
   write: async (w, { id, startAt, endAt }) => {
+    const row = await timesOf(w.db, w.owner, id);
+    if (row && manyADay(row.kind)) await keepRepeat(w, id);
     const rows = await w.change(
       entries,
       and(thisEntry(id), eq(entries.status, "planned"), isNull(entries.deletedAt))!,
@@ -86,6 +91,7 @@ async function timesOf(db: Db, owner: Owner, id: string) {
       status: entries.status,
       kind: entries.kind,
       source: entries.source,
+      blockId: entries.blockId,
     })
     .from(entries)
     .where(and(ownedBy(entries, owner), thisEntry(id), isNull(entries.deletedAt)))
@@ -136,16 +142,23 @@ export const setEntryTimeVerb = defineVerb({
     // filed under another day's start or time zone than today's: its hour moves from where it
     // is, never a day away (its day stays)
     const filed = !row.startAt || logicalDay(row.startAt, clock) === day;
-    const startAt =
+    const at =
       dayMin === null
         ? null
         : filed
           ? instantAt(day, dayMin, clock)
           : nearest(row.startAt!, minute!, day, clock);
-    const endAt =
-      startAt && row.startAt && row.endAt
-        ? new Date(row.endAt.getTime() + startAt.getTime() - row.startAt.getTime())
-        : null;
+    // a night, a nap or a percorso planned with no hour yet lasts as its blocco says (W-283)
+    const its = at && (await lengthToCome(w.db, w.owner, row));
+    const { startAt, endAt } = its
+      ? spanAt(its.kind, at, its.minutes)
+      : {
+          startAt: at,
+          endAt:
+            at && row.startAt && row.endAt
+              ? new Date(row.endAt.getTime() + at.getTime() - row.startAt.getTime())
+              : null,
+        };
     const status =
       row.source === "template" && row.status === "planned"
         ? row.status
@@ -156,6 +169,8 @@ export const setEntryTimeVerb = defineVerb({
             TIMING_DEFAULTS.slackMin,
             now,
           );
+    // it stands for its repeat by the hour it leaves
+    if (row.status === "planned" && manyADay(row.kind)) await keepRepeat(w, id);
     await w.change(entries, thisEntry(id), { startAt, endAt, status });
     if (row.status === "planned" && status === "done")
       await w.drop(entryValues, pastPlan(id));

@@ -10,6 +10,10 @@ vi.mock("react", async (orig) => ({
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("./water-here", () => ({ useWaterHere: () => null }));
+vi.mock("@/features/add/pending", async (orig) => {
+  const real = await orig<typeof import("@/features/add/pending")>();
+  return { ...real, usePending: vi.fn(real.usePending) };
+});
 
 import { undoLast } from "../../../../../packages/kit/src/keys";
 import { draw, leave } from "../../../../../packages/kit/src/test-react";
@@ -18,6 +22,7 @@ import { heldHere, KeyToast } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import { repeat as W } from "@/i18n/repeat";
 import { AddThings } from "@/features/add/AddThings";
+import { usePending } from "@/features/add/pending";
 import { DayDock } from "./DayDock";
 import { DayView, type DayActions } from "./DayView";
 import { EntryRow } from "./EntryRow";
@@ -178,6 +183,32 @@ it("«Togli i previsti»: a session in progress is not counted, nor offered alon
   const more = { type: "session", running: true };
   expect(day({}, DAY, "a", { running: false })().clear).toBeDefined();
   expect(day({}, DAY, "a", more)().clear).toBeUndefined();
+});
+
+describe("a tick opens the box of what is still to be said (W-283)", () => {
+  /** The day with its page's own store, as `PendingEntries` keeps it; which rows are open. */
+  const ticked = async (more: object, answer: () => Promise<unknown>) => {
+    const store = { opened: null as string | null, list: [], drop: () => {} };
+    const open = vi.fn((id: string | null) => void (store.opened = id));
+    vi.mocked(usePending).mockReturnValue({ ...store, open } as never);
+    const see = day({ changeStatus: answer } as Partial<DayActions>, DAY, "a", more);
+    expect(see().row).toMatchObject({ startOpen: false });
+    await row("onIntent", more && "skip" in more ? "skipped" : "done")(see);
+    const opened = open.mock.calls.map(([id]) => id);
+    vi.mocked(usePending).mockReturnValue({ ...store, open, opened: opened[0] } as never);
+    return [opened, see().row!["startOpen"]];
+  };
+  afterEach(() => void vi.mocked(usePending).mockReset());
+  const yes = async () => ({ was: "planned", undo: "t" });
+  it("a reminder done: its box is open, where its number is typed", async () => {
+    expect(await ticked({ asks: true }, yes)).toEqual([["a"], true]);
+  });
+  it("one with nothing to say, one skipped, one not saved or with no answer: shut", async () => {
+    expect(await ticked({}, yes)).toEqual([[], false]);
+    expect(await ticked({ asks: true, skip: true }, yes)).toEqual([[], false]);
+    expect(await ticked({ asks: true }, async () => null)).toEqual([[], false]);
+    expect(await ticked({ asks: true }, lost)).toEqual([[], false]);
+  });
 });
 
 describe("a day turned while a save is on its way", () => {

@@ -16,6 +16,27 @@ export const hasField = (k: Declared, key: string) => k.fields.some((f) => f.key
 /** A state held over a span (sleep, a nap; MOD-57). */
 export const isState = (k: Declared) => classOf(k) === "state";
 
+/** The number a kind's amount sets: its required number, else its first number. */
+export function mainField(kind: Kind): string | null {
+  const nums = kind.fields.filter((f) => f.type === "number" || f.type === "integer");
+  return (nums.find((f) => f.required) ?? nums[0])?.key ?? null;
+}
+
+/**
+ * The fields one tap repeats from the last one: what the thing is (a required value, an item of a
+ * catalog) and the number it logs. All else was said of that moment (a waist, a yes or no, a
+ * score, a night's quality; what a device wrote): left empty, never stored as said now (MOD-12).
+ * A span repeats its clock times (Q-508 (a)), so no number; a body's measure that is not required
+ * is taken again.
+ */
+export function repeated(kind: Kind): string[] {
+  const taps = kind.shape !== "interval" && classOf(kind) !== "measurement";
+  const main = taps ? mainField(kind) : null;
+  return kind.fields
+    .filter((f) => !f.internal && (f.required || f.type === "ref" || f.key === main))
+    .map((f) => f.key);
+}
+
 /**
  * A stored catalog is the top of its levels (MOD-21: a brand and a pack climb to their food): some
  * type stored in it declares the family rule `levels` with no parent. A thing made of others (a

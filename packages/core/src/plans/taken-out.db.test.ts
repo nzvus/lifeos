@@ -16,6 +16,7 @@ import {
   setEntryStatus,
   trashEntry,
   trashPlanned,
+  updateEntry,
 } from "../entries";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { act, undo } from "../verbs";
@@ -291,6 +292,40 @@ describe("a day taken out of a repeat by hand (PL-44)", () => {
       expect(await write(on(3))).toBe(1);
       expect((await undo(db, a, did.changes)).ok).toBe(true);
       expect(await row(own)).toEqual(before);
+    });
+
+    it("the same from its old page, which may tick it; moved to another day it is not there any more", async () => {
+      await oats();
+      const page = async (day: IsoDate, status: "planned" | "done") => {
+        const own = await plan(FRIDAY, 540);
+        const startAt = instantAt(day, 540, clock);
+        const e = {
+          kind: "meal",
+          day,
+          status,
+          startAt,
+          endAt: null,
+          note: "",
+          values: [],
+        };
+        const lines = [milk()];
+        const did = await recorded(() => updateEntry(db, a, own, { ...e, lines }, []));
+        expect(did.value).toBe(true);
+        return { own, did };
+      };
+      const kept = await page(FRIDAY, "planned");
+      expect(await write()).toBe(0);
+      expect((await undo(db, a, kept.did.changes)).ok).toBe(true);
+      expect((await row(kept.own)).blockId).toBeNull();
+      await db.delete(s.entries).where(eq(s.entries.id, kept.own));
+      const ticked = await page(FRIDAY, "done");
+      expect(await write()).toBe(0);
+      await db.delete(s.entryLines).where(eq(s.entryLines.entryId, ticked.own));
+      await db.delete(s.entries).where(eq(s.entries.id, ticked.own));
+      const moved = await page(on(5), "planned");
+      expect((await row(moved.own)).blockId).toBeNull();
+      expect(await write()).toBe(1);
+      expect(await write(on(5))).toBe(1);
     });
 
     it("the repeat changed or stopped after: the one by hand stays as it was", async () => {

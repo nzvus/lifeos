@@ -42,11 +42,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   lost answer is stored once (26 Dec), a scheda begun from the add too.
   (3) [half] a set whose save fails waits on the phone, known by its id, and is sent again with what was changed on it since; «Finisci» with one unsent does not end, and
   says so (26 Dec, tried offline in a browser). A set the phone keeps says «Tenuta sul telefono, la salvo appena c’è rete» (the user's yes, 27 Dec); one it does not
-  keep says today's words. Left: a set done in flight
-  mode on a real phone; by a red test first, both proven 27 Dec and older than #792: a set lost when its tick has no answer, «Togli» hangs, «Annulla» is tapped and the tab
-  closed: the tick sent again says «stored» and leaves no line, then the late «Togli» lands (mend: the tick too says its order, `gym-order.ts` `AT`; stored already, it writes
-  a line that changes nothing; `removeSet` refuses on any later line). And after «Riprendi», a set saved at the moment of «Finisci» elsewhere: the session keeps its old end
-  (`finishSessionVerb` holds the session's row before it reads). Seen by reading: a set changed from Oggi says no order; «Cambia» counts the sets without holding them.
+  keep says today's words. The writes land in their order: the late «Togli», «Finisci» and «Cambia» beside a save (#801), a set changed from Oggi (#802), a set landed after
+  its «Finisci» (27 Dec, `countsNow`). Left: a set done in flight mode on a real phone.
   (4) [done] «1.000» is a thousand in the gym's rest, setup and reps, never in a load (26 Dec).
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
   `useSaved`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
@@ -116,11 +113,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (4) [not begun] `scripts/fill-sources.ts` lets any number of the right shape pass: `fill-foods.ts` looks the row up before its dry run, as `food-values.ts` does in CI.
   (5) [not begun] `scripts/reuse.mjs`: the rule of three words a reason goes; the search stays; a PR's Checker reads the reasons beside the diff.
   (6) [not begun] a push let through what CI refuses (26 Dec, 48 red commits): the layout spec is behind 16 and runs in CI only, 187 s; with a list of pages to look at it
-  would take under 70 s and join the push. 6 commits were red on parts the push already runs (a stale map, twice): how they went out is not found. The tests can pass
-  the hook's 600 s, and a killed hook lets the push through; `heavy.sh` and `~/.cache/fleet/heavy.lock` are two locks, so a push builds beside another job, and outside
-  the memory box (`claude.slice`) that `fleet.py heavy` uses.
+  would take under 70 s and join the push. 6 commits were red on parts the push already runs (a stale map, twice): how they went out is not found. One lock and one memory box since 27 Dec (#800: no turn in time, the
+  push is refused, never let through).
   (7) [not begun] `scripts/map.mjs` does not follow `import()`: it calls the schede's and percorsi's lists files no route reaches. They are in use.
-  (8) [not begun] `kit.spec.ts` «every target takes its own tap» at 390 is red now and then, on a clean main too.
+  (8) [half] `layout.spec` waits for React since 27 Dec (its red on «Il dock» was a page measured too early). Left, maybe the same cause: `kit.spec.ts` «every target takes its own tap» at 390 is red now and then, on a clean main too.
   **Here:** `~/Projects/fleet/research_notes/P-132/word-checks.md` (each check, with its line and its record) · the tests beside each script.
   **Decided:** fleet's list of 26 Dec, opened again there for the five of lifeos it checked.
   **Not in it:** the checks on form, where the words are the thing checked.
@@ -205,8 +201,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); the rest: words § W-214 (W-200,
   W-148, W-127), § W-56.
   **Left:** (1) [half] ×3 in main, not seen on the phone: one shape for information (#767) and the tile that grows, all tiles inside (the user's B, #783). Left: every
-  fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring is built,
-  #794, for the user's look (`from-lifeos/macro-ring/index.html`).
+  fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring, #794, its rows made thin
+  (words, 27 Dec), for the user's look (`from-lifeos/macro-ring/index.html`).
   (2) [half] the nutrients, one way for kcal, macros, micros and cost: a tap grows that one, with its words, where its number comes from (the source W-201 names) and,
   in a pasto or a day, the foods it comes from, the most first. Today the micros and «da dove» are too far apart to be seen in one look (14 Dec).
   (3) [not begun] the micros keep their bars when open, number and percent written along them, in place of the list under them.
@@ -293,10 +289,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** whatever the app holds is planned, repeated, moved and taken out in the same way, from Oggi and from its box in the Elenco, with the same result in both.
   **Why:** «la cosa della pianificazione dovrebbe valere non solo per le sessioni, ma per tutte le cose» (27 Dec); the rest: words § W-283.
   **Left:** the table, 46 types of 46: `planning.md`. In this order:
-  (1) [not begun] «Ripeti» on acqua, peso, misure, umore, nota, sonno: small, in core, with the key there is. A repeated peso asks for its number, never stores the last one as measured.
-  (2) [not begun] a scheda or an esercizio planned for later today: small, in core (`planTraining`).
-  (3) [not begun] «Ripeti» on an esercizio, then on a percorso.
-  (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour, «Ripeti» and bin on a coming day's row that only a repeat fills; an hour given to
+  (1) [done] «Ripeti» on acqua, peso, misure, umore, nota, sonno, pisolino (27 Dec); planned by hand too, a peso asks for its number.
+  Left of it: `/voce/[id]` still asks the kg to save an empty planned peso; an acqua drunk has no «Ripeti» (a look); two repeats of one kind at one hour after a sync (`rebase.ts` looks for a twin by name only; a pasto too).
+  (2) [done] a scheda or an esercizio planned for later today, in core (27 Dec); its place on Oggi is (4)'s.
+  (3) [half] «Ripeti» on an esercizio, a percorso walked and one run, from Oggi, in core (27 Dec). Left: from an empty day of the Elenco (`putAndRepeat`) an esercizio is refused
+  still; a run whose tick is taken off later keeps its set and reads as begun.
+  (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour and «Ripeti» on a coming day's row that only a repeat fills; an hour given to
   an entry with none.
   (5) [not begun] a thing's days, the piece of #789, in the boxes of pasto and cibo, assunzione, then esercizio and percorso: a row each in `PLANS`.
   **Here:** `2026-12-26-front-map/planning.md`, `calendar.md`; `core/plans/repeat.ts` (`whatOf`), `repeat-day.ts`, `write-day.ts`, `day-keys.ts` (#789); `core/things/log.ts`.
@@ -336,7 +334,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   the 45 texts under 3, one by one; `kit.css` has no `::placeholder` rule.
   (3) [not begun] smooth, as a number: dropped frames on opening a box and turning a day, on a phone, before and after; then the worst first.
   (4) [half] a design round that repeats: at each kind's end, the check's count, a blind critic on real pages, the user's look.
-  (5) [half] the check's group rule (P-129), on branch `check-tile`, not merged.
+  (5) [half] the check's group rule (P-129) runs in CI since 27 Dec; 250 old cases are frozen in `conformity-baseline.json`, 187 of them unpicked options of `k-choice` and
+  `k-tabs`, which have no ground of their own. Giving them one is a look: the user picks it on a picture first.
   **Here:** `e2e/layout.spec.ts` (VIS-111, every page at 320 and 360); `packages/kit/src/contrast.test.ts` (tokens only); `scripts/css-check.py`;
   `LIFEOS/review/2026-12-23/mend/`.
   **Decided:** by piece, never by page; same colours, corners, sizes, no page longer; what is seen merges after the user's eyes; one box head (#679).
@@ -649,7 +648,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (5) [not begun] the hours say «a letto»: `band/read.ts` counts them from into bed to awake.
   (6) [not begun] a workout measured by the band fills W-33's entry.
   (7) [not begun] the wrist: lifeos's name and icon on a notification, a pausa's end. Then the band's own screens in lifeos's look, all of them, tiled, with adding and
-  confirming: drawn by research R-50 (its page is with the user; its five asks of lifeos: words § W-233). Nothing goes on the band before their yes and a proven way back.
+  confirming: run in an emulator by research R-50. Nothing goes on the band before the user's yes and a proven way back. Lifeos's half
+  after both (ids and revs, a set an act, what the plan carries): words § W-233, 27 Dec. Picks: a quick add ticks the same thing planned; ½ of a planned meal last.
   (8) [not begun] calories spent, by our own sum («proprio alla nostra», 26 Dec; research R-49): the band's daily steps take the place of the typed ones, priced by the
   day's total; its steps inside a workout leave the day's, in place of the take-out by distance, never beside it; a learnt day's ± never under 15 % (`burn.ts`).
   **Here:** `core/band/` (`opened.ts` hours and phases, `shown.ts`, `which.ts`) · `features/day/band-row.ts`, `features/band/BandBox.tsx` · `deviceHead`
@@ -765,6 +765,32 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, an esercizio, a percorso and a run repeat (W-283 (3), PL-44), undone by reverting f5b6d0c63 and 7996247cd:** each is a blocco with one part, as a scheda's, so nothing new is
+  stored. A percorso is never done by itself, its steps stay out of the day's count (BD-43). A planned run has no set, its tick writes it: before, planning one wrote a done set and it read
+  as begun; on Oggi it has the ring of a tick, not the gym's key. Runs planned before keep their set. Two esercizi with no scheda do not repeat: neither is the thing.
+- **27 Dec, any kind is repeated (W-283, PL-44, MOD-13), undone by reverting 31bab276, 99e8d4bf, 41a8fe4b:** what only the user can measure or say comes back empty, and typing on a
+  reminder is its tick. A night ticked keeps its planned hours, as one tap already repeats them (Q-508 (a)). A row planned before with a carried number is left as it is: it cannot be told from
+  a typed one. A repeated peso counts in «Abitudini», as whatever the plan wrote: not ticked, 0. A Checker found four more faults (a typed value binned with its repeat, a day filled twice), all mended with a test.
+- **27 Dec, the group rule (P-129, W-265 (5)), undone by reverting 03e144da3:** a number with its − and + is one thing, and the numbers over the gym chart's bars are its labels, because
+  217 of the first 319 finds were these; the 250 cases left are frozen, their 23 kinds judged, not read one by one.
+- **27 Dec, the layout check waits for React, and a cut name covers only its window (W-282 (8)), undone by reverting e16c448b3 and 3b3ad355a:** a slow runner measured the page too early
+  and read a name over its icon that no user saw. Each red was made again on a slowed computer, then gone.
+- **27 Dec, the gym's last writes in order (#801, #802, W-279 (3), TR-07, ADR-0070), each undone by reverting its commit:** «Finisci» (b03b17a4e) and «Cambia» (570214f2d) hold the
+  session before they read, so a set saved at that moment is counted; a set put back by «Annulla» says its place in the phone's order, so its late «Togli» is refused (778d58ea0):
+  only one put back says it, a first save needs its id alone. A set changed from Oggi is named by its id and says its place (74822c325): about 0,65 KB more on a day with a session.
+- **27 Dec, a push's tests stand in fleet's one line, and the map is out of git (#800, W-282 (6)), undone by reverting cd86cf424 and 6ba675082:** two locks let a push run beside a build;
+  no turn by 470 s refuses the push and prints the command to run first. `docs/spec/map.md` met main in every branch: the session's start, `npm run lint` and `npm run map` write it.
+- **27 Dec, each test run takes a free port (#803, W-282), undone by reverting 05b3637c7:** held by a name in the kernel, not a lock file, so a killed run leaves nothing. CI keeps 3300 and 3340.
+- **27 Dec, a set that lands after its «Finisci» moves the session's end to its own (W-279 (3), TR-07), undone by reverting its commit:** after «Riprendi» the old end stayed, 17:10 for a set of
+  19:50. Never earlier than «Finisci», the minutes with it, and no read more: the row the save holds says it.
+- **27 Dec, what the band's screens ask of lifeos is W-233 (7) (research R-50, round 2):** built only after the user's yes and a proven way back. Undo: strike its lines there.
+- **27 Dec, a finished drawing is not asked about newer pieces (#799, W-207), undone by reverting 29d646c5c:** its note is held against the pieces main had when it was last written.
+- **27 Dec, the gallery's weight limit 357 → 358 (#794, W-273), undone in `client-weight.mjs`:** main and the grown ring's samples together pass it by 0,15 KB; no page of the app changes its limit.
+- **27 Dec, two clashes of a sync mended (ADR-0070, W-279), undone by `git revert d7aafd30`:** a random run was red in #797. A pasto kept in the Elenco on both sides, then changed on the phone, was
+  set aside with the food added (on main already); so was a repeat's day taken out on both. Now joined, nothing aside; a pasto composed on both under one name too («Toast 2» when they differ).
+  A test that asked for the old outcome is changed. The random runs draw their ids from the seed: a red is repeated at home; CI's six are always the same six, new ones by hand (`SYNC_RUNS`).
+- **27 Dec, a coming day only a repeat fills is taken out on Oggi by the same swipe (W-283, PL-44), undone by `git revert 1cd38870`:** a ciclo's turn keeps its own skip and has no swipe.
+  An entry whose foods and day are both changed on its old page stands for no repeat: the one it covered comes back on the day it left (483bec75).
 - **27 Dec, a gym set's writes in their order (#792, W-279, TR-07), each undone by reverting its commit:** a save holds its session's row, so «Finisci» comes wholly before or
   after it (6b0f1fa7); a write on a stored set says its place in its phone's order, so a late one never goes over a newer number, and two phones are never compared (7b722069);
   a session deleted leaves its unsent sets on the phone for the Cestino, and the old test that asked for an empty phone is changed (0bdef79f; never given back, they stay in

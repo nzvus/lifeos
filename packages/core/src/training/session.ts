@@ -24,9 +24,10 @@ import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
 import { time } from "../entries/inputs";
+import { keepRepeat } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
-import { anySet } from "./sets";
+import { anySet, holdSession, minutes } from "./sets";
 import { liveEntry } from "./write";
 
 /** One number of an entry, made or replaced (`entry_values`' key: entry and field). */
@@ -147,6 +148,16 @@ export function startSession(
   return call(db, owner, startSessionVerb, p, into, id);
 }
 
+/**
+ * A session of one esercizio and no scheda is of that esercizio (`plans/repeat-thing.ts`): planned by
+ * hand over its repeat, it stays that one's when the esercizio is changed, taken out or joined.
+ */
+async function keepOne(w: Writer, sessionId: string | null) {
+  if (!sessionId) return;
+  const s = await liveEntry(w.db, w.owner, sessionId, "session");
+  if (s?.status === "planned" && !s.itemId) await keepRepeat(w, sessionId);
+}
+
 /** Adds an exercise at the end of a live session; its entry id, or null. */
 export const addExerciseVerb = defineVerb({
   name: "addExercise",
@@ -164,6 +175,7 @@ export const addExerciseVerb = defineVerb({
           isNull(entries.deletedAt),
         ),
       );
+    if (n!.n === 1) await keepOne(w, sessionId);
     return addChild(w, sessionId, s.day, exerciseId, n!.n);
   },
 });
@@ -277,6 +289,7 @@ export const finishSessionVerb = defineVerb({
   name: "finishSession",
   input: z.object({ sessionId: z.string(), endAt: time }),
   write: async (w, { sessionId, endAt }) => {
+    await holdSession(w, sessionId);
     const s = await liveEntry(w.db, w.owner, sessionId, "session");
     if (!s) return false;
     const had = await endItHad(w, sessionId);
@@ -292,13 +305,7 @@ export const finishSessionVerb = defineVerb({
     await w.change(entries, and(childrenOf(sessionId), not(hasSets))!, {
       status: "skipped",
     });
-    if (start)
-      await setValue(
-        w,
-        sessionId,
-        "durationMin",
-        String(Math.round((end.getTime() - start.getTime()) / 60_000)),
-      );
+    if (start) await setValue(w, sessionId, "durationMin", minutes(start, end));
     return true;
   },
 });
@@ -388,8 +395,10 @@ export const substituteExerciseVerb = defineVerb({
   name: "substituteExercise",
   input: z.object({ entryId: z.string(), exerciseId: z.string() }),
   write: async (w, { entryId, exerciseId }) => {
+    // a set being saved is counted, or finds the other exercise and is refused
+    await holdSession(w, entryId, "exercise");
     const [x] = await w.db
-      .select({ itemId: entries.itemId })
+      .select({ itemId: entries.itemId, parentId: entries.parentId })
       .from(entries)
       .where(
         and(
@@ -417,6 +426,7 @@ export const substituteExerciseVerb = defineVerb({
         ),
       );
     if (!ex) return null;
+    await keepOne(w, x.parentId);
     await w.change(entries, eq(entries.id, entryId), { itemId: exerciseId });
     return x.itemId;
   },
@@ -440,6 +450,19 @@ export const dropExerciseVerb = defineVerb({
   name: "dropExercise",
   input: z.object({ entryId: z.string(), drop: z.boolean(), at: time }),
   write: async (w, { entryId, drop, at }) => {
+    if (drop) {
+      const [x] = await w.db
+        .select({ parentId: entries.parentId })
+        .from(entries)
+        .where(
+          and(
+            ownedBy(entries, w.owner),
+            eq(entries.id, entryId),
+            isNull(entries.deletedAt),
+          ),
+        );
+      await keepOne(w, x?.parentId ?? null);
+    }
     const rows = await w.change(
       entries,
       and(

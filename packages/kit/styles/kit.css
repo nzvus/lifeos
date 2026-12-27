@@ -7645,6 +7645,11 @@ a.k-head.k-namego {
   top: calc(100% - 45px);
   border-radius: 0 0 var(--r) var(--r);
 }
+/* a note's words run up to the last key: the drawing stays behind that one (VIS-111, W-283) */
+.k-box.bands:has(> .k-bin > .k-zones > .k-actrow:last-child > .note.written)
+  > .k-artclip {
+  left: calc(100% - var(--touch) - 4px);
+}
 .k-row .k-box.bands .k-art,
 .k-box.bands .k-art {
   display: block;

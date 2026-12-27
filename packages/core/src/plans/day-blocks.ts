@@ -19,16 +19,21 @@ import {
   type When,
 } from "../engines/planning";
 import { addDays, wallToDay, type DayClock, type IsoDate } from "../engines/time";
-import type { DayPart } from "../entries/day-part";
+import { readClock } from "../day/read";
+import { partAt, partBounds, type DayPart, type PartBounds } from "../entries/day-part";
 import { ownedBy, type Owner } from "../identity/owner";
-import { loggedAs } from "../kinds/catalog";
-import { blocksOn, readBlocks, type Block } from "./blocks";
+import { kindRegistry } from "../kinds";
+import { blocksOn, kindAgain, readBlocks, type Block } from "./blocks";
+import { thingId } from "./entry-thing";
+import { oneOfMany } from "./repeat-kind";
+import { entryMade } from "./repeat-thing";
 
 /** An entry as the Piano reads it: what it is of, when, and how it went. */
 export type PlanEntry = {
   id: string;
   day: IsoDate;
   kind: string;
+  /** What it is of (`repeat-thing.ts` `thingOf`): a run's percorso, a session's one esercizio too. */
   itemId: string | null;
   /** An activity's category («study»), when it has one. */
   category: string | null;
@@ -114,25 +119,39 @@ export const covers = (b: Block, v: PlanEntry) =>
       ? v.kind === b.kind && (category(b) === null || v.category === category(b))
       : v.itemId !== null && b.items.some((i) => i.itemId === v.itemId);
 
+const registry = kindRegistry();
+const isOneOfMany = (b: Block) =>
+  kindAgain(b) && registry.has(b.kind!) && oneOfMany(registry.get(b.kind!));
+
 /** Whether an entry is at a blocco's own hour. */
 const atItsHour = ({ when: w }: Block, { minute }: PlanEntry) =>
   w.kind === "time" &&
   minute !== null &&
   w.atMin % 1440 === ((minute % 1440) + 1440) % 1440;
 
+/** Whether an entry's hour is inside a blocco's part of the day. */
+export const inItsPart = (
+  { when: w }: Pick<Block, "when">,
+  minute: number | null,
+  bounds: PartBounds | undefined,
+) =>
+  w.kind === "part" && minute !== null && !!bounds && partAt(bounds, minute) === w.part;
+
 /**
  * Which entry stands for which blocco (one entry, one blocco), by entry id. One written from a
  * blocco is that blocco's, whatever it holds now; one repeated by hand (PL-44) still stands for
  * another's: its own starts the day after, or was stopped. Then the one at a blocco's hour; one
  * put again where a blocco was taken out (`binned`) is that one again, the others still due; then
- * any. `due`: those not written that day. The entries are taken by hour, whatever order they were
- * read in: a phone and the server must answer the same.
+ * any; of a kind that comes many times a day (`oneOfMany`), one inside its part of the day alone
+ * (`bounds`: the parts' hours). `due`: those not written that day. The entries are taken by hour,
+ * whatever order they were read in: a phone and the server must answer the same.
  */
 export function coveredBy(
   dayEntries: readonly PlanEntry[],
   due: readonly Block[],
   running: ReadonlySet<string>,
   binned: readonly Binned[] = [],
+  bounds?: PartBounds | undefined,
 ): Map<string, string> {
   const used = new Map<string, string>();
   const byHour = [...dayEntries].sort(
@@ -147,7 +166,7 @@ export function coveredBy(
   };
   const left = due.filter((b) => !take(b, (v) => atItsHour(b, v)));
   for (const { block, minute } of binned) take(block, (v) => v.minute === minute);
-  for (const b of left) take(b, () => true);
+  for (const b of left) take(b, (v) => !isOneOfMany(b) || inItsPart(b, v.minute, bounds));
   return used;
 }
 
@@ -155,13 +174,14 @@ export function coveredBy(
 export const standsOn = (
   day: IsoDate,
   dayEntries: readonly PlanEntry[],
-  p: Pick<DayBlocksInput, "blocks" | "written" | "binned">,
+  p: Pick<DayBlocksInput, "blocks" | "written" | "binned" | "bounds">,
 ) =>
   coveredBy(
     dayEntries,
     blocksOn(p.blocks, day).flatMap(({ block: b }) => (p.written.has(b.id) ? [] : [b])),
     runningOn(p.blocks, day),
     p.binned,
+    p.bounds,
   );
 
 /** Each rotation's last done object before the day (PL-02), by blocco id. */
@@ -191,6 +211,8 @@ export function dayBlocks(p: {
   written?: ReadonlySet<string>;
   /** Of those, the ones taken out of the day: what is put there again stands for them. */
   binned?: readonly Binned[];
+  /** The hours of the day's parts, when a repeat of one stands in them (`coveredBy`). */
+  bounds?: PartBounds | undefined;
   /** The entries of the days before: the default time (PL-12) and the rotations' turn (PL-02). */
   history: readonly PlanEntry[];
   /** Each ciclo's step due that day, not a rest and not skipped (PL-31…33). */
@@ -269,6 +291,7 @@ export function dayBlocks(p: {
           due.map((d) => d.block),
           running,
           withSteps ? p.binned : [],
+          p.bounds,
         ),
       ].map(([id, b]) => [id, "block:" + b]),
     );
@@ -352,7 +375,7 @@ export async function readDayEntries(
     .select({
       id: entries.id,
       kind: entries.kind,
-      itemId: entries.itemId,
+      itemId: thingId,
       startAt: entries.startAt,
       status: entries.status,
       blockId: entries.blockId,
@@ -447,7 +470,7 @@ export async function readPlanInput(
         id: entries.id,
         day: entries.day,
         kind: entries.kind,
-        itemId: entries.itemId,
+        itemId: thingId,
         blockId: entries.blockId,
         startAt: entries.startAt,
         status: entries.status,
@@ -464,8 +487,13 @@ export async function readPlanInput(
       ),
     writtenOn(db, owner, [day, day], clock, blocksRead),
   ]);
-  const items = await readPlanItems(db, owner, [
-    ...new Set([...blocks.flatMap((b) => b.items.map((i) => i.itemId)), ...stepItems]),
+  // the parts' hours, read only where a repeat has to know which acqua is its own (W-283)
+  const inPart = blocks.some((b) => b.when.kind === "part" && isOneOfMany(b));
+  const [items, set] = await Promise.all([
+    readPlanItems(db, owner, [
+      ...new Set([...blocks.flatMap((b) => b.items.map((i) => i.itemId)), ...stepItems]),
+    ]),
+    inPart ? readClock(db, owner) : null,
   ]);
   const history: PlanEntry[] = past.map((v) => ({
     id: v.id,
@@ -483,6 +511,7 @@ export async function readPlanInput(
     history,
     written: new Set(written.map((r) => r.blockId)),
     binned,
+    bounds: set ? partBounds(clock.boundaryMin, set.roleBounds) : undefined,
   };
 }
 
@@ -514,7 +543,7 @@ async function readPlanItems(
       {
         name: r.name,
         catalog: r.catalog,
-        kind: loggedAs(r.catalog)?.kind ?? null,
+        kind: entryMade(r.catalog)?.kind ?? null,
         live: r.archivedAt === null && r.deletedAt === null,
       },
     ]),

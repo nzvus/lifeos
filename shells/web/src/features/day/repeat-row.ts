@@ -11,7 +11,8 @@ import {
   type DayPart,
 } from "@lifeos/core/entries/day-part";
 import type { RoleBounds } from "@lifeos/core/kinds";
-import { hasLines, hasParts } from "@lifeos/core/kinds/traits";
+import { asksFor } from "@lifeos/core/plans/repeat-kind";
+import { canRepeat } from "@lifeos/core/plans/repeat-thing";
 
 export type RepeatRow = {
   /** It can be repeated; how it does now is read as its key opens. */
@@ -20,20 +21,23 @@ export type RepeatRow = {
   comesBack?: true;
   /** Planned for a part of the day, with no hour: its rail still takes one. */
   inPart?: true;
+  /** A reminder with nothing said yet: ticked, its box opens on what it asks (W-283). */
+  asks?: true;
 };
 
 const partOf = (i: DayItem): DayPart | null =>
   i.minute === null && i.status === "planned" ? dayPartOf(i.values[DAY_PART]) : null;
 
-/** An entry of foods, or a session of a routine (`core/plans/repeat.ts`). */
+/** What can be repeated is core's answer (`canRepeat`). */
 export function repeatRow(i: DayItem): RepeatRow {
-  const can = hasLines(i.kind) ? i.lines.length > 0 : hasParts(i.kind) && !!i.item;
+  const can = canRepeat(i);
   return {
     ...(can ? { repeat: true } : {}),
     ...(can && i.source === "template" && i.status === "planned"
       ? { comesBack: true }
       : {}),
     ...(partOf(i) ? { inPart: true } : {}),
+    ...(i.status === "planned" && asksFor(i.kind, i) ? { asks: true } : {}),
   };
 }
 

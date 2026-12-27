@@ -3,7 +3,7 @@
 //
 //   npm run build
 //   node scripts/floors/run.mjs --db <pglite folder, ANALYZEd> --out <dir> [--now <iso>]
-//        [--only <text,text>] [--family <name,name>] [--times 7] [--port 3310] [--first page|route]
+//        [--only <text,text>] [--family <name,name>] [--times 7] [--port <n>] [--first page|route]
 //
 // The folder is copied, never written. Each item is called `--times` times after one call that is
 // not counted, on the app started new. Before each call of an action every table is put back as it was, what the item needs
@@ -19,6 +19,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
+import { freePort } from "../free-port.ts";
 import { open } from "./app.mjs";
 import { FAMILIES } from "./items.mjs";
 import { median, split, streamedEnd } from "./wire.mjs";
@@ -34,6 +35,8 @@ if (!db || !out) {
 }
 const TIMES = Number(opt("--times", "7"));
 const NOW = opt("--now", "2026-12-20T20:00:00.000Z");
+// the app's, and the control's after it (app.mjs)
+const PORT = Number(opt("--port") ?? (await freePort(2)));
 const only = opt("--only")?.split(",");
 const family = opt("--family")?.split(",");
 fs.mkdirSync(out, { recursive: true });
@@ -48,7 +51,7 @@ async function start(item) {
   app = await open({
     db,
     out,
-    port: Number(opt("--port", "3310")),
+    port: PORT,
     now: NOW,
     first: opt("--first", "page"),
     bandOn: item.bandOn,

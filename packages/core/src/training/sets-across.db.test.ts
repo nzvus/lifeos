@@ -31,6 +31,7 @@ import {
   finishSession,
   removeSet,
   startSession,
+  substituteExercise,
 } from ".";
 import { readTrainingHistory } from "./history";
 import { finishSessionVerb } from "./session";
@@ -331,6 +332,43 @@ describe("a set saved or changed from two screens", () => {
     expect((await statusOf()).status).toBe("done");
   });
 
+  it("«Cambia» while a set is being saved: the set stays on the exercise it was done on", async () => {
+    const other = await createExercise(db, a, "Lat machine", {
+      pattern: null,
+      equipment: null,
+      sides: "both",
+    });
+    if (other === "taken") throw new Error("taken");
+    const was = (await statusOf()).itemId!;
+    const input = { exerciseEntryId: ex, position: 0, set: set(8), at: at(40) };
+    const save = (w: Writer) =>
+      saveSetVerb.write(w, { ...input, opts: { exerciseId: was } }, id());
+    const { change } = Writer.prototype;
+    const waits = new Error("«Cambia» waits for the save");
+    vi.spyOn(Writer.prototype, "change").mockImplementationOnce(async function (
+      this: Writer,
+      ...args
+    ) {
+      // one connection here: a save of another waits when «Cambia» holds the session's row
+      const held = (await this.db.execute(
+        sql`select 1 from entries where id = ${session} and xmax::text = txid_current()::text`,
+      )) as unknown as { rows: unknown[] };
+      if (held.rows.length > 0) throw waits;
+      await save(new Writer(this.db, a));
+      return change.apply(this, args) as never;
+    });
+    const swap = () => substituteExercise(db, a, ex, other.id);
+    const first = await swap().catch((e: unknown) => {
+      if (e !== waits) throw e;
+      return "waits";
+    });
+    if (first === "waits") {
+      await db.transaction((tx) => save(new Writer(tx as unknown as Db, a)));
+      expect(await swap()).toBeNull();
+    }
+    expect([(await rows()).length, (await statusOf()).itemId]).toEqual([1, was]);
+  });
+
   it("an exercise he skips himself stays skipped with a set, until «Finisci»", async () => {
     await setEntryStatus(db, a, ex, "skipped");
     await addSet(db, a, id(), ex, 0, set(8), at(40));
@@ -413,6 +451,35 @@ describe("a set saved or changed from two screens", () => {
       expect(await removeSet(db, a, ex, 0, mine, nth(1))).toBe(false);
       expect(await counts()).toEqual([[0, 9, null]]);
       expect(await removeSet(db, a, ex, 0, mine, nth(3))).toBe(true);
+    });
+
+    it("a late «Togli»: a set put back since («Annulla») stays, stored already", async () => {
+      const mine = await one();
+      // the «Togli» hangs; sent again, the set is there, and says it is to stay
+      const again = (order: string) =>
+        addSet(db, a, mine, ex, 0, set(8), at(40), {}, order);
+      expect(await again(nth(2))).toBe(0);
+      expect(await removeSet(db, a, ex, 0, mine, nth(1))).toBe(false);
+      expect(await counts()).toEqual([[0, 8, null]]);
+      // it says no number: one sent before it, and landed late, is stored
+      expect(await say({ reps: "9" }, mine, nth(1))).toBe(true);
+      expect(await counts()).toEqual([[0, 9, null]]);
+      expect(await removeSet(db, a, ex, 0, mine, nth(3))).toBe(true);
+      expect(await again(nth(4))).toBe("off");
+      expect(await rows()).toEqual([]);
+    });
+
+    it("put back as its «Togli» lands: told it is off, never that it is stored", async () => {
+      const mine = await one();
+      const { change } = Writer.prototype;
+      vi.spyOn(Writer.prototype, "change").mockImplementationOnce(async function (
+        this: Writer,
+        ...args
+      ) {
+        await this.db.delete(trainingSets).where(eq(trainingSets.id, mine));
+        return change.apply(this, args) as never;
+      });
+      expect(await addSet(db, a, mine, ex, 0, set(8), at(40), {}, nth(2))).toBe("off");
     });
 
     it("between two phones the last to arrive wins, as before", async () => {

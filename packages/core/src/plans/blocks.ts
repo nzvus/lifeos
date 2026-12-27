@@ -184,10 +184,13 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
   });
 }
 
+/** Whether it is a kind alone that «Ripeti» brings back (W-283): it has a first day, a type's none. */
+export const kindAgain = (b: Block) => b.kind !== null && !b.lines && !!b.from;
+
 /** Whether a blocco comes back by days and holds one thing: a repeat (PL-44). */
 export const oneThing = (b: Block) =>
   (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
-  (!!b.lines || (b.kind === null && b.items.length === 1));
+  (!!b.lines || (b.kind === null && b.items.length === 1) || kindAgain(b));
 
 export type BlockDue = { block: Block; itemId: string | null };
 
@@ -330,8 +333,9 @@ export async function listBlocks(
 
 /** The catalog types a blocco may hold (PL-01): a meal, a routine, a route. */
 export const BLOCK_OBJECTS = ["recipe", "routine", "route"] as const;
-/** What one may name: those, and a meal joined to a dish since (MOD-21, Q-569 (a)): its ricetta. */
-const HELD_OBJECTS: readonly string[] = [...BLOCK_OBJECTS, "recipe_way"];
+/** What one may name: those, a meal joined to a dish since (MOD-21, Q-569 (a)): its ricetta, and
+ * what «Ripeti» alone puts in one: an esercizio (W-283). */
+const HELD_OBJECTS: readonly string[] = [...BLOCK_OBJECTS, "recipe_way", "exercise"];
 
 export type BlockWhatInput =
   | { kind: string; defaults?: Readonly<Record<string, string>> }
