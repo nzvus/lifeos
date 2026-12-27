@@ -5725,7 +5725,7 @@ html {
 .k-grownpart {
   --grown: color-mix(in srgb, var(--ink) 15%, transparent);
 }
-.k-facts.grown {
+.k-facts.grown:is(.k-box.bands .k-kinrow, *) {
   /* room for the ground to run down in: a sideways row cuts what leaves it */
   padding-bottom: var(--bridge, 4px);
   margin-bottom: calc(-1 * var(--bridge, 4px));
@@ -5752,13 +5752,6 @@ html {
   padding: 4px;
   border-radius: 8px;
   background: var(--grown);
-}
-/* the tile stands right above this end: one edge, no round corner */
-.k-grownpart[data-join~="start"] {
-  border-top-left-radius: 0;
-}
-.k-grownpart[data-join~="end"] {
-  border-top-right-radius: 0;
 }
 :is(.k-msky-label, .k-kcols) > .k-grownpart {
   grid-column: 1 / -1;
@@ -15026,6 +15019,9 @@ button.k-blockhead[aria-pressed="true"] > span {
 }
 .k-time.has > div > .k-timerow {
   height: calc(var(--day-h) + var(--day-join));
+  /* its window is as wide as the opened part: no cell runs down past its edge */
+  clip-path: inset(0 var(--day-inset));
+  scroll-padding-inline: var(--day-inset);
 }
 .k-timeday,
 .k-timerow > .k-listnext {

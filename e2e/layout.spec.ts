@@ -6,10 +6,12 @@ import {
   expect,
   test,
   type Browser,
+  type Locator,
   type Page,
   type TestInfo,
 } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
+import { joinsInPage } from "../scripts/ui-joins.mjs";
 import { siblingsInPage } from "../scripts/ui-measure.mjs";
 import { giveBand, SMARTBAND } from "./band-hand";
 import {
@@ -207,6 +209,76 @@ function baseline() {
     },
   };
 }
+
+/** Its joined tile at each place its row can stand: past an end, on it, in the round corner, clear. */
+async function joinsAlong(page: Page, tab: Locator): Promise<string[]> {
+  const found: string[] = [];
+  const places = [-30, -3, 0, 2, 4, 6, 9, 60];
+  for (const side of ["start", "end"] as const)
+    for (const at of places) {
+      const slid = await tab.evaluate(
+        async (t, { side, at }) => {
+          let row = t.parentElement;
+          while (row && row.scrollWidth <= row.clientWidth + 1) row = row.parentElement;
+          if (!row || !/auto|scroll/.test(getComputedStyle(row).overflowX)) return false;
+          const [r, w] = [t.getBoundingClientRect(), row.getBoundingClientRect()];
+          row.scrollLeft +=
+            side === "start" ? r.left - w.left - at : r.right - w.right + at;
+          // its scroll is told a frame later, and drawn in the next
+          for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+          return true;
+        },
+        { side, at },
+      );
+      for (const f of await page.evaluate(joinsInPage)) found.push(`${side} ${at}: ${f}`);
+      if (!slid) return found;
+    }
+  return found;
+}
+
+test("a tile joined to the part under it: one ground, no notch, no step, wherever its row stands (PAT-13, W-219)", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/kit");
+  await page.evaluate(() => document.fonts.ready);
+  const days = page.locator('[data-state="days-often"]');
+  await expect
+    .poll(() => days.locator(".k-timerow").evaluate((r) => r.scrollLeft))
+    .toBeGreaterThan(100);
+  // the days of a thing: the row's first, one in its middle, today, its last
+  for (const day of ["2026-11-18", "2026-12-07", "2026-12-16", "2026-12-23"]) {
+    const cell = days.locator(`.k-timeday[data-day="${day}"]`);
+    await cell.evaluate((c: HTMLElement) => c.click());
+    await expect(cell).toHaveClass(/opened/);
+    expect.soft(await joinsAlong(page, cell), "the day " + day).toEqual([]);
+  }
+  // every tile of the gallery that grows, one after the other
+  const tiles = page.locator("[data-grow]");
+  const many = await tiles.count();
+  let grew = 0;
+  for (let i = 0; i < many; i++) {
+    const tile = tiles.nth(i);
+    if (!(await tile.isVisible())) continue;
+    const on = () => tile.evaluate((t) => t.classList.contains("k-grown"));
+    if (!(await on())) await tile.evaluate((t) => t.querySelector("button")?.click());
+    if (
+      !(await expect
+        .poll(on, { timeout: 1500 })
+        .toBe(true)
+        .then(
+          () => true,
+          () => false,
+        ))
+    )
+      continue;
+    grew++;
+    const what = `tile ${i} «${(await tile.textContent())?.slice(0, 20)}»`;
+    expect.soft(await joinsAlong(page, tile), what).toEqual([]);
+  }
+  expect(grew, "tiles that grow in the gallery").toBeGreaterThan(5);
+});
 
 /** The made-up account's own browser page, its clock at the instant its server stands at. */
 async function madeUp(

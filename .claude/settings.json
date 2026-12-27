@@ -21,6 +21,11 @@
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/spec_reminder.py\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/map.mjs\" > /dev/null",
+            "timeout": 10
           }
         ]
       }
