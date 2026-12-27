@@ -9,6 +9,7 @@ import { catalogType } from "@lifeos/core/kinds/catalog";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { objects } from "@/i18n/objects";
 import { pageVerbs } from "@/features/objects/present";
+import { daysGiven } from "./days-place";
 import { RoutePlanBox, routeEntry, type RouteRow } from "./route-box";
 import { ShelfList } from "./ShelfList";
 import { useShelf } from "./use-shelf";
@@ -57,6 +58,7 @@ export function RouteShelf({
             <RoutePlanBox
               r={r}
               {...box(r)}
+              {...daysGiven(server, verbs)}
               {...(verbs.editValue
                 ? {
                     onEdit: (key: string, v: string | number) =>

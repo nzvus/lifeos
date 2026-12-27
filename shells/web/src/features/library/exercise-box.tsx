@@ -1,3 +1,4 @@
+"use client";
 /**
  * An exercise's box in the Library (PAT-30 level 1, PAT-105; his §329: «non tutto è nelle tile…
  * le sessioni a cui appartiene e cos'altro?»). Built like a meal's (MOD-62): its measures first —
@@ -6,6 +7,7 @@
  * halves: its sessions (REL-20) | its guide. Every fact a tile (VIS-111); a tile with a stored
  * value edits it where it is, a computed one never (his §311, PAT-13).
  */
+import { useState } from "react";
 import {
   F,
   FactRow,
@@ -26,6 +28,8 @@ import {
   training,
 } from "@/i18n/training";
 import { food as foodWords } from "@/i18n/food";
+import { useDaysPlace, type DaysGiven } from "./days-place";
+import { drawnOf } from "./thing-day";
 import { usePickedView } from "./picked-view";
 import { useReadGround } from "@/features/training/ground";
 import type { LibraryRow } from "./library";
@@ -139,7 +143,8 @@ export function ExercisePlanBox({
   onEdit,
   onOpen,
   startOpen,
-}: {
+  ...given
+}: DaysGiven & {
   /** Open from the start: just made, or named by the address (his §210; W-42). */
   startOpen?: boolean;
   /** A session's cube cut to it, read when it opens or a session is picked (never per list). */
@@ -158,10 +163,20 @@ export function ExercisePlanBox({
   const sessions = (x.sessions ?? []).filter(
     (s, i, all) => s.id && all.findIndex((o) => o.id === s.id) === i,
   );
+  const [wrote, setWrote] = useState(0);
   // read when it opens or a session is picked (W-10), its last at first
   const { open, setOpen, picked, pick, view } = usePickedView<ExerciseView>(onOpen, {
     first: sessions[0]?.id ?? null,
     needsPick: true,
+    stamp: String(wrote),
+  });
+  const time = useDaysPlace(r.obj ? given : {}, {
+    ...{ id: r.obj?.id ?? "", title: r.name, open },
+    onRead: (d) => {
+      const of = d && drawnOf(d.read, d);
+      pick(of && of !== "next" ? of.use : (sessions[0]?.id ?? null));
+    },
+    onWrote: () => setWrote((n) => n + 1),
   });
   // the picked session's score; the last one's is the row's own meanwhile
   const sessionScore =
@@ -183,6 +198,7 @@ export function ExercisePlanBox({
       entry={shown}
       actions={actions}
       onOpened={setOpen}
+      {...time}
       // everything by slot key, through the one door (PAT-108, Q-75 (a))
       {...planBox("exercise", {
         // no e1RM door: the cube draws it over 12 weeks (§331)
@@ -192,7 +208,8 @@ export function ExercisePlanBox({
         },
         // its sessions, one picked — its last at first — then that session's cube (PAT-108)
         instruments: [
-          ...(sessions.length > 0
+          // where its days are drawn, they are the sessions to pick
+          ...(sessions.length > 0 && !("time" in time)
             ? [
                 {
                   slot: "uses",

@@ -36,7 +36,7 @@ describe("the days held are those of the last answer, whatever order answers com
       const from = q.from ?? (q.before ? ("2026-11-01" as IsoDate) : (over.from ?? d(5)));
       const to = q.to ?? (q.before ? d(4) : d(23));
       const answer: DaysRead = {
-        ...{ catalog: "routine", boundary: 0, more: true, later: null, repeats: [] },
+        ...{ catalog: "routine", boundary: 0, now: 600, more: true, later: null, repeats: [] },
         ...{ today: TODAY, before: 10, after: 7, from, to },
         days: w.days.filter((x) => x.day >= from && x.day <= to),
       };
@@ -197,7 +197,7 @@ describe("the days held are those of the last answer, whatever order answers com
     b.server.read.mockResolvedValue({
       ...{
         catalog: "routine",
-        boundary: 0,
+        boundary: 0, now: 600,
         from: d(5),
         to: d(23),
         days: [],

@@ -13,6 +13,8 @@ import type { Asked } from "@lifeos/core/sync/asked";
 export type DaysRead = ThingDays & {
   catalog: string;
   today: string;
+  /** The minute of today it is. */
+  now: number;
   /** Where its days begin, minutes after midnight. */
   boundary: number;
   before: number;
@@ -26,6 +28,7 @@ export type DayAct =
   /** Its hour, a wall minute. */
   | { do: "hour"; minute: number }
   | { do: "start" }
+  | { do: "done" }
   | { do: "out" }
   /** How it comes back: the repeat it changes, or none, a new one. */
   | { do: "repeat"; blockId: string | null; when: RepeatWhen }
@@ -33,7 +36,7 @@ export type DayAct =
 
 /** The key each act is of: what the day must still offer. */
 export const KEY: Record<DayAct["do"], DayKey> = {
-  ...{ put: "put", hour: "hour", start: "start", out: "out" },
+  ...{ put: "put", hour: "hour", start: "start", done: "done", out: "out" },
   ...{ repeat: "repeat", stop: "repeat" },
 };
 
@@ -42,6 +45,8 @@ export type DayAsk = {
   /** The part acted on; null: the day itself. */
   part: { key: string; state: PartState } | null;
   act: DayAct;
+  /** What is put or made to repeat: one of its ricette, by its id; none: the thing. */
+  as?: string;
   by: Asked;
 };
 
@@ -85,6 +90,7 @@ export function drawnOf(
   const there =
     read.parts.find((p) => p.state === "running") ??
     read.parts.findLast((p) => p.state === "done");
-  if (there) return { use: there.key };
+  // an esercizio's is its session
+  if (there) return { use: there.inside?.id ?? there.key };
   return read.parts.length || day > today ? "next" : null;
 }
