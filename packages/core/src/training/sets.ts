@@ -155,7 +155,12 @@ async function addNew(
  * and a «Finisci» at the same moment come one wholly before the other, and the second reads the first. */
 export const holdSession = (w: Writer, id: string, of?: "exercise") =>
   w.db
-    .select({ id: entries.id })
+    .select({
+      id: entries.id,
+      status: entries.status,
+      startAt: entries.startAt,
+      endAt: entries.endAt,
+    })
     .from(entries)
     .where(
       and(
@@ -173,17 +178,28 @@ export const holdSession = (w: Writer, id: string, of?: "exercise") =>
     )
     .for("update");
 
-/** An exercise skipped by its session's «Finisci», done now: a set of it landed after. One he skips
- * himself in a session that goes on stays so until its «Finisci», as any with a set. */
+/** A set done at `at` landed after its session's «Finisci»: its exercise, skipped by that, is done,
+ * and the session ends no earlier than the set (after «Riprendi» it had kept its old end). An exercise
+ * he skips himself in a session that goes on stays so until its «Finisci», as any with a set. */
 async function countsNow(
   w: Writer,
-  x: { id: string; parentId: string | null; status: string },
+  x: { id: string; status: string },
+  s: Awaited<ReturnType<typeof holdSession>>[number] | undefined,
+  at: Date,
 ) {
-  if (x.status !== "skipped" || !x.parentId) return;
-  const s = await liveEntry(w.db, w.owner, x.parentId, "session");
-  if (s?.status === "done")
+  if (s?.status !== "done") return;
+  if (x.status === "skipped")
     await w.change(entries, eq(entries.id, x.id), { status: "done" });
+  if (!s.startAt || !s.endAt || s.endAt >= at) return;
+  await w.change(entries, eq(entries.id, s.id), { endAt: at });
+  const num = minutes(s.startAt, at);
+  const field = "durationMin";
+  await w.put(entryValues, { entryId: s.id, field, num }, { num });
 }
+
+/** A session's length as it is stored: whole minutes. */
+export const minutes = (start: Date, end: Date) =>
+  String(Math.round((end.getTime() - start.getTime()) / 60_000));
 
 /** How far a phone's clock may run ahead of the server's. */
 const CLOCK_MS = 86_400_000;
@@ -245,7 +261,7 @@ export const saveSetVerb = defineVerb({
     given,
   ): Promise<number | null | "off"> => {
     const owner = w.owner;
-    await holdSession(w, exerciseEntryId, "exercise");
+    const [session] = await holdSession(w, exerciseEntryId, "exercise");
     const x = await liveEntry(w.db, owner, exerciseEntryId, "session_exercise");
     if (!x) return null;
     const where = given
@@ -319,9 +335,9 @@ export const saveSetVerb = defineVerb({
         )!,
       );
     if (given) {
-      const at = await addNew(w, exerciseEntryId, given, position, rows);
-      if (at !== null) await countsNow(w, x);
-      return at;
+      const went = await addNew(w, exerciseEntryId, given, position, rows);
+      if (went !== null) await countsNow(w, x, session, at);
+      return went;
     }
     for (const [i, r] of rows.entries())
       await w.put(
