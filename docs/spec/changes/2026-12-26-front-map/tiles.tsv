@@ -1,0 +1,459 @@
+touch	tile	kind	name	shows	wordsOnly	iconExists	tap	hold	heldLook	swipe	key	size	clash	conf	note
+packages/kit/src/About.tsx#AboutTile/{WORDS.how + ": " + name}1	no	-	-	-	-	-	-	-	-	-	-	-	-	seen	why link handed to an explained InfoTile, which never draws it (InfoTile.tsx:117)
+packages/kit/src/ActionRow.tsx#ActionRow/NoteField1	pass														close and save handed to NoteField
+packages/kit/src/ActionRow.tsx#ActionRow/a1	yes	key	row icon link	icon	no	-	opens-page	nothing	-	slides-row	Enter	small	none	seen	link, why or log icon
+packages/kit/src/ActionRow.tsx#ActionRow/a2	yes	key	row word link	words	yes	link	opens-page	nothing	-	slides-row	Enter	small	none	seen	
+packages/kit/src/ActionRow.tsx#ActionRow/button1	yes	fact	note key	icon+words	no	-	types	nothing	-	slides-row	Enter	small	tap swaps the whole actions row for the note field	seen	icon only while the note is empty
+packages/kit/src/ActionRow.tsx#ActionRow/button2	yes	key	row icon verb	icon	no	-	acts	nothing	-	slides-row	Enter	small	none	seen	merge, done, log, refresh, library, close; done is a toggle
+packages/kit/src/ActionRow.tsx#ActionRow/button3	yes	key	delete key	icon	no	-	acts	nothing	-	slides-row	Enter	small	none	part	undo or confirm is the caller's
+packages/kit/src/ActionRow.tsx#ActionRow/button4	yes	key	row word verb	words	yes	per verb: copy, move, add, done	acts	nothing	-	slides-row	Enter	small	word keys and icon keys mixed in one row	seen	k-chip on/off when pressed is given
+packages/kit/src/ActionRow.tsx#NoteField/input1	yes	fact	note field	icon+words	no	-	types	nothing	-	none	Enter saves, Esc drops	small	none	seen	leaving saves
+packages/kit/src/AddTile.tsx#AddTile/button1	yes	add	add tile	icon	no	-	grows	nothing	-	none	Enter	small	none	seen	turns into search and results in place
+packages/kit/src/AddTile.tsx#AddTile/button2	yes	key	close add	icon	no	-	changes-view	nothing	-	slides-row	Enter	small	none	seen	back to the + tile; absent when the caller owns closing
+packages/kit/src/Banner.tsx#Banner/button1	frame	key	retry save	words	yes	refresh	acts	nothing	-	none	Enter	small	none	seen	inside the failure banner
+packages/kit/src/BarcodeBand.tsx#BarcodeBand/button1	yes	add	camera tile	icon	no	-	opens-below	nothing	-	slides-row	Enter	small	none	seen	toggles camera band
+packages/kit/src/BarcodeBand.tsx#BarcodeBand/button2	yes	key	barcode result action	words	yes	link or add	acts	nothing	-	none	Enter	small	none	part	what it does is the caller's
+packages/kit/src/BarcodeBand.tsx#BarcodeBand/button3	yes	key	dismiss barcode result	icon	no	-	changes-view	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/BarcodeBand.tsx#BarcodeBand/input1	yes	add	barcode digits field	words+number	yes	scan	types	nothing	-	none	Enter looks up	small	none	seen	placeholder, or the known code
+packages/kit/src/BarcodeBand.tsx#BarcodeBand/input2	yes	add	barcode photo tile	icon	no	-	picks	nothing	-	slides-row	none	small	none	seen	label over a hidden file input: no keyboard focus
+packages/kit/src/Box.tsx#Box/a1	yes	key	open thing page	icon	no	-	opens-page	nothing	-	slides-row	Enter	small	none	seen	only on an open box with a page
+packages/kit/src/Box.tsx#Box/a2	yes	thing	open box name link	icon+words+number	no	-	opens-page	nothing	-	none	Enter	small	name leaves the page where other heads shut the box	seen	the icon is the head's lead beside the link
+packages/kit/src/Box.tsx#Box/a3	yes	thing	box that is a link	icon+words+number+drawing	no	-	opens-page	nothing	-	none	Enter	big	looks like a growing box but leaves the page	seen	score and drawing only when given
+packages/kit/src/Box.tsx#Box/a4	yes	key	shut box tag pill	words	yes	cycle	opens-page	nothing	-	none	Enter	small	pill opens a page inside a box whose tap grows it	seen	ritmo tag (block-items.ts:87)
+packages/kit/src/Box.tsx#Box/a5	yes	key	open box tag pill	words	yes	cycle	opens-page	nothing	-	none	Enter	small	none	seen	glyph only if the pill has one
+packages/kit/src/Box.tsx#Box/button1	yes	key	box verb	words	yes	up or down	acts	nothing	-	slides-row	Enter	small	none	part	verb and undo are the caller's
+packages/kit/src/Box.tsx#Box/button2	yes	key	rail tick or play	icon+drawing	no	-	acts	nothing	-	none	Enter	small	writes on tap, sitting on the rail that opens the clock	part	ring under the hour; undo is the caller's
+packages/kit/src/Box.tsx#Box/button3	yes	key	moment icon tile	icon	no	-	grows	nothing	-	none	Enter	small	none	seen	shuts the open box; only when the name is a link
+packages/kit/src/Box.tsx#Box/button4	yes	key	moment word tile	words	yes	moment icon, already beside it	grows	nothing	-	none	Enter	small	none	seen	shuts the box, same as its icon tile
+packages/kit/src/Box.tsx#Box/button5	yes	key	meal done tick	icon	no	-	acts	nothing	-	none	Enter	small	writes beside two look-alike tiles that only shut	seen	toggle, aria-pressed
+packages/kit/src/Box.tsx#Box/button6	yes	thing	box head	icon+words+number+drawing	no	-	grows	nothing	-	none	Enter	big	none	seen	head without rename
+packages/kit/src/Box.tsx#Box/button7	yes	key	box head verb	words	yes	delete or add	acts	nothing	-	none	Enter	small	writes inside a head line that opens the box	part	only one act of 6 letters or less
+packages/kit/src/Box.tsx#Box/button8	yes	choice	door chip	words+number	yes	none	opens-below	nothing	-	slides-row	Enter	small	none	seen	aria-pressed; one panel at a time
+packages/kit/src/Box.tsx#Box/div1	yes	thing	shut box body	icon+words+number+drawing	no	-	grows	nothing	-	none	none	big	whole box opens around inner pills with their own tap	seen	mouse and finger only; head is the key target
+packages/kit/src/ChartHead.tsx#TimePart/button1	yes	time	chart head time	number	no	-	opens-below	types	nothing	none	Enter types, F2	small	Enter types while a tap opens the clock	seen	no .holding class set, no hold look (ChartHead.tsx:49)
+packages/kit/src/ChipRow.tsx#ChipRow/button1	yes	choice	member chip	words	yes	brands	picks	nothing	-	slides-row	Enter	small	none	seen	redraws the box; optional value beside the word
+packages/kit/src/ChoiceList.tsx#ChoiceList/HeadChip1	pass														onTap handed to HeadChip
+packages/kit/src/ChoiceList.tsx#ChoiceList/VariantChip1	pass														onPick handed to VariantChip
+packages/kit/src/ChoiceList.tsx#ChoiceList/button1	yes	choice	choice option tile	words+number	yes	none	picks	nothing	-	none	Enter, Esc shuts	small	none	seen	saves at the tap; text depends on the options
+packages/kit/src/ChoiceList.tsx#ChoiceList/div1	frame	frame	escape shuts choices	words	yes	none	nothing	nothing	-	none	Esc	big	none	seen	keyboard only
+packages/kit/src/ChoiceList.tsx#ChoiceList/input1	yes	choice	choice search field	words	yes	search	types	nothing	-	none	Esc shuts list	small	none	seen	no own kind: part of the grown choice (kinds.md)
+packages/kit/src/ClockPicker.tsx#ClockPicker/button1	yes	key	clock minus 15	words	yes	level	steps	nothing	-	none	Enter	small	none	seen	shows a minus sign
+packages/kit/src/ClockPicker.tsx#ClockPicker/button2	yes	time	clock time tile	number	no	-	types	nothing	-	both	Enter types	small	one tile: drag moves the time, tap types it	seen	tap comes through the ruler's pointer
+packages/kit/src/ClockPicker.tsx#ClockPicker/button3	yes	key	clock plus 15	words	yes	add	steps	nothing	-	none	Enter	small	none	seen	shows a plus sign
+packages/kit/src/ClockPicker.tsx#ClockPicker/button4	yes	key	clock save tick	icon	no	-	acts	nothing	-	none	Enter	small	none	seen	refused while the typed hour is invalid
+packages/kit/src/ClockPicker.tsx#ClockPicker/button5	yes	key	clock clear time	icon	no	-	acts	nothing	-	none	Enter	small	none	part	trash; absent where a time must stay; undo is the caller's
+packages/kit/src/ClockPicker.tsx#ClockPicker/button6	yes	key	clock cancel	icon	no	-	changes-view	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/ClockPicker.tsx#ClockPicker/div1	yes	time	day ruler	number+drawing	no	-	steps	nothing	-	both	arrows, PageUp, PageDown	big	tap on the ruler jumps, tap on the tile types	seen	vertical drag scrolls the page
+packages/kit/src/ClockPicker.tsx#ClockPicker/input1	yes	time	clock typed time	number	no	-	types	nothing	-	none	Enter takes, Esc shuts	small	none	seen	leaving takes it
+packages/kit/src/ClockPicker.tsx#useHourKey/{onPointerDown}1	pass														handlers spread on the clock save key
+packages/kit/src/Collection.tsx#Collection/HeadChip1	pass														onTap handed to HeadChip
+packages/kit/src/Collection.tsx#Collection/HeadChip2	pass														onTap handed to HeadChip
+packages/kit/src/Collection.tsx#Collection/button1	yes	thing	add result row	icon+words+number	no	-	acts	nothing	-	none	Enter	big	looks like a thing's box but a tap logs it	part	face is the caller's box, wrapped in a button
+packages/kit/src/Confirm.tsx#Confirm/button1	frame	key	cancel confirm	words	yes	close	changes-view	nothing	-	none	Enter	small	none	seen	confirm sheet foot
+packages/kit/src/Confirm.tsx#Confirm/button2	frame	key	destructive confirm	words	yes	delete or merge	acts	nothing	-	none	Enter	small	none	seen	no way back by design
+packages/kit/src/Cube.tsx#Cube/button1	yes	choice	chart cut chip	words	yes	none	changes-view	nothing	-	slides-row	Enter	small	none	seen	sets, exercises, time
+packages/kit/src/Cube.tsx#Focus/useHoldAway()1	pass														hold handler handed to the set columns
+packages/kit/src/Cube.tsx#Focus/{onClick}1	yes	choice	set column	number+drawing	no	-	picks	other:picks	nothing	none	Enter, F2	big	none	seen	button only with onSet; hold does what tap does
+packages/kit/src/Cube.tsx#Parts/button1	yes	thing	exercise chart tile	words+number+drawing	no	-	changes-view	nothing	-	slides-row	Enter	big	none	seen	zooms the chart onto it, others dim
+packages/kit/src/Cube.tsx#Run/button1	yes	choice	run legend tile	words+drawing	no	-	changes-view	nothing	-	none	Enter	small	none	seen	done, plan, last
+packages/kit/src/Cube.tsx#Sets/button1	yes	thing	exercise set bars	drawing	no	-	changes-view	nothing	-	none	Enter	big	none	seen	name only for screen readers
+packages/kit/src/Cube.tsx#Time/button1	yes	choice	muscle chip	words+number+drawing	no	-	changes-view	nothing	-	slides-row	Enter	small	none	seen	filters the session columns
+packages/kit/src/CubeKeys.tsx#CubeKeys/button1	yes	add	add exercise key	words	yes	add	acts	nothing	-	slides-row	Enter	small	none	part	plus sign; no app caller passes live to Cube (grep)
+packages/kit/src/CubeKeys.tsx#CubeKeys/button2	yes	choice	exercise legend chip	words+drawing	no	-	changes-view	verbs	nothing	slides-row	Enter, F2	small	none	part	hold only when live, which no app caller passes
+packages/kit/src/DateNav.tsx#DateNav/Swipe1	pass														prev, next, onGo handed to Swipe
+packages/kit/src/DateNav.tsx#DateNav/a1	frame	key	settings gear	icon	no	-	opens-page	nothing	-	none	Enter	small	none	seen	page head
+packages/kit/src/DateNav.tsx#DateNav/a2	frame	key	back to today word	words	yes	time	opens-page	nothing	-	none	Enter	small	none	seen	page head
+packages/kit/src/DateNav.tsx#DateNav/a3	frame	key	back to now word	words	yes	time	opens-page	nothing	-	none	Enter	small	none	seen	head without page title
+packages/kit/src/DateNav.tsx#DateNav/a4	frame	key	previous day arrow	words	yes	back	opens-page	nothing	-	none	Enter	small	none	seen	only without levelKey
+packages/kit/src/DateNav.tsx#DateNav/a5	frame	key	next day arrow	words	yes	link	opens-page	nothing	-	none	Enter	small	none	seen	only without levelKey
+packages/kit/src/DateNav.tsx#DateNav/a6	frame	key	today button	words	yes	time	opens-page	nothing	-	none	Enter	small	none	seen	only without levelKey
+packages/kit/src/DateNav.tsx#DateNav/a7	yes	time	week strip day	words+number+drawing	no	-	opens-page	nothing	-	both	Enter, arrows move week	big	none	seen	swipe is the parent strip's
+packages/kit/src/DateNav.tsx#DateNav/button1	frame	choice	week level dots	drawing	no	-	steps	nothing	-	none	Enter	small	none	seen	cycles the strip levels
+packages/kit/src/DateNav.tsx#DateNav/button2	frame	time	date title	words+number	yes	calendar-month	opens-below	nothing	-	none	Enter	small	none	seen	opens the month under the strip
+packages/kit/src/DateNav.tsx#DateNav/{said(d)}1	pass														day link and label handed to MonthGrid
+packages/kit/src/DayCard.tsx#DayCard/DayHours1	pass														onShut handed to DayHours
+packages/kit/src/DayCard.tsx#DayCard/MacroRings1	pass														onPick handed to MacroRings
+packages/kit/src/DayCard.tsx#DayCard/Score1	pass														onShut handed to Score
+packages/kit/src/DayCard.tsx#DayCard/button1	yes	fact	day score number	number+drawing	no	-	opens-below	nothing	-	none	Enter	big	opens a separate block below, not the tile itself	seen	new Score key on each tap
+packages/kit/src/DayCard.tsx#DayCard/button2	yes	fact	day energy bars	words+number+drawing	no	-	steps	nothing	-	none	Enter	big	tap recolours by macro; other facts grow	part	EnergyBars face not read
+packages/kit/src/DayHours.tsx#DayHours/button1	yes	choice	rhythm or balance key	words+drawing	no	-	steps	nothing	-	none	Enter	small	none	seen	one tile flips two readings
+packages/kit/src/DayHours.tsx#DayHours/button2	yes	key	hours chart opener	words	yes	time	opens-below	nothing	-	none	Enter	small	word «stima» does not say it opens the chart	seen	plain span without onShut
+packages/kit/src/DayPart.tsx#DayPart/{onClick}1	yes	time	part of day band	words+number+drawing	no	-	opens-below	nothing	-	none	Enter	big	none	seen	entry icons too when shut
+packages/kit/src/DayPart.tsx#EmptyTime/a1	yes	add	empty stretch link	words+number	yes	add	opens-page	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/DayPart.tsx#EmptyTime/button1	yes	add	empty stretch add	words+number	yes	add	opens-below	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/DayTotal.tsx#DayTotal/button1	yes	key	day total tick	icon	no	-	acts	nothing	-	none	Enter	small	one tick says all, says a range, or reopens	seen	double tap ignored for 400 ms
+packages/kit/src/DayTotal.tsx#DayTotal/div1	no	-	-	-	-	-	-	-	-	-	-	-	-	seen	only stops the page taking left and right arrows
+packages/kit/src/DayTotal.tsx#DayTotal/div2	yes	fact	day kcal range bar	words+number+drawing	no	-	steps	nothing	-	both	none	big	none	seen	tap or drag moves an end; locked once said
+packages/kit/src/DayTotal.tsx#DayTotal/span1	yes	fact	range end handle	drawing	no	-	nothing	nothing	-	both	arrows, PageUp, PageDown, Home, End	small	none	seen	slider; finger is handled by the bar
+packages/kit/src/Dock.tsx#Above/button1	yes	add	put in dock chip	icon+words+number	no	-	acts	nothing	-	slides-row	Enter	small	none	seen	edit mode only
+packages/kit/src/Dock.tsx#Chip/button1	yes	add	dock step button	words+number	yes	the chip's glyph, already beside	acts	nothing	-	slides-row	Enter	small	adds at once beside a count whose tap types	part	undo is the caller's
+packages/kit/src/Dock.tsx#Chip/button2	yes	add	dock chip	icon+number	no	-	acts	nothing	-	slides-row	Enter	small	same chip look as the counted one, whole tap logs	part	glyph is optional; name only for screen readers
+packages/kit/src/Dock.tsx#Dock/button1	frame	add	dock add key	icon	no	-	opens-below	nothing	-	none	Enter	small	one key opens, raises or shuts the add	seen	panel opens above the dock
+packages/kit/src/Dock.tsx#Dock/button2	frame	key	dock edit key	icon	no	-	changes-view	nothing	-	none	Enter	small	none	seen	pencil or tick
+packages/kit/src/Dock.tsx#Placed/button1	yes	key	move chip earlier	icon	no	-	acts	nothing	-	slides-row	Enter	small	none	seen	
+packages/kit/src/Dock.tsx#Placed/button2	yes	key	take chip out	icon	no	-	acts	nothing	-	slides-row	Enter	small	none	seen	put back with its + chip
+packages/kit/src/Dock.tsx#Placed/span1	yes	thing	dock chip in edit	icon+words	no	-	nothing	nothing	-	slides-row	Alt up, Del	small	none	seen	keys act from its inner buttons
+packages/kit/src/Drop.tsx#Drop/button1	frame	key	head word menu	words	yes	more	opens-below	nothing	-	none	Enter	small	none	seen	panel floats over the page; no outside tap or Esc
+packages/kit/src/FactRow.tsx#ChoiceHold/button1	yes	choice	fact choice tile	words	yes	field glyph	steps	grows	nothing	slides-row	Enter steps, F2 grows	small	tap writes at once; look-alike tiles only grow	seen	over 4 states or worded: tap grows; faint drawing optional
+packages/kit/src/FactRow.tsx#FactRow/a1	yes	fact	link fact tile	words+number	yes	link	opens-page	nothing	-	slides-row	Enter	small	looks like a fact tile but leaves the page	seen	
+packages/kit/src/FactRow.tsx#FactTile/button1	yes	fact	explained fact tile	words+number	yes	field glyph	grows	nothing	-	slides-row	Enter, Esc shuts	small	none	seen	faint drawing when the caller gives one
+packages/kit/src/FactRow.tsx#TypedText/button1	yes	fact	typed words fact	words	yes	edit	types	types	nothing	slides-row	Enter, F2	small	none	seen	k-misnum has no .holding rule
+packages/kit/src/Find.tsx#Find/button1	yes	choice	search filter chip	words	yes	none	changes-view	nothing	-	none	Enter	small	none	seen	second tap clears
+packages/kit/src/Find.tsx#Find/button2	yes	thing	search result row	words+number	yes	food glyph	picks	nothing	-	none	Enter	small	none	part	meta under the name, optional
+packages/kit/src/Find.tsx#Find/input1	yes	?	search field	icon+words	no	-	types	nothing	-	none	none	small	none	seen	kinds.md: a search field fits no kind
+packages/kit/src/Frame.tsx#Group/summary1	frame	frame	fold title line	words+number+drawing	no	-	opens-below	nothing	-	none	Enter	small	none	seen	native details, open at rest (FoodForm.tsx:174)
+packages/kit/src/GrownPart.tsx#GrownPart/div1	frame	frame	escape shuts grown part	words	yes	none	nothing	nothing	-	none	Esc	big	none	seen	keyboard only; alone part has no handler
+packages/kit/src/GrownPart.tsx#MeasureAbout/SourceTiles1	pass														empty onShut handed to SourceTiles
+packages/kit/src/HeadChip.tsx#HeadChip/button1	yes	choice	sort or filter chip	words	yes	sort or filter	changes-view	nothing	-	slides-row	Enter	small	same look: sort reverses, filter toggles	seen	arrow when on
+packages/kit/src/HoldHead.tsx#HoldHead/button1	yes	thing	renamable box head	icon+words+number+drawing	no	-	grows	types	fill	none	Enter renames, Space opens, F2	big	Enter renames where a tap opens	seen	
+packages/kit/src/InfoTile.tsx#Explained/button1	yes	fact	explained fact	words+number+drawing	no	-	grows	nothing	-	none	Enter	big	tap may show nothing when nothing is cut	seen	drawing is the tone strip; absent without tone
+packages/kit/src/InfoTile.tsx#Plain/a1	yes	key	info why mark	icon	no	-	opens-page	nothing	-	none	Enter	small	none	part	found no app caller giving why to a plain tile
+packages/kit/src/IngredientTable.tsx#IngredientTable/button1	yes	add	add ingredient line	icon+words	no	-	opens-below	nothing	-	none	Enter	small	none	seen	second tap shuts
+packages/kit/src/IngredientTable.tsx#IngredientTable/button2	yes	key	put ingredient back	icon+words+number	no	-	acts	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/IngredientTable.tsx#Row/a1	yes	key	open food page tile	icon+number+drawing	no	-	opens-page	nothing	-	left	Enter	small	voto tile leaves the page; elsewhere voto grows	seen	library icon when no score
+packages/kit/src/IngredientTable.tsx#Row/button1	yes	thing	held meal line	icon+words+number	no	-	opens-page	nothing	-	left	Enter, Del	big	tap goes away where neighbour lines open in place	part	face is the caller's box; goes to it in Library
+packages/kit/src/IngredientTable.tsx#Row/div1	yes	thing	ingredient row keys	words+number	yes	food glyph	nothing	nothing	-	left	Del, Esc	small	none	seen	keyboard twin of the swipe
+packages/kit/src/IngredientTable.tsx#Row/div2	yes	thing	ingredient row swipe	words+number	yes	food glyph	nothing	nothing	-	left	Del	small	none	seen	slide left takes it out; only if editable
+packages/kit/src/IngredientTable.tsx#Row/span1	yes	thing	ingredient name cell	words	yes	food glyph	opens-below	nothing	-	left	none	small	name opens brands, amount beside it types	seen	span, not focusable; without brands only lights
+packages/kit/src/List.tsx#MoreKey/button1	yes	key	show next ten	number	no	-	changes-view	nothing	-	none	Enter	small	none	seen	press comes from List or Time
+packages/kit/src/ListHead.tsx#ListHead/a1	yes	add	list's add link	icon	no	-	opens-page	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/ListHead.tsx#ListHead/button1	yes	add	list's add key	icon	no	-	acts	nothing	-	none	Enter	small	same + creates typed name, or turns field into naming	seen	empty search: field becomes the name field
+packages/kit/src/ListHead.tsx#ListHead/input1	yes	add	list search field	words	yes	ui:search	types	nothing	-	none	Enter+Esc	small	one field both searches and names a new thing	seen	Enter/Esc act only while naming
+packages/kit/src/Live.tsx#ClockKey/button1	yes	key	session clock key	words+number	yes	ui:start	acts	nothing	-	none	Enter	small	none	seen	wait/work tones colour it; wait fills by share
+packages/kit/src/Live.tsx#LiveStrip/button1	yes	key	finish session key	icon	no	-	opens-sheet	nothing	-	none	Enter	small	none	seen	save icon (GymK); FinishSheet asks before ending
+packages/kit/src/LiveRun.tsx#BlockHead/button1	yes	fact	chart block head	icon+words	no	-	opens-below	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/LiveRun.tsx#LiveChips/button1	yes	thing	held exercise chip	words+drawing	no	-	changes-view	nothing	-	none	Enter	big	none	seen	shuts the verb row back to all chips
+packages/kit/src/LiveRun.tsx#LiveChips/button2	yes	add	add exercise chip	icon	no	-	opens-below	nothing	-	none	Enter	small	none	part	GymAdd drawn under chips; its file not opened
+packages/kit/src/LiveRun.tsx#LiveChips/useHoldAway()1	pass														handlers go to VariantChip place; no .holding class, so nothing drawn
+packages/kit/src/LiveRun.tsx#LiveHead/button1	yes	thing	held session name	words	yes	none	changes-view	nothing	-	none	Enter	small	none	seen	shuts the head's verb row
+packages/kit/src/LiveRun.tsx#LiveHead/button2	yes	thing	session name	words	yes	none	nothing	verbs	nothing	none	Enter	small	tap does nothing; only an unmarked hold works	seen	.k-livename has no .holding rule
+packages/kit/src/LiveRun.tsx#LiveHead/button3	yes	fact	session score mark	drawing+number	no	-	opens-below	nothing	-	none	Enter	small	none	seen	score opens under the head; mark leaves the head
+packages/kit/src/LiveRun.tsx#LiveHead/useHold()1	pass														hold goes to the name button; drawn nothing
+packages/kit/src/LiveRun.tsx#LiveKeys/button1	yes	fact	chart legend key	drawing+words	no	-	opens-below	nothing	-	none	Enter	small	none	seen	corner 'opens' mark on first key only
+packages/kit/src/LiveRun.tsx#LiveSet/button1	yes	thing	serie bar	drawing+number	no	-	picks	other:picks	nothing	none	Enter	big	hold repeats tap; first bar's corner says 'opens', tap picks	seen	Gym: lit done bar tapped again goes back
+packages/kit/src/LiveRun.tsx#LiveSet/useHoldAway()1	pass														hold handed to each bar; picks unless already lit
+packages/kit/src/LiveRun.tsx#LiveViews/button1	yes	choice	chart view dots	drawing	no	-	steps	nothing	-	none	Enter	small	none	seen	next view
+packages/kit/src/LiveRun.tsx#VerbTiles/button1	yes	key	held thing's verb	icon+words	no	-	acts	nothing	-	none	Enter	small	none	seen	danger verbs share the row; caller runs each
+packages/kit/src/MacroRings.tsx#Square/useValueEdit()1	pass														engine handed to EditTile (ring square)
+packages/kit/src/MeasureNumber.tsx#EditTile/button1	yes	fact	nutrient ring or cell	icon+number+drawing	no	-	opens-below	types	nothing	none	Enter	big	Enter types instead of picking; arc hold types another number	seen	asked-for: tap types; hold vanishes corner mark only
+packages/kit/src/MeasureNumber.tsx#MeasureCell/useValueEdit()1	pass														engine handed to EditTile (measure cell)
+packages/kit/src/MeasureNumber.tsx#MeasureNumber/button1	yes	fact	editable number	number	no	-	types	types	nothing	none	Enter	small	without tap, tapping it does nothing or parent's job	seen	tap types only when tap set; else hold only
+packages/kit/src/MeasureNumber.tsx#MeasureNumber/useValueEdit()1	pass														engine handed to the number's own button
+packages/kit/src/MergeInPlace.tsx#MergeInPlace/button1	yes	key	choose another (merge)	words	yes	ui:swap	changes-view	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/MergeInPlace.tsx#MergeInPlace/button2	yes	key	merge confirm	words	yes	ui:merge	acts	nothing	-	none	Enter	small	writes with no undo (warned in a tile above)	seen	
+packages/kit/src/MergeSheet.tsx#MergeSheet/button1	yes	key	choose another (merge sheet)	words	yes	ui:swap	changes-view	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/MergeSheet.tsx#MergeSheet/button2	yes	key	merge confirm (sheet)	words	yes	ui:merge	acts	nothing	-	none	Enter	small	writes with no undo (warned above)	seen	
+packages/kit/src/MicroLabel.tsx#MicroLine/button1	yes	fact	micro amount or factor	number	no	-	types	types	nothing	none	Enter	small	number tap types; name tap beside it grows	seen	hold comes from the row's handlers
+packages/kit/src/MicroLabel.tsx#MicroLine/button2	yes	fact	micro's name	words	yes	none	grows	types	nothing	none	Enter	small	name tap grows; amount tap beside it types	seen	symbol is the text; untypeable: hold says why
+packages/kit/src/MicroLabel.tsx#MicroLine/span1	yes	fact	micro line	words+number+drawing	no	-	nothing	types	nothing	none	Enter	small	hold on name types; its tap grows	seen	untypeable: hold toasts why; drawing = factor/level colour only
+packages/kit/src/MicroLabel.tsx#MicroLine/useHold()1	pass														why-not hold handed to the row span
+packages/kit/src/MicroLabel.tsx#MicroLine/useValueEdit()1	pass														engine handed to the row span and number button
+packages/kit/src/MicroSky.tsx#MicroSky/button1	yes	fact	missing micros tile	icon+words	no	-	grows	nothing	-	none	Enter	small	none	seen	k-sfact look; key replaces itself with the chart
+packages/kit/src/MicroSky.tsx#MicroSky/button2	yes	fact	micro bars chart	drawing+words	no	-	grows	types	nothing	none	Enter	big	tap opens all; hold types nearest bar or only says why	seen	bar nearest finger; no .holding class
+packages/kit/src/MicroSky.tsx#MicroSky/useHold()1	pass														hold handed to the bars button
+packages/kit/src/MonthGrid.tsx#MonthGrid/a1	yes	time	month day link	number+drawing	no	-	opens-page	nothing	-	both	Enter	small	none	seen	DateNav and RangeNav days
+packages/kit/src/MonthGrid.tsx#MonthGrid/button1	yes	time	month day key	number+drawing	no	-	opens-below	nothing	-	both	Enter+arrows	small	same face as day link that opens a page	part	Time: day opens in place; arrows from tabIndex, part read
+packages/kit/src/NavBar.tsx#AreaFilter/a1	yes	choice	area chip	words	yes	fam glyphs (ICONS.domains)	opens-page	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/NavBar.tsx#NavBar/a1	frame	frame	bottom bar place	icon+words	no	-	opens-page	nothing	-	none	Enter	big	none	seen	
+packages/kit/src/NutrientColumns.tsx#SideColumns/button1	yes	fact	nutrient kind name	icon+words	no	-	grows	nothing	-	none	Enter	small	name tap grows; number tap beside it types	seen	may carry origin words or a typed share
+packages/kit/src/Nutrients.tsx#Nutrients/button1	yes	choice	ingredient chip	drawing+words+number	no	-	picks	nothing	-	none	Enter	small	none	part	only when chips on; PlanBox passes chips=false
+packages/kit/src/Nutrients.tsx#Nutrients/button2	no														dead code: micro cell needs onPick without rings, impossible (rings=inline&&onPick)
+packages/kit/src/Nutrients.tsx#Nutrients/button3	yes	fact	macro row	icon+words+number+drawing	no	-	opens-below	nothing	-	none	Enter	big	none	part	non-inline only; reach in app not traced; chevron only verdict
+packages/kit/src/OwnNutrients.tsx#useSources/{save}1	pass														source pick's save, handed to SourceTiles
+packages/kit/src/PageHeader.tsx#PageHeader/a1	frame	frame	header back link	icon+words	no	-	opens-page	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/PageHeader.tsx#PageHeader/a2	frame	key	header text link	words	yes	none	opens-page	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/PageHeader.tsx#PageHeader/a3	frame	key	settings gear	icon	no	-	opens-page	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/PartsBand.tsx#PartsBand/button1	frame	frame	sticky day band	number+drawing	no	-	changes-view	nothing	-	none	Enter	small	none	seen	scrolls back to the card
+packages/kit/src/PlanBox.tsx#PlanBox/OwnNutrients1	pass														passes edit save and pick to Nutrients
+packages/kit/src/PlanBox.tsx#PlanBox/button1	yes	choice	half tab (nutrients/ingredients)	words	yes	kind:ingredient / nutrient:kcal	opens-below	nothing	-	none	Enter	small	none	seen	open one tapped again shuts
+packages/kit/src/PrepTiles.tsx#PrepTile/button1	yes	choice	prep tile	drawing+words	no	-	acts	states	edge	slides-row	Enter	small	tap writes when off, only explains when on	seen	hold: chips or off-for-food; none without onHold; squares drop name
+packages/kit/src/PrepTiles.tsx#PrepTile/useHold()1	pass														hold handed to the prep button
+packages/kit/src/Press.tsx#Choices/a1	yes	choice	choice link chip	words	yes	kind/fam glyphs (shelves); models none	opens-page	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/Press.tsx#Choices/button1	yes	choice	choice chip or tab	words	yes	per caller (fam, kind)	picks	nothing	-	none	Enter	small	none	seen	with option.of shows icon+count instead
+packages/kit/src/Press.tsx#Key/a1	yes	key	link key	words	yes	per caller	opens-page	nothing	-	none	Enter	small	none	seen	children are the caller's
+packages/kit/src/Press.tsx#Key/button1	yes	key	generic button	words	yes	per caller (ui glyphs)	acts	nothing	-	none	Enter	small	none	seen	children and undo are the caller's
+packages/kit/src/Press.tsx#Key/input1	yes	key	photo file key	words	yes	ui:photo	picks	nothing	-	none	none	small	hidden input: keyboard cannot reach it	seen	label wraps a hidden file input
+packages/kit/src/Progress.tsx#Progress/button1	yes	fact	progress chart tile	icon+number+words+drawing	no	-	steps	nothing	-	none	Enter	big	inside grown SmallFact a tap also shuts it	seen	no button when no levels
+packages/kit/src/Rail.tsx#Rail/button1	yes	time	entry's time rail	icon+number+drawing	no	-	opens-below	types	nothing	none	Enter	big	tap: clock, compact or show, by mode	seen	no onTime: tap changes view; compact hold = tap; Enter types
+packages/kit/src/Rail.tsx#Rail/useHold()1	pass														hold opens clock when time not typeable
+packages/kit/src/Rail.tsx#Rail/useValueEdit()1	pass														engine handed to the rail button
+packages/kit/src/Repeat.tsx#Repeat/button1	yes	time	weekday key	words	yes	none	picks	nothing	-	slides-row	Enter	small	none	seen	draft only until tick
+packages/kit/src/Repeat.tsx#Repeat/button2	yes	choice	repeat amounts key	icon	no	-	picks	nothing	-	none	Enter	small	none	seen	only when amounts differ
+packages/kit/src/Repeat.tsx#Repeat/button3	yes	time	repeat hour key	number	no	-	opens-below	nothing	-	none	Enter	small	tap picks hour, or opens clock if lit	seen	
+packages/kit/src/Repeat.tsx#Repeat/button4	yes	time	day part key	drawing	no	-	picks	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/Repeat.tsx#Repeat/button5	yes	key	repeat tick	icon	no	-	acts	nothing	-	none	Enter	small	same tick saves or stops the repeat	seen	Annulla not seen here (caller)
+packages/kit/src/SavedForm.tsx#SavedForm/form1	pass														form submit handler; its keys are the children
+packages/kit/src/SavedForm.tsx#useTapSave/{save}1	pass														hook that runs a save for a caller
+packages/kit/src/Score.tsx#Score/button1	yes	fact	shut score strip	drawing+number+icon	no	-	grows	nothing	-	none	Enter	big	none	seen	
+packages/kit/src/Score.tsx#Score/button2	yes	choice	score as fan chip	icon	no	-	picks	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/Score.tsx#Score/button3	yes	fact	open score number	number+drawing	no	-	grows	nothing	-	none	Enter	small	shuts; in list mode same number does nothing	seen	shuts the criteria
+packages/kit/src/Score.tsx#Score/button4	yes	choice	score as bars chip	icon	no	-	picks	nothing	-	none	Enter	small	none	seen	
+packages/kit/src/Score.tsx#Score/button5	yes	fact	score criterion row	icon+words+drawing	no	-	opens-below	nothing	-	none	Enter	small	none	seen	its points stand beside, outside the button
+packages/kit/src/ScreenAsk.tsx#ScreenAsk/button1	frame	frame	dimmed ground behind sheet	drawing	no	-	changes-view	nothing	-	none	Enter	big	none	seen	face is only the dim
+packages/kit/src/SecondLine.tsx#SecondLine/button1	yes	fact	cut second line	words	yes	none	grows	nothing	-	none	Enter	small	none	seen	corner mark 'opens'
+packages/kit/src/Slider.tsx#Slider/input1	yes	fact	criterion weight slider	drawing	no	-	picks	nothing	-	both	arrows	small	none	seen	name, icon and % stand above it
+packages/kit/src/SmallFact.tsx#Grown/div1	yes	fact	grown trend tile	icon+number+words+drawing	no	-	grows	nothing	-	none	none	big	none	seen	tap off its buttons shuts; div, no keyboard
+packages/kit/src/SmallFact.tsx#Grown/div2	yes	fact	grown progress tile	icon+number+words+drawing	no	-	grows	nothing	-	none	none	big	chart tap steps level and shuts tile at once	seen	no button filter, unlike div1; click bubbles
+packages/kit/src/SmallFact.tsx#Shut/button1	yes	fact	price switch tile	icon+number+words+drawing	no	-	opens-below	nothing	-	none	Enter	small	same look as grow and type facts; corner says 'opens'	seen	lights parts; tap again off
+packages/kit/src/SmallFact.tsx#Shut/button2	yes	fact	small fact tile	icon+number+words+drawing	no	-	grows	nothing	-	none	Enter	small	none	seen	words and drawing vary per fact
+packages/kit/src/SmallFact.tsx#Typed/button1	yes	fact	typed price fact	icon+number+words	no	-	types	types	nothing	none	Enter	small	corner says 'opens'; tap types, siblings grow	seen	no k-hold, no .holding rule
+packages/kit/src/SmallFact.tsx#Typed/useValueEdit()1	pass														engine handed to Typed button
+packages/kit/src/Stepper.tsx#StepEnds/button1	yes	key	minus or plus end	icon	no	-	steps	nothing	-	none	Enter	small	none	seen	signs − and +; disabled at the bound
+packages/kit/src/Stepper.tsx#StepEnds/button2	yes	time	stepper's time prefix	number	no	-	opens-below	nothing	-	none	Enter	small	none	seen	only with prefixTap; opens the entry's clock
+packages/kit/src/Stepper.tsx#StepEnds/button3	yes	fact	live step number	icon+number	no	-	opens-below	types	ground	none	Enter	small	tap explains here; elsewhere a number tap types	seen	look matches under .k-livestep
+packages/kit/src/Stepper.tsx#StepEnds/input1	yes	fact	stepper number field	number	no	-	types	nothing	-	none	Enter+Esc	small	none	seen	focus selects all
+packages/kit/src/Stepper.tsx#StepEnds/useValueEdit()1	pass														engine handed to the tappable number
+packages/kit/src/Stepper.tsx#StepTile/button1	yes	fact	stepped value tile	number	no	-	grows	types	nothing	none	Enter	small	hold on prefix types time, elsewhere number; Enter types	seen	:active only with a mouse
+packages/kit/src/Stepper.tsx#StepTile/useValueEdit()1	pass														engine handed to the tile button
+packages/kit/src/Swipe.tsx#SideArrows/a1	frame	key	side arrow link	icon	no	-	opens-page	nothing	-	none	arrows+Enter	small	none	seen	mouse only; ‹ ›
+packages/kit/src/Swipe.tsx#SideArrows/button1	frame	key	side arrow key	icon	no	-	changes-view	nothing	-	none	Enter	small	none	seen	with move (Time's months)
+packages/kit/src/Swipe.tsx#useSideMove/{onPointerDown}1	frame	frame	page swipe strip	?	?	-	changes-view	nothing	-	both	arrows	big	none	seen	no face of its own; keys only when keys set
+packages/kit/src/SwipeRow.tsx#SwipeRow/div1	yes	thing	swipeable entry row	?	?	-	nothing	nothing	-	both	Del	big	none	part	face is the child Box; what sides do is caller's
+packages/kit/src/Toast.tsx#KeyToast/button1	frame	key	toast key	words	yes	ui:back	acts	nothing	-	none	Enter	small	none	seen	Annulla or caller's other way out
+packages/kit/src/Toast.tsx#Toast/{WORDS.undo}1	pass														hands Annulla and onUndo to KeyToast
+packages/kit/src/Trend.tsx#Trend/button1	yes	choice	chart line legend	drawing+words	no	-	picks	nothing	-	none	Enter	small	none	seen	only with two or more lines; may show day's value
+packages/kit/src/Trend.tsx#Trend/button2	yes	choice	chart window chip	number	no	-	picks	nothing	-	none	Enter	small	none	seen	column of 7/30/90
+packages/kit/src/Trend.tsx#Trend/button3	yes	fact	chart day picker	drawing	no	-	picks	nothing	-	none	arrows	big	none	seen	transparent over chart; only with says; Enter does nothing
+packages/kit/src/VariantRow.tsx#VariantChip/button1	yes	thing	pack chip with price tile	words	yes	ui:packs	picks	types+bin	fill	slides-row	Enter	small	name tap picks; price tile beside it types	seen	hold types grams or name, not price; bin if removable
+packages/kit/src/VariantRow.tsx#VariantChip/button2	yes	thing	live exercise chip	drawing+words	no	-	picks	verbs	nothing	slides-row	Enter	big	none	seen	small shows symbol alone; no .holding class
+packages/kit/src/VariantRow.tsx#VariantChip/button3	yes	thing	brand or pack chip	words+number+drawing	no	-	picks	types+bin	fill	slides-row	Enter	big	tap on lit chip unpicks it; Enter renames, not picks	seen	parts vary; bin only if removable; bin-only when nothing typeable
+packages/kit/src/VariantRow.tsx#VariantChip/useHold()1	pass														bin-only hold handed to the chip button
+packages/kit/src/VariantRow.tsx#VariantChip/useValueEdit()1	pass														engine handed to the chip button
+packages/kit/src/VariantRow.tsx#VariantRow/button1	yes	key	held chip's bin	icon	no	-	acts	nothing	-	none	Enter	small	bin takes the + tile's exact place	seen	caller says Annulla (per doc comment)
+packages/kit/src/VariantRow.tsx#VariantRow/button2	yes	add	add variant chip	icon	no	-	types	nothing	-	slides-row	Enter	small	none	seen	words shown only in an empty non-meal row
+packages/kit/src/VariantRow.tsx#VariantRow/input1	yes	add	new variant name field	words	yes	ui:add	types	nothing	-	none	Enter+Esc	small	leaving the field creates it	seen	
+packages/kit/src/Weather.tsx#Weather/button1	yes	fact	weather head	drawing+number+words	no	-	grows	nothing	-	none	Enter	big	none	seen	
+packages/kit/src/WeatherTile.tsx#WeatherTile/button1	yes	fact	small weather tile	drawing+number+words	no	-	grows	nothing	-	none	Enter	small	none	seen	panel takes the tile's place
+packages/kit/src/field-save.ts#useFieldSave/{onInput}1	pass														key and blur handlers handed to any typed field
+packages/kit/src/growing.ts#useGrowing/{run}1	pass														tap-outside shut handed to useShutOutside
+packages/kit/src/grown.ts#useGrown/{onKeyDown}1	pass														Esc handler handed to tile and part
+packages/kit/src/grown.ts#useGrown/{onKeyDown}2	pass														same handler put on the grown tile
+packages/kit/src/value-edit.tsx#EditField/input1	yes	fact	in-place value field	number	no	-	types	nothing	-	none	Enter+Esc	small	none	seen	words for names; lies over the value
+packages/kit/src/value-edit.tsx#useValueEdit/useHold()1	pass														shared hold handed through press()
+packages/kit/src/value-edit.tsx#useValueEdit/{onClick}1	pass														shared tap handed through press()
+packages/kit/src/value-edit.tsx#useValueEdit/{onKeyDown}1	pass														shared Enter handed through press(); Enter preempts the click
+shells/web/src/app/(app)/[area]/area-index.tsx#AreaIndex/{k.name}1	yes	thing	user tracker row	icon+words	no	-	opens-page	nothing	-	none	Enter	big	none	seen	whole row is one link; icon from tracker family
+shells/web/src/app/(app)/[area]/elenco/shelves.tsx#AreaShelves/Key1	frame	frame	possible duplicates link	words+number	yes	ui:merge	opens-page	nothing	-	none	Enter	small	none	seen	plain k-link under the chips
+shells/web/src/app/(app)/[area]/elenco/shelves.tsx#AreaShelves/{href}1	yes	choice	shelf chip	words	yes	domains icons (food, pantry, train)	opens-page	nothing	-	none	Enter	small	none	seen	nav of links, same page with another ?vista=
+shells/web/src/app/(app)/[area]/elenco/shelves.tsx#Pantry/{f.name}1	yes	thing	pantry food row	icon+words+number	no	-	opens-page	nothing	-	none	Enter	big	tap leaves the page; same food box grows in Elenco	seen	
+shells/web/src/app/(app)/oggi/andamento/come-valutiamo/page.tsx#ScoresPage/WeightsForm1	pass														relays save/reset to WeightsForm; its sliders are the Slider rows elsewhere
+shells/web/src/app/(app)/oggi/andamento/come-valutiamo/page.tsx#ScoresPage/{"Andamento"}1	frame	frame	back to Andamento	icon+words	no	-	opens-page	nothing	-	none	Enter	small	none	seen	page head back link
+shells/web/src/app/(app)/oggi/andamento/come-valutiamo/page.tsx#ScoresPage/{m.id}1	yes	choice	score model chip	words	yes	domains icons (model's fam)	opens-page	nothing	-	slides-row	Enter	small	none	seen	chosen chip inked by inline style
+shells/web/src/app/(app)/oggi/andamento/quality-section.tsx#QualitySection/Key1	frame	frame	data quality fix link	words	yes	ui:edit	opens-page	nothing	-	none	Enter	small	none	seen	plain k-link line under a quality box
+shells/web/src/app/(app)/oggi/day-drawn.tsx#DayDrawn/Key1	yes	key	routine start row	icon+words+number	no	-	acts	nothing	-	none	Enter	big	looks like a row that opens, but starts a session	seen	Box inside a form button; redirects to gym
+shells/web/src/app/(app)/oggi/day-drawn.tsx#DayDrawn/Key2	frame	frame	other routines link	words	yes	domains:train	opens-page	nothing	-	none	Enter	small	none	seen	plain k-link
+shells/web/src/app/(app)/oggi/elenco/library-data.ts#readLibrary/{m.key}1	yes	thing	used-in row on an estimate	words+number+icon	no	-	opens-page	nothing	-	none	Enter	small	name tap only lights; end icon leaves page	seen	meals holding this estimate (line 514); href is the end icon
+shells/web/src/app/(app)/oggi/elenco/library-data.ts#readLibrary/{rc.key}1	yes	thing	used-in row on a food	words+number+icon	no	-	opens-page	nothing	-	none	Enter	small	name tap only lights; end icon leaves page	seen	meals with this food (line 305); href is the end icon
+shells/web/src/app/(app)/oggi/elenco/meal-box.ts#mealBox/{href}1	?	?	ingredient food link (list details)	?	?	?	?	?	?	?	?	?	?	part	found no reader of meal.parts href; drawn Library link comes from library-data.ts:724
+shells/web/src/app/(app)/oggi/plan-rows.ts#planRows/{href}1	yes	key	planned row ring or play	icon	no	-	opens-page	nothing	-	right	Enter	small	ring writes; play leaves page; same spot	part	href is the play; ghost tick goes through tapPlanned
+shells/web/src/features/add/AddThings.tsx#AddThings/AddTile1	yes	add	add search	icon+drawing+number+words	no	-	acts	nothing	-	none	Enter	big	result looks like Elenco row but tap logs	seen	piece behind day, dock, empty-time adds
+shells/web/src/features/add/LineAdd.tsx#LineAdd/AddTile1	yes	add	ingredient search	words+number+drawing+icon	no	-	acts	nothing	-	none	Enter	big	result looks like a row that opens, but adds	seen	behind the + ingrediente places
+shells/web/src/features/area-index.ts#AREA_INDEX/{"Acqua"}1	yes	thing	water page row	icon+words	no	-	opens-page	nothing	-	none	Enter	big	none	seen	
+shells/web/src/features/area-index.ts#AREA_INDEX/{"Come valutiamo"}1	yes	thing	scores page row	icon+words	no	-	opens-page	nothing	-	none	Enter	big	none	seen	
+shells/web/src/features/area-index.ts#AREA_INDEX/{"Legami"}1	yes	thing	links page row	icon+words	no	-	opens-page	nothing	-	none	Enter	big	none	seen	
+shells/web/src/features/area-index.ts#AREA_INDEX/{"Passi"}1	yes	thing	steps page row	icon+words	no	-	opens-page	nothing	-	none	Enter	big	none	seen	
+shells/web/src/features/area-index.ts#AREA_INDEX/{"Peso"}1	yes	thing	weight page row	icon+words	no	-	opens-page	nothing	-	none	Enter	big	none	seen	
+shells/web/src/features/area-index.ts#AREA_INDEX/{"Sonno"}1	yes	thing	sleep page row	icon+words	no	-	opens-page	nothing	-	none	Enter	big	none	seen	
+shells/web/src/features/band/BandAsk.tsx#PickFile/{"pick"}1	yes	key	pick band file key	words	yes	none	opens-sheet	nothing	-	none	Enter	small	none	seen	phone app only; opens the phone's file picker
+shells/web/src/features/box/preps-row.ts#prepsTiles/{w.label(name)}1	yes	choice	preparation tile	drawing+words	no	-	picks	other:off	edge	none	Enter	small	off tile taps on; on tile tap only opens words	seen	hold only in lens (off) or start lock (chips); else nothing
+shells/web/src/features/box/turn-fact.ts#turnFact/{save}1	yes	choice	meal-or-ingredient type tile	words	yes	ui:swap	steps	grows	nothing	none	Enter	big	tap switches type at once; neighbour tiles type	seen	only 2 states so tap cycles; hold grows
+shells/web/src/features/box/weight-fact.ts#weightFact/{save}1	yes	fact	food weight tile	words+number	yes	g:scale-outline	types	types	nothing	none	Enter	big	none	seen	FactRow number; no .holding rule for k-misnum
+shells/web/src/features/day/DayDock.tsx#DayDock/AddThings1	yes	add	dock add panel	icon+drawing+number+words	no	-	acts	nothing	-	none	Enter	big	result looks like a row, but tap logs	seen	same AddTile as AddThings row; pick sinks panel
+shells/web/src/features/day/DayDock.tsx#DayDock/Dock1	frame	frame	dock strip	icon+number+words	no	-	acts	types	nothing	slides-row	Enter	big	chips write on tap; count chip also types	seen	hold types only on steps count
+shells/web/src/features/day/DayDock.tsx#DayDock/{AW.inPlace.title}1	yes	add	dock plus key	icon	no	-	opens-below	nothing	-	none	Enter	small	none	seen	low panel: same key raises instead
+shells/web/src/features/day/DayDock.tsx#DayDock/{DOCK_WATER + ml}1	yes	key	water glass chip	icon+number	no	-	acts	nothing	-	slides-row	Enter	small	none	seen	writes with Annulla toast
+shells/web/src/features/day/DayDock.tsx#DayDock/{W.edit}1	yes	key	dock edit pencil	icon	no	-	changes-view	nothing	-	none	Enter	small	none	seen	placed chips take Alt-up and Del
+shells/web/src/features/day/DayDock.tsx#DayDock/{id}1	yes	key	steps add chip	number	no	-	acts	nothing	-	slides-row	Enter	small	count beside it types; this side writes	seen	two targets in one chip
+shells/web/src/features/day/DayDock.tsx#DayDock/{id}2	yes	key	supplement dose chip	icon+number+words	no	-	acts	nothing	-	slides-row	Enter	small	none	seen	name only for screen readers
+shells/web/src/features/day/DayDock.tsx#DayDock/{onClick}1	yes	fact	dock step notch keys	words+number	yes	domains:train (steps)	steps	nothing	-	slides-row	Enter	big	none	seen	StepTiles − n +; saved after a pause
+shells/web/src/features/day/DayDock.tsx#DayDock/{onSet}1	yes	fact	dock step typed number	words+number	yes	domains:train (steps)	types	nothing	-	slides-row	Enter	big	none	seen	an input always; Esc drops
+shells/web/src/features/day/DayDock.tsx#DayDock/{save}1	yes	fact	steps count	number	no	-	types	types	nothing	slides-row	Enter	small	+500 beside it writes on tap	seen	
+shells/web/src/features/day/DayPlanBar.tsx#DayPlanBar/Drop1	frame	frame	day cycle menu	words	yes	tags:cycle	opens-below	nothing	-	none	Enter	small	none	seen	page head button, floating panel
+shells/web/src/features/day/DayPlanBar.tsx#DayPlanBar/Key1	yes	key	skip cycle step	words	yes	tags:cycle	acts	nothing	-	none	Enter	small	none	seen	same key undoes; no toast
+shells/web/src/features/day/DayView.tsx#DayView/AddThings1	yes	add	empty-time add	icon+drawing+number+words	no	-	acts	nothing	-	none	Enter	big	result looks like a row, but tap logs	seen	same AddTile; its × shuts the gap's add
+shells/web/src/features/day/DayView.tsx#DayView/Choices1	yes	choice	day filter chip	icon+words+number	no	-	changes-view	nothing	-	none	Enter	small	none	seen	area chips icon+count; status chips words+count only
+shells/web/src/features/day/DayView.tsx#DayView/EntryRow1	yes	thing	proposed entry	icon+words+number+drawing	no	-	grows	nothing	-	right	Enter	big	ring marks done; rail beside switches time mode	part	left swipe too when it comes back; Del removes then
+shells/web/src/features/day/DayView.tsx#DayView/Key1	yes	key	remove all planned	words+number	yes	ui:delete	acts	nothing	-	none	Enter	small	none	seen	Annulla in toast
+shells/web/src/features/day/DayView.tsx#DayView/{"tieni le " + offer}1	frame	frame	toast keep old hour	words+number	yes	ui:time	acts	nothing	-	none	Enter	small	none	seen	toast alt key
+shells/web/src/features/day/EntryRow.tsx#EntryRow/ClockPicker1	yes	time	entry clock	drawing+number+icon	no	-	steps	nothing	-	none	arrows, PageUp, PageDown, Enter	big	tap on time types; tap on ruler jumps	seen	drag on ruler; save, clear, cancel keys
+shells/web/src/features/day/EntryRow.tsx#EntryRow/IngredientTable1	yes	thing	entry's ingredient lines	words+number+drawing+icon	no	-	types	types	nothing	left	Del, Esc, Enter	big	name opens brands; amount types; end icon leaves	seen	
+shells/web/src/features/day/EntryRow.tsx#EntryRow/LineAdd1	yes	add	entry's add ingredient	words+number+drawing+icon	no	-	acts	nothing	-	none	Enter	big	none	seen	same piece as LineAdd row
+shells/web/src/features/day/EntryRow.tsx#EntryRow/PlanBox1	yes	thing	entry box	icon+words+number+drawing	no	-	grows	types	fill	both	Enter, Del	big	Enter on renameable head renames, not opens	seen	hold renames only an unfilled stima, else nothing; right swipe only planned
+shells/web/src/features/day/EntryRow.tsx#EntryRow/{"delete"}1	yes	key	delete entry	icon	no	-	acts	nothing	-	none	Enter	small	none	seen	also left swipe and Del; Annulla
+shells/web/src/features/day/EntryRow.tsx#EntryRow/{"servings"}1	yes	fact	portions tile	number	no	-	grows	types	nothing	slides-row	Enter	small	Enter types while tap opens stepper	seen	× n becomes − n + in place
+shells/web/src/features/day/EntryRow.tsx#EntryRow/{"tick"}1	yes	key	done tick	icon	no	-	acts	nothing	-	none	Enter	small	none	seen	only when no rail key; aria-pressed
+shells/web/src/features/day/EntryRow.tsx#EntryRow/{called(entry) + ": Canc per eliminare"}1	yes	thing	swipeable entry row	icon+words+number+drawing	no	-	nothing	nothing	-	both	Del, Backspace	big	left swipe: line removes line, box removes entry	seen	wrapper only; box inside takes the tap; right only if planned
+shells/web/src/features/day/EntryRow.tsx#EntryRow/{food.meal.ingredients.brand(l.label)}1	yes	choice	line's brand name	words+drawing	no	-	opens-below	nothing	-	left	Esc, Del	small	name opens; amount beside types; swipe removes	seen	span with onClick, no tab stop; drawings only with preps
+shells/web/src/features/day/EntryRow.tsx#EntryRow/{onSet}1	yes	fact	portions typed number	number	no	-	types	nothing	-	none	Enter, Esc	small	none	seen	input inside the open stepper
+shells/web/src/features/day/EntryRow.tsx#EntryRow/{onTime}1	yes	time	entry rail time	icon+drawing+number	no	-	opens-below	types	nothing	both	Enter	small	compact hold opens clock; Orari hold types	seen	number shows in Orari mode; hold=types only there
+shells/web/src/features/day/EntryRow.tsx#EntryRow/{save}1	yes	fact	entry value tile	words+number+drawing	no	-	types	types	nothing	slides-row	Enter	big	none	seen	drawing only for fields in FIELD_FAM
+shells/web/src/features/day/EntryRow.tsx#EntryRow/{save}2	yes	choice	entry choice tile	words+drawing	no	-	steps	grows	nothing	slides-row	Enter	big	up to 4 writes on tap; more grows; same look	seen	no Annulla; drawing only some fields
+shells/web/src/features/day/SayDay.tsx#SayDay/DayTotal1	yes	fact	day total bar	drawing+number+words+icon	no	-	acts	nothing	-	none	arrows, Home, End, PageUp, PageDown, Enter	big	tap on bar moves an end; tick beside writes	seen	drag keeps its finger; tap value is the tick's
+shells/web/src/features/day/Timeline.tsx#Timeline/Key1	yes	key	time mode key	icon+words	no	-	changes-view	nothing	-	none	Enter	small	none	seen	
+shells/web/src/features/day/Timeline.tsx#Timeline/{onOpen}1	yes	add	empty time line	words+number+drawing	no	-	opens-below	nothing	-	none	Enter	big	none	seen	a meal gap with href is a link instead
+shells/web/src/features/day/Timeline.tsx#Timeline/{onToggle}1	yes	time	part-of-day band	drawing+words+number+icon	no	-	opens-below	nothing	-	none	Enter	small	none	seen	folds entries; icons only when shut
+shells/web/src/features/day/WaterRow.tsx#WaterRow/PlanBox1	yes	thing	water box	icon+words+number+drawing	no	-	grows	nothing	-	none	Enter	big	its rail switches time mode; entry rails open clock	seen	no swipe, no rename
+shells/web/src/features/day/WaterRow.tsx#WaterRow/{a.label}1	yes	key	water +250 / +500 keys	number	no	-	acts	nothing	-	slides-row	Enter	small	none	seen	bare number, no ml; dock shows icon and ml
+shells/web/src/features/day/WaterRow.tsx#useDrinkSteps/ClockPicker1	yes	time	drink clock	drawing+number+icon	no	-	steps	nothing	-	none	arrows, PageUp, PageDown, Enter	big	tap on time types; tap on ruler jumps	seen	no Senza orario here
+shells/web/src/features/day/WaterRow.tsx#useDrinkSteps/{"drink-bin"}1	yes	key	delete drink	icon	no	-	acts	nothing	-	slides-row	Enter	small	none	seen	shown only with a drink open; Annulla
+shells/web/src/features/day/WaterRow.tsx#useDrinkSteps/{d.id}1	yes	fact	drink tile	number	no	-	grows	types	nothing	slides-row	Enter	small	hold on time half types time, other half ml	seen	
+shells/web/src/features/day/WaterRow.tsx#useDrinkSteps/{onClick}1	yes	time	drink's time	number	no	-	opens-below	types	nothing	slides-row	Enter	small	shut hold types; open tap opens clock	seen	open prefix button has no hold handlers
+shells/web/src/features/day/WaterRow.tsx#useDrinkSteps/{onSet}1	yes	fact	drink's ml typed	number	no	-	types	nothing	-	none	Enter, Esc	small	none	seen	
+shells/web/src/features/day/WaterRow.tsx#useWaterSteps/{"+" + ml}1	yes	key	water key with toast	number	no	-	acts	nothing	-	slides-row	Enter	small	none	seen	same keys as the a.label row (definition)
+shells/web/src/features/day/WeatherCard.tsx#WeatherCard/Weather1	yes	fact	weather head	icon+drawing+number+words	no	-	grows	nothing	-	none	Enter	big	none	seen	
+shells/web/src/features/day/block-items.ts#blockItems/{href}1	yes	key	cycle tag pill	words	yes	tags:cycle	opens-page	nothing	-	none	Enter	small	pill inside a box whose tap grows it	seen	
+shells/web/src/features/day/block-items.ts#blockItems/{href}2	yes	key	repeat tag pill	words	yes	tags:recur	opens-page	nothing	-	none	Enter	small	pill inside a box whose tap grows it	seen	
+shells/web/src/features/day/boxes.ts#OWN/{(i) => label(i) || i.item?.name || (i.ch}1	yes	key	session rail play	icon	no	-	opens-page	nothing	-	right	Enter	small	none	seen	same control as href row; right swipe does it too
+shells/web/src/features/day/boxes.ts#OWN/{href}1	yes	key	session rail play target	icon	no	-	opens-page	nothing	-	right	Enter	small	none	seen	duplicate of the label row
+shells/web/src/features/day/day-toast.tsx#useDayToast/{"Annulla"}1	frame	frame	toast Annulla	words	yes	none	acts	nothing	-	none	Enter	small	none	seen	
+shells/web/src/features/day/day-toast.tsx#useDayToast/{toast.alt.label}1	frame	frame	toast second choice	words	yes	none	acts	nothing	-	none	Enter	small	none	seen	label from the caller
+shells/web/src/features/day/details.ts#details/{l.name || "Senza nome"}1	yes	thing	meal line	words+number+drawing	no	-	types	types	nothing	left	Del, Enter	small	amount types; end icon leaves page	seen	data for the IngredientTable row
+shells/web/src/features/day/entry-acts.ts#libraryAct/{"toLibrary"}1	yes	key	put in Elenco	icon	no	-	acts	nothing	-	none	Enter	small	none	seen	may answer with a ricetta offer
+shells/web/src/features/day/entry-acts.ts#noteAct/{save}1	yes	key	note key	icon+words	no	-	types	nothing	-	slides-row	Enter	small	none	seen	actions row becomes the field, saved on leave
+shells/web/src/features/day/entry-acts.ts#railKey/{"segna fatto"}1	yes	key	rail done tick	icon	no	-	acts	nothing	-	right	Enter	small	ring writes; rail around it does another job	seen	
+shells/web/src/features/day/entry-acts.ts#railKey/{entry.running ? "riprendi in palestra" :}1	yes	key	rail play	icon	no	-	opens-page	nothing	-	right	Enter	small	same ring as tick, another job	seen	
+shells/web/src/features/day/entry-clock.ts#useEntryClock/{onTap}1	yes	time	start or end time	number	no	-	opens-below	types	nothing	none	Enter	small	none	seen	TimePart in the chart head
+shells/web/src/features/day/meal-estimate-box.ts#mealEstimateBox/{common.doors.cost}1	yes	fact	estimate price tile	icon+number	no	-	types	types	nothing	none	Enter	small	none	seen	shows + € when unknown
+shells/web/src/features/day/meal-estimate-box.ts#mealEstimateBox/{edit}1	yes	fact	estimate price field	icon+number	no	-	types	types	nothing	none	Enter	small	none	seen	same tile as the cost row
+shells/web/src/features/day/meal-estimate-box.ts#mealEstimateBox/{save}1	yes	fact	estimate kcal and macro tiles	icon+number+drawing+words	no	-	types	types	nothing	none	Enter	big	empty tap types; filled tap only lights	seen	MeasureCell has no .k-hlead, so no fill
+shells/web/src/features/day/offer.ts#offerActs/{"leave"}1	yes	key	decline ricetta offer	icon	no	-	changes-view	nothing	-	none	Enter	small	none	seen	writes nothing
+shells/web/src/features/day/offer.ts#offerActs/{"offer"}1	yes	key	accept ricetta offer	icon	no	-	acts	nothing	-	none	Enter	small	none	seen	
+shells/web/src/features/day/offer.ts#useAsideTile/{food.meal.ingredients.aside(aside.name)}1	yes	key	set-aside totals back	icon+words+number	no	-	acts	nothing	-	none	Enter	small	looks like the add row above it	seen	same k-iadd class as add ingredient
+shells/web/src/features/day/repeat.tsx#useRepeat/Repeat1	yes	time	repeat block	icon+words+number	no	-	picks	nothing	-	none	Enter	big	hour key: first tap picks, next opens clock	seen	drawing none; tick saves or stops
+shells/web/src/features/day/repeat.tsx#useRepeat/{"repeat"}1	yes	key	repeat key	icon	no	-	opens-below	nothing	-	slides-row	Enter	small	none	seen	
+shells/web/src/features/day/set-fix.ts#useSessionGround/{c.title}1	yes	fact	past session set bar	drawing+number	no	-	opens-below	opens-below	nothing	none	Enter	big	none	seen	hold picks too, never unlights
+shells/web/src/features/day/set-fix.ts#useSessionGround/{save}1	yes	fact	pair set side count	icon+number	no	-	opens-below	types	ground	none	Enter	big	number tap explains; other steppers open or type	part	tap explains when step has about; else an input
+shells/web/src/features/day/use-shelf.ts#useShelf/{onToLibrary}1	yes	key	save to Elenco action	icon	no	-	acts	nothing	-	none	Enter	small	none	seen	same icon key as libraryAct row
+shells/web/src/features/library/Library.tsx#List/Collection1	yes	choice	sort and filter chips	words	yes	ui:sort, ui:filter	changes-view	nothing	-	slides-row	Enter	small	same chip: second tap reverses sort, unsets filter	seen	
+shells/web/src/features/library/Library.tsx#List/FoodPlanBox1	yes	thing	food box	icon+words+number+drawing	no	-	grows	types	fill	none	Enter	big	Enter renames instead of opening	seen	hold renames when it has obj and rename
+shells/web/src/features/library/Library.tsx#List/ListHead1	yes	add	list search and plus	words+icon	no	-	types	nothing	-	none	Enter, Esc	small	plus does nothing without server make	seen	fallback head when server.make is absent
+shells/web/src/features/library/Library.tsx#List/MakeInPlace1	yes	add	make-new list head	words+icon	no	-	types	nothing	-	none	Enter, Esc	small	none	seen	passes to MakeInPlace heads listed separately
+shells/web/src/features/library/Library.tsx#List/{"log"}1	yes	key	log now key	icon	no	-	acts	nothing	-	slides-row	Enter	small	none	seen	Annulla in toast
+shells/web/src/features/library/Library.tsx#List/{common.doors.cost}1	yes	fact	estimated meal price	icon+number	no	-	types	types	nothing	none	Enter	small	none	seen	
+shells/web/src/features/library/Library.tsx#List/{onAddBrand}1	yes	add	add brand tile	icon+words	no	-	types	nothing	-	slides-row	Enter, Esc	small	neighbour brand tap picks; its hold renames	seen	words only when no brand yet
+shells/web/src/features/library/Library.tsx#List/{onHeld}1	yes	thing	held meal row	icon+drawing+number+words	no	-	changes-view	nothing	-	left	Enter, Del	big	row goes away to the meal; amount beside types	seen	
+shells/web/src/features/library/MakeInPlace.tsx#MakeInPlace/Key1	yes	key	barcode camera tile	icon	no	-	opens-below	nothing	-	slides-row	Enter	small	none	seen	
+shells/web/src/features/library/MakeInPlace.tsx#MakeInPlace/LineAddRead1	yes	add	first food of new meal	words+number+drawing+icon	no	-	acts	nothing	-	none	Enter	big	none	seen	same LineAdd piece
+shells/web/src/features/library/MakeInPlace.tsx#MakeInPlace/ListHead1	yes	add	new meal head	words+icon	no	-	types	nothing	-	none	Enter, Esc	small	plus with typed words makes, empty asks name	seen	
+shells/web/src/features/library/MakeInPlace.tsx#MakeInPlace/ListHead2	yes	add	new exercise or intake head	words+icon	no	-	types	nothing	-	none	Enter, Esc	small	plus with typed words makes, empty asks name	seen	
+shells/web/src/features/library/MakeInPlace.tsx#MakeInPlace/ListHead3	yes	add	new food head with camera	words+icon	no	-	types	nothing	-	none	Enter, Esc	small	plus with typed words makes, empty asks name	seen	8-14 digits open the code band
+shells/web/src/features/library/MakeInPlace.tsx#MakeInPlace/{W.fromCode}1	yes	add	create food from code	words	yes	ui:add	acts	nothing	-	none	Enter	small	none	seen	
+shells/web/src/features/library/MealIngredients.tsx#LibraryMealBox/MealBox1	yes	thing	saved meal box	icon+words+number+drawing	no	-	grows	types	fill	none	Enter	big	Enter renames instead of opening	seen	
+shells/web/src/features/library/MealIngredients.tsx#MealIngredients/IngredientTable1	yes	thing	saved meal ingredient lines	words+number+drawing+icon	no	-	types	types	nothing	left	Del, Esc, Enter	big	name opens brands; amount types; end icon leaves	seen	
+shells/web/src/features/library/MealIngredients.tsx#MealIngredients/LineAddRead1	yes	add	add into saved meal	words+number+drawing+icon	no	-	acts	nothing	-	none	Enter	big	none	seen	same LineAdd piece, meals offered too
+shells/web/src/features/library/MealIngredients.tsx#MealIngredients/{onOpen}1	yes	thing	held meal line open	icon+drawing+number+words	no	-	changes-view	nothing	-	left	Enter, Del	big	row goes away to the meal; amount beside types	seen	same touch as Library onHeld row
+shells/web/src/features/library/MealIngredients.tsx#MealIngredients/{w.brand(f.name)}1	yes	choice	ingredient brand name	words+drawing+number	no	-	opens-below	nothing	-	left	Esc, Del	small	name opens; amount beside types; swipe removes	seen	no tab stop on the name
+shells/web/src/features/library/RoutineExercises.tsx#ExerciseAdd/AddTile1	yes	add	add exercise search	icon+words+drawing	no	-	acts	nothing	-	none	Enter	big	none	seen	
+shells/web/src/features/library/RoutineExercises.tsx#RoutineExercises/ExerciseAdd1	pass														draws ExerciseAdd, whose tile is the AddTile row
+shells/web/src/features/library/RoutineExercises.tsx#RoutineExercises/IngredientTable1	yes	thing	routine exercise lines	words+number+icon	no	-	types	types	nothing	left	Del, Enter	big	amount is a position, typed like grams	seen	
+shells/web/src/features/library/RoutineExercises.tsx#RoutineExercises/{edit}1	yes	fact	exercise position	number	no	-	types	types	nothing	left	Enter	small	none	seen	shows 1°, 2°
+shells/web/src/features/library/RoutineExercises.tsx#RoutineExercises/{x.exerciseId}1	yes	thing	exercise line link	words+number+icon	no	-	opens-page	nothing	-	left	Enter	small	position types; end icon leaves page	seen	
+shells/web/src/features/library/ShelfList.tsx#ShelfList/Collection1	yes	add	list's search and «+»	icon+words	no	-	types	nothing	-	none	Enter	small	none	seen	Kit Collection/ListHead; app gives words and make. Enter only while naming
+shells/web/src/features/library/boxes.tsx#FoodPlanBox/PlanBox1	yes	thing	food box	icon+drawing+number+words	no	-	grows	types	fill	none	Enter (renames)	big	none	seen	Enter renames instead of opening; Space opens
+shells/web/src/features/library/boxes.tsx#FoodPlanBox/Preview1	yes	choice	preview value: keep or take	words+number	yes	none	steps	nothing	-	none	Enter	small	tap toggles keep/take, not the tile's own edit; hold still edits	part	Yellowed [data-f] tiles; face is whatever tile lies under
+shells/web/src/features/library/boxes.tsx#FoodPlanBox/{W.facts.packPrice(k.name)}1	yes	fact	pack's price	number	no	-	types	types	nothing	slides-row	Enter	small	name beside taps to pick; price taps to type	seen	No price yet: shows words
+shells/web/src/features/library/boxes.tsx#FoodPlanBox/{W.facts.packSize}1	yes	thing	confezione chip (grams)	number	no	-	picks	types+bin	fill	slides-row	Enter (types)	small	none	seen	Face is the pack name, mostly its weight; hold is types+bin
+shells/web/src/features/library/boxes.tsx#FoodPlanBox/{cp.preview ? foodWords.brands.code.confi}1	yes	key	add as brand / confirm	words	yes	done	acts	nothing	-	none	Enter	small	writes with no Annulla; undo is the brand bin	seen	Same button as code-band make.label
+shells/web/src/features/library/boxes.tsx#UsedIn/{u.key}1	yes	key	used-in open tile	icon	no	-	opens-page	nothing	-	none	Enter	small	name tap lights the part; end tile leaves page	seen	
+shells/web/src/features/library/boxes.tsx#facts/{"pack:new"}1	no	-	-	-	-	-	-	-	-	-	-	-	-	-	Dead: facts() is never given its pack argument (boxes.tsx 519, 709)
+shells/web/src/features/library/boxes.tsx#facts/{"packprice:" + p.id}1	no	-	-	-	-	-	-	-	-	-	-	-	-	-	Dead: packprice tile never built (pack argument never passed)
+shells/web/src/features/library/boxes.tsx#facts/{save}1	yes	fact	label value: NOVA, edible share	words+number	yes	percentage	types	types	nothing	slides-row	Enter	small	none	seen	percentage fits edible share; nothing fits NOVA
+shells/web/src/features/library/boxes.tsx#facts/{save}2	yes	fact	price per kilo	words+number	yes	none	types	types	nothing	slides-row	Enter	small	none	seen	Only in food box, only while no pack has a price
+shells/web/src/features/library/boxes.tsx#facts/{save}3	no	-	-	-	-	-	-	-	-	-	-	-	-	-	Dead: pack:new tile save; pack argument never passed
+shells/web/src/features/library/boxes.tsx#facts/{save}4	no	-	-	-	-	-	-	-	-	-	-	-	-	-	Dead: pack size tile never built; pack argument never passed
+shells/web/src/features/library/boxes.tsx#facts/{save}5	no	-	-	-	-	-	-	-	-	-	-	-	-	-	Dead: pack price tile save never built
+shells/web/src/features/library/code-band.tsx#useCodeBand/video1	yes	fact	camera picture (focus)	drawing	no	-	acts	nothing	-	none	none	big	none	seen	pointerdown focuses; writes nothing
+shells/web/src/features/library/code-band.tsx#useCodeBand/{W.leave}1	yes	key	leave barcode preview	icon	no	-	changes-view	nothing	-	none	Enter	small	none	seen	
+shells/web/src/features/library/code-band.tsx#useCodeBand/{W.open}1	yes	key	open the food with this code	words	yes	link	opens-page	nothing	-	none	Enter	small	none	seen	
+shells/web/src/features/library/code-band.tsx#useCodeBand/{make.label}1	yes	key	add found product	words	yes	add	acts	nothing	-	none	Enter	small	writes with no Annulla; undo is the bin	seen	In preview mode reads Conferma
+shells/web/src/features/library/code-band.tsx#useCodeBand/{onSubmit}1	yes	add	barcode field	words	yes	scan	types	nothing	-	none	Enter	small	none	seen	Enter asks; shows number once a code is known
+shells/web/src/features/library/code-band.tsx#useCodeBand/{onToggle}1	yes	key	camera tile	icon	no	-	opens-below	nothing	-	none	Enter	small	none	seen	
+shells/web/src/features/library/dose-facts.ts#doseFacts/{save}1	yes	fact	dose's name	words+number	yes	pill	types	types	nothing	slides-row	Enter	small	none	seen	
+shells/web/src/features/library/dose-facts.ts#doseFacts/{save}2	yes	fact	caffeine / creatine per dose	words+number	yes	bolt	types	types	nothing	slides-row	Enter	small	none	seen	
+shells/web/src/features/library/dose-facts.ts#usualFacts/{save}1	yes	fact	usual amount	words+number	yes	scale-outline	types	types	nothing	slides-row	Enter	small	none	seen	
+shells/web/src/features/library/exercise-box.tsx#ExercisePlanBox/PlanBox1	yes	thing	exercise box	icon+drawing+number+words	no	-	grows	types	fill	none	Enter (renames)	big	none	seen	Enter renames instead of opening
+shells/web/src/features/library/exercise-box.tsx#ExercisePlanBox/{B.halves.sessions}1	yes	thing	exercise's session chip	words+number	yes	barbell	picks	nothing	-	slides-row	Enter	small	none	seen	kinds.md lists sessions under Time and also as Things
+shells/web/src/features/library/exercise-box.tsx#exerciseFacts/{save}1	yes	fact	movement / tool / sides	words	yes	barbell	grows	grows	nothing	slides-row	Enter	small	none	seen	Always grows (choose.of), never cycles; old_what wrong
+shells/web/src/features/library/exercise-box.tsx#exerciseFacts/{save}2	yes	fact	load step / recovery / setup	words+number	yes	clock	types	types	nothing	slides-row	Enter	small	none	seen	
+shells/web/src/features/library/exercise-box.tsx#exerciseFacts/{save}3	yes	choice	warm-up yes/no	words	yes	flame	steps	grows	nothing	slides-row	Enter	small	tap flips and writes; sibling choice tiles only grow	seen	
+shells/web/src/features/library/food-preps.ts#useFoodPreps/{save}1	yes	fact	prep's factor on a micro	number	no	-	types	types	nothing	none	Enter	small	row's symbol taps to explain; number taps to type	seen	Tap types too (MicroLabel), not only hold
+shells/web/src/features/library/food-preps.ts#useFoodPreps/{save}2	yes	fact	resistant starch share	words+number	yes	none	types	types	nothing	none	Enter	small	other kind rows' names grow; this row's does not	seen	
+shells/web/src/features/library/route-box.tsx#RoutePlanBox/{"maps"}1	yes	key	route's map link	words	yes	map-pin	opens-page	nothing	-	slides-row	Enter	small	none	seen	
+shells/web/src/features/library/route-box.tsx#routeFacts/{save}1	yes	fact	km / minutes / walking metres	words+number	yes	walk	types	types	nothing	slides-row	Enter	small	none	seen	
+shells/web/src/features/library/route-box.tsx#routeFacts/{save}2	yes	fact	route mode	words	yes	walk	grows	grows	nothing	slides-row	Enter	small	none	seen	7 modes: grows; kind trip drawing exists per mode
+shells/web/src/features/library/route-box.tsx#routeFacts/{save}3	yes	fact	maps link	words	yes	map-pin	types	types	nothing	slides-row	Enter	small	none	seen	
+shells/web/src/features/library/routine-box.tsx#RoutinePlanBox/PlanBox1	yes	thing	routine box	icon+number+words	no	-	grows	types	fill	none	Enter (renames)	big	none	seen	Holds to rename (useShelf onRename); old_gesture wrong
+shells/web/src/features/library/routine-box.tsx#RoutinePlanBox/RoutineExercises1	pass														Forwards id, server, saved, refused to app RoutineExercises (rows in another list)
+shells/web/src/features/library/routine-box.tsx#RoutinePlanBox/{W.box.sessions}1	yes	thing	routine's session chip	words+number	yes	barbell	picks	nothing	-	slides-row	Enter	small	none	seen	Includes «la prossima»
+shells/web/src/features/library/routine-box.tsx#SessionsHalf/{s.id}1	yes	thing	routine's session link	words+number	yes	barbell	opens-page	nothing	-	slides-row	Enter	small	none	seen	
+shells/web/src/features/library/use-shelf.tsx#useShelf/{onQuery}1	pass														useShelf passes query/onQuery to ShelfList
+shells/web/src/features/library/way-of.tsx#useJoin/PickInPlace1	yes	add	search of meals to join	icon+words	no	-	picks	nothing	-	none	Enter	big	its «+» button does nothing (no onMake)	seen	PickInPlace with AddTile; dead «+»
+shells/web/src/features/library/way-of.tsx#useJoin/{"join"}1	yes	key	join: confirm	icon	no	-	acts	nothing	-	none	Enter	small	none	seen	
+shells/web/src/features/library/way-of.tsx#useJoin/{"join"}2	yes	key	join meals	icon	no	-	opens-below	nothing	-	none	Enter	small	none	seen	
+shells/web/src/features/library/way-of.tsx#useJoin/{"leave"}1	yes	key	join: leave	icon	no	-	changes-view	nothing	-	none	Enter	small	none	seen	
+shells/web/src/features/library/ways.tsx#MealWays/{onAddVariant}1	yes	add	new recipe «+»	icon	no	-	types	nothing	-	slides-row	Enter	small	none	seen	Name typed in row; Enter or blur makes it
+shells/web/src/features/library/ways.tsx#MealWays/{onPicked}1	yes	thing	recipe chip	words+number+drawing	no	-	picks	types+bin	fill	slides-row	Enter (renames)	small	tap on the lit chip unpicks to the mean	seen	Enter renames, Space picks; first way has no bin
+shells/web/src/features/library/ways.tsx#MealWays/{onRename}1	yes	thing	recipe chip, held to rename	words+number+drawing	no	-	picks	types+bin	fill	slides-row	Enter (renames)	small	none	seen	Same chip as onPicked row
+shells/web/src/features/objects/use-object-verbs.tsx#useObjectVerbs/MergeInPlace1	yes	add	merge search and confirm	icon+words	no	-	picks	nothing	-	none	Enter	big	Unisci writes with no way back (after a warning)	seen	
+shells/web/src/features/objects/use-object-verbs.tsx#useObjectVerbs/MergeSheet1	frame	frame	merge sheet	words	yes	merge	picks	nothing	-	none	Esc	big	Unisci writes with no way back	seen	Elenco never opens it: actions() uses in-place; only ObjectView act()
+shells/web/src/features/objects/use-object-verbs.tsx#useObjectVerbs/{verb}1	yes	key	box verbs: delete, restore, merge, archive	icon	no	-	acts	nothing	-	slides-row	Enter	small	none	seen	Archive is a word key; merge only opens below
+shells/web/src/features/progress/WeightsForm.tsx#WeightsForm/Key1	yes	key	save weights	words	yes	save	acts	nothing	-	none	Enter	small	writes with no Annulla	seen	Disabled until a slider moved
+shells/web/src/features/progress/WeightsForm.tsx#WeightsForm/Key2	yes	key	recommended weights	words	yes	refresh	acts	nothing	-	none	Enter	small	overwrites his weights with no Annulla	seen	
+shells/web/src/features/progress/WeightsForm.tsx#WeightsForm/Slider1	yes	fact	criterion weight slider	icon+drawing+number+words	no	-	steps	nothing	-	both	arrows	big	none	seen	
+shells/web/src/features/progress/quality.ts#qualityBox/{href}2	yes	key	out-of-range value line	words+number	yes	scale-outline	opens-page	nothing	-	none	Enter	small	none	seen	A .k-link text line, no box of its own drawn
+shells/web/src/features/progress/quality.ts#qualityBox/{href}3	yes	key	duplicate entry line	words+number	yes	copy	opens-page	nothing	-	none	Enter	small	none	seen	A .k-link text line
+shells/web/src/features/progress/quality.ts#qualityBox/{href}4	yes	key	unit-jump line	words+number	yes	scale-outline	opens-page	nothing	-	none	Enter	small	none	seen	A .k-link text line
+shells/web/src/features/shell/AppNav.tsx#AppNav/div1	pass														Delegates link clicks to the router for NavBar (kit rows); nav frame
+shells/web/src/features/training/FinishSheet.tsx#FinishSheet/Key1	yes	key	continue workout	words	yes	start	changes-view	nothing	-	none	Enter	small	none	seen	
+shells/web/src/features/training/FinishSheet.tsx#FinishSheet/Key2	yes	key	finish session	words	yes	done	acts	nothing	-	none	Enter	small	none	seen	Riprendi can reopen
+shells/web/src/features/training/FinishSheet.tsx#FinishSheet/Key3	yes	key	save into routine	words	yes	save	acts	nothing	-	none	Enter	small	rewrites the routine with no Annulla	seen	
+shells/web/src/features/training/FinishSheet.tsx#FinishSheet/ScreenAsk1	frame	frame	dim ground behind finish sheet	drawing	no	-	changes-view	nothing	-	none	Enter	big	none	seen	No Esc: ScreenAsk without Sheet
+shells/web/src/features/training/Gym.tsx#Gym/Confirm1	frame	frame	delete-session confirm	words	yes	delete	acts	nothing	-	none	Esc	big	none	seen	
+shells/web/src/features/training/Gym.tsx#Gym/Confirm2	frame	frame	unsaved set confirm	words+number	yes	delete	acts	nothing	-	none	Esc	big	none	seen	Togli has Annulla; cancel keeps the session going
+shells/web/src/features/training/Gym.tsx#Gym/FinishSheet1	pass														Forwards to FinishSheet (its keys are rows)
+shells/web/src/features/training/Gym.tsx#Gym/GymAdd1	pass														Forwards to app GymAdd (row in GymK)
+shells/web/src/features/training/Gym.tsx#Gym/GymCard1	pass														Forwards to GymCard / gymCard bars row
+shells/web/src/features/training/Gym.tsx#Gym/GymDone1	pass														Forwards to GymDone (cube row)
+shells/web/src/features/training/Gym.tsx#Gym/GymHead1	pass														Forwards onFinish to GymHead (row in GymK)
+shells/web/src/features/training/Gym.tsx#Gym/LiveChips1	yes	thing	exercise chips	words+drawing+icon	no	-	picks	verbs	nothing	slides-row	Enter	small	none	seen	Right click = hold; nothing drawn during 400 ms
+shells/web/src/features/training/Gym.tsx#Gym/{W.add}1	yes	add	add exercise (big key)	words	yes	add	opens-below	nothing	-	none	Enter	big	none	seen	
+shells/web/src/features/training/Gym.tsx#Gym/{W.add}2	yes	add	add exercise chip	icon	no	-	opens-below	nothing	-	slides-row	Enter	small	none	seen	
+shells/web/src/features/training/Gym.tsx#Gym/{W.done}1	yes	key	set done (clock key)	words+number	yes	done	acts	nothing	-	none	Enter	big	none	seen	Togli on the lit set undoes
+shells/web/src/features/training/Gym.tsx#Gym/{W.go}1	yes	key	start set after setup (Via)	words+number+drawing	no	-	acts	nothing	-	none	Enter	big	none	seen	Key fills during setup
+shells/web/src/features/training/Gym.tsx#Gym/{W.resume}1	yes	key	resume session	words	yes	start	acts	nothing	-	none	Enter	big	none	seen	
+shells/web/src/features/training/Gym.tsx#Gym/{fixed.d.endedAt !== null ? W.fixedAt(hou}1	yes	key	back to now (past set key)	words+number	yes	refresh	changes-view	nothing	-	none	Enter	big	none	seen	Fills if a rest is running
+shells/web/src/features/training/Gym.tsx#Gym/{partKey(x, at)}1	yes	thing	held chip (shuts its verbs)	words+drawing	no	-	changes-view	nothing	-	slides-row	Enter	small	none	seen	
+shells/web/src/features/training/Gym.tsx#Gym/{warm ? W.startWarm(next.n) : W.start(nex}1	yes	key	start next set (clock key)	words+number+drawing	no	-	acts	nothing	-	none	Enter	big	none	seen	Idle: words only; rest fills it. Annulla cancels
+shells/web/src/features/training/GymDone.tsx#GymDone/{"cube"}1	yes	fact	finished session's cube	drawing+number+words	no	-	changes-view	other:pick set	nothing	none	Enter	big	hold on a set picks, same as its tap	seen	
+shells/web/src/features/training/GymDone.tsx#GymDone/{W.how}1	yes	key	why link on finished advice	icon	no	-	opens-page	nothing	-	none	Enter	small	none	seen	
+shells/web/src/features/training/GymK.tsx#GymAdd/AddTile1	yes	add	exercise search	icon+words	no	-	picks	nothing	-	none	Enter	big	its «+» button does nothing (no onMake)	seen	No × here: the chip «+» shuts it; old_what wrong
+shells/web/src/features/training/GymK.tsx#GymFoot/{W.how}1	no	-	-	-	-	-	-	-	-	-	-	-	-	-	why passed to InfoTile with explain={}; Explained never draws it (dead)
+shells/web/src/features/training/GymK.tsx#GymHead/{W.finish}1	yes	key	finish session (head icon)	icon	no	-	opens-sheet	nothing	-	none	Enter	small	none	seen	Save icon, yet it only opens the finish sheet
+shells/web/src/features/training/GymK.tsx#gymCard/{W.bars}1	yes	fact	set bars	drawing+number	no	-	picks	other:pick set	nothing	none	Enter	big	hold picks, same as tap; elsewhere hold changes	seen	Right click = hold
+shells/web/src/features/training/gym-control.ts#restTile/{onClick}1	yes	key	rest minus 15 s	icon	no	-	steps	nothing	-	none	Enter	small	none	seen	Text sign −/+, not a Glyph
+shells/web/src/features/training/gym-control.ts#restTile/{onClick}2	yes	key	rest plus 15 s	icon	no	-	steps	nothing	-	none	Enter	small	none	seen	Text sign −/+, not a Glyph
+shells/web/src/features/training/gym-control.ts#restTile/{onSet}1	yes	fact	rest length	icon+number	no	-	opens-below	types	ground	none	Enter	small	tap explains here; seconds tile types on tap	seen	
+shells/web/src/features/training/gym-control.ts#setupTile/{onClick}1	yes	key	setup minus 1 s	icon	no	-	steps	nothing	-	none	Enter	small	none	seen	Text sign −/+, not a Glyph
+shells/web/src/features/training/gym-control.ts#setupTile/{onClick}2	yes	key	setup plus 1 s	icon	no	-	steps	nothing	-	none	Enter	small	none	seen	Text sign −/+, not a Glyph
+shells/web/src/features/training/gym-control.ts#setupTile/{onSet}1	yes	fact	setup length	icon+number	no	-	opens-below	types	ground	none	Enter	small	tap explains here; seconds tile types on tap	seen	
+shells/web/src/features/training/gym-control.ts#stepTiles/{onClick}1	yes	key	reps/load minus	icon	no	-	steps	nothing	-	none	Enter	small	none	seen	Text sign −/+, not a Glyph
+shells/web/src/features/training/gym-control.ts#stepTiles/{onClick}2	yes	key	reps/load plus	icon	no	-	steps	nothing	-	none	Enter	small	none	seen	Text sign −/+, not a Glyph
+shells/web/src/features/training/gym-control.ts#stepTiles/{onSet}1	yes	fact	reps or load	icon+number	no	-	opens-below	types	ground	none	Enter	small	tap explains here; seconds tile types on tap	seen	Seconds: no «cos'è», tap types in an input, no hold
+shells/web/src/features/training/gym-keys.ts#chipVerbs/{"drop"}1	yes	key	remove exercise	icon+words	no	-	acts	nothing	-	slides-row	Enter	small	none	seen	Has Annulla
+shells/web/src/features/training/gym-keys.ts#chipVerbs/{"skip"}1	yes	key	put exercise back	icon+words	no	-	acts	nothing	-	slides-row	Enter	small	none	seen	
+shells/web/src/features/training/gym-keys.ts#chipVerbs/{"swap"}1	yes	key	swap exercise	icon+words	no	-	opens-below	nothing	-	slides-row	Enter	small	none	seen	
+shells/web/src/features/training/gym-keys.ts#gymVerbs/{"cancel"}1	yes	key	cancel running set	words	yes	close	acts	nothing	-	slides-row	Enter	small	drops the running set with no way back	seen	
+shells/web/src/features/training/gym-keys.ts#gymVerbs/{"remove"}1	yes	key	delete session (over)	icon	no	-	opens-sheet	nothing	-	slides-row	Enter	small	none	seen	Only when session over; asks first
+shells/web/src/features/training/gym-keys.ts#gymVerbs/{"take"}1	yes	key	remove past set	words	yes	delete	acts	nothing	-	slides-row	Enter	small	none	seen	Has Annulla
+shells/web/src/features/training/gym-keys.ts#headVerbs/{"remove"}1	yes	key	delete session (held name)	icon+words	no	-	opens-sheet	nothing	-	none	Enter	small	none	seen	
+shells/web/src/features/training/gym-tiles.ts#askStep/{onClick}1	yes	key	RIR/feeling minus	icon	no	-	steps	nothing	-	none	Enter	small	none	seen	Text sign −/+, not a Glyph
+shells/web/src/features/training/gym-tiles.ts#askStep/{onClick}2	yes	key	RIR/feeling plus	icon	no	-	steps	nothing	-	none	Enter	small	none	seen	Text sign −/+, not a Glyph
+shells/web/src/features/training/gym-tiles.ts#askStep/{onSet}1	yes	fact	RIR or feeling number	icon+number	no	-	opens-below	types	ground	none	Enter	small	tap explains here; seconds tile types on tap	seen	
+shells/web/src/features/training/gym-tiles.ts#countStep/{onClick}1	yes	key	sets/warm-ups minus	icon	no	-	steps	nothing	-	none	Enter	small	none	seen	Text sign −/+, not a Glyph
+shells/web/src/features/training/gym-tiles.ts#countStep/{onClick}2	yes	key	sets/warm-ups plus	icon	no	-	steps	nothing	-	none	Enter	small	none	seen	Text sign −/+, not a Glyph
+shells/web/src/features/training/gym-tiles.ts#countStep/{onSet}1	yes	fact	sets or warm-ups number	icon+number	no	-	opens-below	types	ground	none	Enter	small	tap explains here; seconds tile types on tap	seen	
+shells/web/src/features/training/gym-tiles.ts#footCounts/{"sets"}1	yes	fact	sets count tile	icon+number	no	-	opens-below	types	ground	none	Enter	small	none	seen	Tap/hold are on the number; −/+ ends write at once
+shells/web/src/features/training/gym-tiles.ts#footCounts/{"warmups"}1	yes	fact	warm-up count tile	icon+number	no	-	opens-below	types	ground	none	Enter	small	none	seen	Tap/hold are on the number; −/+ ends write at once
+shells/web/src/features/training/gym-tiles.ts#readyStep/{"ready"}1	yes	fact	how you feel tile	icon+number	no	-	opens-below	types	ground	none	Enter	small	none	seen	Tap/hold are on the number; −/+ ends write at once
+shells/web/src/features/training/gym-tiles.ts#rirStep/{"rir"}1	yes	fact	RIR tile	icon+number	no	-	opens-below	types	ground	none	Enter	small	none	seen	Tap/hold are on the number; −/+ ends write at once
+shells/web/src/i18n/training.ts#training/{onPhone}1	no	-	-	-	-	-	-	-	-	-	-	-	-	-	A message string (onPhone), no handler
