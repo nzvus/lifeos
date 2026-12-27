@@ -830,7 +830,7 @@
       "now": "10 statements (2 write, 2 BEGIN and COMMIT) · 199 ms · 24,6 KB back with the page's lists held, 113,6 with none — a set done (/corpo/sessione/[id], a session just started)",
       "bound": "tap-changed",
       "by": "run `2026-12-22` (`runs`)",
-      "next": "2 write statements (training_sets, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24,6 KB back are whole lists' pieces, not the changed row's"
+      "next": "the hold of the session's row (27 Dec, W-279: 1 statement more, counted in the code, not timed) folded into the write; 2 write statements (training_sets, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24,6 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#untickSet": {
       "state": "open",

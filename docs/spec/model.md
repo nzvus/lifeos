@@ -123,6 +123,7 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
 - **MOD-15** **The time decides the state**: after now (beyond the slack) an entry is planned, at
   now or before it is done, whatever was tapped; no control asks it (PAT-60's «Adesso · Previsto ·
   Prima» and the composer's «Mangiato · Previsto» go); an entry with no time is planned until done.
+  A session asked for at any later minute of today is planned, with no slack (W-283).
   The slack is a setting, 20 minutes by default; a past planned never done follows a setting:
   «da confermare» (default: it stays planned until he ticks or deletes it) · «confermato» (done at its time); it
   never turns skipped by itself (W-139, Q-406 (a)): «skipped» is a stored state (MOD-10) nothing sets today. In a folded part of the day a planned's icon is
