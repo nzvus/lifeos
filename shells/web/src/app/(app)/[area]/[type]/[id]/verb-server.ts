@@ -47,6 +47,7 @@ import { foodView } from "./food-view";
 import { newRoutine, routineExercise } from "./routine-actions";
 import { routineOffers, routineView } from "./routine-view";
 import { lineFoods } from "./line-foods";
+import { thingDayAct, thingDays } from "./thing-days";
 
 export const VERB_SERVER = {
   run: objectVerb,
@@ -57,6 +58,7 @@ export const VERB_SERVER = {
   rename: objectRename,
   exercise: { view: exerciseView },
   routine: { view: routineView, offers: routineOffers, exercise: routineExercise },
+  days: { read: thingDays, act: thingDayAct },
   food: { view: foodView, lines: lineFoods },
   meal: {
     hold: heldAdd,

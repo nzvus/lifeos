@@ -91,7 +91,6 @@ describe("a scheda from its box (W-42)", () => {
     expect(await read(false)).toEqual([]);
     expect(await startByKey(db, a, DAY, new Date(), "item:" + id)).toBeNull();
     expect(await routineView(id)).toEqual({
-      sessions: [],
       on: "next",
       ground: null,
       voto: null,
@@ -103,7 +102,7 @@ describe("a scheda from its box (W-42)", () => {
       routineId: id,
       exerciseIds: [],
     });
-    expect((await routineView(id))!.sessions).toEqual([]);
+    expect(await routineView(id)).toMatchObject({ on: "next" });
     await db.delete(s.entries).where(eq(s.entries.id, planned));
   });
 

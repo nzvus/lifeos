@@ -211,16 +211,20 @@ type MeasuresLink = {
 /**
  * The two halves (§200 (6); his §169–§170): what it is made of — the measure picked in depth —
  * and its parts in place. A tap on a half shows it and opens its band; on the open one shuts it.
+ * With no `made` there is nothing to choose between: the parts alone, always in view (W-219).
  */
 export type PlanHalves = {
   /** The half of the measures in depth («Nutrienti») and of the parts («Ingredienti»). */
-  made: string;
+  made?: string;
   parts: string;
   /** The measure «made» starts from when nothing is picked (the kcal, §178). */
-  first: string;
+  first?: string;
   /** The band's content for the measure picked; null: the parts. */
   panel: (picked: string | null) => ReactNode;
 };
+
+/** The days on their way: their row's own tile, as high. */
+const TIME_WAITS = <div className="k-time row k-skel" aria-busy="true" />;
 
 /** A row of tiles picked: the tile tapped, or none when it was the lit one (Q-194 (a), ADR-0068). */
 export const nextPick = (lit: string | undefined, tapped: string): string | undefined =>
@@ -230,6 +234,7 @@ export function PlanBox({
   entry,
   stati: preps,
   prepsWaiting,
+  time,
   slots = [],
   variants,
   picked,
@@ -317,6 +322,11 @@ export function PlanBox({
   stati?: ComponentProps<typeof PrepTiles> & { lit: LitFactors | null };
   /** Its preps are still read: their row waits at its own height (W-251). */
   prepsWaiting?: boolean;
+  /**
+   * Its days (kit `Time`, W-219), first under the title. They come late: given their waiting place,
+   * which has the row's height, and null while they are on their way.
+   */
+  time?: ((waiting: ReactNode) => ReactNode) | null;
 }) {
   // One state for the measures, the score and the halves (his §170, §172, §191): a measure picked
   // lights the criteria it feeds; a criterion picked lights its measures; the part touched lights
@@ -481,6 +491,7 @@ export function PlanBox({
             ? { "data-lit": "price" }
             : {})}
         >
+          {time !== undefined && (time ? time(TIME_WAITS) : TIME_WAITS)}
           {/* its brands, then the picked one's packs, under the title: every value below hangs on
             them (W-40 zone 1, his 30 Nov «la marca sopra i macro sotto il titolo») */}
           {variantKind === "brands" && variantRow}
@@ -574,7 +585,7 @@ export function PlanBox({
             ),
           )}
           <ActionRow actions={all} />
-          {halves && (
+          {halves?.made && (
             <div className="k-xor" role="group">
               {(["made", "parts"] as const).map((k) => (
                 <button
@@ -585,7 +596,7 @@ export function PlanBox({
                   onClick={() => {
                     if (k === half) setOpen((o) => !o);
                     else {
-                      setPickedM(k === "made" ? halves.first : null);
+                      setPickedM(k === "made" ? (halves.first ?? null) : null);
                       setOpen(true);
                     }
                   }}
@@ -595,7 +606,9 @@ export function PlanBox({
               ))}
             </div>
           )}
-          {halves && open && <div className="k-xorpanel">{halves.panel(pickedM)}</div>}
+          {halves && (open || !halves.made) && (
+            <div className="k-xorpanel">{halves.panel(halves.made ? pickedM : null)}</div>
+          )}
           {rows.map((s) => (
             <ChipRow
               key={s.key}

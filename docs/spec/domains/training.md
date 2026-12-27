@@ -61,9 +61,10 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   with «+N». A script of its own, asked for once the gym is drawn; not fetched, the bare question ends the session.
   **A scheda is made and changed in its own box in the Library** (W-42, the user, 26 Dec: «Un'unica via di
   visualizzazione, mostri quella già completa, semplicemente vuota»): «+» with a name typed makes it
-  and opens that box, empty; no window, no first exercise asked. Every scheda opens on «Esercizi»;
-  «Sessioni» holds the ones done, each the door to its own page, or says there is none. Under
-  «Esercizi»: «Aggiungi un esercizio» at the head (PAT-109), then a line an exercise, its place typed
+  and opens that box, empty; no window, no first exercise asked. Its days stand first under the title
+  (kit `Time`, W-219), past, planned and to come, with no cut; a day tapped opens with its keys, and its
+  session is drawn below. A session done is reached from its day, «Vai al giorno». Then its exercises,
+  always in view: «Aggiungi un esercizio» at the head (PAT-109), then a line an exercise, its place typed
   to move it, the door to its box, swiped off. Each change is sent alone and made on what the
   scheda holds then, one at a time, so two at once lose none; the sessions done never change.
   With no exercise it is only in the Library: the gym, the day and the add do not offer it (as a

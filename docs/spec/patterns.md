@@ -152,6 +152,8 @@ A screen is only a composition of these pieces (PRD-18).
   (rule 03); a word none of them says («tuo», «CIQUAL») stays on the head. One tap picks, saves and shuts it; a tap on the
   tile or outside, or Esc, shuts it unchanged; a refusal leaves the tile red at its edge, why in its title and in the toast.
   A choice longer than ten is PAT-111's list, the one on in view. A number typed where it stands never grows.
+  A day opened in a calendar (W-219) is a thin line a use, with no hole: its hour takes the room its keys leave, then «Ripeti» and the bin. The day's own keys (one more, where it
+  leads) share the line of its one use, after them, where it leads always at the right edge; with two or more they have the last line. «Ripeti» has the week's dots, lit where the thing repeats; open, it takes the hour's place, on its panel's six columns. Only a key writes, once, with «Annulla».
   **An open piece says whose it is** (Q-461 (A) «Cornice»; his W-148): the key has the 2 px edge, its piece a frame in the
   same colour, one frame around both where they touch; a piece opened inside it the same at 1 px; what the pick changed
   glows in that colour. It opens right under its key's row or in the key's place, whole in view inside a panel that

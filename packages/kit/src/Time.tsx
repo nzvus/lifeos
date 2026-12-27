@@ -7,7 +7,9 @@
  * ground with its cell, and what it says is the caller's (`children`).
  * **Looking never writes:** its handlers open and move, none of them saves. A touch counts at the
  * lift, if the finger stayed still; a hold is a tap. A tap outside does not shut the day: its own
- * cell does, or back. It keeps its fingers (`OWN_FINGER`): neither the page nor an entry moves.
+ * cell does, or back. Its cell is its name: it comes whole in sight as it opens, and when it is slid
+ * or turned out of sight the title says the day (nothing twice, nothing lost). It keeps its fingers
+ * (`OWN_FINGER`): neither the page nor an entry moves.
  */
 import {
   useEffect,
@@ -22,7 +24,7 @@ import { addDays, shiftMonth } from "./calendar";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
 import { useStillTap } from "./still-tap";
-import { useLeave } from "./leave";
+import { leaveMs, useLeave } from "./leave";
 import { joinCorners, keepJoined } from "./join";
 import { MoreKey } from "./List";
 import { MonthGrid } from "./MonthGrid";
@@ -101,6 +103,8 @@ export function Time({
 }) {
   const [level, setLevel] = useState<TimeLevel>(startLevel);
   const [open, setOpen] = useState(startDay);
+  /** The opened day's cell is out of its row's sight. */
+  const [hidden, setHidden] = useState(false);
   // the month in view: any day of it
   const [seen, setSeen] = useState(startDay ?? today);
   const root = useRef<HTMLDivElement>(null);
@@ -108,6 +112,8 @@ export function Time({
   const ground = useRef<HTMLDivElement>(null);
   /** Where each tile of the row stood when last drawn. */
   const stood = useRef<ReadonlyMap<string, number> | null>(null);
+  /** The day a finger just opened: its cell comes whole in sight. */
+  const fresh = useRef<string | null>(null);
   /** The day an arrow leads to, focused once drawn. */
   const focus = useRef<string | null>(null);
   const tap = useStillTap();
@@ -118,6 +124,7 @@ export function Time({
   const drawn = open ?? (shown ? last.current : null);
 
   const show = (day: string | null) => {
+    fresh.current = day;
     setOpen(day);
     onDay?.(day);
   };
@@ -174,13 +181,24 @@ export function Time({
     stood.current = new Map(tiles.map((c) => [c.dataset.day!, c.offsetLeft]));
     middle();
   }, [level, from, to, days, drawn]);
+  useLayoutEffect(() => {
+    if (level === 0 && fresh.current && fresh.current === drawn)
+      at(drawn)?.scrollIntoView({
+        ...{ block: "nearest", inline: "nearest" },
+        behavior: leaveMs() ? "smooth" : "auto",
+      });
+    fresh.current = null;
+  }, [drawn]);
   // the opened cell and its part, one area wherever the row stands
   useLayoutEffect(() => {
     const [r, part] = [row.current, ground.current];
     if (!r || !part) return;
     return keepJoined(r, part, () => {
-      const cell = r.querySelector(".opened");
-      if (cell) joinCorners(cell, part);
+      const cell = r.querySelector<HTMLElement>(".opened");
+      if (!cell) return;
+      joinCorners(cell, part);
+      const middle = cell.offsetLeft + cell.offsetWidth / 2 - r.scrollLeft;
+      setHidden(middle < 0 || middle > r.clientWidth);
     });
   }, [level, drawn]);
   useLayoutEffect(() => {
@@ -241,6 +259,7 @@ export function Time({
     n > 0 &&
     onMore && <MoreKey n={n} label={W.more[side](n)} press={tap(() => onMore(side))} />;
   const title = monthSaid(seen, today);
+  const away = open && (level ? !sameMonth(seen, open) : hidden);
   return (
     <div
       ref={root}
@@ -254,7 +273,10 @@ export function Time({
         aria-label={title + ". " + (level ? W.toRow : W.toMonth)}
         {...tap(() => toLevel(level ? 0 : 1))}
       >
-        <span>{title}</span>
+        <span>
+          {title}
+          {away && <small>{F.day(open) + " " + F.month(open)}</small>}
+        </span>
         <span className="k-lv" aria-hidden="true">
           <i className="on" />
           <i className={level ? "on" : ""} />

@@ -120,3 +120,5 @@ app/(app)/oggi/[[...day]]/repeat-actions.ts#saveEntryRepeat	time	when	an entry r
 app/(app)/[area]/[type]/[id]/routine-actions.ts#newRoutine	add	add	a new scheda of its name alone	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	3
 app/(app)/[area]/[type]/[id]/routine-view.ts#routineOffers	add	search	read: the exercises a scheda can take	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	3
 app/(app)/[area]/[type]/[id]/routine-actions.ts#routineExercise	thing	save	an exercise of a scheda: added, moved, taken off	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	3
+app/(app)/[area]/[type]/[id]/thing-days.ts#thingDays	time	grow	read: the days of a thing, past, planned and to come	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	6
+app/(app)/[area]/[type]/[id]/thing-days.ts#thingDayAct	time	when	one key of a day of a thing: planned, moved, begun, taken out, repeated	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	6

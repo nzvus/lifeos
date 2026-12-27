@@ -15,7 +15,8 @@
 //   --save     writes scripts/ui-baseline.json
 //   --compare  exits 1 when a page or task is worse than the baseline
 //   --tap      a CSS selector tapped first: the state it opens is measured, a sheet alone (no
-//              tasks). Text in no tile, rows off one grid, an empty band there: exits 1, no baseline
+//              tasks); given again, tapped after it (a box, then a day in it). Text in no tile,
+//              rows off one grid, an empty band, a tile badly joined there: exits 1, no baseline
 //   --made-up  the made-up account of `e2e/places.ts`, its clock and every page it names, each as
 //              it opens and with its boxes open; with --compare or --seed, for the grid alone
 //   --seed     writes the grid's lines (`ui-grid.mjs`) of a page the baseline does not hold
@@ -42,7 +43,9 @@ const BAND_PX = process.argv.includes("--band")
   : 24;
 const BASELINE = new URL("./ui-baseline.json", import.meta.url);
 const MADE = arg("--made-up");
-const TAP = arg("--tap") ? process.argv[process.argv.indexOf("--tap") + 1] : null;
+const TAP = arg("--tap")
+  ? process.argv.filter((_, i) => process.argv[i - 1] === "--tap")
+  : null;
 const EMAIL =
   process.env.UI_CHECK_EMAIL ?? (MADE ? MADE_UP.email : "agent-preview@example.invalid");
 const PASSWORD =
@@ -179,8 +182,8 @@ for (const entry of pages) {
   const [name, url] = entry.includes("@") ? entry.split("@") : [entry, entry];
   await p.goto(BASE + url, { timeout: 120000 });
   await p.waitForTimeout(1500);
-  if (TAP) {
-    await p.locator(TAP).first().click();
+  for (const tap of TAP ?? []) {
+    await p.locator(tap).first().click();
     await p.waitForTimeout(900);
   }
   const r = await p.evaluate((VERBS) => {
@@ -379,6 +382,7 @@ if (TAP)
       ["texts in no tile", r.loose],
       ["places off one grid", r.grid],
       ["cards with an empty band", r.bands],
+      ["tiles badly joined to their part", r.joins],
     ])
       if (n) worse.push(`${name} after its tap: ${n} ${what}`);
 // the grid's lines: a line the place does not hold is new, the baseline only shrinks

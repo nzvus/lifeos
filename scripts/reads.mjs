@@ -397,6 +397,8 @@ const GROUP = {
   readPlanInput: ["C", "readBlocks + 28 days of voci → the old Piano's input · one day"],
   readPlanDay: ["C", "readPlanInput + the day's voci with their foods · one day"],
   readDayPlans: ["C", "readCycles + readSessionKeys → the old Piano · days from…to"],
+  readThingAndDays: ["C", "readThingDays, with what the thing is (W-219)"],
+  readDayKeys: ["N", "pure: a day's state → what it says, which keys (W-219)"],
   readThingDays: [
     "C",
     "one thing's uses (a pasto, a cibo, an assunzione, a scheda, an esercizio, a percorso), and what its repeats fill · its last ten uses, 7 days on, or days from…to (W-219)",
@@ -436,7 +438,10 @@ const GROUP = {
   readTrainingHistory: ["C", "readHistoryRows → historyOf, the day −120 to the day"],
   readWeekWork: ["F", "sets · working sets by exercise · the last N days"],
   readExerciseLog: ["F", "sessions · sets by exercise · all time"],
-  readRoutineSessions: ["F", "session · of one routine · the last N"],
+  readRoutineSession: [
+    "F",
+    "session · the one asked of a routine, else its last done · one id",
+  ],
   readExercises: ["O", "catalog · exercises with their uses · own"],
   readRoutines: ["O", "catalog · routines with exercises and uses · own"],
   readHistory: ["F", "sets · the last two sessions by exercise · all time"],
@@ -516,6 +521,10 @@ const HELPERS = {
   ownLength: ["W", "a night's blocco's length; lengthToCome, repeat.ts (W-283)"],
   foodsOf: ["W", "the foods of a day's voci a repeat may cover; write-day, stands-for"],
   categories: ["W", "the categories of a day's voci; write-day, stands-for"],
+  whatMade: [
+    "W",
+    "the command that made an entry, for its «Annulla» asked again (W-219)",
+  ],
   wroteBy: [
     "W",
     "what a command asked again had written; rough.ts, kin.ts, repeat-day.ts",

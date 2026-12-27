@@ -6,7 +6,9 @@ export {
   GrownPart,
   MeasureAbout,
   MeasurePart,
+  ReadTile,
   SourceTiles,
 } from "./GrownPart";
+export { HourTile } from "./HourTile";
 export { MicroLabel } from "./MicroLabel";
 export { EnergyColumns, MacroColumns } from "./NutrientColumns";

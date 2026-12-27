@@ -31,7 +31,8 @@ export function usePickedView<V>(
     };
     // once per open, pick and stamp, as the mount of a keyed reader was
   }, [open, picked, o.stamp]);
-  const pick = (k: string) => {
+  /** Null: none, the server's own first again. */
+  const pick = (k: string | null) => {
     setPicked(k);
     // never the last pick's ground and score under this one
     if (!o.keep) setView(null);

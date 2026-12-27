@@ -305,6 +305,36 @@ test("a tile joined to the part under it: one ground, no notch, no step, whereve
   expect(grew, "tiles that grow in the gallery").toBeGreaterThan(5);
 });
 
+test("an opened day comes whole in sight; slid out of it, the title says which day it is (PAT-13, W-219)", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/kit");
+  const days = page.locator('[data-state="days-often"]');
+  const row = days.locator(".k-timerow");
+  await expect.poll(() => row.evaluate((r) => r.scrollLeft)).toBeGreaterThan(100);
+  const cell = days.locator('.k-timeday[data-day="2026-12-16"]');
+  // half out of the row at its end, then opened
+  await cell.evaluate((c: HTMLElement) => {
+    const r = c.closest(".k-timerow")!;
+    r.scrollLeft = c.offsetLeft + c.offsetWidth / 2 - r.clientWidth;
+  });
+  await cell.evaluate((c: HTMLElement) => c.click());
+  await expect(cell).toHaveClass(/opened/);
+  const past = () =>
+    cell.evaluate((c) => {
+      const [a, b] = [c, c.closest(".k-timerow")!].map((e) => e.getBoundingClientRect());
+      return Math.max(b!.left - a!.left, a!.right - b!.right);
+    });
+  await expect.poll(past).toBeLessThanOrEqual(0.5);
+  const said = days.locator(".k-timehead small");
+  await expect(said).toHaveCount(0);
+  await row.evaluate((r) => void (r.scrollLeft = 0));
+  await expect(said).toContainText("16");
+  await cell.evaluate((c) => c.scrollIntoView({ inline: "center", block: "nearest" }));
+  await expect(said).toHaveCount(0);
+});
+
 /** The made-up account's own browser page, its clock at the instant its server stands at. */
 async function madeUp(
   browser: Browser,

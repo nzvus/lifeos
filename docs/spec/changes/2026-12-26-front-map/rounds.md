@@ -49,6 +49,17 @@ libero». Its act: `app/(app)/[area]/[type]/[id]/food-actions.ts#sourceSet`. Its
 **Order:** the first step (a Fact grown) is begun: a fact's tile, a micro, a kind. Left of it: a macro's ring, which still opens «Nutrienti» (W-273), the voto's criteria.
 
 ## Round 6, 27 Dec 2026
+The calendar takes its first place, a scheda's box (W-219, W-267; `calendar.md`, `days.tsv`).
+
+**Need:** «dovremmo averlo anche qui e in tutti gli altri tipi di elenchi», «evitare di creare conflitti tra le azioni». Its acts:
+`app/(app)/[area]/[type]/[id]/thing-days.ts#thingDays` · `app/(app)/[area]/[type]/[id]/thing-days.ts#thingDayAct`. Its files:
+`shells/web/src/features/library/ThingDays.tsx` (the days read, the opened one) · `shells/web/src/features/library/DayKeys.tsx` (its keys) ·
+`packages/kit/src/HourTile.tsx` (the hour of a use, drawn as its day's cell).
+**Kinds:** the six hold it, none changes: Time, with a Thing's keys in its opened day.
+**Touches:** as `days.tsv`: looking never writes, only a key does, once, with «Annulla».
+**Calendar:** this is it; which keys a day has is one pure function of core (`plans/day-keys.ts`), the next things take a line there.
+**Order:** nothing moves: a scheda first, then esercizio, pasto, cibo, assunzione and percorso.
+
 **Need:** a coming day that only a repeat fills had no way out on Oggi (W-283): «si possono eliminare nella timeline con lo scorrimento come tutte le altre cose?». Its act:
 `app/(app)/oggi/[[...day]]/repeat-actions.ts#skipRepeat`. **Kinds:** the row is a Thing; the six stand. **Touches:** the law's own: a swipe to the left takes an entry out, with «Annulla»; that day alone.
 **Calendar:** nothing: the same act as «Togli» on such a day in a thing's box. **Order:** nothing moves.

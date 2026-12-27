@@ -40,6 +40,7 @@ import {
   trainingSets,
 } from "../db/schema";
 import { isoWeek, type DayClock, type IsoDate, type Window } from "../engines/time";
+import { begun } from "../entries/begun";
 import { timingOf, type PastPlanned } from "../entries/timing";
 import { ownedBy, type Owner } from "../identity/owner";
 import { byDevice } from "../kinds/types";
@@ -125,6 +126,8 @@ export type AskedRow = EntryRow & {
    * read for some types draws the voci the day whole draws).
    */
   shown: boolean;
+  /** A session begun: a set, or what only the gym writes (`entries/begun.ts`). */
+  begun: boolean;
 };
 /** The columns of a row that names none. */
 const OWN_COLUMNS: readonly (keyof EntryRow)[] = [
@@ -151,6 +154,7 @@ const ASKED_ONLY = [
   "things",
   "whole",
   "shown",
+  "begun",
 ] as const;
 
 export type Rows = {
@@ -524,6 +528,7 @@ export async function entryRows<
     shown: sql<boolean>`(not ${fulfilledIn('"entries"')} and not exists (select 1 from entries pa
       where pa.id = ${outer("parent_id")} and pa.user_id = ${owner.id} and ${live("pa")}
         and pa.day = ${outer("day")} and not ${fulfilledIn("pa")}))`,
+    begun: sql<boolean>`${begun}`,
     fulfilled: spec.fulfilled
       ? sql<boolean>`exists (select 1 from ${entryLinks}
         join entries f on f.id = ${entryLinks.fromId} and f.user_id = ${entryLinks.userId}

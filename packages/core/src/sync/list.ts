@@ -97,6 +97,21 @@ export async function wroteBy(
 }
 
 /**
+ * What the command that made this entry wrote, none when the list does not hold it: for the
+ * «Annulla» of one stored before, whose answer was lost and who knows only its entry's id.
+ */
+export async function whatMade(db: Db, owner: Owner, entryId: string): Promise<Change[]> {
+  const it = JSON.stringify([{ table: "entries", before: [], after: [{ id: entryId }] }]);
+  const [made] = await db
+    .select({ rows: changes.rows })
+    .from(changes)
+    .where(and(ownedBy(changes, owner), sql`${changes.rows} @> ${it}::jsonb`))
+    .orderBy(changes.seq)
+    .limit(1);
+  return made?.rows ?? [];
+}
+
+/**
  * The list's insert: `rows` (jsonb) under the owner and the device's change id (a new one unless
  * given); `from`: what more the rows come from; `back`: what it answers.
  */

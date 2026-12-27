@@ -428,6 +428,19 @@ describe("readThingDays (PAT-114, PL-40)", () => {
     ]);
   });
 
+  it("a session is running as soon as it is begun: how ready one feels, and no set yet", async () => {
+    const push = await item("routine", "Push");
+    const [ready, still] = [
+      await entry(TODAY, "planned", { kind: "session", itemId: push }),
+      await entry(on(1), "planned", { kind: "session", itemId: push }),
+    ];
+    await text(ready, "readiness", "3");
+    expect((await read(push)).days.map((d) => d.uses[0])).toMatchObject([
+      { id: ready, running: true },
+      { id: still, running: false },
+    ]);
+  });
+
   it("the pages: ten uses back, seven days on, the first planned one past them, none lost", async () => {
     const oats = await item("food", "Avena");
     // 23 uses, one every three days, the tenth and the eleventh back on one day

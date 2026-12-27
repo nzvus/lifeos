@@ -139,12 +139,19 @@ const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
  * The days of the user's thing `id`; null when it is not the user's. Nothing is written.
  */
 export async function readThingDays(
+  ...asked: Parameters<typeof readThingAndDays>
+): Promise<ThingDays | null> {
+  return (await readThingAndDays(...asked))?.days ?? null;
+}
+
+/** The same, with the catalog the thing is in: what can be done on its days (`day-keys.ts`). */
+export async function readThingAndDays(
   db: Db,
   owner: Owner,
   id: string,
   page: ThingPage,
   { today, known }: { today: IsoDate; known: Known },
-): Promise<ThingDays | null> {
+): Promise<{ catalog: string; days: ThingDays } | null> {
   const kin = await kinOf(db, owner, id);
   if (!kin) return null;
   const uses = [...kin.ids];
@@ -199,12 +206,13 @@ export async function readThingDays(
     edge(db, owner, { to: addDays(from, -1) }, { uses }, { last: 1 }),
   ]);
   return {
-    from,
-    to,
-    days,
-    more: before.length > 0,
-    later: laterDays[0] ?? null,
-    repeats: repeatsIn(ctx),
+    catalog: kin.catalog,
+    days: {
+      ...{ from, to, days },
+      more: before.length > 0,
+      later: laterDays[0] ?? null,
+      repeats: repeatsIn(ctx),
+    },
   };
 }
 
@@ -242,7 +250,12 @@ async function kinOf(db: Db, owner: Owner, id: string) {
         where p.user_id = ${owner.id} and up.depth <= ${MAX_KIN_DEPTH}
     ) select up.id from up)`;
   const rows = await db
-    .select({ id: catalogItems.id, parentId: catalogItems.parentId, holds })
+    .select({
+      id: catalogItems.id,
+      parentId: catalogItems.parentId,
+      catalog: catalogItems.catalog,
+      holds,
+    })
     .from(catalogItems)
     .where(
       and(
@@ -258,8 +271,10 @@ async function kinOf(db: Db, owner: Owner, id: string) {
         ),
       ),
     );
-  if (!rows.some((r) => r.id === id)) return null;
+  const own = rows.find((r) => r.id === id);
+  if (!own) return null;
   return {
+    catalog: own.catalog,
     ids: new Set(rows.flatMap((r) => (r.id === id || r.parentId === id ? [r.id] : []))),
     holders: new Set(rows.flatMap((r) => (r.holds ? [r.id] : []))),
   };
@@ -354,7 +369,6 @@ async function usesIn({ db, owner, today, known, ids }: Ctx, from: IsoDate, to: 
     fields: [],
     plain: [DAY_PART, "label", ROUTE_FIELD],
     lines: { fields: [], columns: ["itemId"] },
-    sets: ["position"],
     names: true,
     columns: [
       "id",
@@ -366,7 +380,7 @@ async function usesIn({ db, owner, today, known, ids }: Ctx, from: IsoDate, to: 
       "itemName",
       "plain",
       "lines",
-      "sets",
+      "begun",
       "blockId",
     ],
   });
@@ -393,7 +407,7 @@ async function usesIn({ db, owner, today, known, ids }: Ctx, from: IsoDate, to: 
           "planned" | "done",
         minute,
         part: minute === null ? dayPartOf(r.plain[DAY_PART]) : null,
-        running: r.status === "planned" && children.some((c) => c.sets.length > 0),
+        running: r.status === "planned" && r.begun,
         inside: alone ? null : { id: r.id, name },
       };
       return { day: r.day, root: r.id, written: r.blockId, use };

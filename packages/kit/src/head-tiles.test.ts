@@ -22,6 +22,16 @@ describe("a box's head in tiles", () => {
       /background: var\(--ink\);/,
     );
   });
+  it("an opened day's key whose panel is open has the timeline's open mark, no slab of ink", () => {
+    const lit =
+      /\.k-timeground \.k-btn\[aria-pressed="true"\]:is\(\.k-box\.bands \.k-btn\.act, \*\) \{([^}]*)\}/;
+    const [, look = ""] = lit.exec(css) ?? [];
+    expect(look).toContain("color-mix(in srgb, var(--fam) 26%, transparent)");
+    expect(look).not.toContain("var(--ink)");
+    expect(rule(".k-choicelist.inside .k-chip.k-choiceopt.on")).toMatch(
+      /background: var\(--ink\);\s+color: var\(--paper\);/,
+    );
+  });
   it("the mini score's ground is its tile's, the bands at the drawing's heights", () => {
     const tile = rule(".k-trail:has(> .k-sky.mini + .k-vn)");
     const [part, met] = [PART, MET].map((v) => Math.round(zoom(v / 100) * 100) + "%");

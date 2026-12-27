@@ -297,6 +297,8 @@ Each open item of `BACKLOG.md` as it stood before it was cut to one line an ask:
 
 - **W-283** *(the user, 27 Dec about 03:00, on the pictures of #776 and #789, through fleet's master)* «1 vedo troppo testo fuori tile, cose non allineate e non in griglie, e padding eccessivi. [...] 3 yc 4 lascia perdere completamente la cosa dell'imparare [...] 5 difetto grafico come vedi, probabilmente starà anche altrove, per il resto sono un po disordinate le azioni, le tile che compaiono, poco comprensibili e torppo testuali, inltre evidenziate un po curiosamente, e troppo alte, spesse intendo, possono essere piu sottili. inoltre hai analizzato i conflitti, cosa succede se si pianificano, ripetono determinate cose in conbinazione? [...] e si possono eliminare nella timeline con lo scorrimento come tutte le altre cose? in quel caso si elimina la pianificazione anche dall'elenco no? [...] la cosa della pianificazione dovrebbe valere non solo per le sessioni, ma per tutte le cose»
   1 = the sheet that ends a session (#776, W-207); 3 = the gym's red line (W-279); 5 = the days in a scheda (#789, W-219). `[...]`: cut by the master, not here.
+- **W-283** *(the user, 27 Dec about 09:35, on the pictures of #776, #789, #794 and the question of an hour gone by, through fleet's master)* «Ok, mi piace tutto. [...] metti live queste cose [...] Se puoi metti tutto live»
+  Yes to all five picks, W-207, W-219, W-273 and MOD-15 (a) among them. `[...]`: cut by the master, not here.
 
 ## W-219
 
