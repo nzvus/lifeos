@@ -10,7 +10,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, trainingSets } from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
@@ -31,6 +31,7 @@ import {
   startSession,
 } from ".";
 import { readTrainingHistory } from "./history";
+import { finishSessionVerb } from "./session";
 import { removeSetVerb, saveSetVerb } from "./sets";
 
 const T0 = Date.parse("2026-12-23T17:00:00Z");
@@ -305,6 +306,27 @@ describe("a set saved or changed from two screens", () => {
     expect(status).toBe("done");
     const h = await readTrainingHistory(db, a, [itemId!], id(), "2026-12-24");
     expect(h.byExercise.get(itemId!)?.map((s) => s.sets.length)).toEqual([1]);
+  });
+
+  it("«Finisci» while a set is being saved: its exercise is done, not skipped", async () => {
+    const { add } = Writer.prototype;
+    const end = { sessionId: session, endAt: at(600) };
+    let waits = false;
+    vi.spyOn(Writer.prototype, "add").mockImplementationOnce(async function (
+      this: Writer,
+      ...args
+    ) {
+      // one connection here: a «Finisci» of another waits when the save holds the session's row
+      const held = (await this.db.execute(
+        sql`select 1 from entries where id = ${session} and xmax::text = txid_current()::text`,
+      )) as unknown as { rows: unknown[] };
+      waits = held.rows.length > 0;
+      if (!waits) await finishSessionVerb.write(new Writer(this.db, a), end, null);
+      return add.apply(this, args) as never;
+    });
+    expect(await addSet(db, a, id(), ex, 0, set(8), at(40))).toBe(0);
+    if (waits) await finishSession(db, a, session, end.endAt);
+    expect((await statusOf()).status).toBe("done");
   });
 
   it("an exercise he skips himself stays skipped with a set, until «Finisci»", async () => {

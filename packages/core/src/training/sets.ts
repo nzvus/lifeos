@@ -150,6 +150,26 @@ async function addNew(
   throw new Error("saveSet: the place asked is neither free nor taken");
 }
 
+/** The session of an exercise, held to the end of the write: a «Finisci» at the same moment comes
+ * wholly before it, and is read here, or wholly after, and reads its set. */
+const holdSession = (w: Writer, exerciseEntryId: string) =>
+  w.db
+    .select({ id: entries.id })
+    .from(entries)
+    .where(
+      and(
+        ownedBy(entries, w.owner),
+        inArray(
+          entries.id,
+          w.db
+            .select({ id: entries.parentId })
+            .from(entries)
+            .where(and(ownedBy(entries, w.owner), eq(entries.id, exerciseEntryId))),
+        ),
+      ),
+    )
+    .for("update");
+
 /** An exercise skipped by its session's «Finisci», done now: a set of it landed after. One he skips
  * himself in a session that goes on stays so until its «Finisci», as any with a set. */
 async function countsNow(
@@ -221,6 +241,7 @@ export const saveSetVerb = defineVerb({
     given,
   ): Promise<number | null | "off"> => {
     const owner = w.owner;
+    await holdSession(w, exerciseEntryId);
     const x = await liveEntry(w.db, owner, exerciseEntryId, "session_exercise");
     if (!x) return null;
     const where = given
