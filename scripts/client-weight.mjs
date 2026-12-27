@@ -27,8 +27,8 @@ export const MOST = [
   [/^\/locale$/, 380],
   [/\/\[type\]\/\[id\]$/, 344],
   // the gallery, nobody's page: each pair of a value not known and known (25 Dec, PAT-103), and
-  // the days of one thing, which only it draws (26 Dec, W-219)
-  [/^\/kit$/, 357],
+  // the days of one thing, which only it draws (26 Dec, W-219), and a macro's ring grown (27 Dec, W-273)
+  [/^\/kit$/, 358],
   [/\/sessione\/\[id\]$/, 264],
   [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 316],
   [/./, 240],

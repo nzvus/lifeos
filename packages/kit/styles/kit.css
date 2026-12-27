@@ -5750,19 +5750,8 @@ html {
   gap: 4px;
   min-width: 0;
   padding: 4px;
-  border-radius: var(--tl) var(--tr) 8px 8px;
+  border-radius: 8px;
   background: var(--grown);
-}
-.k-grownpart {
-  --tl: 8px;
-  --tr: 8px;
-}
-/* the tile stands right above this end: one edge, no round corner */
-.k-grownpart[data-join~="start"] {
-  --tl: 0;
-}
-.k-grownpart[data-join~="end"] {
-  --tr: 0;
 }
 /* a macro's ring and the kcal's bar grown (W-273): the tile's own ground gives way to the area's */
 .k-grown:is(.k-ring, .k-nkcal) > :is(.k-box.bands .k-nkcal > .k-mcell, *) {

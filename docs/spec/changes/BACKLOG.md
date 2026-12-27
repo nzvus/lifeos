@@ -201,8 +201,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); the rest: words § W-214 (W-200,
   W-148, W-127), § W-56.
   **Left:** (1) [half] ×3 in main, not seen on the phone: one shape for information (#767) and the tile that grows, all tiles inside (the user's B, #783). Left: every
-  fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring, #794, its rows made thin
-  (words, 27 Dec), for the user's look (`from-lifeos/macro-ring/index.html`).
+  fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring, #794, a draft, its rows thin
+  since 27 Dec (a food 264 → 84 px at 360, a pasto 44), for the user's look (`from-lifeos/macro-ring/index.html`). A blind reader, 27 Dec: in the day «acidi grassi» is cut
+  to «cidi gras», «senza stima 25,5» is not understood and its bar has another scale than the foods under it; «fonte» in a measure's words reads as the source of the user's number.
   (2) [half] the nutrients, one way for kcal, macros, micros and cost: a tap grows that one, with its words, where its number comes from (the source W-201 names) and,
   in a pasto or a day, the foods it comes from, the most first. Today the micros and «da dove» are too far apart to be seen in one look (14 Dec).
   (3) [not begun] the micros keep their bars when open, number and percent written along them, in place of the list under them.
@@ -781,6 +782,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   19:50. Never earlier than «Finisci», the minutes with it, and no read more: the row the save holds says it.
 - **27 Dec, what the band's screens ask of lifeos is W-233 (7) (research R-50, round 2):** built only after the user's yes and a proven way back. Undo: strike its lines there.
 - **27 Dec, a finished drawing is not asked about newer pieces (#799, W-207), undone by reverting 29d646c5c:** its note is held against the pieces main had when it was last written.
+- **27 Dec, a grown macro on thin lines (#794, W-273), undone by reverting c625631ff:** `--touch-dense`, one height with #789; the words behind one small tile (`about`, Tabler `info-circle`: no «info»
+  icon existed, «?» means «Come valutiamo»); «contano nel voto» goes; a typed number's «tuo» is the choice on, or it stacked the choices to 164 px; at 320 «insaturi» has its own line, always.
 - **27 Dec, the gallery's weight limit 357 → 358 (#794, W-273), undone in `client-weight.mjs`:** main and the grown ring's samples together pass it by 0,15 KB; no page of the app changes its limit.
 - **27 Dec, two clashes of a sync mended (ADR-0070, W-279), undone by `git revert d7aafd30`:** a random run was red in #797. A pasto kept in the Elenco on both sides, then changed on the phone, was
   set aside with the food added (on main already); so was a repeat's day taken out on both. Now joined, nothing aside; a pasto composed on both under one name too («Toast 2» when they differ).
