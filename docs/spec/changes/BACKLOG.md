@@ -316,8 +316,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first. (4) [not begun] «Registra di nuovo», a copy with one key.
   (5) [half] in `core`: a thing's days, a repeat from the day opened, one day skipped are in (#766, #768). Left: a scheda or an esercizio put on a past day (later
   today is in, 27 Dec); a ciclo's turn with no blocco.
-  (6) [half] `Time` is built (the gallery, #773): a row of days through the whole history, «+N» at its ends, then the month. The scheda's box has it (#789, the
-  user's yes of 27 Dec); left ×2: pasto, cibo, assunzione, esercizio, percorso, all in one go («Anche i cibi, i percorsi, tutto quanto», 27 Dec): a row each in `PLANS`.
+  (6) [done] `Time`, a row of days through the whole history, then the month, stands in every box of the Elenco: scheda (#789), and since 27 Dec pasto, cibo, assunzione, esercizio,
+  percorso («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`. Left of it: a percorso put on a day gone (core has no hour for it); twenty days used on the phone.
   (7) [not begun] a month slides with no cell made smaller: with a mouse its arrows take 32 px a side (`.k-swipe:has(> .k-side)`); they go in the title's line, in every
   month (`DateNav`, `RangeNav`, `Time`).
   (8) [not begun] every place where two sideways slides meet («capita già altre volte»), who wins, tried with a finger's events; `calendar.md` covers `Time` alone. On the
@@ -905,5 +905,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   top redone but drawn first (3 and 23 Dec), portions (8 over 5 Dec), satiety as a hint and no line by the hour (25 over 4 Dec), one rest band (4 Dec over 30 Nov), no dragging of the gym's chips (9 Dec over 30 Nov).
 - **26 Dec, a push of text alone takes no turn in the heavy lane** (PAT-91, #760): its tests need 0.5 GB and half a minute, and it was refused four times behind other sessions' builds. Undo: `git revert`.
 - **26 Dec, W-268's four numbers** (the 10th and 90th percentile, within 15 % of the kcal, over a fifth heavier) are first picks, shown to the user with the page of part (2). Undo: change them there.
+- **27 Dec, a thing's days in every box (W-219 (6)), undone by `git revert` of its pull request:** (1) on a day gone «+» writes it done with no hour; today it is only offered later than now, the
+  usual hour or one hour on, since «now» is the box's own «Registra». (2) A cibo inside a pasto that repeats can still be put and repeated by itself. (3) A dish puts the ricetta that is on; its days
+  are the whole dish's. (4) The opened day has a tile a food with its grams; inside another thing, that thing's name. (5) An esercizio's row of sessions goes: its days pick the session.
 
 ## Done
