@@ -3,7 +3,7 @@
 ## `ThingDays`, `DayKeys`
 - Kind: Time
 - Asked: «the days of a thing first under its title», «the keys of the opened day that plan it, move it, take it out»
-- Found: Time used: it draws the days, this reads them and fills the opened one; MonthDot passed over: it marks a day with its voto; DateNav passed over: it moves Oggi from day to day, all things; MonthGrid used, inside Time; ClockPicker used: it opens under «Cambia ora»; DayHours passed over: it draws one day's energy by the hour; DayPlanBar passed over: a ciclo's menu for today; useOpenMove passed over: Time opens and shuts its day; useHourKey passed over: it saves an hour of the clock's own keys, here the key says the hour it saves; LiveKeys passed over: a legend of marks; useSideMove passed over: a strip's swipe; ShutBox passed over: a thing's shut row
+- Found: Time used: it draws the days, this reads them and fills the opened one; RangeNav passed over: it moves the period of a whole page, all things together, here the days of one thing slide in their own row; MonthDot passed over: it marks a day with its voto; DateNav passed over: it moves Oggi from day to day, all things; MonthGrid used, inside Time; ClockPicker used: it opens under «Cambia ora»; DayHours passed over: it draws one day's energy by the hour; DayPlanBar passed over: a ciclo's menu for today; useOpenMove passed over: Time opens and shuts its day; useHourKey passed over: it saves an hour of the clock's own keys, here the key says the hour it saves; LiveKeys passed over: a legend of marks; useSideMove passed over: a strip's swipe; ShutBox passed over: a thing's shut row
 - For: to see when a scheda was done and is planned, and plan, move or take out one day of it: some times a week, one touch to look, one more to do
 - Shows: the days; opened, what is there and at what hour, then its keys
 - Grows: the same tile, from the row to the month; a day grows in place under it, its hour and «Ripeti» under its keys
@@ -15,7 +15,7 @@
 ## `PlanBox.time`
 - Kind: Time
 - Asked: «the days of a thing first under its title»
-- Found: Time used: this is its place, given as a function since it comes late; MonthDot passed over: it marks a day with its voto; DateNav passed over: it moves Oggi from day to day, all things; ClockPicker passed over: it is one key's, under the opened day; MonthGrid used, inside Time; ThingDays used: it is what a scheda gives it; DayKeys used, inside it
+- Found: Time used: this is its place, given as a function since it comes late; RangeNav passed over: it moves the period of a whole page, all things together, here the days of one thing slide in their own row; MonthDot passed over: it marks a day with its voto; DateNav passed over: it moves Oggi from day to day, all things; ClockPicker passed over: it is one key's, under the opened day; MonthGrid used, inside Time; ThingDays used: it is what a scheda gives it; DayKeys used, inside it
 - Goes: the row of picks a scheda put among its instruments
 
 ## `.k-btn[aria-pressed="true"]`
