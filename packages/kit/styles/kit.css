@@ -5776,10 +5776,95 @@ html {
   flex: 1 0 100%;
   min-width: 0;
 }
-/* a part of the number against its limit: name, bar, amount on one line of their own */
+/* a measure's lines (W-273): thin, as high as the opened day's; one that has no room goes on,
+   and what goes on fills its own line */
+.k-grownline {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.k-grownline > .k-ringbar {
+  flex: 1 1 0;
+}
+.k-grownline > .k-ringbar > .k-mbar-piece {
+  height: var(--touch-dense);
+}
+.k-grownend {
+  display: flex;
+  flex: 1 0 100%;
+  gap: var(--sp-1);
+}
+.k-grownend:empty {
+  display: none;
+}
+:is(.k-grownline, .k-grownend) > .k-readtile {
+  min-width: 0;
+  min-height: var(--touch-dense);
+  white-space: nowrap;
+}
+.k-grownline > .k-choicelist.inside {
+  flex: 1 1 0;
+}
+/* each choice as wide as its word asks: «tuo» makes four on a phone 320 wide */
+.k-grownline > .k-choicelist.inside > .k-stack > :is(.k-choicelist.inside.few *, *) {
+  flex: 1 1 auto;
+  min-width: var(--touch);
+}
+/* from 350 px the rest stands beside its limit, and over the last choice and the small tile: one
+   edge for the two lines */
+@media (min-width: 350px) {
+  .k-grownline {
+    --last: calc(var(--sp-4) * 4);
+  }
+  .k-grownend {
+    flex-basis: auto;
+  }
+  .k-grownend > .k-readtile:only-child {
+    flex: 1 0 calc(var(--last) + var(--sp-1) + var(--touch-dense));
+  }
+  .k-grownline
+    > .k-choicelist.inside
+    > .k-stack
+    > :last-child:is(.k-choicelist.inside.few *, *) {
+    flex: 0 0 var(--last);
+  }
+}
+.k-grownline > .k-choicelist.inside .k-chip.k-choiceopt {
+  min-height: var(--touch-dense);
+  padding-inline: var(--sp-1);
+}
+/* what it is, behind one small tile: ink while its words are out */
+.k-grownask {
+  position: relative;
+  display: grid;
+  flex: 0 0 var(--touch-dense);
+  place-items: center;
+  height: var(--touch-dense);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+}
+.k-grownask.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* drawn 36, touched 44: into the ground's edge and the gap beside */
+:is(.k-grownask, .k-grownline .k-choiceopt)::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--sp-1) * -1) var(--reach, 0);
+}
+.k-grownask {
+  --reach: calc(var(--sp-1) * -1);
+}
+/* a part of the number against its limit: name, bar, amount on one line; its bar takes the room */
 .k-readtile:has(> .k-track) {
   display: flex;
-  flex-basis: 100%;
+  flex-grow: 99;
   align-items: center;
   gap: 8px;
 }
@@ -5787,7 +5872,7 @@ html {
   margin-inline-end: 0;
 }
 .k-readtile > .k-track {
-  flex: 1;
+  flex: 1 0 28px;
   height: 8px;
   background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
