@@ -103,7 +103,7 @@ is offered at a free hour, never the one taken. Left out, core has no way: a cic
    already (the unique index, `schema/facts.ts` 97). The Cestino lists it, and giving it back works. It goes along when a repeat joins another. A purge of the Cestino, if one is built, keeps the rows of a blocco on days to come.
 4. **An hour never changes the state** of a planned entry (mended for now or later, #768; an hour gone by still says fatto for one put by hand, MOD-15); Put and Done carry the state they said.
 5. **Percorso:** on a later hour of today it is stored done, on a past day it takes the clock's time now (`logRoute`, `routes.ts` 225). Repeated: not yet (`whatOf`, `madeOf`); asked 27 Dec, [planning.md](planning.md).
-6. **A scheda or an esercizio:** planned later today, and done on a past day: neither exists (`planTraining` answers null).
+6. **A scheda or an esercizio:** planned later today: built 27 Dec (`planTraining`). Done on a past day: not there.
 7. **The read:** a thing's days in a span, done, planned and to come, through the read door (PAT-114).
 
 **Proven on a test database, 26 Dec** (made-up data; probe and answers in `LIFEOS/review/2026-12-26/time-map/`): 1 a repeat alone fills a coming day · 2 planned by hand over it: one, not two · 3 the hand-made one taken out: the repeat's comes

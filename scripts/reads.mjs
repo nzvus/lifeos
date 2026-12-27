@@ -518,6 +518,7 @@ const HELPERS = {
     "W",
     "the blocchi written on days from…to, the binned too; readPlanInput, plansIn, nameRepeats (plans/)",
   ],
+  ownLength: ["W", "a night's blocco's length; lengthToCome, repeat.ts (W-283)"],
   foodsOf: ["W", "the foods of a day's voci a repeat may cover; write-day, stands-for"],
   categories: ["W", "the categories of a day's voci; write-day, stands-for"],
   whatMade: [

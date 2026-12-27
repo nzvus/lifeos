@@ -187,7 +187,14 @@ export async function readThingAndDays(
   const input = await planInputWith(
     db,
     owner,
-    { blocks, items: new Map(), history: [], written: new Set(), binned: [] },
+    {
+      blocks,
+      items: new Map(),
+      history: [],
+      written: new Set(),
+      binned: [],
+      bounds: undefined,
+    },
     blocks.flatMap((b) => b.items.map((i) => i.itemId)),
   );
   const ctx: Ctx = { db, owner, today, known, ...kin, input };

@@ -119,10 +119,12 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   rough food of the day alike. WHEN it is changed THEN only the source is: never the number, nor its confidence. WHEN a kind
   typed by hand is given one THEN it stays grams (`typed:label`, Q-689 (a)). WHEN a number is typed again THEN it says none. A
   number that is not the thing's own (a sum, one its marche hold, one it has not) says what it knows, and offers no change.
-- **MOD-13** «Fatto» on a planned entry sets its time to now unless he changes it. [n02, capture §2]
+- **MOD-13** Planned by hand or by a blocco, what only he can measure or say holds no value; the first one typed makes it
+  done then (W-283; `entries/said.ts`), but on a day to come, or a nota before its hour, it stays planned. «Fatto» on a planned entry sets its time to now unless he changes it. [n02, capture §2]
 - **MOD-15** **The time decides the state**: after now (beyond the slack) an entry is planned, at
   now or before it is done, whatever was tapped; no control asks it (PAT-60's «Adesso · Previsto ·
   Prima» and the composer's «Mangiato · Previsto» go); an entry with no time is planned until done.
+  A session asked for at any later minute of today is planned, with no slack (W-283).
   The slack is a setting, 20 minutes by default; a past planned never done follows a setting:
   «da confermare» (default: it stays planned until he ticks or deletes it) · «confermato» (done at its time); it
   never turns skipped by itself (W-139, Q-406 (a)): «skipped» is a stored state (MOD-10) nothing sets today. In a folded part of the day a planned's icon is

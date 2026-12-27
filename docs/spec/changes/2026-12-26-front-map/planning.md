@@ -11,12 +11,12 @@ no hour and no «Ripeti», though core has them (`plans/repeat-day.ts`); it is t
 |---|---|---|---|---|
 | pasto, ricetta, cibo | works | works | works | works |
 | assunzione, caffè | works | works | works | works |
-| acqua | works | missing (a) | works | works |
-| peso, misure | works, as a reminder: a planned peso carries the last weight | missing (a) | works | works |
-| umore, nota | works, as a reminder | missing (a) | works | works |
-| sonno, pisolino | works | missing (a) | works | works |
-| scheda | coming days; later today missing (b) | works | works | works |
-| esercizio | coming days; later today missing (b) | missing (c) | works | works |
+| acqua | works | works, from a planned one; once drunk it goes in the water's box, which has no such key | works | works |
+| peso, misure | works, as a reminder, empty till typed | works, the same | works | works |
+| umore, nota | works, as a reminder | works, the same | works | works |
+| sonno, pisolino | works | works, with its hours | works | works |
+| scheda | works; later today in core, no place on Oggi yet (G1) | works | works | works |
+| esercizio | works; later today in core, no place on Oggi yet (G1) | missing (c) | works | works |
 | percorso | works | missing (d) | works | works |
 | marca, confezione | no sense: picked on a cibo's line | no sense | no sense | no sense |
 | passi, parametri vitali | no sense: counted by the phone or the band | no sense | a typed count: works | works |
@@ -27,7 +27,7 @@ no hour and no «Ripeti», though core has them (`plans/repeat-day.ts`); it is t
 ## From the Elenco
 | Thing | Plan, repeat, hour, take out |
 |---|---|
-| scheda | in #789, waits for the user's look; today and later today missing (b) |
+| scheda | in #789, waits for the user's look |
 | pasto, ricetta, cibo, assunzione | missing: the same piece in their boxes; core takes them already. Today only «Registra», now, and a cibo has not even that |
 | esercizio, percorso | missing: the same piece; plan and hour can go first, repeat after (c), (d) |
 | acqua, peso, misure, umore, nota, sonno | no box in the Elenco, so nowhere to stand: a new surface, not proposed. «Ripeti» on Oggi (a) gives them the reminder |
@@ -36,8 +36,8 @@ no hour and no «Ripeti», though core has them (`plans/repeat-day.ts`); it is t
 ## What it takes; no migration in any
 | | What | Size | Where |
 |---|---|---|---|
-| (a) | «Ripeti» on a thing with no foods | small, core; the key there is | `whatOf` (`plans/repeat.ts`), `repeatRow`; a blocco of a kind is written already (`write-day.ts` `entryOf`). A repeated peso must ask for its number, never store the last as measured |
-| (b) | a scheda or an esercizio later today | small, core, and G1's place | `planTraining` (`things/log.ts`) answers null for today |
+| (a) built 27 Dec | «Ripeti» on a thing with no foods | small, core; the key there is | `whatOf` (`plans/repeat.ts`), `repeatRow`; a blocco of a kind is written already (`write-day.ts` `entryOf`). A repeated peso must ask for its number, never store the last as measured |
+| (b) built 27 Dec | a scheda or an esercizio later today | small, core, and G1's place | `planTraining` (`things/log.ts`) answers null for today |
 | (c) | «Ripeti» on an esercizio | small to middle, core | `whatOf`, `write-day.ts`: a session of one |
 | (d) | «Ripeti» on a percorso | middle, core | `whatOf`, `write-day.ts` `entryOf` (a route is not written by itself); a run has no `itemId` |
 | (e) | the days in the other boxes | the piece of #789 | `PLANS` (`plans/day-keys.ts`), `ThingDays` in the food's and the meal's box |

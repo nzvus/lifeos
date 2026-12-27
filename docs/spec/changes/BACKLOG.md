@@ -291,8 +291,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** whatever the app holds is planned, repeated, moved and taken out in the same way, from Oggi and from its box in the Elenco, with the same result in both.
   **Why:** «la cosa della pianificazione dovrebbe valere non solo per le sessioni, ma per tutte le cose» (27 Dec); the rest: words § W-283.
   **Left:** the table, 46 types of 46: `planning.md`. In this order:
-  (1) [not begun] «Ripeti» on acqua, peso, misure, umore, nota, sonno: small, in core, with the key there is. A repeated peso asks for its number, never stores the last one as measured.
-  (2) [not begun] a scheda or an esercizio planned for later today: small, in core (`planTraining`).
+  (1) [done] «Ripeti» on acqua, peso, misure, umore, nota, sonno, pisolino (27 Dec); planned by hand too, a peso asks for its number.
+  Left of it: `/voce/[id]` still asks the kg to save an empty planned peso; an acqua drunk has no «Ripeti» (a look); two repeats of one kind at one hour after a sync (`rebase.ts` looks for a twin by name only; a pasto too).
+  (2) [done] a scheda or an esercizio planned for later today, in core (27 Dec); its place on Oggi is (4)'s.
   (3) [not begun] «Ripeti» on an esercizio, then on a percorso.
   (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour and «Ripeti» on a coming day's row that only a repeat fills; an hour given to
   an entry with none.
@@ -766,8 +767,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 - **27 Dec, the days in a scheda's box (W-219 (6)), undone by reverting its pull request, not merged yet:** the half «Sessioni» goes, the calendar says the same days; a past
   session's page is three taps away, was two, its drawing one; the usual hour is the middle of the last ten, to the quarter; a second one on a day is offered an hour after
-  the last; after a Put the focus goes to the day, so a key held down plans once. Redrawn 27 Dec as one 36 px line a use: a second one's key is «+»
-  alone, its hour in the spoken label and the toast (`git revert db01ba47`).
+  the last; after a Put the focus goes to the day, so a key held down plans once. Redrawn 27 Dec as one 36 px line a use, twice: the second
+  time by a blind reader's finds: no hole in a line (the hour takes the room), the day's own keys on their own line under two uses, «Ripeti» with the week's dots, lit where it repeats.
+- **27 Dec, any kind is repeated (W-283, PL-44, MOD-13), undone by reverting 31bab276, 99e8d4bf, 41a8fe4b:** what only the user can measure or say comes back empty, and typing on a
+  reminder is its tick. A night ticked keeps its planned hours, as one tap already repeats them (Q-508 (a)). A row planned before with a carried number is left as it is: it cannot be told from
+  a typed one. A repeated peso counts in «Abitudini», as whatever the plan wrote: not ticked, 0. A Checker found four more faults (a typed value binned with its repeat, a day filled twice), all mended with a test.
 - **27 Dec, the group rule (P-129, W-265 (5)), undone by reverting 03e144da3:** a number with its − and + is one thing, and the numbers over the gym chart's bars are its labels, because
   217 of the first 319 finds were these; the 250 cases left are frozen, their 23 kinds judged, not read one by one.
 - **27 Dec, the layout check waits for React, and a cut name covers only its window (W-282 (8)), undone by reverting e16c448b3 and 3b3ad355a:** a slow runner measured the page too early
