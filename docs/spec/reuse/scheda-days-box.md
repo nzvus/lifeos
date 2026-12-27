@@ -59,3 +59,10 @@
 - Also: the other things' days, as they come (`PLANS`)
 - Behind: nothing
 - Goes: the same markup inside `Repeat`
+
+## `.k-timehour[aria-pressed="true"]`
+- Kind: Time
+- Asked: «the hour a thing stands at, planned or done», «a tap opens the clock of that hour»
+- Found: HourTile used: it is its own tile, open; .k-chip[aria-pressed="true"] passed over: its border and sheet are a chip's; .k-repeat-key[aria-pressed="true"] passed over: its hatch says a day is chosen, here the hatch says planned; .k-btn[aria-pressed="true"] passed over: its light tone is lost under the hatch of what is planned (a blind reader, 27 Dec), so the hour's is the tone of a lit «Ripeti»; Time used: its cell's marks are the tile's own (hatched planned, full done), and it stands under that cell; ClockPicker used: it opens under it, but its own hour is an 18 px white tile that rides a ruler, with no planned and no done; Rail passed over: the timeline's hour is written along an entry's rail, with its bar and icon, and no line of keys holds it; Repeat used, beside it: its hour is hatched when it is the one chosen, not when it is planned, and has no done; RepeatWait passed over: the place of «Ripeti» while it is read; TimeField passed over: a form's field, its time never planned nor done; DayHours passed over: a day's energy by the hour; useHourKey passed over: it guards a clock that saves by itself, here this tile saves; BandRows passed over: foods against their range; PairTiles passed over: two numbers of a session, last time and today
+- For: to see which hour the open clock is of
+- Goes: nothing, because the open hour had no tone of its own to see
