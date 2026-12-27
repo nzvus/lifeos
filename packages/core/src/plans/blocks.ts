@@ -333,8 +333,9 @@ export async function listBlocks(
 
 /** The catalog types a blocco may hold (PL-01): a meal, a routine, a route. */
 export const BLOCK_OBJECTS = ["recipe", "routine", "route"] as const;
-/** What one may name: those, and a meal joined to a dish since (MOD-21, Q-569 (a)): its ricetta. */
-const HELD_OBJECTS: readonly string[] = [...BLOCK_OBJECTS, "recipe_way"];
+/** What one may name: those, a meal joined to a dish since (MOD-21, Q-569 (a)): its ricetta, and
+ * what «Ripeti» alone puts in one: an esercizio (W-283). */
+const HELD_OBJECTS: readonly string[] = [...BLOCK_OBJECTS, "recipe_way", "exercise"];
 
 export type BlockWhatInput =
   | { kind: string; defaults?: Readonly<Record<string, string>> }

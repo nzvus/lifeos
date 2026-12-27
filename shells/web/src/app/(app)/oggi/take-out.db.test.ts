@@ -58,7 +58,12 @@ const WAYS: Record<string, (id: string, day: IsoDate, kind: Kind) => Promise<Cha
     "the swipe, «Elimina»": async (id) => kept(await removeEntry(place(), id)),
     "«Togli i previsti»": async (id) => kept(await removePlanned(place(), [id])),
     "the entry's page": async (id, _day, kind) => {
-      const of = kind === "scheda" ? "session" : "meal";
+      const of =
+        kind === "walk"
+          ? "trip"
+          : kind === "pasto" || kind === "cibo"
+            ? "meal"
+            : "session";
       const r = await recorded(() => act(db, a, "trash", of, id, {}));
       expect(r.value.ok).toBe(true);
       return r.changes;
@@ -168,7 +173,7 @@ describe.each(THINGS)("a %s", (kind) => {
   describe.each(DAYS)("%s", (_, day) => {
     const ways = {
       ...WAYS,
-      ...(kind === "scheda" ? gym : {}),
+      ...(kind === "scheda" || kind === "exercise" ? gym : {}),
       ...(kind === "cibo" ? line : {}),
     };
     describe.each(Object.keys(ways))("by %s", (way) => {

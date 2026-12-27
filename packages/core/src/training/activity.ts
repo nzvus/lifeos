@@ -15,6 +15,8 @@ import type { Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
 import { call, defineVerb } from "../verbs/door";
 import type { Change } from "../verbs/writer";
+import { RUN_OF } from "../plans/repeat-thing";
+import { runSet } from "./run";
 
 export type ActivityInput = { minutes: string; km: string; rpe: string };
 export type ActivityError = "minutes" | "km" | "rpe";
@@ -49,7 +51,8 @@ export function paceSPerKm(a: CheckedActivity): number | null {
 }
 
 /** Writes the activity as a finished session ending at `end`; returns its id. A verb through
- * the door (PAT-24): its start is worked out from `end`, so a command replays the same rows. */
+ * the door (PAT-24): its start is worked out from `end`, so a command replays the same rows. One
+ * planned along a percorso has no set yet: its tick writes it (`run.ts`). */
 export const logActivityVerb = defineVerb({
   name: "logActivity",
   input: z.object({
@@ -90,16 +93,14 @@ export const logActivityVerb = defineVerb({
       { entryId: x!.id, field: "position", num: "0" },
       ...(rpe !== null ? [{ entryId: s!.id, field: "rpe", num: String(rpe) }] : []),
       { entryId: s!.id, field: "label", text: p.label },
-      ...(p.routeId ? [{ entryId: s!.id, field: "routeId", text: p.routeId }] : []),
+      ...(p.routeId ? [{ entryId: s!.id, field: RUN_OF, text: p.routeId }] : []),
     ]);
+    if (p.routeId && p.status === "planned") return s!.id;
     await w.add(trainingSets, [
       {
         entryId: x!.id,
         position: 0,
-        durationS: minutes * 60,
-        distanceM: km !== null ? String(Math.round(km * 1000)) : null,
-        speedKmh:
-          km !== null ? String(Math.round((km / (minutes / 60)) * 100) / 100) : null,
+        ...runSet(minutes, km),
         startedAt: start,
         endedAt: p.end,
         done: true,

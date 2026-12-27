@@ -15,6 +15,7 @@ import type { readUsualShares } from "@lifeos/core/food/portion-read";
 import { common } from "@/i18n/common";
 import { isStepsKind } from "@lifeos/core/energy/read";
 import { hasParts } from "@lifeos/core/kinds/traits";
+import { runToCome } from "@lifeos/core/plans/repeat-thing";
 import { withWhy } from "./elenco/meal-box";
 import { burnText, type rowBurns, type tuneOf } from "@/features/day/burn";
 import {
@@ -195,7 +196,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
       origin: from,
       ...repeatRow(i),
       type: i.kind.key,
-      session: hasParts(i.kind),
+      session: hasParts(i.kind) && !runToCome(i),
       advised: entryAdvised(i, p.anchors, kinds, ctx.timeZone ?? "Europe/Rome"),
     };
   };

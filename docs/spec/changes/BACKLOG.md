@@ -293,7 +293,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (1) [done] «Ripeti» on acqua, peso, misure, umore, nota, sonno, pisolino (27 Dec); planned by hand too, a peso asks for its number.
   Left of it: `/voce/[id]` still asks the kg to save an empty planned peso; an acqua drunk has no «Ripeti» (a look); two repeats of one kind at one hour after a sync (`rebase.ts` looks for a twin by name only; a pasto too).
   (2) [done] a scheda or an esercizio planned for later today, in core (27 Dec); its place on Oggi is (4)'s.
-  (3) [not begun] «Ripeti» on an esercizio, then on a percorso.
+  (3) [half] «Ripeti» on an esercizio, a percorso walked and one run, from Oggi, in core (27 Dec). Left: from an empty day of the Elenco (`putAndRepeat`) an esercizio is refused
+  still; a run whose tick is taken off later keeps its set and reads as begun.
   (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour and «Ripeti» on a coming day's row that only a repeat fills; an hour given to
   an entry with none.
   (5) [not begun] a thing's days, the piece of #789, in the boxes of pasto and cibo, assunzione, then esercizio and percorso: a row each in `PLANS`.
@@ -771,7 +772,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **27 Dec, which quick key of the band a thing is (W-233 (7)), undone by reverting its commit:** a coffee or a creatine by its dose with no energy, in a pasto too, as the day already
   names them; caffeine and creatine together are a coffee; an assunzione of anything else has no key. Six keys, the ones of research R-50's screens.
 - **27 Dec, NOVA named only for foods of one ingredient (W-201), undone by deleting the file, not written:** vinegars, lemon juice, curry and mixed foods left out, for their pack may say more.
-
+- **27 Dec, an esercizio, a percorso and a run repeat (W-283 (3), PL-44), undone by reverting f5b6d0c63 and 7996247cd:** each is a blocco with one part, as a scheda's, so nothing new is
+  stored. A percorso is never done by itself, its steps stay out of the day's count (BD-43). A planned run has no set, its tick writes it: before, planning one wrote a done set and it read
+  as begun; on Oggi it has the ring of a tick, not the gym's key. Runs planned before keep their set. Two esercizi with no scheda do not repeat: neither is the thing.
 - **27 Dec, any kind is repeated (W-283, PL-44, MOD-13), undone by reverting 31bab276, 99e8d4bf, 41a8fe4b:** what only the user can measure or say comes back empty, and typing on a
   reminder is its tick. A night ticked keeps its planned hours, as one tap already repeats them (Q-508 (a)). A row planned before with a carried number is left as it is: it cannot be told from
   a typed one. A repeated peso counts in «Abitudini», as whatever the plan wrote: not ticked, 0. A Checker found four more faults (a typed value binned with its repeat, a day filled twice), all mended with a test.

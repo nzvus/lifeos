@@ -16,8 +16,8 @@ no hour and no «Ripeti», though core has them (`plans/repeat-day.ts`); it is t
 | umore, nota | works, as a reminder | works, the same | works | works |
 | sonno, pisolino | works | works, with its hours | works | works |
 | scheda | works; later today in core, no place on Oggi yet (G1) | works | works | works |
-| esercizio | works; later today in core, no place on Oggi yet (G1) | missing (c) | works | works |
-| percorso | works | missing (d) | works | works |
+| esercizio | works; later today in core, no place on Oggi yet (G1) | works | works | works |
+| percorso | works | works | works | works |
 | marca, confezione | no sense: picked on a cibo's line | no sense | no sense | no sense |
 | passi, parametri vitali | no sense: counted by the phone or the band | no sense | a typed count: works | works |
 | the 12 signals (meteo, creatina in corpo, …) | no sense: worked out | no sense | no sense | no sense |
@@ -29,7 +29,7 @@ no hour and no «Ripeti», though core has them (`plans/repeat-day.ts`); it is t
 |---|---|
 | scheda | in #789, waits for the user's look |
 | pasto, ricetta, cibo, assunzione | missing: the same piece in their boxes; core takes them already. Today only «Registra», now, and a cibo has not even that |
-| esercizio, percorso | missing: the same piece; plan and hour can go first, repeat after (c), (d) |
+| esercizio, percorso | missing: the same piece; «Ripeti» on an empty day still refuses an esercizio (`putAndRepeat`) |
 | acqua, peso, misure, umore, nota, sonno | no box in the Elenco, so nowhere to stand: a new surface, not proposed. «Ripeti» on Oggi (a) gives them the reminder |
 | marca, confezione, passi, signals | no sense, as above |
 
