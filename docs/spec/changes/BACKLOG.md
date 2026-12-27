@@ -177,9 +177,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   W-56.
   **Left:** (1) [half] ×2 the map and its second page have the user's yes (26 Dec), the check runs in `npm run lint`. Left: the patterns its `delta.md` names written again,
   each with the step that builds it; the order in `one-app` replaced.
-  (2) [half] a list cut short says so and opens: 80 lists read in the code, 10 hide something (`collections.tsv`, #758); one «+N» at the end of each, as in the
-  Elenco, and a check. Built: a macro's «da dove» (27 Dec); the gym's lists wait in #776. Left with them: a kind's own line, «· altri N», in the old rows.
-  In #776, whose end sheet was refused on 27 Dec: the three loose lines of the sheet that ends a session (the sets done, the scheda that differs, «Potrai riprenderlo dopo»), each in a tile or gone.
+  (2) [half] a list cut short says so and opens: 80 lists read in the code, 10 hid something (`collections.tsv`, #758). Five say it and open since 26 Dec (#776): the gym
+  card's muscles and exercises, the end of a session, the missing days, and the dock keeps a ninth thing. A macro's «da dove» too (27 Dec, #788). Left: a kind's own line, «· altri N», in the old rows; a scheda's sessions (12, go with its calendar, W-219 (6)), an
+  esercizio's page and the composer's search (old pages), a goal whose measure is no longer logged; and a check.
   (3) [not begun] just before the first kind: the map read again as the food box and the gym leave it, and the 69 old touches with no twin judged.
   (4) [half] ×7 one place decides the keys of every box, from the verbs' table; today each caller does (8 counted on 17 Dec).
   (5) [half] a type's filters, sort keys and search declared once, `list.search` read by the lists, and each list opens on the user's last pick (`lists.<place>`,
@@ -201,11 +201,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
   pasto shows its foods.
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); the rest: words § W-214 (W-200,
   W-148, W-127), § W-56.
-  **Left:** (1) [half] ×3 in main, not seen on the phone: one shape for information (#767) and the tile that grows, all tiles inside (the user's B, #783). Left: every
+  **Left:** (1) [half] ×3 in main, not seen on the phone (#767, #783). Left: every
   fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring, #794, its rows made thin
   (words, 27 Dec), for the user's look (`from-lifeos/macro-ring/index.html`).
   (2) [half] the nutrients, one way for kcal, macros, micros and cost: a tap grows that one, with its words, where its number comes from (the source W-201 names) and,
-  in a pasto or a day, the foods it comes from, the most first. Today the micros and «da dove» are too far apart to be seen in one look (14 Dec).
+  in a pasto or a day, the foods it comes from, the most first. Today the micros and «da dove» stand too far apart (14 Dec).
   (3) [not begun] the micros keep their bars when open, number and percent written along them, in place of the list under them.
   (4) [half] ×4 every stored value is typed there: an esercizio's muscles and guide cannot be; count the others. A price is typed by a tap today, a ring by a hold: by
   a hold, as the law.
@@ -216,6 +216,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (9) [not begun] short words in a grown tile: 97 of 415 «cos'è» texts at 360, 145 at 320, take more than two lines (VIS-111), protein's «conta in» among them; no test
   grows a tile on the app's own pages. (10) [not begun] in the day's box the price stands alone on a line and is cut («9 senza pre»), half the row empty (`SmallFact`).
   (11) [half] a micro on a pack's own label is not drawn, on the box of the marca.
+  (12) [half] one way for every tile (the user, 27 Dec): `one-tile.md`, six steps; 54 of 79 held tiles show nothing. The pick first (`from-lifeos/one-tile`).
   **Here:** `2026-12-26-front-map/kinds.md` (the law) and `touches.tsv` (every touch; whoever changes one writes its row again) · kit `FactRow`, `InfoTile`,
   `value-edit.tsx`; `Nutrients`, `MicroSky`, `RingBar`; `Score`, `ScoreAsk`; `GymK.tsx`, `GymDone.tsx`.
   **Decided:** the law (`kinds.md`); one «?» stays, in the actions row of a box with a voto (Q-649 (a)); a voto's rows cut by part are built (Q-637 (a)).

@@ -53,4 +53,41 @@ describe("LiveCard (PAT-63, W-129 (23))", () => {
     expect(html).toContain("Settimana");
     expect(html).not.toContain('aria-label="serie 1"');
   });
+  it("PAT-40: four muscles and eight esercizi fit; a «+N» in each block's head says and opens the rest", () => {
+    const of = (muscles: number, exercises: number) =>
+      renderToStaticMarkup(
+        <LiveCard
+          {...card}
+          start={1}
+          session={{
+            ...card.session,
+            rows: Array.from({ length: muscles }, (_, i) => ({
+              key: "m" + i,
+              name: "muscolo " + i,
+              value: i,
+              plan: 0,
+              band: [10, 20] as [number, number],
+            })),
+            tiles: Array.from({ length: exercises }, (_, i) => ({
+              key: "e" + i,
+              icon: { fam: "train" },
+              was: 1,
+              plan: 1,
+              done: 0,
+              shown: "1",
+              aria: "esercizio " + i,
+            })),
+          }}
+        />,
+      );
+    const cut = of(5, 11);
+    expect(cut).toContain("muscolo 3<");
+    expect(cut).not.toContain("muscolo 4<");
+    expect(cut).toContain('aria-label="esercizio 7"');
+    expect(cut).not.toContain('aria-label="esercizio 8"');
+    expect(cut).toContain('aria-label="Mostra altri 1 (ne restano 1)"');
+    expect(cut).toContain(">+1</button>");
+    expect(cut).toContain(">+3</button>");
+    expect(of(4, 8)).not.toContain("k-listnext");
+  });
 });

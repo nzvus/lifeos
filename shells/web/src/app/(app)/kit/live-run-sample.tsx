@@ -124,7 +124,6 @@ const card: LiveCardData = {
         value: 3,
         plan: 3,
         band: [10, 20],
-        top: 21,
       },
       {
         key: "b",
@@ -133,7 +132,6 @@ const card: LiveCardData = {
         value: 12,
         plan: 0,
         band: [10, 20],
-        top: 21,
         judged: "good",
       },
     ],
