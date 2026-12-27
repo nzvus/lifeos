@@ -16,8 +16,8 @@
  * one: the same clock times, ending on the day shown and never after now; never logged, it
  * starts at the spot with no end yet. A number never logged is left empty, typed on its «—»
  * tile in the box (Q-509 (a)); only a required one still asks first.
- * Not here: a routine today (the gym's start, until its redo, W-34), a planned ticked (its status, not a
- * new entry).
+ * Not here: a routine now (the gym's start, until its redo, W-34; later today it is planned,
+ * W-283), a planned ticked (its status, not a new entry).
  * A day to come (Q-438 (a), Q-440 (a)): every thing is saved planned at the spot's time (none:
  * no time, MOD-15) — a routine or an exercise too, its session planned, the gym not started;
  * only a count read now (steps) is refused there (`future`).
@@ -302,9 +302,10 @@ export function foodTap(
 }
 
 /**
- * A routine or an exercise picked on a day to come (Q-440 (a)): its session saved planned at
- * the spot's time (none: no time), the gym not started; null: today or a day gone (the gym's
- * start, `startThing`), or neither of the two.
+ * A routine or an exercise picked on a day to come (Q-440 (a)), or at an hour of today still to
+ * come (W-283): its session saved planned at the spot's time (none: no time), the gym not started;
+ * null: now, an hour or a day gone (the gym's start, `startThing`), or neither of the two. No
+ * slack (MOD-15): a session is never done by its hour, and one asked for later is not one begun.
  */
 async function planTraining(
   db: Db,
@@ -314,7 +315,9 @@ async function planTraining(
   ctx: LogContext,
   into: Change[],
 ): Promise<Wrote | null> {
-  if (ask.day <= ctx.today) return null;
+  const startAt = ask.minute === null ? null : instantAt(ask.day, ask.minute, ctx.clock);
+  const later = ask.day === ctx.today && startAt !== null && startAt > ctx.now;
+  if (ask.day <= ctx.today && !later) return null;
   const exercises = await readExercises(db, owner);
   const routine = (await readRoutines(db, owner, ctx.today, exercises)).find(
     (r) => r.id === id,
@@ -325,7 +328,7 @@ async function planTraining(
     owner,
     {
       day: ask.day,
-      startAt: ask.minute === null ? null : instantAt(ask.day, ask.minute, ctx.clock),
+      startAt,
       routineId: routine?.id ?? null,
       exerciseIds: routine ? routine.exercises.map((e) => e.exerciseId) : [id],
     },
