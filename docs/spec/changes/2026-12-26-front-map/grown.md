@@ -42,3 +42,8 @@ If a tap outside shut the words, one more tap opens them first. Another stato of
 ## What does not fit, and why
 The reason stands on each row of the tsv. The two that look like they should: **the voto in a box** (its small bars are the large ones; a head left above would say the same bars twice) and **a serie** (its numbers are always grown, under it).
 The day's voto is a second key to the strip under it: the mend is one key fewer.
+
+## Drawn, waits for the user (W-273 (2))
+`from-lifeos/grown-tile/`, over the real pages at 320, 360 and 390, each beside today's. **A**, one thin line (the pick: 48 px more for a pack at 360, the ring's look); **B**, the name on its own line (92); **C**, a word before each value (92).
+All three: the tile's own colour, no gap, light to touch and dark to read, a dashed «+ Nome» where a pack has none. On a line of a pasto a pack is only read, with one key to its food (the line already ends with that key: one of the two goes), and a stato has «Togli».
+A blind reader chose C for its words. One limit of the page: «Ingredienti» is 320 px high at most and scrolls inside, so a taller part there may end under its edge.
