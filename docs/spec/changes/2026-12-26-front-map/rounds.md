@@ -58,3 +58,7 @@ The calendar takes its first place, a scheda's box (W-219, W-267; `calendar.md`,
 **Touches:** as `days.tsv`: looking never writes, only a key does, once, with «Annulla».
 **Calendar:** this is it; which keys a day has is one pure function of core (`plans/day-keys.ts`), the next things take a line there.
 **Order:** nothing moves: a scheda first, then esercizio, pasto, cibo, assunzione and percorso.
+
+**Need:** a coming day that only a repeat fills had no way out on Oggi (W-283): «si possono eliminare nella timeline con lo scorrimento come tutte le altre cose?». Its act:
+`app/(app)/oggi/[[...day]]/repeat-actions.ts#skipRepeat`. **Kinds:** the row is a Thing; the six stand. **Touches:** the law's own: a swipe to the left takes an entry out, with «Annulla»; that day alone.
+**Calendar:** nothing: the same act as «Togli» on such a day in a thing's box. **Order:** nothing moves.
