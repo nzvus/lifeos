@@ -309,7 +309,7 @@ Candidates to delete, each to be checked (a test, the gallery or a dynamic impor
 - `features/band/BandAsk.tsx` (59 lines)
 - `features/band/BandBox.tsx` (136 lines)
 - `features/library/BarcodeBox.tsx` (166 lines)
-- `features/library/DayKeys.tsx` (289 lines)
+- `features/library/DayKeys.tsx` (294 lines)
 - `features/library/FoodForm.tsx` (204 lines)
 - `features/library/RouteShelf.tsx` (75 lines)
 - `features/library/RoutineExercises.tsx` (130 lines)

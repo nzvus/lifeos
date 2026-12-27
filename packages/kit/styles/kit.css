@@ -15185,11 +15185,12 @@ button.k-blockhead[aria-pressed="true"] > span {
   border-radius: var(--r-control);
   background: var(--day-ground);
 }
-/* under a month it is no cell's part: no ground of its own, its keys end where the days end */
+/* under a month as under the row: its keys end where the days end, its ground just past them */
+.k-time.month .k-timeopen {
+  margin-inline: calc(var(--sp-1) * -1);
+}
 .k-time.month .k-timeground {
-  margin: 0;
-  padding-inline: 0;
-  background: none;
+  margin: var(--sp-1) 0 0;
 }
 .k-time.k-skel {
   height: calc(var(--day-h) + var(--day-head) + var(--sp-1) * 2 + var(--day-inset));
