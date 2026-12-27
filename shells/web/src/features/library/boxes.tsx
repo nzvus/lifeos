@@ -499,11 +499,7 @@ export function FoodPlanBox({
       ...(cp.isNew(p.key) ? { planned: true as const } : {}),
       tint: brandTint(order.indexOf(p.key)),
       // small its kcal, score and strip; touched its «€/kg» too (W-214, Q-646 (a))
-      ...brandFace(
-        p.values,
-        more,
-        view?.products[p.key]?.score?.value ?? p.voto,
-      ),
+      ...brandFace(p.values, more, view?.products[p.key]?.score?.value ?? p.voto),
       ...(price ? { price } : {}),
       ...(onRenameBrand && pid
         ? { onRename: (name: string) => onRenameBrand(pid!, name) }
@@ -539,7 +535,7 @@ export function FoodPlanBox({
           label: k.name,
           tint: brandTint(order.indexOf(p.key), "confezione"),
           ...(k.code ? { code: k.code } : {}),
-          // held, its price in € (his Q-52 (a)); a pack needs its size first
+          // its price in € (his Q-52 (a)); a pack needs its size first
           ...(onPackPrice && k.size !== null && !cp.isNewPack(k.id)
             ? {
                 edit: {
@@ -547,13 +543,12 @@ export function FoodPlanBox({
                   digits: 2,
                   label: W.facts.packPrice(k.name),
                   save: (n: number) => onPackPrice(k.id, n),
-                  // its own tile, tapped (Q-437 (a))
-                  own: { none: W.facts.packNoPrice },
+                  none: W.facts.packNoPrice,
                 },
               }
             : {}),
           ...(k.cents ? { meta: F.num(k.cents / 100, "€") } : {}),
-          // held: its grams typed in its place, its bin (Q-463 (M1))
+          // its grams and its bin (Q-463 (M1))
           ...(onPack && k.size !== null && !cp.isNewPack(k.id)
             ? {
                 size: {
@@ -777,6 +772,7 @@ export function FoodPlanBox({
           add: foodWords.brands.add,
           name: foodWords.brands.newName,
           rename: foodWords.brands.rename,
+          all: foodWords.brands.all,
         }}
         {...(onAddBrand && r.foodId
           ? {

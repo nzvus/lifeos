@@ -21,7 +21,7 @@ const pack = (key: string, label: string, eur: number | null) => ({
     digits: 2,
     label: "Prezzo " + label,
     save,
-    own: { none: "— €" },
+    none: "— €",
   },
 });
 
@@ -61,7 +61,7 @@ export function PacksSample() {
               tint: "oklch(0.8 0.1 30)",
               onRename: save,
               onRemove: () => {},
-              held: true,
+              open: true,
             },
           ]}
           on="lidl"
@@ -75,7 +75,7 @@ export function PacksSample() {
               ...pack("1250", "1.250 g", 1.19),
               size: { value: 1250, label: "Grammi", save },
               onRemove: () => {},
-              held: true,
+              open: true,
             },
           ]}
           on="800"

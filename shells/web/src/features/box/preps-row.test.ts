@@ -242,7 +242,7 @@ describe("what a cibo's own box sets on its row (PAT-113, FD-96; his W-141 M2, M
       ["Già cotto", false],
     ]);
     expect(
-      lock.about?.what.startsWith("Tieni premuto per cambiarlo: possono essere due."),
+      lock.about?.what.startsWith("È come lo compri"),
     ).toBe(true);
     lock.chips!.toggle("giàCotto");
     lock.chips!.toggle("surgelato");
@@ -278,7 +278,7 @@ describe("what a cibo's own box sets on its row (PAT-113, FD-96; his W-141 M2, M
     });
     const fried = lens.options.find((o) => o.key === "fritto")!;
     expect(fried.off).toBe(true);
-    expect(fried.about?.what.startsWith("Spento per questo cibo.")).toBe(true);
+    expect(fried.about?.what.startsWith("Spento per questo cibo:")).toBe(true);
     fried.onHold!();
     lens.options.find((o) => o.key === "lessato")!.onHold!();
     expect(said).toEqual([

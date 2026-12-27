@@ -86,7 +86,7 @@ describe("the grown tile and its area are one, in a box too (PAT-13)", () => {
   );
   it("a row of facts keeps the room for the ground over its box's `padding: 0`", () => {
     expect(css).toMatch(
-      /\.k-facts\.grown:is\(\.k-box\.bands \.k-kinrow, \*\) \{[^}]*padding-bottom: var\(--bridge/,
+      /:is\(\.k-facts, \.k-kinrow, \.k-statorow\)\.grown:is\([^{]*\) \{[^}]*padding-bottom: var\(--bridge/,
     );
   });
 });

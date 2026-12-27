@@ -189,7 +189,7 @@ export function prepsTiles(
             (!only || only.includes(o.group)) &&
             offered(on, o, st.options, st.start)),
       );
-  // held, a lock opens what the food can be when bought as chips in the row, in place (his
+  // grown, a lock shows what the food can be when bought as chips in its part (his
   // W-165 «tenendo premuto», W-166 «i chip con le icone», «precotto e congelato»: two can be on)
   const held =
     lens && edit?.buy
@@ -211,8 +211,6 @@ export function prepsTiles(
           },
         }
       : {};
-  // what the lock means, and how it is changed, said first: the tile shows one line (W-165)
-  const lockSays = "chips" in held ? w.buyHold + " " : "";
   // what it is when bought: the chain's first tiles, on and locked (his W-141, 6 Dec «mettere
   // uno stato surgelato e locarlo»; never «Crudo»: his W-84) — set on the food
   const first: PrepOption[] =
@@ -229,7 +227,7 @@ export function prepsTiles(
               locked: true,
               nodata: true,
               bare: true,
-              about: { how: PREPS_HOW, what: lockSays + w.startRaw, touches: "" },
+              about: { how: PREPS_HOW, what: w.startRaw, touches: "" },
               ...held,
             },
           ]
@@ -243,7 +241,7 @@ export function prepsTiles(
           touches: [{ key: "all", family: "all" as const, kept: 100 }],
           locked: true,
           ...(i === 0 && st.voto !== undefined ? { voto: st.voto } : {}),
-          about: { how: PREPS_HOW, what: lockSays + w.startWhat[b], touches: "" },
+          about: { how: PREPS_HOW, what: w.startWhat[b], touches: "" },
           ...held,
         }));
   // no group (a barcode's food, W-165): nothing is known of its preps — the row says so

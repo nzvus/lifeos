@@ -219,6 +219,7 @@ packages/kit/src/PlanBox.tsx	thing	joins	414	current	1
 packages/kit/src/SecondLine.tsx	thing	joins	54	current	1
 packages/kit/src/SwipeRow.tsx	thing	joins	60	current	1
 packages/kit/src/ThingBox.tsx	thing	joins	70	current	1
+packages/kit/src/TilePart.tsx	fact	joins	300	current	5
 packages/kit/src/VariantRow.tsx	thing	joins	338	current	1
 shells/web/src/features/band/BandBox.tsx	thing	joins	99	old	1
 shells/web/src/features/day/EntryRow.tsx	thing	joins	719	current	1

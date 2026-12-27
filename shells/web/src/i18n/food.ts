@@ -82,6 +82,8 @@ export const food = {
     newName: "Nome della marca",
     /** A brand's tile held (his §311): its field's name. */
     rename: "Nuovo nome della marca",
+    /** Its key takes the pick off: the food's own numbers. */
+    all: "La media di tutte le marche",
     /** A food's or brand's other values as tiles in its box (his §218), and its halves. */
     /** Where a number comes from, said in its open tile (MOD-12). */
     source: {
@@ -243,6 +245,7 @@ export const food = {
       add: "Nuova ricetta",
       name: "Nome della nuova ricetta",
       rename: "Nome della ricetta",
+      all: "Nessuna ricetta scelta",
       /** Two saved meals as one dish (2026-12-24-recipe-rough): for a reader, and the toast. */
       join: {
         key: "Unisci a un altro pasto",
@@ -294,15 +297,13 @@ export const food = {
         starts: { secco: "Secco", surgelato: "Surgelato", giàCotto: "Già cotto" },
         /** What a food is when bought, the lock's chips (W-166; Q-456 (a)). */
         buyTitle: "Come lo compri",
-        buyHold: "Tieni premuto per cambiarlo: possono essere due.",
         startRaw: "È come lo compri: crudo.",
         /** A food with no group (a barcode's, W-165). */
         noGroup: "Senza gruppo",
         noGroupWhat:
           "Manca il gruppo. Scegli «Gruppo» tra i valori qui sotto e compaiono le sue cotture.",
         /** A prep he turned off for this food (W-141 M3), before its own words. */
-        offWhat:
-          "Spento per questo cibo. Tieni premuto per riaccenderlo: nei pasti non compare finché è spento.",
+        offWhat: "Spento per questo cibo: nei pasti non compare finché è spento.",
         startWhat: {
           secco: "È come lo compri: non si toglie. I valori sono del cibo secco.",
           surgelato: "È come lo compri: non si toglie. I valori sono già del surgelato.",

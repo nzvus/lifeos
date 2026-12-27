@@ -125,6 +125,7 @@ export function brandOptions(
     m?: BrandChoices["marche"][number],
     cents?: number,
     perKg: number | null = null,
+    pack?: string,
   ): ChoiceOption => {
     const more = [
       ...(cents ? [F.num(cents / 100, "€")] : []),
@@ -136,6 +137,10 @@ export function brandOptions(
       tint,
       face: brandFace(m?.values, more, m && scoreOf(m)),
       ...(f ? { values: { perKg } } : {}),
+      // the one on, tapped: its brand on the tile, its pack and its price under it (W-273 (3))
+      ...(m && pack !== undefined
+        ? { reads: { name: m.name, facts: [pack, ...more] } }
+        : {}),
     };
   };
   // each brand's colour by the order of the brands's ids, as its tile in the Library
@@ -162,6 +167,7 @@ export function brandOptions(
             m,
             k.cents,
             packPerKg(k),
+            k.name,
           ),
         ),
     ]),

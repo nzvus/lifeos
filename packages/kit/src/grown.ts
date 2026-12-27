@@ -25,6 +25,8 @@ export function useGrown(
   const leave = useRef<(() => void) | null>(null);
   /** Grown by a hand, not drawn so: it moves, and comes in sight. */
   const byHand = useRef(false);
+  /** It took the place of another's part: only what is inside changes, nothing runs down. */
+  const swapped = useRef(false);
 
   const shut = () => leave.current?.();
   const onKeyDown = (e: KeyboardEvent) => {
@@ -40,12 +42,14 @@ export function useGrown(
     at,
     leave,
     byHand,
+    swapped,
     onKeyDown,
     shut,
     /** The tap that grows it, and shuts it when it is grown. */
     toggle: (of: string) => {
       if (key === of && inside) return shut();
       byHand.current = true;
+      swapped.current = key !== null && key !== of;
       // tapped before its pieces came: it grows when they are here
       loadInside().then(
         () => set(of),

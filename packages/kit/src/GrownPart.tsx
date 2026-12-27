@@ -7,7 +7,7 @@
  * short ones share a line, a long one has its own; a line is always full (rule 04). Come late, all
  * of it: its users have it from `useInside`, never by an import (`inside-late.ts`).
  */
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { AboutTile, useAbout } from "./About";
 import { afterName } from "./after-name";
@@ -25,18 +25,22 @@ import { WORDS } from "./words";
 export function GrownPart({
   grown,
   label,
+  tint,
   children,
 }: {
   /** The tile it hangs from; none: an area of its own (a measure's, in the half «Nutrienti»). */
   grown?: Grown;
   label: string;
+  /** Its tile's own colour (a brand's): the area's ground. */
+  tint?: string;
   children: ReactNode;
 }) {
   const part = useGrowing(grown);
   return (
     <div
       ref={part}
-      className={"k-grownpart" + (grown ? "" : " alone")}
+      className={"k-grownpart" + (grown ? "" : " alone") + (tint ? " tinted" : "")}
+      style={tint ? ({ "--kin": tint } as CSSProperties) : undefined}
       role="group"
       aria-label={label}
       onKeyDown={grown?.onKeyDown}
@@ -47,10 +51,15 @@ export function GrownPart({
 }
 
 /** One thing to read: its name in bold, then what it says on the same line (`kinds.md` 4). */
-export function ReadTile({ name, children }: { name: string; children?: ReactNode }) {
+export function ReadTile({ name, children }: { name?: string; children?: ReactNode }) {
   return (
     <span className="k-readtile">
-      <b>{name}</b> {children}
+      {name !== undefined && (
+        <>
+          <b>{name}</b>{" "}
+        </>
+      )}
+      {children}
     </span>
   );
 }

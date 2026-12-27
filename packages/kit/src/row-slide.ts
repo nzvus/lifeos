@@ -114,13 +114,14 @@ function glide(
     const dx = a.left - b.left;
     const more = Math.max(0, b.width - a.width);
     if (Math.abs(dx) < 1 && more < 1) continue;
+    // 8 px more below: a grown tile's ground runs down there into its part
     c.animate(
       [
         {
           transform: `translateX(${dx}px)`,
-          clipPath: `inset(0 ${more}px 0 0 round 8px)`,
+          clipPath: `inset(0 ${more}px -8px 0 round 8px)`,
         },
-        { transform: "none", clipPath: "inset(0 0 0 0 round 8px)" },
+        { transform: "none", clipPath: "inset(0 0 -8px 0 round 8px)" },
       ],
       { duration, easing },
     );

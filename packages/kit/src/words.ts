@@ -8,6 +8,9 @@ export const WORDS = {
   touches: "Conta in",
   /** The same, as a tile's name: whose words they are (`GrownPart`). */
   aboutSource: "fonte",
+  /** A prep's key in its grown tile: off for this food, and on again. */
+  prepOff: "Escludi da questo cibo",
+  prepOn: "Riaccendi per questo cibo",
   /** Where a number comes from, when none of its choices says it: «tuo», «CIQUAL». */
   numberFrom: "numero",
   /** A macro's grown tile (W-273): what is left of the fats once the saturi are out. */

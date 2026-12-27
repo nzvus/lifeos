@@ -91,7 +91,7 @@ const RAW: PrepOption[] = [
     locked: true,
     nodata: true,
     bare: true,
-    about: { what: "Tieni premuto per cambiarlo: possono essere due.", touches: "" },
+    about: { what: "Crudo: cosa fa.", touches: "" },
     chips: CHIPS([]),
   },
   ...LINE.slice(1, 5).map(held),
