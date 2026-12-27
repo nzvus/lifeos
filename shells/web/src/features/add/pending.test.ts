@@ -58,4 +58,28 @@ describe("a pick's voce on the rail before the server answers (Q-265 (a), PAT-60
     ).timed;
     expect([row!.sub, "byHour" in row!]).toEqual(["snack", false]);
   });
+  it("one that asks its number is drawn planned with none, as the server's voce (W-283)", () => {
+    const weight = {
+      ...{ fam: "body", of: { kind: "weigh_in" }, title: "Pesata", value: "83,4 kg" },
+      asks: true as const,
+    };
+    const list = [v({ minute: 1000, entry: weight }), v({ minute: 1100, entry: weight })];
+    const said = (toCome: boolean) =>
+      pendingRows(
+        list,
+        "2026-12-03",
+        toCome ? null : 1000,
+        new Set(),
+        () => "",
+        toCome,
+      ).timed.map((x) => [x.status, x.value, "asks" in x]);
+    expect(said(false)).toEqual([
+      ["done", "83,4 kg", false],
+      ["planned", undefined, false],
+    ]);
+    expect(said(true)).toEqual([
+      ["planned", undefined, false],
+      ["planned", undefined, false],
+    ]);
+  });
 });

@@ -61,6 +61,7 @@ export async function planRows(
       })),
       written: input.written,
       binned: input.binned,
+      bounds: input.bounds,
       history: input.history,
       steps: steps.map((c) => ({
         cycleId: c.cycleId,

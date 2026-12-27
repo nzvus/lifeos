@@ -10,15 +10,22 @@ import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
+import { saidThen } from "../plans/repeat-kind";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import { deviceField, putBeside } from "./beside";
 import { time } from "./inputs";
+import { saidNow } from "./said";
 
 /** A live entry's type, day and hand, its row locked for the change; undefined when not his. */
 export async function lockedRow(db: Db, owner: Owner, id: string) {
   const [row] = await db
-    .select({ kind: entries.kind, day: entries.day, source: entries.source })
+    .select({
+      kind: entries.kind,
+      day: entries.day,
+      source: entries.source,
+      status: entries.status,
+    })
     .from(entries)
     .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
     .for("update");
@@ -38,7 +45,7 @@ async function replaceNum(
   w: Writer,
   id: string,
   field: string,
-  fits: (kind: string) => boolean,
+  fits: (kind: string, status: string) => boolean,
   num: number | null,
   beside?: Beside,
 ): Promise<string | null | undefined> {
@@ -64,14 +71,14 @@ async function replaceValue(
   w: Writer,
   id: string,
   field: string,
-  fits: (kind: string) => boolean,
+  fits: (kind: string, status: string) => boolean,
   set: { num: string } | { text: string } | { bool: boolean } | null,
   beside?: Beside,
 ): Promise<
   { num: string | null; text: string | null; bool: boolean | null } | null | undefined
 > {
   const row = await lockedRow(w.db, w.owner, id);
-  if (!row || !fits(row.kind)) return undefined;
+  if (!row || !fits(row.kind, row.status)) return undefined;
   const device = deviceField(row) === field;
   if (device && !beside) return undefined;
   const where = and(eq(entryValues.entryId, id), eq(entryValues.field, field))!;
@@ -87,6 +94,12 @@ async function replaceValue(
   if (set !== null) await w.add(entryValues, [{ entryId: id, field, ...set }]);
   return was ?? null;
 }
+
+/** Whether only the user can measure or say it: typed on a reminder, it is done (`said.ts`). */
+const isAsked = (kind: string) => {
+  const reg = kindRegistry();
+  return reg.has(kind) && saidThen(reg.get(kind));
+};
 
 /** A built-in type's field, from the registry (never a type named here); undefined when none. */
 function fieldOf(kind: string, field: string) {
@@ -113,7 +126,9 @@ export const setEntryNumVerb = defineVerb({
     now: time.optional(),
   }),
   write: async (w, { id, field, value, now }, given) => {
-    const fits = (kind: string) => {
+    let asked = false;
+    const fits = (kind: string, status: string) => {
+      asked = status === "planned" && isAsked(kind);
       const f = fieldOf(kind, field);
       if (!f || (f.type !== "integer" && f.type !== "number" && f.type !== "scale"))
         return false;
@@ -134,6 +149,7 @@ export const setEntryNumVerb = defineVerb({
         : (day: string, kind: string) =>
             putBeside(w, { kind, day, field }, value, now ?? new Date(), given);
     const was = await replaceNum(w, id, field, fits, value, beside);
+    if (was === null && value !== null && asked && now) await saidNow(w, id, now, field);
     return was === undefined ? undefined : was === null ? null : Number(was);
   },
 });
@@ -146,10 +162,11 @@ export async function setEntryNum(
   value: number | null,
   /** The rows it wrote are added here (`call`'s `into`). */
   into?: Change[],
+  now: Date = new Date(),
 ): Promise<number | null | undefined> {
   // not a number (NaN, ∞): nothing changes, as before the door (the verb refuses it)
   if (value !== null && !Number.isFinite(value)) return undefined;
-  return call(db, owner, setEntryNumVerb, { id, field, value, now: new Date() }, into);
+  return call(db, owner, setEntryNumVerb, { id, field, value, now }, into);
 }
 
 /**
@@ -164,9 +181,12 @@ export const setEntryChoiceVerb = defineVerb({
     id: z.string(),
     field: z.string(),
     value: z.union([z.string(), z.boolean()]).nullable(),
+    now: time.optional(),
   }),
-  write: async (w, { id, field, value }) => {
-    const fits = (kind: string) => {
+  write: async (w, { id, field, value, now }) => {
+    let asked = false;
+    const fits = (kind: string, status: string) => {
+      asked = status === "planned" && isAsked(kind);
       const f = fieldOf(kind, field);
       if (f?.type === "boolean") return value === null || typeof value === "boolean";
       if (f?.type === "choice")
@@ -186,6 +206,7 @@ export const setEntryChoiceVerb = defineVerb({
           ? { bool: value }
           : { text: value },
     );
+    if (was === null && value !== null && asked && now) await saidNow(w, id, now, field);
     return was === undefined ? undefined : (was?.bool ?? was?.text ?? null);
   },
 });
@@ -196,8 +217,9 @@ export function setEntryChoice(
   id: string,
   field: string,
   value: string | boolean | null,
+  now: Date = new Date(),
 ): Promise<string | boolean | null | undefined> {
-  return call(db, owner, setEntryChoiceVerb, { id, field, value });
+  return call(db, owner, setEntryChoiceVerb, { id, field, value, now });
 }
 
 /** The kinds whose servings multiply their lines (builtins: meal, intake). */

@@ -18,6 +18,8 @@
  * tile in the box (Q-509 (a)); only a required one still asks first.
  * Not here: a routine now (the gym's start, until its redo, W-34; later today it is planned,
  * W-283), a planned ticked (its status, not a new entry).
+ * What only the user can measure or say (`saidThen`), planned or by its blocco's ring, is its hour
+ * alone: the number is asked when it is done, never the last one said again (W-283, MOD-12).
  * A day to come (Q-438 (a), Q-440 (a)): every thing is saved planned at the spot's time (none:
  * no time, MOD-15) — a routine or an exercise too, its session planned, the gym not started;
  * only a count read now (steps) is refused there (`future`).
@@ -49,6 +51,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind, type KindRegistry } from "../kinds";
 import { mainField, repeated } from "../kinds/traits";
 import { dayMinute } from "../day/timeline";
+import { saidThen } from "../plans/repeat-kind";
 import type { Undo } from "../verbs";
 import type { Change } from "../verbs/writer";
 
@@ -69,6 +72,8 @@ export type LogAsk = {
   more?: { by: number; shown: number };
   /** Values the spot fixes, over his last ones: a blocco's defaults (PL-01, its category). */
   given?: Readonly<Record<string, string>>;
+  /** The ring of a planned row with no entry yet: done now, what it measures still asked (W-283). */
+  ring?: boolean;
 };
 
 type LogRefusal = "unknown" | "future" | "needs_value" | "invalid" | "not_yet";
@@ -147,6 +152,19 @@ const spotMinute = (ask: { day: IsoDate; minute: number | null }, ctx: LogContex
       ? dayMinute(ctx.now, ask.day, ctx.clock)
       : null;
 
+/** Whether an entry of that day, at that hour, is planned: a day to come, or past the slack (MOD-15). */
+const comesLater = async (
+  db: Db,
+  owner: Owner,
+  day: IsoDate,
+  startAt: Date | null,
+  ctx: LogContext,
+) =>
+  day > ctx.today ||
+  (startAt !== null &&
+    statusAt("done", startAt, ctx.now, (await readTiming(db, owner)).slackMin) ===
+      "planned");
+
 const numText = (n: number) => String(Math.round(n * 1000) / 1000);
 
 export function logThing(
@@ -199,8 +217,10 @@ async function logOne(
     into,
     // a new line starts on the brand · confezione he uses most (Q-302 (a)), a meal's as
     // eaten after its preset preps (Q-410 (a))
-    await onUsualBrand(db, owner, ctx.today, tap.lines, ctx.choices, tap.stati),
-    tap.of,
+    {
+      lines: await onUsualBrand(db, owner, ctx.today, tap.lines, ctx.choices, tap.stati),
+      of: tap.of,
+    },
   );
 }
 
@@ -353,12 +373,8 @@ async function logRoute(
   });
   // MOD-15 as every kind (`createEntry`): the hour it starts at decides; with none it ends now
   const start = new Date(end.getTime() - minutes * 60_000);
-  const later =
-    ask.day > ctx.today ||
-    (ask.minute !== null &&
-      statusAt("done", start, ctx.now, (await readTiming(db, owner)).slackMin) ===
-        "planned");
-  const status = later ? "planned" : "done";
+  const at = ask.minute === null ? null : start;
+  const status = (await comesLater(db, owner, ask.day, at, ctx)) ? "planned" : "done";
   const entry = run
     ? await logActivity(
         db,
@@ -395,7 +411,10 @@ async function logKind(
   const running = kind.fields.some((f) => f.key === main && f.running);
   // a running count is what he reads now: never on a day to come (Q-440 (a)), never repeated
   if (running && ask.day > ctx.today) return no("future");
-  const last = running ? null : await lastOf(db, owner, kind.key);
+  const at = startMin === null ? null : instantAt(ask.day, startMin, ctx.clock);
+  const asks =
+    saidThen(kind) && (!!ask.ring || (await comesLater(db, owner, ask.day, at, ctx)));
+  const last = running || asks ? null : await lastOf(db, owner, kind.key);
   const keep = repeated(kind);
   const values = {
     ...Object.fromEntries(
@@ -415,27 +434,17 @@ async function logKind(
   // Q-509 (a): a number never logged stays empty, typed on its tile; a required one asks, a
   // required choice starts on its first state (changed on its tile)
   for (const f of kind.fields) {
-    if (!f.required || values[f.key] !== undefined) continue;
+    if (asks || !f.required || values[f.key] !== undefined) continue;
     if (f.type !== "choice" || !f.choices?.length) return no("needs_value");
     values[f.key] = f.choices[0]!;
   }
   if (kind.shape !== "interval")
-    return write(db, owner, kind, ask.day, startMin, values, ctx, into);
+    return write(db, owner, kind, ask.day, startMin, values, ctx, into, { asks });
   const span = spanAgain(last?.span ?? null, ask.day, startMin, ctx);
   if (!span) return no("needs_value");
-  return write(
-    db,
-    owner,
-    kind,
-    ask.day,
-    span.start,
-    values,
-    ctx,
-    into,
-    undefined,
-    undefined,
-    span.end,
-  );
+  return write(db, owner, kind, ask.day, span.start, values, ctx, into, {
+    endMin: span.end,
+  });
 }
 
 /**
@@ -470,9 +479,18 @@ async function write(
   values: Record<string, string>,
   ctx: LogContext,
   into: Change[],
-  lines?: NonNullable<Parameters<typeof createEntry>[2]["lines"]>,
-  of?: { itemId?: string; confidence?: string },
-  endMin: number | null = null,
+  {
+    lines,
+    of,
+    endMin = null,
+    asks = false,
+  }: {
+    lines?: NonNullable<Parameters<typeof createEntry>[2]["lines"]>;
+    of?: { itemId?: string; confidence?: string } | undefined;
+    endMin?: number | null;
+    /** What it must have is still to be measured (`checkEntry`). */
+    asks?: boolean;
+  } = {},
 ): Promise<Wrote> {
   // MOD-15: at the spot's minute — now or before is done, later today planned (PAT-60); a
   // day to come is planned whole, with or without a time (Q-438 (a))
@@ -483,7 +501,10 @@ async function write(
       startMin > dayMinute(ctx.now, day, ctx.clock));
   const checked = checkEntry(
     kind,
-    { day, status: later ? "planned" : "done", startMin, endMin, values, note: "" },
+    {
+      ...{ day, status: later ? "planned" : "done", startMin, endMin, values, note: "" },
+      asks,
+    },
     ctx.clock,
     ctx.now,
   );
@@ -592,8 +613,10 @@ async function estimateOne(
     { estimated: "true" },
     ctx,
     into,
-    [mealEstimateLine(name, {})],
-    { confidence: ESTIMATE_CONFIDENCE },
+    {
+      lines: [mealEstimateLine(name, {})],
+      of: { confidence: ESTIMATE_CONFIDENCE },
+    },
   );
 }
 

@@ -19,14 +19,14 @@ import {
   entryValues,
 } from "../db/schema";
 import type { DayClock, IsoDate } from "../engines/time";
-import { DAY_PARTS, partBounds, type DayPart } from "../entries/day-part";
+import { partBounds, type DayPart } from "../entries/day-part";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { AREAS } from "../kinds/catalog";
 import { parseRecurrence } from "../kinds/recurrence";
 import type { Change } from "../verbs/writer";
 import { blocksOn, blockWhen, FROM, INTO, OF, oneThing, type Block } from "./blocks";
-import { coveredBy, covers, runningOn, type PlanEntry } from "./day-blocks";
+import { coveredBy, covers, inItsPart, runningOn, type PlanEntry } from "./day-blocks";
 import { standsWhen } from "./repeat-kind";
 import { keptLines, type repeatLine, type RepeatPart } from "./repeat-lines";
 
@@ -222,22 +222,22 @@ export async function repeatsOf(
   const entry = known.find((v) => v.id === e.id);
   const its = entry ? blocks.filter((b) => oneThing(b) && covers(b, entry)) : [];
   if (!entry || !its.length) return { id: null, at: () => null };
+  const parts = its.some((b) => b.when.kind === "part");
+  const bounds = parts
+    ? partBounds(clock.boundaryMin, (await readClock(db, owner)).roleBounds)
+    : undefined;
   const at: RepeatsOf["at"] = (place) => its.find((b) => standsAt(b, place))?.id ?? null;
   if (entry.minute !== null) {
     const minute = entry.minute;
-    let same = at({ minute: ((minute % 1440) + 1440) % 1440 });
-    if (!same && its.some((b) => b.when.kind === "part")) {
-      const { roleBounds } = await readClock(db, owner);
-      const bounds = partBounds(clock.boundaryMin, roleBounds);
-      const part = DAY_PARTS.find((p) => minute >= bounds[p][0] && minute < bounds[p][1]);
-      same = part ? at({ part }) : null;
-    }
+    const same =
+      at({ minute: ((minute % 1440) + 1440) % 1440 }) ??
+      its.find((b) => inItsPart(b, minute, bounds))?.id;
     if (same) return { id: same, at };
   }
   const due = blocksOn(blocks, day).flatMap(({ block }) =>
     e.written.includes(block.id) ? [] : [block],
   );
-  const stands = coveredBy(known, due, runningOn(blocks, day)).get(e.id);
+  const stands = coveredBy(known, due, runningOn(blocks, day), [], bounds).get(e.id);
   return { id: its.find((b) => b.id === stands)?.id ?? null, at };
 }
 

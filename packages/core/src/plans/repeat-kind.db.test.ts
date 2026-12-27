@@ -122,11 +122,13 @@ const rows = async (day: IsoDate) =>
 /** The hours a day only the repeats fill stands at, no entry there. */
 const fills = async (day: IsoDate) => {
   const input = await readPlanInput(db, a, day, clock);
-  const voci = (await itemsOf(day)).map((i) => ({
+  const there = (await itemsOf(day)).map((i) => ({
     ...{ id: i.id, day, kind: i.kind.key, itemId: null, category: null },
     ...{ minute: i.minute, status: i.status, blockId: i.blockId, foods: [] },
   }));
-  return dayBlocks({ ...input, day, voci, kindOf: () => null }).map((b) => b.minute);
+  return dayBlocks({ ...input, day, voci: there, kindOf: () => null }).map(
+    (b) => b.minute,
+  );
 };
 const its = async (day: IsoDate) => (await itemsOf(day))[0]!;
 
@@ -166,17 +168,17 @@ async function whole(kind: string) {
 }
 
 describe("a kind alone, repeated", () => {
-  let pasto: unknown[];
+  let meal: unknown[];
   it("a pasto, what each is compared with", async () => {
-    pasto = await whole("meal");
-    expect(pasto).toContainEqual(["opened twice", 2, [[TEN, "planned", "template"]], []]);
-    expect(pasto).toContainEqual(["taken out", 5, [], []]);
+    meal = await whole("meal");
+    expect(meal).toContainEqual(["opened twice", 2, [[TEN, "planned", "template"]], []]);
+    expect(meal).toContainEqual(["taken out", 5, [], []]);
   });
 
   it.each(KEYS)(
     "%s: planned, repeated, moved, taken out, the same rows as a pasto",
     async (kind) => {
-      expect(await whole(kind)).toEqual(pasto);
+      expect(await whole(kind)).toEqual(meal);
     },
   );
 

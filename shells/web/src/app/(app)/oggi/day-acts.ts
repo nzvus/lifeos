@@ -478,7 +478,7 @@ export async function saveEntryNum(
   }
   return saved(
     at,
-    () => setEntryNum(at.db, at.owner, id, field, value),
+    () => setEntryNum(at.db, at.owner, id, field, value, undefined, at.now),
     (v) => v === undefined,
   );
 }
@@ -495,7 +495,7 @@ export async function saveEntryNote(
   if (!UUID.test(id) || typeof note !== "string") return null;
   return saved(
     at,
-    () => setEntryNote(at.db, at.owner, id, note),
+    () => setEntryNote(at.db, at.owner, id, note, at.now),
     (v) => v === undefined,
   );
 }
@@ -549,7 +549,7 @@ export async function saveEntryChoice(
     );
   return saved(
     at,
-    () => setEntryChoice(at.db, at.owner, id, field, value),
+    () => setEntryChoice(at.db, at.owner, id, field, value, at.now),
     (v) => v === undefined,
   );
 }
@@ -637,7 +637,8 @@ const THING = /^(item:[0-9a-f-]{36}|kind:[a-z_]{1,40})$/i;
 /**
  * A pick in the add (PAT-109, PAT-60; Q-265 (a)): the thing logged by the one verb at the spot's
  * minute (none: now), its id and «Annulla» token, or why not — the add then opens its form. `block`: a
- * planned row's ring (PL-40, W-42) — the blocco of that kind, its defaults over his last values.
+ * planned row's ring (PL-40, W-42) — the blocco of that kind, its defaults over his last values (a
+ * measure's are never taken: it is asked, W-283).
  */
 export async function logPick(
   at: Place,
@@ -656,7 +657,8 @@ export async function logPick(
   // the add, not the dock: on a day to come the pick is saved planned (Q-438 (a))
   const given = block === undefined ? {} : await blockGiven(at, block, key);
   if (!given) return { refused: "unknown" };
-  return logged(at, { key, day, minute, given }, tap, undefined, true);
+  const ring = block !== undefined;
+  return logged(at, { key, day, minute, given, ring }, tap, undefined, true);
 }
 
 /** A blocco's defaults as values, when it is of the kind picked; null when not his or not that. */

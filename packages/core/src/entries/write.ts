@@ -10,18 +10,19 @@
  * (`status.ts`), the times (`times.ts`), the trash (`trash.ts`), the lines (`lines.ts`), one
  * value (`values.ts`) — re-exported here; the entry itself, whole, is here.
  */
-import { and, eq, inArray, isNull, ne, type SQL } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
 import * as z from "zod";
 import { DEVICE } from "../band/said";
 import type { Db } from "../db/db";
-import { entries, entryValues, settings } from "../db/schema";
+import { catalogItems, entries, entryValues, settings } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import type { IsoDate } from "../engines/time";
-import { keepRepeat } from "../plans/stands-for";
+import { keepRepeat, manyADay } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import { NOTE_MAX, type CheckedEntry } from "./check";
+import { saidNow } from "./said";
 import { readTiming } from "../account/timing";
 import { deviceField, putBeside, sameMinute } from "./beside";
 import { checkedEntry, time } from "./inputs";
@@ -179,8 +180,8 @@ export async function readingOf(
  */
 export const setEntryNoteVerb = defineVerb({
   name: "setEntryNote",
-  input: z.object({ id: z.string(), note: z.string() }),
-  write: async (w, { id, note }) => {
+  input: z.object({ id: z.string(), note: z.string(), now: time.optional() }),
+  write: async (w, { id, note, now }) => {
     const text = note.trim();
     if (text.length > NOTE_MAX) return undefined;
     const [row] = await w.db
@@ -192,6 +193,8 @@ export const setEntryNoteVerb = defineVerb({
       .for("update");
     if (!row) return undefined;
     await w.change(entries, eq(entries.id, id), { note: text });
+    // on a reminder with nothing said yet: said now
+    if (!row.note && text && now) await saidNow(w, id, now);
     return row.note;
   },
 });
@@ -201,9 +204,10 @@ export async function setEntryNote(
   owner: Owner,
   id: string,
   note: string,
+  now: Date = new Date(),
 ): Promise<string | undefined> {
   if (note.trim().length > NOTE_MAX) return undefined;
-  return call(db, owner, setEntryNoteVerb, { id, note });
+  return call(db, owner, setEntryNoteVerb, { id, note, now });
 }
 
 /** A live row a device wrote, with its numbers. */
@@ -243,8 +247,10 @@ export const updateEntryVerb = defineVerb({
     managed: z.array(z.string()),
     /** When it was typed (`beside.ts`). */
     now: time.optional(),
+    /** Planned, it leaves the hour it stands for a repeat at (`manyADay`). */
+    leaves: z.boolean().optional(),
   }),
-  write: async (w, { id, e, managed: all, now }, given) => {
+  write: async (w, { id, e, managed: all, now, leaves }, given) => {
     const columns = {
       day: e.day,
       status: e.status,
@@ -255,7 +261,7 @@ export const updateEntryVerb = defineVerb({
       ...(e.confidence !== undefined ? { confidence: e.confidence } : {}),
     };
     const live = and(eq(entries.id, id), isNull(entries.deletedAt))!;
-    if (e.lines !== undefined) await keepRepeat(w, id, e.day);
+    if (e.lines !== undefined || leaves) await keepRepeat(w, id, e.day);
     let done = await w.change(entries, and(live, ne(entries.source, DEVICE))!, columns);
     let managed = all;
     if (done.length === 0) {
@@ -338,6 +344,9 @@ export async function updateEntry(
       startAt: entries.startAt,
       source: entries.source,
       prefs: settings.prefs,
+      repeats: sql<boolean>`exists (select 1 from ${catalogItems} b
+        where b.user_id = "entries"."user_id" and b.catalog = 'block'
+          and b.archived_at is null and b.deleted_at is null)`,
     })
     .from(entries)
     .leftJoin(settings, eq(settings.userId, entries.userId))
@@ -351,5 +360,6 @@ export async function updateEntry(
     e: { ...e, status },
     managed: past ? [...managed, ...PAST_PLAN] : [...managed],
     now,
+    leaves: was.status === "planned" && was.repeats && manyADay(was.kind),
   });
 }
