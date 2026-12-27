@@ -591,7 +591,7 @@ export function LiveSteps({
 
 /* ---------- the second view: every fact a tile (W-113) ---------- */
 
-/** A block's head, three tiles: icon · name · what its numbers are. */
+/** A block's head, a tile each: icon · name · what its numbers are, if it has any. */
 export function BlockHead({
   icon,
   name,
@@ -601,7 +601,7 @@ export function BlockHead({
 }: {
   icon: GlyphOf;
   name: string;
-  unit: string;
+  unit?: string;
   /** The block's «+N» (`useNext`), beside the head. */
   more?: ReactNode;
   /** Its «cos'è» (`AboutWords`' key): a tap on the head shows it under it (PAT-112, Q-375 (a)). */
@@ -614,7 +614,7 @@ export function BlockHead({
         <Glyph of={icon} size="s" />
       </span>
       <span className="n">{name}</span>
-      <span className="u">{unit}</span>
+      {unit && <span className="u">{unit}</span>}
     </>
   );
   const head = about ? (

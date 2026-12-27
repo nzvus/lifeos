@@ -48,6 +48,8 @@ it("the week's muscles under 10 sets are the card's rows, the rest behind the he
   expect(html).toMatch(
     /k-blockrow.*Settimana.*>\+4<\/button><\/div><div class="k-bandrows"/,
   );
+  // the head says what the numbers are and the band they are held against
+  expect(html).toContain(">serie 10–20<");
   expect(html).not.toContain("<li");
   expect(sheet([1, 2])).not.toContain("k-listnext");
   expect(sheet([10, 12])).not.toContain("Settimana");
@@ -57,6 +59,8 @@ it("the exercises with no set are the gym's chips, off, by their whole names", (
   const html = sheet([], [2, 0, 0]);
   expect(html.match(/class="k-livechip mu-chest off"/g)).toHaveLength(2);
   expect(html).not.toContain("Esercizio 0");
+  // said once, with how many
+  expect(html).toMatch(/>Saltati<\/span><span class="u">2</);
   expect(html).toContain(">Esercizio 1<");
   expect(html).not.toContain("Esercizio 1, Esercizio 2");
   expect(sheet([], [1])).not.toContain("k-livechip");
@@ -79,7 +83,7 @@ it("what was done is facts, warm-ups only when there are some (VIS-111)", () => 
 
 it("the scheda today differs from: its name and its key in one row, over the lists (VIS-110)", () => {
   const html = sheet([1, 2, 3], [3, 0], "Pull");
-  expect(html).toMatch(/k-blockrow.*Pull.*cambiata oggi.*<button[^>]*>Salva</);
-  expect(html.indexOf("cambiata oggi")).toBeLessThan(html.indexOf("Senza serie<"));
-  expect(sheet([1], [3])).not.toContain("cambiata oggi");
+  expect(html).toMatch(/k-blockrow.*Pull.*<button[^>]*>Aggiorna con oggi</);
+  expect(html.indexOf("Aggiorna con oggi<")).toBeLessThan(html.indexOf("Saltati<"));
+  expect(sheet([1], [3])).not.toContain("Aggiorna");
 });

@@ -103,7 +103,6 @@ export function FinishSheet({
           <BlockHead
             icon={{ fam: "train" }}
             name={name}
-            unit={W.changed}
             more={
               <Key
                 rank="act"
@@ -123,13 +122,8 @@ export function FinishSheet({
         )}
         {untouched.length > 0 && (
           <>
-            <BlockHead icon={EXERCISE} name="Senza serie" unit="saltati" />
-            <LiveChips
-              label="Senza serie, segnati come saltati"
-              chips={untouched}
-              lit={null}
-              pick={onPick}
-            />
+            <BlockHead icon={EXERCISE} name={W.leftOut} unit={String(untouched.length)} />
+            <LiveChips label={W.leftOut} chips={untouched} lit={null} pick={onPick} />
           </>
         )}
         {under.length > 0 && (
@@ -137,7 +131,7 @@ export function FinishSheet({
             <BlockHead
               icon={{ icon: "target" }}
               name={W.week}
-              unit={W.weekUnit}
+              unit={W.weekUnit + " " + under[0]!.band.join("–")}
               about="chart:week"
               more={add.more}
             />
