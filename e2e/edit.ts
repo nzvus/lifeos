@@ -136,15 +136,12 @@ export async function measureEdits() {
       await Promise.allSettled(m.map((a) => a.finished));
   };
   // a gallery's saved number goes back to its caller's 4 s later (`value-edit.ts` SETTLE_MS): drawn
-  // anew inside another editor's measure it read as that one's move. One due soon is waited for
-  const BACK = 4000;
-  const backs: { e: Element; at: number }[] = [];
-  const givenBack = async (box: Element) => {
-    for (const b of backs) {
-      const left = b.at - performance.now();
-      if (left > -100 && left < 1000 && box.contains(b.e)) await wait(left + 150);
-    }
-  };
+  // anew inside another editor's measure it read as that one's move. Here at once, and waited for
+  const SETTLE = 4000;
+  const BACK = 200;
+  const later = window.setTimeout.bind(window);
+  window.setTimeout = ((f: TimerHandler, ms?: number, ...rest: unknown[]) =>
+    later(f, ms === SETTLE ? BACK : ms, ...rest)) as typeof window.setTimeout;
   let fields = 0;
   let choices = 0;
   const found: string[] = [];
@@ -177,7 +174,6 @@ export async function measureEdits() {
       await wait(300);
       await settled(box);
     }
-    await givenBack(box);
     // its place, taken before the tap: a tapped key may be replaced by its choices (R5)
     const spot = e.closest("section[id], [id]") ?? box;
     const before = {
@@ -336,11 +332,11 @@ export async function measureEdits() {
           again.dispatchEvent(
             new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
           );
-          backs.push({ e, at: performance.now() + BACK });
           await wait(30);
           const now = box.querySelector(".k-missaid");
           if (now && !now.textContent?.includes("7"))
             said.push("the new value is not drawn while it saves");
+          await wait(BACK + 100);
         }
       }
     }
