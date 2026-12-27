@@ -5,7 +5,6 @@ import type { Db } from "@lifeos/core/db/db";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import type { IsoDate } from "@lifeos/core/engines/time";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
-import { skipDay } from "@lifeos/core/plans/repeat-day";
 import { clock, on, TODAY } from "@lifeos/core/plans/test-repeat";
 import { writeDayPlan } from "@lifeos/core/plans/write-day";
 import { act, undo } from "@lifeos/core/verbs";
@@ -14,11 +13,12 @@ import { recorded } from "@lifeos/core/verbs/undo";
 import type { Change } from "@lifeos/core/verbs/writer";
 import { removeGym } from "../palestra/actions";
 import { removeEntry, removeLine, removePlanned } from "./day-acts";
+import { skipRepeat } from "./repeat-acts";
 import {
+  asks,
   BY_HAND,
   EVENING,
   NIGHT,
-  p,
   planBed,
   stands,
   THINGS,
@@ -37,7 +37,10 @@ let db: Db;
 let close: () => Promise<void>;
 let a: Owner;
 let n = 0;
-const { thing, repeat, both, others, place, kept, written } = planBed(() => ({ db, a }));
+const { thing, repeat, both, others, place, kept, written, filled } = planBed(() => ({
+  db,
+  a,
+}));
 beforeAll(async () => {
   const t = await createTestDb({ reads: "plain" });
   state.db = db = t.db as unknown as Db;
@@ -179,15 +182,16 @@ describe.each(THINGS)("a %s", (kind) => {
     it.each([
       { name: "only filled by the repeat", two: false },
       { name: "only filled by one of two", two: true },
-    ])("$name", async ({ two }) => {
+    ])("by the swipe: $name", async ({ two }) => {
       const t = await thing(kind);
       const blockId = await repeat(t, EVENING);
       if (two) await repeat(t, NIGHT);
       const more = two ? [NIGHT] : [];
       await takenOut(t, day, { before: [EVENING, ...more], after: more }, async () => {
-        const r = await recorded(() => skipDay(db, a, { ...p, blockId, day }));
-        expect(r.value.ok).toBe(true);
-        return r.changes;
+        // the row as Oggi has it, and what its swipe asks
+        const row = (await filled(day)).find((r) => r.id === "block:" + blockId)!;
+        expect(row.comesBack).toBe(true);
+        return kept(await skipRepeat(place(), blockId, day, asks()));
       });
     });
   });

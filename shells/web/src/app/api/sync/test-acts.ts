@@ -18,7 +18,7 @@ import {
 import { createRecipe } from "@lifeos/core/food/recipes";
 import { ownedBy, type Owner } from "@lifeos/core/identity/owner";
 import { kindRegistry } from "@lifeos/core/kinds";
-import { setBlockWhat } from "@lifeos/core/plans";
+import { readBlocks, setBlockWhat } from "@lifeos/core/plans";
 import { addSet, finishSession, startSession } from "@lifeos/core/training";
 import { act } from "@lifeos/core/verbs";
 import type { Seeded } from "@lifeos/core/verbs/property";
@@ -352,6 +352,10 @@ export const DRAWS: Record<ActName, Draw> = {
     const of = new Set(all.flatMap((e) => (e.blockId ? [e.id] : [])));
     const e = await entry(db, o, r, (x) => of.has(x.id));
     return e && [e.id, asks()];
+  },
+  skipRepeat: async (db, o, r, today) => {
+    const all = (await readBlocks(db, o)).filter((b) => b.recurrence.type === "daily");
+    return all.length ? [r.pick(all).id, addDays(today, r.int(1, 5)), asks()] : null;
   },
 };
 
