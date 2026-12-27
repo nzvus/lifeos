@@ -10,7 +10,8 @@ import { ownedBy, type Owner } from "../identity/owner";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-/** Is the row at `position` the sx of a pair (TR-13)? Then its dx is the next row. False: the set the
+/** Is the row at `position` the sx of a pair (TR-13)? Then its dx is the next row, `dx` its id. The
+ * rows are held to the end of the write. False: the set the
  * screen knows by its `id` is not the one there; another took its place since. */
 export async function hasTwin(
   db: Db | Tx,
@@ -35,7 +36,8 @@ export async function hasTwin(
         eq(trainingSets.entryId, entryId),
         inArray(trainingSets.position, [position, position + 1]),
       ),
-    );
+    )
+    .for("update");
   const a = rows.find((r) => r.position === position);
   const b = rows.find((r) => r.position === position + 1);
   if (id !== undefined && a?.id !== id) return false;
@@ -43,7 +45,7 @@ export async function hasTwin(
   const low = (x: number | null, y: number | null) =>
     x !== null && y !== null ? Math.min(x, y) : (x ?? y);
   return !!a && !!b && isPair(a, b)
-    ? { reps: low(a.reps, b.reps), durationS: low(a.durationS, b.durationS) }
+    ? { dx: b.id, reps: low(a.reps, b.reps), durationS: low(a.durationS, b.durationS) }
     : null;
 }
 export const at2 = (entryId: string, position: number, twin: boolean) =>

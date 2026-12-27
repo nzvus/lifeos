@@ -11,8 +11,10 @@ import {
   vi,
 } from "vitest";
 import { asc, eq, sql } from "drizzle-orm";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { entries, trainingSets } from "../db/schema";
+import { changes } from "../db/schema/changes";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { readEntry, readEntryWithDays } from "../entries/read";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
@@ -335,6 +337,100 @@ describe("a set saved or changed from two screens", () => {
     expect((await statusOf()).status).toBe("skipped");
     await finishSession(db, a, session, at(600));
     expect((await statusOf()).status).toBe("done");
+  });
+
+  describe("a request of a closed tab lands after a newer one of the same phone", () => {
+    // an order is said once: each test is a phone of its own
+    let phone = "";
+    beforeEach(() => void (phone = id().slice(0, 24)));
+    /** The phone's own order: the n-th write it sent. */
+    const nth = (n: number, of = phone) => of + n.toString(16).padStart(11, "0");
+    const say = (c: Parameters<typeof checkChange>[0], mine: string, order: string) => {
+      const r = checkChange(c);
+      if (!r.ok) throw new Error(r.error);
+      return changeSet(db, a, ex, 0, r.set, mine, order);
+    };
+    const one = async () => {
+      const mine = id();
+      await addSet(db, a, mine, ex, 0, set(8), at(40));
+      return mine;
+    };
+    const pair = async () => {
+      const mine = id();
+      const sides = { leftEnd: at(40), rightStart: at(50) };
+      await addSet(db, a, mine, ex, 0, set(10), at(90), { startedAt: at(0), sides });
+      return mine;
+    };
+
+    it("the newer number stays", async () => {
+      const mine = await one();
+      expect(await say({ reps: "10", loadKg: "50" }, mine, nth(2))).toBe(true);
+      expect(await say({ reps: "9", loadKg: "45" }, mine, nth(1))).toBe(true);
+      expect((await rows())[0]).toMatchObject({ reps: 10, loadKg: "50.00" });
+      expect(await say({ reps: "11" }, mine, nth(3))).toBe(true);
+      expect(await counts()).toEqual([[0, 11, null]]);
+    });
+
+    it("the newer one says the number stored: it stays too", async () => {
+      const mine = await one();
+      await say({ reps: "8" }, mine, nth(2));
+      await say({ reps: "9" }, mine, nth(1));
+      expect(await counts()).toEqual([[0, 8, null]]);
+      await removeSet(db, a, ex, 0, mine);
+      const two = await pair();
+      await say({ reps: "10" }, two, nth(4));
+      await say({ reps: "9" }, two, nth(3));
+      expect((await counts()).map((r) => r[1])).toEqual([10, 10]);
+    });
+
+    it("another number of the set, or another set's, does not stop it", async () => {
+      const mine = await one();
+      const other = id();
+      await addSet(db, a, other, ex, 1, set(5), at(90));
+      await say({ rir: "1" }, mine, nth(3));
+      const c = checkChange({ reps: "6" });
+      if (c.ok) await changeSet(db, a, ex, 1, c.set, other, nth(4));
+      await say({ reps: "9" }, mine, nth(2));
+      expect(await counts()).toEqual([
+        [0, 9, 1],
+        [1, 6, null],
+      ]);
+    });
+
+    it("a side's count: each side by itself", async () => {
+      const mine = await pair();
+      const side = (s: "left" | "right", n: number, k: number) =>
+        changeSide(db, a, ex, 0, s, n, mine, nth(k));
+      expect(await side("right", 7, 3)).toBe(true);
+      expect(await side("right", 12, 2)).toBe(true);
+      expect(await side("left", 9, 1)).toBe(true);
+      expect((await counts()).map((r) => r[1])).toEqual([9, 7]);
+    });
+
+    it("a late «Togli»: a set changed since stays", async () => {
+      const mine = await one();
+      await say({ reps: "9" }, mine, nth(2));
+      expect(await removeSet(db, a, ex, 0, mine, nth(1))).toBe(false);
+      expect(await counts()).toEqual([[0, 9, null]]);
+      expect(await removeSet(db, a, ex, 0, mine, nth(3))).toBe(true);
+    });
+
+    it("between two phones the last to arrive wins, as before", async () => {
+      const mine = await one();
+      await say({ reps: "10" }, mine, nth(9));
+      for (const [k, of] of ["0a", "ff"].entries()) {
+        await say({ reps: String(20 + k) }, mine, nth(1, of + phone.slice(2)));
+        expect((await rows())[0]!.reps).toBe(20 + k);
+      }
+    });
+
+    it("a device can read these lines in the list of changes", async () => {
+      const mine = await one();
+      await say({ reps: "10" }, mine, nth(2));
+      const all = await db.select({ id: changes.changeId }).from(changes);
+      expect(all.filter((c) => c.id.startsWith(phone)).length).toBeGreaterThan(0);
+      expect(all.every((c) => z.uuid().safeParse(c.id).success)).toBe(true);
+    });
   });
 
   it("a set taken off and put back is the same row, all of it (undo-5)", async () => {
