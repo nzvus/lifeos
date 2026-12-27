@@ -25,7 +25,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 | 7 The app opens at once | the week on the phone, begun 27 Dec, W-237 (1) | user |
 
 **Thursday 31 Dec, 15:00, nothing before** (the week's limit resets). A lead starts at 1 and asks nothing; this list does not wait for version one's week (the master's order, 27 Dec):
-1. **The grown tile:** W-216 (1) to (3), W-273 (1) and (2) are done, 27 Dec: the user picked A, one thin line. W-273 (3) is being built.
+1. **The grown tile:** W-216 (1) to (3), W-273 (1) and (2) are done, 27 Dec: the user picked A, one thin line. W-273 (3) is built.
 2. **The calendar:** W-219 (6), on pasto, cibo, assunzione, esercizio and percorso in one pull request. While the pictures of 1 wait, this goes on: its look has the user's yes.
 3. **Beside 1 and 2, from the first hour:** W-284 (4), whether the hour or the day matters; (1) to (3), the count and the goals, are done. It only reads, so it meets nobody's files.
 4. **Then** W-271 (1), the main goal's kind chosen by hand (asked 16 Dec, «mantenimento»); W-160, an export of a part; W-283, the keys Oggi lacks; W-285, the camera's study.
@@ -154,9 +154,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); «Pattern e non copia e incolla» (27 Dec); the rest: words
   § W-273, § W-214, § W-56.
   **Left:** the rows 2 to 4 of `one-tile.md` §4, after W-216.
-  (1) [done] ×2 how each place opens today, 27 Dec: `grown.md`, `grown.tsv`: 31 places, 3 grow so, 18 will, 10 not (why, there).
+  (1) [done] ×2 how each place opens today, 27 Dec: `grown.md`, `grown.tsv`: 31 places, 9 grow so, 12 will, 10 not (why, there).
   (2) [done] three ways drawn on real screens at 390, 360 and 320: `from-lifeos/grown-tile/index.html`. The user's pick, 27 Dec: A, one thin line. Undo: B and C are still drawn there.
-  (3) [half] the piece, with marca, confezione and stato on it in one go. In a food's box the tap picks and grows: fields and bin. Where a thing is only chosen (a pasto's line, the
+  (3) [done] the piece (`TilePart.tsx`), with marca, confezione and stato on it in one go. In a food's box the tap picks and grows: fields and bin. Where a thing is only chosen (a pasto's line, the
   add, the gym) the first tap picks, a tap on the one that is on grows it to read, with one key to its food.
   (4) [not begun] a pack's own name, typed in the grown part where €/kg stands. Checked: the marca says the median of its packs, not the picked one's, so it must follow the pack first; then
   «the mean of all» needs a key in the marca. A new optional field: a migration, a copy first.
@@ -819,6 +819,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   the plan, as the user answered on 10 Dec: the master's leaning would have undone it.
 - **27 Dec, the count of W-284 (1) goes by the code, not by a screen, undone by reverting the commit that brought this line:** 42 of 129 facts read whole, 87 from their line and the
   readers' table of 24 Dec, each row saying which. A sign's meanings come from the stylesheet, all its hatches and dashes. Nothing of a look is decided.
+- **27 Dec, the grown line's small choices (W-273 (3)), undone by reverting its pull request:** no «+ Nome» on a pack: W-273 (4), a migration, not asked. In a food's box the next tap on a lit
+  stato shuts it and puts its light out; on a line it only shuts, «Togli» takes it off, and only that key stands there, as drawn: whose words they are is in the food's box. The hold on a
+  pack or a marca picks it too, a marca's name field open at once. The mean's key shows with two marche or more. A stato keeps the food's colour on a line too.
 - **27 Dec, the order for 31 Dec and who owns what (the inbox of 27 Dec; W-216, W-273, W-219, W-283, W-284), undone by reverting the commit that brought this line:** the grown tile first, not
   after version one's week, by the master's order. The six steps of `one-tile.md` have one owner each: 1 W-216, 2 to 4 W-273, 5 and 6 W-214; before, the held sign stood in two items. The
   calendar in the boxes is W-219 (6) alone, it stood in W-283 too. The hour on its column waits only for the press, not for W-42: asked four times. Goals and the forecast's look have one study,

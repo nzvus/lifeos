@@ -1,18 +1,18 @@
 # What opens today, place by place (W-273 (1), 27 Dec 2026)
 
 **Status:** the table of step 2 of [one-tile.md](one-tile.md) §4, read in the code of main `7ad476c97`; nothing pressed on a screen for it. The rows are [grown.tsv](grown.tsv).
-Nothing is built: the ways drawn from it are in `from-lifeos/grown-tile/`, and W-273 (3) waits for the user.
+The user picked way A, one thin line, 27 Dec (`from-lifeos/grown-tile/`); rows 1 to 6 are built so (W-273 (3)). The words below say what opened before.
 
 ## The count
 31 places. They hold all 52 rows of `tiles.tsv` that say a fact or a thing opens (20 facts grow, 20 open below, 11 things grow, 1 opens below), and the tiles that are picked (marca, confezione, ricetta, stato, exercise).
 
 | Same piece | Places | Which |
 |---|---|---|
-| Done | 3 | group and origin; a macro's ring and the kcal's bar (#794); a micro's line and a macro's kind |
-| Yes | 18 | marca, confezione, ricetta, stato (food's box, line), marca · confezione on a line, an exercise's chip, a line of a pasto, NOVA, the micros' chart, a criterion, the gym's voto, legend, numbers and block heads, sleep and its neighbours, a pasto's costs, the weather's small tile |
+| Done | 9 | group and origin; a macro's ring and the kcal's bar (#794); a micro's line and a macro's kind; marca, confezione, ricetta, stato (food's box, line), marca · confezione on a line (W-273 (3)) |
+| Yes | 12 | an exercise's chip, a line of a pasto, NOVA, the micros' chart, a criterion, the gym's voto, legend, numbers and block heads, sleep and its neighbours, a pasto's costs, the weather's small tile |
 | No | 10 | the voto in a box, the day's voto, a box, a serie, a session picked, portions and a drink, words cut short, the weather's card, the old macro rows, a link |
 
-**Its own code that goes with the 18:** 271 lines of the kit and one of the app, counted block by block (`lines` in the tsv; what the new piece adds is not counted, nor the CSS).
+**Its own code that goes with the 18 of the first count:** 271 lines of the kit and one of the app, counted block by block (`lines` in the tsv; what the new piece adds is not counted, nor the CSS).
 
 ## The best answer found: the group's tile, not the pack's
 `useGrown` with `GrownPart` (group, ring, micro) is the only one of the 19 ways found that does all of this: the tile keeps its place, its ground runs down with no gap, one is open at a time, the same tap, a tap outside
