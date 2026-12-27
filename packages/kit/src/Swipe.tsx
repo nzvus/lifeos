@@ -12,6 +12,7 @@
  */
 import { useEffect, useRef, type ReactNode } from "react";
 import { useGo } from "./go";
+import { holdDown } from "./hold";
 import { lockAxis, slideTo, type Drag } from "./swipe-axis";
 
 const WHEEL = 120;
@@ -52,6 +53,7 @@ export function useSideMove(
       start.current = { x: e.clientX, y: e.clientY, axis: null };
     },
     onPointerMove: (e: { clientX: number; clientY: number }) => {
+      if (holdDown()) start.current = null;
       const s = start.current;
       if (s) s.axis ??= lockAxis(e.clientX - s.x, e.clientY - s.y);
     },
