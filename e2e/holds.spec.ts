@@ -248,6 +248,34 @@ async function finger(page: Page, k: Kind) {
 
 const seen = (page: Page, on: On | null, n: 0 | 1, why: string) =>
   on ? expect(on(page), why).toHaveCount(n) : Promise.resolve();
+/** A tile's sign as it starts: how it moves, that it has a colour, that it is the tile's size. */
+type Sign = { after: number; move: string; filled: boolean; whole: boolean };
+/** Heard in the page: between two calls from here the whole hold may be over. */
+function recordSigns() {
+  const w = window as unknown as { signs: Sign[] };
+  w.signs = [];
+  let from = 0;
+  document.addEventListener("pointerdown", () => (from = performance.now()), true);
+  new MutationObserver((all) => {
+    for (const { target } of all) {
+      const tile = target as HTMLElement;
+      if (tile.getAttribute("data-press") !== "down") continue;
+      const bar = getComputedStyle(tile, "::after");
+      const near = (a: string, b: number) => Math.abs(parseFloat(a) - b) < 1.5;
+      w.signs.push({
+        after: performance.now() - from,
+        move: bar.animationName + " " + bar.animationDuration,
+        filled: !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(bar.backgroundColor),
+        whole: near(bar.width, tile.clientWidth) && near(bar.height, tile.clientHeight),
+      });
+    }
+  }).observe(document, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["data-press"],
+  });
+}
+
 /** Long enough for what a lift sets off (a late click, a focus lost, a move) to have been. */
 const SETTLED = 300;
 const PAST = HOLD_MS + 150;
@@ -289,15 +317,28 @@ for (const k of KINDS)
       await seen(page, k.tap, 0, "no tap");
     });
 
-    test("the one sign: none for a tap, the bar while held, gone with a slide (W-216)", async ({
+    test("the one sign: the bar while held, nothing for a tap (W-216)", async ({
       page,
     }) => {
-      const f = await finger(page, k);
-      await page.clock.install();
-      const signs = () => page.evaluate(drawnSigns);
+      const signs = () =>
+        page.evaluate(() => (window as unknown as { signs: Sign[] }).signs);
+      let f = await finger(page, k);
+      await page.evaluate(recordSigns);
       await f.down();
-      await page.clock.pauseAt(new Date(Date.now() + 3600e3)).catch(() => {});
-      expect(await signs()).toBeDefined();
+      await f.up();
+      await page.waitForTimeout(PAST);
+      expect(await signs(), "a tap shows nothing").toEqual([]);
+      f = await finger(page, k);
+      await page.evaluate(recordSigns);
+      await f.down();
+      await page.waitForTimeout(PAST);
+      await f.up();
+      const all = await signs();
+      if (!k.held) return expect(all, "nothing to change: no sign").toEqual([]);
+      expect(all, "one tile, once").toHaveLength(1);
+      const { after, ...drawn } = all[0]!;
+      expect(after, "a tap is over by then").toBeGreaterThanOrEqual(SIGN_MS - 5);
+      expect(drawn).toEqual({ move: "k-hold 0.28s", filled: true, whole: true });
     });
 
     test("tapped: its own job, never the hold's", async ({ page }) => {
