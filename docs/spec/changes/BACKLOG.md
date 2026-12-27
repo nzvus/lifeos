@@ -501,19 +501,22 @@ is now (its outcome, its parts, their order), and says which older part it chang
   it. Any measure worth it can have its own goal.
   **Why:** «tutte queste cose dipendono dal macro obiettivo» (8 Dec); «Quello che deve cambiare […] i range ottimali e non ottimali di questo deficit» (16 Dec); words
   § W-154.
-  **Left:** (1) [half] the main goal's kind chosen by hand: the engine reads four kinds, the form writes none.
-  (2) [half] ×2 the gap judged for keeping, gaining and recomposition too: today only losing has a range, and a recomposition gets it, wrongly. The ranges: `goals.md`, case 1.
+  **Done 27 Dec:** (1) the kind is chosen in the form; (2) the gap is judged by it (`gapRange`, FD-21). On the export of 20 Dec eating to plan is green on 65 days of 70, before 0;
+  the other 5: the goal changed in the week, its kcal come on Monday. Claude's picks, undone by reverting the commit: an old goal with no kind is read from its target against
+  the weight; a plan slower than the range is still green; too little is never red, the day may not be over.
+  **Left:** (2b) [not begun] no colour while the doubt on the use is wider than the range (`goals.md`, case 1): it would take the colour off most days, all of them when gaining, so a look first. A day with
+  its own fixed numbers has no range; the pesata's voto (`weighing.ts` `paceBand`) still allows 1 % a week to every kind; two goals saved on one day have no order written (`inForce`).
   (3) [not begun] ×2 the gap's nicer drawing, one of the drawings of W-284 (5). (4) [not begun] any measure holds a goal, a new area with no code: `2026-12-26-front-map/goals.md`, «The build» 2 and 3.
   (5) then a slice each: steps with an advised number [half]; [not begun] bedtime or hours slept, the advised water, reps or load on an exercise, measuring often enough.
-  **Here:** `createGoalVerb` (`packages/core/src/goals/write.ts`: weight, steps, study only) · `weekGoal` (`energy/ensure.ts`: no kind reads as «lose») · `planPace`
-  (`engines/targets/pace.ts`: ranges and sources for each kind) · `goalOf` (`features/day/day-energy.ts`: a range only for a cut), `balanceTone`, kit `BalanceTile` ·
+  **Here:** `createGoalVerb` (`packages/core/src/goals/write.ts`: weight, steps, study only) · `mainGoal` (`goals/food.ts`) · `planPace`
+  (`engines/targets/pace.ts`: ranges and sources for each kind) · `rangeOf` (`core/day/targets.ts`), `balanceTone`, kit `BalanceTile` ·
   `readGoalMeasure` (`core/read/measures.ts`) · old pages `/oggi/andamento/obiettivi`, `/nuovo`.
   **Decided:** the gap's number never changes with the goal, only its judgement (16 Dec); the user says the goal, the app derives the numbers; a goal is a line on the
   Fact it bounds, a Thing when it has none (Q-680 (a), `2026-12-24-one-app`); its dates are kept (MOD-42).
   **Not in it:** a goal on every measure («determinate cose […] non serve valutarle», 8 Dec); sleep quality comes last («Forse questo un po' meno»); a patch of the
   old goal pages.
   **Judged by:** the same day under each kind, side by side: one gap, three judgements; every advised number with its source; the old pages gone.
-  **Waits on:** nothing for (1), (2) and (4); W-284 (5) for (3); part 5 on W-207's step 1 (Fact), its water on W-269.
+  **Waits on:** nothing for (2b) and (4); W-284 (5) for (3); part 5 on W-207's step 1 (Fact), its water on W-269.
 
 - **W-247** **The end of a session in the session's own box** (it leaves the place for W-269's weighing)
   **Outcome:** the save key grows the end of the session in place: what was done, what was skipped, what is missing this week, all as tiles. After it the session
