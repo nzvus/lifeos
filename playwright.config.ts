@@ -29,15 +29,24 @@ export default defineConfig({
   workers: 1,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   expect: {
-    // Fonts are web fonts and Chromium brings its own FreeType: a few anti-aliased pixels may
-    // still differ between machines, a moved or resized piece never fits in this.
-    toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: "disabled", caret: "hide" },
+    // A count, never a share of the photo: 1 % let up to 5.700 pixels pass, and the seven dots with
+    // them (W-280). Measured on all 108 photos: three runs differ by no pixel at this colour step;
+    // seven dim 4 px dots are 42 at least, a piece moved by 2 px 73, by 1 px 12. At Playwright's own
+    // step, 0.2, the dim dots are none.
+    toHaveScreenshot: {
+      maxDiffPixels: 10,
+      threshold: 0.05,
+      animations: "disabled",
+      caret: "hide",
+    },
   },
   use: {
     baseURL: `http://localhost:${PORT}`,
     colorScheme: "dark",
     storageState: "test-results/.auth.json",
     ...(channel ? { channel } : {}),
+    // letters in greys on every computer: with LCD text they take coloured rims where it is set
+    launchOptions: { args: ["--disable-lcd-text"] },
   },
   // 360: his phone; its places are measured, the gallery's photos stay at two widths
   projects: [390, 320, 360].map((width) => ({

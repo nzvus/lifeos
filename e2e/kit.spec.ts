@@ -1,5 +1,6 @@
 // PAT-94: the kit gallery's phase 3 pieces, dark, at 390 and 320 px (one project each),
 // compared with the committed images. A changed piece shows here before it reaches a screen.
+import fs from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 // A line too long for its tile rolls by script (`RollText`, W-114), which Playwright's own
@@ -83,6 +84,51 @@ const SECTIONS = [
 ];
 const OPEN = ["altro", "conferma", "perche", "toast", "unisci", "aggiungi"];
 
+// Barlow has no «≈», «→», «↓»: each computer draws them with a font of its own, wider or thinner,
+// and the text beside them moves. In the photos one font draws them everywhere: Geist, which `next`
+// carries (W-280).
+const SIGNS = fs.readFileSync(
+  "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf",
+  "base64",
+);
+const FACES: [string, number[]][] = [
+  ["Barlow", [400, 600]],
+  ["Barlow Condensed", [400, 600, 700, 800]],
+];
+const sameSigns = async (page: Page) => {
+  await page.addStyleTag({
+    content: FACES.flatMap(([family, weights]) =>
+      weights.map(
+        (w) =>
+          `@font-face { font-family: "${family}"; font-weight: ${w}; src: url(data:font/ttf;base64,${SIGNS}); unicode-range: U+2190-21FF, U+2248-2265; }`,
+      ),
+    ).join("\n"),
+  });
+  // settled, not all: the stand-in faces are a computer's own fonts, some absent
+  await page.evaluate(async () => {
+    await Promise.allSettled([...document.fonts].map((f) => f.load()));
+  });
+};
+
+/**
+ * Each photographed piece starts at a whole px: at a fraction its lines round another way, so a
+ * piece above grown by half a px changed the photos of those below it (W-280).
+ */
+const wholePx = (page: Page, ids: string[]) =>
+  page.evaluate((ids) => {
+    const top = (el: HTMLElement) => el.getBoundingClientRect().y + window.scrollY;
+    const all = ids
+      .map((id) => document.getElementById(id)!)
+      .sort((a, b) => top(a) - top(b));
+    for (const el of all) {
+      const now = parseFloat(getComputedStyle(el).marginTop);
+      el.style.marginTop = now + Math.ceil(top(el)) - top(el) + "px";
+    }
+    return all
+      .filter((el) => Math.abs(top(el) - Math.round(top(el))) > 0.02)
+      .map((el) => el.id);
+  }, ids);
+
 /**
  * The gallery itself, with its scripts running: right after `goto` the page is often still its
  * loading drawing, the gallery hidden with no size. And three fields are drawn open by the
@@ -99,12 +145,14 @@ const gallery = async (page: Page) => {
 
 test("each piece of the gallery (PAT-94)", async ({ page }) => {
   await gallery(page);
+  await sameSigns(page);
   // These photos are the pieces in place: the sticky bar and «Salva» would float over a section
   // as it scrolls into view.
   await page.addStyleTag({
     content:
       ".k-shell > .k-nav { visibility: hidden; } .k-formfoot { position: static; }",
   });
+  expect(await wholePx(page, SECTIONS)).toEqual([]);
   // soft: one run shows every piece that changed, not only the first (CI's images are then
   // taken from its artifact in one round, 25 Nov)
   for (const id of SECTIONS)
@@ -189,6 +237,7 @@ test("each sheet and the toast open (PAT-23, PAT-73, PAT-51, PAT-74, PAT-18, PAT
 }) => {
   for (const o of OPEN) {
     await page.goto("/kit?aperto=" + o);
+    await sameSigns(page);
     const shown = o === "toast" ? page.locator(".k-toastbar") : page.locator(".k-sheet");
     await expect(shown, o).toBeVisible();
     await expect(page, o).toHaveScreenshot(`open-${o}.png`);
@@ -239,6 +288,7 @@ test("every target takes its own tap: nothing drawn over it (PRD-12, VIS-05)", a
 test("the ObjectPage (PAT-30), its top and its end above the bar", async ({ page }) => {
   // Two screens, not one full page: a full-page shot paints the sticky bar halfway down.
   await page.goto("/kit/oggetto");
+  await sameSigns(page);
   await expect(page).toHaveScreenshot("oggetto.png");
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(page).toHaveScreenshot("oggetto-fine.png");
