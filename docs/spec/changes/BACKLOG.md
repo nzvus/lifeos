@@ -201,8 +201,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); the rest: words § W-214 (W-200,
   W-148, W-127), § W-56.
   **Left:** (1) [half] ×3 in main, not seen on the phone: one shape for information (#767) and the tile that grows, all tiles inside (the user's B, #783). Left: every
-  fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring, #794, thin since 27 Dec,
-  for the user's look (`from-lifeos/macro-ring/index.html`). In the day «acidi grassi» is cut, «senza stima» unclear (blind reader).
+  fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring is
+  (#794, the user's yes of 27 Dec). In the day «acidi grassi» is cut, «senza stima» unclear (blind reader).
   (2) [half] the nutrients, one way for kcal, macros, micros and cost: a tap grows that one, with its words, where its number comes from (the source W-201 names) and,
   in a pasto or a day, the foods it comes from, the most first. Today the micros and «da dove» are too far apart to be seen in one look (14 Dec).
   (3) [not begun] the micros keep their bars when open, number and percent written along them, in place of the list under them.
@@ -267,14 +267,14 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first. (4) [not begun] «Registra di nuovo», a copy with one key.
   (5) [half] in `core`: a thing's days, a repeat from the day opened, one day skipped are in (#766, #768). Left: a scheda or an esercizio put on a past day or later
   today; a ciclo's turn with no blocco.
-  (6) [half] `Time` is built (the gallery, #773): a row of days through the whole history, «+N» at its ends, then the month. The scheda's box has it in #789, for the user's
-  look (today's ring, 16, beside the opened day's, 22: alike); then esercizio, pasto, cibo, assunzione, percorso.
+  (6) [half] `Time` is built (the gallery, #773): a row of days through the whole history, «+N» at its ends, then the month. The scheda's box has it (#789, the
+  user's yes of 27 Dec); left: esercizio, pasto, cibo, assunzione, percorso.
   (7) [not begun] a month slides with no cell made smaller: with a mouse its arrows take 32 px a side (`.k-swipe:has(> .k-side)`); they go in the title's line, in every
   month (`DateNav`, `RangeNav`, `Time`).
   (8) [not begun] every place where two sideways slides meet («capita già altre volte»), who wins, tried with a finger's events; `calendar.md` covers `Time` alone. On the
   phone: the edge's back.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
-  `core/entries/times.ts`, `core/plans/repeat-day.ts`; on #789, `day-keys.ts`.
+  `core/entries/times.ts`, `core/plans/repeat-day.ts`; `core/plans/day-keys.ts`.
   **Decided:** 26 Dec, the user's «Yc»: the hour is the handle: dragged, the card goes and takes an hour 5 minutes from the card it passed; «Unisci» and «Registra di
   nuovo» are keys of the open box; a scroll no longer starts from the hour (Q-670 (a)); two pasti joined keep the earlier one's name and hour (Q-671 (a)); a copy goes
   now, on a past day 5 minutes after the first (Q-672 (a)); two levels, the row and the month, the row free, not held to Monday to Sunday. A hold on a card never moves
@@ -282,8 +282,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not in it:** two equal pasti made «× 2» by the app: «poi ci pensiamo» (18 Dec). «Every N days», a year's view. The whole day's calendar: W-267.
   **Judged by:** twenty moves on the user's phone: more than one wrong and the drag goes, the keys stay (trial G28). For (6), a scheda's real last month, its last
   session still one tap away.
-  **Waits on:** W-42 for (1) to (4), the same files; the user's look and version one's trial week for (6), and (7) after it; nothing for (5) and (8)
-  **Not asked:** #789's photos are the master's to show, until 20 Jan 2027.
+  **Waits on:** W-42 for (1) to (4), the same files; nothing for (5) to (8)
 
 - **W-283** **Planning is one thing, the same for every thing** (with W-219, W-267)
   **Outcome:** whatever the app holds is planned, repeated, moved and taken out in the same way, from Oggi and from its box in the Elenco, with the same result in both.
@@ -296,13 +295,13 @@ is now (its outcome, its parts, their order), and says which older part it chang
   still; a run whose tick is taken off later keeps its set and reads as begun.
   (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour and «Ripeti» on a coming day's row that only a repeat fills; an hour given to
   an entry with none.
-  (5) [not begun] a thing's days, the piece of #789, in the boxes of pasto and cibo, assunzione, then esercizio and percorso: a row each in `PLANS`.
-  **Here:** `2026-12-26-front-map/planning.md`, `calendar.md`; `core/plans/repeat.ts` (`whatOf`), `repeat-day.ts`, `write-day.ts`, `day-keys.ts` (#789); `core/things/log.ts`.
+  (5) [not begun] a thing's days, the piece of the scheda's box (#789, in), in the boxes of pasto and cibo, assunzione, then esercizio and percorso: a row each in `PLANS`.
+  **Here:** `2026-12-26-front-map/planning.md`, `calendar.md`; `core/plans/repeat.ts` (`whatOf`), `repeat-day.ts`, `write-day.ts`, `day-keys.ts`; `core/things/log.ts`.
   **Decided:** repeating an esercizio and a percorso is in: they were out «only if the user asks» (27 Dec). No migration in any part.
   **Not in it:** marca, confezione, passi and what the app works out: nothing to plan. Acqua, peso, umore in the Elenco: they have no box there.
   **Judged by:** `planning.md` with no «missing» but the ones named here; for each thing one test that plans, repeats, moves and takes out from both places, the same rows after.
-  **Waits on:** nothing for (1) to (3); the user's look for (4); their yes to #789 for (5)
-  **Not asked:** #789's new pictures go to them by the master; (4) is drawn after (1) to (3), until 20 Jan 2027.
+  **Waits on:** nothing for (1) to (3); the user's look for (4)
+  **Not asked:** (4) is drawn after (1) to (3), until 20 Jan 2027.
 
 - **W-267** **Time of everything: the head of the day, days open, days to come** (with the planning and the day's top of W-56)
   **Outcome:** the calendar at the top of Oggi grows from week to month in one tile. A day not closed is seen as such. A coming day shows what is planned, and what
@@ -765,7 +764,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
-- **27 Dec, the days in a scheda's box (W-219 (6)), undone by reverting its pull request, not merged yet:** the half «Sessioni» goes, the calendar says the same days; a past
+- **27 Dec, three looks go in on the user's yes («Ok, mi piace tutto. [...] metti live queste cose»), each undone by reverting its pull request:** the end of a session (#776, W-207 (2)), a macro's ring that
+  grows (#794, W-273 (1)), a scheda's days (#789, W-219 (6)). Built as drawn, nothing of the look changed. Version one's trial week no longer holds #789: «Se puoi metti tutto live».
+- **27 Dec, the days in a scheda's box (W-219 (6)), undone by reverting its pull request (#789):** the half «Sessioni» goes, the calendar says the same days; a past
   session's page is three taps away, was two, its drawing one; the usual hour is the middle of the last ten, to the quarter; a second one on a day is offered an hour after
   the last; after a Put the focus goes to the day, so a key held down plans once. Redrawn 27 Dec as one 36 px line a use, twice: the second
   time by a blind reader's finds: no hole in a line (the hour takes the room), the day's own keys on their own line under two uses, «Ripeti» with the week's dots, lit where it repeats.

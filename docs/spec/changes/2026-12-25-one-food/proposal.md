@@ -108,7 +108,7 @@
     «serve a» and «sta in»; «conta in» and «fonte» have a tile each, as nothing the app said is dropped. A choice's words show on the one that
     is on. A fact's name and value stand on one line (`kinds.md` 4, over §218). A macro's and the kcal's area stands in «Nutrienti», not under
     the ring: W-273. Undo: revert its commits.
-47. (W-273 (1), over point 46's last place; not live, it waits for the user's look) A macro's ring and the kcal's bar grow under their own row,
+47. (W-273 (1), over point 46's last place; the user's yes of 27 Dec, #794) A macro's ring and the kcal's bar grow under their own row,
     one piece (`MeasurePart`): the picture's tiles first, then what the app said already. Its kinds and foods stay in «Nutrienti»; the day's
     card has no halves, so they are in the area. A tap outside shuts the area and leaves the macro picked for that half. Undo: revert its commits.
 
