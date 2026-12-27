@@ -18,6 +18,7 @@
 // preview account (handoff: agent-preview@example.invalid).
 import { chromium, devices } from "playwright";
 import fs from "node:fs";
+import { joinsInPage } from "./ui-joins.mjs";
 import { siblingsInPage } from "./ui-measure.mjs";
 
 const arg = (k) => process.argv.includes(k);
@@ -275,6 +276,8 @@ for (const entry of pages) {
   }, VERBS);
   r.siblingList = await p.evaluate(siblingsInPage, BAND_PX);
   r.siblings = r.siblingList.length;
+  const joins = await p.evaluate(joinsInPage);
+  r.joins = joins.length;
   // The window as tall as the page (not a stitched full-page shot): fixed bars stay where the person sees them.
   if (SHOTS) {
     const h = await p.evaluate(() =>
@@ -306,6 +309,7 @@ for (const entry of pages) {
   delete r.smallList;
   if (arg("--list"))
     for (const s of r.siblingList) console.log(name + "  siblings: " + s);
+  for (const s of joins) console.log(name + "  join: " + s);
   delete r.siblingList;
   report.pages[name] = r;
 }
@@ -346,6 +350,8 @@ if (arg("--compare") && fs.existsSync(BASELINE)) {
       worse.push(
         `${name}: ${r.siblings} tile gaps or looks out of line (was ${o.siblings})`,
       );
+    if (r.joins > (o.joins ?? 0))
+      worse.push(`${name}: ${r.joins} tiles badly joined to their part`);
     if (o.edges !== undefined && r.edges > o.edges)
       worse.push(`${name}: text starts on ${r.edges} left edges (was ${o.edges})`);
   }
