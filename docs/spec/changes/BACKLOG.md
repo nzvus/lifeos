@@ -42,8 +42,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
   lost answer is stored once (26 Dec), a scheda begun from the add too.
   (3) [half] a set whose save fails waits on the phone, known by its id, and is sent again with what was changed on it since; «Finisci» with one unsent does not end, and
   says so (26 Dec, tried offline in a browser). A set the phone keeps says «Tenuta sul telefono, la salvo appena c’è rete» (the user's yes, 27 Dec); one it does not
-  keep says today's words. Left: a set done in flight mode on a real phone; read only: a request still on its way when its tab closes can land late over a newer number (an order kept by the server), «Finisci»
-  at the very moment a set is saved can leave its exercise skipped (`session.ts`), «Elimina» on a session takes its waiting sets, which the Cestino does not give back.
+  keep says today's words. Left: a set done in flight
+  mode on a real phone; by a red test first, both proven 27 Dec and older than #792: a set lost when its tick has no answer, «Togli» hangs, «Annulla» is tapped and the tab
+  closed: the tick sent again says «stored» and leaves no line, then the late «Togli» lands (mend: the tick too says its order, `gym-order.ts` `AT`; stored already, it writes
+  a line that changes nothing; `removeSet` refuses on any later line). And after «Riprendi», a set saved at the moment of «Finisci» elsewhere: the session keeps its old end
+  (`finishSessionVerb` holds the session's row before it reads). Seen by reading: a set changed from Oggi says no order; «Cambia» counts the sets without holding them.
   (4) [done] «1.000» is a thousand in the gym's rest, setup and reps, never in a load (26 Dec).
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
   `useSaved`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
@@ -63,9 +66,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (4) done: the ruler 114 → 134 px at 320. More needs − and + under it, a new look: not worth a question (undo: draw it, `LIFEOS/review/2026-12-26/w266/clock-*option*`).
   (5) [half] statements, 26 Dec: read 7 → 2, save 32 → 18, stop 14 → 11, the same rows written (450 random worlds, old against new). None at its bound: next, the writes in
   one statement (the Writer's), then the page's second read. The gain on production: not measured.
-  (7) [half] kit photos pass a change under 1 %, so a small mark can go unseen (the seven dots did). Built on branch `w280-shots`: 10 pixels, not 1 %. With it a piece above that
-  grows by half a px turns 46 photos red, unless each piece starts on a whole px (`LIFEOS/review/2026-12-26/w280-shots/kit.spec.whole-px.ts`): both in one go, about 90
-  photos rewritten, on a day when no other branch holds kit photos.
+  (7) done, #790: a kit photo fails at 10 pixels, not at 1 %. Its first run showed seven photos the old check had let pass with a tile's words moved (#783).
   (8) done: the toast test red now and then lost no toast: the gallery's scripts wake as one block, over 5 s on a slow computer. A field that opens styles the page once,
   not 8 times (`value-place.ts`): the toast after 1,6 → 0,95 s, at a quarter of the speed 5,7 → 2,2 s; held by a test in `e2e/edit.spec.ts`.
   **Here:** `kit.css` (the shared rule and the exception «a scroll begun on a day is the page's») · `DayView.tsx` (`FAILED`, the day's toast) · kit `Toast`, `Repeat`
@@ -744,6 +745,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, a gym set's writes in their order (#792, W-279, TR-07), each undone by reverting its commit:** a save holds its session's row, so «Finisci» comes wholly before or
+  after it (6b0f1fa7); a write on a stored set says its place in its phone's order, so a late one never goes over a newer number, and two phones are never compared (7b722069);
+  a session deleted leaves its unsent sets on the phone for the Cestino, and the old test that asked for an empty phone is changed (0bdef79f; never given back, they stay in
+  the browser's storage). It costs one statement more a tap, not timed.
+- **27 Dec, the kit's photos count pixels (#790, W-280 (7)), undone in `playwright.config.ts`:** 10 at most, one font for «≈» and «→», each piece from a whole pixel. 92 photos
+  retaken: 81 the same picture moved by under a pixel, 11 looked at beside the old.
 - **27 Dec, the red line of the gym (W-279 (3)), undone by reverting its commit:** «Tenuta sul telefono, la salvo appena c’è rete» also where «Cambia» or «Togli» of an exercise waits
   for its set. Today's words stay where the phone is full, the set was taken off, its exercise is gone, or the server refused.
 - **27 Dec, nothing here teaches the user any more** (their words: «lascia perdere completamente la cosa dell'imparare»): out of CLAUDE.md (the Role, rule 5, the weekly diff), the
