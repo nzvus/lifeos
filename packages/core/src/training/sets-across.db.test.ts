@@ -31,6 +31,7 @@ import {
   finishSession,
   removeSet,
   startSession,
+  substituteExercise,
 } from ".";
 import { readTrainingHistory } from "./history";
 import { finishSessionVerb } from "./session";
@@ -329,6 +330,43 @@ describe("a set saved or changed from two screens", () => {
     expect(await addSet(db, a, id(), ex, 0, set(8), at(40))).toBe(0);
     if (waits) await finishSession(db, a, session, end.endAt);
     expect((await statusOf()).status).toBe("done");
+  });
+
+  it("«Cambia» while a set is being saved: the set stays on the exercise it was done on", async () => {
+    const other = await createExercise(db, a, "Lat machine", {
+      pattern: null,
+      equipment: null,
+      sides: "both",
+    });
+    if (other === "taken") throw new Error("taken");
+    const was = (await statusOf()).itemId!;
+    const input = { exerciseEntryId: ex, position: 0, set: set(8), at: at(40) };
+    const save = (w: Writer) =>
+      saveSetVerb.write(w, { ...input, opts: { exerciseId: was } }, id());
+    const { change } = Writer.prototype;
+    const waits = new Error("«Cambia» waits for the save");
+    vi.spyOn(Writer.prototype, "change").mockImplementationOnce(async function (
+      this: Writer,
+      ...args
+    ) {
+      // one connection here: a save of another waits when «Cambia» holds the session's row
+      const held = (await this.db.execute(
+        sql`select 1 from entries where id = ${session} and xmax::text = txid_current()::text`,
+      )) as unknown as { rows: unknown[] };
+      if (held.rows.length > 0) throw waits;
+      await save(new Writer(this.db, a));
+      return change.apply(this, args) as never;
+    });
+    const swap = () => substituteExercise(db, a, ex, other.id);
+    const first = await swap().catch((e: unknown) => {
+      if (e !== waits) throw e;
+      return "waits";
+    });
+    if (first === "waits") {
+      await db.transaction((tx) => save(new Writer(tx as unknown as Db, a)));
+      expect(await swap()).toBeNull();
+    }
+    expect([(await rows()).length, (await statusOf()).itemId]).toEqual([1, was]);
   });
 
   it("an exercise he skips himself stays skipped with a set, until «Finisci»", async () => {

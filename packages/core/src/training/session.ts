@@ -389,6 +389,8 @@ export const substituteExerciseVerb = defineVerb({
   name: "substituteExercise",
   input: z.object({ entryId: z.string(), exerciseId: z.string() }),
   write: async (w, { entryId, exerciseId }) => {
+    // a set being saved is counted, or finds the other exercise and is refused
+    await holdSession(w, entryId, "exercise");
     const [x] = await w.db
       .select({ itemId: entries.itemId })
       .from(entries)
