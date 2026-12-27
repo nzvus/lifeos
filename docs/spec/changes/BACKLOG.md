@@ -823,6 +823,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **27 Dec, the grown line's small choices (W-273 (3)), undone by reverting its pull request:** no «+ Nome» on a pack: W-273 (4), a migration, not asked. In a food's box the next tap on a lit
   stato shuts it and puts its light out; on a line it only shuts, «Togli» takes it off, and only that key stands there, as drawn: whose words they are is in the food's box. The hold on a
   pack or a marca picks it too, a marca's name field open at once. The mean's key shows with one marca too, the way back from it. A stato keeps the food's colour on a line too.
+  A part grown by a hold shuts the one open in another row, as a tap does: two stood open (seen in the browser, 27 Dec). `e2e/edit.ts` picks a variant before it measures its edit, since its hold picks
+  it, and waits for a saved number about to go back, which read as another tile's move.
 - **27 Dec, a hold on a slow phone (W-216 (1)), undone by reverting its commit:** a hold is judged at its lift by the finger's own times (`timeStamp`), 400 ms as before; the clock itself is
   not shortened, since a tap waiting behind a busy page would become a hold. The trial had faults of its own, mended: its «tap» lasted as long as the slow page, and it pressed while the gallery still moved.
 - **27 Dec, the order for 31 Dec and who owns what (the inbox of 27 Dec; W-216, W-273, W-219, W-283, W-284), undone by reverting the commit that brought this line:** the grown tile first, not
