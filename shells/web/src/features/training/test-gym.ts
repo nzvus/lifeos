@@ -103,6 +103,7 @@ export function open(
             sessions: [{ work: 0, today: true, parts: {} }],
             words: { done: "", plan: "", last: "" },
           } as unknown as CubeData,
+          week: [],
           toAdd: [],
           routine: null,
           ...session,

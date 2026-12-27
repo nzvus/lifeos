@@ -86,8 +86,8 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 | cibo | alone, and inside a pasto, lighter | yes, as a pasto of one line | yes | its grams that day, and in which pasto |
 | assunzione | yes | yes | yes | its dose and hour |
 | scheda | yes | today and coming | yes | the session's panel, there already |
-| esercizio | yes | today and coming, as a session of one | not yet, asked 27 Dec ([planning.md](planning.md)): `whatOf` asks for a saved scheda. Its calendar says when its schede come back, not lit | its series that day |
-| percorso | the days walked | yes | not yet, asked 27 Dec ([planning.md](planning.md)) | its minutes and its part on foot |
+| esercizio | yes | today and coming, as a session of one | from Oggi (27 Dec); not yet from an empty day here. Its calendar says when its schede come back, not lit | its series that day |
+| percorso | the days walked | yes | from Oggi (27 Dec) | its minutes and its part on foot |
 | **the steps of a day** | **a bar, not a mark: as high as the count against the goal** | **never**: they are counted. No coming day has one | never | the count, its hours; on a past day the count can be typed, as today |
 
 A percorso is planned; its steps are inside the day's count, never added (BD-43). So «i passi» are two calendars: the percorso's, with keys, and the count's, that only looks.
@@ -99,7 +99,7 @@ A percorso is planned; its steps are inside the day's count, never added (BD-43)
 3. **One day taken out of a repeat:** no new table. The planned row is written for its blocco and binned in one command; `writtenOn` counts binned rows, so the day is not filled again. One put by hand over it becomes that row, and is binned. Not written where the day holds a row of that blocco
    already (the unique index, `schema/facts.ts` 97). The Cestino lists it, and giving it back works. It goes along when a repeat joins another. A purge of the Cestino, if one is built, keeps the rows of a blocco on days to come.
 4. **An hour never changes the state** of a planned entry (mended for now or later, #768; an hour gone by still says fatto for one put by hand, MOD-15); Put and Done carry the state they said.
-5. **Percorso:** on a later hour of today it is stored done, on a past day it takes the clock's time now (`logRoute`, `routes.ts` 225). Repeated: not yet (`whatOf`, `madeOf`); asked 27 Dec, [planning.md](planning.md).
+5. **Percorso:** on a later hour of today it is stored done, on a past day it takes the clock's time now (`logRoute`, `routes.ts` 225). Repeated: from Oggi, since 27 Dec.
 6. **A scheda or an esercizio:** planned later today: built 27 Dec (`planTraining`). Done on a past day: not there.
 7. **The read:** a thing's days in a span, done, planned and to come, through the read door (PAT-114).
 

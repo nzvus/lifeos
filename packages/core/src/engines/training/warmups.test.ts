@@ -178,6 +178,9 @@ describe("what to add this week (session.md §5.4)", () => {
       { muscle: "calves", sets: 0, exercise: { id: "calf", name: "Calf" } },
       { muscle: "side_delts", sets: 4, exercise: { id: "lat", name: "Alzate laterali" } },
     ]);
+    // every one of them: the end of the session shows two and «+N» (PAT-40)
+    const five = ["a", "b", "c", "d", "e"].map((m) => ({ id: m, name: m, muscles: [m] }));
+    expect(missingVolume(new Map(), five)).toHaveLength(5);
   });
 });
 

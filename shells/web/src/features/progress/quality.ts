@@ -7,7 +7,12 @@
 import { F, type BoxEntry } from "@lifeos/kit";
 import type { QualityReport } from "@lifeos/core/engines/quality";
 
-type QualityLine = { text: string; href: string | null };
+export type QualityLine = {
+  text: string;
+  href: string | null;
+  /** The days it names, the oldest first: its words stand in the box, the days under it. */
+  days?: string[];
+};
 
 export function qualityBox(p: {
   fam: string;
@@ -28,15 +33,10 @@ export function qualityBox(p: {
   if (missed.length)
     lines.push({
       text:
-        "Mancano " +
-        F.plural(missed.length, "giorno", "giorni") +
-        ": " +
-        missed
-          .slice(-6)
-          .map((d) => F.date(d))
-          .join(", ") +
-        (missed.length > 6 ? "…" : ""),
+        (missed.length === 1 ? "Manca " : "Mancano ") +
+        F.plural(missed.length, "giorno", "giorni"),
       href: null,
+      days: missed.map((d) => F.date(d)),
     });
   for (const i of r.issues) {
     const day = (id: string) => (p.dayOf(id) ? " il " + F.date(p.dayOf(id)!) : "");
@@ -69,15 +69,20 @@ export function qualityBox(p: {
       href: null,
     });
   const share = p.days ? have / p.days : 0;
+  // the missing days are said here, in their tile, and no word stands loose under it (VIS-111)
+  const others = lines.filter((l) => !l.days);
+  const said = [
+    ...lines.filter((l) => l.days).map((l) => l.text),
+    ...(others.length
+      ? [F.plural(others.length, "cosa da guardare", "cose da guardare")]
+      : []),
+  ];
   return {
     entry: {
       fam: p.fam,
       title: p.title,
       value: have + "/" + p.days,
-      meta:
-        lines.length === 0
-          ? "tutto a posto"
-          : F.plural(lines.length, "cosa da guardare", "cose da guardare"),
+      meta: said.join(" · ") || "tutto a posto",
       strip: [
         {
           w: Math.round(share * 100),

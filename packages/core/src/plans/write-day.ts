@@ -7,10 +7,12 @@
  * time `dayBlocks` gives it; a blocco of foods (PL-44) as an entry of its kind with them, a
  * routine with its exercises, one for a part of the day with that part and no hour; a kind alone
  * (W-283) with what comes back of it (`repeat-kind.ts`), a number only the user can say left to be
- * asked. Never twice: a blocco with an entry on the day — even trashed («Togli»)
- * — is not written again (the unique index on day + blocco holds it too). What cannot be written
- * (a route, a saved estimate, a type whose required fields have no default, a ciclo's step
- * until its blocchi exist, Q-18) stays a computed row. Days to come and past days are never
+ * asked; an esercizio (W-283) as a session of it alone, a percorso as the tragitto or the run its
+ * add writes (`logRoute`), with the percorso's values of that day and no set yet. Never twice: a
+ * blocco with an entry on the day — even trashed («Togli») — is not written again (the unique index
+ * on day + blocco holds it too). What cannot be written (a percorso no «Ripeti» put there, a saved
+ * estimate, a type whose required fields have no default, a ciclo's step until its blocchi exist,
+ * Q-18) stays a computed row. Days to come and past days are never
  * written (PL-41, DT-03).
  */
 import { and, eq, inArray, isNull } from "drizzle-orm";
@@ -30,7 +32,8 @@ import { ESTIMATE_CONFIDENCE, recipeLines } from "../food/meal";
 import { onUsualBrand } from "../food/usual-brand";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind } from "../kinds";
-import { loggedAs } from "../kinds/catalog";
+import { itemValues } from "../catalog/item-values";
+import { runExercise, usualMinutes } from "../training/run";
 import { call, defineVerb } from "../verbs/door";
 import {
   categories,
@@ -46,6 +49,7 @@ import {
 import { kindAgain, type Block } from "./blocks";
 import { spanAt } from "./repeat-kind";
 import { linesOn } from "./repeat-lines";
+import { entryMade, RUN_OF, writesItself, type MadeAs } from "./repeat-thing";
 
 /** The planned written today (how many); 0 when nothing was due or all is covered. */
 export async function writeDayPlan(
@@ -145,13 +149,13 @@ export async function plannedRows(
   const planned = planOn(day, held, input);
   if (planned.length === 0) return [];
   const registry = kindRegistry(await readUserKinds(db, owner));
-  // How an object's entry is made, from its catalog type (MOD-14, `loggedAs`): a meal's with
-  // its lines, a routine's as a plain session; another object (a route) is not written.
-  const madeOf = (itemId: string) => {
-    const it = input.items.get(itemId);
-    return it ? (loggedAs(it.catalog)?.parts ?? null) : null;
+  // How an object's entry is made, from its catalog type (`entryMade`): a meal's with its lines,
+  // a routine's or an esercizio's as a plain session, a percorso's along it.
+  const madeOf = ({ itemId, block }: PlannedBlock) => {
+    const it = itemId ? input.items.get(itemId) : undefined;
+    return it && writesItself(block!, it.catalog) ? entryMade(it.catalog)!.made : null;
   };
-  const needsMeal = planned.some((p) => p.itemId && madeOf(p.itemId) === "lines");
+  const needsMeal = planned.some((p) => madeOf(p) === "lines");
   const needsFood = needsMeal || planned.some((p) => p.block!.lines);
   const choices = needsFood ? await readFoodChoices(db, owner, day) : [];
   const recipes = needsMeal
@@ -179,21 +183,32 @@ export async function plannedRows(
   const exercises = await exercisesOf(
     db,
     owner,
-    planned.flatMap((p) =>
-      p.itemId && madeOf(p.itemId) === "children" ? [p.itemId] : [],
-    ),
+    planned.flatMap((p) => (madeOf(p) === "children" ? [p.itemId!] : [])),
+  );
+  const along = await alongOf(
+    db,
+    owner,
+    planned.flatMap((p) => (madeOf(p) === "along" ? [p.itemId!] : [])),
   );
   return planned.flatMap((p) => {
+    const made = madeOf(p);
+    const way = made === "along" ? along.get(p.itemId!) : undefined;
     const e = entryOf(
       p,
-      registry.get(p.kind),
+      registry.get(way?.run ? "session" : p.kind),
       clock,
       day,
-      madeOf,
+      made,
       (id) => lines.get(id) ?? null,
       repeated.get(p.block!.id),
+      way,
     );
-    const own = (p.itemId && exercises.get(p.itemId)) || [];
+    const own =
+      made === "one"
+        ? [p.itemId!]
+        : way?.run
+          ? [way.run.id]
+          : (exercises.get(p.itemId ?? "") ?? []);
     return e ? [{ e: { ...e, blockId: p.block!.id }, exercises: own }] : [];
   });
 }
@@ -248,26 +263,64 @@ async function exercisesOf(db: Db, owner: Owner, routines: readonly string[]) {
   return out;
 }
 
+/** A percorso as its add takes it (`logRoute`): a run's esercizio when it is one. */
+type Along = {
+  values: Record<string, string>;
+  minutes: number | null;
+  run: { id: string; name: string } | null;
+};
+
+/** These percorsi as they are now; nothing read when there is none. */
+async function alongOf(db: Db, owner: Owner, ids: readonly string[]) {
+  const out = new Map<string, Along>();
+  if (ids.length === 0) return out;
+  const rows = await itemValues(db, owner, ids);
+  const its = (id: string) => rows.filter((v) => v.itemId === id);
+  const runs = rows.some((v) => v.field === "mode" && v.text === "run");
+  const run = runs ? await runExercise(db, owner) : undefined;
+  for (const id of ids) {
+    const said = Object.fromEntries(
+      its(id).flatMap((v) => {
+        const x = v.num === null ? v.text : String(Number(v.num));
+        return x === null ? [] : [[v.field, x]];
+      }),
+    );
+    const { mode = "mixed", distanceKm = "", walkingM = "", durationMin } = said;
+    out.set(id, {
+      values: { mode, distanceKm, walkingM },
+      minutes: durationMin ? Number(durationMin) : null,
+      run: mode === "run" ? (run ?? null) : null,
+    });
+  }
+  return out;
+}
+
 /** What one planned blocco is written as, or null when it cannot be an entry by itself. */
 function entryOf(
   p: PlannedBlock,
   kind: Kind,
   clock: DayClock,
   day: IsoDate,
-  madeOf: (itemId: string) => "lines" | "children" | null,
+  /** How its object's entry is made; null: it holds none, or one with no such entry. */
+  made: MadeAs | null,
   linesOf: (recipeId: string) => CheckedEntry["lines"] | null,
   /** A blocco of foods' own lines (PL-44). */
   own?: NonNullable<CheckedEntry["lines"]>,
+  /** Its percorso, for a blocco of one. */
+  way?: Along,
 ): CheckedEntry | null {
   const b = p.block!;
-  const made = p.itemId ? madeOf(p.itemId) : null;
-  // A blocco of an object makes an entry of that object's kind; one with no such entry (a
-  // route) is not written by itself.
+  // A blocco of an object makes an entry of that object's kind; one with no such entry is not
+  // written by itself.
   if (p.itemId && made === null) return null;
   const lines = own ?? (p.itemId && made === "lines" ? linesOf(p.itemId) : undefined);
   if (lines === null) return null;
   const minute = startOf(p, clock.boundaryMin);
   const quantity = b.items.find((i) => i.itemId === p.itemId)?.quantity ?? null;
+  const lasts = b.durationMin ?? (way ? (way.minutes ?? usualMinutes(!!way.run)) : null);
+  const along = way?.run
+    ? { label: way.run.name, durationMin: String(lasts) }
+    : way?.values;
   const values: Record<string, string> = {
     ...Object.fromEntries(
       Object.entries(b.defaults).filter(
@@ -275,6 +328,7 @@ function entryOf(
       ),
     ),
     ...(lines && quantity ? { servings: String(Number(quantity)) } : {}),
+    ...along,
   };
   const again = kindAgain(b);
   const checked = checkEntry(
@@ -283,7 +337,7 @@ function entryOf(
       day,
       status: "planned",
       startMin: minute,
-      endMin: minute !== null && b.durationMin ? minute + b.durationMin : null,
+      endMin: minute !== null && lasts ? minute + lasts : null,
       values,
       note: "",
       forPart: p.part !== null,
@@ -296,11 +350,17 @@ function entryOf(
     ...checked.entry,
     ...(again ? spanAt(kind, checked.entry.startAt, b.durationMin) : {}),
     ...(lines ? { lines } : {}),
-    ...(p.itemId ? { itemId: p.itemId } : own && b.of ? { itemId: b.of } : {}),
+    // a session of one esercizio, a run: what they are of is not the entry's own item
+    ...(p.itemId && made !== "one" && !way?.run
+      ? { itemId: p.itemId }
+      : own && b.of
+        ? { itemId: b.of }
+        : {}),
     ...(own && values["estimated"] === "true" ? { confidence: ESTIMATE_CONFIDENCE } : {}),
-    values:
-      p.part && minute === null
-        ? [...checked.entry.values, { field: DAY_PART, text: p.part }]
-        : checked.entry.values,
+    values: [
+      ...checked.entry.values,
+      ...(way?.run ? [{ field: RUN_OF, text: p.itemId! }] : []),
+      ...(p.part && minute === null ? [{ field: DAY_PART, text: p.part }] : []),
+    ],
   };
 }

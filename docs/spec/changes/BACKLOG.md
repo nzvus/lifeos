@@ -176,9 +176,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   W-56.
   **Left:** (1) [half] ×2 the map and its second page have the user's yes (26 Dec), the check runs in `npm run lint`. Left: the patterns its `delta.md` names written again,
   each with the step that builds it; the order in `one-app` replaced.
-  (2) [half] a list cut short says so and opens: 80 lists read in the code, 10 hide something (`collections.tsv`, #758); one «+N» at the end of each, as in the
-  Elenco, and a check. Built: a macro's «da dove» (27 Dec); the gym's lists wait in #776. Left with them: a kind's own line, «· altri N», in the old rows.
-  In #776, whose end sheet was refused on 27 Dec: the three loose lines of the sheet that ends a session (the sets done, the scheda that differs, «Potrai riprenderlo dopo»), each in a tile or gone.
+  (2) [half] a list cut short says so and opens: 80 lists read in the code, 10 hid something (`collections.tsv`, #758). Five say it and open since 26 Dec (#776): the gym
+  card's muscles and exercises, the end of a session, the missing days, and the dock keeps a ninth thing. A macro's «da dove» too (27 Dec, #788). Left: a kind's own line, «· altri N», in the old rows; a scheda's sessions (12, go with its calendar, W-219 (6)), an
+  esercizio's page and the composer's search (old pages), a goal whose measure is no longer logged; and a check.
   (3) [not begun] just before the first kind: the map read again as the food box and the gym leave it, and the 69 old touches with no twin judged.
   (4) [half] ×7 one place decides the keys of every box, from the verbs' table; today each caller does (8 counted on 17 Dec).
   (5) [half] a type's filters, sort keys and search declared once, `list.search` read by the lists, and each list opens on the user's last pick (`lists.<place>`,
@@ -292,7 +292,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (1) [done] «Ripeti» on acqua, peso, misure, umore, nota, sonno, pisolino (27 Dec); planned by hand too, a peso asks for its number.
   Left of it: `/voce/[id]` still asks the kg to save an empty planned peso; an acqua drunk has no «Ripeti» (a look); two repeats of one kind at one hour after a sync (`rebase.ts` looks for a twin by name only; a pasto too).
   (2) [done] a scheda or an esercizio planned for later today, in core (27 Dec); its place on Oggi is (4)'s.
-  (3) [not begun] «Ripeti» on an esercizio, then on a percorso.
+  (3) [half] «Ripeti» on an esercizio, a percorso walked and one run, from Oggi, in core (27 Dec). Left: from an empty day of the Elenco (`putAndRepeat`) an esercizio is refused
+  still; a run whose tick is taken off later keeps its set and reads as begun.
   (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour and «Ripeti» on a coming day's row that only a repeat fills; an hour given to
   an entry with none.
   (5) [not begun] a thing's days, the piece of #789, in the boxes of pasto and cibo, assunzione, then esercizio and percorso: a row each in `PLANS`.
@@ -764,6 +765,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, an esercizio, a percorso and a run repeat (W-283 (3), PL-44), undone by reverting f5b6d0c63 and 7996247cd:** each is a blocco with one part, as a scheda's, so nothing new is
+  stored. A percorso is never done by itself, its steps stay out of the day's count (BD-43). A planned run has no set, its tick writes it: before, planning one wrote a done set and it read
+  as begun; on Oggi it has the ring of a tick, not the gym's key. Runs planned before keep their set. Two esercizi with no scheda do not repeat: neither is the thing.
 - **27 Dec, any kind is repeated (W-283, PL-44, MOD-13), undone by reverting 31bab276, 99e8d4bf, 41a8fe4b:** what only the user can measure or say comes back empty, and typing on a
   reminder is its tick. A night ticked keeps its planned hours, as one tap already repeats them (Q-508 (a)). A row planned before with a carried number is left as it is: it cannot be told from
   a typed one. A repeated peso counts in «Abitudini», as whatever the plan wrote: not ticked, 0. A Checker found four more faults (a typed value binned with its repeat, a day filled twice), all mended with a test.

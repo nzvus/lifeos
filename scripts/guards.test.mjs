@@ -282,7 +282,7 @@ describe("Claude Code hooks (PAT-91)", () => {
     };
     return { root, put, push };
   };
-  const GIVES = 'shift 4\nFLEET_SLOT=heavy exec "$@"';
+  const GIVES = 'shift 3\nFLEET_SLOT=heavy exec "$@"';
   // a child that stays, seen by the folder in its words
   const STAYS = 'python3 -c "import time; time.sleep(60)" "$HOME" & wait';
   const left = (root) =>
@@ -292,7 +292,7 @@ describe("Claude Code hooks (PAT-91)", () => {
     const { put, push } = pushed({ fleet: GIVES });
     const first = push();
     expect(first.status, first.stderr).toBe(0);
-    expect(first.did[0]).toBe("turn asked: heavy --alone");
+    expect(first.did[0]).toBe("turn asked: heavy --minutes");
     expect(first.did[1]).toMatch(
       /^npx heavy --no-install vitest related .*maxWorkers=[123] /,
     );
@@ -309,10 +309,8 @@ describe("Claude Code hooks (PAT-91)", () => {
     const r = push({}, 5, 2);
     expect(r.status).toBe(2);
     expect(r.stderr).toContain("no turn for the checks");
-    expect(r.stderr).toMatch(
-      /fleet\.py heavy --alone --minutes 30 \S*python\S* \S+\.py checks/,
-    );
-    expect(r.did).toEqual(["turn asked: heavy --alone"]);
+    expect(r.stderr).toMatch(/fleet\.py heavy --minutes 30 \S*python\S* \S+\.py checks/);
+    expect(r.did).toEqual(["turn asked: heavy --minutes"]);
     expect(left(root)).toBe("");
   }, 30_000);
 
@@ -334,7 +332,7 @@ describe("Claude Code hooks (PAT-91)", () => {
       expect(r.status).toBe(2);
       expect(r.stderr).toContain("related tests or typecheck fail");
       expect(r.stderr).toContain("FAIL a.test.ts > adds");
-      expect(r.did[0]).toBe("turn asked: heavy --alone");
+      expect(r.did[0]).toBe("turn asked: heavy --minutes");
     }
   }, 30_000);
 

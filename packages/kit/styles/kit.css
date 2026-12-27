@@ -14433,13 +14433,12 @@ button.k-livename {
   height: 24px;
 }
 .k-bandrows .n {
-  display: flex;
-  align-items: center;
   min-width: 0;
   padding: 0 8px;
   overflow: hidden;
   border-radius: 6px;
   font-size: var(--fs-b3);
+  line-height: 24px;
   white-space: nowrap;
   text-overflow: ellipsis;
   background: color-mix(in srgb, var(--mu, var(--muted)) 30%, var(--paper));
@@ -15045,6 +15044,20 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-box.bands .k-zones > .k-actrow > .k-btn.act::before {
   inset-inline: calc(var(--gap) / -2);
 }
+/* a block's «+N» stands beside its head: the gym's card has no room for a row more at 360 × 649
+   (W-113); what it opens scrolls in the card (PAT-40) */
+.k-blockrow {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+:is(.k-blockrow, .k-chips) > .k-listnext {
+  height: auto;
+}
+.k-liveviews:has(> .k-bandrows) {
+  overflow-y: auto;
+}
 
 /* ---------- the days of one thing (`Time`, W-219; calendar.md): a row that slides, a month, a day
    opened on one ground with its cell. The drawing the user said yes to (26 Dec), its sizes measured. */
@@ -15299,4 +15312,184 @@ button.k-blockhead[aria-pressed="true"] > span {
 }
 .k-time.month .k-timeground {
   margin: var(--sp-1) 0 0;
+}
+
+/* ---------- a sheet of tiles (the end of a gym session, W-207, VIS-111): one gap, the app's 8 px, one row
+   height, and two edges every row breaks at: the sheet's middle, and the column at its right for a count or
+   «+N» ---------- */
+.k-sbody {
+  --sheet-end: calc(var(--sp-6) * 2);
+  --sheet-half: calc(50% - var(--sp-2) / 2);
+}
+.k-sbody:has(> .k-stack > .k-facts) {
+  /* 16 px to the foot's line; a key in the last row has its 44 px inside, or the body would scroll */
+  margin-bottom: calc(-1 * var(--sp-1));
+  padding-bottom: var(--sp-2);
+}
+.k-sbody :is(.k-blockhead, .k-blockrow, .k-bandrows, .k-livechips),
+.k-sbody .k-bandrows > .row {
+  gap: var(--sp-2);
+}
+.k-sbody .k-blockhead {
+  grid-template-columns: var(--ctl-dense) minmax(0, 1fr) var(--sheet-end);
+}
+.k-sbody .k-blockhead > .n {
+  display: block;
+  overflow: hidden;
+  line-height: var(--ctl-dense);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.k-sbody .k-blockhead > .u {
+  justify-content: center;
+}
+/* a count, as the counts under it */
+.k-sbody :is(div.k-blockhead > .u, .k-bandrows .v > b) {
+  font-size: var(--fs-b2);
+  /* its name's, so both stand on one line */
+  line-height: var(--ctl-dense);
+}
+.k-sbody div.k-blockhead > .u {
+  color: var(--ink);
+}
+/* what the numbers under it are, faint in the name's own tile, from the middle, over their bars: «+N» alone */
+.k-sbody button.k-blockhead {
+  position: relative;
+  grid-template-columns: var(--ctl-dense) minmax(0, 1fr) var(--sheet-half);
+  column-gap: 0;
+}
+.k-sbody button.k-blockhead > .n {
+  grid-area: 1 / 2 / 2 / 4;
+  margin-left: var(--sp-2);
+}
+.k-sbody button.k-blockhead > .u {
+  grid-area: 1 / 3;
+  justify-content: start;
+  padding: 0;
+  /* its tile's own ground, laid whole: the two are one */
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  box-shadow: none;
+  font-size: var(--fs-b4);
+  line-height: 14px;
+  white-space: pre;
+}
+/* beside «+N» the head is shorter by that column and its gap: half of it is given back */
+.k-sbody .k-blockrow > button.k-blockhead {
+  grid-template-columns:
+    var(--ctl-dense) minmax(0, 1fr)
+    calc(50% - var(--sheet-end) / 2 - var(--sp-2));
+}
+/* drawn 32, touched 44 (PRD-12) */
+.k-sbody button.k-blockhead::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--touch)) / 2) 0;
+}
+.k-sbody .k-blockrow {
+  grid-template-columns: minmax(0, 1fr) var(--sheet-end);
+}
+/* a thing and what is done to it: half and half */
+.k-sbody .k-blockrow:has(> .k-btn) {
+  grid-template-columns: var(--sheet-half) minmax(0, 1fr);
+}
+.k-sbody .k-blockrow > .k-blockhead:not(button) {
+  grid-template-columns: var(--ctl-dense) minmax(0, 1fr);
+}
+.k-sbody .k-blockrow > * {
+  min-width: 0;
+  height: var(--ctl-dense);
+  padding-inline: 0;
+  justify-content: center;
+}
+/* done, it is read and no more a key: the tiles' own ground, its word in full */
+.k-sbody .k-blockrow > .k-btn:disabled {
+  border-color: transparent;
+  color: var(--ink);
+  background: var(--tile-bg);
+  opacity: 1;
+}
+.k-sbody .k-bandrows > .row {
+  grid-template-columns: var(--sheet-half) minmax(0, 1fr) var(--sheet-end);
+  height: var(--ctl-dense);
+}
+.k-sbody .k-bandrows .n {
+  line-height: var(--ctl-dense);
+}
+.k-sbody .k-facts {
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+}
+.k-sbody .k-facts > .k-fact {
+  display: flex;
+  /* of one width, two or three */
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: center;
+  gap: var(--sp-1);
+  box-sizing: border-box;
+  height: var(--ctl-dense);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--fam) 22%, var(--paper));
+}
+.k-sbody .k-facts .k-factart {
+  inset-block: 0;
+  right: var(--sp-1);
+  display: flex;
+  align-items: center;
+  opacity: 0.7;
+}
+.k-sbody .k-facts .k-factart svg {
+  width: var(--ctl-lh);
+  height: var(--ctl-lh);
+}
+.k-sbody .k-facts .k-factlabel {
+  color: var(--ink);
+  font: 700 var(--ctl-fs) var(--font-display);
+}
+/* three have no room for their drawings: the words alone, at the left as two */
+.k-sbody .k-facts:has(> :nth-child(3)) > .k-fact {
+  padding-right: 0;
+}
+.k-sbody .k-facts:has(> :nth-child(3)) .k-factart {
+  display: none;
+}
+.k-sbody .k-facts:has(> :nth-child(3)) :is(.k-factlabel, .k-factv) {
+  font-size: var(--fs-b3);
+}
+/* a list opened past the sheet: its last row fades while there is more under it */
+@supports (animation-timeline: scroll()) {
+  .k-sbody:has(> .k-stack > .k-facts) {
+    animation: k-sheet-more linear both;
+    animation-timeline: scroll(self block);
+  }
+  @keyframes k-sheet-more {
+    0%,
+    95% {
+      mask-image: linear-gradient(to top, transparent, black var(--touch));
+    }
+    100% {
+      mask-image: none;
+    }
+  }
+}
+/* names to be read, whole: the row is filled, and slides when they are more */
+.k-sbody .k-livechips {
+  padding-right: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+@supports (animation-timeline: scroll()) {
+  .k-sbody .k-livechips {
+    animation: k-doors-edge linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+.k-sbody .k-livechips > .k-livechip {
+  flex: 1 0 auto;
+  max-width: none;
+}
+.k-sbody .k-livechips > .k-livechip > .n {
+  max-width: none;
 }

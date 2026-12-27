@@ -929,7 +929,6 @@
     "text: span.k-body «NRF #.# (Drewnowski #) · WHO #/#» in «Le fonti»",
     "text: span.k-body «Ogni # kcal: quanto nutre, quant»",
     "text: span.k-help «I pesi si muovono solo dentro il» in «I criteri e il loro peso»",
-    "text: span.k-help «Mancano # giorni: # ‹mese›, # ‹m» in «Con quali dati dal # ‹mese› al #»",
     "text: span.k-meta «Il voto di un pasto si apre tocc»",
     "text: span.k-num.d4 «# %» in «I criteri e il loro peso» ×8"
   ],
@@ -2053,7 +2052,6 @@
     "text: span.k-body «NRF #.# (Drewnowski #) · WHO #/#» in «Le fonti»",
     "text: span.k-body «Ogni # kcal: quanto nutre, quant»",
     "text: span.k-help «I pesi si muovono solo dentro il» in «I criteri e il loro peso»",
-    "text: span.k-help «Mancano # giorni: # ‹mese›, # ‹m» in «Con quali dati dal # ‹mese› al #»",
     "text: span.k-meta «Il voto di un pasto si apre tocc»",
     "text: span.k-num.d4 «# %» in «I criteri e il loro peso» ×8"
   ],

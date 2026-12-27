@@ -1,7 +1,8 @@
 /**
  * core/plans/repeat.ts — «Ripeti» (PL-44): an entry repeated every day or on chosen weekdays, at an
  * hour or in a part of the day. It is a blocco (MOD-36): of the entry's kind with its foods, of a
- * kind alone (W-283: what comes back of it, `repeat-kind.ts`), or of its routine; from the day
+ * kind alone (W-283: what comes back of it, `repeat-kind.ts`), or of its thing, a routine, an
+ * esercizio alone or a percorso (`repeat-thing.ts`); from the day
  * after, the day's Piano writes it as planned (`write-day.ts`, PL-40)
  * and its tick says done. The entry is linked to its blocco, so the same key on it, or on any row
  * the blocco wrote, changes the one repeat, never makes a second. Changed: the days to come and
@@ -54,7 +55,7 @@ import {
   AREA_OF,
   comesAlone,
   comesEmpty,
-  lasts,
+  hasLength,
   lengthOf,
   spanAt,
   standsWhen,
@@ -76,6 +77,7 @@ import {
   repeatsOf,
   type Thing,
 } from "./repeat-read";
+import { comesBackAs, entryMade } from "./repeat-thing";
 
 /** Every ISO weekday, Monday first. */
 export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
@@ -114,7 +116,7 @@ export type Repeated =
   /** `gone`: not the user's live entry; `cannot`: nothing in it to repeat. */
   | { ok: false; refused: "gone" | "cannot" };
 
-/** What an entry gives a blocco: its kind with its foods, or its routine. */
+/** What an entry gives a blocco: its kind with its foods, or its thing. */
 type What = {
   /** Its name, or its foods' names: cut to fit, it loses whole ones. */
   names: string[];
@@ -123,7 +125,7 @@ type What = {
   of: string | null;
   values: Record<string, string>;
   lines: RepeatLine[];
-  /** How long it lasts, for a night or a nap (minutes). */
+  /** How long it lasts, for a night, a nap or a percorso (minutes). */
   lasts?: number | null;
 };
 
@@ -134,10 +136,15 @@ const NOT_KEPT = new Set(["roleSource"]);
 /** A kind's names on the screen, which has them: a blocco of a kind alone is called by its own. */
 type Names = Readonly<Record<string, string>> | undefined;
 
+/** How long the entry lasts; null: no length of its own. */
+function longOf(e: Thing) {
+  const own = e.onDay.find((v) => v.id === e.id);
+  return own ? lengthOf(registry.get(e.kind), endsOf(own)) : null;
+}
+
 /** An entry of a kind alone, with what comes back of it. */
 function aloneOf(e: Thing, names: Names): What {
   const kind = registry.get(e.kind);
-  const own = e.onDay.find((v) => v.id === e.id);
   return {
     names: [names?.[kind.key] ?? kind.key],
     area: AREA_OF[kind.domain],
@@ -145,18 +152,18 @@ function aloneOf(e: Thing, names: Names): What {
     of: null,
     values: valuesAgain(kind, e.values),
     lines: [],
-    lasts: own ? lengthOf(kind, endsOf(own)) : null,
+    lasts: longOf(e),
   };
 }
 
-/** What the entry repeats, or null when it is no foods, no routine and no kind that comes alone. */
+/** What the entry repeats, or null when it is no foods, of no thing and no kind that comes alone. */
 function whatOf(e: Thing, names?: Names): What | null {
   if (!registry.has(e.kind)) return null;
   const kind = registry.get(e.kind);
   if (comesAlone(kind)) return aloneOf(e, names);
   if (!hasLines(kind)) {
     const t = e.catalog ? typeOfItem(e.catalog) : undefined;
-    return e.itemId && t?.savedFrom?.kind === e.kind && t.savedFrom.parts === "children"
+    return e.itemId && t && comesBackAs(e.catalog!, e.kind)
       ? {
           names: [e.name ?? kind.name ?? ""],
           area: t.area,
@@ -164,6 +171,7 @@ function whatOf(e: Thing, names?: Names): What | null {
           of: e.itemId,
           values: {},
           lines: [],
+          lasts: entryMade(e.catalog!)?.made === "along" ? longOf(e) : null,
         }
       : null;
   }
@@ -188,17 +196,20 @@ function whatOf(e: Thing, names?: Names): What | null {
 
 type BlockValue = { field: string; text?: string; num?: string; refItemId?: string };
 
-/** What the blocco holds: its foods with its kind, or its routine. */
+/** What the blocco holds: its foods with its kind, or its thing. */
 function heldBy(what: What) {
+  const long: BlockValue[] = what.lasts
+    ? [{ field: LASTS, num: String(what.lasts) }]
+    : [];
   if (what.kind === null)
-    return { parts: [{ position: 0, partItemId: what.of! }], values: [] };
+    return { parts: [{ position: 0, partItemId: what.of! }], values: long };
   const { parts, loose } = storedLines(what.lines);
   const defaults = { ...what.values, ...(loose.length ? { [LOOSE]: loose } : {}) };
   const values: BlockValue[] = [
     { field: "kind", text: what.kind },
     { field: "defaults", text: JSON.stringify(defaults) },
     ...(what.of ? [{ field: OF, refItemId: what.of }] : []),
-    ...(what.lasts ? [{ field: LASTS, num: String(what.lasts) }] : []),
+    ...long,
   ];
   return { parts, values };
 }
@@ -363,7 +374,7 @@ async function lengthKept(
   rows: readonly (Ends & { kind: string })[],
 ) {
   const bare = (r: { kind: string; endAt: Date | null }) =>
-    !r.endAt && registry.has(r.kind) && lasts(registry.get(r.kind));
+    !r.endAt && registry.has(r.kind) && hasLength(registry.get(r.kind));
   if (!rows.some(bare)) return null;
   return ownLength(w.db, w.owner, blockId);
 }
@@ -396,7 +407,7 @@ export async function moveRows(
   const stays = (r: { day: string }) => days.includes(isoWeekday(r.day as IsoDate));
   const off = planned.filter((r) => !stays(r));
   await within(w, trashPlannedVerb, { ids: off.map((r) => r.id), at: p.at });
-  // a night or a nap that had no hour has no length of its own: its blocco's
+  // a night, a nap or a percorso that had no hour has no length of its own: its blocco's
   const long = "part" in at ? null : await lengthKept(w, blockId, planned);
   for (const { id, day, kind, ...ends } of planned.filter(stays)) {
     await w.drop(

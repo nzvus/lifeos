@@ -47,6 +47,7 @@ import { readingTotal } from "../engines/signals";
 import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time";
 import { logTrip, readRoutes, tripEnd } from "../movement/routes";
 import { logActivity, readExercises, readRoutines, startSession } from "../training";
+import { runExercise, usualMinutes } from "../training/run";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind, type KindRegistry } from "../kinds";
 import { mainField, repeated } from "../kinds/traits";
@@ -356,13 +357,8 @@ async function logRoute(
     (r) => r.id === id,
   );
   if (!route) return no("not_yet");
-  const run =
-    route.mode === "run"
-      ? (await readExercises(db, owner)).find((e) =>
-          ["corsa", "run"].includes(e.name.trim().toLowerCase()),
-        )
-      : undefined;
-  const minutes = route.durationMin ?? (run ? 30 : 15);
+  const run = route.mode === "run" ? await runExercise(db, owner) : undefined;
+  const minutes = route.durationMin ?? usualMinutes(!!run);
   const end = tripEnd({
     day: ask.day,
     today: ctx.today,

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ChipRow } from "./ChipRow";
@@ -38,5 +39,16 @@ describe("ChipRow (VIS-40: an open box names its members on a sideways row; his 
     expect(html).toContain('role="group"');
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(html).not.toContain(">Marche<");
+  });
+
+  it("with a «+N» the row wraps, the tile its last chip, and still wraps once all are shown (PAT-40)", () => {
+    const row = (more: ReactNode) =>
+      renderToStaticMarkup(
+        <ChipRow label="I giorni" items={[{ key: "a", label: "15 dic" }]} more={more} />,
+      );
+    expect(row(<button>+9</button>)).toMatch(
+      /^<div class="k-chips".*<\/span><button>\+9<\/button><\/div>$/,
+    );
+    expect(row(null)).toMatch(/^<div class="k-chips"/);
   });
 });

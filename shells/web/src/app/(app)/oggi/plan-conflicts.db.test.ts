@@ -13,7 +13,16 @@ import { ownerTables } from "@lifeos/core/verbs/property";
 import { logPick, removeEntry, removePlanned, setTime } from "./day-acts";
 import { loadDay as openDay } from "./day-load";
 import { saveEntryRepeat, skipRepeat, stopEntryRepeat } from "./repeat-acts";
-import { asks, BY_HAND, EVENING, NIGHT, NOW, planBed, stands } from "./test-planned";
+import {
+  asks,
+  BY_HAND,
+  EVENING,
+  NIGHT,
+  NOW,
+  planBed,
+  stands,
+  THINGS,
+} from "./test-planned";
 
 vi.mock("server-only", () => ({}));
 
@@ -39,7 +48,7 @@ const NEXT = on(4);
 const by = asks;
 const every = (minute: number, days = EVERY_DAY) => ({ days, at: { minute } });
 
-describe.each(["pasto", "cibo", "scheda"] as const)("a %s", (kind) => {
+describe.each(THINGS)("a %s", (kind) => {
   const pick = async (id: string, minute: number, tap?: string) =>
     logPick(place(), "item:" + id, D, minute, undefined, tap ? { id: tap } : undefined);
 
