@@ -765,6 +765,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, two clashes of a sync mended (ADR-0070, W-279), undone by `git revert d7aafd30`:** a random run was red in #797. A pasto kept in the Elenco on both sides, then changed on the phone, was
+  set aside with the food added (on main already); so was a repeat's day taken out on both. Now joined, nothing aside; a pasto composed on both under one name too («Toast 2» when they differ).
+  A test that asked for the old outcome is changed. The random runs draw their ids from the seed: a red is repeated at home; CI's six are always the same six, new ones by hand (`SYNC_RUNS`).
 - **27 Dec, a coming day only a repeat fills is taken out on Oggi by the same swipe (W-283, PL-44), undone by `git revert 1cd38870`:** a ciclo's turn keeps its own skip and has no swipe.
   An entry whose foods and day are both changed on its old page stands for no repeat: the one it covered comes back on the day it left (483bec75).
 - **27 Dec, a gym set's writes in their order (#792, W-279, TR-07), each undone by reverting its commit:** a save holds its session's row, so «Finisci» comes wholly before or
