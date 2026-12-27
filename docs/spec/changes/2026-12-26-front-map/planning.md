@@ -29,7 +29,7 @@ no hour and no «Ripeti», though core has them (`plans/repeat-day.ts`); it is t
 |---|---|
 | scheda | in its box: the days, their hour, «Ripeti», out (#789) |
 | pasto, ricetta, cibo, assunzione | missing: the same piece in their boxes; core takes them already. Today only «Registra», now, and a cibo has not even that |
-| esercizio, percorso | missing: the same piece; «Ripeti» on an empty day still refuses an esercizio (`putAndRepeat`) |
+| esercizio, percorso | missing: the same piece in their boxes; core takes them already (27 Dec) |
 | acqua, peso, misure, umore, nota, sonno | no box in the Elenco, so nowhere to stand: a new surface, not proposed. «Ripeti» on Oggi (a) gives them the reminder |
 | marca, confezione, passi, signals | no sense, as above |
 
@@ -38,7 +38,7 @@ no hour and no «Ripeti», though core has them (`plans/repeat-day.ts`); it is t
 |---|---|---|---|
 | (a) built 27 Dec | «Ripeti» on a thing with no foods | small, core; the key there is | `whatOf` (`plans/repeat.ts`), `repeatRow`; a blocco of a kind is written already (`write-day.ts` `entryOf`). A repeated peso must ask for its number, never store the last as measured |
 | (b) built 27 Dec | a scheda or an esercizio later today | small, core, and G1's place | `planTraining` (`things/log.ts`) answers null for today |
-| (c) | «Ripeti» on an esercizio | small to middle, core | `whatOf`, `write-day.ts`: a session of one |
-| (d) | «Ripeti» on a percorso | middle, core | `whatOf`, `write-day.ts` `entryOf` (a route is not written by itself); a run has no `itemId` |
+| (c) built 27 Dec | «Ripeti» on an esercizio | small to middle, core | `whatOf`, `write-day.ts`: a session of one |
+| (d) built 27 Dec | «Ripeti» on a percorso | middle, core | `whatOf`, `write-day.ts` `entryOf` (a route is not written by itself); a run has no `itemId` |
 | (e) | the days in the other boxes | the piece of #789 | `PLANS` (`plans/day-keys.ts`), `ThingDays` in the food's and the meal's box |
 | G1, G2, G3 | the keys on Oggi | a look: the user's | `Timeline.tsx`, `EntryRow.tsx`, `DayView.tsx` |

@@ -37,7 +37,10 @@ it.each([
     const { item, put, repeated, routine, rows } = repeatBed(() => own);
     own.food = await item("food", "Avena");
     const milk = await item("food", "Latte");
-    const free = [await item("food", "Riso"), await routine()];
+    const free = [
+      ...[await item("food", "Riso"), await routine()],
+      ...[await item("exercise", "Corda"), await item("route", "Parco")],
+    ];
     const blocks = [
       await repeated(on(-1)),
       await repeated(on(-1), { days: [3, 4, 6], at: { part: "evening" } }),

@@ -293,8 +293,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (1) [done] «Ripeti» on acqua, peso, misure, umore, nota, sonno, pisolino (27 Dec); planned by hand too, a peso asks for its number.
   Left of it: `/voce/[id]` still asks the kg to save an empty planned peso; an acqua drunk has no «Ripeti» (a look); two repeats of one kind at one hour after a sync (`rebase.ts` looks for a twin by name only; a pasto too).
   (2) [done] a scheda or an esercizio planned for later today, in core (27 Dec); its place on Oggi is (4)'s.
-  (3) [half] «Ripeti» on an esercizio, a percorso walked and one run, from Oggi, in core (27 Dec). Left: from an empty day of the Elenco (`putAndRepeat`) an esercizio is refused
-  still; a run whose tick is taken off later keeps its set and reads as begun.
+  (3) [done] «Ripeti» on an esercizio, a percorso walked and one run, in core (27 Dec): from Oggi and from an empty day of the Elenco; a run's tick taken off takes its set back.
   (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour and «Ripeti» on a coming day's row that only a repeat fills; an hour given to
   an entry with none.
   (5) [not begun] a thing's days, the piece of the scheda's box (#789, in), in the boxes of pasto and cibo, assunzione, then esercizio and percorso: a row each in `PLANS`.
@@ -767,14 +766,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
-- **27 Dec, three looks go in on the user's yes («Ok, mi piace tutto. [...] metti live queste cose»), each undone by reverting its pull request:** the end of a session (#776, W-207 (2)), a macro's ring that
-  grows (#794, W-273 (1)), a scheda's days (#789, W-219 (6)). Built as drawn, nothing of the look changed. Version one's trial week no longer holds #789: «Se puoi metti tutto live».
-- **27 Dec, the days in a scheda's box (W-219 (6)), undone by reverting its pull request (#789):** the half «Sessioni» goes, the calendar says the same days; a past
-  session's page is three taps away, was two, its drawing one; the usual hour is the middle of the last ten, to the quarter; a second one on a day is offered an hour after
-  the last; after a Put the focus goes to the day, so a key held down plans once. Redrawn 27 Dec as one 36 px line a use, twice: the second
-  time by a blind reader's finds: no hole in a line (the hour takes the room), the day's own keys on their own line under two uses, «Ripeti» with the week's dots, lit where it repeats.
-  A use's keys come before the day's, so «Vai» is always at the right edge; a ciclo's step says «dal ciclo». The layout check reads the calendar's row and title as an instrument's
-  labels, as the week's and the month's already (`e2e/layout.ts`); the opened day stays checked.
+- **27 Dec, a run un-ticked loses the set its tick wrote, an empty day takes an esercizio or a percorso (W-283 (3), PL-44), undone by reverting the commit that brought this line:** the set
+  goes only while it says just what the tick wrote; with anything typed on it, or its percorso's km changed since, it stays. `scripts/reads.mjs` needs no row for `runExercise`: it holds no select of its own, and a row would fail the script.
 - **27 Dec, a push's checks take a common turn, never `--alone` (#808, W-282), undone by reverting e54afc0ba:** it was asked for memory and held the whole computer 40 % of an hour;
   fleet gives `guard.py checks` the memory it needs beside a small job. Killed for memory (137) is «not run», never a red test.
 - **27 Dec, which quick key of the band a thing is (W-233 (7)), undone by reverting its commit:** a coffee or a creatine by its dose with no energy, in a pasto too, as the day already
@@ -802,6 +795,14 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **27 Dec, a finished drawing is not asked about newer pieces (#799, W-207), undone by reverting 29d646c5c:** its note is held against the pieces main had when it was last written.
 - **27 Dec, a grown macro on thin lines (#794, W-273), undone by reverting c625631ff:** `--touch-dense`, one height with #789; the words behind one small tile (`about`, Tabler `info-circle`: no «info»
   icon existed, «?» means «Come valutiamo»); «contano nel voto» goes; a typed number's «tuo» is the choice on, or it stacked the choices to 164 px; at 320 «insaturi» has its own line, always.
+- **27 Dec, three looks go in on the user's yes («Ok, mi piace tutto. [...] metti live queste cose»), each undone by reverting its pull request:** the end of a session (#776, W-207 (2)), a macro's ring that
+  grows (#794, W-273 (1)), a scheda's days (#789, W-219 (6)). Built as drawn, nothing of the look changed. Version one's trial week no longer holds #789: «Se puoi metti tutto live».
+- **27 Dec, the days in a scheda's box (W-219 (6)), undone by reverting its pull request (#789):** the half «Sessioni» goes, the calendar says the same days; a past
+  session's page is three taps away, was two, its drawing one; the usual hour is the middle of the last ten, to the quarter; a second one on a day is offered an hour after
+  the last; after a Put the focus goes to the day, so a key held down plans once. Redrawn 27 Dec as one 36 px line a use, twice: the second
+  time by a blind reader's finds: no hole in a line (the hour takes the room), the day's own keys on their own line under two uses, «Ripeti» with the week's dots, lit where it repeats.
+  A use's keys come before the day's, so «Vai» is always at the right edge; a ciclo's step says «dal ciclo». The layout check reads the calendar's row and title as an instrument's
+  labels, as the week's and the month's already (`e2e/layout.ts`); the opened day stays checked.
 - **27 Dec, the gallery's weight limit 357 → 358 (#794, W-273), undone in `client-weight.mjs`:** main and the grown ring's samples together pass it by 0,15 KB; no page of the app changes its limit.
 - **27 Dec, two clashes of a sync mended (ADR-0070, W-279), undone by `git revert d7aafd30`:** a random run was red in #797. A pasto kept in the Elenco on both sides, then changed on the phone, was
   set aside with the food added (on main already); so was a repeat's day taken out on both. Now joined, nothing aside; a pasto composed on both under one name too («Toast 2» when they differ).
