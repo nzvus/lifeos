@@ -202,10 +202,16 @@ describe.each(KINDS)("a %s", (kind) => {
     expect(await ends()).toEqual(LASTS[kind] && [TEN, LASTS[kind]]);
     await setEntryTime(db, a, id, null, clock, NOW);
     const tick = { at: instantAt(on(1), NOON, clock), today: on(1) };
-    await undone(() => setEntryStatus(db, a, id, "done", tick));
+    let ticks: Awaited<ReturnType<typeof recorded>>["changes"] = [];
+    await undone(async () => {
+      ({ changes: ticks } = await recorded(() =>
+        setEntryStatus(db, a, id, "done", tick),
+      ));
+    });
     expect(await ends()).toEqual(LASTS[kind] && [NOON - LASTS[kind], LASTS[kind]]);
-    // back to planned: as it was
-    await setEntryStatus(db, a, id, "planned");
+    // back to planned: as it was; a run by «Annulla», for its tick taken off later keeps its set
+    if (kind === "run") await undo(db, a, ticks);
+    else await setEntryStatus(db, a, id, "planned");
     expect(await its(on(1))).toMatchObject({ start: null, end: null, status: "planned" });
     // the repeat moved from the part to an hour: the row still planned lasts as before
     await repeat(id, every(ELEVEN));
@@ -252,7 +258,7 @@ describe("a run's set comes with its tick (TRAIN-37)", () => {
   const ticked = async (id: string, day: IsoDate) =>
     setEntryStatus(db, a, id, "done", { at: instantAt(day, NOON, clock), today: day });
 
-  it("planned by hand or by its repeat: no set; done: its minutes and km; back: none", async () => {
+  it("planned by hand or by its repeat: no set; done: its minutes and km; «Annulla»: none", async () => {
     const t = await thing("run");
     const hand = await put(t, on(1), TEN);
     expect(await setsOf(hand)).toEqual([]);
@@ -269,8 +275,8 @@ describe("a run's set comes with its tick (TRAIN-37)", () => {
           startedAt: instantAt(day, TEN, clock),
         },
       ]);
+      // the tick taken off later: the set stays, and ticked again it is still one
       await setEntryStatus(db, a, id, "planned");
-      expect(await setsOf(id)).toEqual([]);
       expect((await its(day)).children.map((c) => c.status)).toEqual(["planned"]);
       await ticked(id, day);
       expect(await setsOf(id)).toHaveLength(1);

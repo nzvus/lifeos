@@ -2,7 +2,8 @@
  * core/training/run.ts — a run along a percorso (TRAIN-37, ADR-0060): a session of one cardio
  * esercizio that names its percorso, its minutes and km on one set. Planned, it has no set, so
  * nothing says it was run, nor that it is running; the tick writes it, with the percorso's km as
- * they are then (W-283), and taking the tick off takes away a set nobody has changed since.
+ * they are then (W-283). The tick taken off later keeps the set (logged data is never lost), so the
+ * run reads as begun; «Annulla» on the tick takes it away.
  */
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { itemValues } from "../catalog/item-values";
@@ -68,29 +69,19 @@ export async function runMoved(w: Writer, id: string, status: "planned" | "done"
   const km = number(
     (await itemValues(db, owner, [run.along])).find((v) => v.field === "distanceKm")?.num,
   );
-  const said = runSet(minutes, km);
-  const sets = await db
-    .select()
+  const [set] = await db
+    .select({ id: trainingSets.id })
     .from(trainingSets)
-    .where(and(ownedBy(trainingSets, owner), eq(trainingSets.entryId, part.id)));
-  if (status === "done" && !sets.length)
+    .where(and(ownedBy(trainingSets, owner), eq(trainingSets.entryId, part.id)))
+    .limit(1);
+  if (status === "done" && !set)
     await w.add(trainingSets, [
       {
         // its esercizio's own id: ticked on a phone and on the server, it is one set (DT-66)
-        ...{ id: part.id, entryId: part.id, position: 0, ...said, done: true },
+        ...{ id: part.id, entryId: part.id, position: 0, done: true },
+        ...runSet(minutes, km),
         ...{ startedAt: run.startAt, endedAt: run.endAt },
       },
     ]);
-  if (status === "planned" && sets.length) {
-    const [set, second] = sets;
-    const same =
-      !second &&
-      set!.durationS === said.durationS &&
-      number(set!.distanceM) === number(said.distanceM) &&
-      [set!.reps, set!.loadKg, set!.rir, set!.inclinePct].every((v) => v === null);
-    // one the user typed on stays, with what was typed
-    if (!same) return;
-    await w.drop(trainingSets, eq(trainingSets.id, set!.id));
-  }
   await w.change(entries, eq(entries.id, part.id), { status });
 }
