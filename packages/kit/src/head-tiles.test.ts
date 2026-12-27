@@ -22,14 +22,12 @@ describe("a box's head in tiles", () => {
       /background: var\(--ink\);/,
     );
   });
-  it("an opened day's key whose panel is open is ink, after the light look of the others", () => {
+  it("an opened day's key whose panel is open has the timeline's open mark, no slab of ink", () => {
     const lit =
-      /> \.k-btn\[aria-pressed="true"\]:is\(\.k-box\.bands \.k-btn\.act, \*\) \{([^}]*)\}/;
+      /\.k-timeground \.k-btn\[aria-pressed="true"\]:is\(\.k-box\.bands \.k-btn\.act, \*\) \{([^}]*)\}/;
     const [, look = ""] = lit.exec(css) ?? [];
-    expect(look).toMatch(/background: var\(--ink\);\s+color: var\(--paper\);/);
-    expect(css.search(lit)).toBeGreaterThan(
-      css.lastIndexOf(".k-timeground .k-grownpart > .k-btn:is("),
-    );
+    expect(look).toContain("color-mix(in srgb, var(--fam) 26%, transparent)");
+    expect(look).not.toContain("var(--ink)");
     expect(rule(".k-choicelist.inside .k-chip.k-choiceopt.on")).toMatch(
       /background: var\(--ink\);\s+color: var\(--paper\);/,
     );

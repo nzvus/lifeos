@@ -73,15 +73,23 @@ function keysOf(
   if (x.state === "fill" && !x.blockId) return given(side === "today", "start");
   const planned = x.state !== "done";
   return [
-    ...given(planned && side === "today", "start"),
     ...given(planned && side !== "past", "hour"),
     ...given(
       plan.repeats && side !== "past" && (x.state !== "fill" || ownRepeat),
       "repeat",
     ),
+    ...given(planned && side === "today", "start"),
     "out",
   ];
 }
+
+/** The one order of the keys on a line, whatever the day is: each has its own place in it. */
+const ORDER: readonly DayKey[] = [
+  ...(["hour", "put", "repeat"] as const),
+  ...(["start", "goOn", "toDay", "out"] as const),
+];
+export const inPlace = (keys: readonly DayKey[]): DayKey[] =>
+  ORDER.filter((k) => keys.includes(k));
 
 /**
  * The day of a thing, read: its parts by their hour, each with its keys, and the day's own.

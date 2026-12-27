@@ -37,7 +37,7 @@ export type Case = {
   /** The day touched, and what stands on it. */
   on: ThingDay;
   repeats?: ThingRepeat[];
-  /** What is read of it, then its keys, a line a use. */
+  /** A line a use: what it says whole, then its keys by their words, in their one order. */
   opened: string[];
   /** What the box's own panel draws of it; null: as with no day opened. */
   panel: string | null;
@@ -46,63 +46,63 @@ export type Case = {
 export const STATES: Record<string, Case | "Oggi" | "no day"> = {
   "past, done": {
     on: day(15, { uses: [use("u1")] }),
-    opened: ["martedì 15 | fatto alle 18:00", "Togli", "Vai al giorno"],
+    opened: ["martedì 15 fatto alle 18:00", "Vai al giorno", "Togli"],
     panel: "u1",
   },
   "past, empty": {
     on: day(15, {}),
-    opened: ["martedì 15 |", "Vai al giorno"],
+    opened: ["martedì 15", "Vai al giorno"],
     panel: null,
   },
   "past, planned and never ticked": {
     on: day(14, { uses: [use("u1", planned)] }),
-    opened: ["lunedì 14 | previsto alle 18:00", "Togli", "Vai al giorno"],
+    opened: ["lunedì 14 previsto alle 18:00", "Vai al giorno", "Togli"],
     panel: "next",
   },
   "day not closed (everything's calendar)": "Oggi",
   "today, nothing": {
     on: day(16, {}),
-    opened: ["mercoledì 16 |", "Ripeti"],
+    opened: ["mercoledì 16", "Ripeti"],
     panel: null,
   },
   "today, planned": {
     on: day(16, { uses: [use("u1", planned)] }),
     opened: [
-      "mercoledì 16 | previsto alle 18:00",
-      ...["Inizia", "Cambia ora", "Ripeti", "Togli"],
+      "mercoledì 16 previsto alle 18:00",
+      ...["Cambia ora", "Ripeti", "Inizia", "Togli"],
     ],
     panel: "next",
   },
   "today, its session running": {
     on: day(16, { uses: [use("u1", { ...planned, running: true })] }),
-    opened: ["mercoledì 16 | in corso alle 18:00", "Riprendi"],
+    opened: ["mercoledì 16 in corso alle 18:00", "Riprendi"],
     panel: "u1",
   },
   "today, only a repeat fills it: Oggi not opened yet": {
     on: day(16, { fills: [fill] }),
     repeats: FRIDAYS,
     opened: [
-      "mercoledì 16 | previsto alle 19:00",
-      ...["Inizia", "Cambia ora", "Ripeti", "Togli"],
+      "mercoledì 16 previsto alle 19:00",
+      ...["Cambia ora", "Ripeti", "Inizia", "Togli"],
     ],
     panel: "next",
   },
   "today, done": {
     on: day(16, { uses: [use("u1")] }),
-    opened: ["mercoledì 16 | fatto alle 18:00", "Ripeti", "Togli"],
+    opened: ["mercoledì 16 fatto alle 18:00", "Ripeti", "Togli"],
     panel: "u1",
   },
   "coming, empty": {
     on: day(19, {}),
-    opened: ["sabato 19 |", "Prevedi alle 18:00", "Ripeti", "Vai al giorno"],
+    opened: ["sabato 19", "Prevedi alle 18:00", "Ripeti", "Vai al giorno"],
     panel: "next",
   },
   "coming, planned by hand": {
     on: day(18, { uses: [use("u1", planned)] }),
     opened: [
-      "venerdì 18 | previsto alle 18:00",
-      ...["Cambia ora", "Ripeti", "Togli"],
-      ...["Prevedi un’altra volta alle 19:00", "Vai al giorno"],
+      "venerdì 18 previsto alle 18:00",
+      ...["Cambia ora", "Prevedi un’altra volta alle 19:00", "Ripeti"],
+      ...["Vai al giorno", "Togli"],
     ],
     panel: "next",
   },
@@ -110,8 +110,8 @@ export const STATES: Record<string, Case | "Oggi" | "no day"> = {
     on: day(18, { fills: [fill] }),
     repeats: FRIDAYS,
     opened: [
-      "venerdì 18 | previsto alle 19:00",
-      ...["Cambia ora", "Ripeti", "Togli", "Vai al giorno"],
+      "venerdì 18 previsto alle 19:00",
+      ...["Cambia ora", "Ripeti", "Vai al giorno", "Togli"],
     ],
     panel: "next",
   },
@@ -119,15 +119,15 @@ export const STATES: Record<string, Case | "Oggi" | "no day"> = {
     on: day(18, { uses: [use("u1", { ...planned, blockId: BLOCK })] }),
     repeats: FRIDAYS,
     opened: [
-      "venerdì 18 | previsto alle 18:00",
-      ...["Cambia ora", "Ripeti", "Togli", "Vai al giorno"],
+      "venerdì 18 previsto alle 18:00",
+      ...["Cambia ora", "Ripeti", "Vai al giorno", "Togli"],
     ],
     panel: "next",
   },
   "coming, the repeat taken off that day": {
     on: day(18, { off: [BLOCK] }),
     repeats: FRIDAYS,
-    opened: ["venerdì 18 |", "Prevedi alle 18:00", "Vai al giorno"],
+    opened: ["venerdì 18", "Prevedi alle 18:00", "Vai al giorno"],
     panel: "next",
   },
   "two uses or more on one day": {
@@ -135,9 +135,9 @@ export const STATES: Record<string, Case | "Oggi" | "no day"> = {
       uses: [use("u1", { ...planned, minute: 600 }), use("u2", planned)],
     }),
     opened: [
-      ...["venerdì 18 | previsto alle 10:00", "Cambia ora", "Ripeti", "Togli"],
-      ...["previsto | alle 18:00", "Cambia ora", "Ripeti", "Togli"],
-      ...["Prevedi un’altra volta alle 19:00", "Vai al giorno"],
+      ...["venerdì 18 previsto alle 10:00", "Cambia ora"],
+      ...["Prevedi un’altra volta alle 19:00", "Ripeti", "Vai al giorno", "Togli"],
+      ...["venerdì 18 previsto alle 18:00", "Cambia ora", "Ripeti", "Togli"],
     ],
     panel: "next",
   },
@@ -229,17 +229,20 @@ export function box(
         : words((n as El | null)?.props?.["children"] ?? "");
   const isKey = (p: Props, e: El) =>
     e.type === "button" && /^k-btn act/.test(String(p["className"]));
+  /** A key's words, its use's hour left out: a drawing's are its name for a screen reader. */
+  const named = (p: Props) =>
+    String(p["aria-label"] ?? words(p["children"])).replace(/, (alle|di) .*$/, "");
   /** What the opened day reads and its keys, as drawn. */
   const opened = () => {
     const all = now();
     if (!all.some((e) => e.props["className"] === "k-timeground")) return [];
     const from = all.findIndex((e) => e.props["className"] === "k-timeground");
     return all.slice(from).flatMap((e) => {
-      if (e.props["className"] === "k-readtile") {
-        const [b, , ...rest] = e.props["children"] as unknown[];
-        return [(words(b) + " | " + words(rest)).trim()];
-      }
-      return isKey(e.props, e) ? [words(e.props["children"])] : [];
+      if (e.props["className"] === "k-grownpart alone")
+        return [String(e.props["aria-label"])];
+      if (e.props["className"] === "k-readtile")
+        return [words((e.props["children"] as unknown[]).slice(1)).trim()];
+      return isKey(e.props, e) ? [named(e.props)] : [];
     });
   };
   const at = (x: number) => ({ clientX: x, clientY: 0, pointerType: "touch", detail: 1 });
@@ -254,10 +257,10 @@ export function box(
   };
   const it = {
     ...{ acts, reads, picks, gone, toasts, server, exercise, now, settle, one, opened },
-    ...{ at, move, tap, leave: on.leave },
+    ...{ at, move, tap, named, leave: on.leave },
     cell: (x: string = c.on.day) => one((p) => p["data-day"] === x && p["onClick"]),
     title: () => one((p) => p["className"] === "k-timehead"),
-    key: (label: string) => one((p, e) => isKey(p, e) && words(p["children"]) === label),
+    key: (label: string) => one((p, e) => isKey(p, e) && named(p) === label),
     shown: () =>
       now().find((e) => e.props["aria-expanded"] === true && e.props["data-day"])?.props[
         "data-day"

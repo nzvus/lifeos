@@ -1,7 +1,7 @@
 "use client";
 /**
  * The days of a thing in its box (W-219, PAT-13, VIS-05; change 2026-12-26-front-map): kit `Time`,
- * read by pages, and what the opened day says with its keys, all in tiles. Which keys is core's
+ * read by pages, and the opened day, a thin line a use (`DayKeys`). Which keys is core's
  * answer (`readDayKeys`): nothing here asks what the thing is. **Looking never writes:** only a key
  * does, once, with its «Annulla»; what is chosen and not saved is kept (`day/kept.ts`), there again
  * when the day is opened. It comes late (`useLater`), with all that a day draws.
@@ -21,6 +21,7 @@ import {
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import {
   emptyDay,
+  inPlace,
   readDayKeys,
   repeatsFor,
   usualMinute,
@@ -68,7 +69,9 @@ export function ThingDays(p: ThingDaysProps) {
   const inside = useInside(true);
   const [now, setNow] = useState<Now | null>(null);
   const [open, setOpen] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState<{ part: string | undefined; key: DayKey } | null>(
+    null,
+  );
   const acting = useRef(false);
   const live = useRef(true);
   const store = useRef<DaysHeld | null>(null);
@@ -114,13 +117,15 @@ export function ThingDays(p: ThingDaysProps) {
     );
   }, [on]);
 
-  /** The lines of an opened day: one use, its keys and the day's together; more, each its own,
-   *  the day's under them. */
+  /** The lines of an opened day, one a use; the day's own keys are on the first, so none moves
+   *  when a use comes or goes under it. */
   const linesOf = (day: string): Line[] => {
     const { parts, keys } = asked(day)!;
-    return parts.length > 1
-      ? [...parts.map((x) => ({ x, own: x.keys })), { x: null, own: keys }]
-      : [{ x: parts[0] ?? null, own: [...(parts[0]?.keys ?? []), ...keys] }];
+    const [first = null, ...more] = parts;
+    return [
+      { x: first, own: inPlace([...(first?.keys ?? []), ...keys]) },
+      ...more.map((x) => ({ x, own: x.keys })),
+    ];
   };
   // the key pressed was drawn anew: the focus it had goes to it, else to the day's cell
   useLayoutEffect(() => {
@@ -148,7 +153,7 @@ export function ThingDays(p: ThingDaysProps) {
     // two fast taps: the second finds the first on its way
     if (acting.current) return null;
     acting.current = true;
-    setSaving(true);
+    setSaving({ part: part?.key, key: KEY[act.do] });
     const on = focusOnDay();
     pressed.current = on && { ...on, day, part: part?.key, key: KEY[act.do] };
     let did: Did | null = null;
@@ -182,18 +187,27 @@ export function ThingDays(p: ThingDaysProps) {
     if ((did as Did | null)?.started) {
       // it leaves for the gym
       acting.current = false;
-      setSaving(false);
+      setSaving(null);
       return did;
     }
     const text = did && said(did);
     if (did && text) p.told(text, (did as Did).undo, () => putBack(id, day));
     await store.current!.changed(day);
     acting.current = false;
-    if (live.current) setSaving(false);
+    if (live.current) setSaving(null);
     return did;
   };
 
   const { GrownPart, ReadTile } = inside;
+  const saidOf = (day: string, x: DayPart | null) =>
+    [
+      F.day(day),
+      x && STATE[x.state],
+      x && when(x),
+      x?.inside?.name && W.inside(x.inside.name),
+    ]
+      .filter(Boolean)
+      .join(" ");
   const onDay = (day: string | null) => {
     void store.current!.touched();
     setOpen(day);
@@ -232,43 +246,22 @@ export function ThingDays(p: ThingDaysProps) {
             </GrownPart>
           );
         const { parts, put } = asked(day)!;
-        return linesOf(day).map(({ x, own }, i) =>
-          i > 0 && !x && !own.length ? null : (
-            <GrownPart
-              key={draws + ":" + day + ":" + (x ? x.key + x.state : "day")}
-              label={x ? F.day(day) + " " + STATE[x.state] : F.day(day)}
-            >
-              {(x || i === 0) && (
-                <ReadTile name={i === 0 ? F.day(day) : STATE[x!.state]}>
-                  {x &&
-                    [
-                      i === 0 && STATE[x.state],
-                      when(x),
-                      x.inside?.name && W.inside(x.inside.name),
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                </ReadTile>
-              )}
-              <DayKeys
-                {...{
-                  GrownPart,
-                  thing: id,
-                  title: p.title,
-                  day,
-                  x,
-                  own,
-                  put,
-                  usual,
-                  saving,
-                }}
-                planned={parts.some((y) => y.state === "planned")}
-                repeats={repeatsFor(x, got.repeats)}
-                write={write}
-              />
-            </GrownPart>
-          ),
-        );
+        return linesOf(day).map(({ x, own }) => (
+          <DayKeys
+            key={draws + ":" + day + ":" + (x ? x.key + x.state : "day")}
+            {...{ inside, title: p.title, day, x, own, put, usual }}
+            thing={id}
+            said={saidOf(day, x)}
+            saving={
+              saving && saving.part === (saving.key === "put" ? undefined : x?.key)
+                ? saving.key
+                : null
+            }
+            planned={parts.some((y) => y.state === "planned")}
+            repeats={repeatsFor(x, got.repeats)}
+            write={write}
+          />
+        ));
       }}
     </Time>
   );

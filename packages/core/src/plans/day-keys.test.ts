@@ -2,7 +2,14 @@
 // on its box (`features/library/thing-days.test.ts`); here what no state of the table says.
 import { describe, expect, it } from "vitest";
 import type { IsoDate } from "../engines/time";
-import { emptyDay, putAt, readDayKeys, repeatsFor, usualMinute } from "./day-keys";
+import {
+  emptyDay,
+  inPlace,
+  putAt,
+  readDayKeys,
+  repeatsFor,
+  usualMinute,
+} from "./day-keys";
 import type { ThingRepeat, ThingUse } from "./thing-days";
 
 const TODAY = "2026-12-16";
@@ -34,6 +41,17 @@ describe("readDayKeys", () => {
       );
     expect(of(TODAY)).toMatchObject({ parts: [{ keys: ["start"] }], keys: [] });
     expect(of(DAY)).toMatchObject({ parts: [{ keys: [] }], keys: ["toDay"] });
+  });
+
+  it("the keys of a line have one order, whatever the day gives", () => {
+    const all = ["out", "toDay", "goOn", "start", "repeat", "put", "hour"] as const;
+    expect(inPlace(all)).toEqual([...all].reverse());
+    expect(inPlace(["out", "hour"])).toEqual(["hour", "out"]);
+    // what a use is given stands in that order already
+    for (const day of ["2026-12-01", TODAY, DAY])
+      for (const status of ["planned", "done"] as const)
+        for (const { keys: k } of keys([use({ status })], "routine", day).parts)
+          expect(k).toEqual(inPlace(k));
   });
 
   it("by their hour, those with none last", () => {

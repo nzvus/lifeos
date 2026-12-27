@@ -17,6 +17,8 @@ export const days = {
   /** An hour chosen and not saved: the key says it, and saves it. */
   hourTo: (minute: number) => "Sposta" + at(minute),
   toDay: "Vai al giorno",
+  /** The same on its key, beside a day that says which. */
+  go: "Vai",
   running: "in corso",
   inside: (name: string) => "in " + name,
   did: {

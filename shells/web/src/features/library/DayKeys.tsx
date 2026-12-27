@@ -1,12 +1,16 @@
 "use client";
 /**
- * The keys of one use of a thing's day, or of the day itself (W-219, PAT-13): what each does, says
- * and opens under itself. It comes late, with `ThingDays`.
+ * One use of a thing's day as one thin line (W-219, PAT-13), as the timeline's row of actions: its
+ * hour, «Ripeti», where it leads, the bin, each in its own place whatever the others are; the line of
+ * the day's first use has the day's own keys too, «+» for one more beside the hour. A key is its
+ * drawing and says its words whole to a screen reader; what it opens stands under the line, and the
+ * line does not move. It comes late, with `ThingDays`.
  */
-import { Fragment, useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   ClockPicker,
   F,
+  Glyph,
   Key,
   recurrenceText,
   Repeat,
@@ -56,10 +60,26 @@ function saidRepeat(title: string, { repeat: r }: Did, at: RepeatWhen["at"]): st
 
 type Panel = "hour" | "repeat" | null;
 
-/** The last key of the line the key `i` of `n` is on: two a line, an odd first one alone. */
-const lineEnd = (n: number, i: number) => i + ((n - 1 - i) % 2);
+/** The place of each key that is no hour, from the left. */
+const PLACES: readonly (readonly DayKey[])[] = [
+  ["repeat"],
+  ["toDay", "start", "goOn"],
+  ["out"],
+];
+const DRAWN: Partial<Record<DayKey, ReactNode>> = {
+  repeat: <Glyph of={{ ui: "refresh" }} decorative />,
+  toDay: (
+    <>
+      {W.go}
+      <Glyph of={{ ui: "link" }} size="xs" decorative />
+    </>
+  ),
+  start: <Glyph of={{ ui: "start" }} decorative />,
+  goOn: <Glyph of={{ ui: "start" }} decorative />,
+  out: <Glyph of={{ ui: "delete" }} decorative />,
+};
 
-/** The keys of one use, or of the day, and what one of them opens under itself. */
+/** The line of one use, or of a day with none, and what one of its keys opens under it. */
 export function DayKeys({
   thing,
   title,
@@ -72,20 +92,24 @@ export function DayKeys({
   repeats,
   saving,
   write,
-  GrownPart,
+  said,
+  inside: { GrownPart, HourTile },
 }: {
-  GrownPart: Inside["GrownPart"];
+  inside: Pick<Inside, "GrownPart" | "HourTile">;
   thing: string;
   title: string;
   day: string;
   x: DayPart | null;
   own: readonly DayKey[];
+  /** The line, read whole: the day, what stands on it and when. */
+  said: string;
   /** The minute one more is put at. */
   put: number | null;
   usual: number | null;
   planned: boolean;
   repeats: readonly ThingRepeat[];
-  saving: boolean;
+  /** The key on its way; the others wait for it, as they are. */
+  saving: DayKey | null;
   write: Write;
 }) {
   const go = useGo();
@@ -142,7 +166,6 @@ export function DayKeys({
   };
   const r = repeats.find((y) => y.blockId === block);
   const slot = at("repeat", block ?? "");
-  const opener = own.findIndex((k) => k === panel);
   const under = (
     <>
       {panel === "hour" && (
@@ -177,7 +200,7 @@ export function DayKeys({
           at={r?.at ?? (x?.part ? { part: x.part } : { minute: starts % 1440 })}
           hour={starts % 1440}
           repeats={!!r}
-          saving={saving}
+          saving={!!saving}
           draft={() => kept.days.get(slot)?.repeat}
           onDraft={(draft) => void keep(slot, { repeat: draft })}
           onSave={(on, to) =>
@@ -202,19 +225,64 @@ export function DayKeys({
       )}
     </>
   );
-  return own.map((k, i) => (
-    <Fragment key={k}>
-      <Key
-        rank={k === "out" ? "danger" : "act"}
-        busy={saving}
-        label={label[k] + (its && k !== "toDay" && k !== "put" ? ", " + its : "")}
-        {...(k === panel ? { on: true } : {})}
-        onPress={press[k]}
-      >
-        {label[k]}
-      </Key>
-      {/* what a key opens stands right under its own line */}
-      {opener >= 0 && i === lineEnd(own.length, opener) && under}
-    </Fragment>
-  ));
+  const name = (k: DayKey) =>
+    label[k] + (its && k !== "toDay" && k !== "put" ? ", " + its : "");
+  const key = (k: DayKey) => (
+    <Key
+      key={k}
+      rank={k === "out" ? "danger" : "act"}
+      busy={saving === k}
+      label={name(k)}
+      {...(k === panel ? { on: true } : {})}
+      onPress={press[k]}
+    >
+      {DRAWN[k]}
+    </Key>
+  );
+  const puts = own.includes("put");
+  return (
+    <GrownPart label={said}>
+      {(x || !puts) && (
+        <HourTile
+          state={!x ? "none" : x.state === "fill" ? "planned" : x.state}
+          {...(own.includes("hour")
+            ? {
+                label: name("hour"),
+                open: panel === "hour",
+                changed: hour !== undefined,
+                busy: saving === "hour",
+                onPress: press.hour,
+              }
+            : { label: said })}
+        >
+          {x &&
+            [
+              hour !== undefined
+                ? F.time(hour)
+                : x.minute !== null
+                  ? F.time(x.minute)
+                  : its || "—",
+              x.inside?.name && W.inside(x.inside.name),
+            ]
+              .filter(Boolean)
+              .join(" ")}
+        </HourTile>
+      )}
+      {puts && (
+        <HourTile
+          state="add"
+          label={name("put")}
+          busy={saving === "put"}
+          onPress={press.put}
+        >
+          {put !== null && F.time(put)}
+        </HourTile>
+      )}
+      {PLACES.map((keys, i) => {
+        const k = own.find((y) => keys.includes(y));
+        return k ? key(k) : <i key={i} aria-hidden="true" />;
+      })}
+      {under}
+    </GrownPart>
+  );
 }

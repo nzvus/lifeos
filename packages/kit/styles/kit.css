@@ -14943,6 +14943,13 @@ button.k-blockhead[aria-pressed="true"] > span {
   --hue: var(--fam);
   --day-used: color-mix(in oklab, var(--hue) 58%, var(--paper));
   --day-ground: color-mix(in srgb, var(--ink) 15%, transparent);
+  --day-hour: 50px;
+  --day-plan: inset 0 0 0 1px color-mix(in oklab, var(--hue) 80%, transparent);
+  --day-hatch: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--hue) 34%, transparent) 0 var(--ring),
+    transparent var(--ring) var(--day-inset)
+  );
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -14989,6 +14996,12 @@ button.k-blockhead[aria-pressed="true"] > span {
 }
 .k-timehead > :first-child::first-letter {
   text-transform: uppercase;
+}
+/* the opened day's name, while its cell is out of sight */
+.k-timehead small {
+  margin-left: var(--sp-2);
+  color: var(--muted);
+  font: 400 var(--fs-b3) / 1 var(--font-body);
 }
 .k-time.month > .k-timehead {
   margin-bottom: var(--day-inset);
@@ -15109,18 +15122,14 @@ button.k-blockhead[aria-pressed="true"] > span {
 }
 .k-time :is(.k-timeday, .k-month .c).planned {
   background: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--hue) 80%, transparent);
+  box-shadow: var(--day-plan);
   color: var(--ink);
 }
 .k-time :is(.k-timeday, .k-month .c).planned:not(.opened)::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in oklab, var(--hue) 34%, transparent) 0 var(--ring),
-    transparent var(--ring) var(--day-inset)
-  );
+  background: var(--day-hatch);
 }
 .k-time :is(.k-timeday, .k-month .c).today {
   box-shadow: inset 0 0 0 var(--day-line) var(--ink);
@@ -15183,42 +15192,107 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-time.k-skel {
   height: calc(var(--day-h) + var(--day-head) + var(--sp-1) * 2 + var(--day-inset));
 }
-/* what the opened day says and its keys: grown parts on this one ground, never a second. A tile to
-   read, a clock and «Ripeti» take a line; the keys are light, two a line, an odd first one alone */
-.k-timeground .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
+/* the opened day: a thin line a use, high as the timeline's row of actions, each key in its own
+   place whatever the others are: the hour, one more, «Ripeti», where it leads, the bin */
+.k-timeground > .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
+  display: grid;
+  grid-template-columns:
+    minmax(var(--day-hour), 1fr) minmax(var(--day-hour), 56px) minmax(
+      var(--touch-dense),
+      var(--touch)
+    )
+    var(--touch) minmax(var(--touch-dense), var(--touch));
   padding: 0;
   background: none;
 }
+/* two lines keep a finger's room each (PRD-12) */
 .k-timeground > * + * {
-  margin-top: var(--sp-1);
+  margin-top: var(--sp-2);
 }
-.k-timeground > .k-grownpart > :is(span, div) {
-  flex: 1 0 100%;
+.k-timeground > .k-grownpart > * {
+  grid-column: 1 / -1;
   box-sizing: border-box;
   min-width: 0;
 }
-.k-timeground .k-grownpart > .k-btn:is(.k-box.bands .k-btn.act, *) {
-  flex: 1 1 calc(50% - var(--sp-1) / 2);
+.k-timeground > .k-grownpart > :is(.k-btn:not(.k-grow, .k-timehour), i) {
+  grid-column: auto;
+}
+.k-timeground > .k-grownpart > .k-timehour {
+  grid-column: 1 / span 2;
+}
+.k-timeground > .k-grownpart > .k-timehour:has(+ .k-timehour) {
+  grid-column: 1;
+}
+.k-timeground > .k-grownpart > .k-timehour + .k-timehour {
+  grid-column: 2;
+}
+.k-timeground .k-grownpart .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
+  padding: 0;
+  background: none;
+}
+.k-timeground .k-grownpart .k-grownpart > .k-btn {
+  flex: 1 1 calc(50% - var(--sp-1));
+}
+.k-timehour,
+.k-timeground .k-btn:is(.k-box.bands .k-btn.act, *) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   min-width: 0;
-  height: auto;
-  min-height: var(--touch);
+  height: var(--touch-dense);
+  min-height: 0;
+  padding: 0;
   border: 0;
   border-radius: var(--r-control);
-  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
   box-shadow: none;
   color: var(--ink);
-  white-space: normal;
+  font: 600 var(--ctl-fs) / var(--ctl-lh) var(--font-display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.k-timeground
-  .k-grownpart
-  > .k-btn:first-of-type:nth-last-of-type(odd):is(.k-box.bands .k-btn.act, *) {
-  flex-basis: 100%;
+/* touched at 44: into the ground's edge and half the gap beside; what waits spins there instead */
+.k-timeground .k-btn:is(.k-box.bands .k-btn, *)::before {
+  inset: calc(var(--sp-1) * -1) calc(var(--sp-1) / -2);
 }
-.k-timeground .k-grownpart > .k-btn.danger:is(.k-box.bands .k-btn.act, *) {
+/* the corner of a value that is changed has the first of its two marks */
+.k-timeground .k-timehour.k-editable:is(.k-box.bands .k-btn, *)::before {
+  inset: 0 0 auto auto;
+}
+.k-timeground .k-timehour.k-editable:not([aria-busy="true"])::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--sp-1) * -1) calc(var(--sp-1) / -2);
+}
+.k-timeground .k-btn.danger:is(.k-box.bands .k-btn.act, *) {
   color: var(--tomato);
 }
-/* open, or chosen: ink, as the chosen tile of a grown part */
-.k-timeground .k-grownpart > .k-btn[aria-pressed="true"]:is(.k-box.bands .k-btn.act, *) {
-  background: var(--ink);
-  color: var(--paper);
+/* what stands at that hour, as the day's own mark above it */
+.k-timeground .k-timehour.planned:is(.k-box.bands .k-btn.act, *) {
+  background: var(--day-hatch);
+  box-shadow: var(--day-plan);
+}
+.k-timehour.done {
+  background: var(--day-used);
+}
+.k-timehour.running {
+  background:
+    linear-gradient(90deg, var(--day-used) 50%, transparent 0), var(--day-hatch);
+  box-shadow: var(--day-plan);
+}
+.k-timehour.none {
+  border: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent);
+  background: none;
+}
+/* open, as the timeline's «Ripeti»; an hour chosen and not saved, its edge and its tick */
+.k-timeground .k-btn[aria-pressed="true"]:is(.k-box.bands .k-btn.act, *) {
+  background-color: color-mix(in srgb, var(--fam) 26%, transparent);
+}
+.k-timeground .k-timehour.changed:is(.k-box.bands .k-btn.act, *) {
+  box-shadow: inset 0 0 0 var(--ring) var(--herb);
+}
+.k-timehour.changed > .k-glyph {
+  color: var(--herb);
 }

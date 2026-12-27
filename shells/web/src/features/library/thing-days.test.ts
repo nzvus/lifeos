@@ -286,28 +286,28 @@ describe("a key acts once, says the state it was drawn for, and has its «Annull
         return ["PANEL"];
       if (e.type !== "button" || !/^k-btn act/.test(String(e.props["className"])))
         return [];
-      const said = String(e.props["children"]);
+      const said = b.named(e.props);
       return [e.props["aria-pressed"] === true ? `[${said}]` : said];
     });
 
-  it("what a key opens stands right under its line, before the other keys, and the key is lit", async () => {
+  it("what a key opens stands right under its line, no key moved, and the key is lit", async () => {
     const b = await open(at("coming, planned by hand"));
     b.tap(b.cell());
     await b.settle();
     const [again, to] = ["Prevedi un’altra volta alle 19:00", "Vai al giorno"];
     b.tap(b.key("Cambia ora"));
-    expect(lines(b)).toEqual(["[Cambia ora]", "PANEL", "Ripeti", "Togli", again, to]);
+    expect(lines(b)).toEqual(["[Cambia ora]", again, "Ripeti", to, "Togli", "PANEL"]);
     b.tap(b.key("Ripeti"));
-    expect(lines(b)).toEqual(["Cambia ora", "[Ripeti]", "Togli", "PANEL", again, to]);
+    expect(lines(b)).toEqual(["Cambia ora", again, "[Ripeti]", to, "Togli", "PANEL"]);
     b.tap(b.key("Ripeti"));
-    expect(lines(b)).toEqual(["Cambia ora", "Ripeti", "Togli", again, to]);
+    expect(lines(b)).toEqual(["Cambia ora", again, "Ripeti", to, "Togli"]);
     b.leave();
-    // four keys: two a line from the first
+    // with one key less, the others in their order
     const four = await open(at("coming, only a repeat fills it"));
     four.tap(four.cell());
     await four.settle();
     four.tap(four.key("Cambia ora"));
-    expect(lines(four)).toEqual(["[Cambia ora]", "Ripeti", "PANEL", "Togli", to]);
+    expect(lines(four)).toEqual(["[Cambia ora]", "Ripeti", to, "Togli", "PANEL"]);
   });
 
   it("with two uses, it stands under the keys of its own use", async () => {
@@ -316,11 +316,12 @@ describe("a key acts once, says the state it was drawn for, and has its «Annull
     await b.settle();
     const second = b
       .now()
-      .filter((e) => e.type === "button" && e.props["children"] === "Cambia ora")[1]!;
+      .filter((e) => e.type === "button" && b.named(e.props) === "Cambia ora")[1]!;
     b.tap(second.props as Record<string, Fn>);
-    expect(lines(b).slice(0, 7)).toEqual([
-      ...["Cambia ora", "Ripeti", "Togli"],
-      ...["[Cambia ora]", "PANEL", "Ripeti", "Togli"],
+    expect(lines(b)).toEqual([
+      ...["Cambia ora", "Prevedi un’altra volta alle 19:00", "Ripeti"],
+      ...["Vai al giorno", "Togli"],
+      ...["[Cambia ora]", "Ripeti", "Togli", "PANEL"],
     ]);
   });
 
@@ -393,7 +394,7 @@ it("a scheda with no exercise is only looked at: nothing to plan", async () => {
   const b = await open({ on: day(19, {}) }, { exercises: [] });
   b.tap(b.cell());
   await b.settle();
-  expect(b.opened()).toEqual(["sabato 19 |", "Vai al giorno"]);
+  expect(b.opened()).toEqual(["sabato 19", "Vai al giorno"]);
 });
 
 it("the toast's «Annulla» sends its token back, and tells the box only once it is put back", async () => {

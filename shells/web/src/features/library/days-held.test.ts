@@ -60,7 +60,7 @@ describe("the days held are those of the last answer, whatever order answers com
     return { b, w };
   };
   const PLANNED = at("coming, planned by hand").opened;
-  const EMPTY = ["venerdì 18 |", "Prevedi alle 18:00", "Ripeti", "Vai al giorno"];
+  const EMPTY = ["venerdì 18", "Prevedi alle 18:00", "Ripeti", "Vai al giorno"];
 
   it("«Annulla» while the write's own read is on its way: the older answer is dropped", async () => {
     const { b, w } = await start();
@@ -139,7 +139,7 @@ describe("the days held are those of the last answer, whatever order answers com
       });
       b.tap(b.key("Togli"));
       await b.settle();
-      expect(b.opened()).toEqual(["venerdì 18 | La rete non risponde.", "Riprova"]);
+      expect(b.opened()).toEqual(["venerdì 18", "La rete non risponde.", "Riprova"]);
       w.down = false;
       b.tap(touch === "title" ? b.title() : b.key("Riprova"));
       await b.settle();
@@ -171,7 +171,7 @@ describe("the days held are those of the last answer, whatever order answers com
         b
           .now()
           .filter((e) => /^k-btn act/.test(String(e.props["className"])))
-          .map((e) => el(String(e.props["children"]))),
+          .map((e) => el(b.named(e.props))),
     };
     const doc = page as unknown as { activeElement: unknown };
     const pressed = () => {
