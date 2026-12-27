@@ -135,6 +135,16 @@ export async function measureEdits() {
     for (let m = moving(); m.length; m = moving())
       await Promise.allSettled(m.map((a) => a.finished));
   };
+  // a gallery's saved number goes back to its caller's 4 s later (`value-edit.ts` SETTLE_MS): drawn
+  // anew inside another editor's measure it read as that one's move. One due soon is waited for
+  const BACK = 4000;
+  const backs: { e: Element; at: number }[] = [];
+  const givenBack = async (box: Element) => {
+    for (const b of backs) {
+      const left = b.at - performance.now();
+      if (left > -100 && left < 1000 && box.contains(b.e)) await wait(left + 150);
+    }
+  };
   let fields = 0;
   let choices = 0;
   const found: string[] = [];
@@ -158,6 +168,16 @@ export async function measureEdits() {
     e.scrollIntoView({ block: "center" });
     await wait(60);
     await settled(box);
+    // a variant's hold picks it too, as its tap does (W-273 (3)): the pick writes its name whole and
+    // more of it (W-214). Picked first and shut, so what is measured is the edit alone
+    if (e.matches(".k-variant[aria-pressed='false']")) {
+      (e as HTMLElement).click();
+      await wait(300);
+      e.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await wait(300);
+      await settled(box);
+    }
+    await givenBack(box);
     // its place, taken before the tap: a tapped key may be replaced by its choices (R5)
     const spot = e.closest("section[id], [id]") ?? box;
     const before = {
@@ -316,6 +336,7 @@ export async function measureEdits() {
           again.dispatchEvent(
             new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
           );
+          backs.push({ e, at: performance.now() + BACK });
           await wait(30);
           const now = box.querySelector(".k-missaid");
           if (now && !now.textContent?.includes("7"))

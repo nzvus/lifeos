@@ -34,7 +34,12 @@ export function PacksSample() {
         <VariantRow
           items={[
             { key: "lidl", label: "Lidl", tint: "oklch(0.8 0.1 200)", onRename: save },
-            { key: "coop", label: "Coop", tint: "oklch(0.8 0.1 30)", onRename: save },
+            {
+              key: "coop",
+              label: "Coop Vivi Verde",
+              tint: "oklch(0.8 0.1 30)",
+              onRename: save,
+            },
           ]}
           on={brand}
           onPick={setBrand}
