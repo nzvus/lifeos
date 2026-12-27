@@ -15205,8 +15205,9 @@ button.k-blockhead[aria-pressed="true"] > span {
   --sheet-name: calc(var(--sp-4) * 9);
 }
 .k-sbody:has(> .k-stack > .k-facts) {
-  /* the foot's line is 12 px under it: 16 in all, as over the first row */
-  padding-bottom: var(--sp-1);
+  /* 16 px to the foot's line; a key in the last row has its 44 px inside, or the body would scroll */
+  margin-bottom: calc(-1 * var(--sp-1));
+  padding-bottom: var(--sp-2);
 }
 .k-sbody :is(.k-blockhead, .k-blockrow, .k-bandrows, .k-bandrows > .row, .k-livechips) {
   gap: var(--sp-2);
@@ -15241,6 +15242,13 @@ button.k-blockhead[aria-pressed="true"] > span {
   height: var(--ctl-dense);
   padding-inline: 0;
   justify-content: center;
+}
+/* done, it is read and no more a key: the tiles' own ground, its word in full */
+.k-sbody .k-blockrow > .k-btn:disabled {
+  border-color: transparent;
+  color: var(--ink);
+  background: var(--tile-bg);
+  opacity: 1;
 }
 .k-sbody .k-bandrows > .row {
   grid-template-columns: var(--sheet-name) minmax(0, 1fr) var(--sheet-end);
