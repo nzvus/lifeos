@@ -2,8 +2,8 @@
  * The parts of the day on Today's timeline (ledger UI-77, decided 30 Oct): a
  * full-width band of that part's sky that cuts the rail — the sun at its
  * height on the day's arc, the moon at night, rising once on load — and the
- * band that closes the day. `EmptyTime` is two hours or more with nothing:
- * a thin dashed bar in the rail's place and a link that fills it.
+ * band that closes the day. `EmptyTime` is a stretch that can be filled, passed
+ * with nothing or still to come: a dashed bar in the rail's place and a thin «+».
  */
 import type { CSSProperties } from "react";
 import { Glyph } from "./Glyph";
@@ -190,37 +190,32 @@ function said(summary: string) {
 }
 
 export function EmptyTime({
-  minutes,
   label,
-  href,
   onOpen,
   open = false,
   what,
 }: {
-  /** How long nothing happened, for the bar's height. */
-  minutes: number;
-  /** «2 h 08 senza niente». */
+  /** What a tap fills, said aloud: «2 h 08 senza niente», «Più tardi oggi, 16:00». */
   label: string;
-  /** A page that fills it (the missing meal's form)… */
-  href?: string;
-  /** …or the add opened in place, under it (Q-58 (a)). */
-  onOpen?: () => void;
+  /** The add opened in place, under it (Q-58 (a)). */
+  onOpen: () => void;
   open?: boolean;
   /** «+ Pranzo», «+ aggiungi». */
   what: string;
 }) {
+  const word = what.replace(/^\+ /, "");
   return (
     <div className="k-gap">
-      <span className="bar" style={{ height: Math.min(72, Math.max(28, minutes / 4)) }} />
-      {onOpen ? (
-        <button type="button" onClick={onOpen} aria-expanded={open}>
-          {label} <b>{what}</b>
-        </button>
-      ) : (
-        <a href={href}>
-          {label} <b>{what}</b>
-        </a>
-      )}
+      <span className="bar" />
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-expanded={open}
+        aria-label={word + ": " + label}
+      >
+        <Glyph of={{ ui: "add" }} size="xs" decorative />
+        {word[0]!.toUpperCase() + word.slice(1)}
+      </button>
     </div>
   );
 }

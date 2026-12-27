@@ -3,7 +3,7 @@
 The user, 27 Dec: «la cosa della pianificazione dovrebbe valere non solo per le sessioni, ma per tutte le cose». Read in the code of main and of #789, nothing run on a screen. **46 of 46 types**
 of the registry are placed: 20 entries, 1 part, 13 objects, 12 signals. It changes [calendar.md](calendar.md), «Which things»: repeating an esercizio and a percorso is asked now.
 
-**In the way of every row:** (G1) nothing can be put later *today* on Oggi in one step: the gap after now has no «+», though core plans it. (G2) A coming day that only a repeat fills shows its row with
+**In the way of every row:** (G1) mended 27 Dec: today has one «+» right after now. (G2) A coming day that only a repeat fills shows its row with
 no hour and no «Ripeti», though core has them (`plans/repeat-day.ts`); it is taken out by the swipe, as every row (27 Dec). (G3) An entry with no hour has no clock to give it one. (G4) On a coming day the add stands only in a gap of the timeline.
 
 ## On Oggi
@@ -15,8 +15,8 @@ no hour and no «Ripeti», though core has them (`plans/repeat-day.ts`); it is t
 | peso, misure | works, as a reminder, empty till typed | works, the same | works | works |
 | umore, nota | works, as a reminder | works, the same | works | works |
 | sonno, pisolino | works | works, with its hours | works | works |
-| scheda | works; later today in core, no place on Oggi yet (G1) | works | works | works |
-| esercizio | works; later today in core, no place on Oggi yet (G1) | works | works | works |
+| scheda | works; later today by the «+» after now | works | works | works |
+| esercizio | works; later today by the «+» after now | works | works | works |
 | percorso | works | works | works | works |
 | marca, confezione | no sense: picked on a cibo's line | no sense | no sense | no sense |
 | passi, parametri vitali | no sense: counted by the phone or the band | no sense | a typed count: works | works |
@@ -41,4 +41,5 @@ no hour and no «Ripeti», though core has them (`plans/repeat-day.ts`); it is t
 | (c) built 27 Dec | «Ripeti» on an esercizio | small to middle, core | `whatOf`, `write-day.ts`: a session of one |
 | (d) built 27 Dec | «Ripeti» on a percorso | middle, core | `whatOf`, `write-day.ts` `entryOf` (a route is not written by itself); a run has no `itemId` |
 | (e) | the days in the other boxes | the piece of #789 | `PLANS` (`plans/day-keys.ts`), `ThingDays` in the food's and the meal's box |
-| G1, G2, G3 | the keys on Oggi | drawn 27 Dec in three looks, waits for the user's | `Timeline.tsx`, `EntryRow.tsx`, `DayView.tsx` |
+| G1 built 27 Dec | the «+» after now | small | `Timeline.tsx` |
+| G2, G3 | «Ripeti» in a repeat's row; an hour for what has none | G2 waits for the grown tile (W-273 (3)), G3 is W-219 (1) | `EntryRow.tsx`, `DayView.tsx` |

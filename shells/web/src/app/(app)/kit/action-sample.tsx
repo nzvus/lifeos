@@ -1,7 +1,7 @@
 "use client";
 /** The box's actions row in the gallery (PAT-101): a stepped value, a verb, the trash last. */
 import { useState } from "react";
-import { ActionRow, F } from "@lifeos/kit";
+import { ActionRow, EmptyTime, F } from "@lifeos/kit";
 
 export function ActionSample() {
   const [n, setN] = useState(0.5);
@@ -23,6 +23,19 @@ export function ActionSample() {
         },
         { key: "save", label: "Salva come pasto", href: "#azioni-box" },
       ]}
+    />
+  );
+}
+
+/** An empty stretch of the day, shut and open (VIS-62). */
+export function GapSample() {
+  const [open, setOpen] = useState(false);
+  return (
+    <EmptyTime
+      label="2 h 30 senza niente"
+      what="+ Merenda"
+      open={open}
+      onOpen={() => setOpen(!open)}
     />
   );
 }

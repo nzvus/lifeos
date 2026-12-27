@@ -227,9 +227,11 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   icon first. PAT-101 changes: a stepped value (portions) is a bare number that opens in place
   into − n + (as a held pasto's «× k», §163).
 - **VIS-62** Empty time ≥ 2 h passed: «una barra grigia sottile tratteggiata… se toccata può essere
-  riempita», offering «+ <the missing meal>» (its form) or «+ aggiungi», which opens the add in
-  place under it, ranked for that hour (PAT-10, MOD-51, Q-58 (a)). [UI-77] — Today: built
-  (`EmptyTime`), photographed 27 Nov (`LIFEOS/review/2026-11-27/add-in-place/`).
+  riempita», with one thin tile, «+ <the missing meal>» or «+ Aggiungi», which opens the add in
+  place under it, ranked for that hour (PAT-10, MOD-51, Q-58 (a)). [UI-77] Today has the same tile
+  always right after now, however short the time: what it puts is planned halfway to the next thing or
+  the part's end, on five minutes, and its hour is changed where it lands (W-283 (4), 27 Dec).
+  — Today: built (`EmptyTime`), the look of `LIFEOS/review/2026-12-27/oggi-keys/`.
 - **VIS-63** Week strip (look of PAT-54): on touch no ‹ › or «Oggi» button — swipe a week, the title
   opens the month, today a ring, «↩ oggi» only when away. Levels: 0 days · 1 thin bars under each number
   (per area) · 2 each day's 24-hour column (96 px, guides 6/12/18, now red). With a mouse small ‹ › and
