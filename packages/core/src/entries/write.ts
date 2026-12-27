@@ -18,6 +18,7 @@ import { entries, entryValues, settings } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import type { IsoDate } from "../engines/time";
+import { keepRepeat } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import { NOTE_MAX, type CheckedEntry } from "./check";
@@ -254,6 +255,7 @@ export const updateEntryVerb = defineVerb({
       ...(e.confidence !== undefined ? { confidence: e.confidence } : {}),
     };
     const live = and(eq(entries.id, id), isNull(entries.deletedAt))!;
+    if (e.lines !== undefined) await keepRepeat(w, id, e.day);
     let done = await w.change(entries, and(live, ne(entries.source, DEVICE))!, columns);
     let managed = all;
     if (done.length === 0) {

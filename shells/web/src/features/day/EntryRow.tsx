@@ -146,7 +146,7 @@ export function EntryRow({
     };
   status: Status;
   rail?: boolean;
-  /** An entry the Piano proposes, not saved yet (Q-439 (a)): nothing to delete. */
+  /** One the Piano proposes, not saved yet (Q-439 (a)): only a repeat's is taken out (PL-44). */
   proposed?: boolean;
   /** Open when first drawn: an estimate just made in the add (Q-277 (a)), or come for («link»). */
   startOpen?: boolean | "link";
@@ -300,6 +300,7 @@ export function EntryRow({
     setServed(next);
     onServings(next);
   };
+  const stays = proposed && !entry.comesBack;
   const [dx, setDx] = useState(0);
   const drag = useRef<Drag | null>(null);
   const width = useRef(1);
@@ -311,12 +312,12 @@ export function EntryRow({
   const move = (e: PointerEvent<HTMLDivElement>) => {
     // a planned slides to the right too: its rail's key (PAT-15)
     const x = dragShift(drag.current, e, !!rkey);
-    if (x !== null) setDx(proposed ? Math.max(0, x) : x);
+    if (x !== null) setDx(stays ? Math.max(0, x) : x);
   };
   const up = () => {
     // the drag's own shift, not the drawn one: on a busy page it is behind (`Drag`)
     const x = drag.current?.dx ?? 0;
-    const far = (proposed ? Math.max(0, x) : x) / width.current;
+    const far = (stays ? Math.max(0, x) : x) / width.current;
     drag.current = null;
     setDx(0);
     if (far < -REMOVE_AT) onIntent("remove");
@@ -442,7 +443,7 @@ export function EntryRow({
         ]
       : []),
     ...(proposed ? [] : [...libraryAct(entry.type, onToLibrary), ...again]),
-    ...(proposed
+    ...(stays
       ? []
       : [
           {
@@ -502,7 +503,7 @@ export function EntryRow({
         by={dx}
         under={{ right: rkey?.word, left: "Elimina" }}
         {...(entry.l0 && entry.id ? { part: entry.id } : {})}
-        {...(proposed
+        {...(stays
           ? {}
           : {
               label: called(entry) + ": Canc per eliminare",

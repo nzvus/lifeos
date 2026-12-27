@@ -13,44 +13,47 @@
  * - **Taken away here, changed there** (the bin, an «Annulla» of an add, a line removed): it stays.
  * - **Taken away there, changed here:** it comes back whole, with what was changed.
  * - **A line added on both:** both stay, this device's after the others'.
- * - **A pasto put in the Elenco on both under one name:** the one already there is kept for both.
+ * - **A pasto put in the Elenco on both under one name:** the one already there is kept for both;
+ *   one no entry here names is that one when they hold the same, else beside it with a number.
  * - **A thing repeated on both («Ripeti», PL-44):** one repeat, the one there, on the days of both;
  *   one of that name at another hour, or of other foods, stays beside it with a number.
+ * - **One day of a repeat on both** (`one-a-day.ts`): the entry there is the repeat's, unless only
+ *   its page filled it and nobody touched it: then what this device did to that day holds.
  * - **A drink undone there («Annulla»), changed here:** it stays undone; the change goes aside.
- * What no rule joins (a cibo of one name made on both, two entries of one blocco, that drink) is
+ * What no rule joins (a cibo of one name made on both, that drink) is
  * set aside alone, kept on the device, and all the others go (Q-683 (a), in place of the stop of
  * Q-594 (a)): `takeUnder`. The device stops, its outbox whole, only when the others' changes
  * cannot be taken at all (`Clash`). The writes put again are as many changes as share nothing
  * (`apart.ts`), so a later refusal of one never takes the rest. Node-free.
  */
 import { and, asc, eq, getTableColumns, inArray, or } from "drizzle-orm";
-import { getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
+import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { liveTwin } from "../catalog/live";
 import type { Db } from "../db/db";
 import { changes } from "../db/schema/changes";
 import { ownedBy, type Owner } from "../identity/owner";
 import { ESTIMATE_MARK } from "../food/recipes";
-import { isDrink, typeOfItem } from "../kinds";
-import { byKey, PARENTS_FIRST, TABLES, type Change } from "../verbs/writer";
+import { isDrink } from "../kinds";
+import { byKey, TABLES, type Change } from "../verbs/writer";
 import { above, apart, idIn, isCatalog, named, placeOf, withLater } from "./apart";
 import type { Unsent } from "./apart";
 import { applyRows, brokenRule, owned, type Listed } from "./batch";
 import { addChange, sideOf } from "./list";
+import { inOrder, netOf, same, type Net, type Nets } from "./nets";
+import { oneEach, onlyFilled } from "./one-a-day";
 import { putAside } from "./outbox";
 import {
   comesBack,
-  dayHeldBy,
   daysOfBoth,
   numbered,
   sameRepeat,
+  sameThing,
+  savedFromLines,
   titled,
-  type Repeat,
+  type Thing,
 } from "./repeats";
 
 type Row = Record<string, unknown>;
-/** A row as it was and as it is left; null: no row. */
-type Net = { table: string; was: Row | null; left: Row | null };
-type Nets = Map<string, Net>;
 const BIN = "deletedAt";
 
 /** The others' changes cannot be taken, whatever of the device's own is left out. */
@@ -61,66 +64,6 @@ class Undone extends Error {}
 class Tried extends Error {}
 /** Why a change of the device's cannot stand; null: another failure, not its own. */
 const refusal = (e: unknown) => (e instanceof Undone ? e.message : brokenRule(e));
-
-const same = (a: Row | null, b: Row | null) => JSON.stringify(a) === JSON.stringify(b);
-const names = PARENTS_FIRST.map((t) => getTableConfig(t).name);
-
-/** Many changes as one, a row each: as it was before the first, as the last left it. */
-function netOf(list: Change[]): Nets {
-  const out: Nets = new Map();
-  for (const c of list) {
-    const after = new Map(c.after.map((r) => [placeOf(c.table, r), r]));
-    const before = new Map(c.before.map((r) => [placeOf(c.table, r), r]));
-    for (const p of new Set([...before.keys(), ...after.keys()])) {
-      const left = after.get(p) ?? null;
-      const had = out.get(p);
-      if (had) had.left = left;
-      else out.set(p, { table: c.table, was: before.get(p) ?? null, left });
-    }
-  }
-  for (const [p, n] of out) if (same(n.was, n.left)) out.delete(p);
-  return out;
-}
-
-/**
- * The rows in an order the schema takes: what goes first (a line's place is free again), then what
- * is set or made, parents first; a thing of the catalog goes last, once nothing names it, its
- * name let go first (in the bin) when another takes it.
- */
-function inOrder(nets: Iterable<Net>): Change[] {
-  const of = new Map<string, Net[]>();
-  for (const n of nets) of.set(n.table, [...(of.get(n.table) ?? []), n]);
-  const gone = (table: string): Change => ({
-    table,
-    before: (of.get(table) ?? []).flatMap((n) => (n.left ? [] : [n.was!])),
-    after: [],
-  });
-  const set = (table: string): Change => {
-    const some = (of.get(table) ?? []).filter((n) => n.left);
-    return {
-      table,
-      before: some.flatMap((n) => (n.was ? [n.was] : [])),
-      after: some.map((n) => n.left!),
-    };
-  };
-  const last = [...names].reverse();
-  const things = of.get("catalog_items") ?? [];
-  const name = (r: Row) =>
-    [r["catalog"], r["parentId"], String(r["name"]).toLowerCase()].join();
-  const taken = new Set(things.flatMap((n) => (n.left ? [name(n.left)] : [])));
-  const freed = things.flatMap((n) => {
-    if (n.left || n.was![BIN] || !taken.has(name(n.was!))) return [];
-    const [was, bin] = [n.was!, { ...n.was!, [BIN]: new Date(0) }];
-    n.was = bin;
-    return [{ table: "catalog_items", before: [was], after: [bin] }];
-  });
-  return [
-    ...freed,
-    ...last.filter((t) => !isCatalog(t)).map(gone),
-    ...names.map(set),
-    ...last.filter(isCatalog).map(gone),
-  ].filter((c) => c.before.length || c.after.length);
-}
 
 /** What each thing belongs to, learnt from the rows seen: a line its pasto, a serie its session. */
 class Family {
@@ -269,6 +212,7 @@ class Merge {
     await this.twins();
     this.sets();
     for (const n of this.mine.values()) this.one(n);
+    await this.oneADay();
     await this.places();
     return [...this.out.values()].filter((n) => !same(n.was, n.left));
   }
@@ -442,10 +386,9 @@ class Merge {
     for (const { table, left } of all)
       if (table === "catalog_parts" && left)
         for (const id of idIn(left, "partItemId")) if (typed.has(id)) saved.add(id);
-    for (const { table, was, left } of all) {
-      const id = String(left?.["id"]);
-      if (table === "catalog_items" && !was && saved.has(id)) await this.twinOf(left!);
-    }
+    for (const { table, was, left } of all)
+      if (table === "catalog_items" && !was && left)
+        await (saved.has(String(left["id"])) ? this.twinOf(left) : this.beside(left));
     for (const { table, was, left } of all)
       if (table === "catalog_items" && !was && comesBack(left))
         await this.repeatTwin(left!);
@@ -453,7 +396,6 @@ class Merge {
     for (const { table, was, left } of back)
       if (table === "catalog_items" && !was && left)
         await (comesBack(left) ? this.repeatTwin(left) : this.twinOf(left));
-    await this.oneADay();
     if (!this.twin.size) return;
     for (const { table, left } of back)
       if (left)
@@ -468,18 +410,53 @@ class Merge {
       string,
       string | null
     >;
-    // saved from an entry's lines, by its type or its dish's; two cibi of one name are a clash
-    const type = typeOfItem(catalog!);
-    const above = type?.family.rule === "levels" && type.family.parent;
-    const from = type?.savedFrom ?? (above ? typeOfItem(above)?.savedFrom : undefined);
-    if (left[BIN] || from?.parts !== "lines") return;
+    // two cibi of one name are a clash
+    if (left[BIN] || !savedFromLines(catalog!)) return;
     const there = await liveTwin(this.t, this.owner, catalog!, name!, parentId, id);
     // one this device takes away leaves its name to the new one
     if (there && !this.gone.has(there)) this.twin.set(id, there);
   }
 
-  /** A blocco's rows, as this merge has them; `mine`: with what this device wrote of it. */
-  private async repeat(id: string, mine: boolean): Promise<Repeat> {
+  /**
+   * A saved pasto, or a typed line's thing, that no entry or pasto of this device names (a food was
+   * added to its entry since; its pasto was joined to the one there): the one there of its name when
+   * it is the same, else beside it.
+   */
+  private async beside(left: Row) {
+    if (left[BIN] || !savedFromLines(String(left["catalog"]))) return;
+    const mine = await this.thing(String(left["id"]), true);
+    const name = await this.nameFor(mine, async (there) => {
+      const is = sameThing(mine, await this.thing(there, false));
+      if (is) this.twin.set(String(left["id"]), there);
+      return is;
+    });
+    if (name && name !== left["name"])
+      this.write("catalog_items", { ...mine.item, name });
+  }
+
+  /** Its name, with the next free number where one there has it; null: that one is it (`one`). */
+  private async nameFor(mine: Thing, one: (there: string) => Promise<boolean>) {
+    const { id, catalog, parentId } = mine.item as Record<string, string>;
+    const full = String(mine.item["name"]);
+    const own = new Set(
+      [...this.mine.values(), ...this.out.values()].flatMap(({ table, left: r }) =>
+        table === "catalog_items" && r && r["catalog"] === catalog && r["id"] !== id
+          ? [String(r["name"]).toLowerCase()]
+          : [],
+      ),
+    );
+    let name = full;
+    for (let n = 1; ; n += 1) {
+      const at = await liveTwin(this.t, this.owner, catalog!, name, parentId, id);
+      const there = at && !this.gone.has(at) ? at : null;
+      if (there && (await one(there))) return null;
+      if (!there && (name === full || !own.has(name.toLowerCase()))) return name;
+      name = numbered(mine, n);
+    }
+  }
+
+  /** A thing's rows, as this merge has them; `mine`: with what this device wrote of it. */
+  private async thing(id: string, mine: boolean): Promise<Thing> {
     const rows = async (table: string, by: string) => {
       const at = new Map<string, Row>();
       const add = (r: Row) => void (r[by] === id && at.set(placeOf(table, r), r));
@@ -506,25 +483,9 @@ class Merge {
    */
   private async repeatTwin(item: Row) {
     if (item[BIN]) return;
-    const id = String(item["id"]);
-    const mine = await this.repeat(id, true);
-    const [full, catalog] = [String(mine.item["name"]), String(item["catalog"])];
-    const own = new Set(
-      [...this.mine.values(), ...this.out.values()].flatMap(({ table, left: r }) =>
-        table === "catalog_items" && comesBack(r) && r!["id"] !== id
-          ? [String(r!["name"]).toLowerCase()]
-          : [],
-      ),
-    );
-    let name = full;
-    for (let n = 1; ; n += 1) {
-      const at = await liveTwin(this.t, this.owner, catalog, name, null, id);
-      const there = at && !this.gone.has(at) ? at : null;
-      if (there && (await this.joins(mine, there))) return;
-      if (!there && (name === full || !own.has(name.toLowerCase()))) break;
-      name = numbered(mine, n);
-    }
-    if (name === full) return;
+    const mine = await this.thing(String(item["id"]), true);
+    const name = await this.nameFor(mine, (there) => this.joins(mine, there));
+    if (!name || name === mine.item["name"]) return;
     this.write("catalog_items", { ...mine.item, name });
     for (const r of titled(mine)) this.write("catalog_values", r);
   }
@@ -539,8 +500,8 @@ class Merge {
   }
 
   /** The repeat `there` for this one too, where they are one: it takes its days. */
-  private async joins(mine: Repeat, there: string) {
-    const [id, its] = [mine.item["id"], await this.repeat(there, false)];
+  private async joins(mine: Thing, there: string) {
+    const [id, its] = [mine.item["id"], await this.thing(there, false)];
     const one = [...this.mine].some(
       ([p, { table, left }]) =>
         table === "entries" &&
@@ -554,22 +515,6 @@ class Merge {
       this.put("catalog_values", left, was);
     }
     return true;
-  }
-
-  /** One entry a day is a repeat's (PL-40): where the one there has its own, this one is no one's. */
-  private async oneADay() {
-    const ids = [...this.mine.values()].flatMap((n) => dayHeldBy(n, this.twin) ?? []);
-    const rows = await rowsAt(this.t, this.owner, "entries", "blockId", ids);
-    const key = (r: Row, block: unknown) => [r["day"], block].join();
-    const has = new Map(rows.map((r) => [key(r, r["blockId"]), r["id"]]));
-    for (const n of this.mine.values()) {
-      const to = dayHeldBy(n, this.twin);
-      if (!to) continue;
-      const k = key(n.left!, to);
-      if (!has.has(k)) has.set(k, n.left!["id"]);
-      else if (has.get(k) !== n.left!["id"])
-        n.left = { ...n.left!, blockId: n.was?.["blockId"] ?? null };
-    }
   }
 
   /** A twin's own row, or a row of it; a ricetta under it is not: it goes under the one there. */
@@ -635,6 +580,22 @@ class Merge {
         r,
       );
     this.put(table, to, r);
+  }
+
+  /** One entry a day is a repeat's (PL-40): where the one there has its own (`oneEach`). */
+  private async oneADay() {
+    const at = [...this.out.values()].filter((n) => n.table === "entries");
+    const nets = new Map(at.map((n) => [String((n.left ?? n.was)!["id"]), n]));
+    const ids = [...new Set(at.flatMap((n) => (n.left ? idIn(n.left, "blockId") : [])))];
+    const rows = await rowsAt(this.t, this.owner, "entries", "blockId", ids);
+    const filled = (r: Row) =>
+      onlyFilled(r, this.list, (table, x) => this.family.of(table, x));
+    for (const e of oneEach(rows, nets, filled))
+      for (const { table, left: r } of this.theirs.values())
+        if (r && this.family.of(table, r).has(String(e["id"]))) {
+          this.load(table, [r]);
+          this.put(table, null, r);
+        }
   }
 
   /** Lines put in a pasto where another holds their place: after its last. */

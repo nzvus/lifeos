@@ -68,14 +68,16 @@ export async function nameRepeats(w: Writer, gone: readonly Gone[]) {
 /**
  * One planned by hand, about to lose or take a food: it stays the repeat's it stands for, whose
  * foods it may have no more, so taking a food out of a day never brings the repeat's own back.
+ * `day`: the one it is on after; moved to another, it stands for nothing on the one it leaves.
  * shortcut: one repeated itself keeps its own name, and may let another's back; when it is seen.
  */
-export async function keepRepeat(w: Writer, id: string) {
+export async function keepRepeat(w: Writer, id: string, day?: string) {
+  const unnamed = and(eq(entries.id, id), isNull(entries.blockId));
   const [row] = await w.db
     .select()
     .from(entries)
-    .where(and(ownedBy(entries, w.owner), eq(entries.id, id), isNull(entries.blockId)));
-  if (row) await nameRepeats(w, [row]);
+    .where(and(ownedBy(entries, w.owner), unnamed, isNull(entries.deletedAt)));
+  if (row && (!day || row.day === day)) await nameRepeats(w, [row]);
 }
 
 /** The row named, unless another screen has just written that repeat's: then it goes unnamed. */

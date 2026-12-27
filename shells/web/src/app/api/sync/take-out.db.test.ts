@@ -8,12 +8,15 @@ import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
+import type { IsoDate } from "@lifeos/core/engines/time";
 import { clock, on, TODAY } from "@lifeos/core/plans/test-repeat";
 import { writeDayPlan } from "@lifeos/core/plans/write-day";
 import { readAside } from "@lifeos/core/sync/outbox";
 import { undo } from "@lifeos/core/verbs";
 import { removeEntry, removeLine } from "../../(app)/oggi/day-acts";
+import { skipRepeat } from "../../(app)/oggi/repeat-acts";
 import {
+  asks,
   BY_HAND,
   EVENING,
   planBed,
@@ -51,13 +54,17 @@ const WAYS = {
     return removeLine(bed.place(), id, l!.id);
   },
 };
-const CASES = Object.keys(WAYS).flatMap((way) =>
+type Case = { way: string; day: IsoDate; from: string };
+const FILLED: Case[] = [TODAY, on(3)].map((day) => ({
+  ...{ day, way: "the swipe on its row", from: "only filled" },
+}));
+const CASES: Case[] = Object.keys(WAYS).flatMap((way) =>
   [TODAY, on(3)].flatMap((day) =>
     ["by hand", "by the repeat"].map((from) => ({ way, day, from })),
   ),
 );
 
-it.each(CASES)("$from on $day, by $way", async ({ way, day, from }) => {
+it.each([...CASES, ...FILLED])("$from on $day, by $way", async ({ way, day, from }) => {
   const a: Owner = ownerFromVerifiedSession(
     await createTestUser(server as never, `phone${(people += 1)}@example.test`),
   );
@@ -66,9 +73,9 @@ it.each(CASES)("$from on $day, by $way", async ({ way, day, from }) => {
   const t: Thing = await there.thing("cibo");
   const blockId = await there.repeat(t, EVENING);
   const hand = from === "by hand";
-  const id = hand
-    ? await t.put(day, BY_HAND)
-    : await there.written(blockId, day, EVENING);
+  const fill = from === "only filled";
+  const set = () => (hand ? t.put(day, BY_HAND) : there.written(blockId, day, EVENING));
+  const id = fill ? blockId : await set();
   const p = await phone(a, {
     ...{ POST, GET },
     signIn: (x) => void (state.session = { user: { id: x.id } }),
@@ -90,7 +97,9 @@ it.each(CASES)("$from on $day, by $way", async ({ way, day, from }) => {
       expect(await bed.both(t, on(4))).toEqual(stands(EVENING));
     }
   };
-  const out = await WAYS[way as keyof typeof WAYS](here, id);
+  const out = fill
+    ? await skipRepeat(here.place(), id, day, asks())
+    : await WAYS[way as keyof typeof WAYS](here, id);
   expect(await here.both(t, day)).toEqual(stands());
   await same(stands());
   expect(await undo(p.db, a, here.kept(out))).toMatchObject({ ok: true });
