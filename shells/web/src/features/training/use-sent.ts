@@ -27,7 +27,7 @@ import {
 import type { Change, Sent } from "./gym-sent";
 import type { DoneSet, GymActions, GymExercise } from "./gym-types";
 
-const { notSaved: NOT_SAVED, gone: GONE } = training.gym;
+const { notSaved: NOT_SAVED, onPhone: ON_PHONE, gone: GONE } = training.gym;
 /** A save that hangs is no answer: «Finisci» says so, and does not wait for ever. The ones behind
  * it do wait for it, here (`inTurn`) as in Next, which sends a page's actions one at a time. */
 const ANSWER_MS = 30_000;
@@ -118,6 +118,9 @@ export function useSent(p: {
     set([...now.current.filter((o) => o.id !== s.id), s]);
     tell(s.id, waits(s) ? s : null);
   };
+  /** No answer came: what is said of a set the phone keeps, and of one it does not. */
+  const unanswered = (s: Sent | undefined) =>
+    keeps.current && s && !s.off ? ON_PHONE : NOT_SAVED;
   /** Taken off: no tab sends it any more. */
   const drop = (id: string) => {
     set(now.current.filter((s) => s.id !== id));
@@ -143,7 +146,7 @@ export function useSent(p: {
     const r = await answer(() => acts.tick(entryId, position, input, timing));
     again();
     const mine = get(id);
-    if (!r) return NOT_SAVED;
+    if (!r) return unanswered(mine);
     if ("position" in r) {
       if (mine && !mine.off) p.saved(mine, r.position);
       return r.position;
@@ -191,8 +194,8 @@ export function useSent(p: {
           left === undefined ? (["right", right!] as const) : (["left", left] as const);
         return (await acts.side(entryId, place, side, n, id)) ? null : NOT_SAVED;
       });
-      if (no === undefined) return NOT_SAVED;
       again();
+      if (no === undefined) return unanswered(get(id));
       const mine = get(id);
       if (no === GONE) {
         drop(id);
@@ -312,12 +315,13 @@ export function useSent(p: {
     gone: (id: string | undefined) => {
       if (id !== undefined && get(id)) drop(id);
     },
-    /** Does one wait on this exercise? Sent again now: until it is stored the exercise stays. */
-    holds: (entryId: string): boolean => {
+    /** One waits on this exercise: why it stays, sent again now; null: none does. */
+    holds: (entryId: string): string | null => {
       again();
-      const has = now.current.some((s) => s.entryId === entryId && waits(s) && !s.off);
-      if (has) void flush();
-      return has;
+      const one = now.current.find((s) => s.entryId === entryId && waits(s) && !s.off);
+      if (!one) return null;
+      void flush();
+      return unanswered(one);
     },
     /** One that waits with no exercise to be stored on: it stops «Finisci» until it is taken off. */
     astray: sent.find((s) => isAstray(s, p.read)),
