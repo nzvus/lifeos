@@ -10,7 +10,7 @@ import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { logicalDay } from "@lifeos/core/engines/time";
-import { addEntryLine, setEntryNote } from "@lifeos/core/entries";
+import { addEntryLine, createEntry, setEntryNote } from "@lifeos/core/entries";
 import { readFoodChoices } from "@lifeos/core/food/catalog";
 import {
   ownedBy,
@@ -267,4 +267,21 @@ it("«Annulla» there after the join: answered, and the phone's note stays", asy
   });
   await after(o, p);
   expect((await entry(id)).note).toBe("telefono");
+});
+
+it("a kind alone repeated on each side at one hour is one repeat; at two, two (W-283)", async () => {
+  const { o, p } = await pizzas();
+  const water = async (db: Db, ml: string) =>
+    createEntry(db, o, {
+      ...{ kind: "water", day: TODAY, status: "done", startAt: now, endAt: null },
+      ...{ note: "", values: [{ field: "ml", num: ml }] },
+    });
+  const theirs = await repeat(server, o, await water(server, "500"));
+  await repeat(p.db, o, await water(p.db, "250"), { ...at8, days: [4, 6] });
+  const all = await after(o, p);
+  expect(all.map((b) => [b.id, b.recurrence])).toEqual([
+    [theirs.blockId, { type: "weekdays", days: [2, 4, 6] }],
+  ]);
+  await repeat(p.db, o, await water(p.db, "250"), at9);
+  expect(await after(o, p)).toHaveLength(2);
 });

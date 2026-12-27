@@ -40,7 +40,7 @@ const PLACE = ["when", "at", PART, "anchor", "offsetMin"];
 
 /**
  * Whether this device's repeat and the one there are one. `one`: one entry was repeated on both,
- * so whatever its foods were on each; else the same saved pasto or the same foods (`covers`). One
+ * so whatever its foods were on each; else the same saved pasto, foods or kind (`covers`). One
  * stopped there and going on here is not: it stays stopped, this device's goes on beside it.
  */
 export function sameRepeat(mine: Repeat, its: Repeat, one: boolean): boolean {
@@ -50,6 +50,9 @@ export function sameRepeat(mine: Repeat, its: Repeat, one: boolean): boolean {
   if (one) return true;
   if (said(mine, "kind") !== said(its, "kind")) return false;
   const [of, foods] = [said(mine, OF), holds(mine)];
+  // a kind alone (W-283): it holds nothing, and «Ripeti» wrote both
+  const alone = (r: Repeat) => !r.parts.length && !holds(r).length && !!said(r, FROM);
+  if (said(mine, "kind") !== null && alone(mine) && alone(its)) return true;
   return (
     (of !== null && of === said(its, OF)) ||
     (foods.length > 0 && foods.join("\n") === holds(its).join("\n"))

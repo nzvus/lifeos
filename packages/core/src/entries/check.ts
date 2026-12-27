@@ -25,6 +25,8 @@ export type EntryInput = {
   note: string;
   /** Planned for a part of the day: an interval too then has no start, none is made up (PRD-22). */
   forPart?: boolean;
+  /** A reminder (PL-44): what it must have is still to be measured, and is asked when it is done. */
+  asks?: boolean;
 };
 
 type FieldError =
@@ -149,8 +151,9 @@ export function checkEntry(
   for (const f of kind.fields) {
     const r = checkField(f, input.values[f.key] ?? "");
     if (r === null) continue;
-    if ("error" in r) errors[f.key] = r.error;
-    else values.push(r.value);
+    if ("error" in r) {
+      if (!(input.asks && r.error === "required")) errors[f.key] = r.error;
+    } else values.push(r.value);
   }
   const interval = kind.shape === "interval";
   if (interval && input.startMin === null && !input.forPart)

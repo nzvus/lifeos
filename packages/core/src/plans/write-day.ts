@@ -5,7 +5,9 @@
  * a meal as a meal with the meal's foods and the blocco's servings, a routine as a planned
  * session, a type as an entry of that type with its defaults (an activity's category), at the
  * time `dayBlocks` gives it; a blocco of foods (PL-44) as an entry of its kind with them, a
- * routine with its exercises, one for a part of the day with that part and no hour. Never twice: a blocco with an entry on the day — even trashed («Togli»)
+ * routine with its exercises, one for a part of the day with that part and no hour; a kind alone
+ * (W-283) with what comes back of it (`repeat-kind.ts`), a number only the user can say left to be
+ * asked. Never twice: a blocco with an entry on the day — even trashed («Togli»)
  * — is not written again (the unique index on day + blocco holds it too). What cannot be written
  * (a route, a saved estimate, a type whose required fields have no default, a ciclo's step
  * until its blocchi exist, Q-18) stays a computed row. Days to come and past days are never
@@ -41,7 +43,8 @@ import {
   type DayBlocksInput,
   type PlannedBlock,
 } from "./day-blocks";
-import type { Block } from "./blocks";
+import { kindAgain, type Block } from "./blocks";
+import { spanAt } from "./repeat-kind";
 import { linesOn } from "./repeat-lines";
 
 /** The planned written today (how many); 0 when nothing was due or all is covered. */
@@ -272,6 +275,7 @@ function entryOf(
     ),
     ...(lines && quantity ? { servings: String(Number(quantity)) } : {}),
   };
+  const again = kindAgain(b);
   const checked = checkEntry(
     kind,
     {
@@ -282,12 +286,14 @@ function entryOf(
       values,
       note: "",
       forPart: p.part !== null,
+      asks: again,
     },
     clock,
   );
   if (!checked.ok) return null;
   return {
     ...checked.entry,
+    ...(again ? spanAt(kind, checked.entry.startAt, b.durationMin) : {}),
     ...(lines ? { lines } : {}),
     ...(p.itemId ? { itemId: p.itemId } : own && b.of ? { itemId: b.of } : {}),
     ...(own && values["estimated"] === "true" ? { confidence: ESTIMATE_CONFIDENCE } : {}),

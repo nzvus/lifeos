@@ -21,8 +21,10 @@ import {
 import { addDays, wallToDay, type DayClock, type IsoDate } from "../engines/time";
 import type { DayPart } from "../entries/day-part";
 import { ownedBy, type Owner } from "../identity/owner";
+import { kindRegistry } from "../kinds";
 import { loggedAs } from "../kinds/catalog";
-import { blocksOn, readBlocks, type Block } from "./blocks";
+import { blocksOn, kindAgain, readBlocks, type Block } from "./blocks";
+import { onceADay } from "./repeat-kind";
 
 /** An entry as the Piano reads it: what it is of, when, and how it went. */
 export type PlanEntry = {
@@ -114,6 +116,11 @@ export const covers = (b: Block, v: PlanEntry) =>
       ? v.kind === b.kind && (category(b) === null || v.category === category(b))
       : v.itemId !== null && b.items.some((i) => i.itemId === v.itemId);
 
+const registry = kindRegistry();
+/** Of its kind the day may have many (W-283): another glass, at another hour, is not that one. */
+const oneOfMany = (b: Block) =>
+  kindAgain(b) && registry.has(b.kind!) && !onceADay(registry.get(b.kind!));
+
 /** Whether an entry is at a blocco's own hour. */
 const atItsHour = ({ when: w }: Block, { minute }: PlanEntry) =>
   w.kind === "time" &&
@@ -125,8 +132,9 @@ const atItsHour = ({ when: w }: Block, { minute }: PlanEntry) =>
  * blocco is that blocco's, whatever it holds now; one repeated by hand (PL-44) still stands for
  * another's: its own starts the day after, or was stopped. Then the one at a blocco's hour; one
  * put again where a blocco was taken out (`binned`) is that one again, the others still due; then
- * any. `due`: those not written that day. The entries are taken by hour, whatever order they were
- * read in: a phone and the server must answer the same.
+ * any, but for a kind that comes many times a day (`oneOfMany`). `due`: those not written that
+ * day. The entries are taken by hour, whatever order they were read in: a phone and the server
+ * must answer the same.
  */
 export function coveredBy(
   dayEntries: readonly PlanEntry[],
@@ -147,7 +155,7 @@ export function coveredBy(
   };
   const left = due.filter((b) => !take(b, (v) => atItsHour(b, v)));
   for (const { block, minute } of binned) take(block, (v) => v.minute === minute);
-  for (const b of left) take(b, () => true);
+  for (const b of left) if (!oneOfMany(b)) take(b, () => true);
   return used;
 }
 

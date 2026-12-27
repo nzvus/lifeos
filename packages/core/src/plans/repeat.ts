@@ -1,7 +1,8 @@
 /**
  * core/plans/repeat.ts — «Ripeti» (PL-44): an entry repeated every day or on chosen weekdays, at an
- * hour or in a part of the day. It is a blocco (MOD-36): of the entry's kind with its foods, or of
- * its routine; from the day after, the day's Piano writes it as planned (`write-day.ts`, PL-40)
+ * hour or in a part of the day. It is a blocco (MOD-36): of the entry's kind with its foods, of a
+ * kind alone (W-283: what comes back of it, `repeat-kind.ts`), or of its routine; from the day
+ * after, the day's Piano writes it as planned (`write-day.ts`, PL-40)
  * and its tick says done. The entry is linked to its blocco, so the same key on it, or on any row
  * the blocco wrote, changes the one repeat, never makes a second. Changed: the days to come and
  * the row still planned take the new hour, and a row still planned on a weekday taken off goes; one
@@ -49,6 +50,15 @@ import type { Change, Writer } from "../verbs/writer";
 import { blockWhen, FROM, INTO, OF, PART, TITLE, type BlockWhen } from "./blocks";
 import { clockText } from "./day-type";
 import {
+  AREA_OF,
+  comesAlone,
+  lasts,
+  lengthOf,
+  spanAt,
+  standsWhen,
+  valuesAgain,
+} from "./repeat-kind";
+import {
   LOOSE,
   keptLines,
   repeatLine,
@@ -56,7 +66,14 @@ import {
   type RepeatLine,
   type RepeatPart,
 } from "./repeat-lines";
-import { blockRow, itsBlock, readThing, repeatsOf, type Thing } from "./repeat-read";
+import {
+  blockRow,
+  endsOf,
+  itsBlock,
+  readThing,
+  repeatsOf,
+  type Thing,
+} from "./repeat-read";
 
 /** Every ISO weekday, Monday first. */
 export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
@@ -92,7 +109,7 @@ export type Repeated =
       days: number[];
       before: Change[];
     }
-  /** `gone`: not the user's live entry; `cannot`: no foods and no routine to repeat. */
+  /** `gone`: not the user's live entry; `cannot`: nothing in it to repeat. */
   | { ok: false; refused: "gone" | "cannot" };
 
 /** What an entry gives a blocco: its kind with its foods, or its routine. */
@@ -104,16 +121,37 @@ type What = {
   of: string | null;
   values: Record<string, string>;
   lines: RepeatLine[];
+  /** How long it lasts, for a night or a nap (minutes). */
+  lasts?: number | null;
 };
 
 const registry = kindRegistry();
 /** A meal's words that are not what was eaten: how its role was chosen. */
 const NOT_KEPT = new Set(["roleSource"]);
 
-/** What the entry repeats, or null when it is neither foods nor a routine. */
-function whatOf(e: Thing): What | null {
+/** A kind's names on the screen, which has them: a blocco of a kind alone is called by its own. */
+type Names = Readonly<Record<string, string>> | undefined;
+
+/** An entry of a kind alone, with what comes back of it. */
+function aloneOf(e: Thing, names: Names): What {
+  const kind = registry.get(e.kind);
+  const own = e.onDay.find((v) => v.id === e.id);
+  return {
+    names: [names?.[kind.key] ?? kind.key],
+    area: AREA_OF[kind.domain],
+    kind: kind.key,
+    of: null,
+    values: valuesAgain(kind, e.values),
+    lines: [],
+    lasts: own ? lengthOf(kind, endsOf(own)) : null,
+  };
+}
+
+/** What the entry repeats, or null when it is no foods, no routine and no kind that comes alone. */
+function whatOf(e: Thing, names?: Names): What | null {
   if (!registry.has(e.kind)) return null;
   const kind = registry.get(e.kind);
+  if (comesAlone(kind)) return aloneOf(e, names);
   if (!hasLines(kind)) {
     const t = e.catalog ? typeOfItem(e.catalog) : undefined;
     return e.itemId && t?.savedFrom?.kind === e.kind && t.savedFrom.parts === "children"
@@ -146,7 +184,9 @@ function whatOf(e: Thing): What | null {
   };
 }
 
-type BlockValue = { field: string; text?: string; refItemId?: string };
+type BlockValue = { field: string; text?: string; num?: string; refItemId?: string };
+/** A blocco's length (MOD-36), written for a kind that lasts. */
+const LASTS = "durationMin";
 
 /** What the blocco holds: its foods with its kind, or its routine. */
 function heldBy(what: What) {
@@ -158,6 +198,7 @@ function heldBy(what: What) {
     { field: "kind", text: what.kind },
     { field: "defaults", text: JSON.stringify(defaults) },
     ...(what.of ? [{ field: OF, refItemId: what.of }] : []),
+    ...(what.lasts ? [{ field: LASTS, num: String(what.lasts) }] : []),
   ];
   return { parts, values };
 }
@@ -206,7 +247,8 @@ async function writeBlock(
   const { parts, values } = heldBy(p.what);
   if (!p.made) {
     await w.drop(catalogParts, eq(catalogParts.itemId, blockId));
-    await w.drop(catalogValues, valuesNamed(blockId, [...WHAT_FIELDS, ...WHEN_FIELDS]));
+    const its = [...WHAT_FIELDS, ...WHEN_FIELDS, ...(p.what.lasts ? [LASTS] : [])];
+    await w.drop(catalogValues, valuesNamed(blockId, its));
   }
   await w.add(
     catalogParts,
@@ -274,7 +316,8 @@ const standOfRow = (b: NonNullable<ReturnType<typeof blockRow>>) =>
 
 /** What says where a blocco's row stands on its day: its hour, or its part of the day. */
 const PLACE = {
-  ...{ id: entries.id, day: entries.day, startAt: entries.startAt },
+  ...{ id: entries.id, day: entries.day, kind: entries.kind },
+  ...{ startAt: entries.startAt, endAt: entries.endAt },
   part: entryValues.text,
 };
 const partOf = and(
@@ -282,16 +325,34 @@ const partOf = and(
   eq(entryValues.userId, entries.userId),
   eq(entryValues.field, DAY_PART),
 );
+type Ends = { startAt: Date | null; endAt: Date | null };
 /** Whether the user gave a row a place of its own, that day only: not where its repeat put it. */
 function movedBy(
-  r: { day: string; startAt: Date | null; part: string | null },
+  r: Ends & { day: string; kind: string; part: string | null },
   at: Stand["at"],
   clock: DayClock,
 ) {
   if (!at) return false;
   if ("part" in at) return r.startAt !== null || r.part !== at.part;
-  const minute = r.startAt && dayMinute(r.startAt, r.day as IsoDate, clock);
+  const its = registry.has(r.kind) ? standsWhen(registry.get(r.kind), r) : r.startAt;
+  const minute = its && dayMinute(its, r.day as IsoDate, clock);
   return minute !== wallToDay(at.minute, clock.boundaryMin);
+}
+
+/** The blocco's own length, read when one of these rows lasts and has no hour yet; null: none. */
+async function lengthKept(
+  w: Writer,
+  blockId: string,
+  rows: readonly (Ends & { kind: string })[],
+) {
+  const bare = (r: { kind: string; endAt: Date | null }) =>
+    !r.endAt && registry.has(r.kind) && lasts(registry.get(r.kind));
+  if (!rows.some(bare)) return null;
+  const [row] = await w.db
+    .select({ num: catalogValues.num })
+    .from(catalogValues)
+    .where(and(ownedBy(catalogValues, w.owner), valuesNamed(blockId, [LASTS])));
+  return row?.num ? Number(row.num) : null;
 }
 
 /**
@@ -322,7 +383,9 @@ export async function moveRows(
   const stays = (r: { day: string }) => days.includes(isoWeekday(r.day as IsoDate));
   const off = planned.filter((r) => !stays(r));
   await within(w, trashPlannedVerb, { ids: off.map((r) => r.id), at: p.at });
-  for (const { id, day } of planned.filter(stays)) {
+  // a night or a nap that had no hour has no length of its own: its blocco's
+  const long = "part" in at ? null : await lengthKept(w, blockId, planned);
+  for (const { id, day, kind, ...ends } of planned.filter(stays)) {
     await w.drop(
       entryValues,
       and(eq(entryValues.entryId, id), eq(entryValues.field, DAY_PART))!,
@@ -330,10 +393,13 @@ export async function moveRows(
     if ("part" in at)
       await w.add(entryValues, [{ entryId: id, field: DAY_PART, text: at.part }]);
     const minute = "part" in at ? null : wallToDay(at.minute, clock.boundaryMin);
-    await w.change(entries, eq(entries.id, id), {
-      startAt: minute === null ? null : instantAt(day as IsoDate, minute, clock),
-      endAt: null,
-    });
+    const to = minute === null ? null : instantAt(day as IsoDate, minute, clock);
+    const own = registry.has(kind) ? registry.get(kind) : null;
+    await w.change(
+      entries,
+      eq(entries.id, id),
+      own ? spanAt(own, to, lengthOf(own, ends) ?? long) : { startAt: to, endAt: null },
+    );
   }
 }
 
@@ -461,6 +527,7 @@ export const repeatEntryVerb = defineVerb({
     /** Now: when a row still planned goes. */
     at: time,
     asked: asked.optional(),
+    names: z.record(z.string(), z.string()).optional(),
   }),
   write: async (w, p, given): Promise<Repeated> => {
     const it = await found(w, p, true);
@@ -494,7 +561,7 @@ export const repeatEntryVerb = defineVerb({
       if (it.done) return { ...said, days: daysOf(old) };
       // one stopped starts again, with this entry's amounts
       const takes = p.amounts || !old.live;
-      const what = takes ? whatOf(e) : null;
+      const what = takes ? whatOf(e, p.names) : null;
       if (takes && !what) return { ok: false, refused: "cannot" };
       if (!old.live)
         await w.change(catalogItems, eq(catalogItems.id, its), { archivedAt: null });
@@ -508,7 +575,7 @@ export const repeatEntryVerb = defineVerb({
     }
     // stored before, and its blocco deleted since
     if (it.done) return { ok: false, refused: "gone" };
-    const what = whatOf(e);
+    const what = whatOf(e, p.names);
     if (!what) return { ok: false, refused: "cannot" };
     const { name, title } = await freeName(w, what.names);
     const [row] = await w.add(catalogItems, [
@@ -608,7 +675,11 @@ function changed(
 ): boolean {
   const defaults = JSON.parse(stored ?? "{}") as Record<string, unknown>;
   const kept = keptLines(parts, defaults);
-  if (!kept) return false;
+  if (!kept) {
+    // a kind alone: the amount that comes back; a number only asked for never differs
+    const its = Object.entries(whatOf(e)?.values ?? {});
+    return its.some(([field, v]) => field in defaults && defaults[field] !== v);
+  }
   const said = (ls: readonly RepeatLine[], n: unknown) =>
     JSON.stringify([
       Number(n ?? 1),
