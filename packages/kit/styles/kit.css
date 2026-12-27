@@ -15455,7 +15455,7 @@ button.k-blockhead[aria-pressed="true"] > span {
 }
 .k-timehour.changed > .k-glyph {
   flex: none;
-  width: 12px;
+  width: var(--sp-3);
   color: var(--herb);
 }
 
