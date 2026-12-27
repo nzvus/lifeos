@@ -56,10 +56,11 @@ It keeps `kinds.md` (approved 26 Dec) and closes what it left open.
 4. **A tile with a job of its own:** a Key (its icon says a verb: done, delete, scan) acts on the tap, with «Annulla», and has no hold. Any other tile keeps its tap for growing, and its jobs are keys inside it. No tile has a second thing to press inside it while shut.
 5. **While held, one sign: the bar.** In the tile's colour and shape, drawn by one rule of `kit.css` from one hook, never by a piece.
 6. **Its delay:** nothing for the first 120 ms, then it fills until 400 ms. A tap never flashes, a scroll seldom.
-7. **Big and small:** see the page; the three ways differ here.
+7. **Big and small:** A, the same bar in both, and the part under the finger stays bright while the rest dims, so one sees which number will change; B, the pack in two halves; C, a small tile's copy stands over the finger. **Pick: A.** Its weak point: a finger is about 48 px wide and hides most of a small tile; C does not, but covers two rows and makes two signs. B is out: at 360 the second pack's price is already cut.
 8. **Being typed: one edge**, 2 px, inside, the tile's colour. Never an outline outside, never both.
-9. **Nothing to hold:** no sign at all, and the lift is no tap.
-10. **Who wins:** the scroll (8 px) before the hold; the number before its tile, the tile before its row; the lift after a hold, nobody.
+9. **Inside a grown tile** the numbers are bare: a tap types them. The head then says only the icon and the name, never the numbers again. A choice has nothing to type: its hold opens it, as its tap.
+10. **Nothing to hold:** no sign at all, and the lift is no tap.
+11. **Who wins:** the scroll (8 px) before the hold; the number before its tile, the tile before its row; the lift after a hold, nobody.
 
 **The delays rest on the user's own S22** (`presses-before` and `-try2` to `-try4.jsonl`, 18 Dec, 267 presses, 228 on a piece one can press): 140 taps, half lifted by 55 ms, 9 in 10 by 105, 4 later than 120; 56 holds, all lifted after 500, and one press at 497; 30 were taken by the phone or a scroll, 18 of them before 100 ms and 22 before 120. So with the sign at 120 ms, 136 of 140 taps show nothing; today every one of them starts the bar.
 
@@ -76,6 +77,9 @@ It keeps `kinds.md` (approved 26 Dec) and closes what it left open.
 **The check that holds it whole:** a browser trial walks every tile of the six pages and the gallery at 360 and presses each: a tap grows that same element, moves no neighbour sideways and sends no write unless it is a Key, a Choice or an Add; at 260 ms every hold shows the same drawing; a drift of 12 px shows none. It starts with today's faults as its list, which only shrinks; a new tile that breaks the law fails. Together with it, a touch with no row in `tiles.tsv` fails. Its cost in CI is not measured.
 
 **Waits on:** the user's pick. Step 1 touches `kit.css`, which other leads hold now.
+
+## The critic (blind, 27 Dec) and what was done
+Taken: which number a hold will change was not seen (law 7); facts said twice once grown; an icon nobody guesses («Parte edibile») goes back to words; the cost of B and of C said too kindly; the page too long. Not taken: writing at the lift and not at 400 ms (Q-582 (a) and Q-583 (a), the user's: the lift does nothing once a hold has acted).
 
 ## Not done
 No finger on a phone. The icons named by the Readers are not drawn, but for the tiles on the page. Two faults read in the code and not pressed: a tap on the chart inside a grown sleep tile both steps it and shuts it (`SmallFact.tsx` `Grown`, its `onClick`); the «+» of two searches does nothing (`ListHead.tsx` without `onMake`).
