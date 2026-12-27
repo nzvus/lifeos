@@ -95,6 +95,30 @@ describe("blockItems (PL-40)", () => {
     expect(of("Gambe 2", "Gambe", "r")).toMatchObject({ title: "Gambe", meta: "" });
   });
 
+  it("a kind alone that comes back is ticked on its day, its name said once (W-283)", () => {
+    const of = (from: string | null) =>
+      blockItems({
+        day: "2026-12-05",
+        planned: [
+          {
+            ...{ key: "block:b1", step: null, itemId: null, part: null, minute: 600 },
+            ...{ kind: "water", durationMin: null },
+            block: {
+              ...{ id: "b1", name: "Acqua", items: [], kind: "water", from },
+              ...{ defaults: {}, when: { kind: "time", atMin: 600 } },
+            } as unknown as NonNullable<PlannedBlock["block"]>,
+          },
+        ],
+        ...{ boundaryMin, items: new Map(), nowMinute: null },
+        ...{ familyOf: () => "drink", kindName: () => "Acqua", objectOf: () => null },
+      })[0]!;
+    expect(of("2026-12-01")).toMatchObject({
+      ...{ title: "Acqua", meta: "", comesBack: true },
+      block: { id: "b1", kind: "water", repeats: true },
+    });
+    expect(of(null).block).toEqual({ id: "b1", kind: "water" });
+  });
+
   it("a clock time before the day's boundary stands in the day's night, still ahead of now", () => {
     const at = (atMin: number, nowMinute: number | null) =>
       blockItems({

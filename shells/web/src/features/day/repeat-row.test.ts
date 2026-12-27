@@ -19,7 +19,7 @@ const places = (r: ReturnType<typeof inTheirPart>) =>
   r.timed.map((i) => [i.id, r.minuteOf(i)]);
 
 describe("repeatRow", () => {
-  it("foods and a routine's session can be repeated; a weighing, an empty meal, a free session cannot", () => {
+  it("foods and a routine's session can be repeated; an empty meal, a free session cannot", () => {
     expect(repeatRow(item({ id: "a" }))).toEqual({ repeat: true });
     expect(repeatRow(item({ id: "a", blockId: "b" }, "intake"))).toEqual({
       repeat: true,
@@ -30,7 +30,20 @@ describe("repeatRow", () => {
     });
     expect(repeatRow(item({ id: "a", lines: [] }, "session"))).toEqual({});
     expect(repeatRow(item({ id: "a", lines: [] }))).toEqual({});
-    expect(repeatRow(item({ id: "a", lines: [] }, "measurement"))).toEqual({});
+  });
+  it("a kind alone too, not a count nor a percorso; a reminder with nothing said asks (W-283)", () => {
+    const of = (kind: string, over: Partial<DayItem> = {}) =>
+      repeatRow(item({ id: "a", lines: [], ...over }, kind));
+    for (const kind of ["water", "sleep", "nap"])
+      expect(of(kind)).toEqual({ repeat: true });
+    for (const kind of ["weigh_in", "measurements", "checkin", "journal"])
+      expect(of(kind)).toEqual({ repeat: true, asks: true });
+    const kg = { values: { weightKg: "83.4" } };
+    expect(of("weigh_in", kg)).toEqual({ repeat: true });
+    expect(of("journal", { note: "chiavi" })).toEqual({ repeat: true });
+    expect(of("weigh_in", { status: "done" })).toEqual({ repeat: true });
+    for (const kind of ["steps", "trip", "vitals", "activity"])
+      expect(of(kind)).toEqual({});
   });
   it("one its repeat wrote comes back tomorrow while planned, not once done", () => {
     const row = { id: "a", blockId: "b", source: "template" as const };

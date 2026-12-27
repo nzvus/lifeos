@@ -17,6 +17,7 @@ import {
   type RepeatNow,
   type RepeatWhen,
 } from "@lifeos/core/plans/repeat";
+import { NAMES } from "@/features/day/words";
 import type { Place } from "./day-acts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -56,7 +57,11 @@ export async function saveEntryRepeat(
   if (!p || !days.success) return null;
   const { value, undo } = await at.keep(
     () =>
-      repeatEntry(at.db, at.owner, { ...p, when: days.data, amounts: amounts === true }),
+      repeatEntry(at.db, at.owner, {
+        ...{ ...p, when: days.data, amounts: amounts === true },
+        // an acqua, a pesata: its blocco has the name the day calls it by
+        names: NAMES,
+      }),
     (r) => (r.ok ? r.before : []),
   );
   if (!value.ok) return null;

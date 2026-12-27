@@ -268,6 +268,8 @@ export function DayView({
     }
     const changed = await ask(() => actions.changeStatus(r.id, intent));
     if (!changed) return;
+    // a reminder done: its box opens where its number is typed (W-283)
+    if (intent === "done" && r.asks) pending?.open(r.id);
     // Ticked done today from a planned time: it took now; the toast offers the planned one.
     const swap = actions.swapTime;
     const offer =

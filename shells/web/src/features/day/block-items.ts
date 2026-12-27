@@ -9,7 +9,7 @@
 import { F, readRecurrence, recurrenceText, type BoxEntry } from "@lifeos/kit";
 import type { DayPart } from "@lifeos/core/entries/day-part";
 import { loggedAs } from "@lifeos/core/kinds/catalog";
-import { startOf, type PlanItem, type PlannedBlock } from "@lifeos/core/plans";
+import { kindAgain, startOf, type PlanItem, type PlannedBlock } from "@lifeos/core/plans";
 import { plan } from "@/i18n/plan";
 
 export type PlanRow = BoxEntry & {
@@ -105,7 +105,9 @@ export function blockItems(p: {
         meta: [
           // The blocco's name when the row says its object («Cena» · COD al sauce).
           item && own !== item.name ? own : "",
-          b.block?.kind && !item ? p.kindName(b.block.kind) : "",
+          b.block?.kind && !item && p.kindName(b.block.kind) !== own
+            ? p.kindName(b.block.kind)
+            : "",
           b.durationMin ? F.num(b.durationMin, "min") : "",
         ]
           .filter(Boolean)
@@ -117,7 +119,9 @@ export function blockItems(p: {
               block: {
                 id: b.block.id,
                 kind: b.block.kind,
-                ...(b.block.lines ? { repeats: true as const } : {}),
+                ...(b.block.lines || kindAgain(b.block)
+                  ? { repeats: true as const }
+                  : {}),
               },
             }
           : {}),
