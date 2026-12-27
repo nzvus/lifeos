@@ -113,8 +113,10 @@ export const DELETES: Record<string, readonly string[]> = {
     "entry_values:plannedStart",
     "entry_values:dayPart",
     "entries.startAt",
+    "entries.endAt",
   ],
-  setEntryNote: ["entries.note"],
+  // on a reminder it is its tick: the hour an earlier one kept is written anew (W-283)
+  setEntryNote: ["entries.note", "entry_values:plannedStart again"],
   moveEntry: ["entries.endAt"],
   setEntryTime: ["entries.startAt", "entries.endAt", "entry_values:dayPart"],
   swapPlannedStart: ["entry_values:tickedStart"],

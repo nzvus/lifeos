@@ -6,6 +6,7 @@
  * answer to (`asked`, ADR-0070).
  */
 import { logicalDay } from "@lifeos/core/engines/time";
+import { skipDay } from "@lifeos/core/plans/repeat-day";
 import {
   asked as askedShape,
   readRepeat,
@@ -16,9 +17,12 @@ import {
   type RepeatNow,
   type RepeatWhen,
 } from "@lifeos/core/plans/repeat";
+import { NAMES } from "@/features/day/words";
 import type { Place } from "./day-acts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 /** How the entry repeats now; null: it does not. */
 export async function entryRepeat(at: Place, id: string): Promise<RepeatNow | null> {
@@ -53,7 +57,11 @@ export async function saveEntryRepeat(
   if (!p || !days.success) return null;
   const { value, undo } = await at.keep(
     () =>
-      repeatEntry(at.db, at.owner, { ...p, when: days.data, amounts: amounts === true }),
+      repeatEntry(at.db, at.owner, {
+        ...{ ...p, when: days.data, amounts: amounts === true },
+        // an acqua, a pesata: its blocco has the name the day calls it by
+        names: NAMES,
+      }),
     (r) => (r.ok ? r.before : []),
   );
   if (!value.ok) return null;
@@ -78,9 +86,32 @@ export async function stopEntryRepeat(
   return { undo };
 }
 
-/** The three, by the names a device's worker is asked them (`DAY_ACTS`). */
+/**
+ * One day a repeat fills, with no entry yet, taken out of it: that day alone (PL-44, PL-40). The
+ * day after still repeats.
+ */
+export async function skipRepeat(
+  at: Place,
+  blockId: string,
+  day: string,
+  by: Asked,
+): Promise<{ undo: string | null } | null> {
+  const p = await asking(at, blockId, by);
+  if (!p || !ISO.test(day)) return null;
+  const { id, ...when } = p;
+  const { value, undo } = await at.keep(
+    () => skipDay(at.db, at.owner, { ...when, blockId: id, day }),
+    (r) => (r.ok ? r.before : []),
+  );
+  if (!value.ok) return null;
+  at.landed();
+  return { undo };
+}
+
+/** The four, by the names a device's worker is asked them (`DAY_ACTS`). */
 export const REPEAT_ACTS = {
   readEntryRepeat: entryRepeat,
   saveEntryRepeat,
   stopEntryRepeat,
+  skipRepeat,
 };

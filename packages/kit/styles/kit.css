@@ -5725,7 +5725,7 @@ html {
 .k-grownpart {
   --grown: color-mix(in srgb, var(--ink) 15%, transparent);
 }
-.k-facts.grown:is(.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow), *) {
+.k-facts.grown:is(.k-box.bands .k-kinrow, *) {
   /* room for the ground to run down in: a sideways row cuts what leaves it */
   padding-bottom: var(--bridge, 4px);
   margin-bottom: calc(-1 * var(--bridge, 4px));
@@ -7685,6 +7685,11 @@ a.k-head.k-namego {
 .k-box.bands:has(> .k-bin > .k-zones > .k-facts + .k-actrow:last-child) > .k-artclip {
   top: calc(100% - 45px);
   border-radius: 0 0 var(--r) var(--r);
+}
+/* a note's words run up to the last key: the drawing stays behind that one (VIS-111, W-283) */
+.k-box.bands:has(> .k-bin > .k-zones > .k-actrow:last-child > .note.written)
+  > .k-artclip {
+  left: calc(100% - var(--touch) - 4px);
 }
 .k-row .k-box.bands .k-art,
 .k-box.bands .k-art {
@@ -15047,6 +15052,9 @@ button.k-blockhead[aria-pressed="true"] > span {
 }
 .k-time.has > div > .k-timerow {
   height: calc(var(--day-h) + var(--day-join));
+  /* its window is as wide as the opened part: no cell runs down past its edge */
+  clip-path: inset(0 var(--day-inset));
+  scroll-padding-inline: var(--day-inset);
 }
 .k-timeday,
 .k-timerow > .k-listnext {

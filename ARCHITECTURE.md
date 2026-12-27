@@ -36,7 +36,7 @@ git history; its export files are not read since 13 Dec (Q-530 (a)).
   and edited there, never on a page of its own.
 - **Old and new together (29 Nov):** 5 pages are current (Oggi, an area's Oggi, the two
   Elenco — no «Tutto», `/oggi/elenco` redirects — and Come valutiamo), 2 half, 22 old (13 Dec) — each route's state is in
-  `docs/spec/page-states.json` and `docs/spec/map.md` §5. The old ones still serve adding
+  `docs/spec/page-states.json` and `docs/spec/map.md` §5 (not in git: `npm run map` writes it). The old ones still serve adding
   (`/aggiungi/*`: every row of Oggi's add panel links there), the object pages
   (`/{area}/{type}/{id}`, `/voce/{id}`), the gym, Piano, Andamento, Obiettivi, Profilo.
   They are replaced one category at a time (`ROADMAP.md` «Now»), each step deleting its own.
@@ -81,7 +81,7 @@ drizzle/          committed SQL migrations (generated, read, committed)
 e2e/              Playwright: photos of /kit against committed images (PAT-94), the
                   layout and conformity checks of every kit piece (PRD-31)
 eslint/           fitness rules (PAT-90) + lint-baseline.json at the root
-scripts/          check.py, map.mjs (docs/spec/map.md), hooks/ (Claude Code guards),
+scripts/          check.py, map.mjs (writes docs/spec/map.md, not in git), hooks/ (Claude Code guards),
                   backup.sh, store-dump.sh, restore-drill.sh, vercel-ignore.sh, cpd.mjs, load-export.ts
                   (a local account), replay/ (every page on his export, equal before and after), ui-check.mjs
 docs/             spec/ (the truth: product, model, patterns, visual, domains/, orca/,

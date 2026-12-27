@@ -100,8 +100,9 @@ const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
   swapPlannedStart: (r, p) => ({ id: anEntry(r, p, ["water"]) }),
   linkEntryItem: (r, p) => ({ id: anEntry(r, p), itemId: r.pick(p.foods) }),
   setEntryNote: (r, p) => ({
-    id: anEntry(r, p),
+    id: r.next() < 0.5 ? anEntry(r, p, ["journal"]) : anEntry(r, p),
     note: r.pick(["", " a note ", "x".repeat(2001), "Èé"]),
+    now: iso(r),
   }),
   moveEntry: (r, p) => {
     const start = at(r);
@@ -159,7 +160,7 @@ const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
       ["meal", "servings", r.pick([2, 0.5, null])],
       ["meal", "nope", 3],
     ] as const);
-    return { id: anEntry(r, p, [kind]), field, value };
+    return { id: anEntry(r, p, [kind]), field, value, now: iso(r) };
   },
   setEntryChoice: (r, p) => {
     const [kind, field, value] = r.pick([
@@ -168,7 +169,7 @@ const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
       ["checkin", "moment", r.pick(["morning", "evening", null])],
       ["water", "ml", "bad"],
     ] as const);
-    return { id: anEntry(r, p, [kind]), field, value };
+    return { id: anEntry(r, p, [kind]), field, value, now: iso(r) };
   },
   setEntryServings: (r, p) => ({
     id: anEntry(r, p, EATEN),
@@ -384,6 +385,15 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
     // one given an hour of its own since: done at that hour, it is for the part no more
     await entry({ kind: "meal", day: TODAY, status: "planned", startAt: t(45) }, [
       { field: "dayPart", text: "evening" },
+    ]);
+    // a night ticked for a part of the day: back to planned, it has no hours again (W-283)
+    await entry(
+      { kind: "sleep", day: TODAY, status: "done", startAt: t(-500), endAt: t(-15) },
+      [{ field: "dayPart", text: "morning" }],
+    );
+    // a reminder ticked once, planned again: a note typed on it is its tick (W-283)
+    await entry({ kind: "journal", day: TODAY, status: "planned", startAt: t(-90) }, [
+      { field: "plannedStart", text: t(-200).toISOString() },
     ]);
     return { foods: foods.map((f) => f.id), meal };
   }

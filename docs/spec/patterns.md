@@ -123,6 +123,10 @@ A screen is only a composition of these pieces (PRD-18).
   the shell (`sayPage`), so a clock shut by the tap that left a bad hour still says why. **A tick acts only on a press begun
   on it** (25 Dec): a short drag begun beside it that lifts over it presses nothing. Today:
   built (kit `away.ts`, `Toast.tsx` `PageSaid`, `own-press.ts`; tests `away.test.ts`, `finger.test.tsx`).
+- PAT-13, since 27 Dec (W-219, the user's «difetto grafico come vedi, probabilmente starà anche altrove»): **a small
+  tile and the part under it are one ground** wherever its row is slid: the part's top corner is as round as the
+  room the tile leaves it, never under the tile's edge. Today: built (kit `join.ts`, for the opened day, a fact, a
+  micro, a kind; `scripts/ui-joins.mjs` in `ui-check.mjs` and `e2e/layout.spec.ts`).
 - PAT-13, since 25 Nov (his §311, 25 Nov: «si deve poter cambiare qualsiasi tile che apporta un
   dato», «come per i titoli»): every tile that shows a stored value of the object is edited
   where it is, as the name (the row above: one gesture, one engine, W-251). A learnt or computed tile edits the value it comes from (a «Di solito»
@@ -692,8 +696,8 @@ A screen is only a composition of these pieces (PRD-18).
   built.
 - **PAT-94** Playwright photographs the `/kit` gallery (every kit piece, each sheet open, the
   ObjectPage), dark, at 390 and 320 px, against `e2e/kit.spec.ts-snapshots/`
-  (`npm run shots`; runbook `ui-audit.md`), in CI as the `kit-shots` job. — Today:
-  built.
+  (`npm run shots`; runbook `ui-audit.md`), in CI as the `kit-shots` job; more than 10 pixels
+  apart fail, in a photo of any size (W-280). — Today: built.
 
 | Check | Enforces |
 |---|---|

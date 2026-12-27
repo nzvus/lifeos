@@ -14,11 +14,20 @@
 //   --band     the empty band, px tall, that names a tile (24 by default)
 //   --save     writes scripts/ui-baseline.json
 //   --compare  exits 1 when a page or task is worse than the baseline
+//   --tap      a CSS selector tapped first: the state it opens is measured, a sheet alone (no
+//              tasks). Text in no tile, rows off one grid, an empty band there: exits 1, no baseline
+//   --made-up  the made-up account of `e2e/places.ts`, its clock and every page it names, each as
+//              it opens and with its boxes open; with --compare or --seed, for the grid alone
+//   --seed     writes the grid's lines (`ui-grid.mjs`) of a page the baseline does not hold
 // Needs the dev server (`npm run dev`) and the local
 // preview account (handoff: agent-preview@example.invalid).
 import { chromium, devices } from "playwright";
 import fs from "node:fs";
+import { joinsInPage } from "./ui-joins.mjs";
+import { MADE_UP, NOW, PAGES as MADE_UP_PAGES } from "../e2e/places.ts";
+import { measureConformity } from "../e2e/layout.ts";
 import { siblingsInPage } from "./ui-measure.mjs";
+import { gridInPage, onSheet } from "./ui-grid.mjs";
 
 const arg = (k) => process.argv.includes(k);
 const BASE = process.argv.includes("--base")
@@ -32,8 +41,12 @@ const BAND_PX = process.argv.includes("--band")
   ? Number(process.argv[process.argv.indexOf("--band") + 1])
   : 24;
 const BASELINE = new URL("./ui-baseline.json", import.meta.url);
-const EMAIL = process.env.UI_CHECK_EMAIL ?? "agent-preview@example.invalid";
-const PASSWORD = process.env.UI_CHECK_PASSWORD ?? "preview-password-123";
+const MADE = arg("--made-up");
+const TAP = arg("--tap") ? process.argv[process.argv.indexOf("--tap") + 1] : null;
+const EMAIL =
+  process.env.UI_CHECK_EMAIL ?? (MADE ? MADE_UP.email : "agent-preview@example.invalid");
+const PASSWORD =
+  process.env.UI_CHECK_PASSWORD ?? (MADE ? MADE_UP.password : "preview-password-123");
 
 /** The places and their main screens; object pages are found from their lists. */
 const PAGES = [
@@ -75,10 +88,12 @@ const VERBS = [
   "Archivia",
 ];
 
-const b = await chromium.launch();
+const channel = process.env.E2E_CHANNEL;
+const b = await chromium.launch(channel ? { channel } : {});
 const p = await (
   await b.newContext({ ...devices["iPhone 13"], viewport: { width: W, height: 844 } })
 ).newPage();
+if (MADE) await p.clock.setFixedTime(new Date(NOW));
 await p.goto(BASE + "/sign-in", { timeout: 120000 });
 await p.fill("input[type=email]", EMAIL);
 await p.fill("input[type=password]", PASSWORD);
@@ -89,8 +104,12 @@ await p.waitForURL(/oggi/, { timeout: 120000 });
 const ONLY = arg("--pages")
   ? process.argv[process.argv.indexOf("--pages") + 1].split(",")
   : null;
-const pages = ONLY ?? [...PAGES];
-for (const [list, sel] of ONLY ? [] : FIRST_OF) {
+const NAMED = ONLY || MADE || TAP;
+const every = MADE
+  ? [...Object.entries(MADE_UP_PAGES).map((e) => e.join("@")), "/kit"]
+  : [...PAGES];
+const pages = ONLY ?? every;
+for (const [list, sel] of NAMED ? [] : FIRST_OF) {
   await p.goto(BASE + list, { timeout: 120000 });
   const href = await p
     .locator(sel)
@@ -147,11 +166,23 @@ const SHOTS = arg("--shots") ? process.argv[process.argv.indexOf("--shots") + 1]
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
 const report = { pages: {}, verbs: {}, tasks: {} };
+/** The grid's lines by width and place, their pixels out: a font moves an edge by one. */
+const grid = {};
+const gridAt = async (key) => {
+  const lines = await p.evaluate(gridInPage);
+  grid[`${W} ${key}`] = lines.map((l) => l.replace(/\d+/g, "#")).sort();
+  if (arg("--list")) for (const l of lines) console.log(key + "  grid: " + l);
+  return lines.length;
+};
 const forms = Object.fromEntries(VERBS.map((v) => [v, new Set()]));
 for (const entry of pages) {
   const [name, url] = entry.includes("@") ? entry.split("@") : [entry, entry];
   await p.goto(BASE + url, { timeout: 120000 });
   await p.waitForTimeout(1500);
+  if (TAP) {
+    await p.locator(TAP).first().click();
+    await p.waitForTimeout(900);
+  }
   const r = await p.evaluate((VERBS) => {
     const visible = (el) => {
       const s = getComputedStyle(el);
@@ -275,6 +306,13 @@ for (const entry of pages) {
   }, VERBS);
   r.siblingList = await p.evaluate(siblingsInPage, BAND_PX);
   r.siblings = r.siblingList.length;
+  const joins = await p.evaluate(joinsInPage);
+  r.joins = joins.length;
+  const { text } = await p.evaluate(onSheet(measureConformity));
+  r.loose = text.length;
+  r.bands = r.siblingList.filter((s) => s.startsWith("empty band")).length;
+  r.grid = await gridAt(name);
+  if (arg("--list")) for (const t of text) console.log(name + "  in no tile: " + t);
   // The window as tall as the page (not a stitched full-page shot): fixed bars stay where the person sees them.
   if (SHOTS) {
     const h = await p.evaluate(() =>
@@ -306,12 +344,20 @@ for (const entry of pages) {
   delete r.smallList;
   if (arg("--list"))
     for (const s of r.siblingList) console.log(name + "  siblings: " + s);
+  for (const s of joins) console.log(name + "  join: " + s);
   delete r.siblingList;
   report.pages[name] = r;
+  if (!MADE || TAP) continue;
+  const shut = p.locator('main button.k-head[aria-expanded="false"]');
+  let opened = 0;
+  for (; opened < 40 && (await shut.count()); opened++) await shut.first().click();
+  if (!opened) continue;
+  await p.waitForTimeout(700);
+  r.grid += await gridAt(name + " open");
 }
 for (const v of VERBS) report.verbs[v] = forms[v].size;
 
-for (const [task, url, sel] of ONLY ? [] : TASKS) {
+for (const [task, url, sel] of NAMED ? [] : TASKS) {
   await p.goto(BASE + url, { timeout: 120000 });
   await p.waitForTimeout(1500);
   const top = await p
@@ -325,8 +371,34 @@ for (const [task, url, sel] of ONLY ? [] : TASKS) {
 await b.close();
 
 const worse = [];
-if (arg("--compare") && fs.existsSync(BASELINE)) {
-  const base = JSON.parse(fs.readFileSync(BASELINE, "utf8"));
+const kept = () => JSON.parse(fs.readFileSync(BASELINE, "utf8"));
+// behind a tap nothing old is kept: what a tap opens is right, or it is red
+if (TAP)
+  for (const [name, r] of Object.entries(report.pages))
+    for (const [what, n] of [
+      ["texts in no tile", r.loose],
+      ["places off one grid", r.grid],
+      ["cards with an empty band", r.bands],
+    ])
+      if (n) worse.push(`${name} after its tap: ${n} ${what}`);
+// the grid's lines: a line the place does not hold is new, the baseline only shrinks
+if (MADE && !TAP && (arg("--compare") || arg("--seed"))) {
+  const file = kept();
+  const held = (file.grid ??= {});
+  for (const [key, lines] of Object.entries(grid)) {
+    if (arg("--seed") && !(key in held)) held[key] = lines;
+    const old = [...(held[key] ?? [])];
+    const both = [];
+    for (const l of lines) {
+      const at = old.indexOf(l);
+      if (at < 0) worse.push(`${key}: new, ${l}`);
+      else both.push(...old.splice(at, 1));
+    }
+    if (arg("--seed")) held[key] = both;
+  }
+  if (arg("--seed")) fs.writeFileSync(BASELINE, JSON.stringify(file, null, 1) + "\n");
+} else if (arg("--compare") && !TAP && fs.existsSync(BASELINE)) {
+  const base = kept();
   for (const [name, r] of Object.entries(report.pages)) {
     const o = base.pages[name];
     if (!o) continue;
@@ -346,6 +418,8 @@ if (arg("--compare") && fs.existsSync(BASELINE)) {
       worse.push(
         `${name}: ${r.siblings} tile gaps or looks out of line (was ${o.siblings})`,
       );
+    if (r.joins > (o.joins ?? 0))
+      worse.push(`${name}: ${r.joins} tiles badly joined to their part`);
     if (o.edges !== undefined && r.edges > o.edges)
       worse.push(`${name}: text starts on ${r.edges} left edges (was ${o.edges})`);
   }
@@ -366,11 +440,17 @@ const sum = Object.values(report.pages).reduce(
     small: a.small + r.small,
     noPrimary: a.noPrimary + (r.primary === 0 ? 1 : 0),
     offScale: a.offScale + r.offScale,
+    loose: a.loose + r.loose,
+    grid: a.grid + r.grid,
+    bands: a.bands + r.bands,
   }),
-  { targets: 0, small: 0, noPrimary: 0, offScale: 0 },
+  { targets: 0, small: 0, noPrimary: 0, offScale: 0, loose: 0, grid: 0, bands: 0 },
 );
 console.log(
   `pages ${Object.keys(report.pages).length} · targets ${sum.targets}, under 44 px ${sum.small} (${Math.round((sum.small / Math.max(1, sum.targets)) * 100)} %) · pages without a primary action ${sum.noPrimary} · shapes off the scale ${sum.offScale}`,
+);
+console.log(
+  `texts in no tile ${sum.loose} · places off one grid ${sum.grid} · cards with an empty band ${sum.bands}`,
 );
 console.log(
   "forms per verb:",
@@ -384,7 +464,11 @@ console.log(
     .map(([t, s]) => `${t} ${s === null ? "—" : s + " px"}`)
     .join(" · "),
 );
-if (arg("--save")) fs.writeFileSync(BASELINE, JSON.stringify(report, null, 1) + "\n");
+if (arg("--save"))
+  fs.writeFileSync(
+    BASELINE,
+    JSON.stringify({ ...report, grid: kept().grid }, null, 1) + "\n",
+  );
 if (worse.length) {
   console.log("WORSE than the baseline:\n  " + worse.join("\n  "));
   process.exit(1);

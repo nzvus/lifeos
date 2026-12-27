@@ -100,7 +100,10 @@ wrote is lost, you delete it again if you want. When both devices add an ingredi
 - **A thing repeated on both (26 Dec, PL-44):** the same thing at the same hour or part is one repeat,
   the one there, on the days of both; of one name but another hour or other foods, both stay, this
   device's with a number. Before, it was set aside with the note on its entry.
-- **What no rule joins** (a cibo of one name made on both, two entries of one blocco): set aside
+- **A saved pasto no entry names any more (27 Dec):** the one there when they hold the same, else beside it with a
+  number. **One day of a repeat written on both (27 Dec, PL-40):** the entry there; one only filled by the repeat and
+  untouched gives way to what this device did. Before, both were set aside.
+- **What no rule joins** (a cibo of one name made on both): set aside
   alone since 25 Dec (below); until then it stopped the device, its outbox whole (Q-594 (a)).
 - An «Annulla» kept from before a join answers «not undone» when the join changed its rows.
 - No migration. A device from before (no `joins` in its body) is served as it was.

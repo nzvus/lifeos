@@ -26,7 +26,7 @@ import { isoDay } from "../kinds/recurrence";
 import { time } from "../entries/inputs";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
-import { anySet } from "./sets";
+import { anySet, holdSession, minutes } from "./sets";
 import { liveEntry } from "./write";
 
 /** One number of an entry, made or replaced (`entry_values`' key: entry and field). */
@@ -277,6 +277,7 @@ export const finishSessionVerb = defineVerb({
   name: "finishSession",
   input: z.object({ sessionId: z.string(), endAt: time }),
   write: async (w, { sessionId, endAt }) => {
+    await holdSession(w, sessionId);
     const s = await liveEntry(w.db, w.owner, sessionId, "session");
     if (!s) return false;
     const had = await endItHad(w, sessionId);
@@ -292,13 +293,7 @@ export const finishSessionVerb = defineVerb({
     await w.change(entries, and(childrenOf(sessionId), not(hasSets))!, {
       status: "skipped",
     });
-    if (start)
-      await setValue(
-        w,
-        sessionId,
-        "durationMin",
-        String(Math.round((end.getTime() - start.getTime()) / 60_000)),
-      );
+    if (start) await setValue(w, sessionId, "durationMin", minutes(start, end));
     return true;
   },
 });
@@ -388,6 +383,8 @@ export const substituteExerciseVerb = defineVerb({
   name: "substituteExercise",
   input: z.object({ entryId: z.string(), exerciseId: z.string() }),
   write: async (w, { entryId, exerciseId }) => {
+    // a set being saved is counted, or finds the other exercise and is refused
+    await holdSession(w, entryId, "exercise");
     const [x] = await w.db
       .select({ itemId: entries.itemId })
       .from(entries)

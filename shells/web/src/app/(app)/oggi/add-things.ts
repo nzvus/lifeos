@@ -51,6 +51,7 @@ import { lineTotals } from "@lifeos/core/food/totals";
 import { kindRegistry, type Kind, type UserKindRow } from "@lifeos/core/kinds";
 import { readClock, readUserKinds } from "@lifeos/core/day";
 import { offered } from "@lifeos/core/entries";
+import { saidThen } from "@lifeos/core/plans/repeat-kind";
 import { tapField } from "@lifeos/core/things/uses";
 import { kindRows } from "@/features/day/entry-form";
 import { doseWords } from "@/features/day/intake-words";
@@ -221,11 +222,15 @@ async function readThingsOf(
     const n = tap.get("kind:" + k.key);
     const kind = alone.find((x) => x.key === k.key)!;
     const unit = kind.fields.find((f) => f.key === tapField(kind))?.unit;
-    // what one tap logs again (`logThing`), as every other row says its amount (PAT-107)
-    entries.set(
-      "kind:" + k.key,
-      n === undefined ? k.entry : { ...k.entry, value: F.num(n, unit) },
-    );
+    // what one tap logs again (`logThing`), as every other row says its amount (PAT-107); planned,
+    // a measure is still to be taken: no number on a day to come, nor on the rail (W-283)
+    const asks = saidThen(kind);
+    const entry =
+      n === undefined || (asks && toCome)
+        ? k.entry
+        : { ...k.entry, value: F.num(n, unit) };
+    entries.set("kind:" + k.key, entry);
+    if (asks && entry.value) entryParts.set("kind:" + k.key, { ...entry, asks: true });
   }
   const things = buildThings({
     items: [

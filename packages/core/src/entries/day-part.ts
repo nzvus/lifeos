@@ -20,3 +20,8 @@ export const partBounds = (boundaryMin: number, r: RoleBounds) =>
     afternoon: [r.lunchFrom, r.dinnerFrom],
     evening: [r.dinnerFrom, 1440],
   }) satisfies Record<DayPart, [number, number]>;
+export type PartBounds = ReturnType<typeof partBounds>;
+
+/** The part a minute of the logical day falls in; null: the night after. */
+export const partAt = (bounds: PartBounds, minute: number): DayPart | null =>
+  DAY_PARTS.find((p) => minute >= bounds[p][0] && minute < bounds[p][1]) ?? null;

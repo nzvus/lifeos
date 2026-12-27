@@ -27,3 +27,11 @@ export async function stopEntryRepeat(
 ): Promise<{ undo: string | null } | null> {
   return acts.stopEntryRepeat(await here(), id, by);
 }
+
+export async function skipRepeat(
+  blockId: string,
+  day: string,
+  by: Asked,
+): Promise<{ undo: string | null } | null> {
+  return acts.skipRepeat(await here(), blockId, day, by);
+}

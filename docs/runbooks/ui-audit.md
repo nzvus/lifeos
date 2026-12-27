@@ -34,6 +34,12 @@ sheet open, the ObjectPage at `/kit/oggetto`), dark, at 390 and 320 px, and comp
 (`KIT_GALLERY=true` lets that build serve the gallery), so it needs no database and no
 secret. Stop any `next dev` first: both use `.next`.
 
+More than 10 pixels apart fail (`playwright.config.ts`), whatever the photo's size: seven 4 px dots
+and a piece moved by 2 px are seen (W-280). The photos are the same on every computer because letters
+are drawn in greys (`--disable-lcd-text`) and the signs Barlow has not («≈», «→») by one font
+(`sameSigns` in the spec); a photo that still differs without a change is a fault to find, never
+noise to let pass.
+
 ```sh
 npm run shots           # compare; a failure writes the diff in test-results/
 npm run shots:update    # after a wanted change: rewrite, then LOOK at each image

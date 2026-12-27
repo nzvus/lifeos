@@ -45,8 +45,8 @@ What is open:
      il lavoro… senza ovviamente sprecare token»): the first worker works in this checkout; a job that
      needs none of a running job's results and touches none of its code files gets its own worker at
      once, in a side worktree on its own branch cut from the run's branch head (`git worktree add
-     ../lifeos-<job> -b <branch>-<job>`, node_modules hard-linked: `cp -al`), the replay on another
-     port (`REPLAY_PORT`); the boss merges it back and settles the shared ledgers (tasks.md,
+     ../lifeos-<job> -b <branch>-<job>`, node_modules hard-linked: `cp -al`), the replay takes
+     a free port by itself; the boss merges it back and settles the shared ledgers (tasks.md,
      `reads-baseline.json`, `inventory.tsv` regenerated, `floors.json`), then replays the **merged** tree's
      sample before `gh pr ready` (two slices equal alone are not proven equal together; a page apart
      only by a client mark — `dim`, a ring — is replayed again before it is called a defect: run 21). A job that builds on another waits for it.
@@ -80,7 +80,7 @@ What is open:
    with work that needs no pick. A design he has not seen is never approved by `ap`
    (design.md rule 3): build it on the branch and show it.
 5. **Never stop, never wait** (his 17 and 26 Nov): CI runs in the background, a push never
-   waits for it; a red result comes before new work. One branch, one draft PR (CLAUDE.md rule 6 and «One PR per change»), ready at the end; check
+   waits for it; a red result comes before new work. One branch, one draft PR (CLAUDE.md rule 5 and «One PR per change»), ready at the end; check
    the PR's state in its own call before every push.
 6. **Keep the backlog current as you go** (his 24 Nov: «remember to always update the inbox»): the
    run's line under «Decided by Claude», each question as a Q-nn at once, finished items under

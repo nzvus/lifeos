@@ -136,6 +136,8 @@ export async function tickSet(
       right?: number | null;
     } | null;
   },
+  /** Its place in the phone's own order, of one put back (`gym-order.ts`). */
+  order?: string,
 ): Promise<{ position: number } | { refused: string; off?: true }> {
   if (!UUID.test(timing?.id)) return { refused: GONE };
   const ms = (v: number | null | undefined) =>
@@ -157,20 +159,30 @@ export async function tickSet(
     perDumbbell: input.perDumbbell === true,
   });
   const r = await writeSet(entryId, position, checked, (db, owner, set) =>
-    addSet(db, owner, timing.id, entryId, position, set, new Date(end), {
-      ...(timing.exerciseId ? { exerciseId: String(timing.exerciseId) } : {}),
-      startedAt: from === null ? null : new Date(from),
-      ...(left !== null && right !== null
-        ? {
-            sides: {
-              leftEnd: new Date(left),
-              rightStart: new Date(right),
-              left: ms(timing.sides?.left),
-              right: ms(timing.sides?.right),
-            },
-          }
-        : {}),
-    }),
+    addSet(
+      db,
+      owner,
+      timing.id,
+      entryId,
+      position,
+      set,
+      new Date(end),
+      {
+        ...(timing.exerciseId ? { exerciseId: String(timing.exerciseId) } : {}),
+        startedAt: from === null ? null : new Date(from),
+        ...(left !== null && right !== null
+          ? {
+              sides: {
+                leftEnd: new Date(left),
+                rightStart: new Date(right),
+                left: ms(timing.sides?.left),
+                right: ms(timing.sides?.right),
+              },
+            }
+          : {}),
+      },
+      sets.orderOf(order),
+    ),
   );
   if ("refused" in r) return r;
   return r.saved === "off" ? { refused: GONE, off: true } : { position: r.saved };
@@ -192,8 +204,16 @@ export async function changeGymSet(
   position: number,
   input: Partial<SetInput>,
   id?: string,
+  order?: string,
 ): Promise<string | null> {
-  const no = await sets.changeGymSet(await setsHere(), entryId, position, input, id);
+  const no = await sets.changeGymSet(
+    await setsHere(),
+    entryId,
+    position,
+    input,
+    id,
+    order,
+  );
   revalidatePath("/corpo/sessione", "layout");
   return no;
 }
@@ -205,9 +225,10 @@ export async function changeGymSide(
   side: "left" | "right",
   count: number,
   id?: string,
+  order?: string,
 ): Promise<boolean> {
   const at = await setsHere();
-  const done = await sets.changeGymSide(at, entryId, position, side, count, id);
+  const done = await sets.changeGymSide(at, entryId, position, side, count, id, order);
   revalidatePath("/corpo/sessione", "layout");
   return done;
 }
@@ -217,12 +238,13 @@ export async function untickSet(
   entryId: string,
   position: number,
   id?: string,
+  order?: string,
 ): Promise<{ undo: string | null } | false> {
   if (!sets.isPlace(entryId, position, id)) return false;
   const db = await getDb();
   const owner = await requireOwner();
   const { value, undo } = await withUndo(owner, () =>
-    removeSet(db, owner, entryId, position, id),
+    removeSet(db, owner, entryId, position, id, sets.orderOf(order)),
   );
   revalidatePath("/corpo/sessione", "layout");
   return value && { undo };

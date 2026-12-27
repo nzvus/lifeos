@@ -24,8 +24,9 @@ export type PendingEntry = {
   day: string;
   /** The spot's minute; null: now on today, no hour on a day gone. */
   minute: number | null;
-  /** The entry's closed line; `byHour`: its role (sub) is the hour's (a meal, Q-269 (a)). */
-  entry: BoxEntry & { byHour?: boolean };
+  /** The entry's closed line; `byHour`: its role (sub) is the hour's (a meal, Q-269 (a));
+   *  `asks`: planned, its value is not said yet (a peso, W-283). */
+  entry: BoxEntry & { byHour?: boolean; asks?: true };
 };
 
 type Store = {
@@ -110,7 +111,9 @@ export function pendingRows(
     if (p.day !== day || (p.id && have.has(p.id))) continue;
     const id = p.id ?? p.tmp;
     const minute = p.minute ?? now;
-    const { byHour, ...entry } = p.entry;
+    const planned = toCome || (minute !== null && now !== null && minute > now);
+    const { byHour, asks, value, ...rest } = p.entry;
+    const entry = { ...rest, ...(value && !(asks && planned) ? { value } : {}) };
     if (minute === null) untimed.push({ ...entry, id, status: untimedAs });
     else
       timed.push({
@@ -120,10 +123,7 @@ export function pendingRows(
         minute,
         // the rail's time, as the server's row says it
         time: F.time(minute % 1440),
-        status:
-          toCome || (now !== null && minute > now)
-            ? ("planned" as const)
-            : ("done" as const),
+        status: planned ? ("planned" as const) : ("done" as const),
       });
   }
   return { timed, untimed };

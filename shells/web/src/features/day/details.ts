@@ -16,6 +16,7 @@ import { typedEstimate } from "@lifeos/core/food/meal";
 import { lineGrams } from "@lifeos/core/food/meal-estimate";
 import { CHOICES, FIELDS, keyWords, TAGS } from "./words";
 import { inLibrary, isEaten } from "@lifeos/core/kinds";
+import { comesAlone } from "@lifeos/core/plans/repeat-kind";
 import { HEADLINE, SHOWN_ELSEWHERE } from "@/features/box/plan";
 import { notAsked } from "./entry-form";
 import { asideNum, asideOf } from "@lifeos/core/entries/aside";
@@ -360,8 +361,9 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     ...(Number(i.confidence) < 1
       ? { estimate: F.num(Number(i.confidence) * 100, "%") }
       : {}),
-    // foods of a blocco: their «Ripeti» key says it (PL-44, rule 03: nothing twice)
-    ...(ORIGIN_SAYS.has(i.source) && !(i.blockId && hasLines(i.kind))
+    // foods or a kind alone of a blocco: their «Ripeti» key says it (PL-44, rule 03: nothing twice)
+    ...(ORIGIN_SAYS.has(i.source) &&
+    !(i.blockId && (hasLines(i.kind) || comesAlone(i.kind)))
       ? { origin: SOURCE_WORDS[i.source]! }
       : {}),
     ...(i.tags.length > 0

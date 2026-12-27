@@ -99,7 +99,7 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   ciclo» on Today and Today · Piano, `features/day/block-items.ts`); on the first read of today each
   blocco due is written as a planned with `entries.block_id` (Q-17 (a), `write-day.ts`); what
   cannot be an entry by itself (a trip, a type needing a value, a cycle's step holding a routine)
-  stays a computed row; a blocco that holds nothing plans nothing. *Decided by Claude*: reconciles
+  stays a computed row, but for a kind «Ripeti» repeats (PL-44); a blocco that holds nothing plans nothing. *Decided by Claude*: reconciles
   MOD-33 («applying writes») with §9.1 («stored when touched»).
   *24 Dec:* a routine's session is written with its exercises, as one started from it
   (the gym opened empty). Today: built (`write-day.ts` `writePlannedSession`).
@@ -122,11 +122,17 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   mattina mi mangio … nella timeline c'ho già pianificato una cosa così, a quell'orario o quella
   fascia oraria e quindi posso semplicemente cliccare ok invece di aggiungerlo ogni volta col più»;
   over his W-164 of 11 Dec for this key only; the word row «Ripeti nel Piano» and its page stay gone). WHEN an entry of
-  foods, an intake or a session of a routine is open THEN its actions row has an icon key that opens,
+  foods, an intake, a session of a routine or a kind alone (acqua, peso, misure, umore, nota, sonno, pisolino: 27 Dec) is open THEN its actions row has an icon key that opens,
   in place (PAT-100), the weekdays (all of them on), an hour (its own) or a part of the day
   (Mattina · Pomeriggio · Sera), so two taps repeat it. From the day after, that day's first opening
-  writes it planned (PL-40); its ring says done with the usual amounts. Deleted while planned: that
-  day only. Its hour moved: that day only, still planned until ticked. The same key on any of its
+  writes it planned (PL-40); its ring says done with the usual amounts. **What only he can measure or say comes back
+  empty** (a peso, a misura, an umore, a nota's words), never with the last one's: done, it says «—» and its box
+  opens for it; an amount chosen (acqua's ml, a night's hours) comes back (`plans/repeat-kind.ts`). In a part of the
+  day, an entry whose hour is in it stands for the repeat; one moved from the repeat's hour stays that one. A repeat
+  stopped never bins a row with something typed. In a part, a night wakes at the hour given, a pisolino starts there. Deleted while planned: that
+  day only, by whichever way it is taken out, one planned by hand over it too, its foods changed or not
+  (`stands-for.ts`, 27 Dec). A coming day's row that only a repeat fills goes by the same swipe or «Elimina»,
+  that day alone; a ciclo's turn does not. Its hour moved: that day only, still planned until ticked. The same key on any of its
   rows changes it (the amounts only when asked) or stops it: what was done stays, the row still
   planned goes; so does the one still planned on a weekday taken off. An entry that fulfils the row
   of a blocco by weekdays, or daily, that holds this one thing opens on that blocco and changes or

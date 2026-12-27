@@ -25,6 +25,7 @@ import {
 import {
   readEntryRepeat,
   saveEntryRepeat,
+  skipRepeat,
   stopEntryRepeat,
 } from "./[[...day]]/repeat-actions";
 import { changeGymSet, changeGymSide } from "../palestra/actions";
@@ -49,6 +50,8 @@ export const dayActions = {
   toLibrary: saveToLibrary,
   // «Ripeti» on an entry (PL-44)
   repeat: { read: readEntryRepeat, save: saveEntryRepeat, stop: stopEntryRepeat },
+  // a day only its repeat fills, taken out of it (PL-44)
+  skipRepeat,
   // «Annulla» of every write above (PAT-21, Q-544 (a))
   revert: revertChange,
   // a planned row's ring: its blocco logged in place (W-42)

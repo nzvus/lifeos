@@ -64,7 +64,7 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 | a day outside the month | it is blank and has no touch: no day is said twice; the swipe goes there | `DateNav` `.out` |
 | Put where the thing stands already | a second one: a pasto is eaten twice in a day. It is below the first, its label says «un’altra volta»; the mark is fuller | `logThing`: each tap a new entry |
 | Put where a repeat fills the day | not offered: the day has it already. Another hour is the use's own hour | `covers`: one entry stands for one repeat |
-| Take out where a hand-made plan covers a repeat | **both go, for that day,** today too. Taking out only the entry makes the repeat's come back: at once on a day to come, at Oggi's next opening today | tests 3 and 12: seen |
+| Take out where a hand-made plan covers a repeat | **both go, for that day,** today too. Since 26 Dec the entry takes the repeat's name as it goes, so neither comes back; since 27 Dec also when a food is taken out of it or added | `stands-for.ts`; `oggi/take-out.db.test.ts`: every way out × seven cases |
 | one day skipped, the repeat stopped | two keys, far apart: Take out (this day), the lit tick in «Ripeti» (for ever). Each says which in its toast, with words the app has (`i18n/repeat.ts`) | — |
 | the repeat's days changed, a day planned by hand | the hand-made one stays: a change reaches only what the repeat wrote; an hour moved «this day only» stays too, on a weekday taken off as well (today's row, changed from its entry, still takes the new hour: PL-44) | `moveRows`, `movedBy` |
 | a day skipped, then its repeat joined to another or made anew | the skip goes with it, or the day would fill again; where the other repeat filled that day too, it was left there and stays | `moveInto` |
@@ -86,8 +86,8 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 | cibo | alone, and inside a pasto, lighter | yes, as a pasto of one line | yes | its grams that day, and in which pasto |
 | assunzione | yes | yes | yes | its dose and hour |
 | scheda | yes | today and coming | yes | the session's panel, there already |
-| esercizio | yes | today and coming, as a session of one | **no**: `whatOf` asks for a saved scheda. Its calendar says when its schede come back, not lit | its series that day |
-| percorso | the days walked | yes | **no**: `whatOf` knows foods and schede | its minutes and its part on foot |
+| esercizio | yes | today and coming, as a session of one | not yet, asked 27 Dec ([planning.md](planning.md)): `whatOf` asks for a saved scheda. Its calendar says when its schede come back, not lit | its series that day |
+| percorso | the days walked | yes | not yet, asked 27 Dec ([planning.md](planning.md)) | its minutes and its part on foot |
 | **the steps of a day** | **a bar, not a mark: as high as the count against the goal** | **never**: they are counted. No coming day has one | never | the count, its hours; on a past day the count can be typed, as today |
 
 A percorso is planned; its steps are inside the day's count, never added (BD-43). So «i passi» are two calendars: the percorso's, with keys, and the count's, that only looks.
@@ -98,9 +98,9 @@ A percorso is planned; its steps are inside the day's count, never added (BD-43)
 2. **Put and repeat as one verb;** the choice not saved kept by thing and day, not by entry (`kept.ts`).
 3. **One day taken out of a repeat:** no new table. The planned row is written for its blocco and binned in one command; `writtenOn` counts binned rows, so the day is not filled again. One put by hand over it becomes that row, and is binned. Not written where the day holds a row of that blocco
    already (the unique index, `schema/facts.ts` 97). The Cestino lists it, and giving it back works. It goes along when a repeat joins another. A purge of the Cestino, if one is built, keeps the rows of a blocco on days to come.
-4. **An hour never changes the state** of a planned entry; Put and Done carry the state they said.
-5. **Percorso:** on a later hour of today it is stored done, on a past day it takes the clock's time now (`logRoute`, `routes.ts` 225). Repeated: not possible (`whatOf`, `madeOf`); only if the user asks.
-6. **A scheda or an esercizio:** planned later today, and done on a past day: neither exists (`planTraining` answers null).
+4. **An hour never changes the state** of a planned entry (mended for now or later, #768; an hour gone by still says fatto for one put by hand, MOD-15); Put and Done carry the state they said.
+5. **Percorso:** on a later hour of today it is stored done, on a past day it takes the clock's time now (`logRoute`, `routes.ts` 225). Repeated: not yet (`whatOf`, `madeOf`); asked 27 Dec, [planning.md](planning.md).
+6. **A scheda or an esercizio:** planned later today: built 27 Dec (`planTraining`). Done on a past day: not there.
 7. **The read:** a thing's days in a span, done, planned and to come, through the read door (PAT-114).
 
 **Proven on a test database, 26 Dec** (made-up data; probe and answers in `LIFEOS/review/2026-12-26/time-map/`): 1 a repeat alone fills a coming day · 2 planned by hand over it: one, not two · 3 the hand-made one taken out: the repeat's comes
@@ -110,3 +110,9 @@ day: the days after go, that one stays · 9 planned and repeated, one «Annulla�
 
 ## Not decided here
 «Every N days» and «N times a week» are not in `Repeat`: they come back only if the user asks. Dragging a mark to another day: not asked; W-219 drags an hour on Oggi (Q-670 (a)). A year in one view: not now.
+
+## The same conflicts on Oggi (27 Dec)
+27 rows of the table above, read for Oggi: 5 have no meaning there (a day is a page, the week has no end). **Of the other 22, 13 hold with a test** (`oggi/plan-conflicts.db.test.ts`, `oggi/take-out.db.test.ts` and
+the kit's own), 5 in part or not, 4 have no test (a slide of the week against the page's swipe, the phone's back edge, a sheet's drag, a finger that lands on a day to scroll).
+The five: an hour gone by turns a planned one fatto (MOD-15, the user's choice); stopping a repeat does not say the entry planned by hand stays; taking out the
+day a repeat began on does not say the repeat stays; an add asked again after a lost answer gives no «Annulla»; one stored as skipped, from before, is drawn «saltato».
