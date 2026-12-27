@@ -16,10 +16,12 @@ import { NumUnit } from "./NumUnit";
 import { F } from "./format";
 import { useWidth } from "./width";
 import { EditTile, measureEditor, type MeasureEditor } from "./MeasureNumber";
+import type { Grown } from "./grown";
 import { useValueEdit } from "./value-edit";
 import type { NutrientsData } from "./nutrient-rows";
 import {
   GAP_PX,
+  LIMIT_WORD,
   SW,
   WORD,
   arcPath,
@@ -30,8 +32,6 @@ import {
   type Ring,
 } from "./macro-rings";
 import { r2 } from "./numbers";
-
-const LIMIT_WORD = { sugars: "zuccheri", sat: "saturi" } as const;
 
 /** A nutrient's icon centred at (x, y), `sz` px, from the kit's icon paths. */
 function Ico({
@@ -104,6 +104,7 @@ function Square({
   style,
   aria,
   pressed,
+  expanded,
   onClick,
   editor,
   limitEditor,
@@ -120,6 +121,7 @@ function Square({
   style: CSSProperties;
   aria: string;
   pressed?: boolean | undefined;
+  expanded?: boolean | undefined;
   onClick?: (() => void) | undefined;
   editor: MeasureEditor;
   limitEditor: MeasureEditor;
@@ -146,7 +148,7 @@ function Square({
     );
   return (
     <EditTile
-      {...{ edit, className, field, style, aria, pressed, onClick }}
+      {...{ edit, className, field, style, aria, pressed, expanded, onClick }}
       holds={!!(editor || limitEditor)}
       onPart={(at) => setOnArc(!!at.closest("[data-limit]"))}
     >
@@ -168,7 +170,10 @@ export function MacroRings({
   no,
   only = null,
   asks = false,
+  grown,
 }: {
+  /** The one that grows where it stands (PAT-13): its part is the caller's, right under the row. */
+  grown?: Grown;
   /** The ones not known are asked for: the same ring, dashed and empty; a tap types them. */
   asks?: boolean;
   data: NutrientsData;
@@ -223,8 +228,11 @@ export function MacroRings({
           <div
             key={r.key}
             className={
-              "k-ring" + (only && !only.includes(r.key) && picked !== r.key ? " dim" : "")
+              "k-ring" +
+              (only && !only.includes(r.key) && picked !== r.key ? " dim" : "") +
+              (grown?.key === r.key ? " k-grown" : "")
             }
+            {...grown?.tile(r.key)}
             role="listitem"
             {...(live ? {} : { "aria-label": aria })}
           >
@@ -237,6 +245,7 @@ export function MacroRings({
               style={{ "--band": r.tone, "--mc": r.color } as CSSProperties}
               aria={aria}
               pressed={onPick ? picked === r.key : undefined}
+              expanded={grown && grown.key === r.key}
               onClick={onPick ? () => onPick(r.key) : undefined}
               editor={editor?.(r.key) ?? null}
               limitEditor={limEd}

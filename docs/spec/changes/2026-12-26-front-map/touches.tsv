@@ -105,7 +105,7 @@ packages/kit/src/DateNav.tsx#DateNav/button1	current	tap	choose	option	key	Level
 packages/kit/src/DateNav.tsx#DateNav/button2	current	tap	grow	day	key	Date title opens or shuts the month under the strip	
 packages/kit/src/DateNav.tsx#DateNav/div1	current	none	pass	page	frame	Catches link clicks so the app moves without a reload	
 packages/kit/src/DayCard.tsx#DayCard/DayHours1	current	tap	grow	value	time	Day's hours open or shut to their head	
-packages/kit/src/DayCard.tsx#DayCard/MacroRings1	current	tap	beside	value	fact	A macro ring picked shows its bar under the rings	
+packages/kit/src/DayCard.tsx#DayCard/MacroRings1	current	tap	grow	value	fact	A macro ring grows in its place: its bar, its limit, its kinds, what it is	
 packages/kit/src/DayCard.tsx#DayCard/Score1	current	tap	grow	value	fact	Open score is shut from inside	
 packages/kit/src/DayCard.tsx#DayCard/button1	current	tap	grow	value	fact	Score number opens or shuts its criteria below the head	
 packages/kit/src/DayCard.tsx#DayCard/button2	current	tap	switch	value	fact	Energy bars switch between by meal and by macro	
@@ -243,8 +243,8 @@ packages/kit/src/NutrientColumns.tsx#MacroColumns/{k.name}2	current	none	pass	va
 packages/kit/src/NutrientColumns.tsx#Name/MeasureNumber1	current	none	pass	value	fact	Starch share number; hands save to the number piece	
 packages/kit/src/NutrientColumns.tsx#SideColumns/button1	current	tap	grow	part	fact	Kind's row tapped grows itself: what it is, its source; again shuts	
 packages/kit/src/Nutrients.tsx#Nutrients/MacroColumns1	current	none	pass	value	fact	Macro columns; hands save on	
-packages/kit/src/Nutrients.tsx#Nutrients/MacroRings1	current	none	pass	value	fact	Rings; hands pick and editors on	
-packages/kit/src/Nutrients.tsx#Nutrients/MeasureCell1	current	none	pass	value	fact	Kcal cell; hands tap and editor on	
+packages/kit/src/Nutrients.tsx#Nutrients/MacroRings1	current	tap	grow	value	fact	A macro ring grows in its place: its limit, its source, what it is; hands editors on	
+packages/kit/src/Nutrients.tsx#Nutrients/MeasureCell1	current	tap	grow	value	fact	The kcal bar grows in its place, as a ring; hands its editor on	
 packages/kit/src/Nutrients.tsx#Nutrients/MeasureCell2	current	none	pass	value	fact	Macro cell; hands tap and editor on	
 packages/kit/src/Nutrients.tsx#Nutrients/MeasureCell3	current	none	pass	value	fact	Limit cell; hands its editor on	
 packages/kit/src/Nutrients.tsx#Nutrients/MicroSky1	current	none	pass	value	fact	Micro sky; hands save on	
