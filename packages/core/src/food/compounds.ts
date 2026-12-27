@@ -8,6 +8,7 @@
  */
 /** «Composti» (FD-65; his Q-30 (2)(a), 24 Nov): caffeine mg, creatine g, taurine mg per 100. */
 import { lineEstimates } from "./kinds";
+import { lineTotals, type SnapshotLine } from "./totals";
 
 export const COMPOUND_FIELDS = ["caffeine", "creatine", "taurine"] as const;
 export type Compound = (typeof COMPOUND_FIELDS)[number];
@@ -31,6 +32,23 @@ export function mealCompounds(
       if (c[k] !== undefined) out[k] += (Number(c[k]) * Number(l.quantity) * times) / 100;
   }
   return out;
+}
+
+/**
+ * What an entry with no energy is by its dose, a coffee before a creatine (FOOD-40), and how much;
+ * null for one with energy (a meal's compounds stay its pills) or with neither.
+ */
+export function doseAlone(
+  lines: readonly (Line & SnapshotLine)[],
+  servings: string | null,
+  compounds: ReadonlyMap<string, Record<string, string>>,
+): { of: "coffee" | "creatine"; amount: number } | null {
+  const { caffeine, creatine } = mealCompounds(lines, servings, compounds);
+  if (!(caffeine > 0 || creatine > 0)) return null;
+  if (Number(lineTotals(lines, servings)["kcal"] ?? 0) > 0) return null;
+  return caffeine > 0
+    ? { of: "coffee", amount: caffeine }
+    : { of: "creatine", amount: creatine };
 }
 
 /** The caffeine left at `at` from doses taken before it, in mg. */
