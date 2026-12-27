@@ -23,19 +23,24 @@ export function gridInPage() {
   const name = (el) =>
     (typeof el.className === "string" ? el.className : "").trim().split(/\s+/)[0] ||
     el.tagName.toLowerCase();
+  // the row a finger slides sideways, full or not (its tiles are as wide as their words, over an
+  // edge by chance); a body that scrolls down is «auto» both ways and is none
   const slides = (el, card) => {
-    for (let up = el.parentElement; up && up !== card; up = up.parentElement)
-      if (
-        up.scrollWidth > up.clientWidth + 1 &&
-        /auto|scroll/.test(getComputedStyle(up).overflowX)
-      )
-        return up;
+    for (let up = el.parentElement; up && up !== card; up = up.parentElement) {
+      const cs = getComputedStyle(up);
+      if (!/auto|scroll/.test(cs.overflowX)) continue;
+      if (cs.overflowY === "hidden" || up.scrollWidth > up.clientWidth + 1) return up;
+    }
     return null;
   };
   const tiles = new Map();
   for (const root of roots)
     for (const el of root.querySelectorAll("*")) {
-      if (el.closest("svg, .k-chart, .k-sky, .k-glyph, .k-week, .k-month, .k-rail"))
+      if (
+        el.closest(
+          "svg, [role=img], .k-chart, .k-sky, .k-glyph, .k-week, .k-month, .k-rail",
+        )
+      )
         continue;
       const cs = getComputedStyle(el);
       if (cs.display === "none" || cs.visibility === "hidden") continue;
