@@ -15197,11 +15197,8 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-timeground > .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
   display: grid;
   grid-template-columns:
-    minmax(var(--day-hour), 1fr) minmax(var(--day-hour), 56px) minmax(
-      var(--touch-dense),
-      var(--touch)
-    )
-    var(--touch) minmax(var(--touch-dense), var(--touch));
+    minmax(46px, 1fr) minmax(var(--day-hour), 56px)
+    repeat(3, minmax(38px, var(--touch)));
   padding: 0;
   background: none;
 }
@@ -15293,6 +15290,11 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-timeground .k-timehour.changed:is(.k-box.bands .k-btn.act, *) {
   box-shadow: inset 0 0 0 var(--ring) var(--herb);
 }
+.k-timehour.changed {
+  gap: 1px;
+}
 .k-timehour.changed > .k-glyph {
+  flex: none;
+  width: 12px;
   color: var(--herb);
 }
