@@ -109,6 +109,7 @@ app/(app)/oggi/[[...day]]/actions.ts#entryBand	time	grow	read: the hours it is u
 app/(app)/oggi/[[...day]]/repeat-actions.ts#readEntryRepeat	time	grow	read: how an entry repeats	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
 app/(app)/oggi/[[...day]]/plan-actions.ts#skipStep	time	remove	a cycle's step skipped (goes with the cycles)	yes	/[area]/[[...day]] /[area]/[type]/[id] /oggi/[[...day]] /oggi/[type]/[id]	app/(app)/[area]/[type]/[id]/cycle-extra.tsx app/(app)/oggi/day-page.tsx	1
 app/(app)/oggi/[[...day]]/repeat-actions.ts#stopEntryRepeat	time	remove	a repeat stopped	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
+app/(app)/oggi/[[...day]]/repeat-actions.ts#skipRepeat	time	remove	a repeat's coming day taken out, that day alone	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	6
 app/(app)/[area]/[type]/[id]/block-actions.ts#saveBlockWhat	time	when	what a repeat holds	only on an old page	/[area]/[type]/[id]/componi /oggi/[type]/[id]/componi	app/(app)/[area]/[type]/[id]/block-forms.tsx	1
 app/(app)/[area]/[type]/[id]/cycle-actions.ts#saveCycleSteps	time	when	the steps of a cycle (goes: no block, no cycle by hand)	only on an old page	/[area]/[type]/[id]/componi /oggi/[type]/[id]/componi	app/(app)/[area]/[type]/[id]/cycle-forms.tsx	1
 app/(app)/oggi/[[...day]]/actions.ts#setEnd	time	when	a night's or a span's end	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1

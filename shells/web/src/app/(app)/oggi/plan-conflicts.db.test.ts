@@ -12,8 +12,8 @@ import { undo } from "@lifeos/core/verbs";
 import { ownerTables } from "@lifeos/core/verbs/property";
 import { logPick, removeEntry, removePlanned, setTime } from "./day-acts";
 import { loadDay as openDay } from "./day-load";
-import { saveEntryRepeat, stopEntryRepeat } from "./repeat-acts";
-import { BY_HAND, EVENING, NIGHT, NOW, planBed, stands } from "./test-planned";
+import { saveEntryRepeat, skipRepeat, stopEntryRepeat } from "./repeat-acts";
+import { asks, BY_HAND, EVENING, NIGHT, NOW, planBed, stands } from "./test-planned";
 
 vi.mock("server-only", () => ({}));
 
@@ -36,7 +36,7 @@ beforeEach(async () => {
 
 const D = on(3);
 const NEXT = on(4);
-const by = () => ({ id: crypto.randomUUID(), lost: [] as string[] });
+const by = asks;
 const every = (minute: number, days = EVERY_DAY) => ({ days, at: { minute } });
 
 describe.each(["pasto", "cibo", "scheda"] as const)("a %s", (kind) => {
@@ -106,6 +106,29 @@ describe.each(["pasto", "cibo", "scheda"] as const)("a %s", (kind) => {
     for (const day of [TODAY, D, NEXT]) expect(await both(t, day)).toEqual(stands());
     // its row and the repeat, one «Annulla»
     expect(await undo(db, a, kept(stopped))).toMatchObject({ ok: true });
+    expect(await ownerTables(db, a)).toEqual(before);
+  });
+
+  it("a day only the repeat fills, taken out twice, asked again, gone by or not its own", async () => {
+    const t = await thing(kind);
+    const blockId = await repeat(t, EVENING);
+    const ask = by();
+    const out = await skipRepeat(place(), blockId, D, ask);
+    const again = await skipRepeat(place(), blockId, D, ask);
+    expect(await both(t, D)).toEqual(stands());
+    expect(await both(t, NEXT)).toEqual(stands(EVENING));
+    // its answer lost, the «Annulla» of the second is the first's
+    expect(kept(again)).toHaveLength(kept(out).length);
+    expect(await undo(db, a, kept(out))).toMatchObject({ ok: true });
+    expect(await both(t, D)).toEqual(stands(EVENING));
+    const before = await ownerTables(db, a);
+    for (const [block, day] of [
+      [blockId, on(-1)],
+      [t.id, D],
+      ["x", D],
+      [blockId, "x"],
+    ] as const)
+      expect(await skipRepeat(place(), block, day, by())).toBeNull();
     expect(await ownerTables(db, a)).toEqual(before);
   });
 
