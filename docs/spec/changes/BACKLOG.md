@@ -182,6 +182,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [not begun] goals: whose each one is (the norm, the user's, from the main goal, the own usual), who wins; which measures can hold one (it was W-271 (4)). A new area of life is a new
   row, never new code: tried on three goals outside food and gym.
   (3) [not begun] two worked cases. The calorie gap: against whom. The gym: after a low first set the advice follows it down, the voto still compares every set with the first proposal.
+  Counted, export of 20 Dec, today's proposal replayed (what was on screen then is not stored), 56 sessions, 420 exercises: the first set under it in 155, a later one too in 112, all of
+  them in 73; by 2 reps or more, 92, 65 and 42. «progressione» loses points in 91 of the 155. `LIFEOS/review/2026-12-27/first-set/`, on x1yoga.
   (4) [not begun] a third: a scheda's planned sessions, each with what is expected of it, and advice on when. First, on the export, if hour, weekday or distance matter beyond chance.
   (5) [not begun] the mixes drawn on real screens beside today's, for the user. Then each owner builds its own: W-154, W-267, W-271, W-211, W-219.
   **Here:** MOD-12, MOD-41, MOD-42, MOD-52 · `2026-12-24-one-app/proposal.md` §2 · `nextTarget` (only the next target), `sessionCuts` (`score.ts`), PAT-63, TR-50 · the old studies, as leads:
