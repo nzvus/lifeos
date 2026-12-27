@@ -28,6 +28,8 @@ export const NOW = instantAt(TODAY, 540, clock); // 09:00
 export const [EVENING, NIGHT, BY_HAND] = [1200, 1290, 1140] as const;
 export const p = { today: TODAY, clock, at: NOW };
 
+/** A command as the screen asks it, none before it lost. */
+export const asks = () => ({ id: crypto.randomUUID(), lost: [] as string[] });
 const byHour = (x: number | null, y: number | null) => (x ?? 0) - (y ?? 0);
 /** Where the thing stands on a day, in both places. */
 export const stands = (...minutes: number[]) => ({ onDay: minutes, inDays: minutes });
@@ -98,14 +100,20 @@ export function planBed(of: () => { db: Db; a: Owner }) {
     return r.blockId;
   }
 
-  /** The hours the thing stands at on Oggi: its entries, and the rows the Piano still plans. */
-  async function onDay(t: Thing, day: IsoDate): Promise<(number | null)[]> {
+  const readDay = async (day: IsoDate) => {
     const { db, a } = of();
     const d = await loadDay(db, a, day);
     const entries = [...d.timed, ...d.untimed];
     const cycles = (await readDayPlans(db, a, day, day, TODAY)).get(day)?.cycles ?? [];
     const nowMinute = day === TODAY ? 540 : null;
     const planned = await planRows(db, a, { day, clock, entries, cycles, nowMinute });
+    return { entries, planned };
+  };
+  /** The rows of a day the Piano still plans, no entry there yet. */
+  const filled = async (day: IsoDate) => (await readDay(day)).planned;
+  /** The hours the thing stands at on Oggi: its entries, and the rows the Piano still plans. */
+  async function onDay(t: Thing, day: IsoDate): Promise<(number | null)[]> {
+    const { entries, planned } = await readDay(day);
     return [
       ...entries.flatMap((i) =>
         i.item?.id === t.id || i.lines.some((l) => l.itemId === t.id) ? [i.minute] : [],
@@ -178,5 +186,5 @@ export function planBed(of: () => { db: Db; a: Owner }) {
     return [...d.timed, ...d.untimed].map((i) => i.id);
   }
 
-  return { thing, repeat, both, others, place, kept, written, entriesOn };
+  return { thing, repeat, both, others, place, kept, written, filled, entriesOn };
 }

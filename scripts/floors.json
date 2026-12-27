@@ -33,6 +33,7 @@
     "2026-12-24-adding": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data. Branch `adding-alone`, code 26656bd7, 7 calls an item.",
     "2026-12-25-join": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts` and `e2e/made-up-rough.ts`, not the user's data, the clock at 16 Dec 17:30 UTC. Branch `recipe-ways`, 7 calls an item.",
     "2026-12-25-repeat": "As `2026-12-22`, on the same i5-14600K, a made-up account (`e2e/made-up.ts`, ANALYZEd), the clock at 16 Dec 17:30 UTC, 7 calls an item, code 67e0ec07; other jobs beside it, not alone in the timing lane: the statements and the bytes hold, the ms are only an order of size. More statements than on 24 Dec (6, 25 and 12): a command asked twice is stored once, and a thing a blocco already plans is found, not planned again. The save measured makes a new repeat; one that changes a repeat already there also looks for another at the new hour: not measured.",
+    "2026-12-27-skip": "As `2026-12-26-repeat` (the same made-up account and clock), in the heavy jobs' queue, not a quiet machine: the statements and the bytes hold, the ms are only an order of size. 7 calls an item, branch `take-out-filled`. `stopEntryRepeat` in the same run: 11 statements, as before. Raw: `LIFEOS/review/2026-12-27/take-out/floors/`.",
     "2026-12-26-repeat": "As `2026-12-25-repeat` (the same made-up account and clock), on the archlinux desktop, one heavy job at a time but not a quiet machine: the statements and the bytes hold, the ms are only read against the other build of the same run. 15 calls an item, code 890a3f58; main 1f67c575 in the same run: 7, 32 and 14 statements, 8,8, 87,9 and 62,9 ms. The panel is a repeated entry's; the save makes a new repeat.",
     "2026-12-25-weather": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data; the weather service answered by `scripts/floors/stand-in.mjs`, so its own time is not in the ms. Branch `device-whole`, 7 calls an item."
   },
@@ -675,6 +676,13 @@
       "bound": "tap-changed",
       "by": "run `2026-12-26-repeat` (`runs`)",
       "next": "the free name (1) into the read, the lock (1) kept: a tap that waited must see what the first wrote; 5 write statements (the blocco, its parts, its values, the entry's link, changes) to one CTE, the BEGIN and COMMIT with them; the 32,1 KB back are whole pieces of the page, where only the row's key and the coming days read what was written"
+    },
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#skipRepeat": {
+      "state": "open",
+      "now": "40 statements (7 write, 2 BEGIN and COMMIT) · 87 ms · 33,0 KB back with the page's lists held, 63,0 with none — tomorrow's row that a repeat fills, taken out (/oggi/<tomorrow>)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-27-skip` (`runs`)",
+      "next": "the row is written whole, then binned: its foods, brands and prices (15 reads) are not needed by a day taken out; then the settings, read twice, to once; 7 write statements to one CTE, the BEGIN and COMMIT with them; the 33,0 KB back are whole pieces of the page, not the row gone"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#stopEntryRepeat": {
       "state": "open",
