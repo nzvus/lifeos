@@ -716,7 +716,7 @@
       "now": "19,7 KB with the marks held (his 12 Dec sessione; 110,6 KB a first answer)",
       "bound": "tap-changed",
       "by": "W-185's second measure, 13 Dec: `LIFEOS/review/2026-12-13/speed/gym.py`",
-      "next": "the sessione's head and the cube's groups and trend (8 KB left in its line); its time not measured again",
+      "next": "the read of what the phone said since (27 Dec, W-279: 1 statement more, counted in the code, not timed) folded into the write; the sessione's head and the cube's groups and trend (8 KB left in its line); its time not measured again",
       "since": "DT-62 task 3 (the frame) 153 → 107 KB, task 4 (the four lists held) 107,1 → 19,7 KB, 13 Dec: `LIFEOS/review/2026-12-13/speed/t4/heldcap.py`, a production build, local Postgres, the request as the app's script makes it"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#changeGymSide": {
@@ -724,7 +724,7 @@
       "now": "9 statements (2 write, 2 BEGIN and COMMIT) · 188 ms · 18,5 KB back with the page's lists held, 113,7 with none — one side's reps of a set done a side at a time (/corpo/sessione/[id], a session just started)",
       "bound": "tap-changed",
       "by": "run `2026-12-22` (`runs`)",
-      "next": "2 write statements (training_sets, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 18,5 KB back are whole lists' pieces, not the changed row's"
+      "next": "the read of what the phone said since (27 Dec, W-279: 1 statement more, counted in the code, not timed) folded into the write; 2 write statements (training_sets, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 18,5 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#dropGymExercise": {
       "state": "open",
@@ -829,7 +829,7 @@
       "now": "9 statements (2 write, 2 BEGIN and COMMIT) · 190 ms · 25,3 KB back with the page's lists held, 114,9 with none — a set taken back (/corpo/sessione/[id], a session just started)",
       "bound": "tap-changed",
       "by": "run `2026-12-22` (`runs`)",
-      "next": "2 write statements (training_sets, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 25,3 KB back are whole lists' pieces, not the changed row's"
+      "next": "the read of what the phone said since (27 Dec, W-279: 1 statement more, counted in the code, not timed) folded into the write; 2 write statements (training_sets, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 25,3 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/profilo/actions.ts#savePlaceForm": {
       "state": "open",

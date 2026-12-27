@@ -333,7 +333,22 @@ describe("«Finisci» and «Elimina» with a save on its way", () => {
     await wait(120);
     expect(over || finish.mock.calls.length > 0).toBe(true);
   });
-  it("deleted with a save on its way: nothing is left on the phone", async () => {
+  it("deleted with a set that waits, then given back by the Cestino: the set is sent again", async () => {
+    const remove = async () => {};
+    const see = open([exercise()], { tick: lost, remove });
+    await doSet(see);
+    const [kept] = waiting();
+    see.more("kg");
+    await see.remove();
+    // the set alone: not the numbers typed for the next one
+    expect(Object.keys(JSON.parse(phone.get("lifeos:gym:s") ?? "{}"))).toEqual(["sent"]);
+    const tick = vi.fn(real);
+    open([exercise()], { tick });
+    await wait(0);
+    expect([tick.mock.calls.length, sentBy(tick, 0).timing.id]).toEqual([1, kept!.id]);
+    expect(waiting()).toEqual([]);
+  });
+  it("deleted with a save on its way: its answer lost, the set waits for the Cestino", async () => {
     let no!: (e: Error) => void;
     const see = open([exercise()], {
       tick: () => new Promise((_, n) => (no = n)),
@@ -343,7 +358,7 @@ describe("«Finisci» and «Elimina» with a save on its way", () => {
     await see.remove();
     no(new Error());
     await wait(1);
-    expect(phone.size).toBe(0);
+    expect(waiting()).toHaveLength(1);
   });
 });
 
