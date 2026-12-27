@@ -126,7 +126,8 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   in place (PAT-100), the weekdays (all of them on), an hour (its own) or a part of the day
   (Mattina · Pomeriggio · Sera), so two taps repeat it. From the day after, that day's first opening
   writes it planned (PL-40); its ring says done with the usual amounts. Deleted while planned: that
-  day only. Its hour moved: that day only, still planned until ticked. The same key on any of its
+  day only, by whichever way it is taken out, one planned by hand over it too, its foods changed or not
+  (`stands-for.ts`, 27 Dec). Its hour moved: that day only, still planned until ticked. The same key on any of its
   rows changes it (the amounts only when asked) or stops it: what was done stays, the row still
   planned goes; so does the one still planned on a weekday taken off. An entry that fulfils the row
   of a blocco by weekdays, or daily, that holds this one thing opens on that blocco and changes or
