@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { holdActed, holdReset } from "./hold";
 import { rowBefore, shutsAt } from "./shut-outside";
 
 // a tiny tree: a row with two keys, the tile after it, and a box around both
@@ -43,5 +44,14 @@ describe("a «cos'è» tile goes at a tap outside it (PAT-51; Q-472 (b))", () =>
   });
   it("without a row to keep, only the tile is kept", () => {
     expect(shutsAt(el(tile), { run: () => {} }, key1 as unknown as Node)).toBe(true);
+  });
+  it("a hold's lift is no tap: the page scrolled under it, what the hold opened stays (W-216)", () => {
+    vi.stubGlobal("document", { addEventListener: () => {} });
+    vi.stubGlobal("navigator", {});
+    holdActed();
+    expect(at(kcal)).toBe(false);
+    holdReset();
+    expect(at(kcal)).toBe(true);
+    vi.unstubAllGlobals();
   });
 });
