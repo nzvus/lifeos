@@ -164,6 +164,8 @@ export const training = {
     findSwap: (name: string) => "Cambia «" + name + "» con…",
     saved: (warm: boolean) => (warm ? "Riscaldamento salvato" : "Serie salvata"),
     notSaved: "Non è stato salvato. Riprova.",
+    /** A set the phone keeps and sends again by itself (his yes, 27 Dec); never said of another. */
+    onPhone: "Tenuta sul telefono, la salvo appena c’è rete",
     gone: "Questa serie non c’è più.",
     skipped: (name: string) => "Saltato · " + name,
     dropped: (name: string) => "Tolto · " + name,

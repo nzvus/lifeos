@@ -192,11 +192,6 @@ def check_adrs(root, files):
         for h in CFG["adr_required_headings"]:
             if h not in text:
                 yield (ERR, rel, None, f"missing required section '{h}'")
-        if sm and sm.group(1).lower() == "accepted":
-            tail = text.split("## What I learned")[-1]
-            if len(tail.strip()) < 20:
-                yield (WARN, rel, None,
-                       "accepted ADR but 'What I learned' is empty -- write it")
     dupes = {n for n in nums if nums.count(n) > 1}
     for n in sorted(dupes):
         yield (ERR, CFG["adr_dir"], None, f"duplicate ADR number {n:04d}")

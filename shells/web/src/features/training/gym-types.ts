@@ -100,12 +100,13 @@ export type GymActions = {
     },
   ) => Promise<{ position: number } | { refused: string; off?: true }>;
   /** Changes the numbers given of a saved set, its times kept (ACT-13); `id`: that set's, and
-   * no other's put in its place since. */
+   * no other's put in its place since; `order`: its place in the phone's own (`gym-order.ts`). */
   change: (
     entryId: string,
     position: number,
     input: Partial<SetInput>,
     id?: string,
+    order?: string,
   ) => Promise<string | null>;
   /** One side's count of a done pair, changed by itself (TR-13). */
   side: (
@@ -114,12 +115,14 @@ export type GymActions = {
     side: "left" | "right",
     count: number,
     id?: string,
+    order?: string,
   ) => Promise<boolean>;
   /** Takes a set off: its «Annulla» token; false when there was none. */
   untick: (
     entryId: string,
     position: number,
     id?: string,
+    order?: string,
   ) => Promise<{ undo: string | null } | false>;
   /** «Annulla» by its token: the rows as they were (W-260). */
   revert: (token: string) => Promise<boolean>;

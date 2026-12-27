@@ -25,7 +25,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 | 7 The app opens at once | the week on the phone, W-237 (1) | user |
 
 **Now, side by side:** W-279 · W-280 · W-201 · W-266.
-**Then the front, in line** (one `kit.css`): W-216 · W-207 · W-273 · W-214 · the rest of W-42 · W-80 · W-219 · W-267 · W-265 · W-154.
+**Then the front, in line** (one `kit.css`): W-216 · W-207 · W-273 · W-214 · the rest of W-42 · W-80 · W-219 · W-283 · W-267 · W-265 · W-154.
 **Beside it**, a lead a line; a new look waits for its kind:
 * gym: W-34 · W-211 · W-272 · W-33 · W-271 · W-247 · W-160
 * food: W-56 · W-268 · W-269 · W-159 · W-276 · W-25
@@ -41,8 +41,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [half] saves with no answer: 36 of 37 places say so (26 Dec); «Annulla» in the day is with W-280. What is sent again after a
   lost answer is stored once (26 Dec), a scheda begun from the add too.
   (3) [half] a set whose save fails waits on the phone, known by its id, and is sent again with what was changed on it since; «Finisci» with one unsent does not end, and
-  says so (26 Dec, tried offline in a browser). Left: a set done in flight mode on a real phone; the word: «Non è stato salvato. Riprova.» though the app keeps it and tries
-  again by itself (a new word: the user's); read only: a request still on its way when its tab closes can land late over a newer number (an order kept by the server), «Finisci»
+  says so (26 Dec, tried offline in a browser). A set the phone keeps says «Tenuta sul telefono, la salvo appena c’è rete» (the user's yes, 27 Dec); one it does not
+  keep says today's words. Left: a set done in flight mode on a real phone; read only: a request still on its way when its tab closes can land late over a newer number (an order kept by the server), «Finisci»
   at the very moment a set is saved can leave its exercise skipped (`session.ts`), «Elimina» on a session takes its waiting sets, which the Cestino does not give back.
   (4) [done] «1.000» is a thousand in the gym's rest, setup and reps, never in a load (26 Dec).
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
@@ -283,6 +283,23 @@ is now (its outcome, its parts, their order), and says which older part it chang
   session still one tap away.
   **Waits on:** W-42 for (1) to (4), the same files; nothing for (5); (6) is built and photographed now, live only after version one's trial week
 
+- **W-283** **Planning is one thing, the same for every thing** (with W-219, W-267)
+  **Outcome:** whatever the app holds is planned, repeated, moved and taken out in the same way, from Oggi and from its box in the Elenco, with the same result in both.
+  **Why:** «la cosa della pianificazione dovrebbe valere non solo per le sessioni, ma per tutte le cose» (27 Dec); the rest: words § W-283.
+  **Left:** the table, 46 types of 46: `planning.md`. In this order:
+  (1) [not begun] «Ripeti» on acqua, peso, misure, umore, nota, sonno: small, in core, with the key there is. A repeated peso asks for its number, never stores the last one as measured.
+  (2) [not begun] a scheda or an esercizio planned for later today: small, in core (`planTraining`).
+  (3) [not begun] «Ripeti» on an esercizio, then on a percorso.
+  (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour, «Ripeti» and bin on a coming day's row that only a repeat fills; an hour given to
+  an entry with none.
+  (5) [not begun] a thing's days, the piece of #789, in the boxes of pasto and cibo, assunzione, then esercizio and percorso: a row each in `PLANS`.
+  **Here:** `2026-12-26-front-map/planning.md`, `calendar.md`; `core/plans/repeat.ts` (`whatOf`), `repeat-day.ts`, `write-day.ts`, `day-keys.ts` (#789); `core/things/log.ts`.
+  **Decided:** repeating an esercizio and a percorso is in: they were out «only if the user asks» (27 Dec). No migration in any part.
+  **Not in it:** marca, confezione, passi and what the app works out: nothing to plan. Acqua, peso, umore in the Elenco: they have no box there.
+  **Judged by:** `planning.md` with no «missing» but the ones named here; for each thing one test that plans, repeats, moves and takes out from both places, the same rows after.
+  **Waits on:** nothing for (1) to (3); the user's look for (4); their yes to #789 for (5)
+  **Not asked:** #789's new pictures go to them by the master; (4) is drawn after (1) to (3), until 20 Jan 2027.
+
 - **W-267** **Time of everything: the head of the day, days open, days to come** (with the planning and the day's top of W-56)
   **Outcome:** the calendar at the top of Oggi grows from week to month in one tile. A day not closed is seen as such. A coming day shows what is planned, and what
   repeats is there to confirm.
@@ -307,6 +324,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [half] ×2 the frozen faults: 833 cases on 73 pages, from 81 causes (23 Dec); `conformity-baseline.json` holds 2.096 lines today, the gallery's too.
   Each cause goes with the kind that owns its piece; after each kind, count, then the biggest left. Seen on Oggi: the cost tile is cut; `InfoTile` is 48 px where a
   cell is 36.
+  Also: rows off one grid (`scripts/ui-grid.mjs`, 27 Dec: 28 lines, 7 causes, 4 lines on a page in use, a food's rings 11 px off the chips above) go in CI by `e2e/layout.spec.ts`; the
+  gym's page is wider than the screen with a very long scheda name; `EntrySheet.tsx` has a loose line (`night`); the made-up data name a muscle there is not, `back` (`seed.ts`, `made-up.ts`).
   (2) [not begun] ×2 contrast and size measured on the drawn page: under 4,5 (3 for large text) and under 12 px, in `ui-check.mjs`, a baseline that only shrinks. Then
   the 45 texts under 3, one by one; `kit.css` has no `::placeholder` rule.
   (3) [not begun] smooth, as a number: dropped frames on opening a box and turning a day, on a phone, before and after; then the worst first.
@@ -733,6 +752,15 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, why the refused end sheet passed our look check:** the rules for loose text and empty bands were there, but never ran on what a tap opens, and its picture said «not counted». `ui-check
+  --tap` now measures that state and any fault fails it; a new rule compares the columns of rows (3 loose texts, 1 off grid, 1 empty band on the refused sheet, by the same command). Undo: revert c64c23a2.
+- **27 Dec, a planned thing taken out (W-283, W-219, PL-44), undone by `git revert b5f93891`:** every way out was tried on seven cases (166 on the server, 8 on a phone's copy): only one
+  was wrong, the one food of a plan by hand over a repeat, taken out alone: the repeat's row came back. Adding a food had the same fault. The entry now takes the repeat's name before
+  its foods change. An entry left with no food stays on the day: binned by itself, a food being changed for another would lose its box.
+- **27 Dec, the red line of the gym (W-279 (3)), undone by reverting its commit:** «Tenuta sul telefono, la salvo appena c’è rete» also where «Cambia» or «Togli» of an exercise waits
+  for its set. Today's words stay where the phone is full, the set was taken off, its exercise is gone, or the server refused.
+- **27 Dec, nothing here teaches the user any more** (their words: «lascia perdere completamente la cosa dell'imparare»): out of CLAUDE.md (the Role, rule 5, the weekly diff), the
+  `adr` and `retro` skills, the decisions' template and README, and the check that asked for «What I learned». The sections already written in old ADRs stay: an accepted one is never edited. Undo: revert its commit.
 - **27 Dec, the tile that grows (#783), undone by reverting the commit named:** a tile in a row that really slides is not judged for «column off», its place changes with each swipe (a873e849); a muscle's «conta in» made short (170a5795); what only a tap draws loads late, or pages were up to 9 KB over (f18ffc0f, 4ccab9ed, eb9cd86e); a choice not picked shows no words, as in the user's picture (over Q-507 (C)); CIQUAL, then «stima», then «tabella» loses the table's name, «Annulla» gives it back.
 - **27 Dec, a macro's «da dove» (W-207 (2), PAT-40), undone by reverting its pull request:** the summed grams of «e altri N» go, its foods say them once opened; six foods are all
   shown, one behind a key saves nothing (`listWindow`); the kcal's foods stay all in view, as they were; a kind's «· altri N», in the old rows only, waits for those pages.

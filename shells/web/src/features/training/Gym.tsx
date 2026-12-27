@@ -484,9 +484,9 @@ export function Gym({
   };
   /** The session finished, reopened, deleted: the server opens its page; not done, said, and the
    * key is there again. */
-  const leave = async (go: () => Promise<unknown>, all = false) => {
+  const leave = async (go: () => Promise<unknown>) => {
     setBusy(true);
-    if (!(await draft.leave(go, say, all))) setBusy(false);
+    if (!(await draft.leave(go, say))) setBusy(false);
   };
   const main = !live
     ? {
@@ -592,7 +592,7 @@ export function Gym({
       verb={W.remove}
       busy={busy}
       onCancel={() => setRemoving(false)}
-      onConfirm={() => leave(() => actions.remove(session.id), true)}
+      onConfirm={() => leave(() => actions.remove(session.id))}
     />
   );
 
