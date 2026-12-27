@@ -86,20 +86,20 @@ const parts = (dish: string, foods: string[]) =>
     })),
   );
 const things: Record<string, () => Promise<string>> = {
-  cibo: () => item("food", "Avena"),
-  pasto: async () => {
+  food: () => item("food", "Avena"),
+  dish: async () => {
     const dish = await item("recipe", "Porridge");
     await parts(dish, [await item("food", "Avena")]);
     return dish;
   },
-  percorso: async () => {
+  route: async () => {
     const r = await createRoute(db, a, {
       ...{ name: "Casa", mode: "walk", distanceKm: 2, durationMin: 25 },
       ...{ walkingM: 2000, mapsUrl: null },
     } as never);
     return typeof r === "string" ? r : (r as { id: string }).id;
   },
-  esercizio: () => item("exercise", "Panca"),
+  exercise: () => item("exercise", "Panca"),
 };
 
 describe.each(Object.keys(things))("the days of a %s (W-219 (6))", (what) => {
@@ -108,7 +108,7 @@ describe.each(Object.keys(things))("the days of a %s (W-219 (6))", (what) => {
     const put = await press(it_, on(3), null, { do: "put", minute: 1080 });
     const [u] = (await seen(it_, on(3)))!.uses;
     expect(u).toMatchObject({ status: "planned", minute: 1080, inside: null });
-    if (what === "percorso") expect(u!.shows).toEqual([{ of: "", n: 25, unit: "min" }]);
+    if (what === "route") expect(u!.shows).toEqual([{ of: "", n: 25, unit: "min" }]);
     const part = { key: u!.id, state: "planned" } as const;
     const moved = await press(it_, on(3), part, { do: "hour", minute: 1140 });
     expect((await seen(it_, on(3)))!.uses[0]).toMatchObject({ minute: 1140 });
@@ -134,7 +134,7 @@ describe.each(Object.keys(things))("the days of a %s (W-219 (6))", (what) => {
       });
     expect(await rows(TODAY)).toHaveLength(0);
     const did = await press(it_, TODAY, null, { do: "put", minute: 1290 });
-    if (what === "esercizio") return expect(did).toMatchObject({ ok: false });
+    if (what === "exercise") return expect(did).toMatchObject({ ok: false });
     const [u] = (await seen(it_, TODAY))!.uses;
     expect(u).toMatchObject({ status: "planned", minute: 1290 });
     const done = await press(
@@ -151,7 +151,7 @@ describe.each(Object.keys(things))("the days of a %s (W-219 (6))", (what) => {
   it("a day gone: done with no hour, only where core can say it", async () => {
     const it_ = await things[what]!();
     const did = await press(it_, on(-2), null, { do: "put", minute: null });
-    if (what === "percorso" || what === "esercizio")
+    if (what === "route" || what === "exercise")
       return expect(did).toMatchObject({ ok: false, refused: "changed" });
     expect((await seen(it_, on(-2)))!.uses).toMatchObject([
       { status: "done", minute: null, shows: [{ of: "Avena" }] },
@@ -164,21 +164,21 @@ describe.each(Object.keys(things))("the days of a %s (W-219 (6))", (what) => {
 });
 
 it("what a repeat fills today is ticked in one, that day only", async () => {
-  const avena = await things["cibo"]!();
+  const oats = await things["food"]!();
   const when = { days: [1, 2, 3, 4, 5, 6, 7], at: { minute: 1290 } };
-  await press(avena, on(1), null, { do: "repeat", blockId: null, when });
-  const [f] = (await seen(avena, on(2)))!.fills;
+  await press(oats, on(1), null, { do: "repeat", blockId: null, when });
+  const [f] = (await seen(oats, on(2)))!.fills;
   const key = "fill:" + f!.blockId;
   // it begins tomorrow: seen from the day after
   vi.setSystemTime(NOW.getTime() + 2 * 86_400_000);
-  const did = await press(avena, on(2), { key, state: "fill" }, { do: "done" });
-  expect((await seen(avena, on(2)))!.uses).toMatchObject([{ status: "done" }]);
+  const did = await press(oats, on(2), { key, state: "fill" }, { do: "done" });
+  expect((await seen(oats, on(2)))!.uses).toMatchObject([{ status: "done" }]);
   await back(did);
-  expect((await seen(avena, on(2)))!.fills).toHaveLength(1);
+  expect((await seen(oats, on(2)))!.fills).toHaveLength(1);
 });
 
 it("a dish's ricetta on is the one put; another thing's id is refused", async () => {
-  const dish = await things["pasto"]!();
+  const dish = await things["dish"]!();
   const [way] = await db
     .insert(s.catalogItems)
     .values({ userId: a.id, catalog: "recipe", name: "Al latte", parentId: dish })
