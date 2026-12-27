@@ -76,8 +76,7 @@ export const ENERGY: EnergyData = {
       glyph: { fam: "food" },
     },
   ],
-  range: [300, 800],
-  goal: "cut",
+  range: [-800, -300],
 };
 
 const run = (total: number, from = 0, to = 1440): [number, number][] => [

@@ -72,7 +72,11 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-21** Deficit from the weight goal's pace (% BW/week): lose 0.5–1.0, gain 0.10–0.25, recomposition
   0.05–0.5; deficit = pace × W × ρ / 7; a recomposition deficit never over 500 kcal (Murphy & Koehler 2022);
   with no weight goal, the goal's own deficit (Rec: 200 kcal). [E5, v1 ADR-0045, targets §9.2; Helms 2014,
-  Garthe 2011] — Today: built.
+  Garthe 2011] The day's gap (eaten − used) is judged by the same range, of the goal's kind (lose, gain,
+  recomposition, or keep: ±0.25 % a week), in the body's own density; the plan made for the goal is always inside
+  it, never under the BMR. A goal changed in the week judges from its day; its kcal come on Monday (FD-23). With no
+  weight goal the typed deficit says the way; with none, no colour. [W-271 (1) (2)] — Today: built (`engines/targets/pace.ts`
+  `gapRange`; the kind is asked in the goal's form, an old row without one is read from its target).
 - **FD-22** Protein = g/kg × W (Rec 2.2; band FD-31); fat = g/kg × W (Rec 0.8) and ≥ 20 % kcal and ≥ 0.6
   g/kg; carbs the rest; fibre 14 g/1 000 kcal, at least 25 g; limits as FD-31. Reference weight = W, the
   trend weight, confirmed by him 6 Nov (supersedes E5 «target weight» and ranges §8b «last 7 days' weigh-ins»). [E5, targets §5,

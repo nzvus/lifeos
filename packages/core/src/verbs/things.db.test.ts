@@ -47,6 +47,9 @@ const aName = (r: Seeded, taken: string) =>
 const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
   createGoal: (r) => ({
     kind: r.next() < 0.05 ? "sleep" : r.pick(["weight", "steps", "study"]),
+    ...(r.next() < 0.5
+      ? { goalKind: r.pick(["lose", "gain", "recomp", "maintain"]) }
+      : {}),
     value: r.pick(["72.5", "10000", "4", r.next() < 0.1 ? "x" : "80"]),
     by: r.pick([null, "2027-03-01", r.next() < 0.1 ? "2027-3-1" : null]),
     weekdays: r.next() < 0.5,

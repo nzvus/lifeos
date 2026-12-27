@@ -42,9 +42,8 @@ export type EnergyData = {
     /** A session still to do: hatched (VIS-22, Q-248 (a)). */
     planned?: boolean;
   }[];
-  /** The deficit range the goal's pace allows (FD-21), kcal, positive. */
+  /** The balances on the goal's way (FD-21): eaten − use, signed kcal, low to high. */
   range: [number, number] | null;
-  goal: "cut" | "gain" | "keep";
   /** The kcal zones against the target (VIS-52), used when there is no goal range. */
   zones?: { from: number; level: string }[];
 };
@@ -102,18 +101,13 @@ type EnergyGeo = {
   tone: string;
 };
 
-/** The real balance judged by the goal's range (FD-21): in it, too deep, or the wrong way. */
-export function balanceTone(d: Pick<EnergyData, "range" | "goal">, gap: number): string {
-  if (!d.range) return "var(--ink)";
-  if (d.goal === "cut") {
-    const deficit = -gap;
-    if (deficit < 0) return "var(--heat-bad)";
-    return deficit >= d.range[0] && deficit <= d.range[1]
-      ? "var(--heat-good)"
-      : "var(--heat-fair)";
-  }
-  if (d.goal === "gain") return gap > 0 ? "var(--heat-good)" : "var(--heat-fair)";
-  return Math.abs(gap) < 200 ? "var(--heat-good)" : "var(--heat-fair)";
+/** The real balance judged by the goal's range (FD-21), whatever the goal: in it; out of it; or over
+ * the use when every balance on its way is under it. Too little is never «bad»: the day may not
+ * be over yet. */
+export function balanceTone({ range }: Pick<EnergyData, "range">, gap: number): string {
+  if (!range) return "var(--ink)";
+  if (gap >= range[0] && gap <= range[1]) return "var(--heat-good)";
+  return gap > 0 && range[1] < 0 ? "var(--heat-bad)" : "var(--heat-fair)";
 }
 
 export function energyGeo(d: EnergyData): EnergyGeo {
@@ -204,16 +198,16 @@ export function spentParts(d: EnergyData, g: EnergyGeo): BarPart[] {
   }));
 }
 
-/** «Mangiato»'s ruler: the goal's zones measured from today's use (FD-21: good = the pace's
- * deficit), else the target's kcal zones; the stretch the eaten ends in lit. */
+/** «Mangiato»'s ruler: the goal's zones measured from today's use (FD-21: good = its
+ * range), else the target's kcal zones; the stretch the eaten ends in lit. */
 export function eatenStrip(d: EnergyData, g: EnergyGeo): Stretch[] {
   const cuts =
     d.spend && d.range
       ? [
           { from: 0, level: "fair" },
-          { from: d.spend.end - d.range[1], level: "good" },
-          { from: d.spend.end - d.range[0], level: "fair" },
-          { from: d.spend.end, level: "bad" },
+          { from: d.spend.end + d.range[0], level: "good" },
+          { from: d.spend.end + d.range[1], level: "fair" },
+          ...(d.range[1] < 0 ? [{ from: d.spend.end, level: "bad" }] : []),
         ]
       : (d.zones ?? []);
   return cuts.map((c, j) => {
@@ -240,15 +234,15 @@ export function spendStrip(d: EnergyData, g: EnergyGeo): Stretch[] {
 }
 
 /** The balance tile's small scale (W-99, Q-479 (b)): «Mangiato»'s zones on a window around the
- * use — 1.100 kcal under it (more when the goal's range is deeper) to 400 over — with the
+ * use — 1.100 kcal under it to 400 over, more when the goal's range goes further — with the
  * day's own mark and the plan's target. Null with no use: there is no balance to say. */
 export function balanceScale(
   d: EnergyData,
   g: EnergyGeo,
 ): { parts: { w: number; bg: string }[]; me: number; plan: number | null } | null {
   if (!d.spend) return null;
-  const a = d.spend.end - Math.max(1100, (d.range?.[1] ?? 0) + 200);
-  const b = d.spend.end + 400;
+  const a = d.spend.end - Math.max(1100, 200 - (d.range?.[0] ?? 0));
+  const b = d.spend.end + Math.max(400, 200 + (d.range?.[1] ?? 0));
   const X = (kcal: number) => Math.max(0, Math.min(100, ((kcal - a) / (b - a)) * 100));
   const parts = eatenStrip(d, g)
     .map((z) => ({
