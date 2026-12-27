@@ -345,6 +345,17 @@ test("conformity: a loose word, a third line, a tile in a tile, words over a dra
     `<span class="k-artclip" aria-hidden="true" style="position: absolute; inset: 0; opacity: ${opacity}"><span class="k-glyph"><svg width="60" height="60"><circle cx="30" cy="30" r="30" /></svg></span></span>`;
   expect(await rules(box(title(), drawing(0.12)))).toEqual(["art"]);
   expect(await rules(box(title(), drawing(0))), "a drawing not shown").toEqual([]);
+  // a name cut with «…» covers its window alone, before `RollText` takes it as after
+  const cut = (inner: string) =>
+    `<p style="${T}; display: flex; width: 90px"><span style="width: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${inner}</span><span class="k-glyph"><svg width="20" height="20"><circle cx="10" cy="10" r="10" /></svg></span></p>`;
+  expect(await rules(box(title(), cut("Caffè Decaffeinato Lungo"))), "cut").toEqual([]);
+  expect(await rules(box(title(), cut("<b>Caffè Decaffeinato</b>"))), "in it").toEqual(
+    [],
+  );
+  const spilt = cut("Caffè Decaffeinato Lungo").replace("overflow: hidden;", "");
+  expect(
+    await rules(box(title(), spilt.replace("text-overflow: ellipsis;", ""))),
+  ).toEqual(["art", "out"]);
   const off = box(title(T + "; margin-left: 20px"));
   expect(await rules(whole, whole, off)).toEqual(["heads"]);
   // a long name on its way sideways (`RollText`) starts where it rests

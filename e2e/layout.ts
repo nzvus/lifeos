@@ -349,6 +349,20 @@ export function measureConformity() {
     return ["auto", "scroll"].includes(cs.overflowX) && e.scrollWidth > e.clientWidth + 1;
   };
 
+  // the line that cuts these words with «…», the outermost: what `RollText` takes, some time after
+  // the page is drawn (its `cutLine`). Read the same before and after, or a slow page has more cases
+  const cuts = new Map<Element, Element | null>();
+  const cutLine = (e: Element): Element | null => {
+    if (!cuts.has(e)) {
+      const over =
+        e.scrollWidth > e.clientWidth + 1 &&
+        getComputedStyle(e).textOverflow === "ellipsis";
+      const up = e.parentElement && cutLine(e.parentElement);
+      cuts.set(e, up || (over || e.hasAttribute("data-roll") ? e : null));
+    }
+    return cuts.get(e)!;
+  };
+
   // text: every visible text node, to its nearest painted ancestor
   const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
   const seenText = new Set<Element>();
@@ -383,9 +397,8 @@ export function measureConformity() {
     if (!s) continue;
     const range = document.createRange();
     range.selectNodeContents(n);
-    // a long name that rolls passes over its whole window: the window is what it covers
-    const roll = el.closest("[data-roll]");
-    const rects = [...(roll ?? range).getClientRects()].filter(
+    // a long name, cut or rolling over its whole window: the window is what it covers
+    const rects = [...(cutLine(el) ?? range).getClientRects()].filter(
       (r) => r.width > 0 && r.height > 0,
     );
     tiles.set(s, [...(tiles.get(s) ?? []), { el, rects }]);
@@ -644,8 +657,8 @@ export function measureConformity() {
     if (!t.width) continue;
     // an ellipsis is a cut on purpose (a long name on one line), not a spill
     if (getComputedStyle(el).textOverflow === "ellipsis") continue;
-    // a line that rolls (RollText) is moved on purpose, its ends hidden by its own tile
-    if (el.closest("[data-roll]")) continue;
+    // so is a line that rolls (RollText), its ends hidden by its own tile, and what is in it
+    if (cutLine(el)) continue;
     let s: Element | null = el;
     let scroller = false;
     while (s && s !== main) {
