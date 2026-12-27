@@ -694,8 +694,8 @@ A screen is only a composition of these pieces (PRD-18).
   built.
 - **PAT-94** Playwright photographs the `/kit` gallery (every kit piece, each sheet open, the
   ObjectPage), dark, at 390 and 320 px, against `e2e/kit.spec.ts-snapshots/`
-  (`npm run shots`; runbook `ui-audit.md`), in CI as the `kit-shots` job. — Today:
-  built.
+  (`npm run shots`; runbook `ui-audit.md`), in CI as the `kit-shots` job; more than 10 pixels
+  apart fail, in a photo of any size (W-280). — Today: built.
 
 | Check | Enforces |
 |---|---|
