@@ -79,7 +79,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «quindi tu hai scritto i valori a caso […] Cercali meglio. Questo vale per tutti i dati allora» (14 Dec); the rest: words § W-201, § W-241, § W-248.
   **Left:**
   (1) [half] the packs list, 20 foods, for the user to photograph: `LIFEOS/review/2026-12-26/w201/packs-to-read.md`. It holds every number still with no source and
-  logged since 1 Oct (562 → 70 on the copy). Then one more fill. Never logged: 318, last.
+  logged since 1 Oct (562 → 70 on the copy). Then one more fill, and with it
+  `foods-fill-2026-12-27-w201-nova.json`: the NOVA of 34 plain foods named, no number changed, tried on a copy, not written. Never logged: the rest needs its pack, last.
   (2) [half] on the user's next export: the audit's count again, a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs.
   **Here:** `scripts/audit-foods.ts` finds what does not hold in an export; `scripts/fill-foods.ts` writes a file of `scripts/data` (`correct` replaces a number);
   `scripts/food-values.ts` refuses a number its row does not give; `make-food-sources.py` reads water from the USDA, CIQUAL and CREA tables.
@@ -95,8 +96,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-266** **The day's bar, its last three faults**
   **Outcome:** a day said roughly is said and read without anything covering the bar, at any size of phone.
   **Why:** «dobbiamo poter mettere a segnare un qualcosa di grossolano» (24 Dec); built in #690; the rest: words § W-266.
-  **Left:** [half] the three are mended (the toast stands over the bar, the arrows stay the bar's on the tick too, the scale's numbers part up to 150.000 kcal); left: the user's
-  look on the phone.
+  **Left:** [half] the three are mended (the toast stands over the bar, the arrows stay the bar's on the tick too, the scale's numbers part up to 150.000 kcal), in main, seen again in the pictures of
+  26 Dec; left: the user's look on the phone.
   **Here:** kit `DayTotal.tsx` (the bar, its two ends, its tick; `dayTotalTop`, `MOST` 20,000), `features/day/SayDay.tsx` (the save and its toast), kit
   `ToastSlot.tsx`.
   **Decided:** BD-46 and the 21 choices of `2026-12-24-rough-day/proposal.md`. The range is the look the user approved (24 Dec).
@@ -646,12 +647,13 @@ is now (its outcome, its parts, their order), and says which older part it chang
   nowhere. The night drawn with its phases, said to be a guess, and without: the user picks. One switch a number, not one `VITALS_SHOWN`. In today's look, compact tiles.
   (5) [not begun] the hours say «a letto»: `band/read.ts` counts them from into bed to awake.
   (6) [not begun] a workout measured by the band fills W-33's entry.
-  (7) [not begun] the wrist: lifeos's name and icon on a notification, a pausa's end. Then the band's own screens in lifeos's look, all of them, tiled, with adding and
-  confirming: run in an emulator by research R-50. Nothing goes on the band before the user's yes and a proven way back. Lifeos's half
-  after both (ids and revs, a set an act, what the plan carries): words § W-233, 27 Dec. Picks: a quick add ticks the same thing planned; ½ of a planned meal last.
+  (7) [half] the wrist: lifeos's name and icon on a notification, a pausa's end. Then the band's screens in lifeos's look, all, with adding and confirming (research
+  R-50, in an emulator). Nothing goes on the band before the user's yes and a proven way back. Built: a planned thing says its quick key (`quickKeyOf`); a second
+  «done» or a late undo counts once. Left: the plan's message, ids and revs, a set an act: words § W-233, 27 Dec. Picks: a quick add ticks the same thing planned; ½ of
+  a planned meal last.
   (8) [not begun] calories spent, by our own sum («proprio alla nostra», 26 Dec; research R-49): the band's daily steps take the place of the typed ones, priced by the
   day's total; its steps inside a workout leave the day's, in place of the take-out by distance, never beside it; a learnt day's ± never under 15 % (`burn.ts`).
-  **Here:** `core/band/` (`opened.ts` hours and phases, `shown.ts`, `which.ts`) · `features/day/band-row.ts`, `features/band/BandBox.tsx` · `deviceHead`
+  **Here:** `core/band/` (`opened.ts` hours and phases, `shown.ts`, `which.ts`, `quick.ts`) · `features/day/band-row.ts`, `features/band/BandBox.tsx` · `deviceHead`
   (`box/plan.ts`) · `/oggi/<day>?apri=steps|sleep|vitals` · `archive/2026-12-22-studies/band.md` · `LIFEOS/review/2026-12-23/band-rows/NOTES.md`.
   **Decided:** by Gadgetbridge's file (Q-624 (a)); a typed night far from the band's wins (Q-657 (a)); «Parametri vitali» shut shows the resting pulse alone (Q-660
   (a)); the past is in (Q-684 (a)); notifications first (Q-625 (a)).
@@ -763,6 +765,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not asked:** they said they will tell the day themselves, 24 Dec, until 20 Jan 2027.
 
 ## Decided by Claude
+
+- **27 Dec, a push's checks take a common turn, never `--alone` (#808, W-282), undone by reverting e54afc0ba:** it was asked for memory and held the whole computer 40 % of an hour;
+  fleet gives `guard.py checks` the memory it needs beside a small job. Killed for memory (137) is «not run», never a red test.
+- **27 Dec, which quick key of the band a thing is (W-233 (7)), undone by reverting its commit:** a coffee or a creatine by its dose with no energy, in a pasto too, as the day already
+  names them; caffeine and creatine together are a coffee; an assunzione of anything else has no key. Six keys, the ones of research R-50's screens.
+- **27 Dec, NOVA named only for foods of one ingredient (W-201), undone by deleting the file, not written:** vinegars, lemon juice, curry and mixed foods left out, for their pack may say more.
 
 - **27 Dec, any kind is repeated (W-283, PL-44, MOD-13), undone by reverting 31bab276, 99e8d4bf, 41a8fe4b:** what only the user can measure or say comes back empty, and typing on a
   reminder is its tick. A night ticked keeps its planned hours, as one tap already repeats them (Q-508 (a)). A row planned before with a carried number is left as it is: it cannot be told from
