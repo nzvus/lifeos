@@ -1,0 +1,130 @@
+id	fact	when	what it is	how sure	against what	mixes	where	evidence
+F001	voto of a day (0-100)	the page's day; a column in the week	voto of done and planned together; no sign of the share	a missing criterion is said in words	fixed colours at 70 and 40	M1 M3 M5	shells/web/src/features/day/day-score.ts:162	read
+F002	average voto of a period	the period, in words	done only	nothing	fixed colours at 70 and 40	M5	shells/web/src/app/(app)/oggi/andamento/page.tsx:378	line
+F003	kcal eaten in a day	the page's day; a meal by its place in the bar	planned hatched, done solid; the number holds both	≈ only for a day said roughly; a stima inside the sum: none	zones strip under the bar + a notch at the target	M3 M4 M5	shells/web/src/features/day/day-card.ts:256	read
+F004	kcal target / range of a day	the page's day	a target; no state	none; it rests on E ± sigma	notch (bar), dashed tick (balance), «x / t kcal», words: four signs	M8	shells/web/src/features/day/day-energy.ts:43	read
+F005	energy spent in a day (total, with uncertainty)	now: a dot on the bar	planned hatched, done solid; today is a forecast to the day's end, not said	± and its strip	nothing	M5 M9	packages/kit/src/EnergyBars.tsx:172	read
+F006	energy spent by part (base, day, steps, training, digesting)	the page's day	planned hatched, done solid (planned session only)	only the total has ±	nothing	M9	shells/web/src/features/day/burn.ts:49	read
+F007	learnt daily expenditure (kcal +- sigma)	56 days, in words	worked out	± in words; «≈» in the tracker's sentence	nothing		shells/web/src/features/progress/tracker.ts:189	line
+F008	energy balance / deficit of a day or of the goal	the page's day; today judged before it ends	eaten and planned less a forecast; one solid number	≈ only for a rough day; its own ± is not said beside it	the pace's range, by colour, only when losing; ink when keeping or gaining	M3 M4 M5 M8	packages/kit/src/DayCard.tsx:73	read
+F009	kcal of a part of the day or list group	a part of the day	folded, a planned icon is dashed; the sum holds both	none	nothing	M3	shells/web/src/features/day/DayView.tsx:719	line
+F010	protein, carbs, fat, fibre of a day against target	the page's day	planned hatched, «→» before the number	≥ when a part is not said (N3)	a green arc is the range, the number's colour its zone	M3 M4	packages/kit/src/DayCard.tsx:113	read
+F011	micronutrients of a day, covered against reference	the page's day	planned hatched over done	not known: dashed, empty	need: dashed line; good zone: faint band	M3 M4	packages/kit/src/DayCard.tsx:134	read
+F012	sugars, saturated fat, salt of a day against limit	the page's day; judged on 7 days	planned hatched	not known: dashed, empty	red arc on the rings; solid line and red hatch over it in the skyline; a dot is the 7-day mean	M3	packages/kit/src/DayCard.tsx:134	read
+F013	caffeine, creatine, taurine of a day	the page's day	done only	≈	a limit, as F012; words in the pill		shells/web/src/features/day/compounds.ts:109	read
+F014	kcal of a meal or food entry	the hour on the rail	planned box: hatch, weaker light	«stimato» pill on the row	nothing	M1 M4	shells/web/src/app/(app)/oggi/add-things.ts:393	read
+F015	nutrients of a meal (macros, micros, limits)	none (a saved meal) or the entry's	as its box	≥; dashed when not known	nothing	M4	shells/web/src/app/(app)/[area]/[type]/[id]/recipe-extra.tsx:58	line
+F016	voto of a meal (with its criteria)	the entry's	planned: same bars at 0,75; «previsto» for a screen reader	not known: dashed bars, no number	fixed colours at 70 and 40	M3	shells/web/src/app/(app)/oggi/day-rows.ts:144	line
+F017	amount of an ingredient in a meal	the entry's	as its box	none on a line whose food is a stima	nothing	M4	shells/web/src/features/library/MealIngredients.tsx:231	line
+F018	kcal of an ingredient line	the entry's	as its box	none on a line whose food is a stima	nothing	M4	shells/web/src/features/day/EntryRow.tsx:516	line
+F019	voto of an ingredient line	the entry's	as its box	none	fixed colours at 70 and 40		shells/web/src/features/library/MealIngredients.tsx:236	line
+F020	cost of an ingredient line and its share	the entry's	none: a past price and a price of now look the same	none	nothing	M10	shells/web/src/features/library/MealIngredients.tsx:238	line
+F021	cost of a meal (entry or saved)	the entry's, or now	past price solid; today's price «≈»	≈ (Library only)	nothing	M10	shells/web/src/app/(app)/[area]/[type]/[id]/recipe-extra.tsx:73	line
+F022	food cost of a day	the page's day	planned food counted, not said	none	nothing	M3	shells/web/src/features/day/day-card.ts:294	read
+F023	food cost per day over 14 days	14 days, a line	done	none	nothing		shells/web/src/features/day/day-card.ts:296	read
+F024	kcal of one portion of a saved meal	always	none needed	voto not known: dashed bars	voto: fixed colours		shells/web/src/app/(app)/[area]/[type]/[id]/recipe-extra.tsx:64	line
+F025	voto of a saved meal	always	none needed	voto not known: dashed bars	voto: fixed colours		shells/web/src/app/(app)/[area]/[type]/[id]/recipe-extra.tsx:66	line
+F026	times a saved meal was eaten	always, a count	done	nothing	nothing		shells/web/src/app/(app)/[area]/[type]/[id]/recipe-extra.tsx:55	line
+F027	meals a food is used in, with quantity	always	none needed	words (doubts, F040)	nothing		shells/web/src/app/(app)/[area]/[type]/[id]/food-extra.tsx:303	line
+F028	kcal / nutrients per 100 g or ml of a food	always	none needed	≥; dashed when not known; source in words (N4)	nothing		shells/web/src/app/(app)/[area]/[type]/[id]/food-extra.tsx:157	line
+F029	voto of a food (per 100 kcal)	always	none needed	not known: nothing	fixed colours at 70 and 40		shells/web/src/app/(app)/[area]/[type]/[id]/food-extra.tsx:141	line
+F030	price per kg or l of a food or brand	now	typed	≈ on none	F033: fixed colours; else nothing	M10	shells/web/src/app/(app)/[area]/[type]/[id]/food-extra.tsx:193	line
+F031	price of a pack and its size	now	typed	≈ on none	F033: fixed colours; else nothing	M10	shells/web/src/app/(app)/[area]/[type]/[id]/food-extra.tsx:206	line
+F032	price of the usual amount of a food	now	worked out	≈	nothing	M10	shells/web/src/features/library/boxes.tsx:501	line
+F033	value-for-money of a pack (0-100)	now	typed	≈ on none	F033: fixed colours; else nothing	M10	shells/web/src/features/library/boxes.tsx:147	line
+F034	usual quantity of a food (per role)	always (the usual)	worked out from done	none	it is itself the usual; no sign		shells/web/src/features/library/boxes.tsx:495	line
+F035	NOVA group and edible share of a food	always	none needed	words (doubts, F040)	nothing		shells/web/src/features/library/boxes.tsx:90	line
+F036	what a preparation keeps or loses	always	none needed	words (doubts, F040)	nothing		shells/web/src/features/box/preps-row.ts:273	line
+F037	times a food was used	always, a count	done	nothing	nothing		shells/web/src/app/(app)/[area]/[type]/[id]/food-extra.tsx:137	line
+F038	number of brands and kcal spread of a food	always	none needed	words (doubts, F040)	nothing		shells/web/src/app/(app)/[area]/[type]/[id]/food-extra.tsx:173	line
+F039	amount left in the pantry and days left	now	days left: a forecast in plain words	none	nothing	M9	shells/web/src/app/(app)/[area]/[type]/[id]/food-extra.tsx:228	line
+F040	data doubts and barcode of a food	always	none needed	words (doubts, F040)	nothing		shells/web/src/features/library/boxes.tsx:731	line
+F041	hour (and length) of an entry	a place on the rail	planned: a dashed ring under the hour	none	nothing	M1 M2	shells/web/src/features/day/present.ts:159	read
+F042	empty time between entries and the now line	a place on the rail; the now line	empty: dashed row	none	nothing		shells/web/src/features/day/Timeline.tsx:121	read
+F043	water drunk in a day against need	the page's day	done solid; what is due by now a dashed line	need estimated, not said	need: the full glass; chart: a band	M5	shells/web/src/features/progress/tracker.ts:322	line
+F044	time and amount of one drink	an hour	done	none	nothing		shells/web/src/features/day/DayDock.tsx:315	line
+F045	voto of the water of a day	the day; judged by now while going	done	none	fixed colours at 70 and 40	M5	packages/app/src/day/water.ts:195	line
+F046	water per day over a period, need, days reaching it	a period, in words	done	none	F046 need band, F057 7–9 h band; F049 nothing		shells/web/src/features/progress/tracker.ts:352	line
+F047	steps of a day	the day; the last reading	done; today unfinished, not said	none	the user's goal, a gauge	M5	shells/web/src/features/progress/tracker.ts:500	read
+F048	steps goal and days reaching it	7, 28 or 90 days	done	none	the user's goal: a flat band in the chart, «n/m» in words		shells/web/src/features/progress/tracker.ts:399	read
+F049	mean steps over a period, maximum, hours on feet	a period, in words	done	none	F046 need band, F057 7–9 h band; F049 nothing		shells/web/src/features/progress/tracker.ts:448	line
+F050	dose of an intake and share of the daily maximum	the page's day	done	≈	fixed limit 400 mg, a gauge and colour		shells/web/src/app/(app)/oggi/add-things.ts:481	read
+F051	caffeine left in the body / at bed	up to bed: past and to come one line, no now mark	a forecast drawn solid	≈; bed assumed: in words	limit < 50 mg drawn as a goal band	M4 M9	shells/web/src/features/day/compounds.ts:144	read
+F052	creatine stores (%) and direction	the page's day	worked out, drawn as a measure	«≈» only in the gym	full = 100 %, drawn as a goal band	M4	shells/web/src/features/day/compounds.ts:175	read
+F053	hours slept in a night	last night	done	none	7 h: green or amber; 7–9 h a faint band		shells/web/src/features/progress/tracker.ts:297	read
+F054	bed time, wake time, awake time, awakenings, naps	last night; a dial	done	the band's and the typed hours differ: no sign	the usual hours, an arc in the colour of «good»		shells/web/src/features/progress/tracker.ts:302	read
+F055	voto of a night	the night	done	none	fixed colours at 70 and 40		shells/web/src/features/progress/tracker.ts:199	line
+F056	hours slept night by night	14 nights	done; a gap where none	none	7–9 h band		shells/web/src/app/(app)/[area]/andamento/[tracker]/page.tsx:195	read
+F057	mean hours slept over a period, short nights, longest	a period, in words	done	none	F046 need band, F057 7–9 h band; F049 nothing		shells/web/src/features/progress/tracker.ts:239	line
+F058	weight of a weigh-in (with fasted)	the entry's	done; repeated by one tap or planned: empty until typed	«a digiuno» pill	nothing	M2	shells/web/src/features/progress/tracker.ts:181	line
+F059	weight trend (smoothed)	28 days, a line	done	fixed ± 0,3 kg in the tracker only	the user's goal, a flat band		shells/web/src/features/progress/tracker.ts:133	read
+F060	weight change from a period start to its end	a period, in words	done	none	nothing		shells/web/src/features/progress/tracker.ts:125	line
+F061	weight pace (kg a week) and pace needed	28 days; what is needed: ahead	a pace that is, and one that must be, side by side in words	none	the user's goal by its date; amber when off	M9	shells/web/src/features/progress/tracker.ts:135	read
+F062	goal weight progress (now to target, date)	now → goal	«→» here is towards the goal; elsewhere it is «with what is planned»	none	the user's goal		shells/web/src/features/progress/tracker.ts:165	read
+F063	arrival date of the weight goal / forecast a week ahead	a week ahead; a date	a fan at the line's end: the only forecast drawn as one	the fan's width, a fixed 0,4 kg; «≈» before the date	the user's goal	M9	shells/web/src/features/day/weight-trend.ts:42	read
+F064	waist over time	28 days	done; DASHED, only to tell it from the weight	none	nothing		shells/web/src/features/day/weight-trend.ts:122	read
+F065	voto of a weigh-in	the entry's	done	none	fixed colours; its criteria read the goal		shells/web/src/features/progress/tracker.ts:90	line
+F066	body, mood and other measured fields of an entry	the entry's	typed	none	nothing		shells/web/src/features/day/details.ts:238	read
+F067	mood, energy, stress of a check-in against own mean	28 days	done	none	the user's own mean, drawn as the goal's band		shells/web/src/features/day/entry-grown.ts:139	read
+F068	how two of his measures go together (rho, days)	90 days	done	«giorni» in words	nothing		shells/web/src/app/(app)/[area]/andamento/legami/page.tsx:93	line
+F069	minutes of a session	the session; live: time left	done, and in the gym a forecast; both plain	none	nothing	M6 M9	shells/web/src/features/training/FinishSheet.tsx:80	line
+F070	time left / exercises done in a session	the session	done of planned: a gauge	none	the plan of before	M6	shells/web/src/features/training/GymDone.tsx:73	read
+F071	voto of a session	the session; live, moving	judged on done so far	a part left out is named	the proposal of before (TR-50)	M7	shells/web/src/features/training/GymDone.tsx:76	line
+F072	sets and kg lifted of a session	the session or a period	done	none	nothing		shells/web/src/features/day/boxes.ts:73	line
+F073	muscle split of a session	the session or a period	done	none	nothing		shells/web/src/features/training/present.ts:319	line
+F074	one set done (reps x load, time)	now, or the session	done solid; to do hatched; skipped exercise hatched and weak	none	colour: against the plan in force	M6 M7	shells/web/src/features/training/gym-k.ts:204	read
+F075	planned / proposed set and last time	now	proposed: hatch or dashed frame; last time: dotted or grey	none; the proposal's own doubt not said	the last time beside it	M7	shells/web/src/features/training/gym-control.ts:276	read
+F076	rest between sets (planned and taken)	now, running	planned: hatch with a dashed top; taken: solid	none	colour: a fixed band, or the planned one	M6	shells/web/src/features/training/Gym.tsx:479	line
+F077	estimated strength (e1RM) of an exercise	90 days	done; volume DASHED, only to tell it from the voto	none (an estimate, not said)	its own past, by place	M4	shells/web/src/app/(app)/[area]/[type]/[id]/exercise-extra.tsx:38	line
+F078	records of an exercise (max load, reps at load)	always	done; a record in green, its line dashed	none	its own best		shells/web/src/app/(app)/[area]/[type]/[id]/exercise-extra.tsx:44	line
+F079	strength, volume, voto of an exercise over 90 days	90 days	done; volume DASHED, only to tell it from the voto	none (an estimate, not said)	its own past, by place	M4	shells/web/src/features/library/exercise-box.tsx:180	line
+F080	voto of an exercise (last session)	the last session	done	none	fixed colours		shells/web/src/features/library/exercise-box.tsx:168	line
+F081	past sessions of an exercise, set by set	session by session	done; plan a dashed frame; last time dotted	none	plan and last time		shells/web/src/app/(app)/[area]/[type]/[id]/exercise-extra.tsx:88	line
+F082	direction of an exercise (percent a month)	a period, in words	done	none	nothing		shells/web/src/app/(app)/[area]/[type]/[id]/exercise-extra.tsx:104	line
+F083	sets per muscle in 7 days against 10-20	7 days	done of today and before; today's to do hatched	none	fixed 10–20 sets	M6	shells/web/src/features/training/GymK.tsx:138	line
+F084	tonnes lifted per session / part	this session, and the last	done	none	the last time, by colour		shells/web/src/features/training/GymK.tsx:156	line
+F085	what came before a session (sleep, kcal, carbs, coffee, creatine)	before the session	done	«≈» on creatine	nothing		shells/web/src/features/training/GymDone.tsx:96	line
+F086	one advice now / what to add	now	advice: a sentence	none	the usual or the plan, not said which	M7	shells/web/src/features/training/GymDone.tsx:63	line
+F087	how he feels before a session, RIR	now	typed	none	nothing		shells/web/src/features/training/Gym.tsx:472	line
+F088	pattern, equipment, muscles, load step, rest, setup of an exercise	always	none needed	words (doubts, F040)	nothing		shells/web/src/features/objects/present.ts:93	line
+F089	times a routine was done	always, a count	done	nothing	nothing		shells/web/src/app/(app)/[area]/[type]/[id]/routine-extra.tsx:23	line
+F090	exercises of a routine and their number	always	none needed	words (doubts, F040)	nothing		shells/web/src/app/(app)/[area]/[type]/[id]/exercise-extra.tsx:128	line
+F091	sessions, per week, work sets, minutes of a period	a period	done	none	nothing		shells/web/src/app/(app)/oggi/andamento/page.tsx:462	line
+F092	mode, km, minutes, walking of a route or trip	the entry's	typed; km not known, minutes	none	nothing		shells/web/src/features/library/route-box.tsx:40	line
+F093	times a route was used	always, a count	done	nothing	nothing		shells/web/src/features/library/route-box.tsx:94	line
+F094	cycle step due on a day	the day; days ahead	planned: words or hatch	none	nothing	M1 M2	shells/web/src/app/(app)/[area]/[type]/[id]/cycle-extra.tsx:104	line
+F095	what is planned (blocks, cycles, their recurrence)	the day; days ahead	planned: words or hatch	none	nothing	M1 M2	shells/web/src/app/(app)/[area]/[type]/[id]/block-extra.tsx:49	line
+F096	history of a cycle step (done days)	the days	done; missed not told from never planned	none	nothing	M1	shells/web/src/app/(app)/[area]/[type]/[id]/cycle-extra.tsx:158	line
+F097	planned entries still to do on a day	the day; its hour may be gone by	planned: hatch, the same before and after its hour	a repeat not confirmed looks as one planned by hand; opened, a tile names the repeat	nothing	M1 M2	shells/web/src/features/day/block-items.ts:76	read
+F098	energy of the planned session still to come	from now to the day's end	planned: hatch	its range goes in the total's ±	nothing	M9	shells/web/src/features/day/day-energy.ts:123	read
+F099	whether the day is closed / complete	the day	open or closed: a tick at the foot of the day only	rough: BD-46	nothing	M4	shells/web/src/features/day/SayDay.tsx:22	line
+F100	number of entries per family and status	the day	a count by state, in words	none	nothing		shells/web/src/features/day/DayView.tsx:520	line
+F101	weather, temperature, humidity, air, daylight	the day: now, and hours to come	measured, now and forecast: one look	none	nothing	M9	shells/web/src/features/day/WeatherCard.tsx:53	read
+F102	rhythm of a week (sleep, meals, sessions by hour)	the week	done; a planned one not told	none	nothing	M1	packages/kit/src/DateNav.tsx:375	line
+F103	four per-day bars (food, limits, train, habits)	the week	training: planned hatched, done solid; food: both	none	bar full = the target or the limit	M1 M3	packages/kit/src/DateNav.tsx:361	read
+F104	money spent, income and pace of a month	a month or a day	done	none	nothing		shells/web/src/app/(app)/[area]/andamento/money-page.tsx:91	line
+F105	spend per category and share	a month or a day	done	none	nothing		shells/web/src/app/(app)/[area]/andamento/money-page.tsx:121	line
+F106	money total of a day	a month or a day	done	none	nothing		shells/web/src/app/(app)/[area]/andamento/money-page.tsx:151	line
+F107	amount of one movement	the entry's	typed	none	nothing		shells/web/src/app/(app)/[area]/andamento/money-page.tsx:166	line
+F108	days goal progress (hit of counted)	this week; days to come in grey	done; a day not logged and one to come: the same grey	none	the user's goal, green or amber	M5	shells/web/src/features/progress/goal-rows.ts:114	read
+F109	hours goal progress of a week	this week	done	none	the user's goal; amber until it is reached, on Monday too	M5	shells/web/src/features/progress/goal-rows.ts:139	read
+F110	today targets derived from the goal	today	worked out	none	derived from the user's goal; not said	M8	shells/web/src/features/progress/goal-rows.ts:96	line
+F111	pace a new weight goal would need	ahead	needed, in words	none	the goal being typed		shells/web/src/features/progress/GoalForm.tsx:101	line
+F112	weight of each criterion in a voto	now	none needed	nothing	nothing		shells/web/src/features/progress/WeightsForm.tsx:79	line
+F113	data quality (days logged, outliers, estimates share)	a period	done	words: share of stime	nothing	M4	shells/web/src/features/progress/quality.ts:84	line
+F114	counts of foods, kinds, trash	now	none needed	nothing	nothing		shells/web/src/app/(app)/profilo/page.tsx:143	line
+F115	removed entries and their day	now	none needed	nothing	nothing		shells/web/src/app/(app)/profilo/cestino/page.tsx:26	line
+F116	profile values (sex, year, height, time zone, rack, city)	now	none needed	nothing	nothing		shells/web/src/app/(app)/profilo/page.tsx:124	line
+F117	values of the person's own tracker (total, days, max)	a period	done	none	nothing		shells/web/src/app/(app)/[area]/[type]/[id]/extras.tsx:46	line
+F118	possible duplicate names	now	none needed	nothing	nothing		shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx:39	line
+F119	band trial readings (file time, ms)	gone with its page	-	-	-		-	line
+F120	kcal hour by hour, eaten against spent, running balance	the day; now by the solid line's end	to come: dashed or hatched	a tile «stima»	the pace's range by colour, as F008	M3 M9	packages/kit/src/DayHours.tsx:292	line
+F121	the day in lanes: sleep, training, caffeine by hour	the day	done only	none	bedtime caffeine: a line		shells/web/src/features/day/day-card.ts:56	read
+N1	a day said roughly: its level and range (BD-46)	the page's day	said, not logged	«≈» and a hatch: the sign of planned	nothing	M4	packages/kit/src/EnergyBars.tsx:152	read
+N2	how an entry repeats: days, hour or part (PL-44)	days ahead	what comes back	not confirmed: as planned	nothing	M2	packages/kit/src/Repeat.tsx:61	line
+N3	a sum that lacks a part: «≥» (Q-690)	the page's day	part known	«≥»	as F010		packages/kit/src/MacroRings.tsx:377	line
+N4	where a number comes from: label, table, estimate	always	none needed	words: label, table, estimate	nothing	M4	packages/kit/src/number-source.ts:11	line
+N5	which ricetta an entry is (MOD-21)	the entry's	none needed	none	nothing		shells/web/src/features/library/way-of.tsx:26	line
+N6	a food's origin	not built	-	-	-		-	line
+N7	a day not closed, in the month (W-267)	not built	no sign: an open day, a rough one and a closed one look the same	none	nothing	M4 M5	-	line
+N8	the days a thing was used, and will be	days, past and to come	done full; planned hatched; both: only the done	none	steps: a bar, full at the goal	M1 M2 M6	shells/web/src/features/library/thing-day.ts:71	read
