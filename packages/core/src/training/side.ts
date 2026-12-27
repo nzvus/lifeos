@@ -8,6 +8,7 @@ import { trainingSets } from "../db/schema";
 import * as z from "zod";
 import type { Owner } from "../identity/owner";
 import { call, defineVerb } from "../verbs/door";
+import { lineId, ORDER, SAID, saidSince } from "./order";
 import { hasTwin } from "./pair";
 import { liveEntry } from "./write";
 
@@ -23,13 +24,16 @@ export const changeSideVerb = defineVerb({
     count: z.number(),
     /** The set's own, when known (`hasTwin`). */
     id: z.string().optional(),
+    order: z.string().regex(ORDER).optional(),
   }),
-  write: async (w, { exerciseEntryId, position, side, count, id }) => {
+  write: async (w, { exerciseEntryId, position, side, count, id, order }) => {
     if (!Number.isInteger(count) || count < 1 || count > 999) return false;
     if (!(await liveEntry(w.db, w.owner, exerciseEntryId, "session_exercise")))
       return false;
     const pair = await hasTwin(w.db, w.owner, exerciseEntryId, position, id);
     if (!pair) return false;
+    // the same phone said this side again since: that count stays
+    if (id && (await saidSince(w, order, [id, pair.dx])) & SAID[side]) return true;
     const changed = await w.change(
       trainingSets,
       and(
@@ -50,7 +54,10 @@ export function changeSide(
   side: "left" | "right",
   count: number,
   id?: string,
+  /** Its place in the phone's own order (`order.ts`). */
+  order?: string,
 ): Promise<boolean> {
-  const input = { exerciseEntryId, position, side, count, id };
-  return call(db, owner, changeSideVerb, input);
+  const input = { exerciseEntryId, position, side, count, id, order };
+  const line = lineId(order, SAID[side]);
+  return call(db, owner, changeSideVerb, input, undefined, undefined, line);
 }

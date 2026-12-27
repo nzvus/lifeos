@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 import { useHeld, type CubeData, type Held } from "@lifeos/kit";
 import { Gym } from "./Gym";
 import { asOpened } from "./gym-opened";
+import { ordered } from "./gym-order";
 
 type GymProps = Parameters<typeof Gym>[0];
 type Session = GymProps["session"];
@@ -39,13 +40,14 @@ export function HeldGym({ session, exercises, catalog, actions }: HeldGymProps) 
     }),
     [session, now, sessions],
   );
+  const acts = useMemo(() => ordered(actions), [actions]);
   const catList = useMemo(() => [...cat], [cat]);
   return (
     <Gym
       session={whole}
       exercises={now.exercises}
       catalog={catList}
-      actions={actions}
+      actions={acts}
       onOpen={setOpen}
     />
   );

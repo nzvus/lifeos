@@ -16,8 +16,8 @@ export function usePoi(p: {
   catalog: readonly { id: string; name: string }[];
   /** The page's toast (`useToast`). */
   say: (text: string, undo?: () => unknown) => void;
-  /** Does a set done there wait to be stored? Then its exercise stays (TR-07). */
-  holds?: (entryId: string) => boolean;
+  /** A set done there waits to be stored: why its exercise stays (TR-07); null: none does. */
+  holds?: (entryId: string) => string | null;
   /** Why a verb was not done, in words. */
   no: (why: string) => void;
 }) {
@@ -37,9 +37,7 @@ export function usePoi(p: {
     // it answers the exercise there was; none: refused
     const got: { was: string | null } = { was: null };
     const swap = async (id: string) =>
-      p.holds?.(e.entryId)
-        ? W.notSaved
-        : (got.was = await p.actions.swap(e.entryId, id)) !== null;
+      p.holds?.(e.entryId) ?? (got.was = await p.actions.swap(e.entryId, id)) !== null;
     if (await stored(() => swap(exerciseId), p.no)) {
       const was = got.was!;
       const name = p.catalog.find((c) => c.id === exerciseId)?.name ?? "";
@@ -50,8 +48,7 @@ export function usePoi(p: {
 
   /** «Togli» the exercise with its set (Q-417 (a)): «Annulla» puts it back whole. */
   const drop = async (e: GymExercise): Promise<boolean> => {
-    const off = () =>
-      p.holds?.(e.entryId) ? W.notSaved : p.actions.drop(e.entryId, true);
+    const off = async () => p.holds?.(e.entryId) ?? p.actions.drop(e.entryId, true);
     if (!(await stored(off, p.no))) return false;
     p.say(W.dropped(e.name), () => p.actions.drop(e.entryId, false));
     return true;
