@@ -534,7 +534,7 @@ describe("readThingDays (PAT-114, PL-40)", () => {
     expect(await read(mine, "open", TIMING_DEFAULTS, me)).toEqual(own);
   });
 
-  it("the statements are the same for a week and for two years", async () => {
+  it("one statement for a week, two years, the first open and the days gone", async () => {
     const [oats, bench] = [await item("food", "Avena"), await item("exercise", "Panca")];
     const push = await item("routine", "Push");
     await parts(push, [bench]);
@@ -556,8 +556,9 @@ describe("readThingDays (PAT-114, PL-40)", () => {
     const years = await cost({ from: on(-400), to: on(330) });
     expect(years.days).toBeGreaterThan(week.days + 300);
     expect(years.n).toBe(week.n);
-    // no more on the first open; a page of days gone asks no Piano
-    expect((await cost("open")).n).toBeLessThanOrEqual(13);
-    expect((await cost({ before: on(-30) })).n).toBeLessThan(week.n);
+    // all in one, whatever the page (the floors' box-open P1)
+    expect(week.n).toBe(1);
+    expect((await cost("open")).n).toBe(1);
+    expect((await cost({ before: on(-30) })).n).toBe(1);
   });
 });

@@ -22,14 +22,13 @@ import type { DayClock, IsoDate } from "../engines/time";
 import { partBounds, type DayPart } from "../entries/day-part";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
-import { AREAS } from "../kinds/catalog";
 import { parseRecurrence } from "../kinds/recurrence";
 import type { Change } from "../verbs/writer";
-import { blocksOn, blockWhen, FROM, INTO, OF, oneThing, type Block } from "./blocks";
+import { blockOf, blocksOn, INTO, oneThing, type Block } from "./blocks";
 import { coveredBy, covers, inItsPart, runningOn, type PlanEntry } from "./day-blocks";
 import { thingId } from "./entry-thing";
 import { standsWhen } from "./repeat-kind";
-import { keptLines, type repeatLine, type RepeatPart } from "./repeat-lines";
+import type { repeatLine, RepeatPart } from "./repeat-lines";
 
 type Values = Record<string, string | undefined>;
 type Ends = { startAt: string | null; endAt: string | null };
@@ -144,37 +143,9 @@ export async function readThing(
   return row?.e;
 }
 
-/** A blocco's `defaults`; anything else than an object is none. */
-function defaultsOf(text: string | undefined): Record<string, unknown> {
-  try {
-    const d: unknown = JSON.parse(text || "{}");
-    return d && typeof d === "object" && !Array.isArray(d) ? { ...d } : {};
-  } catch {
-    return {};
-  }
-}
-
-/** The live blocchi read with the entry, as `readBlocks` answers them; no name for the day. */
-function liveBlocks(e: Thing): Block[] {
-  return e.blocks.flatMap(({ id, name, live, values: v, parts }): Block[] => {
-    const recurrence = parseRecurrence(v["recurrence"]);
-    const area = AREAS.find((a) => a === v["area"]);
-    if (!live || !recurrence || !area) return [];
-    const defaults = defaultsOf(v["defaults"]);
-    const lines = v["kind"] ? keptLines(parts, defaults) : null;
-    const items = lines
-      ? []
-      : parts.map((p) => ({ itemId: p.partItemId, quantity: p.quantity }));
-    const durationMin = v["durationMin"] ? Number(v["durationMin"]) : null;
-    return [
-      {
-        ...{ id, name, area, items, lines, defaults, recurrence, durationMin },
-        ...{ kind: v["kind"] ?? null, of: v[OF] ?? null, from: v[FROM] ?? null },
-        when: blockWhen(v),
-      },
-    ];
-  });
-}
+/** The live blocchi read with the entry, as `readBlocks` answers them. */
+const liveBlocks = (e: Thing): Block[] =>
+  e.blocks.flatMap((b) => (b.live ? blockOf(b) : []));
 
 const registry = kindRegistry();
 const instant = (t: string | null) => (t ? new Date(t) : null);

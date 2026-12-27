@@ -12,33 +12,36 @@
  * shortcut: a pasto held inside another pasto (MOD-23) is not one of its uses: the voce keeps the
  * foods, not the pasto they came from; when an entry's line names it.
  */
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 import { unseen } from "../band/shown";
 import { MAX_KIN_DEPTH } from "../catalog/family";
 import type { ClockRead } from "../day";
 import { dayMinute } from "../day/timeline";
 import type { Db } from "../db/db";
-import { catalogItems } from "../db/schema";
+import { catalogItems, catalogParts, cycleStepItems, entries } from "../db/schema";
+import { together } from "../db/together";
 import { addDays, type IsoDate } from "../engines/time";
 import { DAY_PART, dayPartOf, type DayPart } from "../entries/day-part";
 import { pastState } from "../entries/timing";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { madeOf } from "../kinds/traits";
-import { entryRows, ROUTE_FIELD } from "../read/rows";
-import { readBlocks, type Block } from "./blocks";
+import { entryAsk, ROUTE_FIELD } from "../read/rows";
+import { blockParts, blocksFrom, type Block } from "./blocks";
 import {
   coveredBy,
   dayBlocks,
   PLAN_HISTORY_DAYS,
-  planInputWith,
+  planItemsAsked,
+  planItemsFrom,
   runningOn,
   startOf,
   type DayBlocksInput,
   type PlanEntry,
-  writtenOn,
+  writtenAsked,
+  writtenFrom,
 } from "./day-blocks";
-import { readDayPlans } from "./read";
+import { cycleParts, dayPlansFrom, type CycleRows } from "./read";
 import { thingOf } from "./repeat-thing";
 
 /** How many uses a page goes back by: the first one, and each «+N» before it. */
@@ -127,8 +130,6 @@ type Known = Pick<ClockRead, "clock" | "timing">;
 
 /** What every span of one answer is read with. */
 type Ctx = {
-  db: Db;
-  owner: Owner;
   today: IsoDate;
   known: Known;
   /** Its id, and a pasto's ricette's: a voce of any is a use. */
@@ -136,6 +137,7 @@ type Ctx = {
   /** The things made of it: the pasti with this cibo, the schede with this esercizio. */
   holders: ReadonlySet<string>;
   input: DayBlocksInput;
+  read: Awaited<ReturnType<typeof readRows>>;
 };
 
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
@@ -157,9 +159,52 @@ export async function readThingAndDays(
   page: ThingPage,
   { today, known }: { today: IsoDate; known: Known },
 ): Promise<{ catalog: string; ids: ReadonlySet<string>; days: ThingDays } | null> {
-  const kin = await kinOf(db, owner, id);
-  if (!kin) return null;
-  const uses = [...kin.ids];
+  const read = await readRows(db, owner, id, page, today);
+  const own = read.kin.find((r) => r.id === id);
+  if (!own) return null;
+  const input: DayBlocksInput = {
+    blocks: blocksFrom(read),
+    items: planItemsFrom(read.items),
+    history: [],
+    written: new Set(),
+    binned: [],
+    bounds: undefined,
+  };
+  const ctx: Ctx = {
+    ...{ today, known, input, read },
+    ids: new Set(
+      read.kin.flatMap((r) => (r.id === id || r.parentId === id ? [r.id] : [])),
+    ),
+    holders: new Set(read.kin.flatMap((r) => (r.holds ? [r.id] : []))),
+  };
+  const { from, to, later, more } = read.span[0]!;
+  return {
+    catalog: own.catalog,
+    ids: ctx.ids,
+    days: {
+      ...{ from, to, more, days: daysIn(ctx, from, to) },
+      later: (later && daysIn(ctx, later, later)[0]) || null,
+      repeats: repeatsIn(ctx),
+    },
+  };
+}
+
+/** The parts of a voce read with it: a session's esercizi. */
+const PARTS = kindRegistry().all.flatMap((k) => (k.child ? [k.key] : []));
+
+/**
+ * All that the days asked are worked out from, in one statement: the thing with what is made of
+ * it, its uses, the blocchi, the cicli, and the days a repeat may fill. The span hangs from the
+ * uses (the tenth before today, the first planned past the end), so it is named in the statement
+ * (`used`, `span`, `plan_days`) and no part waits for another's answer.
+ */
+async function readRows(
+  db: Db,
+  owner: Owner,
+  id: string,
+  page: ThingPage,
+  today: IsoDate,
+) {
   const to =
     page === "open"
       ? addDays(today, DAYS_ON)
@@ -168,84 +213,146 @@ export async function readThingAndDays(
         : "after" in page
           ? addDays(page.after, DAYS_ON)
           : page.to;
-  const back = page === "open" ? today : "before" in page ? page.before : null;
-  const [last, next, blocks] = await Promise.all([
-    back
-      ? edge(db, owner, { to: addDays(back, -1) }, { uses }, { last: USES_BACK })
-      : null,
-    to >= today
-      ? edge(
+  const from =
+    page === "open" || "before" in page
+      ? // the day of the tenth use back, whole
+        sql`coalesce((select min(day) from (select day from used
+          where day < ${page === "open" ? today : page.before}
+          order by day desc limit ${USES_BACK}) as back), ${page === "open" ? today : to})`
+      : sql`${"after" in page ? addDays(page.after, 1) : page.from}`;
+  // a page of days gone asks no Piano, nor what comes after it
+  const plans = to >= today;
+  const top = { types: "all", frame: {}, fields: [] } as const;
+  const used = entryAsk(db, owner, {
+    ...top,
+    only: {
+      top: true,
+      uses: sql`(select id from kin where id = ${id} or parent_id = ${id})`,
+    },
+    columns: ["id", "day", "status"],
+  });
+  const uses = entryAsk(db, owner, {
+    ...top,
+    only: {
+      top: true,
+      ids: sql`(select used.id from used, span
+        where used.day between span.a and span.b or used.day = span.later)`,
+    },
+    children: PARTS,
+    plain: [DAY_PART, "label", ROUTE_FIELD],
+    lines: { fields: [], columns: ["itemId", "name", "quantity", "unit"] },
+    names: true,
+    columns: [
+      "id",
+      "day",
+      "status",
+      "startAt",
+      "endAt",
+      "parentId",
+      "itemId",
+      "itemName",
+      "plain",
+      "lines",
+      "begun",
+      "blockId",
+    ],
+  });
+  const narrow = ["id", "day", "kind", "itemId", "startAt", "status", "blockId"] as const;
+  /** The entries of the days a repeat may fill, or of the 28 before each. */
+  const near = (days: SQL) =>
+    sql`(select e.id from ${entries} e
+      where e.user_id = ${owner.id} and e.parent_id is null and ${days})`;
+  const inDays = sql`exists (select from plan_days d where e.day between d.a and d.b)`;
+  const past = entryAsk(db, owner, {
+    ...top,
+    only: {
+      top: true,
+      ids: near(sql`exists (select from plan_days d
+        where e.day between d.a - ${sql.raw(String(PLAN_HISTORY_DAYS))} and d.a - 1)
+        and not ${inDays}`),
+    },
+    columns: narrow,
+  });
+  const coming = entryAsk(db, owner, {
+    ...top,
+    only: { top: true, ids: near(inDays) },
+    children: PARTS,
+    plain: ["category", ROUTE_FIELD],
+    lines: { fields: [], columns: ["itemId"] },
+    columns: [...narrow, "parentId", "plain", "lines", "shown"],
+  });
+  // the objects of the blocchi and of the cicli's steps
+  const held = sql`(select p.part_item_id from ${catalogParts} p
+      join ${catalogItems} b on b.id = p.item_id and b.catalog = 'block'
+      where p.user_id = ${owner.id} and b.deleted_at is null
+    union select item_id from ${cycleStepItems} where ${ownedBy(cycleStepItems, owner)})`;
+  const got = await together(
+    db,
+    {
+      kin: db
+        .select({
+          id: sql<string>`id`,
+          parentId: sql<string | null>`parent_id`,
+          catalog: sql<string>`catalog`,
+          holds: sql<boolean>`holds`,
+        })
+        .from(sql`kin`),
+      span: db
+        .select({
+          from: sql<IsoDate>`a`,
+          to: sql<IsoDate>`b`,
+          later: sql<IsoDate | null>`later`,
+          more: sql<boolean>`exists (select from used where day < a)`,
+        })
+        .from(sql`span`),
+      ...blockParts(db, owner),
+      items: planItemsAsked(db, owner, held),
+      uses: uses.query,
+      ...(plans && {
+        ...cycleParts(db, owner),
+        past: past.query,
+        coming: coming.query,
+        // the Cestino too: a blocco written on a day is never written on it again (PL-40)
+        written: writtenAsked(
           db,
           owner,
-          { from: addDays(to, 1) },
-          { uses, status: ["planned"] },
-          { first: 1 },
-        )
-      : null,
-    readBlocks(db, owner),
-  ]);
-  const from =
-    page !== "open" && "after" in page
-      ? addDays(page.after, 1)
-      : page !== "open" && "from" in page
-        ? page.from
-        : (last?.[0]?.day ?? (page === "open" ? today : to));
-  const input = await planInputWith(
-    db,
-    owner,
-    {
-      blocks,
-      items: new Map(),
-      history: [],
-      written: new Set(),
-      binned: [],
-      bounds: undefined,
+          sql`exists (select from plan_days d where ${entries.day} between d.a and d.b)`,
+        ),
+      }),
     },
-    blocks.flatMap((b) => b.items.map((i) => i.itemId)),
+    [
+      sql`kin(id, parent_id, catalog, holds) as ${kinOf(db, owner, id)}`,
+      sql`used(id, day, status) as ${used.query}`,
+      sql`edges(a, b) as (select ${from}::date, ${to}::date)`,
+      sql`span(a, b, later) as (select a, b, ${
+        plans
+          ? sql`(select min(day) from used where status = 'planned' and day > b)`
+          : sql`null::date`
+      } from edges)`,
+      sql`plan_days(a, b) as (
+        select greatest(a, ${today}::date), b from span where b >= ${today}::date
+        union select later, later from span where later is not null)`,
+    ],
   );
-  const ctx: Ctx = { db, owner, today, known, ...kin, input };
-  const later = next?.[0]?.day;
-  const [days, laterDays, before] = await Promise.all([
-    daysIn(ctx, from, to),
-    later ? daysIn(ctx, later, later) : [],
-    edge(db, owner, { to: addDays(from, -1) }, { uses }, { last: 1 }),
-  ]);
   return {
-    catalog: kin.catalog,
-    ids: kin.ids,
-    days: {
-      ...{ from, to, days },
-      more: before.length > 0,
-      later: laterDays[0] ?? null,
-      repeats: repeatsIn(ctx),
-    },
+    ...got,
+    uses: uses.answer(got.uses).entries,
+    plans: plans
+      ? {
+          cycles: got as CycleRows,
+          past: past.answer(got.past!).entries,
+          coming: coming.answer(got.coming!).entries,
+          written: got.written!,
+        }
+      : null,
   };
 }
 
-/** The days of the first uses of the frame, or of its last ones. */
-const edge = async (
-  db: Db,
-  owner: Owner,
-  frame: { from?: IsoDate; to?: IsoDate },
-  only: { uses: string[]; status?: ["planned"] },
-  most: { first: number } | { last: number },
-) =>
-  (
-    await entryRows(db, owner, {
-      types: "all",
-      frame,
-      only: { top: true, ...only },
-      fields: [],
-      columns: ["day"],
-      most,
-    })
-  ).entries;
-
 /**
  * The thing's own ids and those of what is made of it, at any depth a pasto holds another
- * (MOD-23), in one statement; null when it is not the user's.
+ * (MOD-23); its own row is not among them when it is not the user's.
  */
-async function kinOf(db: Db, owner: Owner, id: string) {
+function kinOf(db: Db, owner: Owner, id: string) {
   const holds = sql<boolean>`${catalogItems.id} in (
     with recursive up(id, depth) as (
       select p.item_id, 1 from catalog_parts p
@@ -255,7 +362,7 @@ async function kinOf(db: Db, owner: Owner, id: string) {
         join up on up.id = p.part_item_id
         where p.user_id = ${owner.id} and up.depth <= ${MAX_KIN_DEPTH}
     ) select up.id from up)`;
-  const rows = await db
+  return db
     .select({
       id: catalogItems.id,
       parentId: catalogItems.parentId,
@@ -277,13 +384,6 @@ async function kinOf(db: Db, owner: Owner, id: string) {
         ),
       ),
     );
-  const own = rows.find((r) => r.id === id);
-  if (!own) return null;
-  return {
-    catalog: own.catalog,
-    ids: new Set(rows.flatMap((r) => (r.id === id || r.parentId === id ? [r.id] : []))),
-    holders: new Set(rows.flatMap((r) => (r.holds ? [r.id] : []))),
-  };
 }
 
 /** What the thing stands inside of in a blocco (and its object that day): null, by itself;
@@ -338,12 +438,10 @@ function repeatsIn(ctx: Ctx): ThingRepeat[] {
 }
 
 /** The days from…to with something, each with its uses and, from today on, its repeats. */
-async function daysIn(ctx: Ctx, from: IsoDate, to: IsoDate): Promise<ThingDay[]> {
+function daysIn(ctx: Ctx, from: IsoDate, to: IsoDate): ThingDay[] {
   const start = from > ctx.today ? from : ctx.today;
-  const [uses, plans] = await Promise.all([
-    usesIn(ctx, from, to),
-    start <= to ? plansIn(ctx, start, to) : null,
-  ]);
+  const uses = usesIn(ctx);
+  const plans = start <= to ? plansIn(ctx, start, to) : null;
   const live = new Set(ctx.input.blocks.map((b) => b.id));
   const out: ThingDay[] = [];
   for (let day = from; day <= to; day = addDays(day, 1)) {
@@ -365,32 +463,8 @@ async function daysIn(ctx: Ctx, from: IsoDate, to: IsoDate): Promise<ThingDay[]>
   return out;
 }
 
-/** The uses of the days from…to, each with the voce of the day it is on and that one's blocco. */
-async function usesIn({ db, owner, today, known, ids }: Ctx, from: IsoDate, to: IsoDate) {
-  const { entries: rows } = await entryRows(db, owner, {
-    types: "all",
-    frame: { from, to },
-    only: { top: true, uses: [...ids] },
-    children: kindRegistry().all.flatMap((k) => (k.child ? [k.key] : [])),
-    fields: [],
-    plain: [DAY_PART, "label", ROUTE_FIELD],
-    lines: { fields: [], columns: ["itemId", "name", "quantity", "unit"] },
-    names: true,
-    columns: [
-      "id",
-      "day",
-      "status",
-      "startAt",
-      "endAt",
-      "parentId",
-      "itemId",
-      "itemName",
-      "plain",
-      "lines",
-      "begun",
-      "blockId",
-    ],
-  });
+/** The uses read, each with the voce of the day it is on and that one's blocco. */
+function usesIn({ read: { uses: rows }, today, known, ids }: Ctx) {
   const its = (id: unknown) => typeof id === "string" && ids.has(id);
   return rows
     .filter((r) => r.parentId === null)
@@ -439,63 +513,35 @@ type DayRepeats = {
 };
 
 /** What the repeats make of each day from…to (today or to come), as Oggi works it out. */
-async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
-  const { db, owner, today, known } = ctx;
-  const { blocks } = ctx.input;
+function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
+  const { today, known, input } = ctx;
+  const { blocks } = input;
+  const { cycles: rows, past, coming, written: on } = ctx.read.plans!;
   const out = new Map<IsoDate, DayRepeats>();
-  const top = { types: "all", only: { top: true }, fields: [] } as const;
-  const narrow = ["id", "day", "kind", "itemId", "startAt", "status", "blockId"] as const;
-  const [cycles, past, coming, { written, binned: gone }] = await Promise.all([
-    readDayPlans(db, owner, from, to, today),
-    entryRows(db, owner, {
-      ...top,
-      frame: { from: addDays(from, -PLAN_HISTORY_DAYS), to: addDays(from, -1) },
-      columns: narrow,
-    }),
-    entryRows(db, owner, {
-      ...top,
-      frame: { from, to },
-      children: kindRegistry().all.flatMap((k) => (k.child ? [k.key] : [])),
-      plain: ["category", ROUTE_FIELD],
-      lines: { fields: [], columns: ["itemId"] },
-      columns: [...narrow, "parentId", "plain", "lines", "shown"],
-    }),
-    // the Cestino too: a blocco written on a day is never written on it again (PL-40)
-    writtenOn(db, owner, [from, to], known.clock, blocks),
-  ]);
+  const cycles = dayPlansFrom(rows, from, to, today);
+  const { written, binned: gone } = writtenFrom(on, known.clock, blocks);
   const due = (day: IsoDate) =>
     (cycles.get(day)?.cycles ?? []).filter((c) => !c.rest && !c.skipped);
-  const input = await planInputWith(
-    db,
-    owner,
-    ctx.input,
-    [...cycles.keys()].flatMap((d) =>
-      due(d).flatMap((c) => (c.itemId ? [c.itemId] : [])),
-    ),
-  );
-  const its = { ...ctx, input };
   // a day before is read narrow, as `readPlanInput` does: no category, no foods
-  const history = [...past.entries, ...coming.entries.filter((r) => !r.parentId)].map(
-    (r): PlanEntry => ({
-      id: r.id,
-      day: r.day,
-      kind: r.kind,
-      itemId: r.itemId,
-      category: null,
-      minute: r.startAt ? dayMinute(r.startAt, r.day, known.clock) : null,
-      status: r.status,
-      blockId: r.blockId,
-    }),
-  );
+  const history = [...past, ...coming.filter((r) => !r.parentId)].map((r): PlanEntry => ({
+    id: r.id,
+    day: r.day,
+    kind: r.kind,
+    itemId: r.itemId,
+    category: null,
+    minute: r.startAt ? dayMinute(r.startAt, r.day, known.clock) : null,
+    status: r.status,
+    blockId: r.blockId,
+  }));
   const byId = new Map(history.map((v) => [v.id, v]));
   const held = (itemId: string | null) =>
     itemId ? { id: itemId, name: "", drawing: {} } : null;
-  const itsThing = (r: (typeof coming.entries)[number]) =>
+  const itsThing = (r: (typeof coming)[number]) =>
     thingOf({
       kind: kindRegistry().get(r.kind),
       item: held(r.itemId),
       values: { [ROUTE_FIELD]: String(r.plain[ROUTE_FIELD] ?? "") },
-      children: coming.entries.flatMap((c) =>
+      children: coming.flatMap((c) =>
         c.parentId === r.id ? [{ item: held(c.itemId) }] : [],
       ),
     });
@@ -512,7 +558,7 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
       history: history.filter((v) => v.day >= since && v.day < day),
       steps: due(day),
     };
-    const there = coming.entries
+    const there = coming
       .filter((r) => r.day === day && !r.parentId && r.shown && !unseen(r.kind))
       .map((r): PlanEntry => {
         const category = r.plain["category"];
@@ -537,7 +583,7 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
         written: onDay,
         binned: takenOut,
       }).flatMap((p): ThingFill[] => {
-        const inside = insideOf(its, p.block, p.itemId);
+        const inside = insideOf(ctx, p.block, p.itemId);
         if (inside === undefined) return [];
         const minute = startOf(p, known.clock.boundaryMin);
         return [
@@ -552,7 +598,7 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
       off: falls.flatMap((p) =>
         p.block &&
         binned.has(p.block.id) &&
-        insideOf(its, p.block, p.itemId) !== undefined
+        insideOf(ctx, p.block, p.itemId) !== undefined
           ? [p.block.id]
           : [],
       ),
