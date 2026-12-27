@@ -4,8 +4,13 @@ import { createHash } from "node:crypto";
 export const MADE_UP = {
   email: "made-up@example.invalid",
   password: "made-up-password-123",
-  port: 3340,
-  url: "http://localhost:3340",
+  /** Its server's: read when asked, since `playwright.config.ts` names it after this file is loaded. */
+  get port() {
+    return Number(process.env.E2E_MADE_UP_PORT ?? 3340);
+  },
+  get url() {
+    return `http://localhost:${this.port}`;
+  },
   /** Its database, where git, lint and prettier already look at nothing. */
   dir: "node_modules/.cache/made-up-db",
   state: "test-results/.auth-made-up.json",

@@ -142,7 +142,8 @@ export function useSent(p: {
         .flatMap((e) => e.done)
         .find((d) => d.id === s.id)?.position ?? 0;
     const { id, entryId, exerciseId, startedAt, endedAt, input, sides } = whole(s);
-    const timing = { id, exerciseId, startedAt, endedAt, sides };
+    const back = s.back && { back: true as const };
+    const timing = { id, exerciseId, startedAt, endedAt, sides, ...back };
     const r = await answer(() => acts.tick(entryId, position, input, timing));
     again();
     const mine = get(id);

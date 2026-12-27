@@ -1,13 +1,20 @@
 // TR-07, MOD-13, MOD-15: a session's own start and end, whatever is tapped after it (the faults
 // gym-1, gym-7, gym-8 of `docs/spec/audit-2026-12/data-loss-2026-12-24.md`). Made-up sessions.
-import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { eq, sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { readEntry, readTrash, setEntryStatus, setEntryTime } from "../entries";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { finishSession, reopenSession, saveSet, startSession } from "./index";
+import { anySet, saveSetVerb } from "./sets";
+import { Writer } from "../verbs/writer";
+
+vi.mock("./sets", async (orig) => {
+  const real = await orig<typeof import("./sets")>();
+  return { ...real, anySet: vi.fn(real.anySet) };
+});
 
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 const DAY = "2026-10-16";
@@ -53,7 +60,11 @@ describe("a session keeps the start and the end it had", () => {
       .set({ createdAt: at(made) })
       .where(eq(s.entries.id, id));
     const ex = (await readEntry(db, a, id))!.children[0]!.id;
-    return { id, tick: (n: number, hm: string) => saveSet(db, a, ex, n, SET, at(hm)) };
+    return {
+      id,
+      ex,
+      tick: (n: number, hm: string) => saveSet(db, a, ex, n, SET, at(hm)),
+    };
   };
   const said = async (id: string) => {
     const [e] = await db.select().from(s.entries).where(eq(s.entries.id, id));
@@ -102,6 +113,34 @@ describe("a session keeps the start and the end it had", () => {
     await reopenSession(db, a, x.id);
     await x.tick(1, "21:50");
     await finishSession(db, a, x.id, at("22:00"));
+    expect(await said(x.id)).toMatchObject({ end: at("22:00").toISOString(), min: 240 });
+  });
+
+  it("gone on, the new set being saved as it is finished: it ends when it is finished", async () => {
+    const x = await finished();
+    await reopenSession(db, a, x.id);
+    const input = { exerciseEntryId: x.ex, position: 1, set: SET, at: at("21:50") };
+    const save = (on: Db) =>
+      saveSetVerb.write(new Writer(on, a), { ...input, opts: {} }, null);
+    const waits = new Error("«Finisci» waits for the save");
+    // one connection here: the save ends as «Finisci» has read the sets, unless it had to wait
+    vi.mocked(anySet).mockImplementationOnce(async (w) => {
+      const held = (await w.db.execute(
+        sql`select 1 from entries where id = ${x.id} and xmax::text = txid_current()::text`,
+      )) as unknown as { rows: unknown[] };
+      if (held.rows.length > 0) throw waits;
+      await save(w.db as unknown as Db);
+      return false;
+    });
+    const end = () => finishSession(db, a, x.id, at("22:00"));
+    const first = await end().catch((e: unknown) => {
+      if (e !== waits) throw e;
+      return "waits";
+    });
+    if (first === "waits") {
+      await db.transaction((tx) => save(tx as unknown as Db));
+      await end();
+    }
     expect(await said(x.id)).toMatchObject({ end: at("22:00").toISOString(), min: 240 });
   });
 

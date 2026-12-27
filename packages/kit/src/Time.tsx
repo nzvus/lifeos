@@ -23,6 +23,7 @@ import { F } from "./format";
 import { Glyph } from "./Glyph";
 import { useStillTap } from "./still-tap";
 import { useLeave } from "./leave";
+import { joinCorners, keepJoined } from "./join";
 import { MoreKey } from "./List";
 import { MonthGrid } from "./MonthGrid";
 import { cssShare } from "./numbers";
@@ -104,6 +105,7 @@ export function Time({
   const [seen, setSeen] = useState(startDay ?? today);
   const root = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLDivElement>(null);
+  const ground = useRef<HTMLDivElement>(null);
   /** Where each tile of the row stood when last drawn. */
   const stood = useRef<ReadonlyMap<string, number> | null>(null);
   /** The day an arrow leads to, focused once drawn. */
@@ -172,6 +174,15 @@ export function Time({
     stood.current = new Map(tiles.map((c) => [c.dataset.day!, c.offsetLeft]));
     middle();
   }, [level, from, to, days, drawn]);
+  // the opened cell and its part, one area wherever the row stands
+  useLayoutEffect(() => {
+    const [r, part] = [row.current, ground.current];
+    if (!r || !part) return;
+    return keepJoined(r, part, () => {
+      const cell = r.querySelector(".opened");
+      if (cell) joinCorners(cell, part);
+    });
+  }, [level, drawn]);
   useLayoutEffect(() => {
     if (focus.current) at(focus.current)?.focus();
     focus.current = null;
@@ -322,6 +333,7 @@ export function Time({
           {drawn && (
             <div
               key={drawn}
+              ref={ground}
               className="k-timeground"
               role="group"
               aria-label={daySaid(drawn, undefined, today)}

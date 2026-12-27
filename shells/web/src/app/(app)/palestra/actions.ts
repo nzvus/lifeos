@@ -136,6 +136,8 @@ export async function tickSet(
       right?: number | null;
     } | null;
   },
+  /** Its place in the phone's own order, of one put back (`gym-order.ts`). */
+  order?: string,
 ): Promise<{ position: number } | { refused: string; off?: true }> {
   if (!UUID.test(timing?.id)) return { refused: GONE };
   const ms = (v: number | null | undefined) =>
@@ -157,20 +159,30 @@ export async function tickSet(
     perDumbbell: input.perDumbbell === true,
   });
   const r = await writeSet(entryId, position, checked, (db, owner, set) =>
-    addSet(db, owner, timing.id, entryId, position, set, new Date(end), {
-      ...(timing.exerciseId ? { exerciseId: String(timing.exerciseId) } : {}),
-      startedAt: from === null ? null : new Date(from),
-      ...(left !== null && right !== null
-        ? {
-            sides: {
-              leftEnd: new Date(left),
-              rightStart: new Date(right),
-              left: ms(timing.sides?.left),
-              right: ms(timing.sides?.right),
-            },
-          }
-        : {}),
-    }),
+    addSet(
+      db,
+      owner,
+      timing.id,
+      entryId,
+      position,
+      set,
+      new Date(end),
+      {
+        ...(timing.exerciseId ? { exerciseId: String(timing.exerciseId) } : {}),
+        startedAt: from === null ? null : new Date(from),
+        ...(left !== null && right !== null
+          ? {
+              sides: {
+                leftEnd: new Date(left),
+                rightStart: new Date(right),
+                left: ms(timing.sides?.left),
+                right: ms(timing.sides?.right),
+              },
+            }
+          : {}),
+      },
+      sets.orderOf(order),
+    ),
   );
   if ("refused" in r) return r;
   return r.saved === "off" ? { refused: GONE, off: true } : { position: r.saved };

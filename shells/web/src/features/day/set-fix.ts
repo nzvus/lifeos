@@ -16,6 +16,7 @@ import { stepTiles } from "@/features/training/gym-control";
 import { changed, untyped, type Typed as Stepped } from "@/features/training/gym-live";
 import { footSteps, gymCard } from "@/features/training/GymK";
 import { restPlan } from "@/features/training/gym-k";
+import { ordered } from "@/features/training/gym-order";
 import { groundChips, readGround } from "@/features/training/ground";
 import { rirStep, usePairSteps } from "@/features/training/gym-tiles";
 import { loadKeys } from "@/features/training/present";
@@ -55,13 +56,14 @@ export function useSessionGround(c: Session): LiveGround | null {
   const key = part && d ? part.entryId + ":" + d.position : "";
   const mine: Typed = typed.key === key ? typed : { key };
   const fixed = part && d ? { e: { entryId: part.entryId }, d } : null;
-  const a = c.actions;
+  // each with its place in the phone's order, so one that lands late never goes over a newer number
+  const a = c.actions && ordered(c.actions);
   /** The set sent with one number changed; not stored, that number goes back and its why is said. */
   const send = async (t: Typed, k: "reps" | "dur" | "kg" | "rir") => {
     setTyped(t);
     if (!a || !part || !d) return;
     const ok = await stored(
-      () => a.change(part.entryId, d.position, changed(d, { [k]: t[k] })),
+      () => a.change(part.entryId, d.position, changed(d, { [k]: t[k] }), d.id),
       (why) => {
         setTyped(untyped<Typed>(key, k, t[k]));
         c.failed(why);
@@ -86,9 +88,9 @@ export function useSessionGround(c: Session): LiveGround | null {
   const paired = usePairSteps({
     steps: base,
     fixed,
-    save: (id, pos, side, n) =>
+    save: (id, pos, side, n, set) =>
       a
-        ? a.side(id, pos, side, n).then((ok) => (ok && saved(), ok))
+        ? a.side(id, pos, side, n, set).then((ok) => (ok && saved(), ok))
         : Promise.resolve(false),
     failed: c.failed,
   });
