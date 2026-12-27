@@ -116,7 +116,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (5) [not begun] `scripts/reuse.mjs`: the rule of three words a reason goes; the search stays; a PR's Checker reads the reasons beside the diff.
   (6) [not begun] a push let through what CI refuses (26 Dec, 48 red commits): the layout spec is behind 16 and runs in CI only, 187 s; with a list of pages to look at it
   would take under 70 s and join the push. 6 commits were red on parts the push already runs (a stale map, twice): how they went out is not found. The tests can pass
-  the hook's 600 s, and a killed hook lets the push through; `heavy.sh` and `~/.cache/fleet/heavy.lock` are two locks, so a push builds beside another job.
+  the hook's 600 s, and a killed hook lets the push through; `heavy.sh` and `~/.cache/fleet/heavy.lock` are two locks, so a push builds beside another job, and outside
+  the memory box (`claude.slice`) that `fleet.py heavy` uses.
   (7) [not begun] `scripts/map.mjs` does not follow `import()`: it calls the schede's and percorsi's lists files no route reaches. They are in use.
   (8) [not begun] `kit.spec.ts` «every target takes its own tap» at 390 is red now and then, on a clean main too.
   **Here:** `~/Projects/fleet/research_notes/P-132/word-checks.md` (each check, with its line and its record) · the tests beside each script.
@@ -180,6 +181,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   each with the step that builds it; the order in `one-app` replaced.
   (2) [half] a list cut short says so and opens: 80 lists read in the code, 10 hide something (`collections.tsv`, #758); one «+N» at the end of each, as in the
   Elenco, and a check. Built: a macro's «da dove» (27 Dec); the gym's lists wait in #776. Left with them: a kind's own line, «· altri N», in the old rows.
+  Once #776 is in: the three loose lines of the sheet that ends a session (the sets done, the scheda that differs, «Potrai riprenderlo dopo»), each in a tile or gone.
   (3) [not begun] just before the first kind: the map read again as the food box and the gym leave it, and the 69 old touches with no twin judged.
   (4) [half] ×7 one place decides the keys of every box, from the verbs' table; today each caller does (8 counted on 17 Dec).
   (5) [half] a type's filters, sort keys and search declared once, `list.search` read by the lists, and each list opens on the user's last pick (`lists.<place>`,
@@ -263,24 +265,27 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «farlo in place nella colonna verticale nella timeline» (18 Dec); «più a calendario […] la stessa tile che si ingrandisce» (26 Dec); the rest: words §
   W-219, § W-56.
   **Left:** (1) [not begun] ×3 the hour typed and dragged on its own column, smaller than today's clock, no clash with the scroll (W-133, 17 Dec).
-  (2) [not begun] ×2 a moved card takes its hour by the study's six rules, neighbours keep theirs; quick motion (VIS-90).
-  (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first.
-  (4) [not begun] «Registra di nuovo», a copy with one key.
-  (5) [half] in `core`: the read of a thing's days is built (`plans/thing-days.ts`, #766); a repeat that starts on the day opened and one day skipped are in
-  `plans/repeat-day.ts`, #768, which lands after the mends of W-279 in `plans/repeat.ts`.
-  (6) [half] the piece is built, `Time` (the gallery, #773); no box has it yet: the scheda first, after its box's change (#759). The calendar, drawn on the page of #758: a line of days that slides through the whole history, with «+N» at its ends, then the month; in the box of
-  a scheda and an esercizio, then pasto, cibo, assunzione, percorso. Looking never writes: only a key in the opened day does.
+  (2) [not begun] ×2 a moved card takes its hour by the study's six rules, neighbours keep theirs.
+  (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first. (4) [not begun] «Registra di nuovo», a copy with one key.
+  (5) [half] in `core`: a thing's days, a repeat from the day opened, one day skipped are in (#766, #768). Left: a scheda or an esercizio put on a past day or later
+  today; a ciclo's turn with no blocco.
+  (6) [half] `Time` is built (the gallery, #773): a row of days through the whole history, «+N» at its ends, then the month. The scheda's box has it in #789, for the user's
+  look (today's ring, 16, beside the opened day's, 22: alike); then esercizio, pasto, cibo, assunzione, percorso.
+  (7) [not begun] a month slides with no cell made smaller: with a mouse its arrows take 32 px a side (`.k-swipe:has(> .k-side)`); they go in the title's line, in every
+  month (`DateNav`, `RangeNav`, `Time`).
+  (8) [not begun] every place where two sideways slides meet («capita già altre volte»), who wins, tried with a finger's events; `calendar.md` covers `Time` alone. On the
+  phone: the edge's back.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
-  `core/entries/times.ts`, `core/plans/repeat.ts`.
+  `core/entries/times.ts`, `core/plans/repeat-day.ts`; on #789, `day-keys.ts`.
   **Decided:** 26 Dec, the user's «Yc»: the hour is the handle: dragged, the card goes and takes an hour 5 minutes from the card it passed; «Unisci» and «Registra di
   nuovo» are keys of the open box; a scroll no longer starts from the hour (Q-670 (a)); two pasti joined keep the earlier one's name and hour (Q-671 (a)); a copy goes
-  now, on a past day 5 minutes after the first (Q-672 (a)); one thing's calendar has two levels, the row and the month. Undo: another letter, before the build here,
-  after it `git revert`. A hold on a card never moves it (fleet's gestures); what is planned is written as today (PAT-60, PL-40); one timeline, no table more.
-  **Not in it:** two equal pasti made «× 2» by the app: the user, «poi ci pensiamo» (18 Dec), and the study found them seldom side by side. «Every N days», a year's
-  view. The whole day's calendar: W-267.
+  now, on a past day 5 minutes after the first (Q-672 (a)); two levels, the row and the month, the row free, not held to Monday to Sunday. A hold on a card never moves
+  it; what is planned is written as today (PAT-60, PL-40); looking never writes. Undo: another letter, before the build here, after it `git revert`.
+  **Not in it:** two equal pasti made «× 2» by the app: «poi ci pensiamo» (18 Dec). «Every N days», a year's view. The whole day's calendar: W-267.
   **Judged by:** twenty moves on the user's phone: more than one wrong and the drag goes, the keys stay (trial G28). For (6), a scheda's real last month, its last
   session still one tap away.
-  **Waits on:** W-42 for (1) to (4), the same files; nothing for (5); (6) is built and photographed now, live only after version one's trial week
+  **Waits on:** W-42 for (1) to (4), the same files; the user's look and version one's trial week for (6), and (7) after it; nothing for (5) and (8)
+  **Not asked:** #789's photos are the master's to show, until 20 Jan 2027.
 
 - **W-267** **Time of everything: the head of the day, days open, days to come** (with the planning and the day's top of W-56)
   **Outcome:** the calendar at the top of Oggi grows from week to month in one tile. A day not closed is seen as such. A coming day shows what is planned, and what
@@ -590,44 +595,49 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** one install on each. It opens and changes day at once, and takes every log and session with no network.
   **Why:** «il prima possibile, deve essere una vera e propria app in locale che posso installare sia sul PC che sul telefono, ovunque» (22 Dec); «ci mette 30 anni ad
   avviarsi» (24 Dec); the rest: words § W-237.
-  **Left:** (1) [half] ×5 the week with Oggi on the device, in Chrome on the user's phone. Their times come from the next export (`floors/seen.mjs`); with it the
-  water's count, phone against server (`2026-12-18-acqua-local`, task 9).
+  **Left:** (1) [half] ×5 the week with Oggi on the device. Not begun: the user's «locale» is the app of 23 Dec, a window on the site («quella scaricata tramite syncthing,
+  l'apk», 26 Dec). It counts from the switch of (6), its first day read from the export (`floors/seen.mjs`), with the water's count (`2026-12-18-acqua-local`, task 9).
   (2) [done] «Ripeti» on that Oggi, and two repeats of one name joined (26 Dec, c129ff3a). Not seen on a phone.
   (3) [not begun] what the server refused and the phone set aside can be seen and taken back: today a toast counts it, no screen shows it.
   (4) [not begun] the device emptied for a new owner. (5) [not begun] more than two days kept for the start.
   (6) [half] ×6 the phone's own app: Oggi on the device by a switch in Impostazioni, off, and the pausa's ring (#778); seen on a simulated phone, `own.md`.
-  Left: the user installs it (`install.md`) and turns it on; `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
+  It goes over the one of 23 Dec, sign-in kept, and its pages renew themselves at an opening with network. Left: the user installs it (`install.md`) and turns it on;
+  `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
   Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
-  **Decided:** Capacitor on the phone, Chrome's installed app on the computer; the gym and the Elenco before Andamento (Q-643 (a)); a late refused change is set aside
+  **Decided:** the phone's own app before the rest of the list (the user's «yc», 26 Dec; it changes Q-681 (a) for (6) only); Capacitor on the phone, Chrome's installed
+  app on the computer; the gym and the Elenco before Andamento (Q-643 (a)); a late refused change is set aside
   (Q-683 (a)); on by a link (Q-585 (a)).
   **Not in it:** the band (W-233). During the week: no dump put back, no data script outside the app's own door, no migration without a look at the device's copy.
   **Judged by:** flight mode on, a whole day logged, network back, both databases equal; the start under a server's awake (216 against 256 ms here) seen on the phone.
-  **Waits on:** the user's week with the link; for (3) to (7), version one's end
-  **Not asked:** the page with the two links (`LIFEOS/review/2026-12-25/oggi-trial/index.html`) is with them since 25 Dec, until 9 Jan 2027.
+  **Waits on:** the user's install and week; for (3) to (5) and (7), version one's end
+  **Not asked:** the app's file and `install.md` are with them since 26 Dec, until 9 Jan 2027.
 
 - **W-233** **All the band knows, in the app, each number as sure as it is** (with W-264)
   **Outcome:** steps, sleep and heart come in by themselves, today's too. Touched, each grows: steps by the hour, the night's parts, the pulse over 28 days.
   **Why:** «Inserire automaticamente i dati di sonno e tutti gli altri, i passi e tutte le altre attività» (23 Dec); «Se tocchi le chip si espandono nei grafici […]?»
   (23 Dec); the rest: words § W-233, § W-264.
-  **Left:** (1) [half] ×4 seven mornings, last night there; `week.py` on 29 Dec. Today's data, ×2, seen on a simulated phone only.
+  **Left:** (1) [half] ×4 seven mornings, last night there: «sisi ottimo» (26 Dec); `week.py` on 29 Dec still counts them. Today's data, ×2, seen on a simulated phone only.
   (2) [half] branch `w233-left`: a send in 2 statements for 7 to 9 (two files conflict); a mark on a night that differs, for the user's look. Small: the server names
   every refused fact at once; the file picker starts in Syncthing › Band.
   (3) [not begun] ×3 one table of what the band gives: N of M taken, N shown, how sure. From the study's table and R-36.
   (4) [half] ×4 the drawing, one picture for the three: Passi by the hour above 7 · 30 · 90 days, Sonno in its parts, «Parametri vitali» after it. Data built, drawn
-  nowhere. The night drawn with its phases, said to be a guess, and without: the user picks. One switch a number, not one `VITALS_SHOWN`.
+  nowhere. The night drawn with its phases, said to be a guess, and without: the user picks. One switch a number, not one `VITALS_SHOWN`. In today's look, compact tiles.
   (5) [not begun] the hours say «a letto»: `band/read.ts` counts them from into bed to awake.
   (6) [not begun] a workout measured by the band fills W-33's entry.
-  (7) [not begun] the wrist: lifeos's name and icon on a notification, a pausa's end; a watch face later.
+  (7) [not begun] the wrist: lifeos's name and icon on a notification, a pausa's end. Then the band's own screens in lifeos's look, all of them, tiled, with adding and
+  confirming: drawn by research R-50 (its page is with the user; its five asks of lifeos: words § W-233). Nothing goes on the band before their yes and a proven way back.
+  (8) [not begun] calories spent, by our own sum («proprio alla nostra», 26 Dec; research R-49): the band's daily steps take the place of the typed ones, priced by the
+  day's total; its steps inside a workout leave the day's, in place of the take-out by distance, never beside it; a learnt day's ± never under 15 % (`burn.ts`).
   **Here:** `core/band/` (`opened.ts` hours and phases, `shown.ts`, `which.ts`) · `features/day/band-row.ts`, `features/band/BandBox.tsx` · `deviceHead`
   (`box/plan.ts`) · `/oggi/<day>?apri=steps|sleep|vitals` · `archive/2026-12-22-studies/band.md` · `LIFEOS/review/2026-12-23/band-rows/NOTES.md`.
   **Decided:** by Gadgetbridge's file (Q-624 (a)); a typed night far from the band's wins (Q-657 (a)); «Parametri vitali» shut shows the resting pulse alone (Q-660
   (a)); the past is in (Q-684 (a)); notifications first (Q-625 (a)).
-  **Not in it:** the band's calories; its minutes awake in the sleep score; an order of phases. Refused: look 8, with Q-662's pictures.
+  **Not in it:** the band's own calories and its pulse in the sum; its minutes awake in the sleep score; an order of phases. Refused: look 8, with Q-662's pictures.
   **Judged by:** 7 mornings of 7; parts that add up to the number shown; the picture on a real day.
-  **Waits on:** the seven mornings; W-273 for (4); W-237 (6) for (7); version one's end for the rest
+  **Waits on:** the seven mornings; W-273 for (4); W-237 (6) and the user's look for (7); version one's end for the rest
   **Not asked:** the app's file is with the user since 23 Dec, until 9 Jan 2027.
 
 - **W-183** **The least the app can ask of the database and the network, and a change that stays small** (with W-250, W-257)
@@ -670,16 +680,18 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-281** **A reminder that always comes, and an alarm that asks first when one is already up**
   **Outcome:** a reminder set in lifeos comes at its hour with no network. The morning alarm rings, unless the user, already up, says so when asked.
   **Why:** «nel caso che siano quelle per per svegliarmi non serve che suonino se sono già sveglio, mentre altre sono semplicemente reminder» (26 Dec); words § W-281.
-  **Left:** (1) [not begun] trials on the phone by day, about 15 minutes: six, listed in the plan. A ring lost after a swipe or a restart ends the alarm: a reminder only.
+  **Left:** (1) [not begun] trials on the phone by day, about 15 minutes, with the user: six, listed in the plan. A ring lost after a swipe or a restart ends the alarm.
   (2) [half] the end of a gym pause with the screen off, on the native ring (`Ring.java`, #778): seen on a simulated phone, not on the user's. (3) [not begun] the reminder, on the same piece.
-  (4) [not begun] the alarm: silent nights, then a week beside the present one, counted from zero again after a miss.
+  (4) [not begun] the alarm, only if switching off the next ring in Samsung's clock is not enough for the user: silent nights, then a week beside the present one, counted
+  from zero again after a miss.
   **Here:** the plan, `archive/2026-12-26-studies/alarm.md`, its sources beside it · `shells/phone` (`Band.java`, the shape of a native door) · research R-44.
-  **Decided:** by the master, 26 Dec: not sure, it rings; the band never silences it alone; the present alarm stays till a week has shown no miss. By the plan: the website
+  **Decided:** by the master, 26 Dec: yes to the plan in its order; not sure, it rings; the band never silences it alone; the present alarm stays till a week has shown
+  no miss. By the plan: the website
   cannot do it; lifeos is never the only alarm; a sign of being up only puts a question first.
   **Not in it:** a push as an alarm; cancelling on an unlock, on usual hours or on the band's «woke up».
   **Judged by:** each booked ring has its «sounded» row: 0 missing in 7 mornings and 28 silent night rings.
-  **Waits on:** the master's yes to the plan; W-237 (6), the app on the phone; version one's end
-  **Not asked:** the free way (Samsung's clock, the next ring switched off) is the master's to tell the user first, until 9 Jan 2027.
+  **Waits on:** W-237 (6), the app on the phone; version one's end; for (4), the user's morning with Samsung's clock
+  **Not asked:** the user said «yc» to that morning, 26 Dec; the master has the question in their list, until 9 Jan 2027.
 
 - **W-243** **The house in order: folders, branches, one skill** (with W-254)
   **Outcome:** nothing done stands among what is open: finished change folders archived, merged branches gone, dead code out. The user sees no change.
