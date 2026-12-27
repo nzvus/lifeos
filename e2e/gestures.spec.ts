@@ -165,6 +165,18 @@ test("a pack or a brand grows into one line, by a tap or a hold: one at a time (
   await expect(part(brands)).toHaveCount(0);
 });
 
+test("how a food is bought: two quick taps are both kept (PAT-113, W-273)", async ({
+  page,
+}) => {
+  await page.locator("#stato .k-box").nth(1).locator(".k-stato").first().click();
+  const keys = page.locator('#stato [aria-label="Come lo compri"] button');
+  await expect(keys).toHaveCount(3);
+  await keys.nth(0).click();
+  await keys.nth(2).click();
+  for (const i of [0, 1, 2])
+    await expect(keys.nth(i)).toHaveAttribute("aria-pressed", "true");
+});
+
 test("F2 changes what has the focus, and is the field's own once typing (W-258, G24)", async ({
   page,
 }) => {

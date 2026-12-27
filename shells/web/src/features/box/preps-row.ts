@@ -202,12 +202,8 @@ export function prepsTiles(
               drawing: b,
               on: bought.includes(b),
             })),
-            toggle: (key: string) =>
-              edit.buy!(
-                bought.includes(key as Bought)
-                  ? bought.filter((b) => b !== key)
-                  : [...bought, key as Bought],
-              ),
+            set: (keys: readonly string[]) =>
+              edit.buy!(BOUGHT.filter((b) => keys.includes(b))),
           },
         }
       : {};

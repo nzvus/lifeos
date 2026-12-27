@@ -55,7 +55,8 @@ export type PrepOption = {
   chips?: {
     title: string;
     options: readonly { key: string; label: string; drawing: string; on: boolean }[];
-    toggle: (key: string) => void;
+    /** All that are on now, whole: two quick taps never undo each other. */
+    set: (keys: readonly string[]) => void;
   };
   /** No drawing and no name of its own (a start that has no tile: only its lock). */
   bare?: boolean;

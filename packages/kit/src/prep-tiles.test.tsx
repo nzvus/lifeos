@@ -86,7 +86,7 @@ describe("StatoTiles — a tile held (PAT-113; his W-165, W-166, W-141 M3)", () 
               options: [
                 { key: "surgelato", label: "Surgelato", drawing: "surgelato", on: false },
               ],
-              toggle: () => {},
+              set: () => {},
             },
           },
           {

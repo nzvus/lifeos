@@ -36,6 +36,8 @@ export function useShutOutside(tile: RefObject<Element | null>, shut: Shut | und
     if (!on) return;
     // a click, not a pointerdown: a finger landing to scroll is no tap (memory no-active-motion)
     const out = (e: MouseEvent) => {
+      // the lift of a hold that acted, let go off its tile: no tap (`hold.ts` has stopped it)
+      if (e.defaultPrevented) return;
       const t = e.target as Node;
       const s = now.current;
       if (s && shutsAt(tile.current, s, t)) s.run();

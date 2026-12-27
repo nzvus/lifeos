@@ -121,6 +121,9 @@ export function loneSymbols(
   );
 }
 
+/** A tile's text typed anew: drawn while the caller still says the old one; null when refused. */
+export type Saved = { key: string; at: "label" | "meta"; from: string; now: string };
+
 /** What a tile shows: its name (or its symbol, small), its values, its score, strip and marks. */
 function Face({
   v,
@@ -267,7 +270,7 @@ export function VariantRow({
   onAdd?: (name: string) => Promise<string | null>;
   /**
    * The row's name, its «+», the name field's placeholder; `rename` names a tile's own field; `all`,
-   * what is seen with none picked: the key that takes the pick off, in a row of two or more.
+   * what is seen with none picked: the key that takes the pick off, where that shows something else.
    */
   words: { row: string; add: string; name: string; rename?: string; all?: string };
   /**
@@ -293,10 +296,20 @@ export function VariantRow({
   const [held, setHeld] = useState<string | null>(null);
   const open = items.find((v) => v.key === grown.key);
   const Part = grown.inside?.VariantPart;
+  // typed in the part and not yet the caller's: the shut tile says it at once (PAT-13)
+  const [saved, setSaved] = useState<Saved | null>(null);
+  const seen = (v: VariantTile): VariantTile =>
+    saved && v.key === saved.key && v[saved.at] === saved.from
+      ? { ...v, [saved.at]: saved.now }
+      : v;
   const icon = { of: ICON[kind], ...(kind === "packs" ? { shut: true } : {}) };
   const press = (v: VariantTile, byHold: boolean) => {
+    if (still) return;
+    // a finger's hold takes no focus: what is being typed is saved before its field goes
+    if (document.activeElement?.matches("input.k-misin"))
+      (document.activeElement as HTMLElement).blur();
     if (v.key !== on) onPick(v.key);
-    if (still || !grows(v)) return;
+    if (!grows(v)) return;
     setHeld(byHold && !v.size && !v.edit && v.onRename ? v.key : null);
     if (!byHold || grown.key !== v.key) grown.toggle(v.key);
   };
@@ -344,12 +357,12 @@ export function VariantRow({
         {items.map((v) => (
           <VariantChip
             key={"v:" + v.key}
-            v={v}
+            v={seen(v)}
             on={v.key === on}
             lone={lone.has(v.key)}
             icon={icon}
             // with nothing to grow a tap on the one that is on takes its pick off
-            onPick={() => (still || grows(v) ? press(v, false) : onPick(v.key))}
+            onPick={() => press(v, false)}
             grow={
               still || !grows(v)
                 ? undefined
@@ -371,8 +384,9 @@ export function VariantRow({
           v={open}
           rename={words.rename ?? words.name}
           typing={held === open.key}
+          onSaved={setSaved}
           all={
-            words.all && items.length > 1 && open.key === on
+            words.all && open.key === on
               ? { label: words.all, run: () => onPick(open.key) }
               : undefined
           }

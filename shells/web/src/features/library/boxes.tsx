@@ -572,7 +572,12 @@ export function FoodPlanBox({
               },
             }
           : {}),
-        words: { row: W.facts.packs, add: W.facts.newPack, name: W.facts.packSize },
+        words: {
+          row: W.facts.packs,
+          add: W.facts.newPack,
+          name: W.facts.packSize,
+          all: foodWords.brands.own,
+        },
         // the picked pack's own price, never the median of them all (W-273 (3)); where no pack has
         // one, the brand's own typed price stays
         ...((p.packs ?? []).some((k) => packPerKg(k) !== null)
@@ -772,7 +777,7 @@ export function FoodPlanBox({
           add: foodWords.brands.add,
           name: foodWords.brands.newName,
           rename: foodWords.brands.rename,
-          all: foodWords.brands.all,
+          all: ps.length > 1 ? foodWords.brands.all : foodWords.brands.food,
         }}
         {...(onAddBrand && r.foodId
           ? {

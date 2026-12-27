@@ -424,7 +424,11 @@ export function PlanBox({
       : (v?.children?.items.find((x) => x.key === child) ?? v?.children?.items[0]);
   const childOwn = pickedChild ? v?.children?.own?.[pickedChild.key] : undefined;
   const priced = pickedChild && v?.children?.priced?.[pickedChild.key];
-  const boxPrice = (priced ? priced.price : v?.price) ?? price;
+  // a pack with no price says none: never the whole food's
+  const boxPrice =
+    priced && !priced.price && !priced.more?.length
+      ? undefined
+      : ((priced ? priced.price : v?.price) ?? price);
   // The choice is a row of tiles in the box (his §197), the chip «Quaker · 5,90 €/kg ▾» gone.
   const halves = childOwn?.halves ?? v?.halves ?? boxHalves;
   const facts = v?.facts ?? boxFacts;

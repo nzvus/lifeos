@@ -5,7 +5,14 @@
  * pressed, dark is only read. The shut tile says icon and name; its numbers are here. Late, as every
  * grown part (`inside.ts`).
  */
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { usePageWords } from "./about-words";
 import { GrownPart, ReadTile } from "./GrownPart";
 import { Glyph } from "./Glyph";
@@ -14,23 +21,85 @@ import type { Grown } from "./grown";
 import type { PrepOption } from "./PrepTiles";
 import { marked } from "./terms";
 import { nameEditor, numberEditor, useValueEdit, type ValueEditor } from "./value-edit";
-import type { VariantTile } from "./VariantRow";
+import { sayPage } from "./Toast";
+import { useChosen } from "./chosen";
+import type { Saved, VariantTile } from "./VariantRow";
 import { WORDS } from "./words";
+
+/** How long a refusal stands on the page: said again there if its tile has gone meanwhile. */
+const SAID_MS = 3000;
+
+/**
+ * The editor of a field that may go with its part at the very tap that leaves it: what it refused
+ * is then said by the page, and what it saved is drawn by the shut tile (`onSaved`).
+ */
+function useOutliving<T>(
+  e: ValueEditor<T>,
+  onSaved: ((now: T | null) => void) | undefined,
+): ValueEditor<T> {
+  const said = useRef<{ why: string; at: number } | null>(null);
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+      if (said.current && Date.now() - said.current.at < SAID_MS)
+        sayPage(said.current.why);
+    };
+  }, []);
+  const refuse = (why: string) => {
+    said.current = { why, at: Date.now() };
+    if (gone.current) sayPage(why);
+  };
+  return {
+    ...e,
+    parse: (raw) => {
+      const p = e.parse(raw);
+      if ("refused" in p) refuse(p.refused);
+      return p;
+    },
+    save: async (value) => {
+      onSaved?.(value);
+      const why = await e.save(value).catch(() => WORDS.form.failed);
+      if (why) {
+        onSaved?.(null);
+        refuse(why);
+      }
+      return why;
+    },
+  };
+}
 
 /** A value typed where it stands: the whole tile is its target. */
 function TypedTile<T>({
-  editor,
+  editor: own,
   shown,
+  onSaved,
   name = false,
   open = false,
 }: {
   editor: ValueEditor<T>;
   shown: string;
+  /** The text as it will be, from the typing on; null: refused, the old one is true. */
+  onSaved?: (now: string | null) => void;
   /** A name takes the room its line has, and rolls where it has none. */
   name?: boolean;
   /** Its field open at once: its tile was held. */
   open?: boolean;
 }) {
+  const editor = useOutliving(
+    own,
+    onSaved &&
+      ((now) =>
+        // its number alone changes, the unit stays («1,36 €»)
+        onSaved(
+          now === null
+            ? null
+            : own.mode === "text"
+              ? own.said(now)
+              : shown.replace(/[\d.,]+|—/, own.said(now)),
+        )),
+  );
   const edit = useValueEdit(editor, { tap: true, of: ":scope > *", open });
   // its field gone, the focus is the tile's again: the next Esc shuts the part
   const tile = useRef<HTMLSpanElement>(null);
@@ -63,12 +132,15 @@ function EndKey({
   onClick,
   className = "",
   expanded,
+  quiet = false,
 }: {
   of: GlyphOf;
   label: string;
   onClick: () => void;
   className?: string;
   expanded?: boolean;
+  /** Its press takes no focus: a half-typed name is not saved by it. */
+  quiet?: boolean;
 }) {
   return (
     <button
@@ -76,6 +148,7 @@ function EndKey({
       className={"k-grownask" + className + (expanded ? " on" : "")}
       aria-label={label}
       {...(expanded !== undefined ? { "aria-expanded": expanded } : {})}
+      {...(quiet ? { onMouseDown: (e: MouseEvent) => e.preventDefault() } : {})}
       onClick={onClick}
     >
       <Glyph of={of} size="m" decorative />
@@ -111,16 +184,20 @@ export function VariantPart({
   rename,
   typing,
   all,
+  onSaved,
 }: {
   grown: Grown;
   v: VariantTile;
   /** The name's field, for a screen reader. */
   rename: string;
   typing: boolean;
+  onSaved: (s: Saved | null) => void;
   /** Takes the pick off: what is seen then, and how. */
   all?: { label: string; run: () => void } | undefined;
 }) {
   const edited = (label: string) => label + ": " + WORDS.verbs.edit;
+  const saving = (at: Saved["at"], from: string) => (now: string | null) =>
+    onSaved(now === null ? null : { key: v.key, at, from, now });
   return (
     <Line grown={grown} label={v.label} tint={v.tint}>
       {v.size ? (
@@ -131,6 +208,7 @@ export function VariantPart({
             digits: 0,
             above: true,
           })}
+          onSaved={saving("label", v.label)}
           shown={v.label}
         />
       ) : v.onRename ? (
@@ -138,6 +216,7 @@ export function VariantPart({
           name
           open={typing}
           editor={nameEditor({ value: v.label, aria: rename, save: v.onRename })}
+          onSaved={saving("label", v.label)}
           shown={v.label}
         />
       ) : (
@@ -146,6 +225,7 @@ export function VariantPart({
       {v.edit ? (
         <TypedTile
           editor={numberEditor({ ...v.edit, aria: edited(v.edit.label) })}
+          {...(v.meta ? { onSaved: saving("meta", v.meta) } : {})}
           shown={v.meta ?? v.edit.none}
         />
       ) : (
@@ -169,8 +249,10 @@ export function VariantPart({
           of={{ ui: "delete" }}
           className=" k-binkey"
           label={WORDS.verbs.delete + " " + v.label}
+          quiet
           onClick={() => {
-            grown.shut();
+            // at once, no way out drawn: a name half typed goes with it, never saved on the way
+            grown.set(null);
             v.onRemove!();
           }}
         />
@@ -225,6 +307,10 @@ export function PrepPart({
   onTake?: (() => void) | undefined;
 }) {
   const [asked, ask] = useState(false);
+  // drawn at the tap, and the next tap adds to it before the page has answered
+  const chosen = useChosen();
+  const was = (o.chips?.options ?? []).filter((c) => c.on).map((c) => c.key);
+  const now = chosen.now("chips", was.join()).split(",").filter(Boolean);
   const { terms } = usePageWords();
   const a = o.about;
   if (!a) return null;
@@ -246,9 +332,17 @@ export function PrepPart({
                 <button
                   key={c.key}
                   type="button"
-                  className={"k-grownkey" + (c.on ? " on" : "")}
-                  aria-pressed={c.on}
-                  onClick={() => o.chips!.toggle(c.key)}
+                  className={"k-grownkey" + (now.includes(c.key) ? " on" : "")}
+                  aria-pressed={now.includes(c.key)}
+                  onClick={() => {
+                    const next = o
+                      .chips!.options.map((x) => x.key)
+                      .filter((k) => now.includes(k) !== (k === c.key));
+                    chosen.pick("chips", was.join(), next.join(), async () => {
+                      o.chips!.set(next);
+                      return null;
+                    });
+                  }}
                 >
                   <Glyph of={{ stato: c.drawing }} size="s" decorative />
                   {c.label}

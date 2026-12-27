@@ -54,7 +54,7 @@ describe("VariantRow, a tile grown where it stands (PAT-13, PAT-103; W-273 (3))"
       /k-grownname" aria-hidden="true"><span class="k-glyph(?:(?!k-kinname).)*?<\/button>/,
     );
   });
-  it("a brand grown: its name typed, its price read, the mean of them all where there are two", async () => {
+  it("a brand grown: its name typed, its price read, the key that takes its pick off", async () => {
     const brand = (key: string, open = false): VariantTile => ({
       key,
       label: key,
@@ -69,9 +69,9 @@ describe("VariantRow, a tile grown where it stands (PAT-13, PAT-103; W-273 (3))"
     );
     expect(two).toContain('<span class="k-readtile">5,90 €/kg</span>');
     expect(two).toContain('aria-label="La media"');
-    expect(await drawn([brand("Quaker", true)], "Quaker", "La media")).not.toContain(
-      'aria-label="La media"',
-    );
+    // one alone too: the food's own values are behind it
+    const one = await drawn([brand("Quaker", true)], "Quaker", "I valori del cibo");
+    expect(one).toContain('aria-label="I valori del cibo"');
   });
 });
 

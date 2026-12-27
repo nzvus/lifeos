@@ -84,6 +84,9 @@ export const food = {
     rename: "Nuovo nome della marca",
     /** Its key takes the pick off: the food's own numbers. */
     all: "La media di tutte le marche",
+    /** The same with one marca only; and a confezione's: its marca's own (Q-194 (a)). */
+    food: "I valori del cibo",
+    own: "I valori della marca",
     /** A food's or brand's other values as tiles in its box (his §218), and its halves. */
     /** Where a number comes from, said in its open tile (MOD-12). */
     source: {

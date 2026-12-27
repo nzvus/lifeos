@@ -69,7 +69,7 @@ const CHIPS = (on: readonly string[]) => ({
     drawing: key!,
     on: on.includes(key!),
   })),
-  toggle: () => {},
+  set: () => {},
 });
 const held = (o: PrepOption): PrepOption => ({ ...o, onHold: () => {} });
 const SET: PrepOption[] = [
