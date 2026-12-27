@@ -120,7 +120,7 @@ export const DELETES: Record<string, readonly string[]> = {
   // on a reminder it is its tick: the hour an earlier one kept is written anew (W-283)
   setEntryNote: ["entries.note", "entry_values:plannedStart again"],
   moveEntry: ["entries.endAt"],
-  setEntryTime: ["entries.startAt", "entries.endAt", "entry_values:dayPart"],
+  setEntryTime: ["entries.startAt", "entries.endAt"],
   swapPlannedStart: ["entry_values:tickedStart"],
   restoreEntry: ["entries.deletedAt"],
   // a food in a rough food's place: its line set aside, and back with the last food gone (W-56)

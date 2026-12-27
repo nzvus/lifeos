@@ -129,12 +129,25 @@ describe("for a part of the day, then given an hour: its tick taken back keeps t
     expect(await stands(id)).toEqual(["planned", 1290]);
   });
 
-  it("moved to an hour gone by, so done: taken back, it is at that hour", async () => {
+  it("moved to an hour gone by: planned there, for its part still, before and after a tick", async () => {
     const id = await planned({}, "evening");
     await andUndone(id, () => type(id, 1150));
-    expect(await stands(id)).toEqual(["done", 1150]);
+    expect(await stands(id)).toEqual(["planned", 1150]);
+    await tick(id);
+    expect(await stands(id)).toEqual(["done", 1200]);
     await untick(id);
     expect(await stands(id)).toEqual(["planned", 1150]);
+    expect(await partOf(id)).toBe("evening");
+  });
+
+  it("planned at 21:00, moved at 20:00 to 19:00: its tick says done, taken back it is at 19:00", async () => {
+    const id = await planned({ startAt: at(1260) });
+    await andUndone(id, () => type(id, 1140));
+    expect(await stands(id)).toEqual(["planned", 1140]);
+    await andUndone(id, () => tick(id));
+    expect(await stands(id)).toEqual(["done", 1200]);
+    await untick(id);
+    expect(await stands(id)).toEqual(["planned", 1140]);
   });
 
   it("ticked, moved on, then moved to an hour gone by: the last hour typed, not the first plan", async () => {
@@ -142,7 +155,9 @@ describe("for a part of the day, then given an hour: its tick taken back keeps t
     await tick(id);
     await type(id, 1290);
     await type(id, 1150);
-    expect(await stands(id)).toEqual(["done", 1150]);
+    expect(await stands(id)).toEqual(["planned", 1150]);
+    await tick(id);
+    expect(await stands(id)).toEqual(["done", 1200]);
     await untick(id);
     expect(await stands(id)).toEqual(["planned", 1150]);
   });
@@ -192,13 +207,11 @@ describe("an entry's page saved says what was typed, never that it was done (MOD
     expect((await save(id, 1100))[0]).toBe("planned");
   });
 
-  it("given an hour gone by: done; one its repeat wrote waits for its tick (PL-40)", async () => {
-    expect(await save(await planned({ startAt: at(1300) }), 1100)).toEqual([
-      "done",
-      1100,
-    ]);
-    const its = await planned({ startAt: at(1300), source: "template" });
-    expect(await save(its, 1100)).toEqual(["planned", 1100]);
+  it("given an hour gone by it waits for its tick, put by hand or by its repeat (PL-40)", async () => {
+    for (const source of ["typed", "template"] as const) {
+      const id = await planned({ startAt: at(1300), source });
+      expect(await save(id, 1100)).toEqual(["planned", 1100]);
+    }
   });
 
   it("«Fatto» chosen there, and one done: as before", async () => {
@@ -206,6 +219,10 @@ describe("an entry's page saved says what was typed, never that it was done (MOD
       "done",
       1210,
     ]);
+    const gone = await planned({ startAt: at(1300) });
+    expect(await save(gone, 1100, "done")).toEqual(["done", 1100]);
+    await untick(gone);
+    expect(await stands(gone)).toEqual(["planned", 1100]);
     const done = await planned({ startAt: at(1150), status: "done" });
     expect(await save(done, 1210, "done")).toEqual(["done", 1210]);
     expect(await save(done, 1230, "done")).toEqual(["planned", 1230]);
@@ -215,7 +232,9 @@ describe("an entry's page saved says what was typed, never that it was done (MOD
     const id = await planned({}, "evening");
     expect(await save(id, null)).toEqual(["planned", null]);
     await andUndone(id, () => save(id, 1100));
-    expect(await stands(id)).toEqual(["done", 1100]);
+    expect(await stands(id)).toEqual(["planned", 1100]);
+    await tick(id);
+    expect(await stands(id)).toEqual(["done", 1200]);
     await untick(id);
     expect(await stands(id)).toEqual(["planned", 1100]);
   });

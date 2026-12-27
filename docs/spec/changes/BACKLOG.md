@@ -294,8 +294,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   Left of it: `/voce/[id]` still asks the kg to save an empty planned peso; an acqua drunk has no «Ripeti» (a look); two repeats of one kind at one hour after a sync (`rebase.ts` looks for a twin by name only; a pasto too).
   (2) [done] a scheda or an esercizio planned for later today, in core (27 Dec); its place on Oggi is (4)'s.
   (3) [done] «Ripeti» on an esercizio, a percorso walked and one run, in core (27 Dec): from Oggi and from an empty day of the Elenco; a run's tick taken off takes its set back.
-  (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour and «Ripeti» on a coming day's row that only a repeat fills; an hour given to
-  an entry with none.
+  (4) [half] the keys Oggi lacks, drawn 27 Dec in three whole looks, waiting for the user's: «+» after now, today; hour and «Ripeti» on a coming day's row that only a repeat fills; an
+  hour given to an entry with none. Claude's pick is 1, the column (the hour is touched on the rail, where the drag of W-219 will go). Pictures: `from-lifeos/oggi-keys/`; code, never to merge:
+  branch `archive/oggi-keys-draw`. Seen there: «Ripeti» open has keys 39 px wide at 320, under 44; on today's Oggi the day's price tile spills at 360 and 320, and «ogni giorno ›» leads to the old page `/oggi/blocco/<id>`.
   (5) [not begun] a thing's days, the piece of the scheda's box (#789, in), in the boxes of pasto and cibo, assunzione, then esercizio and percorso: a row each in `PLANS`.
   **Here:** `2026-12-26-front-map/planning.md`, `calendar.md`; `core/plans/repeat.ts` (`whatOf`), `repeat-day.ts`, `write-day.ts`, `day-keys.ts`; `core/things/log.ts`.
   **Decided:** repeating an esercizio and a percorso is in: they were out «only if the user asks» (27 Dec). No migration in any part.
@@ -817,6 +818,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   retaken: 81 the same picture moved by under a pixel, 11 looked at beside the old.
 - **27 Dec, why the refused end sheet passed our look check:** the rules for loose text and empty bands were there, but never ran on what a tap opens, and its picture said «not counted». `ui-check
   --tap` now measures that state and any fault fails it; a new rule compares the columns of rows (3 loose texts, 1 off grid, 1 empty band on the refused sheet, by the same command). Undo: revert c64c23a2.
+- **27 Dec, a planned thing moved to an hour gone by stays planned till its tick (MOD-15, W-283, the user's yes to (a)), undone by reverting 1f4cddad6:** on the rail, on its page and in the meal's composer. A new
+  one logged at a past hour is done, as before. Ticked today, a pasto or an acqua takes the tick's hour and «tieni le …» gives back the planned one. No migration; what an earlier move made done stays done.
 - **27 Dec, a planned thing taken out (W-283, W-219, PL-44), undone by `git revert b5f93891`:** every way out was tried on seven cases (166 on the server, 8 on a phone's copy): only one
   was wrong, the one food of a plan by hand over a repeat, taken out alone: the repeat's row came back. Adding a food had the same fault. The entry now takes the repeat's name before
   its foods change. An entry left with no food stays on the day: binned by itself, a food being changed for another would lose its box.

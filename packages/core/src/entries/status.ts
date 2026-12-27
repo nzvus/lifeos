@@ -40,12 +40,10 @@ const thisEntry = (id: string) => eq(entries.id, id);
 const valueOf = (id: string, field: string) =>
   and(eq(entryValues.entryId, id), eq(entryValues.field, field))!;
 /**
- * What an earlier plan left on an entry, gone once an hour typed is what made it done: that hour
- * is its planned one from then on, so back to planned it stays there (undo-1, PL-44).
+ * What an earlier plan left on an entry, gone once its page says it done at an hour typed there:
+ * that hour is its planned one from then on, so back to planned it stays there (undo-1, PL-44).
  */
 export const PAST_PLAN = [PLANNED_START, TICKED_START, DAY_PART];
-export const pastPlan = (id: string) =>
-  and(eq(entryValues.entryId, id), inArray(entryValues.field, PAST_PLAN))!;
 
 /** Both times a tick can keep: gone with the tick. */
 const keptStart = (id: string) =>
