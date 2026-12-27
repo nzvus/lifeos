@@ -289,7 +289,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (1) [not begun] «Ripeti» on acqua, peso, misure, umore, nota, sonno: small, in core, with the key there is. A repeated peso asks for its number, never stores the last one as measured.
   (2) [not begun] a scheda or an esercizio planned for later today: small, in core (`planTraining`).
   (3) [not begun] «Ripeti» on an esercizio, then on a percorso.
-  (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour, «Ripeti» and bin on a coming day's row that only a repeat fills; an hour given to
+  (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour and «Ripeti» on a coming day's row that only a repeat fills; an hour given to
   an entry with none.
   (5) [not begun] a thing's days, the piece of #789, in the boxes of pasto and cibo, assunzione, then esercizio and percorso: a row each in `PLANS`.
   **Here:** `2026-12-26-front-map/planning.md`, `calendar.md`; `core/plans/repeat.ts` (`whatOf`), `repeat-day.ts`, `write-day.ts`, `day-keys.ts` (#789); `core/things/log.ts`.
@@ -754,6 +754,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **27 Dec, the days in a scheda's box (W-219 (6)), undone by reverting its pull request, not merged yet:** the half «Sessioni» goes, the calendar says the same days; a past
   session's page is three taps away, was two, its drawing one; the usual hour is the middle of the last ten, to the quarter; a second one on a day is offered an hour after
   the last; after a Put the focus goes to the day, so a key held down plans once.
+- **27 Dec, a coming day only a repeat fills is taken out on Oggi by the same swipe (W-283, PL-44), undone by `git revert 1cd38870`:** a ciclo's turn keeps its own skip and has no swipe.
+  An entry whose foods and day are both changed on its old page stands for no repeat: the one it covered comes back on the day it left (483bec75).
 - **27 Dec, why the refused end sheet passed our look check:** the rules for loose text and empty bands were there, but never ran on what a tap opens, and its picture said «not counted». `ui-check
   --tap` now measures that state and any fault fails it; a new rule compares the columns of rows (3 loose texts, 1 off grid, 1 empty band on the refused sheet, by the same command). Undo: revert c64c23a2.
 - **27 Dec, a planned thing taken out (W-283, W-219, PL-44), undone by `git revert b5f93891`:** every way out was tried on seven cases (166 on the server, 8 on a phone's copy): only one

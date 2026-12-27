@@ -115,7 +115,7 @@ day: the days after go, that one stays · 9 planned and repeated, one «Annulla�
 «Every N days» and «N times a week» are not in `Repeat`: they come back only if the user asks. Dragging a mark to another day: not asked; W-219 drags an hour on Oggi (Q-670 (a)). A year in one view: not now.
 
 ## The same conflicts on Oggi (27 Dec)
-27 rows of the table above, read for Oggi: 5 have no meaning there (a day is a page, the week has no end). **Of the other 22, 12 hold with a test** (`oggi/plan-conflicts.db.test.ts`, `oggi/take-out.db.test.ts` and
-the kit's own), 6 in part or not, 4 have no test (a slide of the week against the page's swipe, the phone's back edge, a sheet's drag, a finger that lands on a day to scroll).
-The six: a day only a repeat fills has no way out on Oggi (W-283); an hour gone by turns a planned one fatto (MOD-15, the user's choice); stopping a repeat does not say the entry planned by hand stays; taking out the
+27 rows of the table above, read for Oggi: 5 have no meaning there (a day is a page, the week has no end). **Of the other 22, 13 hold with a test** (`oggi/plan-conflicts.db.test.ts`, `oggi/take-out.db.test.ts` and
+the kit's own), 5 in part or not, 4 have no test (a slide of the week against the page's swipe, the phone's back edge, a sheet's drag, a finger that lands on a day to scroll).
+The five: an hour gone by turns a planned one fatto (MOD-15, the user's choice); stopping a repeat does not say the entry planned by hand stays; taking out the
 day a repeat began on does not say the repeat stays; an add asked again after a lost answer gives no «Annulla»; one stored as skipped, from before, is drawn «saltato».

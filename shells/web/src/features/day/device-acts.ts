@@ -70,6 +70,7 @@ export const deviceActs: DayActs = {
     save: as<Repeat["save"]>("saveEntryRepeat", none),
     stop: as<Repeat["stop"]>("stopEntryRepeat", none),
   },
+  skipRepeat: as<Day["skipRepeat"]>("skipRepeat", none),
   revert,
   pick,
   serie: {
