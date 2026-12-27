@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { chromium, expect, type BrowserContext, type Page } from "@playwright/test";
 import { MADE_UP, NOW } from "./places";
 
-const PORT = Number(process.env.E2E_PORT ?? 3231);
+const PORT = Number(process.env.E2E_PORT); // `playwright.offline.config.ts`
 export const URL0 = `http://localhost:${PORT}`;
 const DIR = "node_modules/.cache/offline-db";
 export const channel = process.env.E2E_CHANNEL;

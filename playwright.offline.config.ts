@@ -8,6 +8,10 @@
  * data, never the user's.
  */
 import { defineConfig } from "@playwright/test";
+import { freePort } from "./scripts/free-port";
+
+// a port of this run's own, chosen once: the tests' process finds it in the environment
+process.env.E2E_PORT ??= String(await freePort());
 
 export default defineConfig({
   testDir: "e2e",

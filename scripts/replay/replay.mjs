@@ -18,14 +18,13 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { freePort } from "../free-port.ts";
 import { settled, settleHook, watchNet } from "./settle.mjs";
 
 const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);
 const argv = process.argv.slice(2);
 const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
 const NOW = "2026-12-13T20:00:00.000Z"; // 13 Dec 21:00 Europe/Rome
-const PORT = Number(process.env.REPLAY_PORT ?? 3300); // two workers at once: each its own
-const BASE = `http://localhost:${PORT}`;
 const MAX = Number(opt("--max", "5000"));
 const START = [
   "/oggi",
@@ -77,6 +76,9 @@ if (argv[0] === "--compare") {
   process.exit(diff.length ? 1 : 0);
 }
 
+// two workers at once: each its own
+const PORT = Number(process.env.REPLAY_PORT ?? (await freePort()));
+const BASE = `http://localhost:${PORT}`;
 const src = opt("--db");
 // the server's secret comes from the checkout's .env.local (a worktree has none until copied)
 if (!process.env.BETTER_AUTH_SECRET && !fs.existsSync(".env.local")) {

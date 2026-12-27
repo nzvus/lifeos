@@ -20,6 +20,7 @@ import path from "node:path";
 import tls from "node:tls";
 import { parseArgs } from "node:util";
 import { brotliCompressSync } from "node:zlib";
+import { freePort } from "../free-port.ts";
 import { median } from "./wire.mjs";
 
 const { values: o } = parseArgs({
@@ -33,7 +34,7 @@ const { values: o } = parseArgs({
     outside: { type: "string", default: "70" },
     cores: { type: "string", default: "1" },
     slow: { type: "string", default: "4" },
-    port: { type: "string", default: "3341" },
+    port: { type: "string" },
     browser: { type: "boolean", default: false },
   },
 });
@@ -41,7 +42,7 @@ if (!o.out) throw new Error("--out <folder>");
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const WEB = path.join(ROOT, "shells/web");
 const OUT = path.resolve(o.out);
-const PORT = Number(o.port);
+const PORT = Number(o.port ?? (await freePort(4)));
 const [PROXY, PG, CHILD] = [PORT + 1, PORT + 2, PORT + 3];
 const NOW = "2026-12-16T17:30:00.000Z"; // e2e/places.ts
 const WHO = { email: "made-up@example.invalid", password: "made-up-password-123" };
