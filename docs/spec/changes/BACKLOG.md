@@ -201,9 +201,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); the rest: words § W-214 (W-200,
   W-148, W-127), § W-56.
   **Left:** (1) [half] ×3 in main, not seen on the phone: one shape for information (#767) and the tile that grows, all tiles inside (the user's B, #783). Left: every
-  fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring, #794, a draft, its rows thin
-  since 27 Dec (a food 264 → 84 px at 360, a pasto 44), for the user's look (`from-lifeos/macro-ring/index.html`). A blind reader, 27 Dec: in the day «acidi grassi» is cut
-  to «cidi gras», «senza stima 25,5» is not understood and its bar has another scale than the foods under it; «fonte» in a measure's words reads as the source of the user's number.
+  fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring, #794, thin since 27 Dec,
+  for the user's look (`from-lifeos/macro-ring/index.html`). In the day «acidi grassi» is cut, «senza stima» unclear (blind reader).
   (2) [half] the nutrients, one way for kcal, macros, micros and cost: a tap grows that one, with its words, where its number comes from (the source W-201 names) and,
   in a pasto or a day, the foods it comes from, the most first. Today the micros and «da dove» are too far apart to be seen in one look (14 Dec).
   (3) [not begun] the micros keep their bars when open, number and percent written along them, in place of the list under them.
