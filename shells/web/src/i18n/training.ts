@@ -84,6 +84,8 @@ export const training = {
     sessions: (name: string) => name + " nel tempo",
     week: "Settimana",
     weekUnit: "serie",
+    /** Over each muscle's sets of the week: what they are, the band, the days (two lines). */
+    weekBand: (band: readonly number[]) => "serie " + band.join("–") + "\nin 7 giorni",
     today: "Oggi",
     todayUnit: "t · l’ultima",
     minutes: "′",

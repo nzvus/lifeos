@@ -15228,8 +15228,12 @@ button.k-blockhead[aria-pressed="true"] > span {
   justify-content: center;
 }
 /* a count, as the counts under it */
+.k-sbody :is(div.k-blockhead > .u, .k-bandrows .v > b) {
+  font-size: var(--fs-b2);
+  /* its name's, so both stand on one line */
+  line-height: var(--ctl-dense);
+}
 .k-sbody div.k-blockhead > .u {
-  font-size: var(--fs-b1);
   color: var(--ink);
 }
 /* what the numbers under it are, faint in the name's own tile, from the middle, over their bars: «+N» alone */
@@ -15249,7 +15253,9 @@ button.k-blockhead[aria-pressed="true"] > span {
   /* its tile's own ground, laid whole: the two are one */
   background: color-mix(in srgb, var(--ink) 7%, var(--paper));
   box-shadow: none;
-  white-space: nowrap;
+  font-size: var(--fs-b4);
+  line-height: 14px;
+  white-space: pre;
 }
 /* beside «+N» the head is shorter by that column and its gap: half of it is given back */
 .k-sbody .k-blockrow > button.k-blockhead {
@@ -15326,15 +15332,14 @@ button.k-blockhead[aria-pressed="true"] > span {
   color: var(--ink);
   font: 700 var(--ctl-fs) var(--font-display);
 }
-/* three have no room for their drawings: the words alone, in the middle */
+/* three have no room for their drawings: the words alone, at the left as two */
 .k-sbody .k-facts:has(> :nth-child(3)) > .k-fact {
-  justify-content: center;
-  padding: 0;
+  padding-right: 0;
 }
 .k-sbody .k-facts:has(> :nth-child(3)) .k-factart {
   display: none;
 }
-.k-sbody .k-facts:has(> :nth-child(3)) .k-factlabel {
+.k-sbody .k-facts:has(> :nth-child(3)) :is(.k-factlabel, .k-factv) {
   font-size: var(--fs-b3);
 }
 /* a list opened past the sheet: its last row fades while there is more under it */

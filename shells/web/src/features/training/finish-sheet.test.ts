@@ -46,13 +46,13 @@ it("the week's muscles under 10 sets are the card's rows, the rest behind the he
   expect(html).not.toContain("muscolo 2<");
   // beside the head, never a bar under the rows; ten and more are not under the band
   expect(html).toMatch(
-    /k-blockrow.*Settimana.*>\+4<\/button><\/div><div class="k-bandrows"/,
+    /k-blockrow.*Muscoli.*>\+4<\/button><\/div><div class="k-bandrows"/s,
   );
-  // the head says what the numbers are and the band they are held against
-  expect(html).toContain(">serie 10–20<");
+  // the head says what the rows are, their numbers and the band they are held against
+  expect(html).toMatch(/>Muscoli<\/span><span class="u">serie 10–20\nin 7 giorni</);
   expect(html).not.toContain("<li");
   expect(sheet([1, 2])).not.toContain("k-listnext");
-  expect(sheet([10, 12])).not.toContain("Settimana");
+  expect(sheet([10, 12])).not.toContain("Muscoli");
 });
 
 it("the exercises with no set are the gym's chips, off, by their whole names", () => {
@@ -86,4 +86,12 @@ it("the scheda today differs from: its name and its key in one row, over the lis
   expect(html).toMatch(/k-blockrow.*Pull.*<button[^>]*>Aggiorna con oggi</);
   expect(html.indexOf("Aggiorna con oggi<")).toBeLessThan(html.indexOf("Saltati<"));
   expect(sheet([1], [3])).not.toContain("Aggiorna");
+});
+
+it("nothing done: nothing of today to update the scheda from, so neither its key nor its name", () => {
+  const html = sheet([1, 2, 3], [0, 0], "Pull");
+  expect(html).not.toContain("Aggiorna");
+  expect(html).not.toContain("Pull");
+  // a warm-up is something done
+  expect(sheet([], [1, 0], "Pull", 1)).toContain("Aggiorna con oggi<");
 });

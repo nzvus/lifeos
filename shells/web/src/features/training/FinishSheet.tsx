@@ -18,7 +18,7 @@ import {
   type CubeData,
   type GlyphOf,
 } from "@lifeos/kit";
-import { training } from "@/i18n/training";
+import { EXERCISE_FIELDS, training } from "@/i18n/training";
 import type { GymExercise } from "./Gym";
 import { liveChips, weekRow } from "./gym-k";
 import { workDone } from "./gym-parts";
@@ -99,7 +99,8 @@ export function FinishSheet({
             ...(warm > 0 ? [fact("warmups", W.warmups, warm, { icon: "flame" })] : []),
           ]}
         />
-        {name && (
+        {/* nothing done: nothing of today to write into it */}
+        {name && untouched.length < exercises.length && (
           <BlockHead
             icon={{ fam: "train" }}
             name={name}
@@ -130,8 +131,8 @@ export function FinishSheet({
           <>
             <BlockHead
               icon={{ icon: "target" }}
-              name={W.week}
-              unit={W.weekUnit + " " + under[0]!.band.join("–")}
+              name={EXERCISE_FIELDS.muscleGroups}
+              unit={W.weekBand(under[0]!.band)}
               about="chart:week"
               more={add.more}
             />

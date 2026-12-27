@@ -10,7 +10,7 @@ file counts it. A row here is a fact about the code, not a decision; the target 
 - components where a quantity, a time or a date is typed: **11**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **8**
 - components with an inline `style`: **0**
-- kit pieces no screen uses: **25** · components no route reaches: **18**
+- kit pieces no screen uses: **25** · components no route reaches: **19**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -276,7 +276,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/[area]/elenco` | rifinita | his «vanno bene» 20 Nov; tiles §237, sort #376 | 28 | 4 |
 | `/[area]/elenco/doppioni` | vecchia | — | 0 | 0 |
 | `/[area]/piano` | vecchia | Piano = a day of Oggi in the future (§32) | 1 | 0 |
-| `/[area]/sessione/[id]` | vecchia | the gym running; tasks E (§59) | 4 | 0 |
+| `/[area]/sessione/[id]` | vecchia | the gym running; tasks E (§59) | 3 | 0 |
 | `/aggiungi` | vecchia | ⊕'s sheet; PAT-60 one grammar not yet | 0 | 0 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 4 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
@@ -320,5 +320,6 @@ Candidates to delete, each to be checked (a test, the gallery or a dynamic impor
 - `features/objects/NewObjectForm.tsx` (52 lines)
 - `features/plan/BlockComposer.tsx` (156 lines)
 - `features/plan/CycleComposer.tsx` (140 lines)
+- `features/training/FinishSheet.tsx` (146 lines)
 - `features/training/GymDone.tsx` (125 lines)
 - `features/training/RoutineComposer.tsx` (125 lines)
