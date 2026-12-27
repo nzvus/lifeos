@@ -5783,6 +5783,9 @@ html {
   align-items: center;
   gap: 8px;
 }
+.k-readtile:has(> .k-track) > b {
+  margin-inline-end: 0;
+}
 .k-readtile > .k-track {
   flex: 1;
   height: 8px;

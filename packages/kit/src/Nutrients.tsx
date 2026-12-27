@@ -91,7 +91,7 @@ export function Nutrients({
    * the one wide.
    */
   cells?: { lit: string[] | null; wide: string[] };
-  /** A row open from the start («micro»: the box's «Micro» band shows them at once, §174). */
+  /** A row, or a ring, open from the start («micro»: the box's «Micro» band shows them at once, §174). */
   openFirst?: string;
   /**
    * Inline, the measures he edits (a food's, a brand's per 100; his §197): the picked cell's number
@@ -108,7 +108,9 @@ export function Nutrients({
   const data = moved ? withMoves(given, moved.moves!, moved.movesNote) : given;
   const edit = moved ? undefined : editGiven;
   const from = moved ? undefined : (source ?? given.from);
-  const grown = useGrown(null, focus ?? null);
+  // a box's rows (W-46 round 7b): the macros as the rings, the kcal a line over them
+  const rings = inline && !!onPick;
+  const grown = useGrown(rings ? openFirst : null, focus ?? null);
   const inside = grown.inside;
   // a tap grows the measure where it stands (PAT-13) and picks it: the two stay together, though a
   // tap outside shuts it and leaves it picked, for the half that shows its kinds
@@ -122,8 +124,6 @@ export function Nutrients({
     );
   const main = part !== "rest";
   const rest = part !== "main";
-  // a box's rows (W-46 round 7b): the macros as the rings, the kcal a line over them
-  const rings = inline && !!onPick;
   const [open, setOpen] = useState<string | null>(openFirst ?? null);
   const [sel, setSel] = useState<string | null>(null);
   const { kcal, foods, macros, limits, micros } = nutrientsL1(
