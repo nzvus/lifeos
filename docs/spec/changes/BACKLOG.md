@@ -90,7 +90,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Decided:** 26 Dec: NOVA by the published definition on the food's own ingredients, or by barcode; a cited row gives its water only within 5 g of the label.
   **Decided:** a pack's name is its weight (FD-03, `pack-name.ts`). No table row: no value, never 0. A fill is written on the user's yes, dry first, after a copy.
   **Not in it:** a pack with a name of its own, parked by the user (14 Dec: «Poi in futuro vedremo»). The 6 archived foods, last eaten 26 Nov. The 4 live foods with a
-  guessed origin: a tap on «Origine», in build with W-56.
+  guessed origin: a tap on «Origine», in main since 27 Dec.
   **Judged by:** the audit's `source` count for foods logged since 1 Oct: 0. The day's water before and after the fill, listed for the user before it is written.
   **Not asked:** the labels go in one list with what (2) cannot find, until 9 Jan 2027.
 
@@ -201,10 +201,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   pasto shows its foods.
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); the rest: words § W-214 (W-200,
   W-148, W-127), § W-56.
-  **Left:** (1) [half] ×3 the tile that grows and one shape for information (bold name, text on the same line): the one shape is in main (26 Dec,
-  #767, 33 places). The tile that grows is built (`tile-grows-2`: `grown.ts` `useGrown`, in every `FactRow`; the source picked and read back in 6 of 6 kinds of box) and gets
-  its inside, all tiles (the user's B), on `tile-inside`. The tile and what it grows are one joined area («mi va bene che venga unito tutta l'area», 26 Dec). Nothing goes live with
-  bare words over boxed keys («non mi piace nemmeno il testo libero»). Then every fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring first (its source takes two taps today).
+  **Left:** (1) [half] ×3 in main, not seen on the phone: one shape for information (#767) and the tile that grows, all tiles inside (the user's B, #783). Left: every
+  fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring first (its source takes two taps).
   (2) [half] the nutrients, one way for kcal, macros, micros and cost: a tap grows that one, with its words, where its number comes from (the source W-201 names) and,
   in a pasto or a day, the foods it comes from, the most first. Today the micros and «da dove» are too far apart to be seen in one look (14 Dec).
   (3) [not begun] the micros keep their bars when open, number and percent written along them, in place of the list under them.
@@ -214,12 +212,15 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (6) [half] ×3 the open voto: a bar a part, cut by the criteria (Q-651 (a)); then a sessione's by muscle too.
   (7) [not begun] a drawing faint behind its number, the tile in its colour, where it serves: «magari non ovunque è applicabile»; drawn first.
   (8) [half] the gym's advice still draws a «?»; the `why` handed to explained tiles, which draw none, is dead code. «Come lo compri» says its name twice (`i18n/food.ts` `startRaw`).
+  (9) [not begun] short words in a grown tile: 97 of 415 «cos'è» texts at 360, 145 at 320, take more than two lines (VIS-111), protein's «conta in» among them; no test
+  grows a tile on the app's own pages. (10) [not begun] in the day's box the price stands alone on a line and is cut («9 senza pre»), half the row empty (`SmallFact`).
+  (11) [half] a micro on a pack's own label is not drawn, on the box of the marca.
   **Here:** `2026-12-26-front-map/kinds.md` (the law) and `touches.tsv` (every touch; whoever changes one writes its row again) · kit `FactRow`, `InfoTile`,
   `value-edit.tsx`; `Nutrients`, `MicroSky`, `RingBar`; `Score`, `ScoreAsk`; `GymK.tsx`, `GymDone.tsx`.
   **Decided:** the law (`kinds.md`); one «?» stays, in the actions row of a box with a voto (Q-649 (a)); a voto's rows cut by part are built (Q-637 (a)).
   **Not in it:** which source a food's number has (W-201). Refused: a second tile beside; name above, text below.
   **Judged by:** `touches.tsv` read again: 0 facts open `beside`. The user on a real pasto: vitamina C, grassi and the cost, one tap each.
-  **Waits on:** W-207 (1), (3); `tile-inside` merged
+  **Waits on:** W-207 (1), (3)
 
 - **W-214** **Choice and Key: seen at a glance, icons, one done** (with the look by job of W-251 and W-258)
   **Outcome:** a look at a tile says if it picks or acts. Every common act is an icon. «Fatto» is said and taken back in one place, for every type. What is used most
@@ -484,10 +485,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
   Elenco), `LineAdd` (the search for a line), `features/day/floors.ts` (the day's «≥»).
   **Decided:** a rough food is a state, not a kind; a name does not bind (Q-685 (a)); both provenienze (Q-686 (a)); «+ micro» shut until opened (Q-688 (a)); «≥»,
   never 0 (Q-690 (a)).
-  **Not in it:** «Origine», a number's source and the tap that writes it: built, on `tile-inside`. What repeats, the plan of days to come and the day's top:
+  **Not in it:** «Origine», a number's source and the tap that writes it: in main, 27 Dec (#783). What repeats, the plan of days to come and the day's top:
   W-267. A range on each number: Claude's reading, never asked. Refused: «Stima» as a key or a tile.
   **Judged by:** each part by touch at 320 and 360 on made-up data; for (2), a week with one rough food: its mean says «≥» and no other week moves.
-  **Waits on:** version one's end (Q-681 (a)); `tile-inside` merged; for (3), the empty Thing of W-42
+  **Waits on:** version one's end (Q-681 (a)); for (3), the empty Thing of W-42
 
 - **W-268** **How filling a meal is**
   **Outcome:** a meal says when it keeps the user full longer than their usual one, and why: «ti tiene di più: più acqua e fibre». Its voto counts it.
@@ -731,6 +732,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, the tile that grows (#783), undone by reverting the commit named:** a tile in a row that really slides is not judged for «column off», its place changes with each swipe (a873e849); a muscle's «conta in» made short (170a5795); what only a tap draws loads late, or pages were up to 9 KB over (f18ffc0f, 4ccab9ed, eb9cd86e); a choice not picked shows no words, as in the user's picture (over Q-507 (C)); CIQUAL, then «stima», then «tabella» loses the table's name, «Annulla» gives it back.
 - **27 Dec, a macro's «da dove» (W-207 (2), PAT-40), undone by reverting its pull request:** the summed grams of «e altri N» go, its foods say them once opened; six foods are all
   shown, one behind a key saves nothing (`listWindow`); the kcal's foods stay all in view, as they were; a kind's «· altri N», in the old rows only, waits for those pages.
 - **26 Dec, a gym set kept till it lands (W-279, ADR-0070), each undone by reverting its commit:** a set taken off elsewhere stays off when the phone's clock runs up to a day ahead
