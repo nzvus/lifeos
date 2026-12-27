@@ -317,6 +317,30 @@ export function faultsOf(block, rows, { whole, news = [], looks = [] }) {
 /** The pieces a front-end question is answered with. */
 export const front = (rows) => rows.filter((r) => r.area !== "core");
 
+/** The rows whose name main's code already said at `when` (ms): a finished drawing is not asked about
+ *  a piece built after its note. No commit so old here: all of them. */
+export function knownAt(rows, when, root = ROOT, main = "origin/main") {
+  try {
+    const before = `--before=@${Math.floor(when / 1000)}`;
+    const then = git(root, "rev-list", "-1", "--first-parent", before, main).trim();
+    if (!then) return rows;
+    const code = ["packages", "shells", "src"];
+    const said = git(
+      root,
+      "grep",
+      "-howE",
+      "[A-Za-z_][A-Za-z0-9_]*",
+      then,
+      "--",
+      ...code,
+    );
+    const names = new Set(said.split("\n"));
+    return rows.filter((r) => names.has(r.name));
+  } catch {
+    return rows;
+  }
+}
+
 function main() {
   const args = process.argv.slice(2);
   const val = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
@@ -329,7 +353,8 @@ function main() {
     if (/^not a drawing: \S+ \S+/i.test(text)) return [];
     const blocks = blocksOf(text, f);
     if (!blocks.length) return [`${f} has no block`];
-    return blocks.flatMap((b) => faultsOf(b, front(index(ROOT)), { whole: true }));
+    const rows = knownAt(front(index(ROOT)), fs.statSync(f).mtimeMs);
+    return blocks.flatMap((b) => faultsOf(b, rows, { whole: true }));
   }
   const main = val("--base") ?? "origin/main";
   let base;
