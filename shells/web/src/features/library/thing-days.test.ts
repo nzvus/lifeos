@@ -20,6 +20,7 @@ import {
   BLOCK,
   d,
   day,
+  fill,
   FRIDAYS,
   onAPage,
   open,
@@ -308,6 +309,15 @@ describe("a key acts once, says the state it was drawn for, and has its «Annull
     await four.settle();
     four.tap(four.key("Cambia ora"));
     expect(lines(four)).toEqual(["[Cambia ora]", "Ripeti", to, "Togli", "PANEL"]);
+  });
+
+  it("a part of the day with no hour is its sun on the hour's tile, its words in the name", async () => {
+    const evening = { ...fill, minute: null, part: "evening" as const };
+    const b = await open({ on: day(18, { fills: [evening] }), repeats: FRIDAYS });
+    b.tap(b.cell());
+    await b.settle();
+    expect(b.key("Cambia ora")["aria-label"]).toBe("Cambia ora, di sera");
+    expect(b.now().some((e) => e.props["className"] === "k-partsun evening")).toBe(true);
   });
 
   it("with two uses, it stands under the keys of its own use", async () => {

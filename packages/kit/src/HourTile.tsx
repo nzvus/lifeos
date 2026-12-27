@@ -3,9 +3,9 @@
  * The hour of a use on a thing's day (`Time`, W-219; VIS-22, PAT-13): what stands there is drawn,
  * never said: hatched while planned, full once done, half and half while it runs, a dashed place
  * where there is nothing, «+» and its hour where one can be put; with a part of the day and no hour,
- * its sun, as on «Ripeti». Changeable, it is a key with the
- * corner of every value that is (`k-editable`): a tap opens its clock, and an hour moved there and
- * not saved has the edge of a tile being changed and the tick that saves it.
+ * its sun, as on «Ripeti». Changeable, it is a key with the corner of every value that is
+ * (`k-editable`): a tap opens its clock, and an hour moved there and not saved has the edge of a
+ * tile being changed and the tick that saves it.
  */
 import type { ComponentProps, ReactNode } from "react";
 import { PartSun } from "./DayPart";

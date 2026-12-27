@@ -37,7 +37,7 @@
 - For: what stands on the day and when, read at a look; one touch to move it, some times a month
 - Shows: the state, drawn; the hour; an hour moved and not saved, its edge and its tick
 - Grows: no: the clock opens under its whole line
-- States: a place with nothing dashed; an add «+» and its hour; planned; running half and half; done; moved, not saved; waiting; no hour «—» or its part of the day; at 320 «18:00» with its tick whole; undo by «Annulla»
+- States: a place with nothing dashed; an add «+» and its hour; planned; running half and half; done; moved, not saved; waiting; no hour «—», a part of the day its sun (`PartSun`); at 320 «18:00» with its tick whole; undo by «Annulla»
 - Also: esercizio, pasto, cibo, assunzione, percorso, when their days come (`PLANS`)
 - Behind: nothing
 - Goes: the tile with the state and the hour in words, over the keys
