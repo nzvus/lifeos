@@ -21,7 +21,7 @@
 ## `.k-btn[aria-pressed="true"]`
 - Kind: Key
 - Asked: «the key whose panel is open is lit»
-- Found: .k-choicelist.inside .k-chip.k-choiceopt.on used: its two values, on the keys of an opened day
+- Found: .k-chip[aria-pressed="true"] passed over: its border and sheet are a chip's, here the two values of the chosen tile inside a grown part are used, on a `Key`; BandRows passed over: it draws foods against their range; BlockHead passed over: it heads a block of the gym; LiveHead passed over: a session's own screen; LiveKeys passed over: a legend of marks; LiveViews passed over: a session's views; useHourKey passed over: it saves the hour of the clock's own keys; useRowSlide passed over: it slides a row of chips, these keys do not slide; Progress passed over: a measure in time
 - Goes: nothing, because these keys had no lit look on the day's ground
 
 ## `{common.verbs.retry}`, `{label[k]}`
