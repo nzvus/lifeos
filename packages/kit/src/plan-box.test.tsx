@@ -778,3 +778,45 @@ describe("PlanBox bands (PAT-108, PAT-81): a thing's own band is a kit piece han
     expect(html).toMatch(/k-misnum k-tap" aria-label="Prezzo 1.250 g: [^"]+">— €/);
   });
 });
+
+describe("a brand says the price of the pack picked (W-273 (3), PAT-103)", () => {
+  const box = (children: object) =>
+    renderToStaticMarkup(
+      <PlanBox
+        density="row"
+        startOpen
+        entry={{ fam: "food", title: "Avena", value: "372" }}
+        variants={[
+          {
+            key: "q",
+            label: "Quaker",
+            more: ["13,40 €/kg"],
+            price: { v: "≈ 0,54 €", w: "40 g" },
+            slots: [],
+            children: {
+              items: [
+                { key: "small", label: "100 g" },
+                { key: "big", label: "400 g" },
+              ],
+              words: { row: "Confezioni", add: "+", name: "" },
+              ...children,
+            },
+          },
+        ]}
+      />,
+    );
+  it("the picked pack's €/kg and € tile, never the median of them all", () => {
+    const html = box({
+      priced: {
+        small: { more: ["14,90 €/kg"], price: { v: "≈ 0,60 €", w: "40 g" } },
+        big: { more: ["11,90 €/kg"] },
+      },
+    });
+    expect(html).toContain("14,90 €/kg");
+    expect(html).toContain("≈ 0,60 €");
+    expect(html).not.toMatch(/13,40|0,54|11,90/);
+  });
+  it("no pack with a price: the brand's own stays", () => {
+    expect(box({})).toContain("13,40 €/kg");
+  });
+});

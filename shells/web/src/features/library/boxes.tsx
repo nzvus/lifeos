@@ -31,7 +31,7 @@ import {
 } from "@lifeos/kit";
 import type { TurnTo } from "@lifeos/core/food/turn";
 import { boughtText, OFF_OWN, PREP_PREFIX } from "@lifeos/core/food/states";
-import { brandFace } from "@/features/box/brand-choice";
+import { brandFace, packPerKg } from "@/features/box/brand-choice";
 import { turnFact } from "@/features/box/turn-fact";
 import { planBox, type At } from "@/features/box/plan";
 import { estimateField, FIELD } from "@/features/box/typed-field";
@@ -463,7 +463,20 @@ export function FoodPlanBox({
     ...(r.products ?? []).map((p) => p.key).sort(),
     ...ps.filter((p) => cp.isNew(p.key)).map((p) => p.key),
   ];
+  /** What a price a kg says of a brand: its tile's, and what his usual amount costs (Q-237 (a)). */
+  const priced = (p: Product, perKg: number | null) => ({
+    more: perKg === null ? [] : [F.num(perKg, "€") + "/" + (unit === "ml" ? "l" : "kg")],
+    ...(perKg !== null && p.usual
+      ? {
+          price: {
+            v: "≈ " + F.num(Math.round((p.usual.value * perKg) / 10) / 100, "€"),
+            w: F.num(p.usual.value, unit),
+          },
+        }
+      : {}),
+  });
   const variant = (p: Product) => {
+    const { more, price } = priced(p, p.perKg);
     // a brand not written yet (a barcode's preview, Q-464 (P1)): no key of it writes
     const pid = cp.isNew(p.key) ? undefined : p.id;
     const mine = view?.products[p.key];
@@ -488,20 +501,10 @@ export function FoodPlanBox({
       // small its kcal, score and strip; touched its «€/kg» too (W-214, Q-646 (a))
       ...brandFace(
         p.values,
-        p.perKg === null
-          ? []
-          : [F.num(p.perKg, "€") + "/" + (unit === "ml" ? "l" : "kg")],
+        more,
         view?.products[p.key]?.score?.value ?? p.voto,
       ),
-      // its € tile (Q-237 (a)): what his usual amount of this brand costs
-      ...(p.perKg !== null && p.usual
-        ? {
-            price: {
-              v: "≈ " + F.num(Math.round((p.usual.value * p.perKg) / 10) / 100, "€"),
-              w: F.num(p.usual.value, unit),
-            },
-          }
-        : {}),
+      ...(price ? { price } : {}),
       ...(onRenameBrand && pid
         ? { onRename: (name: string) => onRenameBrand(pid!, name) }
         : {}),
@@ -575,6 +578,15 @@ export function FoodPlanBox({
             }
           : {}),
         words: { row: W.facts.packs, add: W.facts.newPack, name: W.facts.packSize },
+        // the picked pack's own price, never the median of them all (W-273 (3)); where no pack has
+        // one, the brand's own typed price stays
+        ...((p.packs ?? []).some((k) => packPerKg(k) !== null)
+          ? {
+              priced: Object.fromEntries(
+                (p.packs ?? []).map((k) => [k.id, priced(p, packPerKg(k))]),
+              ),
+            }
+          : {}),
         // each confezione its own measures when picked: its label where it differs (Q-153 (a)),
         // the brand's elsewhere; a value typed there is the confezione's (Q-194 (a))
         own: Object.fromEntries(
