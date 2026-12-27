@@ -9,7 +9,14 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { instantAt, type IsoDate } from "../engines/time";
-import { restoreEntry, setEntryStatus, trashEntry, trashPlanned } from "../entries";
+import {
+  addEntryLine,
+  removeEntryLine,
+  restoreEntry,
+  setEntryStatus,
+  trashEntry,
+  trashPlanned,
+} from "../entries";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { act, undo } from "../verbs";
 import { defineVerb, run } from "../verbs/door";
@@ -256,6 +263,57 @@ describe("a day taken out of a repeat by hand (PL-44)", () => {
       });
       expect((await run(db, a, bin, own)).ok).toBe(true);
       expect(await row(own)).toMatchObject({ deletedAt: p.at, blockId: null });
+    });
+  });
+
+  describe("one planned by hand over it, its foods changed: the repeat's is not put beside it", () => {
+    const milk = () => ({
+      ...{ itemId: null, productId: null, name: "Latte", quantity: "200", unit: "g" },
+      per100: { kcal: "64" },
+    });
+    const lineOf = async (id: string) =>
+      (await db.select().from(s.entryLines).where(eq(s.entryLines.entryId, id)))[0]!.id;
+    const block = async () => (await readBlocks(db, a))[0]!.id;
+
+    it.each([
+      ["a food added", async (id: string) => !!(await addEntryLine(db, a, id, milk()))],
+      [
+        "its food taken out",
+        async (id: string) => !!(await removeEntryLine(db, a, id, await lineOf(id))),
+      ],
+    ])("%s; «Annulla» gives it back as it was", async (_, change) => {
+      await oats();
+      const own = await plan(FRIDAY, 540);
+      const before = await row(own);
+      const did = await recorded(() => change(own));
+      expect((await row(own)).blockId).toBe(await block());
+      expect(await write()).toBe(0);
+      expect(await write(on(3))).toBe(1);
+      expect((await undo(db, a, did.changes)).ok).toBe(true);
+      expect(await row(own)).toEqual(before);
+    });
+
+    it("the repeat changed or stopped after: the one by hand stays as it was", async () => {
+      const id = await oats();
+      const own = await plan(FRIDAY, 540);
+      await addEntryLine(db, a, own, milk());
+      await repeat(id, every(600));
+      expect(await minutes()).toEqual([540]);
+      await stopRepeat(db, a, { id, ...p });
+      expect(await minutes()).toEqual([540]);
+    });
+
+    it("one eaten, one of another thing, or beside the repeat's own row: no name", async () => {
+      await oats();
+      const rice = await plan(TOMORROW, 540, await item("food", "Riso"));
+      const eaten = await plan(on(3), 540);
+      await setEntryStatus(db, a, eaten, "done");
+      await write();
+      const beside = await plan(FRIDAY, 540);
+      for (const id of [rice, eaten, beside]) {
+        await addEntryLine(db, a, id, milk());
+        expect((await row(id)).blockId).toBeNull();
+      }
     });
   });
 
