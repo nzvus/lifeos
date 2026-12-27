@@ -8,7 +8,19 @@
  * object, or of its type and category, PL-03). Computed on read, nothing stored (PL-41).
  * `dayBlocks` is pure; `readPlanInput` gathers what it needs in three narrow queries.
  */
-import { and, eq, gte, inArray, isNotNull, isNull, lt, lte, or } from "drizzle-orm";
+import {
+  and,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  or,
+  type SQL,
+  type SQLWrapper,
+} from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogItems, entries, entryLines, entryValues } from "../db/schema";
 import { dayMinute } from "../day/timeline";
@@ -25,6 +37,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { blocksOn, kindAgain, readBlocks, type Block } from "./blocks";
 import { thingId } from "./entry-thing";
+import { among } from "./items";
 import { oneOfMany } from "./repeat-kind";
 import { entryMade } from "./repeat-thing";
 
@@ -412,7 +425,17 @@ export async function writtenOn(
   clock: DayClock,
   blocks: readonly Block[] | Promise<readonly Block[]>,
 ) {
-  const rows = await db
+  const days = and(gte(entries.day, from), lte(entries.day, to));
+  return writtenFrom(await writtenAsked(db, owner, days), clock, await blocks);
+}
+
+/** `writtenOn`'s rows, asked, of the days said. */
+export const writtenAsked = (
+  db: Pick<Db, "select">,
+  owner: Owner,
+  days: SQL | undefined,
+) =>
+  db
     .select({
       day: entries.day,
       blockId: entries.blockId,
@@ -420,16 +443,15 @@ export async function writtenOn(
       deletedAt: entries.deletedAt,
     })
     .from(entries)
-    .where(
-      and(
-        ownedBy(entries, owner),
-        gte(entries.day, from),
-        lte(entries.day, to),
-        isNotNull(entries.blockId),
-      ),
-    );
+    .where(and(ownedBy(entries, owner), days, isNotNull(entries.blockId)));
+
+export function writtenFrom(
+  rows: Awaited<ReturnType<typeof writtenAsked>>,
+  clock: DayClock,
+  blocks: readonly Block[],
+) {
   const written = rows.map((r) => ({ ...r, blockId: r.blockId! }));
-  const byId = new Map((await blocks).map((b) => [b.id, b]));
+  const byId = new Map(blocks.map((b) => [b.id, b]));
   const binned = written.flatMap(({ day, blockId, startAt, deletedAt }) => {
     const block = deletedAt && byId.get(blockId);
     const minute = startAt ? dayMinute(startAt, day, clock) : null;
@@ -519,24 +541,29 @@ export async function readPlanInput(
 export type DayBlocksInput = Awaited<ReturnType<typeof readPlanInput>>;
 
 /** His objects by id, as the Piano reads them (name, the kind they make, still live). */
-async function readPlanItems(
-  db: Db,
+const readPlanItems = async (db: Db, owner: Owner, ids: readonly string[]) =>
+  planItemsFrom(ids.length === 0 ? [] : await planItemsAsked(db, owner, ids));
+
+/** `planItemsFrom`'s rows, asked; the objects by id, or by a select of ids. */
+export const planItemsAsked = (
+  db: Pick<Db, "select">,
   owner: Owner,
-  ids: readonly string[],
-): Promise<Map<string, PlanItem>> {
-  const rows =
-    ids.length === 0
-      ? []
-      : await db
-          .select({
-            id: catalogItems.id,
-            name: catalogItems.name,
-            catalog: catalogItems.catalog,
-            archivedAt: catalogItems.archivedAt,
-            deletedAt: catalogItems.deletedAt,
-          })
-          .from(catalogItems)
-          .where(and(ownedBy(catalogItems, owner), inArray(catalogItems.id, [...ids])));
+  ids: readonly string[] | SQLWrapper,
+) =>
+  db
+    .select({
+      id: catalogItems.id,
+      name: catalogItems.name,
+      catalog: catalogItems.catalog,
+      archivedAt: catalogItems.archivedAt,
+      deletedAt: catalogItems.deletedAt,
+    })
+    .from(catalogItems)
+    .where(and(ownedBy(catalogItems, owner), among(catalogItems.id, ids)));
+
+export function planItemsFrom(
+  rows: Awaited<ReturnType<typeof planItemsAsked>>,
+): Map<string, PlanItem> {
   return new Map<string, PlanItem>(
     rows.map((r) => [
       r.id,
