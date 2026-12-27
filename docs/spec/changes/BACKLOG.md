@@ -41,8 +41,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [half] saves with no answer: 36 of 37 places say so (26 Dec); «Annulla» in the day is with W-280. What is sent again after a
   lost answer is stored once (26 Dec), a scheda begun from the add too.
   (3) [half] a set whose save fails waits on the phone, known by its id, and is sent again with what was changed on it since; «Finisci» with one unsent does not end, and
-  says so (26 Dec, tried offline in a browser). Left: a set done in flight mode on a real phone; the word: «Non è stato salvato. Riprova.» though the app keeps it and tries
-  again by itself (a new word: the user's); read only: a request still on its way when its tab closes can land late over a newer number (an order kept by the server), «Finisci»
+  says so (26 Dec, tried offline in a browser). A set the phone keeps says «Tenuta sul telefono, la salvo appena c’è rete» (the user's yes, 27 Dec); one it does not
+  keep says today's words. Left: a set done in flight mode on a real phone; read only: a request still on its way when its tab closes can land late over a newer number (an order kept by the server), «Finisci»
   at the very moment a set is saved can leave its exercise skipped (`session.ts`), «Elimina» on a session takes its waiting sets, which the Cestino does not give back.
   (4) [done] «1.000» is a thousand in the gym's rest, setup and reps, never in a load (26 Dec).
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
@@ -744,6 +744,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, the red line of the gym (W-279 (3)), undone by reverting its commit:** «Tenuta sul telefono, la salvo appena c’è rete» also where «Cambia» or «Togli» of an exercise waits
+  for its set. Today's words stay where the phone is full, the set was taken off, its exercise is gone, or the server refused.
+- **27 Dec, nothing here teaches the user any more** (their words: «lascia perdere completamente la cosa dell'imparare»): out of CLAUDE.md (the Role, rule 5, the weekly diff), the
+  `adr` and `retro` skills, the decisions' template and README, and the check that asked for «What I learned». The sections already written in old ADRs stay: an accepted one is never edited. Undo: revert its commit.
 - **27 Dec, the tile that grows (#783), undone by reverting the commit named:** a tile in a row that really slides is not judged for «column off», its place changes with each swipe (a873e849); a muscle's «conta in» made short (170a5795); what only a tap draws loads late, or pages were up to 9 KB over (f18ffc0f, 4ccab9ed, eb9cd86e); a choice not picked shows no words, as in the user's picture (over Q-507 (C)); CIQUAL, then «stima», then «tabella» loses the table's name, «Annulla» gives it back.
 - **27 Dec, a macro's «da dove» (W-207 (2), PAT-40), undone by reverting its pull request:** the summed grams of «e altri N» go, its foods say them once opened; six foods are all
   shown, one behind a key saves nothing (`listWindow`); the kcal's foods stay all in view, as they were; a kind's «· altri N», in the old rows only, waits for those pages.

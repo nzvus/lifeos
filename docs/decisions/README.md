@@ -11,8 +11,7 @@ a day, write the ADR now.
 **What doesn't:** naming, formatting, small library picks, anything a
 one-line note in a commit message covers.
 
-ADRs are the project's long-term memory AND the primary learning artifact:
-the "Options considered" section is where trade-off thinking is practiced.
+ADRs are the project's long-term memory.
 An agent (or future you) questioning a past choice reads the ADR instead of
 re-litigating it from scratch — this is the single biggest token saver in
 long-lived projects.

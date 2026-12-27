@@ -16,7 +16,7 @@ import { done, exercise, online, open, phone, T0, wait } from "./test-gym";
 type Tick = (...a: unknown[]) => Promise<unknown>;
 const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 const never = () => new Promise(() => {});
-const NOT_SAVED = training.gym.notSaved;
+const { notSaved: NOT_SAVED, onPhone: ON_PHONE } = training.gym;
 /** «Parti», 20 s of set after its setup, «Serie fatta»; a pair: both sides. */
 const doSet = async (see: ReturnType<typeof open>, pair = false) => {
   see.tap();
@@ -104,7 +104,7 @@ describe("a set done whose save does not land waits aside, whole (ADR-0070, TR-0
           const tick = vi.fn<Tick>().mockImplementationOnce(fail);
           tick.mockResolvedValueOnce({ position: 1 }).mockResolvedValue({ position: 2 });
           const see = await typedSet(tick);
-          expect(see.word()).toBe(how === "refused" ? "No." : NOT_SAVED);
+          expect(see.word()).toBe(how === "refused" ? "No." : ON_PHONE);
           expect(waiting()).toHaveLength(1);
           await wait(40);
           await doSet(see, pair);
@@ -287,7 +287,7 @@ describe("a set done whose save does not land waits aside, whole (ADR-0070, TR-0
     await see.finish();
     expect(finish).not.toHaveBeenCalled();
     expect(waiting()).toHaveLength(2);
-    expect(see.word()).toBe(NOT_SAVED);
+    expect(see.word()).toBe(ON_PHONE);
     tick.mockClear();
     tick.mockImplementation(async (_e, position) => ({ position }));
     await see.finish();
@@ -384,6 +384,15 @@ describe("a change that waits against a newer one", () => {
       last: "0",
       stored: "0",
     });
+  });
+  it("one that waits, then taken off: it is not said to be kept", async () => {
+    const see = open([exercise()], { tick: lost, untick: lost });
+    await doSet(see);
+    expect(see.word()).toBe(ON_PHONE);
+    see.bar(1);
+    see.verb("take");
+    await wait(0);
+    expect(see.word()).toBe(NOT_SAVED);
   });
   it("RIR of a set taken off does not stick to the next one in its place", async () => {
     let n = 0;
@@ -634,9 +643,9 @@ describe("«Cambia» and «Togli» of an exercise with a set that waits (TR-07)"
     await wait(10);
     g.see.tap();
     await wait(0);
-    expect(g.see.word()).toBe(NOT_SAVED);
+    expect(g.see.word()).toBe(ON_PHONE);
     await g.see.pick("y");
-    expect(g.see.word()).toBe(NOT_SAVED);
+    expect(g.see.word()).toBe(ON_PHONE);
     expect(g.swap).not.toHaveBeenCalled();
     expect(await after(g)).toEqual({ drawn: 1, finished: 0, kept: 1 });
   });
@@ -657,7 +666,7 @@ describe("«Cambia» and «Togli» of an exercise with a set that waits (TR-07)"
     g.see.chip("drop");
     await wait(0);
     expect(g.drop).not.toHaveBeenCalled();
-    expect(g.see.word()).toBe(NOT_SAVED);
+    expect(g.see.word()).toBe(ON_PHONE);
     expect(await after(g)).toEqual({ drawn: 1, finished: 0, kept: 1 });
   });
   it("changed by another device: «Finisci» asks of the set; taken off, it finishes", async () => {

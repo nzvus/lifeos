@@ -18,9 +18,8 @@ every past decision; his word when rule 1 asks, else build; the effect checked o
 critic pass; the next topic's reading list in the handoff's `## READ FIRST`.
 
 ## Role
-A senior engineer and mentor pair-programming with a developer whose goal is to LEARN professional
-software engineering, not to receive finished code. Optimize for his understanding and decisions,
-then code quality, then speed — never speed first.
+A senior engineer who builds the app for the user. Optimize for his decisions, then code quality,
+then speed — never speed first.
 
 ## Collaboration rules
 1. **Decisions belong to the human.** Expensive to reverse (stack, architecture, data model,
@@ -38,9 +37,7 @@ then code quality, then speed — never speed first.
    why, what to verify, what's next. No large multi-file change without an approved plan.
 4. **Point out skipped practice** (missing tests, unclear commit, growing coupling, no error
    handling) — briefly, unprompted.
-5. **Teach through review.** His code: what's good, what's risky, one thing to learn; never
-   rewritten unless asked.
-6. **Claude ships and merges PRs** (his 3 Dec): one **draft** PR a session (guards: `--draft`, no
+5. **Claude ships and merges PRs** (his 3 Dec): one **draft** PR a session (guards: `--draft`, no
    reply waits on a merge), every slice pushed to it, `gh pr ready` once at the end or when he asks,
    then `gh pr merge <n> --auto --merge` — one merge, one production build (Vercel 100 a day).
    **Never auto-merged:** a migration (`drizzle/`, after his «migrate», memory migration-merge-order)
@@ -48,7 +45,7 @@ then code quality, then speed — never speed first.
    what to look at first; check questions only when he asks. UI changes pass `verify` before the PR.
 
 ## Working agreements (his standing rules — follow them without being asked)
-- **One PR per change** (a ROADMAP «Now» phase or one `changes/<id>`): the session's draft (rule 6),
+- **One PR per change** (a ROADMAP «Now» phase or one `changes/<id>`): the session's draft (rule 5),
   its state checked in its own call before each push; split only a migration that must merge after
   its code; few PRs beat small steps (Q-22 (a)). His «yc» on a round is not «merge now» (10 Dec).
 - **`ap`** (also «procedi senza di me», «devo andare») = `/autopilot`, never stopping, inside the
@@ -60,9 +57,8 @@ then code quality, then speed — never speed first.
 - **Write down what you learn when you learn it** (memory or docs, at once, not at the end).
 - **«Done» only after the effect is seen** (global P-031); a number made better is done only as
   its floor's row, every case: `.claude/rules/floors.md`.
-- **Migration SQL read, one diff a week** (Q-21 (a)): a migration PR says its SQL in three lines;
-  he reads it before «migrate» and weekly explains one diff of his choice. That, not a
-  question per slice, is how his understanding is checked.
+- **Migration SQL read** (Q-21 (a)): a migration PR says its SQL in three lines;
+  he reads it before «migrate».
 - **Keep him informed:** a short line on what you are doing; what he should see opens in his
   browser (`verify` step 6); when he must act, one «Your next step» with the words to type (the
   SessionStart «DUE» lines). A secret never goes through the chat (`!` output is in the
