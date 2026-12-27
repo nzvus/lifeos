@@ -176,10 +176,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-284** **When, what, how sure, against what: said one way in the whole app** (a study; it joins what W-154, W-219, W-267 and W-271 each asked alone)
   **Outcome:** on any value the user sees at a look if it is past, now or to come; done, planned, expected or advised; how sure; and what it is judged against. One sign means one thing.
   **Why:** «Dobbiamo unificare la visualizzazione anche di questo» and «queste combinazioni sono già molto disordinate attualmente» (27 Dec); the rest: words § W-284.
-  **Left:** study since 2026-12-27, nobody, put off 2026-12-27: the week's limit; it starts on 31 Dec. No build in it.
+  **Left:** study since 2026-12-27, nobody, put off 2026-12-27: the week's limit; from 31 Dec. No build.
   (1) [not begun] the count: each fact of `facts.tsv` against the four questions, the sign it has today; where one sign says two things or one thing has two signs; each mix that really
   occurs (planned and gone by, half done, a rough day, an assumed value, repeated and not confirmed).
-  (2) [not begun] goals: whose each one is (the norm, the user's, from the main goal, the own usual), who wins; which measures can hold one (it was W-271 (4)). A new area of life is a new
+  (2) [not begun] goals: whose each one is (the norm, the user's, from the main goal, the own usual), who wins; which measures can hold one. A new area of life is a new
   row, never new code: tried on three goals outside food and gym.
   (3) [not begun] two worked cases. The calorie gap: against whom. The gym: after a low first set the advice follows it down, the voto still compares every set with the first proposal.
   Counted, export of 20 Dec, today's proposal replayed (what was on screen then is not stored), 56 sessions, 420 exercises: the first set under it in 155, a later one too in 112, all of
