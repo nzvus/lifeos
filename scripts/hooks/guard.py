@@ -3,10 +3,9 @@
 
   pre-edit   PreToolUse Edit|Write|MultiEdit: an edit under docs/spec/ (except changes/) is
              blocked unless a change folder is open (PRD-41: the spec changes only through one).
-  pre-push   PreToolUse Bash: a `git push` is blocked while `docs/spec/map.md` is stale or check.py has errors
-             (`map.mjs --check`; new files pushed with an old map were red three times),
+  pre-push   PreToolUse Bash: a `git push` is blocked while check.py has errors,
              or a cheap whole-repo part fails: cpd, replaced, the English names, css-check, reads.mjs,
-             old-forms and two tests (`lint_parts`; RULES_LOG 15 Dec: #578 red on 3 Italian names),
+             the map, old-forms and two tests (`lint_parts`; RULES_LOG 15 Dec: #578 red on 3 Italian names),
              or a page asks the browser for more script than its most (`weight_check`: a build, only
              when what the browser gets changed).
              Also any `sed -i` substitution with no line address and no count of exactly 1
@@ -25,6 +24,10 @@
              test red on CI after `vitest related` ran from the root only; #407 the same way).
              And every test whose text names a changed path, any kind, deleted too
              (`text_tests`; RULES_LOG 14 Dec: a rename turned `guards.test.mjs` red on #575).
+  checks     No hook: the related tests, the typecheck and the pages' weight, and the stamps the push
+             passes on; `tests` = the first two alone, the stop's. A push whose stamps are not right
+             runs it itself, in a turn of fleet's (`fleet.py heavy --alone`), and stops it before the
+             hook's own time is over; a push so refused says the command to run in the background.
   prompt     UserPromptSubmit: while a BACKLOG item refused today has two refused rounds or
              more, each of his messages carries a line: the next reply is a study sheet of
              6–8 families, not one more round (design.md 3; W-46 refused five times, 2 Dec).
@@ -32,27 +35,32 @@
 The user, 6 Nov: «come ci assicuriamo che ricostruendo… non abbiamo di nuovo lo stesso
 problema?» (PROD-38). Hook input arrives as JSON on stdin (Claude Code hooks).
 """
-import fcntl
+import contextlib
 import hashlib
 import json
 import os
 import re
+import shlex
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
+from typing import NamedTuple
 
 # each run and refusal in fleet's one log (W-228, fleet P-111): the copy beside the repo's other hooks
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".claude/hooks"))
-from checklog import alarm, followed, ran  # noqa: E402
+from checklog import alarm, fleet_home, followed, ran  # noqa: E402
 
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
 WORKSPACES = (".", "packages/kit")  # the app at the root (v1 retired 6 Nov), the kit
 CODE = (".ts", ".tsx")
 STATE = ROOT / ".claude/hooks-state"
-START_AT = time.monotonic()  # the hook is killed 600 s after it
+START_AT = time.monotonic()
+ENDS_BY = 560  # s from START_AT: the hook is killed at 600, and a killed hook lets the push through
+NEEDS = 90  # s: checks that could start only later than this before ENDS_BY are not started
 CHECK = "lifeos guard"  # its row in fleet:features/checks.md
 
 
@@ -113,17 +121,33 @@ def open_changes() -> list[str]:
     return sorted(p.name for p in changes.iterdir() if p.is_dir() and p.name != "archive")
 
 
-def run(cmd: list[str], cwd: Path, timeout: int = 300) -> tuple[int, str]:
+def run(cmd: list[str], cwd: Path, timeout: float = 300, more=lambda: 0, grace: float = 0) -> tuple[int, str]:
     """A command in its own process group: on timeout the whole group is killed. On 20 Dec
-    `subprocess.run`'s timeout killed `npx` only and left vitest running 26 min (W-232)."""
+    `subprocess.run`'s timeout killed `npx` only and left vitest running 26 min (W-232). The same
+    when this process is told to end. `more`: seconds more, asked when the timeout is over.
+    `grace`: s it has to end its own children, which are in groups of their own."""
     p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                          text=True, start_new_session=True)
+    began = time.monotonic()
     try:
-        out, err = p.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        os.killpg(p.pid, signal.SIGKILL)
+        try:
+            out, err = p.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            if (left := more()) <= 0:
+                raise
+            out, err = p.communicate(timeout=left)
+    except BaseException as e:
+        with contextlib.suppress(ProcessLookupError, subprocess.TimeoutExpired):
+            if grace:
+                os.killpg(p.pid, signal.SIGTERM)
+                p.communicate(timeout=grace)
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(p.pid, signal.SIGKILL)
         out, err = p.communicate()
-        return 124, f"timed out after {timeout} s, its process group killed\n{(out + err).strip()}"
+        if not isinstance(e, subprocess.TimeoutExpired):
+            raise
+        return 124, (f"timed out after {time.monotonic() - began:.0f} s, its process group killed\n"
+                     f"{(out + err).strip()}")
     return p.returncode, (out + err).strip()
 
 
@@ -203,13 +227,8 @@ def pre_push(data: dict) -> int:
             "or use Edit / a python replace with `assert s.count(old) == 1`.")
     if not PUSH.search(command):
         return 0
-    if not (ROOT / "scripts/map.mjs").exists():
+    if not (ROOT / "scripts/check.py").exists():
         return 0
-    code, out = run(["node", "scripts/map.mjs", "--check"], ROOT, timeout=30)
-    if code != 0:
-        return refuse("map-stale",
-            "Blocked: docs/spec/map.md is stale (red on #371, #376, #407). Run `npm run map`, "
-            f"commit it, then push.\n{out[-500:]}")
     code, out = run(["python3", "scripts/check.py"], ROOT, timeout=60)
     if code != 0:
         errors = [line for line in out.splitlines() if line.startswith("[ERROR")]
@@ -222,22 +241,25 @@ def pre_push(data: dict) -> int:
               "Blocked: a whole-repo part of `npm run lint` fails, as CI's static job would "
               "(RULES_LOG 15 Dec: #578 red on 3 Italian names). Fix, then push.\n\n"
               + "\n\n".join(failures)[-3000:])
+    due, weight = tests_due(), weight_due()
+    if not due and not weight:
+        return 0
     try:
-        failures = related_checks()
-    except LaneBusy as e:
-        return refuse("lane-busy", f"Blocked: {e}, so the related tests were not run. Push again.")
-    if failures:
+        # only tests that read a text need no turn
+        failures = apart("checks", bool(weight) or not due.light, ENDS_BY - NEEDS)
+    except NotRun as e:
+        return refuse("lane-busy",
+              f"Blocked: {e}, so the related tests, the typecheck or the pages' weight are not "
+              "known. Run this in the background, then push again: it passes at once on what this "
+              f"writes.\n{e.command}")
+    if failures and tests_due():
         return refuse("push-tests",
               "Blocked: related tests or typecheck fail in a touched workspace (PAT-91; "
-              "RULES_LOG 2 Dec). Fix, then push.\n\n" + "\n\n".join(failures)[-3000:])
-    try:
-        failures = weight_check()
-    except LaneBusy as e:
-        return refuse("lane-busy", f"Blocked: {e}, so the pages were not weighed. Push again.")
+              f"RULES_LOG 2 Dec). Fix, then push.\n\n{failures[-3000:]}")
     if failures:
         return refuse("push-weight",
               "Blocked: the build or the pages' weight, as in CI's build job (12 of the 48 commits "
-              "red there, 23 to 26 Dec).\n\n" + "\n\n".join(failures)[-3000:])
+              f"red there, 23 to 26 Dec).\n\n{failures[-3000:]}")
     return 0
 
 
@@ -333,7 +355,7 @@ COMMENT = re.compile(r"\s*(?://|/\*|\*)")
 
 
 def light(tests: list[str]) -> bool:
-    """Tests that need no turn in the lane: none starts a database, and one worker is enough. The
+    """Tests that need no turn: none starts a database, and one worker is enough. The
     two that name BACKLOG.md take 33 s and 0.5 GB, yet a push of text waited 240 s behind other
     sessions' builds and was refused, four times in a row (26 Dec). Never with memory short."""
     if any(".db.test." in t or "pglite" in (ROOT / t).read_text(encoding="utf-8").lower()
@@ -364,9 +386,10 @@ def changed_files() -> list[str]:
 
 ONE_WORKER = ["--maxWorkers=1"]
 # The whole-repo parts of `npm run lint` that take under 2 s together (measured 15 Dec: 0.06,
-# 1.0, 0.04, 0.09 s); eslint runs per file in post-edit, map.mjs and check.py above.
+# 1.0, 0.04, 0.09 s); eslint runs per file in post-edit, check.py above.
 LINT_PARTS = (
     ["node", "scripts/cpd.mjs"],
+    ["node", "scripts/map.mjs"],
     ["node", "scripts/replaced.mjs"],
     ["node", "scripts/wall.mjs"],
     ["node", "scripts/reuse.mjs"],
@@ -396,62 +419,51 @@ def lint_parts() -> list[str]:
     return failures
 
 
-VITEST = re.compile(r"node_modules/(\.bin/)?vitest")
+class NotRun(Exception):
+    """The checks did not run to their end: nothing is known. `command` runs them outside the hook."""
+
+    def __init__(self, why: str, command: str):
+        super().__init__(why)
+        self.command = command
 
 
-def other_vitest() -> bool:
-    """A vitest of another process is running (a session's, a worker's): its pids, not ours."""
-    p = subprocess.run(["pgrep", "-af", "vitest"], capture_output=True, text=True)
-    mine = {str(os.getpid()), str(os.getppid())}
-    return any(VITEST.search(line) and line.split()[0] not in mine
-               for line in p.stdout.splitlines())
+def apart(what: str, big: bool, wait: float) -> str:
+    """`guard.py <what>` as a process of its own, stopped before the hook's time is over; what failed,
+    or "". A big one stands in the computer's one line (`fleet.py heavy`: on 23 Dec tests beside a
+    build took all the laptop's memory, W-259) with 10 GB for itself: `vitest related` peaks at 8.3.
+    `wait`: s from the hook's start by which its turn must have come. No fleet here, or inside a turn
+    already: the same process with no turn, never none."""
+    fleet = fleet_home() / "fleet.py"
+    turn = big and not os.environ.get("FLEET_SLOT") and fleet.is_file()
+    cmd = [*([str(fleet), "heavy", "--alone", "--minutes", "30"] if turn else []),
+           sys.executable, str(Path(__file__).resolve()), what]
+    since = lambda: time.monotonic() - START_AT  # noqa: E731
+    with tempfile.TemporaryDirectory(prefix="guard-") as box:
+        begun = Path(box) / "begun"
+        os.environ["GUARD_BEGUN"] = str(begun)
+        code, out = run(cmd, ROOT, timeout=max(1, wait - since()), grace=10,
+                        more=lambda: ENDS_BY - since() if begun.exists() else 0)
+        if code in (0, 1) and begun.exists():
+            return out if code else ""
+        why = (f"no turn for the checks in {since():.0f} s" if code == 124 and not begun.exists()
+               else f"the checks were stopped after {since():.0f} s" if code == 124
+               else f"the checks did not run to their end (exit {code}: {out[-300:]})")
+    raise NotRun(why, f"  cd {shlex.quote(str(ROOT))} && {shlex.join(cmd)}")
 
 
-LANE = Path.home() / ".cache/lifeos-heavy.lock"
-PUSH_NEXT = "lifeos-push.lock"  # beside it
+def checks(data: dict, parts=None) -> int:
+    """The big checks themselves, with no turn of their own: exit 1 and what failed."""
+    if begun := os.environ.pop("GUARD_BEGUN", ""):
+        Path(begun).touch()
+    for part in parts or (related_checks, weight_check):
+        if failures := part():
+            print("\n\n".join(failures))
+            return 1
+    return 0
 
 
-class LaneBusy(Exception):
-    """Another heavy run holds the lane: the checks were not run."""
-
-
-def lane(limit: float = 240):
-    """The lock of the one heavy run at a time (`scripts/heavy.sh`), held until this process ends:
-    on 23 Dec these tests ran beside a build in the lane and the laptop was out of memory (W-259).
-    Not free within `limit` s: LaneBusy. The hook itself is killed at 600 s, and a killed hook
-    lets the push through unchecked, so the wait leaves room for the tests."""
-    LANE.parent.mkdir(parents=True, exist_ok=True)
-    # a push goes next: `heavy.sh` gives the lane up while PUSH_NEXT is held. Waited for in the
-    # kernel's line, not asked once a second: the lane passes from one waiting run to the next, so
-    # a push that only asked never had it while anyone waited (24 Dec, two pushes of 240 s).
-    first, held = LANE.with_name(PUSH_NEXT).open("a"), LANE.open("a")
-
-    def late(*_):
-        raise BlockingIOError
-
-    how = fcntl.LOCK_EX if limit else fcntl.LOCK_EX | fcntl.LOCK_NB  # a timer of 0 is no timer
-    before = signal.signal(signal.SIGALRM, late)
-    signal.setitimer(signal.ITIMER_REAL, limit)
-    try:
-        fcntl.flock(first, how)
-        fcntl.flock(held, how)
-        return held
-    except BlockingIOError:
-        held.close()
-        raise LaneBusy(f"another heavy run held the lane for {limit:g} s "
-                       f"(scripts/heavy.sh, {LANE})") from None
-    finally:
-        signal.setitimer(signal.ITIMER_REAL, 0)
-        signal.signal(signal.SIGALRM, before)
-        first.close()
-
-
-def wait_for_vitest(limit: int = 120) -> None:
-    """Two vitest runs at once froze the desktop on 20 Dec (29 workers, load 159): the hook waits
-    for another run, one outside the lane, to end (up to `limit` s), then runs its own."""
-    end = time.monotonic() + limit
-    while other_vitest() and time.monotonic() < end:
-        time.sleep(5)
+def tests(data: dict) -> int:
+    return checks(data, (related_checks,))
 
 
 def workers() -> list[str]:
@@ -462,30 +474,44 @@ def workers() -> list[str]:
         kb = int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text()).group(1))
     except (OSError, AttributeError):
         return []
-    n = max(1, min((os.cpu_count() or 2) - 1, (kb // 1024 - 4096) // 2048))
+    # in a turn, 3: four pass the 10 GB of its box (27 Dec)
+    most = 3 if os.environ.get("FLEET_SLOT") else (os.cpu_count() or 2) - 1
+    n = max(1, min(most, (kb // 1024 - 4096) // 2048))
     return [f"--maxWorkers={n}"]
+
+
+class Due(NamedTuple):
+    """The related tests still to run for this tree, and the stamp they write when they pass."""
+    files: list[str]
+    tests: list[str]
+    now: str
+    light: bool  # no code of a workspace: only tests that read a text
+
+
+def tests_due() -> Due | None:
+    """None: nothing to test, or this state passed already."""
+    files, paths = changed_files(), changed_paths()
+    named = text_tests(paths)
+    if not files and not named:
+        return None
+    now = content(paths)
+    stamp = STATE / "stop-passed"
+    if stamp.exists() and stamp.read_text() == now:
+        return None
+    return Due(files, named, now, not files and light(named))
 
 
 def related_checks() -> list[str]:
     """`vitest related` then `tsc` in each workspace the branch touches, from that workspace
     (the kit's suite runs only from `packages/kit`). A state that passed is not run again."""
-    files = changed_files()
-    paths = changed_paths()
-    tests = text_tests(paths)
-    if not files and not tests:
+    if not (due := tests_due()):
         return []
-    now = content(paths)
-    stamp = STATE / "stop-passed"
-    if stamp.exists() and stamp.read_text() == now:
-        return []
-    alone = not files and light(tests)  # no code of a workspace: only tests that read a text
-    held = None if alone else lane()  # noqa: F841  kept open: closing it frees the lane
+    files, tests, now, alone = due
     failures = []
     for ws in WORKSPACES:
         mine = [str(Path(f).relative_to(ws)) for f in files if workspace(f) == ws]
         if not mine:
             continue
-        wait_for_vitest()
         code, out = run(["npx", "--no-install", "vitest", "related", "--run", *workers(),
                          "--passWithNoTests", *mine], ROOT / ws, timeout=540)
         if code != 0:
@@ -498,8 +524,6 @@ def related_checks() -> list[str]:
     for t in tests:
         by_ws.setdefault(workspace(t) or ".", []).append(t)
     for ws, named in by_ws.items():
-        if not alone:
-            wait_for_vitest()
         code, out = run(["npx", "--no-install", "vitest", "run", *(ONE_WORKER if alone else workers()),
                          "--passWithNoTests",
                          *[t if ws == "." else str(Path(t).relative_to(ws)) for t in named]],
@@ -508,7 +532,7 @@ def related_checks() -> list[str]:
             failures.append(f"tests naming a changed file, in {ws}:\n{out[-2500:]}")
     if not failures:
         STATE.mkdir(parents=True, exist_ok=True)
-        stamp.write_text(now)
+        (STATE / "stop-passed").write_text(now)
     return failures
 
 
@@ -517,32 +541,32 @@ def related_checks() -> list[str]:
 BROWSER = re.compile(r"(?:shells/web|packages/(?:kit|app))/src/.*\.tsx?$"
                      r"|package-lock\.json$|shells/web/next\.config\.ts$|scripts/client-weight\.mjs$")
 CODE_READ = re.compile(r".*\.(?:tsx?|mjs|json)$")
-WEIGHT_NEEDS = 90  # s: 11 with Next's cache, 19 without, the computer free (26 Dec)
+
+
+def weight_due() -> str:
+    """The stamp to write once the pages are weighed; "" when what the browser gets did not change,
+    or passed already."""
+    paths = [p for p in changed_paths() if CODE_READ.match(p) and ".test." not in p]
+    if not any(map(BROWSER.match, paths)) or not (ROOT / "scripts/push-weight.mjs").is_file():
+        return ""
+    now = content(paths, branch_base())
+    stamp = STATE / "weight-passed"
+    return "" if stamp.exists() and stamp.read_text() == now else now
 
 
 def weight_check() -> list[str]:
     """A build and each page's weight as CI will read it (`scripts/push-weight.mjs`), when what the
     browser gets changed; a state that passed is not built again. Not here, by their cost: the
     layout spec (187 s a run, 78 runs for the 16 reds CI's own 6 minutes found, 23 to 26 Dec) and
-    the kit's photos. It ends inside the hook's time, or refuses."""
-    paths = [p for p in changed_paths() if CODE_READ.match(p) and ".test." not in p]
-    if not any(map(BROWSER.match, paths)) or not (ROOT / "scripts/push-weight.mjs").is_file():
+    the kit's photos."""
+    if not (now := weight_due()):
         return []
-    now = content(paths, branch_base())
-    stamp = STATE / "weight-passed"
-    if stamp.exists() and stamp.read_text() == now:
-        return []
-    left = 570 - (time.monotonic() - START_AT)
-    if left < WEIGHT_NEEDS:
-        return [f"{left:.0f} s left of the hook's own, too few for the build: the pages were not "
-                "weighed. Push again: the tests that passed are not run twice."]
-    held = lane(min(240, left - WEIGHT_NEEDS + 1))  # noqa: F841  kept open, as above
     for cmd in (["npm", "run", "build"], ["node", "scripts/push-weight.mjs"]):
-        code, out = run(cmd, ROOT, timeout=max(1, int(570 - (time.monotonic() - START_AT))))
+        code, out = run(cmd, ROOT)
         if code != 0:
             return [f"{' '.join(cmd)}:\n{out[-2500:]}"]
     STATE.mkdir(parents=True, exist_ok=True)
-    stamp.write_text(now)
+    (STATE / "weight-passed").write_text(now)
     return []
 
 
@@ -618,16 +642,17 @@ def stop(data: dict) -> int:
     if data.get("stop_hook_active"):
         followed(CHECK, "stop-tests", data)  # was the block answered with work, or with words?
     try:
-        failures = related_checks()
-    except LaneBusy as e:
-        # the push guard runs the same checks: a turn is not held for a busy lane
+        due = tests_due()
+        failures = apart("tests", not due.light, 240) if due else ""
+    except NotRun as e:
+        # the push guard runs the same checks: Claude's turn is not held for a busy computer
         print(json.dumps({"systemMessage": f"Not checked at this stop: {e}."}))
         return 0
     drawn = drawings(data)
     if not failures and not drawn:
         return 0
     reason = "\n\n".join(
-        (["Related tests or typecheck fail on the changed files (PAT-91):", *failures] if failures else [])
+        (["Related tests or typecheck fail on the changed files (PAT-91):", failures] if failures else [])
         + (["A drawing for the user does not say what it is made of (W-207):", *drawn] if drawn else []))
     if data.get("stop_hook_active"):
         # Already blocked once this turn: tell the user, never loop.
@@ -640,11 +665,16 @@ def stop(data: dict) -> int:
 
 if __name__ == "__main__":
     handlers = {"pre-edit": pre_edit, "pre-push": pre_push, "post-edit": post_edit, "stop": stop,
-                "prompt": prompt}
+                "prompt": prompt, "checks": checks, "tests": tests}
     if len(sys.argv) != 2 or sys.argv[1] not in handlers:
         sys.exit(f"usage: guard.py {{{'|'.join(handlers)}}}")
-    ran(CHECK)
-    call = read_input()
+    # told to end: `run` ends its command first
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    if sys.argv[1] in ("checks", "tests"):  # no hook: no input, the checkout it is called in
+        call = {"cwd": os.getcwd()}
+    else:
+        ran(CHECK)
+        call = read_input()
     ROOT = root_for(call)
     STATE = ROOT / ".claude/hooks-state"
     sys.exit(handlers[sys.argv[1]](call))
