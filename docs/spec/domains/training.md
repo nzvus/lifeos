@@ -83,7 +83,10 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   over the page's row and sent after it; one stored and taken off since is not stored again (`wasStored`, the list of
   changes), and a new one goes after the last there, another device's of the same moment too (`addNew`); landed on an
   exercise its session's «Finisci» skipped, it makes it done (`countsNow`). A number refused takes no other with it. One
-  write of a set at a time on the phone, its other tabs' too, so the last tap wins (`inTurn`, Web Locks). While one waits its exercise is neither changed nor
+  write of a set at a time on the phone, its other tabs' too, so the last tap wins (`inTurn`, Web Locks).
+  Each write on a stored set also says its place in its phone's own order, so a late request of a closed tab never goes over a newer number (`training/order.ts`);
+  between two phones the last to arrive wins. A save and «Finisci» come one wholly before the other. A session deleted leaves its waiting sets on the phone:
+  given back by the Cestino, they are sent when its page opens. While one waits its exercise is neither changed nor
   taken out; if another device did it, «Finisci» asks whether to take the set off. The set that runs stops when its
   exercise is taken out: it is never another's. **A past set** (a tap on its bar, ACT-13)
   is changed in place with its times kept, or taken («Togli», with «Annulla»); one more is the next set. «Rifai» is
