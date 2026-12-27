@@ -16,7 +16,13 @@ import {
   PairTiles,
   StackCells,
 } from "./LiveRun";
+import { LIST_STEP } from "./list";
+import { useNext } from "./List";
 import { Trend, type TrendData } from "./Trend";
+
+/** What fits his phone's card, 360 × 649 (W-113): four muscles, one row of eight esercizi. */
+const ROWS = 4;
+const TILES = 8;
 
 export type LiveCardData = {
   /** The lit part's colour: the card's ground. */
@@ -54,6 +60,9 @@ export function LiveCard({
   steps?: Omit<ComponentProps<typeof LiveSteps>, "children"> | undefined;
 }) {
   const [h1, h2, h3] = session.heads;
+  // the rest waits behind a «+N» in the block's head: the card has no room under the rows
+  const rows = useNext(session.rows.length, ROWS, LIST_STEP, true);
+  const tiles = useNext(session.tiles.length, TILES, LIST_STEP, true);
   return (
     <LiveViews
       hue={hue}
@@ -69,10 +78,10 @@ export function LiveCard({
         <Fragment key="sessione">
           <BlockHead {...h1} />
           <StackCells {...session.cells} />
-          <BlockHead {...h2} />
-          <BandRows rows={session.rows} />
-          <BlockHead {...h3} />
-          <PairTiles tiles={session.tiles} />
+          <BlockHead {...h2} more={rows.more} />
+          <BandRows rows={session.rows.slice(0, rows.shown)} />
+          <BlockHead {...h3} more={tiles.more} />
+          <PairTiles tiles={session.tiles.slice(0, tiles.shown)} />
         </Fragment>,
       ]}
     />

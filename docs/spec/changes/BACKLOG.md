@@ -177,9 +177,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   W-56.
   **Left:** (1) [half] ×2 the map and its second page have the user's yes (26 Dec), the check runs in `npm run lint`. Left: the patterns its `delta.md` names written again,
   each with the step that builds it; the order in `one-app` replaced.
-  (2) [half] a list cut short says so and opens: 80 lists read in the code, 10 hide something (`collections.tsv`, #758); one «+N» at the end of each, as in the
-  Elenco, and a check. Built: a macro's «da dove» (27 Dec); the gym's lists wait in #776. Left with them: a kind's own line, «· altri N», in the old rows.
-  In #776, whose end sheet was refused on 27 Dec: the three loose lines of the sheet that ends a session (the sets done, the scheda that differs, «Potrai riprenderlo dopo»), each in a tile or gone.
+  (2) [half] a list cut short says so and opens: 80 lists read in the code, 10 hid something (`collections.tsv`, #758). Five say it and open since 26 Dec (#776): the gym
+  card's muscles and exercises, the end of a session, the missing days, and the dock keeps a ninth thing. A macro's «da dove» too (27 Dec, #788). Left: a kind's own line, «· altri N», in the old rows; a scheda's sessions (12, go with its calendar, W-219 (6)), an
+  esercizio's page and the composer's search (old pages), a goal whose measure is no longer logged; and a check.
   (3) [not begun] just before the first kind: the map read again as the food box and the gym leave it, and the 69 old touches with no twin judged.
   (4) [half] ×7 one place decides the keys of every box, from the verbs' table; today each caller does (8 counted on 17 Dec).
   (5) [half] a type's filters, sort keys and search declared once, `list.search` read by the lists, and each list opens on the user's last pick (`lists.<place>`,

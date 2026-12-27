@@ -55,7 +55,10 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
 - **TR-04** Warm-up sets never count in volume, progress, records, score or working rests.
   [TRAIN-29, TRAIN-04] — Today: built.
 - **TR-05** An exercise with no set at «Finisci» is skipped. Order changes stay in the session;
-  they reach the routine only through «Salva nella scheda» (PAT-22). [TRAIN-08, se §9.4] — Today: built.
+  they reach the routine only through the end sheet's «Aggiorna con oggi» (then «Aggiornata»; PAT-22), not offered
+  with no set done. [TRAIN-08, se §9.4] — Today: built. **The end sheet is all tiles on one grid** (W-207, the user's
+  27 Dec: «troppo testo fuori tile, cose non allineate»): the counts, «Saltati», «Muscoli · serie 10–20 in 7 giorni»
+  with «+N». A script of its own, asked for once the gym is drawn; not fetched, the bare question ends the session.
   **A scheda is made and changed in its own box in the Library** (W-42, the user, 26 Dec: «Un'unica via di
   visualizzazione, mostri quella già completa, semplicemente vuota»): «+» with a name typed makes it
   and opens that box, empty; no window, no first exercise asked. Every scheda opens on «Esercizi»;
@@ -184,7 +187,8 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   10 %, TR-30; a lighter last set, Q-344 (a)). — Today: not built.
 - **TR-25** Tonnage is work done, never progress, and never drawn as «Volume» (Q-172 (a)). Volume = working sets per muscle per ISO
   week (indirect sets × 0,5) against the band 10–20. [TRAIN-04, TRAIN-06, TRAIN-16;
-  Schoenfeld 2017, Pelland 2024] — Today: built (`session.ts` `weeklySets`).
+  Schoenfeld 2017, Pelland 2024] — Today: built (`session.ts` `weekVolume`: the gym's card, the end of the session and «da aggiungere», one count;
+  a planned set counts as it will once done).
 - **TR-26** **Context** (MOD-53, MOD-60 windows): night ended ≤ 18 h before; kcal 24 h and
   carbs 3 h before (a meal with no time counts at noon of its day, as FD-60; his §241 (a)); coffees 3 h before; creatine days ≥ 3 g in 28 (or stores); readiness 1–5 if
   typed; «oggi 3°, di solito 1°»; rest vs planned. One line «Prima: …» beside, no number
@@ -236,8 +240,9 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   wired, removes the set without saying why; the night not used).
 - **TR-34** **Cosa aggiungere**: a muscle under 10 weekly sets → one of *his* exercises for it,
   in the summary, in the routine and, live, as the advice of now (PAT-63), only when the score has lost nothing and
-  never while a set runs (W-129 (30)); over 20 → nothing added.
-  [TRAIN-08, se §5.4] — Today: built (`missingVolume`, `gym-control.ts` `liveAdvice`).
+  never while a set runs (W-129 (30)); over 20 → nothing added. The sheet that ends a session shows those muscles as
+  the card's own rows and count (`weekGroups`, PAT-40); the exercise is said by «da aggiungere», for the least trained.
+  [TRAIN-08, se §5.4] — Today: built (`missingVolume`, `gym-control.ts` `liveAdvice`, `FinishSheet`).
 - **TR-35** Order proposals, never automatic: a tap on another exercise's chip does that one first (W-129
   (32); «Dopo» is gone); «Cambia» (another of his exercises, not begun); superset offered when the
   estimate exceeds the time left. [TRAIN-08, se §5.2] — Today: partial (no time-short offer).

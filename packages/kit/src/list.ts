@@ -11,10 +11,12 @@ export function listWindow(
   taps: number,
   window = LIST_WINDOW,
   step = LIST_STEP,
+  /** No room for one row more (a card that fits the screen): it too waits behind the tile. */
+  exact = false,
 ): { shown: number; rest: number; next: number } {
   const want = window + taps * step;
   // One row behind the tile is no saving: show it.
-  const shown = total <= want + 1 ? total : want;
+  const shown = total <= want + (exact ? 0 : 1) ? total : want;
   const rest = total - shown;
   return { shown, rest, next: Math.min(step, rest) };
 }
