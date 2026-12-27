@@ -2,7 +2,9 @@
 // swipe and «Togli» leave the same rows, and the «Annulla» of either gives the day back whole.
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { removeEntry } from "@/app/(app)/oggi/day-acts";
+import { skipRepeat } from "@/app/(app)/oggi/repeat-acts";
 import {
+  asks,
   EVENING,
   BY_HAND,
   NIGHT,
@@ -43,7 +45,7 @@ let close: () => Promise<void>;
 let a: Owner;
 let n = 0;
 const bed = planBed(() => ({ db, a }));
-const { repeat, both, place, kept, written } = bed;
+const { repeat, both, place, kept, written, filled } = bed;
 type Thing = Awaited<ReturnType<typeof bed.thing>>;
 beforeAll(async () => {
   const t = await createTestDb({ reads: "plain" });
@@ -132,18 +134,51 @@ it.each(DAYS.flatMap(([when, day]) => CASES.map((c) => ({ ...c, when, day }))))(
   },
 );
 
-it.each(DAYS)(
-  "only filled by the repeat, %s: the key empties both places",
-  async (_, day) => {
+/** The rows, a new one with no name: each act gives it its own id, and `ownerTables` sorts by it. */
+const unnamed = (now: string, before: string) =>
+  Object.entries(JSON.parse(now) as Record<string, string[]>).map(([table, rows]) => [
+    table,
+    rows
+      .map((row) =>
+        row.replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, (id) =>
+          before.includes(id) ? id : "new",
+        ),
+      )
+      .sort(),
+  ]);
+const FILLED = [
+  { name: "one repeat", two: false },
+  { name: "one of two repeats", two: true },
+];
+
+it.each(DAYS.flatMap(([when, day]) => FILLED.map((c) => ({ ...c, when, day }))))(
+  "only filled by $name, $when: the swipe and the key are one",
+  async ({ two, day }) => {
     const t = await bed.thing("scheda");
-    await repeat(t, EVENING);
+    const blockId = await repeat(t, EVENING);
+    if (two) await repeat(t, NIGHT);
+    const more = two ? [NIGHT] : [];
     const before = await rows();
+    // the row as Oggi has it, and what its swipe asks
+    const row = (await filled(day)).find((x) => x.id === "block:" + blockId);
+    expect(row?.comesBack).toBe(true);
+    const swiped = await skipRepeat(place(), blockId, day, asks());
+    const left = await rows();
+    expect(left).not.toBe(before);
+    expect(await both(t, day)).toEqual(stands(...more));
+    expect(await undo(db, a, kept(swiped))).toMatchObject({ ok: true });
+    expect(await rows()).toBe(before);
     const pressed = await key(t, day, EVENING);
-    expect(await both(t, day)).toEqual(stands());
-    expect(await writeDayPlan(db, a, day, clock)).toBe(0);
+    expect(unnamed(await rows(), before)).toEqual(unnamed(left, before));
+    expect(await both(t, day)).toEqual(stands(...more));
     await back(pressed);
     expect(await rows()).toBe(before);
-    expect(await both(t, day)).toEqual(stands(EVENING));
+    expect(await both(t, day)).toEqual(stands(EVENING, ...more));
+    // out for good, whoever opens the day; the day after still has it
+    await key(t, day, EVENING);
+    await writeDayPlan(db, a, day, clock);
+    expect(await both(t, day)).toEqual(stands(...more));
+    expect(await both(t, on(4))).toEqual(stands(EVENING, ...more));
   },
 );
 
