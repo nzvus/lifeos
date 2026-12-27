@@ -221,12 +221,7 @@ async function still(page: Page, piece: Locator) {
       // a part that is no button of its own: its tile hears the finger
       const on = (e.closest("button") ?? e).contains(document.elementFromPoint(x, y));
       // drawn by the server, deaf until React has taken it: a slow computer pressed it before
-      const alive =
-        Object.keys(e).some((k) => k.startsWith("__reactProps")) &&
-        // the samples drawn open, marked by React's effects or grown when their part has come late:
-        // before both, all that is under them moves once more
-        !!document.querySelector("[data-press=open]") &&
-        !!document.querySelector("#scelta .k-grownpart");
+      const alive = Object.keys(e).some((k) => k.startsWith("__reactProps"));
       return { x, y, on: on && alive, page: document.documentElement.scrollHeight };
     });
   let [last, same] = ["", 0];
@@ -256,21 +251,30 @@ async function finger(page: Page, k: Kind) {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.SLOW) });
   await page.goto("/kit");
   await page.waitForLoadState("networkidle");
-  if (k.first) {
-    await still(page, k.first(page));
-    await k.first(page).tap();
-  }
-  const { x, y } = await still(page, k.at(page));
-  await page.evaluate(() => {
-    const w = window as unknown as { cancels: number };
-    w.cancels = 0;
-    document.addEventListener("pointercancel", () => (w.cancels += 1), true);
-  });
+  // the samples drawn open, marked by React's effects or grown when their part has come late: till
+  // then all that is under them moves. Once, at the load: any tap outside shuts them
+  await page.waitForFunction(
+    () =>
+      document.querySelector("[data-press=open]") &&
+      document.querySelector("#scelta .k-grownpart"),
+  );
+  let { x, y } = await still(page, k.first ? k.first(page) : k.at(page));
   const send = (type: "touchStart" | "touchMove" | "touchEnd", dx = 0, dy = 0) =>
     cdp.send("Input.dispatchTouchEvent", {
       type,
       touchPoints: type === "touchEnd" ? [] : [{ x: x + dx, y: y + dy }],
     });
+  /** Lifted at once, not when the page has answered: a slow one would make it a hold. */
+  const tap = () => Promise.all([send("touchStart"), send("touchEnd")]);
+  if (k.first) {
+    await tap();
+    ({ x, y } = await still(page, k.at(page)));
+  }
+  await page.evaluate(() => {
+    const w = window as unknown as { cancels: number };
+    w.cancels = 0;
+    document.addEventListener("pointercancel", () => (w.cancels += 1), true);
+  });
   return {
     down: () => send("touchStart"),
     /** In steps, as a finger goes: at once, so before the hold's time on any machine. */
@@ -279,8 +283,7 @@ async function finger(page: Page, k: Kind) {
         await send("touchMove", (dx * i) / steps, (dy * i) / steps);
     },
     up: () => send("touchEnd"),
-    /** Lifted at once, not when the page has answered: a slow one would make it a hold. */
-    tap: () => Promise.all([send("touchStart"), send("touchEnd")]),
+    tap,
     cancels: () =>
       page.evaluate(() => (window as unknown as { cancels: number }).cancels),
   };
