@@ -156,6 +156,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ObjectActions` | 3 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `ObjectForm` | 3 | features/gallery/Pieces.tsx, features/library/PantryActions.tsx, features/objects/NewObjectForm.tsx |
 | `OnRail` | 3 | features/day/DayView.tsx, features/day/EntryRow.tsx, features/day/Timeline.tsx |
+| `ThingBox` | 3 | app/(app)/kit/measures-sample.tsx, app/(app)/kit/rename-sample.tsx, features/band/BandBox.tsx |
 | `Unknown` | 3 | app/(app)/kit/state-sample.tsx, features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `VariantRow` | 3 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/packs-sample.tsx, app/(app)/kit/touch-sample.tsx |
 | `BarcodeBand` | 2 | app/(app)/kit/barcode-sample.tsx, features/library/code-band.tsx |
@@ -187,7 +188,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Repeat` | 2 | app/(app)/kit/repeat-sample.tsx, features/day/repeat.tsx |
 | `RepeatWait` | 2 | app/(app)/kit/repeat-sample.tsx, features/day/repeat.tsx |
 | `SmallFacts` | 2 | app/(app)/kit/day-card-sample.tsx, app/(app)/kit/packs-sample.tsx |
-| `ThingBox` | 2 | app/(app)/kit/rename-sample.tsx, features/band/BandBox.tsx |
 | `AboutTile` | 1 | app/(app)/kit/choice-sample.tsx |
 | `AboutWords` | 1 | features/shell/AppWords.tsx |
 | `BandBar` | 1 | features/gallery/Pieces.tsx |

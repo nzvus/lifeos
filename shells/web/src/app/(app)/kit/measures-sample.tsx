@@ -47,7 +47,6 @@ export function GrownRingSample() {
   const [picked, setPicked] = useState<string | null>("fat");
   return (
     <ThingBox
-      drawing
       density="row"
       startOpen
       doors={[]}
