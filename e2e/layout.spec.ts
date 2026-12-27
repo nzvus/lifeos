@@ -93,7 +93,8 @@ test("a row that scrolls sideways never scrolls or stretches up and down (his §
 
 // Q-62 (a), his «yc» 27 Nov (W-13, `deprecated-study.md` §4): the five rules his photos break,
 // each case listed per page and width. A case not in the baseline fails; a fixed one is taken
-// out of it — the baseline only shrinks, like lint's (CONFORMITY_UPDATE=seed writes a new place, never a case more to a page the file holds).
+// out of it — the baseline only shrinks, like lint's (CONFORMITY_UPDATE=seed writes a new place, never a case more to a page the file holds;
+// seed:<rule> writes a new rule's cases, once).
 // After a fix:
 //   CONFORMITY_UPDATE=1 npx playwright test e2e/layout.spec.ts -g conformity
 const BASELINE = "e2e/conformity-baseline.json";
@@ -186,6 +187,12 @@ function baseline() {
       // the baseline only shrinks: a new case is fixed, never written in; `seed` writes only a
       // page or level it does not hold yet (a new place measured)
       const seed = update === "seed" && !(key in base);
+      // `seed:<rule>`, once, with the commit that writes the rule: what stood before it, and no
+      // other rule's line touched
+      const rule = update?.startsWith("seed:") && update.slice(5) + ": ";
+      if (rule)
+        for (const [l, k] of now)
+          if (l.startsWith(rule)) kept.set(l, Math.max(k, kept.get(l) ?? 0));
       const added = new Map([...now].map(([l, k]) => [l, k - (kept.get(l) ?? 0)]));
       expect
         .soft(
@@ -197,14 +204,20 @@ function baseline() {
         base[key] = seed
           ? written(now)
           : written(
-              new Map([...kept].map(([l, k]) => [l, Math.min(k, now.get(l) ?? 0)])),
+              rule
+                ? kept
+                : new Map([...kept].map(([l, k]) => [l, Math.min(k, now.get(l) ?? 0)])),
             );
     },
     save() {
       if (update)
         writeFileSync(
           BASELINE,
-          JSON.stringify(Object.fromEntries(Object.entries(base).sort()), null, 2) + "\n",
+          JSON.stringify(
+            Object.fromEntries(Object.entries(base).sort(([a], [b]) => (a < b ? -1 : 1))),
+            null,
+            2,
+          ) + "\n",
         );
     },
   };
@@ -341,6 +354,21 @@ test("conformity: a loose word, a third line, a tile in a tile, words over a dra
   expect(await rules(box(title(), three))).toEqual(["lines"]);
   const button = `<span style="${T}"><button style="${T}">Scegli</button></span>`;
   expect(await rules(box(title() + button))).toEqual(["inner"]);
+  // P-129: a shape round two things to press or more is a group, never their tile
+  const rows = (ground: string, names: string[]) =>
+    `<div class="unlisted" style="background: #222">${names.map((n) => `<button style="display: block; border: 0; background: ${ground}">${n}</button>`).join("")}</div>`;
+  expect(await rules(rows("none", ["Mela", "Riso"]))).toEqual(["group", "group"]);
+  expect(await rules(rows("none", ["Mela", "Riso", "Noci"]))).toEqual([
+    ...["group", "group", "group"],
+    "lines",
+  ]);
+  expect(await rules(rows("#444", ["Mela", "Riso", "Noci"])), "each its own").toEqual([]);
+  // a number between its − and + is one thing, two such numbers on one shape are two
+  const plain = "border: 0; background: none";
+  const step = `<span><button style="${plain}">−</button><button style="${plain}">80 g</button><button style="${plain}">+</button></span>`;
+  expect(await rules(`<div style="background: #222">${step}</div>`), "one").toEqual([]);
+  const two = await rules(`<div style="background: #222">${step}${step}</div>`);
+  expect(two, "two").toEqual(Array(6).fill("group"));
   const drawing = (opacity: number) =>
     `<span class="k-artclip" aria-hidden="true" style="position: absolute; inset: 0; opacity: ${opacity}"><span class="k-glyph"><svg width="60" height="60"><circle cx="30" cy="30" r="30" /></svg></span></span>`;
   expect(await rules(box(title(), drawing(0.12)))).toEqual(["art"]);
