@@ -1,6 +1,7 @@
 // devices-9 (MOD-11, BD-44): a form opened here, a field changed on another device since, then saved
 // here: only what was typed here is saved. The real pages, forms and actions.
 import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import {
   afterAll,
   afterEach,
@@ -20,7 +21,7 @@ import { createMovement, updateMovement } from "@lifeos/core/money";
 import { readFoodChoices, readRecipeChoices } from "@lifeos/core/food/catalog";
 import { createRecipe, replaceRecipe } from "@lifeos/core/food/recipes";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
-import { opened } from "@/features/test-form";
+import { opened, posts } from "@/features/test-form";
 import { composeRecipe } from "../../[area]/[type]/[id]/recipe-forms";
 import EntryEditPage from "./page";
 
@@ -256,10 +257,31 @@ describe("a planned one's page saved (MOD-15, PL-42)", () => {
         expect([e.note, e.status, e.start]).toEqual(["in terrazza", "planned", startAt]);
       });
 
-  it("a meal given an hour gone by is eaten", async () => {
-    const id = await planned("meal", at("13:00"));
-    await saved((await page(id)).save({ start: "12:30" }));
-    expect((await readEntry(db, a, id))!.status).toBe("done");
+  for (const kind of ["meal", "water"])
+    it("given an hour gone by, planned till its tick: " + kind, async () => {
+      const id = await planned(kind, at("13:00"));
+      await saved((await page(id)).save({ start: "12:30" }));
+      const e = (await readEntry(db, a, id))!;
+      expect([e.status, e.start]).toEqual(["planned", at("12:30")]);
+    });
+
+  it("a meal's page says what will be saved, its hour gone by or not", async () => {
+    const said = async (status: "planned" | "done", h: string) => {
+      const id = await planned("meal", at(h));
+      await db.update(s.entries).set({ status }).where(eq(s.entries.id, id));
+      const params = Promise.resolve({ id });
+      const html = renderToStaticMarkup(
+        (await EntryEditPage({ params })) as ReactElement,
+      );
+      return [
+        posts(html)["status"],
+        /· (previsto|mangiato) ·/.exec(html)?.[1],
+        html.includes("Salva previsto"),
+      ];
+    };
+    expect(await said("planned", "13:30")).toEqual(["planned", "previsto", true]);
+    expect(await said("planned", "12:00")).toEqual(["planned", "previsto", true]);
+    expect(await said("done", "12:00")).toEqual(["done", "mangiato", false]);
   });
 });
 

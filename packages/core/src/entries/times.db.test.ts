@@ -231,8 +231,13 @@ describe("an hour moved never says a thing was done (MOD-15)", () => {
       expect([hm, await move(hm, "planned")]).toEqual([hm, "planned"]);
   });
 
-  it("moved to an hour gone by it is done, and one done stays done within the slack, as before", async () => {
-    expect(await move("19:59", "planned")).toBe("done");
+  it("nor one moved to an hour gone by: planned till its tick (the user's 27 Dec)", async () => {
+    for (const hm of ["19:59", "19:00", "08:00"])
+      expect([hm, await move(hm, "planned")]).toEqual([hm, "planned"]);
+  });
+
+  it("one done stays done moved back or within the slack, and is planned after it", async () => {
+    expect(await move("19:00", "done")).toBe("done");
     expect(await move("20:20", "done")).toBe("done");
     expect(await move("20:30", "done")).toBe("planned");
   });
@@ -312,7 +317,7 @@ it("«Annulla» after it gives every row back equal (PAT-21)", async () => {
     { userId: a.id, entryId: meal, field: "role", text: "lunch" },
     { userId: a.id, entryId: meal, field: "roleSource", text: "auto" },
   ]);
-  // planned for a part of the day: an hour gone by makes it done, the part goes (PL-44)
+  // planned for a part of the day: given an hour it stays planned, its part kept (PL-44)
   const part = await add("meal", null, null, { status: "planned" });
   await db
     .insert(entryValues)
@@ -347,9 +352,10 @@ it("an hour moved across midnight and the day's start keeps its day (MOD-15)", a
     return [r!.day, (r!.startAt!.getTime() - at(0).getTime()) / 60_000, r!.status];
   };
   // 23:50 now, moved to 00:05: tonight, planned; 00:30 now: to 00:30, 00:40, 00:20, 04:00
+  // (the last two gone by): planned
   expect(await move(1430, 5)).toEqual([DAY, 1445, "planned"]);
   expect(await move(1470, 30)).toEqual([DAY, 1470, "planned"]);
   expect(await move(1470, 40)).toEqual([DAY, 1480, "planned"]);
-  expect(await move(1470, 20)).toEqual([DAY, 1460, "done"]);
-  expect(await move(1470, 240)).toEqual([DAY, 240, "done"]);
+  expect(await move(1470, 20)).toEqual([DAY, 1460, "planned"]);
+  expect(await move(1470, 240)).toEqual([DAY, 240, "planned"]);
 });

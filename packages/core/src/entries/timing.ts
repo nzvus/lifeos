@@ -7,7 +7,6 @@
  * confermare», the default), or done at its time («confermato»). It no longer turns skipped by
  * itself (his 5 Dec W-139, Q-406 (a)): a stored «skipped» choice reads as the default. Pure.
  */
-import type { Kind } from "../kinds/kind";
 
 const PAST_PLANNED = ["unconfirmed", "confirmed"] as const;
 export type PastPlanned = (typeof PAST_PLANNED)[number];
@@ -49,33 +48,12 @@ export function stateAt(
 }
 
 /**
- * `stateAt` for an entry of a kind: one made of parts (a session) is done when it is finished, not
- * when its hour is past, so in progress or planned it stays so whatever hour it is given.
+ * `stateAt` for an entry already there, given another hour: one planned stays planned, whatever the
+ * hour (the user's 27 Dec; a session too, done when it is finished). The hour judges what is logged
+ * now; a move says when, never that it was done: only a tick does.
  */
-export function stateOf(
-  kind: Pick<Kind, "composite">,
-  ...at: Parameters<typeof stateAt>
-): Status {
-  const parts = !!kind.composite && "children" in kind.composite;
-  return parts && at[0] === "planned" ? "planned" : stateAt(...at);
-}
-
-/**
- * `stateOf` for an entry already there, given another hour: one planned for this minute or later
- * is still planned, inside the slack too. The slack is for what is logged now; a move says when,
- * never that it was done.
- */
-export function stateMoved(
-  kind: Pick<Kind, "composite">,
-  status: Status,
-  startAt: Date | null,
-  slackMin: number,
-  now: Date,
-): Status {
-  const thisMinute = Math.floor(now.getTime() / 60_000) * 60_000;
-  return status === "planned" && startAt && startAt.getTime() >= thisMinute
-    ? status
-    : stateOf(kind, status, startAt, slackMin, now);
+export function stateMoved(...at: Parameters<typeof stateAt>): Status {
+  return at[0] === "planned" ? "planned" : stateAt(...at);
 }
 
 /**

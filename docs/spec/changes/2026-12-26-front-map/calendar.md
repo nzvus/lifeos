@@ -68,7 +68,7 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 | one day skipped, the repeat stopped | two keys, far apart: Take out (this day), the lit tick in «Ripeti» (for ever). Each says which in its toast, with words the app has (`i18n/repeat.ts`) | — |
 | the repeat's days changed, a day planned by hand | the hand-made one stays: a change reaches only what the repeat wrote; an hour moved «this day only» stays too, on a weekday taken off as well (today's row, changed from its entry, still takes the new hour: PL-44) | `moveRows`, `movedBy` |
 | a day skipped, then its repeat joined to another or made anew | the skip goes with it, or the day would fill again; where the other repeat filled that day too, it was left there and stays | `moveInto` |
-| the hour of a planned one moved to now or before | it stays planned until Done. Today it turns **fatto** by itself, on Oggi too | test 13: seen; `times.ts` 148 |
+| the hour of a planned one moved to now or before | it stays planned until Done; so on Oggi too, since 27 Dec (MOD-15) | `entries/timing.ts` `stateMoved`; `kept.db.test.ts` |
 | planned and repeated by mistake, stopped a day later | the repeat ends, the first entry planned by hand stays: the toast says so | test 8: seen |
 | «Ripeti» asked, then the day it started from taken out | the repeat stays, from the next of its days; the toast says so, and «Ripeti» is one tap on any of them | `trashEntry` does not touch the blocco |
 | two writes, one «Annulla» | one command; undone together or refused together | test 9: seen |
@@ -98,7 +98,7 @@ A percorso is planned; its steps are inside the day's count, never added (BD-43)
 2. **Put and repeat as one verb;** the choice not saved kept by thing and day, not by entry (`kept.ts`).
 3. **One day taken out of a repeat:** no new table. The planned row is written for its blocco and binned in one command; `writtenOn` counts binned rows, so the day is not filled again. One put by hand over it becomes that row, and is binned. Not written where the day holds a row of that blocco
    already (the unique index, `schema/facts.ts` 97). The Cestino lists it, and giving it back works. It goes along when a repeat joins another. A purge of the Cestino, if one is built, keeps the rows of a blocco on days to come.
-4. **An hour never changes the state** of a planned entry (mended for now or later, #768; an hour gone by still says fatto for one put by hand, MOD-15); Put and Done carry the state they said.
+4. **An hour never changes the state** of a planned entry: built (now or later, #768; an hour gone by, 27 Dec, MOD-15); Put and Done carry the state they said.
 5. **Percorso:** on a later hour of today it is stored done, on a past day it takes the clock's time now (`logRoute`, `routes.ts` 225). Repeated: from Oggi, since 27 Dec.
 6. **A scheda or an esercizio:** planned later today: built 27 Dec (`planTraining`). Done on a past day: not there.
 7. **The read:** a thing's days in a span, done, planned and to come, through the read door (PAT-114).
@@ -112,7 +112,7 @@ day: the days after go, that one stays · 9 planned and repeated, one «Annulla�
 «Every N days» and «N times a week» are not in `Repeat`: they come back only if the user asks. Dragging a mark to another day: not asked; W-219 drags an hour on Oggi (Q-670 (a)). A year in one view: not now.
 
 ## The same conflicts on Oggi (27 Dec)
-27 rows of the table above, read for Oggi: 5 have no meaning there (a day is a page, the week has no end). **Of the other 22, 13 hold with a test** (`oggi/plan-conflicts.db.test.ts`, `oggi/take-out.db.test.ts` and
-the kit's own), 5 in part or not, 4 have no test (a slide of the week against the page's swipe, the phone's back edge, a sheet's drag, a finger that lands on a day to scroll).
-The five: an hour gone by turns a planned one fatto (MOD-15, the user's choice); stopping a repeat does not say the entry planned by hand stays; taking out the
+27 rows of the table above, read for Oggi: 5 have no meaning there (a day is a page, the week has no end). **Of the other 22, 14 hold with a test** (`oggi/plan-conflicts.db.test.ts`, `oggi/take-out.db.test.ts`, `entries/kept.db.test.ts` and
+the kit's own), 4 in part or not, 4 have no test (a slide of the week against the page's swipe, the phone's back edge, a sheet's drag, a finger that lands on a day to scroll).
+The four: stopping a repeat does not say the entry planned by hand stays; taking out the
 day a repeat began on does not say the repeat stays; an add asked again after a lost answer gives no «Annulla»; one stored as skipped, from before, is drawn «saltato».
