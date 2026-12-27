@@ -23,6 +23,7 @@
 // preview account (handoff: agent-preview@example.invalid).
 import { chromium, devices } from "playwright";
 import fs from "node:fs";
+import { joinsInPage } from "./ui-joins.mjs";
 import { MADE_UP, NOW, PAGES as MADE_UP_PAGES } from "../e2e/places.ts";
 import { measureConformity } from "../e2e/layout.ts";
 import { siblingsInPage } from "./ui-measure.mjs";
@@ -305,6 +306,8 @@ for (const entry of pages) {
   }, VERBS);
   r.siblingList = await p.evaluate(siblingsInPage, BAND_PX);
   r.siblings = r.siblingList.length;
+  const joins = await p.evaluate(joinsInPage);
+  r.joins = joins.length;
   const { text } = await p.evaluate(onSheet(measureConformity));
   r.loose = text.length;
   r.bands = r.siblingList.filter((s) => s.startsWith("empty band")).length;
@@ -341,6 +344,7 @@ for (const entry of pages) {
   delete r.smallList;
   if (arg("--list"))
     for (const s of r.siblingList) console.log(name + "  siblings: " + s);
+  for (const s of joins) console.log(name + "  join: " + s);
   delete r.siblingList;
   report.pages[name] = r;
   if (!MADE || TAP) continue;
@@ -414,6 +418,8 @@ if (MADE && !TAP && (arg("--compare") || arg("--seed"))) {
       worse.push(
         `${name}: ${r.siblings} tile gaps or looks out of line (was ${o.siblings})`,
       );
+    if (r.joins > (o.joins ?? 0))
+      worse.push(`${name}: ${r.joins} tiles badly joined to their part`);
     if (o.edges !== undefined && r.edges > o.edges)
       worse.push(`${name}: text starts on ${r.edges} left edges (was ${o.edges})`);
   }
