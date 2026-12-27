@@ -648,8 +648,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (5) [not begun] the hours say «a letto»: `band/read.ts` counts them from into bed to awake.
   (6) [not begun] a workout measured by the band fills W-33's entry.
   (7) [half] the wrist: lifeos's name and icon on a notification, a pausa's end. Then the band's screens in lifeos's look, all, with adding and confirming (research
-  R-50, in an emulator). Nothing goes on the band before the user's yes and a proven way back. Built: a planned thing says its quick key (`quickKeyOf`); a second
-  «done» or a late undo counts once. Left: the plan's message, ids and revs, a set an act: words § W-233, 27 Dec. Picks: a quick add ticks the same thing planned; ½ of
+  R-50). Nothing on the band before the user's yes and a proven way back. Built: a planned thing says its key; a second
+  «done» or late undo counts once. Left: the plan's message, ids and revs, a set an act: words, 27 Dec. Picks: a quick add ticks the same thing planned; ½ of
   a planned meal last.
   (8) [not begun] calories spent, by our own sum («proprio alla nostra», 26 Dec; research R-49): the band's daily steps take the place of the typed ones, priced by the
   day's total; its steps inside a workout leave the day's, in place of the take-out by distance, never beside it; a learnt day's ± never under 15 % (`burn.ts`).
