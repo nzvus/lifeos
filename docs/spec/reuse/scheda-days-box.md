@@ -29,3 +29,21 @@
 - Asked: «the word on a key that asks the server again»
 - Found: Key used: these are words on it; SavedForm passed over: it sends a form, and this is a read; ThingDays used: they are its keys; Confirm passed over: it asks before a delete, here «Annulla» comes after; ClockKey passed over: it starts and stops a rest; BandRows passed over: it draws foods against their range; BlockHead passed over: it heads a block of the gym; Choices passed over: it picks one of a few, here nothing is picked; MoreKey used, inside Time, for more days; List passed over: it draws rows, not one key; useInside used: it brings the grown part these keys stand in; icon passed over: why: a key says in words what it does and at what hour, as the approved drawing (r-previsto, r-vuoto)
 - Goes: nothing, because the approved drawing has words on these keys
+
+## `HourTile`, `.k-timehour`
+- Kind: Time
+- Asked: «the hour a thing stands at, planned or done», «a tap opens the clock of that hour»
+- Found: Time used: its cell's marks are the tile's own (hatched planned, full done), and it stands under that cell; ClockPicker used: it opens under it, but its own hour is an 18 px white tile that rides a ruler, with no planned and no done; Rail passed over: the timeline's hour is written along an entry's rail, with its bar and icon, and no line of keys holds it; Repeat used, beside it: its hour is hatched when it is the one chosen, not when it is planned, and has no done; RepeatWait passed over: the place of «Ripeti» while it is read; TimeField passed over: a form's field, its time never planned nor done; DayHours passed over: a day's energy by the hour; useHourKey passed over: it guards a clock that saves by itself, here this tile saves; BandRows passed over: foods against their range; PairTiles passed over: two numbers of a session, last time and today
+- For: what stands on the day and when, read at a look; one touch to move it, some times a month
+- Shows: the state, drawn; the hour; an hour moved and not saved, its edge and its tick
+- Grows: no: the clock opens under its whole line
+- States: a place with nothing dashed; an add «+» and its hour; planned; running half and half; done; moved, not saved; waiting; no hour «—» or its part of the day; at 320 «18:00» with its tick whole; undo by «Annulla»
+- Also: esercizio, pasto, cibo, assunzione, percorso, when their days come (`PLANS`)
+- Behind: nothing
+- Goes: the tile with the state and the hour in words, over the keys
+
+## `{DRAWN[k]}`, `name("hour")`
+- Kind: Key
+- Asked: «the keys of the opened day that plan it, move it, take it out»
+- Found: Key used: its drawing in place of words, the words whole for a screen reader; HourTile used: `name("hour")` is what it says; icon passed over: why: «Vai» keeps its word, a chevron alone does not say where; Time used: it draws the day over them; ShutBox passed over: a thing's shut row; useOpenMove passed over: Time opens and shuts the day; DoneDay passed over: a day's state as words, here the hour's tile draws it; LiveKeys passed over: a legend of marks; BlockHead passed over: it heads a block of the gym; BandRows passed over: foods against their range; PairTiles passed over: two numbers of a session
+- Goes: the words on the keys, but «Vai»
