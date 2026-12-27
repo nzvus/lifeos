@@ -61,7 +61,7 @@ export function withLater(
 }
 
 /** What two rows may not both hold but in an order (the schema's unique indexes not on an id). */
-const heldOnce = (table: string, r: Row) => [
+export const heldOnce = (table: string, r: Row) => [
   ...(table === "catalog_items"
     ? [["name", r["catalog"], r["parentId"], String(r["name"]).toLowerCase()].join()]
     : []),
