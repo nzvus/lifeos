@@ -809,6 +809,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   retaken: 81 the same picture moved by under a pixel, 11 looked at beside the old.
 - **27 Dec, why the refused end sheet passed our look check:** the rules for loose text and empty bands were there, but never ran on what a tap opens, and its picture said «not counted». `ui-check
   --tap` now measures that state and any fault fails it; a new rule compares the columns of rows (3 loose texts, 1 off grid, 1 empty band on the refused sheet, by the same command). Undo: revert c64c23a2.
+- **27 Dec, a planned thing moved to an hour gone by stays planned till its tick (MOD-15, W-283, the user's yes to (a)), undone by reverting 1f4cddad6:** on the rail, on its page and in the meal's composer. A new
+  one logged at a past hour is done, as before. Ticked today, a pasto or an acqua takes the tick's hour and «tieni le …» gives back the planned one. No migration; what an earlier move made done stays done.
 - **27 Dec, a planned thing taken out (W-283, W-219, PL-44), undone by `git revert b5f93891`:** every way out was tried on seven cases (166 on the server, 8 on a phone's copy): only one
   was wrong, the one food of a plan by hand over a repeat, taken out alone: the repeat's row came back. Adding a food had the same fault. The entry now takes the repeat's name before
   its foods change. An entry left with no food stays on the day: binned by itself, a food being changed for another would lose its box.

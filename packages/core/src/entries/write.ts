@@ -16,7 +16,6 @@ import { DEVICE } from "../band/said";
 import type { Db } from "../db/db";
 import { catalogItems, entries, entryValues, settings } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
-import { kindRegistry } from "../kinds";
 import type { IsoDate } from "../engines/time";
 import { keepRepeat, manyADay } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
@@ -310,24 +309,9 @@ export const updateEntryVerb = defineVerb({
 });
 
 /**
- * The state an entry saved from its page takes. One planned, and not said done there, says when and
- * never that it was done: left at its hour, or written by its repeat (PL-40), it waits for its tick
- * (PL-42); given another hour, as one moved on the rail (`stateMoved`).
+ * An entry saved from its page. One planned, and not said done there, waits for its tick whatever
+ * its hour (PL-42), as one moved on the rail (`stateMoved`).
  */
-function stateSaved(
-  was: { status: Status; kind: string; startAt: Date | null; source: string },
-  e: CheckedEntry,
-  slackMin: number,
-  now: Date,
-): Status {
-  if (was.status !== "planned" || e.status !== "planned")
-    return statusAt(e.status, e.startAt, now, slackMin);
-  const left = sameMinute(e.startAt, was.startAt) === was.startAt;
-  if (left || was.source === "template") return "planned";
-  const kind = kindRegistry().get(was.kind);
-  return stateMoved(kind, "planned", e.startAt, slackMin, now);
-}
-
 export async function updateEntry(
   db: Db,
   owner: Owner,
@@ -341,8 +325,6 @@ export async function updateEntry(
     .select({
       status: entries.status,
       kind: entries.kind,
-      startAt: entries.startAt,
-      source: entries.source,
       prefs: settings.prefs,
       repeats: sql<boolean>`exists (select 1 from ${catalogItems} b
         where b.user_id = "entries"."user_id" and b.catalog = 'block'
@@ -352,8 +334,9 @@ export async function updateEntry(
     .leftJoin(settings, eq(settings.userId, entries.userId))
     .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)));
   if (!was) return false;
-  const status = stateSaved(was, e, timingOf(was.prefs).slackMin, now);
-  // done by the hour typed there: what the plan before it kept goes (`status.ts`)
+  const judged = was.status === "planned" ? stateMoved : stateAt;
+  const status = judged(e.status, e.startAt, timingOf(was.prefs).slackMin, now);
+  // said done there, at its hour: what the plan before it kept goes (`status.ts`)
   const past = was.status === "planned" && status === "done" && e.startAt;
   return call(db, owner, updateEntryVerb, {
     id,

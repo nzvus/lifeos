@@ -147,11 +147,13 @@ export function Composer({
   /** A saved meal made or changed here (FOOD-42): its name, no day, no time, saved
    *  without logging anything; its foods are one serving. */
   saved?: { name: string };
-  /** Today and the timing (MOD-15): the time typed says eaten or planned. */
+  /** Today and the timing (MOD-15): the time typed says eaten or planned; `planned`: one already
+   *  planned, so till its tick, whatever the time. */
   when?: {
     today: string;
     clock: { timeZone: string; boundaryMin: number };
     slackMin: number;
+    planned?: boolean;
   };
 }) {
   const [state, submit, pending] = useSaved<MealState>(
@@ -246,6 +248,7 @@ function Draft({
         today: string;
         clock: { timeZone: string; boundaryMin: number };
         slackMin: number;
+        planned?: boolean;
       }
     | undefined;
 }) {
@@ -264,9 +267,9 @@ function Draft({
   const [query, setQuery] = useState("");
   const [hour] = useState(() => new Date().getHours());
   const [start, setStart] = useState(state.values["start"] ?? "");
-  // The time alone says eaten or planned (MOD-15 as amended; reframe §11).
+  // The time alone says eaten or planned (MOD-15 as amended; reframe §11), of what is logged now.
   const status: "done" | "planned" =
-    when && plannedAt(day, start, when.today, when.clock, when.slackMin)
+    when && (when.planned || plannedAt(day, start, when.today, when.clock, when.slackMin))
       ? "planned"
       : "done";
   // A role taken from the time stays «Senza scelta»: moving the meal moves it.

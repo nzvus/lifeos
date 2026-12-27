@@ -69,7 +69,12 @@ export default async function EntryEditPage({
     const meal = loggedMeal(item, ctx.clock.timeZone);
     return (
       <Composer
-        when={{ today: ctx.today, clock: ctx.clock, slackMin: ctx.timing.slackMin }}
+        when={{
+          today: ctx.today,
+          clock: ctx.clock,
+          slackMin: ctx.timing.slackMin,
+          planned: item.status === "planned",
+        }}
         choices={choices}
         recipes={recipes}
         initialRecipe={item.item?.id ?? ""}
