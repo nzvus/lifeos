@@ -33,6 +33,7 @@ import { typedField } from "@/features/box/typed-field";
 import { turnFact } from "@/features/box/turn-fact";
 import { weightFact } from "@/features/box/weight-fact";
 import { GRAMS_FIELD } from "@lifeos/core/food/meal-estimate";
+import { daysGiven } from "./days-place";
 import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
@@ -393,12 +394,22 @@ function List({
     ways: WayRow = {},
     log?: { id: string; name: string },
     joining = false,
+    dish = r,
   ) => {
     const meal = r.meal!;
     return (
       // A meal opens in place (PAT-43): the one meal box; its page from the doors' row.
       <LibraryMealBox
         id={meal.id}
+        {...daysGiven(server, verbs)}
+        {...(joining
+          ? {}
+          : {
+              thing: {
+                ...{ id: dish.meal!.id, title: dish.name, empty: !canLog(meal) },
+                ...(log && log.id !== dish.meal!.id ? { as: log.id } : {}),
+              },
+            })}
         groups={meal.ingredients}
         server={server.meal}
         {...opened(r)}
@@ -484,12 +495,13 @@ function List({
         {...(cameFor ? { first: cameFor } : {})}
         {...(wayVerbs && !r.meal.estimate ? { verbs: wayVerbs } : {})}
       >
-        {(x, ways, log) => mealNode(x, ways, log, !!coming)}
+        {(x, ways, log) => mealNode(x, ways, log, !!coming, r)}
       </MealWays>
     ) : r.exercise ? (
       // An exercise opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.
       <ExercisePlanBox
         key={r.key}
+        {...daysGiven(server, verbs)}
         {...opened(r)}
         {...(r.obj && verbs.editValue
           ? {
@@ -511,6 +523,7 @@ function List({
       // A food opens in place too (PAT-30 level 1, Deliver ③); its brands redraw it (§130).
       <FoodPlanBox
         key={r.key}
+        {...daysGiven(server, verbs)}
         {...opened(r)}
         r={{ ...r, food: r.food }}
         {...(server.food && r.foodId

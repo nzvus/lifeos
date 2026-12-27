@@ -9,6 +9,7 @@
 import * as z from "zod";
 import { logPick } from "@/app/(app)/oggi/day-acts";
 import { startByKey } from "@/app/(app)/palestra/start-thing";
+import { dayMinute } from "@lifeos/core/day/timeline";
 import { ownerClock } from "@/app/_server/clock";
 import { here } from "@/app/_server/place";
 import { sealed } from "@/app/_server/undo";
@@ -28,6 +29,7 @@ import {
   type IsoDate,
 } from "@lifeos/core/engines/time";
 import { setEntryTimeVerb } from "@lifeos/core/entries/times";
+import { setEntryStatusVerb } from "@lifeos/core/entries/status";
 import { trashEntryVerb, trashPlannedVerb } from "@lifeos/core/entries/trash";
 import { emptyDay, FILL, readDayKeys } from "@lifeos/core/plans/day-keys";
 import { asked, repeatEntry, repeatWhen } from "@lifeos/core/plans/repeat";
@@ -80,7 +82,16 @@ export async function thingDays(id: string, asks: ThingPage): Promise<DaysRead |
   if (!of) return null;
   const before = of.days.more ? USES_BACK : 0;
   const boundary = known.clock.boundaryMin;
-  return { ...of.days, catalog: of.catalog, today, boundary, before, after: DAYS_ON };
+  const now = dayMinute(at.now, today, known.clock);
+  return {
+    ...of.days,
+    catalog: of.catalog,
+    today,
+    now,
+    boundary,
+    before,
+    after: DAYS_ON,
+  };
 }
 
 const minute = z.number().int().min(0);
@@ -97,10 +108,12 @@ const ask = z.object({
     z.object({ do: z.literal("put"), minute: minute.max(2879).nullable() }),
     z.object({ do: z.literal("hour"), minute: minute.max(1439) }),
     z.object({ do: z.literal("start") }),
+    z.object({ do: z.literal("done") }),
     z.object({ do: z.literal("out") }),
     z.object({ do: z.literal("repeat"), blockId: uuid.nullable(), when: repeatWhen }),
     z.object({ do: z.literal("stop"), blockId: uuid }),
   ]),
+  as: uuid.optional(),
   by: asked,
 });
 
@@ -142,6 +155,9 @@ async function act(at: At, id: string, p: z.infer<typeof ask>): Promise<Wrote | 
     readThingAndDays(db, owner, id, { from: p.day, to: p.day }, { today, known }),
   ]);
   if (!of) return no("gone");
+  // put as one of its ricette: its own alone
+  if (p.as && !of.ids.has(p.as)) return no("cannot");
+  const key = "item:" + (p.as ?? id);
   const { catalog, days } = of;
   const read = readDayKeys(days.days[0] ?? emptyDay(p.day), {
     ...{ day: p.day, today, catalog, repeats: days.repeats },
@@ -157,7 +173,15 @@ async function act(at: At, id: string, p: z.infer<typeof ask>): Promise<Wrote | 
     !!days.days[0]?.uses.some(
       (u) => u.status === "planned" && u.minute === (p.act as { minute: number }).minute,
     );
-  if (!again && (taken || !has || (p.part && part?.state !== p.part.state))) {
+  // what the key said it would be: done on a day gone, else planned, its hour still to come
+  const other =
+    p.act.do === "put" &&
+    (p.day < today
+      ? p.act.minute !== null
+      : p.day === today &&
+        (p.act.minute === null ||
+          p.act.minute <= dayMinute(now, today, clock) + known.timing.slackMin));
+  if (!again && (taken || other || !has || (p.part && part?.state !== p.part.state))) {
     // an entry's id is its own command's: the first Put, asked again
     const made = p.act.do === "put" ? await whatMade(db, owner, p.by.id) : [];
     return made.length ? { ok: true, undo: sealed(owner, made) } : no("changed");
@@ -188,7 +212,7 @@ async function act(at: At, id: string, p: z.infer<typeof ask>): Promise<Wrote | 
 
   switch (act.do) {
     case "put": {
-      const made = await logPick(at, "item:" + id, p.day, act.minute, undefined, {
+      const made = await logPick(at, key, p.day, act.minute, undefined, {
         id: p.by.id,
       });
       if ("refused" in made) return no("cannot");
@@ -227,6 +251,19 @@ async function act(at: At, id: string, p: z.infer<typeof ask>): Promise<Wrote | 
       });
       return r.ok ? done({ started: r.id, before: r.before }) : why(r.refused);
     }
+    case "done": {
+      if (block) {
+        const r = await onRepeatDay(db, owner, {
+          ...{ ...by, blockId: block, day: p.day },
+          act: { do: "done" },
+        });
+        return r.ok ? done({ before: r.before }) : why(r.refused);
+      }
+      if (again) return done();
+      const tick = p.day === today ? { tick: { at: now, today } } : {};
+      const was = await once(setEntryStatusVerb, { id: entry!, status: "done", ...tick });
+      return was ? done() : no("changed");
+    }
     case "out": {
       if (block) {
         const r = await skipDay(db, owner, { ...by, blockId: block, day: p.day });
@@ -263,7 +300,7 @@ async function act(at: At, id: string, p: z.infer<typeof ask>): Promise<Wrote | 
         return repeated({ ...r, first: r.did === "made" ? (next ?? null) : null });
       }
       const r = await putAndRepeat(db, owner, {
-        ...{ ...by, key: "item:" + id, day: p.day, when: act.when },
+        ...{ ...by, key, day: p.day, when: act.when },
       });
       return repeated(r.ok ? { ...r, did: "made" } : r);
     }

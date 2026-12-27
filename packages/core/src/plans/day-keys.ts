@@ -13,28 +13,42 @@ type Side = "past" | "today" | "coming";
 
 /** What a kind of thing lets be done on a day. */
 type Plan = {
-  /** The days it is put on: a session is begun in the gym, so it is only planned, on days to come. */
+  /** The days it is put on: on one gone it is done, with no hour; else planned, later than now. */
   put: readonly Side[];
+  /** Begun in the gym: it has «start» where another thing is ticked done. */
+  gym?: true;
   /** It comes back by weekdays (`repeat.ts`, `whatOf`). */
   repeats: boolean;
 };
-/** By the catalog of the thing. */
+/** Eaten or taken: any day. */
+const ANY: Plan = { put: ["past", "today", "coming"], repeats: true };
+const SESSION: Plan = { put: ["coming"], repeats: true, gym: true };
+/** By the catalog of the thing; an assunzione is a food. */
 const PLANS: Readonly<Record<string, Plan>> = {
-  routine: { put: ["coming"], repeats: true },
+  routine: SESSION,
+  exercise: SESSION,
+  food: ANY,
+  recipe: ANY,
+  // on a day gone core would give it the hour it is now
+  route: { put: ["today", "coming"], repeats: true },
 };
 const LOOKED_AT: Plan = { put: [], repeats: false };
 
 /**
- * `put`: one more on the day; `hour`: its hour, still planned; `start`, `goOn`: in the gym;
+ * `put`: one more on the day; `hour`: its hour, still planned; `done`: ticked; `start`, `goOn`: in the gym;
  * `out`: taken out of the day; `repeat`: how it comes back; `toDay`: Oggi opens on it.
  */
-export type DayKey = "put" | "hour" | "start" | "goOn" | "repeat" | "out" | "toDay";
+export type DayKey =
+  "put" | "hour" | "done" | "start" | "goOn" | "repeat" | "out" | "toDay";
 
 /** `fill`: only a repeat fills it, no entry is there yet. */
 export type PartState = "done" | "planned" | "running" | "fill";
 
 /** One use of the day, or what a repeat makes of it, with its own keys. */
-export type DayPart = Pick<ThingUse, "minute" | "part" | "blockId" | "inside"> & {
+export type DayPart = Pick<
+  ThingUse,
+  "minute" | "part" | "blockId" | "inside" | "shows"
+> & {
   /** The entry's id; «fill:» and its blocco where only a repeat fills the day. */
   key: string;
   state: PartState;
@@ -50,6 +64,8 @@ export type DayRead = {
   keys: DayKey[];
   /** The minute its `put` is at (`putAt`); null: with no hour, none is known. */
   put: number | null;
+  /** What is put there is done already: the day is gone. */
+  puts: "done" | "planned";
 };
 
 const sideOf = (day: string, today: string): Side =>
@@ -70,7 +86,8 @@ function keysOf(
   if (x.inside) return [];
   if (x.state === "running") return given(side === "today", "goOn");
   // a step of a ciclo with no blocco: core moves, skips and repeats a blocco alone
-  if (x.state === "fill" && !x.blockId) return given(side === "today", "start");
+  if (x.state === "fill" && !x.blockId)
+    return given(side === "today" && !!plan.gym, "start");
   const planned = x.state !== "done";
   return [
     ...given(planned && side !== "past", "hour"),
@@ -78,14 +95,16 @@ function keysOf(
       plan.repeats && side !== "past" && (x.state !== "fill" || ownRepeat),
       "repeat",
     ),
-    ...given(planned && side === "today", "start"),
+    ...given(planned && side === "today" && !!plan.gym, "start"),
+    // one never ticked too, on its day; a thing only looked at is not
+    ...given(planned && side !== "coming" && !plan.gym && plan.put.length > 0, "done"),
     "out",
   ];
 }
 
 /** The one order of the keys on a line, whatever the day is: the use's own, then the day's; where it leads is always the last. */
 const ORDER: readonly DayKey[] = [
-  ...(["hour", "repeat", "start"] as const),
+  ...(["hour", "repeat", "start", "done"] as const),
   ...(["goOn", "out", "put", "toDay"] as const),
 ];
 /** `first`: no use on the line, and what is put has the hour's own place. */
@@ -124,6 +143,8 @@ export function readDayKeys(
     empty?: boolean;
     /** The hour it is usually done at (`usualMinute`), for the minute of its `put`. */
     usual?: number | null;
+    /** The minute of today it is now: what is put today is still to come. */
+    now?: number;
   },
 ): DayRead {
   const side = sideOf(o.day, o.today);
@@ -138,6 +159,7 @@ export function readDayKeys(
       part: x.part,
       blockId: x.blockId,
       inside: x.inside,
+      ...("shows" in x && x.shows ? { shows: x.shows } : {}),
     },
     keys: keysOf(side, plan, { ...x, state }, !!x.blockId && its.has(x.blockId)),
   });
@@ -146,21 +168,30 @@ export function readDayKeys(
     ...(d?.uses ?? []).map((u) => part(u.id, stateOf(u), u)),
     ...(d?.fills ?? []).map((f) => part(FILL + (f.blockId ?? ""), "fill", f)),
   ].sort((a, b) => (at(a) === at(b) ? 0 : at(a) - at(b)));
-  // the day has it already: from a repeat, in the gym now, or one never ticked
+  // the day has it already: from a repeat of its own, in the gym now, or one never ticked
   const has = parts.some(
     (x) =>
       x.state === "running" ||
-      x.state === "fill" ||
-      (x.state === "planned" && (!!x.blockId || side === "past")),
+      (!x.inside &&
+        (x.state === "fill" ||
+          (x.state === "planned" && (!!x.blockId || side === "past")))),
   );
-  const put = putAt(parts, o.usual ?? null);
+  // what stands under another thing's repeat is not its own to stop
+  const held = new Set(o.repeats.flatMap((r) => (r.inside ? [r.blockId] : [])));
+  const put =
+    side === "past"
+      ? null
+      : putAt(parts, o.usual ?? null, side === "today" ? o.now : undefined);
   return {
-    ...{ parts, put: put ?? null },
+    ...{ parts, put: put ?? null, puts: side === "past" ? "done" : "planned" },
     keys: [
       ...given(plan.put.includes(side) && !has && put !== undefined, "put"),
       // on a day taken off it would stop them all
       ...given(
-        plan.repeats && side !== "past" && !parts.length && !d?.off.length,
+        plan.repeats &&
+          side !== "past" &&
+          parts.every((x) => x.inside && x.state !== "running") &&
+          !d?.off.some((id) => !held.has(id)),
         "repeat",
       ),
       ...given(side !== "today", "toDay"),
@@ -208,12 +239,19 @@ const LATEST = 23 * 60 + 45;
 /**
  * The minute one more is offered at: the usual one, else an hour after the day's last use, to the
  * quarter, where the usual one is taken or near a use; undefined: it is too late for one more.
+ * `now`: today, never before an hour from now, also where no usual one is known.
  */
 export function putAt(
   parts: readonly Pick<DayPart, "minute">[],
   usual: number | null,
+  now?: number,
 ): number | null | undefined {
   const taken = parts.flatMap((x) => (x.minute === null ? [] : [x.minute]));
+  // gone by, or near it: as if one stood there now
+  if (now !== undefined && (usual === null || usual - now < APART)) {
+    taken.push(now);
+    usual = now;
+  }
   if (usual === null || taken.every((m) => Math.abs(m - usual) >= APART)) return usual;
   const next = Math.ceil((Math.max(...taken) + APART) / STEP) * STEP;
   return next > LATEST ? undefined : next;

@@ -40,6 +40,7 @@ export function MealBox({
   price,
   save,
   onOpened,
+  time,
   variants,
   picked,
   onPicked,
@@ -70,6 +71,8 @@ export function MealBox({
   onAddVariant?: (name: string) => Promise<string | null>;
   /** Told when it opens and shuts: what it shows only open is read then (W-10). */
   onOpened?: (open: boolean) => void;
+  /** Its days, first under the title (`PlanBox`). */
+  time?: ComponentProps<typeof PlanBox>["time"];
   /** Its measures typed in place (PAT-13; a meal «stima», FD-92): keyed as the cells. */
   save?: (key: string, value: number) => Promise<string | null>;
   /** Its € tile (Q-237 (a)): tapped, each ingredient's cost opens under it (Q-469 (S)). */
@@ -128,6 +131,7 @@ export function MealBox({
       {...(onAddVariant ? { onAddVariant } : {})}
       {...(bands ? { bands } : {})}
       {...(onOpened ? { onOpened } : {})}
+      {...(time !== undefined ? { time } : {})}
       {...(facts && facts.length > 0 ? { facts, factsLabel: factsLabel ?? "" } : {})}
       {...(ingredients
         ? {

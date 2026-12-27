@@ -15358,6 +15358,11 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-timeground > .k-grownpart > .k-btn {
   flex: 0 0 var(--key-w);
 }
+/* what a use holds, two a line: its foods, each with how much */
+.k-timeground > .k-grownpart > .k-readtile {
+  flex: 1 1 auto;
+  min-width: calc(50% - 2px);
+}
 .k-timeground > .k-grownpart > :is(.k-timehour, .k-btn.k-grow, .k-btn:only-child) {
   flex: 1 1 0;
 }

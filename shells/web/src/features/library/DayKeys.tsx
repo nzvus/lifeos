@@ -30,7 +30,7 @@ import { common } from "@/i18n/common";
 import { days as W } from "@/i18n/days";
 import { repeat as R } from "@/i18n/repeat";
 import { training } from "@/i18n/training";
-import type { DayAct, DayDid } from "./thing-day";
+import { KEY, type DayAct, type DayDid } from "./thing-day";
 
 type Inside = NonNullable<ReturnType<typeof useInside>>;
 export type Did = Extract<DayDid, { ok: true }>;
@@ -72,6 +72,7 @@ const DRAWN: Partial<Record<DayKey, ReactNode>> = {
   ),
   start: <Glyph of={{ ui: "start" }} decorative />,
   goOn: <Glyph of={{ ui: "start" }} decorative />,
+  done: <Glyph of={{ ui: "done" }} decorative />,
   put: <Glyph of={{ ui: "add" }} decorative />,
   out: <Glyph of={{ ui: "delete" }} decorative />,
 };
@@ -85,15 +86,16 @@ export function DayKeys({
   own,
   more = false,
   put,
+  puts,
   usual,
   planned,
   repeats,
   saving,
   write,
   said,
-  inside: { GrownPart, HourTile },
+  inside: { GrownPart, HourTile, ReadTile },
 }: {
-  inside: Pick<Inside, "GrownPart" | "HourTile">;
+  inside: Pick<Inside, "GrownPart" | "HourTile" | "ReadTile">;
   thing: string;
   title: string;
   day: string;
@@ -105,6 +107,8 @@ export function DayKeys({
   said: string;
   /** The minute one more is put at. */
   put: number | null;
+  /** What it is once put. */
+  puts: "done" | "planned";
   usual: number | null;
   planned: boolean;
   repeats: readonly ThingRepeat[];
@@ -133,12 +137,15 @@ export function DayKeys({
   const toggle = (to: Panel) => setPanel((was) => (was === to ? null : to));
   /** The part's own, or the day's: `x` is given to the day's keys too where it is alone. */
   const act = (does: DayAct, said: (d: Did) => string | null, key: string = does.do) =>
-    write(day, does.do === "put" ? null : x, does, at(key), said);
+    write(day, x?.keys.includes(KEY[does.do]) ? x : null, does, at(key), said);
   const its = x ? when(x) : "";
   const starts = x?.minute ?? usual ?? MORNING;
 
   const press: Record<DayKey, () => void> = {
-    put: () => void act({ do: "put", minute: put }, () => W.did.put(title, day, put)),
+    put: () =>
+      void act({ do: "put", minute: put }, () =>
+        puts === "done" ? W.did.done(title, day) : W.did.put(title, day, put),
+      ),
     hour: () =>
       hour === undefined
         ? toggle("hour")
@@ -147,6 +154,7 @@ export function DayKeys({
       void act({ do: "start" }, () => null).then(
         (d) => d?.started && go("/corpo/sessione/" + d.started),
       ),
+    done: () => void act({ do: "done" }, () => W.did.done(title, day)),
     goOn: () => go("/corpo/sessione/" + x!.key),
     repeat: () => toggle("repeat"),
     out: () =>
@@ -156,7 +164,8 @@ export function DayKeys({
     toDay: () => go("/oggi/" + day),
   };
   const label: Record<DayKey, string> = {
-    put: planned ? W.another(put) : W.put(put),
+    put: puts === "done" ? W.done : planned ? W.another(put) : W.put(put),
+    done: W.done,
     hour: hour === undefined ? W.hour : W.hourTo(hour),
     start: training.routine.start,
     goOn: training.gym.resume,
@@ -254,10 +263,10 @@ export function DayKeys({
     </Key>
   );
   /** Nothing stands here yet: the first is put in the hour's place, with its hour. */
-  const puts = !x && own.includes("put");
+  const first = !x && own.includes("put");
   return (
     <GrownPart label={said}>
-      {(x || !(puts || more)) && (
+      {(x || !(first || more)) && (
         <HourTile
           hidden={panel === "repeat"}
           state={!x ? "none" : x.state === "fill" ? "planned" : x.state}
@@ -286,7 +295,7 @@ export function DayKeys({
               .join(" ")}
         </HourTile>
       )}
-      {puts && (
+      {first && (
         <HourTile
           state="add"
           hidden={panel === "repeat"}
@@ -297,8 +306,13 @@ export function DayKeys({
           {put !== null && F.time(put)}
         </HourTile>
       )}
-      {own.filter((k) => k !== "hour" && !(puts && k === "put")).map(key)}
+      {own.filter((k) => k !== "hour" && !(first && k === "put")).map(key)}
       {under}
+      {x?.shows?.map((s, i) => (
+        <ReadTile key={i} name={s.of || title}>
+          {F.num(s.n, s.unit)}
+        </ReadTile>
+      ))}
     </GrownPart>
   );
 }

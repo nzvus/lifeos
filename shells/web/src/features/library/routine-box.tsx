@@ -8,15 +8,14 @@
  * the day opened when one is. Read on open (W-10). Then its exercises (W-42), added, moved, taken
  * off, always in view.
  */
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useState } from "react";
 import { F, PlanBox, SHUT_ROW, type BoxEntry } from "@lifeos/kit";
-import { useLater } from "@/features/later";
 import { planBox } from "@/features/box/plan";
 import type { Answer, RoutineView } from "@/features/objects/use-object-verbs";
 import { usePickedView } from "./picked-view";
 import { RoutineExercises, type RoutineServer } from "./RoutineExercises";
-import { drawnOf, type DaysServer } from "./thing-day";
-import type { ThingDaysProps } from "./ThingDays";
+import { useDaysPlace, type DaysGiven } from "./days-place";
+import { drawnOf } from "./thing-day";
 import type { ShelfBox } from "./use-shelf";
 import { NEXT } from "@/features/training/routine-next";
 import { useReadGround } from "@/features/training/ground";
@@ -31,9 +30,6 @@ export type RoutineRow = {
   exercises: readonly { exerciseId: string; name: string }[];
 };
 
-/** The days and what a day draws, asked for once the list is drawn (W-237). */
-const loadDays = () => import("./ThingDays");
-
 export function RoutinePlanBox({
   r,
   server,
@@ -44,16 +40,14 @@ export function RoutinePlanBox({
   mark,
   startOpen,
   ...place
-}: ShelfBox & {
-  r: RoutineRow;
-  /** Its reads and its writes; none: shown only. */
-  server?: RoutineServer;
-  saved?: (answer: Promise<Answer>) => Promise<string | null>;
-  refused?: (why: string) => void;
-  /** Its days, and the toast of their keys; none: not drawn. */
-  days?: DaysServer;
-  told?: ThingDaysProps["told"];
-}) {
+}: ShelfBox &
+  DaysGiven & {
+    r: RoutineRow;
+    /** Its reads and its writes; none: shown only. */
+    server?: RoutineServer;
+    saved?: (answer: Promise<Answer>) => Promise<string | null>;
+    refused?: (why: string) => void;
+  }) {
   const empty = r.exercises.length === 0;
   // nothing done and nothing to do: no session's place waits (PRD-22)
   const nothing = empty && !r.done;
@@ -80,27 +74,17 @@ export function RoutinePlanBox({
     },
     [setOpen],
   );
-  const late = useLater(loadDays, { wanted: !!days && !bare, now: open });
-  const time =
-    !days || !told || bare
-      ? undefined
-      : late
-        ? (waiting: ReactNode) => (
-            <late.ThingDays
-              id={r.id}
-              title={r.name}
-              empty={empty}
-              server={days}
-              told={told}
-              onRead={(d) => {
-                const of = d && drawnOf(d.read, d);
-                pick(of === "next" ? NEXT : (of?.use ?? null));
-              }}
-              onWrote={() => setWrote((n) => n + 1)}
-              waiting={waiting}
-            />
-          )
-        : null;
+  const time = useDaysPlace(
+    { ...(days ? { days } : {}), ...(told ? { told } : {}) },
+    {
+      ...{ id: r.id, title: r.name, empty, open, off: bare },
+      onRead: (d) => {
+        const of = d && drawnOf(d.read, d);
+        pick(of === "next" ? NEXT : (of?.use ?? null));
+      },
+      onWrote: () => setWrote((n) => n + 1),
+    },
+  );
   const entry: BoxEntry = {
     fam: "train",
     of: { kind: "session" },
@@ -122,7 +106,7 @@ export function RoutinePlanBox({
       scoreList
       entry={entry}
       onOpened={onOpened}
-      {...(time !== undefined ? { time } : {})}
+      {...time}
       {...planBox("routine", {
         instruments:
           bare || !server

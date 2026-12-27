@@ -57,6 +57,9 @@ export type ThingInside = {
   name: string | null;
 };
 
+/** One thing the opened day reads of a use: a food and how much, a percorso's minutes or metres. */
+export type ThingShown = { of: string; n: number; unit: string };
+
 export type ThingUse = At & {
   /** The voce: the thing's own, the pasto that holds the cibo, the esercizio in its session. */
   id: string;
@@ -65,6 +68,8 @@ export type ThingUse = At & {
   /** Its session is begun and not finished. */
   running: boolean;
   inside: ThingInside | null;
+  /** A pasto's foods, a cibo's own in it, a percorso's length; none: its panel draws it. */
+  shows?: ThingShown[];
   /** The blocco it was written from, or stands for that day: that one fills nothing beside it. */
   blockId: string | null;
 };
@@ -151,7 +156,7 @@ export async function readThingAndDays(
   id: string,
   page: ThingPage,
   { today, known }: { today: IsoDate; known: Known },
-): Promise<{ catalog: string; days: ThingDays } | null> {
+): Promise<{ catalog: string; ids: ReadonlySet<string>; days: ThingDays } | null> {
   const kin = await kinOf(db, owner, id);
   if (!kin) return null;
   const uses = [...kin.ids];
@@ -207,6 +212,7 @@ export async function readThingAndDays(
   ]);
   return {
     catalog: kin.catalog,
+    ids: kin.ids,
     days: {
       ...{ from, to, days },
       more: before.length > 0,
@@ -368,13 +374,14 @@ async function usesIn({ db, owner, today, known, ids }: Ctx, from: IsoDate, to: 
     children: kindRegistry().all.flatMap((k) => (k.child ? [k.key] : [])),
     fields: [],
     plain: [DAY_PART, "label", ROUTE_FIELD],
-    lines: { fields: [], columns: ["itemId"] },
+    lines: { fields: [], columns: ["itemId", "name", "quantity", "unit"] },
     names: true,
     columns: [
       "id",
       "day",
       "status",
       "startAt",
+      "endAt",
       "parentId",
       "itemId",
       "itemName",
@@ -400,6 +407,14 @@ async function usesIn({ db, owner, today, known, ids }: Ctx, from: IsoDate, to: 
       const name = r.itemName ?? (typeof label === "string" && label ? label : null);
       const minute = r.startAt ? dayMinute(r.startAt, r.day, known.clock) : null;
       const at = alone ? r : (part ?? r);
+      const lasts = r.startAt && r.endAt ? r.endAt.getTime() - r.startAt.getTime() : 0;
+      const shows: ThingShown[] = its(r.plain[ROUTE_FIELD])
+        ? lasts > 0
+          ? [{ of: "", n: Math.round(lasts / 60_000), unit: "min" }]
+          : []
+        : r.lines
+            .filter((l) => own || its(l.itemId))
+            .map((l) => ({ of: l.name, n: Number(l.quantity), unit: l.unit }));
       const use: Omit<ThingUse, "blockId"> = {
         id: at.id,
         // the door kept no skipped one
@@ -409,6 +424,7 @@ async function usesIn({ db, owner, today, known, ids }: Ctx, from: IsoDate, to: 
         part: minute === null ? dayPartOf(r.plain[DAY_PART]) : null,
         running: r.status === "planned" && r.begun,
         inside: alone ? null : { id: r.id, name },
+        ...(shows.length ? { shows } : {}),
       };
       return { day: r.day, root: r.id, written: r.blockId, use };
     });

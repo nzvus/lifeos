@@ -36,6 +36,7 @@ import { turnFact } from "@/features/box/turn-fact";
 import { planBox, type At } from "@/features/box/plan";
 import { estimateField, FIELD } from "@/features/box/typed-field";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
+import { useDaysPlace, type DaysGiven } from "./days-place";
 import { useCodePreview } from "./code-preview";
 import { doseFacts, usualFacts } from "./dose-facts";
 import { natureFacts, type NatureField } from "./nature-facts";
@@ -302,7 +303,8 @@ export function FoodPlanBox({
   onRefused,
   onOpen,
   stamp,
-}: {
+  ...given
+}: DaysGiven & {
   /** The bin of a held brand or confezione, by its id; its name for the toast (Q-463 (M1)). */
   onBin?: (which: "brand" | "pack", id: string, name: string) => void;
   /** Its box read when it opens (W-10): nutrients, «Usato in», doubts, each brand's. */
@@ -374,6 +376,9 @@ export function FoodPlanBox({
   const [read, setView] = useState<FoodView | null>(null);
   const view = cp.view(read);
   const [open, setOpen] = useState(false);
+  const time = useDaysPlace(r.foodId ? given : {}, {
+    ...{ id: r.foodId ?? "", title: r.name, open },
+  });
   // once per open and per page render (a save refreshes the page): a late answer dropped
   useEffect(() => {
     if (!open || !onOpen) return;
@@ -738,6 +743,7 @@ export function FoodPlanBox({
         })}
         factsLabel={W.facts.row}
         onOpened={onOpened}
+        {...time}
         {...(own
           ? {
               halves: halves(
