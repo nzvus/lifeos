@@ -112,7 +112,9 @@ A screen is only a composition of these pieces (PRD-18).
   Today (22 Dec, change 2026-12-19-read-door and W-238): the door built (`core/read/door.ts` `ask`, `request.ts`, `rows.ts` `entryRows`, `whole.ts`); `ask` asked only by the backlog's reads (`read/measures.ts`, `read/micros.ts`, drawn nowhere until step 8); its rows taken by 12 files of `core` (the old reads, slices 3–5, `readIntakeDays`); of the 22 F reads current pages reach (`node scripts/reads.mjs`), 9 through the door's rows and 13 still hand-made, each with its gap in the change's floors table (Q-606 (a), Q-607 (a), Q-602 (a), Q-612). Not read yet, each in `door.ts`' head: a meal left out of the plan, yes / no fields and a choice field as a measure in `ask`, relation tags.
 - PAT-13, since 23 Dec (W-251, W-258): **a press** is followed on the page, not on the piece: within
   12 px (a mouse 8) it is a hold, off a small piece too; past it a swipe or a scroll, never both, and
-  held there past the 400 ms it does nothing; a hold that acted slides no row (W-216); a right click is a hold on every held piece; a hold with
+  held there past the 400 ms it does nothing; a hold that acted slides no row and turns no page (W-216); while held one sign, the same on every
+  tile: from 120 ms the bar fills it, whole at 400, then a 2 px edge inside, kept while the value is typed
+  (`press-mark.ts`, one block of `kit.css`, no piece draws its own; `e2e/holds.spec.ts`); a right click is a hold on every held piece; a hold with
   nothing to change does nothing, nor its tap's job. No line rolls while a value is typed. A voce whose
   hour changes opens the part it lands in. **Being changed** has one look, the tile's own 2 px edge inside in its colour,
   the field with no rim and no glow; no word appears that was not there (Q-391 (B), W-134). **Keys**, on what has the focus, never in a field: F2 = the
