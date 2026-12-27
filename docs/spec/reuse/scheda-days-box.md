@@ -47,3 +47,15 @@
 - Asked: «the keys of the opened day that plan it, move it, take it out»
 - Found: Key used: its drawing in place of words, the words whole for a screen reader; HourTile used: `name("hour")` is what it says; icon passed over: why: «Vai» keeps its word, a chevron alone does not say where; Time used: it draws the day over them; ShutBox passed over: a thing's shut row; useOpenMove passed over: Time opens and shuts the day; DoneDay passed over: a day's state as words, here the hour's tile draws it; LiveKeys passed over: a legend of marks; BlockHead passed over: it heads a block of the gym; BandRows passed over: foods against their range; PairTiles passed over: two numbers of a session
 - Goes: the words on the keys, but «Vai»
+
+## `WeekDots`
+- Kind: Mark
+- Asked: «the week's days as dots on a key», «say on a key that the thing repeats»
+- Found: Repeat used: these are the seven dots of its own first tile, taken out of it whole, drawn as there; MonthDot passed over: it marks a day with its voto; SetDots passed over: a serie each, done or not; Progress passed over: a measure in time; DateNav passed over: it moves Oggi from day to day; MoreKey passed over: it brings more days; Say passed over: words, these are marks; useOwnPress passed over: a touch, these have none; useHourKey passed over: it saves an hour; MonthGrid passed over: a month of days, its head has the arrow on the weekday that repeats; ThingDays used: it shows them; DayKeys used: they stand on its «Ripeti»; RangeNav passed over: a period; RepeatWait passed over: the place while it is read; MeasureDays passed over: a measure by day
+- For: to see at a look, before opening anything, that a scheda comes back and on which days
+- Shows: seven dots, lit on its days
+- Grows: no: its key opens «Ripeti»
+- States: no day lit: it does not repeat; the key's name says the days
+- Also: the other things' days, as they come (`PLANS`)
+- Behind: nothing
+- Goes: the same markup inside `Repeat`

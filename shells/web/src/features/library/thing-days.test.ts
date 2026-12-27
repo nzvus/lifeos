@@ -317,7 +317,10 @@ describe("a key acts once, says the state it was drawn for, and has its «Annull
   it("«Ripeti» has the week's dots, lit on the days it comes back, and says them", async () => {
     // the calendar's own level has a lit dot too, always one
     const lit = (b: Box) =>
-      b.now().filter((e) => e.type === "i" && e.props["className"] === "on").slice(1);
+      b
+        .now()
+        .filter((e) => e.type === "i" && e.props["className"] === "on")
+        .slice(1);
     const none = await open(at("coming, empty"));
     none.tap(none.cell());
     await none.settle();

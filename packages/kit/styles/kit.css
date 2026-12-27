@@ -15252,7 +15252,7 @@ button.k-blockhead[aria-pressed="true"] > span {
   gap: var(--ring);
 }
 .k-timeground .k-btn:has(> .k-repeat-week > .on):is(.k-box.bands .k-btn.act, *) {
-  background: color-mix(in srgb, var(--fam) 30%, var(--paper));
+  background: color-mix(in srgb, var(--fam) 48%, transparent);
 }
 .k-timeground .k-grownpart .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
   padding: 0;
