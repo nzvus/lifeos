@@ -4,8 +4,8 @@
 // `ui-check` opened no sheet; that its columns miss each other from row to row had none.
 
 /**
- * Run in the page. In each card, the rows of tiles one under the other (a row that slides is passed
- * over: its tiles stand where the finger left them):
+ * Run in the page. In each card, the rows of two tiles or more, each against the next one down (a
+ * tile alone in its row is passed over, and a row that slides: its tiles stand where the finger left them):
  * - columns: an edge between two tiles that misses the next row's by 2 to 12 px, where a grid would
  *   have one line; a bigger step is another column;
  * - ends: in an open sheet, a row that starts or ends off the sheet's own edges.
@@ -84,7 +84,7 @@ export function gridInPage() {
     // a sheet's foot is a frame of its own, under its line: its keys follow no column
     const foot = (r) => r.tiles.some((t) => t.el.closest(".k-sheet > .foot"));
     const still = rows.filter(
-      (r) => !foot(r) && !r.tiles.some((t) => slides(t.el, card)),
+      (r) => r.tiles.length > 1 && !foot(r) && !r.tiles.some((t) => slides(t.el, card)),
     );
     const edges = (r) => {
       const line = [...r.tiles].sort((a, b) => a.r.left - b.r.left);
