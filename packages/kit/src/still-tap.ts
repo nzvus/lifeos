@@ -46,7 +46,8 @@ function slowTap(from: Press, act: () => void): () => void {
   const end = () => {
     for (const [t, f] of Object.entries(heard)) document.removeEventListener(t, f, true);
   };
-  const early = followPress(from, () => {
+  const early = followPress(from, (lift) => {
+    if (lift) return lifted(lift);
     for (const [t, f] of Object.entries(heard)) document.addEventListener(t, f, true);
   });
   return () => (early(), end());

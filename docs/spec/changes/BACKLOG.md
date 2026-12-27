@@ -135,8 +135,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «c'è un problema grave in tutta l'app» (18 Dec); «alle volte […] il contorno si illumina, altre volte no» (23 Dec); «uno tieni premuto e si vede l'animazione della barra» and the
   other «semplicemente il contorno» (27 Dec); the rest: words § W-216, § W-262, § W-251, § W-273.
   **Left:**
-  (1) [half] ×3 the press: a finger may drift 12 px, past it a swipe; a hold that acted slides no row and turns no page (27 Dec, `e2e/holds.spec.ts`, 27 kinds). Left: 20 holds by the user;
-  with the browser slowed 4 times (`SLOW=4`) 7 of 27 fail, cause not known: the hold not acting, a yes/no shut again by the lift.
+  (1) [half] ×3 the press: a finger may drift 12 px, past it a swipe; a hold that acted slides no row and turns no page (27 Dec, `e2e/holds.spec.ts`, 27 kinds). On a slow phone it was
+  the app, before #821 too, mended 27 Dec: a lift the busy page heard before our clock did the tap's job (20 of 27 kinds, now none), and a yes/no was shut by its hold's own lift. Left: 20
+  holds by the user.
   (2) [done] ×2 the one sign, 27 Dec: `useHold` marks the tile itself, the bar from 120 to 400 ms, then one 2 px edge while typed; the held states of #678 are in it.
   (3) [done] the check: `press-mark.test.ts`, one block of `kit.css` and no piece with a held look of its own.
   (4) [half] what shows while something opens: `(app)/loading.tsx` is one shape for every page; each page waits in its own shape, at its own height.
@@ -821,7 +822,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   readers' table of 24 Dec, each row saying which. A sign's meanings come from the stylesheet, all its hatches and dashes. Nothing of a look is decided.
 - **27 Dec, the grown line's small choices (W-273 (3)), undone by reverting its pull request:** no «+ Nome» on a pack: W-273 (4), a migration, not asked. In a food's box the next tap on a lit
   stato shuts it and puts its light out; on a line it only shuts, «Togli» takes it off, and only that key stands there, as drawn: whose words they are is in the food's box. The hold on a
-  pack or a marca picks it too, a marca's name field open at once. The mean's key shows with two marche or more. A stato keeps the food's colour on a line too.
+  pack or a marca picks it too, a marca's name field open at once. The mean's key shows with one marca too, the way back from it. A stato keeps the food's colour on a line too.
+- **27 Dec, a hold on a slow phone (W-216 (1)), undone by reverting its commit:** a hold is judged at its lift by the finger's own times (`timeStamp`), 400 ms as before; the clock itself is
+  not shortened, since a tap waiting behind a busy page would become a hold. The trial had faults of its own, mended: its «tap» lasted as long as the slow page, and it pressed while the gallery still moved.
 - **27 Dec, the order for 31 Dec and who owns what (the inbox of 27 Dec; W-216, W-273, W-219, W-283, W-284), undone by reverting the commit that brought this line:** the grown tile first, not
   after version one's week, by the master's order. The six steps of `one-tile.md` have one owner each: 1 W-216, 2 to 4 W-273, 5 and 6 W-214; before, the held sign stood in two items. The
   calendar in the boxes is W-219 (6) alone, it stood in W-283 too. The hour on its column waits only for the press, not for W-42: asked four times. Goals and the forecast's look have one study,

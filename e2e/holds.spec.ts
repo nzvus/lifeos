@@ -69,14 +69,14 @@ const KINDS: Kind[] = [
   {
     kind: "a pack that can only go: its bin",
     at: own("bin", ".k-variant", 1),
-    held: own("bin", ".k-binkey"),
-    tap: own("bin", ".k-variant:last-child[aria-pressed=true]"),
+    held: own("bin", ".k-grownpart .k-binkey"),
+    tap: own("bin", ".k-grownpart .k-binkey"),
   },
   {
     kind: "a food's start: its choices",
     at: at(lamponi + ".k-stato", 0),
     held: at('#stato [aria-label="Come lo compri"]'),
-    tap: (page) => page.locator("#stato").getByText("Surgelato: cosa fa."),
+    tap: at('#stato [aria-label="Come lo compri"]'),
   },
   {
     kind: "a prep with nothing to change",
@@ -204,21 +204,14 @@ const KINDS: Kind[] = [
   {
     kind: "a brand's name",
     at: at("#confezioni .k-variant.k-hold", 1),
-    held: at("#confezioni .k-kinrow >> nth=0 >> " + FIELD),
-    tap: at("#confezioni .k-variant.k-hold:last-child[aria-pressed=true]"),
+    held: at("#confezioni .k-grownpart " + FIELD),
+    // its own row's part, with no field open: two samples lower down are drawn grown
+    tap: at("#confezioni .k-stack >> nth=0 >> .k-grownpart:not(:has(input))"),
   },
 ];
 
-/** A finger on the piece: what it does, and what the browser made of it. */
-async function finger(page: Page, k: Kind) {
-  const cdp: CDPSession = await page.context().newCDPSession(page);
-  // a slow computer, to try the trial itself: SLOW=6
-  if (process.env.SLOW)
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.SLOW) });
-  await page.goto("/kit");
-  await page.waitForLoadState("networkidle");
-  if (k.first) await k.first(page).tap();
-  const piece = k.at(page);
+/** A piece's middle, once it hears a finger and nothing moves it. */
+async function still(page: Page, piece: Locator) {
   // what the gallery draws late moves what is under it: pressed once it stands still
   const where = () =>
     piece.evaluate((e) => {
@@ -232,13 +225,14 @@ async function finger(page: Page, k: Kind) {
       const alive = Object.keys(e).some((k) => k.startsWith("__reactProps"));
       return { x, y, on: on && alive, page: document.documentElement.scrollHeight };
     });
-  let last = "";
+  let [last, same] = ["", 0];
   await expect
     .poll(
       async () => {
         const [now, was] = [JSON.stringify(await where()), last];
         last = now;
-        return now === was && JSON.parse(now).on;
+        same = now === was && JSON.parse(now).on ? same + 1 : 0;
+        return same >= 3;
       },
       {
         message: "the finger is on the piece, standing still",
@@ -247,17 +241,41 @@ async function finger(page: Page, k: Kind) {
       },
     )
     .toBe(true);
-  const { x, y } = JSON.parse(last) as { x: number; y: number };
-  await page.evaluate(() => {
-    const w = window as unknown as { cancels: number };
-    w.cancels = 0;
-    document.addEventListener("pointercancel", () => (w.cancels += 1), true);
-  });
+  return JSON.parse(last) as { x: number; y: number };
+}
+
+/** A finger on the piece: what it does, and what the browser made of it. */
+async function finger(page: Page, k: Kind) {
+  const cdp: CDPSession = await page.context().newCDPSession(page);
+  // a slow computer, to try the trial itself: SLOW=6
+  if (process.env.SLOW)
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.SLOW) });
+  await page.goto("/kit");
+  await page.waitForLoadState("networkidle");
+  // the samples drawn open, marked by React's effects or grown when their part has come late: till
+  // then all that is under them moves. Once, at the load: any tap outside shuts them
+  await page.waitForFunction(
+    () =>
+      document.querySelector("[data-press=open]") &&
+      document.querySelector("#scelta .k-grownpart"),
+  );
+  let { x, y } = await still(page, k.first ? k.first(page) : k.at(page));
   const send = (type: "touchStart" | "touchMove" | "touchEnd", dx = 0, dy = 0) =>
     cdp.send("Input.dispatchTouchEvent", {
       type,
       touchPoints: type === "touchEnd" ? [] : [{ x: x + dx, y: y + dy }],
     });
+  /** Lifted at once, not when the page has answered: a slow one would make it a hold. */
+  const tap = () => Promise.all([send("touchStart"), send("touchEnd")]);
+  if (k.first) {
+    await tap();
+    ({ x, y } = await still(page, k.at(page)));
+  }
+  await page.evaluate(() => {
+    const w = window as unknown as { cancels: number };
+    w.cancels = 0;
+    document.addEventListener("pointercancel", () => (w.cancels += 1), true);
+  });
   return {
     down: () => send("touchStart"),
     /** In steps, as a finger goes: at once, so before the hold's time on any machine. */
@@ -266,13 +284,16 @@ async function finger(page: Page, k: Kind) {
         await send("touchMove", (dx * i) / steps, (dy * i) / steps);
     },
     up: () => send("touchEnd"),
+    tap,
     cancels: () =>
       page.evaluate(() => (window as unknown as { cancels: number }).cancels),
   };
 }
 
+/** A slowed browser draws the gallery's late pieces in seconds: late, not lost (27 Dec, 26 of 26). */
+const timeout = process.env.SLOW ? 20_000 : 5_000;
 const seen = (page: Page, on: On | null, n: 0 | 1, why: string) =>
-  on ? expect(on(page), why).toHaveCount(n) : Promise.resolve();
+  on ? expect(on(page), why).toHaveCount(n, { timeout }) : Promise.resolve();
 /** A tile's sign as it starts: how it moves, that it has a colour, that it is the tile's size. */
 type Sign = { after: number; move: string; filled: boolean; whole: boolean };
 /** Heard in the page: between two calls from here the whole hold may be over. */
@@ -300,6 +321,21 @@ function recordSigns() {
     attributeFilter: ["data-press"],
   });
 }
+
+/** The page is busy as the finger lands: it hears nothing more for that long. */
+const busyAtPress = (page: Page, ms: number) =>
+  page.evaluate(
+    (ms) =>
+      document.addEventListener(
+        "pointerdown",
+        () => {
+          const end = performance.now() + ms;
+          while (performance.now() < end);
+        },
+        { once: true },
+      ),
+    ms,
+  );
 
 /** Long enough for what a lift sets off (a late click, a focus lost, a move) to have been. */
 const SETTLED = 300;
@@ -355,8 +391,7 @@ for (const [i, k] of KINDS.entries())
         page.evaluate(() => (window as unknown as { signs: Sign[] }).signs);
       let f = await finger(page, k);
       await page.evaluate(recordSigns);
-      await f.down();
-      await f.up();
+      await f.tap();
       await page.waitForTimeout(PAST);
       expect(await signs(), "a tap shows nothing").toEqual([]);
       f = await finger(page, k);
@@ -376,11 +411,25 @@ for (const [i, k] of KINDS.entries())
       expect(drawn).toEqual({ move: "k-hold 0.28s", filled: true, whole: true });
     });
 
+    test("the lift heard late, the page busy: a hold all the same (W-216)", async ({
+      page,
+    }) => {
+      test.skip(!all(i), "pressed on the first kinds");
+      const f = await finger(page, k);
+      await busyAtPress(page, 900);
+      const down = f.down();
+      await page.waitForTimeout(600);
+      await Promise.all([down, f.up()]);
+      await page.waitForTimeout(900 + SETTLED);
+      await seen(page, k.held, 1, "the hold's job");
+      if (!k.held || (k.tap && k.tap(page).toString() !== k.held(page).toString()))
+        await seen(page, k.tap, 0, "never the tap's");
+    });
+
     test("tapped: its own job, never the hold's", async ({ page }) => {
       const f = await finger(page, k);
       await seen(page, k.tap, 0, "nothing before the tap");
-      await f.down();
-      await f.up();
+      await f.tap();
       await seen(page, k.tap, 1, "the tap's job");
       await page.waitForTimeout(PAST);
       if (k.held && (!k.tap || k.tap(page).toString() !== k.held(page).toString()))
