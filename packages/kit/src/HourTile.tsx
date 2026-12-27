@@ -19,6 +19,7 @@ export function HourTile({
   open = false,
   changed = false,
   busy = false,
+  hidden = false,
   part,
   onPress,
   children,
@@ -31,6 +32,8 @@ export function HourTile({
   /** Another hour chosen, not saved: a tap saves it. */
   changed?: boolean;
   busy?: boolean;
+  /** Its place is another's for now: «Ripeti» open, which has an hour of its own. */
+  hidden?: boolean;
   /** It has no hour but a part of the day: its sun is drawn, the label says it. */
   part?: ComponentProps<typeof PartSun>["part"] | null | undefined;
   /** None: it is only read. */
@@ -48,7 +51,7 @@ export function HourTile({
   );
   if (!onPress)
     return (
-      <span className={cls} role="img" aria-label={label}>
+      <span className={cls} hidden={hidden} role="img" aria-label={label}>
         {says}
       </span>
     );
@@ -56,6 +59,7 @@ export function HourTile({
     <button
       type="button"
       className={"k-btn act " + cls + (state === "add" ? "" : " k-editable")}
+      hidden={hidden}
       aria-label={label}
       aria-pressed={open || undefined}
       aria-busy={busy}

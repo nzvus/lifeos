@@ -297,11 +297,14 @@ describe("a key acts once, says the state it was drawn for, and has its «Annull
     await b.settle();
     const [again, to] = ["Prevedi un’altra volta alle 19:00", "Vai al giorno"];
     b.tap(b.key("Cambia ora"));
-    expect(lines(b)).toEqual(["[Cambia ora]", "Ripeti", to, again, "Togli", "PANEL"]);
+    expect(lines(b)).toEqual(["[Cambia ora]", "Ripeti", again, to, "Togli", "PANEL"]);
+    expect(b.key("Cambia ora")["hidden"]).toBe(false);
     b.tap(b.key("Ripeti"));
-    expect(lines(b)).toEqual(["Cambia ora", "[Ripeti]", to, again, "Togli", "PANEL"]);
+    // its own hour is the one that counts now: said once
+    expect(b.key("Cambia ora")["hidden"]).toBe(true);
+    expect(lines(b)).toEqual(["Cambia ora", "[Ripeti]", again, to, "Togli", "PANEL"]);
     b.tap(b.key("Ripeti"));
-    expect(lines(b)).toEqual(["Cambia ora", "Ripeti", to, again, "Togli"]);
+    expect(lines(b)).toEqual(["Cambia ora", "Ripeti", again, to, "Togli"]);
     b.leave();
     // with one key less, the others in their order
     const four = await open(at("coming, only a repeat fills it"));
@@ -309,6 +312,23 @@ describe("a key acts once, says the state it was drawn for, and has its «Annull
     await four.settle();
     four.tap(four.key("Cambia ora"));
     expect(lines(four)).toEqual(["[Cambia ora]", "Ripeti", to, "Togli", "PANEL"]);
+  });
+
+  it("«Ripeti» has the week's dots, lit on the days it comes back, and says them", async () => {
+    // the calendar's own level has a lit dot too, always one
+    const lit = (b: Box) =>
+      b.now().filter((e) => e.type === "i" && e.props["className"] === "on").slice(1);
+    const none = await open(at("coming, empty"));
+    none.tap(none.cell());
+    await none.settle();
+    expect(lit(none)).toHaveLength(0);
+    expect(none.key("Ripeti")["aria-label"]).toBe("Ripeti");
+    none.leave();
+    const b = await open(at("coming, only a repeat fills it"));
+    b.tap(b.cell());
+    await b.settle();
+    expect(lit(b)).toHaveLength(1);
+    expect(b.key("Ripeti")["aria-label"]).toBe("Ripeti: ven, alle 19:00");
   });
 
   it("a part of the day with no hour is its sun on the hour's tile, its words in the name", async () => {
@@ -329,9 +349,9 @@ describe("a key acts once, says the state it was drawn for, and has its «Annull
       .filter((e) => e.type === "button" && b.named(e.props) === "Cambia ora")[1]!;
     b.tap(second.props as Record<string, Fn>);
     expect(lines(b)).toEqual([
-      ...["Cambia ora", "Ripeti", "Vai al giorno"],
-      ...["Prevedi un’altra volta alle 19:00", "Togli"],
+      ...["Cambia ora", "Ripeti", "Togli"],
       ...["[Cambia ora]", "Ripeti", "Togli", "PANEL"],
+      ...["Prevedi un’altra volta alle 19:00", "Vai al giorno"],
     ]);
   });
 

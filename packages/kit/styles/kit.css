@@ -4720,7 +4720,8 @@ body:has(> .k-shell > .k-nav):has(.k-dock) .k-toastbar {
   .k-livekeys,
   .k-dockrow,
   .k-tabs,
-  .k-choices {
+  .k-choices,
+  .k-time:not(.has) .k-timerow {
     animation: k-doors-edge linear both;
     animation-timeline: scroll(self inline);
   }
@@ -15111,6 +15112,9 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-time :is(.k-timeday, .k-month .c).future {
   color: var(--muted);
 }
+.k-timeday.future > small {
+  opacity: 1;
+}
 .k-time :is(.k-timeday, .k-month .c).used {
   background: var(--day-used);
   color: var(--ink);
@@ -15195,27 +15199,55 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-time.k-skel {
   height: calc(var(--day-h) + var(--day-head) + var(--sp-1) * 2 + var(--day-inset));
 }
-/* the opened day: a thin line a use, high as the timeline's row of actions, each key in its own
-   place and as wide whatever the others are: the hour, «Ripeti», where it leads, one more, the bin */
+/* the opened day: a thin line a use, high as the timeline's row of actions, with no hole: the keys
+   keep one width, the hour takes what they leave */
 .k-timeground > .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
-  display: grid;
-  grid-template-columns:
-    minmax(58px, 1fr)
-    repeat(4, minmax(38px, var(--touch)));
+  --key-w: min(var(--touch), calc((100% - 58px - var(--sp-1) * 4) / 4));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
   padding: 0;
   background: none;
+}
+/* «Ripeti» open: the day's lines and its two stand on the same six columns */
+.k-timeground:has(.k-repeat) > .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
+  --key-w: calc((100% - var(--sp-1) * 5) / 6);
 }
 /* two lines keep a finger's room each (PRD-12) */
 .k-timeground > * + * {
   margin-top: var(--sp-2);
 }
 .k-timeground > .k-grownpart > * {
-  grid-column: 1 / -1;
+  flex: 0 0 100%;
   box-sizing: border-box;
   min-width: 0;
 }
-.k-timeground > .k-grownpart > :is(.k-btn:not(.k-grow), .k-timehour, i) {
-  grid-column: auto;
+.k-timeground > .k-grownpart > .k-btn {
+  flex: 0 0 var(--key-w);
+}
+.k-timeground > .k-grownpart > :is(.k-timehour, .k-btn.k-grow, .k-btn:only-child) {
+  flex: 1 1 0;
+}
+.k-timeground .k-timehour[hidden]:is(.k-box.bands .k-btn.act, *) {
+  display: none;
+}
+.k-timeground .k-repeat-line {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.k-timeground .k-repeat-line > .k-mtile {
+  width: auto;
+}
+/* a day as wide as a column: five in sight, the others slide */
+.k-timeground .k-repeat-line > .k-hrow {
+  grid-auto-columns: calc((100% - var(--sp-1) * 4) / 5);
+}
+/* the week under the arrow; it repeats: the tone of what is chosen, its days lit */
+.k-timeground .k-btn:has(> .k-repeat-week):is(.k-box.bands .k-btn.act, *) {
+  flex-direction: column;
+  gap: var(--ring);
+}
+.k-timeground .k-btn:has(> .k-repeat-week > .on):is(.k-box.bands .k-btn.act, *) {
+  background: color-mix(in srgb, var(--fam) 30%, var(--paper));
 }
 .k-timeground .k-grownpart .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
   padding: 0;
@@ -15237,7 +15269,7 @@ button.k-blockhead[aria-pressed="true"] > span {
   padding: 0;
   border: 0;
   border-radius: var(--r-control);
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
   box-shadow: none;
   color: var(--ink);
   font: 600 var(--ctl-fs) / var(--ctl-lh) var(--font-display);

@@ -101,8 +101,8 @@ export const STATES: Record<string, Case | "Oggi" | "no day"> = {
     on: day(18, { uses: [use("u1", planned)] }),
     opened: [
       "venerdì 18 previsto alle 18:00",
-      ...["Cambia ora", "Ripeti", "Vai al giorno"],
-      ...["Prevedi un’altra volta alle 19:00", "Togli"],
+      ...["Cambia ora", "Ripeti", "Prevedi un’altra volta alle 19:00"],
+      ...["Vai al giorno", "Togli"],
     ],
     panel: "next",
   },
@@ -136,8 +136,9 @@ export const STATES: Record<string, Case | "Oggi" | "no day"> = {
     }),
     opened: [
       ...["venerdì 18 previsto alle 10:00", "Cambia ora"],
-      ...["Ripeti", "Vai al giorno", "Prevedi un’altra volta alle 19:00", "Togli"],
+      ...["Ripeti", "Togli"],
       ...["venerdì 18 previsto alle 18:00", "Cambia ora", "Ripeti", "Togli"],
+      ...["venerdì 18", "Prevedi un’altra volta alle 19:00", "Vai al giorno"],
     ],
     panel: "next",
   },
@@ -231,7 +232,10 @@ export function box(
     e.type === "button" && /^k-btn act/.test(String(p["className"]));
   /** A key's words, its use's hour left out: a drawing's are its name for a screen reader. */
   const named = (p: Props) =>
-    String(p["aria-label"] ?? words(p["children"])).replace(/, (alle|di) .*$/, "");
+    String(p["aria-label"] ?? words(p["children"])).replace(
+      /(: [a-zì ,]+)?(, (alle|di) .*)?$/,
+      "",
+    );
   /** What the opened day reads and its keys, as drawn. */
   const opened = () => {
     const all = now();

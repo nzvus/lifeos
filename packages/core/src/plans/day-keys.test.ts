@@ -5,6 +5,7 @@ import type { IsoDate } from "../engines/time";
 import {
   emptyDay,
   inPlace,
+  linesOf,
   putAt,
   readDayKeys,
   repeatsFor,
@@ -44,7 +45,7 @@ describe("readDayKeys", () => {
   });
 
   it("the keys of a line have one order, whatever the day gives", () => {
-    const all = ["out", "put", "toDay", "goOn", "start", "repeat", "hour"] as const;
+    const all = ["out", "toDay", "put", "goOn", "start", "repeat", "hour"] as const;
     expect(inPlace(all)).toEqual([...all].reverse());
     // on a day with nothing the first put stands where the hour will
     expect(inPlace(["toDay", "repeat", "put"], true)).toEqual(["put", "repeat", "toDay"]);
@@ -54,6 +55,22 @@ describe("readDayKeys", () => {
       for (const status of ["planned", "done"] as const)
         for (const { keys: k } of keys([use({ status })], "routine", day).parts)
           expect(k).toEqual(inPlace(k));
+  });
+
+  it("the day's own keys share the line of its one use; with two they have the last one", () => {
+    const own = (uses: ThingUse[]) =>
+      linesOf(keys(uses)).map((l) => [l.x?.key ?? null, ...l.own]);
+    const planned = { status: "planned" } as const;
+    expect(own([])).toEqual([[null, "put", "repeat", "toDay"]]);
+    expect(own([use(planned)])).toEqual([["u", "hour", "repeat", "put", "toDay", "out"]]);
+    expect(own([use(planned), use({ ...planned, id: "v", minute: 1000 })])).toEqual([
+      ["u", "hour", "repeat", "out"],
+      ["v", "hour", "repeat", "out"],
+      [null, "put", "toDay"],
+    ]);
+    // today the day has no key of its own: no line for nothing
+    const today = keys([use(), use({ id: "v" })], "routine", TODAY);
+    expect(linesOf(today)).toHaveLength(2);
   });
 
   it("by their hour, those with none last", () => {

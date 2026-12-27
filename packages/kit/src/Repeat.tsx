@@ -33,17 +33,20 @@ const show = (m: number) => pad(Math.floor(m / 60)) + ":" + pad(m % 60);
 const minuteOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
+/** The whole week as seven dots, lit on its days: on the days' line, and on a key that opens it. */
+export const WeekDots = ({ days }: { days: readonly number[] }) => (
+  <span className="k-repeat-week" aria-hidden="true">
+    {WORDS.recurrence.days.map((d, i) => (
+      <i key={d} className={days.includes(i + 1) ? "on" : undefined} />
+    ))}
+  </span>
+);
+
 /** The tile a line begins with; the days' holds the whole week, what slides away is still told. */
 const Lead = ({ of, days }: { of: GlyphOf; days?: readonly number[] }) => (
   <span className="k-mtile icon" aria-hidden="true">
     <Glyph of={of} size="s" decorative />
-    {days && (
-      <span className="k-repeat-week">
-        {WORDS.recurrence.days.map((d, i) => (
-          <i key={d} className={days.includes(i + 1) ? "on" : undefined} />
-        ))}
-      </span>
-    )}
+    {days && <WeekDots days={days} />}
   </span>
 );
 

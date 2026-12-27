@@ -21,7 +21,7 @@ import {
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import {
   emptyDay,
-  inPlace,
+  linesOf,
   readDayKeys,
   repeatsFor,
   usualMinute,
@@ -44,7 +44,6 @@ const STATE = {
   ...{ fill: WORDS.status.planned, running: W.running },
 };
 
-type Line = { x: DayPart | null; own: readonly DayKey[] };
 /** Where the focus was when a key was pressed, and which key of which use it was. */
 type Pressed = OnDay & { day: string; part: string | undefined; key: DayKey };
 
@@ -117,16 +116,6 @@ export function ThingDays(p: ThingDaysProps) {
     );
   }, [on]);
 
-  /** The lines of an opened day, one a use; the day's own keys are on the first, so none moves
-   *  when a use comes or goes under it. */
-  const linesOf = (day: string): Line[] => {
-    const { parts, keys } = asked(day)!;
-    const [first = null, ...more] = parts;
-    return [
-      { x: first, own: inPlace([...(first?.keys ?? []), ...keys], !first) },
-      ...more.map((x) => ({ x, own: x.keys })),
-    ];
-  };
   // the key pressed was drawn anew: the focus it had goes to it, else to the day's cell
   useLayoutEffect(() => {
     const was = pressed.current;
@@ -134,7 +123,7 @@ export function ThingDays(p: ThingDaysProps) {
     if (!was) return;
     const keys = stale
       ? []
-      : linesOf(was.day).flatMap(({ x, own }) => own.map((k) => ({ x, k })));
+      : linesOf(asked(was.day)!).flatMap(({ x, own }) => own.map((k) => ({ x, k })));
     // one more is another key than the one that put the first
     const same = keys.filter(({ k }) => k === was.key && k !== "put");
     const to = same.find(({ x }) => x?.key === was.part) ?? same[0];
@@ -245,8 +234,9 @@ export function ThingDays(p: ThingDaysProps) {
               {retry(() => void store.current!.touched())}
             </GrownPart>
           );
-        const { parts, put } = asked(day)!;
-        return linesOf(day).map(({ x, own }) => (
+        const read = asked(day)!;
+        const { parts, put } = read;
+        return linesOf(read).map(({ x, own }) => (
           <DayKeys
             key={draws + ":" + day + ":" + (x ? x.key + x.state : "day")}
             {...{ inside, title: p.title, day, x, own, put, usual }}
@@ -257,6 +247,7 @@ export function ThingDays(p: ThingDaysProps) {
                 ? saving.key
                 : null
             }
+            more={!x && parts.length > 0}
             planned={parts.some((y) => y.state === "planned")}
             repeats={repeatsFor(x, got.repeats)}
             write={write}

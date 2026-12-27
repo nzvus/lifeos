@@ -1,11 +1,12 @@
 "use client";
 /**
  * One use of a thing's day as one thin line (W-219, PAT-13), as the timeline's row of actions: its
- * hour, «Ripeti», where it leads, one more, the bin, each in its own place and as wide whatever the
- * others are; the line of the day's first use has the day's own keys too. On a day with nothing the
- * first one put has the hour's place: tapped, the hour stands there as it stood. A key is its
- * drawing and says its words whole to a screen reader; what it opens stands under the line, and the
- * line does not move. It comes late, with `ThingDays`.
+ * hour, as wide as the keys leave it, «Ripeti», one more, where it leads, the bin, in one order with
+ * no hole. The day's own keys (one more, where it leads) share the line of its one use; with more
+ * uses, or none, they have a line of their own, where what is put has the hour's place. A key is its
+ * drawing and says its words whole to a screen reader; «Ripeti» has the week's dots, lit where the
+ * thing repeats. What a key opens stands under the line; «Ripeti» open takes the hour's place too
+ * and says its word: the hour that counts is then its own. It comes late, with `ThingDays`.
  */
 import { useState, type ReactNode } from "react";
 import {
@@ -16,6 +17,7 @@ import {
   recurrenceText,
   Repeat,
   useGo,
+  WeekDots,
   type RepeatDraft,
   type useInside,
 } from "@lifeos/kit";
@@ -61,15 +63,7 @@ function saidRepeat(title: string, { repeat: r }: Did, at: RepeatWhen["at"]): st
 
 type Panel = "hour" | "repeat" | null;
 
-/** The place of each key that is no hour, from the left. */
-const PLACES: readonly (readonly DayKey[])[] = [
-  ["repeat"],
-  ["toDay", "start", "goOn"],
-  ["put"],
-  ["out"],
-];
 const DRAWN: Partial<Record<DayKey, ReactNode>> = {
-  repeat: <Glyph of={{ ui: "refresh" }} decorative />,
   toDay: (
     <>
       {W.go}
@@ -89,6 +83,7 @@ export function DayKeys({
   day,
   x,
   own,
+  more = false,
   put,
   usual,
   planned,
@@ -104,6 +99,8 @@ export function DayKeys({
   day: string;
   x: DayPart | null;
   own: readonly DayKey[];
+  /** The day's own line, under its uses. */
+  more?: boolean;
   /** The line, read whole: the day, what stands on it and when. */
   said: string;
   /** The minute one more is put at. */
@@ -228,26 +225,41 @@ export function DayKeys({
       )}
     </>
   );
+  /** The weekdays it comes back on, whatever the hour. */
+  const week = [...new Set(repeats.flatMap((y) => y.days))].sort();
+  const weekly = week.length
+    ? ": " + recurrenceText({ type: "weekdays", days: week })
+    : "";
   const name = (k: DayKey) =>
-    label[k] + (its && k !== "toDay" && k !== "put" ? ", " + its : "");
+    label[k] +
+    (k === "repeat" ? weekly : "") +
+    (its && k !== "toDay" && k !== "put" ? ", " + its : "");
   const key = (k: DayKey) => (
     <Key
       key={k}
       rank={k === "out" ? "danger" : "act"}
       busy={saving === k}
       label={name(k)}
-      {...(k === panel ? { on: true } : {})}
+      {...(k === panel ? { on: true, wide: k === "repeat" } : {})}
       onPress={press[k]}
     >
-      {DRAWN[k]}
+      {k === "repeat" ? (
+        <>
+          <Glyph of={{ ui: "refresh" }} decorative />
+          {k === panel ? R.key : <WeekDots days={week} />}
+        </>
+      ) : (
+        DRAWN[k]
+      )}
     </Key>
   );
   /** Nothing stands here yet: the first is put in the hour's place, with its hour. */
   const puts = !x && own.includes("put");
   return (
     <GrownPart label={said}>
-      {(x || !puts) && (
+      {(x || !(puts || more)) && (
         <HourTile
+          hidden={panel === "repeat"}
           state={!x ? "none" : x.state === "fill" ? "planned" : x.state}
           part={hour === undefined && x?.minute === null ? x.part : null}
           {...(own.includes("hour")
@@ -276,6 +288,7 @@ export function DayKeys({
       {puts && (
         <HourTile
           state="add"
+          hidden={panel === "repeat"}
           label={name("put")}
           busy={saving === "put"}
           onPress={press.put}
@@ -283,10 +296,7 @@ export function DayKeys({
           {put !== null && F.time(put)}
         </HourTile>
       )}
-      {PLACES.map((keys, i) => {
-        const k = own.find((y) => keys.includes(y) && !(puts && y === "put"));
-        return k ? key(k) : <i key={i} aria-hidden="true" />;
-      })}
+      {own.filter((k) => k !== "hour" && !(puts && k === "put")).map(key)}
       {under}
     </GrownPart>
   );

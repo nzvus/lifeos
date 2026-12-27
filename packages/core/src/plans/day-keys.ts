@@ -83,16 +83,32 @@ function keysOf(
   ];
 }
 
-/** The one order of the keys on a line, whatever the day is: each has its own place in it. */
+/** The one order of the keys on a line, whatever the day is; the bin is always the last. */
 const ORDER: readonly DayKey[] = [
   ...(["hour", "repeat", "start"] as const),
-  ...(["goOn", "toDay", "put", "out"] as const),
+  ...(["goOn", "put", "toDay", "out"] as const),
 ];
-/** `first`: nothing stands on the day, and the first put of it has the hour's own place. */
+/** `first`: no use on the line, and what is put has the hour's own place. */
 export const inPlace = (keys: readonly DayKey[], first = false): DayKey[] => [
   ...(first && keys.includes("put") ? (["put"] as const) : []),
   ...ORDER.filter((k) => keys.includes(k) && !(first && k === "put")),
 ];
+
+/** One line of the opened day: a use's, or the day's own (`x` null). */
+export type DayLine = { x: DayPart | null; own: DayKey[] };
+/**
+ * The lines of a day: a use each. The day's own keys share the line of its one use; with two or more
+ * they would read as the first one's, so they have the last line, as on a day with nothing.
+ */
+export function linesOf({ parts, keys }: Pick<DayRead, "parts" | "keys">): DayLine[] {
+  const [first = null, ...more] = parts;
+  if (!more.length)
+    return [{ x: first, own: inPlace([...(first?.keys ?? []), ...keys], !first) }];
+  return [
+    ...parts.map((x) => ({ x, own: x.keys })),
+    ...(keys.length ? [{ x: null, own: inPlace(keys, true) }] : []),
+  ];
+}
 
 /**
  * The day of a thing, read: its parts by their hour, each with its keys, and the day's own.
