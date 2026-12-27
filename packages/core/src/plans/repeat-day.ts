@@ -11,7 +11,7 @@
  * repeat yet put on an empty day and repeated from it. Each is one command: undone whole or
  * refused whole, and asked again after its answer was lost it is stored once (`asked`, ADR-0070).
  */
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import * as z from "zod";
 import { readClock } from "../day/read";
 import type { Db } from "../db/db";
@@ -38,9 +38,12 @@ import { onUsualBrand } from "../food/usual-brand";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { isoDay } from "../kinds/recurrence";
+import { logTripVerb, type MODES } from "../movement/routes";
 import { wroteBy } from "../sync/list";
 import { foodTap } from "../things/log";
+import { logActivityVerb } from "../training/activity";
 import { readExercises, readRoutines } from "../training/read";
+import { usualMinutes } from "../training/run";
 import { startSessionVerb } from "../training/session";
 import { anySet } from "../training/sets";
 import { defineVerb, within } from "../verbs/door";
@@ -66,7 +69,13 @@ import {
   type RepeatWhen,
 } from "./repeat";
 import { blockRow, readBlockOf, standing, standsAt } from "./repeat-read";
-import { plannedRows, readPlanDay, writePlannedSessionVerb } from "./write-day";
+import {
+  alongOf,
+  plannedRows,
+  readPlanDay,
+  writePlannedSessionVerb,
+  type Along,
+} from "./write-day";
 
 /**
  * Why nothing was written. `gone`: not a live repeat of the user's; `past`: a day gone;
@@ -375,7 +384,48 @@ export async function readRepeatOf(
   return { days: daysOf(b), at: placeOf(blockWhen(b.values)), differs: false };
 }
 
-/** A food, a meal saved or a routine, as one tap takes it (`logThing`); null: none of them. */
+/** The user's live percorso, as its add takes it; null: none. */
+async function liveRoute(w: Writer, id: string) {
+  if (!z.uuid().safeParse(id).success) return null;
+  const live = and(isNull(catalogItems.archivedAt), isNull(catalogItems.deletedAt));
+  const its = and(eq(catalogItems.id, id), eq(catalogItems.catalog, "route"), live);
+  const [row] = await w.db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(and(ownedBy(catalogItems, w.owner), its));
+  return row ? ((await alongOf(w.db, w.owner, [id])).get(id) ?? null) : null;
+}
+
+/** A percorso planned on a day (`logRoute`); for a part of the day, no hour is made up. */
+async function putAlong(
+  w: Writer,
+  routeId: string,
+  { values, minutes: own, run }: Along,
+  p: { day: IsoDate; startAt: Date | null; at: Date },
+) {
+  const minutes = own ?? usualMinutes(!!run);
+  const end = new Date((p.startAt ?? p.at).getTime() + minutes * 60_000);
+  const number = (s: string | undefined) => (s ? Number(s) : null);
+  const km = number(values["distanceKm"]);
+  const its = { day: p.day, end, status: "planned" } as const;
+  const id = run
+    ? await within(w, logActivityVerb, {
+        ...{ ...its, routeId, exerciseId: run.id, label: run.name },
+        activity: { minutes, km, rpe: null },
+      })
+    : await within(w, logTripVerb, {
+        ...{ ...its, minutes },
+        route: {
+          ...{ id: routeId, distanceKm: km, walkingM: number(values["walkingM"]) },
+          mode: values["mode"] as (typeof MODES)[number],
+        },
+      });
+  if (!p.startAt)
+    await w.change(entries, eq(entries.id, id), { startAt: null, endAt: null });
+  return id;
+}
+
+/** A thing of the catalog, as one tap takes it (`logThing`); null: none that repeats. */
 async function thingOf(w: Writer, key: string, today: IsoDate) {
   const id = key.startsWith("item:") ? key.slice(5) : "";
   const blank = {
@@ -401,10 +451,14 @@ async function thingOf(w: Writer, key: string, today: IsoDate) {
   const routine = (await readRoutines(w.db, w.owner, today, exercises)).find(
     (r) => r.id === id,
   );
-  if (!routine) return null;
+  const alone = !routine && exercises.some((x) => x.id === id);
+  const along = routine || alone ? null : await liveRoute(w, id);
+  if (!routine && !alone && !along) return null;
   const items = [{ itemId: id, quantity: null }];
   const block: Block = { ...blank, area: "Corpo", items, kind: null };
-  return { block, routine };
+  if (along) return { block, along };
+  const exerciseIds = routine ? routine.exercises.map((x) => x.exerciseId) : [id];
+  return { block, session: { routineId: routine?.id ?? null, exerciseIds } };
 }
 
 /** An entry this command made, gone from it: by name, so its «Annulla» knows each row. */
@@ -441,7 +495,7 @@ async function toCome(
 export const putAndRepeatVerb = defineVerb({
   name: "putAndRepeat",
   input: z.object({
-    /** The thing's key («item:<id>»): a food, a meal saved, a routine. */
+    /** The thing's key («item:<id>»): a food, a meal saved, a scheda, an esercizio, a percorso. */
     key: z.string(),
     day: isoDay,
     when: repeatWhen,
@@ -488,12 +542,11 @@ export const putAndRepeatVerb = defineVerb({
       const e = { ...it.entry, ...of, lines, values: [...it.entry.values, ...part] };
       id = await within(w, createEntryVerb, e);
     } else {
-      id = await within(w, startSessionVerb, {
-        day,
-        startAt,
-        routineId: thing.routine.id,
-        exerciseIds: thing.routine.exercises.map((x) => x.exerciseId),
-      });
+      id = thing.along
+        ? await putAlong(w, thing.block.items[0]!.itemId, thing.along, {
+            ...{ day, startAt, at: p.at },
+          })
+        : await within(w, startSessionVerb, { day, startAt, ...thing.session });
       await w.add(
         entryValues,
         part.map((v) => ({ entryId: id, ...v })),
