@@ -341,7 +341,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   Left of it: `/voce/[id]` still asks the kg to save an empty planned peso; an acqua drunk has no «Ripeti» (a look); two repeats of one kind at one hour after a sync (`rebase.ts` looks for a twin by name only; a pasto too).
   (2) [done] a scheda or an esercizio planned for later today, in core (27 Dec); its place on Oggi is (4)'s.
   (3) [done] «Ripeti» on an esercizio, a percorso walked and one run, in core (27 Dec): from Oggi and from an empty day of the Elenco; a run's tick taken off takes its set back.
-  (4) [half] the keys Oggi lacks, from the drawings of 27 Dec: «+» after now, today; «Ripeti» in a grown row that only a repeat fills, with no bin and no «ogni giorno ›» there (it is
+  (4) [half] the keys Oggi lacks, from the drawings of 27 Dec: «+» after now, today, is in (27 Dec); left: «Ripeti» in a grown row that only a repeat fills, with no bin and no «ogni giorno ›» there (it is
   swiped away). None of the three looks for the hour is built: the hour is W-219 (1); till then a repeat's hour is changed inside «Ripeti». Pictures: `from-lifeos/oggi-keys/`; code, never to
   merge: branch `archive/oggi-keys-draw`. Faults seen there: «Ripeti» open has keys 39 px wide at 320, under 44; the day's price tile spills at 360 and 320.
   (5) [not begun] a repeat that holds one thing shows no tile with its own name («Colazione», «una tile eccessiva in più», 27 Dec); where it holds more, the name is the row's head. First look
@@ -802,6 +802,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not asked:** they said they will tell the day themselves, 24 Dec, until 20 Jan 2027.
 
 ## Decided by Claude
+
+- **27 Dec, the «+» after now (W-283 (4)), undone by reverting the commit that brought this line:** always there today, however short the time, for a part ends and dinner is still to plan. It puts halfway
+  to the next thing or the part's end, on five minutes; no hour asked first (the hour is W-219 (1)). An empty stretch passed is the same thin tile, as in all three drawings: its «3 h 30 senza niente» is said aloud only.
 
 - **27 Dec, the items the triage left alone, reread against the code, undone by reverting the commit that brought this line:** none is done already; four numbers or places put right. Three drops and
   three joins are proposed, not made: `archive/2026-12-27-backlog-reread.md`.
