@@ -262,6 +262,13 @@ export function DayKeys({
       )}
     </Key>
   );
+  // what holds it says how much of it is there; the thing's own name is the box's title
+  const held = x?.inside?.name ? W.inside(x.inside.name) : null;
+  const reads: { name: string; says?: string }[] =
+    x?.shows?.map((s) => ({
+      name: held ?? (s.of && s.of !== title ? s.of : s.unit === "min" ? W.lasts : W.much),
+      says: F.num(s.n, s.unit),
+    })) ?? (held ? [{ name: held }] : []);
   /** Nothing stands here yet: the first is put in the hour's place, with its hour. */
   const first = !x && own.includes("put");
   return (
@@ -288,7 +295,6 @@ export function DayKeys({
                 : x.minute !== null
                   ? F.time(x.minute)
                   : "—",
-              x.inside?.name && W.inside(x.inside.name),
               x.state === "fill" && !x.blockId && !x.inside && W.cycle,
             ]
               .filter(Boolean)
@@ -308,9 +314,9 @@ export function DayKeys({
       )}
       {own.filter((k) => k !== "hour" && !(first && k === "put")).map(key)}
       {under}
-      {x?.shows?.map((s, i) => (
-        <ReadTile key={i} name={s.of || title}>
-          {F.num(s.n, s.unit)}
+      {reads.map((s, i) => (
+        <ReadTile key={i} name={s.name}>
+          {s.says}
         </ReadTile>
       ))}
     </GrownPart>

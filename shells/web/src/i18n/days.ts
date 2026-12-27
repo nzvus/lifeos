@@ -24,6 +24,9 @@ export const days = {
   running: "in corso",
   /** A step of a ciclo: moved from there. */
   cycle: "dal ciclo",
+  /** How much of it, how long it takes. */
+  much: "Quantità",
+  lasts: "Durata",
   inside: (name: string) => "in " + name,
   did: {
     put: (title: string, day: string, minute: number | null) =>
