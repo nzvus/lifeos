@@ -41,4 +41,4 @@ no hour and no «Ripeti», though core has them (`plans/repeat-day.ts`); it is t
 | (c) built 27 Dec | «Ripeti» on an esercizio | small to middle, core | `whatOf`, `write-day.ts`: a session of one |
 | (d) built 27 Dec | «Ripeti» on a percorso | middle, core | `whatOf`, `write-day.ts` `entryOf` (a route is not written by itself); a run has no `itemId` |
 | (e) | the days in the other boxes | the piece of #789 | `PLANS` (`plans/day-keys.ts`), `ThingDays` in the food's and the meal's box |
-| G1, G2, G3 | the keys on Oggi | a look: the user's | `Timeline.tsx`, `EntryRow.tsx`, `DayView.tsx` |
+| G1, G2, G3 | the keys on Oggi | drawn 27 Dec in three looks, waits for the user's | `Timeline.tsx`, `EntryRow.tsx`, `DayView.tsx` |
