@@ -293,8 +293,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** whatever the app holds is planned, repeated, moved and taken out in the same way, from Oggi and from its box in the Elenco, with the same result in both.
   **Why:** «la cosa della pianificazione dovrebbe valere non solo per le sessioni, ma per tutte le cose» (27 Dec); the rest: words § W-283.
   **Left:** the table, 46 types of 46: `planning.md`. In this order:
-  (1) [not begun] «Ripeti» on acqua, peso, misure, umore, nota, sonno: small, in core, with the key there is. A repeated peso asks for its number, never stores the last one as measured.
-  (2) [not begun] a scheda or an esercizio planned for later today: small, in core (`planTraining`).
+  (1) [done] «Ripeti» on acqua, peso, misure, umore, nota, sonno, pisolino (27 Dec); planned by hand too, a peso asks for its number.
+  Left of it: `/voce/[id]` still asks the kg to save an empty planned peso; an acqua drunk has no «Ripeti» (a look); two repeats of one kind at one hour after a sync (`rebase.ts` looks for a twin by name only; a pasto too).
+  (2) [done] a scheda or an esercizio planned for later today, in core (27 Dec); its place on Oggi is (4)'s.
   (3) [not begun] «Ripeti» on an esercizio, then on a percorso.
   (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour and «Ripeti» on a coming day's row that only a repeat fills; an hour given to
   an entry with none.
@@ -765,6 +766,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, any kind is repeated (W-283, PL-44, MOD-13), undone by reverting 31bab276, 99e8d4bf, 41a8fe4b:** what only the user can measure or say comes back empty, and typing on a
+  reminder is its tick. A night ticked keeps its planned hours, as one tap already repeats them (Q-508 (a)). A row planned before with a carried number is left as it is: it cannot be told from
+  a typed one. A repeated peso counts in «Abitudini», as whatever the plan wrote: not ticked, 0. A Checker found four more faults (a typed value binned with its repeat, a day filled twice), all mended with a test.
 - **27 Dec, a coming day only a repeat fills is taken out on Oggi by the same swipe (W-283, PL-44), undone by `git revert 1cd38870`:** a ciclo's turn keeps its own skip and has no swipe.
   An entry whose foods and day are both changed on its old page stands for no repeat: the one it covered comes back on the day it left (483bec75).
 - **27 Dec, a gym set's writes in their order (#792, W-279, TR-07), each undone by reverting its commit:** a save holds its session's row, so «Finisci» comes wholly before or

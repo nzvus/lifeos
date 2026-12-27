@@ -127,7 +127,9 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   (Mattina · Pomeriggio · Sera), so two taps repeat it. From the day after, that day's first opening
   writes it planned (PL-40); its ring says done with the usual amounts. **What only he can measure or say comes back
   empty** (a peso, a misura, an umore, a nota's words), never with the last one's: done, it says «—» and its box
-  opens for it; an amount chosen (acqua's ml, a night's hours) comes back (`plans/repeat-kind.ts`). Deleted while planned: that
+  opens for it; an amount chosen (acqua's ml, a night's hours) comes back (`plans/repeat-kind.ts`). In a part of the
+  day, an entry whose hour is in it stands for the repeat; one moved from the repeat's hour stays that one. A repeat
+  stopped never bins a row with something typed. In a part, a night wakes at the hour given, a pisolino starts there. Deleted while planned: that
   day only, by whichever way it is taken out, one planned by hand over it too, its foods changed or not
   (`stands-for.ts`, 27 Dec). A coming day's row that only a repeat fills goes by the same swipe or «Elimina»,
   that day alone; a ciclo's turn does not. Its hour moved: that day only, still planned until ticked. The same key on any of its
