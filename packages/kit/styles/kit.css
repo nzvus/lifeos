@@ -15197,3 +15197,104 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-time.month .k-timeground {
   margin: var(--sp-1) 0 0;
 }
+
+/* ---------- a sheet of tiles (the end of a gym session, W-207, VIS-111): one gap, the app's 8 px, and one
+   column at the right for what is short — a unit, a count, «+N», a key; the names get what is left ---------- */
+.k-sbody {
+  --sheet-end: calc(var(--sp-6) * 2);
+  --sheet-name: calc(var(--sp-4) * 9);
+}
+.k-sbody:has(> .k-stack > .k-facts) {
+  /* the foot's line is 12 px under it: 16 in all, as over the first row */
+  padding-bottom: var(--sp-1);
+}
+.k-sbody :is(.k-blockhead, .k-blockrow, .k-bandrows, .k-bandrows > .row, .k-livechips) {
+  gap: var(--sp-2);
+}
+.k-sbody .k-blockhead {
+  grid-template-columns: var(--ctl-dense) minmax(0, 1fr) minmax(var(--sheet-end), auto);
+}
+.k-sbody .k-blockhead > .n {
+  display: block;
+  overflow: hidden;
+  line-height: var(--ctl-dense);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.k-sbody .k-blockhead > .u {
+  justify-content: center;
+}
+.k-sbody button.k-blockhead {
+  position: relative;
+}
+/* drawn 32, touched 44 (PRD-12) */
+.k-sbody button.k-blockhead::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--touch)) / 2) 0;
+}
+.k-sbody .k-blockrow {
+  grid-template-columns: minmax(0, 1fr) var(--sheet-end);
+}
+.k-sbody .k-blockrow > * {
+  min-width: 0;
+  height: var(--ctl-dense);
+  padding-inline: 0;
+  justify-content: center;
+}
+.k-sbody .k-bandrows > .row {
+  grid-template-columns: var(--sheet-name) minmax(0, 1fr) var(--sheet-end);
+}
+.k-sbody .k-facts {
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+}
+.k-sbody .k-facts > .k-fact {
+  display: flex;
+  /* of one width, but where the longest word needs more */
+  flex: 1 0 0;
+  min-width: max-content;
+  align-items: center;
+  gap: var(--sp-1);
+  box-sizing: border-box;
+  height: calc(var(--sp-3) * 3);
+  /* its words end before its drawing (VIS-111); three fit at 320 */
+  padding: 0 var(--sp-5) 0 var(--sp-2);
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--fam) 22%, var(--paper));
+}
+.k-sbody .k-facts .k-factart {
+  inset-block: 0;
+  right: var(--sp-1);
+  display: flex;
+  align-items: center;
+  opacity: 0.7;
+}
+.k-sbody .k-facts .k-factart svg {
+  width: var(--ctl-lh);
+  height: var(--ctl-lh);
+}
+.k-sbody .k-facts .k-factlabel {
+  color: var(--ink);
+  font: 700 var(--ctl-fs) var(--font-display);
+}
+/* names to be read, whole: the row is filled, and slides when they are more */
+.k-sbody .k-livechips {
+  padding-right: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+@supports (animation-timeline: scroll()) {
+  .k-sbody .k-livechips {
+    animation: k-doors-edge linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+.k-sbody .k-livechips > .k-livechip {
+  flex: 1 0 auto;
+  max-width: none;
+}
+.k-sbody .k-livechips > .k-livechip > .n {
+  max-width: none;
+}

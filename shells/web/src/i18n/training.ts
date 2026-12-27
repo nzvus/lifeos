@@ -122,6 +122,13 @@ export const training = {
     // the foot's counts (Q-376 (a)): how many set and warm-ups the lit exercise has today
     sets: "serie",
     warmups: "riscaldamento",
+    // the sheet that ends the session: what was done, the scheda today differs from
+    exercises: "esercizi",
+    changed: "cambiata oggi",
+    saveShort: "Salva",
+    savedShort: "Salvato",
+    saveInto: (name: string) => "Salva gli esercizi di oggi in «" + name + "»",
+    savedInto: (name: string) => "Gli esercizi di oggi sono salvati in «" + name + "»",
     less: (what: string) => what + ": meno",
     more: (what: string) => what + ": più",
     how: "Come valutiamo",

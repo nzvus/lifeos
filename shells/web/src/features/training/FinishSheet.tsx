@@ -1,21 +1,22 @@
 "use client";
 /**
- * «Finisci…» (gym mode): what the session holds before it ends — the sets
- * done, the exercises with no set (skipped at the end). The session ends
- * only from here; «Continua» goes back.
+ * «Finisci…» (gym mode): what the session holds before it ends, every fact a tile (VIS-111) — what
+ * was done, the scheda when today differs from it, the exercises with no set (skipped at the end),
+ * the week. The session ends only from here; «Continua» goes back.
  */
 import { useState } from "react";
 import {
   BandRows,
   BlockHead,
   F,
+  FactRow,
   Group,
   Key,
   LiveChips,
-  Say,
   ScreenAsk,
   useNext,
   type CubeData,
+  type GlyphOf,
 } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 import type { GymExercise } from "./Gym";
@@ -23,6 +24,15 @@ import { liveChips, weekRow } from "./gym-k";
 import { workDone } from "./gym-parts";
 
 const W = training.gym;
+
+/** An exercise's own drawing, as the Elenco's (`Library`). */
+const EXERCISE: GlyphOf = { fam: "train", kind: "exercise" };
+const fact = (key: string, label: string, n: number, glyph: GlyphOf) => ({
+  key,
+  label,
+  shown: F.n(n),
+  drawn: { glyph, fam: "train" },
+});
 
 export function FinishSheet({
   exercises,
@@ -51,6 +61,8 @@ export function FinishSheet({
 }) {
   // The routine saved into, kept after the page reloads (it no longer differs then).
   const [saved, setSaved] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const name = routine?.name ?? saved;
   const work = exercises.reduce((n, e) => n + workDone(e), 0);
   const warm = exercises.reduce((n, e) => n + e.done.filter((d) => d.warmup).length, 0);
   // the gym's own chips, left out as they will be; their names, not their symbols: they are read
@@ -58,7 +70,7 @@ export function FinishSheet({
     .filter((_, i) => exercises[i]?.done.length === 0)
     .map(({ symbol: _symbol, ...c }) => ({ ...c, off: true }));
   const under = week.filter((g) => g.sets < g.band[0]);
-  // two rows: «Salva nella routine» stays in view under them (W-207 (2))
+  // two rows, then «+N»: it opens at the end, so no key of the sheet moves (W-207 (2), VIS-110)
   const add = useNext(under.length, 2, 10, true);
   return (
     <ScreenAsk
@@ -78,55 +90,61 @@ export function FinishSheet({
         </>
       }
     >
-      <Say as="text">
-        {F.plural(work, "serie fatta", "serie fatte")} in{" "}
-        {F.plural(exercises.length - untouched.length, "esercizio", "esercizi")}
-        {warm > 0 && <>, più {F.plural(warm, "di riscaldamento", "di riscaldamento")}</>}.
-      </Say>
-      {untouched.length > 0 && (
-        <Group>
-          <BlockHead icon={{ icon: "barbell" }} name="Senza serie" unit="saltati" />
-          <LiveChips
-            label="Senza serie, segnati come saltati"
-            chips={untouched}
-            lit={null}
-            pick={onPick}
-          />
-        </Group>
-      )}
-      {under.length > 0 && (
-        <Group>
+      <Group>
+        <FactRow
+          label={W.session}
+          facts={[
+            fact("sets", W.sets, work, { icon: "stack-2" }),
+            fact("exercises", W.exercises, exercises.length - untouched.length, EXERCISE),
+            ...(warm > 0 ? [fact("warmups", W.warmups, warm, { icon: "flame" })] : []),
+          ]}
+        />
+        {name && (
           <BlockHead
-            icon={{ icon: "target" }}
-            name={W.week}
-            unit={W.weekUnit}
-            about="chart:week"
-            more={add.more}
+            icon={{ fam: "train" }}
+            name={name}
+            unit={W.changed}
+            more={
+              <Key
+                rank="act"
+                label={(saved ? W.savedInto : W.saveInto)(name)}
+                busy={saving}
+                off={saved !== null}
+                onPress={async () => {
+                  setSaving(true);
+                  if (await onSaveRoutine()) setSaved(name);
+                  setSaving(false);
+                }}
+              >
+                {saved ? W.savedShort : W.saveShort}
+              </Key>
+            }
           />
-          <BandRows rows={under.slice(0, add.shown).map((g) => weekRow(g))} />
-        </Group>
-      )}
-      {(routine || saved) && (
-        <Group holds="words">
-          <Say as="text">
-            Oggi esercizi o ordine diversi da «{routine?.name ?? saved}».
-          </Say>
-          {saved ? (
-            <Say as="help" now="status">
-              Salvati in «{saved}».
-            </Say>
-          ) : (
-            <Key
-              onPress={async () => {
-                if (routine && (await onSaveRoutine())) setSaved(routine.name);
-              }}
-            >
-              Salva nella routine
-            </Key>
-          )}
-        </Group>
-      )}
-      <Say as="help">Potrai riprenderlo dopo, dalla sessione.</Say>
+        )}
+        {untouched.length > 0 && (
+          <>
+            <BlockHead icon={EXERCISE} name="Senza serie" unit="saltati" />
+            <LiveChips
+              label="Senza serie, segnati come saltati"
+              chips={untouched}
+              lit={null}
+              pick={onPick}
+            />
+          </>
+        )}
+        {under.length > 0 && (
+          <>
+            <BlockHead
+              icon={{ icon: "target" }}
+              name={W.week}
+              unit={W.weekUnit}
+              about="chart:week"
+              more={add.more}
+            />
+            <BandRows rows={under.slice(0, add.shown).map((g) => weekRow(g))} />
+          </>
+        )}
+      </Group>
     </ScreenAsk>
   );
 }
