@@ -389,7 +389,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   page, full (a made-up account, `e2e/made-up.ts`), at 320 and 360, and on the `/kit` gallery, each
   with its baseline that only shrinks; a Box's name and value count too, and so do three lines in
   one tile, a tile in a tile of a head, words over a drawing, a head unlike its section's (W-263).
-  [his §251, the user's 23 Dec] — Today: the check built; 833 cases on 73 of the app's 78 pages and 502 on the gallery's 2, frozen (860 before the rows of Impostazioni).
+  [his §251, the user's 23 Dec] — Today: the check built; 833 cases on 73 of the app's 78 pages and 502 on the gallery's 2, frozen (860 before the rows of Impostazioni). Rows off one grid: `ui-check`
+  (`scripts/ui-grid.mjs`), 28 old lines from 7 causes in its baseline, not in CI yet; a sheet or box opened by a tap: its `--tap`.
 - **VIS-112** *(Z3)* **A row of tiles takes its tile's whole width** (his 1 Dec, Q-175: «prendi tutta la
   lunghezza della tile, questa deve essere una regola in generale»): a row of tiles or a key inside a
   tile is spread over the whole width, its items centred in equal parts; never packed to the left with

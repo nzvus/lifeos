@@ -77,8 +77,8 @@ describe("what a grown tile shows", () => {
   });
 });
 
-// Seen on the built page, 27 Dec: a box's own rules won, the tile's ground was cut 4 px over its area
-// and the area's corner under the tile stayed round.
+// Seen on the built page, 27 Dec: a box's own rules won, the tile's ground was cut 4 px over its area.
+// The corner under the tile: measured in a browser, "a tile joined to the part under it" in e2e/layout.spec.ts.
 describe("the grown tile and its area are one, in a box too (PAT-13)", () => {
   const css = fs.readFileSync(
     path.resolve(import.meta.dirname, "../styles/kit.css"),
@@ -88,15 +88,5 @@ describe("the grown tile and its area are one, in a box too (PAT-13)", () => {
     expect(css).toMatch(
       /\.k-facts\.grown:is\(\.k-box\.bands \.k-zones > \.k-hrow:not\([^)]*\), \*\) \{[^}]*padding-bottom: var\(--bridge/,
     );
-  });
-  it("the corner the tile stands on is square: the one radius reads what the join says", () => {
-    expect(css).toMatch(
-      /\.k-grownpart:is\([^{]*\{[^}]*border-radius: var\(--tl\) var\(--tr\)/,
-    );
-    for (const [end, corner] of [
-      ["start", "--tl"],
-      ["end", "--tr"],
-    ])
-      expect(css).toContain(`.k-grownpart[data-join~="${end}"] {\n  ${corner}: 0;`);
   });
 });

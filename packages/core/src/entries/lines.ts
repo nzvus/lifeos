@@ -10,6 +10,7 @@ import type { Db } from "../db/db";
 import { entryLines, entryLineValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { isEaten } from "../kinds";
+import { keepRepeat } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import { nextPosition, setAside, takeBack } from "./aside";
@@ -81,6 +82,7 @@ export const addEntryLineVerb = defineVerb({
     const kind = await lockedKind(w.db, w.owner, id);
     if (!kind || !isEaten(kind)) return undefined;
     if (given && (await lineOn(w, id, given))) return given;
+    await keepRepeat(w, id);
     if (line.itemId !== null) await setAside(w, id);
     const at = await nextPosition(w, id);
     const [made] = await writeLines(w, id, [line], at, given);
@@ -160,6 +162,7 @@ export const removeEntryLineVerb = defineVerb({
     const got = await lineAndSnapshot(w.db, w.owner, id, lineId);
     if (!got) return undefined;
     const { l, per100 } = got;
+    await keepRepeat(w, id);
     await w.drop(entryLineValues, got.values);
     await w.drop(entryLines, got.where);
     const [left] = await w.db
