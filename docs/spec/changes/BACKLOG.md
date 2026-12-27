@@ -289,7 +289,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (1) [not begun] «Ripeti» on acqua, peso, misure, umore, nota, sonno: small, in core, with the key there is. A repeated peso asks for its number, never stores the last one as measured.
   (2) [not begun] a scheda or an esercizio planned for later today: small, in core (`planTraining`).
   (3) [not begun] «Ripeti» on an esercizio, then on a percorso.
-  (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour, «Ripeti» and bin on a coming day's row that only a repeat fills; an hour given to
+  (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour and «Ripeti» on a coming day's row that only a repeat fills; an hour given to
   an entry with none.
   (5) [not begun] a thing's days, the piece of #789, in the boxes of pasto and cibo, assunzione, then esercizio and percorso: a row each in `PLANS`.
   **Here:** `2026-12-26-front-map/planning.md`, `calendar.md`; `core/plans/repeat.ts` (`whatOf`), `repeat-day.ts`, `write-day.ts`, `day-keys.ts` (#789); `core/things/log.ts`.
@@ -749,6 +749,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, a coming day only a repeat fills is taken out on Oggi by the same swipe (W-283, PL-44), undone by `git revert 1cd38870`:** a ciclo's turn keeps its own skip and has no swipe.
+  An entry whose foods and day are both changed on its old page stands for no repeat: the one it covered comes back on the day it left (483bec75).
 - **27 Dec, a planned thing taken out (W-283, W-219, PL-44), undone by `git revert b5f93891`:** every way out was tried on seven cases (166 on the server, 8 on a phone's copy): only one
   was wrong, the one food of a plan by hand over a repeat, taken out alone: the repeat's row came back. Adding a food had the same fault. The entry now takes the repeat's name before
   its foods change. An entry left with no food stays on the day: binned by itself, a food being changed for another would lose its box.

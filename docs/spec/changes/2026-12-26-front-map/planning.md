@@ -4,7 +4,7 @@ The user, 27 Dec: «la cosa della pianificazione dovrebbe valere non solo per le
 of the registry are placed: 20 entries, 1 part, 13 objects, 12 signals. It changes [calendar.md](calendar.md), «Which things»: repeating an esercizio and a percorso is asked now.
 
 **In the way of every row:** (G1) nothing can be put later *today* on Oggi in one step: the gap after now has no «+», though core plans it. (G2) A coming day that only a repeat fills shows its row with
-no hour, «Ripeti» or bin, though core has them (`plans/repeat-day.ts`). (G3) An entry with no hour has no clock to give it one. (G4) On a coming day the add stands only in a gap of the timeline.
+no hour and no «Ripeti», though core has them (`plans/repeat-day.ts`); it is taken out by the swipe, as every row (27 Dec). (G3) An entry with no hour has no clock to give it one. (G4) On a coming day the add stands only in a gap of the timeline.
 
 ## On Oggi
 | Thing | Plan | Repeat | Hour | Take out |
