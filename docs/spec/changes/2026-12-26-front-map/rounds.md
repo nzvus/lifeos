@@ -47,3 +47,8 @@ libero». Its act: `app/(app)/[area]/[type]/[id]/food-actions.ts#sourceSet`. Its
 **Touches:** as the law: a tap grows the same tile, again shuts it, a tap outside or Esc too; a tap on a choice picks, saves and shuts. Gone: the row of choices beside a pinned tile and the text under a row.
 **Calendar:** nothing.
 **Order:** the first step (a Fact grown) is begun: a fact's tile, a micro, a kind. Left of it: a macro's ring, which still opens «Nutrienti» (W-273), the voto's criteria.
+
+## Round 6, 27 Dec 2026
+**Need:** a coming day that only a repeat fills had no way out on Oggi (W-283): «si possono eliminare nella timeline con lo scorrimento come tutte le altre cose?». Its act:
+`app/(app)/oggi/[[...day]]/repeat-actions.ts#skipRepeat`. **Kinds:** the row is a Thing; the six stand. **Touches:** the law's own: a swipe to the left takes an entry out, with «Annulla»; that day alone.
+**Calendar:** nothing: the same act as «Togli» on such a day in a thing's box. **Order:** nothing moves.
