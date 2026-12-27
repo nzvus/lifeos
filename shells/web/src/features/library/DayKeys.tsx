@@ -3,7 +3,7 @@
  * The keys of one use of a thing's day, or of the day itself (W-219, PAT-13): what each does, says
  * and opens under itself. It comes late, with `ThingDays`.
  */
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   ClockPicker,
   F,
@@ -56,6 +56,9 @@ function saidRepeat(title: string, { repeat: r }: Did, at: RepeatWhen["at"]): st
 
 type Panel = "hour" | "repeat" | null;
 
+/** The last key of the line the key `i` of `n` is on: two a line, an odd first one alone. */
+const lineEnd = (n: number, i: number) => i + ((n - 1 - i) % 2);
+
 /** The keys of one use, or of the day, and what one of them opens under itself. */
 export function DayKeys({
   thing,
@@ -63,6 +66,7 @@ export function DayKeys({
   day,
   x,
   own,
+  put,
   usual,
   planned,
   repeats,
@@ -76,6 +80,8 @@ export function DayKeys({
   day: string;
   x: DayPart | null;
   own: readonly DayKey[];
+  /** The minute one more is put at. */
+  put: number | null;
   usual: number | null;
   planned: boolean;
   repeats: readonly ThingRepeat[];
@@ -108,7 +114,7 @@ export function DayKeys({
   const starts = x?.minute ?? usual ?? MORNING;
 
   const press: Record<DayKey, () => void> = {
-    put: () => void act({ do: "put", minute: usual }, () => W.did.put(title, day, usual)),
+    put: () => void act({ do: "put", minute: put }, () => W.did.put(title, day, put)),
     hour: () =>
       hour === undefined
         ? toggle("hour")
@@ -126,7 +132,7 @@ export function DayKeys({
     toDay: () => go("/oggi/" + day),
   };
   const label: Record<DayKey, string> = {
-    put: planned ? W.another(usual) : W.put(usual),
+    put: planned ? W.another(put) : W.put(put),
     hour: hour === undefined ? W.hour : W.hourTo(hour),
     start: training.routine.start,
     goOn: training.gym.resume,
@@ -136,20 +142,9 @@ export function DayKeys({
   };
   const r = repeats.find((y) => y.blockId === block);
   const slot = at("repeat", block ?? "");
-  return (
+  const opener = own.findIndex((k) => k === panel);
+  const under = (
     <>
-      {own.map((k) => (
-        <Key
-          key={k}
-          rank={k === "out" ? "danger" : "act"}
-          busy={saving}
-          label={label[k] + (its && k !== "toDay" && k !== "put" ? ", " + its : "")}
-          {...(k === panel ? { on: true } : {})}
-          onPress={press[k]}
-        >
-          {label[k]}
-        </Key>
-      ))}
       {panel === "hour" && (
         <ClockPicker
           value={
@@ -199,7 +194,7 @@ export function DayKeys({
           onStop={() =>
             void act(
               { do: "stop", blockId: r!.blockId },
-              () => R.stopped(title),
+              (d) => R.stopped(title) + (d.stays ? W.did.stays(d.stays) : ""),
               "repeat|" + (block ?? ""),
             )
           }
@@ -207,4 +202,19 @@ export function DayKeys({
       )}
     </>
   );
+  return own.map((k, i) => (
+    <Fragment key={k}>
+      <Key
+        rank={k === "out" ? "danger" : "act"}
+        busy={saving}
+        label={label[k] + (its && k !== "toDay" && k !== "put" ? ", " + its : "")}
+        {...(k === panel ? { on: true } : {})}
+        onPress={press[k]}
+      >
+        {label[k]}
+      </Key>
+      {/* what a key opens stands right under its own line */}
+      {opener >= 0 && i === lineEnd(own.length, opener) && under}
+    </Fragment>
+  ));
 }

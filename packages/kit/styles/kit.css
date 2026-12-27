@@ -15221,3 +15221,8 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-timeground .k-grownpart > .k-btn.danger:is(.k-box.bands .k-btn.act, *) {
   color: var(--tomato);
 }
+/* open, or chosen: ink, as the chosen tile of a grown part */
+.k-timeground .k-grownpart > .k-btn[aria-pressed="true"]:is(.k-box.bands .k-btn.act, *) {
+  background: var(--ink);
+  color: var(--paper);
+}

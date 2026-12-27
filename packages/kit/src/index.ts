@@ -119,6 +119,7 @@ export { List } from "./List";
 export { useInside } from "./inside-late";
 export { Time, type TimeLevel } from "./Time";
 export { type TimeDay, type TimeDays } from "./time-days";
+export { focusBack, focusOnDay, type OnDay } from "./time-focus";
 export { listWindow, LIST_WINDOW } from "./list";
 export { Chart, chartGeometry, type ChartData } from "./Chart";
 export { Progress, type ProgressData } from "./Progress";

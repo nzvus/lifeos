@@ -6,52 +6,46 @@
  * does, once, with its «Annulla»; what is chosen and not saved is kept (`day/kept.ts`), there again
  * when the day is opened. It comes late (`useLater`), with all that a day draws.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { F, Key, stored, Time, useInside, WORDS, type TimeLevel } from "@lifeos/kit";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  F,
+  focusBack,
+  focusOnDay,
+  Key,
+  stored,
+  Time,
+  useInside,
+  WORDS,
+  type OnDay,
+} from "@lifeos/kit";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import {
   emptyDay,
   readDayKeys,
   repeatsFor,
   usualMinute,
+  type DayKey,
+  type DayPart,
   type DayRead,
 } from "@lifeos/core/plans/day-keys";
-import type { ThingDay, ThingPage } from "@lifeos/core/plans/thing-days";
+import type { ThingPage } from "@lifeos/core/plans/thing-days";
 import { askOnce } from "@/features/day/ask-once";
 import { kept } from "@/features/day/kept";
 import { common } from "@/i18n/common";
 import { days as W } from "@/i18n/days";
 import { repeat as R } from "@/i18n/repeat";
 import { DayKeys, when, type Did, type Write } from "./DayKeys";
-import { markOf, type DaysRead, type DaysServer } from "./thing-day";
-
-/** What is held of the days read; `from`…`to` the row's. */
-type Held = Omit<DaysRead, "days" | "later" | "more"> & {
-  days: ReadonlyMap<string, ThingDay>;
-};
-
-/** The most days read again at once. */
-const MOST = 1000;
-const min = (a: IsoDate, b: IsoDate) => (a < b ? a : b);
-const max = (a: IsoDate, b: IsoDate) => (a > b ? a : b);
-
-/** A page's days in place of those held of its span; `whole`: in place of all. */
-function held(
-  was: Held | null,
-  r: DaysRead,
-  whole = false,
-): ReadonlyMap<string, ThingDay> {
-  const kept = [...(was && !whole ? was.days : [])].filter(
-    ([d]) => d < r.from || d > r.to,
-  );
-  const own = [...r.days, ...(r.later ? [r.later] : [])];
-  return new Map([...kept, ...own.map((d) => [d.day, d] as const)]);
-}
+import { daysOf, max, min, putBack, type DaysHeld, type Now } from "./days-held";
+import { KEY, markOf, type DaysServer } from "./thing-day";
 
 const STATE = {
   ...{ done: WORDS.status.done, planned: WORDS.status.planned },
   ...{ fill: WORDS.status.planned, running: W.running },
 };
+
+type Line = { x: DayPart | null; own: readonly DayKey[] };
+/** Where the focus was when a key was pressed, and which key of which use it was. */
+type Pressed = OnDay & { day: string; part: string | undefined; key: DayKey };
 
 export type ThingDaysProps = {
   id: string;
@@ -72,81 +66,47 @@ export type ThingDaysProps = {
 export function ThingDays(p: ThingDaysProps) {
   const { id, server } = p;
   const inside = useInside(true);
-  const [got, setGot] = useState<Held | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [now, setNow] = useState<Now | null>(null);
   const [open, setOpen] = useState<string | null>(null);
-  // how many answers were drawn: each has its own keys, dead till a finger touches again
-  const [drawn, setDrawn] = useState(0);
   const [saving, setSaving] = useState(false);
   const acting = useRef(false);
   const live = useRef(true);
-  const month = useRef<string | null>(null);
+  const store = useRef<DaysHeld | null>(null);
+  /** The key pressed: each answer draws the keys anew, dead till a finger touches again. */
+  const pressed = useRef<Pressed | null>(null);
 
-  /** The days asked, or null: no answer, or the thing is gone. */
-  const read = async (page: ThingPage) => {
-    const r = await server.read(id, page).catch(() => null);
-    return live.current ? r : null;
-  };
-  const first = async () => {
-    setFailed(false);
-    const r = await read("open");
-    if (r) setGot({ ...r, days: held(null, r) });
-    else if (live.current) setFailed(true);
-  };
   useEffect(() => {
     live.current = true;
-    void first();
+    store.current = daysOf(id, server);
+    const off = store.current.join(setNow);
     return () => {
       live.current = false;
+      off();
     };
   }, [id]);
-  /** More days: those of the row's new span, or only a month's. */
+  const { held: got = null, failed = false, stale = false, draws = 0 } = now ?? {};
+  // written, or put back: what the box draws of it is read again
+  const wrote = now?.wrote ?? 0;
+  useEffect(() => {
+    if (wrote) p.onWrote();
+  }, [wrote]);
+  /** More days, by a touch: with no answer it says so. */
   const more = async (page: Exclude<ThingPage, "open">, row: boolean) => {
-    const r = await read(page);
-    if (!r) return live.current && p.told(common.net.none, null);
-    setGot(
-      (g) =>
-        g && {
-          ...g,
-          days: held(g, r),
-          ...(row ? { from: min(g.from, r.from), to: max(g.to, r.to) } : {}),
-          ...(row && r.from < g.from ? { before: r.before } : {}),
-        },
-    );
-  };
-  const latest = useRef({ got, open });
-  latest.current = { got, open };
-  /** All that is in view, read again: after a write, or its «Annulla». */
-  const again = async () => {
-    const now = latest.current;
-    if (!now.got) return;
-    const { from, to } = now.got;
-    const seen = [
-      now.open,
-      month.current,
-      month.current && addDays(month.current as IsoDate, 31),
-    ];
-    const [lo, hi] = (seen.filter(Boolean) as IsoDate[]).reduce(
-      ([a, b], d) => [min(a, d), max(b, d)] as const,
-      [from, to] as const,
-    );
-    const r = await read({ from: max(lo, addDays(hi, -MOST)), to: hi });
-    if (r)
-      setGot(
-        (g) =>
-          g && { ...r, from: g.from, to: g.to, before: g.before, days: held(g, r, true) },
-      );
-    setDrawn((n) => n + 1);
+    void store.current!.touched();
+    if (!(await store.current!.more(page, row)) && live.current)
+      p.told(common.net.none, null);
   };
 
+  const usual = got && usualMinute([...got.days.values()], got.boundary);
   const asked = (day: string) =>
     got &&
     readDayKeys(got.days.get(day) ?? emptyDay(day as IsoDate), {
       ...{ day, today: got.today, catalog: got.catalog, repeats: got.repeats },
+      usual,
       ...(p.empty ? { empty: true } : {}),
     });
   // the box's own panel draws the opened day: told again when what is on it changes
-  const opened = open ? asked(open) : null;
+  const opened = open && !stale ? asked(open) : null;
   const on = JSON.stringify([open, opened?.parts.map((x) => [x.key, x.state])]);
   useEffect(() => {
     p.onRead(
@@ -154,20 +114,43 @@ export function ThingDays(p: ThingDaysProps) {
     );
   }, [on]);
 
-  if (failed)
-    return (
-      <Key rank="act" wide onPress={() => void first()}>
-        {common.verbs.retry}
-      </Key>
-    );
+  /** The lines of an opened day: one use, its keys and the day's together; more, each its own,
+   *  the day's under them. */
+  const linesOf = (day: string): Line[] => {
+    const { parts, keys } = asked(day)!;
+    return parts.length > 1
+      ? [...parts.map((x) => ({ x, own: x.keys })), { x: null, own: keys }]
+      : [{ x: parts[0] ?? null, own: [...(parts[0]?.keys ?? []), ...keys] }];
+  };
+  // the key pressed was drawn anew: the focus it had goes to it, else to the day's cell
+  useLayoutEffect(() => {
+    const was = pressed.current;
+    pressed.current = null;
+    if (!was) return;
+    const keys = stale
+      ? []
+      : linesOf(was.day).flatMap(({ x, own }) => own.map((k) => ({ x, k })));
+    // one more is another key than the one that put the first
+    const same = keys.filter(({ k }) => k === was.key && k !== "put");
+    const to = same.find(({ x }) => x?.key === was.part) ?? same[0];
+    focusBack(was, was.day, to ? keys.indexOf(to) : -1);
+  }, [draws]);
+
+  const retry = (onPress: () => void) => (
+    <Key rank="act" wide onPress={onPress}>
+      {common.verbs.retry}
+    </Key>
+  );
+  if (failed) return retry(() => void store.current!.first());
   if (!got || !inside) return p.waiting;
-  const usual = usualMinute([...got.days.values()]);
 
   const write: Write = async (day, part, act, key, said) => {
     // two fast taps: the second finds the first on its way
     if (acting.current) return null;
     acting.current = true;
     setSaving(true);
+    const on = focusOnDay();
+    pressed.current = on && { ...on, day, part: part?.key, key: KEY[act.do] };
     let did: Did | null = null;
     let why: string | null = null;
     // chosen while it was on its way: still to save
@@ -203,13 +186,8 @@ export function ThingDays(p: ThingDaysProps) {
       return did;
     }
     const text = did && said(did);
-    const back = () => {
-      p.onWrote();
-      void again();
-    };
-    if (did && text) p.told(text, (did as Did).undo, back);
-    if (did) p.onWrote();
-    await again();
+    if (did && text) p.told(text, (did as Did).undo, () => putBack(id, day));
+    await store.current!.changed(day);
     acting.current = false;
     if (live.current) setSaving(false);
     return did;
@@ -217,6 +195,7 @@ export function ThingDays(p: ThingDaysProps) {
 
   const { GrownPart, ReadTile } = inside;
   const onDay = (day: string | null) => {
+    void store.current!.touched();
     setOpen(day);
     // one far back, or ahead, opened in the month: the row reaches it
     if (day && (day < got.from || day > got.to)) {
@@ -237,27 +216,26 @@ export function ThingDays(p: ThingDaysProps) {
       onMore={(side) =>
         void more(side === "before" ? { before: got.from } : { after: got.to }, true)
       }
-      onLevel={(l: TimeLevel) => {
-        if (l === 0) month.current = null;
-      }}
+      onLevel={() => void store.current!.touched()}
       onMonth={(m) => {
-        month.current = m;
         const from = m as IsoDate;
         const to = addDays((addDays(from, 31).slice(0, 8) + "01") as IsoDate, -1);
         void more({ from, to }, false);
       }}
     >
       {(day) => {
-        const { parts, keys } = asked(day)!;
-        // one use: its keys and the day's stand together; more: each its own, the day's under them
-        const rows =
-          parts.length > 1
-            ? [...parts.map((x) => ({ x, own: x.keys })), { x: null, own: keys }]
-            : [{ x: parts[0] ?? null, own: [...(parts[0]?.keys ?? []), ...keys] }];
-        return rows.map(({ x, own }, i) =>
+        if (stale)
+          return (
+            <GrownPart key={draws + ":unread"} label={F.day(day)}>
+              <ReadTile name={F.day(day)}>{common.net.none}</ReadTile>
+              {retry(() => void store.current!.touched())}
+            </GrownPart>
+          );
+        const { parts, put } = asked(day)!;
+        return linesOf(day).map(({ x, own }, i) =>
           i > 0 && !x && !own.length ? null : (
             <GrownPart
-              key={drawn + ":" + day + ":" + (x ? x.key + x.state : "day")}
+              key={draws + ":" + day + ":" + (x ? x.key + x.state : "day")}
               label={x ? F.day(day) + " " + STATE[x.state] : F.day(day)}
             >
               {(x || i === 0) && (
@@ -273,7 +251,17 @@ export function ThingDays(p: ThingDaysProps) {
                 </ReadTile>
               )}
               <DayKeys
-                {...{ GrownPart, thing: id, title: p.title, day, x, own, usual, saving }}
+                {...{
+                  GrownPart,
+                  thing: id,
+                  title: p.title,
+                  day,
+                  x,
+                  own,
+                  put,
+                  usual,
+                  saving,
+                }}
                 planned={parts.some((y) => y.state === "planned")}
                 repeats={repeatsFor(x, got.repeats)}
                 write={write}

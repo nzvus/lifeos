@@ -22,6 +22,18 @@ describe("a box's head in tiles", () => {
       /background: var\(--ink\);/,
     );
   });
+  it("an opened day's key whose panel is open is ink, after the light look of the others", () => {
+    const lit =
+      /> \.k-btn\[aria-pressed="true"\]:is\(\.k-box\.bands \.k-btn\.act, \*\) \{([^}]*)\}/;
+    const [, look = ""] = lit.exec(css) ?? [];
+    expect(look).toMatch(/background: var\(--ink\);\s+color: var\(--paper\);/);
+    expect(css.search(lit)).toBeGreaterThan(
+      css.lastIndexOf(".k-timeground .k-grownpart > .k-btn:is("),
+    );
+    expect(rule(".k-choicelist.inside .k-chip.k-choiceopt.on")).toMatch(
+      /background: var\(--ink\);\s+color: var\(--paper\);/,
+    );
+  });
   it("the mini score's ground is its tile's, the bands at the drawing's heights", () => {
     const tile = rule(".k-trail:has(> .k-sky.mini + .k-vn)");
     const [part, met] = [PART, MET].map((v) => Math.round(zoom(v / 100) * 100) + "%");

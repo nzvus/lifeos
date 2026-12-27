@@ -18,6 +18,12 @@
 - Found: Time used: this is its place, given as a function since it comes late; MonthDot passed over: it marks a day with its voto; DateNav passed over: it moves Oggi from day to day, all things; ClockPicker passed over: it is one key's, under the opened day; MonthGrid used, inside Time; ThingDays used: it is what a scheda gives it; DayKeys used, inside it
 - Goes: the row of picks a scheda put among its instruments
 
+## `.k-btn[aria-pressed="true"]`
+- Kind: Key
+- Asked: «the key whose panel is open is lit»
+- Found: .k-choicelist.inside .k-chip.k-choiceopt.on used: its two values, on the keys of an opened day
+- Goes: nothing, because these keys had no lit look on the day's ground
+
 ## `{common.verbs.retry}`, `{label[k]}`
 - Kind: Key
 - Asked: «the word on a key that asks the server again»
