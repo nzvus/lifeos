@@ -13,7 +13,16 @@ import { ownerTables } from "@lifeos/core/verbs/property";
 import { logPick, removeEntry, removePlanned, setTime } from "./day-acts";
 import { loadDay as openDay } from "./day-load";
 import { saveEntryRepeat, skipRepeat, stopEntryRepeat } from "./repeat-acts";
-import { asks, BY_HAND, EVENING, NIGHT, NOW, planBed, stands } from "./test-planned";
+import {
+  asks,
+  BY_HAND,
+  EVENING,
+  NIGHT,
+  NOW,
+  planBed,
+  stands,
+  THINGS,
+} from "./test-planned";
 
 vi.mock("server-only", () => ({}));
 
@@ -22,7 +31,7 @@ let close: () => Promise<void>;
 let a: Owner;
 let n = 0;
 const bed = planBed(() => ({ db, a }));
-const { thing, repeat, both, place, kept, written, entriesOn } = bed;
+const { thing, repeat, both, inDays, place, kept, written, entriesOn } = bed;
 beforeAll(async () => {
   const t = await createTestDb({ reads: "plain" });
   db = t.db as unknown as Db;
@@ -39,7 +48,7 @@ const NEXT = on(4);
 const by = asks;
 const every = (minute: number, days = EVERY_DAY) => ({ days, at: { minute } });
 
-describe.each(["pasto", "cibo", "scheda"] as const)("a %s", (kind) => {
+describe.each(THINGS)("a %s", (kind) => {
   const pick = async (id: string, minute: number, tap?: string) =>
     logPick(place(), "item:" + id, D, minute, undefined, tap ? { id: tap } : undefined);
 
@@ -197,3 +206,15 @@ describe.each(["pasto", "cibo", "scheda"] as const)("a %s", (kind) => {
     expect(await entriesOn(on(1))).toEqual([]);
   });
 });
+
+// the days of the Elenco read an entry's own item alone (`thing-days.ts`): turned green, the mark
+// `behind` goes (`test-planned.ts`), and every case above asks both places
+it.fails.each(["exercise", "run"] as const)(
+  "a %s by hand over its repeat, in the Elenco: one, not two (W-283)",
+  async (kind) => {
+    const t = await thing(kind);
+    await repeat(t, EVENING);
+    await t.put(D, BY_HAND);
+    expect(await inDays(t, D)).toEqual([BY_HAND]);
+  },
+);

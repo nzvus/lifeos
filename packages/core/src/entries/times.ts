@@ -148,7 +148,7 @@ export const setEntryTimeVerb = defineVerb({
         : filed
           ? instantAt(day, dayMin, clock)
           : nearest(row.startAt!, minute!, day, clock);
-    // a night or a nap planned with no hour yet lasts as its blocco says (W-283)
+    // a night, a nap or a percorso planned with no hour yet lasts as its blocco says (W-283)
     const its = at && (await lengthToCome(w.db, w.owner, row));
     const { startAt, endAt } = its
       ? spanAt(its.kind, at, its.minutes)
