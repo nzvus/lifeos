@@ -24,13 +24,45 @@ const keys = (uses: ThingUse[], catalog = "routine", day: string = DAY) =>
 
 describe("readDayKeys", () => {
   it("a thing whose keys are not said is only looked at; what is there can still be taken out", () => {
-    expect(keys([], "person")).toEqual({ parts: [], keys: ["toDay"], put: null });
+    expect(keys([], "person")).toEqual({ parts: [], keys: ["toDay"], put: null, puts: "planned" });
     expect(keys([use()], "person", "2026-12-01").parts[0]!.keys).toEqual(["out"]);
   });
 
   it("inside another thing it has no key of its own", () => {
     const inside = { id: "p", name: "Total body" };
     expect(keys([use({ inside })], "routine", TODAY).parts[0]!.keys).toEqual([]);
+  });
+
+  const PAST = "2026-12-01";
+  it("a food or a pasto: put done on a day gone, ticked today and there, never in the gym", () => {
+    const planned = [use({ status: "planned" })];
+    for (const c of ["food", "recipe"]) {
+      expect(keys([], c, PAST)).toMatchObject({ keys: ["put", "toDay"], puts: "done" });
+      expect(keys(planned, c, PAST).parts[0]!.keys).toEqual(["done", "out"]);
+      expect(keys(planned, c, TODAY).parts[0]!.keys).toEqual([
+        ...["hour", "repeat", "done", "out"],
+      ]);
+      expect(keys(planned, c).parts[0]!.keys).toEqual(["hour", "repeat", "out"]);
+    }
+    // core has no hour for a percorso of a day gone; an esercizio is begun in the gym
+    expect(keys([], "route", PAST).keys).toEqual(["toDay"]);
+    expect(keys(planned, "route", PAST).parts[0]!.keys).toEqual(["done", "out"]);
+    expect(keys(planned, "exercise", TODAY).parts[0]!.keys).toContain("start");
+    expect(keys(planned, "exercise", PAST).parts[0]!.keys).toEqual(["out"]);
+  });
+
+  it("inside a pasto that repeats, a cibo can still be put and repeated by itself", () => {
+    const inside = { id: "p", name: "Colazione" };
+    const repeats = [{ blockId: "b", days: [5], at: null, from: null, inside }];
+    const read = (off: string[], uses: ThingUse[]) =>
+      readDayKeys(
+        { uses, fills: [], off },
+        { day: DAY, today: TODAY, catalog: "food", repeats },
+      ).keys;
+    const its = use({ inside, status: "planned", blockId: "b" });
+    expect(read([], [its])).toEqual(["put", "repeat", "toDay"]);
+    expect(read(["b"], [])).toEqual(["put", "repeat", "toDay"]);
+    expect(read(["own"], [])).toEqual(["put", "toDay"]);
   });
 
   it("a ciclo's step with no blocco: begun today, else only read; the day has it already", () => {
@@ -45,7 +77,7 @@ describe("readDayKeys", () => {
   });
 
   it("the keys of a line have one order, whatever the day gives", () => {
-    const all = ["toDay", "put", "out", "goOn", "start", "repeat", "hour"] as const;
+    const all = ["toDay", "put", "out", "goOn", "done", "start", "repeat", "hour"] as const;
     expect(inPlace(all)).toEqual([...all].reverse());
     // on a day with nothing the first put stands where the hour will
     expect(inPlace(["toDay", "repeat", "put"], true)).toEqual(["put", "repeat", "toDay"]);
@@ -138,6 +170,14 @@ describe("the minute one more is offered at", () => {
     ["the last one offered: 23:45", at(1365), 1365, 1425],
     ["past it: none", at(1366), 1365, undefined],
   ])("%s", (_, parts, usual, to) => expect(putAt(parts, usual)).toBe(to));
+
+  it("today it is still to come: the usual one, else an hour from now", () => {
+    expect(putAt([], 1035, 600)).toBe(1035);
+    expect(putAt([], 480, 600)).toBe(660);
+    expect(putAt([], null, 601)).toBe(675);
+    expect(putAt(at(700), 480, 600)).toBe(765);
+    expect(putAt([], 480, 1400)).toBeUndefined();
+  });
 
   it("too late for one more, the day has no such key", () => {
     const read = (minute: number) =>

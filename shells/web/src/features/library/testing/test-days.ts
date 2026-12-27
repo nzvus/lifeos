@@ -158,7 +158,7 @@ export function box(
   );
   const answer: DaysRead = {
     ...{ catalog: "routine", from: d(5), to: d(23), days, more: true, later: null },
-    boundary: 0,
+    ...{ boundary: 0, now: 600 },
     ...{ repeats: c.repeats ?? [], today: TODAY, before: 10, after: 7 },
   };
   const acts: DayAsk[] = [];

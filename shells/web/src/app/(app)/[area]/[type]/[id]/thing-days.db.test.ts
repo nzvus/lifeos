@@ -95,6 +95,7 @@ describe("the read", () => {
       ...{ from: TODAY, to: on(7), days: [], more: false, later: null, repeats: [] },
       ...{ catalog: "routine", today: TODAY, before: 0, after: 7 },
       boundary: expect.any(Number),
+      now: expect.any(Number),
     });
     await planned(on(3));
     const month = await thingDays(push, { from: on(1), to: on(20) });
@@ -358,7 +359,9 @@ describe("refused, and nothing written", () => {
     await no(TODAY, null, { do: "put", minute: 1300 });
     await no(on(-1), null, { do: "repeat", blockId: null, when: every });
     await no(D, { key, state: "planned" }, { do: "hour", minute: 1500 }, "cannot");
-    await no(D, { key, state: "planned" }, { do: "done" }, "cannot");
+    // a session is begun in the gym, never ticked here
+    await no(D, { key, state: "planned" }, { do: "done" });
+    await no(D, { key, state: "planned" }, { do: "eat" }, "cannot");
     await no("2026-02-30", null, { do: "put", minute: 600 }, "cannot");
     await no(D, { key, state: "planned" }, { do: "stop", blockId: id() }, "gone");
     expect(await all()).toEqual(before);
