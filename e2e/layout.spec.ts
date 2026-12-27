@@ -21,6 +21,7 @@ import {
   measureLayout,
 } from "./layout";
 import { MADE_UP, NOW, PAGES } from "./places";
+import { REACT_KEY } from "../packages/kit/src/RollText";
 
 const PLACES = [
   "/oggi",
@@ -131,6 +132,17 @@ async function still(page: Page, first = 700) {
     await expect(page.locator(".k-skel"), page.url() + ": still loading").toHaveCount(0, {
       timeout: 15_000,
     });
+  // the server's page, before React takes it over, is another one: its rows not yet laid out, its
+  // long names not yet cut. The gallery's 10.000 pieces take longer than `first` on a slow runner.
+  // (A form's hidden fields are Next's own: React never takes them)
+  await page.waitForFunction(
+    (key) =>
+      [...document.querySelectorAll("main :not([type=hidden])")].every((e) =>
+        Object.keys(e).some((k) => k.startsWith(key)),
+      ),
+    REACT_KEY,
+    { timeout: 30_000 },
+  );
   await page.waitForTimeout(first);
   // a tile still sliding in (`k-door-in`, up to 660 ms) reads as cut on a slow runner: wait
   // for every animation that ends (the weather's and the shimmer's never do), 5 s at most
@@ -345,6 +357,17 @@ test("conformity: a loose word, a third line, a tile in a tile, words over a dra
     `<span class="k-artclip" aria-hidden="true" style="position: absolute; inset: 0; opacity: ${opacity}"><span class="k-glyph"><svg width="60" height="60"><circle cx="30" cy="30" r="30" /></svg></span></span>`;
   expect(await rules(box(title(), drawing(0.12)))).toEqual(["art"]);
   expect(await rules(box(title(), drawing(0))), "a drawing not shown").toEqual([]);
+  // a name cut with «…» covers its window alone, before `RollText` takes it as after
+  const cut = (inner: string) =>
+    `<p style="${T}; display: flex; width: 90px"><span style="width: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${inner}</span><span class="k-glyph"><svg width="20" height="20"><circle cx="10" cy="10" r="10" /></svg></span></p>`;
+  expect(await rules(box(title(), cut("Caffè Decaffeinato Lungo"))), "cut").toEqual([]);
+  expect(await rules(box(title(), cut("<b>Caffè Decaffeinato</b>"))), "in it").toEqual(
+    [],
+  );
+  const spilt = cut("Caffè Decaffeinato Lungo").replace("overflow: hidden;", "");
+  expect(
+    await rules(box(title(), spilt.replace("text-overflow: ellipsis;", ""))),
+  ).toEqual(["art", "out"]);
   const off = box(title(T + "; margin-left: 20px"));
   expect(await rules(whole, whole, off)).toEqual(["heads"]);
   // a long name on its way sideways (`RollText`) starts where it rests
