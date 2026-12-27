@@ -151,22 +151,24 @@ async function addNew(
   throw new Error("saveSet: the place asked is neither free nor taken");
 }
 
-/** The session of an exercise, held to the end of the write: a «Finisci» at the same moment comes
- * wholly before it, and is read here, or wholly after, and reads its set. */
-const holdSession = (w: Writer, exerciseEntryId: string) =>
+/** A session, by its id or by one of its exercises' (`of`), held to the end of the write: a set saved
+ * and a «Finisci» at the same moment come one wholly before the other, and the second reads the first. */
+export const holdSession = (w: Writer, id: string, of?: "exercise") =>
   w.db
     .select({ id: entries.id })
     .from(entries)
     .where(
       and(
         ownedBy(entries, w.owner),
-        inArray(
-          entries.id,
-          w.db
-            .select({ id: entries.parentId })
-            .from(entries)
-            .where(and(ownedBy(entries, w.owner), eq(entries.id, exerciseEntryId))),
-        ),
+        of
+          ? inArray(
+              entries.id,
+              w.db
+                .select({ id: entries.parentId })
+                .from(entries)
+                .where(and(ownedBy(entries, w.owner), eq(entries.id, id))),
+            )
+          : eq(entries.id, id),
       ),
     )
     .for("update");
@@ -241,7 +243,7 @@ export const saveSetVerb = defineVerb({
     given,
   ): Promise<number | null | "off"> => {
     const owner = w.owner;
-    await holdSession(w, exerciseEntryId);
+    await holdSession(w, exerciseEntryId, "exercise");
     const x = await liveEntry(w.db, owner, exerciseEntryId, "session_exercise");
     if (!x) return null;
     const where = given

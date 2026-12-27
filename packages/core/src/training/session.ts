@@ -26,7 +26,7 @@ import { isoDay } from "../kinds/recurrence";
 import { time } from "../entries/inputs";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
-import { anySet } from "./sets";
+import { anySet, holdSession } from "./sets";
 import { liveEntry } from "./write";
 
 /** One number of an entry, made or replaced (`entry_values`' key: entry and field). */
@@ -277,6 +277,7 @@ export const finishSessionVerb = defineVerb({
   name: "finishSession",
   input: z.object({ sessionId: z.string(), endAt: time }),
   write: async (w, { sessionId, endAt }) => {
+    await holdSession(w, sessionId);
     const s = await liveEntry(w.db, w.owner, sessionId, "session");
     if (!s) return false;
     const had = await endItHad(w, sessionId);
