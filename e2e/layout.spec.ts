@@ -21,6 +21,7 @@ import {
   measureLayout,
 } from "./layout";
 import { MADE_UP, NOW, PAGES } from "./places";
+import { REACT_KEY } from "../packages/kit/src/RollText";
 
 const PLACES = [
   "/oggi",
@@ -131,6 +132,17 @@ async function still(page: Page, first = 700) {
     await expect(page.locator(".k-skel"), page.url() + ": still loading").toHaveCount(0, {
       timeout: 15_000,
     });
+  // the server's page, before React takes it over, is another one: its rows not yet laid out, its
+  // long names not yet cut. The gallery's 10.000 pieces take longer than `first` on a slow runner.
+  // (A form's hidden fields are Next's own: React never takes them)
+  await page.waitForFunction(
+    (key) =>
+      [...document.querySelectorAll("main :not([type=hidden])")].every((e) =>
+        Object.keys(e).some((k) => k.startsWith(key)),
+      ),
+    REACT_KEY,
+    { timeout: 30_000 },
+  );
   await page.waitForTimeout(first);
   // a tile still sliding in (`k-door-in`, up to 660 ms) reads as cut on a slow runner: wait
   // for every animation that ends (the weather's and the shimmer's never do), 5 s at most
