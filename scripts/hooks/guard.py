@@ -3,10 +3,9 @@
 
   pre-edit   PreToolUse Edit|Write|MultiEdit: an edit under docs/spec/ (except changes/) is
              blocked unless a change folder is open (PRD-41: the spec changes only through one).
-  pre-push   PreToolUse Bash: a `git push` is blocked while `docs/spec/map.md` is stale or check.py has errors
-             (`map.mjs --check`; new files pushed with an old map were red three times),
+  pre-push   PreToolUse Bash: a `git push` is blocked while check.py has errors,
              or a cheap whole-repo part fails: cpd, replaced, the English names, css-check, reads.mjs,
-             old-forms and two tests (`lint_parts`; RULES_LOG 15 Dec: #578 red on 3 Italian names),
+             the map, old-forms and two tests (`lint_parts`; RULES_LOG 15 Dec: #578 red on 3 Italian names),
              or a page asks the browser for more script than its most (`weight_check`: a build, only
              when what the browser gets changed).
              Also any `sed -i` substitution with no line address and no count of exactly 1
@@ -228,13 +227,8 @@ def pre_push(data: dict) -> int:
             "or use Edit / a python replace with `assert s.count(old) == 1`.")
     if not PUSH.search(command):
         return 0
-    if not (ROOT / "scripts/map.mjs").exists():
+    if not (ROOT / "scripts/check.py").exists():
         return 0
-    code, out = run(["node", "scripts/map.mjs", "--check"], ROOT, timeout=30)
-    if code != 0:
-        return refuse("map-stale",
-            "Blocked: docs/spec/map.md is stale (red on #371, #376, #407). Run `npm run map`, "
-            f"commit it, then push.\n{out[-500:]}")
     code, out = run(["python3", "scripts/check.py"], ROOT, timeout=60)
     if code != 0:
         errors = [line for line in out.splitlines() if line.startswith("[ERROR")]
@@ -392,9 +386,10 @@ def changed_files() -> list[str]:
 
 ONE_WORKER = ["--maxWorkers=1"]
 # The whole-repo parts of `npm run lint` that take under 2 s together (measured 15 Dec: 0.06,
-# 1.0, 0.04, 0.09 s); eslint runs per file in post-edit, map.mjs and check.py above.
+# 1.0, 0.04, 0.09 s); eslint runs per file in post-edit, check.py above.
 LINT_PARTS = (
     ["node", "scripts/cpd.mjs"],
+    ["node", "scripts/map.mjs"],
     ["node", "scripts/replaced.mjs"],
     ["node", "scripts/wall.mjs"],
     ["node", "scripts/reuse.mjs"],

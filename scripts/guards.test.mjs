@@ -144,14 +144,13 @@ describe("Claude Code hooks (PAT-91)", () => {
     const main = tmp();
     const git = (...a) => execFileSync("git", ["-C", main, ...a], { stdio: "ignore" });
     fs.mkdirSync(path.join(main, "scripts"));
-    fs.writeFileSync(path.join(main, "scripts/map.mjs"), "process.exit(0);\n");
     fs.writeFileSync(path.join(main, "scripts/check.py"), "");
     git("init", "-q");
     git("add", ".");
     git("-c", "user.name=t", "-c", "user.email=t@example.test", "commit", "-qm", "x");
     const side = path.join(main, "side");
     git("worktree", "add", "-q", side);
-    fs.writeFileSync(path.join(side, "scripts/map.mjs"), "process.exit(1);\n");
+    fs.writeFileSync(path.join(side, "scripts/check.py"), "raise SystemExit(1)\n");
     const status = (command, cwd) =>
       hook("pre-push", { cwd, tool_input: { command } }, { CLAUDE_PROJECT_DIR: main })
         .status;
@@ -178,10 +177,10 @@ describe("Claude Code hooks (PAT-91)", () => {
       expect(status(command, side), command).toBe(0);
   }, 60_000);
 
-  it("blocks a push while the map is stale, and only a push", () => {
+  it("blocks a push while check.py has errors, and only a push", () => {
     const root = tmp();
     fs.mkdirSync(path.join(root, "scripts"));
-    fs.writeFileSync(path.join(root, "scripts/map.mjs"), "process.exit(1);\n");
+    fs.writeFileSync(path.join(root, "scripts/check.py"), "raise SystemExit(1)\n");
     const env = { CLAUDE_PROJECT_DIR: root };
     const push = hook(
       "pre-push",
@@ -189,7 +188,7 @@ describe("Claude Code hooks (PAT-91)", () => {
       env,
     );
     expect(push.status).toBe(2);
-    expect(push.stderr).toContain("npm run map");
+    expect(push.stderr).toContain("check.py has errors");
     const said = { command: 'git commit -m "say git push in a message"' };
     expect(hook("pre-push", { tool_input: said }, env).status).toBe(0);
   });
@@ -197,7 +196,7 @@ describe("Claude Code hooks (PAT-91)", () => {
   it("reads a command of 3.000 options in under 3 s, a push after them still seen (W-243)", () => {
     const root = tmp();
     fs.mkdirSync(path.join(root, "scripts"));
-    fs.writeFileSync(path.join(root, "scripts/map.mjs"), "process.exit(1);\n");
+    fs.writeFileSync(path.join(root, "scripts/check.py"), "raise SystemExit(1)\n");
     const run = (command) =>
       spawnSync("python3", [path.join(ROOT, "scripts/hooks/guard.py"), "pre-push"], {
         input: JSON.stringify({ tool_input: { command } }),
@@ -231,7 +230,6 @@ describe("Claude Code hooks (PAT-91)", () => {
     };
     const log = path.join(root, "home/log");
     put(".gitignore", "home/\n.claude/\n");
-    put("scripts/map.mjs", "");
     put("scripts/check.py", "");
     put("home/bin/npx", `#!/bin/sh\necho "npx $FLEET_SLOT $*" >> ${log}\n${npx}\n`);
     if (fleet)
@@ -452,12 +450,8 @@ describe("Claude Code hooks (PAT-91)", () => {
     const lint = JSON.parse(
       fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
     ).scripts.lint.split(" && ");
-    // run elsewhere: eslint per file (post-edit), map.mjs on its own in pre-push
-    const elsewhere = [
-      /^eslint /,
-      /^npm run lint -w packages\/kit$/,
-      /^node scripts\/map\.mjs --check$/,
-    ];
+    // run elsewhere: eslint per file (post-edit)
+    const elsewhere = [/^eslint /, /^npm run lint -w packages\/kit$/];
     const left = lint.filter(
       (p) => !elsewhere.some((r) => r.test(p)) && !parts.includes(p),
     );
@@ -569,6 +563,7 @@ print(push(page))`;
     );
     const commands = (e) =>
       s.hooks[e].flatMap((m) => m.hooks.map((h) => h.command)).join(" ");
+    expect(commands("SessionStart")).toContain("scripts/map.mjs"); // the map is not in git
     expect(commands("PreToolUse")).toContain('guard.py" pre-edit');
     expect(commands("PreToolUse")).toContain('guard.py" pre-push');
     expect(commands("PostToolUse")).toContain('guard.py" post-edit');
