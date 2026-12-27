@@ -118,7 +118,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   would take under 70 s and join the push. 6 commits were red on parts the push already runs (a stale map, twice): how they went out is not found. One lock and one memory box since 27 Dec (#800: no turn in time, the
   push is refused, never let through).
   (7) [not begun] `scripts/map.mjs` does not follow `import()`: it calls the schede's and percorsi's lists files no route reaches. They are in use.
-  (8) [not begun] `kit.spec.ts` «every target takes its own tap» at 390 is red now and then, on a clean main too.
+  (8) [half] `layout.spec` waits for React since 27 Dec (its red on «Il dock» was a page measured too early). Left, maybe the same cause: `kit.spec.ts` «every target takes its own tap» at 390 is red now and then, on a clean main too.
   **Here:** `~/Projects/fleet/research_notes/P-132/word-checks.md` (each check, with its line and its record) · the tests beside each script.
   **Decided:** fleet's list of 26 Dec, opened again there for the five of lifeos it checked.
   **Not in it:** the checks on form, where the words are the thing checked.
@@ -334,7 +334,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   the 45 texts under 3, one by one; `kit.css` has no `::placeholder` rule.
   (3) [not begun] smooth, as a number: dropped frames on opening a box and turning a day, on a phone, before and after; then the worst first.
   (4) [half] a design round that repeats: at each kind's end, the check's count, a blind critic on real pages, the user's look.
-  (5) [half] the check's group rule (P-129), on branch `check-tile`, not merged.
+  (5) [half] the check's group rule (P-129) runs in CI since 27 Dec; 250 old cases are frozen in `conformity-baseline.json`, 187 of them unpicked options of `k-choice` and
+  `k-tabs`, which have no ground of their own. Giving them one is a look: the user picks it on a picture first.
   **Here:** `e2e/layout.spec.ts` (VIS-111, every page at 320 and 360); `packages/kit/src/contrast.test.ts` (tokens only); `scripts/css-check.py`;
   `LIFEOS/review/2026-12-23/mend/`.
   **Decided:** by piece, never by page; same colours, corners, sizes, no page longer; what is seen merges after the user's eyes; one box head (#679).
@@ -763,6 +764,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, the group rule (P-129, W-265 (5)), undone by reverting 03e144da3:** a number with its − and + is one thing, and the numbers over the gym chart's bars are its labels, because
+  217 of the first 319 finds were these; the 250 cases left are frozen, their 23 kinds judged, not read one by one.
+- **27 Dec, the layout check waits for React, and a cut name covers only its window (W-282 (8)), undone by reverting e16c448b3 and 3b3ad355a:** a slow runner measured the page too early
+  and read a name over its icon that no user saw. Each red was made again on a slowed computer, then gone.
 - **27 Dec, the gym's last writes in order (#801, #802, W-279 (3), TR-07, ADR-0070), each undone by reverting its commit:** «Finisci» (b03b17a4e) and «Cambia» (570214f2d) hold the
   session before they read, so a set saved at that moment is counted; a set put back by «Annulla» says its place in the phone's order, so its late «Togli» is refused (778d58ea0):
   only one put back says it, a first save needs its id alone. A set changed from Oggi is named by its id and says its place (74822c325): about 0,65 KB more on a day with a session.
