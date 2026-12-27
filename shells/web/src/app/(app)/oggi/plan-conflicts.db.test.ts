@@ -31,7 +31,7 @@ let close: () => Promise<void>;
 let a: Owner;
 let n = 0;
 const bed = planBed(() => ({ db, a }));
-const { thing, repeat, both, inDays, place, kept, written, entriesOn } = bed;
+const { thing, repeat, both, place, kept, written, entriesOn } = bed;
 beforeAll(async () => {
   const t = await createTestDb({ reads: "plain" });
   db = t.db as unknown as Db;
@@ -206,15 +206,3 @@ describe.each(THINGS)("a %s", (kind) => {
     expect(await entriesOn(on(1))).toEqual([]);
   });
 });
-
-// the days of the Elenco read an entry's own item alone (`thing-days.ts`): turned green, the mark
-// `behind` goes (`test-planned.ts`), and every case above asks both places
-it.fails.each(["exercise", "run"] as const)(
-  "a %s by hand over its repeat, in the Elenco: one, not two (W-283)",
-  async (kind) => {
-    const t = await thing(kind);
-    await repeat(t, EVENING);
-    await t.put(D, BY_HAND);
-    expect(await inDays(t, D)).toEqual([BY_HAND]);
-  },
-);

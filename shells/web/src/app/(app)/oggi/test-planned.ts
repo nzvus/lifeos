@@ -43,12 +43,6 @@ export type Kind = (typeof THINGS)[number];
 export type Thing = {
   id: string;
   put: (day: IsoDate, minute: number) => Promise<string>;
-  /**
-   * One put by hand over its repeat is not yet that one among the days of the Elenco
-   * (`thing-days.ts` reads an entry's own item alone; W-283): `both` asks Oggi only, and
-   * `plan-conflicts.db.test.ts` holds what is missing.
-   */
-  behind?: boolean;
 };
 
 export function planBed(of: () => { db: Db; a: Owner }) {
@@ -73,7 +67,7 @@ export function planBed(of: () => { db: Db; a: Owner }) {
         ...{ name: run ? "Giro del parco" : "Al lago", mode: run ? "run" : "walk" },
         ...{ distanceKm: 3, durationMin: 20, walkingM: 3000, mapsUrl: null },
       });
-      return { ...added(id), behind: run };
+      return added(id);
     }
     if (kind === "scheda") {
       const id = await routine();
@@ -89,7 +83,7 @@ export function planBed(of: () => { db: Db; a: Owner }) {
       return { id, put };
     }
     if (kind !== "pasto" && kind !== "cibo")
-      return { ...added(await item("exercise", "Squat")), behind: true };
+      return added(await item("exercise", "Squat"));
     const food = async (name: string) => {
       const r = await createFood(of().db, of().a, name, "g", { kcal: "370" });
       if (typeof r === "string") throw new Error(r);
@@ -166,7 +160,7 @@ export function planBed(of: () => { db: Db; a: Owner }) {
   }
   const both = async (t: Thing, day: IsoDate) => {
     const there = await onDay(t, day);
-    return { onDay: there, inDays: t.behind ? there : await inDays(t, day) };
+    return { onDay: there, inDays: await inDays(t, day) };
   };
   const others = async (t: Thing, day: IsoDate) => {
     const near = day === TODAY ? [on(1), on(2)] : [TODAY, addDays(day, 1)];
