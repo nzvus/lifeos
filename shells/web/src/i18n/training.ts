@@ -84,6 +84,8 @@ export const training = {
     sessions: (name: string) => name + " nel tempo",
     week: "Settimana",
     weekUnit: "serie",
+    /** Over each muscle's sets of the week: what they are, the band, the days (two lines). */
+    weekBand: (band: readonly number[]) => "serie " + band.join("–") + "\nin 7 giorni",
     today: "Oggi",
     todayUnit: "t · l’ultima",
     minutes: "′",
@@ -122,6 +124,13 @@ export const training = {
     // the foot's counts (Q-376 (a)): how many set and warm-ups the lit exercise has today
     sets: "serie",
     warmups: "riscaldamento",
+    // the sheet that ends the session: what was done, the scheda today differs from
+    exercises: "esercizi",
+    leftOut: "Saltati",
+    saveShort: "Aggiorna con oggi",
+    savedShort: "Aggiornata",
+    saveInto: (name: string) => "Aggiorna con oggi la scheda «" + name + "»",
+    savedInto: (name: string) => "Aggiornata con oggi la scheda «" + name + "»",
     less: (what: string) => what + ": meno",
     more: (what: string) => what + ": più",
     how: "Come valutiamo",
@@ -145,6 +154,7 @@ export const training = {
     leave: "Lascia",
     close: "Chiudi",
     finish: "Finisci",
+    finishAsk: "Finire l’allenamento?",
     resume: "Riprendi",
     remove: "Elimina la sessione",
     removeAsk: "Eliminare la sessione?",

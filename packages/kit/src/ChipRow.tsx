@@ -3,8 +3,11 @@
  * a food's brands instead of «1 prodotto». With `onPick` it is a choice — one chip is on, a tap
  * puts another on and the box redraws with it; without, the chips only name. No written label
  * (his «non mi piace "marche" scritto così… niente, meglio pure»): it is the row's aria-label.
- * Never wraps; the edge with more fades, as the doors' row does. The kit knows no type (PAT-81).
+ * Never wraps; the edge with more fades, as the doors' row does — but with a «+N» (`more`) it does,
+ * so that the tile is seen (PAT-40). The kit knows no type (PAT-81).
  */
+import type { ReactNode } from "react";
+
 export type ChipItem = { key: string; label: string; value?: string };
 
 export function ChipRow({
@@ -12,11 +15,14 @@ export function ChipRow({
   items,
   selected,
   onPick,
+  more,
 }: {
   label: string;
   items: ChipItem[];
   selected?: string;
   onPick?: (key: string) => void;
+  /** The «+N» (`useNext`), the row's last chip; null once all are shown. */
+  more?: ReactNode;
 }) {
   if (items.length === 0) return null;
   const inner = (i: ChipItem) => (
@@ -26,7 +32,11 @@ export function ChipRow({
     </>
   );
   return (
-    <div className="k-hrow" role={onPick ? "group" : "list"} aria-label={label}>
+    <div
+      className={more === undefined ? "k-hrow" : "k-chips"}
+      role={onPick ? "group" : "list"}
+      aria-label={label}
+    >
       {items.map((i) =>
         onPick ? (
           <button
@@ -44,6 +54,7 @@ export function ChipRow({
           </span>
         ),
       )}
+      {more}
     </div>
   );
 }

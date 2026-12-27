@@ -10,6 +10,7 @@ import { getDb } from "@/app/_server/runtime";
 import { PER_SIDE_FACTORS, quality, UNIT_FACTORS } from "@lifeos/core/engines/quality";
 import { addDays, logicalDay } from "@lifeos/core/engines/time";
 import { readQualityKinds } from "@lifeos/core/quality/read";
+import { MissingDays } from "@/features/progress/MissingDays";
 import { qualityBox } from "@/features/progress/quality";
 
 const DAYS = 30;
@@ -109,6 +110,8 @@ export async function QualitySection() {
               <Key key={i} rank="go" href={l.href}>
                 {l.text} ›
               </Key>
+            ) : l.days ? (
+              <MissingDays key={i} text={l.text} days={l.days} />
             ) : (
               <Say key={i} as="help" inline>
                 {l.text}

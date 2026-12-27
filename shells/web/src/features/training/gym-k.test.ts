@@ -303,5 +303,24 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     expect(v.rows.every((r) => !("judged" in r))).toBe(true);
     expect(v.before).toBe(3);
     expect(v.tiles[0]).toMatchObject({ done: 0.8, was: 1.2, judged: "bad" });
+    // a planned set counts as it will once done: half for a muscle it trains indirectly (TR-25)
+    const both = sessionView({
+      ...cube,
+      parts: [{ ...part, groups: ["dorsali", "petto"] }],
+    } as CubeData);
+    expect(both.rows.map((r) => [r.name, r.plan])).toEqual([
+      ["dorsali", 1],
+      ["petto", 0.5],
+    ]);
+    // none is dropped here: the card shows the first ones and says how many more (PAT-40)
+    const many = sessionView({
+      ...cube,
+      parts: Array.from({ length: 11 }, (_, i) => ({ ...part, key: "p" + i })),
+      groups: Array.from({ length: 7 }, (_, i) => ({
+        ...cube.groups[0]!,
+        name: "m" + i,
+      })),
+    } as CubeData);
+    expect([many.rows.length, many.tiles.length]).toEqual([7, 11]);
   });
 });

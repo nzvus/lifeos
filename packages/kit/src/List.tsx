@@ -31,6 +31,31 @@ export const MoreKey = ({
   </button>
 );
 
+/**
+ * How many are shown, and the «+N» tile that shows the next ones (null when none is left): for
+ * what is no column of rows — tiles in a grid, days in a line. `List` is drawn with it.
+ */
+export function useNext(
+  total: number,
+  window = LIST_WINDOW,
+  step = LIST_STEP,
+  exact = false,
+): { shown: number; more: ReactNode } {
+  const [taps, setTaps] = useState(0);
+  const { shown, rest, next } = listWindow(total, taps, window, step, exact);
+  return {
+    shown,
+    more:
+      rest > 0 ? (
+        <MoreKey
+          n={next}
+          label={WORDS.showNext(next, rest)}
+          press={{ onClick: () => setTaps(taps + 1) }}
+        />
+      ) : null,
+  };
+}
+
 export function List({
   children,
   label,
@@ -46,8 +71,7 @@ export function List({
   gap?: 1 | 2 | 3;
 }) {
   const rows = Children.toArray(children);
-  const [taps, setTaps] = useState(0);
-  const { shown, rest, next } = listWindow(rows.length, taps, window, step);
+  const { shown, more } = useNext(rows.length, window, step);
   return (
     <div className={"k-stack g" + gap} role="list" aria-label={label}>
       {rows.slice(0, shown).map((r, i) => (
@@ -55,13 +79,7 @@ export function List({
           {r}
         </div>
       ))}
-      {rest > 0 && (
-        <MoreKey
-          n={next}
-          label={WORDS.showNext(next, rest)}
-          press={{ onClick: () => setTaps(taps + 1) }}
-        />
-      )}
+      {more}
     </div>
   );
 }

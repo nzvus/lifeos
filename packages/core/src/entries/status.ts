@@ -11,8 +11,10 @@ import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
 import { kindRegistry } from "../kinds";
+import { hasParts } from "../kinds/traits";
 import { lengthToCome } from "../plans/own-length";
 import { keepRepeat, manyADay } from "../plans/stands-for";
+import { runMoved } from "../training/run";
 import { call, defineVerb } from "../verbs/door";
 import type { CheckedEntry } from "./check";
 import { DAY_PART } from "./day-part";
@@ -59,7 +61,8 @@ const keptStart = (id: string) =>
  * in `plannedStart`; back to planned (Undo, «Ripristina») it gets it back.
  * One planned for a part of the day goes back to no hour (`day-part.ts`), but one given an hour of
  * its own to that: ticked where it is, it is for that hour, no more for the part. A night or a nap
- * for a part of the day, ticked, is just over: its blocco's length, ending at the tick (W-283).
+ * for a part of the day, ticked, is just over: its blocco's length, ending at the tick (W-283); so is
+ * a percorso. A run's set comes and goes with its tick (`training/run.ts`).
  * An entry marked `timeMode = fixed` (an appointment) keeps its time.
  */
 export const setEntryStatusVerb = defineVerb({
@@ -156,6 +159,12 @@ export const setEntryStatusVerb = defineVerb({
       ...(startAt !== undefined ? { startAt } : {}),
       ...(endAt !== undefined ? { endAt } : {}),
     });
+    if (
+      hasParts(kindRegistry().get(before.kind)) &&
+      status !== "skipped" &&
+      status !== before.status
+    )
+      await runMoved(w, id, status);
     return before.status;
   },
 });

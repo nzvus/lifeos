@@ -24,7 +24,7 @@ import {
   rampsByLength,
   sessionParts,
   warmupSets,
-  weeklySets,
+  weekVolume,
 } from "@lifeos/core/engines/training";
 import {
   adviseExercise,
@@ -43,7 +43,7 @@ import { doneSetsOf, pausesOf } from "@/features/training/done-set";
 import { exerciseTrend } from "@/features/training/exercise-trend";
 import { bestE1rm } from "@lifeos/core/training/log";
 import { loadKey } from "@/features/training/gym-live";
-import { sessionCube } from "@/features/training/session-cube";
+import { sessionCube, weekGroups } from "@/features/training/session-cube";
 import { placesToday, scoredExercise } from "@/features/training/session-score";
 import { changedOf } from "@/features/training/gym-opened";
 import {
@@ -98,6 +98,7 @@ export default async function GymPage({
   const session = read?.item;
   if (!session || !hasParts(session.kind)) notFound();
   const byId = new Map(catalog.map((e) => [e.id, e]));
+  const muscles = new Map(catalog.map((e) => [e.id, e.muscles]));
   const ids = session.children.flatMap((c) => (c.item ? [c.item.id] : []));
   const [history, week, routines, judged] = await Promise.all([
     readTrainingHistory(db, owner, ids, id, session.day),
@@ -118,20 +119,7 @@ export default async function GymPage({
     const e = byId.get(w.exerciseId);
     return e ? [e] : [];
   });
-  const toAdd = missingVolume(
-    weeklySets(
-      week.flatMap((w) =>
-        Array.from({ length: w.sets }, () => ({ exercise: w.exerciseId })),
-      ),
-      new Map(
-        usedThisMonth.map((e) => [
-          e.id,
-          { direct: e.muscles.slice(0, 1), indirect: e.muscles.slice(1) },
-        ]),
-      ),
-    ),
-    usedThisMonth,
-  ).map(
+  const toAdd = missingVolume(weekVolume(week, muscles), usedThisMonth).map(
     (x) =>
       (MUSCLE_WORDS[x.muscle] ?? x.muscle) +
       ": " +
@@ -329,7 +317,7 @@ export default async function GymPage({
     sessionCube(
       session,
       history,
-      new Map(catalog.map((e) => [e.id, e.muscles])),
+      muscles,
       week,
       session.day,
       list.map((x) => x.proposed),
@@ -366,6 +354,7 @@ export default async function GymPage({
           parts: await held(cube.parts),
           sessions: await held(cube.sessions),
         },
+        week: weekGroups(week, muscles),
         toAdd,
         routine,
       }}

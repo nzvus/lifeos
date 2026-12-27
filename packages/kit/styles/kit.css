@@ -5754,6 +5754,121 @@ html {
   border-radius: 8px;
   background: var(--grown);
 }
+/* a macro's ring and the kcal's bar grown (W-273): the tile's own ground gives way to the area's */
+.k-grown:is(.k-ring, .k-nkcal) > :is(.k-box.bands .k-nkcal > .k-mcell, *) {
+  background: none;
+  box-shadow: none;
+}
+.k-grown:is(.k-ring, .k-nkcal) > .k-hold::after {
+  display: none;
+}
+.k-grownpart > :is(.k-ringbar, .k-kcolumns) {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+/* a measure's lines (W-273): thin, as high as the opened day's; one that has no room goes on,
+   and what goes on fills its own line */
+.k-grownline {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.k-grownline > .k-ringbar {
+  flex: 1 1 0;
+}
+.k-grownline > .k-ringbar > .k-mbar-piece {
+  height: var(--touch-dense);
+}
+.k-grownend {
+  display: flex;
+  flex: 1 0 100%;
+  gap: var(--sp-1);
+}
+.k-grownend:empty {
+  display: none;
+}
+:is(.k-grownline, .k-grownend) > .k-readtile {
+  min-width: 0;
+  min-height: var(--touch-dense);
+  white-space: nowrap;
+}
+.k-grownline > .k-choicelist.inside {
+  flex: 1 1 0;
+}
+/* each choice as wide as its word asks: «tuo» makes four on a phone 320 wide */
+.k-grownline > .k-choicelist.inside > .k-stack > :is(.k-choicelist.inside.few *, *) {
+  flex: 1 1 auto;
+  min-width: var(--touch);
+}
+/* from 350 px the rest stands beside its limit, and over the last choice and the small tile: one
+   edge for the two lines */
+@media (min-width: 350px) {
+  .k-grownline {
+    --last: calc(var(--sp-4) * 4);
+  }
+  .k-grownend {
+    flex-basis: auto;
+  }
+  .k-grownend > .k-readtile:only-child {
+    flex: 1 0 calc(var(--last) + var(--sp-1) + var(--touch-dense));
+  }
+  .k-grownline
+    > .k-choicelist.inside
+    > .k-stack
+    > :last-child:is(.k-choicelist.inside.few *, *) {
+    flex: 0 0 var(--last);
+  }
+}
+.k-grownline > .k-choicelist.inside .k-chip.k-choiceopt {
+  min-height: var(--touch-dense);
+  padding-inline: var(--sp-1);
+}
+/* what it is, behind one small tile: ink while its words are out */
+.k-grownask {
+  position: relative;
+  display: grid;
+  flex: 0 0 var(--touch-dense);
+  place-items: center;
+  height: var(--touch-dense);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+}
+.k-grownask.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* drawn 36, touched 44: into the ground's edge and the gap beside */
+:is(.k-grownask, .k-grownline .k-choiceopt)::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--sp-1) * -1) var(--reach, 0);
+}
+.k-grownask {
+  --reach: calc(var(--sp-1) * -1);
+}
+/* a part of the number against its limit: name, bar, amount on one line; its bar takes the room */
+.k-readtile:has(> .k-track) {
+  display: flex;
+  flex-grow: 99;
+  align-items: center;
+  gap: 8px;
+}
+.k-readtile:has(> .k-track) > b {
+  margin-inline-end: 0;
+}
+.k-readtile > .k-track {
+  flex: 1 0 28px;
+  height: 8px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.k-readtile .k-meta {
+  font-size: inherit;
+}
 :is(.k-msky-label, .k-kcols) > .k-grownpart {
   grid-column: 1 / -1;
 }
@@ -14319,13 +14434,12 @@ button.k-livename {
   height: 24px;
 }
 .k-bandrows .n {
-  display: flex;
-  align-items: center;
   min-width: 0;
   padding: 0 8px;
   overflow: hidden;
   border-radius: 6px;
   font-size: var(--fs-b3);
+  line-height: 24px;
   white-space: nowrap;
   text-overflow: ellipsis;
   background: color-mix(in srgb, var(--mu, var(--muted)) 30%, var(--paper));
@@ -14931,6 +15045,20 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-box.bands .k-zones > .k-actrow > .k-btn.act::before {
   inset-inline: calc(var(--gap) / -2);
 }
+/* a block's «+N» stands beside its head: the gym's card has no room for a row more at 360 × 649
+   (W-113); what it opens scrolls in the card (PAT-40) */
+.k-blockrow {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+:is(.k-blockrow, .k-chips) > .k-listnext {
+  height: auto;
+}
+.k-liveviews:has(> .k-bandrows) {
+  overflow-y: auto;
+}
 
 /* ---------- the days of one thing (`Time`, W-219; calendar.md): a row that slides, a month, a day
    opened on one ground with its cell. The drawing the user said yes to (26 Dec), its sizes measured. */
@@ -15329,4 +15457,184 @@ button.k-blockhead[aria-pressed="true"] > span {
   flex: none;
   width: 12px;
   color: var(--herb);
+}
+
+/* ---------- a sheet of tiles (the end of a gym session, W-207, VIS-111): one gap, the app's 8 px, one row
+   height, and two edges every row breaks at: the sheet's middle, and the column at its right for a count or
+   «+N» ---------- */
+.k-sbody {
+  --sheet-end: calc(var(--sp-6) * 2);
+  --sheet-half: calc(50% - var(--sp-2) / 2);
+}
+.k-sbody:has(> .k-stack > .k-facts) {
+  /* 16 px to the foot's line; a key in the last row has its 44 px inside, or the body would scroll */
+  margin-bottom: calc(-1 * var(--sp-1));
+  padding-bottom: var(--sp-2);
+}
+.k-sbody :is(.k-blockhead, .k-blockrow, .k-bandrows, .k-livechips),
+.k-sbody .k-bandrows > .row {
+  gap: var(--sp-2);
+}
+.k-sbody .k-blockhead {
+  grid-template-columns: var(--ctl-dense) minmax(0, 1fr) var(--sheet-end);
+}
+.k-sbody .k-blockhead > .n {
+  display: block;
+  overflow: hidden;
+  line-height: var(--ctl-dense);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.k-sbody .k-blockhead > .u {
+  justify-content: center;
+}
+/* a count, as the counts under it */
+.k-sbody :is(div.k-blockhead > .u, .k-bandrows .v > b) {
+  font-size: var(--fs-b2);
+  /* its name's, so both stand on one line */
+  line-height: var(--ctl-dense);
+}
+.k-sbody div.k-blockhead > .u {
+  color: var(--ink);
+}
+/* what the numbers under it are, faint in the name's own tile, from the middle, over their bars: «+N» alone */
+.k-sbody button.k-blockhead {
+  position: relative;
+  grid-template-columns: var(--ctl-dense) minmax(0, 1fr) var(--sheet-half);
+  column-gap: 0;
+}
+.k-sbody button.k-blockhead > .n {
+  grid-area: 1 / 2 / 2 / 4;
+  margin-left: var(--sp-2);
+}
+.k-sbody button.k-blockhead > .u {
+  grid-area: 1 / 3;
+  justify-content: start;
+  padding: 0;
+  /* its tile's own ground, laid whole: the two are one */
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  box-shadow: none;
+  font-size: var(--fs-b4);
+  line-height: 14px;
+  white-space: pre;
+}
+/* beside «+N» the head is shorter by that column and its gap: half of it is given back */
+.k-sbody .k-blockrow > button.k-blockhead {
+  grid-template-columns:
+    var(--ctl-dense) minmax(0, 1fr)
+    calc(50% - var(--sheet-end) / 2 - var(--sp-2));
+}
+/* drawn 32, touched 44 (PRD-12) */
+.k-sbody button.k-blockhead::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--touch)) / 2) 0;
+}
+.k-sbody .k-blockrow {
+  grid-template-columns: minmax(0, 1fr) var(--sheet-end);
+}
+/* a thing and what is done to it: half and half */
+.k-sbody .k-blockrow:has(> .k-btn) {
+  grid-template-columns: var(--sheet-half) minmax(0, 1fr);
+}
+.k-sbody .k-blockrow > .k-blockhead:not(button) {
+  grid-template-columns: var(--ctl-dense) minmax(0, 1fr);
+}
+.k-sbody .k-blockrow > * {
+  min-width: 0;
+  height: var(--ctl-dense);
+  padding-inline: 0;
+  justify-content: center;
+}
+/* done, it is read and no more a key: the tiles' own ground, its word in full */
+.k-sbody .k-blockrow > .k-btn:disabled {
+  border-color: transparent;
+  color: var(--ink);
+  background: var(--tile-bg);
+  opacity: 1;
+}
+.k-sbody .k-bandrows > .row {
+  grid-template-columns: var(--sheet-half) minmax(0, 1fr) var(--sheet-end);
+  height: var(--ctl-dense);
+}
+.k-sbody .k-bandrows .n {
+  line-height: var(--ctl-dense);
+}
+.k-sbody .k-facts {
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+}
+.k-sbody .k-facts > .k-fact {
+  display: flex;
+  /* of one width, two or three */
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: center;
+  gap: var(--sp-1);
+  box-sizing: border-box;
+  height: var(--ctl-dense);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--fam) 22%, var(--paper));
+}
+.k-sbody .k-facts .k-factart {
+  inset-block: 0;
+  right: var(--sp-1);
+  display: flex;
+  align-items: center;
+  opacity: 0.7;
+}
+.k-sbody .k-facts .k-factart svg {
+  width: var(--ctl-lh);
+  height: var(--ctl-lh);
+}
+.k-sbody .k-facts .k-factlabel {
+  color: var(--ink);
+  font: 700 var(--ctl-fs) var(--font-display);
+}
+/* three have no room for their drawings: the words alone, at the left as two */
+.k-sbody .k-facts:has(> :nth-child(3)) > .k-fact {
+  padding-right: 0;
+}
+.k-sbody .k-facts:has(> :nth-child(3)) .k-factart {
+  display: none;
+}
+.k-sbody .k-facts:has(> :nth-child(3)) :is(.k-factlabel, .k-factv) {
+  font-size: var(--fs-b3);
+}
+/* a list opened past the sheet: its last row fades while there is more under it */
+@supports (animation-timeline: scroll()) {
+  .k-sbody:has(> .k-stack > .k-facts) {
+    animation: k-sheet-more linear both;
+    animation-timeline: scroll(self block);
+  }
+  @keyframes k-sheet-more {
+    0%,
+    95% {
+      mask-image: linear-gradient(to top, transparent, black var(--touch));
+    }
+    100% {
+      mask-image: none;
+    }
+  }
+}
+/* names to be read, whole: the row is filled, and slides when they are more */
+.k-sbody .k-livechips {
+  padding-right: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+@supports (animation-timeline: scroll()) {
+  .k-sbody .k-livechips {
+    animation: k-doors-edge linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+.k-sbody .k-livechips > .k-livechip {
+  flex: 1 0 auto;
+  max-width: none;
+}
+.k-sbody .k-livechips > .k-livechip > .n {
+  max-width: none;
 }

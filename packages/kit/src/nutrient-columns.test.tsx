@@ -4,8 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AboutWords } from "./About";
 import { MacroColumns } from "./NutrientColumns";
-import { Nutrients } from "./Nutrients";
-import type { NutrientsData } from "./nutrient-rows";
+import { MeasureAbout } from "./GrownPart";
 import type { SourceFor } from "./number-source";
 
 const kind = { key: "sugars", name: "Zuccheri", w: "40%", fill: "red", v: "6 g", raw: 6 };
@@ -44,10 +43,6 @@ describe("a kind's number (PAT-13)", () => {
 });
 
 describe("where a measure comes from, inside its open tile (MOD-12, PAT-13; his 26 Dec)", () => {
-  const data = {
-    kcal: { v: 320 },
-    macros: [{ key: "protein", v: 12, t: null }],
-  } as unknown as NutrientsData;
   const choose = {
     label: "Da dove viene",
     value: "label",
@@ -61,7 +56,12 @@ describe("where a measure comes from, inside its open tile (MOD-12, PAT-13; his 
   const open = (source?: SourceFor) =>
     renderToStaticMarkup(
       <AboutWords words={words}>
-        <Nutrients data={data} focus="protein" {...(source ? { source } : {})} />
+        <MeasureAbout
+          of="nutrient:protein"
+          title="Proteine"
+          whole={false}
+          from={source?.("protein")}
+        />
       </AboutWords>,
     );
   it("the choices stand in the measure's own area, all tiles, the one on marked, its word said once", () => {

@@ -16,6 +16,7 @@ import {
   type CycleStepDue,
   type DayBlocksInput,
 } from "@lifeos/core/plans";
+import { thingOf } from "@lifeos/core/plans/repeat-thing";
 import { blockItems, type PlanRow } from "@/features/day/block-items";
 import { NAMES } from "@/features/day/words";
 
@@ -52,7 +53,7 @@ export async function planRows(
         id: i.id,
         day: p.day,
         kind: i.kind.key,
-        itemId: i.item?.id ?? null,
+        itemId: thingOf(i),
         category: i.subcategory,
         minute: i.minute,
         status: i.status,

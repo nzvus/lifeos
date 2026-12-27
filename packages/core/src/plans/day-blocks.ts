@@ -23,15 +23,17 @@ import { readClock } from "../day/read";
 import { partAt, partBounds, type DayPart, type PartBounds } from "../entries/day-part";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
-import { loggedAs } from "../kinds/catalog";
 import { blocksOn, kindAgain, readBlocks, type Block } from "./blocks";
+import { thingId } from "./entry-thing";
 import { oneOfMany } from "./repeat-kind";
+import { entryMade } from "./repeat-thing";
 
 /** An entry as the Piano reads it: what it is of, when, and how it went. */
 export type PlanEntry = {
   id: string;
   day: IsoDate;
   kind: string;
+  /** What it is of (`repeat-thing.ts` `thingOf`): a run's percorso, a session's one esercizio too. */
   itemId: string | null;
   /** An activity's category («study»), when it has one. */
   category: string | null;
@@ -373,7 +375,7 @@ export async function readDayEntries(
     .select({
       id: entries.id,
       kind: entries.kind,
-      itemId: entries.itemId,
+      itemId: thingId,
       startAt: entries.startAt,
       status: entries.status,
       blockId: entries.blockId,
@@ -468,7 +470,7 @@ export async function readPlanInput(
         id: entries.id,
         day: entries.day,
         kind: entries.kind,
-        itemId: entries.itemId,
+        itemId: thingId,
         blockId: entries.blockId,
         startAt: entries.startAt,
         status: entries.status,
@@ -541,7 +543,7 @@ async function readPlanItems(
       {
         name: r.name,
         catalog: r.catalog,
-        kind: loggedAs(r.catalog)?.kind ?? null,
+        kind: entryMade(r.catalog)?.kind ?? null,
         live: r.archivedAt === null && r.deletedAt === null,
       },
     ]),

@@ -39,6 +39,7 @@ import {
   writtenOn,
 } from "./day-blocks";
 import { readDayPlans } from "./read";
+import { thingOf } from "./repeat-thing";
 
 /** How many uses a page goes back by: the first one, and each «+N» before it. */
 export const USES_BACK = 10;
@@ -437,9 +438,10 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
     entryRows(db, owner, {
       ...top,
       frame: { from, to },
-      plain: ["category"],
+      children: kindRegistry().all.flatMap((k) => (k.child ? [k.key] : [])),
+      plain: ["category", ROUTE_FIELD],
       lines: { fields: [], columns: ["itemId"] },
-      columns: [...narrow, "plain", "lines", "shown"],
+      columns: [...narrow, "parentId", "plain", "lines", "shown"],
     }),
     // the Cestino too: a blocco written on a day is never written on it again (PL-40)
     writtenOn(db, owner, [from, to], known.clock, blocks),
@@ -456,17 +458,30 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
   );
   const its = { ...ctx, input };
   // a day before is read narrow, as `readPlanInput` does: no category, no foods
-  const history = [...past.entries, ...coming.entries].map((r): PlanEntry => ({
-    id: r.id,
-    day: r.day,
-    kind: r.kind,
-    itemId: r.itemId,
-    category: null,
-    minute: r.startAt ? dayMinute(r.startAt, r.day, known.clock) : null,
-    status: r.status,
-    blockId: r.blockId,
-  }));
+  const history = [...past.entries, ...coming.entries.filter((r) => !r.parentId)].map(
+    (r): PlanEntry => ({
+      id: r.id,
+      day: r.day,
+      kind: r.kind,
+      itemId: r.itemId,
+      category: null,
+      minute: r.startAt ? dayMinute(r.startAt, r.day, known.clock) : null,
+      status: r.status,
+      blockId: r.blockId,
+    }),
+  );
   const byId = new Map(history.map((v) => [v.id, v]));
+  const held = (itemId: string | null) =>
+    itemId ? { id: itemId, name: "", drawing: {} } : null;
+  const itsThing = (r: (typeof coming.entries)[number]) =>
+    thingOf({
+      kind: kindRegistry().get(r.kind),
+      item: held(r.itemId),
+      values: { [ROUTE_FIELD]: String(r.plain[ROUTE_FIELD] ?? "") },
+      children: coming.entries.flatMap((c) =>
+        c.parentId === r.id ? [{ item: held(c.itemId) }] : [],
+      ),
+    });
   const shared = {
     blocks,
     kindOf: (id: string) => input.items.get(id)?.kind ?? null,
@@ -481,12 +496,13 @@ async function plansIn(ctx: Ctx, from: IsoDate, to: IsoDate) {
       steps: due(day),
     };
     const there = coming.entries
-      .filter((r) => r.day === day && r.shown && !unseen(r.kind))
+      .filter((r) => r.day === day && !r.parentId && r.shown && !unseen(r.kind))
       .map((r): PlanEntry => {
         const category = r.plain["category"];
         return {
           ...byId.get(r.id)!,
           category: typeof category === "string" ? category : null,
+          itemId: itsThing(r),
           foods: r.lines.flatMap((l) => (l.itemId ? [l.itemId] : [])),
         };
       });

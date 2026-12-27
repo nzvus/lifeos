@@ -23,15 +23,14 @@ import { EnergyBars } from "./EnergyBars";
 import type { EnergyData } from "./energy";
 import { MacroRings } from "./MacroRings";
 import { MicroSky } from "./MicroSky";
-import { useInside } from "./inside-late";
-import { RingBar } from "./RingBar";
+import { useGrown } from "./grown";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
 import { WeatherTile } from "./WeatherTile";
 import { NumberTile, Score, type CriteriaData } from "./Score";
 import type { DayHeroData } from "./DayHero";
 import { skyStyle } from "./sky";
 import { WORDS } from "./words";
-import { nutrientsL1, type NutrientsData } from "./nutrient-rows";
+import type { NutrientsData } from "./nutrient-rows";
 
 export type DayCardData = {
   title: string;
@@ -47,7 +46,9 @@ export type DayCardData = {
 };
 
 export function DayCard({ d }: { d: DayCardData }) {
-  const [pick, setPick] = useState<string | null>(null);
+  // the ring grown (PAT-13): it lights its macro in the bars and the hours as long as it is
+  const grown = useGrown();
+  const { key: pick, inside } = grown;
   // the bars tapped: «mangiato» by macro, all four lit (his Q-240 (a)); a ring picked wins
   const [byMacro, setByMacro] = useState(false);
   const macro = pick ?? (byMacro ? "all" : null);
@@ -114,12 +115,21 @@ export function DayCard({ d }: { d: DayCardData }) {
         id="giorno"
         picked={pick}
         no={WORDS.summed}
-        onPick={(k) => setPick((p) => (p === k ? null : k))}
+        onPick={grown.toggle}
+        grown={grown}
       />
-      {pick && <RingBar data={d.nutrients} k={pick} />}
-      {/* its kinds and where it came from, the boxes' own grid (his W-53: «nella scheda del giorno
-        questo non avviene e invece deve avvenire»; design.md 4) */}
-      {pick && <PickedKinds data={d.nutrients} k={pick} />}
+      {/* its bar, its kinds and where it came from (his W-53: «nella scheda del giorno questo non
+        avviene e invece deve avvenire»), in the ring's own area (W-273) */}
+      {pick && inside && (
+        <inside.MeasurePart
+          key={pick}
+          grown={grown}
+          data={d.nutrients}
+          k={pick}
+          day
+          whole
+        />
+      )}
       {/* the micros and sale under the rings, as the study's round drew them (Q-236 (a), Q-249 (a)) */}
       <MicroSky micros={d.nutrients.micros} limits={d.nutrients.limits} reading="day" />
       <SmallFacts facts={d.facts} />
@@ -134,10 +144,4 @@ export function DayCard({ d }: { d: DayCardData }) {
       </div>
     </div>
   );
-}
-
-function PickedKinds({ data, k }: { data: NutrientsData; k: string }) {
-  const m = nutrientsL1(data).macros.find((x) => x.key === k);
-  const inside = useInside(k);
-  return m && inside ? <inside.MacroColumns m={m} /> : null;
 }

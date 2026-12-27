@@ -1,7 +1,14 @@
 "use client";
 /** What only a tap draws, in one file that comes late: had from `useInside`, never imported. */
 export { ChoiceList } from "./ChoiceList";
-export { AboutTiles, GrownPart, MeasureAbout, ReadTile, SourceTiles } from "./GrownPart";
+export {
+  AboutTiles,
+  GrownPart,
+  MeasureAbout,
+  MeasurePart,
+  ReadTile,
+  SourceTiles,
+} from "./GrownPart";
 export { HourTile } from "./HourTile";
 export { MicroLabel } from "./MicroLabel";
 export { EnergyColumns, MacroColumns } from "./NutrientColumns";

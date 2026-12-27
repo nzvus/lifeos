@@ -143,7 +143,7 @@ A screen is only a composition of these pieces (PRD-18).
   on says its «cos'è» (over Q-507 (C)'s words on every choice; the user's 26 Dec, way B).
   **The same tile grows** (the user's 26 Dec: «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco», «ci
   devono essere pochi tipi di tile»; over Q-393 (a)'s row of choices, Q-653 (a)'s rolling line and, here only, «no piece
-  moves»). WHEN a fact's tile with choices or with words, a micro's line or a kind's row is tapped THEN that tile stays
+  moves»). WHEN a fact's tile with choices or with words, a macro's ring, the kcal's bar, a micro's line or a kind's row is tapped THEN that tile stays
   where it is, at its size, and its ground runs down into a part as wide as its row (`useGrown`, `GrownPart`): one area.
   Its neighbours do not move sideways nor change order; what is below makes room. **Inside, all is tiles** (`kinds.md` 9:
   «mi sta bene che venga unito tutta l'area», «non mi piace nemmeno il testo libero»): a dark one is read, its name in bold
@@ -404,7 +404,9 @@ A screen is only a composition of these pieces (PRD-18).
   one condensed thing: a score's grid scrolls past 5 (VIS-113), the micros are their skyline (VIS-50).
   A macro's «da dove» shows its first 5 foods, then «+N» with all the others: one tap, in place (W-207 (2)).
   A sideways row of his things was to show 6 tiles, then «+n», and a window that scrolls down to hold a capped
-  list (W-58, Q-267 (a)): the engine counts it (`capOf` «side»), no row uses it yet. Kit ✓ `List`, `list.ts`.
+  list (W-58, Q-267 (a)): the engine counts it (`capOf` «side»), no row uses it yet. What is no column of rows takes the same «+N» (`useNext`):
+  chips (the missing days) wrap, it is the last of them (`ChipRow` `more`); a block of the gym's (its card, full at
+  360 × 649, and the sheet that ends a session) has it beside its head (W-207 (2), W-113). Kit ✓ `List`, `list.ts`.
   [UI-41, UI-100]
 - **PAT-41** Every search is the kit's one matcher (`find.ts`: accent-folding, aliases, one typo forgiven from
   four letters on), the best match first: the name that starts with it, then every word matched, then a match by
