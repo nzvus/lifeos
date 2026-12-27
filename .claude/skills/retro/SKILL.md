@@ -15,10 +15,9 @@ description: Close a sprint - review outcomes against criteria, extract lessons,
    the same numbers of the last retro beside them (from its `## Done` entry), with the
    change's own PRs from the «per PR» list.
 3. **Interview (one question at a time):**
-   - What was the hardest moment and what did it teach you?
+   - What was the hardest moment?
    - Where did the human/AI collaboration work badly? (too much generated
      code? unclear plans? context waste?)
-   - What do you understand now that you couldn't have explained 2 weeks ago?
 4. **Compress:** replace the sprint block with a 3–4 line entry in `## Done`
    (shipped / decisions / lesson / carried over). Move unfinished slices to
    backlog or next sprint.

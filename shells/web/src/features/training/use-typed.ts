@@ -45,14 +45,14 @@ export function useTyped(sessionId: string) {
         rememberDraft(sessionId, { typed: undefined });
     },
     /** The session finished or deleted by `go`: true when it was, and nothing of it is kept
-     * but a set never stored (`all`: nor that). */
-    leave: async (go: () => Promise<unknown>, no: (why: string) => void, all = false) => {
+     * but a set never stored. */
+    leave: async (go: () => Promise<unknown>, no: (why: string) => void) => {
       try {
         const over = await stored(go, no);
-        if (over) forgetGym(sessionId, all);
+        if (over) forgetGym(sessionId);
         return over;
       } catch (e) {
-        if (toTheDay(e)) forgetGym(sessionId, all);
+        if (toTheDay(e)) forgetGym(sessionId);
         throw e;
       }
     },

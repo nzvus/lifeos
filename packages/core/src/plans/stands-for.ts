@@ -3,13 +3,15 @@
  * planned by hand stands for the repeat of its thing that day, so put in the Cestino it takes that
  * repeat's name, as the row the repeat would have written. Written once a day, a trashed one
  * included (PL-40), it does not come back on that day, whatever the repeat becomes later. Part of
- * the command that bins it (`entries/trash.ts`): its «Annulla» takes the name off too.
+ * the command that bins it (`entries/trash.ts`): its «Annulla» takes the name off too. One whose
+ * foods are changed takes it before (`keepRepeat`, `entries/lines.ts`).
  */
-import { eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { readClock } from "../day/read";
 import { pgError, UNIQUE_VIOLATION } from "../db/pg-error";
 import { entries } from "../db/schema";
 import type { IsoDate } from "../engines/time";
+import { ownedBy } from "../identity/owner";
 import type { Writer } from "../verbs/writer";
 import { oneThing, readBlocks } from "./blocks";
 import {
@@ -27,9 +29,9 @@ type Gone = Pick<
 >;
 
 /**
- * Of the entries a command has just binned, those planned by hand: each its repeat's row. One
- * repeated itself, its own repeat not begun that day or stopped, stood for another's (`coveredBy`)
- * and takes that name; a row a repeat wrote never does: it goes with its own.
+ * Of the entries a command has just binned, or is about to change, those planned by hand: each its
+ * repeat's row. One repeated itself, its own repeat not begun that day or stopped, stood for
+ * another's (`coveredBy`) and takes that name; a row a repeat wrote never does: it goes with its own.
  */
 export async function nameRepeats(w: Writer, gone: readonly Gone[]) {
   const planned = gone.filter(
@@ -61,6 +63,19 @@ export async function nameRepeats(w: Writer, gone: readonly Gone[]) {
       if (its && repeats.has(its) && !has.has(its)) await nameRow(w, id, its);
     }
   }
+}
+
+/**
+ * One planned by hand, about to lose or take a food: it stays the repeat's it stands for, whose
+ * foods it may have no more, so taking a food out of a day never brings the repeat's own back.
+ * shortcut: one repeated itself keeps its own name, and may let another's back; when it is seen.
+ */
+export async function keepRepeat(w: Writer, id: string) {
+  const [row] = await w.db
+    .select()
+    .from(entries)
+    .where(and(ownedBy(entries, w.owner), eq(entries.id, id), isNull(entries.blockId)));
+  if (row) await nameRepeats(w, [row]);
 }
 
 /** The row named, unless another screen has just written that repeat's: then it goes unnamed. */

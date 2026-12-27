@@ -10,6 +10,7 @@ import {
   type SetError,
   type SetInput,
 } from "@lifeos/core/training";
+import { ORDER } from "@lifeos/core/training/order";
 import type { Db } from "@lifeos/core/db/db";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { UUID } from "@lifeos/core/shapes";
@@ -28,6 +29,10 @@ export const SET_GONE = "Questa serie non c’è più.";
 export const isPlace = (entryId: string, position: number, id?: string) =>
   UUID.test(entryId) && Number.isInteger(position) && (id === undefined || UUID.test(id));
 
+/** A phone's place for its write, as it arrives: none when it is not one. */
+export const orderOf = (v: unknown) =>
+  typeof v === "string" && ORDER.test(v) ? v : undefined;
+
 type At = { db: Db; owner: Owner; landed: () => void };
 
 /**
@@ -41,6 +46,7 @@ export async function changeGymSet(
   input: Partial<SetInput>,
   /** The set's own, when the screen knows it: never another's in its place. */
   id?: string,
+  order?: string,
 ): Promise<string | null> {
   if (!isPlace(entryId, position, id)) return SET_GONE;
   const typed = (["reps", "loadKg", "rir", "durationS"] as const).flatMap((k) =>
@@ -51,7 +57,8 @@ export async function changeGymSet(
     perDumbbell: input?.perDumbbell === true,
   });
   if (!checked.ok) return SET_WORDS[checked.error];
-  if (!(await changeSet(at.db, at.owner, entryId, position, checked.set, id)))
+  const n = orderOf(order);
+  if (!(await changeSet(at.db, at.owner, entryId, position, checked.set, id, n)))
     return SET_GONE;
   at.landed();
   return null;
@@ -65,11 +72,13 @@ export async function changeGymSide(
   side: "left" | "right",
   count: number,
   id?: string,
+  order?: string,
 ): Promise<boolean> {
   if (!isPlace(entryId, position, id)) return false;
   if (side !== "left" && side !== "right") return false;
   if (typeof count !== "number") return false;
-  const done = await changeSide(at.db, at.owner, entryId, position, side, count, id);
+  const n = orderOf(order);
+  const done = await changeSide(at.db, at.owner, entryId, position, side, count, id, n);
   if (done) at.landed();
   return done;
 }

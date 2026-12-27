@@ -195,7 +195,7 @@ def pre_push(data: dict) -> int:
         return refuse("pr-not-draft",
             "Blocked: a PR is opened as a draft (`gh pr create --draft`), one a session; every "
             "slice is pushed to it and it is marked ready once (`gh pr ready`) at the end "
-            "(CLAUDE.md rule 6; 1 Dec: 12 PRs, 10 production builds).")
+            "(CLAUDE.md rule 5; 1 Dec: 12 PRs, 10 production builds).")
     if unbounded_sed(command):
         return refuse("sed-unbounded",
             "Blocked: `sed -i 's/…/…/'` replaces every match, unseen (1 Dec: two models changed). "
@@ -359,7 +359,7 @@ def changed_files() -> list[str]:
 
 # No guard on a reply's words about CI or a merge (his «yc» on tune-rules 1 (a), 19 Dec): 57
 # blocks since 19 Nov, 42 followed by no tool, 28 only reworded (fleet's count). The rule stays
-# as text, CLAUDE.md rule 6. Undo: `git revert` of this commit.
+# as text, CLAUDE.md rule 5. Undo: `git revert` of this commit.
 
 
 ONE_WORKER = ["--maxWorkers=1"]

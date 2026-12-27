@@ -24,6 +24,3 @@ us revisit this (the "tripwire").>
 <What becomes easier, what becomes harder, what we now must do
 (migrations, conventions, follow-up ADRs).>
 
-## What I learned
-<1–3 sentences, human-written. The learning-project section: what did
-analyzing this teach you that you didn't know before?>
