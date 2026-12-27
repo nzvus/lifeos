@@ -100,10 +100,10 @@ export function keepSent(
   });
 }
 
-/** The session is over: nothing of it stays on the phone, but a set done and never stored;
- * deleted (`all`): not that either. */
-export function forgetGym(sessionId: string, all = false): void {
-  const sent = all ? [] : recallSent(sessionId).sent;
+/** The session is over: nothing of it stays on the phone, but a set done and never stored,
+ * deleted too: given back by the Cestino, it is sent when its page opens. */
+export function forgetGym(sessionId: string): void {
+  const { sent } = recallSent(sessionId);
   keep(sessionId, sent.length > 0 ? { sent } : {});
 }
 
