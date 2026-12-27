@@ -92,6 +92,9 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 
 A percorso is planned; its steps are inside the day's count, never added (BD-43). So «i passi» are two calendars: the percorso's, with keys, and the count's, that only looks.
 
+**Built, 27 Dec:** the scheda. Which keys a day has is one pure function, `core/plans/day-keys.ts`: the next thing takes a line in `PLANS`. A second use
+is offered at a free hour, never the one taken. Left out, core has no way: a ciclo's turn with no blocco is begun today, never moved, skipped or repeated.
+
 ## What core lacks, before any build
 1. **Verbs for a repeat's day that has no entry yet:** read, change, stop, move the hour, by blocco and day; today every one asks for a live entry (`repeat.ts` `found`, `readRepeat`). Its row is written first, in the same command.
    A changed repeat that has not begun keeps its start (`repeat.ts` 522 writes tomorrow: it would fill the days before); today's row is left (329).

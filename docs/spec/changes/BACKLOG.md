@@ -268,7 +268,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (4) [not begun] «Registra di nuovo», a copy with one key.
   (5) [half] in `core`: the read of a thing's days is built (`plans/thing-days.ts`, #766); a repeat that starts on the day opened and one day skipped are in
   `plans/repeat-day.ts`, #768, which lands after the mends of W-279 in `plans/repeat.ts`.
-  (6) [half] the piece is built, `Time` (the gallery, #773); no box has it yet: the scheda first, after its box's change (#759). The calendar, drawn on the page of #758: a line of days that slides through the whole history, with «+N» at its ends, then the month; in the box of
+  (6) [half] the piece is built, `Time` (the gallery, #773); the scheda's box has it on `scheda-days-box`, not merged: its photos to be seen, then version one's trial week. The calendar, drawn on the page of #758: a line of days that slides through the whole history, with «+N» at its ends, then the month; in the box of
   a scheda and an esercizio, then pasto, cibo, assunzione, percorso. Looking never writes: only a key in the opened day does.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
   `core/entries/times.ts`, `core/plans/repeat.ts`.
@@ -732,6 +732,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, the days in a scheda's box (W-219 (6)), undone by reverting its pull request, not merged yet:** the half «Sessioni» goes, the calendar says the same days; a past
+  session's page is three taps away, was two, its drawing one; the usual hour is the middle of the last ten, to the quarter; a second one on a day is offered an hour after
+  the last; after a Put the focus goes to the day, so a key held down plans once.
 - **27 Dec, the tile that grows (#783), undone by reverting the commit named:** a tile in a row that really slides is not judged for «column off», its place changes with each swipe (a873e849); a muscle's «conta in» made short (170a5795); what only a tap draws loads late, or pages were up to 9 KB over (f18ffc0f, 4ccab9ed, eb9cd86e); a choice not picked shows no words, as in the user's picture (over Q-507 (C)); CIQUAL, then «stima», then «tabella» loses the table's name, «Annulla» gives it back.
 - **27 Dec, a macro's «da dove» (W-207 (2), PAT-40), undone by reverting its pull request:** the summed grams of «e altri N» go, its foods say them once opened; six foods are all
   shown, one behind a key saves nothing (`listWindow`); the kcal's foods stay all in view, as they were; a kind's «· altri N», in the old rows only, waits for those pages.
