@@ -97,7 +97,10 @@ export type GymActions = {
       startedAt?: number | null;
       endedAt?: number | null;
       sides?: Sides | null;
+      /** Put back after its «Togli» was sent: it says its `order` too. */
+      back?: true;
     },
+    order?: string,
   ) => Promise<{ position: number } | { refused: string; off?: true }>;
   /** Changes the numbers given of a saved set, its times kept (ACT-13); `id`: that set's, and
    * no other's put in its place since; `order`: its place in the phone's own (`gym-order.ts`). */

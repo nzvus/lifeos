@@ -144,14 +144,13 @@ describe("Claude Code hooks (PAT-91)", () => {
     const main = tmp();
     const git = (...a) => execFileSync("git", ["-C", main, ...a], { stdio: "ignore" });
     fs.mkdirSync(path.join(main, "scripts"));
-    fs.writeFileSync(path.join(main, "scripts/map.mjs"), "process.exit(0);\n");
     fs.writeFileSync(path.join(main, "scripts/check.py"), "");
     git("init", "-q");
     git("add", ".");
     git("-c", "user.name=t", "-c", "user.email=t@example.test", "commit", "-qm", "x");
     const side = path.join(main, "side");
     git("worktree", "add", "-q", side);
-    fs.writeFileSync(path.join(side, "scripts/map.mjs"), "process.exit(1);\n");
+    fs.writeFileSync(path.join(side, "scripts/check.py"), "raise SystemExit(1)\n");
     const status = (command, cwd) =>
       hook("pre-push", { cwd, tool_input: { command } }, { CLAUDE_PROJECT_DIR: main })
         .status;
@@ -178,10 +177,10 @@ describe("Claude Code hooks (PAT-91)", () => {
       expect(status(command, side), command).toBe(0);
   }, 60_000);
 
-  it("blocks a push while the map is stale, and only a push", () => {
+  it("blocks a push while check.py has errors, and only a push", () => {
     const root = tmp();
     fs.mkdirSync(path.join(root, "scripts"));
-    fs.writeFileSync(path.join(root, "scripts/map.mjs"), "process.exit(1);\n");
+    fs.writeFileSync(path.join(root, "scripts/check.py"), "raise SystemExit(1)\n");
     const env = { CLAUDE_PROJECT_DIR: root };
     const push = hook(
       "pre-push",
@@ -189,7 +188,7 @@ describe("Claude Code hooks (PAT-91)", () => {
       env,
     );
     expect(push.status).toBe(2);
-    expect(push.stderr).toContain("npm run map");
+    expect(push.stderr).toContain("check.py has errors");
     const said = { command: 'git commit -m "say git push in a message"' };
     expect(hook("pre-push", { tool_input: said }, env).status).toBe(0);
   });
@@ -197,7 +196,7 @@ describe("Claude Code hooks (PAT-91)", () => {
   it("reads a command of 3.000 options in under 3 s, a push after them still seen (W-243)", () => {
     const root = tmp();
     fs.mkdirSync(path.join(root, "scripts"));
-    fs.writeFileSync(path.join(root, "scripts/map.mjs"), "process.exit(1);\n");
+    fs.writeFileSync(path.join(root, "scripts/check.py"), "raise SystemExit(1)\n");
     const run = (command) =>
       spawnSync("python3", [path.join(ROOT, "scripts/hooks/guard.py"), "pre-push"], {
         input: JSON.stringify({ tool_input: { command } }),
@@ -221,50 +220,160 @@ describe("Claude Code hooks (PAT-91)", () => {
     }
   }, 60_000);
 
-  it("a push has the lane next, however many runs wait for it (scripts/heavy.sh)", () => {
-    const code = `
-import importlib.util, os, subprocess, sys, tempfile, time
-from pathlib import Path
-spec = importlib.util.spec_from_file_location("guard", sys.argv[1])
-g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g)
-home = Path(tempfile.mkdtemp())
-(home / ".cache").mkdir()
-g.LANE = home / ".cache/lifeos-heavy.lock"
-env = {**os.environ, "HOME": str(home)}
-run = lambda n: subprocess.Popen(["bash", sys.argv[2], "sleep", n], env=env)
-line = [run("1.5")]
-time.sleep(0.4)
-line += [run("0.7") for _ in range(8)]
-time.sleep(0.4)
-t = time.monotonic()
-try:
-    held = g.lane(4); print("held", time.monotonic() - t < 2)
-    held.close()
-except g.LaneBusy: print("never")
-[p.wait() for p in line]
-print("all ran", [p.returncode for p in line] == [0] * 9)
-line = [run("5")]
-time.sleep(0.4)
-try: g.lane(0.5); print("held")
-except g.LaneBusy: print("busy")
-[p.kill() for p in line]
-`;
-    const r = spawnSync(
-      "python3",
-      [
+  // A checkout whose push needs its tests, with a stand-in for npx (green, or red by `NPX`) and for
+  // fleet: a turn at once, or one that never comes. Never the computer's real line.
+  const pushed = ({ fleet, npx = "exit 0" }) => {
+    const root = tmp();
+    const put = (file, text) => {
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      fs.writeFileSync(path.join(root, file), text, { mode: 0o755 });
+    };
+    const log = path.join(root, "home/log");
+    put(".gitignore", "home/\n.claude/\n");
+    put("scripts/check.py", "");
+    put("home/bin/npx", `#!/bin/sh\necho "npx $FLEET_SLOT $*" >> ${log}\n${npx}\n`);
+    if (fleet)
+      put(
+        "home/Projects/fleet/fleet.py",
+        `#!/bin/sh\necho "turn asked: $1 $2" >> ${log}\n${fleet}\n`,
+      );
+    const git = (...a) =>
+      execFileSync("git", [
+        "-C",
+        root,
         "-c",
-        code,
-        path.join(ROOT, "scripts/hooks/guard.py"),
-        path.join(ROOT, "scripts/heavy.sh"),
-      ],
-      { encoding: "utf8" },
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        ...a,
+      ]);
+    git("init", "-q");
+    git("add", ".");
+    git("commit", "-qm", "x");
+    put("packages/core/src/a.ts", "export const a = 1;\n");
+    const env = {
+      ...process.env,
+      HOME: path.join(root, "home"),
+      FLEET_HOME: path.join(root, "home/Projects/fleet"),
+      PATH: `${path.join(root, "home/bin")}:${process.env.PATH}`,
+      CLAUDE_PROJECT_DIR: root,
+    };
+    delete env.FLEET_SLOT;
+    // the hook, its times cut short where a test waits for them
+    const push = (more = {}, endsBy = 560, needs = 90, event = "pre_push") => {
+      fs.writeFileSync(log, "");
+      const r = spawnSync(
+        "python3",
+        [
+          "-c",
+          "import importlib.util,sys;s=importlib.util.spec_from_file_location('g',sys.argv[1]);" +
+            "g=importlib.util.module_from_spec(s);s.loader.exec_module(g);" +
+            "g.ENDS_BY,g.NEEDS=map(int,sys.argv[2:4]);" +
+            "sys.exit(getattr(g,sys.argv[4])({'tool_input':{'command':'git push'}}))",
+          path.join(ROOT, "scripts/hooks/guard.py"),
+          String(endsBy),
+          String(needs),
+          event,
+        ],
+        { encoding: "utf8", env: { ...env, ...more } },
+      );
+      const did = fs.readFileSync(log, "utf8").trim().split("\n").filter(Boolean);
+      return { ...r, did };
+    };
+    return { root, put, push };
+  };
+  const GIVES = 'shift 4\nFLEET_SLOT=heavy exec "$@"';
+  // a child that stays, seen by the folder in its words
+  const STAYS = 'python3 -c "import time; time.sleep(60)" "$HOME" & wait';
+  const left = (root) =>
+    spawnSync("pgrep", ["-af", root], { encoding: "utf8" }).stdout.trim();
+
+  it("a push runs its tests in a turn of fleet's, and asks none once they passed (W-282)", () => {
+    const { put, push } = pushed({ fleet: GIVES });
+    const first = push();
+    expect(first.status, first.stderr).toBe(0);
+    expect(first.did[0]).toBe("turn asked: heavy --alone");
+    expect(first.did[1]).toMatch(
+      /^npx heavy --no-install vitest related .*maxWorkers=[123] /,
     );
-    expect(r.stdout.trim().split("\n"), r.stderr).toEqual([
-      "held True",
-      "all ran True",
-      "busy",
-    ]);
+    expect(first.did[2]).toBe("npx heavy --no-install tsc --noEmit");
+    const again = push();
+    expect([again.status, again.did]).toEqual([0, []]);
+    // another text: the stamp is of the old one
+    put("packages/core/src/a.ts", "export const a = 2;\n");
+    expect(push().did).toHaveLength(3);
   }, 30_000);
+
+  it("a push whose turn does not come is refused, says the command, leaves nothing running (W-282)", () => {
+    const { root, push } = pushed({ fleet: STAYS });
+    const r = push({}, 5, 2);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain("no turn for the checks");
+    expect(r.stderr).toMatch(
+      /fleet\.py heavy --alone --minutes 30 \S*python\S* \S+\.py checks/,
+    );
+    expect(r.did).toEqual(["turn asked: heavy --alone"]);
+    expect(left(root)).toBe("");
+  }, 30_000);
+
+  it("a push whose checks started and do not end in time is refused, and they are ended (W-282)", () => {
+    const { root, push } = pushed({ fleet: GIVES, npx: STAYS });
+    const r = push({}, 5, 2);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain("the checks were stopped after");
+    expect(r.did).toHaveLength(2);
+    expect(left(root)).toBe("");
+  }, 30_000);
+
+  it("a red test inside the turn refuses the push with its text, and is not kept as passed", () => {
+    const { push } = pushed({
+      fleet: GIVES,
+      npx: "echo 'FAIL a.test.ts > adds'; exit 1",
+    });
+    for (const r of [push(), push()]) {
+      expect(r.status).toBe(2);
+      expect(r.stderr).toContain("related tests or typecheck fail");
+      expect(r.stderr).toContain("FAIL a.test.ts > adds");
+      expect(r.did[0]).toBe("turn asked: heavy --alone");
+    }
+  }, 30_000);
+
+  it("inside a turn already it asks no second one; with no fleet the checks still run (W-282)", () => {
+    const inside = pushed({ fleet: "exit 9" }).push({ FLEET_SLOT: "heavy" });
+    expect(inside.status, inside.stderr).toBe(0);
+    expect(inside.did.map((l) => l.split(" ")[3])).toEqual(["vitest", "tsc"]);
+    const alone = pushed({}).push();
+    expect(alone.status, alone.stderr).toBe(0);
+    expect(alone.did).toHaveLength(2);
+    expect(pushed({ npx: "exit 1" }).push().status).toBe(2);
+  }, 30_000);
+
+  it("a turn that ended with no checks done is no pass (fleet's 75, a kill for memory)", () => {
+    for (const fleet of ["exit 75", "exit 137", "exit 0"]) {
+      const r = pushed({ fleet }).push();
+      expect(r.status, fleet).toBe(2);
+      expect(r.stderr).toContain("did not run to their end");
+      const stop = pushed({ fleet }).push({}, 560, 90, "stop"); // the stop says it and goes on
+      expect([stop.status, stop.stdout]).toEqual([
+        0,
+        expect.stringContaining("Not checked at this stop"),
+      ]);
+    }
+  }, 30_000);
+
+  it("scripts/heavy.sh is fleet's turn, and the job alone where fleet is not", () => {
+    const home = tmp();
+    const heavy = () =>
+      spawnSync("bash", [path.join(ROOT, "scripts/heavy.sh"), "echo", "a b"], {
+        encoding: "utf8",
+        env: { ...process.env, FLEET_HOME: home },
+      }).stdout.trim();
+    expect(heavy()).toBe("a b");
+    fs.writeFileSync(path.join(home, "fleet.py"), '#!/bin/sh\necho "$# $*"\n', {
+      mode: 0o755,
+    });
+    expect(heavy()).toBe("3 heavy echo a b");
+  });
 
   it("blocks a sed -i substitution with no address and no count of one (P-039)", () => {
     const env = { CLAUDE_PROJECT_DIR: tmp() };
@@ -341,12 +450,8 @@ except g.LaneBusy: print("busy")
     const lint = JSON.parse(
       fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
     ).scripts.lint.split(" && ");
-    // run elsewhere: eslint per file (post-edit), map.mjs on its own in pre-push
-    const elsewhere = [
-      /^eslint /,
-      /^npm run lint -w packages\/kit$/,
-      /^node scripts\/map\.mjs --check$/,
-    ];
+    // run elsewhere: eslint per file (post-edit)
+    const elsewhere = [/^eslint /, /^npm run lint -w packages\/kit$/];
     const left = lint.filter(
       (p) => !elsewhere.some((r) => r.test(p)) && !parts.includes(p),
     );
@@ -369,7 +474,6 @@ from pathlib import Path
 s = importlib.util.spec_from_file_location("g", sys.argv[1])
 g = importlib.util.module_from_spec(s); s.loader.exec_module(g)
 g.ROOT = Path(tempfile.mkdtemp()); g.STATE = g.ROOT / "state"
-g.lane = lambda limit=240: None
 ran, red = [], ""
 def run(cmd, cwd, timeout=300):
     line = " ".join(cmd); ran.append(line)
@@ -396,9 +500,6 @@ red = ""
 print(push(page))
 print(push(page, "docs/x.md"))  # passed: only its text changed since
 put(page, "2")
-print(push(page))
-g.START_AT -= 520  # what is left of the hook's 600 s is too little
-put(page, "3")
 print(push(page))`;
     const r = spawnSync(
       "python3",
@@ -412,8 +513,7 @@ print(push(page))`;
     expect(out[3]).toContain("/x: 384.1 KB");
     expect(out[4]).toBe(out[3]);
     expect(out[5]).toMatch(/^npm run build \| /);
-    expect(out.slice(6, 9)).toEqual([both, "", both]);
-    expect(out[9]).toMatch(/^ \| .*push again/i);
+    expect(out.slice(6)).toEqual([both, "", both]);
   });
 
   it("reads a desktop's weight as CI will: 383.2 KB here were 384.1 there (9812f036)", () => {
@@ -463,6 +563,7 @@ print(push(page))`;
     );
     const commands = (e) =>
       s.hooks[e].flatMap((m) => m.hooks.map((h) => h.command)).join(" ");
+    expect(commands("SessionStart")).toContain("scripts/map.mjs"); // the map is not in git
     expect(commands("PreToolUse")).toContain('guard.py" pre-edit');
     expect(commands("PreToolUse")).toContain('guard.py" pre-push');
     expect(commands("PostToolUse")).toContain('guard.py" post-edit');
@@ -811,17 +912,6 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     ]);
   });
 
-  it("the Stop hook waits for another vitest before each of its own", () => {
-    const text = fs.readFileSync(path.join(ROOT, "scripts/hooks/guard.py"), "utf8");
-    const calls = text.match(/run\(\["npx", "--no-install", "vitest"/g) ?? [];
-    const waited =
-      text.match(
-        /wait_for_vitest\(\)\n\s+code, out = run\(\["npx", "--no-install", "vitest"/g,
-      ) ?? [];
-    expect(calls.length).toBeGreaterThan(0);
-    expect(waited.length).toBe(calls.length);
-  });
-
   it("each vitest of the hook takes its workers from the free memory (22 Dec, 8 GB at once)", () => {
     const text = fs.readFileSync(path.join(ROOT, "scripts/hooks/guard.py"), "utf8");
     const calls = text.match(/"--no-install", "vitest", [^\n]*/g) ?? [];
@@ -830,41 +920,22 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
       expect(c).toMatch(
         /\*workers\(\)|\*ONE_WORKER|\*\(ONE_WORKER if alone else workers\(\)\)/,
       );
-    const of = (gb) =>
+    const of = (gb, slot = "") =>
       spawnSync(
         "python3",
         [
           "-c",
           `import sys, os; sys.path.insert(0, 'scripts/hooks'); import guard; os.cpu_count = lambda: 8; guard.Path.read_text = lambda self: 'MemAvailable: ${gb * 1048576} kB'; print(guard.workers()[0])`,
         ],
-        { cwd: ROOT, encoding: "utf8" },
+        { cwd: ROOT, encoding: "utf8", env: { ...process.env, FLEET_SLOT: slot } },
       ).stdout.trim();
     expect(of(2)).toBe("--maxWorkers=1");
     expect(of(10)).toBe("--maxWorkers=3");
     expect(of(64)).toBe("--maxWorkers=7");
+    expect(of(64, "heavy")).toBe("--maxWorkers=3"); // four pass the 10 GB of a turn (27 Dec)
   });
 
-  it("the hook's tests stand in the one lane of the heavy runs (23 Dec, out of memory)", () => {
-    const home = tmp();
-    const lock = path.join(home, ".cache/lifeos-heavy.lock");
-    const ask = `import sys; sys.path.insert(0, 'scripts/hooks'); import guard\ntry:\n  guard.lane(0); print('free')\nexcept guard.LaneBusy: print('busy')`;
-    const opts = { cwd: ROOT, encoding: "utf8", env: { ...process.env, HOME: home } };
-    const lane = () => spawnSync("python3", ["-c", ask], opts).stdout.trim();
-    expect(lane()).toBe("free");
-    // while another run holds it: flock runs the question with the lock taken
-    expect(spawnSync("flock", [lock, "python3", "-c", ask], opts).stdout.trim()).toBe(
-      "busy",
-    );
-    expect(lane()).toBe("free");
-    const heavy = fs.readFileSync(path.join(ROOT, "scripts/heavy.sh"), "utf8");
-    expect(heavy).toContain("$HOME/.cache/lifeos-heavy.lock");
-    const text = fs.readFileSync(path.join(ROOT, "scripts/hooks/guard.py"), "utf8");
-    const stand = text.indexOf("held = None if alone else lane()");
-    expect(stand).toBeGreaterThan(0);
-    expect(stand).toBeLessThan(text.indexOf('run(["npx", "--no-install", "vitest"'));
-  });
-
-  it("a push of text alone needs no turn in the lane; code and a database test do (26 Dec)", () => {
+  it("a push of text alone needs no turn; code and a database test do (26 Dec)", () => {
     const code = `
 import sys, tempfile
 from pathlib import Path
@@ -872,16 +943,14 @@ sys.path.insert(0, 'scripts/hooks'); import guard as g
 g.STATE = Path(tempfile.mkdtemp())
 ran = []
 g.run = lambda cmd, cwd, timeout=300: (ran.append(cmd), (0, ''))[1]
-g.wait_for_vitest = lambda limit=120: None
-def busy(limit=240): raise g.LaneBusy('busy')
-g.lane = busy
 free = g.light
 def push(*paths):
     ran.clear()
     g.changed_paths = lambda: list(paths)
     g.changed_files = lambda: [p for p in paths if p.endswith('.ts')]
-    try: g.related_checks()
-    except g.LaneBusy: return 'lane'
+    due = g.tests_due()
+    if due and not due.light: return 'a turn'
+    g.related_checks()
     return ' '.join(ran[0][3:]) if ran else 'no test'
 print(free(['packages/core/src/verbs/door.db.test.ts']), free(['scripts/fill-foods.test.mjs']))
 g.light = lambda tests: not any('.db.' in t for t in tests)  # the memory of this computer aside
@@ -896,9 +965,9 @@ print(push('docs/x.md'))`;
     expect(text).toContain("scripts/guards.test.mjs");
     expect([heavy, withCode, folder, database]).toEqual([
       "False False",
-      "lane",
+      "a turn",
       "no test",
-      "lane",
+      "a turn",
     ]);
   });
 
@@ -915,18 +984,6 @@ print(push('docs/x.md'))`;
     expect(probe.stdout.trim()).toBe("124");
     const left = spawnSync("pgrep", ["-f", tag], { encoding: "utf8" });
     expect(left.stdout.trim()).toBe("");
-  });
-
-  it("sees another process's vitest, not a line merely naming it", () => {
-    const probe = spawnSync(
-      "python3",
-      [
-        "-c",
-        "import sys; sys.path.insert(0, 'scripts/hooks'); import guard; print(guard.VITEST.search('node /x/node_modules/.bin/vitest run') is not None, guard.VITEST.search('grep vitest') is not None)",
-      ],
-      { cwd: ROOT, encoding: "utf8" },
-    );
-    expect(probe.stdout.trim()).toBe("True False");
   });
 });
 

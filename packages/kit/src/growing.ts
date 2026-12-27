@@ -7,6 +7,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import type { Grown } from "./grown";
+import { joinCorners, keepJoined } from "./join";
 import { leaveMs, msOf } from "./leave";
 import { useShutOutside } from "./shut-outside";
 
@@ -29,14 +30,13 @@ function play(el: Element, out: boolean): Animation | null {
 
 /**
  * Joins the two into one area: how far the tile's ground runs down (`--bridge`, read by the row),
- * and at which ends the part has no round corner, the tile standing right above it.
+ * and how round the part's corners are, the tile standing above them (`join.ts`).
  */
 function join(tile: Element, part: HTMLElement) {
   const t = tile.getBoundingClientRect();
   const p = part.getBoundingClientRect();
   tile.parentElement?.style.setProperty("--bridge", Math.max(0, p.top - t.bottom) + "px");
-  part.dataset.join =
-    (t.left < p.left + 1 ? "start " : "") + (t.right > p.right - 1 ? "end" : "");
+  joinCorners(tile, part);
 }
 
 /** The part's element, moved and joined as long as it is drawn: a tile's part is drawn anew. */
@@ -71,19 +71,14 @@ export function useGrowing(grown: Grown | undefined) {
     if (!grown || !t || !p || !row) return;
     // grown by a hand, not drawn so: it and its end come in sight by the least, and it moves
     if (grown.byHand.current) t.scrollIntoView({ block: "nearest", inline: "nearest" });
-    const again = () => join(t, p);
-    again();
+    // its row slid sideways, or drawn again at another size, too
+    const apart = keepJoined(row, p, () => join(t, p));
     if (grown.byHand.current) {
       p.scrollIntoView({ block: "nearest" });
       play(p, false);
     }
-    // its row slid sideways, or drawn again at another size
-    row.addEventListener("scroll", again, { passive: true });
-    const size = new ResizeObserver(again);
-    size.observe(row);
     return () => {
-      row.removeEventListener("scroll", again);
-      size.disconnect();
+      apart();
       row.style.removeProperty("--bridge");
     };
     // once, as it is drawn: a part is one tile's

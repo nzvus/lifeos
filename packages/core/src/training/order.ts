@@ -33,14 +33,15 @@ export const foundSet = (id: string) => {
   return sql`${changes.rows} @> ${row}::jsonb`;
 };
 
-/** What the same phone said since of these rows, its own repeat too: `SAID`'s bits. Asked with
- * the rows held (`hasTwin`), so of two that land together the second sees the first. */
-export async function saidSince(
+/** What each write of the same phone since said of these rows, its own repeat too: `SAID`'s bits, 0
+ * for a set put back. Asked with the rows held (`hasTwin`), so of two that land together the second
+ * sees the first. */
+export async function linesSince(
   w: Writer,
   order: string | undefined,
   rows: readonly string[],
-): Promise<number> {
-  if (!order || rows.length === 0) return 0;
+): Promise<number[]> {
+  if (!order || rows.length === 0) return [];
   const lines = await w.db
     .select({ id: changes.changeId })
     .from(changes)
@@ -53,5 +54,9 @@ export async function saidSince(
         or(...rows.map(foundSet)),
       ),
     );
-  return lines.reduce((all, l) => all | parseInt(l.id.slice(-1), 16), 0);
+  return lines.map((l) => parseInt(l.id.slice(-1), 16));
 }
+
+/** The numbers said since, all together. */
+export const saidSince = async (...a: Parameters<typeof linesSince>) =>
+  (await linesSince(...a)).reduce((all, said) => all | said, 0);

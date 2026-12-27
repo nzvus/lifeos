@@ -30,4 +30,5 @@ A piece only renamed: `- Renamed: Old`, nothing else. A state (`.held`, `.open`â
 - Also: which old things would take the new behaviour, and is it better for them; then they take it in this change, or the item that does it
 - Behind: data, core, sync: what it asks of each | nothing
 ```
+A drawing is asked about the pieces main had when its note was last written, never one built after.
 A drawing's heading names what is new in it, or says `real pieces only`; a page that is no drawing has a `reuse.md` of one line, `not a drawing: why`.
