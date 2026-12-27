@@ -28,7 +28,6 @@ import {
   Chart,
   DrawnTile,
   DayPart,
-  EmptyTime,
   F,
   Field,
   Glyph,
@@ -41,7 +40,7 @@ import {
   MicroSky,
   type BoxEntry,
 } from "@lifeos/kit";
-import { ActionSample } from "./action-sample";
+import { ActionSample, GapSample } from "./action-sample";
 import { ProgressSample } from "./progress-sample";
 import { EditSections } from "./edit-sections";
 import { BarcodeSample } from "./barcode-sample";
@@ -363,12 +362,7 @@ export default async function KitPage({
         <h2>Le parti del giorno</h2>
         <DayPart name="Mattina" when="dalle 05:00" />
         <DayPart name="Pomeriggio" when="dalle 12:00" empty />
-        <EmptyTime
-          minutes={150}
-          label="2 h 30 senza niente"
-          href="/oggi"
-          what="+ Merenda"
-        />
+        <GapSample />
         <DayPart name="Sera" when="dalle 19:00" />
         <DayPart name="Notte" when="dalle 23:00" />
         <DayPart name="Fine giornata" when="alle 04:00" />

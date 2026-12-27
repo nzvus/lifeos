@@ -8,8 +8,8 @@
  *
  * With `parts` (ledger UI-77, decided 30 Oct): the parts of the day as bands
  * of their sky that cut the rail, drawn when begun or holding something;
- * two hours or more with nothing as a dashed bar that fills it (`gap`); the
- * day's end closes a day already gone.
+ * two hours or more with nothing as a thin «+» that fills it (`gap`), and one always
+ * right after now, for what is to come today (W-283); the day's end closes a day already gone.
  *
  * With `sum` too («Oggi a livelli» step 4): a part that holds something closes on a tap of
  * its band, which then says how many entries and kcal and shows their icons. At first only
@@ -53,12 +53,9 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
   gone?: boolean;
   /** The day's last minute (the boundary of the next one), for the end band. */
   end?: number;
-  /** What fills a stretch with nothing: the missing meal's form (`href`), else the add opened
-   *  in place under it (`panel`, Q-58 (a)). */
-  gap?: (
-    from: number,
-    to: number,
-  ) => { what: string } & ({ href: string } | { panel: (shut: () => void) => ReactNode });
+  /** What fills a stretch with nothing, put at this minute: the add opened in place under it
+   *  (Q-58 (a)). */
+  gap?: (at: number) => { what: string; panel: (shut: () => void) => ReactNode };
   /** A closed part's words («3 voci · 1.016 kcal») and icons, from its rows. */
   sum?: (rows: R[]) => { text: string; icons: GlyphOf[] };
   /** What shares the first line with «Orari» (the day's filters): one line, not two. */
@@ -111,22 +108,31 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
   let last: number | null = null;
   let nowDrawn = false;
   const empty = (from: number, to: number, key: string) => {
-    if (!gap || to - from < GAP_MIN) return;
-    const g = gap(from, to);
+    if (to - from >= GAP_MIN)
+      plus(from + Math.round((to - from) / 2), F.hm(to - from) + " senza niente", key);
+  };
+  const plus = (at: number, label: string, key: string) => {
+    if (!gap) return;
+    const g = gap(at);
     const open = adding === key;
     out.push(
       <EmptyTime
         key={key}
-        minutes={to - from}
-        label={F.hm(to - from) + " senza niente"}
+        label={label}
         what={g.what}
-        {...("href" in g
-          ? { href: g.href }
-          : { open, onOpen: () => setAdding(open ? null : key) })}
+        open={open}
+        onOpen={() => setAdding(open ? null : key)}
       />,
     );
-    if (open && "panel" in g)
-      out.push(<div key={key + ":add"}>{g.panel(() => setAdding(null))}</div>);
+    if (open) out.push(<div key={key + ":add"}>{g.panel(() => setAdding(null))}</div>);
+  };
+  /** The now line, and the «+» of what is still to come: halfway to the next thing or the part's
+   *  end, on five minutes, so always after now: it is planned, its hour changed where it lands. */
+  const nowLine = (to: number) => {
+    out.push(line);
+    nowDrawn = true;
+    const at = Math.ceil((now!.minute + to) / 10) * 5;
+    plus(at, "Più tardi oggi, " + F.time(at % 1440), "later");
   };
   // Parts already passed with nothing in them, one after the other, make one band.
   let blank: Part[] = [];
@@ -190,10 +196,7 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
     mine.forEach((r, i) => {
       if (last !== null && (now === null || r.minute <= now.minute))
         empty(last, r.minute, "g" + p.name + i);
-      if (!nowDrawn && now && r.minute > now.minute) {
-        out.push(line);
-        nowDrawn = true;
-      }
+      if (!nowDrawn && now && r.minute > now.minute) nowLine(r.minute);
       out.push(
         <OnRail as="entry" key={"r" + p.name + i}>
           {row(r, mode, toggle)}
@@ -204,8 +207,7 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
     // Up to now, inside the part where now is: the time passed since the last thing.
     if (now && !nowDrawn && now.minute >= p.from && now.minute < p.to) {
       if (last !== null) empty(last, now.minute, "gn" + p.name);
-      out.push(line);
-      nowDrawn = true;
+      nowLine(p.to);
     }
   }
   flush();

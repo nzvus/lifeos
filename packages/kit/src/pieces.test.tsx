@@ -740,17 +740,15 @@ describe("DateNav: every day opens in Oggi, a day to come too (PAT-97)", () => {
   });
 });
 
-describe("EmptyTime (VIS-62): a page that fills it, or the add opened in place (Q-58 (a))", () => {
-  it("with a page: a link; with onOpen: a button that says whether it is open", () => {
-    const link = renderToStaticMarkup(
-      <EmptyTime minutes={180} label="3 h senza niente" href="/x" what="+ Pranzo" />,
+describe("EmptyTime (VIS-62): the add opened in place (Q-58 (a))", () => {
+  it("a «+» with its word, what it fills said aloud, and whether it is open", () => {
+    const h = renderToStaticMarkup(
+      <EmptyTime label="3 h senza niente" what="+ aggiungi" open onOpen={() => {}} />,
     );
-    expect(link).toContain('<a href="/x">');
-    const open = renderToStaticMarkup(
-      <EmptyTime minutes={180} label="3 h" what="+ aggiungi" open onOpen={() => {}} />,
-    );
-    expect(open).toContain('<button type="button" aria-expanded="true">');
-    expect(open).not.toContain("<a ");
+    expect(h).toContain('aria-expanded="true"');
+    expect(h).toContain('aria-label="aggiungi: 3 h senza niente"');
+    expect(h).toContain("Aggiungi</button>");
+    expect(h).not.toContain(">3 h");
   });
 });
 

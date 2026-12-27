@@ -552,9 +552,8 @@ export function DayView({
   const gap =
     clock &&
     add &&
-    ((from: number, to: number) => {
-      const mid = from + Math.round((to - from) / 2);
-      const role = mealRoleAt(mid % 1440, clock.roleBounds);
+    ((at: number) => {
+      const role = mealRoleAt(at % 1440, clock.roleBounds);
       return {
         what: clock.roles.includes(role) ? "+ aggiungi" : "+ " + MEAL_ROLE_WORDS[role],
         // its «×» shuts the row's add whole: no «+» tile left under «+ aggiungi» (W-140)
@@ -563,8 +562,8 @@ export function DayView({
             {...add}
             things={things}
             voti={scores}
-            rankAt={mid % 1440}
-            at={mid}
+            rankAt={at % 1440}
+            at={at}
             onShut={shut}
           />
         ),
