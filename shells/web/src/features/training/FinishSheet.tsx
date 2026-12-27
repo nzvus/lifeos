@@ -76,7 +76,7 @@ export function FinishSheet({
     <ScreenAsk
       label="Finire l’allenamento"
       back="Torna all’allenamento"
-      title="Finire l’allenamento?"
+      title={W.finishAsk}
       {...(minutes !== null ? { meta: F.num(minutes, "min") } : {})}
       onBack={onBack}
       foot={

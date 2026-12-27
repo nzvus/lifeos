@@ -152,6 +152,7 @@ export const training = {
     leave: "Lascia",
     close: "Chiudi",
     finish: "Finisci",
+    finishAsk: "Finire l’allenamento?",
     resume: "Riprendi",
     remove: "Elimina la sessione",
     removeAsk: "Eliminare la sessione?",

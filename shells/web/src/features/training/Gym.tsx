@@ -25,7 +25,7 @@ import {
 import type { SetInput } from "@lifeos/core/training/write";
 import { training } from "@/i18n/training";
 import { useLater } from "@/features/later";
-import { FinishSheet } from "./FinishSheet";
+import { orPlain } from "./finish-plain";
 import {
   advance,
   keyClock,
@@ -73,7 +73,8 @@ import { shownCube, useRir, whoseRir } from "./use-rir";
 import type { DoneSet, GymActions, GymExercise, Phase, Sides } from "./gym-types";
 
 const W = training.gym;
-// The box of a session over, a script of its own (W-237): a live one asks for it once it is drawn.
+// The end's sheet and the box of a session over: scripts asked for once a live one is drawn (W-237).
+const end = () => import("./FinishSheet").then((m) => m.FinishSheet);
 const over = () => import("./GymDone").then((m) => ({ default: m.GymDone }));
 const GymDone = lazy(over);
 
@@ -166,6 +167,7 @@ export function Gym({
   const { changeRir, withRir, carried } = useRir(actions, unsent.change);
   // «Finisci» opens the summary; the session ends only from there.
   const [ending, setEnding] = useState(false);
+  const FinishSheet = orPlain(useLater(end, { wanted: live, now: ending }));
   // «Finisci» stopped by a set whose exercise is no more there: asked whether to take it off
   const [asking, setAsking] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -284,7 +286,6 @@ export function Gym({
     setAt(Math.max(0, all.findIndex(open)));
     const rest = restAfterLast(all, session);
     if (rest) setPhase({ kind: "rest", ...rest });
-    // Once, on opening: later phases come from his taps.
   }, []);
 
   /** The set that runs is let go. */
@@ -373,7 +374,6 @@ export function Gym({
       first.current = { from, end, count: isTimed ? dur : reps };
       return count(placing(x));
     }
-    // a set is shown done at once and saved behind (W-54 (1))
     return tickNow(x);
   };
 
