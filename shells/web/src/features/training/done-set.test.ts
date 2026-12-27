@@ -37,9 +37,16 @@ describe("doneSetOf — one reader for the gym and the day (ACT-13, TR-13, W-129
     expect(doneSetOf(row({}), at(10).getTime() - 31 * 60_000).restBeforeS).toBeNull();
   });
   it("reads a pair sx · dx as one serie with each side's count", () => {
-    const sx = row({ reps: 11, startedAt: at(10), endedAt: at(11) });
-    const dx = row({ reps: 9, position: 4, startedAt: at(12), endedAt: at(13) });
+    const sx = row({ id: "sx", reps: 11, startedAt: at(10), endedAt: at(11) });
+    const dx = row({
+      id: "dx",
+      reps: 9,
+      position: 4,
+      startedAt: at(12),
+      endedAt: at(13),
+    });
     const d = doneSetOf({ ...sx, sides: [sx, dx] }, null);
+    expect(d.id).toBe("sx");
     expect(d.sides).toEqual({
       leftEnd: at(11).getTime(),
       rightStart: at(12).getTime(),
