@@ -101,7 +101,6 @@ packages/kit/src/DateNav.tsx#DateNav/a4	current	tap	go	day	key	«‹» goes to t
 packages/kit/src/DateNav.tsx#DateNav/a5	current	tap	go	day	key	«›» goes to the day or week after	
 packages/kit/src/DateNav.tsx#DateNav/a6	current	tap	go	day	key	«Oggi» button goes to today	
 packages/kit/src/DateNav.tsx#DateNav/a7	current	tap	go	day	time	A day of the week strip opens that day's page	
-packages/kit/src/DateNav.tsx#DateNav/a8	current	tap	go	day	time	A day of the month grid opens that day's page	
 packages/kit/src/DateNav.tsx#DateNav/button1	current	tap	choose	option	key	Level dots cycle the week strip's three levels	
 packages/kit/src/DateNav.tsx#DateNav/button2	current	tap	grow	day	key	Date title opens or shuts the month under the strip	
 packages/kit/src/DateNav.tsx#DateNav/div1	current	none	pass	page	frame	Catches link clicks so the app moves without a reload	
@@ -167,20 +166,17 @@ packages/kit/src/InfoTile.tsx#Plain/a1	current	tap	go	action	key	Small why mark 
 packages/kit/src/IngredientTable.tsx#IngredientTable/Row1	current	none	pass	part	thing	Ingredient row drawn; its inner pieces take the touches	
 packages/kit/src/IngredientTable.tsx#IngredientTable/button1	current	tap	add	list	add	Add line atop ingredients opens the food finder under it	
 packages/kit/src/IngredientTable.tsx#IngredientTable/button2	current	tap	restore	part	key	Taken-out line with refresh mark: tap puts it back	
-packages/kit/src/IngredientTable.tsx#Row/ChoiceList1	current	none	pass	option	choice	Choice list under a row; hands on pick and shut	
 packages/kit/src/IngredientTable.tsx#Row/MeasureNumber1	current	none	pass	value	fact	Row's amount; hands on save and open state to number piece	
 packages/kit/src/IngredientTable.tsx#Row/a1	current	tap	go	thing	key	Arrow or score at row end opens that food's page	
 packages/kit/src/IngredientTable.tsx#Row/button1	current	tap	beside	thing	thing	Held pasto line tapped: opens it (caller's handler)	
 packages/kit/src/IngredientTable.tsx#Row/div1	current	key	remove	part	thing	Delete key removes the row; Escape shuts its choices	
 packages/kit/src/IngredientTable.tsx#Row/div2	current	swipe	remove	part	thing	Ingredient row slid left is taken out	
 packages/kit/src/IngredientTable.tsx#Row/span1	current	tap	beside	part	thing	Name tapped: lights its share; opens its choices under it	
-packages/kit/src/KeyToast.tsx#KeyToast/Key1	current	none	pass	action	key	Toast keys; hand the caller's action to Key	
 packages/kit/src/Library.tsx#Library/a1	old	tap	filter	option	choice	Piano list chip shows the active plans	only
 packages/kit/src/Library.tsx#Library/a2	old	tap	filter	option	choice	Piano list chip shows the archived plans	only
 packages/kit/src/Library.tsx#Library/a3	old	tap	go	page	key	Banner of possible twins opens the twins page (Piano list never passes it)	only (leads to the old twins page)
 packages/kit/src/Library.tsx#Library/a4	old	tap	add	list	add	Add row opens a new blocco or ciclo page	only
 packages/kit/src/Library.tsx#Library/a5	old	tap	go	thing	thing	A blocco or ciclo row opens its page	only
-packages/kit/src/List.tsx#List/button1	current	tap	beside	list	key	+N chip at list end shows the next rows	
 packages/kit/src/ListHead.tsx#ListHead/a1	current	tap	add	list	add	Plus beside list search opens the add page	
 packages/kit/src/ListHead.tsx#ListHead/button1	current	tap	add	list	add	Plus creates the typed name, or turns field into naming	
 packages/kit/src/ListHead.tsx#ListHead/input1	current	type+key	search	list	fact	Field filters the list; while naming, Enter creates, Escape leaves	
@@ -236,7 +232,6 @@ packages/kit/src/MicroLabel.tsx#MicroLine/span1	current	hold+key	type	part	fact	
 packages/kit/src/MicroLabel.tsx#MicroLine/useHold()1	current	hold	explain	part	fact	Holding an untypeable micro line says why it cannot change	
 packages/kit/src/MicroLabel.tsx#MicroLine/useValueEdit()1	current	hold+key	type	value	fact	Edit engine of the micro line's number	
 packages/kit/src/MicroLabel.tsx#MicroLine/{onClick}1	current	none	pass	value	fact	Press handlers with tap removed, spread on the line	
-packages/kit/src/MicroSky.tsx#MicroSky/MicroLabel1	current	none	pass	value	fact	The label under the skyline; hands on the saves and why not	
 packages/kit/src/MicroSky.tsx#MicroSky/button1	current	tap	grow	value	fact	Missing-micros tile opens the micro label	
 packages/kit/src/MicroSky.tsx#MicroSky/button2	current	tap+hold	grow	value	fact	Tap opens micro label; hold opens it typing that micro	
 packages/kit/src/MicroSky.tsx#MicroSky/useHold()1	current	hold	type	value	fact	Holding a micro bar opens the label typing it	
@@ -246,7 +241,6 @@ packages/kit/src/NavBar.tsx#NavBar/a1	current	tap	go	page	frame	Bottom bar place
 packages/kit/src/NutrientColumns.tsx#MacroColumns/{k.name}1	current	none	pass	value	fact	Fiber kind's editor data handed to the column	
 packages/kit/src/NutrientColumns.tsx#MacroColumns/{k.name}2	current	none	pass	value	fact	Kind's amount save, data handed to the column	
 packages/kit/src/NutrientColumns.tsx#Name/MeasureNumber1	current	none	pass	value	fact	Starch share number; hands save to the number piece	
-packages/kit/src/NutrientColumns.tsx#SideColumns/SourceTiles1	current	none	pass	option	choice	Hands the shutting of the grown kind to its source	
 packages/kit/src/NutrientColumns.tsx#SideColumns/button1	current	tap	grow	part	fact	Kind's row tapped grows itself: what it is, its source; again shuts	
 packages/kit/src/Nutrients.tsx#Nutrients/MacroColumns1	current	none	pass	value	fact	Macro columns; hands save on	
 packages/kit/src/Nutrients.tsx#Nutrients/MacroRings1	current	tap	grow	value	fact	A macro ring grows in its place: its limit, its source, what it is; hands editors on	
@@ -255,7 +249,6 @@ packages/kit/src/Nutrients.tsx#Nutrients/MeasureCell2	current	none	pass	value	fa
 packages/kit/src/Nutrients.tsx#Nutrients/MeasureCell3	current	none	pass	value	fact	Limit cell; hands its editor on	
 packages/kit/src/Nutrients.tsx#Nutrients/MicroSky1	current	none	pass	value	fact	Micro sky; hands save on	
 packages/kit/src/Nutrients.tsx#Nutrients/MicroSky2	current	none	pass	value	fact	Micro sky; hands save on	
-packages/kit/src/Nutrients.tsx#Nutrients/SourceTiles1	current	none	pass	option	choice	The picked measure's source; a pick leaves it open	
 packages/kit/src/Nutrients.tsx#Nutrients/button1	current	tap	choose	option	choice	Ingredient chip lights that food's share in the charts	
 packages/kit/src/Nutrients.tsx#Nutrients/button2	current	tap	beside	value	fact	Micro tile opens the micro detail below	
 packages/kit/src/Nutrients.tsx#Nutrients/button3	current	tap	grow	value	fact	Macro row opens its kinds and sources under it	
@@ -274,7 +267,6 @@ packages/kit/src/PageHeader.tsx#PageHeader/a1	current	tap	go	page	frame	Back lin
 packages/kit/src/PageHeader.tsx#PageHeader/a2	current	tap	go	action	key	Header's text link opens its target page	
 packages/kit/src/PageHeader.tsx#PageHeader/a3	current	tap	go	page	key	Gear in header opens profile and settings	
 packages/kit/src/PartsBand.tsx#PartsBand/button1	current	tap	other	page	frame	Sticky band tapped scrolls back to its box	
-packages/kit/src/PlanBox.tsx#PlanBox/Nutrients1	current	none	pass	value	fact	Box's nutrients; hands pick and save on	
 packages/kit/src/PlanBox.tsx#PlanBox/VariantRow1	current	none	pass	option	choice	Variant row of the box; hands pick and add	
 packages/kit/src/PlanBox.tsx#PlanBox/VariantRow2	current	none	pass	option	choice	Child variant row (packs); hands pick and add	
 packages/kit/src/PlanBox.tsx#PlanBox/VariantRow3	current	none	pass	option	choice	Pick row among instruments; hands pick on	
@@ -292,7 +284,6 @@ packages/kit/src/Press.tsx#Choices/a1	current	tap	choose	option	choice	Chip link
 packages/kit/src/Press.tsx#Choices/button1	current	tap	choose	option	choice	Chip or tab picks that option	
 packages/kit/src/Press.tsx#Key/a1	current	tap	go	action	key	Generic key as link opens its target	
 packages/kit/src/Press.tsx#Key/button1	current	tap+key	other	action	key	Generic button: runs or submits whatever the caller gives	
-packages/kit/src/Press.tsx#Key/form1	current	none	pass	action	frame	Form around a key handing its action	
 packages/kit/src/Press.tsx#Key/input1	current	tap	scan	action	key	File key opens camera or gallery for a picture	
 packages/kit/src/Press.tsx#RANK/{act}1	current	none	pass	action	?	Not a touch: table of key rank class names	
 packages/kit/src/Progress.tsx#Progress/button1	current	tap	grow	value	fact	Chart tile tapped goes to its next level of detail	
@@ -302,7 +293,6 @@ packages/kit/src/Rail.tsx#Rail/useValueEdit()1	current	hold+key	type	value	time	
 packages/kit/src/Rail.tsx#Rail/{save}1	current	none	pass	value	time	Time save wrapped into the rail's editor	
 packages/kit/src/RangeNav.tsx#RangeNav/a1	old	tap	go	day	key	Back-to-today link returns the trend period to today	only
 packages/kit/src/RangeNav.tsx#RangeNav/a2	old	tap	choose	option	choice	Period preset chip changes the trend range	only
-packages/kit/src/RangeNav.tsx#RangeNav/a3	old	tap	go	day	time	A calendar day on a trend opens that day	twin packages/kit/src/DateNav.tsx (goes to the day; no score colours claimed)
 packages/kit/src/Recurrence.tsx#Recurrence/Stepper1	old	none	pass	value	fact	Every-N stepper; hands change on	not judged
 packages/kit/src/Recurrence.tsx#Recurrence/Stepper2	old	none	pass	value	fact	Times-a-week stepper; hands change on	not judged
 packages/kit/src/Recurrence.tsx#Recurrence/button1	old	tap	remove	part	key	Cross beside a date removes it	not judged
@@ -358,14 +348,12 @@ packages/kit/src/Stepper.tsx#Stepper/button2	old	tap	step	value	key	Form stepper
 packages/kit/src/Stepper.tsx#Stepper/input1	old	type	type	value	fact	Form stepper's field takes a typed number	not judged
 packages/kit/src/Stepper.tsx#typedEditor/{save}1	current	none	pass	value	fact	Typed number wrapped into an editor's save	
 packages/kit/src/Swipe.tsx#SideArrows/a1	current	tap+key	go	page	key	Left arrow (mouse only) goes to previous page	
-packages/kit/src/Swipe.tsx#SideArrows/a2	current	tap+key	go	page	key	Right arrow (mouse only) goes to next page	
 packages/kit/src/Swipe.tsx#useSideMove/{onPointerDown}1	current	swipe+wheel+key	go	page	frame	Sideways swipe, trackpad or arrow keys turn the page	
 packages/kit/src/SwipeRow.tsx#SwipeRow/div1	current	swipe+key	remove	thing	thing	Row slid left or Delete removes; right marks done	
 packages/kit/src/ThingBox.tsx#ThingBox/Box1	current	none	pass	thing	thing	Thing box; hands toggle, doors and verbs to Box	
 packages/kit/src/TimeInput.tsx#TimeField/ClockPicker1	old	none	pass	value	time	Clock picker; hands save, clear and cancel	not judged
 packages/kit/src/TimeInput.tsx#TimeField/button1	old	tap	when	value	time	Time field button opens or shuts the clock	not judged
 packages/kit/src/TimeInput.tsx#TimeField/input1	old	none	pass	value	?	Hidden form field carrying the time; never touched	not judged
-packages/kit/src/Toast.tsx#Toast/button1	current	tap	restore	action	key	Annulla on the toast undoes the last action	
 packages/kit/src/Toast.tsx#useToast/Toast1	current	none	pass	action	frame	Toast; hands undo and expiry on	
 packages/kit/src/Trend.tsx#Trend/button1	current	tap	filter	option	choice	Legend entry shows that line alone, again all	
 packages/kit/src/Trend.tsx#Trend/button2	current	tap	choose	option	choice	Window chip sets how many days the chart shows	
@@ -390,7 +378,6 @@ packages/kit/src/away.ts#useAway/{onAway}2	current	none	pass	page	frame	Calls th
 packages/kit/src/field-save.ts#useFieldSave/{onInput}1	current	type+key	type	value	fact	Shared field: Enter or leaving saves, Esc puts back	
 packages/kit/src/grown.ts#useGrown/{onKeyDown}1	current	key	cancel	value	frame	Esc on a grown tile shuts it	
 packages/kit/src/grown.ts#useGrown/{onKeyDown}2	current	key	cancel	value	frame	Esc inside its part shuts it	
-packages/kit/src/grown.ts#useGrown/{run}1	current	tap	cancel	value	frame	Tap outside a grown tile and its part shuts it	
 packages/kit/src/hold-away.ts#useHoldAway/holdHandlers()1	current	none	pass	part	frame	Gives each keyed thing the shared long press	
 packages/kit/src/hold.ts#holdHandlers/followPress()1	current	none	pass	action	frame	Times a press and calls the caller's act	
 packages/kit/src/hold.ts#holdHandlers/{onPointerDown}1	current	none	pass	action	frame	Shared press start: the hold calls the caller's act	
@@ -401,7 +388,6 @@ packages/kit/src/icons.generated.ts#ICONS/{run}2	current	none	pass	option	?	Not 
 packages/kit/src/icons.generated.ts#ICONS/{run}3	current	none	pass	action	?	Not a touch: table of glyph paths	
 "packages/kit/src/micro-sky.ts#microSky/{""salt""}1"	current	none	pass	value	?	Not a touch: salt bar data, carries an edit field	
 packages/kit/src/micro-sky.ts#microSky/{i.key ?? i.name}1	current	none	pass	value	?	Not a touch: micro bar data, carries an edit field	
-packages/kit/src/number-source.ts#useSources/{save}1	current	none	pass	value	choice	Wraps a source's save so the pick shows at once	
 packages/kit/src/own-press.ts#useOwnPress/{onPointerDown}1	current	none	pass	action	?	Keeps a key from acting on a press begun elsewhere	
 packages/kit/src/swipe-axis.ts#OWN_FINGER/{onPointerDown}1	current	none	pass	part	?	Stops a piece's drag from moving the row or page	
 packages/kit/src/value-edit.tsx#EditField/input1	current	type+key	type	value	fact	Field over the value: Enter or leaving saves, Escape drops	
@@ -464,25 +450,12 @@ shells/web/src/app/(app)/[area]/andamento/money-page.tsx#MoneyPage/PageHeader1	o
 "shells/web/src/app/(app)/[area]/andamento/money-page.tsx#MoneyPage/{""+ Spesa""}1"	old	tap	add	thing	add	Plus expense opens the new expense form	only
 shells/web/src/app/(app)/[area]/andamento/money-page.tsx#MoneyPage/{x.note || x.shop || (x.categoryId ? name}1	old	tap	go	thing	thing	A money movement row opens its edit page	only
 shells/web/src/app/(app)/[area]/area-index.tsx#AreaIndex/{k.name}1	current	tap	go	page	thing	Tracker or index row tapped opens its page	
-shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/button1	old	tap	confirm	thing	key	Join the two twins into one, submit key	twin shells/web/src/features/library/Library.tsx (Unisci, mergeIn)
-shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/button2	old	tap	confirm	thing	key	Different key: the pair is never asked again	only
-shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/button3	old	tap	confirm	thing	key	Make one twin a brand of the other (makeBrandOf)	only
-shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/button4	old	tap	confirm	thing	key	Same thing key joins the two (mergeItems)	twin shells/web/src/features/library/Library.tsx (Unisci, mergeIn)
-shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/button5	old	tap	confirm	thing	key	Different key: the pair is never asked again	only
-shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/form1	old	tap	confirm	thing	frame	Form joining two twins (asOne)	twin shells/web/src/features/library/Library.tsx (Unisci, mergeIn)
-shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/form2	old	tap	confirm	thing	frame	Form saying the two are different (addNotTwins)	only
-shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/form3	old	tap+key	save	thing	frame	Form with brand name making a brand of the other	only
-shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/form4	old	tap	confirm	thing	frame	Form joining two similar things (asOne)	twin shells/web/src/features/library/Library.tsx (Unisci, mergeIn)
-shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/form5	old	tap	confirm	thing	frame	Form saying the two are different (addNotTwins)	only
 shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/input1	old	type	type	value	fact	Brand name typed for the make-a-brand answer	only
 "shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/{""Cibo · Elenco""}1"	old	tap	go	page	key	Back crumb to the Cibo Library	twin shells/web/src/features/shell/nav.ts
 "shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/{""Corpo · Elenco""}1"	old	tap	go	page	key	Back crumb to the Corpo Library	twin shells/web/src/features/shell/nav.ts
 shells/web/src/app/(app)/[area]/elenco/shelves.tsx#AreaShelves/Key1	current	tap	go	page	key	Link «Possibili doppioni» opens duplicate review	
 shells/web/src/app/(app)/[area]/elenco/shelves.tsx#AreaShelves/{href}1	current	tap	go	option	choice	Shelf chips at top switch to another Library shelf	
 shells/web/src/app/(app)/[area]/elenco/shelves.tsx#Pantry/{f.name}1	current	tap	go	thing	thing	Pantry row tapped opens that food's page	
-shells/web/src/app/(app)/[area]/elenco/shelves.tsx#Routines/RoutinePlanBox1	current	tap	grow	thing	thing	Routine box tapped opens its sessions in place	
-shells/web/src/app/(app)/[area]/elenco/shelves.tsx#Routines/{r.name}1	current	none	pass	value	?	href in routine entry is dropped by PlanBox; nothing linked (false find)	
-shells/web/src/app/(app)/[area]/elenco/shelves.tsx#Routines/{w.newTitle}1	current	tap	add	list	add	«+ new routine» at list head opens the new form	
 shells/web/src/app/(app)/aggiungi/pasto/page.tsx#MealPage/Composer1	old	tap+type	save	thing	frame	Meal form: foods, amounts and hour, logged as one entry	twin shells/web/src/features/add/AddThings.tsx (createEntry too; then lines added on the entry, DayView addLine)
 shells/web/src/app/(app)/aggiungi/spesa/page.tsx#MovementPage/MovementForm1	old	tap+type	save	thing	frame	New expense or income form	only
 shells/web/src/app/(app)/oggi/andamento/come-valutiamo/page.tsx#ScoresPage/WeightsForm1	current	tap+drag	save	value	fact	Weight sliders dragged, «Salva i pesi» writes them	
@@ -512,13 +485,7 @@ shells/web/src/app/(app)/oggi/elenco/library-data.ts#readLibrary/{m.key}1	curren
 shells/web/src/app/(app)/oggi/elenco/library-data.ts#readLibrary/{rc.key}1	current	tap	go	thing	thing	«Usato in» saved meal row opens it in the Library	
 shells/web/src/app/(app)/oggi/elenco/meal-box.ts#mealBox/{href}1	current	tap	go	part	thing	Ingredient line's link opens that food's page	
 shells/web/src/app/(app)/oggi/plan-rows.ts#planRows/{href}1	current	tap	go	thing	key	Planned row's ring or play opens the thing it names	
-shells/web/src/app/(app)/palestra/page.tsx#GymStartPage/button1	old	tap	begin	thing	thing	A scheda is tapped: its session starts	twin shells/web/src/app/(app)/oggi/day-drawn.tsx (startGym; ADD startThing has every scheda)
-shells/web/src/app/(app)/palestra/page.tsx#GymStartPage/button2	old	tap	begin	action	key	Start without a scheda: an empty session begins	only
-shells/web/src/app/(app)/palestra/page.tsx#GymStartPage/form1	old	tap	begin	thing	frame	Form of a scheda pick, starts its session (startGym)	twin shells/web/src/app/(app)/oggi/day-drawn.tsx (startGym)
-shells/web/src/app/(app)/palestra/page.tsx#GymStartPage/form2	old	tap	begin	action	frame	Form of the empty session start (startGym empty)	only
 "shells/web/src/app/(app)/palestra/page.tsx#GymStartPage/{""Oggi""}1"	old	tap	go	page	key	Back crumb to Oggi	twin shells/web/src/features/shell/nav.ts
-shells/web/src/app/(app)/profilo/cestino/page.tsx#TrashPage/button1	old	tap	restore	thing	key	Restore key brings a deleted entry back	only
-shells/web/src/app/(app)/profilo/cestino/page.tsx#TrashPage/form1	old	tap	restore	thing	frame	Form restoring one trashed entry (restoreEntry)	only
 "shells/web/src/app/(app)/profilo/cestino/page.tsx#TrashPage/{""Profilo""}1"	old	tap	go	page	key	Back crumb to Profile	only
 shells/web/src/app/(app)/profilo/page.tsx#SettingsPage/Key1	old	tap	save	value	key	Save the city typed for the weather	only
 shells/web/src/app/(app)/profilo/page.tsx#SettingsPage/Key2	old	tap	other	action	key	Download key: a CSV of the data	only
@@ -578,13 +545,11 @@ shells/web/src/features/day/DayView.tsx#DayView/EntryRow2	current	none	pass	valu
 shells/web/src/features/day/DayView.tsx#DayView/EntryRow3	current	none	pass	value	?	entry row without rail: hands the same handlers down (false find)	
 shells/web/src/features/day/DayView.tsx#DayView/Key1	current	tap	remove	list	key	«Togli i previsti» removes all planned entries	
 shells/web/src/features/day/DayView.tsx#DayView/WaterRow1	current	none	pass	value	?	water row wrapper: hands the rail toggle to the box	
-"shells/web/src/features/day/DayView.tsx#DayView/{""Annulla""}1"	current	tap	restore	action	key	Toast «Annulla» undoes the last write	
 "shells/web/src/features/day/DayView.tsx#DayView/{""tieni le "" + offer}1"	current	tap	when	thing	key	Toast «tieni le HH» keeps the old hour after ticking	
 shells/web/src/features/day/DayView.tsx#DayView/{onAddLine}1	current	none	pass	value	?	line add and remove handlers in an object passed down	
 shells/web/src/features/day/DayView.tsx#DayView/{onBrand}1	current	none	pass	value	?	line brand handler in an object passed down	
 shells/web/src/features/day/DayView.tsx#DayView/{onRefused}1	current	none	pass	value	?	refusal toast handler in an object passed down	
 shells/web/src/features/day/DayView.tsx#DayView/{onSetFail}1	current	none	pass	value	?	set failure handler in an object passed down	
-shells/web/src/features/day/DayView.tsx#DayView/{toast.alt.label}1	current	tap	choose	option	choice	Toast's second key runs its other choice, then closes	
 shells/web/src/features/day/EntryRow.tsx#EntryRow/ClockPicker1	current	tap+drag+type	when	day	time	Clock under entry: drag, tap or type hour, ✓, clear, cancel	
 shells/web/src/features/day/EntryRow.tsx#EntryRow/IngredientTable1	current	tap+swipe+type	type	part	thing	Ingredient lines: tap amount to type, swipe left removes, add tile	
 shells/web/src/features/day/EntryRow.tsx#EntryRow/LineAdd1	current	tap+type	add	part	add	Entry's «+ ingrediente» search: tapped food becomes a line	
@@ -719,8 +684,6 @@ shells/web/src/features/library/MealIngredients.tsx#MealIngredients/{w.brand(f.n
 shells/web/src/features/library/PantryActions.tsx#PantryActions/ObjectForm1	old	tap+type	save	value	frame	Pantry sheet form: bought or counted amount	only
 shells/web/src/features/library/PantryActions.tsx#PantryActions/Sheet1	old	tap	cancel	action	frame	Pantry sheet closed without writing	only
 shells/web/src/features/library/PantryActions.tsx#PantryActions/button1	old	tap	add	value	key	Bought or I-have key opens the pantry form	only
-shells/web/src/features/library/RouteShelf.tsx#RouteShelf/ShelfList1	current	type	search	list	frame	Routes search field filters the list	
-shells/web/src/features/library/ShelfList.tsx#ShelfList/{onQuery}1	current	type	search	list	frame	Search text handed to the list head, filters rows	
 shells/web/src/features/library/boxes.tsx#FoodPlanBox/PlanBox1	current	tap+hold	grow	thing	thing	Food box: tap opens or shuts it, hold title renames	
 shells/web/src/features/library/boxes.tsx#FoodPlanBox/Preview1	current	tap	switch	value	fact	Yellow preview tile: keep old value or take new one	
 shells/web/src/features/library/boxes.tsx#FoodPlanBox/{W.facts.packPrice(k.name)}1	current	tap+hold+type	type	value	fact	Pack's price tile beside its name, typed in place	
@@ -764,7 +727,6 @@ shells/web/src/features/library/route-box.tsx#routeFacts/{save}1	current	tap+hol
 shells/web/src/features/library/route-box.tsx#routeFacts/{save}2	current	tap+hold	choose	option	choice	Route mode tile: row of ways, one tap saves	
 shells/web/src/features/library/route-box.tsx#routeFacts/{save}3	current	tap+hold+type	type	value	fact	Map tile: paste or type the maps link	
 shells/web/src/features/library/routine-box.tsx#RoutinePlanBox/PlanBox1	current	tap	grow	thing	thing	Routine box: tap opens or shuts it	
-shells/web/src/features/library/routine-box.tsx#RoutinePlanBox/{training.exercise.box.halves.sessions}1	current	tap	choose	option	choice	Session tiles (and Next): picked one is drawn below	
 shells/web/src/features/library/way-of.tsx#useJoin/PickInPlace1	current	tap+type	choose	thing	add	Search of other meals: one picked is drawn in box	
 "shells/web/src/features/library/way-of.tsx#useJoin/{""join""}1"	current	tap	confirm	thing	key	Tick icon: joins the picked meal into this one	
 "shells/web/src/features/library/way-of.tsx#useJoin/{""join""}2"	current	tap	beside	thing	key	Join icon: opens or shuts meal search under the row	
@@ -893,3 +855,32 @@ shells/web/src/i18n/plan.ts#plan/{onSkip}2	current	none	pass	value	?	Only words 
 shells/web/src/i18n/plan.ts#plan/{save}1	current	none	pass	value	?	Only words held as data; no handler, nothing to touch	
 shells/web/src/i18n/training.ts#PATTERN_WORDS/{run}1	current	none	pass	value	?	Only words held as data; no handler, nothing to touch	
 shells/web/src/i18n/training.ts#training/{save}1	current	none	pass	value	?	Only words held as data; no handler, nothing to touch	
+packages/kit/src/DateNav.tsx#DateNav/{said(d)}1	current	none	pass	?	?	day link and label handed to MonthGrid	
+packages/kit/src/DayTotal.tsx#DayTotal/div2	current	tap	step	part	fact	day kcal range bar	
+packages/kit/src/GrownPart.tsx#GrownPart/div1	current	tap	other	part	frame	escape shuts grown part	
+packages/kit/src/GrownPart.tsx#MeasureAbout/SourceTiles1	current	none	pass	?	?	empty onShut handed to SourceTiles	
+packages/kit/src/List.tsx#MoreKey/button1	current	tap	switch	part	key	show next ten	
+packages/kit/src/MonthGrid.tsx#MonthGrid/a1	current	tap	go	part	time	month day link	
+packages/kit/src/MonthGrid.tsx#MonthGrid/button1	current	tap	beside	part	time	month day key	
+packages/kit/src/OwnNutrients.tsx#useSources/{save}1	current	none	pass	?	?	source pick's save, handed to SourceTiles	
+packages/kit/src/PlanBox.tsx#PlanBox/OwnNutrients1	current	none	pass	?	?	passes edit save and pick to Nutrients	
+packages/kit/src/SavedForm.tsx#SavedForm/form1	current	none	pass	?	?	form submit handler; its keys are the children	
+packages/kit/src/SavedForm.tsx#useTapSave/{save}1	current	none	pass	?	?	hook that runs a save for a caller	
+packages/kit/src/Swipe.tsx#SideArrows/button1	current	tap	switch	part	key	side arrow key	
+packages/kit/src/Toast.tsx#KeyToast/button1	current	tap	save	part	key	toast key	
+packages/kit/src/Toast.tsx#Toast/{WORDS.undo}1	current	none	pass	?	?	hands Annulla and onUndo to KeyToast	
+packages/kit/src/growing.ts#useGrowing/{run}1	current	none	pass	?	?	tap-outside shut handed to useShutOutside	
+"shells/web/src/features/day/day-toast.tsx#useDayToast/{""Annulla""}1"	current	tap	save	part	frame	toast Annulla	
+shells/web/src/features/day/day-toast.tsx#useDayToast/{toast.alt.label}1	current	tap	save	part	frame	toast second choice	
+shells/web/src/features/library/RoutineExercises.tsx#ExerciseAdd/AddTile1	current	tap	save	part	add	add exercise search	
+shells/web/src/features/library/RoutineExercises.tsx#RoutineExercises/ExerciseAdd1	current	none	pass	?	?	draws ExerciseAdd, whose tile is the AddTile row	
+shells/web/src/features/library/RoutineExercises.tsx#RoutineExercises/IngredientTable1	current	tap+hold	type	part	thing	routine exercise lines	
+shells/web/src/features/library/RoutineExercises.tsx#RoutineExercises/{edit}1	current	tap+hold	type	part	fact	exercise position	
+shells/web/src/features/library/RoutineExercises.tsx#RoutineExercises/{x.exerciseId}1	current	tap	go	part	thing	exercise line link	
+shells/web/src/features/library/ShelfList.tsx#ShelfList/Collection1	current	tap	type	part	add	list's search and «+»	
+shells/web/src/features/library/routine-box.tsx#RoutinePlanBox/RoutineExercises1	current	none	pass	?	?	Forwards id, server, saved, refused to app RoutineExercises (rows in another list)	
+shells/web/src/features/library/routine-box.tsx#RoutinePlanBox/{W.box.sessions}1	current	tap	choose	part	thing	routine's session chip	
+shells/web/src/features/library/routine-box.tsx#SessionsHalf/{s.id}1	current	tap	go	part	thing	routine's session link	
+shells/web/src/features/library/use-shelf.tsx#useShelf/{onQuery}1	current	none	pass	?	?	useShelf passes query/onQuery to ShelfList	
+shells/web/src/features/training/Gym.tsx#Gym/Confirm2	current	tap	save	part	frame	unsaved set confirm	
+shells/web/src/i18n/training.ts#training/{onPhone}1	current	none	pass	?	?	-	
