@@ -16,7 +16,7 @@ import { readClock } from "@lifeos/core/day";
 import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import type { Db } from "@lifeos/core/db/db";
-import type { IsoDate } from "@lifeos/core/engines/time";
+import { isoWeekday, type IsoDate } from "@lifeos/core/engines/time";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
 import { EVERY_DAY, NOW, on, repeatBed, TODAY } from "@lifeos/core/plans/test-repeat";
 import type { DayAct, DayAsk, DayDid } from "@/features/library/thing-day";
@@ -94,6 +94,7 @@ describe("the read", () => {
     expect(await thingDays(push, "open")).toEqual({
       ...{ from: TODAY, to: on(7), days: [], more: false, later: null, repeats: [] },
       ...{ catalog: "routine", today: TODAY, before: 0, after: 7 },
+      boundary: expect.any(Number),
     });
     await planned(on(3));
     const month = await thingDays(push, { from: on(1), to: on(20) });
@@ -143,6 +144,17 @@ describe("each key writes once, and its «Annulla» puts it back", () => {
     expect(await rows(D)).toHaveLength(1);
     await back(again);
     expect(await rows(D)).toHaveLength(0);
+  });
+
+  it("put at a minute already planned that day: refused, but the same command asked again", async () => {
+    const by = { id: id(), lost: [] };
+    const act = { do: "put", minute: 1035 } as const;
+    await press(D, null, act, by);
+    expect(await press(D, null, act)).toEqual({ ok: false, refused: "changed" });
+    expect(await press(D, null, act, by)).toMatchObject({ ok: true });
+    expect(await rows(D)).toHaveLength(1);
+    expect(await press(D, null, { do: "put", minute: 1095 })).toMatchObject({ ok: true });
+    expect(await rows(D)).toHaveLength(2);
   });
 
   it("the hour: its entry's, still planned; a repeat's, that day only", async () => {
@@ -245,6 +257,56 @@ describe("each key writes once, and its «Annulla» puts it back", () => {
     expect(did).toMatchObject({ repeat: { did: "made", first: on(4) } });
     await back(did);
     expect((await seen(D))!.uses).toMatchObject([{ id: key, blockId: null }]);
+  });
+
+  it("a repeat moved onto another's hour is one with it; asked again it is stored once", async () => {
+    const week = (day: IsoDate, minute: number) => ({
+      ...{ days: [isoWeekday(day)], at: { minute } },
+    });
+    for (const [day, minute] of [
+      [on(1), 1080],
+      [on(3), 600],
+    ] as const) {
+      const act: DayAct = { do: "repeat", blockId: null, when: week(day, minute) };
+      const key = await planned(day, minute);
+      expect(await press(day, { key, state: "planned" }, act)).toMatchObject({
+        ok: true,
+      });
+    }
+    const both = (await thingDays(push, "open"))!.repeats;
+    expect(both).toHaveLength(2);
+    const [own, into] = both.map((r) => r.blockId);
+    expect(both.map((r) => r.days)).toEqual([[isoWeekday(on(1))], [isoWeekday(on(3))]]);
+    const F = on(8);
+    const act: DayAct = {
+      ...{ do: "repeat", blockId: own!, when: week(on(1), 600) },
+    };
+    const fill: Part = { key: "fill:" + own, state: "fill" };
+    const by = { id: id(), lost: [] };
+    expect(await press(F, fill, act, by)).toMatchObject({ ok: true });
+    const one = (await thingDays(push, "open"))!.repeats;
+    expect(one.map((r) => r.blockId)).toEqual([into]);
+    const again = await press(F, fill, act, by);
+    expect((await thingDays(push, "open"))!.repeats).toEqual(one);
+    await back(again);
+    expect((await thingDays(push, "open"))!.repeats).toHaveLength(2);
+  });
+
+  it("stopped, it says the first day still planned by hand; with none, nothing", async () => {
+    const key = await planned(D);
+    const act = { do: "repeat", blockId: null, when: every } as const;
+    await press(D, { key, state: "planned" }, act);
+    const blockId = (await thingDays(push, "open"))!.repeats[0]!.blockId;
+    const F = on(5);
+    const stop = await press(F, await fillOf(F), { do: "stop", blockId });
+    expect(stop).toMatchObject({ ok: true, stays: D });
+    expect((await seen(D))!.uses).toMatchObject([{ id: key, status: "planned" }]);
+    await back(stop);
+    expect((await thingDays(push, "open"))!.repeats).toHaveLength(1);
+    await press(D, { key, state: "planned" }, { do: "out" });
+    const none = await press(F, await fillOf(F), { do: "stop", blockId });
+    expect(none).toMatchObject({ ok: true });
+    expect(none).not.toHaveProperty("stays");
   });
 
   it("start: one planned opens as it is, nothing written; a repeat's gets its session", async () => {

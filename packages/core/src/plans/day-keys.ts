@@ -48,6 +48,8 @@ export type DayRead = {
   parts: DayPart[];
   /** The day's own, once, under the parts'. */
   keys: DayKey[];
+  /** The minute its `put` is at (`putAt`); null: with no hour, none is known. */
+  put: number | null;
 };
 
 const sideOf = (day: string, today: string): Side =>
@@ -93,6 +95,8 @@ export function readDayKeys(
     catalog: string;
     repeats: readonly ThingRepeat[];
     empty?: boolean;
+    /** The hour it is usually done at (`usualMinute`), for the minute of its `put`. */
+    usual?: number | null;
   },
 ): DayRead {
   const side = sideOf(o.day, o.today);
@@ -122,10 +126,11 @@ export function readDayKeys(
       x.state === "fill" ||
       (x.state === "planned" && (!!x.blockId || side === "past")),
   );
+  const put = putAt(parts, o.usual ?? null);
   return {
-    parts,
+    ...{ parts, put: put ?? null },
     keys: [
-      ...given(plan.put.includes(side) && !has, "put"),
+      ...given(plan.put.includes(side) && !has && put !== undefined, "put"),
       // on a day taken off it would stop them all
       ...given(
         plan.repeats && side !== "past" && !parts.length && !d?.off.length,
@@ -152,9 +157,10 @@ const STEP = 15;
 
 /**
  * The hour the thing is usually done at, a minute of its day: the middle one of its last uses, to
- * the quarter; null with none, and then none is said (PRD-22).
+ * the quarter, never over the boundary its days begin at (01:30 is 1530); null with none, and then
+ * none is said (PRD-22).
  */
-export function usualMinute(days: readonly ThingDay[]): number | null {
+export function usualMinute(days: readonly ThingDay[], boundary = 0): number | null {
   const at = [...days]
     .sort((a, b) => (a.day < b.day ? 1 : -1))
     .flatMap((d) => d.uses)
@@ -162,7 +168,28 @@ export function usualMinute(days: readonly ThingDay[]): number | null {
     .slice(0, USUAL_OF)
     .sort((a, b) => a - b);
   const middle = at[Math.floor((at.length - 1) / 2)];
-  return middle === undefined ? null : Math.round(middle / STEP) * STEP;
+  if (middle === undefined) return null;
+  const first = Math.ceil(boundary / STEP) * STEP;
+  const last = Math.ceil((boundary + 1440) / STEP - 1) * STEP;
+  return Math.min(last, Math.max(first, Math.round(middle / STEP) * STEP));
+}
+
+/** Two uses this near are one put twice by mistake; the last minute a second one is offered at. */
+const APART = 60;
+const LATEST = 23 * 60 + 45;
+
+/**
+ * The minute one more is offered at: the usual one, else an hour after the day's last use, to the
+ * quarter, where the usual one is taken or near a use; undefined: it is too late for one more.
+ */
+export function putAt(
+  parts: readonly Pick<DayPart, "minute">[],
+  usual: number | null,
+): number | null | undefined {
+  const taken = parts.flatMap((x) => (x.minute === null ? [] : [x.minute]));
+  if (usual === null || taken.every((m) => Math.abs(m - usual) >= APART)) return usual;
+  const next = Math.ceil((Math.max(...taken) + APART) / STEP) * STEP;
+  return next > LATEST ? undefined : next;
 }
 
 /** A day with nothing on it, for a day that was read and is not in the answer. */

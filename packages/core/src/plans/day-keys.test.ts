@@ -2,7 +2,7 @@
 // on its box (`features/library/thing-days.test.ts`); here what no state of the table says.
 import { describe, expect, it } from "vitest";
 import type { IsoDate } from "../engines/time";
-import { emptyDay, readDayKeys, repeatsFor, usualMinute } from "./day-keys";
+import { emptyDay, putAt, readDayKeys, repeatsFor, usualMinute } from "./day-keys";
 import type { ThingRepeat, ThingUse } from "./thing-days";
 
 const TODAY = "2026-12-16";
@@ -16,7 +16,7 @@ const keys = (uses: ThingUse[], catalog = "routine", day: string = DAY) =>
 
 describe("readDayKeys", () => {
   it("a thing whose keys are not said is only looked at; what is there can still be taken out", () => {
-    expect(keys([], "person")).toEqual({ parts: [], keys: ["toDay"] });
+    expect(keys([], "person")).toEqual({ parts: [], keys: ["toDay"], put: null });
     expect(keys([use()], "person", "2026-12-01").parts[0]!.keys).toEqual(["out"]);
   });
 
@@ -76,6 +76,39 @@ it("the usual hour is the middle of the last uses done, to the quarter; none is 
   expect(
     usualMinute([on("2026-12-01", null), on("2026-12-20", 60, "planned")]),
   ).toBeNull();
+  // its day ends at 04:00: 03:55 rounded is never the next one's, nor 04:05 the one before's
+  expect(usualMinute([on("2026-12-01", 1675)], 240)).toBe(1665);
+  expect(usualMinute([on("2026-12-01", 247)], 245)).toBe(255);
   const days = [on("2026-12-01", 1082), on("2026-12-03", 1090), on("2026-12-05", 420)];
   expect(usualMinute(days)).toBe(1080);
+});
+
+describe("the minute one more is offered at", () => {
+  const at = (...minutes: (number | null)[]) => minutes.map((minute) => ({ minute }));
+  it.each([
+    ["none there: the usual one", at(), 1035, 1035],
+    ["none known: none said", at(600), null, null],
+    ["a use with no hour takes no minute", at(null), 1035, 1035],
+    ["taken: an hour after", at(1035), 1035, 1095],
+    [
+      "near, before or after it: an hour after the day's last, to the quarter",
+      at(1040),
+      1035,
+      1110,
+    ],
+    ["near a use, and a later one there", at(1000, 1200), 1035, 1260],
+    ["an hour away it is free", at(975), 1035, 1035],
+    ["the last one offered: 23:45", at(1365), 1365, 1425],
+    ["past it: none", at(1366), 1365, undefined],
+  ])("%s", (_, parts, usual, to) => expect(putAt(parts, usual)).toBe(to));
+
+  it("too late for one more, the day has no such key", () => {
+    const read = (minute: number) =>
+      readDayKeys(
+        { uses: [use({ status: "planned", minute })], fills: [], off: [] },
+        { day: DAY, today: TODAY, catalog: "routine", repeats: [], usual: 1380 },
+      );
+    expect(read(1380).keys).toEqual(["toDay"]);
+    expect(read(1320)).toMatchObject({ keys: ["put", "toDay"], put: 1380 });
+  });
 });

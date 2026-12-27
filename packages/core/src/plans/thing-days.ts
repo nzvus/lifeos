@@ -361,7 +361,6 @@ async function usesIn({ db, owner, today, known, ids }: Ctx, from: IsoDate, to: 
     fields: [],
     plain: [DAY_PART, "label", ROUTE_FIELD],
     lines: { fields: [], columns: ["itemId"] },
-    sets: ["position"],
     names: true,
     columns: [
       "id",
@@ -373,7 +372,7 @@ async function usesIn({ db, owner, today, known, ids }: Ctx, from: IsoDate, to: 
       "itemName",
       "plain",
       "lines",
-      "sets",
+      "begun",
       "blockId",
     ],
   });
@@ -400,7 +399,7 @@ async function usesIn({ db, owner, today, known, ids }: Ctx, from: IsoDate, to: 
           "planned" | "done",
         minute,
         part: minute === null ? dayPartOf(r.plain[DAY_PART]) : null,
-        running: r.status === "planned" && children.some((c) => c.sets.length > 0),
+        running: r.status === "planned" && r.begun,
         inside: alone ? null : { id: r.id, name },
       };
       return { day: r.day, root: r.id, written: r.blockId, use };

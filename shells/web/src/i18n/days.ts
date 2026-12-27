@@ -25,6 +25,8 @@ export const days = {
     hour: (title: string, day: string, minute: number) =>
       `«${title}» spostato${at(minute)}, ${dated(day)}`,
     made: (title: string, days: string, at: string) => `«${title}» ${days} ${at}`,
+    /** After «non si ripete più»: one planned by hand is still there. */
+    stays: (day: string) => "; resta previsto " + dated(day),
     /** From the first day it falls on. */
     from: (day: string) => ", da " + dated(day),
   },

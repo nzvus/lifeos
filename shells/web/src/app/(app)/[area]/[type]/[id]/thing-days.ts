@@ -12,7 +12,13 @@ import { startByKey } from "@/app/(app)/palestra/start-thing";
 import { ownerClock } from "@/app/_server/clock";
 import { here } from "@/app/_server/place";
 import { sealed } from "@/app/_server/undo";
-import type { DayAsk, DayDid, DayRefusal, DaysRead } from "@/features/library/thing-day";
+import {
+  KEY,
+  type DayAsk,
+  type DayDid,
+  type DayRefusal,
+  type DaysRead,
+} from "@/features/library/thing-day";
 import {
   addDays,
   daysBetween,
@@ -23,7 +29,7 @@ import {
 } from "@lifeos/core/engines/time";
 import { setEntryTimeVerb } from "@lifeos/core/entries/times";
 import { trashEntryVerb, trashPlannedVerb } from "@lifeos/core/entries/trash";
-import { emptyDay, FILL, readDayKeys, type DayKey } from "@lifeos/core/plans/day-keys";
+import { emptyDay, FILL, readDayKeys } from "@lifeos/core/plans/day-keys";
 import { asked, repeatEntry, repeatWhen } from "@lifeos/core/plans/repeat";
 import {
   changeRepeatOf,
@@ -73,7 +79,8 @@ export async function thingDays(id: string, asks: ThingPage): Promise<DaysRead |
   const of = await readThingAndDays(at.db, at.owner, id, p.data, { today, known });
   if (!of) return null;
   const before = of.days.more ? USES_BACK : 0;
-  return { ...of.days, catalog: of.catalog, today, before, after: DAYS_ON };
+  const boundary = known.clock.boundaryMin;
+  return { ...of.days, catalog: of.catalog, today, boundary, before, after: DAYS_ON };
 }
 
 const minute = z.number().int().min(0);
@@ -96,12 +103,6 @@ const ask = z.object({
   ]),
   by: asked,
 });
-
-/** The key each act is of: what the day must still offer. */
-const KEY: Record<DayAsk["act"]["do"], DayKey> = {
-  ...{ put: "put", hour: "hour", start: "start", out: "out" },
-  ...{ repeat: "repeat", stop: "repeat" },
-};
 
 /** What an act wrote; `before`: the rows of the commands whose answer was lost. */
 type Wrote = Extract<DayDid, { ok: true }> & { before?: Change[] };
@@ -149,7 +150,14 @@ async function act(at: At, id: string, p: z.infer<typeof ask>): Promise<Wrote | 
   // stored already, its answer lost: the day is as that very key left it
   const again = lost.some((l) => l.id === p.by.id);
   const has = (part ?? read).keys.includes(KEY[p.act.do]);
-  if (!again && (p.part ? part?.state !== p.part.state || !has : !has)) {
+  // the same minute planned twice is one put by mistake, whatever the screen offered
+  const taken =
+    p.act.do === "put" &&
+    p.act.minute !== null &&
+    !!days.days[0]?.uses.some(
+      (u) => u.status === "planned" && u.minute === (p.act as { minute: number }).minute,
+    );
+  if (!again && (taken || !has || (p.part && part?.state !== p.part.state))) {
     // an entry's id is its own command's: the first Put, asked again
     const made = p.act.do === "put" ? await whatMade(db, owner, p.by.id) : [];
     return made.length ? { ok: true, undo: sealed(owner, made) } : no("changed");
@@ -234,7 +242,7 @@ async function act(at: At, id: string, p: z.infer<typeof ask>): Promise<Wrote | 
     case "repeat": {
       if (act.blockId) {
         // one of this thing's own, never another's by its id
-        if (!days.repeats.some((r) => r.blockId === act.blockId && !r.inside))
+        if (!again && !days.repeats.some((r) => r.blockId === act.blockId && !r.inside))
           return no("gone");
         const r = await changeRepeatOf(db, owner, {
           ...by,
@@ -263,7 +271,22 @@ async function act(at: At, id: string, p: z.infer<typeof ask>): Promise<Wrote | 
       if (!again && !days.repeats.some((r) => r.blockId === act.blockId && !r.inside))
         return no("gone");
       const r = await stopRepeatOf(db, owner, { ...by, blockId: act.blockId });
-      return r.ok ? done({ before: r.before }) : why(r.refused);
+      if (!r.ok) return why(r.refused);
+      // put by hand it is no row of the repeat's: it stays, and the toast says so
+      const left = await readThingAndDays(db, owner, id, "open", { today, known });
+      const { days: near = [], later = null, repeats = [] } = left?.days ?? {};
+      const others = new Set(repeats.map((x) => x.blockId));
+      const stays = [...near, ...(later ? [later] : [])].find(
+        (d) =>
+          d.day >= today &&
+          d.uses.some(
+            (u) =>
+              u.status === "planned" &&
+              !u.inside &&
+              !(u.blockId && others.has(u.blockId)),
+          ),
+      );
+      return done({ before: r.before, ...(stays ? { stays: stays.day } : {}) });
     }
   }
 }

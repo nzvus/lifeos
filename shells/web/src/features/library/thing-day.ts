@@ -4,7 +4,7 @@
  * keys of a day are core's (`plans/day-keys.ts`), one answer for the screen and the server.
  */
 import type { TimeDay } from "@lifeos/kit";
-import type { DayRead, PartState } from "@lifeos/core/plans/day-keys";
+import type { DayKey, DayRead, PartState } from "@lifeos/core/plans/day-keys";
 import type { RepeatWhen } from "@lifeos/core/plans/repeat";
 import type { ThingDay, ThingDays, ThingPage } from "@lifeos/core/plans/thing-days";
 import type { Asked } from "@lifeos/core/sync/asked";
@@ -13,6 +13,8 @@ import type { Asked } from "@lifeos/core/sync/asked";
 export type DaysRead = ThingDays & {
   catalog: string;
   today: string;
+  /** Where its days begin, minutes after midnight. */
+  boundary: number;
   before: number;
   after: number;
 };
@@ -28,6 +30,12 @@ export type DayAct =
   /** How it comes back: the repeat it changes, or none, a new one. */
   | { do: "repeat"; blockId: string | null; when: RepeatWhen }
   | { do: "stop"; blockId: string };
+
+/** The key each act is of: what the day must still offer. */
+export const KEY: Record<DayAct["do"], DayKey> = {
+  ...{ put: "put", hour: "hour", start: "start", out: "out" },
+  ...{ repeat: "repeat", stop: "repeat" },
+};
 
 export type DayAsk = {
   day: string;
@@ -48,6 +56,8 @@ export type DayDid =
       started?: string;
       /** A repeat made or changed: its weekdays, and the first day it falls on. */
       repeat?: { did: "made" | "changed"; days: number[]; first: string | null };
+      /** A repeat stopped: the first day still planned by hand. */
+      stays?: string;
     }
   | { ok: false; refused: DayRefusal };
 
