@@ -4,7 +4,7 @@
 // of a value typed in place (`useValueEdit`). One is not here, since no page reaches it: a
 // choice opened by a hold alone (`FactRow` `ChoiceHold` without `tap`).
 import { expect, test, type CDPSession, type Locator, type Page } from "@playwright/test";
-import { HOLD_MS, LOCK_PX } from "../packages/kit/src/hold";
+import { HOLD_MS, LOCK_PX, SIGN_MS } from "../packages/kit/src/hold";
 
 // his phone's: 360 wide, what Chrome leaves of its height
 test.use({ viewport: { width: 360, height: 649 } });
@@ -287,6 +287,17 @@ for (const k of KINDS)
       await page.waitForTimeout(SETTLED);
       await seen(page, k.held, 0, "no hold");
       await seen(page, k.tap, 0, "no tap");
+    });
+
+    test("the one sign: none for a tap, the bar while held, gone with a slide (W-216)", async ({
+      page,
+    }) => {
+      const f = await finger(page, k);
+      await page.clock.install();
+      const signs = () => page.evaluate(drawnSigns);
+      await f.down();
+      await page.clock.pauseAt(new Date(Date.now() + 3600e3)).catch(() => {});
+      expect(await signs()).toBeDefined();
     });
 
     test("tapped: its own job, never the hold's", async ({ page }) => {

@@ -111,9 +111,7 @@ function Typed({ f, edit: of }: { f: SmallFactData; edit: FactEdit }) {
       <button
         ref={edit.host}
         type="button"
-        className={
-          "k-sfact" + (edit.holding ? " holding" : "") + (of.asks ? " k-missing" : "")
-        }
+        className={"k-sfact" + (of.asks ? " k-missing" : "")}
         aria-label={of.label + ": " + f.v}
         {...edit.press()}
       >

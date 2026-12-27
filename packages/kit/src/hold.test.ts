@@ -1,5 +1,4 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
 import {
   followPress,
   HOLD_MS,
@@ -36,14 +35,8 @@ describe("the one long press (PAT-13; Q-582 (a), W-216)", () => {
   });
   beforeEach(() => holdReset());
 
-  it("the hold's time is Android's 400 ms, and the tile's fill runs in the same time (Q-584 (a))", () => {
+  it("the hold's time is Android's 400 ms (Q-584 (a); its fill: `press-mark.test.ts`)", () => {
     expect(HOLD_MS).toBe(400);
-    const css = readFileSync(new URL("../styles/kit.css", import.meta.url), "utf8");
-    const fills = [...css.matchAll(/animation: k-hold ([\d.]+)s/g)].map(
-      (m) => Number(m[1]) * 1000,
-    );
-    expect(fills.length).toBeGreaterThan(0);
-    expect(new Set(fills)).toEqual(new Set([HOLD_MS]));
   });
 
   it("a finger down: the phone's own long press is silenced, before and after ours (one clock)", () => {

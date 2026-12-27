@@ -278,7 +278,7 @@ function TypedText({
       <button
         ref={edit.host}
         type="button"
-        className={"k-misnum k-tap" + (edit.holding ? " holding" : "")}
+        className={"k-misnum k-tap"}
         aria-label={aria}
         {...edit.press()}
       >
@@ -332,20 +332,20 @@ function ChoiceHold({
   onGrow: () => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const { holding, handlers } = useHold(onGrow);
+  const hold = useHold(onGrow);
   const flips = cycles(choose) && !choose.of && !grown;
   const states = statesOf(choose);
   const next = states[(states.indexOf(choose.value) + 1) % states.length]!;
   return (
     <button
       type="button"
-      className={"k-misnum " + (flips ? "k-hold" : "k-tap") + (holding ? " holding" : "")}
+      className={"k-misnum " + (flips ? "k-hold" : "k-tap")}
       aria-label={label + ": " + shown}
       aria-invalid={!!refused}
       title={refused}
       {...(flips ? { "aria-busy": busy } : { "aria-expanded": grown })}
       disabled={busy}
-      {...handlers}
+      {...hold}
       onClick={async () => {
         if (!flips) return onGrow();
         setBusy(true);

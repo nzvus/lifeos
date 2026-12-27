@@ -1,8 +1,8 @@
 /**
  * A long press (his §241 (e), «yc» 23 Nov: «tengo premuto e il contorno della tile fa una
  * animazione di chiusura»): a tap keeps its job (open, pick), a hold edits. While the finger
- * stays, `holding` is on and the tile fills like a bar in its family's tone (his §251, was an
- * outline closing round; `.k-hold.holding`, kit.css); at HOLD_MS `onHold` runs. A finger that
+ * stays the tile fills like a bar in its family's tone (his §251, was an outline closing round;
+ * `press-mark.ts`, the same for every held piece); at HOLD_MS `onHold` runs. A finger that
  * moves (a scroll) cancels it, by how far it went and never by leaving the piece: a mouse that
  * drifts off a small one still holds it (W-251, W-258's «still»).
  *
@@ -15,11 +15,15 @@
  *   off a field the hold opened). This is kept here, outside the piece, on the document: what the
  *   hold opens is often drawn where the finger still is, and a piece drawn anew has no memory.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { markPress, tileOf, unmark } from "./press-mark";
 
 /** Android's own long-press time (`ViewConfiguration`); his taps end by 151 ms, his holds start
  *  at 350 (160 presses on his S22, Q-584 (a)). The tile's fill in kit.css runs in the same time. */
 export const HOLD_MS = 400;
+/** When the sign of a hold starts (`press-mark.ts`): of the user's 140 taps on their S22, 136 have
+ *  lifted by then (18 Dec), so a tap never flashes. The fill in kit.css takes what is left. */
+export const SIGN_MS = 120;
 /**
  * Pixels a finger may drift and still be still: up to it a press is a hold, past it a row's swipe
  * or a scroll (`swipe-axis.ts`). One number for both, so a press never does the two (W-216: a
@@ -39,6 +43,8 @@ let held = false;
 export const byFinger = () => touching;
 /** The finger of a hold that acted is still down. */
 let down = false;
+/** The tile whose hold has acted, its finger still down. */
+let lit: Element | null = null;
 /** Which hold: each one that acts takes the next number. */
 let seq = 0;
 let wired = false;
@@ -54,6 +60,8 @@ function wire() {
   wired = true;
   const lifted = () => {
     down = false;
+    if (lit?.getAttribute("data-press") === "held") unmark(lit);
+    lit = null;
   };
   const fresh = () => {
     touching = false;
@@ -115,6 +123,7 @@ export type Press = {
   pointerType?: string;
   clientX: number;
   clientY: number;
+  currentTarget?: EventTarget | null;
 };
 
 /** Gone too far from where it landed to be a press. */
@@ -158,6 +167,17 @@ export type HoldHandlers = {
   onContextMenu?: (e: { preventDefault: () => void }) => void;
 };
 
+/** Of a piece with several parts, the one a press is for. */
+export type PartOf = (held: Element, x: number) => Element | null;
+
+/** The tile a press marks; one already open is left as it is. */
+function markOf(e: Press, part?: PartOf) {
+  const el = e.currentTarget;
+  if (typeof Element === "undefined" || !(el instanceof Element)) return null;
+  const tile = part?.(el, e.clientX) ?? tileOf(el);
+  return tile.getAttribute("data-press") === "open" ? null : tile;
+}
+
 /**
  * The handlers of a held piece, the same for all: the left button or a finger still for HOLD_MS,
  * a mouse's right click and the keyboard's menu key at once (W-258: both are a hold). `act` null:
@@ -166,20 +186,28 @@ export type HoldHandlers = {
 export function holdHandlers(
   act: (() => void) | null,
   stopRef: { current: (() => void) | null },
-  setHolding?: (on: boolean) => void,
+  part?: PartOf,
 ): HoldHandlers {
   return {
     onPointerDown: (e: Press) => {
       stopRef.current?.();
       if (e.button) return;
       holdPress(e);
-      setHolding?.(true);
+      // nothing to change: nothing lights; a tap is over before the sign starts
+      const tile = act && markOf(e, part);
+      const sign = tile && setTimeout(() => markPress(tile, "down"), SIGN_MS);
       stopRef.current = followPress(
         e,
-        act ? () => (holdActed(), act()) : () => (held = true),
+        () => {
+          if (!act) return void (held = true);
+          if (tile) markPress((lit = tile), "held");
+          holdActed();
+          act();
+        },
         () => {
           stopRef.current = null;
-          setHolding?.(false);
+          if (sign) clearTimeout(sign);
+          if (tile) unmark(tile);
         },
       );
     },
@@ -198,10 +226,11 @@ export function holdHandlers(
 }
 
 /** A piece's hold; none: no handlers; null: its hold does nothing, not even its tap's job. */
-export function useHold(onHold: (() => void) | null | undefined) {
-  const [holding, setHolding] = useState(false);
+export function useHold(
+  onHold: (() => void) | null | undefined,
+  part?: PartOf,
+): HoldHandlers {
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => stop.current?.(), []);
-  if (onHold === undefined) return { holding: false, handlers: {} as HoldHandlers };
-  return { holding, handlers: holdHandlers(onHold, stop, setHolding) };
+  return onHold === undefined ? {} : holdHandlers(onHold, stop, part);
 }

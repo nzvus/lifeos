@@ -124,7 +124,7 @@ export function MicroSky({
     if (!(amount && b.edit) && !(lit?.save && factorOf(b.key))) return setWhy(no);
     setHeld(b.key);
     setOpen(true);
-  });
+  }, column);
   if (waiting)
     return (
       <div className="k-msky" aria-busy="true">
@@ -193,10 +193,10 @@ export function MicroSky({
           className="k-msky-bars"
           aria-expanded={open}
           aria-label={(open ? "Chiudi" : "Apri") + " l'etichetta dei micro"}
-          {...hold.handlers}
+          {...hold}
           onPointerDown={(e) => {
-            under.current = nearest(e.currentTarget, e.clientX);
-            hold.handlers.onPointerDown?.(e);
+            under.current = column(e.currentTarget, e.clientX)?.dataset.k ?? null;
+            hold.onPointerDown?.(e);
           }}
           onClick={() => {
             setHeld(null);
@@ -277,13 +277,13 @@ export function MicroSky({
 }
 
 /** The bar nearest the finger: a column is 20 px, the hold is for the tile's whole width. */
-function nearest(bars: Element, x: number): string | null {
-  let best: string | null = null;
+function column(bars: Element, x: number): HTMLElement | null {
+  let best: HTMLElement | null = null;
   let far = Infinity;
   for (const c of bars.querySelectorAll<HTMLElement>("[data-k]")) {
     const r = c.getBoundingClientRect();
     const d = Math.abs(x - (r.left + r.right) / 2);
-    if (d < far) [far, best] = [d, c.dataset.k!];
+    if (d < far) [far, best] = [d, c];
   }
   return best;
 }

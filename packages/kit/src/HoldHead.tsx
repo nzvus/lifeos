@@ -35,7 +35,7 @@ export function HoldHead({
       <button
         ref={edit.host}
         type="button"
-        className={"k-head k-hold" + (edit.holding ? " holding" : "")}
+        className="k-head k-hold"
         aria-expanded={expanded ? "true" : "false"}
         aria-label={aria}
         {...edit.press(onToggle)}

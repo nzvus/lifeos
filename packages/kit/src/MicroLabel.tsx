@@ -185,7 +185,7 @@ function MicroLine({
         // a row he can change carries the fact tiles' corner (Q-490 (A), Q-391 (B))
         (typed ? " k-editable" : "")
       }
-      {...(typed ? press : none.handlers)}
+      {...(typed ? press : none)}
     >
       {/* the symbols, as the round's photo B drew them; the name is its label; a tap
           says what it is, in the row itself (Q-304 (a), PAT-13) */}
