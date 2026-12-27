@@ -70,7 +70,7 @@ export function FinishSheet({
     .filter((_, i) => exercises[i]?.done.length === 0)
     .map(({ symbol: _symbol, ...c }) => ({ ...c, off: true }));
   const under = week.filter((g) => g.sets < g.band[0]);
-  // two rows, then «+N»: it opens at the end, so no key of the sheet moves (W-207 (2), VIS-110)
+  // two rows, then «+N»: it opens under them and the sheet grows upwards (W-207 (2), VIS-110)
   const add = useNext(under.length, 2, 10, true);
   return (
     <ScreenAsk
