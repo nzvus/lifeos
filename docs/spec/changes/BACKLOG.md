@@ -374,7 +374,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** the same look as today, with no loose words, nothing out of line, no text too faint to read, and motion that never jumps.
   **Why:** «mi piace già come adesso […] Vorrei tutto più smooth […] vedi tutti gli errori, le cose brutte e aggiustale» (23 Dec); the rest: words § W-265, § W-263, §
   W-253.
-  **Left:** (1) [half] ×2 the frozen faults: 833 cases on 73 pages, from 81 causes (23 Dec); `conformity-baseline.json` holds 2.096 lines today, the gallery's too.
+  **Left:** (1) [half] ×2 the frozen faults: 833 cases on 73 pages, from 81 causes (23 Dec); `conformity-baseline.json` holds 2.653 lines (27 Dec), the gallery's too.
   Each cause goes with the kind that owns its piece; after each kind, count, then the biggest left. Seen on Oggi: the cost tile is cut; `InfoTile` is 48 px where a
   cell is 36.
   Also: rows off one grid (`scripts/ui-grid.mjs`, 27 Dec: 28 lines, 7 causes, 4 lines on a page in use, a food's rings 11 px off the chips above) go in CI by `e2e/layout.spec.ts`; the
@@ -467,7 +467,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (3) [not begun] ×2 the pauses of an exercise as a line in its time chart, with their band.
   (4) [half] the time left counts each exercise's own seconds a rep, today one number for all.
   (5) [not begun] the score by muscle group: an exercise trains several, so a model first; study since 2026-12-20, nobody, put off 2026-12-26: version one first.
-  **Here:** `sessionCuts` (`packages/core/src/engines/training/score.ts`), passed in `session-score.ts`, missing at `sessione/[id]/page.tsx:313`: one builder for both
+  **Here:** `sessionCuts` (`packages/core/src/engines/training/score.ts`), passed in `session-score.ts`, missing at `sessione/[id]/page.tsx:302`: one builder for both
   · `paceVerdict`, `restVerdict` (`engines/training/rests.ts`; the first has no caller) · `startedAt`, `endedAt` in `done-set.ts` · `trendData` (`exercise-trend.ts`),
   kit `Trend` · `secondsLeft` (`gym-control.ts`) · `weeklySets` (indirect sets count half) for the model.
   **Decided:** too fast under 0,5 s a rep, slow over 10, faster than usual under 70 % of the last 20 sets (Q-442 (a), Q-445 (a)); under 60 s a pausa is short, over 3
@@ -677,7 +677,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «Inserire automaticamente i dati di sonno e tutti gli altri, i passi e tutte le altre attività» (23 Dec); «Se tocchi le chip si espandono nei grafici […]?»
   (23 Dec); the rest: words § W-233, § W-264.
   **Left:** (1) [half] ×4 seven mornings, last night there: «sisi ottimo» (26 Dec); `week.py` on 29 Dec still counts them. Today's data, ×2, seen on a simulated phone only.
-  (2) [half] branch `w233-left`: a send in 2 statements for 7 to 9 (two files conflict); a mark on a night that differs, for the user's look. Small: the server names
+  (2) [half] branch `w233-left` (archlinux): a send in 2 statements for 7 to 9 (two files conflict); a mark on a night that differs, for the user's look. Small: the server names
   every refused fact at once; the file picker starts in Syncthing › Band.
   (3) [not begun] ×3 one table of what the band gives: N of M taken, N shown, how sure. From the study's table and R-36.
   (4) [half] ×4 the drawing, one picture for the three: Passi by the hour above 7 · 30 · 90 days, Sonno in its parts, «Parametri vitali» after it. Data built, drawn
@@ -757,7 +757,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** Claude's reframe of 22 Dec, not the user's words; for the skill, fleet P-125 (6).
   **Left:** (1) [half] `2026-12-13-send-changed` archived: its task 5 is W-183's, its task 7 (times on the phone) is `seen.mjs`.
   (2) [half] `2026-12-19-read-door`: task 4 (the week's water through the door, decided, Q-603 (a)) and 7 (the whole export replayed once) done, then archived.
-  (3) [half] branches: about 400 local ones are merged into main (26 Dec), with 35 worktrees; deleted by a list, on the user's word. The 58 not merged: each keeps its
+  (3) [half] branches merged into main: 137 on x1yoga, 587 on archlinux, with 61 and 107 worktrees (27 Dec); deleted by a list, on the user's word. The 58 not merged: each keeps its
   item, or goes to `archive/`. `w233-left`, `gym-why`, `w216-*` hold work an item names.
   (4) [not begun] dead code: `readUsualMeals`, `usualAt` (`core/food/usual.ts`) and `listRows` (`features/library/library.ts`) are called by tests alone.
   (5) [not begun] `autopilot` step 3 cut to what fleet's `features/lead.md` does not say, after its reread of 17 Jan 2027, which needs it whole.
@@ -803,6 +803,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, the items the triage left alone, reread against the code, undone by reverting the commit that brought this line:** none is done already; four numbers or places put right. Three drops and
+  three joins are proposed, not made: `archive/2026-12-27-backlog-reread.md`.
 - **27 Dec, goals on paper: way B, and the gym's two references dropped (W-284 (2), (3)), undone by reverting the commit that brought this line:** the row holds what a person said, the rest
   is worked out on read, for a norm copied on rows has two homes. A deficit typed by hand will beat the main goal's, the reverse of FD-21, once built; both give 0 today. The live colour stays on
   the plan, as the user answered on 10 Dec: the master's leaning would have undone it.
