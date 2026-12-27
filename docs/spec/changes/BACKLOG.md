@@ -323,6 +323,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [half] ×2 the frozen faults: 833 cases on 73 pages, from 81 causes (23 Dec); `conformity-baseline.json` holds 2.096 lines today, the gallery's too.
   Each cause goes with the kind that owns its piece; after each kind, count, then the biggest left. Seen on Oggi: the cost tile is cut; `InfoTile` is 48 px where a
   cell is 36.
+  Also: rows off one grid (`scripts/ui-grid.mjs`, 27 Dec: 28 lines, 7 causes, 4 lines on a page in use, a food's rings 11 px off the chips above) go in CI by `e2e/layout.spec.ts`; the
+  gym's page is wider than the screen with a very long scheda name; `EntrySheet.tsx` has a loose line (`night`); the made-up data name a muscle there is not, `back` (`seed.ts`, `made-up.ts`).
   (2) [not begun] ×2 contrast and size measured on the drawn page: under 4,5 (3 for large text) and under 12 px, in `ui-check.mjs`, a baseline that only shrinks. Then
   the 45 texts under 3, one by one; `kit.css` has no `::placeholder` rule.
   (3) [not begun] smooth, as a number: dropped frames on opening a box and turning a day, on a phone, before and after; then the worst first.
@@ -749,6 +751,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, why the refused end sheet passed our look check:** the rules for loose text and empty bands were there, but never ran on what a tap opens, and its picture said «not counted». `ui-check
+  --tap` now measures that state and any fault fails it; a new rule compares the columns of rows (3 loose texts, 1 off grid, 1 empty band on the refused sheet, by the same command). Undo: revert c64c23a2.
 - **27 Dec, a planned thing taken out (W-283, W-219, PL-44), undone by `git revert b5f93891`:** every way out was tried on seven cases (166 on the server, 8 on a phone's copy): only one
   was wrong, the one food of a plan by hand over a repeat, taken out alone: the repeat's row came back. Adding a food had the same fault. The entry now takes the repeat's name before
   its foods change. An entry left with no food stays on the day: binned by itself, a food being changed for another would lose its box.
