@@ -221,16 +221,22 @@ async function still(page: Page, piece: Locator) {
       // a part that is no button of its own: its tile hears the finger
       const on = (e.closest("button") ?? e).contains(document.elementFromPoint(x, y));
       // drawn by the server, deaf until React has taken it: a slow computer pressed it before
-      const alive = Object.keys(e).some((k) => k.startsWith("__reactProps"));
+      const alive =
+        Object.keys(e).some((k) => k.startsWith("__reactProps")) &&
+        // the samples drawn open, marked by React's effects or grown when their part has come late:
+        // before both, all that is under them moves once more
+        !!document.querySelector("[data-press=open]") &&
+        !!document.querySelector("#scelta .k-grownpart");
       return { x, y, on: on && alive, page: document.documentElement.scrollHeight };
     });
-  let last = "";
+  let [last, same] = ["", 0];
   await expect
     .poll(
       async () => {
         const [now, was] = [JSON.stringify(await where()), last];
         last = now;
-        return now === was && JSON.parse(now).on;
+        same = now === was && JSON.parse(now).on ? same + 1 : 0;
+        return same >= 3;
       },
       {
         message: "the finger is on the piece, standing still",

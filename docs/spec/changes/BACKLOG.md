@@ -821,7 +821,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **27 Dec, the count of W-284 (1) goes by the code, not by a screen, undone by reverting the commit that brought this line:** 42 of 129 facts read whole, 87 from their line and the
   readers' table of 24 Dec, each row saying which. A sign's meanings come from the stylesheet, all its hatches and dashes. Nothing of a look is decided.
 - **27 Dec, a hold on a slow phone (W-216 (1)), undone by reverting its commit:** a hold is judged at its lift by the finger's own times (`timeStamp`), 400 ms as before; the clock itself is
-  not shortened, since a tap waiting behind a busy page would become a hold. The trial waits 20 s when slowed: the gallery draws late, no hold was lost there.
+  not shortened, since a tap waiting behind a busy page would become a hold. The trial had faults of its own, mended: its «tap» lasted as long as the slow page, and it pressed while the gallery still moved.
 - **27 Dec, the order for 31 Dec and who owns what (the inbox of 27 Dec; W-216, W-273, W-219, W-283, W-284), undone by reverting the commit that brought this line:** the grown tile first, not
   after version one's week, by the master's order. The six steps of `one-tile.md` have one owner each: 1 W-216, 2 to 4 W-273, 5 and 6 W-214; before, the held sign stood in two items. The
   calendar in the boxes is W-219 (6) alone, it stood in W-283 too. The hour on its column waits only for the press, not for W-42: asked four times. Goals and the forecast's look have one study,
