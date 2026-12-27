@@ -20,6 +20,8 @@ export const days = {
   /** The same on its key, beside a day that says which. */
   go: "Vai",
   running: "in corso",
+  /** A step of a ciclo: moved from there. */
+  cycle: "dal ciclo",
   inside: (name: string) => "in " + name,
   did: {
     put: (title: string, day: string, minute: number | null) =>

@@ -46,7 +46,7 @@ export type Case = {
 export const STATES: Record<string, Case | "Oggi" | "no day"> = {
   "past, done": {
     on: day(15, { uses: [use("u1")] }),
-    opened: ["martedì 15 fatto alle 18:00", "Vai al giorno", "Togli"],
+    opened: ["martedì 15 fatto alle 18:00", "Togli", "Vai al giorno"],
     panel: "u1",
   },
   "past, empty": {
@@ -56,7 +56,7 @@ export const STATES: Record<string, Case | "Oggi" | "no day"> = {
   },
   "past, planned and never ticked": {
     on: day(14, { uses: [use("u1", planned)] }),
-    opened: ["lunedì 14 previsto alle 18:00", "Vai al giorno", "Togli"],
+    opened: ["lunedì 14 previsto alle 18:00", "Togli", "Vai al giorno"],
     panel: "next",
   },
   "day not closed (everything's calendar)": "Oggi",
@@ -101,8 +101,8 @@ export const STATES: Record<string, Case | "Oggi" | "no day"> = {
     on: day(18, { uses: [use("u1", planned)] }),
     opened: [
       "venerdì 18 previsto alle 18:00",
-      ...["Cambia ora", "Ripeti", "Prevedi un’altra volta alle 19:00"],
-      ...["Vai al giorno", "Togli"],
+      ...["Cambia ora", "Ripeti", "Togli"],
+      ...["Prevedi un’altra volta alle 19:00", "Vai al giorno"],
     ],
     panel: "next",
   },
@@ -111,7 +111,7 @@ export const STATES: Record<string, Case | "Oggi" | "no day"> = {
     repeats: FRIDAYS,
     opened: [
       "venerdì 18 previsto alle 19:00",
-      ...["Cambia ora", "Ripeti", "Vai al giorno", "Togli"],
+      ...["Cambia ora", "Ripeti", "Togli", "Vai al giorno"],
     ],
     panel: "next",
   },
@@ -120,7 +120,7 @@ export const STATES: Record<string, Case | "Oggi" | "no day"> = {
     repeats: FRIDAYS,
     opened: [
       "venerdì 18 previsto alle 18:00",
-      ...["Cambia ora", "Ripeti", "Vai al giorno", "Togli"],
+      ...["Cambia ora", "Ripeti", "Togli", "Vai al giorno"],
     ],
     panel: "next",
   },

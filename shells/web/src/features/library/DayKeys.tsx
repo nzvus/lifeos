@@ -1,8 +1,8 @@
 "use client";
 /**
  * One use of a thing's day as one thin line (W-219, PAT-13), as the timeline's row of actions: its
- * hour, as wide as the keys leave it, «Ripeti», one more, where it leads, the bin, in one order with
- * no hole. The day's own keys (one more, where it leads) share the line of its one use; with more
+ * hour, as wide as the keys leave it, «Ripeti», the bin, then the day's own, one more and where it
+ * leads, in one order with no hole. The day's own keys (one more, where it leads) share the line of its one use; with more
  * uses, or none, they have a line of their own, where what is put has the hour's place. A key is its
  * drawing and says its words whole to a screen reader; «Ripeti» has the week's dots, lit where the
  * thing repeats. What a key opens stands under the line; «Ripeti» open takes the hour's place too
@@ -280,6 +280,7 @@ export function DayKeys({
                   ? F.time(x.minute)
                   : "—",
               x.inside?.name && W.inside(x.inside.name),
+              x.state === "fill" && !x.blockId && !x.inside && W.cycle,
             ]
               .filter(Boolean)
               .join(" ")}

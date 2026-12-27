@@ -45,7 +45,7 @@ describe("readDayKeys", () => {
   });
 
   it("the keys of a line have one order, whatever the day gives", () => {
-    const all = ["out", "toDay", "put", "goOn", "start", "repeat", "hour"] as const;
+    const all = ["toDay", "put", "out", "goOn", "start", "repeat", "hour"] as const;
     expect(inPlace(all)).toEqual([...all].reverse());
     // on a day with nothing the first put stands where the hour will
     expect(inPlace(["toDay", "repeat", "put"], true)).toEqual(["put", "repeat", "toDay"]);
@@ -62,7 +62,7 @@ describe("readDayKeys", () => {
       linesOf(keys(uses)).map((l) => [l.x?.key ?? null, ...l.own]);
     const planned = { status: "planned" } as const;
     expect(own([])).toEqual([[null, "put", "repeat", "toDay"]]);
-    expect(own([use(planned)])).toEqual([["u", "hour", "repeat", "put", "toDay", "out"]]);
+    expect(own([use(planned)])).toEqual([["u", "hour", "repeat", "out", "put", "toDay"]]);
     expect(own([use(planned), use({ ...planned, id: "v", minute: 1000 })])).toEqual([
       ["u", "hour", "repeat", "out"],
       ["v", "hour", "repeat", "out"],

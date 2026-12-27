@@ -194,6 +194,7 @@ export function ThingDays(p: ThingDaysProps) {
       x && STATE[x.state],
       x && when(x),
       x?.inside?.name && W.inside(x.inside.name),
+      x?.state === "fill" && !x.blockId && !x.inside && W.cycle,
     ]
       .filter(Boolean)
       .join(" ");

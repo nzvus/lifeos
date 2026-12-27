@@ -83,10 +83,10 @@ function keysOf(
   ];
 }
 
-/** The one order of the keys on a line, whatever the day is; the bin is always the last. */
+/** The one order of the keys on a line, whatever the day is: the use's own, then the day's; where it leads is always the last. */
 const ORDER: readonly DayKey[] = [
   ...(["hour", "repeat", "start"] as const),
-  ...(["goOn", "put", "toDay", "out"] as const),
+  ...(["goOn", "out", "put", "toDay"] as const),
 ];
 /** `first`: no use on the line, and what is put has the hour's own place. */
 export const inPlace = (keys: readonly DayKey[], first = false): DayKey[] => [

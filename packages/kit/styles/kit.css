@@ -15318,6 +15318,10 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-timeground .k-btn[aria-pressed="true"]:is(.k-box.bands .k-btn.act, *) {
   background-color: color-mix(in srgb, var(--fam) 26%, transparent);
 }
+/* the hour's own open tone shows through the hatch of what is planned */
+.k-timeground .k-timehour[aria-pressed="true"]:is(.k-box.bands .k-btn.act, *) {
+  background-color: color-mix(in srgb, var(--fam) 48%, transparent);
+}
 .k-timeground .k-timehour.changed:is(.k-box.bands .k-btn.act, *) {
   box-shadow: inset 0 0 0 var(--ring) var(--herb);
 }

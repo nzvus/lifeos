@@ -297,21 +297,21 @@ describe("a key acts once, says the state it was drawn for, and has its «Annull
     await b.settle();
     const [again, to] = ["Prevedi un’altra volta alle 19:00", "Vai al giorno"];
     b.tap(b.key("Cambia ora"));
-    expect(lines(b)).toEqual(["[Cambia ora]", "Ripeti", again, to, "Togli", "PANEL"]);
+    expect(lines(b)).toEqual(["[Cambia ora]", "Ripeti", "Togli", again, to, "PANEL"]);
     expect(b.key("Cambia ora")["hidden"]).toBe(false);
     b.tap(b.key("Ripeti"));
     // its own hour is the one that counts now: said once
     expect(b.key("Cambia ora")["hidden"]).toBe(true);
-    expect(lines(b)).toEqual(["Cambia ora", "[Ripeti]", again, to, "Togli", "PANEL"]);
+    expect(lines(b)).toEqual(["Cambia ora", "[Ripeti]", "Togli", again, to, "PANEL"]);
     b.tap(b.key("Ripeti"));
-    expect(lines(b)).toEqual(["Cambia ora", "Ripeti", again, to, "Togli"]);
+    expect(lines(b)).toEqual(["Cambia ora", "Ripeti", "Togli", again, to]);
     b.leave();
     // with one key less, the others in their order
     const four = await open(at("coming, only a repeat fills it"));
     four.tap(four.cell());
     await four.settle();
     four.tap(four.key("Cambia ora"));
-    expect(lines(four)).toEqual(["[Cambia ora]", "Ripeti", to, "Togli", "PANEL"]);
+    expect(lines(four)).toEqual(["[Cambia ora]", "Ripeti", "Togli", to, "PANEL"]);
   });
 
   it("«Ripeti» has the week's dots, lit on the days it comes back, and says them", async () => {
