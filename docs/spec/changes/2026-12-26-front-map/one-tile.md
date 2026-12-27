@@ -1,6 +1,6 @@
 # One way for every tile (the study of 27 Dec 2026; W-273, W-214, W-216)
 
-**Status:** a study. No app code. Nothing is built before the user picks (the page: `from-lifeos/one-tile/index.html`). It adds to `kinds.md` what that law does not say: the icon, what shows during a hold, the tile with a job of its own.
+**Status:** the user picked on 27 Dec: way A, with laws 2, 3, 7 and 9 changed as written below, «per ilr resto yc». Nothing is built; the steps start after Thu 31 Dec, 15:00. The page (`from-lifeos/one-tile/index.html`) shows the pick before that change and is not drawn again. It adds to `kinds.md` what that law does not say: the icon, what shows during a hold, the tile with a job of its own.
 
 ## The user's words
 27 Dec, whole: «mi è venuto in mente, ti ricordi quella cosa che ti dissi che tutte le tile, anche tutte quelle testuali, tendenzialmente le preferirei con icone o disegni, quello che è, tutte quante, e poi quando le tocchi si estendono sul posto, fanno le loro azioni, quello che è, ma si estendono anche, certo, ci sono un po' di problemi di conflitti. Avevamo fatto tutto questo già per le chip degli stati, degli alimenti, dei cibi. Quello è un buon esempio perché tutte quante hanno tante azioni di cui abbiamo gestito per bene i conflitti, anche i ritardi, le cose. E questa cosa va unificata in tutto il codice di tutte le tile. Così come anche il design di determinate azioni, perché sebbene ti dissi di unificarlo, non è tuttora fatto. Per esempio mi viene in mente che nelle marche degli alimenti, anzi delle confezioni, puoi modificare prezzo e peso, però la modifica avviene diversamente, cioè uno tieni premuto e si vede l'animazione della barra che si carica e fai. Nell'altro semplicemente il contorno, insomma è un po' strano. Mi rendo conto che forse per tile piccole si dovrebbe fare una cosa diversa, non lo so, però boh, non so, va pensata questa roba, però per ora va bene.»
@@ -51,24 +51,24 @@ Read in the code by four Readers, 27 Dec; nothing pressed on a screen for this t
 ## 3. The law
 It keeps `kinds.md` (approved 26 Dec) and closes what it left open.
 1. **A face is a drawing first.** Each tile has an icon, a drawing or a chart; the value beside it; the name comes when it is grown. **Words stay** only when the value is itself a name (a food, a brand, a note, a source) or when no icon says it without its name: then the tile says why in the code (`words: "<reason>"`).
-2. **Tap: it grows, in place.** Never a tile beside. One case stays as the user left it (23 Dec, «per tutto il resto your call»; `kinds.md`, law 2): a bare number with nothing more to say (a line's grams, the dock's count) grows into its own field, so its tap types. A tile that is picked is picked and grown by the same tap; the next tap on it shuts it. Unpicking, where «none» is allowed, is inside it.
-3. **Hold: the value under the finger is typed.** The same end as tap and then a touch on the number: the hold is the short way, never the only one.
+2. **Tap: it grows, in place.** Never a tile beside. One case stays as the user left it (23 Dec, «per tutto il resto your call»; `kinds.md`, law 2): a bare number with nothing more to say (a line's grams, the dock's count) grows into its own field, so its tap types. A tile that is picked is picked and grown by the same tap where it is changed (a food's box); where it is only chosen (a pasto's line, the add, the gym) the first tap picks and moves nothing (Q-659 (a)), a tap on the one that is on grows it to read. The next tap on it shuts it. Unpicking, where «none» is allowed, is inside it.
+3. **Hold: the value is typed, on a tile that holds one.** A shut tile with more than one value (the pack's weight and price) is not typed into: a tap grows it, a hold opens it too, and its values are changed in the grown part (the user, 27 Dec: «tanto vale lasciare la modifica li»; undo: «the value under the finger»). On a tile with one value: the same end as tap and then a touch on the number: the hold is the short way, never the only one.
 4. **A tile with a job of its own:** a Key (its icon says a verb: done, delete, scan) acts on the tap, with «Annulla», and has no hold. Any other tile keeps its tap for growing, and its jobs are keys inside it. No tile has a second thing to press inside it while shut.
 5. **While held, one sign: the bar.** In the tile's colour and shape, drawn by one rule of `kit.css` from one hook, never by a piece.
 6. **Its delay:** nothing for the first 120 ms, then it fills until 400 ms. A tap never flashes, a scroll seldom.
-7. **Big and small:** A, the same bar in both, and the part under the finger stays bright while the rest dims, so one sees which number will change; B, the pack in two halves; C, a small tile's copy stands over the finger. **Pick: A.** Its weak point: a finger is about 48 px wide and hides most of a small tile; C does not, but covers two rows and makes two signs. B is last: it fills the row at 360, and at 320 the second pack's price is out of sight (37 px).
+7. **Big and small:** the same bar in both. No half dims and no tile needs a sign of its own, since no number is picked under the finger (law 3). Ways B (the pack in two halves) and C (a copy over the finger) fall. The cost, said to the user: one touch more to change a price.
 8. **Being typed: one edge**, 2 px, inside, the tile's colour. Never an outline outside, never both.
-9. **Inside a grown tile** the numbers are bare: a tap types them. The head then says only the icon and the name, never the numbers again. A choice has nothing to type: its hold opens it, as its tap.
+9. **Inside a grown tile** the numbers are bare: a tap types them. The head then says only the icon and the name, never the numbers again. A choice, and a tile with more than one value, has nothing to type while shut: its hold opens it, as its tap.
 10. **Nothing to hold:** no sign at all, and the lift is no tap.
 11. **Who wins:** the scroll (8 px) before the hold; the number before its tile, the tile before its row; the lift after a hold, nobody.
 
 **The delays rest on the user's own S22** (`presses-before` and `-try2` to `-try4.jsonl`, 18 Dec, 267 presses, 228 on a piece one can press): 140 taps, half lifted by 55 ms, 9 in 10 by 105, 4 later than 120; 56 holds, all lifted after 500, and one press at 497; 30 were taken by the phone or a scroll, 18 of them before 100 ms and 22 before 120. So with the sign at 120 ms, 136 of 140 taps show nothing; today every one of them starts the bar.
 
-## 4. The order (each a pull request, after the user's pick)
+## 4. The order (each a pull request; owners: 1 W-216, 2 to 4 W-273, 5 and 6 W-214)
 | | What | From → to | Its check |
 |---|---|---|---|
 | 1 | The hold's one sign: the hook hands back the class and the bar, a piece can no longer draw it or forget it; it starts at 120 ms. Takes in #678's held states and W-216 (1) | 12 of 79 → 79 of 79 | `kit.css` holds `.holding` in one block (today four) |
-| 2 | The pack: weight and price as picked | two laws → one | its trial in the gallery: tap, hold, drift, lift |
+| 2 | The one grown part, a piece of the kit: how each place opens today, drawings, then marca, confezione (name, weight, price, bin) and stato on it, below the row (W-273 (1) to (4)) | three pieces → one | a check that no other piece draws a grown part; the trial: tap, hold, drift, lift |
 | 3 | Fact tiles (`FactRow`, `SmallFact`): the icon, the tap that grows; bare numbers stay | types 34 → only the bare numbers | a face with neither an icon nor `words: "<reason>"` does not compile |
 | 4 | What opens beside: ring (#794), micro, voto, costs | 21 → 0 | no fact or thing marked `opens-below` |
 | 5 | Choice and Key: the icons, one kind a pull request | 99 words only → those with a reason | the reasons listed, the list only shrinks |
@@ -76,7 +76,7 @@ It keeps `kinds.md` (approved 26 Dec) and closes what it left open.
 
 **The check that holds it whole:** a browser trial walks every tile of the six pages and the gallery at 360 and presses each: a tap grows that same element, moves no neighbour sideways and sends no write unless it is a Key, a Choice or an Add; at 260 ms every hold shows the same drawing; a drift of 12 px shows none. It starts with today's faults as its list, which only shrinks; a new tile that breaks the law fails. Together with it, a touch with no row in `tiles.tsv` fails. Its cost in CI is not measured.
 
-**Waits on:** the user's pick. Step 1 touches `kit.css`, which other leads hold now.
+**Waits on:** Thu 31 Dec, 15:00. Step 1 touches `kit.css`, which other leads hold now.
 
 ## The critic (blind, 27 Dec) and what was done
 Taken: which number a hold will change was not seen (law 7); facts said twice once grown; an icon nobody guesses («Parte edibile») goes back to words; the cost of B and of C said too kindly; the page too long. Not taken: writing at the lift and not at 400 ms (Q-582 (a) and Q-583 (a), the user's: the lift does nothing once a hold has acted).
