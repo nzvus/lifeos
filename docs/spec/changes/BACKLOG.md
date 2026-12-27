@@ -27,7 +27,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 **Thursday 31 Dec, 15:00, nothing before** (the week's limit resets). A lead starts at 1 and asks nothing; this list does not wait for version one's week (the master's order, 27 Dec):
 1. **The grown tile:** W-216 (1) to (3), the press and its one sign; then W-273 (1) and (2), the table and the drawings. The user sees the pictures; W-273 (3) is built after them.
 2. **The calendar:** W-219 (6), on pasto, cibo, assunzione, esercizio and percorso in one pull request. While the pictures of 1 wait, this goes on: its look has the user's yes.
-3. **Beside 1 and 2, from the first hour:** W-284 (1) and (2), time and goals. It only reads, so it meets nobody's files.
+3. **Beside 1 and 2, from the first hour:** W-284 (2) and (3), goals; (1), the count, is done. It only reads, so it meets nobody's files.
 4. **Then** W-271 (1), the main goal's kind chosen by hand (asked 16 Dec, «mantenimento»); W-160, an export of a part; W-283, the keys Oggi lacks; W-285, the camera's study.
 
 **After them, the front in line** (one `kit.css`): the rest of W-273 · W-219 (1), (2) · W-214 · W-207 · W-42 · W-80 · W-267 · W-265 · W-154.
@@ -177,9 +177,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** on any value the user sees at a look if it is past, now or to come; done, planned, expected or advised; how sure; and what it is judged against. One sign means one thing.
   **Why:** «Dobbiamo unificare la visualizzazione anche di questo» and «queste combinazioni sono già molto disordinate attualmente» (27 Dec); the rest: words § W-284.
   **Left:** study since 2026-12-27, nobody, put off 2026-12-27: the week's limit; from 31 Dec. No build.
-  (1) [not begun] the count: each fact of `facts.tsv` against the four questions, the sign it has today; where one sign says two things or one thing has two signs; each mix that really
-  occurs (planned and gone by, half done, a rough day, an assumed value, repeated and not confirmed).
-  (2) [not begun] goals: whose each one is (the norm, the user's, from the main goal, the own usual), who wins; which measures can hold one. A new area of life is a new
+  (1) [half] the count is done, 129 of 129 facts, ten mixes: `2026-12-26-front-map/four-questions.md`. Left: 87 rows judged from their line only, read whole before a drawing uses them.
+  (2) [half] the ground is read, `2026-12-26-front-map/goals.md`; left, the ways and a pick. Goals: whose each one is (the norm, the user's, from the main goal, the own usual), who wins; which measures can hold one. A new area of life is a new
   row, never new code: tried on three goals outside food and gym.
   (3) [not begun] two worked cases. The calorie gap: against whom. The gym: after a low first set the advice follows it down, the voto still compares every set with the first proposal.
   Counted, export of 20 Dec, today's proposal replayed (what was on screen then is not stored), 56 sessions, 420 exercises: the first set under it in 155, a later one too in 112, all of
@@ -806,6 +805,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, the count of W-284 (1) goes by the code, not by a screen, undone by reverting the commit that brought this line:** 42 of 129 facts read whole, 87 from their line and the
+  readers' table of 24 Dec, each row saying which. A sign's meanings come from the stylesheet, all its hatches and dashes. Nothing of a look is decided.
 - **27 Dec, the order for 31 Dec and who owns what (the inbox of 27 Dec; W-216, W-273, W-219, W-283, W-284), undone by reverting the commit that brought this line:** the grown tile first, not
   after version one's week, by the master's order. The six steps of `one-tile.md` have one owner each: 1 W-216, 2 to 4 W-273, 5 and 6 W-214; before, the held sign stood in two items. The
   calendar in the boxes is W-219 (6) alone, it stood in W-283 too. The hour on its column waits only for the press, not for W-42: asked four times. Goals and the forecast's look have one study,
