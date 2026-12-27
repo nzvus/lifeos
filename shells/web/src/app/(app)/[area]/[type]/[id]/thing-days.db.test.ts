@@ -297,6 +297,16 @@ describe("each key writes once, and its «Annulla» puts it back", () => {
     const act = { do: "repeat", blockId: null, when: every } as const;
     await press(D, { key, state: "planned" }, act);
     const blockId = (await thingDays(push, "open"))!.repeats[0]!.blockId;
+    // one begun today is no plan that stays: it is being done
+    const [begun] = await db
+      .insert(s.entries)
+      .values({
+        ...{ userId: a.id, kind: "session", day: TODAY, status: "planned", itemId: push },
+      })
+      .returning({ id: s.entries.id });
+    await db
+      .insert(s.entryValues)
+      .values({ userId: a.id, entryId: begun!.id, field: "readiness", num: "3" });
     const F = on(5);
     const stop = await press(F, await fillOf(F), { do: "stop", blockId });
     expect(stop).toMatchObject({ ok: true, stays: D });

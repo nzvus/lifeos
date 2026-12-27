@@ -282,6 +282,7 @@ async function act(at: At, id: string, p: z.infer<typeof ask>): Promise<Wrote | 
           d.uses.some(
             (u) =>
               u.status === "planned" &&
+              !u.running &&
               !u.inside &&
               !(u.blockId && others.has(u.blockId)),
           ),
