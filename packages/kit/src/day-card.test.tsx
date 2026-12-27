@@ -77,8 +77,7 @@ const E: EnergyData = {
       glyph: { fam: "food" },
     },
   ],
-  range: [300, 800],
-  goal: "cut",
+  range: [-800, -300],
 };
 
 describe("The energy element (PRD-23, MOD-63, MOD-65; W-47 round 6)", () => {
@@ -106,7 +105,45 @@ describe("The energy element (PRD-23, MOD-63, MOD-65; W-47 round 6)", () => {
     expect(g.tone).toBe("var(--heat-good)");
     expect(balanceTone(E, -900)).toBe("var(--heat-fair)");
     expect(balanceTone(E, 100)).toBe("var(--heat-bad)");
-    expect(balanceTone({ range: null, goal: "cut" }, -500)).toBe("var(--ink)");
+    expect(balanceTone({ range: null }, -500)).toBe("var(--ink)");
+  });
+
+  it("W-271 (2): one day under each goal: one number, each its judgement, tone and ruler agreeing", () => {
+    // the day's gap, −700, and the same day eaten up to +150 and past it
+    const say = (range: [number, number], add: number) => {
+      const d = { ...E, range, pasti: [{ ...E.pasti[0]!, kcal: 1900 + add }] };
+      const g = energyGeo(d);
+      const lit = eatenStrip(d, g).filter((z) => z.on);
+      expect(lit.map((z) => z.bg)).toEqual([g.tone]);
+      expect(balanceScale(d, g)!.parts.reduce((a, z) => a + z.w, 0)).toBeCloseTo(100, 6);
+      return [g.gap, /heat-(\w+)/.exec(g.tone)![1]];
+    };
+    const goals = {
+      lose: [-830, -410],
+      recomp: [-420, -200],
+      keep: [-210, 210],
+      gain: [80, 210],
+    } satisfies Record<string, [number, number]>;
+    const of = (add: number) =>
+      Object.fromEntries(Object.entries(goals).map(([k, r]) => [k, say(r, add)]));
+    expect(of(0)).toEqual({
+      lose: [-700, "good"],
+      recomp: [-700, "fair"],
+      keep: [-700, "fair"],
+      gain: [-700, "fair"],
+    });
+    expect(of(850)).toEqual({
+      lose: [150, "bad"],
+      recomp: [150, "bad"],
+      keep: [150, "good"],
+      gain: [150, "good"],
+    });
+    expect(of(1300)).toEqual({
+      lose: [600, "bad"],
+      recomp: [600, "bad"],
+      keep: [600, "fair"],
+      gain: [600, "fair"],
+    });
   });
 
   it("VIS-52: the eaten's ruler is the goal's zones from the consumo, the one it ends in lit", () => {

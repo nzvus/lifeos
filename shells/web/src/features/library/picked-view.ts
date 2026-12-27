@@ -34,8 +34,8 @@ export function usePickedView<V>(
   /** Null: none, the server's own first again. */
   const pick = (k: string | null) => {
     setPicked(k);
-    // never the last pick's ground and score under this one
-    if (!o.keep) setView(null);
+    // never the last pick's ground and score under this one; the same again is not read again
+    if (!o.keep && k !== picked) setView(null);
   };
   return { open, setOpen, picked, pick, view };
 }

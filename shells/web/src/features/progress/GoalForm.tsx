@@ -1,14 +1,14 @@
 "use client";
 /**
  * «Nuovo obiettivo» (V-09): what (weight, steps a day, study hours a week),
- * the value and, for the weight, by when. The app derives the rest: for
- * the weight, the pace it asks, in kg and % a week, judged against the
- * 0.5–1 % a week that keeps muscle (Helms 2014; ISSN 2017). Saved by the
+ * the value and, for the weight, what he wants of it (lose, gain, keep, recomposition: W-271)
+ * and by when. The app derives the rest: the pace it asks, in kg and % a week, judged against
+ * that kind's healthy range (FD-21). Saved by the
  * action the page passes; errors in words; what was typed kept.
  */
 import { useState } from "react";
-import { F, Field, FormError, PageHeader } from "@lifeos/kit";
-import { neededPace } from "./goals";
+import { Field, FormError, PageHeader } from "@lifeos/kit";
+import { KIND_WORDS, paceWords } from "./goals";
 import { usePosted, type PostAction, type Posted } from "../posted";
 
 export type GoalFormState = Posted;
@@ -30,7 +30,8 @@ export function GoalForm({
   const [kind, setKind] = useState(v["kind"] ?? "weight");
   const [value, setValue] = useState(v["value"] ?? "");
   const [by, setBy] = useState(v["by"] ?? "");
-  const pace = kind === "weight" ? neededPace(nowKg, value, by, today) : null;
+  const [goalKind, setGoalKind] = useState(v["goalKind"] ?? "");
+  const keep = kind === "weight" && goalKind === "maintain";
   return (
     <form key={n} action={submit} className="k-page">
       <PageHeader
@@ -53,9 +54,27 @@ export function GoalForm({
             { value: "study", label: "Studio a settimana" },
           ]}
         />
+        {kind === "weight" && (
+          // not `required`: nothing is picked for him, and the save asks for it
+          <Field
+            name="goalKind"
+            label="Per"
+            type="choice"
+            defaultValue={goalKind}
+            onChange={setGoalKind}
+            error={e["goalKind"]}
+            {...(goalKind === "recomp"
+              ? { help: "Meno grasso e più muscolo, con il peso che cambia piano." }
+              : {})}
+            options={Object.entries(KIND_WORDS).map(([value, label]) => ({
+              value,
+              label,
+            }))}
+          />
+        )}
         <Field
           name="value"
-          label={kind === "weight" ? "Arrivare a" : "Almeno"}
+          label={keep ? "Restare a" : kind === "weight" ? "Arrivare a" : "Almeno"}
           type="text"
           unit={kind === "weight" ? "kg" : kind === "steps" ? "passi" : "h"}
           placeholder={
@@ -65,7 +84,7 @@ export function GoalForm({
           onChange={setValue}
           error={e["value"]}
         />
-        {kind === "weight" && (
+        {kind === "weight" && !keep && (
           <Field
             name="by"
             label="Entro il (AAAA-MM-GG)"
@@ -91,22 +110,8 @@ export function GoalForm({
         )}
         {kind === "weight" && (
           <p className="k-help">
-            {nowKg === null
-              ? "Senza pesate recenti il ritmo si calcola dopo la prima."
-              : pace === null
-                ? "Ora " + F.num(nowKg, "kg") + ". Con una data, qui il ritmo che serve."
-                : "Ora " +
-                  F.num(nowKg, "kg") +
-                  ": servono " +
-                  F.num(pace.kgWeek, "kg") +
-                  " a settimana (" +
-                  F.n(pace.pctWeek, 2) +
-                  " %). " +
-                  (Math.abs(pace.pctWeek) > 1
-                    ? "È più dell’1 % a settimana: si rischia di perdere muscolo, meglio una data più lontana."
-                    : Math.abs(pace.pctWeek) < 0.25
-                      ? "Un ritmo dolce: facile da tenere."
-                      : "Un ritmo sostenibile.")}
+            {paceWords({ kind: goalKind, nowKg, value, by, today })} I colori del giorno
+            seguono l’obiettivo da oggi, le calorie da lunedì.
           </p>
         )}
         <FormError text={e["form"]} />

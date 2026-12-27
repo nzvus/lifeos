@@ -27,6 +27,7 @@ import { askOnce, type Lost } from "@/features/day/ask-once";
 import type { Answer, VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
 import { canBeHeld } from "@lifeos/core/things/things";
+import { useDaysPlace, type DaysGiven } from "./days-place";
 import { foodsCents, lineAt, lineIds } from "./held";
 import type { LibraryRow, MealFood } from "./library";
 
@@ -110,18 +111,24 @@ export function LibraryMealBox({
   table,
   usedIn,
   onOpenChange,
+  thing,
+  days,
+  told,
   ...box
-}: Omit<ComponentProps<typeof MealBox>, "ingredients"> & {
-  id: string;
-  groups: Groups | undefined;
-  server: VerbServer["meal"];
-  /** Told when it opens and shuts: a dish then shows its ricetta on (`MealWays`). */
-  onOpenChange?: (open: boolean) => void;
-  /** Its «Ingredienti» band, given its preps; none: no two halves. */
-  table?: Omit<ComponentProps<typeof MealIngredients>, "stati" | "id" | "ingredients">;
-  /** A stima has no ingredienti: its second half is «Usato in», as a food's (W-56). */
-  usedIn?: ReactNode;
-}) {
+}: Omit<ComponentProps<typeof MealBox>, "ingredients" | "time"> &
+  DaysGiven & {
+    /** Whose days they are: the dish, `as` the ricetta on; none: not drawn. */
+    thing?: { id: string; title: string; as?: string; empty?: boolean };
+    id: string;
+    groups: Groups | undefined;
+    server: VerbServer["meal"];
+    /** Told when it opens and shuts: a dish then shows its ricetta on (`MealWays`). */
+    onOpenChange?: (open: boolean) => void;
+    /** Its «Ingredienti» band, given its preps; none: no two halves. */
+    table?: Omit<ComponentProps<typeof MealIngredients>, "stati" | "id" | "ingredients">;
+    /** A stima has no ingredienti: its second half is «Usato in», as a food's (W-56). */
+    usedIn?: ReactNode;
+  }) {
   const [open, setOpen] = useState(false);
   const onOpened = useCallback(
     (o: boolean) => {
@@ -129,6 +136,10 @@ export function LibraryMealBox({
       onOpenChange?.(o);
     },
     [onOpenChange],
+  );
+  const time = useDaysPlace(
+    { ...(days ? { days } : {}), ...(told ? { told } : {}) },
+    { ...(thing ?? { id, title: "" }), open, off: !thing },
   );
   const [prepsOf, setPrepsOf] = useState<Record<string, PrepsOf>>({});
   const row = usePrepsRows();
@@ -149,6 +160,7 @@ export function LibraryMealBox({
     <MealBox
       {...box}
       onOpened={onOpened}
+      {...time}
       {...(table && groups
         ? {
             ingredients: (

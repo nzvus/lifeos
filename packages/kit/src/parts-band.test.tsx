@@ -23,7 +23,6 @@ const energy: EnergyData = {
     },
   ],
   range: null,
-  goal: "keep",
 };
 
 describe("PartsBand (PAT-102; his §146, §150; Q-481 (a): the voto and the eaten bar, one row)", () => {

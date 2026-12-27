@@ -5,6 +5,7 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { addDays } from "../engines/time";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { createGoal } from "../goals/write";
 import { setClosure } from "../day/closure";
 import { setRough } from "../day/rough";
 import { ensureWeekTargets, recomputeWeekTargets } from "./ensure";
@@ -75,6 +76,52 @@ describe("this week's automatic targets", () => {
     expect(rows.closed).toHaveLength(28);
     expect(rows.profile).toEqual({ sex: "male", birthYear: 2003, heightCm: 183 });
     expect((await readEnergyRows(db, b, "2026-09-21", "2026-10-18")).meals).toEqual([]);
+  });
+
+  it("W-271 (1): the kind said in the form reaches the week; an old row with none is read from its target", async () => {
+    const c = ownerFromVerifiedSession(
+      await createTestUser(db as never, "kinds@example.test"),
+    );
+    await db
+      .insert(s.settings)
+      .values({ userId: c.id, sex: "male", birthYear: 2003, heightCm: "183" });
+    const [w] = await db
+      .insert(s.entries)
+      .values({ userId: c.id, kind: "weigh_in", day: "2026-10-18", status: "done" })
+      .returning({ id: s.entries.id });
+    await db
+      .insert(s.entryValues)
+      .values({ userId: c.id, entryId: w!.id, field: "weightKg", num: "76" });
+    const rate = async () =>
+      (await recomputeWeekTargets(db, c, today, clock))!["ratePctWeek"];
+    const goal = (
+      goalKind: "lose" | "gain" | "recomp" | "maintain",
+      value: string,
+      day: string,
+    ) =>
+      createGoal(
+        db,
+        c,
+        { kind: "weight", goalKind, value, by: null, weekdays: false },
+        day,
+      );
+    await goal("gain", "80", "2026-10-11");
+    expect(await rate()).toBe(0.15);
+    await goal("recomp", "72", "2026-10-12");
+    expect(await rate()).toBe(-0.35);
+    await goal("maintain", "72", "2026-10-13");
+    expect(await rate()).toBe(0);
+    await goal("lose", "72", "2026-10-14");
+    expect(await rate()).toBe(-0.7);
+    // the form before this change wrote no kind: a goal to gain was read as «reached»
+    await db.insert(s.goals).values({
+      userId: c.id,
+      metric: { source: "weight" },
+      target: "reach",
+      value: "80",
+      sinceDay: "2026-10-15",
+    });
+    expect(await rate()).toBe(0.15);
   });
 
   it("a rough food that does not say its kcal is «at least»; a food with none is not (W-56)", async () => {

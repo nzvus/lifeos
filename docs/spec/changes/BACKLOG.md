@@ -314,8 +314,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first. (4) [not begun] «Registra di nuovo», a copy with one key.
   (5) [half] in `core`: a thing's days, a repeat from the day opened, one day skipped are in (#766, #768). Left: a scheda or an esercizio put on a past day (later
   today is in, 27 Dec); a ciclo's turn with no blocco.
-  (6) [half] `Time` is built (the gallery, #773): a row of days through the whole history, «+N» at its ends, then the month. The scheda's box has it (#789, the
-  user's yes of 27 Dec); left ×2: pasto, cibo, assunzione, esercizio, percorso, all in one go («Anche i cibi, i percorsi, tutto quanto», 27 Dec): a row each in `PLANS`.
+  (6) [done] `Time`, a row of days through the whole history, then the month, stands in every box of the Elenco: scheda (#789), and since 27 Dec pasto, cibo, assunzione, esercizio,
+  percorso («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`. Left: a percorso on a day gone (no hour known).
   (7) [not begun] a month slides with no cell made smaller: with a mouse its arrows take 32 px a side (`.k-swipe:has(> .k-side)`); they go in the title's line, in every
   month (`DateNav`, `RangeNav`, `Time`).
   (8) [not begun] every place where two sideways slides meet («capita già altre volte»), who wins, tried with a finger's events; `calendar.md` covers `Time` alone. On the
@@ -499,19 +499,22 @@ is now (its outcome, its parts, their order), and says which older part it chang
   it. Any measure worth it can have its own goal.
   **Why:** «tutte queste cose dipendono dal macro obiettivo» (8 Dec); «Quello che deve cambiare […] i range ottimali e non ottimali di questo deficit» (16 Dec); words
   § W-154.
-  **Left:** (1) [half] the main goal's kind chosen by hand: the engine reads four kinds, the form writes none.
-  (2) [half] ×2 the gap judged for keeping, gaining and recomposition too: today only losing has a range, and a recomposition gets it, wrongly. The ranges: `goals.md`, case 1.
+  **Done 27 Dec:** (1) the kind is chosen in the form; (2) the gap is judged by it (`gapRange`, FD-21). On the export of 20 Dec eating to plan is green on 65 days of 70, before 0;
+  the other 5: the goal changed in the week, its kcal come on Monday. Claude's picks, undone by reverting the commit: an old goal with no kind is read from its target against
+  the weight; a plan slower than the range is still green; too little is never red, the day may not be over.
+  **Left:** (2b) [not begun] no colour while the doubt on the use is wider than the range (`goals.md`, case 1): it would take the colour off most days, all of them when gaining, so a look first. A day with
+  its own fixed numbers has no range; the pesata's voto (`weighing.ts` `paceBand`) still allows 1 % a week to every kind; two goals saved on one day have no order written (`inForce`).
   (3) [not begun] ×2 the gap's nicer drawing, one of the drawings of W-284 (5). (4) [not begun] any measure holds a goal, a new area with no code: `2026-12-26-front-map/goals.md`, «The build» 2 and 3.
   (5) then a slice each: steps with an advised number [half]; [not begun] bedtime or hours slept, the advised water, reps or load on an exercise, measuring often enough.
-  **Here:** `createGoalVerb` (`packages/core/src/goals/write.ts`: weight, steps, study only) · `weekGoal` (`energy/ensure.ts`: no kind reads as «lose») · `planPace`
-  (`engines/targets/pace.ts`: ranges and sources for each kind) · `goalOf` (`features/day/day-energy.ts`: a range only for a cut), `balanceTone`, kit `BalanceTile` ·
+  **Here:** `createGoalVerb` (`packages/core/src/goals/write.ts`: weight, steps, study only) · `mainGoal` (`goals/food.ts`) · `planPace`
+  (`engines/targets/pace.ts`: ranges and sources for each kind) · `rangeOf` (`core/day/targets.ts`), `balanceTone`, kit `BalanceTile` ·
   `readGoalMeasure` (`core/read/measures.ts`) · old pages `/oggi/andamento/obiettivi`, `/nuovo`.
   **Decided:** the gap's number never changes with the goal, only its judgement (16 Dec); the user says the goal, the app derives the numbers; a goal is a line on the
   Fact it bounds, a Thing when it has none (Q-680 (a), `2026-12-24-one-app`); its dates are kept (MOD-42).
   **Not in it:** a goal on every measure («determinate cose […] non serve valutarle», 8 Dec); sleep quality comes last («Forse questo un po' meno»); a patch of the
   old goal pages.
   **Judged by:** the same day under each kind, side by side: one gap, three judgements; every advised number with its source; the old pages gone.
-  **Waits on:** nothing for (1), (2) and (4); W-284 (5) for (3); part 5 on W-207's step 1 (Fact), its water on W-269.
+  **Waits on:** nothing for (2b) and (4); W-284 (5) for (3); part 5 on W-207's step 1 (Fact), its water on W-269.
 
 - **W-247** **The end of a session in the session's own box** (it leaves the place for W-269's weighing)
   **Outcome:** the save key grows the end of the session in place: what was done, what was skipped, what is missing this week, all as tiles. After it the session
@@ -910,5 +913,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   top redone but drawn first (3 and 23 Dec), portions (8 over 5 Dec), satiety as a hint and no line by the hour (25 over 4 Dec), one rest band (4 Dec over 30 Nov), no dragging of the gym's chips (9 Dec over 30 Nov).
 - **26 Dec, a push of text alone takes no turn in the heavy lane** (PAT-91, #760): its tests need 0.5 GB and half a minute, and it was refused four times behind other sessions' builds. Undo: `git revert`.
 - **26 Dec, W-268's four numbers** (the 10th and 90th percentile, within 15 % of the kcal, over a fifth heavier) are first picks, shown to the user with the page of part (2). Undo: change them there.
+- **27 Dec, a thing's days in every box (W-219 (6)), undone by `git revert` of its pull request:** (1) on a day gone «+» writes it done with no hour; today it is only offered later than now, the
+  usual hour or one hour on, since «now» is the box's own «Registra». (2) A cibo inside a pasto that repeats can still be put and repeated by itself. (3) A dish puts the ricetta that is on; its days
+  are the whole dish's. (4) The opened day has a tile a food with its grams; inside another thing, that thing's name. (5) An esercizio's row of sessions goes: its days pick the session.
 
 ## Done

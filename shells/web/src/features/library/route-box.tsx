@@ -1,3 +1,4 @@
+"use client";
 /**
  * A route's box in the Library (PAT-30 level 1, PAT-108; his W-22: «i percorsi vanno ripensati
  * alla tile»; Q-100 (a), his «yc» 29 Nov). Shut: its drawing, its name, how often he took it
@@ -5,6 +6,7 @@
  * tile changed where it is (PAT-13, his §311: held, a drop-down or a number), then one actions
  * row with its map. No sentence (VIS-111).
  */
+import { useState } from "react";
 import {
   F,
   PlanBox,
@@ -16,6 +18,7 @@ import {
 import { isMapsUrl } from "@lifeos/core/movement/maps";
 import { at, planBox } from "@/features/box/plan";
 import { MODE_WORDS } from "@/features/movement-words";
+import { useDaysPlace, type DaysGiven } from "./days-place";
 import { objects } from "@/i18n/objects";
 
 export type RouteRow = {
@@ -101,7 +104,8 @@ export function RoutePlanBox({
   onRename,
   mark,
   startOpen,
-}: {
+  ...given
+}: DaysGiven & {
   r: RouteRow;
   /** Its verbs (PAT-101); its map is added here, first. */
   actions: PlanAction[];
@@ -115,11 +119,15 @@ export function RoutePlanBox({
   mark?: Pick<BoxEntry, "mark" | "markLabel">;
 }) {
   const facts = routeFacts(r, onEdit);
+  const [open, setOpen] = useState(!!startOpen);
+  const time = useDaysPlace(given, { id: r.id, title: r.name, open });
   return (
     <PlanBox
       {...SHUT_ROW}
       {...(startOpen ? { startOpen } : {})}
       {...(onRename ? { onRename } : {})}
+      onOpened={setOpen}
+      {...time}
       entry={{ ...routeEntry(r), ...mark }}
       actions={[
         ...(r.mapsUrl

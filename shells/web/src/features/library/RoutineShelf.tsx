@@ -9,6 +9,7 @@ import { catalogType } from "@lifeos/core/kinds/catalog";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { pageVerbs } from "@/features/objects/present";
 import { training } from "@/i18n/training";
+import { daysGiven } from "./days-place";
 import { RoutinePlanBox, type RoutineRow } from "./routine-box";
 import { ShelfList } from "./ShelfList";
 import { useShelf } from "./use-shelf";
@@ -61,7 +62,7 @@ export function RoutineShelf({
                     refused: (why: string) => verbs.say(why),
                   }
                 : {})}
-              {...(server.days ? { days: server.days, told: verbs.told } : {})}
+              {...daysGiven(server, verbs)}
             />
           ),
         }))}

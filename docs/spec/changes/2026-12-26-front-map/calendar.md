@@ -92,7 +92,7 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 
 A percorso is planned; its steps are inside the day's count, never added (BD-43). So «i passi» are two calendars: the percorso's, with keys, and the count's, that only looks.
 
-**Built, 27 Dec:** the scheda. Which keys a day has is one pure function, `core/plans/day-keys.ts`: the next thing takes a line in `PLANS`. A second use
+**Built, 27 Dec:** the scheda, then the five others: the place in a box is `features/library/days-place.tsx`. Which keys a day has is one pure function, `core/plans/day-keys.ts`: a new thing takes a line in `PLANS`. A second use
 is offered at a free hour, never the one taken. Left out, core has no way: a ciclo's turn with no blocco is begun today, never moved, skipped or repeated.
 
 ## What core lacks, before any build

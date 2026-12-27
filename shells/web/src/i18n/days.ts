@@ -13,6 +13,8 @@ export const days = {
   put: (minute: number | null) => "Prevedi" + at(minute),
   /** One is planned there already. */
   another: (minute: number | null) => "Prevedi un’altra volta" + at(minute),
+  /** Ticked, or put on a day gone. */
+  done: "Segna fatto",
   hour: "Cambia ora",
   /** An hour chosen and not saved: the key says it, and saves it. */
   hourTo: (minute: number) => "Sposta" + at(minute),
@@ -22,10 +24,14 @@ export const days = {
   running: "in corso",
   /** A step of a ciclo: moved from there. */
   cycle: "dal ciclo",
+  /** How much of it, how long it takes. */
+  much: "Quantità",
+  lasts: "Durata",
   inside: (name: string) => "in " + name,
   did: {
     put: (title: string, day: string, minute: number | null) =>
       `«${title}» previsto ${dated(day)}${at(minute)}`,
+    done: (title: string, day: string) => `«${title}» fatto ${dated(day)}`,
     hour: (title: string, day: string, minute: number) =>
       `«${title}» spostato${at(minute)}, ${dated(day)}`,
     made: (title: string, days: string, at: string) => `«${title}» ${days} ${at}`,

@@ -12,19 +12,17 @@ import { and, eq, sql } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { decisions } from "../db/schema";
-import type { GoalKind } from "../engines/targets";
 import { addDays, isoWeekday, type DayClock, type IsoDate } from "../engines/time";
 import { readDayTargets, type FoodTargets } from "../day/targets";
 import type { Body } from "../day/read";
+import { mainGoal } from "../goals/food";
 import { inForce, readGoalRows, type GoalRow } from "../goals/read";
 import { ownedBy, type Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
 import { call, defineVerb } from "../verbs/door";
 import { weekCostsReader } from "./costs";
 import { readEnergyRows } from "./read";
-import { WINDOW_DAYS, weekEnergy, type WeekEnergy, type WeekGoal } from "./week";
-
-const GOAL_KINDS: readonly GoalKind[] = ["lose", "gain", "recomp", "maintain"];
+import { WINDOW_DAYS, weekEnergy, type WeekEnergy } from "./week";
 
 export const mondayOf = (day: IsoDate) => addDays(day, 1 - isoWeekday(day));
 
@@ -43,25 +41,6 @@ async function weekRow(db: Db, owner: Owner, monday: IsoDate) {
   return row ?? null;
 }
 
-/** The weight goal in force on Monday, as E5's pace reads it; null without one. */
-async function weekGoal(
-  db: Db,
-  owner: Owner,
-  monday: IsoDate,
-  goalRows?: Promise<GoalRow[]>,
-): Promise<WeekGoal | null> {
-  const g = inForce(await (goalRows ?? readGoalRows(db, owner)), monday).find(
-    (x) => x.source === "weight" && x.target === "reach" && x.value !== null,
-  );
-  if (!g) return null;
-  const kind = g.metric["goalKind"];
-  return {
-    kind: GOAL_KINDS.includes(kind as GoalKind) ? (kind as GoalKind) : "lose",
-    targetKg: g.value,
-    targetDay: g.by,
-  };
-}
-
 /** E4 over the 56 days before Monday (a read); null when it has too little to go on. */
 async function makeWeek(
   db: Db,
@@ -73,10 +52,12 @@ async function makeWeek(
 ): Promise<WeekEnergy | null> {
   const to = addDays(monday, -1);
   const from = addDays(monday, -WINDOW_DAYS);
-  const [rows, goal] = await Promise.all([
+  const [rows, goals] = await Promise.all([
     readEnergyRows(db, owner, from, to, body),
-    weekGoal(db, owner, monday, goalRows),
+    goalRows ?? readGoalRows(db, owner),
   ]);
+  // the main goal in force on Monday sets the week's pace (E5)
+  const goal = mainGoal(inForce(goals, monday));
   return weekEnergy(rows, { from, to, today: monday, clock, goal });
 }
 

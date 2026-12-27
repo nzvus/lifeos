@@ -10,8 +10,6 @@ import { DAY_TAGS, dayHours, type DayTag, type PricedDay } from "@lifeos/core/en
 import type { FoodTargets } from "@lifeos/core/day";
 import { daySpend, type DayNow, type Tune } from "./burn";
 
-/** kcal in a kg of body weight lost (FD-21's ρ; Hall 2008, ≈ 7 700 for fat-dominant loss). */
-const RHO = 7700;
 /** kcal per gram, for each meal's macro split (Atwater; fibre ≈ 2). */
 const KCAL_PER_G = { protein: 4, carbs: 4, fat: 9, fiber: 2 } as const;
 const STEP = 15;
@@ -37,23 +35,6 @@ export type EnergyMealIn = {
   /** Grams by macro and kind (the `Nutrients` foods' `macros`). */
   macros: Partial<Record<keyof typeof KCAL_PER_G, Record<string, number>>>;
 };
-
-/** The goal's way and the deficit range its pace allows (FD-21: 0,5–1 % of the weight a week,
- * wider when his own pace asks more). */
-export function goalOf(basis: FoodTargets["basis"]): Pick<EnergyData, "goal" | "range"> {
-  const plan = basis?.deficitKcal ?? null;
-  const goal =
-    plan !== null && plan > 0 ? "cut" : plan !== null && plan < 0 ? "gain" : "keep";
-  const kg = basis?.trendKg ?? null;
-  const pct = Math.max(1, Math.abs(basis?.ratePctWeek ?? 0));
-  return {
-    goal,
-    range:
-      kg !== null && goal === "cut"
-        ? [Math.round((0.005 * kg * RHO) / 7), Math.round(((pct / 100) * kg * RHO) / 7)]
-        : null,
-  };
-}
 
 /** Each piece's running total by minute, every 15 minutes over the frame. */
 function piecesOf(
@@ -152,7 +133,7 @@ export function dayEnergy(a: {
       ...(p.planned ? { planned: true } : {}),
     })),
     zones: a.kcal?.zones ?? [],
-    ...goalOf(a.targets?.basis),
+    range: a.targets?.basis?.range ?? null,
   };
   const hours: DayHoursData | null =
     pieces.length > 0

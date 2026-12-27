@@ -22,6 +22,7 @@
 5. **A norm is not a goal:** sleep 7–9 h, caffeine 400 mg, salt, 10–20 sets are constants in several files; the usual is worked out apart.
 
 ## The calorie gap, faults found by reading (not seen on a screen)
+**Mended 27 Dec, W-271 (1) and (2):** the first three and the recomposition; M5 is open. What follows is the code before it.
 - **To gain weight gives «keep».** With no kind on the goal, `weekGoal` reads «lose»; `planPace` with a target above today's weight answers «reached», pace 0. The form writes no
   kind, so a goal to gain, made there, asks for maintenance. W-271 (1) removes it: its first test is this case.
 - **The judge does not read the kind.** `goalOf` (`day-energy.ts`) guesses it from the sign of the deficit and gives a range to «cut» alone; `balanceTone` (kit `energy.ts`) returns ink
@@ -122,7 +123,7 @@ What is missing is the reason: on a touch, the part's loss cut in two, «from th
 **Undo of the pick:** a second reference in `sessionCuts`, the forecast beside the plan; the script is `two-refs.mts`, in `LIFEOS/review/2026-12-27/first-set/` on x1yoga.
 
 ## The build, in order, when its turn comes (none of it here)
-1. W-271 (1) and (2) as in case 1, with `goalOf`'s range: no goal row changes shape. It waits for nothing else of this study.
+1. [done 27 Dec, but for the doubt: see W-271] W-271 (1) and (2) as in case 1, with `goalOf`'s range: no goal row changes shape. It waits for nothing else of this study.
 2. The measure on the row and one `against(measure, day)`: replaces `GOAL_MEASURES`, `foodParams`, the order inside `targetsOn` and `goal-rows.ts`' tables. FD-20 and FD-21 say rule 2.
 3. The form: any measure logged, or a new tracker made there; `whose`; the category's path. The three goals above are its test.
 4. How each «whose» is drawn is W-284 (5): today a band looks the same for a goal, a norm and a habit.

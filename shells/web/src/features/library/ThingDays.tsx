@@ -50,6 +50,8 @@ type Pressed = OnDay & { day: string; part: string | undefined; key: DayKey };
 export type ThingDaysProps = {
   id: string;
   title: string;
+  /** The ricetta on, by its id: the one that is put. */
+  as?: string | undefined;
   /** There is nothing in it to do: it is not planned. */
   empty?: boolean;
   server: DaysServer;
@@ -104,7 +106,7 @@ export function ThingDays(p: ThingDaysProps) {
     got &&
     readDayKeys(got.days.get(day) ?? emptyDay(day as IsoDate), {
       ...{ day, today: got.today, catalog: got.catalog, repeats: got.repeats },
-      usual,
+      ...{ usual, now: got.now },
       ...(p.empty ? { empty: true } : {}),
     });
   // the box's own panel draws the opened day: told again when what is on it changes
@@ -154,11 +156,18 @@ export function ThingDays(p: ThingDaysProps) {
       act,
       part?.key,
       part?.state,
+      p.as,
       got.days.get(day)?.uses.length,
     ]);
     const send = () =>
       askOnce(kept.days, key, { lost: [] }, what, async (by) => {
-        const ask = { day, part: part && { key: part.key, state: part.state }, act, by };
+        const ask = {
+          day,
+          part: part && { key: part.key, state: part.state },
+          act,
+          by,
+          ...(p.as ? { as: p.as } : {}),
+        };
         const chosen = kept.days.get(key);
         const r = await server.act(id, ask);
         const now = kept.days.get(key);
@@ -236,15 +245,15 @@ export function ThingDays(p: ThingDaysProps) {
             </GrownPart>
           );
         const read = asked(day)!;
-        const { parts, put } = read;
+        const { parts, put, puts } = read;
         return linesOf(read).map(({ x, own }) => (
           <DayKeys
             key={draws + ":" + day + ":" + (x ? x.key + x.state : "day")}
-            {...{ inside, title: p.title, day, x, own, put, usual }}
+            {...{ inside, title: p.title, day, x, own, put, puts, usual }}
             thing={id}
             said={saidOf(day, x)}
             saving={
-              saving && saving.part === (saving.key === "put" ? undefined : x?.key)
+              saving && saving.part === (x?.keys.includes(saving.key) ? x.key : undefined)
                 ? saving.key
                 : null
             }

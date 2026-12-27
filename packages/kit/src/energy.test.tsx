@@ -14,7 +14,6 @@ const day = (p: Partial<EnergyData> = {}): EnergyData => ({
   target: 2400,
   tone: "var(--ink)",
   range: null,
-  goal: "keep",
   ...p,
 });
 const SAID = { low: 3900, high: 7400, kcal: 5650 };

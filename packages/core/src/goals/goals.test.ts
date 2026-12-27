@@ -198,19 +198,26 @@ describe("a new goal", () => {
   it("checks the value by kind and the weight's date", () => {
     expect(
       checkGoal(
-        { kind: "weight", value: "72,5", by: "2026-12-20", weekdays: "" },
+        {
+          kind: "weight",
+          goalKind: "recomp",
+          value: "72,5",
+          by: "2026-12-20",
+          weekdays: "",
+        },
         "2026-10-17",
       ),
     ).toEqual({
       ok: true,
       kind: "weight",
+      goalKind: "recomp",
       value: "72.5",
       by: "2026-12-20",
       weekdays: false,
     });
     expect(
       checkGoal(
-        { kind: "steps", value: "8000", by: "2026-12-20", weekdays: "yes" },
+        { kind: "steps", goalKind: "", value: "8000", by: "2026-12-20", weekdays: "yes" },
         "2026-10-17",
       ),
     ).toMatchObject({
@@ -219,15 +226,18 @@ describe("a new goal", () => {
     });
     expect(
       checkGoal(
-        { kind: "weight", value: "7", by: "2026-10-01", weekdays: "" },
+        { kind: "weight", goalKind: "", value: "7", by: "2026-10-01", weekdays: "" },
         "2026-10-17",
       ),
     ).toEqual({
       ok: false,
-      at: { value: true, by: true },
+      at: { goalKind: true, value: true, by: true },
     });
     expect(
-      checkGoal({ kind: "x", value: "1", by: "", weekdays: "" }, "2026-10-17"),
+      checkGoal(
+        { kind: "x", goalKind: "", value: "1", by: "", weekdays: "" },
+        "2026-10-17",
+      ),
     ).toEqual({ ok: false, at: { kind: true } });
   });
 });

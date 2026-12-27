@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { saveGoal } from "./actions";
 
-const made = vi.hoisted(() => [] as { kind: string; value: string }[]);
+const made = vi.hoisted(() => [] as { kind: string; value: string; goalKind?: string }[]);
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("next/navigation", () => ({
   redirect: () => {
@@ -18,10 +18,11 @@ vi.mock("@lifeos/core/goals", async (real) => ({
     made.push(g),
 }));
 
-const save = (kind: string, value: string) => {
+const save = (kind: string, value: string, goalKind = "") => {
   const f = new FormData();
   f.set("kind", kind);
   f.set("value", value);
+  f.set("goalKind", goalKind);
   return saveGoal({ errors: {}, values: {}, n: 0 }, f);
 };
 
@@ -29,6 +30,18 @@ describe("a new goal's number", () => {
   it("«10.000» steps are ten thousand; a weight of «72.125» is not", async () => {
     await expect(save("steps", "10.000")).rejects.toThrow("redirect");
     expect(made).toMatchObject([{ kind: "steps", value: "10000" }]);
-    expect((await save("weight", "72.125")).errors).toHaveProperty("value");
+    expect((await save("weight", "72.125", "lose")).errors).toHaveProperty("value");
+  });
+
+  it("W-271 (1): a weight goal says its kind: kept as picked, asked for when missing", async () => {
+    for (const kind of ["lose", "gain", "maintain", "recomp"]) {
+      await expect(save("weight", "72,5", kind)).rejects.toThrow("redirect");
+      expect(made.at(-1)).toMatchObject({
+        kind: "weight",
+        goalKind: kind,
+        value: "72.5",
+      });
+    }
+    expect((await save("weight", "72,5")).errors).toHaveProperty("goalKind");
   });
 });

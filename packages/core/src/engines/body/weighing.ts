@@ -17,10 +17,11 @@
 import { addDays, type IsoDate } from "../time/date";
 import { shareCut } from "../judgements/cuts";
 import { bandScore } from "../judgements/model";
+import { KEEP_PCT_WEEK } from "../targets/pace";
 import { implausibleWeighIns } from "./weigh-in";
 
 const MAX_PCT = 0.01;
-const KEEP_PCT = 0.0025;
+const KEEP_PCT = KEEP_PCT_WEEK / 100;
 const TOLERANCE_PCT = 0.005;
 const SLOWER = 0.8;
 const KEEP_KG = 0.3;

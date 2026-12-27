@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PricedDay } from "@lifeos/core/energy";
-import { dayEnergy, goalOf } from "./day-energy";
+import type { FoodTargets } from "@lifeos/core/day";
+import { dayEnergy } from "./day-energy";
 
 const r = (low: number, high: number) => ({ low, high });
 // The 27 Oct day of burn.test.ts: base, 15 000 steps, the Push.
@@ -104,13 +105,13 @@ describe("dayEnergy — the day card's energy (PRD-23, MOD-63, MOD-65; W-47 task
     expect(hours!.meals.map((q) => q.m)).toEqual([480, 780]);
   });
 
-  it("FD-21: a cut's range is 0,5–1 % of the weight a week in kcal a day; no deficit, no range", () => {
-    expect(goalOf({ deficitKcal: 500, trendKg: 77 })).toEqual({
-      goal: "cut",
-      range: [424, 847],
-    });
-    expect(goalOf({ deficitKcal: 0 })).toEqual({ goal: "keep", range: null });
-    expect(goalOf(undefined)).toEqual({ goal: "keep", range: null });
+  it("FD-21: the gap's range is the one the targets carry; none without a goal", () => {
+    const of = (targets: Parameters<typeof dayEnergy>[0]["targets"]) =>
+      dayEnergy({ ...base, targets, now: null, frameNow: clock(720) }).e.range;
+    const t = { from: "week", since: "2026-10-26", kcal: 2400 } as FoodTargets;
+    expect(of({ ...t, basis: { range: [80, 210] } })).toEqual([80, 210]);
+    expect(of({ ...t, basis: {} })).toBeNull();
+    expect(of(null)).toBeNull();
   });
 
   it("without a priced day: the eaten alone, no hours", () => {
