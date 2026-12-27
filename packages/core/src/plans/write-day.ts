@@ -129,6 +129,7 @@ export const planOn = (
     voci: held,
     written: input.written,
     binned: input.binned,
+    bounds: input.bounds,
     history: input.history,
   }).filter((p) => p.block !== null);
 

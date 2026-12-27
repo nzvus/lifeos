@@ -17,8 +17,8 @@ import { isState, repeated } from "../kinds/traits";
 export const comesAlone = (k: Kind) =>
   offered(k) && k.name === undefined && !k.fields.some((f) => f.running);
 
-/** Said or measured at its moment: what comes back asks for it. */
-const saidThen = (k: Kind) => ["measurement", "note"].includes(classOf(k));
+/** Said or measured at its moment: what comes back, or is planned by hand (`logThing`), asks for it. */
+export const saidThen = (k: Kind) => ["measurement", "note"].includes(classOf(k));
 
 /** Of an entry's values, those that come back with it. */
 export function valuesAgain(
@@ -30,6 +30,10 @@ export function valuesAgain(
     keep.flatMap((f) => (values[f] === undefined ? [] : [[f, values[f]]])),
   );
 }
+
+/** Whether nothing of it comes back: whatever its row holds, the user typed. */
+export const comesEmpty = (k: Kind) =>
+  comesAlone(k) && (saidThen(k) || repeated(k).length === 0);
 
 /** A planned one still to be measured or said: nothing of it is there yet, done or not. */
 export const asksFor = (
@@ -43,6 +47,9 @@ export const asksFor = (
 
 /** The body's and the night's: one a day, whatever its hour; a glass or an umore, one of many. */
 export const onceADay = (k: Kind) => k.domain === "body" || isState(k);
+
+/** A kind alone the day may have many of (W-283): another glass, at another hour, is not that one. */
+export const oneOfMany = (k: Kind) => comesAlone(k) && !onceADay(k);
 
 /** Whether an entry of the kind lasts by itself (a session's length is its gym's). */
 export const lasts = (k: Kind) => k.shape === "interval" && !k.composite;

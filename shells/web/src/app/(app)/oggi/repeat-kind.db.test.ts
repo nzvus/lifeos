@@ -4,6 +4,7 @@
 // thing. Made-up data.
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import type { Db } from "@lifeos/core/db/db";
+import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { readClock } from "@lifeos/core/day";
 import { instantAt, type IsoDate } from "@lifeos/core/engines/time";
@@ -61,7 +62,7 @@ const says = async (day: IsoDate) => {
   const d = await page(day);
   return JSON.stringify([d.voti, d.rhythm, d.energy, d.facts]);
 };
-const voto = async (day: IsoDate) =>
+const score = async (day: IsoDate) =>
   (await page(day)).score?.parts.map((x) => [x.key, x.score]) ?? [];
 
 it("a pesata: a coming day shows it by its name, its own day has it empty, and it asks", async () => {
@@ -83,12 +84,12 @@ it("planned, then ticked, the page's numbers are those with no repeat; typed, it
   const without = await says(on(1));
   await saveEntryRepeat(place(), last, at10, false, asks());
   expect(await says(on(1))).toEqual(without);
-  expect(await voto(on(1))).toEqual([["habits", 0]]);
+  expect(await score(on(1))).toEqual([["habits", 0]]);
   const { id } = await row(on(1));
   const at = { ...place(), now: instantAt(on(1), 660, clock) };
   expect(await changeStatus(at, id, "done")).toMatchObject({ was: "planned" });
   expect(await says(on(1))).toEqual(without);
-  expect(await voto(on(1))).toEqual([["habits", 1]]);
+  expect(await score(on(1))).toEqual([["habits", 1]]);
   const done = await row(on(1));
   expect(done).toMatchObject({ status: "done" });
   expect(done).not.toHaveProperty("asks");
@@ -131,4 +132,45 @@ it("an acqua planned from the add on a coming day, and repeated from there: its 
   const its = (await page(on(2))).rows.find((x) => x.type === "water")!;
   expect(its).toMatchObject({ status: "planned", repeat: true, comesBack: true });
   expect(its.details!.stats[0]).toMatchObject({ key: "ml", num: 500 });
+});
+
+it("a pesata planned by hand is its hour alone: ticked it is «—», till its number is typed (MOD-12)", async () => {
+  await weighed(TODAY);
+  const without = await says(on(1));
+  const r = await logPick(place(), "kind:weigh_in", on(1), TEN);
+  if (!("id" in r)) throw new Error(r.refused);
+  const its = await row(on(1));
+  expect(its).toMatchObject({ id: r.id, status: "planned", asks: true });
+  expect(JSON.stringify(its)).not.toContain("83,4");
+  const at = { ...place(), now: instantAt(on(1), 660, clock) };
+  expect(await changeStatus(at, r.id, "done")).toMatchObject({ was: "planned" });
+  expect(await says(on(1))).toEqual(without);
+  expect((await row(on(1))).details!.stats[0]).toMatchObject({ value: "—" });
+  expect(await saveEntryNum(at, r.id, "weightKg", 82.9)).toBeTruthy();
+  expect((await row(on(1))).details!.stats[0]).toMatchObject({ num: 82.9 });
+});
+
+it("the ring of a type's blocco, a pesata: done with «—», never the last weight", async () => {
+  await weighed(TODAY);
+  const [b] = await db
+    .insert(s.catalogItems)
+    .values({ userId: a.id, catalog: "block", name: "Peso" })
+    .returning({ id: s.catalogItems.id });
+  const text = {
+    ...{ kind: "weigh_in", area: "Corpo", recurrence: '{"type":"daily"}' },
+    ...{ when: "time", at: "10:00" },
+  };
+  await db.insert(s.catalogValues).values(
+    Object.entries(text).map(([field, t]) => ({
+      ...{ userId: a.id, itemId: b!.id, field, text: t },
+    })),
+  );
+  const at = { ...place(), now: instantAt(on(1), 660, clock) };
+  const [ring] = (await page(on(1))).planned;
+  expect(ring!.block).toEqual({ id: b!.id, kind: "weigh_in" });
+  const r = await logPick(at, "kind:weigh_in", on(1), ring!.minute, b!.id);
+  if (!("id" in r)) throw new Error(r.refused);
+  const its = await row(on(1));
+  expect(its).toMatchObject({ id: r.id, status: "done" });
+  expect(its.details!.stats[0]).toMatchObject({ key: "weightKg", value: "—" });
 });

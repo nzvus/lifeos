@@ -49,9 +49,11 @@ import { defineVerb, run, within, type Verb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import { blockWhen, FROM, INTO, OF, PART, TITLE, type BlockWhen } from "./blocks";
 import { clockText } from "./day-type";
+import { LASTS, ownLength } from "./own-length";
 import {
   AREA_OF,
   comesAlone,
+  comesEmpty,
   lasts,
   lengthOf,
   spanAt,
@@ -185,8 +187,6 @@ function whatOf(e: Thing, names?: Names): What | null {
 }
 
 type BlockValue = { field: string; text?: string; num?: string; refItemId?: string };
-/** A blocco's length (MOD-36), written for a kind that lasts. */
-const LASTS = "durationMin";
 
 /** What the blocco holds: its foods with its kind, or its routine. */
 function heldBy(what: What) {
@@ -291,7 +291,23 @@ async function freeName(w: Writer, names: readonly string[]) {
   }
 }
 
-/** The rows the blocco wrote from `today` on, still to begin: what a change and a stop reach. */
+/**
+ * What the user typed on a row still planned: its note, or a value of a kind that comes back empty
+ * (`comesEmpty`: a peso, an umore, a night's score). Nobody else could say it again.
+ */
+const empties = registry.all.filter(comesEmpty);
+const typed = sql`(${entries.note} <> '' or (${inArray(
+  entries.kind,
+  empties.map((k) => k.key),
+)} and exists (select 1 from ${entryValues} v where v.entry_id = "entries"."id" and v.field in (${sql.join(
+  [...new Set(empties.flatMap((k) => k.fields.map((f) => f.key)))].map((f) => sql`${f}`),
+  sql`, `,
+)}))))`;
+
+/**
+ * The rows the blocco wrote from `today` on, still to begin and with nothing typed on them: what a
+ * change and a stop reach.
+ */
 const stillPlanned = (blockId: string, today: string) =>
   and(
     eq(entries.blockId, blockId),
@@ -300,6 +316,7 @@ const stillPlanned = (blockId: string, today: string) =>
     gte(entries.day, today),
     isNull(entries.deletedAt),
     not(begun),
+    not(typed),
   )!;
 
 /** A repeat as it stands: its hour or part (null: placed by another), its days, its first day. */
@@ -348,11 +365,7 @@ async function lengthKept(
   const bare = (r: { kind: string; endAt: Date | null }) =>
     !r.endAt && registry.has(r.kind) && lasts(registry.get(r.kind));
   if (!rows.some(bare)) return null;
-  const [row] = await w.db
-    .select({ num: catalogValues.num })
-    .from(catalogValues)
-    .where(and(ownedBy(catalogValues, w.owner), valuesNamed(blockId, [LASTS])));
-  return row?.num ? Number(row.num) : null;
+  return ownLength(w.db, w.owner, blockId);
 }
 
 /**

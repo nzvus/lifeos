@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { F } from "@lifeos/kit";
 import type { PlannedBlock } from "@lifeos/core/plans";
 import { blockItems } from "./block-items";
 
@@ -68,6 +69,36 @@ describe("blockItems (PL-40)", () => {
     });
     expect(r!.block).toEqual({ id: "b1", kind: "activity" });
     expect(r!.href).toBeUndefined();
+  });
+  it("how long it lasts is said as the day says a night's length, never «485 min»", () => {
+    const night = {
+      ...{
+        id: "n",
+        name: "Sonno",
+        area: "Corpo",
+        items: [],
+        kind: "sleep",
+        defaults: {},
+      },
+      ...{ when: { kind: "time", atMin: 420 }, durationMin: 485 },
+      ...{ recurrence: { type: "daily" }, from: "2026-12-04" },
+    } as unknown as NonNullable<PlannedBlock["block"]>;
+    const [r] = blockItems({
+      day: "2026-12-05",
+      planned: [
+        {
+          ...{ key: "block:n", block: night, step: null, itemId: null, kind: "sleep" },
+          ...{ minute: 420, part: null, durationMin: 485 },
+        },
+      ],
+      ...{ boundaryMin, items: new Map(), nowMinute: null },
+      ...{
+        familyOf: () => "sleep" as const,
+        kindName: () => "Sonno",
+        objectOf: () => null,
+      },
+    });
+    expect(r!.meta).toBe(F.hm(485));
   });
 
   it("a blocco with a number in its name is drawn by its thing's, not by the number", () => {

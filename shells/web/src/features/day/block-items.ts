@@ -108,7 +108,7 @@ export function blockItems(p: {
           b.block?.kind && !item && p.kindName(b.block.kind) !== own
             ? p.kindName(b.block.kind)
             : "",
-          b.durationMin ? F.num(b.durationMin, "min") : "",
+          b.durationMin ? F.hm(b.durationMin) : "",
         ]
           .filter(Boolean)
           .join(" · "),

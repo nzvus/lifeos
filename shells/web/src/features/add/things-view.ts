@@ -13,8 +13,9 @@ export type AddThing = Thing & {
    *  water (it folds into the day's one water box) and a kind with no number yet (drawn when the server answers). */
   ahead: boolean;
   /** The entry one tap makes, as the rail will draw it (Q-269 (a)); none: its row's box.
-   *  `byHour`: its role is the hour's (the registry's subcategory by field, a meal). */
-  voce?: BoxEntry & { byHour?: boolean };
+   *  `byHour`: its role is the hour's (the registry's subcategory by field, a meal); `asks`:
+   *  planned, its value is still to be measured (W-283). */
+  voce?: BoxEntry & { byHour?: boolean; asks?: true };
   /** His other words for it (a kind's registry `aliases`), searched with its name. */
   aliases?: string[];
   /** A tap starts its session and opens the gym, never logs (a routine, an exercise;
