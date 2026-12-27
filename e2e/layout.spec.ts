@@ -21,6 +21,7 @@ import {
   measureLayout,
 } from "./layout";
 import { MADE_UP, NOW, PAGES } from "./places";
+import { REACT_KEY } from "../packages/kit/src/RollText";
 
 const PLACES = [
   "/oggi",
@@ -93,7 +94,8 @@ test("a row that scrolls sideways never scrolls or stretches up and down (his §
 
 // Q-62 (a), his «yc» 27 Nov (W-13, `deprecated-study.md` §4): the five rules his photos break,
 // each case listed per page and width. A case not in the baseline fails; a fixed one is taken
-// out of it — the baseline only shrinks, like lint's (CONFORMITY_UPDATE=seed writes a new place, never a case more to a page the file holds).
+// out of it — the baseline only shrinks, like lint's (CONFORMITY_UPDATE=seed writes a new place, never a case more to a page the file holds;
+// seed:<rule> writes a new rule's cases, once).
 // After a fix:
 //   CONFORMITY_UPDATE=1 npx playwright test e2e/layout.spec.ts -g conformity
 const BASELINE = "e2e/conformity-baseline.json";
@@ -131,6 +133,17 @@ async function still(page: Page, first = 700) {
     await expect(page.locator(".k-skel"), page.url() + ": still loading").toHaveCount(0, {
       timeout: 15_000,
     });
+  // the server's page, before React takes it over, is another one: its rows not yet laid out, its
+  // long names not yet cut. The gallery's 10.000 pieces take longer than `first` on a slow runner.
+  // (A form's hidden fields are Next's own: React never takes them)
+  await page.waitForFunction(
+    (key) =>
+      [...document.querySelectorAll("main :not([type=hidden])")].every((e) =>
+        Object.keys(e).some((k) => k.startsWith(key)),
+      ),
+    REACT_KEY,
+    { timeout: 30_000 },
+  );
   await page.waitForTimeout(first);
   // a tile still sliding in (`k-door-in`, up to 660 ms) reads as cut on a slow runner: wait
   // for every animation that ends (the weather's and the shimmer's never do), 5 s at most
@@ -186,6 +199,12 @@ function baseline() {
       // the baseline only shrinks: a new case is fixed, never written in; `seed` writes only a
       // page or level it does not hold yet (a new place measured)
       const seed = update === "seed" && !(key in base);
+      // `seed:<rule>`, once, with the commit that writes the rule: what stood before it, and no
+      // other rule's line touched
+      const rule = update?.startsWith("seed:") && update.slice(5) + ": ";
+      if (rule)
+        for (const [l, k] of now)
+          if (l.startsWith(rule)) kept.set(l, Math.max(k, kept.get(l) ?? 0));
       const added = new Map([...now].map(([l, k]) => [l, k - (kept.get(l) ?? 0)]));
       expect
         .soft(
@@ -197,14 +216,20 @@ function baseline() {
         base[key] = seed
           ? written(now)
           : written(
-              new Map([...kept].map(([l, k]) => [l, Math.min(k, now.get(l) ?? 0)])),
+              rule
+                ? kept
+                : new Map([...kept].map(([l, k]) => [l, Math.min(k, now.get(l) ?? 0)])),
             );
     },
     save() {
       if (update)
         writeFileSync(
           BASELINE,
-          JSON.stringify(Object.fromEntries(Object.entries(base).sort()), null, 2) + "\n",
+          JSON.stringify(
+            Object.fromEntries(Object.entries(base).sort(([a], [b]) => (a < b ? -1 : 1))),
+            null,
+            2,
+          ) + "\n",
         );
     },
   };
@@ -371,10 +396,36 @@ test("conformity: a loose word, a third line, a tile in a tile, words over a dra
   expect(await rules(box(title(), three))).toEqual(["lines"]);
   const button = `<span style="${T}"><button style="${T}">Scegli</button></span>`;
   expect(await rules(box(title() + button))).toEqual(["inner"]);
+  // P-129: a shape round two things to press or more is a group, never their tile
+  const rows = (ground: string, names: string[]) =>
+    `<div class="unlisted" style="background: #222">${names.map((n) => `<button style="display: block; border: 0; background: ${ground}">${n}</button>`).join("")}</div>`;
+  expect(await rules(rows("none", ["Mela", "Riso"]))).toEqual(["group", "group"]);
+  expect(await rules(rows("none", ["Mela", "Riso", "Noci"]))).toEqual([
+    ...["group", "group", "group"],
+    "lines",
+  ]);
+  expect(await rules(rows("#444", ["Mela", "Riso", "Noci"])), "each its own").toEqual([]);
+  // a number between its − and + is one thing, two such numbers on one shape are two
+  const plain = "border: 0; background: none";
+  const step = `<span><button style="${plain}">−</button><button style="${plain}">80 g</button><button style="${plain}">+</button></span>`;
+  expect(await rules(`<div style="background: #222">${step}</div>`), "one").toEqual([]);
+  const two = await rules(`<div style="background: #222">${step}${step}</div>`);
+  expect(two, "two").toEqual(Array(6).fill("group"));
   const drawing = (opacity: number) =>
     `<span class="k-artclip" aria-hidden="true" style="position: absolute; inset: 0; opacity: ${opacity}"><span class="k-glyph"><svg width="60" height="60"><circle cx="30" cy="30" r="30" /></svg></span></span>`;
   expect(await rules(box(title(), drawing(0.12)))).toEqual(["art"]);
   expect(await rules(box(title(), drawing(0))), "a drawing not shown").toEqual([]);
+  // a name cut with «…» covers its window alone, before `RollText` takes it as after
+  const cut = (inner: string) =>
+    `<p style="${T}; display: flex; width: 90px"><span style="width: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${inner}</span><span class="k-glyph"><svg width="20" height="20"><circle cx="10" cy="10" r="10" /></svg></span></p>`;
+  expect(await rules(box(title(), cut("Caffè Decaffeinato Lungo"))), "cut").toEqual([]);
+  expect(await rules(box(title(), cut("<b>Caffè Decaffeinato</b>"))), "in it").toEqual(
+    [],
+  );
+  const spilt = cut("Caffè Decaffeinato Lungo").replace("overflow: hidden;", "");
+  expect(
+    await rules(box(title(), spilt.replace("text-overflow: ellipsis;", ""))),
+  ).toEqual(["art", "out"]);
   const off = box(title(T + "; margin-left: 20px"));
   expect(await rules(whole, whole, off)).toEqual(["heads"]);
   // a long name on its way sideways (`RollText`) starts where it rests
