@@ -21,7 +21,7 @@ const pack = (key: string, label: string, eur: number | null) => ({
     digits: 2,
     label: "Prezzo " + label,
     save,
-    own: { none: "— €" },
+    none: "— €",
   },
 });
 
@@ -34,7 +34,12 @@ export function PacksSample() {
         <VariantRow
           items={[
             { key: "lidl", label: "Lidl", tint: "oklch(0.8 0.1 200)", onRename: save },
-            { key: "coop", label: "Coop", tint: "oklch(0.8 0.1 30)", onRename: save },
+            {
+              key: "coop",
+              label: "Coop Vivi Verde",
+              tint: "oklch(0.8 0.1 30)",
+              onRename: save,
+            },
           ]}
           on={brand}
           onPick={setBrand}
@@ -61,7 +66,7 @@ export function PacksSample() {
               tint: "oklch(0.8 0.1 30)",
               onRename: save,
               onRemove: () => {},
-              held: true,
+              open: true,
             },
           ]}
           on="lidl"
@@ -75,7 +80,7 @@ export function PacksSample() {
               ...pack("1250", "1.250 g", 1.19),
               size: { value: 1250, label: "Grammi", save },
               onRemove: () => {},
-              held: true,
+              open: true,
             },
           ]}
           on="800"

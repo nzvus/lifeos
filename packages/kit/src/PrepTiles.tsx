@@ -6,10 +6,10 @@
  * start as bought, which stays data; every tile alike, no bars. Each tile: its drawing faint behind
  * the word (`Glyph` `stato`), the ground filled to what is kept of the thing it changes most, the
  * border and the score in the score's band (W-83 (1)). What a prep changes is said in words, in its
- * «cos'è» under the row (Q-319 (a): one look for every explained thing).
+ * grown part (W-273 (3), the user's way A): the tile itself goes on under the row.
  * The tap that sets a prep moves nothing (Q-659 (a), PAT-13): one that is off is set and takes its
- * name, one that is on opens its words, the next tap clears it. With words already open a tap on
- * another prep changes them in their place. In a lens a tap only looks: it opens the words at once.
+ * name, one that is on grows, the next tap shuts it; «Togli» inside clears it. With one already
+ * grown a tap on another changes what is in its place. In a lens a tap only looks: it grows at once.
  * More than three (a line's cookings, a food's): squares that share the row, only the drawing — never
  * a row that scrolls; the one last tapped is open, its name on it (his W-147).
  * Off is faint, on whole (Q-415 N1, his W-148) — but in a lens, where nothing is picked.
@@ -17,9 +17,7 @@
 import { useState, type CSSProperties } from "react";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
-import { WORDS } from "./words";
-import { InfoTile } from "./InfoTile";
-import { rowBefore } from "./shut-outside";
+import { useGrown } from "./grown";
 import { usePartLight } from "./part-light";
 import { useHold } from "./hold";
 
@@ -51,15 +49,14 @@ export type PrepOption = {
   /** A hold on it (a tap keeps its job, `useHold`): the caller's — off for this food, on again. */
   onHold?: () => void;
   /**
-   * Held, the row turns into these chips, in place (how a food is bought, on its lock: his W-165
-   * «tenendo premuto», W-166 «i chip con le icone»): a tap sets one on or off, more can be on.
-   * No text under them: it pushed the rest of the box by 52 px (PAT-13 «nothing moves», W-251);
-   * the tile's own «cos'è» says how it is changed.
+   * Its choices, in its grown part (how a food is bought, on its lock: his W-165, W-166 «i chip con
+   * le icone»): a tap sets one on or off, more can be on. A hold is the same door as the tap.
    */
   chips?: {
     title: string;
     options: readonly { key: string; label: string; drawing: string; on: boolean }[];
-    toggle: (key: string) => void;
+    /** All that are on now, whole: two quick taps never undo each other. */
+    set: (keys: readonly string[]) => void;
   };
   /** No drawing and no name of its own (a start that has no tile: only its lock). */
   bare?: boolean;
@@ -93,98 +90,70 @@ export function PrepTiles({
   // its line, lit, gives the box its factors (`IngredientTable`, Q-334 A): the sentence goes
   const light = usePartLight();
   const published = columns ?? !!(part && light?.setFactors);
-  // the prep last tapped, named while it is on; `words`: its «cos'è» is open under the row
-  const [last, setLast] = useState<{ key: string; words: boolean } | null>(null);
-  const named = options.find(
-    (o) => o.key === last?.key && (o.off || o.locked || value.includes(o.key)),
-  );
-  const shown = last?.words ? named : undefined;
-  // the tile held: the row is its chips until one is tapped, or it is held again
-  const [choosing, setChoosing] = useState<string | null>(null);
-  const chosen = options.find((o) => o.key === choosing)?.chips;
-  if (chosen)
-    return (
-      <div className="k-hrow k-statorow" role="group" aria-label={chosen.title}>
-        {chosen.options.map((c) => (
-          <PrepTile
-            key={c.key}
-            o={{
-              key: c.key,
-              label: c.label,
-              group: "start",
-              drawing: c.drawing,
-              touches: c.on ? [{ key: "all", family: "all", kept: 100 }] : [],
-              locked: c.on,
-            }}
-            on={c.on}
-            open={false}
-            worst={c.on ? { key: "all", family: "all", kept: 100 } : null}
-            onHold={() => setChoosing(null)}
-            onClick={() => {
-              chosen.toggle(c.key);
-              setChoosing(null);
-            }}
-          />
-        ))}
-      </div>
-    );
+  // the prep last tapped: named while it is on; one only read is named while it is grown
+  const [last, setLast] = useState<string | null>(null);
+  const grown = useGrown();
+  const reads = (o: PrepOption) => !!(o.off || o.locked);
+  const named = options.find((o) => o.key === last && !reads(o) && value.includes(o.key));
+  const open = options.find((o) => o.key === grown.key && o.about);
+  const Part = grown.inside?.PrepPart;
+  const tap = (o: PrepOption) => {
+    const is = open?.key === o.key;
+    setLast(o.key);
+    // only read (dimmed, or as bought), or on a line and on: it grows, the next tap shuts it
+    if (reads(o) || (value.includes(o.key) && !(lens && is))) return grown.toggle(o.key);
+    onToggle(o.key);
+    // its ingredient lit: the box's columns show it with its factors (Q-334 A)
+    if (part) light?.set(part);
+    // looked at in a food's box: it grows at once, and shut it is lit no more. On a line the tap
+    // that sets it moves nothing (Q-659 (a)); with words already open its own take their place
+    if (lens || open) grown.toggle(o.key);
+  };
   // the names of more than three do not fit a phone's row (320: six tiles in 226 px)
   const squares = options.length > 3;
   return (
     <>
       <div
-        className={"k-hrow k-statorow" + (squares ? " sq" : "") + (lens ? " lens" : "")}
+        className={
+          "k-hrow k-statorow" +
+          (squares ? " sq" : "") +
+          (lens ? " lens" : "") +
+          (open && Part ? " grown" : "")
+        }
         role="group"
         aria-label={label}
       >
-        {options.map((o) => {
-          const on = o.locked || value.includes(o.key);
-          const worst = o.touches.reduce<PrepTouch | null>(
-            (w, t) => (!w || t.kept < w.kept ? t : w),
-            null,
-          );
-          return (
-            <PrepTile
-              key={o.key}
-              o={o}
-              on={on}
-              open={squares && named?.key === o.key}
-              worst={worst}
-              onHold={o.chips ? () => setChoosing(o.key) : o.onHold}
-              onClick={() => {
-                const open = shown?.key === o.key;
-                // dimmed: its «cos'è» only, a second tap hides it
-                if (o.off || o.locked)
-                  return setLast(open ? null : { key: o.key, words: true });
-                // on, its words shut: the tap opens them, nothing changes (Q-659 (a))
-                if (on && !open) return setLast({ key: o.key, words: true });
-                setLast(on ? null : { key: o.key, words: !!lens || !!shown });
-                onToggle(o.key);
-                // its ingredient lit: the box's columns show it with its factors (Q-334 A)
-                if (part) light?.set(part);
-              }}
-            />
-          );
-        })}
+        {options.map((o) => (
+          <PrepTile
+            key={o.key}
+            o={o}
+            on={o.locked || value.includes(o.key)}
+            open={squares && (named ?? open)?.key === o.key}
+            grown={open?.key === o.key && !!Part}
+            tile={o.about ? grown.tile(o.key) : {}}
+            worst={o.touches.reduce<PrepTouch | null>(
+              (w, t) => (!w || t.kept < w.kept ? t : w),
+              null,
+            )}
+            onHold={o.chips ? () => open?.key !== o.key && grown.toggle(o.key) : o.onHold}
+            onClick={() => tap(o)}
+          />
+        ))}
       </div>
-      {shown?.about && (
-        <InfoTile
-          // a tap outside shuts its words, the prep stays picked (Q-472 (b))
-          shut={{ run: () => setLast(null), keep: rowBefore() }}
-          title={shown.label}
-          // the box's micro columns say what it changes beside each micro: the sentence only
-          // where no box shows them (rule 03; Q-334 A)
-          text={
-            shown.about.what +
-            (published || !shown.about.touches ? "" : " " + shown.about.touches)
+      {open && Part && (
+        <Part
+          key={open.key}
+          grown={grown}
+          o={open}
+          published={published}
+          onTake={
+            lens || reads(open) || !value.includes(open.key)
+              ? undefined
+              : () => {
+                  grown.shut();
+                  onToggle(open.key);
+                }
           }
-          explain={{
-            ...(shown.voto !== undefined ? { tone: F.judge(shown.voto).tone } : {}),
-            ...(shown.about.source ? { source: shown.about.source } : {}),
-          }}
-          {...(shown.about.how
-            ? { why: { href: shown.about.how, label: WORDS.how + ": " + shown.label } }
-            : {})}
         />
       )}
     </>
@@ -205,6 +174,8 @@ function PrepTile({
   o,
   on,
   open,
+  grown,
+  tile,
   worst,
   onHold,
   onClick,
@@ -212,6 +183,9 @@ function PrepTile({
   o: PrepOption;
   on: boolean;
   open: boolean;
+  /** Its part is drawn under the row (`useGrown`), and what that asks of the tile. */
+  grown: boolean;
+  tile: object;
   worst: PrepTouch | null;
   onHold: (() => void) | undefined;
   onClick: () => void;
@@ -228,9 +202,12 @@ function PrepTile({
         (o.nodata ? " nodata" : "") +
         (o.bare ? " bare" : "") +
         (onHold ? " k-hold" : "") +
-        (open ? " open" : "")
+        (open ? " open" : "") +
+        (grown ? " k-grown" : "")
       }
       aria-pressed={on}
+      {...(o.about ? { "aria-expanded": grown } : {})}
+      {...tile}
       // a square shows no name, its score is the border's colour: both said in words
       aria-label={o.label + (o.voto !== undefined ? ", voto " + o.voto : "")}
       // the kit's one disabled look (dimmed, no fill); a tap still says why

@@ -69,14 +69,14 @@ const KINDS: Kind[] = [
   {
     kind: "a pack that can only go: its bin",
     at: own("bin", ".k-variant", 1),
-    held: own("bin", ".k-binkey"),
-    tap: own("bin", ".k-variant:last-child[aria-pressed=true]"),
+    held: own("bin", ".k-grownpart .k-binkey"),
+    tap: own("bin", ".k-grownpart .k-binkey"),
   },
   {
     kind: "a food's start: its choices",
     at: at(lamponi + ".k-stato", 0),
     held: at('#stato [aria-label="Come lo compri"]'),
-    tap: (page) => page.locator("#stato").getByText("Surgelato: cosa fa."),
+    tap: at('#stato [aria-label="Come lo compri"]'),
   },
   {
     kind: "a prep with nothing to change",
@@ -204,8 +204,9 @@ const KINDS: Kind[] = [
   {
     kind: "a brand's name",
     at: at("#confezioni .k-variant.k-hold", 1),
-    held: at("#confezioni .k-kinrow >> nth=0 >> " + FIELD),
-    tap: at("#confezioni .k-variant.k-hold:last-child[aria-pressed=true]"),
+    held: at("#confezioni .k-grownpart " + FIELD),
+    // its own row's part, with no field open: two samples lower down are drawn grown
+    tap: at("#confezioni .k-stack >> nth=0 >> .k-grownpart:not(:has(input))"),
   },
 ];
 

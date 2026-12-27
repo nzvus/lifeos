@@ -418,6 +418,14 @@ function Row({
           {...(r.metaChoose.stati
             ? { stati: { ...r.metaChoose.stati, part: r.key } }
             : {})}
+          {...(r.href
+            ? {
+                door: {
+                  href: r.href,
+                  label: words.open ? words.open(r.name) : "Apri " + r.name,
+                },
+              }
+            : {})}
           onPick={(to) => setPicked({ to, from: r.metaChoose!.value })}
           onShut={shut}
         />

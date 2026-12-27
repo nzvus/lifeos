@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandFace, brandOf, brandOptions, brandPick } from "./brand-choice";
+import { brandFace, brandOf, brandOptions, brandPick, packPerKg } from "./brand-choice";
 
 /** `F` writes a no-break space before a unit. */
 const plain = (t: string | undefined) => t?.replace(/\u00a0/g, " ");
@@ -86,4 +86,10 @@ describe("a riga's marca · confezione, one builder for the day and the Elenco (
     expect(brandOf(brandPick("m1", "k1"))).toEqual({ product: "m1", pack: "k1" });
     expect(brandOf(brandPick(null, null))).toEqual({ product: null, pack: null });
   });
+});
+
+it("a pack's € a kg needs its price and its size (W-273 (3))", () => {
+  expect(packPerKg({ cents: 149, size: 100 })).toBeCloseTo(14.9);
+  expect(packPerKg({ cents: 149 })).toBeNull();
+  expect(packPerKg({ size: 100 })).toBeNull();
 });

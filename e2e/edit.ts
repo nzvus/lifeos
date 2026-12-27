@@ -135,6 +135,13 @@ export async function measureEdits() {
     for (let m = moving(); m.length; m = moving())
       await Promise.allSettled(m.map((a) => a.finished));
   };
+  // a gallery's saved number goes back to its caller's 4 s later (`value-edit.ts` SETTLE_MS): drawn
+  // anew inside another editor's measure it read as that one's move. Here at once, and waited for
+  const SETTLE = 4000;
+  const BACK = 200;
+  const later = window.setTimeout.bind(window);
+  window.setTimeout = ((f: TimerHandler, ms?: number, ...rest: unknown[]) =>
+    later(f, ms === SETTLE ? BACK : ms, ...rest)) as typeof window.setTimeout;
   let fields = 0;
   let choices = 0;
   const found: string[] = [];
@@ -158,6 +165,15 @@ export async function measureEdits() {
     e.scrollIntoView({ block: "center" });
     await wait(60);
     await settled(box);
+    // a variant's hold picks it too, as its tap does (W-273 (3)): the pick writes its name whole and
+    // more of it (W-214). Picked first and shut, so what is measured is the edit alone
+    if (e.matches(".k-variant[aria-pressed='false']")) {
+      (e as HTMLElement).click();
+      await wait(300);
+      e.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await wait(300);
+      await settled(box);
+    }
     // its place, taken before the tap: a tapped key may be replaced by its choices (R5)
     const spot = e.closest("section[id], [id]") ?? box;
     const before = {
@@ -320,6 +336,7 @@ export async function measureEdits() {
           const now = box.querySelector(".k-missaid");
           if (now && !now.textContent?.includes("7"))
             said.push("the new value is not drawn while it saves");
+          await wait(BACK + 100);
         }
       }
     }

@@ -22,6 +22,7 @@
  */
 import { useAway } from "./away";
 import { useChosen } from "./chosen";
+import { useGrown } from "./grown";
 import { useRef, useState } from "react";
 import { RowScore } from "./Box";
 import { collect, type Way } from "./collection";
@@ -48,6 +49,8 @@ export type ChoiceOption = FieldOption & {
   face?: VariantFace;
   /** Its «cos'è», after its word on the same line while it is the one on (`inside`). */
   what?: string | undefined;
+  /** Read when the one on is tapped (`row`, W-273 (3)): its name alone, then what it says. */
+  reads?: { name: string; facts: readonly string[] };
   /** Its score, in the line's own score cell beside the tile (Q-184 (a), his «B» 4 Dec). */
   score?: CriteriaData;
   /** Its numbers for the band's keys (€/kg, score); null when it has none: last. */
@@ -98,6 +101,7 @@ export function ChoiceList({
   stati: preps,
   row = false,
   inside = false,
+  door,
 }: {
   /** Inside the tile that grew for it: a tap outside is the tile's. */
   inside?: boolean;
@@ -119,6 +123,8 @@ export function ChoiceList({
   stati?: Parameters<typeof PrepTiles>[0];
   /** One sideways row of tiles, no band, no search (a line's brand, Q-409 (c)). */
   row?: boolean;
+  /** `row`: where the one on is changed, a key at the end of what it grew into. */
+  door?: { href: string; label: string } | undefined;
 }) {
   const [query, setQuery] = useState("");
   // the pick shows at once, the caller's value corrects it (W-251)
@@ -132,6 +138,12 @@ export function ChoiceList({
   const box = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLDivElement>(null);
   const slide = useRowSlide(line, value, !(row && options.some((o) => o.face)));
+  // the one on, tapped again, grows to be read (W-273 (3)); the tap that picks moves nothing
+  const grown = useGrown();
+  const read = row
+    ? options.find((o) => o.value === grown.key && o.value === value && o.reads)
+    : undefined;
+  const Part = grown.inside?.ReadPart;
   // a tap outside shuts it unchanged
   useAway(box, row || inside ? undefined : onShut);
   const pick = (v: string) => {
@@ -160,7 +172,17 @@ export function ChoiceList({
             ...(o.face ?? (o.sub ? { meta: o.sub } : {})),
           }}
           on={on}
-          onPick={() => pick(o.value)}
+          {...(row && on && o.reads
+            ? {
+                icon: { of: { ui: "packs" } as const },
+                grow: {
+                  on: read === o && !!Part,
+                  tile: grown.tile(o.value),
+                  name: o.reads.name,
+                },
+              }
+            : {})}
+          onPick={() => (row && on && o.reads ? grown.toggle(o.value) : pick(o.value))}
         />
       );
       if (row) return chip;
@@ -248,7 +270,7 @@ export function ChoiceList({
       {row ? (
         <div
           ref={line}
-          className="k-choices k-kinrow variants"
+          className={"k-choices k-kinrow variants" + (read && Part ? " grown" : "")}
           role="group"
           aria-label={label}
           onClickCapture={slide}
@@ -265,6 +287,16 @@ export function ChoiceList({
         >
           {tiles}
         </List>
+      )}
+      {read?.reads && Part && (
+        <Part
+          key={read.value}
+          grown={grown}
+          label={read.label}
+          tint={read.tint}
+          facts={read.reads.facts}
+          door={door}
+        />
       )}
       {preps && <PrepTiles {...preps} />}
       {chosen.toast}

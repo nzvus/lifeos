@@ -39,6 +39,9 @@ function join(tile: Element, part: HTMLElement) {
   joinCorners(tile, part);
 }
 
+/** The parts drawn now: one grown by a hand shuts the others. */
+const drawn = new Map<Element, () => void>();
+
 /** The part's element, moved and joined as long as it is drawn: a tile's part is drawn anew. */
 export function useGrowing(grown: Grown | undefined) {
   const part = useRef<HTMLDivElement | null>(null);
@@ -52,7 +55,10 @@ export function useGrowing(grown: Grown | undefined) {
     const done = () => set((now) => (now === key ? null : now));
     // a key held inside it goes with it: its tile takes the focus back
     if (el.contains(document.activeElement))
-      at.current?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+      (at.current?.matches("button")
+        ? at.current
+        : at.current?.querySelector<HTMLElement>("button")
+      )?.focus({ preventScroll: true });
     const move = grown.byHand.current ? play(el, true) : null;
     if (!move) return done();
     leaving.current = true;
@@ -69,15 +75,24 @@ export function useGrowing(grown: Grown | undefined) {
     const p = part.current;
     const row = t?.parentElement;
     if (!grown || !t || !p || !row) return;
+    // a tap shuts what is open elsewhere (`shut-outside.ts`); a hold's lift is no tap: said here
+    if (grown.byHand.current)
+      for (const [other, shutIt] of drawn) if (!other.contains(t)) shutIt();
+    drawn.set(p, () => grown.leave.current?.());
     // grown by a hand, not drawn so: it and its end come in sight by the least, and it moves
     if (grown.byHand.current) t.scrollIntoView({ block: "nearest", inline: "nearest" });
     // its row slid sideways, or drawn again at another size, too
     const apart = keepJoined(row, p, () => join(t, p));
+    // its row may be sliding it under the finger (`row-slide.ts`): joined again where it stops
+    void Promise.allSettled((t.getAnimations?.() ?? []).map((a) => a.finished)).then(
+      () => p.isConnected && t.isConnected && join(t, p),
+    );
     if (grown.byHand.current) {
       p.scrollIntoView({ block: "nearest" });
-      play(p, false);
+      if (!grown.swapped.current) play(p, false);
     }
     return () => {
+      drawn.delete(p);
       apart();
       row.style.removeProperty("--bridge");
     };

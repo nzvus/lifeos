@@ -58,6 +58,8 @@ test("a mouse that leaves a small piece by a few px still holds it (PAT-13, W-25
   await drift(-12);
   await expect(field).toHaveCount(0);
   await drift(-5);
+  // the part it is typed in comes late, on a clock that runs
+  await page.clock.resume();
   await expect(field).toHaveCount(1);
 });
 
@@ -68,9 +70,16 @@ test("a prep held where there is nothing to change is not put on or off (PAT-13,
   await expect(prep).toHaveAttribute("aria-pressed", "true");
   await hold(page, prep);
   await expect(prep).toHaveAttribute("aria-pressed", "true");
-  // its tap is still its own; the first one opens its words, the second clears it
+  // its tap is still its own: it grows, the next one shuts it and leaves it on (W-273 (3))
+  const off = page.locator("#stato .k-grownpart").getByRole("button", { name: "Togli" });
   await prep.click();
+  await expect(off).toBeVisible();
   await prep.click();
+  await expect(off).toHaveCount(0);
+  await expect(prep).toHaveAttribute("aria-pressed", "true");
+  // what clears it is inside it
+  await prep.click();
+  await off.click();
   await expect(prep).toHaveAttribute("aria-pressed", "false");
 });
 
@@ -103,7 +112,7 @@ test("the tap that sets a cooking moves nothing, the next one opens its words (P
   await expect(page.locator("#stato").getByText("Scaldato: cosa fa.")).toHaveCount(0);
   await expect(row.getByRole("button", { name: "Scaldato" })).toHaveAttribute(
     "aria-pressed",
-    "false",
+    "true",
   );
 });
 
@@ -127,6 +136,50 @@ test("while a value is typed no line beside it rolls (PAT-13 «nothing moves», 
   }
   await page.keyboard.press("Escape");
   await expect.poll(places, { timeout: 8000 }).not.toBe(at);
+});
+
+test("a pack or a brand grows into one line, by a tap or a hold: one at a time (PAT-13, W-273)", async ({
+  page,
+}) => {
+  const rows = page.locator("#confezioni .k-kinrows");
+  const [brands, packs] = [rows.nth(0), rows.nth(1)];
+  const part = (row: Locator) => row.locator(".k-grownpart");
+  const pack = (n: string) => packs.locator(".k-variant", { hasText: n });
+  await pack("800 g").scrollIntoViewIfNeeded();
+  const at = async () => (await pack("1.250 g").boundingBox())!.x;
+  const was = await at();
+  await pack("800 g").click();
+  await expect(part(packs)).toContainText("1,36 €");
+  // what is beside it stays where it was
+  expect(await at()).toBe(was);
+  await hold(page, pack("1.250 g"));
+  await expect(part(packs)).toHaveCount(1);
+  await expect(part(packs)).toContainText("— €");
+  await expect(pack("1.250 g")).toHaveAttribute("aria-pressed", "true");
+  // held, a brand's name is typed, in the part and never over the tile
+  await hold(page, brands.locator(".k-variant", { hasText: "Lidl" }));
+  await expect(part(packs)).toHaveCount(0);
+  await expect(part(brands).locator("input.k-misin:focus")).toHaveValue("Lidl");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(part(brands)).toHaveCount(0);
+});
+
+test("how a food is bought: two quick taps are both kept (PAT-113, W-273)", async ({
+  page,
+}) => {
+  await page.locator("#stato .k-box").nth(1).locator(".k-stato").first().click();
+  const keys = page.locator('#stato [aria-label="Come lo compri"] button');
+  await expect(keys).toHaveCount(3);
+  await keys.nth(0).click();
+  await keys.nth(2).click();
+  for (const i of [0, 1, 2])
+    await expect(keys.nth(i)).toHaveAttribute("aria-pressed", "true");
+  // shut, its name goes: it took the room of the row's last tile, that no finger could reach
+  const row = page.locator("#stato .k-box").nth(1).locator(".k-statorow");
+  await row.locator(".k-stato").first().click();
+  await expect(keys).toHaveCount(0);
+  await expect(row.locator(".k-stato.open")).toHaveCount(0);
 });
 
 test("F2 changes what has the focus, and is the field's own once typing (W-258, G24)", async ({

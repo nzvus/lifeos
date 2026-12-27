@@ -414,6 +414,7 @@ export const ICONS: IconRegistry = {
     parents: ["Genitori", "corner-left-up"],
     children: ["Figli", "corner-right-down"],
     brands: ["Marche", "tag"],
+    mean: ["Media", "stack-2"],
     packs: ["Confezioni", "package"],
     why: ["Come valutiamo", "question-mark"],
     about: ["Cos’è", "info-circle"],

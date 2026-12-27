@@ -1,73 +1,77 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { chipLeft } from "./row-slide";
-import { VariantRow } from "./VariantRow";
+import { loadInside } from "./inside-late";
+import { VariantRow, type VariantTile } from "./VariantRow";
 
-describe("VariantRow, a tile held (PAT-13, PAT-103; W-251)", () => {
-  it("held, its name is typed over itself and the row's «+» is its bin (PAT-13, W-251)", () => {
-    const html = renderToStaticMarkup(
-      <VariantRow
-        items={[
-          { key: "q", label: "Quaker", onRename: async () => null },
-          {
-            key: "e",
-            label: "Esselunga",
-            tint: "red",
-            onRename: async () => null,
-            onRemove: () => {},
-            held: true,
-          },
-        ]}
-        on="q"
-        onPick={() => {}}
-        onAdd={async () => null}
-        words={{ row: "Marche", add: "+", name: "Nome", rename: "Nuovo nome" }}
-      />,
+const none = async () => null;
+/** Drawn with its part here: the pieces come late on a page (`inside-late.ts`). */
+const drawn = async (items: VariantTile[], on: string, all?: string) => {
+  await loadInside();
+  return renderToStaticMarkup(
+    <VariantRow
+      items={items}
+      on={on}
+      onPick={() => {}}
+      onAdd={none}
+      words={{ row: "Marche", add: "+", name: "Nome", ...(all ? { all } : {}) }}
+      kind={items[0]!.size ? "packs" : "brands"}
+    />,
+  );
+};
+const pack = (key: string, open = false): VariantTile => ({
+  key,
+  label: key + " g",
+  meta: "1,19 €",
+  tint: "red",
+  edit: { value: 1.19, label: "Prezzo", save: none, none: "— €" },
+  size: { value: Number(key), label: "Grammi", save: none },
+  onRemove: () => {},
+  ...(open ? { open: true } : {}),
+});
+
+describe("VariantRow, a tile grown where it stands (PAT-13, PAT-103; W-273 (3))", () => {
+  it("a confezione shut: its icon, its weight and its price in one tile, that grows", async () => {
+    const html = await drawn([pack("800")], "800");
+    expect(html.match(/k-variant /g)).toHaveLength(1);
+    expect(html).toMatch(/aria-expanded="false"[^>]*data-grow="800"/);
+    expect(html).toContain(
+      '<span class="k-kinname">800 g</span><span class="k-kinmeta">1,19 €</span>',
     );
-    // the tile stays as at rest, in the brand's colour, its field beside it out of the flow
-    expect(html).toMatch(
-      /<button type="button" class="k-chip k-hchip k-kin k-variant k-hold" aria-pressed="false" style="--kin:red"><span class="k-kinname">Esselunga<\/span><\/button><input class="k-misin"[^>]*aria-label="Nuovo nome"[^>]*value="Esselunga"\/>/,
-    );
-    // the bin in the «+»'s own place, the row's first tile
-    expect(html).toMatch(
-      /aria-label="Marche"><button type="button" class="k-chip k-hchip k-kinadd k-binkey" aria-label="Elimina Esselunga"/,
-    );
-    expect(html).not.toContain('aria-label="+"');
-    expect(html.match(/k-binkey/g)).toHaveLength(1);
-    expect(html).toMatch(/k-variant on k-hold"[^>]*><span class="k-kinname">Quaker/);
+    expect(html).not.toContain("k-grownpart");
   });
-
-  it("a confezione held: its grams typed over themselves, its price its own tile (W-251)", () => {
-    const pack = (key: string, held: boolean) => ({
-      key,
-      label: key + " g",
-      meta: "1,19 €",
-      edit: {
-        value: 1.19,
-        label: "Prezzo",
-        save: async () => null,
-        own: { none: "— €" },
-      },
-      size: { value: Number(key), label: "Grammi", save: async () => null },
-      onRemove: () => {},
-      ...(held ? { held: true } : {}),
-    });
-    const html = renderToStaticMarkup(
-      <VariantRow
-        items={[pack("800", false), pack("1250", true)]}
-        on="800"
-        onPick={() => {}}
-        onAdd={async () => null}
-        words={{ row: "Confezioni", add: "+", name: "Grammi" }}
-        kind="packs"
-      />,
-    );
+  it("grown: its colour, its weight and its price typed, its bin; the «+» stays", async () => {
+    const html = await drawn([pack("800", true), pack("1250")], "800");
+    expect(html).toContain('class="k-grownpart tinted" style="--kin:red"');
+    expect(html).toMatch(/aria-label="Grammi: Modifica"><span class="k-growntext">800 g/);
     expect(html).toMatch(
-      /<span class="k-kinname">1250 g<\/span><\/button><span class="k-chip k-hchip k-kin k-variantprice k-editable"><button type="button" class="k-misnum k-tap" aria-label="Prezzo: Modifica">1,19 €<\/button><\/span><input class="k-misin"[^>]*aria-label="Grammi"[^>]*value="1250"\/>/,
+      /aria-label="Prezzo: Modifica"><span class="k-growntext">1,19 €/,
     );
-    expect(html).toContain('k-binkey" aria-label="Elimina 1250 g"');
-    // at rest its size's tile holds, and still picks
-    expect(html).toMatch(/k-variant paired on k-hold" aria-pressed="true"/);
+    expect(html).toContain('k-binkey" aria-label="Elimina 800 g"');
+    expect(html).toContain('k-kinadd" aria-label="+"');
+    // the tile says its icon alone: its numbers are inside
+    expect(html).toMatch(
+      /k-grownname" aria-hidden="true"><span class="k-glyph(?:(?!k-kinname).)*?<\/button>/,
+    );
+  });
+  it("a brand grown: its name typed, its price read, the key that takes its pick off", async () => {
+    const brand = (key: string, open = false): VariantTile => ({
+      key,
+      label: key,
+      values: ["372 kcal"],
+      more: ["5,90 €/kg"],
+      onRename: none,
+      ...(open ? { open: true } : {}),
+    });
+    const two = await drawn([brand("Quaker", true), brand("Coop")], "Quaker", "La media");
+    expect(two).toMatch(
+      /k-growntype name"><button[^>]*><span class="k-growntext">Quaker/,
+    );
+    expect(two).toContain('<span class="k-readtile">5,90 €/kg</span>');
+    expect(two).toContain('aria-label="La media"');
+    // one alone too: the food's own values are behind it
+    const one = await drawn([brand("Quaker", true)], "Quaker", "I valori del cibo");
+    expect(one).toContain('aria-label="I valori del cibo"');
   });
 });
 

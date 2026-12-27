@@ -52,6 +52,12 @@ export function brandFace(
   };
 }
 
+/** A pack's € a kg (or a l): cents per gram × 1000 / 100; null without its price or its size. */
+export const packPerKg = (k: {
+  cents?: number | null | undefined;
+  size?: number | null | undefined;
+}): number | null => (k.cents && k.size ? (k.cents * 10) / k.size : null);
+
 /** A food's choices: each brand with its packs, and what its chip says of it. */
 export type BrandChoices = {
   marche: readonly {
@@ -119,6 +125,7 @@ export function brandOptions(
     m?: BrandChoices["marche"][number],
     cents?: number,
     perKg: number | null = null,
+    pack?: string,
   ): ChoiceOption => {
     const more = [
       ...(cents ? [F.num(cents / 100, "€")] : []),
@@ -130,6 +137,10 @@ export function brandOptions(
       tint,
       face: brandFace(m?.values, more, m && scoreOf(m)),
       ...(f ? { values: { perKg } } : {}),
+      // the one on, tapped: its brand on the tile, its pack and its price under it (W-273 (3))
+      ...(m && pack !== undefined
+        ? { reads: { name: m.name, facts: [pack, ...more] } }
+        : {}),
     };
   };
   // each brand's colour by the order of the brands's ids, as its tile in the Library
@@ -144,7 +155,6 @@ export function brandOptions(
     tile(null, null, food.meal.ingredients.noBrand, tint("muted")),
     ...b.marche.flatMap((m) => [
       ...[tile(m.id, null, m.name, tintOf(m), m)].filter((o) => o.value === value),
-      // € a kg (or a l): cents per gram × 1000 / 100
       ...m.packs
         // one that is gone only where it is this line's own
         .filter((k) => !(m.gone || k.gone) || brandPick(m.id, k.id) === value)
@@ -156,7 +166,8 @@ export function brandOptions(
             m.gone || k.gone ? tint("muted") : tintOf(m, "confezione"),
             m,
             k.cents,
-            k.cents && k.size ? (k.cents * 10) / k.size : null,
+            packPerKg(k),
+            k.name,
           ),
         ),
     ]),

@@ -180,7 +180,11 @@ export function MealWays({
       ...(verbs && !joining
         ? {
             onAddVariant: make,
-            variantWords: words,
+            // one ricetta alone is the dish: nothing else to show with none picked
+            variantWords: {
+              ...words,
+              all: (r.meal?.ways?.length ?? 0) > 1 ? words.all : "",
+            },
           }
         : {}),
       ...(joining ? { openParts: true } : {}),

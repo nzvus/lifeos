@@ -5596,9 +5596,7 @@ html {
 :is(.k-doors, .k-hrow) > :is(.k-misin, .k-missaid) {
   animation: none;
 }
-[data-under],
-/* a small chip's name has its whole tile to be typed in: what is after it is not seen meanwhile */
-.k-variant > .k-kinname[data-under] ~ :is(.k-kinmeta, .k-vn) {
+[data-under] {
   visibility: hidden;
 }
 /* typed or held, a value is no text to select nor to call the phone's menu on */
@@ -5701,7 +5699,7 @@ html {
 .k-grownpart {
   --grown: color-mix(in srgb, var(--ink) 15%, transparent);
 }
-.k-facts.grown:is(.k-box.bands .k-kinrow, *) {
+:is(.k-facts, .k-kinrow, .k-statorow).grown:is(.k-box.bands .k-kinrows > .k-kinrow, *) {
   /* room for the ground to run down in: a sideways row cuts what leaves it */
   padding-bottom: var(--bridge, 4px);
   margin-bottom: calc(-1 * var(--bridge, 4px));
@@ -5710,7 +5708,30 @@ html {
   -webkit-mask-image: none;
   mask-image: none;
 }
-.k-grown:is(.k-box.bands .k-kinrow.k-facts > .k-fact, *) {
+/* a brand's tile, its pack's, a stato's: the area is the tile's own colour, not grey (W-273 (3)) */
+.k-variant.k-grown,
+.k-stato.k-grown,
+.k-grownpart.tinted,
+.k-statorow + .k-grownpart {
+  --grown: color-mix(in oklab, var(--kin, var(--fam, var(--ink))) 34%, var(--sheet));
+}
+/* a stato is a food's wherever its line stands: in a pasto's colour it was purple on a dinner */
+.k-stato.k-grown,
+.k-statorow + .k-grownpart {
+  --kin: var(--moment-lunch);
+}
+/* grown it says no more what a touch does: no corner, no lock, no edge of its own */
+.k-variant.k-hold.k-grown::after,
+.k-statorow.lens > .k-stato.k-grown::after,
+.k-stato.k-grown > .k-statolock {
+  display: none;
+}
+.k-grown:is(
+  .k-box.bands .k-kinrow.k-facts > .k-fact,
+  .k-box.bands .k-kinrow.variants > .k-variant.on,
+  .k-statorow > .k-stato.k-hchip.on.locked,
+  *
+) {
   border-radius: 8px 8px 0 0;
   background: var(--grown);
   box-shadow: 0 var(--bridge, 4px) 0 var(--grown);
@@ -5728,6 +5749,36 @@ html {
   padding: 4px;
   border-radius: 8px;
   background: var(--grown);
+}
+/* its face stays, unseen: it keeps the tile's width, so no tile beside it moves */
+.k-variant.k-grown > :not(.k-grownname) {
+  visibility: hidden;
+}
+.k-grownname {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  padding-inline: var(--sp-2);
+}
+.k-grownname > .k-kinname {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the ground runs down from it: nothing of it is cut */
+.k-statorow > .k-stato.k-hchip.k-grown {
+  overflow: visible;
+  border-color: transparent;
+  opacity: 1;
+}
+.k-stato.k-grown > .k-statodraw {
+  right: 0;
+  overflow: hidden;
 }
 /* a macro's ring and the kcal's bar grown (W-273): the tile's own ground gives way to the area's */
 .k-grown:is(.k-ring, .k-nkcal) > :is(.k-box.bands .k-nkcal > .k-mcell, *) {
@@ -5800,13 +5851,119 @@ html {
   min-height: var(--touch-dense);
   padding-inline: var(--sp-1);
 }
+/* a thing's line (W-273 (3)): never two, its name gives way; dark is read, light is typed or pressed */
+.k-grownline.thing {
+  flex-wrap: nowrap;
+}
+.k-grownline.thing > .k-readtile {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: center;
+  padding-block: var(--sp-1);
+  text-align: center;
+}
+.k-statorow + .k-grownpart > .k-grownline.thing > .k-readtile {
+  display: block;
+  flex: 1 1 0;
+  padding-block: 8px;
+  white-space: normal;
+  text-align: start;
+}
+.k-grownline.thing > :is(.k-readtile, .k-growntype) {
+  font-family: var(--font-display);
+  font-size: var(--ctl-fs);
+  font-weight: 600;
+}
+.k-statorow + .k-grownpart > .k-grownline.thing > .k-readtile {
+  font: inherit;
+  font-size: var(--fs-b2);
+  line-height: 20px;
+}
+/* a name typed takes the room, what is read beside it only its own */
+.k-grownline.thing > .k-growntype.name ~ .k-readtile {
+  flex: none;
+}
+.k-grownline.thing > .k-grownask {
+  flex-basis: var(--touch);
+}
+.k-grownline.thing > .k-grownask:not(.on, .k-binkey) .k-glyph {
+  color: var(--ink);
+}
+/* the bin stands off from what is typed */
+.k-grownline.thing > .k-binkey {
+  margin-inline-start: 4px;
+}
+/* two lines of touched tiles: 8 between them, so each keeps its 44 */
+.k-grownline.thing ~ * {
+  margin-top: 4px;
+}
+/* a shut pack's icon in its own colour, as its stripe */
+.k-variant:not(.on) > .k-glyph:first-child {
+  color: var(--kin);
+}
+.k-growntype,
+.k-grownkey {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--touch);
+  min-height: var(--touch-dense);
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.k-grownkey {
+  font: 600 var(--ctl-fs) / 1.1 var(--font-display);
+}
+.k-grownline.thing > .k-grownkey {
+  flex: none;
+}
+.k-grownkey.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.k-growntype.name {
+  flex: 1 1 0;
+  justify-content: flex-start;
+}
+.k-growntype > .k-misnum {
+  position: static;
+  min-width: 0;
+  border-bottom: 0;
+}
+.k-growntext {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the whole tile is touched, 44 high */
+.k-growntype > .k-misnum::after,
+.k-grownkey::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--sp-1) * -1) 0;
+}
+.k-grownask.k-binkey {
+  background: color-mix(in srgb, var(--tomato) 12%, var(--sheet));
+  color: var(--tomato);
+}
 /* what it is, behind one small tile: ink while its words are out */
 .k-grownask {
   position: relative;
   display: grid;
   flex: 0 0 var(--touch-dense);
   place-items: center;
-  height: var(--touch-dense);
+  min-height: var(--touch-dense);
   padding: 0;
   border: 0;
   border-radius: var(--r-control);
@@ -7374,35 +7531,6 @@ button.k-kname::after {
   height: 3px;
   background: transparent;
 }
-/* Q-437 (a) (his W-149 (5) «non riesco a modificare i prezzi per le confezioni»): a confezione's
-   price is its own tile, joined to its size's — the corner of every fact he can change (PAT-13
-   R4), a tap opens its field; the size's tap still picks */
-.k-kinrow.variants > .k-variant.paired {
-  padding-inline: 8px 6px;
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-.k-kinrow.variants > .k-variantprice {
-  --fam: var(--kin);
-  flex: none;
-  justify-content: center;
-  /* 2 px from its size's tile, whatever the row's gap; a finger's width (PRD-12) */
-  margin-left: calc(2px - var(--kin-gap, 4px));
-  min-width: 44px;
-  padding-inline: 6px;
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-  color: var(--muted);
-}
-.k-kinrow.variants > .k-variantprice.on {
-  color: var(--ink);
-}
-/* the corner top right, as on every fact's tile (a chip's own `::before` starts at its left, and
-   8 px over a tile 28 high: only a speck of the corner was in it) */
-.k-kinrow.variants > .k-variantprice::before {
-  top: 0;
-  left: auto;
-}
 /* a barcode's preview (Q-464 (P1), PAT-13; `Preview`): what is not written yet has the
    previsto's look — its marca and confezione outlined dashed, no fill, no stripe (VIS-22); a
    tile whose value would change is yellowed (his «ingiallimento»), one he keeps a thin edge */
@@ -7970,22 +8098,6 @@ body > .k-page {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
-}
-/* a tile's bin (W-163): the row's «+» while the tile is typed, the same box, brought in sight
-   over the row (VariantRow `showBin`) */
-.k-kinrow > .k-kinadd.k-binkey {
-  z-index: 5;
-  color: var(--tomato);
-}
-/* brought over another tile, it hides what is under it */
-.k-kinrow > .k-kinadd.k-binkey[style] {
-  background: color-mix(in srgb, var(--tomato) 12%, var(--sheet));
-}
-.k-kinrow > .k-kinadd.k-binkey .k-glyph {
-  color: var(--tomato);
-}
-.k-kinrow > .k-kinadd.k-binkey .k-glyph + .k-glyph {
-  visibility: hidden;
 }
 .k-misin::selection {
   background: color-mix(in oklab, var(--fam, var(--ink)) 65%, transparent);
@@ -13417,6 +13529,10 @@ button.k-ring-sq > .k-num {
 .k-hrow.k-statorow.sq {
   overflow: hidden;
   gap: 4px;
+}
+/* grown, a long name («Come lo compri») beside seven squares has no room at 360: the last is slid to */
+.k-hrow.k-statorow.sq.grown {
+  overflow: auto hidden;
 }
 .k-hrow.k-statorow.sq > .k-stato.k-hchip {
   flex: 1 1 28px;

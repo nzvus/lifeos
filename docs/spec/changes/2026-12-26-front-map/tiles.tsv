@@ -33,7 +33,7 @@ packages/kit/src/Box.tsx#Box/div1	yes	thing	shut box body	icon+words+number+draw
 packages/kit/src/ChartHead.tsx#TimePart/button1	yes	time	chart head time	number	no	-	opens-below	types	nothing	none	Enter types, F2	small	Enter types while a tap opens the clock	seen	no .holding class set, no hold look (ChartHead.tsx:49)
 packages/kit/src/ChipRow.tsx#ChipRow/button1	yes	choice	member chip	words	yes	brands	picks	nothing	-	slides-row	Enter	small	none	seen	redraws the box; optional value beside the word
 packages/kit/src/ChoiceList.tsx#ChoiceList/HeadChip1	pass														onTap handed to HeadChip
-packages/kit/src/ChoiceList.tsx#ChoiceList/VariantChip1	pass														onPick handed to VariantChip
+packages/kit/src/ChoiceList.tsx#ChoiceList/VariantChip1	pass														onPick, and the way it grows, handed to VariantChip
 packages/kit/src/ChoiceList.tsx#ChoiceList/button1	yes	choice	choice option tile	words+number	yes	none	picks	nothing	-	none	Enter, Esc shuts	small	none	seen	saves at the tap; text depends on the options
 packages/kit/src/ChoiceList.tsx#ChoiceList/div1	frame	frame	escape shuts choices	words	yes	none	nothing	nothing	-	none	Esc	big	none	seen	keyboard only
 packages/kit/src/ChoiceList.tsx#ChoiceList/input1	yes	choice	choice search field	words	yes	search	types	nothing	-	none	Esc shuts list	small	none	seen	no own kind: part of the grown choice (kinds.md)
@@ -166,8 +166,10 @@ packages/kit/src/PageHeader.tsx#PageHeader/a3	frame	key	settings gear	icon	no	-	
 packages/kit/src/PartsBand.tsx#PartsBand/button1	frame	frame	sticky day band	number+drawing	no	-	changes-view	nothing	-	none	Enter	small	none	seen	scrolls back to the card
 packages/kit/src/PlanBox.tsx#PlanBox/OwnNutrients1	pass														passes edit save and pick to Nutrients
 packages/kit/src/PlanBox.tsx#PlanBox/button1	yes	choice	half tab (nutrients/ingredients)	words	yes	kind:ingredient / nutrient:kcal	opens-below	nothing	-	none	Enter	small	none	seen	open one tapped again shuts
-packages/kit/src/PrepTiles.tsx#PrepTile/button1	yes	choice	prep tile	drawing+words	no	-	acts	states	edge	slides-row	Enter	small	tap writes when off, only explains when on	seen	hold: chips or off-for-food; none without onHold; squares drop name
+packages/kit/src/PrepTiles.tsx#PrepTile/button1	yes	choice	prep tile	drawing+words	no	-	grows	grows	fill	slides-row	Enter	small	none	seen	off: the first tap sets it, on a line it grows at the next; hold on a cooking of a food: off for it
 packages/kit/src/PrepTiles.tsx#PrepTile/useHold()1	pass														hold handed to the prep button
+packages/kit/src/PrepTiles.tsx#PrepTiles/Part1	pass														«Togli» handed to the grown part
+packages/kit/src/PrepTiles.tsx#PrepTiles/PrepTile1	pass														tap and hold handed to the prep tile
 packages/kit/src/Press.tsx#Choices/a1	yes	choice	choice link chip	words	yes	kind/fam glyphs (shelves); models none	opens-page	nothing	-	none	Enter	small	none	seen	
 packages/kit/src/Press.tsx#Choices/button1	yes	choice	choice chip or tab	words	yes	per caller (fam, kind)	picks	nothing	-	none	Enter	small	none	seen	with option.of shows icon+count instead
 packages/kit/src/Press.tsx#Key/a1	yes	key	link key	words	yes	per caller	opens-page	nothing	-	none	Enter	small	none	seen	children are the caller's
@@ -209,19 +211,33 @@ packages/kit/src/Swipe.tsx#SideArrows/a1	frame	key	side arrow link	icon	no	-	ope
 packages/kit/src/Swipe.tsx#SideArrows/button1	frame	key	side arrow key	icon	no	-	changes-view	nothing	-	none	Enter	small	none	seen	with move (Time's months)
 packages/kit/src/Swipe.tsx#useSideMove/{onPointerDown}1	frame	frame	page swipe strip	?	?	-	changes-view	nothing	-	both	arrows	big	none	seen	no face of its own; keys only when keys set
 packages/kit/src/SwipeRow.tsx#SwipeRow/div1	yes	thing	swipeable entry row	?	?	-	nothing	nothing	-	both	Del	big	none	part	face is the child Box; what sides do is caller's
+packages/kit/src/TilePart.tsx#EndKey/button1	yes	key	key at the end of a grown line	icon	no	-	acts	nothing	-	none	Enter	small	none	seen	the mean, the bin, the words behind it, off for this food
+packages/kit/src/TilePart.tsx#PrepPart/EndKey1	pass														handed to EndKey
+packages/kit/src/TilePart.tsx#PrepPart/EndKey2	pass														handed to EndKey
+packages/kit/src/TilePart.tsx#PrepPart/a1	yes	key	how a prep is judged	words	yes	none	opens-page	nothing	-	none	Enter	small	none	seen	a link, behind the small key
+packages/kit/src/TilePart.tsx#PrepPart/button1	yes	choice	how a food is bought	drawing+words	no	-	picks	nothing	-	none	Enter	small	none	seen	more than one can be on
+packages/kit/src/TilePart.tsx#PrepPart/button2	yes	key	takes a prep off its line	words	yes	none	acts	nothing	-	none	Enter	small	none	seen	«Togli»: the word the user saw drawn
+packages/kit/src/TilePart.tsx#ReadPart/a1	yes	key	key to a line's food	icon	no	-	opens-page	nothing	-	none	Enter	small	none	seen	a link
+packages/kit/src/TilePart.tsx#TypedTile/button1	yes	fact	typed value in a grown part	number	no	-	types	types	fill	none	Enter	small	none	seen	a name, a weight, a price: bare, as law 9
+packages/kit/src/TilePart.tsx#TypedTile/useValueEdit()1	pass														engine handed to the typed tile
+packages/kit/src/TilePart.tsx#VariantPart/EndKey1	pass														handed to EndKey
+packages/kit/src/TilePart.tsx#VariantPart/EndKey2	pass														handed to EndKey
+packages/kit/src/TilePart.tsx#VariantPart/TypedTile1	pass														value handed to TypedTile
+packages/kit/src/TilePart.tsx#VariantPart/TypedTile2	pass														value handed to TypedTile
+packages/kit/src/TilePart.tsx#VariantPart/TypedTile3	pass														value handed to TypedTile
+packages/kit/src/TilePart.tsx#VariantPart/{save}1	pass														value handed to TypedTile
 packages/kit/src/Toast.tsx#KeyToast/button1	frame	key	toast key	words	yes	ui:back	acts	nothing	-	none	Enter	small	none	seen	Annulla or caller's other way out
 packages/kit/src/Toast.tsx#Toast/{WORDS.undo}1	pass														hands Annulla and onUndo to KeyToast
 packages/kit/src/Trend.tsx#Trend/button1	yes	choice	chart line legend	drawing+words	no	-	picks	nothing	-	none	Enter	small	none	seen	only with two or more lines; may show day's value
 packages/kit/src/Trend.tsx#Trend/button2	yes	choice	chart window chip	number	no	-	picks	nothing	-	none	Enter	small	none	seen	column of 7/30/90
 packages/kit/src/Trend.tsx#Trend/button3	yes	fact	chart day picker	drawing	no	-	picks	nothing	-	none	arrows	big	none	seen	transparent over chart; only with says; Enter does nothing
-packages/kit/src/VariantRow.tsx#VariantChip/button1	yes	thing	pack chip with price tile	words	yes	ui:packs	picks	types+bin	fill	slides-row	Enter	small	name tap picks; price tile beside it types	seen	hold types grams or name, not price; bin if removable
-packages/kit/src/VariantRow.tsx#VariantChip/button2	yes	thing	live exercise chip	drawing+words	no	-	picks	verbs	nothing	slides-row	Enter	big	none	seen	small shows symbol alone; no .holding class
-packages/kit/src/VariantRow.tsx#VariantChip/button3	yes	thing	brand or pack chip	words+number+drawing	no	-	picks	types+bin	fill	slides-row	Enter	big	tap on lit chip unpicks it; Enter renames, not picks	seen	parts vary; bin only if removable; bin-only when nothing typeable
+packages/kit/src/VariantRow.tsx#VariantChip/button1	yes	thing	live exercise chip	drawing+words	no	-	picks	verbs	nothing	slides-row	Enter	big	none	seen	small shows symbol alone; no .holding class
+packages/kit/src/VariantRow.tsx#VariantChip/button2	yes	thing	brand, pack or way chip	words+number+drawing	no	-	grows	grows	fill	slides-row	Enter	big	none	seen	a pack's weight, price and bin in its part; on a line the first tap only picks
 packages/kit/src/VariantRow.tsx#VariantChip/useHold()1	pass														bin-only hold handed to the chip button
-packages/kit/src/VariantRow.tsx#VariantChip/useValueEdit()1	pass														engine handed to the chip button
-packages/kit/src/VariantRow.tsx#VariantRow/button1	yes	key	held chip's bin	icon	no	-	acts	nothing	-	none	Enter	small	bin takes the + tile's exact place	seen	caller says Annulla (per doc comment)
-packages/kit/src/VariantRow.tsx#VariantRow/button2	yes	add	add variant chip	icon	no	-	types	nothing	-	slides-row	Enter	small	none	seen	words shown only in an empty non-meal row
+packages/kit/src/VariantRow.tsx#VariantRow/VariantChip1	pass														press handed to the chip
+packages/kit/src/VariantRow.tsx#VariantRow/button1	yes	add	add variant chip	icon	no	-	types	nothing	-	slides-row	Enter	small	none	seen	words shown only in an empty non-meal row
 packages/kit/src/VariantRow.tsx#VariantRow/input1	yes	add	new variant name field	words	yes	ui:add	types	nothing	-	none	Enter+Esc	small	leaving the field creates it	seen	
+packages/kit/src/VariantRow.tsx#VariantRow/{words.all}1	pass														the mean's run handed to the grown part
 packages/kit/src/Weather.tsx#Weather/button1	yes	fact	weather head	drawing+number+words	no	-	grows	nothing	-	none	Enter	big	none	seen	
 packages/kit/src/WeatherTile.tsx#WeatherTile/button1	yes	fact	small weather tile	drawing+number+words	no	-	grows	nothing	-	none	Enter	small	none	seen	panel takes the tile's place
 packages/kit/src/field-save.ts#useFieldSave/{onInput}1	pass														key and blur handlers handed to any typed field

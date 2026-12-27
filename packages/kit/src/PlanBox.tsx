@@ -159,6 +159,8 @@ export type PlanVariant = VariantFace & {
     items: VariantTile[];
     onAdd?: (name: string) => Promise<string | null>;
     words: { row: string; add: string; name: string; rename?: string };
+    /** What each child, picked, changes of its parent's price: its open tile, its € tile. */
+    priced?: Record<string, Pick<PlanVariant, "more" | "price">>;
     /**
      * A child's own box by its key, when it has one (a confezione whose label differs, FD-01,
      * Q-153 (a)): picked, its measures, its half and its score take the brand's place.
@@ -284,7 +286,7 @@ export function PlanBox({
   /** «+» on the variants' row: makes one with that name; a refusal to show, or null (§197). */
   onAddVariant?: (name: string) => Promise<string | null>;
   /** The variants' «+» and its name field's words, from the caller (PAT-81). */
-  variantWords?: { add: string; name: string; rename?: string };
+  variantWords?: { add: string; name: string; rename?: string; all?: string };
   /** The half of its parts opens by itself when this comes on (a change drawn before it is done). */
   openParts?: boolean;
   /** The variants are only shown: a tap picks none (one offered beside them, not made yet, W-56). */
@@ -421,6 +423,12 @@ export function PlanBox({
       ? undefined
       : (v?.children?.items.find((x) => x.key === child) ?? v?.children?.items[0]);
   const childOwn = pickedChild ? v?.children?.own?.[pickedChild.key] : undefined;
+  const priced = pickedChild && v?.children?.priced?.[pickedChild.key];
+  // a pack with no price says none: never the whole food's
+  const boxPrice =
+    priced && !priced.price && !priced.more?.length
+      ? undefined
+      : ((priced ? priced.price : v?.price) ?? price);
   // The choice is a row of tiles in the box (his §197), the chip «Quaker · 5,90 €/kg ▾» gone.
   const halves = childOwn?.halves ?? v?.halves ?? boxHalves;
   const facts = v?.facts ?? boxFacts;
@@ -455,12 +463,11 @@ export function PlanBox({
   const rows = shown.flatMap((s) => ("words" in s && s.words.length > 0 ? [s] : []));
   const variantRow = (vs.length > 0 || onAddVariant) && (
     <VariantRow
-      items={vs.map(variantTile)}
+      items={vs.map((x) => variantTile(x === v && priced ? { ...x, ...priced } : x))}
       on={key}
       // a tap on the lit brand shows the food's own, its brands's mean (ADR-0068, W-188),
       // as a tap on the lit confezione shows its brand's (Q-194 (a))
       onPick={(k) => {
-        if (still) return;
         const on = nextPick(key, k);
         setKey(on);
         onPicked?.(on);
@@ -471,8 +478,10 @@ export function PlanBox({
         add: variantWords?.add ?? "+",
         name: variantWords?.name ?? "",
         ...(variantWords?.rename ? { rename: variantWords.rename } : {}),
+        ...(variantWords?.all ? { all: variantWords.all } : {}),
       }}
       kind={variantKind}
+      still={!!still}
     />
   );
   return (
@@ -548,16 +557,16 @@ export function PlanBox({
               />
             )}
           </div>
-          {(v?.price ?? price) && (
+          {boxPrice && (
             <SmallFacts
               facts={[
                 {
                   key: "price",
                   draw: { kind: "none" },
                   glyph: { fam: "money" },
-                  v: (v?.price ?? price)!.v,
-                  w: (v?.price ?? price)!.w,
-                  ...(!v?.price && price?.edit ? { edit: price.edit } : {}),
+                  v: boxPrice.v,
+                  w: boxPrice.w,
+                  ...(boxPrice === price && price?.edit ? { edit: price.edit } : {}),
                   ...(price?.shares ? { parts: price.shares } : {}),
                   // its costs under it, unless the half «Ingredienti» already shows them (Q-469 (S))
                   ...(price?.costs && !(open && half === "parts")

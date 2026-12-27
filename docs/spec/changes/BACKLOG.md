@@ -25,7 +25,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 | 7 The app opens at once | the week on the phone, begun 27 Dec, W-237 (1) | user |
 
 **Thursday 31 Dec, 15:00, nothing before** (the week's limit resets). A lead starts at 1 and asks nothing; this list does not wait for version one's week (the master's order, 27 Dec):
-1. **The grown tile:** W-216 (1) to (3), W-273 (1) and (2) are done, 27 Dec. The user sees the pictures; W-273 (3) is built after them.
+1. **The grown tile:** W-216 (1) to (3), W-273 (1) and (2) are done, 27 Dec: the user picked A, one thin line. W-273 (3) is built.
 2. **The calendar:** W-219 (6), on pasto, cibo, assunzione, esercizio and percorso in one pull request. While the pictures of 1 wait, this goes on: its look has the user's yes.
 3. **Beside 1 and 2, from the first hour:** W-284 (4), whether the hour or the day matters; (1) to (3), the count and the goals, are done. It only reads, so it meets nobody's files.
 4. **Then** W-271 (1), the main goal's kind chosen by hand (asked 16 Dec, «mantenimento»); W-160, an export of a part; W-283, the keys Oggi lacks; W-285, the camera's study.
@@ -155,9 +155,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); «Pattern e non copia e incolla» (27 Dec); the rest: words
   § W-273, § W-214, § W-56.
   **Left:** the rows 2 to 4 of `one-tile.md` §4, after W-216.
-  (1) [done] ×2 how each place opens today, 27 Dec: `grown.md`, `grown.tsv`: 31 places, 3 grow so, 18 will, 10 not (why, there).
-  (2) [half] three ways drawn on real screens at 390, 360 and 320, a blind critic's finds taken: `from-lifeos/grown-tile/index.html`. Claude's pick is A, one thin line. Left: the user's look.
-  (3) [not begun] the piece, with marca, confezione and stato on it in one go. In a food's box the tap picks and grows: fields and bin. Where a thing is only chosen (a pasto's line, the
+  (1) [done] ×2 how each place opens today, 27 Dec: `grown.md`, `grown.tsv`: 31 places, 9 grow so, 12 will, 10 not (why, there).
+  (2) [done] three ways drawn on real screens at 390, 360 and 320: `from-lifeos/grown-tile/index.html`. The user's pick, 27 Dec: A, one thin line. Undo: B and C are still drawn there.
+  (3) [done] the piece (`TilePart.tsx`), with marca, confezione and stato on it in one go. In a food's box the tap picks and grows: fields and bin. Where a thing is only chosen (a pasto's line, the
   add, the gym) the first tap picks, a tap on the one that is on grows it to read, with one key to its food.
   (4) [not begun] a pack's own name, typed in the grown part where €/kg stands. Checked: the marca says the median of its packs, not the picked one's, so it must follow the pack first; then
   «the mean of all» needs a key in the marca. A new optional field: a migration, a copy first.
@@ -820,6 +820,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
   the plan, as the user answered on 10 Dec: the master's leaning would have undone it.
 - **27 Dec, the count of W-284 (1) goes by the code, not by a screen, undone by reverting the commit that brought this line:** 42 of 129 facts read whole, 87 from their line and the
   readers' table of 24 Dec, each row saying which. A sign's meanings come from the stylesheet, all its hatches and dashes. Nothing of a look is decided.
+- **27 Dec, the grown line's small choices (W-273 (3)), undone by reverting its pull request:** no «+ Nome» on a pack: W-273 (4), a migration, not asked. In a food's box the next tap on a lit
+  stato shuts it and puts its light out; on a line it only shuts, «Togli» takes it off, and only that key stands there, as drawn: whose words they are is in the food's box. The hold on a
+  pack or a marca picks it too, a marca's name field open at once. The mean's key shows with one marca too, the way back from it. A stato keeps the food's colour on a line too.
+  A part grown by a hold shuts the one open in another row, as a tap does: two stood open (seen in the browser, 27 Dec). `e2e/edit.ts` picks a variant before it measures its edit, since its hold picks
+  it, and waits for a saved number about to go back, which read as another tile's move.
 - **27 Dec, a hold on a slow phone (W-216 (1)), undone by reverting its commit:** a hold is judged at its lift by the finger's own times (`timeStamp`), 400 ms as before; the clock itself is
   not shortened, since a tap waiting behind a busy page would become a hold. The trial had faults of its own, mended: its «tap» lasted as long as the slow page, and it pressed while the gallery still moved.
 - **27 Dec, the order for 31 Dec and who owns what (the inbox of 27 Dec; W-216, W-273, W-219, W-283, W-284), undone by reverting the commit that brought this line:** the grown tile first, not

@@ -9,6 +9,7 @@ export {
   ReadTile,
   SourceTiles,
 } from "./GrownPart";
+export { PrepPart, ReadPart, VariantPart } from "./TilePart";
 export { HourTile } from "./HourTile";
 export { MicroLabel } from "./MicroLabel";
 export { EnergyColumns, MacroColumns } from "./NutrientColumns";
