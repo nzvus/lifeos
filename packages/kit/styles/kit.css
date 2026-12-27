@@ -13530,6 +13530,10 @@ button.k-ring-sq > .k-num {
   overflow: hidden;
   gap: 4px;
 }
+/* grown, a long name («Come lo compri») beside seven squares has no room at 360: the last is slid to */
+.k-hrow.k-statorow.sq.grown {
+  overflow: auto hidden;
+}
 .k-hrow.k-statorow.sq > .k-stato.k-hchip {
   flex: 1 1 28px;
   min-width: 28px;

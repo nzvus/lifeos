@@ -90,13 +90,11 @@ export function PrepTiles({
   // its line, lit, gives the box its factors (`IngredientTable`, Q-334 A): the sentence goes
   const light = usePartLight();
   const published = columns ?? !!(part && light?.setFactors);
-  // the prep last tapped: named while it is on
+  // the prep last tapped: named while it is on; one only read is named while it is grown
   const [last, setLast] = useState<string | null>(null);
   const grown = useGrown();
   const reads = (o: PrepOption) => !!(o.off || o.locked);
-  const named = options.find(
-    (o) => o.key === last && (reads(o) || value.includes(o.key)),
-  );
+  const named = options.find((o) => o.key === last && !reads(o) && value.includes(o.key));
   const open = options.find((o) => o.key === grown.key && o.about);
   const Part = grown.inside?.PrepPart;
   const tap = (o: PrepOption) => {

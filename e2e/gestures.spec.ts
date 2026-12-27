@@ -175,6 +175,11 @@ test("how a food is bought: two quick taps are both kept (PAT-113, W-273)", asyn
   await keys.nth(2).click();
   for (const i of [0, 1, 2])
     await expect(keys.nth(i)).toHaveAttribute("aria-pressed", "true");
+  // shut, its name goes: it took the room of the row's last tile, that no finger could reach
+  const row = page.locator("#stato .k-box").nth(1).locator(".k-statorow");
+  await row.locator(".k-stato").first().click();
+  await expect(keys).toHaveCount(0);
+  await expect(row.locator(".k-stato.open")).toHaveCount(0);
 });
 
 test("F2 changes what has the focus, and is the field's own once typing (W-258, G24)", async ({
