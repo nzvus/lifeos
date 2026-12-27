@@ -28,7 +28,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 1. **The grown tile:** W-216 (1) to (3), the press and its one sign; then W-273 (1) and (2), the table and the drawings. The user sees the pictures; W-273 (3) is built after them.
 2. **The calendar:** W-219 (6), on pasto, cibo, assunzione, esercizio and percorso in one pull request. While the pictures of 1 wait, this goes on: its look has the user's yes.
 3. **Beside 1 and 2, from the first hour:** W-284 (1) and (2), time and goals. It only reads, so it meets nobody's files.
-4. **Then** W-160, an export of a part; W-283, the keys Oggi lacks; W-285, the camera's study.
+4. **Then** W-271 (1), the main goal's kind chosen by hand (asked 16 Dec, «mantenimento»); W-160, an export of a part; W-283, the keys Oggi lacks; W-285, the camera's study.
 
 **After them, the front in line** (one `kit.css`): the rest of W-273 · W-219 (1), (2) · W-214 · W-207 · W-42 · W-80 · W-267 · W-265 · W-154.
 **Version one's mends go on beside:** W-279 · W-280 · W-201 · W-266.
@@ -315,8 +315,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   here: no key for the hour first (27 Dec).
   (2) [not begun] ×2 a moved card takes its hour by the study's six rules, neighbours keep theirs.
   (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first. (4) [not begun] «Registra di nuovo», a copy with one key.
-  (5) [half] in `core`: a thing's days, a repeat from the day opened, one day skipped are in (#766, #768). Left: a scheda or an esercizio put on a past day or later
-  today; a ciclo's turn with no blocco.
+  (5) [half] in `core`: a thing's days, a repeat from the day opened, one day skipped are in (#766, #768). Left: a scheda or an esercizio put on a past day (later
+  today is in, 27 Dec); a ciclo's turn with no blocco.
   (6) [half] `Time` is built (the gallery, #773): a row of days through the whole history, «+N» at its ends, then the month. The scheda's box has it (#789, the
   user's yes of 27 Dec); left ×2: pasto, cibo, assunzione, esercizio, percorso, all in one go («Anche i cibi, i percorsi, tutto quanto», 27 Dec): a row each in `PLANS`.
   (7) [not begun] a month slides with no cell made smaller: with a mouse its arrows take 32 px a side (`.k-swipe:has(> .k-side)`); they go in the title's line, in every
@@ -514,7 +514,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not in it:** a goal on every measure («determinate cose […] non serve valutarle», 8 Dec); sleep quality comes last («Forse questo un po' meno»); a patch of the
   old goal pages.
   **Judged by:** the same day under each kind, side by side: one gap, three judgements; every advised number with its source; the old pages gone.
-  **Waits on:** W-284 (2), (3), so that the gap's judgement is built once; part 5 on W-207's step 1 (Fact), its water on W-269.
+  **Waits on:** nothing for (1); W-284 (2), (3) for the rest, so that the gap's judgement is built once; part 5 on W-207's step 1 (Fact), its water on W-269.
 
 - **W-247** **The end of a session in the session's own box** (it leaves the place for W-269's weighing)
   **Outcome:** the save key grows the end of the session in place: what was done, what was skipped, what is missing this week, all as tiles. After it the session
