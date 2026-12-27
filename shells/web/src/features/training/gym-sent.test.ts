@@ -348,7 +348,7 @@ describe("«Finisci» and «Elimina» with a save on its way", () => {
     expect([tick.mock.calls.length, sentBy(tick, 0).timing.id]).toEqual([1, kept!.id]);
     expect(waiting()).toEqual([]);
   });
-  it("deleted with a save on its way: nothing is left on the phone", async () => {
+  it("deleted with a save on its way: its answer lost, the set waits for the Cestino", async () => {
     let no!: (e: Error) => void;
     const see = open([exercise()], {
       tick: () => new Promise((_, n) => (no = n)),
@@ -358,7 +358,7 @@ describe("«Finisci» and «Elimina» with a save on its way", () => {
     await see.remove();
     no(new Error());
     await wait(1);
-    expect(phone.size).toBe(0);
+    expect(waiting()).toHaveLength(1);
   });
 });
 
