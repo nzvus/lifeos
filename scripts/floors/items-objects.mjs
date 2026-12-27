@@ -11,6 +11,8 @@ export const live = (catalog, more = "", order = "i.name, i.id") =>
   `select i.id, i.name from catalog_items i where i.catalog = '${catalog}' and i.deleted_at is null and i.archived_at is null ${more} order by ${order}`;
 const FREE = "and not exists (select 1 from catalog_parts p where p.part_item_id = i.id)";
 const OWN = "and exists (select 1 from entry_lines l where l.item_id = i.id)";
+/** A pasto of no ricette: with some, which one is asked first. */
+const ONE_WAY = "and not exists (select 1 from catalog_items w where w.parent_id = i.id)";
 /** A code that passes the check digit, a different one a call. */
 export const code = (i) => {
   const d = String(290000000000 + i);
@@ -200,20 +202,40 @@ const objects = [
   ),
   act(
     "thing-days.ts",
-    "thingDayAct",
-    "a scheda planned on a day to come (/corpo/elenco?vista=schede)",
-    async (c, i) => {
-      const { id } = await c.one(live("routine"), i);
-      // no repeat, no ciclo's turn of it that day
-      await c.q("delete from cycle_steps");
-      const day = new Date(Date.parse(c.today) + 5 * 86_400_000)
-        .toISOString()
-        .slice(0, 10);
-      const by = { id: crypto.randomUUID(), lost: [] };
-      const put = { do: "put", minute: 1080 };
-      return from(ROUTINES, [id, { day, part: null, act: put, by }]);
-    },
-    { ok: said },
+    "thingDays",
+    "a cibo's days as its box opens (/cibo/elenco)",
+    async (c, i) => from(FOODS, [(await c.one(live("food", OWN), i)).id, "open"]),
+    { case: "cibo", reads: true, ok: made },
+  ),
+  act(
+    "thing-days.ts",
+    "thingDays",
+    "a pasto's days as its box opens (/cibo/elenco?vista=pasti)",
+    async (c, i) => from(MEALS, [(await c.one(live("recipe"), i)).id, "open"]),
+    { case: "pasto", reads: true, ok: made },
+  ),
+  ...[
+    ["a scheda", ROUTINES, live("routine"), {}],
+    ["a cibo", FOODS, live("food", OWN), { case: "cibo" }],
+    ["a pasto", MEALS, live("recipe", ONE_WAY), { case: "pasto" }],
+  ].map(([what, page, things, more]) =>
+    act(
+      "thing-days.ts",
+      "thingDayAct",
+      `${what} planned on a day to come (${page})`,
+      async (c, i) => {
+        const { id } = await c.one(things, i);
+        // no repeat, no ciclo's turn of it that day
+        await c.q("delete from cycle_steps");
+        const day = new Date(Date.parse(c.today) + 5 * 86_400_000)
+          .toISOString()
+          .slice(0, 10);
+        const by = { id: crypto.randomUUID(), lost: [] };
+        const put = { do: "put", minute: 1080 };
+        return from(page, [id, { day, part: null, act: put, by }]);
+      },
+      { ...more, ok: said },
+    ),
   ),
   act(
     "routine-actions.ts",

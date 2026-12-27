@@ -317,7 +317,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (5) [half] in `core`: a thing's days, a repeat from the day opened, one day skipped are in (#766, #768). Left: a scheda or an esercizio put on a past day (later
   today is in, 27 Dec); a ciclo's turn with no blocco.
   (6) [done] `Time`, a row of days through the whole history, then the month, stands in every box of the Elenco: scheda (#789), and since 27 Dec pasto, cibo, assunzione, esercizio,
-  percorso («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`. Left: a percorso on a day gone (no hour known).
+  percorso («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`; opening one asks 2 statements, not 23 (27 Dec). Left: a percorso on a day gone (no hour known).
   (7) [not begun] a month slides with no cell made smaller: with a mouse its arrows take 32 px a side (`.k-swipe:has(> .k-side)`); they go in the title's line, in every
   month (`DateNav`, `RangeNav`, `Time`).
   (8) [not begun] every place where two sideways slides meet («capita già altre volte»), who wins, tried with a finger's events; `calendar.md` covers `Time` alone. On the

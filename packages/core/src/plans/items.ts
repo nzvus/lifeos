@@ -2,7 +2,7 @@
  * core/plans/items.ts — what the Piano's repositories share about catalog objects (MOD-36):
  * «is this one of his, of that catalog» and a few of their text values. Every query `ownedBy`.
  */
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, type Column, type SQLWrapper } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -35,22 +35,35 @@ export async function textValues(
   ids: readonly string[],
   fields: readonly string[],
 ): Promise<(id: string, field: string) => string | null> {
-  const rows = ids.length
-    ? await db
-        .select({
-          itemId: catalogValues.itemId,
-          field: catalogValues.field,
-          text: catalogValues.text,
-        })
-        .from(catalogValues)
-        .where(
-          and(
-            ownedBy(catalogValues, owner),
-            inArray(catalogValues.itemId, [...ids]),
-            inArray(catalogValues.field, [...fields]),
-          ),
-        )
-    : [];
-  return (id, field) =>
-    rows.find((r) => r.itemId === id && r.field === field)?.text ?? null;
+  return textOf(ids.length ? await textsAsked(db, owner, ids, fields) : []);
 }
+
+/** `textValues`' rows, asked; the objects by id, or by a select of ids. */
+export const textsAsked = (
+  db: Pick<Db, "select">,
+  owner: Owner,
+  ids: readonly string[] | SQLWrapper,
+  fields: readonly string[],
+) =>
+  db
+    .select({
+      itemId: catalogValues.itemId,
+      field: catalogValues.field,
+      text: catalogValues.text,
+    })
+    .from(catalogValues)
+    .where(
+      and(
+        ownedBy(catalogValues, owner),
+        among(catalogValues.itemId, ids),
+        inArray(catalogValues.field, [...fields]),
+      ),
+    );
+
+/** A column's value one of these, or one of a select's. */
+export const among = (column: Column, ids: readonly string[] | SQLWrapper) =>
+  "getSQL" in ids ? inArray(column, ids) : inArray(column, [...ids]);
+
+export const textOf =
+  (rows: Awaited<ReturnType<typeof textsAsked>>) => (id: string, field: string) =>
+    rows.find((r) => r.itemId === id && r.field === field)?.text ?? null;

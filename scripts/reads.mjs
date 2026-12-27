@@ -514,7 +514,7 @@ const HELPERS = {
     "W",
     "the entry a blocco is made from; blockSeedOf, repeatEntry (plans/repeat.ts)",
   ],
-  writtenOn: [
+  writtenAsked: [
     "W",
     "the blocchi written on days from…to, the binned too; readPlanInput, plansIn, nameRepeats (plans/)",
   ],
@@ -531,7 +531,11 @@ const HELPERS = {
   ],
   checkDatabase: ["N", "`select 1`; /api/health"],
   createProductFrom: ["W", "a product made from another; food-actions.ts:229"],
-  entryRows: ["D", "the door: type × field × frame, one query"],
+  entryAsk: [
+    "D",
+    "the door: type × field × frame, one query, sent alone (`entryRows`) or beside others",
+  ],
+  together: ["D", "several selects in one statement (`db/together.ts`)"],
   exportAll: [
     "N",
     "every table of the person, the export file; profilo/esporta/route.ts:9",
@@ -595,10 +599,15 @@ const HELPERS = {
     "a reading at a minute; things/log.ts:425 (not engines/view readingOf)",
   ],
   takenKindKeys: ["W", "own kinds' keys, before one is made; tracker-actions.ts:46"],
-  textValues: [
+  textsAsked: [
     "O",
     "text values of items; read by listBlocks (blocks.ts:266), readCycles (cycles-repo.ts:77)",
   ],
+  blockParts: ["O", "his live blocchi's rows: `readBlocks`, a thing's days"],
+  planItemsAsked: ["O", "the Piano's objects by id: `readPlanInput`, a thing's days"],
+  headParts: ["O", "his cicli's rows: `readCycles`, a thing's days"],
+  cycleIds: ["O", "his cicli's ids, a select inside another"],
+  inCycleRows: ["O", "his blocchi «nel ciclo»: `inCycleBlocks`, the cicli's days"],
   mealKindDoubts: ["W", "a typed pasto's, the same; food-actions.ts (estimateSet)"],
   there: [
     "N",

@@ -19,10 +19,10 @@ import { plannedOn, type Recurrence } from "../engines/time/recurrence";
 import { parseRecurrence } from "../kinds/recurrence";
 import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
-import { ownsItem, textValues } from "./items";
+import { among, ownsItem, textValues } from "./items";
 import { BUILTIN_KINDS } from "../kinds/builtins";
 import { dayPartOf, type DayPart } from "../entries/day-part";
-import { keptLines, type RepeatLine } from "./repeat-lines";
+import { keptLines, type RepeatLine, type RepeatPart } from "./repeat-lines";
 import { AREAS, BLOCK_WHEN, type Area } from "../kinds/catalog";
 
 export { parseRecurrence };
@@ -98,27 +98,27 @@ export function blockWhen(v: Readonly<Record<string, string | undefined>>): Bloc
   return { kind: "none" };
 }
 
-/** His live blocchi (not archived, not deleted), with what they hold. */
-export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
-  const rows = await db
-    .select({
-      id: catalogItems.id,
-      name: catalogItems.name,
-    })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.catalog, "block"),
-        isNull(catalogItems.archivedAt),
-        isNull(catalogItems.deletedAt),
-      ),
-    )
-    .orderBy(catalogItems.name);
-  if (rows.length === 0) return [];
-  const ids = rows.map((r) => r.id);
-  const [values, parts] = await Promise.all([
-    db
+/** What `blocksFrom` reads: his live blocchi, what they say and what they hold. */
+export function blockParts(
+  db: Pick<Db, "select">,
+  owner: Owner,
+  /** Their ids, once read; else named in the statement itself. */
+  known?: readonly string[],
+) {
+  const live = and(
+    ownedBy(catalogItems, owner),
+    eq(catalogItems.catalog, "block"),
+    isNull(catalogItems.archivedAt),
+    isNull(catalogItems.deletedAt),
+  );
+  const ids = known ?? db.select({ id: catalogItems.id }).from(catalogItems).where(live);
+  return {
+    blocks: db
+      .select({ id: catalogItems.id, name: catalogItems.name })
+      .from(catalogItems)
+      .where(live)
+      .orderBy(catalogItems.name),
+    blockValues: db
       .select({
         itemId: catalogValues.itemId,
         field: catalogValues.field,
@@ -127,8 +127,8 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
         ref: catalogValues.refItemId,
       })
       .from(catalogValues)
-      .where(and(ownedBy(catalogValues, owner), inArray(catalogValues.itemId, ids))),
-    db
+      .where(and(ownedBy(catalogValues, owner), among(catalogValues.itemId, ids))),
+    blockHolds: db
       .select({
         itemId: catalogParts.itemId,
         position: catalogParts.position,
@@ -138,50 +138,82 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
         defaults: catalogParts.defaults,
       })
       .from(catalogParts)
-      .where(and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, ids)))
+      .where(and(ownedBy(catalogParts, owner), among(catalogParts.itemId, ids)))
       .orderBy(catalogParts.itemId, catalogParts.position),
-  ]);
+  };
+}
+type BlockRows = {
+  [K in keyof ReturnType<typeof blockParts>]: Awaited<ReturnType<typeof blockParts>[K]>;
+};
+
+/** His live blocchi (not archived, not deleted), with what they hold. */
+export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
+  const blocks = await blockParts(db, owner).blocks;
+  if (blocks.length === 0) return [];
+  const its = blockParts(
+    db,
+    owner,
+    blocks.map((b) => b.id),
+  );
+  const [blockValues, blockHolds] = await Promise.all([its.blockValues, its.blockHolds]);
+  return blocksFrom({ blocks, blockValues, blockHolds });
+}
+
+export function blocksFrom({ blocks, blockValues, blockHolds }: BlockRows): Block[] {
   const vals = new Map<string, Record<string, string | undefined>>();
-  for (const v of values) {
+  for (const v of blockValues) {
     const m = vals.get(v.itemId) ?? {};
     m[v.field] = v.text ?? v.ref ?? (v.num === null ? undefined : String(Number(v.num)));
     vals.set(v.itemId, m);
   }
-  return rows.flatMap((r) => {
-    const v = vals.get(r.id) ?? {};
-    const recurrence = parseRecurrence(v["recurrence"]);
-    const area = AREAS.find((a) => a === v["area"]);
-    if (!recurrence || !area) return [];
-    let defaults: Record<string, unknown> = {};
-    try {
-      const d: unknown = v["defaults"] ? JSON.parse(v["defaults"]) : {};
-      if (d && typeof d === "object" && !Array.isArray(d))
-        defaults = d as Record<string, unknown>;
-    } catch {
-      defaults = {};
-    }
-    const mine = parts.filter((p) => p.itemId === r.id);
-    const lines = v["kind"] ? keptLines(mine, defaults) : null;
-    return [
-      {
-        id: r.id,
-        name: r.name,
-        ...titleOf(r.name, v[TITLE]),
-        area,
-        items: lines
-          ? []
-          : mine.map((p) => ({ itemId: p.partItemId, quantity: p.quantity })),
-        kind: v["kind"] ?? null,
-        lines,
-        of: v[OF] ?? null,
-        from: v[FROM] ?? null,
-        defaults,
-        when: blockWhen(v),
-        durationMin: v["durationMin"] ? Number(v["durationMin"]) : null,
-        recurrence,
-      },
-    ];
-  });
+  return blocks.flatMap((r) =>
+    blockOf({
+      ...r,
+      values: vals.get(r.id) ?? {},
+      parts: blockHolds.filter((p) => p.itemId === r.id),
+    }),
+  );
+}
+
+/** One blocco from its rows; none when it says no area, or no way of coming back. */
+export function blockOf(r: {
+  id: string;
+  name: string;
+  values: Readonly<Record<string, string | undefined>>;
+  parts: readonly RepeatPart[];
+}): Block[] {
+  const v = r.values;
+  const recurrence = parseRecurrence(v["recurrence"]);
+  const area = AREAS.find((a) => a === v["area"]);
+  if (!recurrence || !area) return [];
+  let defaults: Record<string, unknown> = {};
+  try {
+    const d: unknown = v["defaults"] ? JSON.parse(v["defaults"]) : {};
+    if (d && typeof d === "object" && !Array.isArray(d))
+      defaults = d as Record<string, unknown>;
+  } catch {
+    defaults = {};
+  }
+  const lines = v["kind"] ? keptLines(r.parts, defaults) : null;
+  return [
+    {
+      id: r.id,
+      name: r.name,
+      ...titleOf(r.name, v[TITLE]),
+      area,
+      items: lines
+        ? []
+        : r.parts.map((p) => ({ itemId: p.partItemId, quantity: p.quantity })),
+      kind: v["kind"] ?? null,
+      lines,
+      of: v[OF] ?? null,
+      from: v[FROM] ?? null,
+      defaults,
+      when: blockWhen(v),
+      durationMin: v["durationMin"] ? Number(v["durationMin"]) : null,
+      recurrence,
+    },
+  ];
 }
 
 /** Whether it is a kind alone that «Ripeti» brings back (W-283): it has a first day, a type's none. */
