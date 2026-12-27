@@ -123,7 +123,7 @@ export function ThingDays(p: ThingDaysProps) {
     const { parts, keys } = asked(day)!;
     const [first = null, ...more] = parts;
     return [
-      { x: first, own: inPlace([...(first?.keys ?? []), ...keys]) },
+      { x: first, own: inPlace([...(first?.keys ?? []), ...keys], !first) },
       ...more.map((x) => ({ x, own: x.keys })),
     ];
   };

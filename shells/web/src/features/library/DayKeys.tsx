@@ -1,8 +1,9 @@
 "use client";
 /**
  * One use of a thing's day as one thin line (W-219, PAT-13), as the timeline's row of actions: its
- * hour, «Ripeti», where it leads, the bin, each in its own place whatever the others are; the line of
- * the day's first use has the day's own keys too, «+» for one more beside the hour. A key is its
+ * hour, «Ripeti», where it leads, one more, the bin, each in its own place and as wide whatever the
+ * others are; the line of the day's first use has the day's own keys too. On a day with nothing the
+ * first one put has the hour's place: tapped, the hour stands there as it stood. A key is its
  * drawing and says its words whole to a screen reader; what it opens stands under the line, and the
  * line does not move. It comes late, with `ThingDays`.
  */
@@ -64,6 +65,7 @@ type Panel = "hour" | "repeat" | null;
 const PLACES: readonly (readonly DayKey[])[] = [
   ["repeat"],
   ["toDay", "start", "goOn"],
+  ["put"],
   ["out"],
 ];
 const DRAWN: Partial<Record<DayKey, ReactNode>> = {
@@ -76,6 +78,7 @@ const DRAWN: Partial<Record<DayKey, ReactNode>> = {
   ),
   start: <Glyph of={{ ui: "start" }} decorative />,
   goOn: <Glyph of={{ ui: "start" }} decorative />,
+  put: <Glyph of={{ ui: "add" }} decorative />,
   out: <Glyph of={{ ui: "delete" }} decorative />,
 };
 
@@ -239,12 +242,14 @@ export function DayKeys({
       {DRAWN[k]}
     </Key>
   );
-  const puts = own.includes("put");
+  /** Nothing stands here yet: the first is put in the hour's place, with its hour. */
+  const puts = !x && own.includes("put");
   return (
     <GrownPart label={said}>
       {(x || !puts) && (
         <HourTile
           state={!x ? "none" : x.state === "fill" ? "planned" : x.state}
+          part={hour === undefined && x?.minute === null ? x.part : null}
           {...(own.includes("hour")
             ? {
                 label: name("hour"),
@@ -261,7 +266,7 @@ export function DayKeys({
                 ? F.time(hour)
                 : x.minute !== null
                   ? F.time(x.minute)
-                  : its || "—",
+                  : "—",
               x.inside?.name && W.inside(x.inside.name),
             ]
               .filter(Boolean)
@@ -279,7 +284,7 @@ export function DayKeys({
         </HourTile>
       )}
       {PLACES.map((keys, i) => {
-        const k = own.find((y) => keys.includes(y));
+        const k = own.find((y) => keys.includes(y) && !(puts && y === "put"));
         return k ? key(k) : <i key={i} aria-hidden="true" />;
       })}
       {under}

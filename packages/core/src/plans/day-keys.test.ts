@@ -44,8 +44,10 @@ describe("readDayKeys", () => {
   });
 
   it("the keys of a line have one order, whatever the day gives", () => {
-    const all = ["out", "toDay", "goOn", "start", "repeat", "put", "hour"] as const;
+    const all = ["out", "put", "toDay", "goOn", "start", "repeat", "hour"] as const;
     expect(inPlace(all)).toEqual([...all].reverse());
+    // on a day with nothing the first put stands where the hour will
+    expect(inPlace(["toDay", "repeat", "put"], true)).toEqual(["put", "repeat", "toDay"]);
     expect(inPlace(["out", "hour"])).toEqual(["hour", "out"]);
     // what a use is given stands in that order already
     for (const day of ["2026-12-01", TODAY, DAY])

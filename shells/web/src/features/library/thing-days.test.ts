@@ -296,11 +296,11 @@ describe("a key acts once, says the state it was drawn for, and has its «Annull
     await b.settle();
     const [again, to] = ["Prevedi un’altra volta alle 19:00", "Vai al giorno"];
     b.tap(b.key("Cambia ora"));
-    expect(lines(b)).toEqual(["[Cambia ora]", again, "Ripeti", to, "Togli", "PANEL"]);
+    expect(lines(b)).toEqual(["[Cambia ora]", "Ripeti", to, again, "Togli", "PANEL"]);
     b.tap(b.key("Ripeti"));
-    expect(lines(b)).toEqual(["Cambia ora", again, "[Ripeti]", to, "Togli", "PANEL"]);
+    expect(lines(b)).toEqual(["Cambia ora", "[Ripeti]", to, again, "Togli", "PANEL"]);
     b.tap(b.key("Ripeti"));
-    expect(lines(b)).toEqual(["Cambia ora", again, "Ripeti", to, "Togli"]);
+    expect(lines(b)).toEqual(["Cambia ora", "Ripeti", to, again, "Togli"]);
     b.leave();
     // with one key less, the others in their order
     const four = await open(at("coming, only a repeat fills it"));
@@ -319,8 +319,8 @@ describe("a key acts once, says the state it was drawn for, and has its «Annull
       .filter((e) => e.type === "button" && b.named(e.props) === "Cambia ora")[1]!;
     b.tap(second.props as Record<string, Fn>);
     expect(lines(b)).toEqual([
-      ...["Cambia ora", "Prevedi un’altra volta alle 19:00", "Ripeti"],
-      ...["Vai al giorno", "Togli"],
+      ...["Cambia ora", "Ripeti", "Vai al giorno"],
+      ...["Prevedi un’altra volta alle 19:00", "Togli"],
       ...["[Cambia ora]", "Ripeti", "Togli", "PANEL"],
     ]);
   });

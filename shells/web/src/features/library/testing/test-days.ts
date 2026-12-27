@@ -101,8 +101,8 @@ export const STATES: Record<string, Case | "Oggi" | "no day"> = {
     on: day(18, { uses: [use("u1", planned)] }),
     opened: [
       "venerdì 18 previsto alle 18:00",
-      ...["Cambia ora", "Prevedi un’altra volta alle 19:00", "Ripeti"],
-      ...["Vai al giorno", "Togli"],
+      ...["Cambia ora", "Ripeti", "Vai al giorno"],
+      ...["Prevedi un’altra volta alle 19:00", "Togli"],
     ],
     panel: "next",
   },
@@ -136,7 +136,7 @@ export const STATES: Record<string, Case | "Oggi" | "no day"> = {
     }),
     opened: [
       ...["venerdì 18 previsto alle 10:00", "Cambia ora"],
-      ...["Prevedi un’altra volta alle 19:00", "Ripeti", "Vai al giorno", "Togli"],
+      ...["Ripeti", "Vai al giorno", "Prevedi un’altra volta alle 19:00", "Togli"],
       ...["venerdì 18 previsto alle 18:00", "Cambia ora", "Ripeti", "Togli"],
     ],
     panel: "next",

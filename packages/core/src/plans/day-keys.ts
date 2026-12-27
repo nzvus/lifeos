@@ -85,11 +85,14 @@ function keysOf(
 
 /** The one order of the keys on a line, whatever the day is: each has its own place in it. */
 const ORDER: readonly DayKey[] = [
-  ...(["hour", "put", "repeat"] as const),
-  ...(["start", "goOn", "toDay", "out"] as const),
+  ...(["hour", "repeat", "start"] as const),
+  ...(["goOn", "toDay", "put", "out"] as const),
 ];
-export const inPlace = (keys: readonly DayKey[]): DayKey[] =>
-  ORDER.filter((k) => keys.includes(k));
+/** `first`: nothing stands on the day, and the first put of it has the hour's own place. */
+export const inPlace = (keys: readonly DayKey[], first = false): DayKey[] => [
+  ...(first && keys.includes("put") ? (["put"] as const) : []),
+  ...ORDER.filter((k) => keys.includes(k) && !(first && k === "put")),
+];
 
 /**
  * The day of a thing, read: its parts by their hour, each with its keys, and the day's own.

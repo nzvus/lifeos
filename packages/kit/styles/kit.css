@@ -14943,7 +14943,6 @@ button.k-blockhead[aria-pressed="true"] > span {
   --hue: var(--fam);
   --day-used: color-mix(in oklab, var(--hue) 58%, var(--paper));
   --day-ground: color-mix(in srgb, var(--ink) 15%, transparent);
-  --day-hour: 50px;
   --day-plan: inset 0 0 0 1px color-mix(in oklab, var(--hue) 80%, transparent);
   --day-hatch: repeating-linear-gradient(
     135deg,
@@ -15186,19 +15185,22 @@ button.k-blockhead[aria-pressed="true"] > span {
   border-radius: var(--r-control);
   background: var(--day-ground);
 }
+/* under a month it is no cell's part: no ground of its own, its keys end where the days end */
 .k-time.month .k-timeground {
-  margin: var(--sp-1) 0 0;
+  margin: 0;
+  padding-inline: 0;
+  background: none;
 }
 .k-time.k-skel {
   height: calc(var(--day-h) + var(--day-head) + var(--sp-1) * 2 + var(--day-inset));
 }
 /* the opened day: a thin line a use, high as the timeline's row of actions, each key in its own
-   place whatever the others are: the hour, one more, «Ripeti», where it leads, the bin */
+   place and as wide whatever the others are: the hour, «Ripeti», where it leads, one more, the bin */
 .k-timeground > .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
   display: grid;
   grid-template-columns:
-    minmax(46px, 1fr) minmax(var(--day-hour), 56px)
-    repeat(3, minmax(38px, var(--touch)));
+    minmax(58px, 1fr)
+    repeat(4, minmax(38px, var(--touch)));
   padding: 0;
   background: none;
 }
@@ -15211,17 +15213,8 @@ button.k-blockhead[aria-pressed="true"] > span {
   box-sizing: border-box;
   min-width: 0;
 }
-.k-timeground > .k-grownpart > :is(.k-btn:not(.k-grow, .k-timehour), i) {
+.k-timeground > .k-grownpart > :is(.k-btn:not(.k-grow), .k-timehour, i) {
   grid-column: auto;
-}
-.k-timeground > .k-grownpart > .k-timehour {
-  grid-column: 1 / span 2;
-}
-.k-timeground > .k-grownpart > .k-timehour:has(+ .k-timehour) {
-  grid-column: 1;
-}
-.k-timeground > .k-grownpart > .k-timehour + .k-timehour {
-  grid-column: 2;
 }
 .k-timeground .k-grownpart .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
   padding: 0;
