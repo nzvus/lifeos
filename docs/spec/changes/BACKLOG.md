@@ -749,6 +749,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, a planned thing taken out (W-283, W-219, PL-44), undone by `git revert b5f93891`:** every way out was tried on seven cases (166 on the server, 8 on a phone's copy): only one
+  was wrong, the one food of a plan by hand over a repeat, taken out alone: the repeat's row came back. Adding a food had the same fault. The entry now takes the repeat's name before
+  its foods change. An entry left with no food stays on the day: binned by itself, a food being changed for another would lose its box.
 - **27 Dec, the red line of the gym (W-279 (3)), undone by reverting its commit:** «Tenuta sul telefono, la salvo appena c’è rete» also where «Cambia» or «Togli» of an exercise waits
   for its set. Today's words stay where the phone is full, the set was taken off, its exercise is gone, or the server refused.
 - **27 Dec, nothing here teaches the user any more** (their words: «lascia perdere completamente la cosa dell'imparare»): out of CLAUDE.md (the Role, rule 5, the weekly diff), the
