@@ -370,7 +370,7 @@ export function measureConformity() {
     "h1, h2, h3", // a page's, a section's name: it names the tiles under it, it is no fact
     ".k-ph, .k-nav, .k-dock, .k-fab, .k-toastbar, .k-backdrop", // the page's own frame
     "input, select, textarea, label, summary", // a form's controls and their names
-    "svg, .k-week, .k-month, .k-rail", // an instrument's own labels: a chart, the week, the hours
+    "svg, .k-week, .k-month, .k-timehead, .k-timerow, .k-rail", // an instrument's own labels: a chart, the week, the hours
     ".k-sr", // clipped to 1 px: heard, never on the screen (VIS-20)
   ].join(", ");
   const scrolls = (e: Element) => {

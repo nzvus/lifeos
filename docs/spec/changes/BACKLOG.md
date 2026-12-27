@@ -769,6 +769,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   session's page is three taps away, was two, its drawing one; the usual hour is the middle of the last ten, to the quarter; a second one on a day is offered an hour after
   the last; after a Put the focus goes to the day, so a key held down plans once. Redrawn 27 Dec as one 36 px line a use, twice: the second
   time by a blind reader's finds: no hole in a line (the hour takes the room), the day's own keys on their own line under two uses, «Ripeti» with the week's dots, lit where it repeats.
+  A use's keys come before the day's, so «Vai» is always at the right edge; a ciclo's step says «dal ciclo». The layout check reads the calendar's row and title as an instrument's
+  labels, as the week's and the month's already (`e2e/layout.ts`); the opened day stays checked.
 - **27 Dec, any kind is repeated (W-283, PL-44, MOD-13), undone by reverting 31bab276, 99e8d4bf, 41a8fe4b:** what only the user can measure or say comes back empty, and typing on a
   reminder is its tick. A night ticked keeps its planned hours, as one tap already repeats them (Q-508 (a)). A row planned before with a carried number is left as it is: it cannot be told from
   a typed one. A repeated peso counts in «Abitudini», as whatever the plan wrote: not ticked, 0. A Checker found four more faults (a typed value binned with its repeat, a day filled twice), all mended with a test.
