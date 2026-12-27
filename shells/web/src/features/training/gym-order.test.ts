@@ -50,6 +50,16 @@ it("a new set says none: its id is enough", () => {
   expect(phone.size).toBe(0);
 });
 
+it("a set put back says one: its «Togli» may be on its way still", () => {
+  const a = acts();
+  void ordered(a).untick("e", 0, "id");
+  void ordered(a).tick("e", 0, {}, { id: "id", back: true });
+  const [off, back] = [a.untick, a.tick].map((f) => f.mock.calls[0]!.at(-1) as string);
+  expect(back).toMatch(ORDER);
+  expect(back! > off!).toBe(true);
+  expect(a.tick.mock.calls[0]).toHaveLength(5);
+});
+
 it("a phone that keeps nothing sends all the same, with no order", () => {
   vi.stubGlobal("localStorage", {
     getItem: () => null,
