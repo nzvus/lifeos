@@ -15,7 +15,7 @@ import { time } from "../entries/inputs";
 import { PLANNED_START } from "../entries/status";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { foundSet, lineId, ORDER, SAID, saidBy, saidSince } from "./order";
+import { foundSet, lineId, linesSince, ORDER, SAID, saidBy, saidSince } from "./order";
 import { at2, hasTwin } from "./pair";
 import type { CheckedSet } from "./set-input";
 import { liveEntry } from "./write";
@@ -209,7 +209,8 @@ async function wasStored(w: Writer, id: string, ended: Date) {
  * Saves a ticked set at its position; its position, null if not this owner's, "off" when it was
  * stored and taken off since (another device's «Togli»; the phone, its answer lost, sends it again). With the id the
  * screen made for it (`addSet`) it is a new set, and never replaces another (`placeFor`); with
- * none it replaces what was there.
+ * none it replaces what was there. With `order` (one put back, «Annulla») a set stored already says
+ * in the list of changes that it stays: the same phone's «Togli» sent before, landed after, is refused.
  * With `sides` (TR-13, one side at a time): two rows, sx then dx at the next position, each
  * its own clock — sx from the start to `leftEnd`, dx from `rightStart` to `at` —, the same
  * numbers on both, save each side's own count (its reps, or its seconds) when `left` or `right`
@@ -236,10 +237,11 @@ export const saveSetVerb = defineVerb({
           .optional(),
       })
       .default({}),
+    order: z.string().regex(ORDER).optional(),
   }),
   write: async (
     w,
-    { exerciseEntryId, position: asked, set, at, opts },
+    { exerciseEntryId, position: asked, set, at, opts, order },
     given,
   ): Promise<number | null | "off"> => {
     const owner = w.owner;
@@ -250,7 +252,12 @@ export const saveSetVerb = defineVerb({
       ? await placeFor(w, exerciseEntryId, given, asked)
       : { free: asked };
     // stored already, its answer lost: what is there may have been changed since (ACT-13)
-    if ("stored" in where) return where.stored;
+    if ("stored" in where) {
+      if (!given || !order) return where.stored;
+      const own = eq(trainingSets.id, given);
+      const kept = await w.change(trainingSets, own, { entryId: exerciseEntryId });
+      return kept.length > 0 ? where.stored : "off";
+    }
     if (given && (await wasStored(w, given, at))) return "off";
     if (opts.exerciseId && x.itemId !== opts.exerciseId) return null;
     const position = where.free;
@@ -352,9 +359,11 @@ export function addSet(
   set: CheckedSet,
   at: Date,
   opts: SaveOpts = {},
+  /** Its place in the phone's own order (`order.ts`), of one put back. */
+  order?: string,
 ): Promise<number | null | "off"> {
-  const input = { exerciseEntryId, position, set, at, opts };
-  return call(db, owner, saveSetVerb, input, undefined, id);
+  const input = { exerciseEntryId, position, set, at, opts, order };
+  return call(db, owner, saveSetVerb, input, undefined, id, lineId(order, 0));
 }
 
 /**
@@ -420,7 +429,7 @@ export function changeSet(
 }
 
 /** Takes a set out, a pair's two rows together (TR-13); false if there was none of this owner's, or
- * the same phone changed it since (`order`). */
+ * the same phone changed it or put it back since (`order`). */
 export const removeSetVerb = defineVerb({
   name: "removeSet",
   input: z.object({
@@ -433,7 +442,8 @@ export const removeSetVerb = defineVerb({
   write: async (w, { exerciseEntryId, position, id, order }) => {
     const twin = await hasTwin(w.db, w.owner, exerciseEntryId, position, id);
     if (twin === false) return false;
-    if (id && (await saidSince(w, order, [id, ...(twin ? [twin.dx] : [])]))) return false;
+    const its = id ? [id, ...(twin ? [twin.dx] : [])] : [];
+    if ((await linesSince(w, order, its)).length > 0) return false;
     return (await w.drop(trainingSets, at2(exerciseEntryId, position, !!twin)!)) > 0;
   },
 });

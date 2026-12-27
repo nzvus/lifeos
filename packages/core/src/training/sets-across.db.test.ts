@@ -453,6 +453,35 @@ describe("a set saved or changed from two screens", () => {
       expect(await removeSet(db, a, ex, 0, mine, nth(3))).toBe(true);
     });
 
+    it("a late «Togli»: a set put back since («Annulla») stays, stored already", async () => {
+      const mine = await one();
+      // the «Togli» hangs; sent again, the set is there, and says it is to stay
+      const again = (order: string) =>
+        addSet(db, a, mine, ex, 0, set(8), at(40), {}, order);
+      expect(await again(nth(2))).toBe(0);
+      expect(await removeSet(db, a, ex, 0, mine, nth(1))).toBe(false);
+      expect(await counts()).toEqual([[0, 8, null]]);
+      // it says no number: one sent before it, and landed late, is stored
+      expect(await say({ reps: "9" }, mine, nth(1))).toBe(true);
+      expect(await counts()).toEqual([[0, 9, null]]);
+      expect(await removeSet(db, a, ex, 0, mine, nth(3))).toBe(true);
+      expect(await again(nth(4))).toBe("off");
+      expect(await rows()).toEqual([]);
+    });
+
+    it("put back as its «Togli» lands: told it is off, never that it is stored", async () => {
+      const mine = await one();
+      const { change } = Writer.prototype;
+      vi.spyOn(Writer.prototype, "change").mockImplementationOnce(async function (
+        this: Writer,
+        ...args
+      ) {
+        await this.db.delete(trainingSets).where(eq(trainingSets.id, mine));
+        return change.apply(this, args) as never;
+      });
+      expect(await addSet(db, a, mine, ex, 0, set(8), at(40), {}, nth(2))).toBe("off");
+    });
+
     it("between two phones the last to arrive wins, as before", async () => {
       const mine = await one();
       await say({ reps: "10" }, mine, nth(9));
