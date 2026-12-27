@@ -16,6 +16,7 @@
  * the part where now is (a day gone: the last one with something) is open. An entry whose hour he
  * changes (`moved`) opens the part it lands in: folded, it took the entry out of sight (W-251).
  */
+import { LaterAdd, NowAdd, Stretch, useDraw } from "./draw";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import {
   DayPart,
@@ -58,7 +59,9 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
   gap?: (
     from: number,
     to: number,
-  ) => { what: string } & ({ href: string } | { panel: (shut: () => void) => ReactNode });
+  ) => { what: string } & (
+    { href: string } | { panel: (shut: () => void, at?: number) => ReactNode }
+  );
   /** A closed part's words («3 voci · 1.016 kcal») and icons, from its rows. */
   sum?: (rows: R[]) => { text: string; icons: GlyphOf[] };
   /** What shares the first line with «Orari» (the day's filters): one line, not two. */
@@ -79,17 +82,20 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
     if (landed) setFlip((f) => ({ ...f, [landed]: true }));
   }, [landed, at]);
   const toggle = () => setTimes(!times);
-  const mode = times ? "times" : "compact";
+  const draw = useDraw();
+  const mode = times || draw === 3 ? "times" : "compact";
   const line = now && <OnRail as="now" key="now" label={now.label} />;
   // The filters and «Orari» on one line (his 19 Nov «i filtri sono spaziati male rispetto a
   // sopra»: «Orari» stood alone on a second line); «Orari» keeps the line's end.
   const chip = (
     <OnRail as="head">
       {lead}
-      <Key rank="chip" onPress={toggle} on={times}>
-        <Glyph of={{ ui: "time" }} size="s" />
-        {times ? "Compatta" : "Orari"}
-      </Key>
+      {draw !== 3 && (
+        <Key rank="chip" onPress={toggle} on={times}>
+          <Glyph of={{ ui: "time" }} size="s" />
+          {times ? "Compatta" : "Orari"}
+        </Key>
+      )}
     </OnRail>
   );
   if (!parts) {
@@ -114,6 +120,27 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
     if (!gap || to - from < GAP_MIN) return;
     const g = gap(from, to);
     const open = adding === key;
+    if (draw && "panel" in g) {
+      const flip = () => setAdding(open ? null : key);
+      const shut = () => setAdding(null);
+      const tile = (hour?: ReactNode) => (
+        <Stretch
+          key={key}
+          {...{ what: g.what, open, onOpen: flip, draw }}
+          {...(hour ? { hour } : {})}
+        />
+      );
+      if (open && now && from >= now.minute)
+        out.push(
+          <LaterAdd key={key} at={(from + to) / 2} head={tile}>
+            {(at) => g.panel(shut, at)}
+          </LaterAdd>,
+        );
+      else out.push(tile());
+      if (open && !(now && from >= now.minute))
+        out.push(<div key={key + ":add"}>{g.panel(shut)}</div>);
+      return;
+    }
     out.push(
       <EmptyTime
         key={key}
@@ -127,6 +154,21 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
     );
     if (open && "panel" in g)
       out.push(<div key={key + ":add"}>{g.panel(() => setAdding(null))}</div>);
+  };
+  // pictures only: what is still to come today, from now to the next thing or the part's end
+  const later = (from: number, to: number, key: string) => {
+    if (draw === 1 || draw === 3) return empty(from, to, key);
+    if (draw !== 2 || !gap || !now) return;
+    const g = gap(from, to);
+    const open = adding === "later";
+    const flip = () => setAdding(open ? null : "later");
+    out.push(<NowAdd key="now" label={now.label} open={open} onOpen={flip} />);
+    if (open && "panel" in g)
+      out.push(
+        <LaterAdd key="later" at={(from + to) / 2}>
+          {(at) => g.panel(() => setAdding(null), at)}
+        </LaterAdd>,
+      );
   };
   // Parts already passed with nothing in them, one after the other, make one band.
   let blank: Part[] = [];
@@ -204,7 +246,8 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
     // Up to now, inside the part where now is: the time passed since the last thing.
     if (now && !nowDrawn && now.minute >= p.from && now.minute < p.to) {
       if (last !== null) empty(last, now.minute, "gn" + p.name);
-      out.push(line);
+      if (draw !== 2) out.push(line);
+      if (draw) later(now.minute, p.to, "ln" + p.name);
       nowDrawn = true;
     }
   }
@@ -212,6 +255,8 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
   if (now && !nowDrawn) out.push(line);
   if (gone && end !== undefined)
     out.push(<DayPart key="end" name="Fine giornata" when={"alle " + F.time(end)} />);
+  // pictures only: look 3's hours are tiles
+  if (draw) document.body.classList.add("draw" + draw);
   return (
     <>
       {chip}

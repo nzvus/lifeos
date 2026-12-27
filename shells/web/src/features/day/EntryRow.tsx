@@ -57,6 +57,7 @@ import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
 import { libraryAct, noteAct, railKey } from "./entry-acts";
+import { useDraw, useDrawKeys } from "./draw";
 import { useEntryClock, type ClockFor } from "./entry-clock";
 import { useRepeat, type Repeating } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
@@ -76,16 +77,16 @@ export type RowIntent = "done" | "skipped" | "planned" | "remove";
 const REMOVE_AT = 0.35;
 
 export function EntryRow({
-  entry,
+  entry: given,
   status,
-  rail = true,
+  rail: railed = true,
   proposed = false,
   startOpen = false,
   mode = "compact",
   onRail,
   onIntent,
   onServings,
-  onTime,
+  onTime: retimes,
   onEnd,
   onBand,
   onLine,
@@ -214,6 +215,18 @@ export function EntryRow({
   /** Says a refusal its own piece cannot (the clock is shut by then). */
   onRefused?: (why: string) => void;
 }) {
+  // pictures only (W-283 (4)): a repeat's row and one with no hour, with what they lack
+  const draw = useDraw();
+  const ghost = !!draw && proposed && !!given.comesBack;
+  const untimed = !!draw && !railed;
+  const onTime = ghost && draw !== 2 ? async () => null : retimes;
+  const rail = railed || (untimed && draw !== 2);
+  const entry = ghost
+    ? { ...given, pills: [] }
+    : untimed && rail
+      ? { ...given, time: "—" }
+      : given;
+  const drawn2 = useDrawKeys(draw, { time: given.time ?? null, ghost, untimed });
   // a finished session drawn as the gym draws it, its set changed in place (W-129 (23))
   const [open, setOpen] = useState(false);
   // only a done session is changed here; one in corso is the gym's (Q-435 (a))
@@ -266,7 +279,7 @@ export function EntryRow({
   // the clock under the entry: the rail's time or one end of its span (Q-387 (a))
   const { clockOf, setClock, toggle, grown, clockAt, band } = useEntryClock(
     entry.grown,
-    entry.time ?? null,
+    given.time ?? null,
     !!onEnd,
     onBand,
     onEnd,
@@ -281,7 +294,7 @@ export function EntryRow({
     ...(startOpen ? { startOpen: true } : {}),
     ...(onRail ? { onRail } : {}),
     ...(onTime && rail ? { onTime: () => toggle("time"), onTimeSave: onTime } : {}),
-    ...(rkey && rail ? { railKey: rkey } : {}),
+    ...(rkey && railed ? { railKey: rkey } : {}),
   };
   // Shown at once, the server's value when it comes back (optimistic, UI-59).
   const [served, setServed] = useState(entry.servings ?? null);
@@ -423,6 +436,7 @@ export function EntryRow({
   const stepping = served !== null && !!onServings;
   const again = useRepeat({ ...entry, title: called(entry) }, repeating);
   const own: PlanAction[] = [
+    ...drawn2,
     ...(stepping
       ? [
           {
@@ -443,7 +457,7 @@ export function EntryRow({
         ]
       : []),
     ...(proposed ? [] : [...libraryAct(entry.type, onToLibrary), ...again]),
-    ...(stays
+    ...(stays || ghost
       ? []
       : [
           {
@@ -775,7 +789,7 @@ export function EntryRow({
               told(clockOf === "time" ? onTime!(t) : onEnd!(clockOf, t));
             }}
             // a span's end must stay: no «Senza orario» there
-            {...(clockOf === "time"
+            {...(clockOf === "time" && !ghost && !untimed
               ? {
                   onClear: () => {
                     setClock(null);

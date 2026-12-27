@@ -10,6 +10,7 @@
  * «Annulla» (content.md §4). A removed row leaves at once and comes back if
  * the server says no.
  */
+import { useDraw } from "./draw";
 import type { SetActions } from "./set-fix";
 import { food } from "@/i18n/food";
 import { called } from "./called";
@@ -558,18 +559,19 @@ export function DayView({
       return {
         what: clock.roles.includes(role) ? "+ aggiungi" : "+ " + MEAL_ROLE_WORDS[role],
         // its «×» shuts the row's add whole: no «+» tile left under «+ aggiungi» (W-140)
-        panel: (shut: () => void) => (
+        panel: (shut: () => void, put?: number) => (
           <AddThings
             {...add}
             things={things}
             voti={scores}
-            rankAt={mid % 1440}
-            at={mid}
+            rankAt={(put ?? mid) % 1440}
+            at={put ?? mid}
             onShut={shut}
           />
         ),
       };
     });
+  const draw = useDraw();
   const starts = (id: string) =>
     id === opens ? ("link" as const) : pending?.opened === id;
   const chips = offered.fam.length + offered.status.length > 0;
@@ -680,13 +682,14 @@ export function DayView({
           {shownUntimed.length > 0 && (
             // Below the day's end, aligned with the bands, with no rail (UI-77); the same
             // card as a timed entry, its icon bare (UI-81: a tile only on button rows).
-            <OnRail as="untimed" label="Senza orario">
+            <OnRail as="untimed" label="Senza orario" band={!!draw}>
               {shownUntimed.map((e) => (
                 <EntryRow
                   key={e.id + (starts(e.id) ? ":open" : "")}
                   entry={e}
                   status={e.status}
                   rail={false}
+                  mode={draw === 3 ? "times" : "compact"}
                   onIntent={(i) => act(e, i)}
                   onServings={(v) => serve(e, v)}
                   startOpen={starts(e.id)}

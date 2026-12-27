@@ -1,6 +1,6 @@
 "use client";
 /** What can be done to a thing in its Box, one row of keys (PAT-101); its note typed in the row. */
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { StepTile, type StepAction } from "./Stepper";
 import { useFieldSave } from "./field-save";
@@ -43,6 +43,8 @@ export type PlanAction = { key: string; label: string } & (
     }
   | NoteAction
   | StepAction
+  // pictures only (W-283 (4)): a key drawn by its place
+  | { node: ReactNode; opened?: ReactNode }
 );
 
 /**
@@ -107,7 +109,9 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
           />
         )}
         {(typing ? [] : ordered).map((a) =>
-          "step" in a ? (
+          "node" in a ? (
+            <Fragment key={a.key}>{a.node}</Fragment>
+          ) : "step" in a ? (
             <StepTile key={a.key} a={a} />
           ) : "note" in a ? (
             <button

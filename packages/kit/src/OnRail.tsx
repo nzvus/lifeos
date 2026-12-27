@@ -10,6 +10,7 @@ export function OnRail({
   label,
   id,
   wide = false,
+  band = false,
   children,
 }: {
   as: "head" | "entry" | "clock" | "now" | "untimed" | "spot";
@@ -18,6 +19,8 @@ export function OnRail({
   id?: string;
   /** The rail shows its hours. */
   wide?: boolean;
+  /** Pictures only (W-283 (4)): its name on a band, as the day's parts. */
+  band?: boolean;
   children?: ReactNode;
 }) {
   switch (as) {
@@ -37,7 +40,13 @@ export function OnRail({
     case "untimed":
       return (
         <section className="k-stack g3 k-untimed" aria-label={label}>
-          <span className="k-meta">{label}</span>
+          {band ? (
+            <div className="k-part empty draw-band">
+              <span className="nm">{label}</span>
+            </div>
+          ) : (
+            <span className="k-meta">{label}</span>
+          )}
           {children}
         </section>
       );

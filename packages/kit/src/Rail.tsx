@@ -56,7 +56,7 @@ export function Rail({
         {...edit.press(onTime ?? onRail)}
       >
         <span className="bar" />
-        <span className="t">{e.time}</span>
+        <span className={e.time === "—" ? "t no" : "t"}>{e.time}</span>
         <span className="ico">
           <Glyph of={of} size="s" />
         </span>

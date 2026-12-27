@@ -208,6 +208,7 @@ export { EntryHeader, type EntryStatus } from "./EntryHeader";
 export { formFields, readForm, type FormFieldSpec, type FormValue } from "./form";
 export { ObjectForm } from "./ObjectForm";
 export { Recurrence } from "./Recurrence";
+export { HourTile } from "./HourTile";
 export { Repeat, RepeatWait, WeekDots, type RepeatAt, type RepeatDraft } from "./Repeat";
 export {
   RECURRENCE_KINDS,

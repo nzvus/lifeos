@@ -1,0 +1,202 @@
+/* PICTURES ONLY (W-283 (4)), never merged: the three looks of `features/day/draw.tsx`. */
+:is(.draw-bare, .draw-line, .draw-none) {
+  --hue: var(--fam, var(--ink));
+  --day-inset: 6px;
+  --day-used: color-mix(in oklab, var(--hue) 58%, var(--paper));
+  --day-plan: inset 0 0 0 1px color-mix(in oklab, var(--hue) 80%, transparent);
+  --day-hatch: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--hue) 34%, transparent) 0 var(--ring),
+    transparent var(--ring) var(--day-inset)
+  );
+}
+.draw-bare {
+  display: contents;
+}
+/* an opened row's keys: 36 drawn, touched at 44 */
+.k-actrow > .draw-bare > * {
+  flex: 1 1 0;
+  min-width: var(--touch);
+}
+.k-actrow:has(> .draw-bare) {
+  align-items: center;
+}
+.k-box.bands .k-actrow:has(> .draw-bare) > .k-btn.act,
+.k-box.bands .k-actrow:has(> .draw-bare) > :not(.draw-bare) {
+  height: var(--touch-dense);
+  min-height: 0;
+}
+/* an empty stretch: its thin tile on the rows' own columns */
+.draw-gap {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 8px;
+}
+.draw-gap.wide {
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+.draw-gap > .bar {
+  align-self: stretch;
+  width: 0;
+  margin-left: 1px;
+  border-left: 2px dashed color-mix(in srgb, var(--muted) 55%, transparent);
+}
+.draw-gap.wide > .bar {
+  margin-left: 59px;
+}
+.draw-gap .k-btn,
+.draw-line > .k-timehour {
+  width: 100%;
+}
+/* the now line and the «+» of what is to come */
+.draw-now {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--touch);
+  align-items: center;
+  column-gap: 8px;
+}
+.draw-later {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.draw-line:is(.k-timeground, *) {
+  display: block;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.draw-line > .k-clock {
+  margin-top: 4px;
+}
+/* a row with no hour stands on the rail: a dashed place where its hour goes */
+.k-row:not(.times) > .k-rail:has(> .t.no) .bar {
+  top: 34px;
+}
+.k-rail > .t.no {
+  left: 0;
+  top: 2px;
+  box-sizing: border-box;
+  width: 20px;
+  height: 28px;
+  border: 1px dashed color-mix(in srgb, var(--muted) 70%, transparent);
+  border-radius: 4px;
+  line-height: 26px;
+  text-align: center;
+  color: var(--ink);
+  transform: none;
+}
+/* look 3: every hour a tile, #789's: full once done, hatched while planned, dashed for none */
+.draw3 .k-rail {
+  --hue: var(--fam);
+}
+.draw3 .k-rail .ico {
+  display: none;
+}
+.draw3 .k-rail > .t {
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: 52px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: color-mix(in oklab, var(--hue) 58%, var(--paper));
+  font: 600 var(--ctl-fs) / 36px var(--font-display) !important;
+  text-align: center;
+  color: var(--ink);
+}
+.draw3 .planned .k-rail > .t {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--hue) 34%, transparent) 0 var(--ring),
+    transparent var(--ring) 6px
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--hue) 80%, transparent);
+}
+.draw3 .k-rail > .t.no {
+  border: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent);
+  background: none;
+  box-shadow: none;
+  line-height: 34px !important;
+}
+/* its corner: a tap changes it */
+.draw3 .k-rail > .t::after,
+.k-rail > .t.no::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 4px solid;
+  border-color: var(--hue, var(--fam)) var(--hue, var(--fam)) transparent transparent;
+  border-top-right-radius: 4px;
+}
+.draw3 .k-row.times > .k-railkey {
+  left: 0;
+  top: 36px;
+  width: 52px;
+  height: auto;
+  bottom: -6px;
+}
+.draw3 .k-row.times > .k-railkey .ring {
+  left: 17px;
+  top: 2px;
+  width: 18px;
+  height: 18px;
+  border: 1.5px dashed color-mix(in srgb, var(--fam) 70%, transparent);
+}
+.k-part.draw-band {
+  height: 36px;
+  margin-top: 0;
+  background: color-mix(in srgb, var(--ink) 15%, var(--paper));
+}
+.k-untimed:has(> .draw-band) {
+  margin-top: 0;
+  gap: 12px;
+}
+/* the hour of what is to come, where the «+» was */
+.draw-gap > .hour {
+  display: flex;
+  justify-content: space-between;
+}
+.draw-gap > .hour > .draw-line {
+  width: 52px;
+}
+.draw-gap > .hour > .bar {
+  width: 0;
+  margin-right: 3px;
+  border-left: 2px dashed color-mix(in srgb, var(--muted) 55%, transparent);
+}
+.draw-gap .k-btn[aria-pressed="true"]:is(.k-box.bands .k-btn.act, *),
+.draw-now .k-btn[aria-pressed="true"]:is(.k-box.bands .k-btn.act, *) {
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+/* one key alone is wide: the quiet tone, its dots say it repeats */
+.k-actrow .draw-bare .k-btn:has(.k-repeat-week > .on):is(.k-box.bands .k-btn.act, *) {
+  background: color-mix(in srgb, var(--fam) 24%, transparent);
+}
+.k-box.bands .k-zones > .k-actrow:has(> .draw-bare) {
+  padding-block: 4px;
+  margin-block: -4px;
+}
+/* the clock in a box: the keys' own edges */
+.k-box.bands .k-zones > .k-clock {
+  padding: 0;
+  background: none;
+}
+/* the hour's own room on the rail */
+:is(.draw1, .draw3) .k-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0 -8px 0 -16px;
+}
+/* «Ripeti» open: #789's six columns, its key's own room over it */
+.k-actrow:has(> .draw-bare) + .k-repeat {
+  margin-top: 4px;
+}
+.k-actrow:has(> .draw-bare) + .k-repeat .k-repeat-line {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.k-actrow:has(> .draw-bare) + .k-repeat .k-repeat-line > .k-mtile {
+  width: auto;
+}

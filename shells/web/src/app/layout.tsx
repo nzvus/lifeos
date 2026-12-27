@@ -11,6 +11,7 @@ import { preload } from "react-dom";
 import "@lifeos/kit/styles/tokens.css";
 import "@lifeos/kit/styles/kit.css";
 import "./app.css";
+import "./draw.css";
 
 // The manifest (manifest.ts) and the icons (icon.svg, apple-icon.png) are
 // linked by Next from their file names; iOS reads appleWebApp.
