@@ -47,6 +47,9 @@ describe("what an open box shows", () => {
     const of = (blockId: string | null) =>
       details(item("meal", { source: "template", blockId })).voce.origin;
     expect([of("b1"), of(null)]).toEqual([undefined, "da una scheda"]);
+    // a peso its repeat wrote is from no scheda (W-283)
+    const kg = item("weigh_in", { source: "template", blockId: "b1" });
+    expect(details(kg).voce).toEqual({});
   });
 
   it("no «Orario» line: the rail says a voce's time (rule 3)", () => {

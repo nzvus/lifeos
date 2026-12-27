@@ -184,10 +184,13 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
   });
 }
 
+/** Whether it is a kind alone that «Ripeti» brings back (W-283): it has a first day, a type's none. */
+export const kindAgain = (b: Block) => b.kind !== null && !b.lines && !!b.from;
+
 /** Whether a blocco comes back by days and holds one thing: a repeat (PL-44). */
 export const oneThing = (b: Block) =>
   (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
-  (!!b.lines || (b.kind === null && b.items.length === 1));
+  (!!b.lines || (b.kind === null && b.items.length === 1) || kindAgain(b));
 
 export type BlockDue = { block: Block; itemId: string | null };
 

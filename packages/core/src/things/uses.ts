@@ -29,7 +29,8 @@ import type { DayClock, IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { dayMinute } from "../day/timeline";
 import { kindRegistry, type Kind, type KindRegistry } from "../kinds";
-import { mainField, newestFirst, repeated } from "./log";
+import { mainField, repeated } from "../kinds/traits";
+import { newestFirst } from "./log";
 import { itemKey, kindKey, type Use } from "./things";
 
 /** An entry made of lines (a meal, an intake), as the registry declares it. */

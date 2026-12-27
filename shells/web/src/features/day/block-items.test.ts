@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { F } from "@lifeos/kit";
 import type { PlannedBlock } from "@lifeos/core/plans";
 import { blockItems } from "./block-items";
 
@@ -69,6 +70,36 @@ describe("blockItems (PL-40)", () => {
     expect(r!.block).toEqual({ id: "b1", kind: "activity" });
     expect(r!.href).toBeUndefined();
   });
+  it("how long it lasts is said as the day says a night's length, never «485 min»", () => {
+    const night = {
+      ...{
+        id: "n",
+        name: "Sonno",
+        area: "Corpo",
+        items: [],
+        kind: "sleep",
+        defaults: {},
+      },
+      ...{ when: { kind: "time", atMin: 420 }, durationMin: 485 },
+      ...{ recurrence: { type: "daily" }, from: "2026-12-04" },
+    } as unknown as NonNullable<PlannedBlock["block"]>;
+    const [r] = blockItems({
+      day: "2026-12-05",
+      planned: [
+        {
+          ...{ key: "block:n", block: night, step: null, itemId: null, kind: "sleep" },
+          ...{ minute: 420, part: null, durationMin: 485 },
+        },
+      ],
+      ...{ boundaryMin, items: new Map(), nowMinute: null },
+      ...{
+        familyOf: () => "sleep" as const,
+        kindName: () => "Sonno",
+        objectOf: () => null,
+      },
+    });
+    expect(r!.meta).toBe(F.hm(485));
+  });
 
   it("a blocco with a number in its name is drawn by its thing's, not by the number", () => {
     const of = (name: string, title: string | undefined, itemId: string | null) =>
@@ -93,6 +124,30 @@ describe("blockItems (PL-40)", () => {
     expect(of("Mela 2", "Mela", null).title).toBe("Mela");
     expect(of("Merenda", undefined, null).title).toBe("Merenda");
     expect(of("Gambe 2", "Gambe", "r")).toMatchObject({ title: "Gambe", meta: "" });
+  });
+
+  it("a kind alone that comes back is ticked on its day, its name said once (W-283)", () => {
+    const of = (from: string | null) =>
+      blockItems({
+        day: "2026-12-05",
+        planned: [
+          {
+            ...{ key: "block:b1", step: null, itemId: null, part: null, minute: 600 },
+            ...{ kind: "water", durationMin: null },
+            block: {
+              ...{ id: "b1", name: "Acqua", items: [], kind: "water", from },
+              ...{ defaults: {}, when: { kind: "time", atMin: 600 } },
+            } as unknown as NonNullable<PlannedBlock["block"]>,
+          },
+        ],
+        ...{ boundaryMin, items: new Map(), nowMinute: null },
+        ...{ familyOf: () => "drink", kindName: () => "Acqua", objectOf: () => null },
+      })[0]!;
+    expect(of("2026-12-01")).toMatchObject({
+      ...{ title: "Acqua", meta: "", comesBack: true },
+      block: { id: "b1", kind: "water", repeats: true },
+    });
+    expect(of(null).block).toEqual({ id: "b1", kind: "water" });
   });
 
   it("a clock time before the day's boundary stands in the day's night, still ahead of now", () => {
