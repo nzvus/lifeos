@@ -139,7 +139,7 @@ export function DayDrawn({
 
   return (
     <Page>
-      <PendingEntries>
+      <PendingEntries day={date}>
         {/* The day is the title; the add is the dock open (Q-273 (a)); an area: its chips (PAT-95) */}
         <Section ground="none" first>
           <DateNav

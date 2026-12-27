@@ -20,8 +20,8 @@ test("an edit in a tile moves nothing and adds no word (PAT-13; W-134)", async (
   expect(editors, "editors found in the gallery").toBeGreaterThanOrEqual(10);
   // … and the values typed where they stand, each measured under a pixel (W-251)
   expect(fields, "values typed in place in the gallery").toBeGreaterThanOrEqual(10);
-  // … and a long choice with its words, whose row was 19 px higher than the values' (W-251)
-  expect(choices, "rows turned into their choices").toBeGreaterThanOrEqual(1);
+  // … and a long choice with its words: the same tile, grown (PAT-13)
+  expect(choices, "tiles grown to show their choices").toBeGreaterThanOrEqual(1);
   const key = info.project.name;
   if (process.env.EDIT_UPDATE) {
     // `seed` writes a width the file does not hold yet; else the baseline only loses cases
@@ -41,4 +41,32 @@ test("an edit in a tile moves nothing and adds no word (PAT-13; W-134)", async (
     found.filter((c) => !(base[key] ?? []).includes(c)),
     key + ": an edit moves something or adds a word (fix it; the baseline only shrinks)",
   ).toEqual([]);
+});
+
+test("a field placed styles the page once, not once a property (PAT-13, W-280)", async ({
+  page,
+}) => {
+  await page.goto("/kit");
+  await page.waitForFunction(() => {
+    const open = [...document.querySelectorAll<HTMLElement>(".k-misin")];
+    return open.length > 0 && open.every((f) => f.style.left !== "");
+  });
+  await page.waitForLoadState("networkidle");
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Performance.enable");
+  const styled = async () =>
+    (await cdp.send("Performance.getMetrics")).metrics.find(
+      (m) => m.name === "RecalcStyleCount",
+    )!.value;
+  const before = await styled();
+  const fields = await page.evaluate(() => {
+    const open = [...document.querySelectorAll<HTMLElement>(".k-misin")];
+    for (let i = 0; i < 10; i++) {
+      // as one just opened: placed again by the scroll, every property anew
+      for (const f of open) f.removeAttribute("style");
+      window.dispatchEvent(new Event("scroll"));
+    }
+    return open.length;
+  });
+  expect(((await styled()) - before) / 10 / fields).toBeLessThan(3);
 });

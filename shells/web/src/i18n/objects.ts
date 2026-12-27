@@ -85,6 +85,7 @@ export const objects = {
       dose: "Di solito (tuo)",
       doseName: "Nome della dose",
       group: "Gruppo",
+      origin: "Origine",
       start: "Comprato",
     },
     product: LABEL,

@@ -30,23 +30,29 @@ export function shelvedWords(done: Shelved): string | null {
 
 /**
  * What an entry's row takes, by its id and what it holds now (`stamp`): an offer made before it
- * changed is of another food, and goes. `say` null: not done, nobody knows why.
+ * changed is of another food, and goes. `ask` has said why when it answers null.
  */
 export function useShelf(
   toLibrary: ToLibrary | undefined,
-  say: (done: { text: string; undo: string | null } | null) => void,
+  ask: (save: () => ReturnType<ToLibrary>) => ReturnType<ToLibrary>,
+  say: (text: string, undo: string | null) => void,
 ) {
   const [offer, setOffer] = useState<(Offered & { of: string; stamp: string }) | null>(
     null,
   );
   const shelve = useOneTap(
     async ({ id, stamp, way }: { id: string; stamp: string; way?: true }) => {
-      const done = await toLibrary!(id, way).catch(() => null);
-      if (done && !done.ok && done.offer)
+      const done = await ask(async () => {
+        const kept = await toLibrary!(id, way);
+        if (!kept || (!kept.ok && kept.offer)) return kept;
+        setOffer(null);
+        // gone meanwhile: a no with no words of its own
+        return shelvedWords(kept) === null ? null : kept;
+      });
+      if (!done) return;
+      if (!done.ok && done.offer)
         return setOffer({ ...done.offer, kcal: done.kcal ?? {}, of: id, stamp });
-      if (done) setOffer(null);
-      const text = done && shelvedWords(done);
-      say(text ? { text, undo: done.undo } : null);
+      say(shelvedWords(done)!, done.undo);
     },
   );
   return (id: string, stamp: string) => {

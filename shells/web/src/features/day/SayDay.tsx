@@ -8,11 +8,11 @@
  */
 import { useState } from "react";
 import { DayTotal, stored, type DaySaid } from "@lifeos/kit";
-import { usePending } from "@/features/add/pending";
 import { undoOf } from "@/features/add/things-view";
 import { rough as W } from "@/i18n/rough";
 import type { Asked } from "@lifeos/core/sync/asked";
 import { askOnce } from "./ask-once";
+import { sayOf } from "./day-toast";
 import { kept as unsaid } from "./kept";
 import type { LoggedMeal } from "./said-day";
 
@@ -33,7 +33,7 @@ export function SayDay({
   say: (said: DaySaid, by: Asked) => Promise<{ undo: string | null } | null>;
   revert: (token: string) => Promise<boolean>;
 }) {
-  const toast = usePending()?.say;
+  const toast = sayOf(day);
   const held = JSON.stringify(kept);
   // what a tap said over what the server held then; anything newer from there wins
   const [tapped, setTapped] = useState<{ over: string; said: DaySaid } | null>(null);
@@ -53,12 +53,12 @@ export function SayDay({
         );
         if (!done) return false;
         setParty(said === "whole");
-        toast?.(words(said, size), undoOf(revert, done));
+        toast({ text: words(said, size), undo: undoOf(revert, done) });
         return true;
       },
       (why) => {
         setTapped(null);
-        toast?.(why);
+        toast({ text: why });
       },
       W.unanswered,
     );

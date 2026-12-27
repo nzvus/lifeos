@@ -6,7 +6,13 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time";
-import { createEntry, restoreEntry, setEntryStatus, trashEntry } from "../entries";
+import {
+  createEntry,
+  restoreEntry,
+  setEntryStatus,
+  trashEntry,
+  trashPlanned,
+} from "../entries";
 import { TIMING_DEFAULTS } from "../entries/timing";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { saveSet, setReadiness } from "../training/write";
@@ -231,6 +237,19 @@ describe("what a repeat keeps (PL-44)", () => {
         expect(await rows(TOMORROW)).toEqual(before);
       });
 
+      it(
+        "«Togli i previsti»: the others go, it stays with its exercises: " + name,
+        async () => {
+          const p = await planned();
+          const own = await byHand(await item("food", "Riso"), TOMORROW, 1200);
+          await begin(p);
+          const before = (await rows(TOMORROW)).filter((r) => r.id !== own);
+          expect(before).toHaveLength(2);
+          expect(await trashPlanned(db, a, [p.session, own])).toEqual([own]);
+          expect(await rows(TOMORROW)).toEqual(before);
+        },
+      );
+
       it("its weekday taken off, or its hour changed: " + name, async () => {
         const p = await planned();
         await begin(p);
@@ -263,6 +282,12 @@ describe("what a repeat keeps (PL-44)", () => {
     it("one not begun goes, as before", async () => {
       const p = await planned();
       await stopRepeat(db, a, next(p.id));
+      expect(await rows(TOMORROW)).toEqual([]);
+    });
+
+    it("one not begun goes with «Togli i previsti», its exercises too, as before", async () => {
+      const p = await planned();
+      expect(await trashPlanned(db, a, [p.session])).toEqual([p.session]);
       expect(await rows(TOMORROW)).toEqual([]);
     });
   });

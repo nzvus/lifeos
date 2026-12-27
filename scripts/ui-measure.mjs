@@ -134,9 +134,20 @@ export function siblingsInPage(bandPx = 24) {
         `heights ${[...heights].join(", ")} px in one row of ${cardName(card)}`,
       );
     // one under the other, nearly on one column: the same left edge and width
+    // — not a tile of a row that slides: as wide as its words, it stands by chance over another's edge
+    const slides = (el) => {
+      for (let up = el.parentElement; up && up !== card; up = up.parentElement)
+        if (
+          up.scrollWidth > up.clientWidth + 1 &&
+          /auto|scroll/.test(getComputedStyle(up).overflowX)
+        )
+          return true;
+      return false;
+    };
     const cols = new Set();
-    for (const a of tiles)
-      for (const b of tiles) {
+    const still = tiles.filter((t) => !slides(t.el));
+    for (const a of still)
+      for (const b of still) {
         if (a.cut || b.cut || b.r.top < a.r.bottom - 1 || b.r.top - a.r.bottom > 24)
           continue;
         const dl = Math.abs(a.r.left - b.r.left);

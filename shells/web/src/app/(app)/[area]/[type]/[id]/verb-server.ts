@@ -23,6 +23,7 @@ import {
   newIntake,
   newFoodFromCode,
   estimateSet,
+  sourceSet,
   setPack,
   packPrice,
 } from "./food-actions";
@@ -84,6 +85,7 @@ export const VERB_SERVER = {
     setPack,
     packPrice,
     estimate: estimateSet,
+    source: sourceSet,
     lookup: barcodeLookup,
     fromCode: addBrandFromCode,
     offer: offerFromCode,

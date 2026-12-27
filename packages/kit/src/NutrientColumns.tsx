@@ -4,12 +4,14 @@
  * micros, the energy's pieces — moved out of `Nutrients.tsx` unchanged (its size, W-40).
  */
 import { usePartLight } from "./part-light";
-import { useEffect, useRef, useState } from "react";
-import { AboutTile } from "./About";
-import { rowBefore } from "./shut-outside";
+import { Fragment, useState } from "react";
+import { useGrown } from "./grown";
+import { sourceWord, type NumberSource, type SourceFor } from "./number-source";
 import { Glyph } from "./Glyph";
+import { MoreKey } from "./List";
+import { listWindow } from "./list";
 import { MeasureNumber } from "./MeasureNumber";
-import { KINDS, nutrientsL1 } from "./nutrient-rows";
+import { KINDS, nutrientsL1, SOURCES_SHOWN } from "./nutrient-rows";
 import { energyL1 } from "./energy-rows";
 import { WORDS } from "./words";
 /** Each macro's kinds named on the band's side (his §174, Claude's pick): what its kinds tell. */
@@ -33,10 +35,12 @@ type ColumnRow = {
   marks?: string[];
   /** Its icon (a macro's kind, W-53 (3)): `icons.json` nutrients «macro:kind». */
   icon?: string | undefined;
-  /** Its «cos'è» key (`<family>:<key>`): a tap on the cell shows the text under the section. */
+  /** Its «cos'è» key (`<family>:<key>`): a tap on the row grows it, the text inside (PAT-13). */
   about?: string | undefined;
   /** Where its number comes from, small after its name (his §224). */
   origin?: string | undefined;
+  /** The same, changed there when the number is the thing's own (MOD-12). */
+  from?: NumberSource | undefined;
   /** The note held to type a number in it (a food's share of resistant starch, Q-338 (a)). */
   originEdit?: {
     value: number;
@@ -55,7 +59,9 @@ type ColumnRow = {
 type Save = ((key: string, value: number) => Promise<string | null>) | undefined;
 
 /** A row's name: its icon, the name, where its number comes from. */
-function Name({ r }: { r: ColumnRow }) {
+function Name({ r, on = false }: { r: ColumnRow; on?: boolean }) {
+  // grown, the marked choice says it (rule 03)
+  const from = on && r.from?.choose ? sourceWord(r.from) : (r.from?.word ?? r.origin);
   return (
     <>
       {r.icon && <Glyph of={{ nutrient: r.icon }} size="xs" />}
@@ -72,7 +78,7 @@ function Name({ r }: { r: ColumnRow }) {
           />
         </span>
       ) : (
-        r.origin && <span className="k-korigin"> · {r.origin}</span>
+        from && <span className="k-korigin"> · {from}</span>
       )}
     </>
   );
@@ -81,74 +87,88 @@ function Name({ r }: { r: ColumnRow }) {
 /**
  * One section of a band in three vertical tiles (his §174, §176): its label turned on its side,
  * the rows (name and bar), the numbers (read only). A macro's kinds, «da dove», a micros' group.
+ * A row whose name says what it is grows itself when tapped (PAT-13), as a micro's does.
  */
 function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
-  const [about, setAbout] = useState<string | null>(null);
+  const grown = useGrown();
+  const inside = grown.inside;
   if (rows.length === 0) return null;
-  const opened = rows.find((r) => r.about && r.key === about);
-  const cols = useRef<HTMLDivElement>(null);
-  // in the day card's scroller the text can open below its fold: bring it in (nearest, no jump)
-  useEffect(() => {
-    if (about) cols.current?.nextElementSibling?.scrollIntoView?.({ block: "nearest" });
-  }, [about]);
+  const open = rows.some((r) => r.key === grown.key && r.about && !r.originEdit);
+  return (
+    <div className="k-kcols" role="group" aria-label={side}>
+      <span
+        className="k-kside"
+        style={{ gridRow: "1 / span " + (rows.length + (open ? 1 : 0)) }}
+      >
+        <span>{side}</span>
+      </span>
+      {rows.map((r) => {
+        // a note held to type: the name is plain while it is (no field in a button)
+        const says = r.originEdit ? undefined : r.about;
+        const on = !!says && grown.key === r.key;
+        return (
+          <Fragment key={r.key}>
+            <div
+              className={"k-krow" + (on ? " k-grown" : "")}
+              {...(says ? grown.tile(r.key) : {})}
+            >
+              <div className="k-kcells">
+                <div className={"k-kcell" + (r.dim ? " dim" : "")}>
+                  {/* a kind's whole cell is the tap for its «cos'è» (Q-304 (a), as a micro's line) */}
+                  {says ? (
+                    <button
+                      type="button"
+                      className="k-kname k-clip"
+                      aria-expanded={on}
+                      onClick={() => grown.toggle(r.key)}
+                    >
+                      <Name r={r} on={on} />
+                    </button>
+                  ) : (
+                    <span className="k-kname k-clip">
+                      <Name r={r} />
+                    </span>
+                  )}
+                  <span className="k-bar">
+                    <i style={{ width: r.w, background: r.c }} />
+                    {r.mark && <span className="k-mark" style={{ left: r.mark }} />}
+                    {r.marks?.map((x) => (
+                      <span key={x} className="k-mark" style={{ left: x }} />
+                    ))}
+                  </span>
+                </div>
+              </div>
+              <div className="k-knums">
+                <span className="k-num b3">
+                  {r.edit ? <MeasureNumber {...r.edit} shown={r.v} tap /> : r.v}
+                </span>
+              </div>
+            </div>
+            {on && inside && (
+              <inside.GrownPart grown={grown} label={r.name}>
+                <inside.AboutTiles of={says} />
+                <inside.SourceTiles from={r.from} headSays onShut={grown.shut} />
+              </inside.GrownPart>
+            )}
+          </Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
+/** «Da dove»: the first foods, the rest on the «+N» under them (W-207, PAT-40). */
+function FromWhere({ rows }: { rows: ColumnRow[] }) {
+  const [whole, setWhole] = useState(false);
+  const { shown, rest: n } = listWindow(rows.length, 0, whole ? Infinity : SOURCES_SHOWN);
   return (
     <>
-      <div className="k-kcols" role="group" aria-label={side} ref={cols}>
-        <span className="k-kside">
-          <span>{side}</span>
-        </span>
-        <div className="k-kcells">
-          {rows.map((r) => (
-            <div
-              key={r.key}
-              className={"k-kcell" + (r.dim ? " dim" : "") + (r === opened ? " on" : "")}
-            >
-              {/* a kind's whole cell is the tap for its «cos'è» (Q-304 (a), as a micro's line) */}
-              {/* a note held to type: the name is plain while it is (no field in a button) */}
-              {r.about && !r.originEdit ? (
-                <button
-                  type="button"
-                  className="k-kname k-clip"
-                  aria-expanded={r === opened}
-                  onClick={() => setAbout((k) => (k === r.key ? null : r.key))}
-                >
-                  <Name r={r} />
-                </button>
-              ) : (
-                <span className="k-kname k-clip">
-                  <Name r={r} />
-                </span>
-              )}
-              <span className="k-bar">
-                <i style={{ width: r.w, background: r.c }} />
-                {r.mark && <span className="k-mark" style={{ left: r.mark }} />}
-                {r.marks?.map((x) => (
-                  <span key={x} className="k-mark" style={{ left: x }} />
-                ))}
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="k-knums">
-          {rows.map((r) =>
-            r.edit ? (
-              <span key={r.key} className="k-num b3">
-                <MeasureNumber {...r.edit} shown={r.v} tap />
-              </span>
-            ) : (
-              <span key={r.key} className="k-num b3">
-                {r.v}
-              </span>
-            ),
-          )}
-        </div>
-      </div>
-      {/* the tapped kind's text under its section, across it, named by its words */}
-      {opened?.about && (
-        <AboutTile
-          of={opened.about}
-          tone={opened.c}
-          shut={{ run: () => setAbout(null), keep: rowBefore() }}
+      <SideColumns side={WORDS.fromWhere} rows={rows.slice(0, shown)} />
+      {n > 0 && (
+        <MoreKey
+          n={n}
+          label={WORDS.showNext(n, n)}
+          press={{ onClick: () => setWhole(true) }}
         />
       )}
     </>
@@ -159,7 +179,9 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
 export function MacroColumns({
   m,
   save,
+  source,
 }: {
+  source?: SourceFor;
   m: ReturnType<typeof nutrientsL1>["macros"][number];
   save?: Save;
 }) {
@@ -188,6 +210,7 @@ export function MacroColumns({
           c: k.fill,
           v: k.v,
           origin: k.origin,
+          from: source?.("kind:" + m.key + ":" + k.key),
           originEdit:
             m.key === "fiber" && k.key === "resistant" && share?.save
               ? {
@@ -210,8 +233,9 @@ export function MacroColumns({
               : null,
         }))}
       />
-      <SideColumns
-        side={WORDS.fromWhere}
+      <FromWhere
+        // another macro's starts from its first foods
+        key={"from:" + m.key}
         rows={m.sources.map((x, n) => ({
           key: x.name + ":" + n,
           name: x.name,

@@ -5,8 +5,13 @@
  * field, a column of the app's tiles — the current one marked, 10 then «+10» (PAT-40), the search
  * at the head when there are more than 10 (the one matcher, PAT-41). A tap saves (the caller's
  * toast, PAT-13) and shuts it; a refusal stays under it; Esc or a tap outside shuts it unchanged.
- * Replaces, as callers move onto it, every `<select>` (FactRow's `ChoiceHold`, `Field`,
- * `Recurrence`, `LinePicks`, the forms). The kit knows no type (PAT-81).
+ * Replaces, as callers move onto it, every `<select>` (`Field`, `Recurrence`, the forms). The kit
+ * knows no type (PAT-81).
+ *
+ * `inside`: the choices of a tile that grew to hold them (`GrownPart`, PAT-13): light tiles side by
+ * side, three a line when they are three, else two; the one on is ink, always among the first
+ * drawn, and says its words after its name (`what`), a line of its own (the user's 26 Dec, way B,
+ * in place of Q-507 (C)'s words on every choice).
  *
  * `row` (Q-409 (c), his W-145 «preferisco sotto», 5 Dec): a line's brand · confezione — the same
  * tiles in one sideways row under the line, at the Library's own height, no sort band and no
@@ -22,7 +27,9 @@ import { RowScore } from "./Box";
 import { collect, type Way } from "./collection";
 import { pickSort } from "./Collection";
 import type { FieldOption } from "./Field";
+import { afterName } from "./after-name";
 import { List } from "./List";
+import { LIST_WINDOW } from "./list";
 import { useRowSlide } from "./row-slide";
 import { VariantChip, type VariantFace } from "./VariantRow";
 import { PrepTiles } from "./PrepTiles";
@@ -39,6 +46,8 @@ export type ChoiceOption = FieldOption & {
   tint?: string;
   /** What its tile says small and open (`VariantTile`); without it, its `sub`. */
   face?: VariantFace;
+  /** Its «cos'è», after its word on the same line while it is the one on (`inside`). */
+  what?: string | undefined;
   /** Its score, in the line's own score cell beside the tile (Q-184 (a), his «B» 4 Dec). */
   score?: CriteriaData;
   /** Its numbers for the band's keys (€/kg, score); null when it has none: last. */
@@ -88,7 +97,10 @@ export function ChoiceList({
   sorts = [],
   stati: preps,
   row = false,
+  inside = false,
 }: {
+  /** Inside the tile that grew for it: a tap outside is the tile's. */
+  inside?: boolean;
   /** What is chosen («Marca»), for screen readers and the search. */
   label: string;
   value: string;
@@ -121,7 +133,7 @@ export function ChoiceList({
   const line = useRef<HTMLDivElement>(null);
   const slide = useRowSlide(line, value, !(row && options.some((o) => o.face)));
   // a tap outside shuts it unchanged
-  useAway(box, row ? undefined : onShut);
+  useAway(box, row || inside ? undefined : onShut);
   const pick = (v: string) => {
     // a line's row stays open after a pick, to try another (Q-411); its line's name shuts it
     if (v === value) return row ? undefined : onShut();
@@ -168,7 +180,13 @@ export function ChoiceList({
         aria-pressed={on}
         onClick={() => pick(o.value)}
       >
-        {o.label}
+        {on && o.what ? (
+          <span className="k-choicewhat">
+            <b>{o.label}</b> {afterName(o.what)}
+          </span>
+        ) : (
+          o.label
+        )}
         {o.sub && <span className="k-choicesub">{o.sub}</span>}
       </button>
     );
@@ -176,7 +194,16 @@ export function ChoiceList({
   return (
     <div
       ref={box}
-      className={"k-stack g1 k-choicelist" + (row ? " row" : "")}
+      className={
+        "k-stack g1 k-choicelist" +
+        (row
+          ? " row"
+          : inside
+            ? " inside" +
+              (options.some((o) => o.what) ? " worded" : "") +
+              (rows.length <= 3 ? " few" : "")
+            : "")
+      }
       role="group"
       aria-label={label}
       onKeyDown={(e) => e.key === "Escape" && onShut()}
@@ -229,7 +256,13 @@ export function ChoiceList({
           {tiles}
         </div>
       ) : (
-        <List key={query + "|" + by?.sort + by?.way} label={label} gap={1}>
+        <List
+          key={query + "|" + by?.sort + by?.way}
+          label={label}
+          gap={1}
+          // the one on is in view, whatever its place (PAT-40)
+          window={Math.max(LIST_WINDOW, rows.findIndex((o) => o.value === value) + 1)}
+        >
           {tiles}
         </List>
       )}

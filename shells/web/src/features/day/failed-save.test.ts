@@ -315,8 +315,9 @@ describe("a set is changed and saved by what was tapped alone", () => {
     tile("rir").less!.onClick();
     await landed();
     expect(change.mock.calls).toEqual([
-      ["e", 0, { reps: "9" }],
-      ["e", 0, { rir: "2" }],
+      // the page read this one without its id
+      ["e", 0, { reps: "9" }, undefined],
+      ["e", 0, { rir: "2" }, undefined],
     ]);
   });
 
@@ -350,7 +351,8 @@ describe("a set is changed and saved by what was tapped alone", () => {
       .tiles.find((t) => t.key === "rir")!
       .less!.onClick();
     await landed();
-    expect(change.mock.calls.at(-1)).toEqual(["e", 4, { rir: "2" }]);
+    const { id } = change.mock.calls[0]![3] as { id: string };
+    expect(change.mock.calls.at(-1)).toEqual(["e", 4, { rir: "2" }, id]);
   });
 
   it("devices-7: a set whose answer is lost is ticked again with its own id", async () => {

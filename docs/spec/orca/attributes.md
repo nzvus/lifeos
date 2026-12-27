@@ -163,3 +163,5 @@
 | ATT-173 | OBJ-22 | creatina in una dose (g) | — | amount | name | word | 1 | — | ○ | as ATT-172 |
 | ATT-174 | OBJ-29 | link alla mappa | route.mapsUrl | category | name | word | 1 | — | ○ | the old form's field, now a tile typed where it is; only a Google Maps link (W-42, PAT-13) |
 | ATT-175 | OBJ-22 | tipo (pasto, ingrediente) | — | category | name | word | 1 | — | ○ | FD-92, W-56; only one that was a typed pasto, or is one: its type changed on its tile |
+| ATT-176 | OBJ-22 | origine (vegetale, animale, misto) | food.origin | category | name | word | 1 | — | ○ | FD-94; a choice on its tile after «Gruppo», each with its words (PAT-13); 117 foods have it (his 20 Dec export); nothing else reads it |
+| ATT-177 | OBJ-23 | origine (del suo ingrediente) | — | category | name | word | 1 | — | ○ | as ATT-176, saved on the ingredient (as ATT-151) |

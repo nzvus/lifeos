@@ -339,6 +339,8 @@ const GROUP = {
   readFoodEstimates: ["O", "catalog · estimated kinds and micros of some foods · own"],
   readFoodWater: ["O", "catalog · the water of some foods and their preps · own"],
   readEstimateSources: ["O", "catalog · the source of each estimate · own"],
+  readMealSources: ["O", "catalog · the source of a typed pasto's numbers · own"],
+  readLabelSources: ["O", "catalog · the source of the open food's label · own"],
   readIntakeDays: ["F", "intake · count by thing by day · since a day"],
   readCreatineDoses: ["F", "intake lines named creatine · grams · the window to a day"],
   readCreatine: [
@@ -487,6 +489,10 @@ const HELPERS = {
   addChange: [
     "W",
     "the list's row of a write; door.ts:80, writer.ts:426, sync/batch.ts:154",
+  ],
+  updateEntry: [
+    "W",
+    "a voce's state and hour with the user's slack, before its page's save; entries/write.ts",
   ],
   addWithChange: ["W", "a list name added with its change; writer.ts:175"],
   asideCount: ["W", "how many changes are set aside; device.ts (Q-683 (a))"],

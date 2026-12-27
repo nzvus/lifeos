@@ -29,7 +29,13 @@ vi.mock("./Toast", () => ({
 }));
 
 import { ClockPicker } from "./ClockPicker";
-import { DayTotal, dayTotalTop, type DayPulled, type DaySaid } from "./DayTotal";
+import {
+  DayTotal,
+  dayTotalMarks,
+  dayTotalTop,
+  type DayPulled,
+  type DaySaid,
+} from "./DayTotal";
 import { SwipeRow } from "./SwipeRow";
 import { Repeat, type RepeatAt, type RepeatDraft } from "./Repeat";
 
@@ -547,11 +553,30 @@ describe("BD-46: the day's whole food on its bar", () => {
     expect(b.told).toEqual([{ low: null, high: 4000 }]);
   });
 
-  it("while it saves the tick waits", () => {
+  it("while it saves the tick waits, and keeps the focus: it is never `disabled` (W-266)", () => {
     const b = bar();
-    expect(b.of("k-repeat-key")["disabled"]).toBe(false);
+    expect(b.of("k-repeat-key")["aria-disabled"]).toBe(false);
     b.day.saving = true;
-    expect(b.of("k-repeat-key")["disabled"]).toBe(true);
+    expect(b.of("k-repeat-key")).toMatchObject({ "aria-disabled": true });
+    expect(b.of("k-repeat-key")).not.toHaveProperty("disabled");
+    b.tick();
+    expect(b.told).toEqual([]);
+    b.day.saving = false;
+    b.tick();
+    expect(b.told).toEqual(["whole"]);
+  });
+
+  it("← → anywhere on it, its tick too, never turn the day; other keys go on (W-266)", () => {
+    const b = bar();
+    b.tick();
+    const root = b.see()[0]!;
+    const stopped = (key: string) => {
+      const stopPropagation = vi.fn();
+      call(root, "onKeyDown", { key, stopPropagation });
+      return stopPropagation.mock.calls.length;
+    };
+    expect(["ArrowLeft", "ArrowRight", "z", "Escape"].map(stopped)).toEqual([1, 1, 0, 0]);
+    expect(b.ends()).toEqual([1640, 1640]);
   });
 
   it("the ends never cross, nor go under the log or past the bar's end", () => {
@@ -630,6 +655,30 @@ describe("BD-46: the day's whole food on its bar", () => {
       8000, 8000, 10_000, 10_000, 20_000, 23_000,
     ]);
     expect(dayTotalTop(1000, 9000)).toBe(10_000);
+  });
+
+  it("no number of the scale touches the next, nor the tick, whatever was eaten (W-266)", () => {
+    expect([8000, 12_000, 20_000, 23_000].map(dayTotalMarks)).toEqual([
+      [0, 2000, 4000, 6000],
+      [0, 2000, 4000, 6000, 8000, 10_000],
+      [0, 4000, 8000, 12_000, 16_000],
+      [0, 8000, 16_000],
+    ]);
+    // measured at 320: the bar 208 px, the tile 8 more; a number by its digits
+    const BAR = 208;
+    const wide = (v: number) => (v < 1000 ? 6 : v < 10_000 ? 27 : v < 100_000 ? 33 : 39);
+    const bad: number[] = [];
+    for (let eaten = 0; eaten <= 150_000; eaten += 50) {
+      const top = dayTotalTop(eaten);
+      let end = wide(0);
+      for (const v of dayTotalMarks(top).slice(1)) {
+        const at = (v / top) * BAR;
+        if (at - wide(v) / 2 - end < 4) bad.push(eaten);
+        end = at + wide(v) / 2;
+      }
+      if (end > BAR + 8) bad.push(eaten);
+    }
+    expect(bad).toEqual([]);
   });
 
   it("keeps its fingers and its arrows from the row and the page under it", () => {

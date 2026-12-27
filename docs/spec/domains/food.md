@@ -253,7 +253,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   (MOD-11); composer search most eaten first with the last quantity (MOD-51); saved meals point at ingredients with an
   optional preferred product; an entry keeps the product and format used. [FOOD-20, FOOD-27, FOOD-31, FOOD-47,
   ADR-0055] — Today: built.
-- **FD-94** v1's meal ratings, tags and food origin are kept as data (`rating:<factor>`, `tags`, `origin`), never deleted; back in phase 4 as generic fields, no screen of their own. Fibre tolerance by habit: not now. [FOOD-11, FOOD-14, FOOD-24; 6 Nov] — Today: data imported, no UI.
+- **FD-94** v1's meal ratings, tags and food origin are kept as data (`rating:<factor>`, `tags`, `origin`), never deleted; the first two back in phase 4 as generic fields, no screen of their own. **The origin** is a tile «Origine» after «Gruppo» on every ingrediente: vegetale, animale, misto, «—» when not known, each with its words, picked as the group is (PAT-13; the user's 26 Dec). It is the food's, so a marca's box shows and changes its food's. WHEN it changes THEN nothing else moves: no voto, no drawing, no number reads it. Fibre tolerance by habit: not now. [FOOD-11, FOOD-14, FOOD-24; 6 Nov] — Today: the origin built (`nature-facts.ts`); ratings and tags imported, no UI.
 
 ## 11. Not now (his answers, 6 Nov; product.md §4)
 The list is product.md §4's (x01, x02, x03, x07, x09, c10); food's own: formats inside meals (x06; the mean

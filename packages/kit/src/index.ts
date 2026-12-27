@@ -55,6 +55,7 @@ export {
 export { BarcodeBand, type BarcodeState } from "./BarcodeBand";
 export { Preview, type PreviewMark } from "./Preview";
 export { DrawnTile, InfoTile, type InfoTileData } from "./InfoTile";
+export { withSource, type NumberSource, type SourceFor } from "./number-source";
 export { AboutTile, AboutWords, useAbout, type AboutText } from "./About";
 export type { Term } from "./terms";
 export { ListHead } from "./ListHead";
@@ -94,7 +95,6 @@ export { Skyline } from "./Skyline";
 export { Weather, type WeatherData } from "./Weather";
 export { LineCells } from "./LineCells";
 export { CameraView } from "./CameraView";
-export { KeyToast } from "./KeyToast";
 export { ScreenAsk } from "./ScreenAsk";
 export { Drop } from "./Drop";
 export { Stats } from "./Stats";
@@ -115,7 +115,6 @@ export { skyAt, skyStyle } from "./sky";
 export { RangeNav, type RangePreset } from "./RangeNav";
 export { Swipe } from "./Swipe";
 export { Go, isHere, useGo, useGoLinks, useGoNew } from "./go";
-export { SidewaysWheel, wheelSideways, WHEEL_TURN_MS } from "./SidewaysWheel";
 export { List, useNext } from "./List";
 export { Time, type TimeLevel } from "./Time";
 export { type TimeDay, type TimeDays } from "./time-days";
@@ -133,6 +132,7 @@ export {
 } from "./Cube";
 export { Field, FormError, type FieldOption, type FieldProps } from "./Field";
 export { KCAL, MICRO, Nutrients } from "./Nutrients";
+export { OwnNutrients } from "./OwnNutrients";
 export { MicroSky } from "./MicroSky";
 export { Score, ScoreBars, type CriteriaData, type CriteriaFilter } from "./Score";
 export { Trend, type TrendData } from "./Trend";
@@ -188,7 +188,7 @@ export {
 } from "./Collection";
 export { Find, type FindItem } from "./Find";
 export { TOAST_MS, toastReducer, type ToastData } from "./toast";
-export { PageSaid, sayPage, Toast, useToast } from "./Toast";
+export { KeyToast, PageSaid, sayPage, Toast, useToast } from "./Toast";
 export { Keys, useUndos } from "./keys";
 export { MADE, stored, storedOnce } from "./saving";
 export { useTapSave } from "./SavedForm";
@@ -278,4 +278,5 @@ export {
   type ClockWords,
 } from "./ClockPicker";
 export { brandTint } from "./brand-tint";
-export { PrepTiles, factorsBy, type PrepOption, type PrepTouch } from "./PrepTiles";
+export { PrepTiles, type PrepOption, type PrepTouch } from "./PrepTiles";
+export { factorsBy } from "./prep-factors";

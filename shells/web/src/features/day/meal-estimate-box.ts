@@ -4,6 +4,7 @@
  */
 import { F, MACRO_KINDS, WORDS, type NutrientsData } from "@lifeos/kit";
 import { GRAMS_FIELD, mealEstimateMax } from "@lifeos/core/food/meal-estimate";
+import { numberSources } from "@/features/box/number-source";
 import { typedField } from "@/features/box/typed-field";
 import { weightFact } from "@/features/box/weight-fact";
 import { common } from "@/i18n/common";
@@ -54,9 +55,16 @@ export function mealEstimateBox(
       ? Promise.resolve(WORDS.form.between("0", F.num(most / per, unit)))
       : onField!("stima:" + field, label, n);
   };
+  // where each number comes from, said in its open tile (MOD-12)
+  const source = numberSources(
+    entry.l0?.sources,
+    onChoice &&
+      ((field, to) => onChoice("stima:source:" + field, food.brands.source.label, to)),
+  );
   const euros = line.cents === undefined ? NaN : line.cents / 100;
   return {
     ...(onRename ? { onRename } : {}),
+    ...(source ? { source } : {}),
     ...(onField
       ? {
           asks: true,

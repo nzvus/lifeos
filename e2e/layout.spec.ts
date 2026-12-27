@@ -283,6 +283,18 @@ test("conformity: a loose word, a third line, a tile in a tile, words over a dra
   await page.evaluate(() => (document.querySelector("[data-roll]")!.scrollLeft = 20));
   const rolled = await page.evaluate(measureConformity);
   expect(rolled.heads, "a name while it rolls").toEqual([]);
+  // two tiles one under the other, 6 px off: caught, but not where the upper one's row slides
+  const tile = (width: number, left = 0) =>
+    `<span style="flex: none; box-sizing: border-box; width: ${width}px; height: 40px; margin-left: ${left}px; background: rgb(80 80 80 / 0.5)"></span>`;
+  const row = (tiles: string) =>
+    `<div style="display: flex; gap: 4px; width: 240px; overflow-x: auto; margin-bottom: 4px">${tiles}</div>`;
+  const columns = async (upper: string) => {
+    await rules(box(title(), row(upper) + row(tile(100))));
+    const found: string[] = await page.evaluate(siblingsInPage, 24);
+    return found.filter((c) => c.startsWith("column off"));
+  };
+  expect(await columns(tile(94, 6)), "a still pair").toHaveLength(1);
+  expect(await columns(tile(94, 6) + tile(200)), "in a row that slides").toEqual([]);
 });
 
 // The empty account above hides what a full page shows: every kind of page, a detail's too, on a

@@ -129,7 +129,9 @@ test.describe("a drink's ml (undo-6)", () => {
       r.request().method() === "POST" ? r.abort() : r.fallback(),
     );
     await step(page, 500, "Più");
-    await expect(page.getByText("Non è stato salvato. Riprova.")).toBeVisible();
+    await expect(
+      page.getByText("Nessuna risposta: non so se è salvato. Riprova."),
+    ).toBeVisible();
     await expect(page.getByRole("textbox", { name: DRINK })).toHaveValue("500");
   });
 });

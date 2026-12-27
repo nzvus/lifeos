@@ -23,6 +23,7 @@ export type { StepAction } from "./Stepper";
 import { Trend, type TrendData } from "./Trend";
 import { Score } from "./Score";
 import { Nutrients } from "./Nutrients";
+import { OwnNutrients } from "./OwnNutrients";
 import type { NutrientsData } from "./nutrient-rows";
 import { ThingBox, type ThingBoxPlace } from "./ThingBox";
 import { Box, type BoxDoor, type BoxEntry } from "./Box";
@@ -160,9 +161,12 @@ export type PlanVariant = VariantFace & {
     words: { row: string; add: string; name: string; rename?: string };
     /**
      * A child's own box by its key, when it has one (a confezione whose label differs, FD-01,
-     * Q-153 (a)): picked, its measures and its score take the brand's place.
+     * Q-153 (a)): picked, its measures, its half and its score take the brand's place.
      */
-    own?: Record<string, { misure?: PlanMeasures; head?: PlanVariant["head"] }>;
+    own?: Record<
+      string,
+      { misure?: PlanMeasures; halves?: PlanHalves; head?: PlanVariant["head"] }
+    >;
   };
 };
 
@@ -369,7 +373,7 @@ export function PlanBox({
     ) : "facts" in m ? (
       <FactRow facts={m.facts} label={m.label} />
     ) : (
-      <Nutrients
+      <OwnNutrients
         data={m.nutrients}
         part="main"
         chips={false}
@@ -408,7 +412,7 @@ export function PlanBox({
       : (v?.children?.items.find((x) => x.key === child) ?? v?.children?.items[0]);
   const childOwn = pickedChild ? v?.children?.own?.[pickedChild.key] : undefined;
   // The choice is a row of tiles in the box (his §197), the chip «Quaker · 5,90 €/kg ▾» gone.
-  const halves = v?.halves ?? boxHalves;
+  const halves = childOwn?.halves ?? v?.halves ?? boxHalves;
   const facts = v?.facts ?? boxFacts;
   const shown = v ? v.slots : slots;
   const doors = shown.flatMap((s) => {

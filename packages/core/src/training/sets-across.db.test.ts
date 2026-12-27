@@ -1,23 +1,37 @@
 // A set saved or changed while another screen, or the tap before, changed it too (audit of 24 Dec:
 // gym-2, gym-3, devices-3, undo-5). TR-13, ACT-13, ADR-0070, W-260.
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "../db/db";
-import { trainingSets } from "../db/schema";
+import { entries, trainingSets } from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { readEntry, readEntryWithDays } from "../entries/read";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
-import { revert, type Change } from "../verbs/writer";
+import { setEntryStatus } from "../entries/status";
+import { revert, Writer, type Change } from "../verbs/writer";
 import { call } from "../verbs/door";
 import {
   addSet,
   changeSet,
+  changeSide,
   checkChange,
   checkSet,
   createExercise,
+  finishSession,
+  removeSet,
   startSession,
 } from ".";
-import { removeSetVerb } from "./sets";
+import { readTrainingHistory } from "./history";
+import { removeSetVerb, saveSetVerb } from "./sets";
 
 const T0 = Date.parse("2026-12-23T17:00:00Z");
 const at = (s: number) => new Date(T0 + s * 1000);
@@ -148,11 +162,157 @@ describe("a set saved or changed from two screens", () => {
     const mine = id();
     expect(await addSet(db, a, mine, ex, 0, set(8), at(100))).toBe(1);
     expect(await addSet(db, a, mine, ex, 0, set(7), at(110))).toBe(1);
+    // nothing written the second time: what is there may be another device's change since
     expect(await counts()).toEqual([
       [0, 10, null],
-      [1, 7, null],
+      [1, 8, null],
     ]);
+    await change({ reps: "12" }, 1);
+    expect(await addSet(db, a, mine, ex, 0, set(8), at(100))).toBe(1);
+    expect((await counts())[1]).toEqual([1, 12, null]);
     expect(await addSet(db, b, id(), ex, 2, set(7), at(120))).toBeNull();
+  });
+
+  it("a set taken off elsewhere stays off when the phone sends it again", async () => {
+    const [mine, other] = [id(), id()];
+    const send = () => addSet(db, a, mine, ex, 0, set(8), at(100));
+    expect(await send()).toBe(0);
+    expect(await removeSet(db, a, ex, 0)).toBe(true);
+    expect(await send()).toBe("off");
+    expect(await rows()).toEqual([]);
+    // the same tap on another set, and another person's list, know nothing of it
+    expect(await addSet(db, a, other, ex, 0, set(9), at(200))).toBe(0);
+    expect(await addSet(db, b, mine, ex, 0, set(8), at(100))).toBeNull();
+  });
+
+  it("taken off elsewhere, the phone's clock ahead of the server's: it stays off", async () => {
+    const mine = id();
+    const ahead = () => new Date(Date.now() + 10 * 60_000);
+    expect(await addSet(db, a, mine, ex, 0, set(8), ahead())).toBe(0);
+    expect(await removeSet(db, a, ex, 0, mine)).toBe(true);
+    expect(await addSet(db, a, mine, ex, 0, set(8), ahead())).toBe("off");
+    expect(await rows()).toEqual([]);
+  });
+
+  it("a place let free before the sets there is not taken: a new set goes after them", async () => {
+    for (const p of [0, 1]) await addSet(db, a, id(), ex, p, set(8), at(100 + p));
+    expect(await removeSet(db, a, ex, 0)).toBe(true);
+    // a page that never read those two asks for the first place
+    expect(await addSet(db, a, id(), ex, 0, set(9), at(300))).toBe(2);
+  });
+
+  it("a change, a side, a «Togli» by the set's id never touch another in its place", async () => {
+    const [mine, other] = [id(), id()];
+    await addSet(db, a, mine, ex, 0, set(8), at(100));
+    await removeSet(db, a, ex, 0);
+    const sides = { leftEnd: at(220), rightStart: at(230) };
+    await addSet(db, a, other, ex, 0, set(9), at(300), { startedAt: at(200), sides });
+    const c = checkChange({ reps: "12" });
+    if (!c.ok) throw new Error(c.error);
+    expect(await changeSet(db, a, ex, 0, c.set, mine)).toBe(false);
+    expect(await changeSide(db, a, ex, 0, "left", 3, mine)).toBe(false);
+    expect(await removeSet(db, a, ex, 0, mine)).toBe(false);
+    expect((await counts()).map((r) => r[1])).toEqual([9, 9]);
+    expect(await changeSide(db, a, ex, 0, "left", 7, other)).toBe(true);
+    expect((await counts()).map((r) => r[1])).toEqual([7, 9]);
+    expect(await removeSet(db, a, ex, 0, other)).toBe(true);
+    expect(await rows()).toEqual([]);
+  });
+
+  it("a pair sent twice, its first answer lost, is one pair with its own times", async () => {
+    const mine = id();
+    const pair = {
+      startedAt: at(0),
+      sides: { leftEnd: at(40), rightStart: at(50), left: 8 },
+    };
+    for (const _ of [1, 2])
+      expect(await addSet(db, a, mine, ex, 0, set(10), at(90), pair)).toBe(0);
+    expect((await rows()).map((r) => [r.reps, r.startedAt, r.endedAt])).toEqual([
+      [8, at(0), at(40)],
+      [10, at(50), at(90)],
+    ]);
+  });
+
+  it("a set is stored only on the exercise it was done on", async () => {
+    const other = { exerciseId: id() };
+    expect(await addSet(db, a, id(), ex, 0, set(8), at(40), other)).toBeNull();
+    expect(await rows()).toEqual([]);
+    const own = { exerciseId: (await readEntry(db, a, session))!.children[0]!.item!.id };
+    expect(await addSet(db, a, id(), ex, 0, set(8), at(40), own)).toBe(0);
+  });
+
+  /** Another device's set stored at `position` after the places are read, before the write. */
+  const meanwhile = (position: number, given = id()) => {
+    const { add } = Writer.prototype;
+    const spy = vi.spyOn(Writer.prototype, "add");
+    spy.mockImplementationOnce(async function (this: Writer, ...args) {
+      await this.db.insert(trainingSets).values({
+        id: given,
+        userId: a.id,
+        entryId: ex,
+        position,
+        reps: 5,
+        done: true,
+        endedAt: at(99),
+      });
+      return add.apply(this, args) as never;
+    });
+  };
+  afterEach(() => void vi.restoreAllMocks());
+
+  it("two devices save a new set at the same moment: both stored, the later one after", async () => {
+    await addSet(db, a, id(), ex, 0, set(8), at(40));
+    meanwhile(1);
+    const into: Change[] = [];
+    const input = { exerciseEntryId: ex, position: 1, set: set(10), at: at(100) };
+    expect(await call(db, a, saveSetVerb, { ...input, opts: {} }, into, id())).toBe(2);
+    expect((await counts()).map((r) => r[1])).toEqual([8, 5, 10]);
+    // its own row alone is in the list of changes: undone, the other's stays
+    expect((await revert(db, a, into)).ok).toBe(true);
+    expect((await counts()).map((r) => r[1])).toEqual([8, 5]);
+  });
+
+  it.each([0, 1])(
+    "a pair meets another device's set at its place %i: whole, after it",
+    async (p) => {
+      meanwhile(p);
+      const pair = { startedAt: at(0), sides: { leftEnd: at(40), rightStart: at(50) } };
+      const mine = id();
+      expect(await addSet(db, a, mine, ex, 0, set(10), at(90), pair)).toBe(p + 1);
+      expect((await rows()).map((r) => [r.position, r.side, r.id === mine])).toEqual([
+        [p, null, false],
+        [p + 1, "left", true],
+        [p + 2, "right", false],
+      ]);
+    },
+  );
+
+  it("the same set asked twice at the same moment is one", async () => {
+    const mine = id();
+    meanwhile(0, mine);
+    expect(await addSet(db, a, mine, ex, 0, set(10), at(90))).toBe(0);
+    expect(await counts()).toEqual([[0, 5, null]]);
+  });
+
+  const statusOf = async () =>
+    (await db.select().from(entries).where(eq(entries.id, ex)))[0]!;
+
+  it("finished on another device, then the phone's set lands: it counts as one saved before", async () => {
+    await finishSession(db, a, session, at(600));
+    expect((await statusOf()).status).toBe("skipped");
+    expect(await addSet(db, a, id(), ex, 0, set(8), at(40))).toBe(0);
+    const { status, itemId } = await statusOf();
+    expect(status).toBe("done");
+    const h = await readTrainingHistory(db, a, [itemId!], id(), "2026-12-24");
+    expect(h.byExercise.get(itemId!)?.map((s) => s.sets.length)).toEqual([1]);
+  });
+
+  it("an exercise he skips himself stays skipped with a set, until «Finisci»", async () => {
+    await setEntryStatus(db, a, ex, "skipped");
+    await addSet(db, a, id(), ex, 0, set(8), at(40));
+    expect((await statusOf()).status).toBe("skipped");
+    await finishSession(db, a, session, at(600));
+    expect((await statusOf()).status).toBe("done");
   });
 
   it("a set taken off and put back is the same row, all of it (undo-5)", async () => {

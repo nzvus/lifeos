@@ -35,6 +35,7 @@ import {
 } from "./states";
 import { MEAL_ESTIMATE_GRAMS, mealEstimateFood, mealEstimateKey } from "./meal-estimate";
 import { levelOf } from "../kinds/traits";
+import { isTyped } from "./source";
 
 /** The values a meal line keeps: the nutrients parity compares, and NOVA. */
 export const SNAPSHOT_FIELDS = [
@@ -130,8 +131,9 @@ export const newLineQty = (choices: FoodChoice[], key: string): number => {
 };
 
 /** The catalog fields Glyph reads to draw a food (icons.md §2). */
-// … and how it is bought, his own (`START_FIELD`, W-141 M2): read with them, no drawing of its own
-export const FOOD_DRAWING_FIELDS = ["group", "dish", "fine", "start"] as const;
+// … and how it is bought, his own (`START_FIELD`, W-141 M2), and where it comes from (FD-94): read
+// with them, no drawing of their own
+export const FOOD_DRAWING_FIELDS = ["group", "dish", "fine", "start", "origin"] as const;
 const DRAWING = new Set<string>(FOOD_DRAWING_FIELDS);
 
 export type ItemRow = {
@@ -236,7 +238,7 @@ export function foodChoices(
       drawing.set(v.itemId, { ...drawing.get(v.itemId), [v.field]: v.text });
     if (KIND.has(v.field) && v.num !== null) {
       const had = kinds.get(v.itemId);
-      const hand = v.source === "typed" ? [...typedKindsOf(had), v.field] : [];
+      const hand = isTyped(v.source) ? [...typedKindsOf(had), v.field] : [];
       kinds.set(v.itemId, { ...had, [v.field]: v.num, ...typedMark(hand) });
     }
     if (v.field === FIBRE_TYPES && v.text)

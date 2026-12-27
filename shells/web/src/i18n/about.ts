@@ -15,6 +15,8 @@ type About = {
   name?: string;
   /** «Cos'è»: one sentence. */
   what: string;
+  /** The same, each half with its name: a grown tile draws them apart (kit `AboutTiles`). */
+  says?: readonly (readonly [name: string, text: string])[];
   /** «Cosa tocca»: where the app uses it. */
   touches: string;
   /** Where the words come from. */
@@ -247,9 +249,14 @@ const DRV = "EFSA, valori di riferimento (DRV)";
 /** `DENSITY_MICROS` in `core/food/score.ts`: they count in the score as well as in the day. */
 const DENSE = "«Densità di nutrienti» del pasto e il cielo dei micro del giorno.";
 const SKY = "Il cielo dei micro del giorno.";
-const micro = (name: string, what: string, touches = DENSE): About => ({
+/** A micro's two halves, each with its name on its grown tile (PAT-13): what it is for, what has it. */
+const micro = (name: string, does: string, foods: string, touches = DENSE): About => ({
   name,
-  what,
+  what: `Serve a: ${does}. Sta in: ${foods}.`,
+  says: [
+    ["serve a", does],
+    ["sta in", foods],
+  ],
   touches,
   source: DRV,
 });
@@ -257,54 +264,68 @@ const micro = (name: string, what: string, touches = DENSE): About => ({
 const MICROS: Record<string, About> = {
   vitA: micro(
     "Vitamina A",
-    "Vista, pelle, difese. Fegato, latticini; carote e verdure arancioni.",
+    "vista, pelle, difese",
+    "fegato, latticini; carote e verdure arancioni",
   ),
   vitC: micro(
     "Vitamina C",
-    "Difese, collagene, aiuta il ferro dei vegetali. Agrumi, peperoni, kiwi; la cottura ne toglie.",
+    "difese, collagene, assorbire il ferro dei vegetali",
+    "agrumi, peperoni, kiwi; la cottura ne toglie",
   ),
   vitD: micro(
     "Vitamina D",
-    "Ossa e muscoli. Viene soprattutto dal sole; nel cibo, pesce grasso e uova. Qui conta solo il cibo, il sole no: per questo non entra tra i «coperti».",
+    "ossa e muscoli",
+    "pesce grasso e uova. Viene soprattutto dal sole, che qui non conta: per questo non entra tra i «coperti»",
   ),
   vitE: micro(
     "Vitamina E",
-    "Protegge i grassi delle cellule. Oli, frutta secca, semi.",
+    "proteggere i grassi delle cellule",
+    "oli, frutta secca, semi",
     SKY,
   ),
   vitK: micro(
     "Vitamina K",
-    "Coagulazione del sangue, ossa. Verdure a foglia verde, broccoli.",
+    "coagulazione del sangue, ossa",
+    "verdure a foglia verde, broccoli",
     SKY,
   ),
   choline: micro(
     "Colina",
-    "Fegato, membrane delle cellule, nervi. Uova, carne, pesce, legumi. Il corpo ne fa un po', non abbastanza.",
+    "fegato, membrane delle cellule, nervi",
+    "uova, carne, pesce, legumi. Il corpo ne fa un po', non abbastanza",
     SKY,
   ),
   zn: micro(
     "Zinco",
-    "Difese, pelle, ormoni. Carne, formaggi, legumi, cereali integrali; i fitati di avena e semi ne fanno assorbire meno, e l'obiettivo ne tiene conto.",
+    "difese, pelle, ormoni",
+    "carne, formaggi, legumi, cereali integrali; i fitati di avena e semi ne fanno assorbire meno, e l'obiettivo ne tiene conto",
     SKY,
   ),
-  b12: micro("Vitamina B12", "Sangue e nervi. Solo da cibi animali o integratori.", SKY),
-  folate: micro("Folati (B9)", "La formazione delle cellule. Verdure a foglia, legumi."),
-  ca: micro("Calcio", "Ossa e muscoli. Latticini, acque calciche, verdure a foglia."),
-  fe: micro("Ferro", "Porta l'ossigeno. Carne, legumi; dai vegetali se ne assorbe meno."),
+  b12: micro("Vitamina B12", "sangue e nervi", "solo cibi animali o integratori", SKY),
+  folate: micro("Folati (B9)", "la formazione delle cellule", "verdure a foglia, legumi"),
+  ca: micro("Calcio", "ossa e muscoli", "latticini, acque calciche, verdure a foglia"),
+  fe: micro(
+    "Ferro",
+    "portare l'ossigeno",
+    "carne, legumi; dai vegetali se ne assorbe meno",
+  ),
   mg: micro(
     "Magnesio",
-    "Muscoli, nervi, energia. Frutta secca, cereali integrali, legumi.",
+    "muscoli, nervi, energia",
+    "frutta secca, cereali integrali, legumi",
   ),
-  k: micro("Potassio", "Pressione e muscoli. Patate, legumi, frutta, verdura."),
+  k: micro("Potassio", "pressione e muscoli", "patate, legumi, frutta, verdura"),
   na: micro(
     "Sodio",
-    "L'equilibrio dei liquidi. Quasi tutto viene dal sale.",
+    "l'equilibrio dei liquidi",
+    "il sale, quasi tutto",
     "Il cielo dei micro del giorno; nel voto del pasto il sodio si legge dal sale.",
   ),
-  i: micro("Iodio", "La tiroide. Sale iodato, pesce, latticini.", SKY),
+  i: micro("Iodio", "la tiroide", "sale iodato, pesce, latticini", SKY),
   se: micro(
     "Selenio",
-    "Difese antiossidanti, tiroide. Pesce, uova, noci del Brasile.",
+    "difese antiossidanti, tiroide",
+    "pesce, uova, noci del Brasile",
     SKY,
   ),
 };
@@ -468,7 +489,7 @@ const PATTERNS: Record<string, About> = {
 };
 
 const MUSCLE_TOUCHES =
-  "Il nome della parte nel grafico della sessione; le serie dure fatte prima per gli stessi muscoli pesano nella tendenza della forza.";
+  "Il grafico della sessione; le serie dure, nella tendenza della forza.";
 const muscle = (what: string): About => ({
   judged: "session.progression",
   what,
@@ -600,6 +621,18 @@ const CHART: Record<string, About> = {
   },
 };
 
+/** Where a food comes from (FD-94): shown and picked on its tile, read by nothing else. */
+const origin = (what: string): About => ({
+  what,
+  touches: "niente: si vede sulla sua tile, fuori dal voto.",
+  judged: null,
+});
+const ORIGINS: Record<string, About> = {
+  plant: origin("Cereali, legumi, frutta, oli."),
+  animal: origin("Carne, pesce, uova, latte."),
+  mixed: origin("L’una e l’altra insieme."),
+};
+
 const TYPES: Record<string, About> = {
   recipe_way: {
     judged: "food.density",
@@ -625,6 +658,7 @@ const keyed = (family: string, texts: Record<string, About>) =>
 /** Every text, by `<family>:<key>`. */
 export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
   ...keyed("group", GROUPS),
+  ...keyed("origin", ORIGINS),
   ...keyed("nutrient", { ...BASE, ...KINDS, ...MICROS, ...COMPOUNDS }),
   ...keyed("serie", SET),
   ...keyed("pattern", PATTERNS),
