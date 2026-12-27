@@ -7,6 +7,7 @@
  * nobody opened (the gym's advice, «Come valutiamo») is given no `Shut` and stays.
  */
 import { useEffect, useRef, type RefObject } from "react";
+import { heldLift } from "./hold";
 
 export type Shut = {
   run: () => void;
@@ -20,9 +21,9 @@ export const rowBefore =
   (tile: Element): Element | null =>
     (up ? tile.closest(up) : tile)?.previousElementSibling ?? null;
 
-/** Whether a tap on `t` shuts the tile: outside it and outside the row its key stands in. */
+/** Whether a tap on `t` shuts the tile: outside it and its key's row, and no hold's lift. */
 export function shutsAt(own: Element | null, s: Shut, t: Node): boolean {
-  return !!own && !own.contains(t) && !s.keep?.(own)?.contains(t);
+  return !!own && !heldLift() && !own.contains(t) && !s.keep?.(own)?.contains(t);
 }
 
 export function useShutOutside(tile: RefObject<Element | null>, shut: Shut | undefined) {

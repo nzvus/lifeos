@@ -41,6 +41,11 @@ let touching = false;
 let held = false;
 /** The press under way is a finger's or a pen's (`useStillTap`). */
 export const byFinger = () => touching;
+/**
+ * The click under way is a hold's lift, no tap. Whoever listens for clicks on the document asks it:
+ * what the hold opened may have scrolled the page, so the lift lands on another tile (W-216).
+ */
+export const heldLift = () => held;
 /** The finger of a hold that acted is still down. */
 let down = false;
 /** The tile whose hold has acted, its finger still down. */
@@ -54,15 +59,17 @@ const swallow = (e: Event) => {
   e.stopPropagation();
 };
 
+/** The finger of a hold that acted has gone. */
+function lifted() {
+  down = false;
+  if (lit?.getAttribute("data-press") === "held") unmark(lit);
+  lit = null;
+}
+
 /** The document's listeners, once: they outlive any piece. */
 function wire() {
   if (wired) return;
   wired = true;
-  const lifted = () => {
-    down = false;
-    if (lit?.getAttribute("data-press") === "held") unmark(lit);
-    lit = null;
-  };
   const fresh = () => {
     touching = false;
     held = false;
@@ -123,6 +130,8 @@ export type Press = {
   pointerType?: string;
   clientX: number;
   clientY: number;
+  /** When the finger did it, not when the page had time to hear of it. */
+  timeStamp?: number;
   currentTarget?: EventTarget | null;
 };
 
@@ -136,9 +145,11 @@ export const drifted = (from: Press, now: { clientX: number; clientY: number }) 
  * HOLD_MS; a drift too far, the lift or a cancel ends it before, wherever the pointer is by
  * then (a mouse sends its moves to what is under it, so they are heard on the document). `over`
  * hears the end, either way. A press that drifted too far and stays down past HOLD_MS does
- * nothing, nor its tap's job (W-216). Answers what stops it.
+ * nothing, nor its tap's job (W-216). A busy page hears the lift before our clock has run: the
+ * finger's own times say it was a hold, and it acts then, `act` given that lift (W-216: in a
+ * browser slowed 4 times 7 of 25 such holds did the tap's job). Answers what stops it.
  */
-export function followPress(from: Press, act: () => void, over?: () => void) {
+export function followPress(from: Press, act: (lift?: Event) => void, over?: () => void) {
   let gone = false;
   const moved = (e: Event) => {
     if (gone || !drifted(from, e as globalThis.PointerEvent)) return;
@@ -149,16 +160,24 @@ export function followPress(from: Press, act: () => void, over?: () => void) {
   const stop = () => {
     clearTimeout(clock);
     document.removeEventListener("pointermove", moved, true);
-    for (const t of ends) document.removeEventListener(t, stop, true);
+    for (const t of ends) document.removeEventListener(t, end, true);
     if (!gone) over?.();
   };
-  const clock = setTimeout(() => {
+  const long = (lift?: Event) => {
     stop();
     if (gone) held = true;
-    else act();
-  }, HOLD_MS);
+    else act(lift);
+  };
+  const end = (e: Event) => {
+    const late =
+      e.type === "pointerup" && e.timeStamp - (from.timeStamp ?? NaN) >= HOLD_MS;
+    if (!late) return stop();
+    long(e);
+    lifted();
+  };
+  const clock = setTimeout(() => long(), HOLD_MS);
   document.addEventListener("pointermove", moved, true);
-  for (const t of ends) document.addEventListener(t, stop, true);
+  for (const t of ends) document.addEventListener(t, end, true);
   return stop;
 }
 

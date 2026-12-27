@@ -155,6 +155,35 @@ describe("the one long press (PAT-13; Q-582 (a), W-216)", () => {
       expect(on["pointermove"]).toEqual([]);
     });
 
+    it("a busy page hears the lift before our clock: the finger's own times say hold or tap (W-216)", () => {
+      const [act, over] = [vi.fn(), vi.fn()];
+      const lift = (type: string, ms: number, x = 0) => {
+        send("pointerdown");
+        holdPress({ pointerType: "touch" });
+        const { onPointerDown } = holdHandlers(act, { current: null });
+        onPointerDown!({ ...press, pointerType: "touch", timeStamp: 1000 });
+        send("pointermove", at(x));
+        send(type, { type, timeStamp: 1000 + ms });
+        const acted = act.mock.calls.length;
+        vi.advanceTimersByTime(HOLD_MS); // the late clock never makes a second one
+        expect(act).toHaveBeenCalledTimes(acted);
+        act.mockClear();
+        return [acted, send("click").stopped, holdDown()];
+      };
+      expect(lift("pointerup", HOLD_MS)).toEqual([1, true, false]);
+      expect(lift("pointerup", HOLD_MS - 1)).toEqual([0, false, false]);
+      // slid too far: nothing, nor its tap's job; taken by the page's scroll: no hold
+      expect(lift("pointerup", HOLD_MS, 20)).toEqual([0, true, false]);
+      expect(lift("pointercancel", HOLD_MS)).toEqual([0, false, false]);
+      expect(on["pointermove"]).toEqual([]);
+      // what waited for the lift is handed it (`useStillTap`)
+      followPress({ ...press, timeStamp: 0 }, act, over);
+      const up = { type: "pointerup", timeStamp: 600 };
+      send("pointerup", up);
+      expect(act.mock.calls[0]![0]).toMatchObject(up);
+      expect(over).toHaveBeenCalledTimes(1);
+    });
+
     it("a finger whose hold has acted slides no row, until it lifts (W-216)", () => {
       const drag = { x: 100, y: 100, axis: null };
       const row = { setPointerCapture: () => {} } as unknown as Element;
