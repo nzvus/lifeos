@@ -76,7 +76,11 @@ export function gridInPage() {
         r.tiles.every((t) => t.el.parentElement === p)
       );
     };
-    const still = rows.filter((r) => !r.tiles.some((t) => slides(t.el, card)));
+    // a sheet's foot is a frame of its own, under its line: its keys follow no column
+    const foot = (r) => r.tiles.some((t) => t.el.closest(".k-sheet > .foot"));
+    const still = rows.filter(
+      (r) => !foot(r) && !r.tiles.some((t) => slides(t.el, card)),
+    );
     const edges = (r) => {
       const line = [...r.tiles].sort((a, b) => a.r.left - b.r.left);
       return line.slice(1).map((t, i) => ({
