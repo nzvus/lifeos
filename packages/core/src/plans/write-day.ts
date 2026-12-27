@@ -264,14 +264,14 @@ async function exercisesOf(db: Db, owner: Owner, routines: readonly string[]) {
 }
 
 /** A percorso as its add takes it (`logRoute`): a run's esercizio when it is one. */
-type Along = {
+export type Along = {
   values: Record<string, string>;
   minutes: number | null;
   run: { id: string; name: string } | null;
 };
 
 /** These percorsi as they are now; nothing read when there is none. */
-async function alongOf(db: Db, owner: Owner, ids: readonly string[]) {
+export async function alongOf(db: Db, owner: Owner, ids: readonly string[]) {
   const out = new Map<string, Along>();
   if (ids.length === 0) return out;
   const rows = await itemValues(db, owner, ids);

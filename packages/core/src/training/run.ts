@@ -2,8 +2,8 @@
  * core/training/run.ts — a run along a percorso (TRAIN-37, ADR-0060): a session of one cardio
  * esercizio that names its percorso, its minutes and km on one set. Planned, it has no set, so
  * nothing says it was run, nor that it is running; the tick writes it, with the percorso's km as
- * they are then (W-283). The tick taken off later keeps the set (logged data is never lost), so the
- * run reads as begun; «Annulla» on the tick takes it away.
+ * they are then (W-283), and the tick taken off takes it back, or the run would read as begun. A set
+ * that says anything else was typed: it stays (logged data is never lost).
  */
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { itemValues } from "../catalog/item-values";
@@ -37,6 +37,16 @@ export function runSet(minutes: number, km: number | null) {
   };
 }
 
+/** Whether a set still says only what the tick wrote. */
+const asTicked = (x: typeof trainingSets.$inferSelect, says: ReturnType<typeof runSet>) =>
+  x.done &&
+  !x.warmup &&
+  !x.loadApprox &&
+  [x.reps, x.loadKg, x.rir, x.inclinePct, x.loadText, x.side].every((v) => v === null) &&
+  x.durationS === says.durationS &&
+  number(x.distanceM) === number(says.distanceM) &&
+  number(x.speedKmh) === number(says.speedKmh);
+
 const number = (s: string | null | undefined) => (s == null ? null : Number(s));
 
 /** A run's state changed (`setEntryStatus`): its set follows. Any other session: nothing. */
@@ -69,19 +79,29 @@ export async function runMoved(w: Writer, id: string, status: "planned" | "done"
   const km = number(
     (await itemValues(db, owner, [run.along])).find((v) => v.field === "distanceKm")?.num,
   );
-  const [set] = await db
-    .select({ id: trainingSets.id })
+  const sets = await db
+    .select()
     .from(trainingSets)
-    .where(and(ownedBy(trainingSets, owner), eq(trainingSets.entryId, part.id)))
-    .limit(1);
-  if (status === "done" && !set)
+    .where(and(ownedBy(trainingSets, owner), eq(trainingSets.entryId, part.id)));
+  const says = runSet(minutes, km);
+  if (status === "done" && !sets.length)
     await w.add(trainingSets, [
       {
         // its esercizio's own id: ticked on a phone and on the server, it is one set (DT-66)
         ...{ id: part.id, entryId: part.id, position: 0, done: true },
-        ...runSet(minutes, km),
+        ...says,
         ...{ startedAt: run.startAt, endedAt: run.endAt },
       },
     ]);
+  // shortcut: a percorso's km changed since the tick keep the set; compare a stored copy if met
+  const [set, ...others] = sets;
+  if (
+    status === "planned" &&
+    set &&
+    !others.length &&
+    set.id === part.id &&
+    asTicked(set, says)
+  )
+    await w.drop(trainingSets, eq(trainingSets.id, set.id));
   await w.change(entries, eq(entries.id, part.id), { status });
 }

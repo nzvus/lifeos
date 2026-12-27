@@ -20,7 +20,7 @@ import { ownerTables } from "../verbs/property";
 import { recorded } from "../verbs/undo";
 import { readBlocks, setBlockWhat } from "./blocks";
 import { readRepeat, repeatEntry, stopRepeat, type RepeatWhen } from "./repeat";
-import { changeRepeatOf, onRepeatDay, skipDay } from "./repeat-day";
+import { changeRepeatOf, onRepeatDay, putAndRepeat, skipDay } from "./repeat-day";
 import { canRepeat, thingOf } from "./repeat-thing";
 import { clock, EVERY_DAY, NOW, on, p, repeatBed, TODAY } from "./test-repeat";
 import { planOn, readPlanDay, writeDayPlan } from "./write-day";
@@ -202,21 +202,56 @@ describe.each(KINDS)("a %s", (kind) => {
     expect(await ends()).toEqual(LASTS[kind] && [TEN, LASTS[kind]]);
     await setEntryTime(db, a, id, null, clock, NOW);
     const tick = { at: instantAt(on(1), NOON, clock), today: on(1) };
-    let ticks: Awaited<ReturnType<typeof recorded>>["changes"] = [];
-    await undone(async () => {
-      ({ changes: ticks } = await recorded(() =>
-        setEntryStatus(db, a, id, "done", tick),
-      ));
-    });
+    await undone(() => setEntryStatus(db, a, id, "done", tick));
     expect(await ends()).toEqual(LASTS[kind] && [NOON - LASTS[kind], LASTS[kind]]);
-    // back to planned: as it was; a run by «Annulla», for its tick taken off later keeps its set
-    if (kind === "run") await undo(db, a, ticks);
-    else await setEntryStatus(db, a, id, "planned");
+    // back to planned: as it was, a run with no set
+    await undone(() => setEntryStatus(db, a, id, "planned"));
+    expect(await setsOf(id)).toEqual([]);
     expect(await its(on(1))).toMatchObject({ start: null, end: null, status: "planned" });
     // the repeat moved from the part to an hour: the row still planned lasts as before
     await repeat(id, every(ELEVEN));
     expect(await rows(on(1))).toEqual(PLANNED(ELEVEN));
     expect(await ends()).toEqual(LASTS[kind] && [ELEVEN, LASTS[kind]]);
+  });
+
+  it("put on an empty day and repeated from it, as from Oggi: one command, one «Annulla»", async () => {
+    const t = await thing(kind);
+    const make = (when: RepeatWhen, day = on(3)) =>
+      putAndRepeat(db, a, { key: "item:" + t, day, when, ...p });
+    // of another weekday, nothing is left on the day, nor any value or esercizio of it
+    await undone(() => make(every(TEN, [1])));
+    expect(await db.select().from(s.entries).where(eq(s.entries.userId, a.id))).toEqual(
+      [],
+    );
+    expect([await fills(on(3)), await fills(on(5))]).toEqual([[], [TEN]]);
+    expect(await make(every(TEN))).toMatchObject({ ok: false, refused: "repeats" });
+
+    a = await user();
+    const other = await thing(kind);
+    const both = { key: "item:" + other, day: on(3), when: MORNING, ...p };
+    await undone(() => putAndRepeat(db, a, both));
+    const hand = await its(on(3));
+    expect([hand.start, hand.end, hand.status]).toEqual([null, null, "planned"]);
+    expect([canRepeat(hand), thingOf(hand)]).toEqual([true, other]);
+    // the day after has the same thing, made as the plan makes it
+    await open(on(4));
+    const next = await its(on(4));
+    const says = ({ kind: k, values, children }: typeof next) => [
+      ...[k.key, values, children.map((c) => c.item?.id)],
+    ];
+    expect(says(next)).toEqual(says(hand));
+    expect(await setsOf(hand.id)).toEqual([]);
+
+    a = await user();
+    const at = { key: "item:" + (await thing(kind)), day: on(3), when: every(TEN), ...p };
+    expect(await putAndRepeat(db, a, at)).toMatchObject({ ok: true, first: on(3) });
+    const i = await its(on(3));
+    const lasts = i.end && (i.end.getTime() - i.start!.getTime()) / 60_000;
+    expect([i.minute, lasts, i.status]).toEqual([TEN, LASTS[kind], "planned"]);
+    expect(await fills(on(4))).toEqual([TEN]);
+    // another user's thing is none
+    const theirs = { ...at, key: "item:" + other };
+    expect(await putAndRepeat(db, a, theirs)).toEqual({ ok: false, refused: "cannot" });
   });
 
   it("another user's: refused, nothing written", async () => {
@@ -275,8 +310,9 @@ describe("a run's set comes with its tick (TRAIN-37)", () => {
           startedAt: instantAt(day, TEN, clock),
         },
       ]);
-      // the tick taken off later: the set stays, and ticked again it is still one
-      await setEntryStatus(db, a, id, "planned");
+      // the tick taken off later: its set goes, and ticked again it is one
+      await undone(() => setEntryStatus(db, a, id, "planned"));
+      expect(await setsOf(id)).toEqual([]);
       expect((await its(day)).children.map((c) => c.status)).toEqual(["planned"]);
       await ticked(id, day);
       expect(await setsOf(id)).toHaveLength(1);
@@ -292,6 +328,19 @@ describe("a run's set comes with its tick (TRAIN-37)", () => {
     await setEntryStatus(db, a, id, "planned");
     expect(await setsOf(id)).toMatchObject([{ distanceM: "4200.0" }]);
   });
+
+  it.each([{ distanceM: "4200" }, { rir: 2 }, { durationS: 1499 }])(
+    "ticked, then %o typed on its set: it stays when the tick is taken off",
+    async (typed) => {
+      const id = await put(await thing("run"), on(1), TEN);
+      await ticked(id, on(1));
+      const mine = eq(s.trainingSets.userId, a.id);
+      await db.update(s.trainingSets).set(typed).where(mine);
+      const was = await db.select().from(s.trainingSets).where(mine);
+      await setEntryStatus(db, a, id, "planned");
+      expect(await db.select().from(s.trainingSets).where(mine)).toEqual(was);
+    },
+  );
 
   it("moved to an hour gone by it is still planned, no set: only its tick says it was run", async () => {
     const id = await put(await thing("run"), TODAY, 1320);

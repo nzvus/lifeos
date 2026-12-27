@@ -294,8 +294,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (1) [done] «Ripeti» on acqua, peso, misure, umore, nota, sonno, pisolino (27 Dec); planned by hand too, a peso asks for its number.
   Left of it: `/voce/[id]` still asks the kg to save an empty planned peso; an acqua drunk has no «Ripeti» (a look); two repeats of one kind at one hour after a sync (`rebase.ts` looks for a twin by name only; a pasto too).
   (2) [done] a scheda or an esercizio planned for later today, in core (27 Dec); its place on Oggi is (4)'s.
-  (3) [half] «Ripeti» on an esercizio, a percorso walked and one run, from Oggi, in core (27 Dec). Left: from an empty day of the Elenco (`putAndRepeat`) an esercizio is refused
-  still; a run whose tick is taken off later keeps its set and reads as begun.
+  (3) [done] «Ripeti» on an esercizio, a percorso walked and one run, in core (27 Dec): from Oggi and from an empty day of the Elenco; a run's tick taken off takes its set back.
   (4) [not begun] the keys Oggi lacks, drawn together for the user's look: «+» after now, today; hour and «Ripeti» on a coming day's row that only a repeat fills; an hour given to
   an entry with none.
   (5) [not begun] a thing's days, the piece of #789, in the boxes of pasto and cibo, assunzione, then esercizio and percorso: a row each in `PLANS`.
@@ -768,6 +767,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **27 Dec, a run un-ticked loses the set its tick wrote, an empty day takes an esercizio or a percorso (W-283 (3), PL-44), undone by reverting the commit that brought this line:** the set
+  goes only while it says just what the tick wrote; with anything typed on it, or its percorso's km changed since, it stays. `scripts/reads.mjs` needs no row for `runExercise`: it holds no select of its own, and a row would fail the script.
 - **27 Dec, a push's checks take a common turn, never `--alone` (#808, W-282), undone by reverting e54afc0ba:** it was asked for memory and held the whole computer 40 % of an hour;
   fleet gives `guard.py checks` the memory it needs beside a small job. Killed for memory (137) is «not run», never a red test.
 - **27 Dec, which quick key of the band a thing is (W-233 (7)), undone by reverting its commit:** a coffee or a creatine by its dose with no energy, in a pasto too, as the day already

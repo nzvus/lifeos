@@ -43,7 +43,7 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 | **Hour** | a use still planned and not running, today or to come | the entry's hour, and it stays planned; a repeat's: that day only. Before there is a use the hour is only part of Put's label: nothing is written | «Annulla» |
 | **Done**; a scheda: **Start**, or «go on» when its session runs | today; a past day never ticked, but not a scheda; never a day to come | the state, and today the hour of the tick (the planned one is kept, `status.ts`); Start goes to the gym, as the ring on Oggi | «Annulla»; later, the ring on that day; a Start: from the gym |
 | **Take out** | a use that stands by itself. **Inside another thing (a cibo in a pasto, an esercizio in a session) there is none:** it would bin the whole pasto; only To the day. Nor in a session that runs | the entry goes to the Cestino. Where a repeat fills or stands under that day, today too: that day only, both | «Annulla»; later, the Cestino, or Put |
-| **Repeat** (kit `Repeat`, as on the timeline) | today and coming days; not percorso nor esercizio (`whatOf`) | opened: nothing. Its tick: how it comes back. On an empty day of a thing that does not repeat yet its tick puts the thing there too, one command: only if that weekday is still chosen and, today, only if the hour is still to come; else the toast says the first day. It never writes a fatto. Where it repeats already it puts nothing on the day | «Annulla» takes both back; later, the lit tick stops it |
+| **Repeat** (kit `Repeat`, as on the timeline) | today and coming days | opened: nothing. Its tick: how it comes back. On an empty day of a thing that does not repeat yet its tick puts the thing there too, one command: only if that weekday is still chosen and, today, only if the hour is still to come; else the toast says the first day. It never writes a fatto. Where it repeats already it puts nothing on the day | «Annulla» takes both back; later, the lit tick stops it |
 | **To the day** | every day but today, and not in Oggi | nothing: Oggi opens on it (a session of the past is changed there) | back |
 
 **Repeat, from a day:** it opens on that day's weekday, not on every day as on the timeline: the day was chosen. A new one starts on that day. Where the thing repeats already, the panel opens lit on **that** repeat, with its days: one not yet begun keeps its start; on one that runs a change counts from tomorrow and leaves today's row as it is (the code does neither today). The toast says from which day («da domani» is wrong for a chosen day). With two repeats, a row each by its hour, none opened for the user. Same piece, same look, same words; not a second way.
@@ -86,8 +86,8 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 | cibo | alone, and inside a pasto, lighter | yes, as a pasto of one line | yes | its grams that day, and in which pasto |
 | assunzione | yes | yes | yes | its dose and hour |
 | scheda | yes | today and coming | yes | the session's panel, there already |
-| esercizio | yes | today and coming, as a session of one | from Oggi (27 Dec); not yet from an empty day here. Its calendar says when its schede come back, not lit | its series that day |
-| percorso | the days walked | yes | from Oggi (27 Dec) | its minutes and its part on foot |
+| esercizio | yes | today and coming, as a session of one | yes, from an empty day too (27 Dec). Its calendar says when its schede come back, not lit | its series that day |
+| percorso | the days walked | yes | yes, from an empty day too (27 Dec) | its minutes and its part on foot |
 | **the steps of a day** | **a bar, not a mark: as high as the count against the goal** | **never**: they are counted. No coming day has one | never | the count, its hours; on a past day the count can be typed, as today |
 
 A percorso is planned; its steps are inside the day's count, never added (BD-43). So «i passi» are two calendars: the percorso's, with keys, and the count's, that only looks.
@@ -99,7 +99,7 @@ A percorso is planned; its steps are inside the day's count, never added (BD-43)
 3. **One day taken out of a repeat:** no new table. The planned row is written for its blocco and binned in one command; `writtenOn` counts binned rows, so the day is not filled again. One put by hand over it becomes that row, and is binned. Not written where the day holds a row of that blocco
    already (the unique index, `schema/facts.ts` 97). The Cestino lists it, and giving it back works. It goes along when a repeat joins another. A purge of the Cestino, if one is built, keeps the rows of a blocco on days to come.
 4. **An hour never changes the state** of a planned entry (mended for now or later, #768; an hour gone by still says fatto for one put by hand, MOD-15); Put and Done carry the state they said.
-5. **Percorso:** on a later hour of today it is stored done, on a past day it takes the clock's time now (`logRoute`, `routes.ts` 225). Repeated: from Oggi, since 27 Dec.
+5. **Percorso:** on a later hour of today it is stored done, on a past day it takes the clock's time now (`logRoute`, `routes.ts` 225). Repeated: since 27 Dec.
 6. **A scheda or an esercizio:** planned later today: built 27 Dec (`planTraining`). Done on a past day: not there.
 7. **The read:** a thing's days in a span, done, planned and to come, through the read door (PAT-114).
 

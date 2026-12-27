@@ -114,6 +114,8 @@ export const DELETES: Record<string, readonly string[]> = {
     "entry_values:dayPart",
     "entries.startAt",
     "entries.endAt",
+    // a run's set, written by its tick (`training/run.ts`)
+    "training_sets",
   ],
   // on a reminder it is its tick: the hour an earlier one kept is written anew (W-283)
   setEntryNote: ["entries.note", "entry_values:plannedStart again"],
