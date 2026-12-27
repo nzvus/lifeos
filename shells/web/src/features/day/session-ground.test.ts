@@ -42,6 +42,7 @@ const cube = {
 } as unknown as CubeData;
 const set = {
   position: 0,
+  id: "s1",
   reps: 8,
   loadKg: "40",
   rir: 3,
@@ -127,7 +128,8 @@ describe("a session's row and its script", () => {
       reps().more.onClick();
       see();
       expect(reps().shown).toBe("9");
-      expect(change).toHaveBeenCalledWith("e", 0, { reps: "9" });
+      // by its own id; this phone keeps nothing, so with no order
+      expect(change).toHaveBeenCalledWith("e", 0, { reps: "9" }, "s1", undefined);
     });
   });
 

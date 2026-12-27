@@ -14,6 +14,8 @@ export function doneSetOf(s: RepSet<SetRow>, prevEnd: number | null): DoneSet {
       ? Math.round((s.startedAt.getTime() - prevEnd) / 1000)
       : null;
   return {
+    // a pair's: its sx's
+    id: s.id,
     position: s.position,
     reps: s.reps,
     loadKg: s.loadKg,
