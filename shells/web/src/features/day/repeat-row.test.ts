@@ -45,6 +45,21 @@ describe("repeatRow", () => {
     for (const kind of ["steps", "trip", "vitals", "activity"])
       expect(of(kind)).toEqual({});
   });
+  it("an esercizio alone, a percorso, one run too; two esercizi and no scheda not (W-283)", () => {
+    const squat = { id: "q", name: "Squat", drawing: {} };
+    const child = (id: string) =>
+      item({ id, item: { ...squat, id }, lines: [] }, "session_exercise");
+    const session = (over: Partial<DayItem>) =>
+      repeatRow(item({ id: "a", lines: [], ...over }, "session"));
+    expect(session({ children: [child("q")] })).toEqual({ repeat: true });
+    expect(session({ children: [child("q"), child("p")] })).toEqual({});
+    const run = { children: [child("q")], values: { routeId: "r" } };
+    expect(session(run)).toEqual({ repeat: true });
+    const lake = { id: "r", name: "Al lago", drawing: {} };
+    expect(repeatRow(item({ id: "a", item: lake, lines: [] }, "trip"))).toEqual({
+      repeat: true,
+    });
+  });
   it("one its repeat wrote comes back tomorrow while planned, not once done", () => {
     const row = { id: "a", blockId: "b", source: "template" as const };
     expect(repeatRow(item(row))).toMatchObject({ comesBack: true });

@@ -27,6 +27,7 @@ import { parseRecurrence } from "../kinds/recurrence";
 import type { Change } from "../verbs/writer";
 import { blocksOn, blockWhen, FROM, INTO, OF, oneThing, type Block } from "./blocks";
 import { coveredBy, covers, inItsPart, runningOn, type PlanEntry } from "./day-blocks";
+import { thingId } from "./entry-thing";
 import { standsWhen } from "./repeat-kind";
 import { keptLines, type repeatLine, type RepeatPart } from "./repeat-lines";
 
@@ -38,8 +39,9 @@ export type Thing = {
   kind: string;
   day: IsoDate;
   blockId: string | null;
+  /** What it is of (`repeat-thing.ts`): its saved pasto, routine, percorso or one esercizio. */
   itemId: string | null;
-  /** Its saved pasto's or its routine's, as `catalog`. */
+  /** That thing's, as `catalog`. */
   name: string | null;
   catalog: string | null;
   values: Values;
@@ -73,7 +75,7 @@ export async function readThing(
   const said = sql`trim_scale(num)::text, text, bool::text`;
   const [row] = await db.select({ e: sql<Thing>`e` }).from(sql`(
     with recursive it as (
-      select id, kind, day, block_id, item_id from ${entries}
+      select id, kind, day, block_id, ${thingId} as item_id from ${entries}
       where ${ownedBy(entries, owner)} and ${eq(entries.id, id)}
         and parent_id is null and deleted_at is null),
     own(id) as (
@@ -89,7 +91,7 @@ export async function readThing(
       where ${ownedBy(catalogValues, owner)} and field = 'recurrence'
         and text not like '%inCycle%')),
     on_day as (
-      select entries.* from ${entries} join it using (day)
+      select entries.*, ${thingId} as thing_id from ${entries} join it using (day)
       where ${ownedBy(entries, owner)} and exists (select from look))
     select json_build_object(
       'id', it.id, 'kind', it.kind, 'day', it.day,
@@ -122,7 +124,7 @@ export async function readThing(
         from blocks
         where id in (select id from own) or live and exists (select from look)),
       'onDay', (select coalesce(json_agg(json_build_object(
-          'id', id, 'kind', kind, 'itemId', item_id, 'startAt', start_at, 'endAt', end_at,
+          'id', id, 'kind', kind, 'itemId', thing_id, 'startAt', start_at, 'endAt', end_at,
           'status', status, 'blockId', block_id,
           'category', (select text from ${entryValues}
             where ${ownedBy(entryValues, owner)} and entry_id = on_day.id

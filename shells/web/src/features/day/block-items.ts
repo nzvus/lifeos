@@ -8,8 +8,8 @@
  */
 import { F, readRecurrence, recurrenceText, type BoxEntry } from "@lifeos/kit";
 import type { DayPart } from "@lifeos/core/entries/day-part";
-import { loggedAs } from "@lifeos/core/kinds/catalog";
 import { kindAgain, startOf, type PlanItem, type PlannedBlock } from "@lifeos/core/plans";
+import { writesItself } from "@lifeos/core/plans/repeat-thing";
 import { plan } from "@/i18n/plan";
 
 export type PlanRow = BoxEntry & {
@@ -126,7 +126,7 @@ export function blockItems(p: {
             }
           : {}),
         // a ciclo's turn is skipped by its own key; what makes no entry has no day to skip
-        ...(b.block && !b.step && (!item || loggedAs(item.catalog)?.parts)
+        ...(b.block && !b.step && (!item || writesItself(b.block, item.catalog))
           ? { comesBack: true as const }
           : {}),
         ...(b.part && b.minute === null ? { part: b.part } : {}),

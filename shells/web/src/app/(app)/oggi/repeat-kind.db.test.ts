@@ -24,7 +24,7 @@ let db: Db;
 let close: () => Promise<void>;
 let a: Owner;
 let n = 0;
-const { place, kept } = planBed(() => ({ db, a }));
+const { thing, repeat, place, kept } = planBed(() => ({ db, a }));
 beforeAll(async () => {
   const t = await createTestDb({ reads: "plain" });
   db = t.db as unknown as Db;
@@ -173,4 +173,32 @@ it("the ring of a type's blocco, a pesata: done with «—», never the last wei
   const its = await row(on(1));
   expect(its).toMatchObject({ id: r.id, status: "done" });
   expect(its.details!.stats[0]).toMatchObject({ key: "weightKg", value: "—" });
+});
+
+it("an esercizio, a percorso, one run: the key is there, a coming day's row goes by its swipe", async () => {
+  // a run is ticked where it is, its minutes known; an esercizio opens the gym
+  for (const [kind, gym] of [
+    ["exercise", true],
+    ["walk", false],
+    ["run", false],
+  ] as const) {
+    a = await user();
+    const t = await thing(kind);
+    await repeat(t, TEN);
+    const [ahead] = (await page(on(3), instantAt(TODAY, 660, clock))).planned;
+    expect(ahead).toMatchObject({ time: "10:00", comesBack: true });
+    expect(!!ahead!.session).toBe(gym);
+    const [its] = (await page(on(1))).rows;
+    const says = { status: "planned", repeat: true, comesBack: true };
+    expect(its).toMatchObject({ ...says, running: false, session: gym });
+    const byHand = await t.put(on(2), TEN + 60);
+    const [there, ...more] = (await page(on(2))).rows;
+    expect([there!.id, there!.repeat, more]).toEqual([byHand, true, []]);
+    expect(await entryRepeat(place(), byHand)).toMatchObject(at10);
+    if (gym) continue;
+    const at = { ...place(), now: instantAt(on(1), 660, clock) };
+    expect(await changeStatus(at, its!.id, "done")).toMatchObject({ was: "planned" });
+    const [done] = (await page(on(1))).rows;
+    expect(done).toMatchObject({ id: its!.id, status: "done", running: false });
+  }
 });
