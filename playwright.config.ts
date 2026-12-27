@@ -28,9 +28,12 @@ process.env.E2E_PORT ??= String(fixed ? 3300 : await freePort());
 process.env.E2E_MADE_UP_PORT ??= String(fixed ? MADE_UP.port : await freePort());
 const PORT = Number(process.env.E2E_PORT);
 
+/** Its own config: a build with the device's worker. A project's own list replaces the shared one. */
+const OFFLINE = /offline(-\w+)?\.spec\.ts/;
+
 export default defineConfig({
   testDir: "e2e",
-  testIgnore: /offline(-\w+)?\.spec\.ts/, // its own config: a build with the device's worker
+  testIgnore: OFFLINE,
   globalSetup: "./e2e/setup.ts",
   timeout: 60_000,
   // One worker: the sign-up and the sheets share one database and one server.
@@ -60,6 +63,8 @@ export default defineConfig({
   projects: [390, 320, 360].map((width) => ({
     name: String(width),
     ...(width === 360 ? { testMatch: "layout.spec.ts" } : {}),
+    // it sets its own width, his phone's: once is enough
+    ...(width === 320 ? { testIgnore: [OFFLINE, "holds.spec.ts"] } : {}),
     use: {
       ...devices["iPhone 13"],
       viewport: { width, height: 844 },

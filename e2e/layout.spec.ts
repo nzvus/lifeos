@@ -364,6 +364,8 @@ test("conformity: every fact in a tile, two lines at most, nothing over a drawin
   for (const url of [...PLACES, "/kit"])
     for (const level of url === "/oggi" ? [0, 1, 2] : url === "/kit" ? [0] : [0, 1]) {
       await openAll(page, url, level);
+      // the holds' bench is pressed (`holds.spec.ts`), no drawing anyone sees
+      await page.evaluate(() => document.querySelector("#tenuti")?.remove());
       const key = info.project.name + " " + url + (level ? " open " + level : "");
       base.judge(key, await measured(page));
     }

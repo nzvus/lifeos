@@ -217,7 +217,7 @@ function PrepTile({
   onClick: () => void;
 }) {
   // with nothing to change on it a hold does nothing: only a tap sets it or clears it (W-258)
-  const { holding, handlers } = useHold(onHold ?? null);
+  const hold = useHold(onHold ?? null);
   return (
     <button
       type="button"
@@ -227,7 +227,7 @@ function PrepTile({
         (o.locked ? " locked" : "") +
         (o.nodata ? " nodata" : "") +
         (o.bare ? " bare" : "") +
-        (onHold ? " k-hold" + (holding ? " holding" : "") : "") +
+        (onHold ? " k-hold" : "") +
         (open ? " open" : "")
       }
       aria-pressed={on}
@@ -235,7 +235,7 @@ function PrepTile({
       aria-label={o.label + (o.voto !== undefined ? ", voto " + o.voto : "")}
       // the kit's one disabled look (dimmed, no fill); a tap still says why
       aria-disabled={o.off || undefined}
-      {...handlers}
+      {...hold}
       onClick={onClick}
       style={
         {

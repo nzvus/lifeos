@@ -16,7 +16,11 @@ export function useStillTap() {
     onPointerDown: (e: Press) => {
       stop.current?.();
       stop.current = null;
-      from.current = { clientX: e.clientX, clientY: e.clientY };
+      from.current = {
+        clientX: e.clientX,
+        clientY: e.clientY,
+        ...(e.pointerType ? { pointerType: e.pointerType } : {}),
+      };
       if (e.button) return;
       holdPress(e);
       if (byFinger()) stop.current = slowTap(e, act);

@@ -70,9 +70,7 @@ export function MeasureNumber({
       <button
         ref={edit.host}
         type="button"
-        className={
-          className + (tap ? " k-tap" : " k-hold") + (edit.holding ? " holding" : "")
-        }
+        className={className + (tap ? " k-tap" : " k-hold")}
         aria-label={aria}
         {...edit.press()}
       >
@@ -201,12 +199,7 @@ export function EditTile({
           if (!edit.editing) onPart(e.target as Element);
           press.onPointerDown?.(e);
         }}
-        className={
-          className +
-          (holds ? " k-hold" : "") +
-          (edit.holding ? " holding" : "") +
-          (edit.editing ? " editable" : "")
-        }
+        className={className + (holds ? " k-hold" : "")}
         aria-label={aria}
         {...(pressed !== undefined ? { "aria-pressed": pressed } : {})}
         {...(expanded !== undefined ? { "aria-expanded": expanded } : {})}

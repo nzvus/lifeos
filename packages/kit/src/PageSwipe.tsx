@@ -14,6 +14,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { DRAG, lockAxis, nearOwn, slideTo } from "./swipe-axis";
 import { useGo } from "./go";
+import { holdDown } from "./hold";
 
 /** Pieces with their own sideways gesture: a swipe starting on them is theirs. */
 const OWN =
@@ -62,6 +63,8 @@ export function PageSwipe({
     const move = (e: TouchEvent) => {
       const s = start.current;
       const t = e.touches[0];
+      // a finger whose hold has acted turns no page, wherever it goes (W-216)
+      if (holdDown()) return cancel();
       if (!s || !t) return;
       const dx = t.clientX - s.x;
       if (s.axis === null) s.axis = lockAxis(dx, t.clientY - s.y);

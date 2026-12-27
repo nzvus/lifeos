@@ -60,7 +60,7 @@ It keeps `kinds.md` (approved 26 Dec) and closes what it left open.
 8. **Being typed: one edge**, 2 px, inside, the tile's colour. Never an outline outside, never both.
 9. **Inside a grown tile** the numbers are bare: a tap types them. The head then says only the icon and the name, never the numbers again. A choice, and a tile with more than one value, has nothing to type while shut: its hold opens it, as its tap.
 10. **Nothing to hold:** no sign at all, and the lift is no tap.
-11. **Who wins:** the scroll (8 px) before the hold; the number before its tile, the tile before its row; the lift after a hold, nobody.
+11. **Who wins:** the scroll (past 12 px, a mouse 8) before the hold; the number before its tile, the tile before its row; the lift after a hold, nobody.
 
 **The delays rest on the user's own S22** (`presses-before` and `-try2` to `-try4.jsonl`, 18 Dec, 267 presses, 228 on a piece one can press): 140 taps, half lifted by 55 ms, 9 in 10 by 105, 4 later than 120; 56 holds, all lifted after 500, and one press at 497; 30 were taken by the phone or a scroll, 18 of them before 100 ms and 22 before 120. So with the sign at 120 ms, 136 of 140 taps show nothing; today every one of them starts the bar.
 
@@ -74,7 +74,7 @@ It keeps `kinds.md` (approved 26 Dec) and closes what it left open.
 | 5 | Choice and Key: the icons, one kind a pull request | 99 words only → those with a reason | the reasons listed, the list only shrinks |
 | 6 | The clashes (b) to (f) | 130 → 0, or named | `tiles.tsv`, its `clash` column |
 
-**The check that holds it whole:** a browser trial walks every tile of the six pages and the gallery at 360 and presses each: a tap grows that same element, moves no neighbour sideways and sends no write unless it is a Key, a Choice or an Add; at 260 ms every hold shows the same drawing; a drift of 12 px shows none. It starts with today's faults as its list, which only shrinks; a new tile that breaks the law fails. Together with it, a touch with no row in `tiles.tsv` fails. Its cost in CI is not measured.
+**The check that holds it whole:** a browser trial walks every tile of the six pages and the gallery at 360 and presses each: a tap grows that same element, moves no neighbour sideways and sends no write unless it is a Key, a Choice or an Add; at 260 ms every hold shows the same drawing; a drift past 12 px shows none. It starts with today's faults as its list, which only shrinks; a new tile that breaks the law fails. Together with it, a touch with no row in `tiles.tsv` fails. Its cost in CI is not measured.
 
 **Waits on:** Thu 31 Dec, 15:00. Step 1 touches `kit.css`, which other leads hold now.
 
