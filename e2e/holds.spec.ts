@@ -212,6 +212,9 @@ const KINDS: Kind[] = [
 /** A finger on the piece: what it does, and what the browser made of it. */
 async function finger(page: Page, k: Kind) {
   const cdp: CDPSession = await page.context().newCDPSession(page);
+  // a slow computer, to try the trial itself: SLOW=6
+  if (process.env.SLOW)
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.SLOW) });
   await page.goto("/kit");
   await page.waitForLoadState("networkidle");
   if (k.first) await k.first(page).tap();
@@ -225,7 +228,9 @@ async function finger(page: Page, k: Kind) {
       const [x, y] = [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)];
       // a part that is no button of its own: its tile hears the finger
       const on = (e.closest("button") ?? e).contains(document.elementFromPoint(x, y));
-      return { x, y, on, page: document.documentElement.scrollHeight };
+      // drawn by the server, deaf until React has taken it: a slow computer pressed it before
+      const alive = Object.keys(e).some((k) => k.startsWith("__reactProps"));
+      return { x, y, on: on && alive, page: document.documentElement.scrollHeight };
     });
   let last = "";
   await expect
@@ -235,7 +240,11 @@ async function finger(page: Page, k: Kind) {
         last = now;
         return now === was && JSON.parse(now).on;
       },
-      { message: "the finger is on the piece, standing still", intervals: [150] },
+      {
+        message: "the finger is on the piece, standing still",
+        intervals: [150],
+        timeout: 20_000,
+      },
     )
     .toBe(true);
   const { x, y } = JSON.parse(last) as { x: number; y: number };
@@ -308,7 +317,7 @@ for (const [i, k] of KINDS.entries())
       ["drifted 12 px sideways", LOCK_PX, 0, 0],
       ["drifted 12 px down", 0, LOCK_PX, 0],
       ["kept 2,5 s", 0, 0, 2500 - HOLD_MS],
-    ].filter((_, n) => n === 0 || all(i)) as [string, number, number, number][])
+    ].filter(() => all(i)) as [string, number, number, number][])
       test(press, async ({ page }) => {
         const f = await finger(page, k);
         await seen(page, k.held, 0, "nothing before the press");
@@ -353,8 +362,12 @@ for (const [i, k] of KINDS.entries())
       f = await finger(page, k);
       await page.evaluate(recordSigns);
       await f.down();
-      await page.waitForTimeout(PAST);
+      // waited for, not timed: a slow computer is late with the hold too
+      if (k.held) await seen(page, k.held, 1, "the hold acts");
+      else await page.waitForTimeout(PAST);
       await f.up();
+      await page.waitForTimeout(SETTLED);
+      await seen(page, k.held, 1, "it stands once the finger has lifted");
       const shown = await signs();
       if (!k.held) return expect(shown, "nothing to change: no sign").toEqual([]);
       expect(shown, "one tile, once").toHaveLength(1);

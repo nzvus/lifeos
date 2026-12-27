@@ -135,7 +135,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «c'è un problema grave in tutta l'app» (18 Dec); «alle volte […] il contorno si illumina, altre volte no» (23 Dec); «uno tieni premuto e si vede l'animazione della barra» and the
   other «semplicemente il contorno» (27 Dec); the rest: words § W-216, § W-262, § W-251, § W-273.
   **Left:**
-  (1) [half] ×3 the press: a finger may drift 12 px, past it a swipe; a hold that acted slides no row and turns no page (27 Dec, `e2e/holds.spec.ts`, 27 kinds). Left: 20 holds by the user.
+  (1) [half] ×3 the press: a finger may drift 12 px, past it a swipe; a hold that acted slides no row and turns no page (27 Dec, `e2e/holds.spec.ts`, 27 kinds). Left: 20 holds by the user;
+  with the browser slowed 4 times (`SLOW=4`) 7 of 27 fail, cause not known: the hold not acting, a yes/no shut again by the lift.
   (2) [done] ×2 the one sign, 27 Dec: `useHold` marks the tile itself, the bar from 120 to 400 ms, then one 2 px edge while typed; the held states of #678 are in it.
   (3) [done] the check: `press-mark.test.ts`, one block of `kit.css` and no piece with a held look of its own.
   (4) [half] what shows while something opens: `(app)/loading.tsx` is one shape for every page; each page waits in its own shape, at its own height.
