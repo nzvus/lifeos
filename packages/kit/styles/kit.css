@@ -5713,7 +5713,18 @@ html {
 .k-stato.k-grown,
 .k-grownpart.tinted,
 .k-statorow + .k-grownpart {
-  --grown: color-mix(in oklab, var(--kin, var(--fam, var(--ink))) 30%, var(--sheet));
+  --grown: color-mix(in oklab, var(--kin, var(--fam, var(--ink))) 34%, var(--sheet));
+}
+/* a stato is a food's wherever its line stands: in a pasto's colour it was purple on a dinner */
+.k-stato.k-grown,
+.k-statorow + .k-grownpart {
+  --kin: var(--moment-lunch);
+}
+/* grown it says no more what a touch does: no corner, no lock, no edge of its own */
+.k-variant.k-hold.k-grown::after,
+.k-statorow.lens > .k-stato.k-grown::after,
+.k-stato.k-grown > .k-statolock {
+  display: none;
 }
 .k-grown:is(
   .k-box.bands .k-kinrow.k-facts > .k-fact,
@@ -5760,11 +5771,13 @@ html {
   white-space: nowrap;
 }
 /* the ground runs down from it: nothing of it is cut */
-.k-stato.k-hchip.k-grown {
+.k-statorow > .k-stato.k-hchip.k-grown {
   overflow: visible;
+  border-color: transparent;
   opacity: 1;
 }
 .k-stato.k-grown > .k-statodraw {
+  right: 0;
   overflow: hidden;
 }
 /* a macro's ring and the kcal's bar grown (W-273): the tile's own ground gives way to the area's */
@@ -5864,9 +5877,29 @@ html {
 .k-statorow + .k-grownpart > .k-grownline.thing > .k-readtile {
   font: inherit;
   font-size: var(--fs-b2);
+  line-height: 20px;
+}
+/* a name typed takes the room, what is read beside it only its own */
+.k-grownline.thing > .k-growntype.name ~ .k-readtile {
+  flex: none;
 }
 .k-grownline.thing > .k-grownask {
   flex-basis: var(--touch);
+}
+.k-grownline.thing > .k-grownask:not(.on, .k-binkey) .k-glyph {
+  color: var(--ink);
+}
+/* the bin stands off from what is typed */
+.k-grownline.thing > .k-binkey {
+  margin-inline-start: 4px;
+}
+/* two lines of touched tiles: 8 between them, so each keeps its 44 */
+.k-grownline.thing ~ * {
+  margin-top: 4px;
+}
+/* a shut pack's icon in its own colour, as its stripe */
+.k-variant:not(.on) > .k-glyph:first-child {
+  color: var(--kin);
 }
 .k-growntype,
 .k-grownkey {

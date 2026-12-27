@@ -90,3 +90,29 @@ describe("the grown tile and its area are one, in a box too (PAT-13)", () => {
     );
   });
 });
+
+describe("one piece alone draws a grown part (W-273)", () => {
+  const root = path.resolve(import.meta.dirname, "../../..");
+  const files = ["packages/kit/src", "shells/web/src"].flatMap((dir) =>
+    fs
+      .readdirSync(path.join(root, dir), { recursive: true, encoding: "utf8" })
+      .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$|testing\//.test(f))
+      .map((f) => dir + "/" + f),
+  );
+  // its comments out: what a file says of the part is not drawing it
+  const holding = (rx: RegExp) =>
+    files.filter((f) =>
+      rx.test(
+        fs
+          .readFileSync(path.join(root, f), "utf8")
+          .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ""),
+      ),
+    );
+
+  it("its class and its move are written in `GrownPart` and nowhere else", () => {
+    expect(holding(/className=[^>]*k-grownpart|["'`]k-grownpart/)).toEqual([
+      "packages/kit/src/GrownPart.tsx",
+    ]);
+    expect(holding(/useGrowing\(grown\)/)).toEqual(["packages/kit/src/GrownPart.tsx"]);
+  });
+});

@@ -70,7 +70,7 @@ function EndKey({
       {...(expanded !== undefined ? { "aria-expanded": expanded } : {})}
       onClick={onClick}
     >
-      <Glyph of={of} size="s" decorative />
+      <Glyph of={of} size="m" decorative />
     </button>
   );
 }
@@ -192,7 +192,7 @@ export function ReadPart({
       ))}
       {door && (
         <a className="k-grownask" href={door.href} aria-label={door.label}>
-          <Glyph of={{ place: "libreria" }} size="s" decorative />
+          <Glyph of={{ place: "libreria" }} size="m" decorative />
         </a>
       )}
     </Line>
@@ -254,7 +254,8 @@ export function PrepPart({
       <ReadTile>
         {marked(a.what + (published || !a.touches ? "" : " " + a.touches), terms)}
       </ReadTile>
-      {(a.source || a.how) && (
+      {/* on a line only what takes it off (as drawn): whose words they are is in its food */}
+      {!onTake && (a.source || a.how) && (
         <EndKey
           of={{ ui: "about" }}
           label={WORDS.whatIs(o.label)}

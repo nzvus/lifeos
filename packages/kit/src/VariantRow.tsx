@@ -231,7 +231,7 @@ export function VariantChip({
       {...hold}
       onClick={onPick}
     >
-      {icon?.shut && <Glyph of={icon.of} size="s" decorative />}
+      {icon?.shut && <Glyph of={icon.of} size="xs" decorative />}
       <Face v={v} on={on} lone={lone} />
       {/* over its own face, which keeps the tile's width: nothing beside it moves */}
       {grow?.on && (

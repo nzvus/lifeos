@@ -274,12 +274,9 @@ packages/kit/src/PlanBox.tsx#PlanBox/button1	current	tap	choose	option	choice	Ha
 "packages/kit/src/PlanBox.tsx#PlanBox/{""why""}1"	current	none	pass	action	key	Why action's link, data handed to the action row	
 packages/kit/src/PlanBox.tsx#PlanBox/{onPick}1	current	none	pass	option	fact	Macro-pick link handed to the nutrients	
 packages/kit/src/PlanBox.tsx#PlanBox/{onPick}2	current	none	pass	option	fact	Criterion-pick link handed to the score	
-packages/kit/src/PrepTiles.tsx#PrepTile/button1	current	tap+hold	switch	option	choice	Prep chip tap turns it on; hold opens chips or hides	
-packages/kit/src/PrepTiles.tsx#PrepTile/useHold()1	current	hold	other	option	choice	Hold on prep chip: its chips, or off for this food	
-packages/kit/src/PrepTiles.tsx#PrepTiles/PrepTile1	current	none	pass	option	choice	Held prep's chips; defines tap toggle and hold back	
-packages/kit/src/PrepTiles.tsx#PrepTiles/PrepTile2	current	none	pass	option	choice	Prep chips; define tap select and hold action	
-"packages/kit/src/PrepTiles.tsx#PrepTiles/{WORDS.how + "": "" + shown.label}1"	current	none	pass	action	key	How-we-judge link data handed to the info tile	
-packages/kit/src/PrepTiles.tsx#PrepTiles/{run}1	current	none	pass	value	fact	Info tile's shut handler, handed on	
+packages/kit/src/PrepTiles.tsx#PrepTile/button1	current	tap+hold	switch	option	choice	Prep chip tap turns it on, then grows it; hold grows the lock or hides a cooking	
+packages/kit/src/PrepTiles.tsx#PrepTile/useHold()1	current	hold	other	option	choice	Hold on prep chip: grows the lock, or off for this food	
+packages/kit/src/PrepTiles.tsx#PrepTiles/PrepTile1	current	none	pass	option	choice	Prep chips; define tap and hold	
 packages/kit/src/Press.tsx#Choices/a1	current	tap	choose	option	choice	Chip link picks that option, loading its page	
 packages/kit/src/Press.tsx#Choices/button1	current	tap	choose	option	choice	Chip or tab picks that option	
 packages/kit/src/Press.tsx#Key/a1	current	tap	go	action	key	Generic key as link opens its target	
@@ -358,19 +355,12 @@ packages/kit/src/Toast.tsx#useToast/Toast1	current	none	pass	action	frame	Toast;
 packages/kit/src/Trend.tsx#Trend/button1	current	tap	filter	option	choice	Legend entry shows that line alone, again all	
 packages/kit/src/Trend.tsx#Trend/button2	current	tap	choose	option	choice	Window chip sets how many days the chart shows	
 packages/kit/src/Trend.tsx#Trend/button3	current	tap+key	choose	day	fact	Chart tapped or arrowed picks a day and says it	
-packages/kit/src/VariantRow.tsx#VariantChip/MeasureNumber1	current	none	pass	value	fact	Variant's price; hands save to the number piece	
-packages/kit/src/VariantRow.tsx#VariantChip/button1	current	tap+hold+key	choose	option	choice	Variant chip: tap picks; hold types price or shows bin	
-packages/kit/src/VariantRow.tsx#VariantChip/button2	current	tap+hold	choose	option	choice	Live chip tap picks it; hold opens its verbs	
-packages/kit/src/VariantRow.tsx#VariantChip/button3	current	tap+hold+key	choose	option	choice	Variant chip: tap picks; hold types name, size or bin	
-packages/kit/src/VariantRow.tsx#VariantChip/useHold()1	current	hold	remove	option	choice	Holding a chip with nothing to type shows the bin	
-packages/kit/src/VariantRow.tsx#VariantChip/useValueEdit()1	current	hold+key	type	value	choice	Edit engine: held chip's name or size typed	
-packages/kit/src/VariantRow.tsx#VariantChip/{onOpen}1	current	none	pass	option	choice	Open and done callbacks tell the row it is held	
-packages/kit/src/VariantRow.tsx#VariantRow/VariantChip1	current	none	pass	option	choice	Variant chip in row; defines pick and held	
-packages/kit/src/VariantRow.tsx#VariantRow/button1	current	tap	remove	option	key	Bin beside the held chip deletes it	
-packages/kit/src/VariantRow.tsx#VariantRow/button2	current	tap	add	list	add	Plus chip turns into a name field	
+packages/kit/src/VariantRow.tsx#VariantChip/button1	current	tap+hold	choose	option	choice	Live chip tap picks it; hold opens its verbs	
+packages/kit/src/VariantRow.tsx#VariantChip/button2	current	tap+hold+key	choose	option	choice	Variant chip: tap picks and grows it; hold is the same door	
+packages/kit/src/VariantRow.tsx#VariantChip/useHold()1	current	hold	grow	option	choice	Holding a chip grows it, a name's field open at once	
+packages/kit/src/VariantRow.tsx#VariantRow/VariantChip1	current	none	pass	option	choice	Variant chip in row; defines pick, grow and hold	
+packages/kit/src/VariantRow.tsx#VariantRow/button1	current	tap	add	list	add	Plus chip turns into a name field	
 packages/kit/src/VariantRow.tsx#VariantRow/input1	current	type+key	add	list	add	New name typed; Enter or leaving adds, Escape drops	
-packages/kit/src/VariantRow.tsx#heldEditor/{save}1	current	none	pass	value	fact	Size save wrapped into the chip's editor	
-packages/kit/src/VariantRow.tsx#heldEditor/{save}2	current	none	pass	value	fact	Rename save wrapped into the chip's editor	
 packages/kit/src/Weather.tsx#Weather/button1	current	tap	grow	value	fact	Weather head tapped opens hours, air, light; again shuts	
 packages/kit/src/WeatherTile.tsx#WeatherTile/button1	current	tap	grow	value	fact	Small weather tile opens into its panel	
 packages/kit/src/away.ts#useAway/{onAway}1	current	none	pass	page	frame	Listens for a tap elsewhere and calls the caller's shut	
@@ -864,11 +854,28 @@ packages/kit/src/MonthGrid.tsx#MonthGrid/a1	current	tap	go	part	time	month day l
 packages/kit/src/MonthGrid.tsx#MonthGrid/button1	current	tap	beside	part	time	month day key	
 packages/kit/src/OwnNutrients.tsx#useSources/{save}1	current	none	pass	?	?	source pick's save, handed to SourceTiles	
 packages/kit/src/PlanBox.tsx#PlanBox/OwnNutrients1	current	none	pass	?	?	passes edit save and pick to Nutrients	
+packages/kit/src/PrepTiles.tsx#PrepTiles/Part1	current	none	pass	option	key	Take-off handed to the grown stato	
 packages/kit/src/SavedForm.tsx#SavedForm/form1	current	none	pass	?	?	form submit handler; its keys are the children	
 packages/kit/src/SavedForm.tsx#useTapSave/{save}1	current	none	pass	?	?	hook that runs a save for a caller	
 packages/kit/src/Swipe.tsx#SideArrows/button1	current	tap	switch	part	key	side arrow key	
+packages/kit/src/TilePart.tsx#EndKey/button1	current	tap	other	option	key	Small key at a grown line's end; its caller says what it does	
+packages/kit/src/TilePart.tsx#PrepPart/EndKey1	current	tap	explain	value	key	Whose words they are and how it is judged	
+packages/kit/src/TilePart.tsx#PrepPart/EndKey2	current	tap	switch	option	key	Off for this food, on again	
+packages/kit/src/TilePart.tsx#PrepPart/a1	current	tap	go	value	key	To how a prep is judged	
+packages/kit/src/TilePart.tsx#PrepPart/button1	current	tap	switch	option	choice	How a food is bought, on or off	
+packages/kit/src/TilePart.tsx#PrepPart/button2	current	tap	remove	option	key	Takes a prep off its line	
+packages/kit/src/TilePart.tsx#ReadPart/a1	current	tap	go	thing	key	To the food a line is of	
+packages/kit/src/TilePart.tsx#TypedTile/button1	current	tap+hold+key	type	value	fact	Name, weight or price typed in the grown part	
+packages/kit/src/TilePart.tsx#TypedTile/useValueEdit()1	current	hold+key	type	value	fact	Edit engine of the typed tile	
+packages/kit/src/TilePart.tsx#VariantPart/EndKey1	current	tap	choose	option	key	The mean of all: the pick is taken off	
+packages/kit/src/TilePart.tsx#VariantPart/EndKey2	current	tap	remove	option	key	Deletes or archives the variant, with Annulla	
+packages/kit/src/TilePart.tsx#VariantPart/TypedTile1	current	none	pass	value	fact	Weight, name or price; hands its save on	
+packages/kit/src/TilePart.tsx#VariantPart/TypedTile2	current	none	pass	value	fact	Weight, name or price; hands its save on	
+packages/kit/src/TilePart.tsx#VariantPart/TypedTile3	current	none	pass	value	fact	Weight, name or price; hands its save on	
+packages/kit/src/TilePart.tsx#VariantPart/{save}1	current	none	pass	value	fact	Name's save handed to the typed tile	
 packages/kit/src/Toast.tsx#KeyToast/button1	current	tap	save	part	key	toast key	
 packages/kit/src/Toast.tsx#Toast/{WORDS.undo}1	current	none	pass	?	?	hands Annulla and onUndo to KeyToast	
+packages/kit/src/VariantRow.tsx#VariantRow/{words.all}1	current	none	pass	option	key	The mean of all, handed to the grown part	
 packages/kit/src/growing.ts#useGrowing/{run}1	current	none	pass	?	?	tap-outside shut handed to useShutOutside	
 "shells/web/src/features/day/day-toast.tsx#useDayToast/{""Annulla""}1"	current	tap	save	part	frame	toast Annulla	
 shells/web/src/features/day/day-toast.tsx#useDayToast/{toast.alt.label}1	current	tap	save	part	frame	toast second choice	
