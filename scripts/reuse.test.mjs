@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { added, blocksOf, faultsOf, thingsOf } from "./reuse.mjs";
+import { added, blocksOf, faultsOf, knownAt, thingsOf } from "./reuse.mjs";
 
 const names = (file, text) => [...thingsOf(file, text).keys()];
 const KIT = "packages/kit/src/A.tsx";
@@ -147,5 +147,37 @@ describe("what a block must answer", () => {
   it("«nothing» goes only with why; a kind is one of the six", () => {
     const b = block("- Kind: Panel\n- Asked: «x»\n- Found: none\n- Goes: nothing");
     expect(faultsOf(b, ROWS, {}).join()).toMatch(/none of the kinds.*does not say why/);
+  });
+});
+
+describe("a drawing's note", () => {
+  it("is not asked about a piece built after it, till the note is written again", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "reuse-"));
+    const git = (at, ...a) =>
+      execFileSync(
+        "git",
+        ["-C", root, "-c", "user.name=t", "-c", "user.email=t@t.test", ...a],
+        {
+          stdio: "pipe",
+          env: { ...process.env, GIT_COMMITTER_DATE: `@${at} +0000` },
+        },
+      );
+    const day = Date.UTC(2026, 11, 26) / 1000;
+    const build = (name, at) => {
+      const f = path.join(root, `packages/kit/src/${name}.tsx`);
+      fs.mkdirSync(path.dirname(f), { recursive: true });
+      fs.writeFileSync(f, `export function ${name}() { return null }`);
+      git(at, "add", ".");
+      git(at, "commit", "-qm", name);
+    };
+    git(day, "init", "-qb", "main");
+    build("Find", day);
+    build("AddTile", day + 200);
+    const note = block(SMALL + "- Found: Find used");
+    const at = (s) =>
+      faultsOf(note, knownAt(ROWS.slice(0, 2), s * 1000, root, "main"), {});
+    expect(at(day + 300)).toEqual([expect.stringContaining("AddTile")]);
+    expect(at(day + 100).join()).not.toContain("AddTile");
+    expect(at(day - 1), "no commit so old: every piece").toHaveLength(1);
   });
 });
