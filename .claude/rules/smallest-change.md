@@ -8,7 +8,7 @@ paths:
 # The smallest complete change (fleet P-087, a trial: W-204)
 
 A trial on one batch of changes, measured before any other repo takes it (W-204). The role's
-order comes first: his understanding, then code quality, then speed (CLAUDE.md, Role). An
+order comes first: his decisions, then code quality, then speed (CLAUDE.md, Role). An
 abstraction or a refactor he asked for (W-178) counts as asked.
 
 - **Before code: does it need to exist?** Say in one line what you leave out.
