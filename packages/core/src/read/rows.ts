@@ -23,6 +23,7 @@ import {
   sql,
   type Column,
   type SQL,
+  type SQLWrapper,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { SEAL } from "../band/said";
@@ -201,8 +202,10 @@ export type RowSpec<
     choice?: { field: string; is: string };
     /** The uses of these things (`plans/thing-days.ts`): the voce is of one, or holds it as a
      * line, as a child not skipped, or as the route it was done on; not one skipped, nor a
-     * planned one that a live entry fulfils. */
-    uses?: readonly string[];
+     * planned one that a live entry fulfils. The things by id, or by a select of ids. */
+    uses?: readonly string[] | SQL;
+    /** Of these ids: a select of them. */
+    ids?: SQL;
   };
   /** Only the first rows of the frame, or its last ones; in the same order. */
   most?: { first: number } | { last: number };
@@ -309,6 +312,16 @@ export async function entryRows<
     const entries = await byWeeks(db, owner, spec, all, ask);
     if (entries) return { entries, settings: null };
   }
+  const { query, answer } = entryAsk(db, owner, spec);
+  return answer(await query);
+}
+
+/** `entryRows`' one statement, not sent, and what its rows answer: to be asked beside others
+ * (`db/together.ts`). */
+export function entryAsk<
+  K extends keyof AskedRow = keyof EntryRow,
+  L extends keyof LineRow = keyof LineRow,
+>(db: Pick<Db, "select">, owner: Owner, spec: RowSpec<K, L>) {
   const numbers = (field: unknown, num: unknown) =>
     sql`coalesce(jsonb_object_agg(${field}, ${num}::text), '{}'::jsonb)`;
   const none = sql`'{}'::jsonb`;
@@ -373,26 +386,33 @@ export async function entryRows<
   const usesOf = (
     t: typeof entries | typeof parent,
     e: string,
-    things: readonly string[],
-  ) =>
-    and(
+    things: readonly string[] | SQL,
+  ) => {
+    const ids = "getSQL" in things ? things : [...things];
+    const its = (c: SQLWrapper) => inArray(c, ids);
+    // a value holds the id as its text
+    const itsText = Array.isArray(ids)
+      ? its(entryValues.text)
+      : sql`${entryValues.text} in (select i::text from ${ids} as one(i))`;
+    return and(
       ne(t.status, "skipped"),
       sql`not ${fulfilledIn(e)}`,
       or(
-        inArray(t.itemId, [...things]),
+        its(t.itemId),
         sql`exists (select 1 from ${entryLines}
           where ${entryLines.entryId} = ${sql.raw(e)}.id and ${ownedBy(entryLines, owner)}
-            and ${inArray(entryLines.itemId, [...things])})`,
+            and ${its(entryLines.itemId)})`,
         sql`exists (select 1 from entries ch
           where ch.parent_id = ${sql.raw(e)}.id and ch.user_id = ${owner.id}
             and ch.deleted_at is null and ch.status <> 'skipped'
-            and ${inArray(sql`ch.item_id`, [...things])})`,
+            and ${its(sql`ch.item_id`)})`,
         sql`exists (select 1 from ${entryValues}
           where ${entryValues.entryId} = ${sql.raw(e)}.id and ${ownedBy(entryValues, owner)}
             and ${entryValues.field} = ${ROUTE_FIELD}
-            and ${inArray(entryValues.text, [...things])})`,
+            and ${itsText})`,
       ),
     );
+  };
   /** The rows the frame and `only` keep, of `t` (the select's table, or its parents'). */
   const framed = (t: typeof entries | typeof parent) =>
     and(
@@ -410,6 +430,7 @@ export async function entryRows<
       only.top ? isNull(t.parentId) : undefined,
       only.started ? isNotNull(t.startAt) : undefined,
       only.items ? inArray(t.itemId, [...only.items]) : undefined,
+      only.ids ? inArray(t.id, only.ids) : undefined,
       only.choice
         ? // the row named whole: inside the subquery a bare column is the inner table's
           sql`exists (select 1 from ${entryValues}
@@ -572,40 +593,45 @@ export async function entryRows<
   ).where(and(...where));
   const order = [entries.day, entries.startAt, entries.id];
   const last = most && "last" in most;
-  const got = (await (!most
-    ? all.orderBy(...order)
-    : last
-      ? all.orderBy(...order.map((c) => desc(c))).limit(most.last)
-      : all.orderBy(...order).limit(most.first))) as Record<string, unknown>[];
-  // on a copy: the rows given may be remembered
-  const rows = last ? [...got].reverse() : got;
-  const first = rows[0] as
-    { timeZone?: string; boundaryMin?: number; timing?: unknown } | undefined;
+  const sorted = all.orderBy(...(last ? order.map((c) => desc(c)) : order));
+  const answer = (got: Record<string, unknown>[]) => {
+    // on a copy: the rows given may be remembered
+    const rows = last ? [...got].reverse() : got;
+    const first = rows[0] as
+      { timeZone?: string; boundaryMin?: number; timing?: unknown } | undefined;
+    return {
+      entries: rows.map(({ timeZone: _z, boundaryMin: _b, timing: _t, ...e }) => {
+        if ("whole" in e) e.whole = decodeWhole(e.whole);
+        // a part's column on another part's row leaves the database as null (cheaper than JSON)
+        for (const k of Object.keys(spec.for ?? {}))
+          if (e[k] === null) e[k] = k === "lines" || k === "sets" ? [] : {};
+        // on copies: the rows given may be remembered and asked again (the device, W-237 A1)
+        if (Array.isArray(e.sets))
+          e.sets = (e.sets as SetRow[]).map((x) => ({
+            ...x,
+            ...("startedAt" in x ? { startedAt: when(x.startedAt) } : {}),
+            ...("endedAt" in x ? { endedAt: when(x.endedAt) } : {}),
+          }));
+        return e as Narrow<K, L>;
+      }),
+      settings: spec.clock
+        ? {
+            // no settings row: the schema's own defaults, as `readClock` answers
+            clock: {
+              timeZone: first?.timeZone ?? (settings.timezone.default as string),
+              boundaryMin:
+                first?.boundaryMin ?? (settings.dayBoundaryMin.default as number),
+            },
+            pastPlanned: timingOf({ timing: first?.timing }).pastPlanned,
+          }
+        : null,
+    };
+  };
   return {
-    entries: rows.map(({ timeZone: _z, boundaryMin: _b, timing: _t, ...e }) => {
-      if ("whole" in e) e.whole = decodeWhole(e.whole);
-      // a part's column on another part's row leaves the database as null (cheaper than JSON)
-      for (const k of Object.keys(spec.for ?? {}))
-        if (e[k] === null) e[k] = k === "lines" || k === "sets" ? [] : {};
-      // on copies: the rows given may be remembered and asked again (the device, W-237 A1)
-      if (Array.isArray(e.sets))
-        e.sets = (e.sets as SetRow[]).map((x) => ({
-          ...x,
-          ...("startedAt" in x ? { startedAt: when(x.startedAt) } : {}),
-          ...("endedAt" in x ? { endedAt: when(x.endedAt) } : {}),
-        }));
-      return e as Narrow<K, L>;
-    }),
-    settings: spec.clock
-      ? {
-          // no settings row: the schema's own defaults, as `readClock` answers
-          clock: {
-            timeZone: first?.timeZone ?? (settings.timezone.default as string),
-            boundaryMin:
-              first?.boundaryMin ?? (settings.dayBoundaryMin.default as number),
-          },
-          pastPlanned: timingOf({ timing: first?.timing }).pastPlanned,
-        }
-      : null,
+    query: most ? sorted.limit(last ? most.last : most.first) : sorted,
+    answer: answer as (got: Record<string, unknown>[]) => {
+      entries: Narrow<K, L>[];
+      settings: Omit<Rows, "entries"> | null;
+    },
   };
 }

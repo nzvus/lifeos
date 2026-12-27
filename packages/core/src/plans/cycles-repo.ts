@@ -7,7 +7,7 @@
  * The old `templates` / `cycles_state` rows went with migration 0011 (Q-25 (a)); an old file's
  * still make its cicli on loading (`withCycleItems`).
  */
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql, type SQLWrapper } from "drizzle-orm";
 import type { Db } from "../db/db";
 import {
   catalogItems,
@@ -18,7 +18,7 @@ import {
 } from "../db/schema";
 import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
-import { ownsItem, textValues } from "./items";
+import { among, ownsItem, textOf, textsAsked } from "./items";
 
 export type CycleStepRow = {
   id: string;
@@ -57,29 +57,58 @@ export async function readCycles(
   owner: Owner,
   { live = false }: { live?: boolean } = {},
 ): Promise<CycleHead[]> {
-  const rows = await db
-    .select({
-      id: catalogItems.id,
-      name: catalogItems.name,
-      archivedAt: catalogItems.archivedAt,
-    })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.catalog, "cycle"),
-        isNull(catalogItems.deletedAt),
-        ...(live ? [isNull(catalogItems.archivedAt)] : []),
-      ),
-    )
-    .orderBy(asc(catalogItems.name));
-  if (rows.length === 0) return [];
-  const v = await textValues(
+  const cycles = await headParts(db, owner, live).cycles;
+  if (cycles.length === 0) return [];
+  const its = headParts(
     db,
     owner,
-    rows.map((r) => r.id),
-    ["advance", "onSkip", "start"],
+    live,
+    cycles.map((c) => c.id),
   );
+  return headsFrom({ cycles, cycleValues: await its.cycleValues });
+}
+
+/** What `headsFrom` reads. */
+export function headParts(
+  db: Pick<Db, "select">,
+  owner: Owner,
+  live: boolean,
+  /** Their ids, once read; else named in the statement itself. */
+  known?: readonly string[],
+) {
+  return {
+    cycles: db
+      .select({
+        id: catalogItems.id,
+        name: catalogItems.name,
+        archivedAt: catalogItems.archivedAt,
+      })
+      .from(catalogItems)
+      .where(cycleItems(owner, live))
+      .orderBy(asc(catalogItems.name)),
+    cycleValues: textsAsked(db, owner, known ?? cycleIds(db, owner, live), [
+      "advance",
+      "onSkip",
+      "start",
+    ]),
+  };
+}
+const cycleItems = (owner: Owner, live: boolean) =>
+  and(
+    ownedBy(catalogItems, owner),
+    eq(catalogItems.catalog, "cycle"),
+    isNull(catalogItems.deletedAt),
+    ...(live ? [isNull(catalogItems.archivedAt)] : []),
+  );
+/** His cicli's ids, as a select inside another. */
+export const cycleIds = (db: Pick<Db, "select">, owner: Owner, live: boolean) =>
+  db.select({ id: catalogItems.id }).from(catalogItems).where(cycleItems(owner, live));
+
+type HeadRows = {
+  [K in keyof ReturnType<typeof headParts>]: Awaited<ReturnType<typeof headParts>[K]>;
+};
+export function headsFrom({ cycles: rows, cycleValues }: HeadRows): CycleHead[] {
+  const v = textOf(cycleValues);
   return rows.map((r) => {
     const start = v(r.id, "start");
     return {
@@ -196,10 +225,10 @@ export const IN_CYCLE = JSON.stringify({ type: "inCycle" });
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 /** His blocchi «nel ciclo» (Q-18 (a)) by name, deleted ones left out: among `ids`, or the live ones. */
-function inCycleRows(
-  db: Db | Tx,
+export function inCycleRows(
+  db: Pick<Db, "select">,
   owner: Owner,
-  by: { ids: readonly string[] } | { live: true },
+  by: { ids: readonly string[] | SQLWrapper } | { live: true },
 ) {
   return db
     .select({ id: catalogItems.id, name: catalogItems.name })
@@ -218,9 +247,7 @@ function inCycleRows(
         eq(catalogItems.catalog, "block"),
         isNull(catalogItems.deletedAt),
         eq(catalogValues.text, IN_CYCLE),
-        "ids" in by
-          ? inArray(catalogItems.id, [...by.ids])
-          : isNull(catalogItems.archivedAt),
+        "ids" in by ? among(catalogItems.id, by.ids) : isNull(catalogItems.archivedAt),
       ),
     )
     .orderBy(asc(catalogItems.name));
