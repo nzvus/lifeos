@@ -24,6 +24,10 @@ export const SET_WORDS: Record<SetError, string> = {
 };
 export const SET_GONE = "Questa serie non c’è più.";
 
+/** Does it name a set: its exercise, its place, its own id when said? */
+export const isPlace = (entryId: string, position: number, id?: string) =>
+  UUID.test(entryId) && Number.isInteger(position) && (id === undefined || UUID.test(id));
+
 type At = { db: Db; owner: Owner; landed: () => void };
 
 /**
@@ -35,8 +39,10 @@ export async function changeGymSet(
   entryId: string,
   position: number,
   input: Partial<SetInput>,
+  /** The set's own, when the screen knows it: never another's in its place. */
+  id?: string,
 ): Promise<string | null> {
-  if (!UUID.test(entryId) || !Number.isInteger(position)) return SET_GONE;
+  if (!isPlace(entryId, position, id)) return SET_GONE;
   const typed = (["reps", "loadKg", "rir", "durationS"] as const).flatMap((k) =>
     input?.[k] === undefined ? [] : [[k, String(input[k])]],
   );
@@ -45,7 +51,7 @@ export async function changeGymSet(
     perDumbbell: input?.perDumbbell === true,
   });
   if (!checked.ok) return SET_WORDS[checked.error];
-  if (!(await changeSet(at.db, at.owner, entryId, position, checked.set)))
+  if (!(await changeSet(at.db, at.owner, entryId, position, checked.set, id)))
     return SET_GONE;
   at.landed();
   return null;
@@ -58,11 +64,12 @@ export async function changeGymSide(
   position: number,
   side: "left" | "right",
   count: number,
+  id?: string,
 ): Promise<boolean> {
-  if (!UUID.test(entryId) || !Number.isInteger(position)) return false;
+  if (!isPlace(entryId, position, id)) return false;
   if (side !== "left" && side !== "right") return false;
   if (typeof count !== "number") return false;
-  const done = await changeSide(at.db, at.owner, entryId, position, side, count);
+  const done = await changeSide(at.db, at.owner, entryId, position, side, count, id);
   if (done) at.landed();
   return done;
 }

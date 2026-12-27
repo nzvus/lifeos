@@ -39,19 +39,20 @@ export function useTyped(sessionId: string) {
       if (t && toDo(t.key, exercises)) setTyped(t);
       else if (t) rememberDraft(sessionId, { typed: undefined });
     },
-    /** The set of `key` is saved: its numbers are the server's; the next one's stay. */
-    landed: (key: string) => {
+    /** The set of `key` is done: its numbers are its own; the next one's stay. */
+    done: (key: string) => {
       if (recallDraft(sessionId).typed?.key === key)
         rememberDraft(sessionId, { typed: undefined });
     },
-    /** The session finished or deleted by `go`: true when it was, and nothing of it is kept. */
-    leave: async (go: () => Promise<void>, no: (why: string) => void) => {
+    /** The session finished or deleted by `go`: true when it was, and nothing of it is kept
+     * but a set never stored (`all`: nor that). */
+    leave: async (go: () => Promise<unknown>, no: (why: string) => void, all = false) => {
       try {
         const over = await stored(go, no);
-        if (over) forgetGym(sessionId);
+        if (over) forgetGym(sessionId, all);
         return over;
       } catch (e) {
-        if (toTheDay(e)) forgetGym(sessionId);
+        if (toTheDay(e)) forgetGym(sessionId, all);
         throw e;
       }
     },
