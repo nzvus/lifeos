@@ -26,7 +26,7 @@ import { isoDay } from "../kinds/recurrence";
 import { time } from "../entries/inputs";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
-import { anySet, holdSession } from "./sets";
+import { anySet, holdSession, minutes } from "./sets";
 import { liveEntry } from "./write";
 
 /** One number of an entry, made or replaced (`entry_values`' key: entry and field). */
@@ -293,13 +293,7 @@ export const finishSessionVerb = defineVerb({
     await w.change(entries, and(childrenOf(sessionId), not(hasSets))!, {
       status: "skipped",
     });
-    if (start)
-      await setValue(
-        w,
-        sessionId,
-        "durationMin",
-        String(Math.round((end.getTime() - start.getTime()) / 60_000)),
-      );
+    if (start) await setValue(w, sessionId, "durationMin", minutes(start, end));
     return true;
   },
 });

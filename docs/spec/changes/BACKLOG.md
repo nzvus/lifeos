@@ -42,10 +42,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   lost answer is stored once (26 Dec), a scheda begun from the add too.
   (3) [half] a set whose save fails waits on the phone, known by its id, and is sent again with what was changed on it since; «Finisci» with one unsent does not end, and
   says so (26 Dec, tried offline in a browser). A set the phone keeps says «Tenuta sul telefono, la salvo appena c’è rete» (the user's yes, 27 Dec); one it does not
-  keep says today's words. The writes in their order: the late «Togli»,
-  «Finisci» and «Cambia» beside a save (#801), a set changed from Oggi (#802). Left: a set done in flight mode on a real phone; and, proven red 27 Dec, «Riprendi», then
-  «Finisci» lands before the last set: the session keeps its old end, earlier than that set (17:10 for 19:50). Decided: the late set's own end, measured and stored.
-  The red test: `~/.cache/lifeos-lead-27c/late-end.db.test.ts`, it goes in `packages/core/src/training/`; the place: `countsNow` in `sets.ts`.
+  keep says today's words. The writes land in their order: the late «Togli», «Finisci» and «Cambia» beside a save (#801), a set changed from Oggi (#802), a set landed after
+  its «Finisci» (27 Dec, `countsNow`). Left: a set done in flight mode on a real phone.
   (4) [done] «1.000» is a thousand in the gym's rest, setup and reps, never in a load (26 Dec).
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
   `useSaved`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
@@ -203,8 +201,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); the rest: words § W-214 (W-200,
   W-148, W-127), § W-56.
   **Left:** (1) [half] ×3 in main, not seen on the phone: one shape for information (#767) and the tile that grows, all tiles inside (the user's B, #783). Left: every
-  fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring is built,
-  #794, for the user's look (`from-lifeos/macro-ring/index.html`).
+  fact marked `beside` in `touches.tsv`, joined to what opened it: a macro's ring, #794, its rows made thin
+  (words, 27 Dec), for the user's look (`from-lifeos/macro-ring/index.html`).
   (2) [half] the nutrients, one way for kcal, macros, micros and cost: a tap grows that one, with its words, where its number comes from (the source W-201 names) and,
   in a pasto or a day, the foods it comes from, the most first. Today the micros and «da dove» are too far apart to be seen in one look (14 Dec).
   (3) [not begun] the micros keep their bars when open, number and percent written along them, in place of the list under them.
@@ -649,7 +647,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (5) [not begun] the hours say «a letto»: `band/read.ts` counts them from into bed to awake.
   (6) [not begun] a workout measured by the band fills W-33's entry.
   (7) [not begun] the wrist: lifeos's name and icon on a notification, a pausa's end. Then the band's own screens in lifeos's look, all of them, tiled, with adding and
-  confirming: drawn by research R-50 (its page is with the user; its five asks of lifeos: words § W-233). Nothing goes on the band before their yes and a proven way back.
+  confirming: run in an emulator by research R-50. Nothing goes on the band before the user's yes and a proven way back. Lifeos's half
+  after both (ids and revs, a set an act, what the plan carries): words § W-233, 27 Dec. Picks: a quick add ticks the same thing planned; ½ of a planned meal last.
   (8) [not begun] calories spent, by our own sum («proprio alla nostra», 26 Dec; research R-49): the band's daily steps take the place of the typed ones, priced by the
   day's total; its steps inside a workout leave the day's, in place of the take-out by distance, never beside it; a learnt day's ± never under 15 % (`burn.ts`).
   **Here:** `core/band/` (`opened.ts` hours and phases, `shown.ts`, `which.ts`) · `features/day/band-row.ts`, `features/band/BandBox.tsx` · `deviceHead`
@@ -784,6 +783,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **27 Dec, a push's tests stand in fleet's one line, and the map is out of git (#800, W-282 (6)), undone by reverting cd86cf424 and 6ba675082:** two locks let a push run beside a build;
   no turn by 470 s refuses the push and prints the command to run first. `docs/spec/map.md` met main in every branch: the session's start, `npm run lint` and `npm run map` write it.
 - **27 Dec, each test run takes a free port (#803, W-282), undone by reverting 05b3637c7:** held by a name in the kernel, not a lock file, so a killed run leaves nothing. CI keeps 3300 and 3340.
+- **27 Dec, a set that lands after its «Finisci» moves the session's end to its own (W-279 (3), TR-07), undone by reverting its commit:** after «Riprendi» the old end stayed, 17:10 for a set of
+  19:50. Never earlier than «Finisci», the minutes with it, and no read more: the row the save holds says it.
+- **27 Dec, what the band's screens ask of lifeos is W-233 (7) (research R-50, round 2):** built only after the user's yes and a proven way back. Undo: strike its lines there.
 - **27 Dec, a finished drawing is not asked about newer pieces (#799, W-207), undone by reverting 29d646c5c:** its note is held against the pieces main had when it was last written.
 - **27 Dec, the gallery's weight limit 357 → 358 (#794, W-273), undone in `client-weight.mjs`:** main and the grown ring's samples together pass it by 0,15 KB; no page of the app changes its limit.
 - **27 Dec, two clashes of a sync mended (ADR-0070, W-279), undone by `git revert d7aafd30`:** a random run was red in #797. A pasto kept in the Elenco on both sides, then changed on the phone, was
