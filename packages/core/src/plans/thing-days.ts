@@ -133,6 +133,7 @@ type Ctx = {
   known: Known;
   /** Its id, and a pasto's ricette's: a voce of any is a use. */
   ids: ReadonlySet<string>;
+  catalog: string;
   /** The things made of it: the pasti with this cibo, the schede with this esercizio. */
   holders: ReadonlySet<string>;
   input: DayBlocksInput;
@@ -366,7 +367,11 @@ async function daysIn(ctx: Ctx, from: IsoDate, to: IsoDate): Promise<ThingDay[]>
 }
 
 /** The uses of the days from…to, each with the voce of the day it is on and that one's blocco. */
-async function usesIn({ db, owner, today, known, ids }: Ctx, from: IsoDate, to: IsoDate) {
+async function usesIn(
+  { db, owner, today, known, ids, catalog }: Ctx,
+  from: IsoDate,
+  to: IsoDate,
+) {
   const { entries: rows } = await entryRows(db, owner, {
     types: "all",
     frame: { from, to },
@@ -408,13 +413,14 @@ async function usesIn({ db, owner, today, known, ids }: Ctx, from: IsoDate, to: 
       const minute = r.startAt ? dayMinute(r.startAt, r.day, known.clock) : null;
       const at = alone ? r : (part ?? r);
       const lasts = r.startAt && r.endAt ? r.endAt.getTime() - r.startAt.getTime() : 0;
-      const shows: ThingShown[] = its(r.plain[ROUTE_FIELD])
-        ? lasts > 0
-          ? [{ of: "", n: Math.round(lasts / 60_000), unit: "min" }]
-          : []
-        : r.lines
-            .filter((l) => own || its(l.itemId))
-            .map((l) => ({ of: l.name, n: Number(l.quantity), unit: l.unit }));
+      const shows: ThingShown[] =
+        catalog === "route"
+          ? lasts > 0
+            ? [{ of: "", n: Math.round(lasts / 60_000), unit: "min" }]
+            : []
+          : r.lines
+              .filter((l) => own || its(l.itemId))
+              .map((l) => ({ of: l.name, n: Number(l.quantity), unit: l.unit }));
       const use: Omit<ThingUse, "blockId"> = {
         id: at.id,
         // the door kept no skipped one

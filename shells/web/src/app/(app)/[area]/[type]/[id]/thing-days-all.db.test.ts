@@ -108,6 +108,7 @@ describe.each(Object.keys(things))("the days of a %s (W-219 (6))", (what) => {
     const put = await press(it_, on(3), null, { do: "put", minute: 1080 });
     const [u] = (await seen(it_, on(3)))!.uses;
     expect(u).toMatchObject({ status: "planned", minute: 1080, inside: null });
+    if (what === "percorso") expect(u!.shows).toEqual([{ of: "", n: 25, unit: "min" }]);
     const part = { key: u!.id, state: "planned" } as const;
     const moved = await press(it_, on(3), part, { do: "hour", minute: 1140 });
     expect((await seen(it_, on(3)))!.uses[0]).toMatchObject({ minute: 1140 });
