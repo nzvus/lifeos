@@ -300,6 +300,8 @@ function mealEstimateData(
   );
   return {
     ...data,
+    // its own numbers, and where each comes from (MOD-12)
+    ...(refs.sources ? { sources: Object.fromEntries(from) } : {}),
     // its own kcal, never what its macros make (W-246)
     ...(totals["kcal"] === undefined ? {} : { kcal: { v: Number(totals["kcal"]) } }),
     macros: data.macros.map((m) =>

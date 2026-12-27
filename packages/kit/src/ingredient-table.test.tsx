@@ -1,3 +1,4 @@
+import "./testing/inside";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ShutBox } from "./ThingBox";

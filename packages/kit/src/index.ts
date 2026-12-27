@@ -55,6 +55,7 @@ export {
 export { BarcodeBand, type BarcodeState } from "./BarcodeBand";
 export { Preview, type PreviewMark } from "./Preview";
 export { DrawnTile, InfoTile, type InfoTileData } from "./InfoTile";
+export { withSource, type NumberSource, type SourceFor } from "./number-source";
 export { AboutTile, AboutWords, useAbout, type AboutText } from "./About";
 export type { Term } from "./terms";
 export { ListHead } from "./ListHead";
@@ -131,6 +132,7 @@ export {
 } from "./Cube";
 export { Field, FormError, type FieldOption, type FieldProps } from "./Field";
 export { KCAL, MICRO, Nutrients } from "./Nutrients";
+export { OwnNutrients } from "./OwnNutrients";
 export { MicroSky } from "./MicroSky";
 export { Score, ScoreBars, type CriteriaData, type CriteriaFilter } from "./Score";
 export { Trend, type TrendData } from "./Trend";
@@ -276,4 +278,5 @@ export {
   type ClockWords,
 } from "./ClockPicker";
 export { brandTint } from "./brand-tint";
-export { PrepTiles, factorsBy, type PrepOption, type PrepTouch } from "./PrepTiles";
+export { PrepTiles, type PrepOption, type PrepTouch } from "./PrepTiles";
+export { factorsBy } from "./prep-factors";

@@ -10,15 +10,18 @@ import { ownedBy, type Owner } from "../identity/owner";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-/** Is the row at `position` the sx of a pair (TR-13)? Then its dx is the next row. */
+/** Is the row at `position` the sx of a pair (TR-13)? Then its dx is the next row. False: the set the
+ * screen knows by its `id` is not the one there; another took its place since. */
 export async function hasTwin(
   db: Db | Tx,
   owner: Owner,
   entryId: string,
   position: number,
+  id?: string,
 ) {
   const rows = await db
     .select({
+      id: trainingSets.id,
       position: trainingSets.position,
       side: trainingSets.side,
       warmup: trainingSets.warmup,
@@ -35,6 +38,7 @@ export async function hasTwin(
     );
   const a = rows.find((r) => r.position === position);
   const b = rows.find((r) => r.position === position + 1);
+  if (id !== undefined && a?.id !== id) return false;
   // a pair, as it reads: what both sides reached (`pairSides`)
   const low = (x: number | null, y: number | null) =>
     x !== null && y !== null ? Math.min(x, y) : (x ?? y);

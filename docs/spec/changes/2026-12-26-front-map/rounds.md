@@ -36,3 +36,14 @@ the scheda's old composer can go then, its job is done here.
 **Need:** the end of a pausa makes no sound with the screen off in the phone app (W-281, DT-67): `shells/web/src/features/ring/Ring.tsx`, which draws nothing and asks the
 phone to ring. **Kinds:** the frame, as `BandStart` and `AppTimer`: it stands around every signed-in page; the six stand. **Touches:** nothing: no tile, no touch of its own.
 **Calendar:** nothing. **Order:** nothing moves.
+
+## Round 5, 26 Dec 2026
+The grown tile built as the user picked it (1b), on what was built before the study (2026-12-25-one-food, S6).
+
+**Need:** «Etichetta tabella e stima sono valori che devono poter essere modificabili», «mi sta bene che venga unito tutta l'area», «non mi piace nemmeno il testo
+libero». Its act: `app/(app)/[area]/[type]/[id]/food-actions.ts#sourceSet`. Its files: `packages/kit/src/GrownPart.tsx`,
+`packages/kit/src/OwnNutrients.tsx` (the numbers of a thing whose source can be picked), `packages/kit/src/MicroLabel.tsx` (taken out of `MicroSky`).
+**Kinds:** the six hold it, none changes. `GrownPart` is what a grown Fact shows, and a Choice inside it is `ChoiceList`; the act is that Choice's, written on the number's own row.
+**Touches:** as the law: a tap grows the same tile, again shuts it, a tap outside or Esc too; a tap on a choice picks, saves and shuts. Gone: the row of choices beside a pinned tile and the text under a row.
+**Calendar:** nothing.
+**Order:** the first step (a Fact grown) is begun: a fact's tile, a micro, a kind. Left of it: a macro's ring, which still opens «Nutrienti» (W-273), the voto's criteria.

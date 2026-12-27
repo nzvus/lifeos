@@ -18,6 +18,8 @@ import type { Term } from "./terms";
 export type AboutText = {
   name?: string;
   what: string;
+  /** The same as `what`, each half with its name («serve a», «sta in»): a grown tile's (`AboutTiles`). */
+  says?: readonly (readonly [name: string, text: string])[];
   touches: string;
   source?: string;
   how?: string;

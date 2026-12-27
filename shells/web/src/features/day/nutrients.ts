@@ -554,8 +554,17 @@ export function mealL0(
     fat: () => fatNote(foods, kinds.fat["n3"] ?? 0),
     fibre: () => fibreNote(kinds.fibre),
   };
+  // a rough food's numbers are its own line's: where each comes from (MOD-12)
+  const own = mealEstimate ? meal.lines[0]! : undefined;
   return {
     foods,
+    ...(own
+      ? {
+          sources: Object.fromEntries(
+            Object.keys(own.values).map((f) => [f, own.sources?.[f] ?? null]),
+          ),
+        }
+      : {}),
     // no verdict on a meal's kcal: its ruolo's would sit beside the meal's own number and
     // read as the meal's (28 Nov, «yc»); it waits for the band on top (W-17). The macros keep it.
     ...(mealEstimate && sums["kcal"] === undefined

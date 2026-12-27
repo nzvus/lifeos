@@ -11,6 +11,8 @@
  */
 import { NumUnit } from "./NumUnit";
 import { useState, type CSSProperties } from "react";
+import { MoreKey } from "./List";
+import { listWindow } from "./list";
 import { MeasureCell } from "./MeasureNumber";
 import { usePartLight } from "./part-light";
 import { MacroRings } from "./MacroRings";
@@ -23,15 +25,15 @@ import {
   MACRO_COLOR,
   NAME,
   nutrientsL1,
+  SOURCES_SHOWN,
   withMoves,
-  type NutrientsData,
 } from "./nutrient-rows";
-import { AboutTile } from "./About";
+import { useInside } from "./inside-late";
 import { energyL1 } from "./energy-rows";
 import { Band } from "./Band";
 import { WORDS } from "./words";
-import { EnergyColumns, MacroColumns } from "./NutrientColumns";
 import { MicroSky } from "./MicroSky";
+import type { SourcedData, SourceFor } from "./number-source";
 
 /**
  * `part`: «main» the kcal, the foods and the four macros; «rest» the limits and the vitamins
@@ -54,7 +56,10 @@ export function Nutrients({
   openFirst,
   asks = false,
   whole = false,
+  source,
 }: {
+  /** Where each number comes from, by its cell's key: in its open tile, changed there (MOD-12). */
+  source?: SourceFor | undefined;
   /** Its numbers are a portion's, not per 100 g (`AboutTile`). */
   whole?: boolean;
   /**
@@ -62,7 +67,8 @@ export function Nutrients({
    * empty, typed where they stand.
    */
   asks?: boolean;
-  data: NutrientsData;
+  /** With `from`, where each of its numbers comes from (`withSource`): `source` wins over it. */
+  data: SourcedData;
   part?: "all" | "main" | "rest";
   /** The part lit by its place, the rest dimmed (a meal in its day, §143); overrides a tap. */
   lit?: string | null;
@@ -101,6 +107,8 @@ export function Nutrients({
   const moved = lit0?.self && lit0.moves?.length ? lit0 : null;
   const data = moved ? withMoves(given, moved.moves!, moved.movesNote) : given;
   const edit = moved ? undefined : editGiven;
+  const from = moved ? undefined : (source ?? given.from);
+  const inside = useInside(focus ?? null);
   const main = part !== "rest";
   const rest = part !== "main";
   // a box's rows (W-46 round 7b): the macros as the rings, the kcal a line over them
@@ -287,26 +295,26 @@ export function Nutrients({
                 foods={data.foods}
                 waiting={partial}
                 whole={whole}
+                {...(from ? { source: from } : {})}
               />
             );
+          // only a tap picks the others: their pieces come late (W-237)
+          if (!focus || !inside) return null;
+          const { EnergyColumns, MacroColumns, MeasureAbout } = inside;
+          const said = { of: "nutrient:" + focus, whole, from: from?.(focus) };
           // the picked measure says what it is first (Q-304 (a)), as the score's picked criterion
           if (focus === KCAL)
             return energy || kcalMissing ? (
               <>
-                <AboutTile of={"nutrient:" + KCAL} title="Kcal" whole={whole} />
+                <MeasureAbout {...said} title="Kcal" />
                 {energy && <EnergyColumns e={energy} />}
               </>
             ) : null;
           const m = macros.find((x) => x.key === focus);
           return m ? (
             <>
-              <AboutTile
-                of={"nutrient:" + m.key}
-                title={NAME[m.key]}
-                tone={MACRO_COLOR[m.key]}
-                whole={whole}
-              />
-              <MacroColumns m={m} save={edit?.save} />
+              <MeasureAbout {...said} title={NAME[m.key]} tone={MACRO_COLOR[m.key]} />
+              <MacroColumns m={m} save={edit?.save} {...(from ? { source: from } : {})} />
             </>
           ) : null;
         })()}
@@ -347,6 +355,7 @@ export function Nutrients({
           waiting={partial}
           asks={asks}
           whole={whole}
+          {...(from ? { source: from } : {})}
         />
       )}
       {main && inline && !(onPick && rings) && (
@@ -509,7 +518,8 @@ export function Nutrients({
             {more && (
               <div className={"k-reveal" + (isOpen ? " on" : "")}>
                 <div>
-                  <MacroKinds m={m} />
+                  {/* shut, its «da dove» starts again from the first ones */}
+                  <MacroKinds key={String(isOpen)} m={m} open={isOpen} />
                 </div>
               </div>
             )}
@@ -583,7 +593,19 @@ const coveredPct = (summary: string) => {
 };
 
 /** A macro's kinds, where it came from and its notes — its row open, or the box's «Nutrienti» band. */
-function MacroKinds({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][number] }) {
+function MacroKinds({
+  m,
+  open,
+}: {
+  m: ReturnType<typeof nutrientsL1>["macros"][number];
+  open: boolean;
+}) {
+  const [whole, setWhole] = useState(false);
+  const { shown, rest: n } = listWindow(
+    m.sources.length,
+    0,
+    whole ? Infinity : SOURCES_SHOWN,
+  );
   return (
     <div className="k-kinds">
       {m.kinds.map((k) => (
@@ -605,11 +627,11 @@ function MacroKinds({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][number]
       {m.sources.length > 0 && (
         <>
           <span className="k-cap">da dove</span>
-          {m.sources.map((s, n) => (
+          {m.sources.slice(0, shown).map((s, i) => (
             <div
-              key={s.name + ":" + n}
+              key={s.name + ":" + i}
               className="k-src"
-              style={{ opacity: s.faint ? 0.6 : s.dim ? 0.3 : 1 }}
+              style={{ opacity: s.dim ? 0.3 : 1 }}
             >
               <span className="k-body k-clip">{s.name}</span>
               <span className="k-bar">
@@ -618,6 +640,14 @@ function MacroKinds({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][number]
               <span className="k-num b3 k-right">{s.g}</span>
             </div>
           ))}
+          {/* a shut row's key is no stop of the keyboard */}
+          {open && n > 0 && (
+            <MoreKey
+              n={n}
+              label={WORDS.showNext(n, n)}
+              press={{ onClick: () => setWhole(true) }}
+            />
+          )}
         </>
       )}
       {m.extras.length > 0 && (

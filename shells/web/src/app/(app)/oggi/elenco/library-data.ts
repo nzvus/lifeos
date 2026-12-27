@@ -89,6 +89,7 @@ import {
   type MealInBox,
   type LibraryView,
 } from "@/features/library/library";
+import { heldAside, ownSources, readLabelSources, readMealSources } from "./own-sources";
 
 type Db = Awaited<ReturnType<typeof getDb>>;
 type Known = Awaited<ReturnType<typeof readClock>>;
@@ -177,8 +178,13 @@ export async function readLibrary(
   // each saved stima's origins, as a food's (W-56): read only when he has one
   const mealEstimates = meals.flatMap((r) => (r.estimate ? [r.recipeId] : []));
   if (refs && openMeals && mealEstimates.length > 0)
-    for (const [id, from] of await readEstimateSources(db, owner, mealEstimates, []))
+    for (const [id, from] of await readMealSources(db, owner, mealEstimates))
       refs.sources.set(id, from);
+  // the open food's label, and its brands' (MOD-12): one read more, on that box alone
+  const ownRead =
+    refs && open !== undefined
+      ? { all: refs.sources, labels: await readLabelSources(db, owner, foods, open) }
+      : undefined;
   const by = new Map(foods.map((f) => [f.key, f]));
   // each pack's «Valore per euro», 0–100, from its own price (his Q-55 (a))
   const valued = (key: string, ps: readonly Pack[]) => {
@@ -274,13 +280,16 @@ export async function readLibrary(
       ...(sc ? { score: withWhy(sc) } : {}),
       // all a meal's box shows, per 100 g: micros and limits too (his §217–§218)
       data: refs
-        ? linesData(
-            [{ key, quantity: "100" }],
-            drawn,
-            refs,
-            originsOf(id, choice?.productId ?? undefined),
-            true,
-          )
+        ? {
+            ...linesData(
+              [{ key, quantity: "100" }],
+              drawn,
+              refs,
+              originsOf(id, choice?.productId ?? undefined),
+              true,
+            ),
+            ...ownSources(ownRead, choice?.productId ?? id, over),
+          }
         : boxNutrients(values, mealKinds([{ key, quantity: "100" }], drawn)),
       ...(values["nova"] ? { nova: values["nova"] } : {}),
     };
@@ -346,7 +355,7 @@ export async function readLibrary(
         : null;
     return {
       food: {
-        data: own.data,
+        data: heldAside(own.data, held),
         ...(held ? { held } : {}),
         ...(own.nova ? { nova: own.nova } : {}),
         ...(used.length ? { usedIn: used } : {}),

@@ -1,4 +1,5 @@
-// Q-506 (a), Q-507 (C): a choice he changes says each option's «cos'è» in its row of choices; no hold explains (R6).
+// Q-506 (a), PAT-13 (the user's 26 Dec, way B, in place of Q-507 (C)): grown, the choice that is on says its «cos'è»; no hold explains (R6).
+import "./testing/inside";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AboutWords } from "./About";
@@ -34,20 +35,24 @@ const sides = (open: boolean, of?: string) => (
   </AboutWords>
 );
 
-describe("Q-507 (C) every choice with its words, read before it is picked", () => {
-  it("a worded choice, even of two, opens as its row, each choice its words", () => {
+describe("a grown choice: all tiles, the one on with its words (PAT-13, way B)", () => {
+  it("a worded choice, even of two, grows its tile: the one on its name in bold and its words on the line, the other its name", () => {
     const html = renderToStaticMarkup(sides(true, "sides"));
-    expect(html).toContain("k-facts choosing worded");
-    expect(html).toContain('<span class="k-choicewhat">Le due braccia insieme.</span>');
-    expect(html).toContain('<span class="k-choicewhat">Un lato alla volta.</span>');
+    expect(html).toContain("k-grown");
+    expect(html).toMatch(
+      /k-choiceopt on" aria-pressed="true"><span class="k-choicewhat"><b>Insieme<\/b> le due braccia insieme<\/span>/,
+    );
+    expect(html).toMatch(/k-choiceopt" aria-pressed="false">Un lato<\/button>/);
+    // in the area under the row, not in the tile nor in a tile beside
+    expect(html).toMatch(/<\/span><\/div><div class="k-grownpart" role="group"/);
   });
   it("shut, its tile has no hold (R6: a hold never explains)", () => {
     const html = renderToStaticMarkup(sides(false, "sides"));
     expect(html).not.toContain("k-hold");
-    expect(html).not.toContain("k-choicewhat");
+    expect(html).not.toContain("k-choiceopt");
   });
   it("a choice of two with no words still goes to the next on a tap (W-124)", () => {
     const html = renderToStaticMarkup(sides(true));
-    expect(html).not.toContain("choosing");
+    expect(html).not.toContain("k-grown");
   });
 });

@@ -7,7 +7,7 @@ packages/core/src/goals/progress.ts#weightProgress/{onTrack}1	current	none	pass	
 packages/core/src/plans/cycles-repo.ts#readCycleBook/{onSkip}1	old	none	pass	value	?	data field onSkip of a ciclo; no touch (false find)	only
 packages/core/src/plans/cycles-repo.ts#readCycles/{onSkip}1	current	none	pass	value	?	cycle's on-skip setting read from the database; no touch (false find)	
 packages/core/src/plans/read.ts#readDayPlans/{onSkip}1	current	none	pass	value	?	cycle's on-skip setting copied into the plan; no touch (false find)	
-"packages/kit/src/About.tsx#AboutTile/{WORDS.how + "": "" + (title ?? of)}1"	current	tap	go	action	key	The «?» on an explanation tile opens the page where it is judged	
+"packages/kit/src/About.tsx#AboutTile/{WORDS.how + "": "" + name}1"	current	tap	go	action	key	The «?» on an explanation tile opens the page where it is judged	
 packages/kit/src/ActionRow.tsx#ActionRow/NoteField1	current	type+key	type	value	fact	Note typed in the actions row; Enter or leaving saves, Esc cancels	
 packages/kit/src/ActionRow.tsx#ActionRow/a1	current	tap	go	action	key	Icon link in the actions row opens a page	
 packages/kit/src/ActionRow.tsx#ActionRow/a2	current	tap	go	action	key	Word link in the actions row opens a page	
@@ -130,18 +130,13 @@ packages/kit/src/Dock.tsx#Placed/button1	current	tap	move	option	key	«‹» mov
 packages/kit/src/Dock.tsx#Placed/button2	current	tap	remove	option	key	«×» takes a chip out of the dock	
 packages/kit/src/Dock.tsx#Placed/span1	current	key	move	option	choice	Alt ↑ moves a dock chip earlier, Del takes it out	
 packages/kit/src/Drop.tsx#Drop/button1	current	tap	beside	action	key	Header word opens a few more keys under it	
-packages/kit/src/FactRow.tsx#ChoiceHold/button1	current	tap+hold	choose	value	choice	Short choice: tap goes to next state, hold shows all	
-packages/kit/src/FactRow.tsx#ChoiceHold/button2	current	tap+hold+key	choose	value	choice	Long choice opens its options by tap or hold	
-packages/kit/src/FactRow.tsx#ChoiceHold/useHold()1	current	none	pass	value	choice	Wires the caller's hold to the choice tile	
-packages/kit/src/FactRow.tsx#ChoiceHold/useHold()2	current	none	pass	value	choice	Wires the caller's open to a hold	
-packages/kit/src/FactRow.tsx#Choices/button1	current	tap	cancel	value	choice	Pinned fact tile shuts its row of choices unchanged	
-packages/kit/src/FactRow.tsx#Choices/button2	current	tap	choose	option	choice	Choice tile in the row is picked and saved	
-packages/kit/src/FactRow.tsx#FactRow/ChoiceHold1	current	tap+hold	choose	value	choice	Fact tile's choice cycles or turns the row into options	
-packages/kit/src/FactRow.tsx#FactRow/Choices1	current	tap+key	cancel	list	frame	Row of choices shuts back into the facts	
-packages/kit/src/FactRow.tsx#FactRow/MeasureNumber1	current	none	pass	value	fact	Hands the fact's number save to the editor	
+packages/kit/src/FactRow.tsx#ChoiceHold/button1	current	tap+hold	choose	value	choice	Short choice: tap goes to next state, hold grows its tile with all; long or worded: tap or hold grows it, again shuts	
+packages/kit/src/FactRow.tsx#ChoiceHold/useHold()1	current	none	pass	value	choice	Wires the growing of the tile to a hold	
+packages/kit/src/FactRow.tsx#FactPart/ChoiceList1	current	none	pass	option	choice	The choices in a grown fact; hands on pick and shut	
 packages/kit/src/FactRow.tsx#FactRow/a1	current	tap	go	page	fact	Fact tile that is a link opens its page	
-packages/kit/src/FactRow.tsx#FactRow/div1	current	key	cancel	list	frame	Esc shuts the row of choices	
-packages/kit/src/FactRow.tsx#FactRow/{run}1	current	tap	grow	value	fact	Tap outside shuts the explanation shown under the facts	
+packages/kit/src/FactRow.tsx#FactTile/ChoiceHold1	current	none	pass	value	choice	Hands the growing of the tile to its choice	
+packages/kit/src/FactRow.tsx#FactTile/MeasureNumber1	current	none	pass	value	fact	Hands the fact's number save to the editor	
+packages/kit/src/FactRow.tsx#FactTile/button1	current	tap	grow	value	fact	Fact only shown: its tile grows with what it is, again shuts	
 packages/kit/src/FactRow.tsx#TypedText/button1	current	tap+hold	type	value	fact	Fact's words tapped or held are typed in place	
 packages/kit/src/FactRow.tsx#TypedText/useValueEdit()1	current	none	pass	value	fact	Builds the words' in-place editor from the caller's save	
 packages/kit/src/FactRow.tsx#chosenFact/{save}1	current	none	pass	value	choice	Wraps the choice's save so the pick shows at once	
@@ -160,6 +155,7 @@ packages/kit/src/Find.tsx#Find/input1	current	type	search	list	?	Search field na
 packages/kit/src/Frame.tsx#Group/form1	current	none	pass	page	frame	Group as a form hands its send	
 packages/kit/src/Frame.tsx#Group/summary1	current	tap	grow	list	frame	Fold's title line opens or shuts its group	
 packages/kit/src/Frame.tsx#Page/form1	current	none	pass	page	frame	Page as a form hands its send	
+packages/kit/src/GrownPart.tsx#SourceTiles/ChoiceList1	current	none	pass	option	choice	A number's source, etichetta, tabella, stima, in its grown tile; hands on pick and shut	
 packages/kit/src/HeadChip.tsx#HeadChip/button1	current	tap	sort	list	choice	List head chip: a sort key or filter is tapped	
 packages/kit/src/HoldHead.tsx#HoldHead/button1	current	tap+hold	grow	thing	thing	Box head: tap opens or shuts, hold renames in place	
 packages/kit/src/HoldHead.tsx#HoldHead/useValueEdit()1	current	none	pass	value	thing	Builds the name's in-place editor from the rename	
@@ -230,26 +226,28 @@ packages/kit/src/MergeSheet.tsx#MergeSheet/Sheet2	current	none	pass	page	frame	M
 packages/kit/src/MergeSheet.tsx#MergeSheet/button1	current	tap	cancel	action	key	Choose another: leaves the preview, back to the finder	
 packages/kit/src/MergeSheet.tsx#MergeSheet/button2	current	tap	confirm	thing	key	Red Unisci key merges the two things, not undoable	
 packages/kit/src/MergeSheet.tsx#MergeSheet/{onConfirm}1	current	none	pass	thing	frame	Confirm and close handed to the merge steps	
-packages/kit/src/MicroSky.tsx#MicroLine/button1	current	tap	type	value	fact	Micro amount or factor tapped is typed in place	
-packages/kit/src/MicroSky.tsx#MicroLine/button2	current	tap	explain	part	fact	Micro's name tapped: its what-is-it opens under the line	
-packages/kit/src/MicroSky.tsx#MicroLine/span1	current	hold+key	type	part	fact	Micro line held types its value, or says why not	
-packages/kit/src/MicroSky.tsx#MicroLine/useHold()1	current	hold	explain	part	fact	Holding an untypeable micro line says why it cannot change	
-packages/kit/src/MicroSky.tsx#MicroLine/useValueEdit()1	current	hold+key	type	value	fact	Edit engine of the micro line's number	
-packages/kit/src/MicroSky.tsx#MicroLine/{onClick}1	current	none	pass	value	fact	Press handlers with tap removed, spread on the line	
-packages/kit/src/MicroSky.tsx#MicroSky/MicroLine1	current	none	pass	part	fact	Micro line; hands on about and refusal	
+packages/kit/src/MicroLabel.tsx#MicroLabel/MicroLine1	current	none	pass	part	fact	Micro line; hands on about and refusal	
+packages/kit/src/MicroLabel.tsx#MicroLabel/SourceTiles1	current	none	pass	option	choice	Hands the shutting of the grown micro to its source	
+packages/kit/src/MicroLabel.tsx#MicroLabel/{b.name}1	current	none	pass	value	fact	Amount save wrapped into a micro's editor	
+packages/kit/src/MicroLabel.tsx#MicroLabel/{save}1	current	none	pass	value	fact	Factor save wrapped into a micro's editor	
+packages/kit/src/MicroLabel.tsx#MicroLine/button1	current	tap	type	value	fact	Micro amount or factor tapped is typed in place	
+packages/kit/src/MicroLabel.tsx#MicroLine/button2	current	tap	grow	part	fact	Micro's line tapped grows itself: what it is for, where it is, its source; again shuts	
+packages/kit/src/MicroLabel.tsx#MicroLine/span1	current	hold+key	type	part	fact	Micro line held types its value, or says why not	
+packages/kit/src/MicroLabel.tsx#MicroLine/useHold()1	current	hold	explain	part	fact	Holding an untypeable micro line says why it cannot change	
+packages/kit/src/MicroLabel.tsx#MicroLine/useValueEdit()1	current	hold+key	type	value	fact	Edit engine of the micro line's number	
+packages/kit/src/MicroLabel.tsx#MicroLine/{onClick}1	current	none	pass	value	fact	Press handlers with tap removed, spread on the line	
+packages/kit/src/MicroSky.tsx#MicroSky/MicroLabel1	current	none	pass	value	fact	The label under the skyline; hands on the saves and why not	
 packages/kit/src/MicroSky.tsx#MicroSky/button1	current	tap	grow	value	fact	Missing-micros tile opens the micro label	
 packages/kit/src/MicroSky.tsx#MicroSky/button2	current	tap+hold	grow	value	fact	Tap opens micro label; hold opens it typing that micro	
 packages/kit/src/MicroSky.tsx#MicroSky/useHold()1	current	hold	type	value	fact	Holding a micro bar opens the label typing it	
-packages/kit/src/MicroSky.tsx#MicroSky/{b.name}1	current	none	pass	value	fact	Amount save wrapped into a micro's editor	
-packages/kit/src/MicroSky.tsx#MicroSky/{save}1	current	none	pass	value	fact	Factor save wrapped into a micro's editor	
 packages/kit/src/NavBar.tsx#AreaFilter/a1	current	tap	filter	option	choice	Area chip shows only that area (a link)	
 packages/kit/src/NavBar.tsx#NavBar/a1	current	tap	go	page	frame	Bottom bar place opens that page	
 "packages/kit/src/NutrientColumns.tsx#MacroColumns/{k.name + "": % dell'amido""}1"	current	none	pass	value	fact	Resistant starch share's save, data handed to the column	
 packages/kit/src/NutrientColumns.tsx#MacroColumns/{k.name}1	current	none	pass	value	fact	Fiber kind's editor data handed to the column	
 packages/kit/src/NutrientColumns.tsx#MacroColumns/{k.name}2	current	none	pass	value	fact	Kind's amount save, data handed to the column	
 packages/kit/src/NutrientColumns.tsx#Name/MeasureNumber1	current	none	pass	value	fact	Starch share number; hands save to the number piece	
-packages/kit/src/NutrientColumns.tsx#SideColumns/button1	current	tap	explain	part	fact	Kind's name opens its explanation under the columns	
-packages/kit/src/NutrientColumns.tsx#SideColumns/{run}1	current	none	pass	value	fact	Explanation's shut handler, handed to about tile	
+packages/kit/src/NutrientColumns.tsx#SideColumns/SourceTiles1	current	none	pass	option	choice	Hands the shutting of the grown kind to its source	
+packages/kit/src/NutrientColumns.tsx#SideColumns/button1	current	tap	grow	part	fact	Kind's row tapped grows itself: what it is, its source; again shuts	
 packages/kit/src/Nutrients.tsx#Nutrients/MacroColumns1	current	none	pass	value	fact	Macro columns; hands save on	
 packages/kit/src/Nutrients.tsx#Nutrients/MacroRings1	current	none	pass	value	fact	Rings; hands pick and editors on	
 packages/kit/src/Nutrients.tsx#Nutrients/MeasureCell1	current	none	pass	value	fact	Kcal cell; hands tap and editor on	
@@ -257,6 +255,7 @@ packages/kit/src/Nutrients.tsx#Nutrients/MeasureCell2	current	none	pass	value	fa
 packages/kit/src/Nutrients.tsx#Nutrients/MeasureCell3	current	none	pass	value	fact	Limit cell; hands its editor on	
 packages/kit/src/Nutrients.tsx#Nutrients/MicroSky1	current	none	pass	value	fact	Micro sky; hands save on	
 packages/kit/src/Nutrients.tsx#Nutrients/MicroSky2	current	none	pass	value	fact	Micro sky; hands save on	
+packages/kit/src/Nutrients.tsx#Nutrients/SourceTiles1	current	none	pass	option	choice	The picked measure's source; a pick leaves it open	
 packages/kit/src/Nutrients.tsx#Nutrients/button1	current	tap	choose	option	choice	Ingredient chip lights that food's share in the charts	
 packages/kit/src/Nutrients.tsx#Nutrients/button2	current	tap	beside	value	fact	Micro tile opens the micro detail below	
 packages/kit/src/Nutrients.tsx#Nutrients/button3	current	tap	grow	value	fact	Macro row opens its kinds and sources under it	
@@ -389,6 +388,9 @@ packages/kit/src/WeatherTile.tsx#WeatherTile/button1	current	tap	grow	value	fact
 packages/kit/src/away.ts#useAway/{onAway}1	current	none	pass	page	frame	Listens for a tap elsewhere and calls the caller's shut	
 packages/kit/src/away.ts#useAway/{onAway}2	current	none	pass	page	frame	Calls the caller's shut after that tap's click	
 packages/kit/src/field-save.ts#useFieldSave/{onInput}1	current	type+key	type	value	fact	Shared field: Enter or leaving saves, Esc puts back	
+packages/kit/src/grown.ts#useGrown/{onKeyDown}1	current	key	cancel	value	frame	Esc on a grown tile shuts it	
+packages/kit/src/grown.ts#useGrown/{onKeyDown}2	current	key	cancel	value	frame	Esc inside its part shuts it	
+packages/kit/src/grown.ts#useGrown/{run}1	current	tap	cancel	value	frame	Tap outside a grown tile and its part shuts it	
 packages/kit/src/hold-away.ts#useHoldAway/holdHandlers()1	current	none	pass	part	frame	Gives each keyed thing the shared long press	
 packages/kit/src/hold.ts#holdHandlers/followPress()1	current	none	pass	action	frame	Times a press and calls the caller's act	
 packages/kit/src/hold.ts#holdHandlers/{onPointerDown}1	current	none	pass	action	frame	Shared press start: the hold calls the caller's act	
@@ -399,6 +401,7 @@ packages/kit/src/icons.generated.ts#ICONS/{run}2	current	none	pass	option	?	Not 
 packages/kit/src/icons.generated.ts#ICONS/{run}3	current	none	pass	action	?	Not a touch: table of glyph paths	
 "packages/kit/src/micro-sky.ts#microSky/{""salt""}1"	current	none	pass	value	?	Not a touch: salt bar data, carries an edit field	
 packages/kit/src/micro-sky.ts#microSky/{i.key ?? i.name}1	current	none	pass	value	?	Not a touch: micro bar data, carries an edit field	
+packages/kit/src/number-source.ts#useSources/{save}1	current	none	pass	value	choice	Wraps a source's save so the pick shows at once	
 packages/kit/src/own-press.ts#useOwnPress/{onPointerDown}1	current	none	pass	action	?	Keeps a key from acting on a press begun elsewhere	
 packages/kit/src/swipe-axis.ts#OWN_FINGER/{onPointerDown}1	current	none	pass	part	?	Stops a piece's drag from moving the row or page	
 packages/kit/src/value-edit.tsx#EditField/input1	current	type+key	type	value	fact	Field over the value: Enter or leaving saves, Escape drops	
@@ -552,6 +555,7 @@ shells/web/src/features/add/LineAdd.tsx#LineAdd/AddTile1	current	tap+type	add	pa
 "shells/web/src/features/area-index.ts#AREA_INDEX/{""Peso""}1"	current	tap	go	page	thing	Area index row «Peso» opens the weight page	
 "shells/web/src/features/area-index.ts#AREA_INDEX/{""Sonno""}1"	current	tap	go	page	thing	Area index row «Sonno» opens the sleep page	
 "shells/web/src/features/band/BandAsk.tsx#PickFile/{""pick""}1"	current	tap	add	action	key	Key picks a file from the phone to import	
+shells/web/src/features/box/number-source.ts#numberSources/{W.label}1	current	none	pass	value	choice	A number's source saved, data handed to its tile	
 shells/web/src/features/box/preps-row.ts#prepsTiles/{w.label(name)}1	current	tap	choose	option	choice	Prep tiles: tap sets or clears a food's preparation	
 shells/web/src/features/box/turn-fact.ts#turnFact/{save}1	current	tap	choose	option	choice	«Tipo» tile: tap switches between typed meal and ingredient	
 shells/web/src/features/box/weight-fact.ts#weightFact/{save}1	current	tap+type	type	value	fact	Weight tile: tap turns number into field, typed grams saved	
@@ -698,8 +702,8 @@ shells/web/src/features/library/Library.tsx#List/MakeInPlace1	current	type+tap	a
 "shells/web/src/features/library/Library.tsx#List/{""log""}1"	current	tap	add	thing	key	Log icon on a box: records the meal or dose now	
 shells/web/src/features/library/Library.tsx#List/{common.doors.cost}1	current	tap+hold+type	type	value	fact	Estimated meal's price tile: typed in place and saved	
 shells/web/src/features/library/Library.tsx#List/{onAddBrand}1	current	tap+hold+type	add	part	add	Food box: add brand, add or resize pack, barcode band	
-shells/web/src/features/library/Library.tsx#List/{onGroup}1	current	tap+hold	choose	option	choice	Food group picked from tiles; how-bought chips on hold	
 shells/web/src/features/library/Library.tsx#List/{onHeld}1	current	tap	beside	part	thing	Held meal line tapped: list opens that meal's box	
+shells/web/src/features/library/Library.tsx#List/{onNature}1	current	none	pass	value	choice	The food's group and origin saved, handed to its box	
 shells/web/src/features/library/MakeInPlace.tsx#MakeInPlace/Key1	current	tap	scan	action	key	Camera tile beside plus: opens or shuts barcode band	
 shells/web/src/features/library/MakeInPlace.tsx#MakeInPlace/LineAddRead1	current	tap	add	thing	add	First food picked in search window makes the new meal	
 shells/web/src/features/library/MakeInPlace.tsx#MakeInPlace/ListHead1	current	type+tap+key	add	thing	add	Meals head: search, plus asks name, Enter goes on	
@@ -732,7 +736,6 @@ shells/web/src/features/library/boxes.tsx#facts/{save}2	current	tap+hold+type	ty
 shells/web/src/features/library/boxes.tsx#facts/{save}3	current	tap+hold+type	add	part	add	New-pack tile's save: typed size adds a pack	
 shells/web/src/features/library/boxes.tsx#facts/{save}4	current	tap+hold+type	type	value	fact	Pack size tile typed in place	
 shells/web/src/features/library/boxes.tsx#facts/{save}5	current	tap+hold+type	type	value	fact	Pack price tile's save: typed euros	
-shells/web/src/features/library/boxes.tsx#facts/{save}6	current	tap+hold	choose	option	choice	Food group tile: opens row of groups, one tap saves	
 shells/web/src/features/library/code-band.tsx#useCodeBand/video1	current	tap	other	value	fact	Band's camera picture: a touch focuses there	
 shells/web/src/features/library/code-band.tsx#useCodeBand/{W.leave}1	current	tap	cancel	action	key	Cross beside Confirm: drops the preview, nothing written	
 shells/web/src/features/library/code-band.tsx#useCodeBand/{W.open}1	current	tap	go	thing	key	Open button: goes to his food with this barcode	
@@ -755,6 +758,7 @@ shells/web/src/features/library/library.ts#foodRows/{href}1	current	none	pass	th
 shells/web/src/features/library/library.ts#mealPage/{href}1	old	tap	go	part	thing	A food line of a meal opens that food	twin shells/web/src/app/(app)/oggi/elenco/meal-box.ts (food link into the Library)
 shells/web/src/features/library/library.ts#recipeRows/{r.key}1	current	none	pass	thing	?	Estimate meal page link in data; box strips it	
 shells/web/src/features/library/library.ts#recipeRows/{r.key}2	current	none	pass	thing	?	Meal page link in data; box strips it	
+shells/web/src/features/library/nature-facts.ts#natureFacts/{save}1	current	none	pass	value	choice	The group's or the origin's save, data handed to its tile	
 "shells/web/src/features/library/route-box.tsx#RoutePlanBox/{""maps""}1"	current	tap	go	thing	key	Map key on route box: opens its maps link	
 shells/web/src/features/library/route-box.tsx#routeFacts/{save}1	current	tap+hold+type	type	value	fact	Km, minutes, walking metres tiles typed in place	
 shells/web/src/features/library/route-box.tsx#routeFacts/{save}2	current	tap+hold	choose	option	choice	Route mode tile: row of ways, one tap saves	

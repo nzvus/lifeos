@@ -30,6 +30,11 @@ export type HeatZone = { from: number; level: HeatLevel };
 
 export type NutrientsData = {
   /**
+   * Its own stored numbers, by the catalog's field, each with where it comes from as stored (null:
+   * not said). Only a thing whose numbers are its own has it (MOD-12); the app's words read it.
+   */
+  sources?: Readonly<Record<string, string | null>>;
+  /**
    * Level L2 (a meal's window): the foods it is made of, each with its grams
    * per macro and kind. Each bar is then drawn per food (shaded by kind
    * inside), a food's chip highlights its part everywhere, and each kind
@@ -158,7 +163,8 @@ export const KINDS: Record<MacroKey, [string, string, number][]> = {
     ["none", "senza stima", 0.12],
   ],
 };
-const SOURCES_SHOWN = 5;
+/** «Da dove» at first; the rest on its «+N» (`MoreKey`; W-207, PAT-40). */
+export const SOURCES_SHOWN = 5;
 
 export const HEAT_WORDS: Record<HeatLevel, string> = {
   danger: "da evitare",
@@ -503,7 +509,6 @@ export function nutrientsL1(
         : null;
     };
     const top = sources.reduce((a, s) => Math.max(a, s[1]), 0) || 1;
-    const rest = sources.slice(SOURCES_SHOWN);
     return {
       key: m.key,
       name: NAME[m.key],
@@ -567,26 +572,12 @@ export function nutrientsL1(
       sources:
         has.length === 1 || sources.length < 2
           ? []
-          : [
-              ...sources.slice(0, SOURCES_SHOWN).map(([name, v, key]) => ({
-                name,
-                g: g(v),
-                w: ((v / top) * 100).toFixed(0) + "%",
-                faint: false,
-                dim: sel !== null && key !== undefined && key !== sel,
-              })),
-              ...(rest.length
-                ? [
-                    {
-                      name: "e altri " + rest.length,
-                      g: g(rest.reduce((a, s) => a + s[1], 0)),
-                      w: "0%",
-                      faint: true,
-                      dim: false,
-                    },
-                  ]
-                : []),
-            ],
+          : sources.map(([name, v, key]) => ({
+              name,
+              g: g(v),
+              w: ((v / top) * 100).toFixed(0) + "%",
+              dim: sel !== null && key !== undefined && key !== sel,
+            })),
       /** Its kinds said to be 0: known, and drawn only where they can be typed (FD-06). */
       zeros: KINDS[m.key].flatMap(([k]) => (m.parts?.[k] === 0 ? [k] : [])),
       extras: (m.extras ?? []).map((x) => ({ t: x.t, c: F.tone(x.state) })),

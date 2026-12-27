@@ -1,8 +1,8 @@
 "use client";
 /**
- * Q-51 (a): a choice tile, shut and open (PAT-13 R5: its row turned into the choices); Q-319 (a): its
- * «cos'è» under the row (the app's words, `AboutWords` in the layout). PAT-13 R4, R6: a tile he
- * can change has the corner and changes on a tap («Gruppo», «Peso»).
+ * Q-51 (a): a choice tile, shut and grown (PAT-13: the same tile, its choices inside it); a tile
+ * only shown, grown with its «cos'è» (the app's words, `AboutWords` in the layout). PAT-13 R4, R6:
+ * a tile he can change has the corner and changes on a tap («Gruppo», «Peso»).
  */
 import { AboutTile, FactRow } from "@lifeos/kit";
 
@@ -10,7 +10,7 @@ const groups = [
   { value: "veg", label: "Verdura" },
   { value: "fruit", label: "Frutta" },
   { value: "nuts", label: "Frutta secca e semi" },
-  // more than four, so its tap is the row of choices (W-124: four or fewer go to the next on a tap)
+  // more than four, so its tap grows it (W-124: four or fewer go to the next on a tap)
   { value: "grain", label: "Cereali" },
   { value: "dairy", label: "Latticini" },
 ];
@@ -20,67 +20,87 @@ const yesNo = [
   { value: "false", label: "no" },
 ];
 
+/** «Gruppo», shut or drawn grown. */
+const groupRow = (open: boolean) => (
+  <FactRow
+    label="Valori"
+    facts={[
+      { key: "nova", label: "NOVA", shown: "1" },
+      {
+        key: "group",
+        label: "Gruppo",
+        shown: "Verdura",
+        choose: {
+          value: "veg",
+          options: groups,
+          save,
+          // shut, its choices say each one's words (Q-507 (C)): `edit.spec.ts` grows it
+          ...(open ? { open } : { of: "group" }),
+        },
+      },
+      { key: "salt", label: "Sale", shown: "0 g" },
+    ]}
+  />
+);
+
 export function ChoiceSample() {
   return (
-    <div className="k-box food bands">
-      <div className="k-stack g1">
-        {[false, true].map((open) => (
+    <div className="k-stack">
+      {/* a box of its own: a tap here shuts a grown tile elsewhere, and its box with it */}
+      <div className="k-box food bands">
+        <div className="k-stack g1">{groupRow(false)}</div>
+      </div>
+      <div className="k-box food bands">
+        <div className="k-stack g1">
+          {groupRow(true)}
+          <AboutTile of="group:veg" title="Verdura" />
           <FactRow
-            key={open ? "open" : "shut"}
-            label="Valori"
+            label="Muscoli"
             facts={[
-              { key: "nova", label: "NOVA", shown: "1" },
+              { key: "a", label: "Muscolo", shown: "petto" },
               {
-                key: "group",
-                label: "Gruppo",
-                shown: "Verdura",
-                choose: {
-                  value: "veg",
-                  options: groups,
-                  save,
-                  // shut, its row of choices says each one's words (Q-507 (C)): `edit.spec.ts` opens it
-                  ...(open ? { open } : { of: "group" }),
-                },
+                key: "b",
+                label: "Anche",
+                shown: "tricipiti",
+                about: { of: "muscle:triceps", title: "Tricipiti", open: true },
               },
-              { key: "salt", label: "Sale", shown: "0 g" },
             ]}
           />
-        ))}
-        <AboutTile of="group:veg" title="Verdura" />
-        {/* W-125 A: a field's drawing behind its tile, its family's colour; «—» and «no» fainter;
+          {/* W-125 A: a field's drawing behind its tile, its family's colour; «—» and «no» fainter;
             a yes/no changes on its tap (W-124) */}
-        <FactRow
-          label="Pesata"
-          facts={[
-            {
-              key: "weightKg",
-              label: "Peso",
-              shown: "76,3 kg",
-              edit: { value: 76.3, save },
-              drawn: { glyph: { field: "weightKg" }, fam: "body" },
-            },
-            {
-              key: "waistCm",
-              label: "Vita",
-              shown: "—",
-              drawn: { glyph: { field: "waistCm" }, fam: "body", quiet: true },
-            },
-            {
-              key: "fasted",
-              label: "A digiuno",
-              shown: "sì",
-              choose: { value: "true", options: yesNo, save },
-              drawn: { glyph: { field: "fasted" }, fam: "food" },
-            },
-            {
-              key: "afterToilet",
-              label: "Dopo il bagno",
-              shown: "no",
-              choose: { value: "false", options: yesNo, save },
-              drawn: { glyph: { field: "afterToilet" }, fam: "water", quiet: true },
-            },
-          ]}
-        />
+          <FactRow
+            label="Pesata"
+            facts={[
+              {
+                key: "weightKg",
+                label: "Peso",
+                shown: "76,3 kg",
+                edit: { value: 76.3, save },
+                drawn: { glyph: { field: "weightKg" }, fam: "body" },
+              },
+              {
+                key: "waistCm",
+                label: "Vita",
+                shown: "—",
+                drawn: { glyph: { field: "waistCm" }, fam: "body", quiet: true },
+              },
+              {
+                key: "fasted",
+                label: "A digiuno",
+                shown: "sì",
+                choose: { value: "true", options: yesNo, save },
+                drawn: { glyph: { field: "fasted" }, fam: "food" },
+              },
+              {
+                key: "afterToilet",
+                label: "Dopo il bagno",
+                shown: "no",
+                choose: { value: "false", options: yesNo, save },
+                drawn: { glyph: { field: "afterToilet" }, fam: "water", quiet: true },
+              },
+            ]}
+          />
+        </div>
       </div>
     </div>
   );

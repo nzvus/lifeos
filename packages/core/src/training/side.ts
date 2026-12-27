@@ -21,12 +21,14 @@ export const changeSideVerb = defineVerb({
     position: z.number().int(),
     side: z.enum(["left", "right"]),
     count: z.number(),
+    /** The set's own, when known (`hasTwin`). */
+    id: z.string().optional(),
   }),
-  write: async (w, { exerciseEntryId, position, side, count }) => {
+  write: async (w, { exerciseEntryId, position, side, count, id }) => {
     if (!Number.isInteger(count) || count < 1 || count > 999) return false;
     if (!(await liveEntry(w.db, w.owner, exerciseEntryId, "session_exercise")))
       return false;
-    const pair = await hasTwin(w.db, w.owner, exerciseEntryId, position);
+    const pair = await hasTwin(w.db, w.owner, exerciseEntryId, position, id);
     if (!pair) return false;
     const changed = await w.change(
       trainingSets,
@@ -47,6 +49,8 @@ export function changeSide(
   position: number,
   side: "left" | "right",
   count: number,
+  id?: string,
 ): Promise<boolean> {
-  return call(db, owner, changeSideVerb, { exerciseEntryId, position, side, count });
+  const input = { exerciseEntryId, position, side, count, id };
+  return call(db, owner, changeSideVerb, input);
 }

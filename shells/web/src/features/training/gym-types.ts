@@ -9,6 +9,8 @@ import type { SetInput } from "@lifeos/core/training/write";
 import type { ExerciseTrend } from "./exercise-trend";
 
 export type DoneSet = {
+  /** Its row's id, made on the screen (ADR-0070): a set is known by it, never by its place. */
+  id?: string;
   position: number;
   reps: number | null;
   loadKg: string | null;
@@ -24,6 +26,8 @@ export type DoneSet = {
   startedAt?: number | null;
   /** One side at a time (TR-13): stored as two rows, sx then dx — when sx ended and dx began. */
   sides?: Sides | null;
+  /** Done here and not read back by the page yet (`gym-sent.ts`). */
+  flown?: true;
 };
 export type Sides = {
   leftEnd: number;
@@ -80,23 +84,28 @@ export type GymExercise = {
   };
 };
 export type GymActions = {
-  /** Saves a new set: where it went (another screen may have taken its place), or why not. */
+  /** Saves a new set: where it went (another screen may have taken its place), or why not;
+   * `off`: it was stored, and taken off since. */
   tick: (
     entryId: string,
     position: number,
     input: SetInput,
     timing: {
       id: string;
+      /** The exercise it was done on: never stored on another put in its place. */
+      exerciseId?: string | null;
       startedAt?: number | null;
       endedAt?: number | null;
       sides?: Sides | null;
     },
-  ) => Promise<{ position: number } | { refused: string }>;
-  /** Changes the numbers given of a saved set, its times kept (ACT-13). */
+  ) => Promise<{ position: number } | { refused: string; off?: true }>;
+  /** Changes the numbers given of a saved set, its times kept (ACT-13); `id`: that set's, and
+   * no other's put in its place since. */
   change: (
     entryId: string,
     position: number,
     input: Partial<SetInput>,
+    id?: string,
   ) => Promise<string | null>;
   /** One side's count of a done pair, changed by itself (TR-13). */
   side: (
@@ -104,9 +113,14 @@ export type GymActions = {
     position: number,
     side: "left" | "right",
     count: number,
+    id?: string,
   ) => Promise<boolean>;
   /** Takes a set off: its «Annulla» token; false when there was none. */
-  untick: (entryId: string, position: number) => Promise<{ undo: string | null } | false>;
+  untick: (
+    entryId: string,
+    position: number,
+    id?: string,
+  ) => Promise<{ undo: string | null } | false>;
   /** «Annulla» by its token: the rows as they were (W-260). */
   revert: (token: string) => Promise<boolean>;
   add: (sessionId: string, exerciseId: string) => Promise<boolean>;

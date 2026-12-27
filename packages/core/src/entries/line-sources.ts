@@ -12,6 +12,7 @@ import {
   entryLines,
   entryLineValues,
 } from "../db/schema";
+import { sourcesOf } from "../food/source";
 import { ownedBy } from "../identity/owner";
 import type { Writer } from "../verbs/writer";
 import type { Line } from "./inputs";
@@ -19,14 +20,6 @@ import type { Line } from "./inputs";
 /** A source by field, one line's or one saved pasto's. */
 export type Sources = Readonly<Record<string, string>>;
 type Known = { name: string; field: string; num: string | null; source: string | null };
-
-/** Pure: the rows that say a source, by field; undefined when none does. */
-export function sourcesOf(
-  rows: readonly { field: string; source: string | null }[],
-): Record<string, string> | undefined {
-  const said = rows.flatMap((r) => (r.source === null ? [] : [[r.field, r.source]]));
-  return said.length ? Object.fromEntries(said) : undefined;
-}
 
 /** One line's own numbers, per 100, and the sources they say. */
 export async function ownNumbers(w: Writer, lineId: string) {
