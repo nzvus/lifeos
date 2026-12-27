@@ -26,7 +26,7 @@
              (`text_tests`; RULES_LOG 14 Dec: a rename turned `guards.test.mjs` red on #575).
   checks     No hook: the related tests, the typecheck and the pages' weight, and the stamps the push
              passes on; `tests` = the first two alone, the stop's. A push whose stamps are not right
-             runs it itself, in a turn of fleet's (`fleet.py heavy --alone`), and stops it before the
+             runs it itself, in a turn of fleet's (`fleet.py heavy`), and stops it before the
              hook's own time is over; a push so refused says the command to run in the background.
   prompt     UserPromptSubmit: while a BACKLOG item refused today has two refused rounds or
              more, each of his messages carries a line: the next reply is a study sheet of
@@ -430,12 +430,14 @@ class NotRun(Exception):
 def apart(what: str, big: bool, wait: float) -> str:
     """`guard.py <what>` as a process of its own, stopped before the hook's time is over; what failed,
     or "". A big one stands in the computer's one line (`fleet.py heavy`: on 23 Dec tests beside a
-    build took all the laptop's memory, W-259) with 10 GB for itself: `vitest related` peaks at 8.3.
+    build took all the laptop's memory, W-259), never `--alone`: fleet gives `checks` the memory
+    it needs beside a small job (27 Dec: alone, pushes held the computer 40 % of an hour). Killed for
+    memory (137) = not run, never a red test.
     `wait`: s from the hook's start by which its turn must have come. No fleet here, or inside a turn
     already: the same process with no turn, never none."""
     fleet = fleet_home() / "fleet.py"
     turn = big and not os.environ.get("FLEET_SLOT") and fleet.is_file()
-    cmd = [*([str(fleet), "heavy", "--alone", "--minutes", "30"] if turn else []),
+    cmd = [*([str(fleet), "heavy", "--minutes", "30"] if turn else []),
            sys.executable, str(Path(__file__).resolve()), what]
     since = lambda: time.monotonic() - START_AT  # noqa: E731
     with tempfile.TemporaryDirectory(prefix="guard-") as box:
