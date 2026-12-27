@@ -19,6 +19,7 @@ import type { DayItem } from "@lifeos/core/day";
 import {
   BED_OK_MG,
   caffeineLeft,
+  doseAlone,
   DAY_MAX_MG,
   DOSE_MAX_MG,
   lastDoseAt,
@@ -26,7 +27,6 @@ import {
 } from "@lifeos/core/food/compounds";
 import { creatineWords, type CreatineState } from "@lifeos/core/food/creatine";
 import { caffeineBedRange, levelAt, LEVEL_WORDS } from "@lifeos/core/engines/targets";
-import { lineTotals } from "@lifeos/core/food/totals";
 import { addDays, localParts, type IsoDate } from "@lifeos/core/engines/time";
 import { isEaten } from "@lifeos/core/kinds";
 import type { ProgressData, TrendData } from "@lifeos/kit";
@@ -76,28 +76,27 @@ export function withCompounds(
 ): BoxEntry {
   const c = compoundsOf(i, ctx.compounds);
   if (c.caffeine === 0 && c.creatine === 0 && c.taurine === 0) return entry;
-  const kcal = Number(lineTotals(i.lines, storedServings(i))["kcal"] ?? 0);
-  const alone = kcal === 0;
-  if (alone && c.caffeine > 0) {
-    const notes = caffeineNotes(c.caffeine, i, ctx);
+  const alone = doseAlone(i.lines, storedServings(i), ctx.compounds);
+  if (alone?.of === "coffee") {
+    const notes = caffeineNotes(alone.amount, i, ctx);
     return {
       ...entry,
       fam: "drink",
       sub: "coffee",
       of: { fam: "drink", kind: "coffee" },
       title: "Caffè",
-      value: F.approx(c.caffeine, "mg"),
+      value: F.approx(alone.amount, "mg"),
       pills: notes.pills,
       meta: notes.meta,
     };
   }
-  if (alone && c.creatine > 0)
+  if (alone?.of === "creatine")
     return {
       ...entry,
       fam: "habit",
       of: { fam: "drink", kind: "supplement" },
       title: "Creatina",
-      value: F.num(c.creatine, "g"),
+      value: F.num(alone.amount, "g"),
       meta: "integratore" + (ctx.creatine ? " · " + creatineWords(ctx.creatine) : ""),
     };
   return {
@@ -167,12 +166,10 @@ function caffeineNotes(
 type IntakeDose = { gauge: NonNullable<BoxEntry["gauge"]>; at: ProgressData };
 
 export function intakeDose(i: DayItem, ctx: CompoundContext): IntakeDose | null {
-  const c = compoundsOf(i, ctx.compounds);
-  const kcal = Number(lineTotals(i.lines, storedServings(i))["kcal"] ?? 0);
-  if (kcal > 0) return null;
-  if (c.caffeine > 0) return caffeineDose(c.caffeine, ctx, i.start);
-  if (c.creatine > 0 && ctx.creatine) return creatineDose(ctx.creatine);
-  return null;
+  if (!isEaten(i.kind.key)) return null;
+  const alone = doseAlone(i.lines, storedServings(i), ctx.compounds);
+  if (alone?.of === "coffee") return caffeineDose(alone.amount, ctx, i.start);
+  return alone && ctx.creatine ? creatineDose(ctx.creatine) : null;
 }
 
 export function creatineDose(st: CreatineState): IntakeDose {

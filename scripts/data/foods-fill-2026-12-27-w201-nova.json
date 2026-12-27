@@ -1,0 +1,281 @@
+{
+  "correct": [
+    {
+      "cibo": "Olio extravergine d'oliva",
+      "field": "nova",
+      "num": "2",
+      "was": "v1",
+      "source": "derived from its own ingredients «Olio extravergine d'oliva» + rule NOVA group 2 (Monteiro et al. 2019)",
+      "before": "2"
+    },
+    {
+      "cibo": "Miele",
+      "field": "nova",
+      "num": "2",
+      "was": "v1",
+      "source": "derived from its own ingredients «Miele» + rule NOVA group 2 (Monteiro et al. 2019)",
+      "before": "2"
+    },
+    {
+      "cibo": "Miele",
+      "marca": "Coop",
+      "field": "nova",
+      "num": "2",
+      "was": "typed",
+      "source": "derived from its own ingredients «Miele» + rule NOVA group 2 (Monteiro et al. 2019)",
+      "before": "2"
+    },
+    {
+      "cibo": "Sciroppo d'acero",
+      "field": "nova",
+      "num": "2",
+      "was": "v1",
+      "source": "derived from its own ingredients «Sciroppo d'acero» + rule NOVA group 2 (Monteiro et al. 2019)",
+      "before": "2"
+    },
+    {
+      "cibo": "Mirtilli surgelati",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Mirtilli surgelati» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Petto di pollo, crudo",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Petto di pollo, crudo» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Prugne Fresche",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Prugne Fresche» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Tuorlo d'uovo",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Tuorlo d'uovo» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Pistacchi sgusciati",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Pistacchi sgusciati» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Melone cantalupo",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Melone cantalupo» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Menta fresca",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Menta fresca» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Peperoncino secco",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Peperoncino secco» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Rosmarino fresco",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Rosmarino fresco» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Semi di chia",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Semi di chia» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Semi di girasole» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "marca": "Baule Volante",
+      "field": "nova",
+      "num": "1",
+      "was": "typed",
+      "source": "derived from its own ingredients «Semi di girasole» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Granella di nocciole» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "marca": "Gioie di frutta",
+      "field": "nova",
+      "num": "1",
+      "was": "typed",
+      "source": "derived from its own ingredients «Granella di nocciole» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Cipolla",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Cipolla» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Aglio",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Aglio» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Basilico fresco",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Basilico fresco» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Cannella",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Cannella» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Cocco rapè",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Cocco rapè» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Cumino",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Cumino» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Curcuma",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Curcuma» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Erba cipollina",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Erba cipollina» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Mandorle a lamelle",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Mandorle a lamelle» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Noce moscata",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Noce moscata» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Origano secco",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Origano secco» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Pepe nero macinato",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Pepe nero macinato» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Prezzemolo fresco",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Prezzemolo fresco» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Salvia secca",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Salvia secca» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Semi di lino",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Semi di lino» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    },
+    {
+      "cibo": "Semi di zucca",
+      "field": "nova",
+      "num": "1",
+      "was": "v1",
+      "source": "derived from its own ingredients «Semi di zucca» + rule NOVA group 1 (Monteiro et al. 2019)",
+      "before": "1"
+    }
+  ],
+  "fill": [],
+  "brands": []
+}

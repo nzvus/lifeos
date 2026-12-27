@@ -4,7 +4,7 @@
  * `all.ts` followed through the functions of `core` its body names, to every `.drop(…)` of the
  * Writer and every raw `.delete(table)`. A value cleared by a `change` is not seen here.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { getTableName, is, Table } from "drizzle-orm";
 import ts from "typescript";
@@ -104,9 +104,15 @@ const said = (verb: string) =>
   Object.entries(DELETES).flatMap(([k, losses]) =>
     k === verb || k.startsWith(verb + " ") ? losses : [],
   );
+/**
+ * The one delete only a tick taken off makes (W-283): the walk reads names, not values, so a verb
+ * that ticks «done» inside itself seems to reach it. Held by «a tick inside another verb», below.
+ */
+const UNTICK = "training_sets ← training/run.ts runMoved";
 const unsaid = (verb: string, found: string[]) =>
   found
     .filter((f) => {
+      if (f === UNTICK && verb !== "setEntryStatus") return false;
       const table = f.split(" ← ")[0]!;
       // `[]`: it says it takes only rows it made, and its loop holds it to that
       if (DELETES[verb]?.length === 0) return false;
@@ -126,6 +132,30 @@ describe("each delete a verb's code reaches is in DELETES (W-235, PAT-21)", () =
     expect([...found].flatMap(([v, f]) => unsaid(v, f))).toEqual([]);
     // the walk really reaches them, through a file or more
     expect([...found].filter(([, f]) => f.length).length).toBeGreaterThan(20);
+  });
+
+  it("a tick inside another verb only says «done», so it takes no run's set away", () => {
+    const states: string[] = [];
+    const visit = (n: ts.Node) => {
+      if (ts.isCallExpression(n) && n.arguments[1]?.getText() === "setEntryStatusVerb") {
+        const input = n.arguments[2];
+        const its =
+          input && ts.isObjectLiteralExpression(input)
+            ? input.properties.find((x) => x.name?.getText() === "status")
+            : undefined;
+        states.push(its?.getText() ?? "not said");
+      }
+      ts.forEachChild(n, visit);
+    };
+    for (const name of readdirSync(SRC, { recursive: true, encoding: "utf8" })) {
+      if (!/\.tsx?$/.test(name) || /\.test\.ts/.test(name)) continue;
+      const text = readFileSync(join(SRC, name), "utf8");
+      if (text.includes("within(w, setEntryStatusVerb"))
+        visit(ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true));
+    }
+    expect(states).toEqual(['status: "done"', 'status: "done"']);
+    // and the verb that can take it off says so
+    expect(found.get("setEntryStatus")).toContain(UNTICK);
   });
 
   it("every line of DELETES is a verb's", () => {

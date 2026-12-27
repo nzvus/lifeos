@@ -17,6 +17,7 @@ import {
   type LiveHalf,
 } from "@lifeos/kit";
 import { repsAtLoad } from "@lifeos/core/engines/training/expected";
+import { INDIRECT } from "@lifeos/core/engines/training/session";
 import { REST_BAND, restVerdict, WARMUP_REST } from "@lifeos/core/engines/training/rests";
 import { equipmentOf, type Equipment } from "@lifeos/core/engines/training/equipment";
 import { training } from "@/i18n/training";
@@ -291,6 +292,21 @@ export function setBars(
   });
 }
 
+/** A muscle's week as a row: the card's, and the end of the session's (nothing planned any more). */
+export function weekRow(g: CubeData["groups"][number], plan = 0) {
+  const j: Judged | undefined =
+    g.sets > g.band[1] ? "fair" : g.sets >= g.band[0] ? "good" : undefined;
+  return {
+    key: g.name,
+    name: g.name,
+    ...(g.hue ? { hue: g.hue } : {}),
+    value: g.sets,
+    plan,
+    band: g.band,
+    ...(j ? { judged: j } : {}),
+  };
+}
+
 /** The session view's three blocks (W-112, W-113). */
 export function sessionView(cube: CubeData) {
   const hueOf = new Map(cube.parts.map((p) => [p.key, p.hue]));
@@ -315,35 +331,22 @@ export function sessionView(cube: CubeData) {
   const before = ss.filter((s) => !s.today).at(-1)?.work ?? 0;
   // the muscles this session trains, then the others
   const mine = new Set(cube.parts.map((p) => p.groups[0]));
+  // what is left to do counts as it will once done: half for a muscle trained indirectly (TR-25)
   const planned = (g: string) =>
     cube.parts
-      .filter((p) => p.groups[0] === g)
+      .filter((p) => p.groups.includes(g))
       .reduce(
-        (a, p) => a + columns(p).filter(({ s }) => s.planned && !s.warmup).length,
+        (a, p) =>
+          a +
+          columns(p).filter(({ s }) => s.planned && !s.warmup).length *
+            (p.groups[0] === g ? 1 : INDIRECT),
         0,
       );
-  const groups = [...cube.groups]
-    .sort((a, b) => Number(mine.has(b.name)) - Number(mine.has(a.name)))
-    // four rows fit his phone's card (W-113's critic, 360 × 649)
-    .slice(0, 4);
-  const gtop =
-    Math.max(...groups.map((g) => Math.max(g.sets + planned(g.name), g.band[1])), 1) *
-    1.05;
-  const rows = groups.map((g) => {
-    const j: Judged | undefined =
-      g.sets > g.band[1] ? "fair" : g.sets >= g.band[0] ? "good" : undefined;
-    return {
-      key: g.name,
-      name: g.name,
-      ...(g.hue ? { hue: g.hue } : {}),
-      value: g.sets,
-      plan: planned(g.name),
-      band: g.band,
-      top: gtop,
-      ...(j ? { judged: j } : {}),
-    };
-  });
-  const tiles = cube.parts.slice(0, 8).map((p) => {
+  const groups = [...cube.groups].sort(
+    (a, b) => Number(mine.has(b.name)) - Number(mine.has(a.name)),
+  );
+  const rows = groups.map((g) => weekRow(g, planned(g.name)));
+  const tiles = cube.parts.map((p) => {
     const done = tons(p.sets);
     const plan = tons(columns(p).map(({ s }) => ({ ...s, planned: false })));
     const was = tons(p.last);

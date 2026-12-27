@@ -134,12 +134,13 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   (`stands-for.ts`, 27 Dec). A coming day's row that only a repeat fills goes by the same swipe or «Elimina»,
   that day alone; a ciclo's turn does not. Its hour moved: that day only, still planned until ticked. The same key on any of its
   rows changes it (the amounts only when asked) or stops it: what was done stays, the row still
-  planned goes; so does the one still planned on a weekday taken off. An entry that fulfils the row
+  planned goes; so does the one still planned on a weekday taken off, unless its hour was moved for
+  that day only: that one is made by hand, and stays. An entry that fulfils the row
   of a blocco by weekdays, or daily, that holds this one thing opens on that blocco and changes or
   stops it, so nothing is planned twice; so does one, of any day, at that blocco's hour or in its
   part of the day: the same thing at the same hour or part is one repeat, at another a second one,
   and one moved to where another stands becomes it, on the days of both, which the toast says; the
-  row still planned and every entry of the one moved are its own from then on (25 Dec). Since 27 Dec (W-283) an esercizio by itself, a percorso walked and one run repeat too: a run planned has no set, its tick writes it. Any other blocco (a type's, a rotation, a ciclo's) is left
+  row still planned and every entry of the one moved are its own from then on (25 Dec). Since 27 Dec (W-283) an esercizio by itself, a percorso walked and one run repeat too: a run planned has no set, its tick writes it and, taken off, takes it back. Any other blocco (a type's, a rotation, a ciclo's) is left
   as it is and the entry makes its own. One left untapped on a day gone stays planned, whatever the setting of MOD-15, and
   counts in no total, score or count (PL-41, PL-42); a day never opened holds nothing of it. For a
   part of the day no hour is made up (PRD-22): its tick gives it one. Storage: the blocco (MOD-36),

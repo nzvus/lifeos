@@ -9,3 +9,4 @@
    **The check on cut lists: dropped for now.** It flags 22 on the screens, 14 of them false: rankings, windows of a chart, rows that fit. A check wrong two times in three is switched off. Taken up again when step S1 of the table has mended the true ones: then what is left can be frozen, and only a new cut asks. Places: every list.
 8. [x] answered 26 Dec, 1b 2a (`proposal.md`). The page `~/Syncthing/.fleet-carry/from-lifeos/time-map/index.html` is there with its `reuse.md` (26 Dec); `state.json` `approved`, the check in `npm run lint`. Places: none.
 3. [ ] Before step 1: the twins of the 69 touches not judged; the map read again after the food box and the gym land. Then the seven steps, a change each. Places: every tile.
+9. [ ] One way for every tile (`one-tile.md`, 27 Dec): the study and the count are done; the user's pick on `from-lifeos/one-tile`, then its six pull requests. Places: every tile.

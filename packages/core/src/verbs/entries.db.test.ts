@@ -391,6 +391,20 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
       { kind: "sleep", day: TODAY, status: "done", startAt: t(-500), endAt: t(-15) },
       [{ field: "dayPart", text: "morning" }],
     );
+    // a run ticked: back to planned, the set its tick wrote goes (W-283)
+    const run = await entry(
+      { kind: "session", day: TODAY, status: "done", startAt: t(-300), endAt: t(-270) },
+      [
+        { field: "routeId", text: foods[0]!.id },
+        { field: "durationMin", num: "30" },
+      ],
+    );
+    const part = { kind: "session_exercise", day: TODAY, status: "done" } as const;
+    const along = await entry({ ...part, parentId: run });
+    await db.insert(s.trainingSets).values({
+      ...{ id: along, userId: o.id, entryId: along, position: 0, done: true },
+      durationS: 1800,
+    });
     // a reminder ticked once, planned again: a note typed on it is its tick (W-283)
     await entry({ kind: "journal", day: TODAY, status: "planned", startAt: t(-90) }, [
       { field: "plannedStart", text: t(-200).toISOString() },

@@ -89,6 +89,21 @@ describe("for a part of the day, then given an hour: its tick taken back keeps t
     expect(await partOf(id)).toBe("evening");
   });
 
+  it("ticked again elsewhere, it is the same tick; taken back hours later, as it was (W-233)", async () => {
+    const id = await planned({ startAt: at(1230) });
+    await tick(id, at(1200));
+    const all = () => db.select().from(entries).where(eq(entries.id, id));
+    const once = await all();
+    expect(await tick(id, at(1290))).toBe("done");
+    expect(await stands(id)).toEqual(["done", 1200]);
+    expect((await all()).length).toBe(once.length);
+    await untick(id);
+    expect(await stands(id)).toEqual(["planned", 1230]);
+    // the second «taken back» finds it so
+    await untick(id);
+    expect(await stands(id)).toEqual(["planned", 1230]);
+  });
+
   it("ticked the day after, by the rail's clock or by «Sposta»", async () => {
     for (const move of [
       (id: string) => type(id, 1290),

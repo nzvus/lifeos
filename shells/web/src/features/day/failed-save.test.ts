@@ -158,6 +158,7 @@ function gym(
           secPerRep: 3,
           before: [],
           cube,
+          week: [],
           toAdd: [],
           routine: null,
         },

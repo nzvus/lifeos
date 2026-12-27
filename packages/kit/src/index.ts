@@ -115,7 +115,7 @@ export { skyAt, skyStyle } from "./sky";
 export { RangeNav, type RangePreset } from "./RangeNav";
 export { Swipe } from "./Swipe";
 export { Go, isHere, useGo, useGoLinks, useGoNew } from "./go";
-export { List } from "./List";
+export { List, useNext } from "./List";
 export { Time, type TimeLevel } from "./Time";
 export { type TimeDay, type TimeDays } from "./time-days";
 export { listWindow, LIST_WINDOW } from "./list";

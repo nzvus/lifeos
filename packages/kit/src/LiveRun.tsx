@@ -22,6 +22,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { AboutTile } from "./About";
 import { rowBefore } from "./shut-outside";
 import { RowScore } from "./Box";
+import { F } from "./format";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { useHold } from "./hold";
@@ -590,16 +591,19 @@ export function LiveSteps({
 
 /* ---------- the second view: every fact a tile (W-113) ---------- */
 
-/** A block's head, three tiles: icon · name · what its numbers are. */
+/** A block's head, a tile each: icon · name · what its numbers are, if it has any. */
 export function BlockHead({
   icon,
   name,
   unit,
   about,
+  more,
 }: {
   icon: GlyphOf;
   name: string;
-  unit: string;
+  unit?: string;
+  /** The block's «+N» (`useNext`), beside the head. */
+  more?: ReactNode;
   /** Its «cos'è» (`AboutWords`' key): a tap on the head shows it under it (PAT-112, Q-375 (a)). */
   about?: string;
 }) {
@@ -610,21 +614,32 @@ export function BlockHead({
         <Glyph of={icon} size="s" />
       </span>
       <span className="n">{name}</span>
-      <span className="u">{unit}</span>
+      {unit && <span className="u">{unit}</span>}
     </>
   );
-  if (!about) return <div className="k-blockhead">{inside}</div>;
+  const head = about ? (
+    <button
+      type="button"
+      className="k-blockhead"
+      aria-pressed={open}
+      onClick={() => setOpen((o) => !o)}
+    >
+      {inside}
+    </button>
+  ) : (
+    <div className="k-blockhead">{inside}</div>
+  );
   return (
     <>
-      <button
-        type="button"
-        className="k-blockhead"
-        aria-pressed={open}
-        onClick={() => setOpen((o) => !o)}
-      >
-        {inside}
-      </button>
-      {open && (
+      {more ? (
+        <div className="k-blockrow">
+          {head}
+          {more}
+        </div>
+      ) : (
+        head
+      )}
+      {about && open && (
         <div className="k-liveabout">
           <AboutTile of={about} title={name} />
         </div>
@@ -676,10 +691,12 @@ export function BandRows({
     value: number;
     plan: number;
     band: [number, number];
-    top: number;
     judged?: Judged;
   }[];
 }) {
+  // one scale for the rows drawn, as the pair tiles
+  const top =
+    Math.max(...rows.map((r) => Math.max(r.value + r.plan, r.band[1])), 1) * 1.05;
   return (
     <div className="k-bandrows">
       {rows.map((r) => (
@@ -690,30 +707,30 @@ export function BandRows({
               className="band"
               style={
                 {
-                  "--l": pct(r.band[0] / r.top),
-                  "--w": pct((r.band[1] - r.band[0]) / r.top),
+                  "--l": pct(r.band[0] / top),
+                  "--w": pct((r.band[1] - r.band[0]) / top),
                 } as CSSProperties
               }
             />
             <i
               className={"bar" + judged(r.judged)}
-              style={{ "--w": pct(r.value / r.top) } as CSSProperties}
+              style={{ "--w": pct(r.value / top) } as CSSProperties}
             />
             {r.plan > 0 && (
               <i
                 className="pl"
                 style={
                   {
-                    "--l": pct(r.value / r.top),
-                    "--w": pct(r.plan / r.top),
+                    "--l": pct(r.value / top),
+                    "--w": pct(r.plan / top),
                   } as CSSProperties
                 }
               />
             )}
           </span>
           <span className={"v" + judged(r.judged)}>
-            <b>{r.value}</b>
-            {r.plan > 0 && <small>+{r.plan}</small>}
+            <b>{F.n(r.value)}</b>
+            {r.plan > 0 && <small>+{F.n(r.plan)}</small>}
           </span>
         </div>
       ))}

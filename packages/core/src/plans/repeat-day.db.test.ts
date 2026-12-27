@@ -651,8 +651,11 @@ describe("a repeat from a day", () => {
 
     it("it repeats already, is on the day, a day gone, no thing to repeat: refused", async () => {
       await refused("past", () => make(on(-1), at8));
-      const lift = await item("exercise", "Corda");
-      await refused("cannot", () => make(D, at8, "item:" + lift));
+      const [gone] = await db
+        .insert(s.catalogItems)
+        .values({ userId: a.id, catalog: "route", name: "Parco", archivedAt: NOW })
+        .returning({ id: s.catalogItems.id });
+      await refused("cannot", () => make(D, at8, "item:" + gone!.id));
       await refused("cannot", () => make(D, at8, "kind:water"));
       await put(D);
       await refused("there", () => make(D, at8));
