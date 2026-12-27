@@ -8,6 +8,7 @@
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { goals } from "../db/schema";
+import { GOAL_KINDS as WAYS, type GoalKind as Way } from "../engines/targets/pace";
 import type { IsoDate } from "../engines/time";
 import type { Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
@@ -15,8 +16,23 @@ import { call, defineVerb } from "../verbs/door";
 
 const GOAL_KINDS = ["weight", "steps", "study"] as const;
 type GoalKind = (typeof GOAL_KINDS)[number];
-type GoalInput = { kind: string; value: string; by: string; weekdays: string };
-type GoalError = "kind" | "value" | "by";
+type GoalInput = {
+  kind: string;
+  /** A weight's: lose, gain, recomposition or keep, in the person's own words (W-271). */
+  goalKind: string;
+  value: string;
+  by: string;
+  weekdays: string;
+};
+type GoalError = "kind" | "goalKind" | "value" | "by";
+/** A checked goal: a weight's says its kind, the others have none. */
+type Checked = {
+  kind: GoalKind;
+  goalKind?: Way;
+  value: string;
+  by: IsoDate | null;
+  weekdays: boolean;
+};
 
 const LIMITS: Record<GoalKind, [number, number]> = {
   weight: [30, 250],
@@ -28,23 +44,25 @@ const LIMITS: Record<GoalKind, [number, number]> = {
 export function checkGoal(
   g: GoalInput,
   today: IsoDate,
-):
-  | { ok: true; kind: GoalKind; value: string; by: IsoDate | null; weekdays: boolean }
-  | { ok: false; at: Partial<Record<GoalError, true>> } {
+): ({ ok: true } & Checked) | { ok: false; at: Partial<Record<GoalError, true>> } {
   const kind = GOAL_KINDS.find((k) => k === g.kind);
   if (!kind) return { ok: false, at: { kind: true } };
   const at: Partial<Record<GoalError, true>> = {};
+  const goalKind = kind === "weight" ? WAYS.find((k) => k === g.goalKind) : undefined;
+  if (kind === "weight" && !goalKind) at.goalKind = true;
   const raw = g.value.trim().replace(",", ".");
   const [lo, hi] = LIMITS[kind];
   if (!/^\d+(\.\d{1,2})?$/.test(raw) || Number(raw) < lo || Number(raw) > hi)
     at.value = true;
-  const by = g.by.trim();
+  // a weight kept has no day to reach it by
+  const by = goalKind === "maintain" ? "" : g.by.trim();
   if (kind === "weight" && by !== "" && (!/^\d{4}-\d{2}-\d{2}$/.test(by) || by <= today))
     at.by = true;
   if (Object.keys(at).length > 0) return { ok: false, at };
   return {
     ok: true,
     kind,
+    ...(goalKind ? { goalKind } : {}),
     value: raw,
     by: kind === "weight" && by !== "" ? by : null,
     weekdays: kind === "steps" && g.weekdays === "yes",
@@ -59,6 +77,8 @@ export const createGoalVerb = defineVerb({
   name: "createGoal",
   input: z.object({
     kind: z.enum(GOAL_KINDS),
+    // optional: a write a phone still holds from before it was asked has none
+    goalKind: z.enum(WAYS).optional(),
     value: z.string(),
     by: isoDay.nullable(),
     weekdays: z.boolean(),
@@ -67,7 +87,7 @@ export const createGoalVerb = defineVerb({
   write: async (w, g, given) => {
     const metric =
       g.kind === "weight"
-        ? { source: "weight" }
+        ? { source: "weight", ...(g.goalKind ? { goalKind: g.goalKind } : {}) }
         : g.kind === "steps"
           ? {
               source: "steps",
@@ -91,12 +111,12 @@ export const createGoalVerb = defineVerb({
 export function createGoal(
   db: Db,
   owner: Owner,
-  g: { kind: GoalKind; value: string; by: IsoDate | null; weekdays: boolean },
+  g: Checked,
   today: IsoDate,
   /** Its id, when the caller has one (ADR-0070). */
   id?: string,
 ): Promise<string> {
-  const { kind, value, by, weekdays } = g;
-  const goal = { kind, value, by, weekdays, today };
+  const { kind, goalKind, value, by, weekdays } = g;
+  const goal = { kind, ...(goalKind ? { goalKind } : {}), value, by, weekdays, today };
   return call(db, owner, createGoalVerb, goal, undefined, id);
 }

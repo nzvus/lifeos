@@ -20,20 +20,20 @@ import {
   type WeighIn,
 } from "../engines/body";
 import { bmr, filterInputs, type Range } from "../engines/expenditure";
-import { deficitKcal, planPace, type GoalKind } from "../engines/targets";
+import {
+  deficitKcal,
+  planPace,
+  RECOMP_MAX_DEFICIT,
+  type MainGoal,
+} from "../engines/targets";
 import { addDays, localParts, type DayClock, type IsoDate } from "../engines/time";
 import { priceDay } from "./day";
 import type { EnergyRows } from "./read";
 import { mean } from "../engines/stats";
 
 export const WINDOW_DAYS = 56;
-const RECOMP_MAX_DEFICIT = 500;
 
-export type WeekGoal = {
-  kind: GoalKind;
-  targetKg: number | null;
-  targetDay: IsoDate | null;
-};
+type WeekGoal = MainGoal & { targetDay: IsoDate | null };
 
 /** The payload of an automatic `week_targets` decision. */
 export type WeekEnergy = {
@@ -48,6 +48,8 @@ export type WeekEnergy = {
   /** From the goal's pace; null without a weight goal (the model's own then applies). */
   deficitKcal: number | null;
   ratePctWeek: number | null;
+  /** kcal in a kg of his weight, lost and gained: the gap's judge uses the plan's own (W-271). */
+  density: { loss: number; gain: number };
   /** Days with food logged, of the window. */
   loggedDays: number;
   /**
@@ -145,12 +147,13 @@ export function weekEnergy(
   const expenditure = mean(last.map((d) => d.expenditure.value));
   const sigma = mean(last.map((d) => d.expenditure.sigma));
 
+  const density = bodyDensity(W, bodyFatPct);
   let deficit: number | null = null;
   let rate: number | null = null;
   if (p.goal) {
     const pace = planPace(p.goal, W, p.today);
     rate = pace.ratePctWeek;
-    deficit = deficitKcal(rate, W, bodyDensity(W, bodyFatPct));
+    deficit = deficitKcal(rate, W, density);
     if (p.goal.kind === "recomp") deficit = Math.min(deficit, RECOMP_MAX_DEFICIT);
   }
   return {
@@ -163,6 +166,7 @@ export function weekEnergy(
     bmr: Math.round(bmr({ sex: body.sex, kg: W, heightCm: body.heightCm, age })),
     deficitKcal: deficit,
     ratePctWeek: rate,
+    density: { loss: Math.round(density.loss), gain: Math.round(density.gain) },
     loggedDays: days.filter((d) => d.eatenKcal !== null).length,
     priors: (() => {
       const week = parts.slice(-7);

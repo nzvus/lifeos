@@ -94,7 +94,7 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   [W-193, Q-525 (a); energy-day §9.3 replaced] — Today: built (`core/day/targets.ts` `shareWeek`,
   `core/energy/costs.ts` `weekCostsReader`): a day's cost is its sessions' counted cost (× 0.75), a
   planned one from today on at BD-16's band, one left undone on a past day 0; the goal sets the week
-  (FD-21), the days share it; a goal's kind chosen on a screen: step 8 (W-196).
+  (FD-21), the days share it; the goal's kind is chosen in its form (W-271 (1)).
 - **BD-32** The day's line, live: «Speso finora» is the spend's level at this minute from the
   signals' engine (MOD-65 «by rate»): a session, a span on foot and the steps between two
   readings where they happened, the rest of the day's total with the clock from the day's

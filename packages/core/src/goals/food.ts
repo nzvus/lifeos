@@ -5,6 +5,8 @@
  * «Rec»'s values were copied into them unchanged (drizzle/0008); a missing one takes the
  * defaults of `core/day/targets`. Each is a plain goal row: `metric.source` names it.
  */
+import { GOAL_KINDS, type MainGoal } from "../engines/targets/pace";
+import type { IsoDate } from "../engines/time";
 import type { Goal } from "./read";
 
 /** The goals' `metric.source` (decided by the agent: one goal per number, as MOD-42 lists them). */
@@ -18,7 +20,22 @@ export type FoodParams = {
   deficitKcal: number | null;
   proteinGPerKg: number | null;
   fatGPerKg: number | null;
+  /** The main goal, which judges the day's gap (W-271); null without one. */
+  main: WeightGoal | null;
 };
+
+/** The main goal: the weight he wants, how, by when, and since when he does. */
+export type WeightGoal = MainGoal & { targetDay: IsoDate | null; since: IsoDate };
+
+/** Pure: the main goal in the goals in force; its kind null in a row that never said it. */
+export function mainGoal(goals: readonly Goal[]): WeightGoal | null {
+  const g = goals.find(
+    (x) => x.source === "weight" && x.target === "reach" && x.value !== null,
+  );
+  if (!g) return null;
+  const kind = GOAL_KINDS.find((k) => k === g.metric["goalKind"]) ?? null;
+  return { kind, targetKg: g.value, targetDay: g.by, since: g.since };
+}
 
 /** True for a goal that feeds the day's targets (its row says so instead of a progress). */
 export const isFoodGoal = (g: Pick<Goal, "source">) =>
@@ -31,5 +48,6 @@ export function foodParams(goals: readonly Goal[]): FoodParams {
     deficitKcal: of(FOOD_GOALS.deficitKcal),
     proteinGPerKg: of(FOOD_GOALS.proteinGPerKg),
     fatGPerKg: of(FOOD_GOALS.fatGPerKg),
+    main: mainGoal(goals),
   };
 }

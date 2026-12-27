@@ -17,7 +17,7 @@ import { and, desc, eq, gte, inArray, lte, type SQL } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { decisions, settings } from "../db/schema";
 import { addDays, type IsoDate } from "../engines/time";
-import { dayMaxima, microTargets, type MicroTarget } from "../engines/targets";
+import { dayMaxima, gapRange, microTargets, type MicroTarget } from "../engines/targets";
 import { ownedBy, type Owner } from "../identity/owner";
 import type { RoughDay } from "../engines/body";
 import type { Body } from "./read";
@@ -54,6 +54,8 @@ export type FoodTargets = {
     deficitFrom?: "pace" | "goal" | "none";
     ratePctWeek?: number | null;
     trendKg?: number;
+    /** The gaps (eaten − used, signed kcal) on the main goal's way (FD-21); none without a goal. */
+    range?: [low: number, high: number];
     floored?: boolean;
     /**
      * What the priors said the same week cost (WeekEnergy.priors summed): the
@@ -107,11 +109,48 @@ export function shareWeek(
 
 /** The food goals' defaults when he has none: maintenance, v1's defaults. */
 const DEFAULT_DYNAMIC = { deficitKcal: 0, proteinGPerKg: 1.8, fatGPerKg: 0.8 };
+/** kcal in a kg of body weight, for a week that says neither its density nor a pace (Hall 2008). */
+const FLAT_DENSITY = 7700;
 /** The least fat of a day (FD-22, the user's written rule): both hold, whatever the goal says. */
 const FAT_MIN_SHARE = 0.2;
 const FAT_MIN_PER_KG = 0.6;
 const FIBRE_PER_1000 = 14;
 const FIBRE_MIN = 25;
+
+/** His body's density as the week's plan used it: stored, else read back from its own pace. */
+function densityOf(p: Record<string, unknown>, W: number) {
+  const d = p["density"] as { loss?: unknown; gain?: unknown } | undefined;
+  const loss = numOf(d?.loss);
+  const gain = numOf(d?.gain);
+  if (loss !== null && gain !== null) return { loss, gain };
+  const rate = numOf(p["ratePctWeek"]);
+  const planned = numOf(p["deficitKcal"]);
+  const rho = rate && planned ? (-planned * 7 * 100) / (rate * W) : FLAT_DENSITY;
+  return { loss: rho, gain: rho };
+}
+
+/**
+ * What judges the day's gap (W-271): the main goal in force that day. The week's plan is inside
+ * the range when it was made for this goal; a goal changed since Monday judges from its day, on a
+ * plan still the old one's (FD-23). With no weight goal the deficit he typed says the way.
+ */
+function rangeOf(
+  { main, deficitKcal: typed }: FoodParams,
+  week: { day: IsoDate; payload: Record<string, unknown> },
+  W: number,
+  /** The plan's own, its floor counted (FD-20). */
+  deficit: number,
+  spare: number,
+): { range?: [number, number] } {
+  const density = densityOf(week.payload, W);
+  if (main)
+    return {
+      range: gapRange(main, W, density, main.since <= week.day ? deficit : null, spare),
+    };
+  if (typed === null && numOf(week.payload["deficitKcal"]) === null) return {};
+  const kind = deficit > 0 ? "lose" : deficit < 0 ? "gain" : "maintain";
+  return { range: gapRange({ kind, targetKg: null }, W, density, deficit, spare) };
+}
 
 /**
  * An automatic week's targets with the food goals (FD-20…22): kcal = E − deficit (the weight
@@ -163,6 +202,7 @@ export function dynamicTargets(
         paceDeficit !== null ? "pace" : params.deficitKcal !== null ? "goal" : "none",
       ratePctWeek: numOf(p["ratePctWeek"]),
       trendKg: W,
+      ...rangeOf(params, week, W, Math.round(E) - weekKcal, Math.max(0, E - bmr)),
       floored: weekKcal > wanted || (shared?.floored ?? false),
       ...priorSum(p["priors"]),
       ...(shared
