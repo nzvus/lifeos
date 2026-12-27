@@ -35,6 +35,7 @@ const toast =
   (page) =>
     page.locator(".k-toast", { hasText: text });
 const potato = "#stato > .k-statorow >> nth=0 >> ";
+const choice = "#scelta .k-box >> nth=0 >> button";
 const lamponi = "#stato .k-box >> nth=1 >> ";
 
 const KINDS: Kind[] = [
@@ -85,14 +86,14 @@ const KINDS: Kind[] = [
   {
     kind: "a yes/no: its choices",
     at: at('#scelta button[aria-label^="A digiuno"]'),
-    held: at('#scelta .choosing[aria-label="Pesata"]'),
+    held: at('#scelta button[aria-label^="A digiuno"][aria-expanded=true]'),
     tap: null,
   },
   {
     kind: "a long choice: its choices, as its tap",
     at: at('#scelta button.k-misnum[aria-label^="Gruppo"]'),
-    held: at("#scelta .choosing", 1),
-    tap: at("#scelta .choosing", 1),
+    held: at(choice + '[aria-label^="Gruppo"][aria-expanded=true]'),
+    tap: at(choice + '[aria-label^="Gruppo"][aria-expanded=true]'),
   },
   // useHoldAway
   {
@@ -146,21 +147,21 @@ const KINDS: Kind[] = [
   },
   {
     kind: "the dock's count",
-    at: at("#dock .k-misnum.k-hold"),
-    held: at("#dock .k-dock >> nth=0 >> " + FIELD),
-    tap: null,
+    at: at("#dock .k-dockchip.count .k-misnum"),
+    held: at("#dock .k-dockchip.count " + FIELD),
+    tap: at("#dock .k-dockchip.count " + FIELD),
   },
   {
-    kind: "a food's cell",
-    at: own("limits", ".k-mcell.k-hold"),
-    held: own("limits", FIELD),
-    tap: own("limits", ".k-mcell.k-hold[aria-pressed=true]"),
+    kind: "a kcal asked for",
+    at: at("#da-dire .k-mcell.k-hold"),
+    held: at("#da-dire " + FIELD),
+    tap: at("#da-dire " + FIELD),
   },
   {
     kind: "a sum's cell: why it is not typed",
-    at: own("limits-sum", ".k-mcell.salt"),
+    at: own("limits-sum", ".k-mcell.kcal"),
     held: toast("somma"),
-    tap: null,
+    tap: own("limits-sum", ".k-mcell.kcal[aria-expanded=true]"),
   },
   {
     kind: "a macro's ring",
@@ -219,7 +220,8 @@ async function finger(page: Page, k: Kind) {
   // whole pixels: 12 is 12
   const [x, y] = [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)];
   const hit = await piece.evaluate(
-    (e, [x, y]) => e.contains(document.elementFromPoint(x!, y!)),
+    // a part that is no button of its own: its tile hears the finger
+    (e, [x, y]) => (e.closest("button") ?? e).contains(document.elementFromPoint(x!, y!)),
     [x, y],
   );
   expect(hit, "the finger is on the piece").toBe(true);
@@ -236,9 +238,9 @@ async function finger(page: Page, k: Kind) {
   return {
     down: () => send("touchStart"),
     /** In steps, as a finger goes: at once, so before the hold's time on any machine. */
-    slide: async (dx: number, dy: number, from = 0) => {
-      for (let i = 1; i <= 4; i++)
-        await send("touchMove", from + ((dx - from) * i) / 4, (dy * i) / 4);
+    slide: async (dx: number, dy: number, steps = 4) => {
+      for (let i = 1; i <= steps; i++)
+        await send("touchMove", (dx * i) / steps, (dy * i) / steps);
     },
     up: () => send("touchEnd"),
     cancels: () =>
@@ -309,7 +311,7 @@ for (const k of KINDS)
     test("16 px sideways, then still: neither a hold nor a tap", async ({ page }) => {
       const f = await finger(page, k);
       await f.down();
-      await f.slide(LOCK_PX + 4, 0);
+      await f.slide(LOCK_PX + 4, 0, 1); // at once: a full computer took 400 ms over four
       await page.waitForTimeout(PAST);
       await f.up();
       await page.waitForTimeout(SETTLED);

@@ -89,6 +89,15 @@ function LiveCube() {
   );
 }
 
+/** A food's own, each with the field it is saved in: without it a number is a sum. */
+const OWN_MICROS = {
+  ...MICROS_9NOV.micros!,
+  groups: MICROS_9NOV.micros!.groups.map((g) => ({
+    ...g,
+    items: g.items.map((m) => ({ ...m, key: m.name })),
+  })),
+};
+
 export function HoldsSample() {
   const [kg, setKg] = useState(40);
   const [ml, setMl] = useState(250);
@@ -118,7 +127,7 @@ export function HoldsSample() {
       </LiveHead>
       <LiveCube />
       <div data-hold="micro">
-        <MicroSky micros={MICROS_9NOV.micros} reading="food" save={save} />
+        <MicroSky micros={OWN_MICROS} reading="food" save={save} />
       </div>
       <div data-hold="micro-sum">
         <MicroSky micros={MICROS_9NOV.micros} reading="food" open />

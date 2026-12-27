@@ -27,8 +27,11 @@ export const MOST = [
   [/^\/locale$/, 380],
   [/\/\[type\]\/\[id\]$/, 344],
   // the gallery, nobody's page: each pair of a value not known and known (25 Dec, PAT-103), and
-  // the days of one thing, which only it draws (26 Dec, W-219), and a macro's ring grown (27 Dec, W-273)
-  [/^\/kit$/, 358],
+  // the days of one thing, which only it draws (26 Dec, W-219), and a macro's ring grown (27 Dec, W-273),
+  // and what only the holds' trial presses (27 Dec, W-216)
+  [/^\/kit$/, 361],
+  // the one sign of a hold, which every held piece carries (27 Dec, W-216); the page goes (24 Dec)
+  [/^\/oggi\/andamento$/, 241],
   [/\/sessione\/\[id\]$/, 264],
   [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 316],
   [/./, 240],
