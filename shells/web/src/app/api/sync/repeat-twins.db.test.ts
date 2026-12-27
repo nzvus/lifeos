@@ -164,6 +164,17 @@ it("another hour on each side: both stay, the phone's with a number and the thin
   expect((await entry(id)).blockId).toBe(mine.blockId);
 });
 
+it("the entry repeated there repeated here at another hour, its day taken by the other: two", async () => {
+  const { o, p, id, other } = await pizzas(2);
+  const theirs = await repeat(server, o, id);
+  // the one that comes to the day is written before the one that leaves it
+  await repeat(p.db, o, other);
+  const mine = await repeat(p.db, o, id, at9);
+  expect(await after(o, p)).toHaveLength(2);
+  expect((await entry(other)).blockId).toBe(theirs.blockId);
+  expect((await entry(id)).blockId).toBe(mine.blockId);
+});
+
 it("two repeats on each side, made in the other order: two, each at its hour", async () => {
   const { o, p, id, other } = await pizzas(2);
   await repeat(server, o, id);
