@@ -104,6 +104,24 @@ export async function mergeItems(
 type Item = { id: string; name: string; catalog: string };
 
 /**
+ * Where a thing of the cibo is named besides `item_id`, by its type: the column of a logged line,
+ * the key of a saved meal's part, the prices. A type not here is named nowhere else.
+ */
+const NAMED: Partial<
+  Record<string, { line: "productId" | "formatId"; part: string; priced?: true }>
+> = {
+  product: { line: "productId", part: "preferredProduct" },
+  format: { line: "formatId", part: "preferredFormat", priced: true },
+};
+/** The foods whose lines may read something else once two are joined, by the two's type. */
+const READ_BY: Partial<
+  Record<string, (parent: string | null, ids: string[]) => string[]>
+> = {
+  food: (_, ids) => ids,
+  product: (parent) => (parent ? [parent] : []),
+};
+
+/**
  * «Unisci» through the verb's Writer; `at` stamps the one gone. Null, nothing written: not two live
  * things of one catalog and one parent — two marche of two ingredienti would leave past lines on one
  * with the other's marca (FD-01): their ingredienti are joined first.
@@ -138,13 +156,7 @@ export async function mergeIn(
   if (!keep || !gone || keep.catalog !== (opts.of ?? gone.catalog)) return null;
   if (keep.catalog !== gone.catalog || keep.parentId !== gone.parentId) return null;
   const { clock, dock } = await readClock(w.db, w.owner);
-  // the foods whose lines may read something else: the two, or the one food of two marche
-  const foods =
-    keep.catalog === "food"
-      ? [keepId, goneId]
-      : keep.catalog === "product" && keep.parentId
-        ? [keep.parentId]
-        : [];
+  const foods = READ_BY[keep.catalog]?.(keep.parentId, [keepId, goneId]) ?? [];
   const done = await keepPast(w, foods, logicalDay(at, clock), async () => {
     await opts.first?.();
     return fold(w, keep, gone, at, opts.held);
@@ -260,25 +272,18 @@ async function fold(
 
   // What points at it as a brand or a format: logged lines, prices, saved meals' brand
   // and pack. Only what its catalog can be: a food, a meal or an exercise is neither.
-  if (gone.catalog === "product")
-    await w.change(entryLines, eq(entryLines.productId, goneId), { productId: keepId });
-  if (gone.catalog === "format") {
-    await w.change(entryLines, eq(entryLines.formatId, goneId), { formatId: keepId });
-    await w.change(priceObservations, eq(priceObservations.formatId, goneId), {
-      formatId: keepId,
-    });
+  const named = NAMED[gone.catalog];
+  if (named) {
+    const { line, part } = named;
+    await w.change(entryLines, eq(entryLines[line], goneId), { [line]: keepId });
+    if (named.priced)
+      await w.change(priceObservations, eq(priceObservations.formatId, goneId), {
+        formatId: keepId,
+      });
+    await w.change(catalogParts, sql`${catalogParts.defaults}->>${part} = ${goneId}`, {
+      defaults: sql`jsonb_set(${catalogParts.defaults}, array[${part}], ${JSON.stringify(keepId)}::jsonb)`,
+    } as never);
   }
-  const preferred = { product: "preferredProduct", format: "preferredFormat" }[
-    gone.catalog
-  ];
-  if (preferred)
-    await w.change(
-      catalogParts,
-      sql`${catalogParts.defaults}->>${preferred} = ${goneId}`,
-      {
-        defaults: sql`jsonb_set(${catalogParts.defaults}, array[${preferred}], ${JSON.stringify(keepId)}::jsonb)`,
-      } as never,
-    );
 
   const moved = await w.change(entries, eq(entries.itemId, goneId), { itemId: keepId });
   const lines = await w.change(entryLines, eq(entryLines.itemId, goneId), {
