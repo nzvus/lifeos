@@ -193,13 +193,16 @@ export function Box({
   railKey?: RailKey;
 }) {
   const levels = doors !== undefined;
+  // the shut face comes as it starts to shut, not at its end: the icon, the count and the strip
+  // jumped in at once when the way out was over (W-273 (8))
+  const face = !!expanded && moving !== "out";
   const shut = levels && !expanded;
   const dense = density === "row";
   // The score (UI-75, decided 30 Oct combining the developer's picks): the skyline
   // without a frame, each column as wide as its weight, as full as its score and in
   // its band's colour (the ruler's zones), beside the number and its word.
   // The head's mini score only while shut: open, the score is shown in full (his §161).
-  const sc = e.score && e.score.parts.length > 0 && !dense && !expanded ? e.score : null;
+  const sc = e.score && e.score.parts.length > 0 && !dense && !face ? e.score : null;
   const chip = sc ? <MiniScore score={sc} /> : null;
   // No line under the head for the score: «è costata di più» is read from the score and its
   // rulers (his 15 Nov: «non mi serve, lo posso vedere dai voti»; VIS-43 changed).
@@ -234,8 +237,8 @@ export function Box({
         <span className="k-label k-title">{e.title}</span>
         {e.mark && e.markLabel && <span className="k-sr">, {e.markLabel}</span>}
       </span>
-      <span className={"k-hright" + (e.gauge && !expanded ? " k-gauge" : "")}>
-        {e.gauge && !expanded && <Gauge g={e.gauge} />}
+      <span className={"k-hright" + (e.gauge && !face ? " k-gauge" : "")}>
+        {e.gauge && !face && <Gauge g={e.gauge} />}
         {chip}
         <HeadValue v={e.value} />
       </span>
@@ -289,7 +292,7 @@ export function Box({
     ) : null;
   // The shut row's score: the mini skyline and its number over it, see-through (his §185).
   const mini = e.score ?? (e.unscored && { value: null, parts: e.unscored, missing: [] });
-  const miniScore = dense && !expanded && mini ? <RowScore score={mini} /> : null;
+  const miniScore = dense && !face && mini ? <RowScore score={mini} /> : null;
   // Its strip closes the box (for a meal, where its energy comes from): under the head of a shut
   // one, under what a box with nothing to open says.
   const strip = e.strip && e.strip.length > 0 && (
@@ -331,7 +334,7 @@ export function Box({
             "k-box " +
             e.fam +
             (e.sub ? " " + e.sub : "") +
-            (expanded ? " is-open" : "") +
+            (face ? " is-open" : "") +
             (settled ? " is-settled" : "") +
             (moving === "in"
               ? " is-moved"
@@ -416,7 +419,7 @@ export function Box({
             {/* The icon sits on the first line, shut and open: it never moves when the box
                 opens (his 19 Nov, replacing his 16 Nov centring; VIS-40). The head reaches
                 under it, so a tap on the icon opens too. */}
-            {(lead === "shut" ? !expanded : lead) && (
+            {(lead === "shut" ? !face : lead) && (
               <span className="k-lead" aria-hidden="true">
                 {badge ? (
                   <Glyph of={of} size="m" />
@@ -428,7 +431,7 @@ export function Box({
               </span>
             )}
             {/* beside the icon tile, not in it: the tile's layer is under the corner drawing */}
-            {(lead === "shut" ? !expanded : lead) &&
+            {(lead === "shut" ? !face : lead) &&
               (e.mark === "fav" || e.mark === "bin") && (
                 <span className={"k-favmark " + e.mark} aria-hidden="true">
                   <Glyph of={{ ui: e.mark === "bin" ? "delete" : "star" }} size="xs" />
@@ -500,10 +503,10 @@ export function Box({
                 </span>
               )}
             </div>
-            {!shut && e.meta && <SecondLine key={e.meta} text={e.meta} />}
+            {!(levels && !face) && e.meta && <SecondLine key={e.meta} text={e.meta} />}
           </div>
           {expanded && !scoreElsewhere && parts}
-          {shut && strip}
+          {levels && !face && strip}
           {shut && e.pills?.some((p) => p.href) && (
             // A ritmo's tag stays on the closed line (his 15 Nov: «solo un tag che appare in
             // quell'aggiunta alla timeline»); the other pills wait for the open box.

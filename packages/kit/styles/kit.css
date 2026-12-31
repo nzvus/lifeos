@@ -800,6 +800,7 @@ textarea {
 .k-seg {
   height: 100%;
   transition:
+    background-color var(--t-move) var(--ease),
     opacity var(--t-box) var(--ease),
     width var(--t-box) var(--ease);
 }
@@ -12062,6 +12063,11 @@ button.k-cubekeytile {
   stroke-linecap: butt;
   transition: opacity var(--t-box) var(--ease);
 }
+/* a tap that cuts them by kinds and not by foods recolours them all: with the part that grows,
+   never in one frame, which read as a blink of the whole box (W-273 (8)) */
+.k-ring-svg stop {
+  transition: stop-color var(--t-move) var(--ease);
+}
 .k-ring-part.plan {
   opacity: 0.55;
 }
@@ -12220,7 +12226,8 @@ button.k-ring-sq {
   margin-bottom: 4px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .k-ring-part {
+  .k-ring-part,
+  .k-ring-svg stop {
     transition: none;
   }
 }
