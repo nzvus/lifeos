@@ -3,7 +3,7 @@
  * answers or writes: all of it in one statement (W-280 (5); `floors.json` box-open, tap-changed
  * P1), the user's clock with it, then judged here with no other read.
  */
-import { and, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { clockFrom, clockJson, type ClockJson } from "../day/read";
 import { dayMinute } from "../day/timeline";
 import type { Db } from "../db/db";
@@ -62,8 +62,6 @@ export type Thing = {
   set: ClockJson | null;
   /** With `names`: every blocco's, an archived one's too. */
   names: string[];
-  /** With `planned`: the rows of `blocks` it says. */
-  planned: { id: string; blockId: string }[];
 };
 
 /**
@@ -79,8 +77,6 @@ export async function readThing(
     all?: boolean;
     lost?: readonly string[];
     names?: boolean;
-    /** Which rows of a blocco to answer, by their own columns. */
-    planned?: SQL;
   } = {},
 ): Promise<Thing | undefined> {
   const said = sql`trim_scale(num)::text, text, bool::text`;
@@ -103,9 +99,7 @@ export async function readThing(
         and text not like '%inCycle%')),
     on_day as (
       select entries.*, ${thingId} as thing_id from ${entries} join it using (day)
-      where ${ownedBy(entries, owner)} and exists (select from look)),
-    seen as (select * from blocks
-      where id in (select id from own) or live and exists (select from look))
+      where ${ownedBy(entries, owner)} and exists (select from look))
     select json_build_object(
       'id', it.id, 'kind', it.kind, 'day', it.day,
       'blockId', it.block_id, 'itemId', it.item_id,
@@ -126,23 +120,17 @@ export async function readThing(
           'id', id, 'name', name, 'live', live,
           'values', (select coalesce(json_object_agg(field, coalesce(${said}, ref_item_id::text)), '{}')
             from ${catalogValues}
-            where ${ownedBy(catalogValues, owner)} and item_id = seen.id),
+            where ${ownedBy(catalogValues, owner)} and item_id = blocks.id),
           'parts', (select coalesce(json_agg(json_build_object(
               'position', position, 'partItemId', part_item_id,
               'quantity', quantity::text, 'unit', unit, 'defaults', defaults)
               order by position), '[]')
             from ${catalogParts}
-            where ${ownedBy(catalogParts, owner)} and item_id = seen.id))
+            where ${ownedBy(catalogParts, owner)} and item_id = blocks.id))
           order by name), '[]')
-        from seen),
+        from blocks
+        where id in (select id from own) or live and exists (select from look)),
       'names', (select coalesce(json_agg(name), '[]') from blocks where ${p.names === true}),
-      'planned', ${
-        p.planned
-          ? sql`(select coalesce(json_agg(json_build_object('id', id, 'blockId', block_id)), '[]')
-              from ${entries} where ${ownedBy(entries, owner)}
-                and block_id in (select seen.id from seen) and ${p.planned})`
-          : sql`'[]'::json`
-      },
       'set', (select ${clockJson} from ${settings} where ${ownedBy(settings, owner)}),
       'onDay', (select coalesce(json_agg(json_build_object(
           'id', id, 'kind', kind, 'itemId', thing_id, 'startAt', start_at, 'endAt', end_at,

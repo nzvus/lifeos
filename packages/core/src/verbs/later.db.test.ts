@@ -1,5 +1,6 @@
-// The writes that wait (W-280 (5), `writer.ts` `addLater`): one statement holds them all and the
-// verb's line; what it leaves, answers and undoes is what the same writes sent one by one do.
+// The writes that wait (W-280 (5), `writer.ts` `addLater`): one statement holds them all, and the
+// verb's line when none of them names another row (else the owner's lock would be taken before that
+// row's, and two commands could each wait for the other); what it leaves, answers and undoes is what the same writes sent one by one do.
 import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
@@ -124,7 +125,7 @@ it("one statement, the same rows, changes, line and undo as one by one", async (
     return said;
   };
   const [plain, waited] = [await side(false), await side(true)];
-  expect([plain.count, waited.count]).toEqual([9, 1]);
+  expect([plain.count, waited.count]).toEqual([9, 2]);
   expect(waited.changes).toEqual(plain.changes);
   expect(waited.left).toEqual(plain.left);
 });
@@ -155,6 +156,25 @@ it("a row twice, a write sent now, a read: what waits goes first, in its order",
     ["Due", "Tre"],
     ["Tre", "Quattro"],
   ]);
+});
+
+it("the line goes with writes that name no other row, a statement after those that do", async () => {
+  const [food, more] = [await item(a, "Orzo", { unit: "g" }), await item(a, "Avena")];
+  const its = eq(catalogItems.id, food);
+  const count = async (write: (w: Writer) => Promise<void>) => {
+    sent.length = 0;
+    const got = await run(db, a, verb("some", write), {});
+    expect(got).toMatchObject({ ok: true, changes: [{}] });
+    return sent.length;
+  };
+  expect([
+    await count((w) => w.changeLater(catalogItems, its, { name: "Farro" })),
+    await count((w) => w.dropLater(catalogValues, eq(catalogValues.itemId, food))),
+    await count((w) => w.changeLater(catalogItems, its, { basedOnId: more })),
+    await count((w) => w.addLater(catalogItems, [{ catalog: "food", name: "Miglio" }])),
+    await count((w) => w.dropLater(catalogItems, its)),
+  ]).toEqual([1, 1, 2, 2, 2]);
+  expect(await lines(a)).toHaveLength(5);
 });
 
 it("a sub-verb's writes are there once it answers", async () => {

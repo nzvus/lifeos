@@ -46,7 +46,13 @@ export async function addChange(
 ): Promise<boolean> {
   if (!rows.length) return false;
   const res = await db.execute(
-    lineInsert(owner, at, sql`${JSON.stringify(rows)}::jsonb`, sql``, sql`seq`),
+    lineInsert(
+      owner,
+      at,
+      sql`${JSON.stringify(rows)}::jsonb`,
+      lockFirst(owner),
+      sql`seq`,
+    ),
   );
   return rowsOf(res).length > 0;
 }
@@ -69,7 +75,7 @@ export async function addWithChange(
   const res = await db.execute(
     sql`with "w" as (${write.getSQL()}),
       "c" as (select jsonb_build_array(${changeOf(table)}) as "rows" from "w" having count(*) > 0)
-      ${lineInsert(owner, { device }, sql`"c"."rows"`, sql`, "c"`, sql`rows`)}`,
+      ${lineInsert(owner, { device }, sql`"c"."rows"`, sql`${lockFirst(owner)}, "c"`, sql`rows`)}`,
   );
   return changesIn(res)[0] ?? null;
 }
@@ -97,7 +103,10 @@ export const writeName = (i: number) => sql.raw(`"w${i}"`);
  * verb's last trip to the database. Answers these writes' changes in their order, those that
  * touched no row left out; no line when nothing was written at all, as `addChange`.
  * Every write sees the rows as they were when the statement began (the Writer keeps apart those
- * that must not); the foreign keys are checked at its end.
+ * that must not). The owner's lock comes after every write, as when the line is a statement of its
+ * own: a verb that waited for a row with the lock held would stop one that has the row and waits
+ * for the lock. What a statement checks at its end (a foreign key) waits for rows too, so writes
+ * with such a check are sent with no `line` (the Writer's to know).
  */
 export async function addTogether(
   db: Db,
@@ -116,7 +125,8 @@ export async function addTogether(
       owner,
       line,
       sql`${JSON.stringify(line.earlier)}::jsonb || "c"."rows"`,
-      sql`, "c"${line.earlier.length ? sql`` : sql` where "c"."rows" <> '[]'::jsonb`}`,
+      sql`"c", lateral (select ${ownerLock(owner)} where "c"."rows" is not null) as owner_lock
+        ${line.earlier.length ? sql`` : sql`where "c"."rows" <> '[]'::jsonb`}`,
       sql`seq`,
     );
   const res = await db.execute(
@@ -162,7 +172,7 @@ export async function whatMade(db: Db, owner: Owner, entryId: string): Promise<C
 
 /**
  * The list's insert: `rows` (jsonb) under the owner and the device's change id (a new one unless
- * given); `from`: what more the rows come from; `back`: what it answers.
+ * given); `from`: what the rows come from, the owner's lock in it; `back`: what it answers.
  */
 function lineInsert(
   owner: Owner,
@@ -174,13 +184,15 @@ function lineInsert(
   const changeId = at.changeId ?? crypto.randomUUID();
   return sql`insert into ${changes} (user_id, device, change_id, rows)
       select ${owner.id}::uuid, ${at.device}::text, ${changeId}::uuid, ${rows}
-      from (select ${ownerLock(owner)}) as owner_lock${from}
+      from ${from}
       on conflict (user_id, device, change_id) do nothing
       returning ${back}`;
 }
 
 const ownerLock = (owner: Owner) =>
   sql`pg_advisory_xact_lock(hashtextextended(${owner.id}::text, 0))`;
+
+const lockFirst = (owner: Owner) => sql`(select ${ownerLock(owner)}) as owner_lock`;
 
 /** The owner's lock alone, held to the end of the caller's transaction. */
 export async function lockOwner(db: Db, owner: Owner): Promise<void> {

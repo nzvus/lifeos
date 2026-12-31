@@ -78,7 +78,7 @@ export async function run<I, R>(
     const listAs = verb.once && !verb.unlisted ? device : undefined;
     const w = new Writer(on, owner, { once: verb.once === true, listAs });
     const value = await verb.write(w, parsed.data, id);
-    // the writes that wait go now, the verb's line with them (`Writer.send`)
+    // the writes that wait go now, then the verb's line, or with them (`Writer.send`)
     if (!verb.once)
       await w.send(
         verb.unlisted

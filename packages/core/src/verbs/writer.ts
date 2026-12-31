@@ -9,8 +9,8 @@
  * (how «Annulla» uses it: Q-544, Q-572 (a)).
  *
  * `addLater`, `changeLater`, `dropLater` (W-280 (5)): a write whose rows the verb does not need
- * back waits, and goes with the next ones in one statement; the door sends the last ones with the
- * verb's line in the list. Nothing is read past a write that waits: `db` refuses.
+ * back waits, and goes with the next ones in one statement; the door sends the last ones, with the
+ * verb's line in the list when no lock is taken out of turn (`send`). Nothing is read past a write that waits: `db` refuses.
  */
 import {
   and,
@@ -131,11 +131,29 @@ function sides(table: OwnedTable, before: (k: string, c: PgColumn) => unknown) {
 const side = (table: OwnedTable, row: Row, p: "a." | "b."): Row =>
   Object.fromEntries(Object.keys(getTableColumns(table)).map((k) => [k, row[p + k]]));
 
+/**
+ * A write that waits; `adds`: it frees no key; `checked`: the database looks at another table's rows
+ * when its statement ends, and waits for one another command holds.
+ */
+type Waiting = { table: OwnedTable; write: SQLWrapper; adds: boolean; checked: boolean };
+
+/** Whether a change of these columns names another row (by a foreign key). */
+const names = (table: OwnedTable, set: object) =>
+  getTableConfig(table).foreignKeys.some((fk) =>
+    fk
+      .reference()
+      .columns.some((c) =>
+        Object.entries(getTableColumns(table)).some(
+          ([k, x]) => x.name === c.name && k in set,
+        ),
+      ),
+  );
+
 export class Writer {
   readonly changes: Change[] = [];
   private writes = 0;
   /** The writes that wait, in their order (`addLater`). */
-  private waiting: { table: OwnedTable; adds: boolean; write: SQLWrapper }[] = [];
+  private waiting: Waiting[] = [];
   constructor(
     private readonly on: Db,
     readonly owner: Owner,
@@ -161,27 +179,29 @@ export class Writer {
   }
 
   /**
-   * The writes that wait, sent in one statement; `line`: with the verb's line in the list, every
-   * change it made (the door's, at the verb's end).
+   * The writes that wait, sent in one statement; `line`: the verb's line in the list too, every
+   * change it made (the door's, at the verb's end), in the same statement when it may.
    */
   async send(line?: { device: string; changeId?: string }) {
-    const writes = this.waiting.splice(0).map(({ table, write }) => ({
-      table: getTableConfig(table).name,
-      write,
-    }));
-    if (!writes.length) {
-      if (line) await addChange(this.on, this.owner, this.changes, line);
-      return;
+    const waiting = this.waiting.splice(0);
+    // the line holds the owner's lock: it comes after every row another command may hold
+    const apart = !waiting.length || waiting.some((w) => w.checked);
+    if (waiting.length) {
+      const writes = waiting.map(({ table, write }) => ({
+        table: getTableConfig(table).name,
+        write,
+      }));
+      const all = line && !apart ? { ...line, earlier: this.changes } : undefined;
+      const got = await addTogether(this.on, this.owner, writes, all);
+      this.changes.push(...got.map(revive));
     }
-    const all = line && { ...line, earlier: this.changes };
-    const got = await addTogether(this.on, this.owner, writes, all);
-    this.changes.push(...got.map(revive));
+    if (line && apart) await addChange(this.on, this.owner, this.changes, line);
   }
 
-  private wait(table: OwnedTable, write: SQLWrapper, adds = false) {
+  private wait(it: Waiting) {
     if (this.opts.once)
       throw new Error("a verb that writes once has no write to wait for (W-280 (5))");
-    this.waiting.push({ table, adds, write });
+    this.waiting.push(it);
   }
 
   /**
@@ -207,7 +227,8 @@ export class Writer {
       userId: before.length && i === 0 ? last : id,
     }));
     const insert = this.on.insert(table).values(own as T["$inferInsert"][]);
-    this.wait(table, insert.returning(json(table, null)), true);
+    const write = insert.returning(json(table, null));
+    this.wait({ table, write, adds: true, checked: true });
   }
 
   /**
@@ -238,14 +259,16 @@ export class Writer {
       .set(set as never)
       .from(was)
       .where(and(ownedBy(table, this.owner), ...keys.map((k) => eq(own[k]!, old[k]!))));
-    this.wait(table, q.returning(json(table, sql`${old["row"]}`)));
+    const write = q.returning(json(table, sql`${old["row"]}`));
+    this.wait({ table, write, adds: false, checked: names(table, set) });
   }
 
   /** `drop`, sent with the next writes; a table with a write that waits is sent first. */
   async dropLater(table: OwnedTable, where: SQL) {
     await this.apart(table);
     const q = this.on.delete(table).where(this.where(table, where));
-    this.wait(table, q.returning(json(null, table)));
+    const write = q.returning(json(null, table));
+    this.wait({ table, write, adds: false, checked: UNDER.has(table) });
   }
 
   private async apart(table: OwnedTable) {
