@@ -3,6 +3,9 @@
  * Postgres of its own and two connections. The first stops before each of its statements in turn,
  * the second runs there, and what is left is judged: nothing logged in the Cestino, no planned row
  * under a stopped repeat, no refusal of the database's, and a list of changes that says what is stored.
+ * Four beds: a pasto repeated, a scheda repeated (a phone's push beside the commands of both), a food
+ * with two repeats, one moved onto the other, and one value saved twice, there already or not: the
+ * «Annulla» of the later save puts the earlier one's back.
  * The tests have one connection, so none of them can see this. By hand, about a minute:
  *
  *   npx tsx scripts/race/pairs.ts [--only stop,opening2] [--core <another core's src>]
@@ -14,7 +17,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { asc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
@@ -40,6 +43,10 @@ type Core = typeof import("../../packages/core/src/db/schema") &
   typeof import("../../packages/core/src/training/session") &
   typeof import("../../packages/core/src/training/sets") &
   typeof import("../../packages/core/src/engines/time") &
+  typeof import("../../packages/core/src/db/whole") &
+  typeof import("../../packages/core/src/sync/batch") &
+  typeof import("../../packages/core/src/day/closure") &
+  typeof import("../../packages/core/src/account/settings") &
   typeof import("../../packages/core/src/identity/owner");
 const files = [
   ...[
@@ -51,13 +58,14 @@ const files = [
   ],
   ...["plans/write-day", "entries/write", "entries/trash", "entries/status"],
   ...["training/session", "training/sets", "engines/time", "identity/owner"],
+  ...["db/whole", "sync/batch", "day/closure", "account/settings"],
 ];
 
 /** How long the first waits for the second: past it, the second is held by a row of the first. */
 const HELD_MS = 60;
 /** How soon this Postgres looks for two that wait for each other: over the time above. */
 const DEADLOCK_MS = 90;
-const AT_ONCE = 24;
+const AT_ONCE = 40;
 
 const home = mkdtempSync(path.join(os.tmpdir(), "race-"));
 const quiet = { stdio: "ignore" } as const;
@@ -75,7 +83,7 @@ execFileSync(
 
 /** The first command's connection: stopped before its `at`-th statement, where `meet` runs. */
 type Stop = { at: number; seen: number; meet: () => Promise<unknown> };
-function open(stop?: Stop) {
+function open(stop?: Stop, max = 3) {
   class Client extends pg.Client {}
   const ask = pg.Client.prototype.query as (...a: unknown[]) => unknown;
   const query = function (this: pg.Client, ...q: unknown[]) {
@@ -91,7 +99,7 @@ function open(stop?: Stop) {
     host: home,
     user: "race",
     database: "postgres",
-    max: 3,
+    max,
     Client,
   });
   return { pool, db: drizzle(pool) as unknown as Db };
@@ -99,7 +107,7 @@ function open(stop?: Stop) {
 
 async function main() {
   const c = Object.assign({}, ...(await Promise.all(files.map(from)))) as Core;
-  const main = open();
+  const main = open(undefined, 12);
   const { db } = main;
   await migrate(db as never, { migrationsFolder: "drizzle" });
 
@@ -108,10 +116,73 @@ async function main() {
   const [d1, d2, d3] = [c.addDays(TODAY, 1), c.addDays(TODAY, 2), c.addDays(TODAY, 3)];
   const NOW = c.instantAt(TODAY, 1200, clock);
   const p = { today: TODAY, clock, at: NOW };
+  const LATER = c.instantAt(TODAY, 1300, clock);
   const days = [1, 2, 3, 4, 5, 6, 7];
+  const at = (minute: number) => ({ days, at: { minute } });
+
+  type Of = "meal" | "session" | "two" | "new value" | "value";
+  const set = (reps: number) => ({
+    ...{ reps, loadKg: "60", loadEntry: "total" as const, rir: null },
+    ...{ durationS: null, warmup: false },
+  });
+  const profile = (birthYear: number) => ({
+    ...{
+      sex: null,
+      birthYear,
+      heightCm: null,
+      timeZone: "Europe/Rome",
+      boundaryMin: 240,
+    },
+  });
+
+  /**
+   * What a phone that holds all this pushes, as its own verbs wrote it (run here, taken back):
+   * tomorrow's row ticked, or a set in it, and a new pasto.
+   */
+  async function pushOf(
+    a: Owner,
+    of: "meal" | "session",
+    { e1, x1, meal }: { e1: string; x1: string; meal: object },
+  ) {
+    const mine: Awaited<ReturnType<typeof ran>>[] = [];
+    const ran = async (t: Db, act: "tick" | "set" | "put") => {
+      const tick = { id: e1, status: "done", tick: { at: NOW, today: d1 } };
+      const one = { exerciseEntryId: x1, position: 0, set: set(8), at: NOW, opts: {} };
+      const r = await (act === "tick"
+        ? c.run(t, a, c.setEntryStatusVerb, tick)
+        : act === "set"
+          ? c.run(t, a, c.saveSetVerb, one)
+          : c.run(t, a, c.createEntryVerb, { ...meal, day: d1, startAt: null }));
+      if (!r.ok) throw new Error(r.detail);
+      return { changeId: crypto.randomUUID(), rows: r.changes };
+    };
+    const back = new Error("taken back");
+    await db
+      .transaction(async (tx) => {
+        const t = tx as unknown as Db;
+        mine.push(await ran(t, of === "meal" ? "tick" : "set"), await ran(t, "put"));
+        throw back;
+      })
+      .catch((e: unknown) => {
+        if (e !== back) throw e;
+      });
+    const [last] = await db
+      .select({ seq: c.changes.seq })
+      .from(c.changes)
+      .where(eq(c.changes.userId, a.id))
+      .orderBy(desc(c.changes.seq))
+      .limit(1);
+    return JSON.parse(
+      JSON.stringify({
+        ...{ device: crypto.randomUUID(), mark: last!.seq, joins: true, owner: a.id },
+        changes: mine,
+      }),
+    ) as unknown;
+  }
 
   /** A user whose oats, or whose scheda, repeats every day, tomorrow's row written. */
-  async function bed(of: "meal" | "session") {
+  async function bed(bedOf: Of, pushes = false) {
+    const of = bedOf === "meal" || bedOf === "two" ? "meal" : "session";
     const userId = crypto.randomUUID();
     await db
       .insert(c.user)
@@ -124,9 +195,9 @@ async function main() {
         .returning();
       return r!.id;
     };
-    const its = await item(of === "meal" ? "food" : "routine", "Oats");
+    const thing = await item(of === "meal" ? "food" : "routine", "Oats");
     const line = {
-      itemId: its,
+      itemId: thing,
       productId: null,
       name: "Oats",
       quantity: "60",
@@ -140,14 +211,27 @@ async function main() {
     if (of === "meal") e0 = await c.call(db, a, c.createEntryVerb, meal);
     else {
       const lift = await item("exercise", "Bench");
-      const part = { userId, itemId: its, partItemId: lift, position: 0 };
+      const part = { userId, itemId: thing, partItemId: lift, position: 0 };
       await db.insert(c.catalogParts).values(part);
-      const session = { day: TODAY, startAt: NOW, routineId: its, exerciseIds: [lift] };
+      const session = { day: TODAY, startAt: NOW, routineId: thing, exerciseIds: [lift] };
       e0 = await c.startSession(db, a, session);
     }
     const when = { days, at: { minute: 480 } };
     const r = await c.repeatEntry(db, a, { ...p, id: e0, when, amounts: false });
     if (!r.ok) throw new Error(r.refused);
+    // the oats again in the afternoon, a repeat of its own
+    let into = "";
+    if (bedOf === "two") {
+      const e = await c.call(db, a, c.createEntryVerb, { ...meal, startAt: LATER });
+      const two = await c.repeatEntry(db, a, {
+        ...p,
+        id: e,
+        when: at(900),
+        amounts: false,
+      });
+      if (!two.ok) throw new Error(two.refused);
+      into = two.blockId;
+    }
     await c.writeDayPlan(db, a, d1, clock);
     // a command whose «Annulla» goes a row at a time: it wrote its row, then changed it
     const time = { do: "time" as const, minute: 700 };
@@ -155,18 +239,30 @@ async function main() {
     const third = of === "meal" ? await c.run(db, a, c.onRepeatDayVerb, put3) : undefined;
     const wrote = third?.ok ? third.changes : [];
     const rows = await db.select().from(c.entries).where(eq(c.entries.userId, userId));
-    const e1 = rows.find((x) => x.day === d1 && !x.parentId)!.id;
+    const e1 = rows.find((x) => x.day === d1 && x.blockId === r.blockId)!.id;
     const e3 = rows.find((x) => x.day === d3)?.id ?? "";
     const x1 = rows.find((x) => x.parentId === e1)?.id ?? "";
+    if (bedOf === "value") {
+      await c.setClosure(db, a, TODAY, "complete");
+      await c.saveSettings(db, a, profile(1980));
+      await c.saveSet(db, a, x1, 0, set(5), NOW);
+    }
+    // a day reopened: its «Annulla» closes it again
+    let reopened: typeof wrote = [];
+    if (bedOf === "new value") {
+      await c.setClosure(db, a, TODAY, "complete");
+      const r = await c.run(db, a, c.setClosureVerb, { day: TODAY, state: null });
+      reopened = r.ok ? r.changes : [];
+    }
+    const push = pushes ? await pushOf(a, of, { e1, x1, meal }) : undefined;
     return {
-      ...{ a, userId, e0, e1, e3, x1, meal, wrote },
+      ...{ a, userId, e0, e1, e3, x1, meal, wrote, into, reopened, push },
       block: r.blockId,
       ask: crypto.randomUUID(),
     };
   }
   type Bed = Awaited<ReturnType<typeof bed>>;
   type Command = (db: Db, b: Bed) => Promise<unknown>;
-  const at = (minute: number) => ({ days, at: { minute } });
   const morning = { days, at: { part: "morning" as const } };
 
   const shared: Record<string, Command> = {
@@ -178,8 +274,43 @@ async function main() {
     hourOf: (db, b) =>
       c.changeRepeatOf(db, b.a, { ...p, blockId: b.block, when: at(600) }),
     opening2: (db, b) => c.writeDayPlan(db, b.a, d2, clock),
+    push: (db, b) => c.sync(db, b.a, b.push),
   };
-  const commands: Record<"meal" | "session", Record<string, Command>> = {
+  /** A verb of one statement stops nowhere inside it: in a transaction, its row is held a while. */
+  const held =
+    (run: Command): Command =>
+    (db, b) =>
+      c.whole(db, (t) => run(t, b));
+  const values: Record<string, Command> = {
+    close: held((db, b) => c.setClosure(db, b.a, TODAY, "complete")),
+    part: held((db, b) => c.setClosure(db, b.a, TODAY, "partial")),
+    reopen: held((db, b) => c.setClosure(db, b.a, TODAY, null)),
+    undo: (db, b) => c.revert(db, b.a, b.reopened),
+    born81: (db, b) => c.saveSettings(db, b.a, profile(1981)),
+    born90: (db, b) => c.saveSettings(db, b.a, profile(1990)),
+    reps6: (db, b) => c.saveSet(db, b.a, b.x1, 0, set(6), NOW),
+    reps9: (db, b) => c.saveSet(db, b.a, b.x1, 0, set(9), NOW),
+  };
+  const oneValue = [
+    ["close", "part", "reopen", "undo"],
+    ["born81", "born90"],
+    ["reps6", "reps9"],
+  ];
+  const commands: Record<Of, Record<string, Command>> = {
+    "new value": values,
+    value: values,
+    two: {
+      onto: (db, b) =>
+        c.changeRepeatOf(db, b.a, { ...p, blockId: b.block, when: at(900) }),
+      ontoE0: (db, b) =>
+        c.repeatEntry(db, b.a, { ...p, id: b.e0, when: at(900), amounts: false }),
+      back: (db, b) =>
+        c.changeRepeatOf(db, b.a, { ...p, blockId: b.into, when: at(480) }),
+      stopInto: (db, b) => c.stopRepeatOf(db, b.a, { ...p, blockId: b.into }),
+      stopOf: shared["stopOf"]!,
+      opening2: shared["opening2"]!,
+      tick1: (db, b) => c.setEntryStatus(db, b.a, b.e1, "done", { at: NOW, today: d1 }),
+    },
     meal: {
       ...shared,
       skip2: (db, b) =>
@@ -208,15 +339,7 @@ async function main() {
     },
     session: {
       ...shared,
-      set1: (db, b) =>
-        c.saveSet(
-          ...([db, b.a, b.x1, 0] as const),
-          {
-            ...{ reps: 5, loadKg: "60", loadEntry: "total", rir: null },
-            ...{ durationS: null, warmup: false },
-          },
-          NOW,
-        ),
+      set1: (db, b) => c.saveSet(db, b.a, b.x1, 0, set(5), NOW),
       end1: (db, b) => c.finishSession(db, b.a, b.e1, NOW),
     },
   };
@@ -224,10 +347,11 @@ async function main() {
   /** What is wrong in what the two left; `asked`: the user took that very entry out. */
   async function judge(b: Bed, asked: boolean) {
     const bad: string[] = [];
-    const [block] = await db
+    const items = await db
       .select()
       .from(c.catalogItems)
-      .where(eq(c.catalogItems.id, b.block));
+      .where(eq(c.catalogItems.userId, b.userId));
+    const stopped = new Set(items.flatMap((i) => (i.archivedAt ? [i.id] : [])));
     const rows = await db.select().from(c.entries).where(eq(c.entries.userId, b.userId));
     const sets = await db
       .select()
@@ -235,14 +359,14 @@ async function main() {
       .where(eq(c.trainingSets.userId, b.userId));
     const gone = (id: string | null) => rows.some((e) => e.id === id && e.deletedAt);
     const left = (e: (typeof rows)[number]) =>
-      e.blockId === b.block && !e.deletedAt && e.status === "planned" && e.day >= TODAY;
+      stopped.has(e.blockId ?? "") &&
+      !e.deletedAt &&
+      e.status === "planned" &&
+      e.day >= TODAY;
     const withSet = new Set(
       sets.map((s) => rows.find((e) => e.id === s.entryId)?.parentId ?? null),
     );
-    if (
-      block!.archivedAt &&
-      rows.some((e) => left(e) && e.id !== b.e0 && !withSet.has(e.id))
-    )
+    if (rows.some((e) => left(e) && e.id !== b.e0 && !withSet.has(e.id)))
       bad.push("a planned row under a stopped repeat");
     if (!asked && rows.some((e) => e.status === "done" && e.deletedAt))
       bad.push("a done entry in the Cestino");
@@ -267,7 +391,10 @@ async function main() {
           bad.push(`the list: an old «before» of ${change.table}`);
         state.delete(key(x));
       }
-      for (const x of change.after) state.set(key(x), JSON.stringify(x));
+      for (const x of change.after) {
+        if (state.has(key(x))) bad.push(`the list: a row of ${change.table} added twice`);
+        state.set(key(x), JSON.stringify(x));
+      }
     }
     for (const [name, table] of c.TABLES) {
       if (name === "changes") continue;
@@ -283,6 +410,32 @@ async function main() {
     return bad;
   }
 
+  /** The «Annulla» of the later of two saves: what the earlier one left is there again. */
+  async function undone(b: Bed) {
+    const lines = await db
+      .select()
+      .from(c.changes)
+      .where(eq(c.changes.userId, b.userId))
+      .orderBy(asc(c.changes.seq));
+    const [one, two] = lines.slice(-2).map((l) => l.rows.map(c.revive));
+    const [was, now] = [one!.at(-1)!, two!.at(-1)!];
+    if (was.table !== now.table) return [];
+    const table = c.TABLES.get(now.table)!;
+    const its = () => db.select().from(table).where(eq(table.userId, b.userId));
+    const r = await c.revert(db, b.a, two!);
+    if (!r.ok) return ["the «Annulla» of the later is refused"];
+    const key = (x: Record<string, unknown>) => c.keyText(c.keyOf(table), x);
+    const there = (await its()).map((x) => JSON.stringify(x));
+    const lost =
+      was.after.some((x) => !there.includes(JSON.stringify(x))) ||
+      was.before.some(
+        (x) =>
+          !was.after.some((y) => key(y) === key(x)) &&
+          there.some((y) => key(JSON.parse(y)) === key(x)),
+      );
+    return lost ? ["the «Annulla» of the later undoes the earlier too"] : [];
+  }
+
   /** Whether a row the repeat wrote is done. */
   const anyDone = async (b: Bed) =>
     (await db.select().from(c.entries).where(eq(c.entries.userId, b.userId))).some(
@@ -293,14 +446,17 @@ async function main() {
   const found = new Map<string, number[]>();
   const jobs: (() => Promise<void>)[] = [];
   let [pairs, runs] = [0, 0];
-  for (const of of ["meal", "session"] as const)
+  for (const of of ["meal", "session", "two", "new value", "value"] as const)
     for (const [x, first] of Object.entries(commands[of]))
       for (const [y, second] of Object.entries(commands[of])) {
         if (only && !only.includes(x) && !only.includes(y)) continue;
+        // two values that are not one never meet
+        const apart = !oneValue.some((names) => names.includes(x) && names.includes(y));
+        if (commands[of] === values && apart) continue;
         pairs += 1;
         jobs.push(async () => {
           for (let k = 1; ; k += 1) {
-            const b = await bed(of);
+            const b = await bed(of, [x, y].includes("push"));
             const said = (r: Promise<unknown>) =>
               r.then(
                 (value) => ({ value, wrong: null }),
@@ -334,7 +490,11 @@ async function main() {
                 bad.push("a tick and the undo of its row both done");
             if (answers.some((v) => v?.refused === "done") && !(await anyDone(b)))
               bad.push("«done» said of an entry that is not");
-            for (const w of new Set([...bad, ...(await judge(b, asked))])) {
+            if (answers.some((v) => v?.refused === "conflict"))
+              bad.push("a push refused");
+            bad.push(...(await judge(b, asked)));
+            if (commands[of] === values && x !== y) bad.push(...(await undone(b)));
+            for (const w of new Set(bad)) {
               const key = `${of}: ${x} stopped, ${y} runs: ${w}`;
               found.set(key, [...(found.get(key) ?? []), k]);
             }

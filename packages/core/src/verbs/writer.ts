@@ -12,110 +12,28 @@
  * back waits, and goes with the next ones in one statement; the door sends the last ones, with the
  * verb's line in the list when no lock is taken out of turn (`send`). Nothing is read past a write that waits: `db` refuses.
  */
-import {
-  and,
-  eq,
-  getTableColumns,
-  inArray,
-  or,
-  SQL,
-  sql,
-  type SQLWrapper,
-} from "drizzle-orm";
+import { and, eq, getTableColumns, or, SQL, sql, type SQLWrapper } from "drizzle-orm";
 import { alias, getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
 import { pgError } from "../db/pg-error";
 import { whole } from "../db/whole";
-import { OWNED_TABLES } from "../account/export";
 import { ownedBy, type Owner } from "../identity/owner";
 import { addChange, addTogether, addWithChange, sideOf, writeName } from "../sync/list";
 import { json, names, rowJson, side, sides, type OwnedTable } from "./row-json";
+import {
+  byKey,
+  byKeys,
+  keyOf,
+  keyText,
+  revive,
+  TABLES,
+  UNDER,
+  type Change,
+} from "./tables";
+
+export { byKey, keyOf, keyText, revive, TABLES, type Change };
 
 type Row = Record<string, unknown>;
-/** The rows one write touched, before and after (an added row has no before, a dropped no after). */
-export type Change = { table: string; before: Row[]; after: Row[] };
-
-/** The owned tables by their SQL name (a change names its table so). */
-export const TABLES: Map<string, OwnedTable> = new Map(
-  Object.values(OWNED_TABLES).map((t) => [getTableConfig(t).name, t as OwnedTable]),
-);
-
-/** The table's primary key, as its columns' keys in the row Drizzle answers. */
-export function keyOf(table: OwnedTable): string[] {
-  const cols = Object.entries(getTableColumns(table));
-  const single = cols.filter(([, c]) => c.primary).map(([k]) => k);
-  if (single.length) return single;
-  const pk = getTableConfig(table).primaryKeys[0];
-  if (!pk) throw new Error(`${getTableConfig(table).name}: no primary key`);
-  const names = new Set(pk.columns.map((c) => c.name));
-  return cols.filter(([, c]) => names.has(c.name)).map(([k]) => k);
-}
-
-export const keyText = (keys: string[], row: Row) =>
-  JSON.stringify(keys.map((k) => row[k]));
-
-/**
- * A foreign key into a table: the table under it, its columns, and the parent's keys they hold;
- * `goes`: a row under a dropped one goes with it, by the cascade.
- */
-type Under = { child: OwnedTable; cols: PgColumn[]; parent: string[]; goes: boolean };
-
-/**
- * Each owned table's foreign keys into it, from the owned tables (every such key is in one: each
- * holds `user_id` beside the parent's id, so a row under one of his is his).
- */
-const UNDER: Map<PgTable, Under[]> = new Map();
-for (const child of TABLES.values())
-  for (const fk of getTableConfig(child).foreignKeys) {
-    const ref = fk.reference();
-    const names = Object.entries(getTableColumns(ref.foreignTable));
-    const parent = ref.foreignColumns.map(
-      (f) => names.find(([, c]) => c.name === f.name)![0],
-    );
-    const list = UNDER.get(ref.foreignTable) ?? [];
-    list.push({ child, cols: ref.columns, parent, goes: fk.onDelete === "cascade" });
-    UNDER.set(ref.foreignTable, list);
-  }
-
-export function byKey(table: OwnedTable, row: Row): SQL {
-  const cols = getTableColumns(table) as Record<string, PgColumn>;
-  return and(...keyOf(table).map((k) => eq(cols[k]!, row[k])))!;
-}
-
-/** The rows of these keys, in one condition. */
-function byKeys(table: OwnedTable, rows: Row[]): SQL {
-  const [key, more] = keyOf(table);
-  if (more) return or(...rows.map((r) => byKey(table, r)))!;
-  const col = (getTableColumns(table) as Record<string, PgColumn>)[key!]!;
-  return inArray(
-    col,
-    rows.map((r) => r[key!]),
-  );
-}
-
-/** A change read back from JSON (a sealed «Annulla», the list of changes): its timestamps as dates again, as the Writer read them. */
-export function revive(change: Change): Change {
-  const table = TABLES.get(change.table);
-  if (!table) throw new Error(`${change.table} is not an owned table`);
-  const dates = Object.entries(getTableColumns(table))
-    .filter(([, c]) => c.dataType === "date")
-    .map(([k]) => k);
-  // the keys in the table's order, as Drizzle answers a row: JSON from the database (jsonb) has
-  // its own, and `revert` compares a row by its JSON
-  const order = Object.keys(getTableColumns(table));
-  const row = (r: Row) => {
-    const out: Row = {};
-    for (const k of order) if (k in r) out[k] = r[k];
-    Object.assign(out, r);
-    for (const k of dates) if (typeof out[k] === "string") out[k] = new Date(out[k]);
-    return out;
-  };
-  return {
-    table: change.table,
-    before: change.before.map(row),
-    after: change.after.map(row),
-  };
-}
 
 /**
  * A write that waits; `adds`: it frees no key; `checked`: the database looks at another table's rows
@@ -129,6 +47,8 @@ type Waiting = { table: OwnedTable; write: SQLWrapper; adds: boolean; checked: b
  * Without it the update waits, then writes on what it had read before the wait.
  */
 const HELD = "no key update";
+/** How often a `put` runs when another command changed its row while it waited (W-287 (6)). */
+const TRIES = 5;
 
 export class Writer {
   readonly changes: Change[] = [];
@@ -419,41 +339,57 @@ export class Writer {
       eq(old["userId"]!, this.owner.id),
       ...keys.map((k) => eq(old[k]!, own[k])),
     );
-    const from = sql`${sql.identifier(getTableConfig(table).name)} as "was"`;
+    const name = sql.identifier(getTableConfig(table).name);
+    const from = sql`${name} as "was"`;
+    // a row added has no before (`xmax` 0: nobody's), though the snapshot still holds one that
+    // another command deleted during the wait
+    const prior = and(at, sql`${name}.xmax <> 0`);
+    // the row it sets is the newest, waited for; the one it answers as before is the snapshot's,
+    // from ahead of the wait. Only when the two are one version (`xmin`: who wrote it) is it set
+    const seen = sql`${name}.xmin = (select "was".xmin from ${from} where ${at})`;
     const q = this.db
       .insert(table)
       .values(own as T["$inferInsert"])
       .onConflictDoUpdate({
         target: keys.map((k) => cols[k]!),
         set: set as never,
-        setWhere: ownedBy(table, this.owner),
+        setWhere: and(ownedBy(table, this.owner), seen)!,
       });
-    if (this.opts.listAs !== undefined) {
-      const was = sql`(select ${rowJson(table, "was")} from ${from} where ${at})`;
-      const c = await this.listed(table, q.returning(json(table, was)));
-      if (!c)
-        throw new Error(`put: ${getTableConfig(table).name}, a row of another owner`);
-      return c.after[0] as T["$inferSelect"];
+    const once = async (): Promise<T["$inferSelect"] | undefined> => {
+      if (this.opts.listAs !== undefined) {
+        const was = sql`(select ${rowJson(table, "was")} from ${from} where ${prior})`;
+        const c = await this.listed(table, q.returning(json(table, was)));
+        return c?.after[0] as T["$inferSelect"] | undefined;
+      }
+      const [both] = (await q.returning(
+        sides(table, (k, c) =>
+          sql`(select "was".${sql.identifier(c.name)} from ${from} where ${prior})`.mapWith(
+            c,
+          ),
+        ),
+      )) as Row[];
+      if (!both) return undefined;
+      const after = side(table, both, "a.") as T["$inferSelect"];
+      const old = side(table, both, "b.");
+      const before = keyOf(table).every((k) => old[k] != null) ? [old] : [];
+      this.note(table, before, [after as Row]);
+      return after;
+    };
+    // nothing set: another command wrote the row during the wait, and a statement begun now sees
+    // it (in a transaction the row is held since: the second try is the last)
+    for (let n = 0; n < TRIES; n += 1) {
+      const after = await once();
+      if (after) return after;
     }
-    const [both] = (await q.returning(
-      sides(table, (k, c) =>
-        sql`(select "was".${sql.identifier(c.name)} from ${from} where ${at})`.mapWith(c),
-      ),
-    )) as Row[];
-    // the key is taken by a row that is not the owner's: nothing was set, the verb stops
-    if (!both)
-      throw new Error(`put: ${getTableConfig(table).name}, a row of another owner`);
-    const after = side(table, both, "a.") as T["$inferSelect"];
-    const prior = side(table, both, "b.");
-    const before = keyOf(table).every((k) => prior[k] != null) ? [prior] : [];
-    this.note(table, before, [after as Row]);
-    return after;
+    // still nothing: the key is taken by a row that is not the owner's, the verb stops
+    throw new Error(`put: ${getTableConfig(table).name}, a row of another owner`);
   }
 
   /**
    * Whole rows of the owner as they were, one statement (`revert`): set where the key is there,
    * inserted where it is not. `before`: those there now, as the caller read and locked them in
-   * this transaction. Answers how many it wrote: a key held by another owner's row is not set.
+   * this transaction. Answers how many it wrote: a key held by another owner's row is not set, nor
+   * one another command added since (W-287).
    */
   async putBack(table: OwnedTable, rows: Row[], before: Row[]): Promise<number> {
     await this.write();
@@ -468,7 +404,7 @@ export class Writer {
       .onConflictDoUpdate({
         target: keys.map((k) => cols[k]!),
         set: Object.fromEntries(set) as never,
-        setWhere: ownedBy(table, this.owner),
+        setWhere: before.length ? this.where(table, byKeys(table, before)) : sql`false`,
       })
       .returning()) as Row[];
     this.note(table, before, after);
