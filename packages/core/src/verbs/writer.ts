@@ -670,7 +670,14 @@ async function hasUnder(
   return false;
 }
 
-/** A statement a row, last change first; `revertAtOnce` is held to it (`revert.db.test.ts`). */
+/** Rows only added that nothing can point to, taken away together this many at a time. */
+const TOGETHER = 5_000;
+
+/**
+ * A statement a row, last change first; `revertAtOnce` is held to it (`revert.db.test.ts`). Rows
+ * only added to a table nothing points to go together, each checked as left: no order among them
+ * can matter, and a join keeps thousands (`catalog/keep-past.ts`).
+ */
 function revertByRow(db: Db, owner: Owner, changes: Change[]): Promise<Change[]> {
   // every row the changes leave: each is checked as left before the transaction ends
   const named = new Set(
@@ -687,6 +694,20 @@ function revertByRow(db: Db, owner: Owner, changes: Change[]): Promise<Change[]>
       const table = TABLES.get(c.table);
       if (!table) throw new Error(`revert: ${c.table} is not an owned table`);
       const keys = keyOf(table);
+      if (!c.before.length && !UNDER.get(table)?.length) {
+        for (let i = 0; i < c.after.length; i += TOGETHER) {
+          const some = c.after.slice(i, i + TOGETHER);
+          const found = (await t
+            .select()
+            .from(table as PgTable)
+            .where(and(ownedBy(table, owner), byKeys(table, some)))) as Row[];
+          const live = new Map(found.map((r) => [keyText(keys, r), r]));
+          if (some.some((r) => !same(live.get(keyText(keys, r)) ?? null, r)))
+            throw new Changed();
+          await w.drop(table, byKeys(table, some));
+        }
+        continue;
+      }
       for (const row of c.after) {
         const [now] = (await t
           .select()

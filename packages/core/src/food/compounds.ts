@@ -15,7 +15,12 @@ export type Compound = (typeof COMPOUND_FIELDS)[number];
 
 export const CAFFEINE_HALF_LIFE_H = 5;
 
-type Line = { itemId: string | null; productId?: string | null; quantity: string };
+type Line = {
+  itemId: string | null;
+  productId?: string | null;
+  quantity: string;
+  values?: Readonly<Record<string, string>>;
+};
 
 /** A meal's caffeine (mg), creatine (g) and taurine (mg), from its foods' compounds; 0 when none. */
 export function mealCompounds(
