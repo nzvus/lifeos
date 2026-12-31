@@ -87,9 +87,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [done] 31 Dec: a changed row is held as it is read, and what takes planned rows out holds them first. A gym set being saved went to the Cestino the same way: mended with it.
   (2) [done] 31 Dec: Oggi's opening writes a repeat's row only while the repeat is live, held so. (3) [done] 31 Dec: a command the database ended (40P01) runs again, three times at most.
   (4) [not begun] an hour or days changed beside Oggi's first opening: that day's row is written at the old hour (nothing lost; the `shortcut` in `write-day.ts`).
+  (5) [done] 31 Dec, found by a Checker: an «Annulla» beside a tick of the same row deleted the ticked entry for good (`revertByRow` read with no lock); now the undo is refused.
+  (6) [not begun] two saves at once of a value not there yet: the second's «Annulla» takes the first's too (`Writer.put` reads its «before» ahead of the wait; seen with a made-up verb).
+  (7) [not begun] Oggi's opening beside a change of hour that moves the repeat onto another of the same food: the change is refused (23505, `moveInto`), nothing lost.
   **Here:** `packages/core/src/verbs/writer.ts` (`HELD`) · `db/whole.ts` · `entries/begun.ts` (`holdWithParts`) · `plans/write-day.ts` (`heldLive`) ·
-  `scripts/race/pairs.ts`: 277 pairs on a Postgres of its own, 20 s, by hand after a change there; main 82 wrong, now 0.
-  **Decided:** a stop sends one statement more (3 → 4): what was logged comes before a read (31 Dec).
+  `scripts/race/pairs.ts`: 337 pairs on a Postgres of its own, half a minute, by hand after a change there: now 0 wrong. Not in it: (6), (7), a device's batch.
+  **Decided:** a stop, a skip, «Togli i previsti» and each row the opening writes send one statement more: what was logged comes before a read (31 Dec).
   **Not in it:** what the device draws by itself (W-237).
   **Judged by:** the 169 pairs again, each red case green: no done entry in the Cestino, no planned row under an archived blocco, no refusal shown. CI has one connection, so it cannot see this:
   a test with two, or the script kept in `scripts/`.
@@ -844,7 +847,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
-- **31 Dec, two commands at once (W-287), undone by reverting its pull request:** one statement more on a stop and on «Togli i previsti», for a set being saved to be seen; the ceiling in
+- **31 Dec, two commands at once (W-287), undone by reverting its pull request:** one statement more on a stop, a skip, «Togli i previsti», days taken off and each row Oggi's opening writes, for a set being saved to be seen; the ceiling in
   `repeat-read.db.test.ts` 3 → 4. A skip whose entry was ticked meanwhile answers «done». The pairs are a script run by hand, not a CI step: CI's tests have one connection.
 - **31 Dec, a stale row (W-282 (11)), undone by reverting cb5331099:** the limit of 20 rows was picked on the 17 actions it was tried on, so it is no independent proof.
 

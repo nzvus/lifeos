@@ -739,6 +739,21 @@ async function hasUnder(
 const TOGETHER = 5_000;
 
 /**
+ * These rows held as they are read, a tick being saved waited for (W-287); refused when one is no
+ * longer as the change left it.
+ */
+async function holdAsLeft(t: Db, owner: Owner, table: OwnedTable, rows: Row[]) {
+  const found = (await t
+    .select()
+    .from(table as PgTable)
+    .where(and(ownedBy(table, owner), byKeys(table, rows)))
+    .for("update")) as Row[];
+  const keys = keyOf(table);
+  const live = new Map(found.map((r) => [keyText(keys, r), r]));
+  if (rows.some((r) => !same(live.get(keyText(keys, r)) ?? null, r))) throw new Changed();
+}
+
+/**
  * A statement a row, last change first; `revertAtOnce` is held to it (`revert.db.test.ts`). Rows
  * only added to a table nothing points to go together, each checked as left: no order among them
  * can matter, and a join keeps thousands (`catalog/keep-past.ts`).
@@ -758,29 +773,13 @@ function revertByRow(db: Db, owner: Owner, changes: Change[]): Promise<Change[]>
       const table = TABLES.get(c.table);
       if (!table) throw new Error(`revert: ${c.table} is not an owned table`);
       const keys = keyOf(table);
-      if (!c.before.length && !UNDER.get(table)?.length) {
-        for (let i = 0; i < c.after.length; i += TOGETHER) {
-          const some = c.after.slice(i, i + TOGETHER);
-          const found = (await t
-            .select()
-            .from(table as PgTable)
-            .where(and(ownedBy(table, owner), byKeys(table, some)))) as Row[];
-          const live = new Map(found.map((r) => [keyText(keys, r), r]));
-          if (some.some((r) => !same(live.get(keyText(keys, r)) ?? null, r)))
-            throw new Changed();
-          await w.drop(table, byKeys(table, some));
-        }
-        continue;
+      const alone = !c.before.length && !UNDER.get(table)?.length;
+      for (let i = 0; i < c.after.length; i += TOGETHER) {
+        const some = c.after.slice(i, i + TOGETHER);
+        await holdAsLeft(t, owner, table, some);
+        if (alone) await w.drop(table, byKeys(table, some));
       }
-      for (const row of c.after) {
-        const [now] = (await t
-          .select()
-          .from(table as PgTable)
-          .where(and(ownedBy(table, owner), byKey(table, row)))) as Row[];
-        if (!now || JSON.stringify(now) !== JSON.stringify(row)) {
-          throw new Changed();
-        }
-      }
+      if (alone) continue;
       const was = new Map(c.before.map((r) => [keyText(keys, r), r]));
       const gone = c.after.filter((row) => !was.has(keyText(keys, row)));
       if (gone.length && (await hasUnder(t, owner, table, gone, named)))

@@ -236,9 +236,13 @@ export const skipDayVerb = defineVerb({
     const made = fills && !(fills === p.blockId && d.own) ? await d.write(fills) : [];
     const ids = [...made, there.id];
     const gone = await within(w, trashPlannedVerb, { ids, at: p.at });
-    // ticked, or a set saved in it, since it was read (W-287)
-    if (!gone.includes(there.id))
-      throw new Refused(no((await hasBegun(w, there.id)) ? "running" : "done"));
+    if (!gone.includes(there.id)) {
+      // since it was read: out of the day by another's tap, or ticked, or a set saved in it (W-287)
+      const its = and(ownedBy(entries, w.owner), eq(entries.id, there.id));
+      const [now] = await w.db.select().from(entries).where(its);
+      if (now && !now.deletedAt && now.status !== "skipped")
+        throw new Refused(no(now.status === "done" ? "done" : "running"));
+    }
     return said;
   },
 });

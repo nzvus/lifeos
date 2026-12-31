@@ -105,7 +105,7 @@ async function main() {
 
   const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
   const TODAY = "2026-11-11" as Parameters<typeof c.addDays>[0];
-  const [d1, d2] = [c.addDays(TODAY, 1), c.addDays(TODAY, 2)];
+  const [d1, d2, d3] = [c.addDays(TODAY, 1), c.addDays(TODAY, 2), c.addDays(TODAY, 3)];
   const NOW = c.instantAt(TODAY, 1200, clock);
   const p = { today: TODAY, clock, at: NOW };
   const days = [1, 2, 3, 4, 5, 6, 7];
@@ -149,11 +149,17 @@ async function main() {
     const r = await c.repeatEntry(db, a, { ...p, id: e0, when, amounts: false });
     if (!r.ok) throw new Error(r.refused);
     await c.writeDayPlan(db, a, d1, clock);
+    // a command whose «Annulla» goes a row at a time: it wrote its row, then changed it
+    const time = { do: "time" as const, minute: 700 };
+    const put3 = { ...p, blockId: r.blockId, day: d3, act: time };
+    const third = of === "meal" ? await c.run(db, a, c.onRepeatDayVerb, put3) : undefined;
+    const wrote = third?.ok ? third.changes : [];
     const rows = await db.select().from(c.entries).where(eq(c.entries.userId, userId));
     const e1 = rows.find((x) => x.day === d1 && !x.parentId)!.id;
+    const e3 = rows.find((x) => x.day === d3)?.id ?? "";
     const x1 = rows.find((x) => x.parentId === e1)?.id ?? "";
     return {
-      ...{ a, userId, e0, e1, x1, meal },
+      ...{ a, userId, e0, e1, e3, x1, meal, wrote },
       block: r.blockId,
       ask: crypto.randomUUID(),
     };
@@ -195,6 +201,8 @@ async function main() {
       hourE1: (db, b) =>
         c.repeatEntry(db, b.a, { ...p, id: b.e1, when: morning, amounts: true }),
       tick1: (db, b) => c.setEntryStatus(db, b.a, b.e1, "done", { at: NOW, today: d1 }),
+      tick3: (db, b) => c.setEntryStatus(db, b.a, b.e3, "done", { at: NOW, today: d1 }),
+      undo3: (db, b) => c.revert(db, b.a, b.wrote),
       trash1: (db, b) => c.trashEntry(db, b.a, b.e1),
       put: (db, b) => c.call(db, b.a, c.createEntryVerb, b.meal),
     },
@@ -275,6 +283,12 @@ async function main() {
     return bad;
   }
 
+  /** Whether a row the repeat wrote is done. */
+  const anyDone = async (b: Bed) =>
+    (await db.select().from(c.entries).where(eq(c.entries.userId, b.userId))).some(
+      (e) => e.status === "done" && e.id !== b.e0,
+    );
+
   const only = args.only?.split(",");
   const found = new Map<string, number[]>();
   const jobs: (() => Promise<void>)[] = [];
@@ -289,12 +303,14 @@ async function main() {
             const b = await bed(of);
             const said = (r: Promise<unknown>) =>
               r.then(
-                () => null,
-                (e: { cause?: { code?: string } }) =>
-                  `refused: ${e.cause?.code ?? String(e)}`,
+                (value) => ({ value, wrong: null }),
+                (e: { cause?: { code?: string } }) => ({
+                  value: null,
+                  wrong: `refused: ${e.cause?.code ?? String(e)}`,
+                }),
               );
             const other = open();
-            let beside: Promise<string | null> | undefined;
+            let beside: ReturnType<typeof said> | undefined;
             const meet = () => {
               beside = said(second(other.db, b));
               return Promise.race([beside, new Promise((r) => setTimeout(r, HELD_MS))]);
@@ -307,7 +323,17 @@ async function main() {
             if (!met) return;
             runs += 1;
             const asked = [x, y].includes("trash1");
-            const bad = [said1, said2].filter((s) => s !== null);
+            const both = [said1, said2].filter((s) => s !== null);
+            const bad = both.flatMap((s) => s.wrong ?? []);
+            const answers = both.map(
+              (s) => s.value as { ok?: boolean; refused?: string },
+            );
+            const ticked = (both.map((s) => s.value) as unknown[]).includes("planned");
+            if ([x, y].includes("tick3") && ticked && answers.some((v) => v?.ok))
+              if ([x, y].includes("undo3"))
+                bad.push("a tick and the undo of its row both done");
+            if (answers.some((v) => v?.refused === "done") && !(await anyDone(b)))
+              bad.push("«done» said of an entry that is not");
             for (const w of new Set([...bad, ...(await judge(b, asked))])) {
               const key = `${of}: ${x} stopped, ${y} runs: ${w}`;
               found.set(key, [...(found.get(key) ?? []), k]);
