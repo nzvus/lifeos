@@ -4,6 +4,7 @@
  * `creatine` compound, or whose marca has; one narrow query. By the compound, never by the name. How
  * much of it a line has is the day's one rule (`lineEstimates`): its marca's over its food's, by the
  * share eaten, what it says itself before both (`kept-line.ts`; W-286).
+ * Only functions a phone remembers a read by (`packages/app/src/device/memory.ts` `STEADY`).
  */
 import { and, eq, gte, inArray, isNull, lte, or, sql, type AnyColumn } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -45,7 +46,7 @@ const FIELDS = ["creatine", EDIBLE_FIELD];
 /** One thing's creatine and the share eaten of it, as JSON; `of` the line's column that names it. */
 const said = (owner: Owner, of: AnyColumn) =>
   sql<Record<string, string> | null>`(
-    select json_object_agg(${catalogValues.field}, ${catalogValues.num}::text) from ${catalogValues}
+    select jsonb_object_agg(${catalogValues.field}, ${catalogValues.num}::text) from ${catalogValues}
     where ${ownedBy(catalogValues, owner)} and ${catalogValues.itemId} = ${of}
       and ${catalogValues.num} is not null and ${inArray(catalogValues.field, FIELDS)})`;
 
@@ -57,11 +58,11 @@ export async function readCreatineDoses(
   const asked = { from: addDays(day, -CREATINE_WINDOW), to: day };
   const food = alias(catalogItems, "f");
   const values = sql<Record<string, string> | null>`(
-    select json_object_agg(${entryLineValues.field}, ${entryLineValues.num}::text)
+    select jsonb_object_agg(${entryLineValues.field}, ${entryLineValues.num}::text)
     from ${entryLineValues}
     where ${ownedBy(entryLineValues, owner)} and ${entryLineValues.lineId} = ${entryLines.id}
       and (${entryLineValues.field} in (${KEPT}, ${OWN}, ${SHARE}, ${GRAMS_FIELD})
-        or starts_with(${entryLineValues.field}, ${PREP_PREFIX})))`;
+        or ${entryLineValues.field} like ${PREP_PREFIX + "%"}))`;
   // its live marche's mean (ADR-0068): where they differ the line has its own (`keepDrift`)
   const mean = sql<string | null>`(
     select round(avg(${catalogValues.num}), 3)::text from ${catalogValues}
