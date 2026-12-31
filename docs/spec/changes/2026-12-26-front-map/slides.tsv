@@ -1,27 +1,27 @@
 pair	page	winner	rests on	before	after	test
 an entry on the page's swipe	cibo, corpo, ieri, oggi	an entry	`owned` `.k-swipe`	the entry; up and down: the page	the entry; up and down: the page	`finger.test.tsx`: taken away
-a line of a pasto in `.k-xorpanel`, all in view	elenco pasti	a line of a pasto	`IngredientTable`: its down goes no further	the line; up and down: nothing	not tried	none
+a line of a pasto in `.k-xorpanel`, all in view	elenco pasti	a line of a pasto	`IngredientTable`: its down goes no further	the line; up and down: nothing	the line; up and down: the page	none
 a line of a pasto in `.k-xorpanel`, all in view in an entry on the page's swipe	cibo	a line of a pasto	`IngredientTable`: its down goes no further	the line; up and down: nothing	the line; up and down: the page	none
-«Aggiungi» in its lines in `.k-xorpanel`, all in view	elenco cibi, elenco pasti	nobody: none is outside it	PAT-54	nothing; up and down: nothing	not tried	none
+«Aggiungi» in its lines in `.k-xorpanel`, all in view	elenco cibi, elenco pasti	nobody: none is outside it	PAT-54	nothing; up and down: nothing	nothing; up and down: the page	none
 «Aggiungi» in its lines in `.k-xorpanel`, all in view in an entry on the page's swipe	cibo	an entry	`owned` `.k-swipe`	the entry; up and down: nothing	the entry; up and down: the page	none
-the month in `Time`	elenco cibi, elenco pasti	the month	`OWN_FINGER`, `nearOwn`	nothing; up and down: the page	not tried	`time.spec.ts`
-the month on the page's swipe	cibo, corpo, ieri, oggi	the month	`owned`; it turns at the lift	not tried: no free place for the finger	not tried: no free place for the finger	none
-the clock in «Ripeti» in an entry on the page's swipe	corpo giorno	the clock (nothing outside it)	`OWN_FINGER`, `nearOwn`	not tried	not tried	none
+the month in `Time`	elenco cibi, elenco pasti	the month	`OWN_FINGER`, `nearOwn`	nothing; up and down: the page	nothing outside it (its turn at the lift not looked at here: the same `Swipe` as on the day); up and down: the page	`time.spec.ts`
+the month on the page's swipe	cibo, corpo, ieri, oggi	the month	`owned`; it turns at the lift	not tried: no free place for the finger	the month, once lifted, a hard flick too; up and down: the page	none
+the clock in «Ripeti» in an entry on the page's swipe	corpo giorno	the clock (nothing outside it)	`OWN_FINGER`, `nearOwn`	not tried	nothing; up and down: the page	none
 the clock on the page's swipe	corpo, oggi	the clock (nothing outside it)	`OWN_FINGER`, `nearOwn`	nothing; up and down: the page	nothing; up and down: the page	none
-the day's bar, its edge on the page's swipe	ieri, oggi	the day's bar, its edge (nothing outside it)	`OWN_FINGER`, `nearOwn`	not tried: no free place for the finger	not tried: no free place for the finger	none
+the day's bar, its edge on the page's swipe	ieri, oggi	the day's bar, its edge (nothing outside it)	`OWN_FINGER`, `nearOwn`	not tried: no free place for the finger	nothing, as within 12 px round it	none
 «Ripeti» in an entry on the page's swipe	cibo, corpo, oggi	«Ripeti» (nothing outside it)	`OWN_FINGER`, `nearOwn`	nothing; up and down: the page	nothing; up and down: the page	none
 the week on the page's swipe	cibo, corpo, ieri, oggi	the week	`owned`; it turns at the lift	nothing; up and down: the page	nothing; up and down: the page	`touch.spec.ts`: a slide of the week
 the day's bar in the day's bar, its edge on the page's swipe	ieri, oggi	the day's bar	`OWN_FINGER`, `nearOwn`	nothing; up and down: the page (to the left it is at the log already; to the right it follows)	nothing; up and down: the page (to the left it is at the log already; to the right it follows)	`finger.test.tsx`
 `.k-dockrow`, all in view on the page's swipe	cibo, corpo, ieri	the page's swipe	PAT-54	nothing or the page; up and down: the page	the page; up and down: the page	`finger.test.tsx`: over the page
-`.k-dockwin`, all in view on the page's swipe	ieri	the page's swipe	PAT-54	the page; up and down: the list	not tried	`finger.test.tsx`: over the page
+`.k-dockwin`, all in view on the page's swipe	ieri	the page's swipe	PAT-54	the page; up and down: the list	the page; up and down: the list	`finger.test.tsx`: over the page
 `.k-fillrow`, all in view on the page's swipe	cibo, corpo, ieri, oggi	the page's swipe	PAT-54	no free place or the page; up and down: the page	the page; up and down: the page	none
-`.k-findwin`, all in view in `.k-xorpanel`, all in view	elenco schede	nobody: none is outside it	PAT-54	not tried	not tried	none
+`.k-findwin`, all in view in `.k-xorpanel`, all in view	elenco schede	nobody: none is outside it	PAT-54	not tried	nothing; up and down: the page	none
 `.k-hrow`, all in view on the page's swipe	cibo, corpo	the page's swipe	PAT-54	nothing; up and down: the page (the row holds a field, that keeps its finger: read in `owned`, not seen)	nothing; up and down: the page (the row holds a field, that keeps its finger: read in `owned`, not seen)	none
-`.k-hrow`, all in view in `.k-dockwin`, all in view on the page's swipe	ieri	the page's swipe	PAT-54	nothing; up and down: the list	not tried	`finger.test.tsx`: over the page
-`.k-hrow`, all in view in `.k-findwin`, all in view in `.k-xorpanel`, all in view	elenco schede	nobody: none is outside it	PAT-54	not tried	not tried	none
+`.k-hrow`, all in view in `.k-dockwin`, all in view on the page's swipe	ieri	the page's swipe	PAT-54	nothing; up and down: the list	nothing (the finger was on its field, that keeps it); up and down: the list	`finger.test.tsx`: over the page
+`.k-hrow`, all in view in `.k-findwin`, all in view in `.k-xorpanel`, all in view	elenco schede	nobody: none is outside it	PAT-54	not tried	nothing; up and down: the page	none
 `.k-actrow`, all in view in an entry on the page's swipe	cibo, corpo, ieri, oggi	an entry	what cannot move takes no finger; `scroll-state`, `overflow: hidden auto`	nothing; up and down: the page	the entry; up and down: the page	`touch.spec.ts`: no more to show
 `.k-facts`, all in view in an entry on the page's swipe	corpo, oggi	an entry	what cannot move takes no finger; `scroll-state`, `overflow: hidden auto`	nothing; up and down: the page	the entry; up and down: the page	`touch.spec.ts`: no more to show
-`.k-sortband`, all in view in `.k-findwin`, all in view in `.k-xorpanel`, all in view	elenco schede	nobody: none is outside it	PAT-54	not tried	not tried	none
+`.k-sortband`, all in view in `.k-findwin`, all in view in `.k-xorpanel`, all in view	elenco schede	nobody: none is outside it	PAT-54	not tried	nothing; up and down: the page	none
 `.k-msky-scroll`, all in view in an entry on the page's swipe	cibo, ieri, oggi	an entry	what cannot move takes no finger; `scroll-state`, `overflow: hidden auto`	nothing; up and down: the page	the entry; up and down: the page	`touch.spec.ts`: no more to show
 `.k-msky-scroll`, all in view on the page's swipe	cibo, ieri, oggi	the page's swipe	PAT-54	the page; up and down: the page	the page; up and down: the page	none
 `.k-xor`, all in view in an entry on the page's swipe	cibo, ieri, oggi	an entry	what cannot move takes no finger; `scroll-state`, `overflow: hidden auto`	nothing; up and down: the page	the entry; up and down: the page	`touch.spec.ts`: no more to show
@@ -29,16 +29,16 @@ the day's bar in the day's bar, its edge on the page's swipe	ieri, oggi	the day'
 `.k-chips`, more to show on the page's swipe	cibo, corpo, ieri, oggi	`.k-chips`, more to show	`owned`; the browser gives the row its slide	the row; up and down: the page	the row; up and down: the page	`touch.spec.ts`: a sideways row
 `.k-dockrow`, more to show on the page's swipe	ieri, oggi	`.k-dockrow`, more to show	`owned`; the browser gives the row its slide	the row; up and down: the page	the row; up and down: the page	`finger.test.tsx`: over the page
 `.k-hrow`, more to show in «Ripeti» in an entry on the page's swipe	cibo, corpo, oggi	`.k-hrow`, more to show	`OWN_FINGER`, `nearOwn`	the row; up and down: the page	the row; up and down: the page	`touch.spec.ts`: a sideways row
-`.k-facts`, more to show in an entry on the page's swipe	cibo, corpo, oggi	`.k-facts`, more to show	`owned`; the browser gives the row its slide	the row (once the page too); up and down: the page	the row; up and down: the page	`touch.spec.ts`: a sideways row
+`.k-facts`, more to show in an entry on the page's swipe	cibo, corpo, oggi	`.k-facts`, more to show	`onSlidingRow`: the entry never takes that finger	the row (once the page too); up and down: the page	the row, the entry still (it moved 20 px, by a hard flick 150); up and down: the page	`finger.test.tsx`: a row of tiles in an entry
 `.k-sortband`, more to show on the page's swipe	cibo, corpo	`.k-sortband`, more to show	`owned`; the browser gives the row its slide	the row; up and down: the page	the row; up and down: the page	`touch.spec.ts`: a sideways row
-`.k-sortband`, more to show in `.k-dockwin`, all in view on the page's swipe	ieri	`.k-sortband`, more to show	`owned`; the browser gives the row its slide	the row; up and down: the list	not tried	`finger.test.tsx`: over the page
-`.k-livechips`, more to show in an entry on the page's swipe	corpo	`.k-livechips`, more to show	`owned`; the browser gives the row its slide	the row; up and down: nothing	not tried in an entry; in the gallery the row, up and down the page	`touch.spec.ts`: a sideways row (its chips in it since 31 Dec)
-`.k-timerow`, more to show in `Time`	elenco cibi, elenco pasti	`.k-timerow`, more to show	`OWN_FINGER`, `nearOwn`	the row; up and down: the page	not tried	`time.spec.ts`
-the clock's ruler in the clock in «Ripeti» in an entry on the page's swipe	corpo giorno	the clock's ruler	`OWN_FINGER`, `nearOwn`	not tried	not tried	`finger.test.tsx`
+`.k-sortband`, more to show in `.k-dockwin`, all in view on the page's swipe	ieri	`.k-sortband`, more to show	`owned`; the browser gives the row its slide	the row; up and down: the list	the row; up and down: the list	`finger.test.tsx`: over the page
+`.k-livechips`, more to show in an entry on the page's swipe	corpo	`.k-livechips`, more to show	`onSlidingRow`: the entry never takes that finger	the row; up and down: nothing	the row, the entry still (it moved 20 px, by a hard flick 150); up and down: the page	`finger.test.tsx`: a row of tiles in an entry
+`.k-timerow`, more to show in `Time`	elenco cibi, elenco pasti	`.k-timerow`, more to show	`OWN_FINGER`, `nearOwn`	the row; up and down: the page	the row; up and down: the page	`time.spec.ts`
+the clock's ruler in the clock in «Ripeti» in an entry on the page's swipe	corpo giorno	the clock's ruler	`OWN_FINGER`, `nearOwn`	not tried	its value; up and down: the page	`finger.test.tsx`
 the clock's ruler in the clock on the page's swipe	corpo, oggi	the clock's ruler	`OWN_FINGER`, `nearOwn`	its value; up and down: the page	its value; up and down: the page	`finger.test.tsx`
 `.k-kcolumns`, up and down on the page's swipe	cibo, ieri, oggi	the page's swipe	PAT-54	the page; up and down: nothing	the page; up and down: the page	none
 `.k-kcolumns`, up and down in an entry on the page's swipe	corpo, oggi	an entry	`owned` `.k-swipe`	the entry; up and down: nothing	the entry; up and down: the page	none
 `.k-kcolumns`, up and down on the page's swipe	cibo, ieri, oggi	the page's swipe	PAT-54	the page; up and down: nothing	the page; up and down: the page	none
 an entry, the finger taken by the phone (its «back», a call)	oggi	nobody	`SwipeRow` `onPointerCancel`	the entry deleted; from the left edge a planned one marked done	nothing	`finger.test.tsx`: taken away
-an entry, a hard flick on a row in it with more to show	oggi	the row	the same	not seen in the browser: the rows tried had no more to show	not seen; the lost finger is	`finger.test.tsx`: taken away
+an entry, a hard flick on a row in it with more to show	cibo, corpo	the row	`onSlidingRow`: the entry never takes that finger	not seen in the browser: the rows tried had no more to show	the row or nothing, the entry still (it moved 150 px and came back)	`finger.test.tsx`: a row of tiles in an entry
 a sheet's drag	—	—	no sheet has a drag (`Sheet`, `ScreenAsk`: no pointer handler), none stands over Oggi	—	—	none needed

@@ -54,6 +54,16 @@ export const nearOwn = (x: number, y: number, over?: Element | null) =>
     );
   });
 
+/** Whether a finger on `on` slides a row with more to show, up to `within`: the row's, not theirs. */
+export function onSlidingRow(on: EventTarget | null, within: Element): boolean {
+  for (let el = on as Element | null; el && el !== within; el = el.parentElement) {
+    const ox = getComputedStyle(el).overflowX;
+    if ((ox === "auto" || ox === "scroll") && el.scrollWidth > el.clientWidth + 1)
+      return true;
+  }
+  return false;
+}
+
 /** Where a slide of `dx`, `dy` leads, once it is clearly sideways and long enough. */
 export function slideTo(dx: number, dy: number): "prev" | "next" | null {
   if (lockAxis(dx, dy) !== "h" || Math.abs(dx) < DRAG) return null;

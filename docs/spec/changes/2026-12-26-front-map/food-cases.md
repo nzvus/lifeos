@@ -24,16 +24,16 @@ The counts are as first read, before any mend: the table's own rows say what is 
 **Past days change, or data is lost** (IDs of the table)
 1. *(mended 31 Dec)* **Two ingredienti joined** (IN-01, IN-02): kcal and the label's numbers stay, but vitamins, kinds, caffeine and water of past days become the other food's. Vitamin C of a day went from 50 to 10.
 2. *(mended 31 Dec)* **«È una marca di»** (IN-17): the same, and the new marca is born with 9 numbers only; its vitamins, water, dose and price stay behind on a hidden food. There is no «Annulla».
-3. **Past days move by themselves** (IN-23, MA-05, IN-22): a line with no marca reads the mean of today's marche. Adding, eating or archiving a marca moved one past day's vitamin C 5, 10, 50, 70, 10.
+3. *(mended 31 Dec)* **Past days move by themselves** (IN-23, MA-05, IN-22): a line with no marca reads the mean of today's marche. Adding, eating or archiving a marca moved one past day's vitamin C 5, 10, 50, 70, 10.
 4. *(mended 31 Dec)* **An archived ingrediente falls out of its pasti** (IN-09): the pasto shows less, and a tap logs it without that food, unsaid.
 5. *(mended 31 Dec)* **«Unisci» on a pasto's own page** (PA-09, PA-10): a pasto joined to one that holds it takes its foods away from it; one with ricette loses its first ricetta. No «Annulla». The Elenco's join does the first right and has «Annulla».
 6. *(mended 31 Dec)* **Two marche of two different ingredienti** can be joined (MA-02): a past line then says one food with the other's marca. No «Annulla».
 7. *(mended 31 Dec)* **A join drops a choice** (PA-02): two pasti with the same foods but another marca or stato become one, while the box shows two ricette.
 
 **Then, what nobody is told or cannot take back**
-8. No way back for an archived ricetta, marca or confezione once the toast is gone (RI-08, RI-09, MA-07, CO-06); a marca given back left its confezioni hidden (MA-08, mended 31 Dec).
+8. *(mended 31 Dec)* No way back for an archived ricetta, marca or confezione once the toast is gone (RI-08, RI-09, MA-07, CO-06); a marca given back left its confezioni hidden (MA-08, mended 31 Dec).
 9. A join cannot be undone later: no ricetta becomes its own pasto again, no marca its own ingrediente (PA-22, RI-10, MA-09). «Possibili doppioni» had no «Annulla» (IN-05, mended 31 Dec).
-10. The plan: an archived pasto stops its repeat in silence (PA-15); its ricetta stays on the calendar but is never written (PA-16); another ricetta eaten does not tick the planned one (PA-31).
+10. *(mended 31 Dec)* The plan: an archived pasto stops its repeat in silence (PA-15); its ricetta stays on the calendar but is never written (PA-16); another ricetta eaten does not tick the planned one (PA-31).
 
 ## What points at each kind
 
@@ -75,8 +75,7 @@ The counts are as first read, before any mend: the table's own rows say what is 
 
 ## Found while mending, 31 Dec, still open
 
-- «Valore per euro» takes its reference from today's foods, so a past voto can move through it; `readCreatineDoses` ignores the edible share and the marca; an entry's own page reads its vitamins with no choices, unlike the day. All three belong with Q-691 (a).
-- An archived food that a pasto holds: a past line with no marca reads the mean of its marche again (read in the code, not tested): Q-691 (a) too.
+- «Valore per euro» takes its reference from today's foods, so a past voto can move through it: past food values are stored nowhere, so it needs a new stored thing.
 - «Annulla» on «Possibili doppioni» has no test. A join's undo that moved a pin is refused if the settings changed since. The gallery's Confirm sample still says «Non si può annullare».
 - A receipt's marca and the «Sono diversi» answers do not follow a join (IN-06). `mergeItems` on two pasti keeps a path of its own; no screen was found that offers it.
 - Before reverting the joins' commits: «Annulla» the joins made since, the old code does not know their `est…` rows.

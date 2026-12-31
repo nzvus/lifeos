@@ -6,6 +6,7 @@
  */
 import { and, eq, isNull } from "drizzle-orm";
 import * as z from "zod";
+import { keepStatus } from "../catalog/keep-past";
 import type { Db } from "../db/db";
 import { readClock } from "../day/read";
 import { entries, entryValues } from "../db/schema";
@@ -19,7 +20,7 @@ import {
 } from "../engines/time";
 import { MAX_PIECE_MIN } from "../engines/sleep";
 import { ownedBy, type Owner } from "../identity/owner";
-import { kindRegistry, mealRoleAt } from "../kinds";
+import { isEaten, kindRegistry, mealRoleAt } from "../kinds";
 import { lengthToCome } from "../plans/own-length";
 import { spanAt } from "../plans/repeat-kind";
 import { keepRepeat, manyADay } from "../plans/stands-for";
@@ -162,6 +163,7 @@ export const setEntryTimeVerb = defineVerb({
     // it stands for its repeat by the hour it leaves
     if (row.status === "planned" && manyADay(row.kind)) await keepRepeat(w, id);
     await w.change(entries, thisEntry(id), { startAt, endAt, status });
+    if (isEaten(row.kind)) await keepStatus(w, id, row.status, status);
     if (startAt) await roleFollows(w, id, row.kind, startAt);
     const was = atEnd ? row.endAt : row.startAt;
     return was ? localParts(was, clock.timeZone).minute : null;

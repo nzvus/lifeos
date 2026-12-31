@@ -5,7 +5,7 @@
  * pasto and per 100 g as an ingrediente; the portion's weight stays on it as `grams`, and that mark is
  * what lets it go back. What was logged keeps its totals (ADR-0007): its line is weighed, its own
  * numbers per 100 g, and its `grams` (100 of each 100) says they are its own, never read from the food
- * (`lineEstimates`). The pasti holding it: × k becomes k portions in grams. Refused where something
+ * (`lineEstimates`); what it keeps of a food changed since (`kept-line.ts`) goes with it. The pasti holding it: × k becomes k portions in grams. Refused where something
  * would be lost, said by name. One verb through the door (PAT-24), so one «Annulla» puts all back.
  */
 import { and, eq, inArray, isNull, notInArray } from "drizzle-orm";
@@ -30,10 +30,10 @@ import { isTyped, sourcesOf } from "./source";
 import { OF } from "../plans/blocks";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { EDIBLE_FIELD } from "./edible";
+import { asWeighed, EDIBLE_FIELD } from "./edible";
 import { COMPOUND_FIELDS } from "./compounds";
 import { INTAKE_FIELDS } from "./intake";
-import { keptEstimates } from "./kept-line";
+import { besideKept, isKeptText, KEPT, keptEstimates, saysAll } from "./kept-line";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
 import {
   GRAMS_FIELD,
@@ -89,6 +89,12 @@ export function scaled(n: string | number, times: number): string {
     times > 1 && Math.abs(plain - x) <= 0.00006 * times ? plain : +x.toFixed(4),
   );
 }
+
+/** A line's numbers of another amount; what it keeps as a text (`kept-line.ts`) is of none. */
+const times = (values: Readonly<Record<string, string>>, k: number) =>
+  Object.fromEntries(
+    Object.entries(values).map(([f, v]) => [f, isKeptText(f) ? v : scaled(v, k)]),
+  );
 
 type Line = {
   id: string;
@@ -297,10 +303,7 @@ async function toFood(
       lineGrams({ quantity: l.quantity, values }, l.source) ??
       (grams * q) / MEAL_ESTIMATE_GRAMS
     ).toFixed(2);
-    const per100 = Object.fromEntries(
-      Object.entries(values).map(([f, v]) => [f, scaled(v, q / quantity)]),
-    );
-    const own = { ...per100, [GRAMS_FIELD]: "100" };
+    const own = { ...times(values, q / quantity), [GRAMS_FIELD]: "100" };
     await rewriteLine(w, l, id, String(quantity), own, said.get(l.id)!);
   }
   const left = new Set(lines.filter((l) => !mine.includes(l)).map((l) => l.entryId));
@@ -332,6 +335,16 @@ async function toFood(
   ]);
   await w.change(catalogItems, eq(catalogItems.id, id), { catalog: "food" });
   return { ok: true };
+}
+
+/** The share eaten a line keeps: told in its numbers once they are its own. */
+const SHARE = KEPT + "." + EDIBLE_FIELD;
+
+/** What a line takes of the food's numbers as they become its own: none a change since left on it. */
+function readHere(read: Record<string, string>, values: Record<string, string>) {
+  const kept = keptEstimates(values);
+  if (!kept) return read;
+  return saysAll(values) ? {} : besideKept(asWeighed(read, kept[EDIBLE_FIELD]), kept);
 }
 
 const OWN_FACTORS = new Set<string>(OWN_FACTOR_FIELDS);
@@ -367,14 +380,12 @@ async function toMeal(
     lines.map((l) => l.id),
   );
   if (lines.some((l) => hasLinePreps(numbers.get(l.id)!))) return no("preps");
-  // it says another food's, a join since (`kept-line.ts`)
-  if (lines.some((l) => keptEstimates(numbers.get(l.id)))) return no("values");
   // × k keeps two decimals: another amount would move that pasto's totals
-  const times = (q: string | number | null) => +(Number(q ?? 0) / grams).toFixed(2);
+  const portions = (q: string | number | null) => +(Number(q ?? 0) / grams).toFixed(2);
   for (const p of parts)
     if (
-      !(times(p.quantity) > 0) ||
-      Math.abs(times(p.quantity) * grams - Number(p.quantity)) > 0.005
+      !(portions(p.quantity) > 0) ||
+      Math.abs(portions(p.quantity) * grams - Number(p.quantity)) > 0.005
     )
       return no("amount", p.name);
 
@@ -401,17 +412,17 @@ async function toMeal(
       count.set(x.entryId, (count.get(x.entryId) ?? 0) + 1);
   for (const l of lines) {
     const values = numbers.get(l.id)!;
-    const own = values[GRAMS_FIELD] === undefined ? { ...read, ...values } : values;
+    const own =
+      values[GRAMS_FIELD] === undefined
+        ? { ...readHere(read, values), ...values }
+        : values;
     const q = Number(l.quantity);
     // its portion's line × k where two decimals say it, else its own amount as one portion
     const share = (q / grams) * MEAL_ESTIMATE_GRAMS;
     const two = Math.abs(+share.toFixed(2) - share) < 1e-9 ? +share.toFixed(2) : 0;
     const quantity = two > 0 ? two : MEAL_ESTIMATE_GRAMS;
-    const per = Object.fromEntries(
-      Object.entries(own)
-        .filter(([f]) => f !== GRAMS_FIELD)
-        .map(([f, v]) => [f, scaled(v, q / quantity)]),
-    );
+    const { [GRAMS_FIELD]: _, [SHARE]: __, ...of } = own;
+    const per = times(of, q / quantity);
     const weight = scaled(q, MEAL_ESTIMATE_GRAMS / quantity);
     // with no food any more, a number still the food's says the source that one has
     const its = rows.filter(
@@ -434,7 +445,7 @@ async function toMeal(
     await w.change(
       catalogParts,
       and(eq(catalogParts.itemId, p.itemId), eq(catalogParts.position, p.position))!,
-      { quantity: String(times(p.quantity)), unit: null },
+      { quantity: String(portions(p.quantity)), unit: null },
     );
   await rescale(w, id, rows, grams / 100);
   await w.add(catalogValues, [{ itemId: id, field: ESTIMATE_MARK, bool: true }]);

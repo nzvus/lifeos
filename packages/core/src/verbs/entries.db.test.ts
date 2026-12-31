@@ -268,6 +268,8 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
       await db.insert(s.entryLineValues).values([
         { userId: o.id, lineId: l!.id, field: "kcal", num: "130" },
         { userId: o.id, lineId: l!.id, field: "protein", num: "3" },
+        // what it kept of its food, changed since (W-286)
+        ...(itemId ? [{ userId: o.id, lineId: l!.id, field: "est.vitC", num: "4" }] : []),
       ]);
     };
     const t = (min: number) => new Date(T0 + min * 60_000);

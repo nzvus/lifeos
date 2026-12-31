@@ -10,6 +10,22 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
+- **Q-693** *(31 Dec, W-286 (2b), Q-692 (a). **Rests on:** the pictures, `~/Projects/LIFEOS/review/2026-12-31/cooked/index.html`; `way-of.tsx`, a change drawn before it is done; `MakeInPlace.tsx`, name and
+  dose in one line; `shelves.tsx`, the list of ingredienti is sent no pasto; `2026-12-26-front-map/cooked.md`)* **Where do you turn a dish you cooked into an ingrediente?**
+  (a) **recommended:** in the pasto's own box: one key, you type the cooked weight, and every value is seen before you say yes · (b) in the list of ingredienti: «Ragù 980» in one line, only its shut row
+  seen · (c) both: (a) now, (b) later. **Answer:** a, b or c.
+
+- **Q-695** *(31 Dec, W-286 (3), Q-409 (c), Q-565 (b), Q-646 (a). **Rests on:** the pictures, `~/Projects/LIFEOS/review/2026-12-31/ricetta-add/index.html`; `log.ts`, a tap logs the most used;
+  `ways.tsx`, the Elenco's chips, reused; `2026-12-26-front-map/ricetta-add.md`. It changes Q-630 (a)'s tap on a held pasto, only where it has more ricette)* **You add a pasto that has more ricette: is
+  this how you choose one?**
+  (a) **recommended:** yes: one tap adds the most used, as today; its ricette stand as chips in the box, and under the line just added inside a pasto; a tap on another swaps the foods · (b) the same, but
+  inside a pasto the line stays shut after the add, one tap more to choose · (c) only in the day; inside a pasto as today. **Answer:** a, b or c.
+
+- **Q-694** *(31 Dec, W-219 (7). **Rests on:** the pictures, `~/Projects/LIFEOS/review/2026-12-31/month-line/index.html`, nine states measured at 360, 320 and with a mouse; `Time`, `DateNav`, `RangeNav`, read;
+  `2026-12-26-front-map/month-line.md`)* **Where does the month's name go?** One look for the boxes, Oggi and the periods.
+  (a) **recommended:** a tile of the row, «dic», before the days: the line above goes (28 px less in a box, 44 on Oggi), one day fewer is in sight, Oggi no longer says the week's number · (b) a line with the
+  months as tiles, always there: 12 px more in a box · (c) at the row's end, and in the empty cells of the open month: the lowest, but its key moves from month to month. **Answer:** a, b or c.
+
 ## Ready, in order
 
 **Version one** (Q-681 (a)): seven things, all built, then a week of the user's use. Till then only its mends, and faults that lose data. Still open:
@@ -27,7 +43,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 **Thursday 31 Dec, 15:00, nothing before** (the week's limit resets). A lead starts at 1 and asks nothing; this list does not wait for version one's week (the master's order, 27 Dec):
 1. **The grown tile:** W-216 (1) to (3), W-273 (1) and (2) are done, 27 Dec: the user picked A, one thin line. W-273 (3) is built.
 2. **The calendar:** W-219 (6), on pasto, cibo, assunzione, esercizio and percorso in one pull request. While the pictures of 1 wait, this goes on: its look has the user's yes.
-3. **Beside 1 and 2, from the first hour:** W-284 (4), whether the hour or the day matters; (1) to (3), the count and the goals, are done. It only reads, so it meets nobody's files.
+3. **Beside 1 and 2:** W-284 (4), whether the hour or the day matters, is measured (31 Dec): not beyond chance.
 4. **Then** W-271 (1), the main goal's kind chosen by hand (asked 16 Dec, «mantenimento»); W-286 (1), the cases of a ricetta (asked 31 Dec); W-160, an export of a part; W-283, the keys Oggi lacks; W-285, the camera's study.
 
 **After them, the front in line** (one `kit.css`): the rest of W-273 · W-219 (1), (2) · W-214 · W-207 · W-42 · W-80 · W-267 · W-265 · W-154.
@@ -199,7 +215,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [done] the goals, on paper, 27 Dec: `2026-12-26-front-map/goals.md`: the row says who set it, norm, usual and what follows from the main goal are worked out on read, one order. Its build is W-271 (4).
   (3) [done] the two cases, same file. The gap: a recomposition is judged as a loss, 10 weeks of 10. The gym: voto and live colour stay on the plan of before (Q-428, Q-429 (a)); judging later
   sets on the advice moves the voto by 0.8 of 100 at the median. Left to W-211 (1): the loss said in two, from the first set and from the later ones.
-  (4) [not begun] a third: a scheda's planned sessions, each with what is expected of it, and advice on when. First, on the export, if hour, weekday or distance matter beyond chance.
+  (4) [half] a third: a scheda's planned sessions, each with what is expected of it. Measured 31 Dec (`2026-12-26-front-map/when-matters.md`): hour, weekday and distance do not show beyond
+  chance, so no advice on when and no such term in what is expected. Left: what each planned session expects. Measured again at about 150 sessions.
   (5) [not begun] the mixes drawn on real screens beside today's, for the user. Then each owner builds its own: W-154, W-267, W-271, W-211, W-219.
   **Here:** MOD-12, MOD-41, MOD-42, MOD-52 · `2026-12-24-one-app/proposal.md` §2 · `nextTarget` (only the next target), `sessionCuts` (`score.ts`), PAT-63, TR-50 · the old studies, as leads:
   each conclusion checked again on the app of now.
@@ -214,12 +231,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
   what becomes of its days, plans, numbers and prices. A ricetta is chosen as it is added, and two are told apart at a glance.
   **Why:** «hai studiato tutti i possibili casi e test cases? cosa dovrebbe succedere in ognuno di essi?» (31 Dec); the rest: words § W-286.
   **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases: 57 right, 37 differ, 17 missing, 12 make no sense; each question of the user answered there.
-  (2) [half] the mends. Done 31 Dec: an archived food stays whole in its pasti, a marca given back brings its packs, an archived pack sets no price (`isOffered`: every new list of foods asks it). A
-  join and «È una marca di» move no number of a past day (`keep-past.ts`), one «Annulla» on each join. Left: the way back (archived ricetta, marca, pack), then the
-  plans, by the picks under Decided. Then the days that move with no join (Q-691 (a)): how each day keeps
-  its vitamins, kinds and water is worked out first; if the old days need a write, it is run on the user's yes, dry first, after a copy.
-  (2b) [not begun] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)); its look is drawn first.
-  (3) [not begun] the ricetta picked while adding, in a pasto and in the day.
+  (2) [half] the mends. Done 31 Dec: archived foods and packs (every new list of foods asks `isOffered`); no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write
+  of a food's values goes through it; ADR-0068); an archived ricetta, marca or pack given back from its box; the plans' picks, two equal repeats joined into one. Left: a rough pasto's repeat turns
+  with it (RP-09, M); «Valore per euro» judges a past day on today's foods, and needs a new thing stored; an archived tracker's repeat, not tried.
+  (2b) [half] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)): drawn 31 Dec, `2026-12-26-front-map/cooked.md`. Left: Q-693, then the build.
+  (3) [half] the ricetta picked while adding, in a pasto and in the day: drawn 31 Dec, `2026-12-26-front-map/ricetta-add.md`. Left: Q-695, then the build.
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
   **Here:** `core/catalog/merge.ts`, `joinMeal`, `toLibrary`, `way-verbs.ts`; `core/plans/thing-days.ts` («twice», «a ricetta's»); kit `VariantRow`, `Time`, `MergeInPlace`.
   **Decided:** 31 Dec, the user: a food corrected never changes a day already eaten, only a missing value is filled in (Q-691 (a)); a cooked dish gives a new ingrediente (Q-692 (a)).
@@ -350,13 +366,13 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [not begun] ×2 a moved card takes its hour by the study's six rules, neighbours keep theirs.
   (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first. (4) [not begun] «Registra di nuovo», a copy with one key.
   (5) [half] in `core`: a scheda on a past day is done with no hour and no serie, nothing judged on it (31 Dec). Left: an esercizio there, its serie typed with
-  no hour: a look first; a ciclo's turn with no blocco: count such steps in the export, none = dropped; a percorso planned with no hour takes the clock's minute (`tripEnd`).
+  no hour: a look first; a percorso planned with no hour takes the clock's minute (`tripEnd`).
   (6) [done] `Time`, a row of days, then the month, in every box of the Elenco («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`. A percorso on a day gone
   too, with no hour (31 Dec).
-  (7) [not begun] a month slides with no cell made smaller: with a mouse its arrows take 32 px a side (`.k-swipe:has(> .k-side)`); they go in the title's line, in every
-  month (`DateNav`, `RangeNav`, `Time`). The month's name takes no line of its own («crea troppo spazio», 31 Dec): drawings first.
-  (8) [half] where two sideways slides meet («capita già altre volte»): 40 pairs in `slides.tsv`, 33 tried, five faults mended (31 Dec). Left: the rest, on
-  the desktop; a hard flick; the phone's «back».
+  (7) [half] the month's name takes no line of its own («crea troppo spazio», 31 Dec) and no cell is made smaller by a mouse's arrows, in every month (`DateNav`, `RangeNav`, `Time`): drawn
+  31 Dec, `2026-12-26-front-map/month-line.md`. Left: Q-694, then the build.
+  (8) [half] where two sideways slides meet («capita già altre volte»): all 40 pairs of `slides.tsv` tried on a computer, six faults mended (31 Dec). Left: on the phone,
+  the «back» from the edge begun on an entry; a micro panel in Elenco cibi holds 6 px more than it shows (`.k-xorpanel`), so a scroll begun there stays.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
   `core/entries/times.ts`, `core/plans/repeat-day.ts`; `core/plans/day-keys.ts`.
   **Decided:** 26 Dec, the user's «Yc»: the hour is the handle: dragged, the card goes and takes an hour 5 minutes from the card it passed; «Unisci» and «Registra di
@@ -981,6 +997,16 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **27 Dec, a thing's days in every box (W-219 (6)), undone by `git revert` of its pull request:** (1) on a day gone «+» writes it done with no hour; today it is only offered later than now, the
   usual hour or one hour on, since «now» is the box's own «Registra». (2) A cibo inside a pasto that repeats can still be put and repeated by itself. (3) A dish puts the ricetta that is on; its days
   are the whole dish's. (4) The opened day has a tile a food with its grams; inside another thing, that thing's name. (5) An esercizio's row of sessions goes: its days pick the session.
+
+- **31 Dec, no advice on when to train, and a ciclo's turn with no blocco is dropped (W-284 (4), W-219 (5)), undone by reverting the commit that brought this line:** on the export hour, weekday
+  and distance do not show beyond chance, though so few sessions would miss an effect under 2 to 6 %. 17 old steps hold a scheda with no blocco, 14 in archived cicli and 3 in one in the bin, none in
+  the live one: only an old ciclo taken up again would bring one back.
+
+- **31 Dec, a day eaten never changes, how (W-286, Q-691 (a)), undone by reverting the pull request that brought this line:** a line is given a copy only of the values that would move, when they
+  would move: 39.315 rows for a copy of everything, 0 to start this way. A correction taken back by «Annulla» was never so, for a pasto logged in between too. The old days need no write: on the
+  export of 20 Dec none would move.
+- **31 Dec, archived things (W-286), undone the same way:** «Disusati», the list's own word, is the key that shows them in a box; a repeat stopped by an archive is worked out on read, nothing is
+  written on it; one archived food of several leaves the repeat going on.
 
 ## Done
 

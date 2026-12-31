@@ -13,7 +13,7 @@
  */
 import Big from "big.js";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
-import { keptEstimates } from "./kept-line";
+import { asKept, keptEstimates, overRead, saysAll } from "./kept-line";
 import { MICRO_FIELDS } from "./micros";
 import {
   applyPreps,
@@ -45,20 +45,35 @@ export const MACROS = Object.keys(KINDS) as Macro[];
  * A line's estimates per 100 g as weighed (kinds, micros, compounds): its brand's own for each field it has,
  * else its food's — a brand stores only its differences (PAT-17); his 26 Nov: a «cotte» brand
  * «così che considero meno vitamine» (R-312). A line with no food (a stima's) says its own, held in
- * its snapshot (FD-07, W-56); so does one a join would have moved to another food (`kept-line.ts`). Pure.
+ * its snapshot (FD-07, W-56); so does one a join would have moved to another food, and one says itself
+ * the values its food has changed since (`kept-line.ts`). Pure.
  */
 export function lineEstimates(
-  l: {
-    itemId: string | null;
-    productId?: string | null;
-    /** The line's snapshot: its saved preps (Q-332 (a)) apply to what is read from its food. */
-    values?: Readonly<Record<string, string>>;
-  },
+  l: EstimatedLine,
   estimates: ReadonlyMap<string, Record<string, string>>,
   eaten = false,
 ): Record<string, string> | undefined {
   const kept = keptEstimates(l.values);
-  if (kept) return kept;
+  if (!kept) return readEstimates(l, estimates, eaten);
+  return saysAll(l.values)
+    ? kept
+    : overRead(readEstimates(l, estimates, eaten, kept), kept);
+}
+
+type EstimatedLine = {
+  itemId: string | null;
+  productId?: string | null;
+  /** The line's snapshot: its saved preps (Q-332 (a)) apply to what is read from its food. */
+  values?: Readonly<Record<string, string>>;
+};
+
+/** What a line reads of its food and its marca now, by the share and the group it keeps itself. */
+function readEstimates(
+  l: EstimatedLine,
+  estimates: ReadonlyMap<string, Record<string, string>>,
+  eaten: boolean,
+  kept?: Readonly<Record<string, string>>,
+): Record<string, string> | undefined {
   // so does a line logged as a typed pasto, that food now (`turn.ts`)
   if ((!l.itemId && !l.productId) || l.values?.[GRAMS_FIELD] !== undefined)
     return l.values && ownEstimates(l.values);
@@ -67,15 +82,16 @@ export function lineEstimates(
   const read = () => (brand ? overFood(food, brand) : food);
   const prepped = l.values && hasLinePreps(l.values) ? l.values : null;
   // the same two foods read whole, on every line of theirs: made once, while neither can change
-  if (!eaten && !prepped && (food || brand))
+  if (!kept && !eaten && !prepped && (food || brand))
     return frozenPair(food, brand, () => {
       const est = read()!;
       return asWeighed(est, est[EDIBLE_FIELD]);
     });
-  const est = read();
+  const est = asKept(read(), kept);
   // per 100 g as weighed: its «parte edibile» (FD-09), resolved like any field, brand over food;
   // «eaten»: per 100 g eaten, as its own box shows and edits them
-  if (!est || eaten || !prepped) return est;
+  if (!est || eaten) return est;
+  if (!prepped) return asWeighed(est, est[EDIBLE_FIELD]);
   // a line with its preps: as eaten after them — the share it keeps, the micros each keeps; the
   // resistant starch is in its snapshot's fibre, split here by the kinds' shares
   return applyPreps(

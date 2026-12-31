@@ -5,12 +5,13 @@
  */
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import * as z from "zod";
+import { keepStatus } from "../catalog/keep-past";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
-import { kindRegistry } from "../kinds";
+import { isEaten, kindRegistry } from "../kinds";
 import { hasParts } from "../kinds/traits";
 import { lengthToCome } from "../plans/own-length";
 import { keepRepeat, manyADay } from "../plans/stands-for";
@@ -60,7 +61,7 @@ const keptStart = (id: string) =>
  * One planned for a part of the day goes back to no hour (`day-part.ts`), but one given an hour of
  * its own to that: ticked where it is, it is for that hour, no more for the part. A night or a nap
  * for a part of the day, ticked, is just over: its blocco's length, ending at the tick (W-283); so is
- * a percorso. A run's set comes and goes with its tick (`training/run.ts`).
+ * a percorso. What was eaten keeps what its foods say as it is ticked (`keepStatus`). A run's set comes and goes with its tick (`training/run.ts`).
  * An entry marked `timeMode = fixed` (an appointment) keeps its time.
  */
 export const setEntryStatusVerb = defineVerb({
@@ -157,6 +158,7 @@ export const setEntryStatusVerb = defineVerb({
       ...(startAt !== undefined ? { startAt } : {}),
       ...(endAt !== undefined ? { endAt } : {}),
     });
+    if (isEaten(before.kind)) await keepStatus(w, id, before.status, status);
     if (
       hasParts(kindRegistry().get(before.kind)) &&
       status !== "skipped" &&
