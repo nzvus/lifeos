@@ -229,6 +229,41 @@ describe("a row that slides, with such a piece in it", () => {
   });
 });
 
+describe("a finger on a row of tiles in an entry (W-219 (8))", () => {
+  it("with more to show it is the row's from the start, and the entry's with none, or by a mouse", () => {
+    vi.stubGlobal("document", { querySelectorAll: () => [] });
+    vi.stubGlobal("getComputedStyle", (e: { ox?: string }) => ({
+      overflowX: e.ox ?? "visible",
+    }));
+    const down = vi.fn();
+    const row = SwipeRow({
+      ...{ by: 0, under: { right: undefined, left: "Elimina" }, children: null },
+      finger: { down, move: () => {}, up: () => {} },
+    }).props as Props;
+    // the page round it slides as well: that is not a row in it
+    const page = { ox: "auto", scrollWidth: 900, clientWidth: 360, parentElement: null };
+    const entry = { parentElement: page };
+    const on = (scrollWidth: number, pointerType: string) =>
+      call(row, "onPointerDown", {
+        ...{ clientX: 180, clientY: 50, pointerType, currentTarget: entry },
+        target: {
+          parentElement: {
+            ox: "auto",
+            scrollWidth,
+            clientWidth: 300,
+            parentElement: entry,
+          },
+        },
+      });
+    on(500, "touch");
+    expect(down).not.toHaveBeenCalled();
+    on(300, "touch");
+    on(500, "mouse");
+    expect(down).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
+});
+
 describe("a finger taken away in the middle of its slide (W-219 (8))", () => {
   it("lifted it takes the row out; taken by a row in it or by the phone's «back», it does nothing", () => {
     vi.stubGlobal("document", { querySelectorAll: () => [] });

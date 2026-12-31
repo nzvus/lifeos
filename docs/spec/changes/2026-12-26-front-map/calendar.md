@@ -119,6 +119,7 @@ day: the days after go, that one stays · 9 planned and repeated, one «Annulla�
 ## The same conflicts on Oggi (27 Dec)
 27 rows of the table above, read for Oggi: 5 have no meaning there (a day is a page, the week has no end). **Of the other 22, 14 hold with a test** (`oggi/plan-conflicts.db.test.ts`, `oggi/take-out.db.test.ts`, `entries/kept.db.test.ts` and
 the kit's own), 4 in part or not; the last 4 since 31 Dec: a slide of the week against the page's swipe, a finger that lands on a day to scroll and the page's back edge in `e2e/touch.spec.ts`, an entry's back edge in the kit's `finger.test.tsx`; no sheet has a drag.
-**Every pair of sideways slides, 31 Dec** ([slides.tsv](slides.tsv)): 40 found, 33 tried with a finger's events on the old build and 25 on the mended one, on a computer, never on the phone.
+**Every pair of sideways slides, 31 Dec** ([slides.tsv](slides.tsv)): 40 found, all tried with a finger's events (33 on the first day's builds, the last 7 later that day), with a hard flick and the finger taken away, on a computer, never on the phone.
+A sixth fault, mended: under a finger on a row of tiles that slides, its entry moved too till the browser took the finger, 20 px, by a hard flick 150, and came back; now it never starts (`onSlidingRow`).
 The four in part or not: stopping a repeat does not say the entry planned by hand stays; taking out the
 day a repeat began on does not say the repeat stays; an add asked again after a lost answer gives no «Annulla»; one stored as skipped, from before, is drawn «saltato».
