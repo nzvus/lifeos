@@ -31,23 +31,25 @@ async function liveMeals(db: Db, owner: Owner): Promise<Map<string, string>> {
   return new Map(rows.map((r) => [r.id, r.name]));
 }
 
-/** The meals a meal holds as lines, at any depth (loop-safe). */
-async function heldBy(db: Db, owner: Owner, id: string, meals: Map<string, string>) {
+/** The meals each meal holds as lines, at any depth (loop-safe): the parts read once for all. */
+async function readHeld(db: Db, owner: Owner, meals: Map<string, string>) {
   const parts = await db
     .select({ itemId: catalogParts.itemId, partItemId: catalogParts.partItemId })
     .from(catalogParts)
     .where(ownedBy(catalogParts, owner));
-  const out = new Set<string>();
-  const walk = (at: string, depth: number) => {
-    if (depth > MAX_KIN_DEPTH) return;
-    for (const p of parts)
-      if (p.itemId === at && meals.has(p.partItemId) && !out.has(p.partItemId)) {
-        out.add(p.partItemId);
-        walk(p.partItemId, depth + 1);
-      }
+  return (id: string) => {
+    const out = new Set<string>();
+    const walk = (at: string, depth: number) => {
+      if (depth > MAX_KIN_DEPTH) return;
+      for (const p of parts)
+        if (p.itemId === at && meals.has(p.partItemId) && !out.has(p.partItemId)) {
+          out.add(p.partItemId);
+          walk(p.partItemId, depth + 1);
+        }
+    };
+    walk(id, 0);
+    return out;
   };
-  walk(id, 0);
-  return out;
 }
 
 /**
@@ -106,8 +108,8 @@ export const addParentVerb = defineVerb({
     if (childId === parentId || !meals.has(childId) || !meals.has(parentId)) return null;
     // a stima has no ingredienti: nothing goes inside it (W-56)
     if ((await readRecipeFamily(db, owner)).partsOf(childId) === null) return null;
-    if ((await heldBy(db, owner, parentId, meals)).has(childId)) return null;
-    if ((await heldBy(db, owner, childId, meals)).has(parentId)) return null;
+    const heldBy = await readHeld(db, owner, meals);
+    if (heldBy(parentId).has(childId) || heldBy(childId).has(parentId)) return null;
     const [last] = await db
       .select({ n: max(catalogParts.position) })
       .from(catalogParts)

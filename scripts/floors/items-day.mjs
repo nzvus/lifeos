@@ -40,6 +40,8 @@ const REPEAT = "oggi/[[...day]]/repeat-actions.ts#";
 const DAILY = { days: [1, 2, 3, 4, 5, 6, 7], at: { minute: 480 } };
 /** A command as the screen asks it: an id of its own, none before it lost. */
 const asked = () => ({ id: crypto.randomUUID(), lost: [] });
+/** A dock's tap as the screen asks it: its entry's id made there. */
+const tap = () => ({ id: crypto.randomUUID(), drawnToday: true });
 /** A pasto of the last day repeated through the app: its id, what is read and stopped. */
 const repeated = async (c, i) => {
   const { id } = await c.one(entry("meal"), i);
@@ -248,6 +250,50 @@ const day = [
       },
       ok: some,
     },
+  ),
+  act(
+    TODAY_PAGE + "addWater",
+    "250 ml of water today (/oggi)",
+    (c) => from(DAY, [c.today, 250, tap()]),
+    { ok: some },
+  ),
+  act(
+    TODAY_PAGE + "logSteps",
+    "today's steps typed (/oggi)",
+    (c, i) => from(DAY, [c.today, 5000 + i, tap()]),
+    { ok: some },
+  ),
+  act(
+    TODAY_PAGE + "sayDay",
+    "today said roughly, a range (/oggi)",
+    (c, i) => from(DAY, [c.today, { low: 1500 + i, high: 2000 + i }, asked()]),
+    { ok: some },
+  ),
+  act(
+    TODAY_PAGE + "changeStatus",
+    "a pasto of today back to planned (/oggi)",
+    async (c, i) =>
+      from(DAY, [
+        (await c.one(entry("meal", `and e.day = '${c.today}'`), i)).id,
+        "planned",
+      ]),
+    { ok: some },
+  ),
+  act(
+    TODAY_PAGE + "setLineQuantity",
+    "a riga's quantity, today (/oggi)",
+    async (c, i) => {
+      const l = await c.one(LINES, i, [c.today]);
+      return from(DAY, [l.entry, l.id, Number(l.quantity) + 1 + i]);
+    },
+    { ok: some },
+  ),
+  act(
+    TODAY_PAGE + "setTime",
+    "a pasto of today at another hour (/oggi)",
+    async (c, i) =>
+      from(DAY, [(await c.one(entry("meal", `and e.day = '${c.today}'`))).id, 601 + i]),
+    { ok: some },
   ),
   act(
     TODAY_PAGE + "setDrinkMl",

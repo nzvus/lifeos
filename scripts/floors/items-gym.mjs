@@ -103,7 +103,14 @@ const gym = [
   ),
   act("untickSet", `a set taken back ${HERE}`, (c, i, s) => [s.kids[0].id, 0], {
     setup: ticked,
+    ok: (g) => !!g.value,
   }),
+  act(
+    "changeGymSet",
+    `the reps of a set done ${HERE}`,
+    (c, i, s) => [s.kids[0].id, 0, { reps: String(21 + i) }],
+    { setup: ticked, ok: (g) => g.value === null },
+  ),
   act(
     "changeGymSide",
     `one side's reps of a set done a side at a time ${HERE}`,
