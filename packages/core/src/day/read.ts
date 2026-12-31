@@ -11,7 +11,7 @@ import { notTwinsOf } from "../account/not-twins";
 import { placeOf, type Place } from "../account/place";
 import { dockOf, type Dock } from "../account/dock-row";
 import { SEAL } from "../band/said";
-import { and, inArray } from "drizzle-orm";
+import { and, inArray, sql } from "drizzle-orm";
 import { addDays, logicalDay, type DayClock, type IsoDate } from "../engines/time";
 import { pastState, timingOf, type Timing } from "../entries/timing";
 import type { Db } from "../db/db";
@@ -91,6 +91,26 @@ function roleBoundsOf(prefs: Record<string, unknown>): RoleBounds {
     dinnerFrom: pick("dinnerFrom"),
   };
 }
+
+/**
+ * The day clock and the bounds of a settings row, asked in another read's own statement: as JSON
+ * (`clockFrom` reads it), only what those two need. The table is in the statement by its name.
+ */
+export const clockJson = sql<ClockJson>`json_build_object(
+  'timeZone', ${settings.timezone}, 'boundaryMin', ${settings.dayBoundaryMin},
+  'prefs', json_build_object(${sql.join(
+    Object.keys(DEFAULT_ROLE_BOUNDS).map(
+      (k) => sql`${sql.raw(`'${k}'`)}, ${settings.prefs} -> ${sql.raw(`'${k}'`)}`,
+    ),
+    sql`, `,
+  )}))`;
+export type ClockJson = DayClock & { prefs: Record<string, unknown> };
+
+/** `clockJson` as `readClock` answers it; the defaults when there is no row. */
+export const clockFrom = (set: ClockJson | null | undefined) => ({
+  clock: set ? { timeZone: set.timeZone, boundaryMin: set.boundaryMin } : DEFAULT_CLOCK,
+  roleBounds: roleBoundsOf(set?.prefs ?? {}),
+});
 
 /** His body as the settings hold it (the micros' targets, E5's burn): `readClock`'s row. */
 export type Body = {

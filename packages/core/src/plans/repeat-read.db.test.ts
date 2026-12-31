@@ -15,7 +15,7 @@ const { catalogItems, entries, entryLines } = schema;
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 const today = "2026-11-11" as IsoDate;
 
-it("what each sends: the panel 1, a new repeat 8, a change of it 6, a stop 5; another's entry 1", async () => {
+it("what each sends: the panel 1, a new repeat 4, a change of it 5, a stop 3; another's entry 1", async () => {
   const t = await createTestDb({ reads: "plain" });
   const sent: string[] = [];
   const logger = { logQuery: (q: string) => void sent.push(q) };
@@ -52,21 +52,21 @@ it("what each sends: the panel 1, a new repeat 8, a change of it 6, a stop 5; an
   };
   const panel = (who = owner, of = id) => counted(() => readRepeat(db, who, of, clock));
   expect(await panel()).toEqual([1, null]);
-  // the lock, the read, the free name; the blocco, its parts, its values, the entry, the change
-  expect(await counted(save(480))).toEqual([8, expect.objectContaining({ did: "made" })]);
+  // the lock, the read; the blocco, its parts, its values and the entry in one, the change
+  expect(await counted(save(480))).toEqual([4, expect.objectContaining({ did: "made" })]);
   expect(await panel()).toEqual([1, expect.objectContaining({ at: { minute: 480 } })]);
   // the same foods on another entry, of no blocco: found with no other read
   expect(await panel(owner, twin)).toEqual([1, null]);
   expect(await panel(other)).toEqual([1, null]);
-  // the lock, the read, its rows still planned; its values dropped and written, the change
+  // the lock, the read; its values dropped and written in one, its rows still planned, the change
   expect(await counted(save(540))).toEqual([
-    6,
+    5,
     expect.objectContaining({ did: "changed" }),
   ]);
   expect(await panel()).toEqual([1, expect.objectContaining({ at: { minute: 540 } })]);
-  // the lock, the read, its rows still planned; the blocco, the change
+  // the lock, the read; the blocco, its rows still planned and the change in one
   expect(await counted(() => stopRepeat(db, owner, { ...p, id, asked: by() }))).toEqual([
-    5,
+    3,
     [],
   ]);
   await t.close();

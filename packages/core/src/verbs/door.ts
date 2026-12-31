@@ -14,7 +14,7 @@
 import type { z } from "zod";
 import type { Db } from "../db/db";
 import type { Owner } from "../identity/owner";
-import { addChange, sideOf } from "../sync/list";
+import { sideOf } from "../sync/list";
 import { Writer, type Change } from "./writer";
 
 export type Verb<I, R> = {
@@ -78,11 +78,13 @@ export async function run<I, R>(
     const listAs = verb.once && !verb.unlisted ? device : undefined;
     const w = new Writer(on, owner, { once: verb.once === true, listAs });
     const value = await verb.write(w, parsed.data, id);
-    if (!verb.unlisted && !verb.once)
-      await addChange(on, owner, w.changes, {
-        device,
-        ...(opts.changeId ? { changeId: opts.changeId } : {}),
-      });
+    // the writes that wait go now, then the verb's line, or with them (`Writer.send`)
+    if (!verb.once)
+      await w.send(
+        verb.unlisted
+          ? undefined
+          : { device, ...(opts.changeId ? { changeId: opts.changeId } : {}) },
+      );
     return {
       ok: true as const,
       value,
@@ -99,15 +101,18 @@ export async function run<I, R>(
 
 /**
  * A verb run inside another verb's transaction, through its Writer (`act`'s sub-verbs); `id`:
- * the id the outer command was given, for the row this one makes.
+ * the id the outer command was given, for the row this one makes. All it wrote is sent once it
+ * answers, so the outer one reads it.
  */
-export function within<I, R>(
+export async function within<I, R>(
   w: Writer,
   verb: Verb<I, R>,
   input: unknown,
   id: string | null = null,
 ): Promise<R> {
-  return verb.write(w, verb.input.parse(input), id);
+  const value = await verb.write(w, verb.input.parse(input), id);
+  await w.send();
+  return value;
 }
 
 /**

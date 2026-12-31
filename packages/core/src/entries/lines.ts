@@ -31,6 +31,29 @@ export async function dropLines(w: Writer, id: string) {
   await w.drop(entryLines, eq(entryLines.entryId, id));
 }
 
+/** Lines as rows of `entry_lines`, from the place `from`. */
+const lineRows = (id: string, lines: readonly Line[], from: number) =>
+  lines.map((l, i) => ({
+    entryId: id,
+    position: from + i,
+    itemId: l.itemId,
+    productId: l.productId,
+    formatId: l.formatId ?? null,
+    name: l.name,
+    quantity: l.quantity,
+    unit: l.unit,
+  }));
+
+/** A new entry's lines and their snapshot, sent with the verb's other writes (`addLater`). */
+export async function linesLater(w: Writer, id: string, lines: readonly Line[]) {
+  const rows = lineRows(id, lines, 0).map((r) => ({ ...r, id: crypto.randomUUID() }));
+  await w.addLater(entryLines, rows);
+  await w.addLater(
+    entryLineValues,
+    rows.flatMap((r, i) => numberRows(r.id, lines[i]!.per100, lines[i]!.sources)),
+  );
+}
+
 /** A composite's lines and their snapshot, through the verb's Writer; their ids. */
 export async function writeLines(
   w: Writer,
@@ -44,17 +67,7 @@ export async function writeLines(
   if (lines.length === 0) return [];
   const made = await w.add(
     entryLines,
-    lines.map((l, i) => ({
-      ...(given ? { id: given } : {}),
-      entryId: id,
-      position: from + i,
-      itemId: l.itemId,
-      productId: l.productId,
-      formatId: l.formatId ?? null,
-      name: l.name,
-      quantity: l.quantity,
-      unit: l.unit,
-    })),
+    lineRows(id, lines, from).map((r) => ({ ...(given ? { id: given } : {}), ...r })),
   );
   await w.add(
     entryLineValues,

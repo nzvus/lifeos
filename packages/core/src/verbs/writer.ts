@@ -7,13 +7,16 @@
  * door knows each change it made — its rows before and after, keyed by the table's primary key. `revert` puts them back as they were, and
  * refuses when one has changed since, or when a row it would delete has a later row under it
  * (how «Annulla» uses it: Q-544, Q-572 (a)).
+ *
+ * `addLater`, `changeLater`, `dropLater` (W-280 (5)): a write whose rows the verb does not need
+ * back waits, and goes with the next ones in one statement; the door sends the last ones, with the
+ * verb's line in the list when no lock is taken out of turn (`send`). Nothing is read past a write that waits: `db` refuses.
  */
 import {
   and,
   eq,
   getTableColumns,
   inArray,
-  is,
   or,
   SQL,
   sql,
@@ -24,10 +27,9 @@ import type { Db } from "../db/db";
 import { pgError } from "../db/pg-error";
 import { OWNED_TABLES } from "../account/export";
 import { ownedBy, type Owner } from "../identity/owner";
-import { addChange, addWithChange, sideOf } from "../sync/list";
+import { addChange, addTogether, addWithChange, sideOf, writeName } from "../sync/list";
+import { json, names, rowJson, side, sides, type OwnedTable } from "./row-json";
 
-/** A table that holds the owner's rows. */
-type OwnedTable = PgTable & { userId: PgColumn };
 type Row = Record<string, unknown>;
 /** The rows one write touched, before and after (an added row has no before, a dropped no after). */
 export type Change = { table: string; before: Row[]; after: Row[] };
@@ -115,73 +117,18 @@ export function revive(change: Change): Change {
 }
 
 /**
- * A row of `table` named `at` (the table or an alias) as JSON built by the database, the same
- * as `JSON.stringify` of the row Drizzle reads: its keys, a timestamp as `toISOString` (ms), a
- * numeric and a date as their text (Q-591 (a)). A column of another kind is refused here.
+ * A write that waits; `adds`: it frees no key; `checked`: the database looks at another table's rows
+ * when its statement ends, and waits for one another command holds.
  */
-function rowJson(table: OwnedTable, at: string): SQL {
-  const cols = Object.entries(getTableColumns(table)) as [string, PgColumn][];
-  const parts = cols.map(([k, c]) => {
-    if (!/^\w+$/.test(k)) throw new Error(`rowJson: the key ${k}`);
-    const x = sql`${sql.identifier(at)}.${sql.identifier(c.name)}`;
-    const v =
-      c.columnType === "PgTimestamp" &&
-      (c as unknown as { withTimezone: boolean }).withTimezone
-        ? sql`to_char(${x} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`
-        : c.columnType === "PgNumeric" || c.columnType === "PgDateString"
-          ? sql`${x}::text`
-          : JSON_AS_IS.has(c.columnType)
-            ? x
-            : null;
-    if (!v) throw new Error(`rowJson: ${at}.${c.name} is a ${c.columnType}, not built`);
-    return sql`${sql.raw(`'${k}'`)}, ${v}`;
-  });
-  return sql`jsonb_build_object(${sql.join(parts, sql`, `)})`;
-}
-const JSON_AS_IS = new Set([
-  "PgUUID",
-  "PgText",
-  "PgInteger",
-  "PgSmallInt",
-  "PgBoolean",
-  "PgJsonb",
-]);
-
-/**
- * RETURNING's fields for `sync/list.ts` `addWithChange`: `a` the row after (the table's, or none),
- * `b` the row before (an SQL value, the table's, or none).
- */
-function json(after: OwnedTable | null, before: OwnedTable | SQL | null) {
-  const of = (t: OwnedTable | SQL | null) =>
-    t === null
-      ? sql`null::jsonb`
-      : is(t, SQL)
-        ? t
-        : rowJson(t as OwnedTable, getTableConfig(t as OwnedTable).name);
-  return { a: of(after).as("a"), b: of(before).as("b") } as never;
-}
-
-/** RETURNING's fields for a row after (`a.`) and before (`b.`), side by side: one statement. */
-function sides(table: OwnedTable, before: (k: string, c: PgColumn) => unknown) {
-  const cols = Object.entries(getTableColumns(table)) as [string, PgColumn][];
-  return Object.fromEntries(
-    cols.flatMap(([k, c]) => [
-      ["a." + k, c],
-      ["b." + k, before(k, c)],
-    ]),
-  ) as never;
-}
-
-/** One side of a row `sides` answered. */
-const side = (table: OwnedTable, row: Row, p: "a." | "b."): Row =>
-  Object.fromEntries(Object.keys(getTableColumns(table)).map((k) => [k, row[p + k]]));
+type Waiting = { table: OwnedTable; write: SQLWrapper; adds: boolean; checked: boolean };
 
 export class Writer {
   readonly changes: Change[] = [];
   private writes = 0;
+  /** The writes that wait, in their order (`addLater`). */
+  private waiting: Waiting[] = [];
   constructor(
-    /** The door's transaction: reads go through it too, so they see the verb's own writes. */
-    readonly db: Db,
+    private readonly on: Db,
     readonly owner: Owner,
     /**
      * `once`: run with no transaction, so a second write is refused before it runs (Q-577 (a));
@@ -194,6 +141,113 @@ export class Writer {
       throw new Error("a Writer lists its writes only for a verb that writes once");
   }
 
+  /**
+   * The door's transaction: reads go through it too, so they see the verb's own writes. Refused
+   * while a write waits, which a read would not see: `send` first.
+   */
+  get db(): Db {
+    if (this.waiting.length)
+      throw new Error("a read after a write that waits: send it first (W-280 (5))");
+    return this.on;
+  }
+
+  /**
+   * The writes that wait, sent in one statement; `line`: the verb's line in the list too, every
+   * change it made (the door's, at the verb's end), in the same statement when it may.
+   */
+  async send(line?: { device: string; changeId?: string }) {
+    const waiting = this.waiting.splice(0);
+    // the line holds the owner's lock: it comes after every row another command may hold
+    const apart = !waiting.length || waiting.some((w) => w.checked);
+    if (waiting.length) {
+      const writes = waiting.map(({ table, write }) => ({
+        table: getTableConfig(table).name,
+        write,
+      }));
+      const all = line && !apart ? { ...line, earlier: this.changes } : undefined;
+      const got = await addTogether(this.on, this.owner, writes, all);
+      this.changes.push(...got.map(revive));
+    }
+    if (line && apart) await addChange(this.on, this.owner, this.changes, line);
+  }
+
+  private wait(it: Waiting) {
+    if (this.opts.once)
+      throw new Error("a verb that writes once has no write to wait for (W-280 (5))");
+    this.waiting.push(it);
+  }
+
+  /**
+   * `add`, sent with the next writes: its rows are not answered, so a row other rows name is given
+   * its id. It goes after the writes of its table that wait: a key one of them frees is free.
+   */
+  async addLater<T extends OwnedTable>(
+    table: T,
+    rows: Omit<T["$inferInsert"], "userId">[],
+  ) {
+    if (!rows.length) return;
+    const before = this.waiting.flatMap((w, i) =>
+      w.table === table && !w.adds
+        ? [sql`(select count(*) from ${writeName(i)}) >= 0`]
+        : [],
+    );
+    const { id } = this.owner;
+    // the database runs a statement's writes in no said order: the first row's owner is known
+    // only once those have run
+    const last = sql`case when ${sql.join(before, sql` and `)} then ${id}::uuid end`;
+    const own = rows.map((r, i) => ({
+      ...r,
+      userId: before.length && i === 0 ? last : id,
+    }));
+    const insert = this.on.insert(table).values(own as T["$inferInsert"][]);
+    const write = insert.returning(json(table, null));
+    this.wait({ table, write, adds: true, checked: true });
+  }
+
+  /**
+   * `change`, sent with the next writes. One statement cannot write a row twice: a table with a
+   * write that waits is sent first. `where` reads the rows as they are before the writes that wait.
+   */
+  async changeLater<T extends OwnedTable>(
+    table: T,
+    where: SQL,
+    set: Partial<T["$inferInsert"]>,
+  ) {
+    await this.apart(table);
+    const own = getTableColumns(table) as Record<string, PgColumn>;
+    const keys = keyOf(table);
+    const name = getTableConfig(table).name;
+    // the row before, whole, from the statement's snapshot (`change`)
+    const was = this.on
+      .select({
+        ...Object.fromEntries(keys.map((k) => [k, sql`${own[k]}`.as(`was_${k}`)])),
+        row: rowJson(table, name).as("was_row"),
+      })
+      .from(table as PgTable)
+      .where(this.where(table, where))
+      .as("was");
+    const old = was as unknown as Record<string, SQL>;
+    const q = this.on
+      .update(table)
+      .set(set as never)
+      .from(was)
+      .where(and(ownedBy(table, this.owner), ...keys.map((k) => eq(own[k]!, old[k]!))));
+    const write = q.returning(json(table, sql`${old["row"]}`));
+    this.wait({ table, write, adds: false, checked: names(table, set) });
+  }
+
+  /** `drop`, sent with the next writes; a table with a write that waits is sent first. */
+  async dropLater(table: OwnedTable, where: SQL) {
+    await this.apart(table);
+    const q = this.on.delete(table).where(this.where(table, where));
+    const write = q.returning(json(null, table));
+    this.wait({ table, write, adds: false, checked: UNDER.has(table) });
+  }
+
+  private async apart(table: OwnedTable) {
+    if (this.waiting.some((w) => w.table === table)) await this.send();
+  }
+
   /** The write with its line in the list, one statement; its rows noted as read back. */
   private async listed(table: OwnedTable, write: SQLWrapper): Promise<Change | null> {
     const name = getTableConfig(table).name;
@@ -204,7 +258,9 @@ export class Writer {
     return c;
   }
 
-  private write() {
+  /** Before a write sent now: those that wait go first, in their order. */
+  private async write() {
+    if (this.waiting.length) await this.send();
     if (this.opts.once && this.writes++ > 0)
       throw new Error("a verb that writes once wrote twice: drop its `once` (Q-577 (a))");
   }
@@ -228,7 +284,7 @@ export class Writer {
     opts: { orNothing?: boolean } = {},
   ) {
     if (!rows.length) return [] as T["$inferSelect"][];
-    this.write();
+    await this.write();
     const own = rows.map((r) => ({ ...r, userId: this.owner.id }));
     const insert = this.db.insert(table).values(own as T["$inferInsert"][]);
     if (this.opts.listAs !== undefined) {
@@ -277,7 +333,7 @@ export class Writer {
     where: SQL,
     set: Partial<T["$inferInsert"]>,
   ) {
-    this.write();
+    await this.write();
     if (this.opts.listAs !== undefined)
       throw new Error(
         "change: not built for a verb that writes once and lists (Q-591 (a))",
@@ -316,7 +372,7 @@ export class Writer {
 
   /** Deletes the owner's rows that match; answers how many went. */
   async drop(table: OwnedTable, where: SQL): Promise<number> {
-    this.write();
+    await this.write();
     // one statement: the delete answers the rows it took (Q-574 (a))
     if (this.opts.listAs !== undefined) {
       const q = this.db.delete(table).where(this.where(table, where));
@@ -342,7 +398,7 @@ export class Writer {
     set: Partial<Record<keyof T["$inferInsert"], unknown>>,
     target?: (keyof T["$inferInsert"] & string)[],
   ) {
-    this.write();
+    await this.write();
     const own = { ...row, userId: this.owner.id } as Row;
     const cols = getTableColumns(table) as Record<string, PgColumn>;
     const keys = target ?? keyOf(table);
@@ -390,7 +446,7 @@ export class Writer {
    * this transaction. Answers how many it wrote: a key held by another owner's row is not set.
    */
   async putBack(table: OwnedTable, rows: Row[], before: Row[]): Promise<number> {
-    this.write();
+    await this.write();
     const cols = getTableColumns(table) as Record<string, PgColumn>;
     const keys = keyOf(table);
     const set = Object.entries(cols)

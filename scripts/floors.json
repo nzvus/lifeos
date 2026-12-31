@@ -38,7 +38,8 @@
     "2026-12-25-weather": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data; the weather service answered by `scripts/floors/stand-in.mjs`, so its own time is not in the ms. Branch `device-whole`, 7 calls an item.",
     "2026-12-31-export": "`node scripts/floors/run.mjs --only /profilo` (W-160), 7 calls an item, the code of the commit that wrote this line, on an i7-1185G7, in the heavy jobs' queue beside other jobs: the statements and the bytes hold, the ms do not. The made-up account of `e2e/made-up.ts`, the clock at 16 Dec 17:30 UTC, not the user's data: not to be read against the row it replaces (his data of 20 Dec: 5 statements, 169,7 KB for the pasti).",
     "2026-12-27-thing-days": "As `2026-12-26-repeat` (the made-up account of `e2e/made-up.ts`, the clock at 16 Dec 17:30 UTC), in the heavy jobs' queue, not a quiet machine: the statements and the bytes hold, the ms are only read against the other build of the same script. 7 calls an item, the code of the commit that wrote this line; main 819368b2a by the same script, a scheda, a cibo, a pasto: `thingDays` 23, 23, 23 statements · 26, 30, 26 ms, `thingDayAct` 47, 42, 42 · 82, 98, 84 ms, the bytes the same. The answers proven equal, old code against new: the export of 20 Dec whole, 3255 cases (465 things by 7 pages), and 588 on random changes of it. Raw: `LIFEOS/review/2026-12-27/thing-days/`.",
-    "2026-12-31": "As `2026-12-22`, on the same i5-14600K, the same copy of the data of 20 Dec with the 22 migrations, the clock at 20 Dec 21:00, 7 calls an item, code e4f1fd7b4 (W-185: every row but those of `repeat-actions.ts` and the push of `/api/pausa`, which needs a key). The computer to itself but for light tests at times: the ms are an order of size, the statements and the bytes hold. Raw, and the table before and now: `LIFEOS/review/2026-12-31/floors/` (`r2-*`, `table.txt`)."
+    "2026-12-31": "As `2026-12-22`, on the same i5-14600K, the same copy of the data of 20 Dec with the 22 migrations, the clock at 20 Dec 21:00, 7 calls an item, code e4f1fd7b4 (W-185: every row but those of `repeat-actions.ts` and the push of `/api/pausa`, which needs a key). The computer to itself but for light tests at times: the ms are an order of size, the statements and the bytes hold. Raw, and the table before and now: `LIFEOS/review/2026-12-31/floors/` (`r2-*`, `table.txt`).",
+    "2026-12-31-repeat-writes": "As `2026-12-26-repeat` (the made-up account made again, the same clock), in the heavy jobs' queue, not a quiet machine: the statements and the bytes hold, the ms are only read against the other build. 7 calls an item, code 48e39e8e; main 7646cb75 with the same script: 2, 20, 13 and 41 statements (the page's own reads after the write vary by call: the save 17 to 22, now 16 to 19), 6,0, 86,5, 64,8 and 84,8 ms. Twenty other cases in the same runs: none has more statements, five that write a new entry have 2 fewer. Raw: `LIFEOS/review/2026-12-31/repeat-writes/`."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -668,32 +669,31 @@
       "next": "2 write statements (decisions, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page goes back whole (24,8 KB): it has no list the phone can say it holds (ADR-0066)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#readEntryRepeat": {
-      "state": "open",
-      "now": "2 statements · 5,6 ms · 0,1 KB back — how a pasto repeats, its panel opened (/oggi)",
+      "state": "none",
+      "now": "1 statement · 5,3 ms · 0,1 KB back — how a pasto repeats, its panel opened (/oggi)",
       "bound": "box-open",
-      "by": "run `2026-12-26-repeat` (`runs`)",
-      "next": "the user's clock, read before it (1), into the same statement"
+      "by": "run `2026-12-31-repeat-writes` (`runs`)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#saveEntryRepeat": {
       "state": "open",
-      "now": "18 statements (5 write, 2 BEGIN and COMMIT) · 82 ms · 32,1 KB back with the page's lists held, 141,9 with none · 2 outside requests (a local stand-in) — a pasto repeated every day (/oggi)",
+      "now": "16 statements (2 write, 2 BEGIN and COMMIT; 16 to 19 by call) · 88 ms · 32,2 KB back with the page's lists held, 142,4 with none · 2 outside requests (a local stand-in) — a pasto repeated every day (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2026-12-26-repeat` (`runs`)",
-      "next": "the free name (1) into the read, the lock (1) kept: a tap that waited must see what the first wrote; 5 write statements (the blocco, its parts, its values, the entry's link, changes) to one CTE, the BEGIN and COMMIT with them; the 32,1 KB back are whole pieces of the page, where only the row's key and the coming days read what was written"
+      "by": "run `2026-12-31-repeat-writes` (`runs`)",
+      "next": "the line in the list (1) into the write: the rows it names locked before the owner's lock, else two commands wait for each other; the settings (1) into the locked read; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 32,2 KB back are whole pieces of the page, where only the row's key and the coming days read what was written"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#skipRepeat": {
       "state": "open",
-      "now": "40 statements (7 write, 2 BEGIN and COMMIT) · 87 ms · 33,0 KB back with the page's lists held, 63,0 with none — tomorrow's row that a repeat fills, taken out (/oggi/<tomorrow>)",
+      "now": "19 statements (2 write, 2 BEGIN and COMMIT; 19 to 24 by call) · 82 ms · 31,7 KB back with the page's lists held, 61,8 with none — tomorrow's row that a repeat fills, taken out (/oggi/<tomorrow>)",
       "bound": "tap-changed",
-      "by": "run `2026-12-27-skip` (`runs`)",
-      "next": "the row is written whole, then binned: its foods, brands and prices (15 reads) are not needed by a day taken out; then the settings, read twice, to once; 7 write statements to one CTE, the BEGIN and COMMIT with them; the 33,0 KB back are whole pieces of the page, not the row gone"
+      "by": "run `2026-12-31-repeat-writes` (`runs`)",
+      "next": "the foods of the row taken out (8 reads: the Cestino gives it back whole) to one; the line in the list (1) into the write, as for `saveEntryRepeat`; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 31,7 KB back are whole pieces of the page, not the row gone"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#stopEntryRepeat": {
       "state": "open",
-      "now": "11 statements (2 write, 2 BEGIN and COMMIT) · 63 ms · 28,6 KB back with the page's lists held, 136,9 with none · 2 outside requests (a local stand-in) — a pasto no longer repeated (/oggi)",
+      "now": "11 statements (1 write, 2 BEGIN and COMMIT; 11 to 13 by call) · 73 ms · 28,7 KB back with the page's lists held, 137,4 with none · 2 outside requests (a local stand-in) — a pasto no longer repeated (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2026-12-26-repeat` (`runs`)",
-      "next": "the rows still planned (1) into the read; 2 write statements to one CTE, the BEGIN and COMMIT with them; the 28,6 KB back are whole pieces of the page, not the rows gone"
+      "by": "run `2026-12-31-repeat-writes` (`runs`)",
+      "next": "the settings (1) into the locked read; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 28,7 KB back are whole pieces of the page, not the rows gone"
     },
     "action:shells/web/src/app/(app)/oggi/andamento/come-valutiamo/actions.ts#resetWeights": {
       "state": "open",
