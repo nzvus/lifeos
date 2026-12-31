@@ -2,6 +2,7 @@
 // compared with the committed images. A changed piece shows here before it reaches a screen.
 import fs from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { galleryWhole } from "./gallery";
 
 // A line too long for its tile rolls by script (`RollText`, W-114), which Playwright's own
 // animation stop does not reach: the photos are taken with reduced motion, where it stays still
@@ -257,8 +258,8 @@ test("every target takes its own tap: nothing drawn over it (PRD-12, VIS-05)", a
 }) => {
   // his 13 Dec: the passi's «+500» did nothing — the chip's 44 px touch layer lay over it
   await gallery(page);
-  // the parts that come late, as `holds.spec.ts` waits for them: before them 43 targets are missing
-  await page.waitForSelector("#scelta .k-grownpart");
+  // before its late parts 43 targets are missing
+  await galleryWhole(page);
   const { covered, checked } = await page.evaluate(() => {
     const covered: string[] = [];
     let checked = 0;
