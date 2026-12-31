@@ -22,6 +22,7 @@ import { disusedChips, disusedFilter } from "@lifeos/core/catalog/disused";
 import { isTraining, rankNow, thingFacts } from "@lifeos/core/things/things";
 import { common } from "@/i18n/common";
 import { add as W } from "@/i18n/add";
+import { repeat as REPEAT } from "@/i18n/repeat";
 import { usePending } from "./pending";
 import { addOnce, askField, sayOf } from "@/features/day/day-toast";
 import { undoOf, type AddThing, type Made, type Picked, type Tap } from "./things-view";
@@ -173,7 +174,8 @@ export function AddThings({
       const { key } = r.thing;
       const session = (begun.current[key] ??= { current: "" });
       const ask = (id: string) => go(key, id);
-      start(async () => void (await storedOnce(session, ask, (text) => say({ text }))));
+      const no = (text: string) => say({ text });
+      start(async () => void (await storedOnce(session, ask, no, REPEAT.unanswered)));
       return;
     }
     // drawn at once, before the transition: the rail has it in the tap's frame (Q-265 (a))

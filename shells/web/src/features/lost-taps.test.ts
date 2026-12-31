@@ -169,13 +169,20 @@ describe("a tap whose save has no answer says so", () => {
       await settled();
     };
     await pick("item:x");
-    said(now());
+    // nobody answered: said so, not «not saved» (W-280 (2))
+    const shows = (text: string) => () => deep(now(), (o) => o["text"] === text);
+    expect(shows(REPEAT.unanswered)).not.toThrow();
+    expect(shows(FAILED)).toThrow();
     await pick("item:y");
     await pick("item:x");
     const [first, other, again] = start.mock.calls.map((c) => c[1]);
     expect(first).toEqual(expect.any(String));
     expect(again).toBe(first);
     expect(other).not.toBe(first);
+    // refused: its own words
+    start.mockImplementation(async () => "gone");
+    await pick("item:x");
+    expect(shows("gone")).not.toThrow();
   });
 
   it("a drink's time on its clock", async () => {
