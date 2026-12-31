@@ -402,6 +402,10 @@ const GROUP = {
   readCycleBook: ["O", "catalog · cicli with steps and items (old Piano) · own"],
   readPlanInput: ["C", "readBlocks + 28 days of voci → the old Piano's input · one day"],
   readPlanDay: ["C", "readPlanInput + the day's voci with their foods · one day"],
+  readPlanDayOnce: [
+    "O",
+    "readPlanDay in one statement, for the day a repeat writes or skips · one day",
+  ],
   readDayPlans: ["C", "readCycles + readSessionKeys → the old Piano · days from…to"],
   readThingAndDays: ["C", "readThingDays, with what the thing is (W-219)"],
   readDayKeys: ["N", "pure: a day's state → what it says, which keys (W-219)"],
@@ -526,8 +530,22 @@ const HELPERS = {
     "the blocchi written on days from…to, the binned too; readPlanInput, plansIn, nameRepeats (plans/)",
   ],
   ownLength: ["W", "a night's blocco's length; lengthToCome, repeat.ts (W-283)"],
-  foodsOf: ["W", "the foods of a day's voci a repeat may cover; write-day, stands-for"],
-  categories: ["W", "the categories of a day's voci; write-day, stands-for"],
+  liveBlockIds: [
+    "O",
+    "the ids of the live blocchi, inside another read; readPlanDayOnce",
+  ],
+  dayEntriesAsked: ["O", "a day's live top voci, asked; readDayEntries, readPlanDayOnce"],
+  dayEntryIds: ["O", "their ids alone, inside another read; readPlanDayOnce"],
+  pastAsked: ["O", "the 28 days before, asked; readPlanInput, readPlanDayOnce"],
+  foodsAsked: [
+    "W",
+    "the foods of a day's voci a repeat may cover; readPlanDay, readPlanDayOnce",
+  ],
+  categoriesAsked: ["W", "the categories of a day's voci; readPlanDay, readPlanDayOnce"],
+  addTogether: [
+    "W",
+    "a verb's waiting writes and its line in the list, one statement; writer.ts",
+  ],
   whatMade: [
     "W",
     "the command that made an entry, for its «Annulla» asked again (W-219)",

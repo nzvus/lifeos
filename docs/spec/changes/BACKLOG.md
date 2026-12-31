@@ -47,7 +47,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 4. **Then** W-271 (1), the main goal's kind chosen by hand (asked 16 Dec, «mantenimento»); W-286 (1), the cases of a ricetta (asked 31 Dec); W-160, an export of a part; W-283, the keys Oggi lacks; W-285, the camera's study.
 
 **After them, the front in line** (one `kit.css`): the rest of W-273 · W-219 (1), (2) · W-214 · W-207 · W-42 · W-80 · W-267 · W-265 · W-154.
-**Version one's mends go on beside:** W-279 · W-280 · W-201 · W-266.
+**Version one's mends go on beside:** W-287 first, it touches logged data · W-279 · W-280 · W-201 · W-266.
 **Beside them**, a lead a line; a new look waits for its kind:
 * gym: W-34 · W-211 · W-272 · W-33 · W-271 · W-247
 * food: W-56 · W-268 · W-269 · W-159 · W-276 · W-25
@@ -60,7 +60,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** the twins of the 44 data faults, found by Builders on 26 Dec, not the user's words. Version one stops all work «but for a fault that loses data».
   **Left:** (1) [done] the day's plan, 26 Dec: mended with #768, the dock's ninth pin with #766, the last four with this line's commit (a session begun stays on «Togli i
   previsti», an hour kept through a tick, a planned entry saved from its page stays planned, a covered repeat stays out).
-  (2) [half] saves with no answer: 36 of 37 places say so (26 Dec); «Annulla» in the day is with W-280. What is sent again after a
+  (2) [done] saves with no answer: 37 of 37 places say so; the last was the day's «Annulla» (26 Dec, #757 and W-280). What is sent again after a
   lost answer is stored once (26 Dec), a scheda begun from the add too.
   (3) [half] a set whose save fails waits on the phone, known by its id, and is sent again with what was changed on it since; «Finisci» with one unsent does not end, and
   says so (26 Dec, tried offline in a browser). A set the phone keeps says «Tenuta sul telefono, la salvo appena c’è rete» (the user's yes, 27 Dec); one it does not
@@ -79,12 +79,13 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** faults found by the lead of «Ripeti» on 25 Dec, not the user's words. That is version one's thing 1, and its week of use allows mends.
   **Left:** (1) [half] a scroll begun on a sideways row moves the page (tried with a real touch in Chrome 153 and 159); left: the look on the user's phone, with the stretch of
   §241, and the gym's chips (mended 31 Dec, seen in the gallery).
-  (2) [half] a lost answer says so in 28 of the day's 31 places; left: a set changed on the day (3), code shared with the gym.
+  (2) [half] a lost answer says so in all 35 of the day's places (counted again 31 Dec, #828); a set's number with no answer stays, and confirmed again it is sent again. Left: the
+  look on the user's phone.
   (3) done: the toast and its «Annulla» follow to the day on screen, the day they are of said first; a pick and a new thing from the add too, and an empty past day of
   Mente or Soldi. One toast, drawn by the page of the day (`add/pending.tsx`); seen in a browser at 360 and 320.
   (4) done: the ruler 114 → 134 px at 320. More needs − and + under it, a new look: not worth a question (undo: draw it, `LIFEOS/review/2026-12-26/w266/clock-*option*`).
-  (5) [half] statements, 26 Dec: read 7 → 2, save 32 → 18, stop 14 → 11, the same rows written (450 random worlds, old against new). None at its bound: next, the writes in
-  one statement (the Writer's), then the page's second read. The gain on production: not measured.
+  (5) [half] statements, 31 Dec, main and branch by one script: read 2 → 1, at its bound; save 20 → 16, stop 13 → 11, skip 41 → 19, every new entry 2 fewer; the same rows and undo in random
+  worlds. Next: skip's 8 food reads to one. The gain on production: not measured.
   (7) done, #790: a kit photo fails at 10 pixels, not at 1 %. Its first run showed seven photos the old check had let pass with a tile's words moved (#783).
   (8) done: the toast test red now and then lost no toast: the gallery's scripts wake as one block, over 5 s on a slow computer. A field that opens styles the page once,
   not 8 times (`value-place.ts`): the toast after 1,6 → 0,95 s, at a quarter of the speed 5,7 → 2,2 s; held by a test in `e2e/edit.spec.ts`.
@@ -96,6 +97,20 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Judged by:** (1) on the user's phone, a scroll begun on each kind of row; (2) and (3) a test with the answer dropped and the day turned; (5) the floors' rows
   measured again.
 
+- **W-287** **Two commands at the same moment never undo what was logged**
+  **Outcome:** a thing ticked «done» stays done whatever runs beside it, and two taps that meet both end well.
+  **Why:** found by a Checker on 31 Dec, not the user's words. Version one stops all work «but for a fault that loses data»; on main before that day.
+  **Left:** (1) [not begun] an entry ticked «done», its save not finished yet, goes to the Cestino when a stop, a skip or a delete of the planned rows runs beside it: the Writer's `change` and
+  `changeLater` read the status before the wait, not after it.
+  (2) [not begun] a stop beside Oggi's first opening leaves that day's planned row: `writeDayPlan` checks again, under the blocco's lock, that it is live.
+  (3) [not begun] a skip or a new hour beside Oggi's opening, or two commands on one repeat from two of its rows, end in a refused one (Postgres 40P01), and no code tries again: one more try in the door.
+  **Here:** `packages/core/src/verbs/writer.ts`, `door.ts` · `plans/repeat.ts` (`end`, `moveRows`, `holdBlock`) · `plans/write-day.ts` · the scripts, for a local Postgres:
+  `LIFEOS/review/2026-12-31/repeat-writes/checker/` (`race.txt`: all 169 pairs of 13 commands).
+  **Decided:** nothing yet.
+  **Not in it:** what the device draws by itself (W-237).
+  **Judged by:** the 169 pairs again, each red case green: no done entry in the Cestino, no planned row under an archived blocco, no refusal shown. CI has one connection, so it cannot see this:
+  a test with two, or the script kept in `scripts/`.
+
 - **W-201** **Every food number has a named source** (with W-248, W-241)
   **Outcome:** open any food that is eaten and each number comes from a label, a barcode or a row of a food table. None is a guess.
   **Why:** «quindi tu hai scritto i valori a caso […] Cercali meglio. Questo vale per tutti i dati allora» (14 Dec); the rest: words § W-201, § W-241, § W-248.
@@ -104,6 +119,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   logged since 1 Oct (562 → 70 on the copy). Then one more fill, and with it
   `foods-fill-2026-12-27-w201-nova.json`: the NOVA of 34 plain foods named, no number changed, tried on a copy, not written. Never logged: the rest needs its pack, last.
   (2) [half] on the user's next export: the audit's count again, a voto on the 4 pasti with gnocchi, the two gnocchi marche with their packs.
+  (3) [not begun] 107 of the 3.164 values the fills leave name no row that can be looked up: 104 saturates of a label with no photo's day, 3 fibres (31 Dec, `food-values.ts --look-up`). A
+  saturate worked out from the food's own macro, and the ×N of a scaled fat, are not checked against that macro.
   **Here:** `scripts/audit-foods.ts` finds what does not hold in an export; `scripts/fill-foods.ts` writes a file of `scripts/data` (`correct` replaces a number);
   `scripts/food-values.ts` refuses a number its row does not give; `make-food-sources.py` reads water from the USDA, CIQUAL and CREA tables.
   **Decided:** 26 Dec: a US row's carbs hold its fibre, a label's do not: taken off (10 foods, none eaten since 1 Oct). A number the old app had stays till the pack is read, never a
@@ -130,17 +147,13 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-282** **Lifeos's own checks ask the code, not a word list**
   **Outcome:** a check fails on the fault it names, and passes only when the fault is not there. The user sees no change.
   **Why:** the user, 26 Dec, in fleet: a list of words cannot judge a meaning; six places here (words § W-282).
-  **Left:** (1) [not begun] `scripts/hooks/spec_reminder.py`: only a head's or a mark's own id settles a question.
-  (2) [not begun] `scripts/check.py`: the «needs a study» list and the rule that knows one sentence («so «yc» does not take it») deleted, the label kept.
-  (3) [not begun] `scripts/check.py` `CODE_FILE`: a premise's file exists at that path. That it was read is for the PR's Checker, not for a script.
-  (4) [not begun] `scripts/fill-sources.ts` lets any number of the right shape pass: `fill-foods.ts` looks the row up before its dry run, as `food-values.ts` does in CI.
-  (5) [not begun] `scripts/reuse.mjs`: the rule of three words a reason goes; the search stays; a PR's Checker reads the reasons beside the diff.
+  **Left:** (1) to (5), (7) and (8) [done] 31 Dec (#827, #829). The tap test's red was the page measured too early, mended on 26 Dec: the old test red 20 of 20 on a slowed computer, today's 0 of 60.
   (6) [not begun] a push let through what CI refuses (26 Dec, 48 red commits): the layout spec is behind 16 and runs in CI only, 187 s; with a list of pages to look at it
-  would take under 70 s and join the push. 6 commits were red on parts the push already runs (a stale map, twice): how they went out is not found. One lock and one memory box since 27 Dec (#800: no turn in time, the
-  push is refused, never let through).
-  (7) [not begun] `scripts/map.mjs` does not follow `import()`: it calls the schede's and percorsi's lists files no route reaches. They are in use.
-  (8) [half] `layout.spec` waits for React since 27 Dec (its red on «Il dock» was a page measured too early). Left, maybe the same cause: `kit.spec.ts` «every target takes its own tap» at 390 is red now and then, on a clean main too.
-  (7) [not begun] `guard.py checks` runs what the push guard runs too, `reuse.mjs`, `front-map.mjs`, `left.ts` (27 Dec): passing the first and refused by the second cost a second heavy turn.
+  would take under 70 s and join the push. 6 commits were red on parts the push already runs (a stale map, twice): how they went out is not found.
+  (9) [not begun] `guard.py checks` runs what the push guard runs too, `reuse.mjs`, `front-map.mjs`, `left.ts` (27 Dec): passing the first and refused by the second cost a second heavy turn.
+  (10) [not begun] `kit.spec.ts` «every target takes its own tap» looks at 849 of the gallery's 892 targets: the parts drawn late are not there yet (none is covered, 31 Dec). It waits for
+  `#scelta .k-grownpart`, as `holds.spec.ts` does, and its floor of 400 goes up.
+  (11) [not begun] `floors.py --stale` says nearly every row is stale after any merge (4, then 157 of 167, 31 Dec): one shared file marks them all, so the mark tells nothing.
   **Here:** `~/Projects/fleet/research_notes/P-132/word-checks.md` (each check, with its line and its record) · the tests beside each script.
   **Decided:** fleet's list of 26 Dec, opened again there for the five of lifeos it checked.
   **Not in it:** the checks on form, where the words are the thing checked.
@@ -748,7 +761,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «Usa il consiglio dei prompt delusionali per diminuire al minimo possibile dimostrabile il consumo di queste cose» (13 Dec); «su tutti i caricamenti
   possibili, su tutte le aggiunte, su tutte le modifiche, su tutto?» (12 Dec); the rest: words § W-183.
   **Left:** (1) [half] ×3 the month's traffic read once on Neon's site, by the user: one number.
-  (2) [half] ×2 the ledger measured again: 158 of 160 rows open, and 149 older than their code (`floors.py`, 26 Dec). At each step of W-237, its rows with `run.mjs`.
+  (2) [half] ×3 the ledger measured again on 31 Dec: 162 of 167 rows, 165 open (#830; the table: `LIFEOS/review/2026-12-31/floors/table.txt`). 61 cases over 10 % worse, most for what was
+  asked. Next cuts: `/kit` drawn at each request (15 → 20 KB); `finishGym` reads its session three times; a kept read with no ORDER BY costs three statements after a rename.
   (3) [half] files in order, held by a script: `change-cost.py` moves into `scripts/`, its numbers of 26 Dec a ceiling that only falls (3 files at the median, 11 at
   the 90th percentile, three zones in 26 %, `kit.css` in 19 %).
   (4) [half] the add's water row equal for any order of rows: 430 of 430 to be run on x1yoga; and a glass a device writes is left out by the row, not by the tap
@@ -757,7 +771,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   `LIFEOS/review/2026-12-26/w249/change-cost.py`, `w250/tree.mjs` (bytes by part).
   **Decided:** the gaps of Q-499 (a) and Q-500 (a) stay; the add's scores stay at 20 KB, since smaller they weigh on the first load (26 Dec).
   **Not in it:** what a Claude session costs: fleet's P-080. A cut of one act alone where W-237 will answer it on the device. «A fifth less»: refused.
-  **Judged by:** `floors.md`: a row says a floor only at gap «none»; stale rows 149 → 0; the month under Neon's free share.
+  **Judged by:** `floors.md`: a row says a floor only at gap «none»; stale rows → 0 (the mark itself: W-282 (11)); the month under Neon's free share.
   **Waits on:** version one's end; for (2), W-237 step by step
   **Not asked:** one number from a site, asked with the next thing the user must do on the computer, until 9 Jan 2027.
 
@@ -846,6 +860,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not asked:** they said they will tell the day themselves, 24 Dec, until 20 Jan 2027.
 
 ## Decided by Claude
+
+- **31 Dec, a verb's writes may wait and go as one statement (W-280 (5)), undone by reverting its pull request:** in the Writer, for every verb, not for «Ripeti» alone; a read past a waiting write
+  is refused. Kept though save and stop alone would not earn its code: skip and every new entry do, and 7 pairs of commands that stopped each other no longer do. One pair new, nothing lost: W-287.
+
+- **31 Dec, a fill's sources and the four checks (W-282, W-201), undone by reverting #827 or #829:** «· label saturates» is refused in a new fill, which names the label's photo and its day; the
+  old files keep their count of refused values, held in CI. An empty «passed over» still fails. A set's number stays after a lost answer, while the day's typed fields still go back (#828).
 
 - **27 Dec, a hold's sign (W-216), undone by reverting the commit that brought this line:** a finger may drift 12 px and not 8 (it drifts that much at rest; a mouse stays at 8), so law 11 of
   `one-tile.md` follows. In CI every kind is held and tapped, the drifts only on the first three: they are the one hook's. Weight limits: `/kit` 358 → 361, `/oggi/andamento` 240 → 241 KB

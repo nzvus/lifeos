@@ -28,7 +28,7 @@ import { readTiming } from "../account/timing";
 import { deviceField, putBeside, sameMinute } from "./beside";
 import { checkedEntry, time } from "./inputs";
 import { withSources } from "./line-sources";
-import { dropLines, writeLines } from "./lines";
+import { dropLines, linesLater, ownLines, writeLines } from "./lines";
 import { PAST_PLAN, setEntryStatus, swapPlannedStart, type Status } from "./status";
 import { stateAt, stateMoved, TIMING_DEFAULTS, timingOf } from "./timing";
 
@@ -67,6 +67,39 @@ const valueRows = (id: string, values: z.infer<typeof checkedEntry>["values"]) =
   }));
 
 /**
+ * A new entry with its values, lines and their snapshot, sent with the verb's other writes in one
+ * statement (`addLater`); `binned`: in the Cestino from the start, as one taken out at that hour.
+ */
+export async function entryLater(
+  w: Writer,
+  id: string,
+  e: z.infer<typeof checkedEntry>,
+  binned?: Date,
+) {
+  // read before the writes wait
+  const said = await withSources(w, e.lines ?? [], { saved: e.itemId });
+  const lines = await ownLines(w, said, e.status === "done");
+  await w.addLater(entries, [
+    {
+      id,
+      kind: e.kind,
+      day: e.day,
+      status: e.status,
+      startAt: e.startAt,
+      endAt: e.endAt,
+      note: e.note,
+      itemId: e.itemId ?? null,
+      confidence: e.confidence ?? "1",
+      blockId: e.blockId ?? null,
+      source: e.blockId ? "template" : "typed",
+      ...(binned ? { deletedAt: binned } : {}),
+    },
+  ]);
+  await w.addLater(entryValues, valueRows(id, e.values));
+  await linesLater(w, id, lines);
+}
+
+/**
  * Writes an entry as it is given — its state already judged by the time (`createEntry`) — with
  * its values, lines and their snapshot; its id (the one it was given, ADR-0070, else a new one).
  */
@@ -74,29 +107,8 @@ export const createEntryVerb = defineVerb({
   name: "createEntry",
   input: checkedEntry,
   write: async (w, e, given) => {
-    const [row] = await w.add(entries, [
-      {
-        ...(given ? { id: given } : {}),
-        kind: e.kind,
-        day: e.day,
-        status: e.status,
-        startAt: e.startAt,
-        endAt: e.endAt,
-        note: e.note,
-        itemId: e.itemId ?? null,
-        confidence: e.confidence ?? "1",
-        blockId: e.blockId ?? null,
-        source: e.blockId ? "template" : "typed",
-      },
-    ]);
-    const id = row!.id;
-    await w.add(entryValues, valueRows(id, e.values));
-    await writeLines(
-      w,
-      id,
-      await withSources(w, e.lines ?? [], { saved: e.itemId }),
-      e.status === "done",
-    );
+    const id = given ?? crypto.randomUUID();
+    await entryLater(w, id, e);
     return id;
   },
 });

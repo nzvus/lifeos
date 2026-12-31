@@ -27,7 +27,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 /** How the entry repeats now; null: it does not. */
 export async function entryRepeat(at: Place, id: string): Promise<RepeatNow | null> {
   if (!UUID.test(id)) return null;
-  return readRepeat(at.db, at.owner, id, await at.clock());
+  return readRepeat(at.db, at.owner, id);
 }
 
 /** What both writes need: when, and the command's id. */

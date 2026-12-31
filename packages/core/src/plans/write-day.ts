@@ -24,8 +24,8 @@ import { readUserKinds } from "../day";
 import type { DayClock, IsoDate } from "../engines/time";
 import { checkEntry, createEntry, type CheckedEntry } from "../entries";
 import { DAY_PART } from "../entries/day-part";
-import { checkedEntry } from "../entries/inputs";
-import { createEntryVerb } from "../entries/write";
+import { checkedEntry, time } from "../entries/inputs";
+import { entryLater } from "../entries/write";
 import { readFoodChoices, readRecipeChoices } from "../food/catalog";
 import { everyWay } from "../food/ways";
 import { ESTIMATE_CONFIDENCE, recipeLines } from "../food/meal";
@@ -48,6 +48,7 @@ import {
 } from "./day-blocks";
 import { kindAgain, type Block } from "./blocks";
 import { spanAt } from "./repeat-kind";
+import type { KnownClock } from "./plan-day-once";
 import { linesOn } from "./repeat-lines";
 import { entryMade, RUN_OF, writesItself, type MadeAs } from "./repeat-thing";
 
@@ -145,8 +146,12 @@ export async function plannedRows(
   clock: DayClock,
   held: readonly PlanEntry[],
   input: DayBlocksInput,
+  /** `only`: this blocco's row alone, nothing read for the others; `known`: the clock's row, read. */
+  p: { only?: string; known?: KnownClock } = {},
 ): Promise<PlannedRow[]> {
-  const planned = planOn(day, held, input);
+  const planned = planOn(day, held, input).filter(
+    ({ block }) => !p.only || block!.id === p.only,
+  );
   if (planned.length === 0) return [];
   const registry = kindRegistry(await readUserKinds(db, owner));
   // How an object's entry is made, from its catalog type (`entryMade`): a meal's with its lines,
@@ -157,7 +162,9 @@ export async function plannedRows(
   };
   const needsMeal = planned.some((p) => madeOf(p) === "lines");
   const needsFood = needsMeal || planned.some((p) => p.block!.lines);
-  const choices = needsFood ? await readFoodChoices(db, owner, day) : [];
+  const choices = needsFood
+    ? await readFoodChoices(db, owner, day, undefined, p.known)
+    : [];
   const recipes = needsMeal
     ? everyWay(await readRecipeChoices(db, owner, day, choices))
     : [];
@@ -219,21 +226,27 @@ export async function plannedRows(
  */
 export const writePlannedSessionVerb = defineVerb({
   name: "writePlannedSession",
-  input: z.object({ e: checkedEntry, exercises: z.array(z.string()) }),
-  write: async (w, { e, exercises }) => {
-    const id = await createEntryVerb.write(w, e, null);
-    const made = await w.add(
-      entries,
-      exercises.map((itemId) => ({
-        kind: "session_exercise",
-        day: e.day,
-        status: "planned" as const,
-        parentId: id,
-        itemId,
-        source: "typed" as const,
-      })),
-    );
-    await w.add(
+  input: z.object({
+    e: checkedEntry,
+    exercises: z.array(z.string()),
+    /** In the Cestino from the start, as taken out at this hour (`trashPlanned`). */
+    binned: time.optional(),
+  }),
+  write: async (w, { e, exercises, binned }) => {
+    const id = crypto.randomUUID();
+    await entryLater(w, id, e, binned);
+    const made = exercises.map((itemId) => ({
+      id: crypto.randomUUID(),
+      kind: "session_exercise",
+      day: e.day,
+      status: "planned" as const,
+      parentId: id,
+      itemId,
+      source: "typed" as const,
+      ...(binned ? { deletedAt: binned } : {}),
+    }));
+    await w.addLater(entries, made);
+    await w.addLater(
       entryValues,
       made.map((x, i) => ({ entryId: x.id, field: "position", num: String(i) })),
     );

@@ -42,6 +42,42 @@ const ownRows = (
     ? l.per100
     : Object.fromEntries(Object.entries(l.per100).filter(([f]) => !isKept(f)));
 
+/**
+ * Lines with the numbers to write: what each keeps of its food whose marche differ, once eaten
+ * (`keep-past.ts`). Reads: before a verb's writes wait.
+ */
+export async function ownLines<L extends Line>(
+  w: Writer,
+  lines: readonly L[],
+  eaten: boolean,
+): Promise<L[]> {
+  const kept = eaten && lines.length > 0 ? await keepDrift(w, lines) : [];
+  return lines.map((l, i) => ({ ...l, per100: { ...ownRows(l, eaten), ...kept[i] } }));
+}
+
+/** Lines as rows of `entry_lines`, from the place `from`. */
+const lineRows = (id: string, lines: readonly Line[], from: number) =>
+  lines.map((l, i) => ({
+    entryId: id,
+    position: from + i,
+    itemId: l.itemId,
+    productId: l.productId,
+    formatId: l.formatId ?? null,
+    name: l.name,
+    quantity: l.quantity,
+    unit: l.unit,
+  }));
+
+/** A new entry's lines (`ownLines`) and their snapshot, sent with the verb's other writes (`addLater`). */
+export async function linesLater(w: Writer, id: string, lines: readonly Line[]) {
+  const rows = lineRows(id, lines, 0).map((r) => ({ ...r, id: crypto.randomUUID() }));
+  await w.addLater(entryLines, rows);
+  await w.addLater(
+    entryLineValues,
+    rows.flatMap((r, i) => numberRows(r.id, lines[i]!.per100, lines[i]!.sources)),
+  );
+}
+
 /** A composite's lines and their snapshot, through the verb's Writer; their ids. */
 export async function writeLines(
   w: Writer,
@@ -57,25 +93,14 @@ export async function writeLines(
   if (lines.length === 0) return [];
   const made = await w.add(
     entryLines,
-    lines.map((l, i) => ({
-      ...(given ? { id: given } : {}),
-      entryId: id,
-      position: from + i,
-      itemId: l.itemId,
-      productId: l.productId,
-      formatId: l.formatId ?? null,
-      name: l.name,
-      quantity: l.quantity,
-      unit: l.unit,
-    })),
+    lineRows(id, lines, from).map((r) => ({ ...(given ? { id: given } : {}), ...r })),
   );
-  const own = lines.map((l) => ownRows(l, eaten));
-  const kept = eaten ? await keepDrift(w, lines) : [];
+  const own = await ownLines(w, lines, eaten);
   await w.add(
     entryLineValues,
     made.flatMap((m) => {
       const at = m.position - from;
-      return numberRows(m.id, { ...own[at], ...kept[at] }, lines[at]!.sources);
+      return numberRows(m.id, own[at]!.per100, own[at]!.sources);
     }),
   );
   return made.map((m) => m.id);
