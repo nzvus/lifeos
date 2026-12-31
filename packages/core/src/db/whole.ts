@@ -13,6 +13,8 @@ import { pgError } from "./pg-error";
 const DEADLOCK = "40P01";
 /** The one run again may meet the same other command, not yet ended: once more is not always enough. */
 const TRIES = 3;
+/** Before the next try, up to this long times the tries: two that met start apart, or they meet again. */
+const APART_MS = 60;
 
 /** What a command read ahead of a wait is no more so: nothing of it written, it runs again. */
 export class Stale extends Error {}
@@ -24,8 +26,9 @@ export async function again<T>(db: Db, run: () => Promise<T>): Promise<T> {
     try {
       return await run();
     } catch (e) {
-      const met = e instanceof Stale || pgError(e)?.code === DEADLOCK;
-      if (n >= tries || !met) throw e;
+      const ended = pgError(e)?.code === DEADLOCK;
+      if (n >= tries || !(ended || e instanceof Stale)) throw e;
+      if (ended) await new Promise((go) => setTimeout(go, Math.random() * APART_MS * n));
     }
 }
 

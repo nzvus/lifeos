@@ -20,6 +20,7 @@ import * as z from "zod";
 import type { Db } from "../db/db";
 import { pgError, UNIQUE_VIOLATION } from "../db/pg-error";
 import { catalogItems, entries, entryValues } from "../db/schema";
+import { together } from "../db/together";
 import type { DayClock, IsoDate } from "../engines/time";
 import { checkEntry, type CheckedEntry } from "../entries";
 import { DAY_PART } from "../entries/day-part";
@@ -42,7 +43,7 @@ import {
   type DayBlocksInput,
   type PlannedBlock,
 } from "./day-blocks";
-import { kindAgain, type Block } from "./blocks";
+import { blockParts, blocksFrom, kindAgain, type Block } from "./blocks";
 import { spanAt } from "./repeat-kind";
 import type { KnownClock } from "./plan-day-once";
 import { readPlanned, readPlannedOnce, type Along } from "./planned-reads";
@@ -72,21 +73,36 @@ export async function writeDayPlanAnd(
   day: IsoDate,
   clock: DayClock,
 ): Promise<{ wrote: number; input: DayBlocksInput }> {
-  const { held, input } = await readPlanDay(db, owner, day, clock);
   let n = 0;
-  const onDay = new Set(input.written);
-  for (const { e, exercises } of await plannedRows(db, owner, day, clock, held, input)) {
-    try {
-      const p = { e, exercises, ifLive: true };
-      if (await call(db, owner, writePlannedSessionVerb, p)) n++;
-    } catch (err) {
-      // Another tab wrote it first: never twice (PL-40).
-      if (pgError(err)?.code !== UNIQUE_VIOLATION) throw err;
+  for (let read = 1; ; read += 1) {
+    const { held, input } = await readPlanDay(db, owner, day, clock);
+    const rows = await plannedRows(db, owner, day, clock, held, input);
+    const onDay = new Set(input.written);
+    let moved = false;
+    for (const { e, exercises } of rows) {
+      const as = JSON.stringify(input.blocks.find((b) => b.id === e.blockId));
+      try {
+        if (await call(db, owner, writePlannedSessionVerb, { e, exercises, as })) n++;
+      } catch (err) {
+        if (err instanceof Moved) {
+          moved = true;
+          continue;
+        }
+        // Another tab wrote it first: never twice (PL-40).
+        if (pgError(err)?.code !== UNIQUE_VIOLATION) throw err;
+      }
+      onDay.add(e.blockId);
     }
-    onDay.add(e.blockId);
+    // changed at each read: left for the next opening, a computed row till then
+    if (!moved || read === READS)
+      return { wrote: n, input: { ...input, written: onDay } };
   }
-  return { wrote: n, input: { ...input, written: onDay } };
 }
+
+/** How often the day is read when a blocco of it changes meanwhile (W-287 (4)). */
+const READS = 3;
+/** A blocco is no more as the day was read: its row is not written. */
+class Moved extends Error {}
 
 /**
  * The day's entries with what says which blocco each stands for (its category, its foods), and
@@ -218,12 +234,15 @@ export const writePlannedSessionVerb = defineVerb({
     exercises: z.array(z.string()),
     /** In the Cestino from the start, as taken out at this hour (`trashPlanned`). */
     binned: time.optional(),
-    /** Only while its blocco is live: a stop beside this one comes before it, or after (W-287). */
-    ifLive: z.boolean().optional(),
+    /**
+     * Its blocco as the day was read (`Block`, JSON), and only while it is so: a stop or a change
+     * beside this one comes before it, or after (W-287).
+     */
+    as: z.string().optional(),
   }),
   /** Its id; null: its blocco was stopped meanwhile, nothing written. */
-  write: async (w, { e, exercises, binned, ifLive }): Promise<string | null> => {
-    if (ifLive && e.blockId && !(await heldLive(w, e.blockId))) return null;
+  write: async (w, { e, exercises, binned, as }): Promise<string | null> => {
+    if (as && e.blockId && !(await heldAs(w, e.blockId, as))) return null;
     const id = crypto.randomUUID();
     await entryLater(w, id, e, binned);
     const made = exercises.map((itemId) => ({
@@ -245,19 +264,19 @@ export const writePlannedSessionVerb = defineVerb({
   },
 });
 
-/**
- * Whether the blocco is live, held so to the end of the command.
- * shortcut: one whose hour or days changed since the day was read is written where they were; read
- * the day again under the lock when it is seen.
- */
-async function heldLive(w: Writer, blockId: string) {
+/** Whether the blocco is live, held so to the end of the command; one no more `as` it was read throws. */
+async function heldAs(w: Writer, blockId: string, as: string) {
   const live = and(isNull(catalogItems.archivedAt), isNull(catalogItems.deletedAt));
   const [row] = await w.db
     .select({ id: catalogItems.id })
     .from(catalogItems)
     .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, blockId), live))
     .for("share");
-  return !!row;
+  if (!row) return false;
+  // a statement of its own: it sees what the one that held the blocco wrote
+  const [now] = blocksFrom(await together(w.db, blockParts(w.db, w.owner, [blockId])));
+  if (JSON.stringify(now) !== as) throw new Moved(blockId);
+  return true;
 }
 
 /** What one planned blocco is written as, or null when it cannot be an entry by itself. */

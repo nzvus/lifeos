@@ -24,13 +24,14 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   defaults, MOD-36; tests `blocks.test.ts`).
 - **PL-02** A *rotation* is a blocco whose what is an ordered list of objects; the day takes the
   item after the last one **done** (by that blocco's history), or the item named for that weekday
-  when he set one. An archived item is skipped and said once. [plan.md §5.3, §7, §9.3] — Today:
+  when he set one. An archived item is skipped and said once; a ricetta eaten is its pasto's turn (W-286). [plan.md §5.3, §7, §9.3] — Today:
   partial (`blocksOn` + `lastDone`, an archived item skipped; the item named for a weekday not
   built).
 - **PL-03** An **abitudine** is a blocco whose object is a tracker (water, steps, stretching, his
   own types). Any type may be planned as a blocco; only the tracker kind is called «abitudine». A
   due abitudine is *covered* by an entry of its type (and category, when it has one) on that day,
-  any status. [PROD-45, product §3, `core/plans/habits.ts`] — Today: built (a blocco of a type,
+  any status. A pasto planned is done by any of its ricette, one made on a ricetta only by that
+  (W-286, 31 Dec; `coveredBy`). [PROD-45, product §3, `core/plans/habits.ts`] — Today: built (a blocco of a type,
   any type; covered by an entry of its type and category, `day-blocks.ts`).
 
 ## 2. When
@@ -139,7 +140,8 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   of a blocco by weekdays, or daily, that holds this one thing opens on that blocco and changes or
   stops it, so nothing is planned twice; so does one, of any day, at that blocco's hour or in its
   part of the day: the same thing at the same hour or part is one repeat, at another a second one,
-  and one moved to where another stands becomes it, on the days of both, which the toast says; the
+  and one moved to where another stands becomes it, on the days of both, which the toast says; so do
+  those of two pasti made one (31 Dec, W-286; `plans/join-repeats.ts`); the
   row still planned and every entry of the one moved are its own from then on (25 Dec). Since 27 Dec (W-283) an esercizio by itself, a percorso walked and one run repeat too: a run planned has no set, its tick writes it and, taken off, takes it back. Any other blocco (a type's, a rotation, a ciclo's) is left
   as it is and the entry makes its own. One left untapped on a day gone stays planned, whatever the setting of MOD-15, and
   counts in no total, score or count (PL-41, PL-42); a day never opened holds nothing of it. For a
@@ -207,7 +209,10 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
 - **PL-70** Blocchi and cycles are catalog objects with the common life (MOD-20): listed in the
   area's Piano and Library, «Parti da», Archivia (out of the Piano from today, past entries keep their
   link), Elimina only when no entry links to it (an empty, unused «Nuovo ciclo» can be deleted;
-  «Push» used in N sessions offers Archivia). No «Duplica». [PLAN-33, PLAN-14, plan.md §8.7] —
+  «Push» used in N sessions offers Archivia). A repeat stops while all it repeats is archived, for
+  every kind of thing: a pasto with its ricette, a food alone; one food of several, or a pasto's,
+  leaves it going on. The toast says it, nothing is written on it, given back it goes on (W-286,
+  31 Dec; `plans/things-held.ts`). No «Duplica». [PLAN-33, PLAN-14, plan.md §8.7] —
   Today: built (blocchi and cycles are catalog objects, `block` and `cycle` in the registry: page,
   verbs, Library, archive are the generic ones).
 - **PL-71** Words in the UI: block, cycle, day plan (its lines), routine, abitudine, Piano.

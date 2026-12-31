@@ -105,14 +105,19 @@ const said = (verb: string) =>
     k === verb || k.startsWith(verb + " ") ? losses : [],
   );
 /**
- * The one delete only a tick taken off makes (W-283): the walk reads names, not values, so a verb
- * that ticks «done» inside itself seems to reach it. Held by «a tick inside another verb», below.
+ * The deletes only a tick taken off makes (W-283, W-286): the walk reads names, not values, so a verb
+ * that ticks «done» inside itself seems to reach them. Held by «a tick inside another verb», below.
  */
-const UNTICK = "training_sets ← training/run.ts runMoved";
+const UNTICK = [
+  "training_sets ← training/run.ts runMoved",
+  "entry_line_values ← catalog/keep-past.ts keepStatus",
+];
+/** The verbs that can take a tick off. */
+const UNTICKS = ["setEntryStatus", "setEntryTime", "updateEntry"];
 const unsaid = (verb: string, found: string[]) =>
   found
     .filter((f) => {
-      if (f === UNTICK && verb !== "setEntryStatus") return false;
+      if (UNTICK.includes(f) && !UNTICKS.includes(verb)) return false;
       const table = f.split(" ← ")[0]!;
       // `[]`: it says it takes only rows it made, and its loop holds it to that
       if (DELETES[verb]?.length === 0) return false;
@@ -155,7 +160,7 @@ describe("each delete a verb's code reaches is in DELETES (W-235, PAT-21)", () =
     }
     expect(states).toEqual(['status: "done"', 'status: "done"']);
     // and the verb that can take it off says so
-    expect(found.get("setEntryStatus")).toContain(UNTICK);
+    expect(found.get("setEntryStatus")).toEqual(expect.arrayContaining(UNTICK));
   });
 
   it("every line of DELETES is a verb's", () => {

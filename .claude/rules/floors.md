@@ -14,9 +14,11 @@ add, change and feature. The reel's method, standing, never asked per topic:
 4. **Every case, counted from the code:** `python3 scripts/floors.py` lists each page, route and
    server action against the ledger `scripts/floors.json`; a report's first line says «N of M
    measured, K at the bound». `check.py` fails on an item with no row; the unmeasured only shrink.
-   A slice that adds or speeds a page or action moves its rows in the same commit. A row whose
-   files changed after its number is «stale since <sha>» (`floors.py --stale`): measured again
-   before a report leans on it (W-242).
+   A slice that adds or speeds a page or action moves its rows in the same commit. A row is
+   «stale since <sha>» when what it runs changed after its number (`floors.py --stale`): measured
+   again before a report leans on it (W-242). A changed part that makes over 20 rows old is said
+   once, as «shared», with its count: a report that leans on one of those rows measures it again
+   too (W-282).
 5. **The cut is proven equal:** no test edited, skipped or deleted; every test run through the cut
    and the plain path and compared, plus a random-input test; before and after by one script on
    his export, kept in `LIFEOS/review/`: each slice on a sample covering every case

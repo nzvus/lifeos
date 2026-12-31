@@ -19,7 +19,8 @@ type Simple = "archive" | "restore" | "trash" | "delete";
 
 /** `undo`: the «Annulla» token, the rows it wrote sealed (Q-544 (a)); null: none. */
 export type VerbAnswer =
-  | { ok: true; undo: string | null }
+  /** `stops`: its repeat stops too, archived with it (PL-70). */
+  | { ok: true; undo: string | null; stops?: true }
   /** `detail`: only the meal holding an archived thing (Q-466 (a)), his own word. */
   | { ok: false; refused: string; offer?: string; detail?: string };
 
@@ -33,7 +34,11 @@ export async function objectVerb(
   const r = await act(await getDb(), owner, verb as Simple, type, id, {});
   revalidatePath("/", "layout");
   return r.ok
-    ? { ok: true, undo: r.undo && sealed(owner, r.undo) }
+    ? {
+        ok: true,
+        undo: r.undo && sealed(owner, r.undo),
+        ...(r.stops ? { stops: r.stops } : {}),
+      }
     : {
         ok: false,
         refused: r.refused,

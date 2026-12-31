@@ -96,6 +96,8 @@ it("one statement for each thing, a run's esercizio apart: the rows as read one 
     const recurrence = JSON.stringify({ type: "daily" });
     repeats[what] = await item("block", what, { ...when, recurrence });
     await hold(repeats[what]!, 0, id, defaults);
+    // beside one that is not: a repeat of archived things alone is stopped (W-286)
+    if (id === gone) await hold(repeats[what]!, 1, oats, said);
   }
 
   const day = on(1);
@@ -117,7 +119,7 @@ it("one statement for each thing, a run's esercizio apart: the rows as read one 
   const usual = [packs[1], "25.00"];
   expect(lines).toMatchObject({
     foods: [usual],
-    "food in the archive": [[null, undefined]],
+    "food in the archive": [[null, undefined], usual],
     pasto: [usual, [undefined, undefined], [undefined, undefined]],
   });
   // all of the day's in one, but for the run's esercizio (2)

@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { devices, expect, test, type Browser, type Page } from "@playwright/test";
 import { TOAST_MS } from "../packages/kit/src/toast";
+import { galleryWhole } from "./gallery";
 import { MADE_UP, NOW } from "./places";
 
 // each test sets its own widths: once is enough
@@ -127,6 +128,7 @@ test("a scroll begun on a sideways row moves the page, one along it the row alon
   await page.setViewportSize(PHONES[0]!);
   await page.goto("/kit");
   await page.waitForLoadState("networkidle");
+  await galleryWhole(page);
   const gallery = await tryRows(page, kinds());
   expect(gallery.bad).toEqual([]);
   const day = await mine(browser, PHONES[0]!);

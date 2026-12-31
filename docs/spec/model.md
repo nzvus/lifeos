@@ -104,7 +104,9 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   parent?, links[], source, confidence, note`. Status: planned · done · skipped.
   [concepts §3, PROD-07, PROD-09] — Today: `entries`, `entry_values`, `entry_lines`, `entry_links`.
 - **MOD-11** An entry's values are what happened; only he edits them. A line keeps a snapshot of the
-  catalog values it used; a later catalog change never rewrites it, it offers ↺.
+  catalog values it used; a later catalog change never rewrites it, it offers ↺. What it reads from its food on
+  each view (FD-07) is kept too: a food corrected, or a marca made, archived or eaten more, never changes a day
+  already eaten; only a value that was missing is filled in (Q-691 (a)). One planned is of its food as it is.
   A row a device wrote is written again by its device until the day is closed; what the user says
   on it or beside it is theirs (BD-40, BD-44). [ADR-0007, n02] — Today: snapshot yes; ↺ (update to
   current values) not built in v2.

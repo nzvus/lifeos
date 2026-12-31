@@ -75,6 +75,7 @@ import {
   blockRow,
   endsOf,
   itsBlock,
+  readBlockOf,
   readThing,
   repeatsOf,
   type Thing,
@@ -395,10 +396,22 @@ export const holdBlock = (
   how: "update" | "no key update" = "update",
 ) =>
   w.db
-    .select({ id: catalogItems.id, archivedAt: catalogItems.archivedAt })
+    .select({ id: catalogItems.id })
     .from(catalogItems)
     .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, blockId)))
     .for(how);
+
+/**
+ * A repeat held (`holdBlock`) as it was read ahead of the wait; stopped, started again, or on other
+ * days or at another hour since, the command reads it again (W-287).
+ */
+async function heldAs(w: Writer, was: Stand, live: boolean) {
+  await holdBlock(w, was.id, "no key update");
+  // a statement of its own: it sees what the one that held it wrote
+  const now = blockRow(await readBlockOf(w.db, w.owner, was.id), was.id);
+  if (now?.live !== live || JSON.stringify(standOfRow(now)) !== JSON.stringify(was))
+    throw new Stale("a repeat changed since it was read");
+}
 
 /**
  * Those rows at the new hour, or in the new part of the day; on a weekday taken off, gone. One
@@ -524,10 +537,8 @@ export async function moveInto(
   p: { today: string; clock: DayClock; at: Date; stopped?: boolean },
 ): Promise<Map<string, boolean>> {
   // Oggi's opening may be writing that one's row of a day: it comes before the read, or after all
-  // this, when the day is taken (W-287 (7)). Stopped since it was read, it takes no row: read again
-  const [live] = await holdBlock(w, into.id, "no key update");
-  if (!p.stopped && live?.archivedAt !== null)
-    throw new Stale("the repeat it moves onto");
+  // this, when the day is taken (W-287 (7)). Stopped or changed since it was read: read again
+  await heldAs(w, into, !p.stopped);
   const rows = await w.db
     .select({
       ...PLACE,
@@ -616,6 +627,7 @@ export const repeatEntryVerb = defineVerb({
             ...p,
             stopped: !into.live,
           });
+        else if (into) await heldAs(w, standOfRow(into), into.live);
         its = there;
         old = into;
         if (old?.live) starts.push(old.values[FROM] ?? today);
@@ -623,6 +635,8 @@ export const repeatEntryVerb = defineVerb({
         when = { ...when, days: WEEKDAYS.filter((d) => both.includes(d)) };
       }
     }
+    // an archived thing's: it would never come (PL-40); one going on by other foods may change
+    if (!it.done && e.gone && !old?.live) return { ok: false, refused: "cannot" };
     if (its && old) {
       const did = madeOne(before) ? "made" : "changed";
       const said = { ok: true, did, blockId: its, name: old.name, before } as const;

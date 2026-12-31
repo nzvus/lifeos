@@ -12,6 +12,7 @@ import type { Db } from "../db/db";
 import { catalogItems, entryLines, priceObservations } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
+import { keepSaid } from "../catalog/keep-past";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 
@@ -26,7 +27,7 @@ const live = (
   ids: string[],
 ) =>
   db
-    .select({ id: catalogItems.id })
+    .select({ id: catalogItems.id, parentId: catalogItems.parentId })
     .from(catalogItems)
     .where(
       and(
@@ -91,7 +92,10 @@ export const removeBrandVerb = defineVerb({
       (f) => f.id,
     );
     const how = (await used(w.db, w.owner, productId, packs)) ? "archived" : "deleted";
-    return mark(w, [productId, ...packs], how, at);
+    // its ingrediente reads one marca less: what was eaten of it does not (MOD-11, Q-691 (a))
+    return keepSaid(w, p.parentId ? [p.parentId] : [], () =>
+      mark(w, [productId, ...packs], how, at),
+    );
   },
 });
 

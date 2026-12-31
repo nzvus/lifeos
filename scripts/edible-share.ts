@@ -9,6 +9,8 @@
  */
 import { readFileSync } from "node:fs";
 import { and, eq, inArray } from "drizzle-orm";
+import * as z from "zod";
+import { keepSaid } from "../packages/core/src/catalog/keep-past";
 import { createDb, createLocalDb } from "../packages/core/src/db/client";
 import {
   catalogItems,
@@ -22,8 +24,10 @@ import {
   pastLinesToWeigh,
   type PastLine,
 } from "../packages/core/src/food/edible";
+import { KEPT } from "../packages/core/src/food/kept-line";
 import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-admin";
 import { ownedBy } from "../packages/core/src/identity/owner";
+import { call, defineVerb } from "../packages/core/src/verbs/door";
 
 /** Each share, read from its source (never from memory): the food's name, %, where it comes from. */
 const SHARES = [
@@ -189,16 +193,44 @@ if (!write || r.set.length + r.weigh.length === 0) {
   );
   process.exit(0);
 }
+/**
+ * The shares through the door, as `fill-foods.ts` its water: in the list of changes (ADR-0070), and what
+ * was eaten keeps what it said (`keepSaid`), but the lines weighed here, whose every number is by it.
+ */
+const setSharesVerb = defineVerb({
+  name: "fillEdible",
+  input: z.object({
+    set: z.array(
+      z.object({ itemId: z.string(), edible: z.string(), source: z.string() }),
+    ),
+    weighed: z.array(z.string()),
+  }),
+  write: async (w, { set, weighed }) => {
+    await keepSaid(
+      w,
+      set.map((s) => s.itemId),
+      () =>
+        w.add(
+          catalogValues,
+          set.map(({ itemId, edible: num, source }) => ({
+            ...{ itemId, field: EDIBLE_FIELD, num, source, confidence: "0.80" },
+          })),
+        ),
+    );
+    await w.drop(
+      entryLineValues,
+      and(
+        inArray(entryLineValues.lineId, weighed),
+        eq(entryLineValues.field, KEPT + "." + EDIBLE_FIELD),
+      )!,
+    );
+  },
+});
 await db.transaction(async (tx) => {
-  for (const s of r.set)
-    await tx.insert(catalogValues).values({
-      userId: owner.id,
-      itemId: s.itemId,
-      field: EDIBLE_FIELD,
-      num: s.edible,
-      source: s.source,
-      confidence: "0.80",
-    });
+  await call(tx as unknown as typeof db, owner, setSharesVerb, {
+    set: r.set,
+    weighed: r.weigh.map((w) => w.id),
+  });
   for (const w of r.weigh) {
     const before = lines.find((l) => l.id === w.id)!.values;
     for (const [field, num] of Object.entries(w.values))

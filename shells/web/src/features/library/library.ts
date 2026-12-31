@@ -187,6 +187,8 @@ export type LibraryRow = {
    * opens to «Ripristina» and «Elimina» only — no values read, it is not offered to log.
    */
   archived?: true;
+  /** What was archived of it, each its own such row: its marche and confezioni, its ricette. */
+  gone?: LibraryRow[];
   /** Its object, for the verbs of its box's actions row (PAT-101, MOD-20). */
   obj?: { type: string; id: string; verbs: string[]; newHref: string; typeName: string };
   /** A saved meal: what its box holds when it opens in place (PAT-43), from the page. */

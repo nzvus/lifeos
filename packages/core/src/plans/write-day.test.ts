@@ -7,8 +7,14 @@ import type { DayClock } from "../engines/time";
 import { createRecipe } from "../food/recipes";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { act } from "../verbs";
+import { call } from "../verbs/door";
 import { setBlockWhat } from "./blocks";
-import { writeDayPlan } from "./write-day";
+import {
+  plannedRows,
+  readPlanDay,
+  writeDayPlan,
+  writePlannedSessionVerb,
+} from "./write-day";
 
 const clock: DayClock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 const DAY = "2026-11-11"; // a Wednesday
@@ -166,5 +172,30 @@ describe("today's Piano written as previsti (PL-40, MOD-33; Q-17 (a))", () => {
       .where(and(eq(s.entries.userId, a.id), eq(s.entries.day, day)));
     expect(written).toHaveLength(3);
     expect(new Set(written.map((e) => e.blockId)).size).toBe(3);
+  });
+
+  it("a blocco changed since the day was read is not written as it was (W-287 (4))", async () => {
+    const c = ownerFromVerifiedSession(
+      await createTestUser(db as never, "c@example.test"),
+    );
+    const made = await act(db, c, "create", "block", null, {
+      name: "Studio",
+      values: { area: "Oggi", recurrence: '{"type":"daily"}', when: "time", at: "21:00" },
+    });
+    if (!made.ok) throw new Error(made.refused);
+    const what = { kind: "activity", defaults: { category: "study" } };
+    await setBlockWhat(db, c, made.id, what);
+    const { held, input } = await readPlanDay(db, c, DAY, clock);
+    const [row] = await plannedRows(db, c, DAY, clock, held, input);
+    const as = JSON.stringify(input.blocks[0]);
+    await db
+      .update(s.catalogValues)
+      .set({ text: "22:00" })
+      .where(and(eq(s.catalogValues.itemId, made.id), eq(s.catalogValues.field, "at")));
+    await expect(call(db, c, writePlannedSessionVerb, { ...row!, as })).rejects.toThrow();
+    expect(await entries(c)).toEqual([]);
+    expect(await writeDayPlan(db, c, DAY, clock)).toBe(1);
+    const [now] = await entries(c);
+    expect(now!.startAt?.toISOString()).toBe("2026-11-11T21:00:00.000Z");
   });
 });

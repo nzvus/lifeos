@@ -122,11 +122,13 @@ async function main() {
 
   const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
   const TODAY = "2026-11-11" as Parameters<typeof c.addDays>[0];
+  const YESTERDAY = c.addDays(TODAY, -1);
   const [d1, d2, d3] = [c.addDays(TODAY, 1), c.addDays(TODAY, 2), c.addDays(TODAY, 3)];
   const NOW = c.instantAt(TODAY, 1200, clock);
   const p = { today: TODAY, clock, at: NOW };
   const LATER = c.instantAt(TODAY, 1300, clock);
   const days = [1, 2, 3, 4, 5, 6, 7];
+  const noFriday = days.filter((d) => d !== 5);
   const at = (minute: number, on = days) => ({ days: on, at: { minute } });
 
   type Of = "meal" | "session" | "two" | "new value" | "value";
@@ -229,7 +231,7 @@ async function main() {
     const r = await c.repeatEntry(db, a, { ...p, id: e0, when, amounts: false });
     if (!r.ok) throw new Error(r.refused);
     // the oats again in the afternoon, a repeat of its own
-    let into = "";
+    let [into, e9] = ["", ""];
     if (bedOf === "two") {
       const e = await c.call(db, a, c.createEntryVerb, { ...meal, startAt: LATER });
       const two = await c.repeatEntry(db, a, {
@@ -240,6 +242,7 @@ async function main() {
       });
       if (!two.ok) throw new Error(two.refused);
       into = two.blockId;
+      e9 = await c.call(db, a, c.createEntryVerb, { ...meal, day: YESTERDAY });
     }
     await c.writeDayPlan(db, a, d1, clock);
     // a command whose «Annulla» goes a row at a time: it wrote its row, then changed it
@@ -267,7 +270,7 @@ async function main() {
     }
     const push = pushes ? await pushOf(a, of, { e1, x1, meal }) : undefined;
     return {
-      ...{ a, userId, e0, e1, e3, x1, meal, wrote, into, reopened, push, cycle },
+      ...{ a, userId, e0, e1, e3, e9, x1, meal, wrote, into, reopened, push, cycle },
       block: r.blockId,
       ask: crypto.randomUUID(),
     };
@@ -284,6 +287,9 @@ async function main() {
     out1: (db, b) => c.trashPlanned(db, b.a, [b.e1]),
     hourOf: (db, b) =>
       c.changeRepeatOf(db, b.a, { ...p, blockId: b.block, when: at(600) }),
+    /** No more on the weekday of `d2`. */
+    noFriday: (db, b) =>
+      c.changeRepeatOf(db, b.a, { ...p, blockId: b.block, when: at(480, noFriday) }),
     opening2: (db, b) => c.writeDayPlan(db, b.a, d2, clock),
     push: (db, b) => c.sync(db, b.a, b.push),
   };
@@ -308,7 +314,7 @@ async function main() {
   };
   /** Two that say what the days are: judged by what they leave, one after the other. */
   const inTurn = [
-    ["onto", "ontoE0", "back", "tue", "tue10"],
+    ["onto", "ontoE0", "newOnto", "back", "tue", "tue10"],
     ["lineA", "lineB", "noLine", "step"],
   ];
   const pairOf = (sets: string[][], x: string, y: string) =>
@@ -325,6 +331,9 @@ async function main() {
     two: {
       onto: (db, b) =>
         c.changeRepeatOf(db, b.a, { ...p, blockId: b.block, when: at(900, [1]) }),
+      /** One with no repeat yet, repeated where the thing is already. */
+      newOnto: (db, b) =>
+        c.repeatEntry(db, b.a, { ...p, id: b.e9, when: at(900, [1]), amounts: false }),
       ontoE0: (db, b) =>
         c.repeatEntry(db, b.a, { ...p, id: b.e0, when: at(900, [1]), amounts: false }),
       back: (db, b) =>
@@ -371,8 +380,11 @@ async function main() {
     },
   };
 
-  /** What is wrong in what the two left; `asked`: the user took that very entry out. */
-  async function judge(b: Bed, asked: boolean) {
+  /**
+   * What is wrong in what the two left; `asked`: the user took that very entry out; `alone`: or gave
+   * that day an hour of its own.
+   */
+  async function judge(b: Bed, asked: boolean, alone: boolean) {
     const bad: string[] = [];
     const items = await db
       .select()
@@ -403,6 +415,16 @@ async function main() {
       )
     )
       bad.push("a set in the Cestino");
+    // the day the opening writes: each row planned there is where its repeat now stands
+    for (const e of rows) {
+      const its = e.day === d2 && e.status === "planned" && !e.deletedAt && e.blockId;
+      const now = its && !alone ? await c.readRepeatOf(db, b.a, its) : null;
+      if (!now) continue;
+      const minute = now.at && "minute" in now.at ? now.at.minute : null;
+      const stands = minute === null ? null : c.instantAt(d2, minute, clock).getTime();
+      if (!now.days.includes(5) || (e.startAt?.getTime() ?? null) !== stands)
+        bad.push("a planned row where its repeat was");
+    }
     const state = new Map<string, string>();
     const lines = await db
       .select()
@@ -568,7 +590,7 @@ async function main() {
               bad.push("«done» said of an entry that is not");
             if (answers.some((v) => v?.refused === "conflict"))
               bad.push("a push refused");
-            bad.push(...(await judge(b, asked)));
+            bad.push(...(await judge(b, asked, [x, y].includes("time2"))));
             if (turns.length && !turns.includes(await stands(b)))
               bad.push("neither order leaves this");
             if (commands[of] === values && x !== y) bad.push(...(await undone(b)));

@@ -59,6 +59,18 @@ export function byKey(table: OwnedTable, row: Row): SQL {
   return and(...keyOf(table).map((k) => eq(cols[k]!, row[k])))!;
 }
 
+/** The most values one statement takes: from 32.768 PGlite, the phone's too, answers nothing, then or after (Postgres 65.535). */
+export const MOST_VALUES = 32_767;
+
+/** These rows in as few parts as one statement each may write, the owner's id beside them. */
+export function parts(table: OwnedTable, rows: Row[]): Row[][] {
+  const columns = Object.keys(getTableColumns(table)).length;
+  const each = Math.floor((MOST_VALUES - 1) / columns);
+  return Array.from({ length: Math.ceil(rows.length / each) }, (_, i) =>
+    rows.slice(i * each, (i + 1) * each),
+  );
+}
+
 /** The rows of these keys, in one condition. */
 export function byKeys(table: OwnedTable, rows: Row[]): SQL {
   const [key, more] = keyOf(table);

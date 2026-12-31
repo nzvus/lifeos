@@ -2,16 +2,7 @@
 // write and its «Annulla», the state it names checked again, asked twice stored once, and never
 // another person's (ADR-0057).
 import { and, eq, isNull } from "drizzle-orm";
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readClock } from "@lifeos/core/day";
 import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
@@ -48,19 +39,21 @@ const user = async () =>
     await createTestUser(db as never, `days${(n += 1)}@example.test`),
   );
 
-beforeAll(async () => {
+// a database a test: each read checks again every answer its database gave before
+// (`db/conditional.ts`, `sweep`), so the last tests paid for all of them (over 30 s in CI)
+beforeEach(async () => {
   const t = await createTestDb();
   db = t.db as unknown as Db;
   close = t.close;
   state.db = db;
-});
-afterAll(() => close());
-beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: NOW });
   state.owner = a = await user();
   push = await routine();
 });
-afterEach(() => vi.useRealTimers());
+afterEach(async () => {
+  vi.useRealTimers();
+  await close();
+});
 
 const id = () => crypto.randomUUID();
 type Part = DayAsk["part"];

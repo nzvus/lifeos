@@ -271,6 +271,7 @@ const routesOf = (callers) => {
 //  C  composes other reads (and may add a frame of its own): a page's or a box's data;
 //  N  not a read of his data: a pure helper, the browser's storage, a parser, a file.
 const GROUP = {
+  readFrom: ["N", "the foods a line reads its values from · pure"],
   readSettingsCounts: ["O", "account · counts of his foods, own kinds, bin · own"],
   readKindTable: [
     "F",

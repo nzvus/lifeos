@@ -47,6 +47,7 @@ import {
   setPackSize,
 } from "../packages/core/src/food/edit";
 import { WATER_FIELD } from "../packages/core/src/food/water";
+import { keepSaid, readFrom } from "../packages/core/src/catalog/keep-past";
 import { act } from "../packages/core/src/verbs";
 import { call, defineVerb } from "../packages/core/src/verbs/door";
 import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-admin";
@@ -212,14 +213,20 @@ const setWaterVerb = defineVerb({
     source: z.string(),
   }),
   write: async (w, { itemId, num, source }) => {
-    await w.drop(
-      catalogValues,
-      and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, WATER_FIELD))!,
-    );
-    if (num !== null)
-      await w.add(catalogValues, [
-        { itemId, field: WATER_FIELD, num: String(num), ...as(source) },
-      ]);
+    const [item] = await w.db
+      .select()
+      .from(catalogItems)
+      .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, itemId)));
+    await keepSaid(w, item ? readFrom(item) : [], async () => {
+      await w.drop(
+        catalogValues,
+        and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, WATER_FIELD))!,
+      );
+      if (num !== null)
+        await w.add(catalogValues, [
+          { itemId, field: WATER_FIELD, num: String(num), ...as(source) },
+        ]);
+    });
   },
 });
 type Holder = { id: string; at: string; type: "food" | "product" | "format" };

@@ -2,8 +2,8 @@
  * core/food/edit.ts — a food's editor (V-07): its name and its values per
  * 100. Only the values changed are written, as typed (source "typed",
  * confidence 1); the others keep their provenance. An emptied value is
- * removed. Logged meals keep their snapshot (ADR-0007): only what is
- * logged from now on reads the new values. Each write a verb through the door (PAT-24).
+ * removed. Logged meals keep their snapshot (ADR-0007) and what else they said (`keepSaid`): only
+ * what is logged from now on reads the new values. Each write a verb through the door (PAT-24).
  */
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import * as z from "zod";
@@ -14,6 +14,7 @@ import { LABEL_FIELDS } from "../kinds/catalog";
 import { isLevelsRoot } from "../kinds/traits";
 import { isoDay } from "../kinds/recurrence";
 import { time } from "../entries/inputs";
+import { isRead, keepSaid, readFrom } from "../catalog/keep-past";
 import { liveItem, liveTwin } from "../catalog/live";
 import { call, defineVerb } from "../verbs/door";
 import { SNAPSHOT_FIELDS } from "./choices";
@@ -192,15 +193,17 @@ export const createProductVerb = defineVerb({
       },
     ]);
     const id = row!.id;
-    await w.add(catalogValues, [
-      ...Object.entries(values).map(([field, num]) => ({
-        itemId: id,
-        field,
-        num,
-        ...sources?.[field],
-      })),
-      ...(barcode ? [{ itemId: id, field: "barcode", text: barcode }] : []),
-    ]);
+    await keepSaid(w, isRead(Object.keys(values)) ? [foodId] : [], () =>
+      w.add(catalogValues, [
+        ...Object.entries(values).map(([field, num]) => ({
+          itemId: id,
+          field,
+          num,
+          ...sources?.[field],
+        })),
+        ...(barcode ? [{ itemId: id, field: "barcode", text: barcode }] : []),
+      ]),
+    );
     return { id };
   },
 });
@@ -303,7 +306,11 @@ export const setEstimateVerb = defineVerb({
     if (factor && num !== null && !(Number(num) > 0 && Number(num) <= 200))
       return "field";
     const [item] = await w.db
-      .select({ id: catalogItems.id })
+      .select({
+        id: catalogItems.id,
+        catalog: catalogItems.catalog,
+        parentId: catalogItems.parentId,
+      })
       .from(catalogItems)
       .where(
         and(
@@ -327,11 +334,13 @@ export const setEstimateVerb = defineVerb({
       })
       .from(catalogValues)
       .where(at);
-    await w.drop(catalogValues, at);
-    if (num !== null)
-      await w.add(catalogValues, [
-        { itemId, field, num, source: "typed", confidence: "1", ...typed, ...as },
-      ]);
+    await keepSaid(w, readFrom(item), async () => {
+      await w.drop(catalogValues, at);
+      if (num !== null)
+        await w.add(catalogValues, [
+          { itemId, field, num, source: "typed", confidence: "1", ...typed, ...as },
+        ]);
+    });
     return {
       num: old?.num ?? null,
       source: old?.source ?? null,

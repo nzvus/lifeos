@@ -12,7 +12,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { DRAG, lockAxis, nearOwn, slideTo } from "./swipe-axis";
+import { DRAG, lockAxis, nearOwn, onSlidingRow, slideTo } from "./swipe-axis";
 import { useGo } from "./go";
 import { holdDown } from "./hold";
 
@@ -26,13 +26,7 @@ const OVER = ".k-dock, .k-nav, .k-toasts";
 /** True when the touch starts inside something that moves sideways by itself. */
 function owned(t: EventTarget | null): boolean {
   if (!(t instanceof Element)) return true;
-  if (t.closest(OWN)) return true;
-  for (let el: Element | null = t; el && el !== document.body; el = el.parentElement) {
-    const ox = getComputedStyle(el).overflowX;
-    if ((ox === "auto" || ox === "scroll") && el.scrollWidth > el.clientWidth + 1)
-      return true;
-  }
-  return false;
+  return !!t.closest(OWN) || onSlidingRow(t, document.body);
 }
 
 export function PageSwipe({
