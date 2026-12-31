@@ -28,6 +28,7 @@ import { logicalDay } from "@lifeos/core/engines/time";
 import { RackForm, SettingsForm, UseRuleForm } from "@/features/account/SettingsForm";
 import { SettingsRow } from "@/features/account/SettingsRow";
 import { SignOut } from "@/features/account/SignOut";
+import { ExportForm } from "@/features/account/ExportForm";
 import { OwnDay } from "@/features/account/OwnDay";
 import { ThemePicker } from "@/features/account/ThemePicker";
 import {
@@ -77,7 +78,7 @@ export default async function SettingsPage({
   const userKinds = (await readUserKinds(db, owner)).filter((k) => !k.archivedAt);
   const csvKinds = [
     { key: "meal", title: "Pasti" },
-    { key: "session", title: "Allenamenti" },
+    { key: "session", title: "Sessioni" },
     { key: "movement", title: "Spese" },
     ...kindRows(kindRegistry(userKinds).all.filter(offered), (k) => k).map((r) => ({
       key: r.key,
@@ -220,24 +221,7 @@ export default async function SettingsPage({
           note={"ogni tabella, anche il cestino"}
         />
 
-        <Group holds="words" send={{ get: "/profilo/csv" }}>
-          <Say as="name" to="f-csv">
-            Un foglio per tipo
-          </Say>
-          <Say as="help" inline>
-            Le voci di un tipo come foglio di calcolo (CSV): una riga per voce, un pasto
-            una riga per cibo con i suoi valori.
-          </Say>
-          <Group flow="line">
-            <BareField
-              beside
-              id="f-csv"
-              name="tipo"
-              options={csvKinds.map((k) => ({ value: k.key, label: k.title }))}
-            />
-            <Key sends>Scarica</Key>
-          </Group>
-        </Group>
+        <ExportForm kinds={csvKinds.map((k) => ({ value: k.key, label: k.title }))} />
         <SettingsRow
           entry={{
             fam: "settings",
