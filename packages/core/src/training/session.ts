@@ -14,7 +14,7 @@ import {
   isNotNull,
   isNull,
   lte,
-  not,
+  or,
   sql,
 } from "drizzle-orm";
 import * as z from "zod";
@@ -269,25 +269,33 @@ const FINISHED_AT = "finishedAt";
 const valueOf = (sessionId: string, field: string) =>
   and(eq(entryValues.entryId, sessionId), eq(entryValues.field, field))!;
 
-/** The end the session already had, if no set was done after it; null: none, or it went on. */
-async function endItHad(
-  w: Writer,
-  s: { id: string; status: string; endAt: Date | null },
-): Promise<Date | null> {
+/** What an earlier «Finisci» left on a held session: its own end kept aside, whether it has minutes. */
+async function leftByEnd(w: Writer, sessionId: string) {
   const kept = await w.db
     .select({ field: entryValues.field, text: entryValues.text })
     .from(entryValues)
     .where(
       and(
         ownedBy(entryValues, w.owner),
-        eq(entryValues.entryId, s.id),
+        eq(entryValues.entryId, sessionId),
         inArray(entryValues.field, [FINISHED_AT, "durationMin"]),
       ),
     );
-  const text = kept.find((v) => v.field === FINISHED_AT)?.text;
+  return {
+    finishedAt: kept.find((v) => v.field === FINISHED_AT)?.text ?? null,
+    minutes: kept.some((v) => v.field === "durationMin"),
+  };
+}
+
+/** The end the session already had, if no set was done after it; null: none, or it went on. */
+async function endItHad(
+  w: Writer,
+  s: { id: string; status: string; endAt: Date | null },
+  left: Awaited<ReturnType<typeof leftByEnd>>,
+): Promise<Date | null> {
   // its minutes say it was finished, also when the day's tick made it planned again
-  const finished = s.status === "done" || kept.some((v) => v.field === "durationMin");
-  const had = text ? new Date(text) : finished ? s.endAt : null;
+  const finished = s.status === "done" || left.minutes;
+  const had = left.finishedAt ? new Date(left.finishedAt) : finished ? s.endAt : null;
   if (!had) return null;
   return (await anySet(w, s.id, had)) ? null : had;
 }
@@ -303,20 +311,29 @@ export const finishSessionVerb = defineVerb({
   write: async (w, { sessionId, endAt }) => {
     const [s] = await holdSession(w, sessionId);
     if (!s) return false;
-    const had = await endItHad(w, s);
+    const left = await leftByEnd(w, sessionId);
+    const had = await endItHad(w, s, left);
     const end = had && (!endAt || had < endAt) ? had : endAt;
     const start = end && s.startAt && s.startAt < end ? s.startAt : null;
-    await w.change(entries, eq(entries.id, sessionId), {
-      status: "done",
-      ...(start ? { endAt: end } : {}),
+    // One write a table, sent together (W-183 (2)): the session is held, so the sets are all there,
+    // and no other command can put a number on it (its foreign key waits for the session's row).
+    const own = eq(entries.id, sessionId);
+    await w.changeLater(entries, or(own, childrenOf(sessionId))!, {
+      // An exercise with no set was not done: skipped, so «last time» never points at it.
+      status: sql`case when ${own} or ${hasSets} then 'done' else 'skipped' end` as never,
+      ...(start && {
+        endAt:
+          sql`case when ${own} then ${sql.param(end, entries.endAt)}::timestamptz else ${entries.endAt} end` as never,
+      }),
     });
-    await w.drop(entryValues, valueOf(sessionId, FINISHED_AT));
-    // An exercise with no set was not done: skipped, so «last time» never points at it.
-    await w.change(entries, and(childrenOf(sessionId), hasSets)!, { status: "done" });
-    await w.change(entries, and(childrenOf(sessionId), not(hasSets))!, {
-      status: "skipped",
-    });
-    if (start && end) await setValue(w, sessionId, "durationMin", minutes(start, end));
+    if (left.finishedAt !== null)
+      await w.dropLater(entryValues, valueOf(sessionId, FINISHED_AT));
+    if (start && end) {
+      const [field, num] = ["durationMin", minutes(start, end)];
+      if (left.minutes)
+        await w.changeLater(entryValues, valueOf(sessionId, field), { num });
+      else await w.addLater(entryValues, [{ entryId: sessionId, field, num }]);
+    }
     return true;
   },
 });
