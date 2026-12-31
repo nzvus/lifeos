@@ -320,6 +320,27 @@ describe("a marca leaves the days eaten without one as they were (IN-23, MA-05)"
   });
 });
 
+it("the creatine's doses are the day's own: the marca's, the share eaten, the only marca's (FOOD-40)", async () => {
+  const [mono, mix, none] = [
+    await my.item("food", "Creatina", { creatine: 100, edible: 50 }),
+    await my.item("food", "Pre-allenamento", { creatine: 30 }),
+    await my.item("food", "Barretta"),
+  ];
+  const strong = await my.item("product", "Lidl", { creatine: 40 }, mix);
+  await my.item("product", "Coop", { creatine: 8, edible: 50 }, none);
+  await log(DAYS[0]!, [{ food: mono }]);
+  await log(DAYS[1]!, [{ food: mix, brand: strong }, { food: none }]);
+  await log(DAYS[2]!, [{ food: mix }]);
+  const { days, creatine } = await my.shown();
+  const said = days.map((d) => [d.day, d.compounds.creatine]);
+  expect(said).toEqual([
+    [DAYS[0], 50],
+    [DAYS[1], 48],
+    [DAYS[2], 40],
+  ]);
+  expect(creatine.sort(([a], [b]) => a.localeCompare(b))).toEqual(said);
+});
+
 it("another person's lines and foods are never read nor written", async () => {
   const food = await my.item("food", "Kiwi", { vitC: 50 });
   await log(DAYS[0]!, [{ food }]);

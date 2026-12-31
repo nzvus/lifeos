@@ -39,12 +39,7 @@ async function ownNumber(w: Writer, of: SourceOf, id: string, field: string) {
   }
   const at = and(eq(catalogValues.itemId, id), eq(catalogValues.field, field))!;
   const [row] = await w.db
-    .select({
-      source: catalogValues.source,
-      id: catalogItems.id,
-      catalog: catalogItems.catalog,
-      parentId: catalogItems.parentId,
-    })
+    .select({ source: catalogValues.source, item: catalogItems })
     .from(catalogValues)
     .innerJoin(catalogItems, eq(catalogItems.id, catalogValues.itemId))
     .where(
@@ -61,7 +56,7 @@ async function ownNumber(w: Writer, of: SourceOf, id: string, field: string) {
         was: row.source,
         // a kind said typed is grams, no more a share of its macro (Q-689 (a)): the past keeps it
         say: (source: string) =>
-          keepSaid(w, KIND_FIELDS.includes(field) ? readFrom(row) : [], () =>
+          keepSaid(w, KIND_FIELDS.includes(field) ? readFrom(row.item) : [], () =>
             w.change(catalogValues, at, { source }),
           ),
       }
