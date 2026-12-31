@@ -50,8 +50,10 @@ export async function ownLines<L extends Line>(
   w: Writer,
   lines: readonly L[],
   eaten: boolean,
+  /** The entry they go on, when it is there already. */
+  entry?: string,
 ): Promise<L[]> {
-  const kept = eaten && lines.length > 0 ? await keepDrift(w, lines) : [];
+  const kept = eaten ? await keepDrift(w, lines, entry ? { entry } : undefined) : [];
   return lines.map((l, i) => ({ ...l, per100: { ...ownRows(l, eaten), ...kept[i] } }));
 }
 
@@ -68,14 +70,27 @@ const lineRows = (id: string, lines: readonly Line[], from: number) =>
     unit: l.unit,
   }));
 
-/** A new entry's lines (`ownLines`) and their snapshot, sent with the verb's other writes (`addLater`). */
-export async function linesLater(w: Writer, id: string, lines: readonly Line[]) {
-  const rows = lineRows(id, lines, 0).map((r) => ({ ...r, id: crypto.randomUUID() }));
+/**
+ * An entry's lines (`ownLines`) and their snapshot, sent with the verb's other writes (`addLater`);
+ * their ids. `from`, `given`: as `writeLines` has them.
+ */
+export async function linesLater(
+  w: Writer,
+  id: string,
+  lines: readonly Line[],
+  from = 0,
+  given: string | null = null,
+): Promise<string[]> {
+  const rows = lineRows(id, lines, from).map((r) => ({
+    ...r,
+    id: given ?? crypto.randomUUID(),
+  }));
   await w.addLater(entryLines, rows);
   await w.addLater(
     entryLineValues,
     rows.flatMap((r, i) => numberRows(r.id, lines[i]!.per100, lines[i]!.sources)),
   );
+  return rows.map((r) => r.id);
 }
 
 /** A composite's lines and their snapshot, through the verb's Writer; their ids. */
@@ -91,19 +106,10 @@ export async function writeLines(
   given: string | null = null,
 ): Promise<string[]> {
   if (lines.length === 0) return [];
-  const made = await w.add(
-    entryLines,
-    lineRows(id, lines, from).map((r) => ({ ...(given ? { id: given } : {}), ...r })),
-  );
-  const own = await ownLines(w, lines, eaten);
-  await w.add(
-    entryLineValues,
-    made.flatMap((m) => {
-      const at = m.position - from;
-      return numberRows(m.id, own[at]!.per100, own[at]!.sources);
-    }),
-  );
-  return made.map((m) => m.id);
+  const own = await ownLines(w, lines, eaten, id);
+  const made = await linesLater(w, id, own, from, given);
+  await w.send();
+  return made;
 }
 
 /**
@@ -269,10 +275,10 @@ export const setEntryLineBrandVerb = defineVerb({
     if (!got || got.l.itemId !== to.itemId) return undefined;
     const { l, per100 } = got;
     const { productId, formatId, name, unit } = to;
-    await w.change(entryLines, got.where, { productId, formatId, name, unit });
+    const [kept] = got.eaten ? await keepDrift(w, [to], { entry: id, off: l }) : [];
     await w.drop(entryLineValues, got.values);
-    const [kept] = got.eaten ? await keepDrift(w, [to]) : [];
-    await w.add(
+    await w.changeLater(entryLines, got.where, { productId, formatId, name, unit });
+    await w.addLater(
       entryLineValues,
       Object.entries({ ...ownRows(to, got.eaten), ...kept }).map(([field, num]) => ({
         lineId,

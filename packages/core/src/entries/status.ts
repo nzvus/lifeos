@@ -3,9 +3,9 @@
  * kept against the planned one (capture.md §4), and «tieni le 20:00» swapping them back. Each a
  * verb through the door (PAT-24), its writes through the Writer.
  */
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import * as z from "zod";
-import { keepStatus } from "../catalog/keep-past";
+import { isTick, keepStatus, tickOf, type Tick } from "../catalog/keep-past";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import type { IsoDate } from "../engines/time";
@@ -85,10 +85,16 @@ export const setEntryStatusVerb = defineVerb({
       .where(and(ownedBy(entries, w.owner), thisEntry(id), isNull(entries.deletedAt)))
       .for("update");
     if (!before) return null;
+    const ticks = isEaten(before.kind) && isTick(before.status, status);
+    // a row at least, for what its lines keep
     const vals = await w.db
-      .select({ field: entryValues.field, text: entryValues.text })
-      .from(entryValues)
-      .where(
+      .select({
+        ...{ field: entryValues.field, text: entryValues.text },
+        ...(ticks ? tickOf(w, id, status) : {}),
+      })
+      .from(sql`(select 1) as "one"`)
+      .leftJoin(
+        entryValues,
         and(
           ownedBy(entryValues, w.owner),
           eq(entryValues.entryId, id),
@@ -153,18 +159,20 @@ export const setEntryStatusVerb = defineVerb({
       vals.some((v) => v.field === DAY_PART)
     )
       [startAt, endAt] = [null, null];
-    await w.change(entries, thisEntry(id), {
+    if (ticks) await keepStatus(w, id, before.status, status, vals[0] as Tick);
+    await w.changeLater(entries, thisEntry(id), {
       status,
       ...(startAt !== undefined ? { startAt } : {}),
       ...(endAt !== undefined ? { endAt } : {}),
     });
-    if (isEaten(before.kind)) await keepStatus(w, id, before.status, status);
     if (
       hasParts(kindRegistry().get(before.kind)) &&
       status !== "skipped" &&
       status !== before.status
-    )
+    ) {
+      await w.send();
       await runMoved(w, id, status);
+    }
     return before.status;
   },
 });
