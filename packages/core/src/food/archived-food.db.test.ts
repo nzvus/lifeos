@@ -1,7 +1,7 @@
 // What is archived is only no longer offered (MOD-20, W-286 (2)): a pasto that holds it keeps it and
 // logs it whole by every door. Food-cases IN-09; a marca's and a confezione's bin: `remove.db.test.ts`.
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
@@ -63,13 +63,13 @@ const read = async () => {
   return { choices, recipes: await readRecipeChoices(db, a, TODAY, choices) };
 };
 
-beforeAll(async () => {
+// a database a test: each read checks again every answer its database gave before
+// (`db/conditional.ts`, `sweep`), so the last tests paid for all of them
+afterEach(() => close());
+beforeEach(async () => {
   const t = await createTestDb();
   db = t.db as unknown as Db;
   close = t.close;
-});
-afterAll(() => close());
-beforeEach(async () => {
   a = ownerFromVerifiedSession(
     await createTestUser(db as never, `archived${(n += 1)}@example.test`),
   );
