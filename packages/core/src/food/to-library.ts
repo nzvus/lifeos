@@ -289,18 +289,24 @@ function* dayNames(day: string) {
  * null for a dish made one way. Read after the write: its foods as they are now.
  */
 async function wayOf(w: Writer, id: string) {
-  const { family } = await readRecipeFamily(w.db, w.owner);
-  const own = family.get(id);
+  const read = await readRecipeFamily(w.db, w.owner);
+  const own = read.family.get(id);
   const dishId = own && levelOf(own.catalog) === 1 && own.parentId ? own.parentId : id;
-  const said = await dishWays(w, dishId);
-  return said && said.ids.length > 1
-    ? { dish: said.dish, way: said.labels.get(id)! }
-    : null;
+  if (![...read.family.values()].some((x) => x.parentId === dishId)) return null;
+  const said = await dishWays(w, dishId, read);
+  return said && { dish: said.dish, way: said.labels.get(id)! };
 }
 
-/** A dish's ricette and what each chip says, with one `coming` too when it is offered. */
-async function dishWays(w: Writer, dishId: string, coming?: NamedWay) {
-  const { family, partsOf } = await readRecipeFamily(w.db, w.owner);
+/** A dish's ricette and what each chip says, with one `coming` too when it is offered; the family as just read. */
+async function dishWays(
+  w: Writer,
+  dishId: string,
+  {
+    family,
+    partsOf,
+  }: Pick<Awaited<ReturnType<typeof readRecipeFamily>>, "family" | "partsOf">,
+  coming?: NamedWay,
+) {
   const dish = family.get(dishId)?.name;
   const ids = [
     dishId,
@@ -504,7 +510,7 @@ async function offered(
   if (as !== "way") {
     const used = new Set(ids.map((x) => (family.get(x)!.name ?? "").toLowerCase()));
     const free = names().find((n) => !used.has(n.toLowerCase())) ?? name;
-    const said = await dishWays(w, dishId, {
+    const coming = {
       id: "",
       name: free,
       foods: foods.map((l) => ({
@@ -513,7 +519,8 @@ async function offered(
         quantity: Number(l.quantity),
         unit: l.unit,
       })),
-    });
+    };
+    const said = await dishWays(w, dishId, { family, partsOf }, coming);
     const ways = said!.ids.map((x) => ({ id: x, label: said!.labels.get(x)! }));
     return {
       ...refused,
