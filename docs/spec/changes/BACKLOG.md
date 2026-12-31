@@ -62,7 +62,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** a scroll begun on any row of tiles moves the page, a message says what really happened, and a day turned in mid save still offers «Annulla».
   **Why:** faults found by the lead of «Ripeti» on 25 Dec, not the user's words. That is version one's thing 1, and its week of use allows mends.
   **Left:** (1) [half] a scroll begun on a sideways row moves the page (tried with a real touch in Chrome 153 and 159); left: the look on the user's phone, with the stretch of
-  §241, and the gym's chips (`.k-livechip`, their own `touch-action: pan-x`).
+  §241, and the gym's chips (mended 31 Dec, seen in the gallery).
   (2) [half] a lost answer says so in 28 of the day's 31 places; left: a set changed on the day (3), code shared with the gym.
   (3) done: the toast and its «Annulla» follow to the day on screen, the day they are of said first; a pick and a new thing from the add too, and an empty past day of
   Mente or Soldi. One toast, drawn by the page of the day (`add/pending.tsx`); seen in a browser at 360 and 320.
@@ -199,8 +199,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   what becomes of its days, plans, numbers and prices. A ricetta is chosen as it is added, and two are told apart at a glance.
   **Why:** «hai studiato tutti i possibili casi e test cases? cosa dovrebbe succedere in ognuno di essi?» (31 Dec); the rest: words § W-286.
   **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases: 57 right, 37 differ, 17 missing, 12 make no sense; each question of the user answered there.
-  (2) [half] the mends. Done 31 Dec: an archived food stays whole in its pasti, a marca given back brings its packs, an archived pack sets no price (`isOffered`: every new list of foods asks it). Then
-  what a join or «È una marca di» moves on past days, then the way back (archived ricetta, marca, pack), then the
+  (2) [half] the mends. Done 31 Dec: an archived food stays whole in its pasti, a marca given back brings its packs, an archived pack sets no price (`isOffered`: every new list of foods asks it). A
+  join and «È una marca di» move no number of a past day (`keep-past.ts`), one «Annulla» on each join. Left: the way back (archived ricetta, marca, pack), then the
   plans, by the picks under Decided. Then the days that move with no join (Q-691 (a)): how each day keeps
   its vitamins, kinds and water is worked out first; if the old days need a write, it is run on the user's yes, dry first, after a copy.
   (2b) [not begun] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)); its look is drawn first.
@@ -340,8 +340,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   too, with no hour (31 Dec).
   (7) [not begun] a month slides with no cell made smaller: with a mouse its arrows take 32 px a side (`.k-swipe:has(> .k-side)`); they go in the title's line, in every
   month (`DateNav`, `RangeNav`, `Time`). The month's name takes no line of its own («crea troppo spazio», 31 Dec): drawings first.
-  (8) [not begun] every place where two sideways slides meet («capita già altre volte»), who wins, tried with a finger's events; `calendar.md` covers `Time` alone. On the
-  phone: the edge's back.
+  (8) [half] where two sideways slides meet («capita già altre volte»): 40 pairs in `slides.tsv`, 33 tried, five faults mended (31 Dec). Left: the rest, on
+  the desktop; a hard flick; the phone's «back».
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
   `core/entries/times.ts`, `core/plans/repeat-day.ts`; `core/plans/day-keys.ts`.
   **Decided:** 26 Dec, the user's «Yc»: the hour is the handle: dragged, the card goes and takes an hour 5 minutes from the card it passed; «Unisci» and «Registra di

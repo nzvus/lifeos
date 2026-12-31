@@ -933,6 +933,20 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     expect(of(64, "heavy")).toBe("--maxWorkers=3"); // four pass the 10 GB of a turn (27 Dec)
   });
 
+  it("tests stopped at their limit are said so, never red alone (31 Dec)", () => {
+    const of = (slot) =>
+      spawnSync(
+        "python3",
+        [
+          "-c",
+          "import sys; sys.path.insert(0, 'scripts/hooks'); import guard as g; print(g.limit(), g.tail(124, 'timed out after 540 s' + chr(10) + 'x' * 3000)[:21], g.tail(1, 'FAIL a'))",
+        ],
+        { cwd: ROOT, encoding: "utf8", env: { ...process.env, FLEET_SLOT: slot } },
+      ).stdout.trim();
+    expect(of("")).toBe("540 timed out after 540 s FAIL a");
+    expect(of("heavy")).toBe("1500 timed out after 540 s FAIL a");
+  });
+
   it("a push of text alone needs no turn; code and a database test do (26 Dec)", () => {
     const code = `
 import sys, tempfile
