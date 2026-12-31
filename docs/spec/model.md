@@ -175,7 +175,7 @@ intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes)
   box, or from a voce whose foods changed («Nell'Elenco», which asks nothing; `to-library.ts`): the same
   foods in other amounts update its ricetta, other foods make a new one beside it.
   WHEN a saved meal is joined to another (R1, the user's 25 Dec; PAT-103) THEN two with the same foods and
-  amounts become one, else its own row
+  amounts, on the same marca and confezione and with the same stati, become one, else its own row
   goes one level down, with its lines and its name: its voci, the meals holding it and a blocco keep
   naming it, no total moves, and its uses count for the dish; the ricette it had go beside it, an
   archived one still archived. IF two of them would have one name, THEN it is refused, nothing
