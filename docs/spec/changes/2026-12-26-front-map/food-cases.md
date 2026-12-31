@@ -60,7 +60,7 @@ The counts are as first read, before any mend: the table's own rows say what is 
 - **Each ricetta a marca?** No. A marca is who makes a thing, with a label; a ricetta is a list of foods.
 - **Same foods, same shares: packs of one marca?** No. It is one ricetta, eaten × 1 or × 2. A confezione is a weight that was bought.
 - **Price per kg?** Of a ricetta it is worked out from its foods. A rough pasto turned into an ingrediente keeps its cost, per 100 g. No pack is invented.
-- **Does history move with a turn?** Yes for a rough pasto and back, with no day changed (tested). A repeat blocks the turn today (RP-09); it should turn too.
+- **Does history move with a turn?** Yes for a rough pasto and back, with no day changed (tested). Its repeat turns too (RP-09, tested), but for several things in turn.
 - **Days shown apart by ricetta, marca, confezione.** The ricetta's days are known but never asked for (RI-17). Those of a marca or a confezione are not found, though stored (MA-15, CO-12).
 - **Two uses in one day.** The mark is only fuller; the opened day lists both but does not name the marca or confezione (PA-37, IN-25).
 - **What else?** An archived pack set today's price per kg (CO-04, mended 31 Dec); two joined pasti keep both repeats (PA-32); two equal rough pasti stay two (RP-01).
