@@ -364,9 +364,8 @@ it("back to a pasto, refused where its blocco would lose something: a preparatio
   const its = await block("Pranzo", [[id, "2"]]);
   await turn("food");
   const part = eq(s.catalogParts.itemId, its);
-  const [{ defaults }] = (await db.select().from(s.catalogParts).where(part)) as [
-    { defaults: Record<string, unknown> },
-  ];
+  const [held] = await db.select().from(s.catalogParts).where(part);
+  const { defaults } = held!;
   const refused = async (why: object) => {
     const before = await rowsNow();
     expect(await turnFood(db, a, id, "recipe")).toEqual({
