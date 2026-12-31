@@ -11,7 +11,9 @@ import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { WAY_FIELD } from "../kinds/object-types";
 import { levelOf } from "../kinds/traits";
+import { among } from "../plans/items";
 import { recipeChoices, USE_DAYS, type FoodChoice, type RecipeChoice } from "./choices";
+import { VALUE, type Ids, type Rows } from "./foods-asked";
 import { ESTIMATE_MARK, mealCatalogs } from "./recipes";
 import { MEAL_ESTIMATE_FIELDS } from "./meal-estimate";
 import { withWays } from "./ways";
@@ -30,8 +32,26 @@ export async function readRecipeChoices(
   days = USE_DAYS,
   empty = false,
 ): Promise<RecipeChoice[]> {
-  // Archived ones too: an archived meal still gives its foods to the ones holding it (MOD-23).
-  const all = await db
+  const all = await dishesAsked(db, owner);
+  if (offered(all).length === 0) return [];
+  const ids = all.map((r) => r.id);
+  const [parts, uses, values] = await Promise.all([
+    dishPartsAsked(db, owner, ids),
+    dishUsesAsked(db, owner, ids, today, days),
+    dishValuesAsked(db, owner, ids),
+  ]);
+  return recipesFrom(all, parts, uses, values, foods, empty);
+}
+
+// Archived ones too: an archived meal still gives its foods to the ones holding it (MOD-23).
+const dishes = (owner: Owner) =>
+  and(
+    ownedBy(catalogItems, owner),
+    inArray(catalogItems.catalog, mealCatalogs()),
+    isNull(catalogItems.deletedAt),
+  );
+const dishesAsked = (db: Db, owner: Owner) =>
+  db
     .select({
       id: catalogItems.id,
       name: catalogItems.name,
@@ -41,59 +61,72 @@ export async function readRecipeChoices(
       createdAt: catalogItems.createdAt,
     })
     .from(catalogItems)
+    .where(dishes(owner));
+
+/** What the dishes hold, by id or by a select of ids. */
+const dishPartsAsked = (db: Db, owner: Owner, ids: Ids) =>
+  db
+    .select({
+      itemId: catalogParts.itemId,
+      position: catalogParts.position,
+      partItemId: catalogParts.partItemId,
+      quantity: catalogParts.quantity,
+      defaults: catalogParts.defaults,
+    })
+    .from(catalogParts)
+    .where(and(ownedBy(catalogParts, owner), among(catalogParts.itemId, ids)));
+
+/** Their uses in the window; the whole life on the same read (MOD-20 «disusato»). */
+const dishUsesAsked = (db: Db, owner: Owner, ids: Ids, today: IsoDate, days = USE_DAYS) =>
+  readItemUses(db, owner, "meal", ids, addDays(today, -days), {
+    today,
+    // what weighs each ricetta in its dish, the same in every list (FD-02)
+    weigh: addDays(today, -USE_DAYS),
+  });
+
+const dishValuesAsked = (db: Db, owner: Owner, ids: Ids) =>
+  db
+    .select(VALUE)
+    .from(catalogValues)
     .where(
       and(
-        ownedBy(catalogItems, owner),
-        inArray(catalogItems.catalog, mealCatalogs()),
-        isNull(catalogItems.deletedAt),
+        ownedBy(catalogValues, owner),
+        among(catalogValues.itemId, ids),
+        inArray(catalogValues.field, [ESTIMATE_MARK, WAY_FIELD, ...MEAL_ESTIMATE_FIELDS]),
       ),
     );
-  // the dish a ricetta is under; an old pasto still under another (R-333) is a dish of its own
-  const dishId = (r: (typeof all)[number]) =>
-    levelOf(r.catalog) === 1 ? r.parentId : null;
+
+/** `readRecipeChoices`' four reads for one statement (`together`), what they say in `recipesFrom`. */
+export function dishParts(db: Db, owner: Owner, today: IsoDate) {
+  const ids = db.select({ id: catalogItems.id }).from(catalogItems).where(dishes(owner));
+  return {
+    dishes: dishesAsked(db, owner),
+    dishParts: dishPartsAsked(db, owner, ids),
+    dishUses: dishUsesAsked(db, owner, ids, today),
+    dishValues: dishValuesAsked(db, owner, ids),
+  };
+}
+
+type Dish = Rows<typeof dishesAsked>[number];
+/** The dish a ricetta is under; an old pasto still under another (R-333) is a dish of its own. */
+const dishId = (r: Dish) => (levelOf(r.catalog) === 1 ? r.parentId : null);
+function offered(all: readonly Dish[]) {
   const kept = all.filter((r) => r.archivedAt === null);
-  const offered = new Set(kept.map((r) => r.id));
-  const recipes = kept.filter((r) => offered.has(dishId(r) ?? r.id));
+  const live = new Set(kept.map((r) => r.id));
+  return kept.filter((r) => live.has(dishId(r) ?? r.id));
+}
+
+/** The choices those four say. Pure. */
+export function recipesFrom(
+  all: readonly Dish[],
+  parts: Rows<typeof dishPartsAsked>,
+  uses: Rows<typeof dishUsesAsked>,
+  values: Rows<typeof dishValuesAsked>,
+  foods: readonly FoodChoice[],
+  empty = false,
+): RecipeChoice[] {
+  const recipes = offered(all);
   if (recipes.length === 0) return [];
-  const ids = all.map((r) => r.id);
-  const [parts, uses, values] = await Promise.all([
-    db
-      .select({
-        itemId: catalogParts.itemId,
-        position: catalogParts.position,
-        partItemId: catalogParts.partItemId,
-        quantity: catalogParts.quantity,
-        defaults: catalogParts.defaults,
-      })
-      .from(catalogParts)
-      .where(and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, ids))),
-    // the uses in the window; its whole life on the same read (MOD-20 «disusato»)
-    readItemUses(db, owner, "meal", ids, addDays(today, -days), {
-      today,
-      // what weighs each ricetta in its dish, the same in every list (FD-02)
-      weigh: addDays(today, -USE_DAYS),
-    }),
-    db
-      .select({
-        itemId: catalogValues.itemId,
-        field: catalogValues.field,
-        num: catalogValues.num,
-        text: catalogValues.text,
-        bool: catalogValues.bool,
-      })
-      .from(catalogValues)
-      .where(
-        and(
-          ownedBy(catalogValues, owner),
-          inArray(catalogValues.itemId, ids),
-          inArray(catalogValues.field, [
-            ESTIMATE_MARK,
-            WAY_FIELD,
-            ...MEAL_ESTIMATE_FIELDS,
-          ]),
-        ),
-      ),
-  ]);
   const family = new Map(all.map((r) => [r.id, r]));
   const own = (id: string) =>
     parts

@@ -7,23 +7,14 @@
  * (PAT-111), only where he puts it. What he picked — a line's brand, a meal's — is kept: only
  * the part he did not name is filled.
  */
-import { and, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
-import { entries, entryLines } from "../db/schema";
 import type { CheckedLine } from "../entries/check";
-import { addDays, type IsoDate } from "../engines/time";
-import { ownedBy, type Owner } from "../identity/owner";
-import {
-  LINE_ENTRY,
-  packed,
-  purchasesOf,
-  readFoodChoices,
-  readPacks,
-  USED_IN,
-  type Pack,
-} from "./catalog";
+import type { IsoDate } from "../engines/time";
+import type { Owner } from "../identity/owner";
+import { packed, purchasesOf, readFoodChoices, readPacks, type Pack } from "./catalog";
 import { prepsFood, USE_DAYS, weighed, type FoodChoice } from "./choices";
 import { formatPrices } from "./cost";
+import { packUsesAsked } from "./foods-asked";
 import { eatenWith } from "./states";
 
 /** A pack's lines: in the days uses count, and ever. */
@@ -71,28 +62,21 @@ export function usualBrand(
 }
 
 /** Each pack's lines in his meals and intakes, as `readFoodChoices` counts a brand's. */
-export async function readPackUses(
+export const readPackUses = async (
   db: Db,
   owner: Owner,
   today: IsoDate,
   days = USE_DAYS,
-): Promise<Map<string, PackUse>> {
-  const rows = await db
-    .select({
-      formatId: entryLines.formatId,
-      uses: sql<number>`(count(*) filter (where ${entries.day} >= ${addDays(today, -days)}))::int`,
-      all: sql<number>`count(*)::int`,
-    })
-    .from(entryLines)
-    .innerJoin(entries, LINE_ENTRY)
-    .where(and(ownedBy(entryLines, owner), isNotNull(entryLines.formatId), USED_IN))
-    .groupBy(entryLines.formatId);
-  return new Map(
+) => packUsesFrom(await packUsesAsked(db, owner, today, days));
+
+export const packUsesFrom = (
+  rows: Awaited<ReturnType<typeof packUsesAsked>>,
+): Map<string, PackUse> =>
+  new Map(
     rows.flatMap((r) =>
       r.formatId ? [[r.formatId, { uses: r.uses, all: r.all }] as const] : [],
     ),
   );
-}
 
 /** The brand · confezione a meal's new ingredient starts on: `usualBrand`, read for one food. */
 export async function readUsualBrand(
@@ -134,8 +118,30 @@ export async function onUsualBrand(
     readPacks(db, owner),
     readPackUses(db, owner, day),
   ]);
+  const ids = landed(lines, choices, packs, used).flatMap((x) =>
+    x?.pack ? [x.pack.id] : [],
+  );
+  const bought = ids.length > 0 ? await purchasesOf(db, owner, ids) : [];
+  const brands = { packs, used, prices: formatPrices(bought, day) };
+  return onBrands(brands, lines, choices, preps);
+}
+
+/** The packs there are, how often each was used, what each costs on the day of the lines. */
+export type Brands = {
+  packs: ReadonlyMap<string, readonly Pack[]>;
+  used: ReadonlyMap<string, PackUse>;
+  prices: ReturnType<typeof formatPrices>;
+};
+
+/** Where each line lands: its choice and pack; null: it stays as it is. */
+function landed(
+  lines: readonly CheckedLine[],
+  choices: readonly FoodChoice[],
+  packs: Brands["packs"],
+  used: Brands["used"],
+) {
   const by = new Map(choices.map((c) => [c.key, c]));
-  const on = lines.map((l) => {
+  return lines.map((l) => {
     if (!l.itemId) return null;
     const there = packs.get(l.productId ?? "")?.some((p) => p.id === l.formatId);
     const to = there
@@ -151,9 +157,17 @@ export async function onUsualBrand(
       : undefined;
     return { c, pack };
   });
-  const ids = on.flatMap((x) => (x?.pack ? [x.pack.id] : []));
-  const prices =
-    ids.length > 0 ? formatPrices(await purchasesOf(db, owner, ids), day) : null;
+}
+
+/** `onUsualBrand` over what is read already. Pure. */
+export function onBrands(
+  { packs, used, prices }: Brands,
+  lines: readonly CheckedLine[],
+  choices: readonly FoodChoice[],
+  preps?: readonly (readonly string[] | undefined)[],
+): CheckedLine[] {
+  const by = new Map(choices.map((c) => [c.key, c]));
+  const on = landed(lines, choices, packs, used);
   return lines.map((l, i) => {
     const x = on[i];
     const pick = preps?.[i];
@@ -164,7 +178,7 @@ export async function onUsualBrand(
         ? by.get(l.productId ? l.itemId + ":" + l.productId : l.itemId)
         : undefined);
     if (!c) return l;
-    const per100 = packed(c, x?.pack, x?.pack ? prices?.get(x.pack.id) : undefined);
+    const per100 = packed(c, x?.pack, x?.pack ? prices.get(x.pack.id) : undefined);
     const eaten = pick
       ? eatenWith(per100, prepsFood(c, by.get(c.foodId ?? "")), pick)
       : null;
