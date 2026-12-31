@@ -6,14 +6,10 @@
  * food's values of that day (ADR-0007), and those it had only when the food has left the lists.
  */
 import * as z from "zod";
-import type { Db } from "../db/db";
-import type { IsoDate } from "../engines/time";
 import type { CheckedLine } from "../entries/check";
 import { isOffered, type FoodChoice } from "../food/choices";
 import { recipeLines } from "../food/meal";
 import { linePreps, PRESET_FIELD, presetPreps } from "../food/states";
-import { onUsualBrand } from "../food/usual-brand";
-import type { Owner } from "../identity/owner";
 
 /** Where a line with no food is kept in the blocco's `defaults` JSON. */
 export const LOOSE = "lines";
@@ -133,17 +129,22 @@ export function keptLines(
   return at.length ? at.sort((a, b) => a.position - b.position).map((x) => x.line) : null;
 }
 
+/** New lines on their brand · confezione, with that day's values. */
+export type OnBrand = (
+  lines: readonly CheckedLine[],
+  choices: readonly FoodChoice[],
+  preps?: readonly (readonly string[] | undefined)[],
+) => CheckedLine[] | Promise<CheckedLine[]>;
+
 /**
  * The lines as an entry of `day` holds them: each food on its brand and pack with that day's
  * values, its preps on it, as a tap writes them (`logThing`); a food no longer offered, or a
- * line with none, as it was.
+ * line with none, as it was. `onBrand`: that day's `onUsualBrand`, however its packs are read.
  */
 export async function linesOn(
-  db: Db,
-  owner: Owner,
-  day: IsoDate,
   lines: readonly RepeatLine[],
   choices: readonly FoodChoice[],
+  onBrand: OnBrand,
 ): Promise<CheckedLine[]> {
   // an archived one some pasto holds is no longer offered either: as it was (ADR-0007)
   const his = choices.filter(isOffered);
@@ -171,10 +172,7 @@ export async function linesOn(
       ? { line: got.lines[0]!, preps: got.stati[0] }
       : { line: was, preps: undefined };
   });
-  return onUsualBrand(
-    db,
-    owner,
-    day,
+  return onBrand(
     now.map((x) => x.line),
     his,
     now.map((x) => x.preps),
