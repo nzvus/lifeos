@@ -1,7 +1,7 @@
 // W-201, W-205, PRD-22: every value of the repo's own catalogue is its source's, and no label breaks
 // its own sum.
 import { describe, expect, it } from "vitest";
-import { faults, fills, held, sources } from "./food-values.ts";
+import { faults, fills, held, lookUp, sources } from "./food-values.ts";
 
 const ROWS = {
   "USDA SR Legacy 101": {
@@ -69,6 +69,42 @@ describe("a value against the row it cites (W-201)", () => {
     ["kcal", "1", rule(1), "row Arance kcal: a NOVA rule gives no kcal"],
     ["vitC", "4", "valori tipici", "source Arance vitC: its source names no row"],
   ])("%s %s is a fault", (f, n, s, why) => expect(one(f, n, s)).toEqual([why]));
+});
+
+describe("a fill looked up before it is ready (W-282 (4))", () => {
+  const look = (num, source) => {
+    const r = lookUp(
+      { file: "f", fill: [{ cibo: "Arance", field: "vitC", num, source }] },
+      ROWS,
+    );
+    return r.refused[0]?.why ?? r.unproven[0]?.kind ?? "its row's";
+  };
+  it.each([
+    ["59.1", RAW, "its row's"],
+    ["59.1", `${RAW} (ANSES-CIQUAL 2020)`, "its row's"],
+    ["4", "label Succo 1 l, per 100 g, photo 29 Nov (W-29)", "label photo"],
+    ["4", "Open Food Facts 4335619031630 (Lidl label), read 14 Dec 2026", "barcode"],
+    ["4", "his word 14 Dec: «credo sia 4»", "the user's word"],
+    [
+      "4",
+      "derived from its own sugars + rule WHO free sugars (WHO 2015)",
+      "own value + rule",
+    ],
+  ])("%s %s passes as %s", (n, s, kind) => expect(look(n, s)).toBe(kind));
+
+  it.each([
+    ["95.1", RAW, /its row gives 59.1/],
+    ["59.1", "USDA SR Legacy 101", /not written/],
+    ["59.1", `mean of ${RAW} + USDA SR Legacy 102`, /not written/],
+    ["59.1", "label Succo, photo 29 Nov, as USDA SR Legacy 101", /not written/],
+    ["4", "Open Food Facts 4335619031630", /names no day/],
+    ["4", "label Succo, photo", /names no day/],
+    ["4", "his word", /names no day/],
+    ["4", `${RAW} · label saturates`, /the label's photo and its day/],
+    ["4", "valori tipici", /names no row/],
+    ["4", "valori tipici × USDA retention factors R6 109 «FRUIT,STEWED»", /names no row/],
+    ["4 g", "label Succo, photo 29 Nov", /not a number/],
+  ])("%s %s is refused", (n, s, why) => expect(look(n, s)).toMatch(why));
 });
 
 describe("a label against its own sum (FD-08)", () => {
@@ -175,5 +211,24 @@ describe("the repo's catalogue (scripts/data)", () => {
         (f) => `${f.item} · ${f.field} = ${f.num}: ${f.why} [${f.file}]`,
       ),
     ).toEqual([]);
+  });
+
+  // the fills run before W-282's look-up; a new file has none, and these only shrink
+  it("no fill but the old ones writes a value the look-up refuses", () => {
+    const rows = sources();
+    const left = fills().map((f) => [
+      f.file.slice(11, -5),
+      lookUp(f, rows).refused.length,
+    ]);
+    expect(Object.fromEntries(left.filter(([, n]) => n > 0))).toEqual({
+      "2026-11-26": 108,
+      "2026-11-26-q54": 11,
+      "2026-11-26-r324": 4,
+      "2026-11-30-q118": 80,
+      "2026-12-12-barcodes": 9,
+      "2026-12-12-doubts": 1,
+      "2026-12-15-q545": 83,
+      "2026-12-24-w201": 11,
+    });
   });
 });

@@ -9,8 +9,8 @@ import * as s from "../packages/core/src/db/schema";
 import { createLocalDb } from "../packages/core/src/db/client";
 
 const EMAIL = "fill@example.test";
-const OFF = "Open Food Facts 4335619031630";
-const USDA = "USDA FDC 170393";
+const OFF = "Open Food Facts 4335619031630, read 14 Dec 2026";
+const USDA = "USDA SR Legacy 170393 «Carrots, raw»";
 
 let dir;
 
@@ -232,11 +232,11 @@ describe("a pack named with a word, and a value that does not hold (W-201)", () 
   }, 120_000);
 
   it("a value of a marca is corrected only while its source is the one named", async () => {
-    const to = { cibo: "Zuppa finta", marca: "Nonna", field: "salt", num: "0.4" };
+    const to = { cibo: "Zuppa finta", marca: "Nonna", field: "salt", num: "0.17" };
     fill({ correct: [{ ...to, was: "typed", source: USDA }] });
     expect((await valuesOf("Nonna")).salt).toEqual([0.9, OFF, 1]);
     fill({ correct: [{ ...to, was: OFF, source: USDA }] });
-    expect((await valuesOf("Nonna")).salt).toEqual([0.4, USDA, 0.8]);
+    expect((await valuesOf("Nonna")).salt).toEqual([0.17, USDA, 0.8]);
   }, 120_000);
 
   it("the water is filled, corrected and taken out, each listed as a change (W-248)", async () => {
@@ -286,13 +286,13 @@ describe("a pack named with a word, and a value that does not hold (W-201)", () 
     expect(await packValues()).toEqual({ ...size, salt: [0.8, OFF] });
     expect(fill(label)).toMatch(/0 to write/);
     const to = { ...at, field: "salt" };
-    fill({ correct: [{ ...to, num: "0.6", was: OFF, source: USDA }] });
-    expect(await packValues()).toEqual({ ...size, salt: [0.6, USDA] });
+    fill({ correct: [{ ...to, num: "0.17", was: OFF, source: USDA }] });
+    expect(await packValues()).toEqual({ ...size, salt: [0.17, USDA] });
     const out = { correct: [{ ...to, num: null, was: USDA, source: "taken out: x" }] };
     expect(fill(out)).toMatch(/1 to write/);
     expect(await packValues()).toEqual(size);
     expect(fill(out)).toMatch(/0 to write/);
-    expect((await valuesOf("Nonna")).salt).toEqual([0.4, USDA, 0.8]);
+    expect((await valuesOf("Nonna")).salt).toEqual([0.17, USDA, 0.8]);
     const gone = { ...to, pack: "2.000 g", num: "1", was: OFF, source: OFF };
     expect(fill({ correct: [gone] })).toMatch(/no cibo named: .*Nonna › 2\.000 g/);
   }, 120_000);
@@ -310,6 +310,32 @@ describe("a pack named with a word, and a value that does not hold (W-201)", () 
     expect(fill(right)).toMatch(/0 to write/);
     fill({ correct: [{ ...at, num: null, was: source, source: "taken out: x" }] });
     expect(await share()).toBeUndefined();
+  }, 120_000);
+
+  it("a row of no table here, or a right row with another number, stops it, however written (W-282)", () => {
+    const at = { cibo: "Zuppa finta", field: "vitC" };
+    const run = (num, source) => () => fill({ fill: [{ ...at, num, source }] });
+    const wrongRow = "USDA SR Legacy 999999 «Carrots, raw»";
+    expect(run("5.9", wrongRow)).toThrow(/Zuppa finta · vitC = 5\.9: .*999999 is not in/);
+    for (const row of ["USDA FDC 999999", "USDA FDC 170393 Carrots, raw", "CIQUAL 20047"])
+      expect(run("59", row)).toThrow(new RegExp(`vitC = 59: a row not written.*${row}`));
+    const right = "USDA SR Legacy 170393 «Carrots, raw»";
+    expect(run("59", right)).toThrow(
+      /vitC = 59: its row gives 5\.9 {2}\[USDA SR Legacy 170393/,
+    );
+    const twice = [
+      { ...at, num: "59", source: right },
+      { ...at, num: "5.9", source: right },
+    ];
+    expect(() => fill({ fill: twice })).toThrow(/vitC = 59: its row gives 5\.9/);
+    const out = fill({
+      fill: [
+        { ...at, num: "5.9", source: right },
+        { ...at, field: "ca", num: "20", source: "label Zuppa, photo 1 Dec" },
+      ],
+    });
+    expect(out).toMatch(/1 of the file's 2 values have no table .*: label photo 1/);
+    expect(out).toMatch(/2 to write/);
   }, 120_000);
 
   it("a number its row does not give stops the run", () => {

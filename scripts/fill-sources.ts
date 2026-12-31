@@ -12,6 +12,8 @@
  *   («derived from its own sugars + rule WHO free sugars (WHO 2015)»; Q-549 (a)): a class of his
  *   own macro (a kind) that no table holds.
  * - a NOVA class by its published definition and the food's own ingredients (`novaByRule`).
+ * This reads the source's shape alone; `lookUp` (`food-values.ts`) then reads the row itself, and
+ * asks a source no table here holds for its exact form with a day (`noTable`, W-282 (4)).
  * A value taken out (`correct` with `num` null) needs none. Prices and groups are out:
  * shortcut: a price's source is a receipt, a shop page or his word, never a guessed number; a
  * group is a name, not a value — add them here if a guessed price is ever found.
@@ -54,6 +56,24 @@ export function namesARow(source: string): boolean {
     return true;
   return (source.match(/\b\d{8,14}\b/g) ?? []).some(isValidGtin);
 }
+
+const DAY = String.raw`\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b`;
+/** The sources no table here can check, each in its one form with its day or its rule's year. */
+const NO_TABLE: readonly (readonly [string, RegExp])[] = [
+  [
+    "label photo",
+    new RegExp(`^(?:label|etichetta)\\b.*\\b(?:photo|foto|screenshot) ${DAY}`, "i"),
+  ],
+  ["barcode", new RegExp(`^Open Food Facts \\d{8,14}\\b[^«]*\\bread ${DAY}`)],
+  ["the user's word", new RegExp(`^his word ${DAY}`)],
+  [
+    "own value + rule",
+    /^derived from its own (?:protein|sugars|carbs)\b.*\brule\b.*\b(?:19|20)\d{2}\b/,
+  ],
+];
+/** Which of them a source is (W-282 (4)); null when it is none, or lacks its day. */
+export const noTable = (source: string): string | null =>
+  (namesARow(source) && NO_TABLE.find(([, form]) => form.test(source))?.[0]) || null;
 
 type Entry = Record<string, unknown> & { source?: string; num?: unknown; field?: string };
 
