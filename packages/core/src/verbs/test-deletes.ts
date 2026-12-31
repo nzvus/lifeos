@@ -180,6 +180,8 @@ export const DELETES: Record<string, readonly string[]> = {
     "entry_values:estimated",
     "catalog_values:estimate",
     "catalog_values:of",
+    // its repeats turn with it: a food's part is a rough line again (W-286)
+    "catalog_parts",
   ],
   // a meal that held the one gone is written again with its foods
   mergeItems: ["catalog_parts again"],
