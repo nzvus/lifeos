@@ -10,13 +10,6 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
-- **Q-691** *(31 Dec, W-286, MOD-11, ADR-0068. **Rests on:** `food/kinds.ts` 49, `food-cases.md`: kcal, macros and cost are kept on the day; vitamins, kinds and water are read from the food of now)* **You correct a food today, or add a marca. Do the vitamins of days already eaten change?**
-  (a) **recommended:** no; only a value that was missing is filled in · (b) yes, as today: old days follow the newest value · (c) no, and nothing is filled in.
-  **Answer:** «Q-691 a» (or another letter).
-- **Q-692** *(31 Dec, W-286. **Rests on:** `food-cases.md`: a pasto made of foods is refused today as an ingrediente, for its foods would be lost)* **A dish you cooked (a ragù) should be used as an ingrediente. What happens?**
-  (a) **recommended:** a new ingrediente is made from one ricetta, its cooked weight asked; the pasto stays · (b) nothing new: the pasto goes inside the other one, as today · (c) the pasto itself becomes the ingrediente, its foods forgotten.
-  **Answer:** «Q-692 a» (or another letter).
-
 ## Ready, in order
 
 **Version one** (Q-681 (a)): seven things, all built, then a week of the user's use. Till then only its mends, and faults that lose data. Still open:
@@ -207,11 +200,14 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «hai studiato tutti i possibili casi e test cases? cosa dovrebbe succedere in ognuno di essi?» (31 Dec); the rest: words § W-286.
   **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases: 57 right, 37 differ, 17 missing, 12 make no sense; each question of the user answered there.
   (2) [half] the mends: first what loses data or moves a past day (joins, «È una marca di», an archived food that leaves its pasti), then the way back (archived ricetta, marca, pack), then the
-  plans, by the picks under Decided. The days that move with no join wait on Q-691.
+  plans, by the picks under Decided. Then the days that move with no join (Q-691 (a)): how each day keeps
+  its vitamins, kinds and water is worked out first; if the old days need a write, it is run on the user's yes, dry first, after a copy.
+  (2b) [not begun] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)); its look is drawn first.
   (3) [not begun] the ricetta picked while adding, in a pasto and in the day.
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
   **Here:** `core/catalog/merge.ts`, `joinMeal`, `toLibrary`, `way-verbs.ts`; `core/plans/thing-days.ts` («twice», «a ricetta's»); kit `VariantRow`, `Time`, `MergeInPlace`.
-  **Decided:** 31 Dec, by Claude, undo a word: a pasto planned is done by any of its ricette, unless the plan was made on one; an archived thing's repeat stops for every kind, said in the toast, and
+  **Decided:** 31 Dec, the user: a food corrected never changes a day already eaten, only a missing value is filled in (Q-691 (a)); a cooked dish gives a new ingrediente (Q-692 (a)).
+  31 Dec, by Claude, undo a word: a pasto planned is done by any of its ricette, unless the plan was made on one; an archived thing's repeat stops for every kind, said in the toast, and
   starts again if it comes back. Two levels, a pasto has ricette (Q-565 (b)); a voto is the mean by use (Q-567 (a)); joining and keeping have one «Annulla» (Q-568 (a), Q-569 (a)).
   **Not in it:** the calendar's own drawing (W-219); a food known only roughly (W-56).
   **Judged by:** the table with no empty cell, each cell a test; on a copy of the export, every case run and undone, the rows equal.
@@ -956,3 +952,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
   are the whole dish's. (4) The opened day has a tile a food with its grams; inside another thing, that thing's name. (5) An esercizio's row of sessions goes: its days pick the session.
 
 ## Done
+
+- **Q-691** (to Done 31 Dec) *(31 Dec, W-286, MOD-11, ADR-0068. **Rests on:** `food/kinds.ts` 49, `food-cases.md`: kcal, macros and cost are kept on the day; vitamins, kinds and water are read from the food of now)* **You correct a food today, or add a marca. Do the vitamins of days already eaten change?**
+  (a) **recommended:** no; only a value that was missing is filled in · (b) yes, as today: old days follow the newest value · (c) no, and nothing is filled in.
+  **Answered 31 Dec, the user, «yc», told by the master:** (a). Undo: a word, before the build; after it `git revert`.
+
+- **Q-692** (to Done 31 Dec) *(31 Dec, W-286. **Rests on:** `food-cases.md`: a pasto made of foods is refused today as an ingrediente, for its foods would be lost)* **A dish you cooked (a ragù) should be used as an ingrediente. What happens?**
+  (a) **recommended:** a new ingrediente is made from one ricetta, its cooked weight asked; the pasto stays · (b) nothing new: the pasto goes inside the other one, as today · (c) the pasto itself becomes the ingrediente, its foods forgotten.
+  **Answered 31 Dec, the user, «yc», told by the master:** (a). Undo: the same.
