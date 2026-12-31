@@ -14,8 +14,7 @@ import {
   inMoment,
   type Moment,
 } from "@lifeos/core/food/moment";
-import { foodParts, lineCuts, partsOf } from "@lifeos/core/food/score";
-import { dailyRefs } from "@lifeos/core/food/value-ref";
+import { dailyRefs, foodParts, lineCuts, partsOf } from "@lifeos/core/food/score";
 
 export const PART_WORDS: Record<string, string> = {
   density: "densità di nutrienti",

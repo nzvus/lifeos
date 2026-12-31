@@ -28,7 +28,8 @@
  * little is null and named by `score`. Under 5 kcal (a coffee) no score.
  * Sources: Drewnowski 2009 (NRF9.3); WHO 2015/2023; EFSA DRVs.
  */
-import type { Micro } from "../engines/targets";
+import type { FoodTargets } from "../day/targets";
+import type { Micro, MicroTarget } from "../engines/targets";
 import type { Cut } from "../engines/judgements/cuts";
 import { bandScore } from "../engines/judgements/model";
 import {
@@ -50,6 +51,22 @@ export type DailyRefs = {
   /** «Valore per euro»: the units per € that count as full value (his Q-55 (a)); none: left out. */
   valueRef?: number;
 };
+
+/** The day's references the food parts read (E5), from the targets. */
+export function dailyRefs(
+  targets: FoodTargets,
+  microTargets: readonly MicroTarget[] | null,
+  valueRef?: number,
+): DailyRefs {
+  return {
+    kcal: targets.kcal,
+    // A day without a protein or fibre target: that nutrient is left out of density.
+    protein: targets.protein ?? 0,
+    fibre: targets.fibre ?? 0,
+    micros: Object.fromEntries((microTargets ?? []).map((t) => [t.micro, t.value])),
+    ...(valueRef ? { valueRef } : {}),
+  };
+}
 
 export type FoodParts = OwnParts & {
   density: number | null;

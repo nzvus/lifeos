@@ -9,23 +9,7 @@ import type { FoodTargets } from "../day/targets";
 import type { MicroTarget } from "../engines/targets";
 import { isOffered, weighed } from "./choices";
 import { lineEstimates } from "./kinds";
-import { foodParts, type DailyRefs } from "./score";
-
-/** The day's references the food parts read (E5), from the targets. */
-export function dailyRefs(
-  targets: FoodTargets,
-  microTargets: readonly MicroTarget[] | null,
-  valueRef?: number,
-): DailyRefs {
-  return {
-    kcal: targets.kcal,
-    // A day without a protein or fibre target: that nutrient is left out of density.
-    protein: targets.protein ?? 0,
-    fibre: targets.fibre ?? 0,
-    micros: Object.fromEntries((microTargets ?? []).map((t) => [t.micro, t.value])),
-    ...(valueRef ? { valueRef } : {}),
-  };
-}
+import { dailyRefs, foodParts } from "./score";
 
 /**
  * A food's density nutrients per euro, raw (his Q-55 (a)): what its 100 kcal bring of the day's
