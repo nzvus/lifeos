@@ -579,6 +579,8 @@ export const repeatEntryVerb = defineVerb({
         when = { ...when, days: WEEKDAYS.filter((d) => both.includes(d)) };
       }
     }
+    // an archived thing's: it would never come (PL-40); one going on by other foods may change
+    if (!it.done && e.gone && !old?.live) return { ok: false, refused: "cannot" };
     if (its && old) {
       const did = madeOne(before) ? "made" : "changed";
       const said = { ok: true, did, blockId: its, name: old.name, before } as const;

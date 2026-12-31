@@ -15,6 +15,7 @@ import { WAY_FIELD } from "../kinds/object-types";
 import { call, defineVerb, within } from "../verbs/door";
 import type { Part } from "../catalog/family";
 import { mergeIn } from "../catalog/merge";
+import { joinRepeats } from "../plans/join-repeats";
 import { ESTIMATE_MARK, readRecipeFamily } from "./recipes";
 import { MEAL_ESTIMATE_FIELDS } from "./meal-estimate";
 import { presetPreps } from "./states";
@@ -182,7 +183,8 @@ export function sameFoods(
 /**
  * Two saved meals that are one dish (change 2026-12-24-recipe-rough, R1 and R2), asked of no kind:
  * the meal made as the dish, or as one of its ricette, becomes that one, its days with it; made
- * otherwise, it is a ricetta beside them (`makeWayOf`). «Annulla» puts either back.
+ * otherwise, it is a ricetta beside them (`makeWayOf`). Its repeat at the dish's own hour becomes the
+ * dish's (PA-32, PL-44). «Annulla» puts either back.
  */
 export const joinMealVerb = defineVerb({
   name: "joinMeal",
@@ -199,11 +201,21 @@ export const joinMealVerb = defineVerb({
       under(mealId).length > 0
         ? undefined
         : [dishId, ...under(dishId)].find((x) => sameFoods(mine, partsOf(x)));
-    if (twin === dishId) return (await mergeIn(w, dishId, mealId, at)) ? "same" : "gone";
-    const r = await within(w, makeWayOfVerb, { mealId, dishId });
-    if (r !== "ok") return r;
-    if (twin === undefined) return "way";
-    return (await mergeIn(w, twin, mealId, at)) ? "same" : "gone";
+    const join = async () => {
+      if (twin === dishId)
+        return (await mergeIn(w, dishId, mealId, at)) ? "same" : "gone";
+      const r = await within(w, makeWayOfVerb, { mealId, dishId });
+      if (r !== "ok") return r;
+      if (twin === undefined) return "way";
+      return (await mergeIn(w, twin, mealId, at)) ? "same" : "gone";
+    };
+    let did: Awaited<ReturnType<typeof join>> = "gone";
+    const keepIds = [dishId, ...(twin ? [twin] : [])];
+    await joinRepeats(w, { goneId: mealId, keepIds, at }, async () => {
+      did = await join();
+      return did === "same" || did === "way";
+    });
+    return did;
   },
 });
 
