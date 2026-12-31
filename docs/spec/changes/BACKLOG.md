@@ -334,11 +334,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
   for the hour first (27 Dec).
   (2) [not begun] ×2 a moved card takes its hour by the study's six rules, neighbours keep theirs.
   (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first. (4) [not begun] «Registra di nuovo», a copy with one key.
-  (5) [half] in `core`: a thing's days, a repeat from the day opened, one day skipped are in (#766, #768). A scheda on a past day is done with no hour and no
-  serie: nothing is judged on it (31 Dec; undo: `git revert`). Left: an esercizio on a past day, its serie typed with no hour (`saveSet` stamps the time now): a look first; a ciclo's turn
-  with no blocco: count the old steps that hold a scheda in the export, none = dropped; a percorso planned with no hour still takes the clock's minute (`tripEnd`).
-  (6) [done] `Time`, a row of days through the whole history, then the month, stands in every box of the Elenco: scheda (#789), and since 27 Dec pasto, cibo, assunzione, esercizio,
-  percorso («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`; opening one asks 2 statements, not 23 (27 Dec). A percorso on a day gone too, with no hour and no length (31 Dec). Not seen on a screen.
+  (5) [half] in `core`: a scheda on a past day is done with no hour and no serie, nothing judged on it (31 Dec). Left: an esercizio there, its serie typed with
+  no hour: a look first; a ciclo's turn with no blocco: count such steps in the export, none = dropped; a percorso planned with no hour takes the clock's minute (`tripEnd`).
+  (6) [done] `Time`, a row of days, then the month, in every box of the Elenco («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`. A percorso on a day gone
+  too, with no hour (31 Dec).
   (7) [not begun] a month slides with no cell made smaller: with a mouse its arrows take 32 px a side (`.k-swipe:has(> .k-side)`); they go in the title's line, in every
   month (`DateNav`, `RangeNav`, `Time`). The month's name takes no line of its own («crea troppo spazio», 31 Dec): drawings first.
   (8) [not begun] every place where two sideways slides meet («capita già altre volte»), who wins, tried with a finger's events; `calendar.md` covers `Time` alone. On the
