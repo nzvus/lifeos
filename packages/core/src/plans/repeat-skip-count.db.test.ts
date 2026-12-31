@@ -16,7 +16,7 @@ import { repeatEntry } from "./repeat";
 import { onRepeatDayVerb, skipDayVerb } from "./repeat-day";
 import { at8, on, p, repeatBed, TODAY } from "./test-repeat";
 
-it("a day taken out: 13 for a food on its brand, however many other repeats there are", async () => {
+it("a day taken out: 5 for a food on its brand, however many other repeats there are", async () => {
   const t = await createTestDb({ reads: "plain" });
   let sent = 0;
   const logger = { logQuery: () => void (sent += 1) };
@@ -54,13 +54,13 @@ it("a day taken out: 13 for a food on its brand, however many other repeats ther
       .where(and(eq(schema.entries.blockId, blockId), eq(schema.entries.day, on(1))));
 
   const oats = await branded("Avena");
-  // the lock with the commands before it, the day's plan, the kinds; the foods with their brands,
-  // packs and prices (8); the row whole, the change
+  // the lock with the commands before it, the day's plan; the kinds and the foods with their brands,
+  // packs and prices; the row whole, the change
   const one = await skip(oats);
-  expect(one.sent).toBe(13);
+  expect(one.sent).toBe(5);
   await branded("Riso");
   const rice = await branded("Orzo");
-  expect((await skip(rice)).sent).toBe(13);
+  expect((await skip(rice)).sent).toBe(5);
   // out already: the lock, the day's plan, its row
   expect((await skip(rice)).sent).toBe(3);
 
@@ -96,6 +96,6 @@ it("a day taken out: 13 for a food on its brand, however many other repeats ther
     act: { do: "time", minute: 600 },
   };
   expect(await run(db, a, onRepeatDayVerb, hour)).toMatchObject({ value: { ok: true } });
-  expect(sent).toBe(16);
+  expect(sent).toBe(8);
   await t.close();
 });

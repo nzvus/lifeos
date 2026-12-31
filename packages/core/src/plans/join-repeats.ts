@@ -8,7 +8,7 @@ import { readClock } from "../day/read";
 import { catalogValues } from "../db/schema";
 import { logicalDay } from "../engines/time";
 import type { Writer } from "../verbs/writer";
-import { FROM, oneThing, readBlocks, type Block } from "./blocks";
+import { FROM, oneThing, parseRecurrence, readBlocks, type Block } from "./blocks";
 import { daysOf, moveInto, recurrenceOn, standOf, WEEKDAYS } from "./repeat";
 
 /** The saved thing a repeat is of; null: of foods, or of a kind alone. */
@@ -41,11 +41,18 @@ export async function joinRepeats(
       and(eq(catalogValues.itemId, b.id), eq(catalogValues.field, field))!,
       { text },
     );
-  for (const { own, into } of pairs) {
+  // a second one into the same stands beside what the first left there
+  const now = new Map(pairs.map(({ into }) => [into.id, into]));
+  for (const { own, into: read } of pairs) {
+    const into = now.get(read.id)!;
     await moveInto(w, null, standOf(own), standOf(into), p);
     const both = [...daysOf(own), ...daysOf(into)];
-    await say(into, "recurrence", recurrenceOn(WEEKDAYS.filter((d) => both.includes(d))));
+    const days = recurrenceOn(WEEKDAYS.filter((d) => both.includes(d)));
+    await say(into, "recurrence", days);
     // the first day of either
-    if (own.from && into.from && own.from < into.from) await say(into, FROM, own.from);
+    const first = own.from && into.from && own.from < into.from ? own.from : null;
+    if (first) await say(into, FROM, first);
+    const recurrence = parseRecurrence(days) ?? into.recurrence;
+    now.set(into.id, { ...into, recurrence, from: first ?? into.from ?? null });
   }
 }

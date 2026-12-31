@@ -175,7 +175,7 @@ export async function readClock(
 }
 
 /** The person's own kinds as stored, for `kindRegistry`. */
-export function readUserKinds(db: Db, owner: Owner): Promise<UserKindRow[]> {
+export function readUserKinds(db: Db, owner: Owner) {
   return db
     .select({
       key: kinds.key,

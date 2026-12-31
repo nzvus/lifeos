@@ -71,7 +71,8 @@ import {
 } from "./repeat";
 import { readPlanDayOnce } from "./plan-day-once";
 import { blockRow, readBlockOf, standing, standsAt } from "./repeat-read";
-import { alongOf, plannedRows, writePlannedSessionVerb, type Along } from "./write-day";
+import { alongOf, type Along } from "./planned-reads";
+import { plannedRows, writePlannedSessionVerb } from "./write-day";
 
 /**
  * Why nothing was written. `gone`: not a live repeat of the user's; `past`: a day gone;

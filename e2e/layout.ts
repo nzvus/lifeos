@@ -344,6 +344,17 @@ export function measureConformity() {
   const signs = (e: Element) =>
     [...e.children].map((c) => c.matches(PRESS) && c.textContent!.trim());
   const thing = (p: Element, within: Element) => {
+    // the field laid over a number while it is typed is that number (`value-edit.tsx`)
+    if (p.matches("input.k-misin")) {
+      const f = p.getBoundingClientRect();
+      const mid = (f.top + f.bottom) / 2;
+      const under = [...p.parentElement!.children].find((c) => {
+        const r = c.getBoundingClientRect();
+        const over = r.top <= mid && mid <= r.bottom;
+        return c.matches("button") && over && r.left < f.right && f.left < r.right;
+      });
+      if (under) return under;
+    }
     for (let up = p.parentElement; up && within.contains(up); up = up.parentElement)
       if (signs(up).includes("−") && signs(up).includes("+")) return up;
     return p;

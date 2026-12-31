@@ -4,11 +4,12 @@
  * a day on, as the lists count them, and its whole life — every use ever, the newest's day —
  * for MOD-20's «disusato». Owned by the owner.
  */
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, sql, type SQLWrapper } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries } from "../db/schema";
 import { formatDate, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
+import { among } from "../plans/items";
 import { preferredFrom, type Life } from "./disused";
 
 export type ItemUses = {
@@ -35,12 +36,13 @@ export function readItemUses(
   db: Db,
   owner: Owner,
   kind: string,
-  ids: readonly string[],
+  /** Theirs, or a select of them (`together`). */
+  ids: readonly string[] | SQLWrapper,
   since: IsoDate,
   /** `today`: the preferito's days are read too; `done` false: his planned count.
    *  `weigh`: the uses from that day too. */
   opts: { today?: IsoDate; done?: boolean; weigh?: IsoDate } = {},
-): Promise<ItemUses[]> {
+) {
   const done = opts.done ?? true;
   const from = (day: IsoDate) =>
     sql<number>`(count(*) filter (where ${entries.day} >= ${day}))::int`;
@@ -60,7 +62,7 @@ export function readItemUses(
         eq(entries.kind, kind),
         ...(done ? [eq(entries.status, "done")] : []),
         isNull(entries.deletedAt),
-        inArray(entries.itemId, [...ids]),
+        among(entries.itemId, ids),
       ),
     )
     .groupBy(entries.itemId);

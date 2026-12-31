@@ -2,18 +2,14 @@
  * core/verbs/net.ts — the changes an undo takes back, folded into one a row for `revertAtOnce`
  * (`writer.ts`, W-250), or its word that they are for the way by row. Pure.
  */
-import { getTableColumns } from "drizzle-orm";
 import type { Owner } from "../identity/owner";
 import type { OwnedTable } from "./row-json";
-import { keyOf, keyText, TABLES, type Change } from "./writer";
+import { keyOf, keyText, MOST_VALUES, TABLES, type Change } from "./tables";
 
 type Row = Record<string, unknown>;
 
 /** `revertAtOnce` does not take these changes: nothing written, `revertByRow` answers. */
 export class OneByOne extends Error {}
-
-/** The most values a statement of `revertAtOnce` holds (Postgres takes 65.535). */
-const MOST = 60_000;
 
 /** A row as it was before its change, and as the change left it (null: no row). */
 export type Net = { was: Row | null; left: Row | null };
@@ -45,8 +41,8 @@ export function netOf(
       if (from && from["userId"] !== owner.id) throw new OneByOne();
       rows.set(k, { was: from, left: after.get(k) ?? null });
     }
-    if (rows.size * Object.keys(getTableColumns(table)).length > MOST)
-      throw new OneByOne();
+    // read by their keys in one statement, the owner's id with them
+    if (rows.size * keys.length >= MOST_VALUES) throw new OneByOne();
   }
   return out;
 }
