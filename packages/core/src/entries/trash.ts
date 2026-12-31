@@ -12,7 +12,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { nameRepeats } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
-import { begun } from "./begun";
+import { begun, holdWithParts } from "./begun";
 import { time } from "./inputs";
 
 /**
@@ -62,6 +62,7 @@ export const trashPlannedVerb = defineVerb({
   input: z.object({ ids: z.array(z.string()), at: time }),
   write: async (w, { ids, at }) => {
     if (ids.length === 0) return [];
+    await holdWithParts(w, inArray(entries.id, ids));
     const rows = await w.change(
       entries,
       and(

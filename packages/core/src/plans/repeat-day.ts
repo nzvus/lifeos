@@ -185,8 +185,10 @@ async function onDay(w: Writer, blockId: string, p: { day: string; clock: DayClo
   /** The same written; its id. */
   const write = async (id: string) => {
     const made: string[] = [];
-    for (const r of await rowsOf(id))
-      made.push(await within(w, writePlannedSessionVerb, r));
+    for (const r of await rowsOf(id)) {
+      const row = await within(w, writePlannedSessionVerb, r);
+      if (row) made.push(row);
+    }
     return made;
   };
   const hand =
@@ -233,14 +235,17 @@ export const skipDayVerb = defineVerb({
     const fills = d.own ? d.stands.get(d.own.id) : byHand ? undefined : p.blockId;
     const made = fills && !(fills === p.blockId && d.own) ? await d.write(fills) : [];
     const ids = [...made, there.id];
-    await within(w, trashPlannedVerb, { ids, at: p.at });
+    const gone = await within(w, trashPlannedVerb, { ids, at: p.at });
+    // ticked, or a set saved in it, since it was read (W-287)
+    if (!gone.includes(there.id))
+      throw new Refused(no((await hasBegun(w, there.id)) ? "running" : "done"));
     return said;
   },
 });
 
 /** One day, today or to come, taken out of a repeat; the day after still repeats. */
 export const skipDay = (db: Db, owner: Owner, p: z.infer<typeof onBlock>) =>
-  command(db, owner, skipDayVerb, p);
+  whole(command(db, owner, skipDayVerb, p));
 
 export const onRepeatDayVerb = defineVerb({
   name: "onRepeatDay",

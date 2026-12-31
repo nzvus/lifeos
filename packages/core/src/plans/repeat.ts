@@ -38,7 +38,7 @@ import {
   type DayClock,
   type IsoDate,
 } from "../engines/time";
-import { begun } from "../entries/begun";
+import { begun, holdWithParts } from "../entries/begun";
 import { DAY_PART, DAY_PARTS, type DayPart } from "../entries/day-part";
 import { dayClock, time } from "../entries/inputs";
 import { trashPlannedVerb } from "../entries/trash";
@@ -385,8 +385,8 @@ async function lengthKept(
 }
 
 /**
- * Held to the end of the command: two taps, or Oggi's first opening, come one after the other;
- * `no key update`: Oggi's opening goes on, and a row it writes first is seen.
+ * Held to the end of the command: two taps, or Oggi's first opening (`write-day.ts`), come one
+ * after the other. `no key update`: what only names the blocco goes on.
  */
 export const holdBlock = (
   w: Writer,
@@ -492,11 +492,13 @@ async function link(w: Writer, e: Thing, blockId: string) {
 
 /**
  * A repeat ended: its blocco archived, its rows still planned gone, each with its esercizi at the
- * same instant (`entries/trash.ts`); a row it wrote names no other repeat (`nameRepeats`). Nothing
- * is read first: they are those planned as the statement runs.
+ * same instant (`entries/trash.ts`); a row it wrote names no other repeat (`nameRepeats`). They
+ * are those planned once held: a tick or a set being saved is waited for, and stays (W-287).
  */
 export async function end(w: Writer, blockId: string, today: string, at: Date) {
   const gone = stillPlanned(blockId, today);
+  await w.send();
+  await holdWithParts(w, gone);
   const theirs = sql`${entries.parentId} in (select ${entries.id} from ${entries}
     where ${ownedBy(entries, w.owner)} and ${gone})`;
   await w.changeLater(catalogItems, eq(catalogItems.id, blockId), { archivedAt: at });
