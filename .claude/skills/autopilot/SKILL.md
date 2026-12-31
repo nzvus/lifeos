@@ -61,7 +61,8 @@ What is open:
      line, a count, a pattern) before you build on one» (run 4: 6 of 32 were not writes), its checks (`vitest related` + `typecheck`
      in each touched workspace, `check.py`; a UI change `verify`, photos made but not opened; CI runs Node 22: a Node API newer than 22 needs a stand-in, RULES_LOG 19 Dec), and
      its limits: commit on this branch, never push, never a PR, never his data, a migration, a
-     delete git cannot undo, or a setup file (`.claude/`, CLAUDE.md, `scripts/hooks/`) unless the
+     delete git cannot undo, another way round a hook that refuses (it is a stop, said in the report; a job
+     on the other PC writes its files there, fleet P-099), or a setup file (`.claude/`, CLAUDE.md, `scripts/hooks/`) unless the
      job is that; decide like `yc` (rule 1); a question it cannot settle goes in its report (a
      worker cannot ask him).
    - **Its report**, its last message: the job's id; commits (hashes); files changed; checks run
@@ -69,7 +70,8 @@ What is open:
      the backlog move; photos (paths).
    - **The boss checks it itself**, not from the summary: the commits exist (`git log`),
      `git diff --stat <before>..HEAD` names the same files, `check.py` 0 ERROR, the tests it ran
-     pass here again (`scripts/*.test.mjs` are vitest files: `npx vitest run`, never `node --test`), nothing deleted outside the brief. Then the decisions go under «Decided by
+     pass here again (`scripts/*.test.mjs` are vitest files: `npx vitest run`, never `node --test`), nothing deleted outside the brief, each number a Q-nn draft rests on
+     counted again at its source (Q-609: 24 said, 7 true). Then the decisions go under «Decided by
      Claude», the questions become Q-nn, the item moves. A failed check: one fresh worker with
      the error message, then stop the run (fleet P-034).
 4. **Decide like `yc`**: a detail the spec already implies — decide it, write «decided by Claude»

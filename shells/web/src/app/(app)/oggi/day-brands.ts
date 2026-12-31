@@ -7,7 +7,11 @@ import type { Db } from "@lifeos/core/db/db";
 import { kept } from "@lifeos/core/db/kept";
 import { readPacks, type Pack } from "@lifeos/core/food/catalog";
 import { keptNames } from "@lifeos/core/food/remove";
-import { weighed as asBought, type FoodChoice } from "@lifeos/core/food/choices";
+import {
+  isOffered,
+  weighed as asBought,
+  type FoodChoice,
+} from "@lifeos/core/food/choices";
 import { lineEstimates } from "@lifeos/core/food/kinds";
 import {
   applyPreps,
@@ -81,7 +85,7 @@ async function dayBrandsOf(
 ): Promise<Record<string, Brands[string]>> {
   const onDay = new Set(items.flatMap((i) => i.lines.flatMap((l) => l.itemId ?? [])));
   const brandChoices = choices.filter(
-    (c) => c.productId && c.foodId && onDay.has(c.foodId),
+    (c) => c.productId && c.foodId && onDay.has(c.foodId) && isOffered(c),
   );
   const packs =
     brandChoices.length > 0
@@ -91,7 +95,7 @@ async function dayBrandsOf(
   // each food's preps (change 2026-12-04-stato §3b): one builder, the Library's food box too;
   // each kept by its food and the judge (DT-63, task 5d): a line's grams moved computes its
   // food's alone
-  const own = choices.filter((c) => !c.productId && onDay.has(c.key));
+  const own = choices.filter((c) => !c.productId && onDay.has(c.key) && isOffered(c));
   const preps = await Promise.all(
     own.map((c) =>
       kept(db, owner, "ciboStati", { c, j }, async () => foodPreps(c, j), 64),

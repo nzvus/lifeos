@@ -482,6 +482,18 @@ def workers() -> list[str]:
     return [f"--maxWorkers={n}"]
 
 
+def limit() -> int:
+    """Seconds one vitest may take. In a turn by hand 25 min: on 31 Dec 2,961 green tests took over
+    540 s and were called red. In the hook `apart` stops it well before."""
+    return 1500 if os.environ.get("FLEET_SLOT") else 540
+
+
+def tail(code: int, out: str) -> str:
+    """The end of what failed; one stopped at its limit says so first (its first line was cut off)."""
+    said = out.splitlines()[0] + " (no test is known to be red)\n" if code == 124 and out else ""
+    return said + out[-2500:]
+
+
 class Due(NamedTuple):
     """The related tests still to run for this tree, and the stamp they write when they pass."""
     files: list[str]
@@ -515,9 +527,9 @@ def related_checks() -> list[str]:
         if not mine:
             continue
         code, out = run(["npx", "--no-install", "vitest", "related", "--run", *workers(),
-                         "--passWithNoTests", *mine], ROOT / ws, timeout=540)
+                         "--passWithNoTests", *mine], ROOT / ws, timeout=limit())
         if code != 0:
-            failures.append(f"vitest related in {ws}:\n{out[-2500:]}")
+            failures.append(f"vitest related in {ws}:\n{tail(code, out)}")
             continue
         code, out = run(["npx", "--no-install", "tsc", "--noEmit"], ROOT / ws)
         if code != 0:
@@ -529,9 +541,9 @@ def related_checks() -> list[str]:
         code, out = run(["npx", "--no-install", "vitest", "run", *(ONE_WORKER if alone else workers()),
                          "--passWithNoTests",
                          *[t if ws == "." else str(Path(t).relative_to(ws)) for t in named]],
-                        ROOT / ws, timeout=540)
+                        ROOT / ws, timeout=limit())
         if code != 0:
-            failures.append(f"tests naming a changed file, in {ws}:\n{out[-2500:]}")
+            failures.append(f"tests naming a changed file, in {ws}:\n{tail(code, out)}")
     if not failures:
         STATE.mkdir(parents=True, exist_ok=True)
         (STATE / "stop-passed").write_text(now)

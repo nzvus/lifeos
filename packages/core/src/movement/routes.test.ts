@@ -60,14 +60,15 @@ describe("a tragitto logged with one tap (ACT-18, BD-43: a span at its hour)", (
 
   it("from an empty time of the rail: it starts there and lasts its minutes", () => {
     // 09:00 in Rome is 08:00 UTC; + 18 minutes
-    expect(tripEnd({ ...base, at: 9 * 60 }).toISOString()).toBe(
+    expect(tripEnd({ ...base, at: 9 * 60 })?.toISOString()).toBe(
       "2026-11-29T08:18:00.000Z",
     );
   });
 
-  it("on another day: at this same hour of it", () => {
-    expect(tripEnd({ ...base, day: "2026-11-27", at: null }).toISOString()).toBe(
-      "2026-11-27T14:30:00.000Z",
+  it("on a day to come: at this same hour of it; on a day gone nobody said when (PRD-22)", () => {
+    expect(tripEnd({ ...base, day: "2026-12-01", at: null })?.toISOString()).toBe(
+      "2026-12-01T14:30:00.000Z",
     );
+    expect(tripEnd({ ...base, day: "2026-11-27", at: null })).toBeNull();
   });
 });

@@ -46,17 +46,17 @@ export type Case = {
 export const STATES: Record<string, Case | "Oggi" | "no day"> = {
   "past, done": {
     on: day(15, { uses: [use("u1")] }),
-    opened: ["martedì 15 fatto alle 18:00", "Togli", "Vai al giorno"],
+    opened: ["martedì 15 fatto alle 18:00", "Togli", "Segna fatto", "Vai al giorno"],
     panel: "u1",
   },
   "past, empty": {
     on: day(15, {}),
-    opened: ["martedì 15", "Vai al giorno"],
+    opened: ["martedì 15", "Segna fatto", "Vai al giorno"],
     panel: null,
   },
   "past, planned and never ticked": {
     on: day(14, { uses: [use("u1", planned)] }),
-    opened: ["lunedì 14 previsto alle 18:00", "Togli", "Vai al giorno"],
+    opened: ["lunedì 14 previsto alle 18:00", "Segna fatto", "Togli", "Vai al giorno"],
     panel: "next",
   },
   "day not closed (everything's calendar)": "Oggi",

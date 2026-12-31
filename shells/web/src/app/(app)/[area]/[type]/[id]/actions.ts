@@ -8,6 +8,7 @@ import { mergePreview } from "@lifeos/core/catalog/merge";
 import { act, readObject, type Payloads } from "@lifeos/core/verbs";
 import { revertToken, sealed } from "@/app/_server/undo";
 import { areaSlug, typeSlug } from "@lifeos/core/kinds/catalog";
+import { madeOf } from "@lifeos/core/kinds/traits";
 import { createObject } from "./create-object";
 import type { NewObjectState } from "@/features/objects/NewObjectForm";
 import { mergeLines } from "@/features/objects/present";
@@ -16,7 +17,7 @@ import { mergeLines } from "@/features/objects/present";
 const SIMPLE = new Set(["archive", "restore", "trash", "delete"] as const);
 type Simple = "archive" | "restore" | "trash" | "delete";
 
-/** `undo`: the «Annulla» token, the rows it wrote sealed (Q-544 (a)); null: none (merge). */
+/** `undo`: the «Annulla» token, the rows it wrote sealed (Q-544 (a)); null: none. */
 export type VerbAnswer =
   | { ok: true; undo: string | null }
   /** `detail`: only the meal holding an archived thing (Q-466 (a)), his own word. */
@@ -60,6 +61,17 @@ export async function objectRename(
   return editIt(type, id, { name });
 }
 
+/** A verb's result for the screen: every page read again, its undo sealed (PAT-21). */
+function answered(
+  owner: Awaited<ReturnType<typeof requireOwner>>,
+  r: Awaited<ReturnType<typeof act>>,
+): VerbAnswer {
+  revalidatePath("/", "layout");
+  return r.ok
+    ? { ok: true, undo: r.undo && sealed(owner, r.undo) }
+    : { ok: false, refused: r.refused };
+}
+
 async function editIt(
   type: string,
   id: string,
@@ -67,10 +79,7 @@ async function editIt(
 ): Promise<VerbAnswer> {
   const owner = await requireOwner();
   const r = await act(await getDb(), owner, "edit", type, id, p);
-  revalidatePath("/", "layout");
-  return r.ok
-    ? { ok: true, undo: r.undo && sealed(owner, r.undo) }
-    : { ok: false, refused: r.refused };
+  return answered(owner, r);
 }
 
 /** PAT-18: what moves when `gone` goes into `keep`, said before it is done (PAT-73). */
@@ -86,10 +95,12 @@ export async function objectMergePreview(
     readObject(db, owner, type, gone),
   ]);
   if (!k || !g || k.id === g.id) return [];
-  return mergeLines(await mergePreview(db, owner, g.id), g.name, k.name);
+  const moves = await mergePreview(db, owner, g.id);
+  // one pasto may stay whole beside the other, as a ricetta: nothing goes to the archive then
+  return mergeLines(moves, g.name, k.name, madeOf("food").includes(type));
 }
 
-/** PAT-18: `gone` goes into `keep`; no undo (merge has none), so it was confirmed first. */
+/** PAT-18: `gone` goes into `keep`, with its undo (PAT-21); two pasti by the Elenco's one way. */
 export async function objectMerge(
   type: string,
   keep: string,
@@ -98,8 +109,7 @@ export async function objectMerge(
   const owner = await requireOwner();
   if (keep === gone) return { ok: false, refused: "invalid" };
   const r = await act(await getDb(), owner, "merge", type, gone, { into: keep });
-  revalidatePath("/", "layout");
-  return r.ok ? { ok: true, undo: null } : { ok: false, refused: r.refused };
+  return answered(owner, r);
 }
 
 /** «Annulla» (PAT-21): the token a verb answered, its rows put back (Q-544 (a)). */

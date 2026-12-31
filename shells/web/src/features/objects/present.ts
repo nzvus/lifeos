@@ -128,12 +128,14 @@ export function mergeLines(
   n: { entries: number; lines: number; plans: number },
   gone: string,
   keep: string,
+  /** Two pasti (MOD-21): alike they are one, else two ricette of one; the archive is not said. */
+  meals = false,
 ): string[] {
   const w = objects.merge;
   const out: string[] = [];
   for (const k of ["entries", "lines", "plans"] as const)
     if (n[k] > 0) out.push(`${F.plural(n[k], w[k][0], w[k][1])} «${keep}».`);
   if (out.length === 0) out.push(w.nothing(gone));
-  out.push(w.after(gone, keep));
+  if (!meals) out.push(w.after(gone, keep));
   return out;
 }

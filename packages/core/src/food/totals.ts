@@ -6,6 +6,7 @@
  */
 import Big from "big.js";
 import { hundredth } from "./hundredth";
+import { isKept } from "./kept-line";
 import { GRAMS_FIELD } from "./kinds";
 
 export type SnapshotLine = { quantity: string; values: Record<string, string> };
@@ -38,10 +39,12 @@ function lineAmounts(l: SnapshotLine, servings: string | null): Amounts {
   if (!had) {
     const qty = new Big(l.quantity).times(new Big(servings ?? "1"));
     const own = l.values[GRAMS_FIELD] !== undefined;
-    had = Object.entries(l.values).map(([field, v]) => {
+    had = Object.entries(l.values).flatMap(([field, v]) => {
+      // what it keeps of its food is no number of its label
+      if (isKept(field)) return [];
       const exact = hundredth(new Big(v).times(qty));
       const x = own ? carried(exact, qty) : exact;
-      return [field, x, x.toString()] as const;
+      return [[field, x, x.toString()] as const];
     });
     if (amounts.size >= MOST_AMOUNTS) amounts.clear();
     amounts.set(key, had);

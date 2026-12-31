@@ -248,7 +248,7 @@ describe("MergeSheet (PAT-18)", () => {
     expect(s).toContain("Cerca un esercizio");
     expect(s).toContain("Run");
   });
-  it("then says what moves, that it cannot be undone, «Unisci» last in tomato", () => {
+  it("then says what moves, «Unisci» last in tomato", () => {
     const s = html(
       <MergeSheet
         {...props}
@@ -256,15 +256,7 @@ describe("MergeSheet (PAT-18)", () => {
       />,
     );
     expect(s).toContain("«Run» in «Corsa»");
-    expect(
-      order(
-        s,
-        "2 sessioni passano",
-        "Non si può annullare.",
-        "Scegli un altro",
-        "danger",
-      ),
-    ).toBe(true);
+    expect(order(s, "2 sessioni passano", "Scegli un altro", "danger")).toBe(true);
   });
 });
 

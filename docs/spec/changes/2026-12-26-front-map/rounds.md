@@ -64,3 +64,8 @@ The calendar takes its first place, a scheda's box (W-219, W-267; `calendar.md`,
 **Need:** a coming day that only a repeat fills had no way out on Oggi (W-283): «si possono eliminare nella timeline con lo scorrimento come tutte le altre cose?». Its act:
 `app/(app)/oggi/[[...day]]/repeat-actions.ts#skipRepeat`. **Kinds:** the row is a Thing; the six stand. **Touches:** the law's own: a swipe to the left takes an entry out, with «Annulla»; that day alone.
 **Calendar:** nothing: the same act as «Togli» on such a day in a thing's box. **Order:** nothing moves.
+
+## Round 7, 31 Dec 2026
+**Need:** an answer on «Possibili doppioni» had no way back (W-286 (2), IN-05). Its file: `shells/web/src/features/library/twin-answers.tsx`, the page's own keys with their
+answer told by the shell's toast and «Annulla». **Kinds:** Key; the six stand. **Touches:** nothing new: the same tap. **Calendar:** nothing.
+**Order:** nothing moves: the file goes with its page, which goes in the thing.

@@ -55,7 +55,12 @@ export function SwipeRow({
       }}
       onPointerMove={finger.move}
       onPointerUp={finger.up}
-      onPointerCancel={finger.up}
+      // a finger taken away (a row in it that slides, the phone's own «back») decided nothing: begun
+      // anew and let go at once, it moved by 0, or a hard flick on a row of tiles took the entry out
+      onPointerCancel={(e) => {
+        finger.down(e);
+        finger.up(e);
+      }}
     >
       <span className={"under" + (by > 0 ? " act" : "")} aria-hidden="true">
         {by > 0 ? under.right : under.left}

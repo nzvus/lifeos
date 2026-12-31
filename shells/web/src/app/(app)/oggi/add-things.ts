@@ -25,6 +25,7 @@ import { disusedFood, preferredFood } from "@lifeos/core/food/disused";
 import { everyWay, usualWay } from "@lifeos/core/food/ways";
 import { common } from "@/i18n/common";
 import {
+  isOffered,
   usualQty,
   weighed,
   type FoodChoice,
@@ -169,7 +170,7 @@ async function readThingsOf(
       return dish && dish !== u.key ? [u, { ...u, key: dish }] : [u];
     });
   // a food itself, not one of its brands
-  const foods = at.choices.filter((c) => c.foodId && c.key === c.foodId);
+  const foods = at.choices.filter((c) => c.foodId && c.key === c.foodId && isOffered(c));
   // a day to come (Q-440 (a)): a count read now (steps) is not offered, and a routine or an
   // exercise is saved planned by the pick, the gym not started
   const toCome = at.day > today;
@@ -328,7 +329,7 @@ async function readFoodEntries(
   const recipes = remembers(db)
     ? await kept(db, owner, "addRecipes", { today, choices }, read)
     : await read();
-  const foods = choices.filter((c) => c.foodId && c.key === c.foodId);
+  const foods = choices.filter((c) => c.foodId && c.key === c.foodId && isOffered(c));
   const by = new Map(choices.map((c) => [c.key, c]));
   // a dish's row, then each other way of it
   const rowsOf = recipes.flatMap((r) => [

@@ -156,6 +156,18 @@ describe("a key acts once, says the state it was drawn for, and has its «Annull
     ],
     ["past, done", "Togli", { do: "out" }, "Eliminato"],
     [
+      "past, empty",
+      "Segna fatto",
+      { do: "put", minute: null },
+      "«Push» fatto martedì 15 dicembre",
+    ],
+    [
+      "past, planned and never ticked",
+      "Segna fatto",
+      { do: "done" },
+      "«Push» fatto lunedì 14 dicembre",
+    ],
+    [
       "coming, only a repeat fills it",
       "Togli",
       { do: "out" },

@@ -2,10 +2,10 @@
  * «Possibili doppioni» (ADR-0060 slice f, dossiers/objects.md §6; his pick 3
  * Nov: the agent proposes each, he ticks): foods that are a brand of another
  * or the same thing twice (no meal as a variant since R-333). Every
- * answer keeps what was logged (ADR-0007); «Sono diversi» is remembered.
+ * answer keeps what was logged (ADR-0007) and is told with «Annulla»; «Sono diversi» is remembered.
  */
 import { notFound } from "next/navigation";
-import { Group, Key, PageHeader } from "@lifeos/kit";
+import { Key, PageHeader } from "@lifeos/kit";
 import { ownerToday } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -14,6 +14,10 @@ import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { exerciseTwins, twinPairs } from "@/features/library/twins";
 import { readExercises } from "@lifeos/core/training";
 import { asBrand, asOne, notTwins } from "./actions";
+import { TwinForm, TwinKey } from "@/features/library/twin-answers";
+import { common } from "@/i18n/common";
+import { objects } from "@/i18n/objects";
+import { objectUndo } from "../../[type]/[id]/actions";
 
 export default async function TwinsPage({
   params,
@@ -60,12 +64,22 @@ export default async function TwinsPage({
               «{x.gone.name}» e «{x.keep.name}»: lo stesso esercizio
             </span>
             <div className="k-line g2 wrap">
-              <Key rank="main" does={asOne.bind(null, x.keep.id, x.gone.id)}>
+              <TwinKey
+                rank="main"
+                does={asOne.bind(null, x.keep.id, x.gone.id)}
+                said={objects.merged}
+                revert={objectUndo}
+              >
                 Uniscili in «{x.keep.name}»
-              </Key>
-              <Key rank="quiet" does={notTwins.bind(null, x.keep.id, x.gone.id)}>
+              </TwinKey>
+              <TwinKey
+                rank="quiet"
+                does={notTwins.bind(null, x.keep.id, x.gone.id)}
+                said={common.states.saved}
+                revert={objectUndo}
+              >
                 Sono diversi
-              </Key>
+              </TwinKey>
             </div>
           </div>
         ))}
@@ -74,7 +88,11 @@ export default async function TwinsPage({
             <span className="k-label">
               «{t.a.name}» e «{t.b.name}»
             </span>
-            <Group flow="wrap" send={asBrand.bind(null, t.a.id, t.b.id)}>
+            <TwinForm
+              send={asBrand.bind(null, t.a.id, t.b.id)}
+              said={objects.merged}
+              revert={objectUndo}
+            >
               <input
                 className="k-text"
                 name="brand"
@@ -86,17 +104,24 @@ export default async function TwinsPage({
               <Key rank={t.propose === "brand" ? "main" : "side"} sends>
                 È una marca di «{t.b.name}»
               </Key>
-            </Group>
+            </TwinForm>
             <div className="k-line g2 wrap">
-              <Key
+              <TwinKey
                 rank={t.propose === "merge" ? "main" : "side"}
                 does={asOne.bind(null, t.b.id, t.a.id)}
+                said={objects.merged}
+                revert={objectUndo}
               >
                 Sono la stessa cosa: uniscili
-              </Key>
-              <Key rank="quiet" does={notTwins.bind(null, t.a.id, t.b.id)}>
+              </TwinKey>
+              <TwinKey
+                rank="quiet"
+                does={notTwins.bind(null, t.a.id, t.b.id)}
+                said={common.states.saved}
+                revert={objectUndo}
+              >
                 Sono diversi
-              </Key>
+              </TwinKey>
             </div>
           </div>
         ))}

@@ -5,7 +5,9 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { readEnergyRows } from "../energy/read";
-import { readKindTable } from "./csv";
+import { readKindTable, readKindThings } from "./csv";
+
+const whole = (kind: string) => ({ kind, from: null, to: null, thing: null });
 
 describe("one kind's entries as a table", () => {
   let db: Db;
@@ -54,7 +56,7 @@ describe("one kind's entries as a table", () => {
   afterAll(() => close());
 
   it("a plain kind: a row per entry, its fields as columns, local times", async () => {
-    const t = await readKindTable(db, a, "weigh_in", "Europe/Rome");
+    const t = await readKindTable(db, a, whole("weigh_in"), "Europe/Rome");
     expect(t.header).toEqual([
       "giorno",
       "inizio",
@@ -68,7 +70,7 @@ describe("one kind's entries as a table", () => {
   });
 
   it("a meal: a row per food, nutrients in the amount eaten", async () => {
-    const t = await readKindTable(db, a, "meal", "Europe/Rome");
+    const t = await readKindTable(db, a, whole("meal"), "Europe/Rome");
     expect(t.rows[0]!.slice(4, 10)).toEqual([
       "dinner",
       "Avena",
@@ -77,6 +79,85 @@ describe("one kind's entries as a table", () => {
       "372",
       "13.5",
     ]);
+  });
+
+  it("a range, one food, one saved pasto, one percorso: theirs alone, and never another's (W-160)", async () => {
+    const t = await createTestDb();
+    const its = t.db as unknown as Db;
+    const [d, e] = [
+      ownerFromVerifiedSession(await createTestUser(t.db, "d@example.test")),
+      ownerFromVerifiedSession(await createTestUser(t.db, "e@example.test")),
+    ];
+    const item = async (catalog: string, name: string) =>
+      (
+        await its
+          .insert(s.catalogItems)
+          .values({ userId: d.id, catalog, name })
+          .returning({ id: s.catalogItems.id })
+      )[0]!.id;
+    const oats = await item("food", "Avena");
+    const milk = await item("food", "Latte");
+    const porridge = await item("recipe", "Porridge");
+    const route = await item("route", "Casa-lavoro");
+    await item("food", "Mai mangiato");
+    const put = async (v: Omit<typeof s.entries.$inferInsert, "userId" | "status">) =>
+      (
+        await its
+          .insert(s.entries)
+          .values({ userId: d.id, status: "done", ...v })
+          .returning({ id: s.entries.id })
+      )[0]!.id;
+    for (const [day, itemId, foods] of [
+      ["2026-12-01", porridge, ["Avena", "Latte"]],
+      ["2026-12-02", null, ["Latte"]],
+      ["2026-12-03", null, ["Avena", "Latte"]],
+    ] as const) {
+      const entryId = await put({ kind: "meal", day, itemId });
+      await its.insert(s.entryLines).values(
+        foods.map((name, position) => ({
+          ...{ userId: d.id, entryId, position, name, quantity: "50", unit: "g" },
+          itemId: name === "Avena" ? oats : milk,
+        })),
+      );
+    }
+    const trip = await put({ kind: "trip", day: "2026-12-02" });
+    await its
+      .insert(s.entryValues)
+      .values({ userId: d.id, entryId: trip, field: "route", refItemId: route });
+    const ate = async (who: Owner, ask: Partial<Parameters<typeof readKindTable>[2]>) => {
+      const { header, rows } = await readKindTable(
+        its,
+        who,
+        { ...whole("meal"), ...ask },
+        "Europe/Rome",
+      );
+      return rows.map((r) => r[0]!.slice(-2) + " " + r[header.indexOf("cibo")]);
+    };
+    expect(await ate(d, { from: "2026-12-02" })).toEqual([
+      "02 Latte",
+      "03 Avena",
+      "03 Latte",
+    ]);
+    expect(await ate(d, { from: "2026-12-02", to: "2026-12-02" })).toEqual(["02 Latte"]);
+    expect(await ate(d, { to: "2026-11-30" })).toEqual([]);
+    expect(await ate(d, { thing: oats })).toEqual(["01 Avena", "03 Avena"]);
+    expect(await ate(d, { thing: porridge })).toEqual(["01 Avena", "01 Latte"]);
+    const trips = { ...whole("trip"), thing: route };
+    const mine = await readKindTable(its, d, trips, "Europe/Rome");
+    expect([mine.thing, mine.rows.map((r) => r[mine.header.indexOf("route")])]).toEqual([
+      "Casa-lavoro",
+      ["Casa-lavoro"],
+    ]);
+    const names = async (who: Owner, kind: string) =>
+      (await readKindThings(its, who, kind)).map((x) => x.name);
+    expect(await names(d, "meal")).toEqual(["Avena", "Latte", "Porridge"]);
+    expect(await names(d, "trip")).toEqual(["Casa-lavoro"]);
+    // another person, with the ids in hand
+    for (const thing of [null, oats, porridge])
+      expect(await ate(e, { thing })).toEqual([]);
+    expect((await readKindTable(its, e, trips, "Europe/Rome")).thing).toBeNull();
+    expect(await names(e, "meal")).toEqual([]);
+    await t.close();
   });
 
   it("is one moment: a meal changed while it is read is as it was before, whole (as export.ts)", async () => {
@@ -118,7 +199,7 @@ describe("one kind's entries as a table", () => {
       return query(...args);
     }) as typeof t.client.query;
     const transaction = vi.spyOn(its, "transaction");
-    const { rows } = await readKindTable(its, c, "meal", "Europe/Rome");
+    const { rows } = await readKindTable(its, c, whole("meal"), "Europe/Rome");
     expect(rows.map((r) => [r[5], r.at(-1)])).toEqual([["Oats", "with oats"]]);
     // PGlite has one connection, so nothing lands inside a transaction: the level is what holds
     // it on the server

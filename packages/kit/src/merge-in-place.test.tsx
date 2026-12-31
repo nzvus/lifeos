@@ -25,7 +25,7 @@ describe("MergeInPlace (PAT-18: «Unisci» in place, no sheet; Q-381 (a))", () =
     expect(html).not.toContain("k-sheet");
   });
 
-  it("picked: its box, what moves as tiles, «Non si può annullare.», then the two buttons", () => {
+  it("picked: its box, what moves as tiles, then the two buttons", () => {
     const html = renderToStaticMarkup(
       <MergeInPlace
         candidates={others}
@@ -38,7 +38,7 @@ describe("MergeInPlace (PAT-18: «Unisci» in place, no sheet; Q-381 (a))", () =
     );
     expect(html).toContain("<b>Porridge Proteico</b>");
     expect(html).toContain('class="ln">I suoi 3 usi passano qui.');
-    expect(html).toContain("Non si può annullare.");
+    expect(html).not.toContain("Non si può annullare");
     expect(html.indexOf("Scegli un altro")).toBeLessThan(html.indexOf(">Unisci<"));
     expect(html).not.toContain("<b>Dolce Avena</b>");
   });

@@ -172,7 +172,7 @@ describe("a pasto with no food left (W-244)", () => {
     const blank = await item("recipe", "Riso e basta", [[rice, "80"]]);
     await db
       .update(s.catalogItems)
-      .set({ archivedAt: new Date() })
+      .set({ deletedAt: new Date() })
       .where(eq(s.catalogItems.id, gone));
     await db
       .update(s.catalogParts)
