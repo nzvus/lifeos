@@ -1,0 +1,206 @@
+// What each write of a food or of a line sends to the database, held at its number (W-286 (2),
+// `scripts/floors.json`): BEGIN, COMMIT and what the page asks are not in it.
+import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/pglite";
+import { afterEach, beforeEach, expect, it } from "vitest";
+import type { Db } from "../db/db";
+import * as s from "../db/schema";
+import { createTestDb, createTestUser } from "../db/test-db";
+import { addEntryLineVerb, setEntryLineBrandVerb } from "../entries/lines";
+import { setEntryStatusVerb } from "../entries/status";
+import { setEntryTimeVerb } from "../entries/times";
+import { createEntryVerb, updateEntryVerb } from "../entries/write";
+import { createProductVerb, setEstimateVerb } from "../food/edit";
+import { removeBrandVerb, removePackVerb } from "../food/remove";
+import { setSourceVerb } from "../food/set-source";
+import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { actVerb } from "../verbs";
+import { run } from "../verbs/door";
+import { revert } from "../verbs/writer";
+import { mergeItemsVerb } from "./merge";
+
+const AT = "2026-12-20T12:00:00.000Z";
+const DAY = "2026-12-20";
+let t: { client: PGlite; close: () => Promise<void> };
+let db: Db;
+let o: Owner;
+let sent: string[] = [];
+afterEach(() => t.close());
+beforeEach(async () => {
+  sends = {};
+  t = await createTestDb({ reads: "plain" });
+  const logger = { logQuery: (q: string) => void sent.push(q) };
+  db = drizzle(t.client, { schema: s, logger }) as unknown as Db;
+  o = ownerFromVerifiedSession(await createTestUser(db as never, "a@example.test"));
+});
+
+async function item(
+  catalog: string,
+  name: string,
+  says: Record<string, number | string> = {},
+  parentId: string | null = null,
+) {
+  const [r] = await db
+    .insert(s.catalogItems)
+    .values({ userId: o.id, catalog, name, parentId })
+    .returning();
+  const rows = Object.entries(says).map(([field, v]) => ({
+    ...{ userId: o.id, itemId: r!.id, field, source: "label" },
+    ...(typeof v === "number" ? { num: String(v) } : { text: v }),
+  }));
+  if (rows.length) await db.insert(s.catalogValues).values(rows);
+  return r!.id;
+}
+const line = (food: string, brand: string | null = null) => ({
+  ...{ itemId: food, productId: brand, name: "Riga", quantity: "100", unit: "g" },
+  per100: { kcal: "100", protein: "5" },
+});
+const meal = (status: "done" | "planned", ...lines: ReturnType<typeof line>[]) => ({
+  ...{ kind: "meal", day: DAY, status, startAt: null, endAt: null, note: "" },
+  values: [],
+  lines,
+});
+/** What the test at hand sent: a write's statements / its «Annulla»'s. */
+let sends: Record<string, string> = {};
+async function both(name: string, verb: unknown, input: unknown) {
+  sent = [];
+  const r = await run<unknown, unknown>(db, o, verb as never, input as never);
+  if (!r.ok) throw new Error(name + r.detail);
+  const write = sent.length;
+  sent = [];
+  expect(await revert(db, o, r.changes)).toEqual({ ok: true });
+  sends[name] = `${write}/${sent.length}`;
+}
+/** The statements held, BEGIN and COMMIT not in them: never more, and fewer is written here. */
+const held = (table: string, column: number) =>
+  Object.fromEntries(
+    table
+      .trim()
+      .split("\n")
+      .map((row) => [row.slice(0, 22).trim(), row.slice(22).trim().split(/ +/)[column]]),
+  );
+// never eaten, on a day planned, on a day eaten
+const FOOD = `
+value                    3/3    3/3    4/6
+value filled in          4/3    4/3    4/3
+value taken away         4/3    4/3    5/6
+kcal                     4/4    4/4    4/4
+source of a kind         3/3    3/3    3/3
+source of a vitamin      2/3    2/3    2/3
+group                    6/4    6/4    7/7
+share eaten              6/3    6/3    7/6
+name                     6/3    6/3    6/3
+archived                 7/3    7/3    7/3
+marca made              4/24   4/24   4/27
+marca made, no value    3/22   3/22   3/22
+pack binned              2/3    2/3    2/3
+marca binned             3/3    3/3    4/6
+marca archived           7/3    7/3    8/6
+marca deleted           10/3   10/3   11/6
+marca given back         5/3    5/3    5/3
+joined                  19/5   19/7  21/11`;
+// the marche of the line's food say the same, or not
+const LINE = `
+logged                  3/16   3/16
+logged, planned         2/16   2/16
+ticked                   3/3    4/7
+unticked                 3/3    4/5
+line added               7/6    7/6
+line's marca             7/8    7/9
+line's marca off         7/8    7/8
+hour, planned            4/3    4/3
+hour ahead, eaten        5/3    5/3
+sheet, said done         3/3    4/7
+sheet, its foods too    8/10   8/10`;
+const act = (verb: string, type: string, id: string | null, payload: unknown = {}) =>
+  ({ verb, type, id, payload, at: AT }) as const;
+
+const SAYS = { kcal: 60, vitC: 50, ca: 30, group: "fruit", carbs_free: 4 };
+/** How the food was eaten before the write. */
+const EATEN = {
+  never: async () => {},
+  planned: async (food: string) => {
+    await run(db, o, createEntryVerb, meal("planned", line(food)));
+  },
+  eaten: async (food: string) => {
+    await run(db, o, createEntryVerb, meal("done", line(food)));
+  },
+};
+
+const value = (itemId: string, field: string, num: string | null) =>
+  [setEstimateVerb, { itemId, field, num }] as const;
+const edit = (id: string, payload: unknown) =>
+  [actVerb, act("edit", "food", id, payload)] as const;
+
+it.each(Object.keys(EATEN) as (keyof typeof EATEN)[])("a food %s", async (how) => {
+  const food = await item("food", "Kiwi", SAYS);
+  await EATEN[how](food);
+  await both("value", ...value(food, "vitC", "60"));
+  await both("value filled in", ...value(food, "fe", "1"));
+  await both("value taken away", ...value(food, "ca", null));
+  await both("kcal", ...edit(food, { values: { kcal: 70 } }));
+  const src = { of: "item", id: food, source: "estimate" };
+  await both("source of a kind", setSourceVerb, { ...src, field: "carbs_free" });
+  await both("source of a vitamin", setSourceVerb, { ...src, field: "vitC" });
+  await both("group", ...edit(food, { values: { group: "legumes" } }));
+  await both("share eaten", ...edit(food, { values: { edible: 80 } }));
+  await both("name", ...edit(food, { name: "Kiwi giallo" }));
+  await both("archived", actVerb, act("archive", "food", food));
+  const made = { foodId: food, brand: "Lidl", values: { kcal: "90", vitC: "9" } };
+  await both("marca made", createProductVerb, made);
+  await both("marca made, no value", createProductVerb, { ...made, values: {} });
+  const brand = await item("product", "Coop", { vitC: 70 }, food);
+  // on a food of its own: a marca that holds a pack is not deleted
+  const pear = await item("product", "Lidl", {}, await item("food", "Pera"));
+  const pack = await item("format", "500 g", { size: 500 }, pear);
+  await both("pack binned", removePackVerb, { formatId: pack, at: AT });
+  await both("marca binned", removeBrandVerb, { productId: brand, at: AT });
+  await both("marca archived", actVerb, act("archive", "product", brand));
+  await both("marca deleted", actVerb, act("delete", "product", brand));
+  await run(db, o, actVerb, act("archive", "product", brand) as never);
+  await both("marca given back", actVerb, act("restore", "product", brand));
+  const other = await item("food", "Actinidia", { vitC: 5 });
+  await both("joined", mergeItemsVerb, { keepId: other, goneId: food, at: AT });
+  expect(sends).toEqual(held(FOOD, Object.keys(EATEN).indexOf(how)));
+});
+
+it.each([false, true])("a line of a food whose marche differ: %s", async (differ) => {
+  const food = await item("food", "Kiwi", SAYS);
+  const brand = await item("product", "Lidl", { vitC: 9 }, food);
+  if (differ) await item("product", "Coop", { vitC: 70 }, food);
+  const planned = async () => {
+    const id = crypto.randomUUID();
+    await run(db, o, createEntryVerb, meal("planned", line(food)) as never, { id });
+    return id;
+  };
+  await both("logged", createEntryVerb, meal("done", line(food)));
+  await both("logged, planned", createEntryVerb, meal("planned", line(food)));
+  const [id, later] = [await planned(), await planned()];
+  const tick = { id, tick: { at: AT, today: DAY } };
+  await both("ticked", setEntryStatusVerb, { ...tick, status: "done" });
+  await run(db, o, setEntryStatusVerb, { ...tick, status: "done" } as never);
+  await both("unticked", setEntryStatusVerb, { ...tick, status: "planned" });
+  await both("line added", addEntryLineVerb, { id, line: line(food) });
+  const [on] = await db.select().from(s.entryLines).where(eq(s.entryLines.entryId, id));
+  const to = { ...line(food, brand), formatId: null, quantity: undefined };
+  const which = { id, lineId: on!.id };
+  await both("line's marca", setEntryLineBrandVerb, { ...which, to });
+  await run(db, o, setEntryLineBrandVerb, { ...which, to } as never);
+  const none = { ...to, productId: null };
+  await both("line's marca off", setEntryLineBrandVerb, { ...which, to: none });
+  const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
+  const hour = { minute: 300, clock, now: AT };
+  await both("hour, planned", setEntryTimeVerb, { ...hour, id: later });
+  // moved ahead of now it is planned again
+  await both("hour ahead, eaten", setEntryTimeVerb, { ...hour, id, minute: 1380 });
+  const { lines, ...e } = meal("done", line(food));
+  await both("sheet, said done", updateEntryVerb, { id: later, e, managed: [] });
+  const foods = { ...e, lines };
+  await both("sheet, its foods too", updateEntryVerb, {
+    id: later,
+    e: foods,
+    managed: [],
+  });
+  expect(sends).toEqual(held(LINE, Number(differ)));
+});
