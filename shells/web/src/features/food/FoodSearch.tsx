@@ -9,6 +9,7 @@
 import { find, Find, F, Glyph, type FindItem, Group, Key } from "@lifeos/kit";
 import {
   fold,
+  isOffered,
   searchFoods,
   searchRecipes,
   type FoodChoice,
@@ -104,7 +105,8 @@ export function FoodSearch({
       />
     );
   }
-  const free = choices.filter((c) => !inMeal.has(c.key));
+  const offered = choices.filter(isOffered);
+  const free = offered.filter((c) => !inMeal.has(c.key));
   const items = foodRows(free);
   const idle = foodRows(
     collapseBrands(searchFoods(free, "", inMeal.size === 0 ? 8 : 4), ""),
@@ -115,7 +117,7 @@ export function FoodSearch({
       <Find
         items={items}
         idle={idle}
-        label={"Cerca tra " + F.plural(choices.length, "cibo", "cibi")}
+        label={"Cerca tra " + F.plural(offered.length, "cibo", "cibi")}
         hour={hour}
         clearOnPick
         onQuery={onQuery}

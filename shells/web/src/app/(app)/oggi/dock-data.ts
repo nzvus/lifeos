@@ -9,7 +9,7 @@ import type { UserKindRow } from "@lifeos/core/kinds";
 import type { Db } from "@lifeos/core/db/db";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import { readIntakeDays } from "@lifeos/core/food/catalog";
-import type { FoodChoice } from "@lifeos/core/food/choices";
+import { isOffered, type FoodChoice } from "@lifeos/core/food/choices";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { doseWords } from "@/features/day/intake-words";
 import { readAddThings, type Known } from "./add-things";
@@ -48,7 +48,7 @@ export async function readDayDock(
   const intakes =
     taken && (taken.size > 0 || pins.length > 0)
       ? choices
-          .filter((c) => c.intake && c.foodId)
+          .filter((c) => c.intake && c.foodId && isOffered(c))
           .map((c) => ({
             foodId: c.foodId!,
             name: c.name,

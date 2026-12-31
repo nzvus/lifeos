@@ -61,6 +61,8 @@ export type FoodChoice = {
   name: string;
   /** The product's name (its brand), when the choice is a product. */
   brand: string | null;
+  /** Its food is archived and a pasto holds it: read for that pasto, offered nowhere (`isOffered`, MOD-20). */
+  archived?: true;
   unit: string;
   /** Per 100 g (or ml) eaten, as its label or source gives them: what its box shows and edits. */
   per100: Record<string, string>;
@@ -97,6 +99,9 @@ export type FoodChoice = {
     uncertain: string[];
   };
 };
+
+/** Whether a list may offer it: every search and list of foods asks this (MOD-20, W-286 (2)). */
+export const isOffered = (c: Pick<FoodChoice, "archived">): boolean => !c.archived;
 
 /** Its values per 100 g as he weighs it (FD-09): what a line of it is, snapshot and totals. */
 export const weighed = (
@@ -143,6 +148,8 @@ export type ItemRow = {
   parentId: string | null;
   /** When it was made: with its uses ever, its life (MOD-20 «disusato»). */
   createdAt?: Date;
+  /** A food in the archive, read because a pasto holds it. */
+  archived?: boolean;
 };
 export type ValueRow = {
   itemId: string;
@@ -274,12 +281,14 @@ export function foodChoices(
     const base = { ...per.get(f.id), ...(fp ? { [PRICE_FIELD]: fp } : {}) };
     const u = used.get(f.id + ":");
     const at = out.length;
+    const away = f.archived ? { archived: true as const } : {};
     out.push({
       key: f.id,
       foodId: f.id,
       productId: null,
       name: f.name,
       brand: null,
+      ...away,
       unit: unit.get(f.id) ?? "g",
       per100: base,
       ...(edible.has(f.id) ? { edible: edible.get(f.id)! } : {}),
@@ -314,6 +323,7 @@ export function foodChoices(
         productId: p.id,
         name: f.name,
         brand: p.name,
+        ...away,
         unit: unit.get(p.id) ?? unit.get(f.id) ?? "g",
         ...(typed.has(p.id) || prices.has(f.id + ":" + p.id)
           ? { ownPrice: true as const }
@@ -380,6 +390,7 @@ export function searchFoods(
   const words = fold(query).split(/\s+/).filter(Boolean);
   return choices
     .filter((c) => {
+      if (!isOffered(c)) return false;
       if (words.length === 0) return c.uses > 0;
       const hay = fold(c.name + " " + (c.brand ?? ""));
       return words.every((w) => hay.includes(w));

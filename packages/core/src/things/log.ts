@@ -34,6 +34,7 @@ import { checkEntry, type CheckedLine } from "../entries/check";
 import { onceById } from "../entries/once";
 import { createEntry, readingOf, setEntryNum, statusAt } from "../entries/write";
 import {
+  isOffered,
   NEW_LINE_GRAMS,
   usualQty,
   weighed,
@@ -278,7 +279,7 @@ export function foodTap(
       },
     };
   }
-  const c = choices.find((x) => x.key === id && x.foodId === id);
+  const c = choices.find((x) => x.key === id && x.foodId === id && isOffered(x));
   if (!c) return null;
   const intake = !!c.intake;
   // a food he never used starts from the type's default (MOD-51's last step): never refused
