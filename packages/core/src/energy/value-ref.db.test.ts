@@ -63,6 +63,7 @@ const fill = async (o: Owner, n: number, from = MONDAY, to: IsoDate = TODAY) =>
     o,
     (await read(o, from, to)).lacking,
     (t) => n + (t.fibre ?? 0) / 100,
+    TODAY,
   );
 /** The statements `act` sends, a transaction's own among them. */
 async function statements(act: () => Promise<unknown>) {
@@ -114,30 +115,63 @@ describe("a day's «valore» reference, kept by the row its targets come from", 
     expect((await read(a, "2026-12-14", TODAY)).lacking).toEqual([]);
   });
 
+  it("a page that read one week gives every row of the past its number, each by its own days", async () => {
+    const before = await rowsOf(a);
+    const others = await ownerTables(db, b);
+    await db.insert(s.decisions).values([
+      {
+        userId: a.id,
+        kind: "day_targets",
+        day: "2026-09-29",
+        payload: { kcal: "1500", fibre: "21" },
+      },
+      {
+        userId: a.id,
+        kind: "week_targets",
+        day: "2026-10-05",
+        payload: { ...AUTO, expenditureKcal: 3000 },
+      },
+    ]);
+    const said = (await lines(a)).length;
+    await fill(a, 1);
+    const after = await rowsOf(a);
+    const has = after.filter((r) => r.payload["valueRef"]).map((r) => r.day);
+    expect(has).toEqual(["2026-09-29", "2026-10-05", "2026-12-14", MONDAY, "2026-12-22"]);
+    for (const d of ["2026-09-29", "2026-10-05", "2026-10-11", "2026-12-16", MONDAY]) {
+      const t = targetsOn(after, d)!;
+      expect(t.valueRef, d).toBe(1 + t.fibre! / 100);
+    }
+    // one write, one line; the check-in's own numbers and the other person as they were
+    expect(await lines(a)).toHaveLength(said + 1);
+    const { valueRef: _ref, ...week } = after.find(
+      (r) => r.day === "2026-12-14",
+    )!.payload;
+    expect(week).toEqual(before.find((r) => r.day === "2026-12-14")!.payload);
+    expect(await ownerTables(db, b)).toEqual(others);
+  });
+
   it("a number stored is never replaced, nor another key, row or person", async () => {
     const others = await ownerTables(db, b);
     // two servers that read the same lack
     const { lacking } = await read(a, MONDAY, TODAY);
-    await fillValueRefs(db, a, lacking, () => 2);
+    await fillValueRefs(db, a, lacking, () => 2, TODAY);
     const first = await rowsOf(a);
     const said = (await lines(a)).length;
-    await fillValueRefs(db, a, lacking, () => 3);
+    await fillValueRefs(db, a, lacking, () => 3, TODAY);
     expect(await rowsOf(a)).toEqual(first);
     expect(await lines(a)).toHaveLength(said);
     expect(await refsOf(a, MONDAY)).toEqual(Array(7).fill(2));
-    // the week before was not named
-    expect(await refsOf(a, "2026-12-14")).toBeUndefined();
     expect(await ownerTables(db, b)).toEqual(others);
   });
 
   it("nothing lacking, or nothing known yet: no statement", async () => {
     const { lacking } = await read(a, MONDAY, TODAY);
-    expect(await statements(() => fillValueRefs(db, a, lacking, () => undefined))).toBe(
-      0,
-    );
-    await fillValueRefs(db, a, lacking, () => 2);
+    expect(
+      await statements(() => fillValueRefs(db, a, lacking, () => undefined, TODAY)),
+    ).toBe(0);
+    await fillValueRefs(db, a, lacking, () => 2, TODAY);
     const full = (await read(a, MONDAY, TODAY)).lacking;
-    expect(await statements(() => fillValueRefs(db, a, full, () => 3))).toBe(0);
+    expect(await statements(() => fillValueRefs(db, a, full, () => 3, TODAY))).toBe(0);
   });
 
   it("a fill that fails breaks no page, leaves nothing and logs no value", async () => {
@@ -148,7 +182,7 @@ describe("a day's «valore» reference, kept by the row its targets come from", 
     await db.execute(sql`create trigger no before update on decisions
       for each row execute function no()`);
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    await fillValueRefs(db, a, lacking, () => 2);
+    await fillValueRefs(db, a, lacking, () => 2, TODAY);
     expect(log.mock.calls).toEqual([["[valueRef] not stored:", "P0001"]]);
     log.mockRestore();
     expect(await ownerTables(db, a)).toEqual(before);

@@ -18,7 +18,12 @@ import type { Db } from "../db/db";
 import { pgError } from "../db/pg-error";
 import { decisions } from "../db/schema";
 import { addDays, isoWeekday, type DayClock, type IsoDate } from "../engines/time";
-import { readDayTargets, type FoodTargets, type LackingRef } from "../day/targets";
+import {
+  readDayTargets,
+  readLackingRefs,
+  type FoodTargets,
+  type LackingRef,
+} from "../day/targets";
 import type { Body } from "../day/read";
 import { mainGoal } from "../goals/food";
 import { inForce, readGoalRows, type GoalRow } from "../goals/read";
@@ -126,22 +131,36 @@ export const fillValueRefsVerb = defineVerb({
 
 /**
  * The rows a page found with no `valueRef` (`readRangeDecisions` `lacking`) given it, by
- * `refOf`, the page's own reference on a day's targets. No statement when none lacks it, nor
- * while it cannot be known (fewer than five foods priced). A failure is no page's: the page has
- * judged with the live number, and the next one tries again.
+ * `refOf`, the page's own reference on a day's targets; and with them every other row of the
+ * person's that lacks it, so one opening closes the whole past, not only the days it shows. Each
+ * new week lacks it once: a past row left without (its week made by a page with no foods) is
+ * caught by then. No statement when the page found none, nor while the number cannot be known
+ * (fewer than five foods priced). A failure is no page's: the page has judged with the live
+ * number, and the next one tries again.
  */
 export async function fillValueRefs(
   db: Db,
   owner: Owner,
   lacking: readonly LackingRef[],
   refOf: (targets: FoodTargets) => number | undefined,
+  today: IsoDate,
+  // the page's own read of the goal rows, when it has one (PRD-31)
+  goalRows?: Promise<GoalRow[]>,
 ): Promise<void> {
-  const rows = lacking.flatMap(({ kind, day, days }) => {
-    const refs = days.flatMap((t) => refOf(t) ?? []);
-    return refs.length === days.length ? [{ kind, day, refs }] : [];
-  });
-  if (!rows.length) return;
+  const given = (some: readonly LackingRef[]) =>
+    some.flatMap(({ kind, day, days }) => {
+      const refs = days.flatMap((t) => refOf(t) ?? []);
+      return refs.length === days.length ? [{ kind, day, refs }] : [];
+    });
+  const mine = given(lacking);
+  if (!mine.length) return;
   try {
+    const costs = weekCostsReader(db, owner, today);
+    const every = await readLackingRefs(db, owner, costs, goalRows);
+    // a row the page read keeps the targets the page judged it by
+    const read = new Set(lacking.map((r) => `${r.kind} ${r.day}`));
+    const others = every.filter((r) => !read.has(`${r.kind} ${r.day}`));
+    const rows = [...mine, ...given(others)];
     await call(db, owner, fillValueRefsVerb, { rows });
   } catch (e) {
     // its code alone: the message holds the statement's values

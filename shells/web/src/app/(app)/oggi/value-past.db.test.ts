@@ -250,6 +250,17 @@ describe("a voto of a day eaten stays (MOD-11)", () => {
     expect(await weeks(b)).toEqual(others);
   });
 
+  it("one opening of today gives every week its number, those not opened too", async () => {
+    await open(a, TODAY);
+    const kept = await weeks(a);
+    expect(kept.map((r) => r?.length)).toEqual([7, 7]);
+    await prices(a, 3);
+    const [now] = await scores(a, EATEN[1]!);
+    expect(await weeks(a)).toEqual(kept);
+    await prices(a, 2);
+    expect((await scores(a, EATEN[1]!))[0]).toBe(now);
+  });
+
   it("a pasto logged late on a past day is judged by that day's number", async () => {
     await past(a);
     await prices(a, 3);
@@ -276,7 +287,7 @@ describe("a voto of a day eaten stays (MOD-11)", () => {
     expect(await db.$count(s.changes)).toBe(lines);
     await db.insert(s.catalogValues).values(was);
     await open(a, TODAY);
-    expect((await weeks(a))[1]).toHaveLength(7);
+    expect((await weeks(a)).map((r) => r?.length)).toEqual([7, 7]);
   });
 });
 

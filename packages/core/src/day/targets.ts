@@ -15,7 +15,7 @@
  * No day model lends targets any more (PL-61, change 2026-11-07-piano).
  * Maxima a decision does not hold come from its kcal (E5 `dayMaxima`).
  */
-import { and, desc, eq, gte, inArray, lte, type SQL } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { decisions, settings } from "../db/schema";
 import { addDays, type IsoDate } from "../engines/time";
@@ -404,6 +404,27 @@ export async function readRangeDecisions(
     rough: roughIn(rows),
     lacking: lackingRefs(rows as TargetDecision[], paramsOn, weeks),
   };
+}
+
+/** Every row of the owner's that holds no `valueRef`, whatever its day (`energy` `fillValueRefs`). */
+export async function readLackingRefs(
+  db: Db,
+  owner: Owner,
+  costsOf: CostsOf,
+  goalRows?: Promise<GoalRow[]>,
+): Promise<LackingRef[]> {
+  const [read, all] = await Promise.all([
+    targetRows(
+      db,
+      owner,
+      inArray(decisions.kind, ["day_targets", "week_targets"]),
+      sql`${decisions.payload}->'valueRef' is null`,
+    ),
+    goalRows ?? readGoalRows(db, owner),
+  ]);
+  const rows = read as TargetDecision[];
+  const weeks = await costsOf(autoWeeks(rows));
+  return lackingRefs(rows, (d) => foodParams(inForce(all, d)), weeks);
 }
 
 /** The week's priors summed (bmr + everyday + steps + training + tef), when the decision has them. */

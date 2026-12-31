@@ -557,7 +557,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
       : [];
 
   // last, once a week: the day above is read and judged, by the very numbers stored here
-  if (write && food) await fillValueRefs(db, owner, lacking, refOf);
+  if (write && food) await fillValueRefs(db, owner, lacking, refOf, today, goalRows);
 
   return {
     date,

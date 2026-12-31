@@ -211,7 +211,7 @@ export default async function ProgressPage({
     if (!refs.has(k)) refs.set(k, valueRefOf(choices, estimates, t, micros));
     return refs.get(k);
   };
-  await fillValueRefs(db, owner, lacking, refOf);
+  await fillValueRefs(db, owner, lacking, refOf, today);
   const domains: BoxEntry[] = [
     {
       fam: "food",
