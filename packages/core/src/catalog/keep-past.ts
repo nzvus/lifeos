@@ -22,6 +22,7 @@ import {
   inArray,
   isNotNull,
   isNull,
+  notInArray,
   or,
   sql,
   type SQL,
@@ -125,6 +126,13 @@ async function eatenOf(w: Writer, which: SQL): Promise<Line[]> {
     .where(and(ownedBy(entryLines, w.owner), eq(entries.status, "done"), which));
   return rows.map((l) => ({ ...l, values: l.values ?? {} }));
 }
+
+/** A row a line keeps (`isKept`). */
+const keptRow = () =>
+  or(
+    eq(entryLineValues.field, KEPT),
+    sql`starts_with(${entryLineValues.field}, ${KEPT + "."})`,
+  )!;
 
 /** The row of a share eaten: 100 where none is said, as it reads. */
 const shareRow = (edible: string | undefined) => ({
@@ -451,13 +459,9 @@ export async function keepStatus(w: Writer, id: string, was: string, is: string)
       .from(entryLines)
       .where(and(ownedBy(entryLines, w.owner), ofEntry));
   if (is !== "done") {
-    const kept = or(
-      eq(entryLineValues.field, KEPT),
-      sql`starts_with(${entryLineValues.field}, ${KEPT + "."})`,
-    );
     await w.drop(
       entryLineValues,
-      and(inArray(entryLineValues.lineId, of(entryLines.id)), kept)!,
+      and(inArray(entryLineValues.lineId, of(entryLines.id)), keptRow())!,
     );
     return;
   }
@@ -474,12 +478,40 @@ export async function keepStatus(w: Writer, id: string, was: string, is: string)
   );
 }
 
+/** The lines these changes put on another food or marca (`own`): what they kept there since, taken off. */
+async function letGo(w: Writer, changes: readonly Change[], own: ReadonlySet<string>) {
+  const named = changes.flatMap((c) =>
+    c.table === "entry_line_values"
+      ? (c.after as { lineId: string; field: string }[]).filter((r) => isKept(r.field))
+      : [],
+  );
+  for (const c of changes) {
+    if (c.table !== "entry_lines") continue;
+    const was = new Map((c.before as Line[]).map((l) => [l.id, l]));
+    for (const { id, itemId, productId } of c.after as Line[]) {
+      const l = was.get(id);
+      if (!l || !own.has(id) || (l.itemId === itemId && l.productId === productId))
+        continue;
+      const theirs = named.filter((r) => r.lineId === id).map((r) => r.field);
+      await w.drop(
+        entryLineValues,
+        and(
+          eq(entryLineValues.lineId, id),
+          keptRow(),
+          theirs.length > 0 ? notInArray(entryLineValues.field, theirs) : undefined,
+        )!,
+      );
+    }
+  }
+}
+
 /**
  * Before an «Annulla» of `changes` writes; what it answers, once it has. A line eaten before them keeps
  * what they wrote on it alone: a later change that found those rows there added none of its own, so with
  * them gone the line would follow that one. It says again what it said, written where its foods do not.
- * A line whose own numbers they wrote (made, or put on another marca) is no past one; one eaten since
- * them has none of their rows, and goes back with its food (ADR-0068).
+ * A line whose own numbers they wrote (made, or put on another marca) is no past one: put back, it lets
+ * go of what it kept of the food it leaves. One eaten since them has none of their rows, and goes back
+ * with its food (ADR-0068).
  */
 export async function keepUndone(
   w: Writer,
@@ -495,6 +527,7 @@ export async function keepUndone(
         for (const r of rows as { lineId: string; field: string }[])
           if (!isKept(r.field)) own.add(r.lineId);
           else past?.add(r.lineId);
+  await letGo(w, changes, own);
   const ids = [...held].filter((id) => !own.has(id));
   if (ids.length === 0) return async () => {};
   const past = async () => {

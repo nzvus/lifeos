@@ -11,7 +11,7 @@ import { createTestDb, createTestUser, type TestDb } from "../db/test-db";
 import { composeDay } from "../day";
 import { readDaysAnd } from "../day/read";
 import { createEntry, setEntryLineBrand } from "../entries";
-import { addEntryLineVerb } from "../entries/lines";
+import { addEntryLineVerb, setEntryLineBrandVerb } from "../entries/lines";
 import { setEntryStatusVerb } from "../entries/status";
 import { updateEntryVerb } from "../entries/write";
 import { readFoodChoices, readFoodEstimates } from "../food/catalog";
@@ -374,6 +374,25 @@ describe("two changes, the first undone (Q-691 (a))", () => {
     await says(brand, "vitC", "70");
     expect(await undo(joined)).toEqual({ ok: true });
     expect(await my.shown()).toEqual(was);
+  });
+
+  it("a line put on another marca, that one corrected, then put back: its first marca's", async () => {
+    const food = await my.item("food", "Latte");
+    const a = await my.item("product", "Lidl", { vitC: 10 }, food);
+    const b = await my.item("product", "Coop", { vitC: 30 }, food);
+    const id = await log(DAYS[0]!, [{ food, brand: a }]);
+    const [line] = await db
+      .select({ id: s.entryLines.id })
+      .from(s.entryLines)
+      .where(eq(s.entryLines.entryId, id));
+    const to = { itemId: food, productId: b, formatId: null, name: "Latte", unit: "g" };
+    const moved = await does(setEntryLineBrandVerb, {
+      ...{ id, lineId: line!.id, to: { ...to, per100: { kcal: "60" } } },
+    });
+    await says(b, "vitC", "70");
+    expect(await reads("vitC")).toEqual([30]);
+    expect(await undo(moved)).toEqual({ ok: true });
+    expect([await reads("vitC"), await keptOn()]).toEqual([[10], []]);
   });
 
   it("eaten between a change and its «Annulla»: as its food is again (ADR-0068)", async () => {
