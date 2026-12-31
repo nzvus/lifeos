@@ -652,6 +652,20 @@ r = Path(sys.argv[1]); print(*(f[3] for f in check.check_orca(r, {}) if "remises
     ])
       expect(premises(`1. so: ${there}`), there).toBe("");
   });
+  it("a delta row cites its cell in every change folder, not in the last alone", () => {
+    const root = tmp();
+    put(root, "docs/spec/orca/README.md", "");
+    put(root, "docs/spec/changes/BACKLOG.md", "");
+    put(root, "docs/spec/changes/2026-12-29-a/delta.md", "- **PAT-1** no cell\n");
+    put(root, "docs/spec/changes/2026-12-30-b/delta.md", "- **PAT-2** Z3\n");
+    const run = `import sys; from pathlib import Path; sys.path.insert(0, "scripts"); import check
+print(*(f[1] for f in check.check_orca(Path(sys.argv[1]), {}) if "a delta row" in f[3]))`;
+    const out = execFileSync("python3", ["-c", run, root], {
+      cwd: ROOT,
+      encoding: "utf8",
+    });
+    expect(out.trim()).toBe("docs/spec/changes/2026-12-29-a/delta.md");
+  });
   it("a pick held back from «yc» is judged by a reader, not by one sentence", () => {
     const line = "- **W-1** his data go with the model, so «yc» does not take it";
     expect(premises("`read.ts`", line)).toBe("");

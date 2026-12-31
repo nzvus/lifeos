@@ -451,14 +451,14 @@ def check_orca(root, files):
             for i, slice_ in task_slices(tasks):
                 if slice_.startswith("[ ]") and len(re.findall(r"\b(?:Built|Drawn) \d", slice_)) >= 3:
                     yield (WARN, f"{rel}/tasks.md", i, "an open slice holds three rounds' notes: a round is its own slice, ticked in its build's commit (change skill, Apply)")
-    backlog = changes / "BACKLOG.md"
-    if backlog.exists():
-        yield from rests_on(root, backlog)
         delta = folder / "delta.md"
         if folder.name[:10] >= METHOD_SINCE and delta.exists():
             for i, line in enumerate(delta.read_text(encoding="utf-8").splitlines(), 1):
                 if REQ_DEF.match(line) and not re.search(r"\b(?:OBJ|REL|ACT|ATT)-\d+\b|\bZ[1-5]\b", line):
                     yield (ERR, f"{rel}/delta.md", i, "a delta row cites the ORCA cell or the zoom it changes (method §6)")
+    backlog = changes / "BACKLOG.md"
+    if backlog.exists():
+        yield from rests_on(root, backlog)
 
 
 REQ_ID = re.compile(r"\b((?:PRD|MOD|PAT|VIS|FD|TR|BD|PL|DT|OBJ|REL|ACT|ATT)-\d+)\b")
