@@ -58,7 +58,7 @@ A macro's kinds are kept together: one more of them would move the split. The me
 moves by eating one and by time, with no write to hold it: a line of such a food keeps it when it is written
 (`keepDrift`, one read more on a log with foods) or ticked (`keepStatus`, one more on the tick). One planned
 keeps nothing: it is of its food as it is, a joined one of the food kept, till it is eaten; planned again, it
-lets go of what it kept. A join keeps the whole line (the mark `est`), so nothing is
+lets go of what it kept. One never ticked, only shown as confirmed by the setting (`pastState`), is planned. A join keeps the whole line (the mark `est`), so nothing is
 filled in from the other food. Counted on the export of 20 Dec: 39.315 rows to copy every value on every
 line eaten, 0 to start this way, one row a line for a micro corrected. No column, no migration.
 **«Annulla».** What was eaten before a change says the same after its undo, whatever came between: rows a later
