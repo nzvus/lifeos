@@ -84,13 +84,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-287** **Two commands at the same moment never undo what was logged**
   **Outcome:** a thing ticked «done» stays done whatever runs beside it, and two taps that meet both end well.
   **Why:** found by a Checker on 31 Dec, not the user's words. Version one stops all work «but for a fault that loses data»; on main before that day.
-  **Left:** (1) [not begun] an entry ticked «done», its save not finished yet, goes to the Cestino when a stop, a skip or a delete of the planned rows runs beside it: the Writer's `change` and
-  `changeLater` read the status before the wait, not after it.
-  (2) [not begun] a stop beside Oggi's first opening leaves that day's planned row: `writeDayPlan` checks again, under the blocco's lock, that it is live.
-  (3) [not begun] a skip or a new hour beside Oggi's opening, or two commands on one repeat from two of its rows, end in a refused one (Postgres 40P01), and no code tries again: one more try in the door.
-  **Here:** `packages/core/src/verbs/writer.ts`, `door.ts` · `plans/repeat.ts` (`end`, `moveRows`, `holdBlock`) · `plans/write-day.ts` · the scripts, for a local Postgres:
-  `LIFEOS/review/2026-12-31/repeat-writes/checker/` (`race.txt`: all 169 pairs of 13 commands).
-  **Decided:** nothing yet.
+  **Left:** (1) [done] 31 Dec: a changed row is held as it is read, and what takes planned rows out holds them first. A gym set being saved went to the Cestino the same way: mended with it.
+  (2) [done] 31 Dec: Oggi's opening writes a repeat's row only while the repeat is live, held so. (3) [done] 31 Dec: a command the database ended (40P01) runs again, three times at most.
+  (4) [not begun] an hour or days changed beside Oggi's first opening: that day's row is written at the old hour (nothing lost; the `shortcut` in `write-day.ts`).
+  **Here:** `packages/core/src/verbs/writer.ts` (`HELD`) · `db/whole.ts` · `entries/begun.ts` (`holdWithParts`) · `plans/write-day.ts` (`heldLive`) ·
+  `scripts/race/pairs.ts`: 277 pairs on a Postgres of its own, 20 s, by hand after a change there; main 82 wrong, now 0.
+  **Decided:** a stop sends one statement more (3 → 4): what was logged comes before a read (31 Dec).
   **Not in it:** what the device draws by itself (W-237).
   **Judged by:** the 169 pairs again, each red case green: no done entry in the Cestino, no planned row under an archived blocco, no refusal shown. CI has one connection, so it cannot see this:
   a test with two, or the script kept in `scripts/`.
@@ -135,9 +134,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (6) [not begun] a push let through what CI refuses (26 Dec, 48 red commits): the layout spec is behind 16 and runs in CI only, 187 s; with a list of pages to look at it
   would take under 70 s and join the push. 6 commits were red on parts the push already runs (a stale map, twice): how they went out is not found.
   (9) [not begun] `guard.py checks` runs what the push guard runs too, `reuse.mjs`, `front-map.mjs`, `left.ts` (27 Dec): passing the first and refused by the second cost a second heavy turn.
-  (10) [not begun] `kit.spec.ts` «every target takes its own tap» looks at 849 of the gallery's 892 targets: the parts drawn late are not there yet (none is covered, 31 Dec). It waits for
-  `#scelta .k-grownpart`, as `holds.spec.ts` does, and its floor of 400 goes up.
-  (11) [not begun] `floors.py --stale` says nearly every row is stale after any merge (4, then 157 of 167, 31 Dec): one shared file marks them all, so the mark tells nothing.
+  (10) [done] 31 Dec: the tap test waits for the late parts, 892 of 892 targets at 390 and 320; its floor 870.
+  (11) [done] 31 Dec: `floors.py --stale` follows what a row runs, not its files; a part that makes over 20 rows old is said once: 158 → 70 rows and 18 lines. On #831's two builds the
+  8 actions that moved are marked, and 1 of the 9 that did not.
   **Here:** `~/Projects/fleet/research_notes/P-132/word-checks.md` (each check, with its line and its record) · the tests beside each script.
   **Decided:** fleet's list of 26 Dec, opened again there for the five of lifeos it checked.
   **Not in it:** the checks on form, where the words are the thing checked.
@@ -844,6 +843,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not asked:** they said they will tell the day themselves, 24 Dec, until 20 Jan 2027.
 
 ## Decided by Claude
+
+- **31 Dec, two commands at once (W-287), undone by reverting its pull request:** one statement more on a stop and on «Togli i previsti», for a set being saved to be seen; the ceiling in
+  `repeat-read.db.test.ts` 3 → 4. A skip whose entry was ticked meanwhile answers «done». The pairs are a script run by hand, not a CI step: CI's tests have one connection.
+- **31 Dec, a stale row (W-282 (11)), undone by reverting cb5331099:** the limit of 20 rows was picked on the 17 actions it was tried on, so it is no independent proof.
 
 - **31 Dec, a verb's writes may wait and go as one statement (W-280 (5)), undone by reverting its pull request:** in the Writer, for every verb, not for «Ripeti» alone; a read past a waiting write
   is refused. Kept though save and stop alone would not earn its code: skip and every new entry do, and 7 pairs of commands that stopped each other no longer do. One pair new, nothing lost: W-287.
