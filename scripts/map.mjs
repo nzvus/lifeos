@@ -3,14 +3,16 @@
 // quantity control and kit piece is, read from the code itself, so «one piece per idea» is
 // measured, not hoped. Writes docs/spec/map.md, which is not in git (it met main in every branch):
 // each session's start writes it, and `npm run lint`, so a map that cannot be made is red.
-// usage: node scripts/map.mjs
+// usage: node scripts/map.mjs [<root>]   (another root: its test's made-up one)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { parse, relTo, resolver, walk } from "./source.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.resolve(
+  process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), ".."),
+);
 const SRC = path.join(ROOT, "shells/web/src");
 const CORE = path.join(ROOT, "packages/core/src");
 // a file's name in the map, as before step 2 moved the folders: `app/…`, `features/…`, `core/…`
@@ -80,6 +82,16 @@ for (const f of files) {
         const r = resolve(f, spec);
         if (r) imports.add(r);
       }
+    }
+    // a piece loaded later, by `next/dynamic`, `lazy` or a tap: `import("./x")` (W-282)
+    if (
+      ts.isCallExpression(n) &&
+      n.expression.kind === ts.SyntaxKind.ImportKeyword &&
+      n.arguments[0] &&
+      ts.isStringLiteralLike(n.arguments[0])
+    ) {
+      const r = resolve(f, n.arguments[0].text);
+      if (r) imports.add(r);
     }
     if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
       const tag = n.tagName.getText(sf);
@@ -304,7 +316,7 @@ out(
 out();
 out("## 6. Components no route reaches");
 out(
-  "Candidates to delete, each to be checked (a test, the gallery or a dynamic import may still use it).",
+  "Candidates to delete, each to be checked (a test, the gallery or an `import()` of a name, not a path, may still use it).",
 );
 out();
 for (const f of unreached) out(`- \`${short(f)}\` (${info.get(f).lines} lines)`);
