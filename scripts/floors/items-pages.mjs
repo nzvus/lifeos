@@ -198,13 +198,17 @@ const pages = [
   ),
   page("/oggi/[type]/[id]", "/oggi/tracker/nuovo", "/oggi/tracker/nuovo"),
   // the gallery is not in the running app (`features/gallery/allowed.ts`): measured as it is there
-  page("/kit", "/kit, as production has it: a «not found»", "/kit", { gone: true }),
+  page("/kit", "/kit, as production has it: a «not found»", "/kit", {
+    gone: true,
+    status: 404,
+  }),
   page(
     "/kit/oggetto",
     "/kit/oggetto, as production has it: a «not found»",
     "/kit/oggetto",
     {
       gone: true,
+      status: 404,
     },
   ),
   // the shell the device keeps (W-237): nothing of the user in it, so asked signed out

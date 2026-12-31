@@ -19,7 +19,7 @@
       "count": 2
     }
   },
-  "shells/web/src/app/(app)/kit/page.tsx": {
+  "shells/web/src/app/(gallery)/kit/page.tsx": {
     "lifeos/no-inline-style": {
       "count": 6
     }
