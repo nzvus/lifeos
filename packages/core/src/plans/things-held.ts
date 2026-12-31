@@ -1,0 +1,67 @@
+/**
+ * core/plans/things-held.ts — what a blocco knows of the things it repeats, read in the statement that
+ * reads it (W-286 (2); PL-40, PL-70): whether each is still there, and its place between a pasto and
+ * its ricette (MOD-21). So an archived thing's repeat stops by itself, for every kind of thing:
+ * nothing is written on the blocco, and with the thing given back it goes on.
+ */
+import { sql, type SQL } from "drizzle-orm";
+import { catalogItems } from "../db/schema";
+import type { Owner } from "../identity/owner";
+import { levelOf, madeOf } from "../kinds/traits";
+
+/** What is said of a thing; null, the common one: it is there, with no ricetta and none itself. */
+export type HeldThing = {
+  /** Archived or deleted, itself or the pasto it is a ricetta of. */
+  gone: boolean;
+  /** The pasto it is a ricetta of. */
+  dish: string | null;
+  /** A pasto's ricette after its first, which is its own row. */
+  ways: string[] | null;
+} | null;
+
+/** A row of a ricetta: its catalog is a level under a pasto's. */
+const isWay = (row: string) =>
+  sql`${sql.raw(row)}.catalog in (${sql.join(
+    madeOf("food").flatMap((c) => (levelOf(c) ? [sql`${c}`] : [])),
+    sql`, `,
+  )})`;
+
+/** `HeldThing` of the item of this id: a column no `catalog_items` has, or named with its table. */
+export const heldThing = (owner: Owner, id: SQL) => sql<HeldThing>`(
+  select json_build_object('gone', x.gone, 'dish', x.dish, 'ways', x.ways) from (
+    select i.archived_at is not null or i.deleted_at is not null
+        or d.archived_at is not null or d.deleted_at is not null as gone, d.id as dish,
+      (select json_agg(k.id) from ${catalogItems} k
+        where k.parent_id = i.id and k.user_id = i.user_id and ${isWay("k")}) as ways
+    from ${catalogItems} i left join ${catalogItems} d
+      on d.id = i.parent_id and d.user_id = i.user_id and ${isWay("i")}
+    where i.id = ${id} and i.user_id = ${owner.id}) x
+  where x.gone or x.dish is not null or x.ways is not null)`;
+
+/** One thing repeated, with what is known of it. */
+type Repeated = { id: string; is?: HeldThing | undefined };
+/** What is repeated: the saved thing (`of`), else what it holds; `loose`: a line of no food too. */
+export type Repeats = {
+  of: Repeated | null;
+  things: readonly Repeated[];
+  loose: boolean;
+};
+
+/**
+ * Whether nothing is left to repeat: the saved thing is gone, whatever its foods; with none, all it
+ * holds is: one of several leaves the rest going on. `less`: as if this one were gone too, a pasto
+ * with its ricette.
+ */
+export function nothingLeft({ of, things, loose }: Repeats, less?: string): boolean {
+  const gone = ({ id, is }: Repeated) =>
+    !!is?.gone || (!!less && (id === less || is?.dish === less));
+  return of ? gone(of) : things.length > 0 && !loose && things.every(gone);
+}
+
+/** The ricette of the pasti repeated, by pasto; nothing when there is no such pasto. */
+export function waysOf({ of, things }: Repeats): { ways?: Record<string, string[]> } {
+  const ways = [...(of ? [of] : []), ...things].flatMap(({ id, is }) =>
+    is?.ways ? [[id, is.ways] as const] : [],
+  );
+  return ways.length ? { ways: Object.fromEntries(ways) } : {};
+}

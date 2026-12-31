@@ -37,6 +37,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { catalogType, valuesSchema, type CatalogType, type Verb } from "../kinds/catalog";
 import { BUILTIN_KINDS } from "../kinds/builtins";
 import { defineVerb, run, within } from "./door";
+import { stopsRepeat } from "../plans/blocks";
 import { revert, type Change, type Writer } from "./writer";
 
 export type Values = Record<string, string | number | boolean | null>;
@@ -76,7 +77,8 @@ type Refusal =
   | "changed";
 
 export type VerbResult =
-  | { ok: true; id: string; undo: Undo | null }
+  /** `stops`: a repeat of the archived thing stops with it (PL-70). */
+  | { ok: true; id: string; undo: Undo | null; stops?: true }
   | { ok: false; refused: Refusal; detail?: string; offer?: Verb };
 
 const ENTRY_KINDS = new Set(BUILTIN_KINDS.map((k) => k.key));
@@ -169,11 +171,14 @@ async function actIn(
       return edit(w, t, item, payload as Payloads["edit"]);
     case "merge":
       return merge(w, t, item, payload as Payloads["merge"], at);
-    case "archive":
+    case "archive": {
+      const stops = await stopsRepeat(w.db, w.owner, item.id);
       // the meals holding an archived one let it go, as a deleted one does (Q-447 (a), MOD-23):
       // restored, it comes back without its links
       for (const h of await mealHolders(w, item.id)) await detachIn(w, h.id, item.id);
-      return setState(w, item, { archivedAt: at });
+      const r = await setState(w, item, { archivedAt: at });
+      return stops ? { ...r, stops } : r;
+    }
     case "restore":
       // one step back: a deleted thing to where it was (the archive, if it was there; Q-466 (a)),
       // with the brands that went with it; an archived one to the lists, with the packs its bin
@@ -493,7 +498,7 @@ async function setState(
   w: Writer,
   item: Item,
   set: { archivedAt?: Date | null; deletedAt?: Date | null },
-): Promise<VerbResult> {
+) {
   await w.change(catalogItems, eq(catalogItems.id, item.id), set);
   return done(item.id);
 }
