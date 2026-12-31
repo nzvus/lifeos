@@ -257,6 +257,7 @@ async function readChoicePrices(
     .select({
       formatId: priceObservations.formatId,
       productId: catalogItems.parentId,
+      archived: sql<boolean>`${catalogItems.archivedAt} is not null`,
       shop: priceObservations.shop,
       day: priceObservations.day,
       cents: priceObservations.cents,
@@ -281,7 +282,8 @@ async function readChoicePrices(
       levelOf(i.catalog) === 1 && i.parentId ? [[i.id, i.parentId] as const] : [],
     ),
   );
-  return choicePrices(formatPrices(rows, today), formats, products);
+  const away = new Set(rows.flatMap((r) => (r.archived ? [r.formatId] : [])));
+  return choicePrices(formatPrices(rows, today), formats, products, away);
 }
 
 export type FoodFormat = {

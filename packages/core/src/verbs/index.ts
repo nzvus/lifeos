@@ -13,7 +13,7 @@
  * specialised values (nutrients, sets) stay in its folder (model.md §8); trackers (stored in
  * `kinds`) get archive, restore and their name here, the rest of their verbs when they move.
  */
-import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import {
@@ -179,8 +179,9 @@ async function actIn(
       return setState(w, item, { archivedAt: at });
     case "restore":
       // one step back: a deleted thing to where it was (the archive, if it was there; Q-466 (a)),
-      // with the brands that went with it; an archived one to the lists
-      if (!item.deletedAt) return setState(w, item, { archivedAt: null });
+      // with the brands that went with it; an archived one to the lists, with the packs its bin
+      // hid with it
+      if (!item.deletedAt) return unarchive(w, item);
       await restoreOwnParts(w, item.id, item.deletedAt);
       return setState(w, item, { deletedAt: null });
     case "delete":
@@ -479,6 +480,24 @@ async function setState(
   set: { archivedAt?: Date | null; deletedAt?: Date | null },
 ): Promise<VerbResult> {
   await w.change(catalogItems, eq(catalogItems.id, item.id), set);
+  return done(item.id);
+}
+
+/**
+ * «Ripristina» from the archive: a marca's bin stamps its packs with it (`removeBrand`), so those of
+ * its very stamp come back; one archived before by itself has its own, and stays.
+ */
+async function unarchive(w: Writer, item: Item): Promise<VerbResult> {
+  const withIt = item.archivedAt
+    ? and(
+        eq(catalogItems.parentId, item.id),
+        eq(catalogItems.archivedAt, item.archivedAt),
+        isNull(catalogItems.deletedAt),
+      )
+    : undefined;
+  await w.change(catalogItems, or(eq(catalogItems.id, item.id), withIt)!, {
+    archivedAt: null,
+  });
   return done(item.id);
 }
 

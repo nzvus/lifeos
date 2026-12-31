@@ -63,25 +63,34 @@ export function formatPrices(
  * The price per 100 of each food and product, from its formats' prices:
  * `formats` maps a format to its product, `products` a product to its food.
  * Keys: the food's id, and "<food>:<product>" (FoodChoice.key).
+ * `archived`: the formats in the archive, whose price counts only where no
+ * other has one (what is no longer bought does not set today's price).
  */
 export function choicePrices(
   prices: ReadonlyMap<string, Big>,
   formats: ReadonlyMap<string, string>,
   products: ReadonlyMap<string, string>,
+  archived: ReadonlySet<string> = new Set(),
 ): Map<string, string> {
-  const byProduct = new Map<string, Big[]>();
-  const byFood = new Map<string, Big[]>();
+  type Price = { p: Big; live: boolean };
+  const byProduct = new Map<string, Price[]>();
+  const byFood = new Map<string, Price[]>();
+  const today = (xs: Price[]) => {
+    const live = xs.filter((x) => x.live);
+    return median((live.length > 0 ? live : xs).map((x) => x.p))!.toFixed(2);
+  };
   for (const [format, p] of prices) {
     const product = formats.get(format);
     const food = product ? products.get(product) : undefined;
     if (!product || !food) continue;
-    byProduct.set(product, [...(byProduct.get(product) ?? []), p]);
-    byFood.set(food, [...(byFood.get(food) ?? []), p]);
+    const its = { p, live: !archived.has(format) };
+    byProduct.set(product, [...(byProduct.get(product) ?? []), its]);
+    byFood.set(food, [...(byFood.get(food) ?? []), its]);
   }
   const out = new Map<string, string>();
-  for (const [food, xs] of byFood) out.set(food, median(xs)!.toFixed(2));
+  for (const [food, xs] of byFood) out.set(food, today(xs));
   for (const [product, xs] of byProduct)
-    out.set(products.get(product)! + ":" + product, median(xs)!.toFixed(2));
+    out.set(products.get(product)! + ":" + product, today(xs));
   return out;
 }
 
