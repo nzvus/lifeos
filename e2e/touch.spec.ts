@@ -14,23 +14,38 @@ const PHONES = [
   { width: 320, height: 649 },
 ];
 
-/** The browser's own finger, from a point, by `dx`, `dy`, lifted at rest. */
+/**
+ * The browser's own finger, from a point, by `dx`, `dy`, lifted at rest: in ten moves, or in the
+ * `jumps` given; `seen` is read before the lift, or before the phone takes it away (`taken`: its
+ * «back», from the screen's edge).
+ */
 async function finger(page: Page) {
   const cdp = await page.context().newCDPSession(page);
-  const send = (type: "touchStart" | "touchMove" | "touchEnd", at?: [number, number]) =>
+  const send = (
+    type: "touchStart" | "touchMove" | "touchEnd" | "touchCancel",
+    at?: [number, number],
+  ) =>
     cdp.send("Input.dispatchTouchEvent", {
       type,
       touchPoints: at ? [{ x: at[0], y: at[1] }] : [],
     });
-  return async (x: number, y: number, dx: number, dy: number) => {
+  return async <T = void>(
+    x: number,
+    y: number,
+    dx: number,
+    dy: number,
+    how: { jumps?: number[]; taken?: boolean; seen?: () => Promise<T> } = {},
+  ) => {
     await send("touchStart", [x, y]);
-    for (let i = 1; i <= 10; i++) {
-      await send("touchMove", [x + (dx * i) / 10, y + (dy * i) / 10]);
-      await page.waitForTimeout(16);
+    for (const part of how.jumps ?? Array.from({ length: 10 }, (_, i) => (i + 1) / 10)) {
+      await send("touchMove", [x + dx * part, y + dy * part]);
+      if (!how.jumps) await page.waitForTimeout(16);
     }
     await page.waitForTimeout(100);
-    await send("touchEnd");
+    const seen = await how.seen?.();
+    await send(how.taken ? "touchCancel" : "touchEnd");
     await page.waitForTimeout(200);
+    return seen;
   };
 }
 
@@ -112,11 +127,7 @@ test("a scroll begun on a sideways row moves the page, one along it the row alon
   await page.setViewportSize(PHONES[0]!);
   await page.goto("/kit");
   await page.waitForLoadState("networkidle");
-  // the gym's chips keep up and down for themselves, by a `touch-action` of their own
-  const gallery = await tryRows(
-    page,
-    kinds().filter((k) => k !== ".k-livechips"),
-  );
+  const gallery = await tryRows(page, kinds());
   expect(gallery.bad).toEqual([]);
   const day = await mine(browser, PHONES[0]!);
   await day.goto("/oggi");
@@ -126,6 +137,121 @@ test("a scroll begun on a sideways row moves the page, one along it the row alon
   expect(today.bad).toEqual([]);
   // drawn neither in the gallery nor on Oggi: not tried
   expect(today.unseen).toEqual([".k-tabs", ".k-at-facts"]);
+});
+
+/** Its box's first entry opened, nothing it sends answered: what a test does is never kept. */
+async function anEntry(browser: Browser) {
+  const day = await mine(browser, { width: 360, height: 649 });
+  await day.goto("/oggi");
+  await day.waitForLoadState("networkidle");
+  // the hour's own line stands in it too
+  const entry = day.locator(".k-swipe:has(> .under):has(.k-box)").first();
+  await entry.locator("button.k-head").first().click();
+  await expect(entry.locator(".k-actrow")).toBeVisible();
+  await day.waitForLoadState("networkidle");
+  await day.waitForTimeout(700);
+  await day.route("**/*", (r) =>
+    r.request().method() === "POST" ? r.abort() : r.fallback(),
+  );
+  return { day, entry };
+}
+
+test("in an entry a row with no more to show leaves the slide to the entry (W-219 (8))", async ({
+  browser,
+}) => {
+  const { day, entry } = await anEntry(browser);
+  const drag = await finger(day);
+  const rows = entry.locator(":is(.k-hrow, .k-xor, .k-msky-scroll)");
+  const tried = { more: 0, none: 0 };
+  for (const row of await rows.all()) {
+    if (!(await row.isVisible())) continue;
+    const at = await row.evaluate((e) => {
+      e.scrollIntoView({ block: "center", behavior: "instant" });
+      e.scrollLeft = 0;
+      // on a tile: the 4 px between two are the row's
+      const r = [...e.children].find((c) => c.clientWidth > 20)!.getBoundingClientRect();
+      return {
+        ...{ x: r.x + r.width / 2, y: r.y + r.height / 2 },
+        more: e.scrollWidth > e.clientWidth + 1,
+        name: e.className,
+      };
+    });
+    // not as far as it goes out: 35 % of its width
+    const by = await drag(Math.max(at.x, 100), at.y, -90, 4, {
+      seen: () =>
+        entry.evaluate(
+          (e) => new DOMMatrix(getComputedStyle(e.querySelector(".over")!).transform).m41,
+        ),
+    });
+    const slid = await row.evaluate((e) => e.scrollLeft);
+    tried[at.more ? "more" : "none"]++;
+    expect({ entry: by! < -40, row: slid > 0 }, at.name).toEqual({
+      entry: !at.more,
+      row: at.more,
+    });
+  }
+  expect(tried.none).toBeGreaterThan(1);
+  await day.context().close();
+});
+
+test("a slide of the week turns the week alone; a scroll begun on a day, or a slide the phone takes, turns nothing (PAT-54, W-219 (8))", async ({
+  browser,
+}) => {
+  const day = await mine(browser, { width: 360, height: 649 });
+  const HERE = "/oggi/2026-12-15";
+  await day.goto(HERE);
+  await day.waitForLoadState("networkidle");
+  const drag = await finger(day);
+  const path = () => new URL(day.url()).pathname;
+  const pill = () => day.locator(".k-pgswipe .pill").count();
+  const week = (await day.locator(".k-week").boundingBox())!;
+  const [x, y] = [week.x + week.width / 2, week.y + week.height / 2];
+  await drag(x, y, 6, -200);
+  expect([path(), await day.evaluate(() => scrollY > 60)]).toEqual([HERE, true]);
+  await day.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  // from the screen's edge, on the week and where no piece keeps the finger
+  await drag(3, y, 200, 0, { taken: true });
+  const free = await day.evaluate(() => {
+    const own = ".k-swipe, .k-iswipe, .k-week, .k-month, .k-band, [data-own-swipe]";
+    for (let at = 60; at < innerHeight - 140; at += 12) {
+      const it = document.elementFromPoint(6, at);
+      if (it?.closest("main") && !it.closest(own)) return at;
+    }
+    return null;
+  });
+  expect(free).not.toBeNull();
+  // the day beside it is drawn while the finger is there, and goes with it
+  expect(await drag(6, free!, 200, 0, { taken: true, seen: pill })).toBe(1);
+  expect(await pill()).toBe(0);
+  expect(path()).toBe(HERE);
+  // begun on the week, the page draws no day beside it
+  expect(await drag(x, y, -100, 3, { seen: pill })).toBe(0);
+  await day.waitForURL("**/oggi/2026-12-22");
+  await day.context().close();
+});
+
+test("a scroll begun on a short panel that could scroll in place moves the page (W-219 (8))", async ({
+  browser,
+}) => {
+  const { day, entry } = await anEntry(browser);
+  await entry.locator(".k-xor > button").first().click();
+  const panel = entry.locator(".k-xorpanel");
+  await expect(panel).toBeVisible();
+  await day.waitForTimeout(700);
+  const at = await panel.evaluate((e) => {
+    e.scrollIntoView({ block: "center", behavior: "instant" });
+    const r = e.getBoundingClientRect();
+    return {
+      ...{ x: r.x + r.width / 2, y: r.y + r.height / 2, was: scrollY },
+      short: e.scrollHeight <= e.clientHeight,
+    };
+  });
+  expect(at.short).toBe(true);
+  await (
+    await finger(day)
+  )(at.x, at.y, 0, at.was > 200 ? 120 : -120);
+  expect(Math.abs((await day.evaluate(() => scrollY)) - at.was)).toBeGreaterThan(60);
+  await day.context().close();
 });
 
 /** The pieces a toast stands on, by their class. */

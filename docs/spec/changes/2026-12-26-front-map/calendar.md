@@ -55,7 +55,7 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 | a slide of the row, the change of day on Oggi | the row's: the page's swipe never starts on what scrolls sideways | `PageSwipe` `owned` |
 | a slide of the row, an entry's swipe (done · taken out) | the calendar keeps its fingers (`OWN_FINGER`), and 12 px round it no entry moves (`nearOwn`) | `SwipeRow.tsx`, `swipe-axis.ts` |
 | the row at its end, one pull more | it stops there (`overscroll-behavior-x: contain`): nothing behind it moves; «+N» is tapped, never pulled | not tried on the phone |
-| the phone's own back, from the screen's edge | the row begins 22 px in; a slide begun nearer is the phone's, and back writes nothing | the S22: not tried |
+| the phone's own back, from the screen's edge | the row begins 22 px in; a slide begun nearer is the phone's, and back writes nothing | the S22: not tried. On a computer, the finger taken away: no entry goes (31 Dec; before, it was deleted or marked done) |
 | a sheet's own drag | none stands over a box: the last sheets go with their pages (kinds.md); up and down is the sheet's meanwhile | — |
 | tap on a day, tap to shut | the day shuts by its own cell or by back; the calendar by its title: always where it was opened | — |
 | a tap outside, a day opened | the day stays. Everywhere else a tap outside shuts what is grown (law, 6): here it would hide what was chosen | an exception, named in kinds.md |
@@ -118,6 +118,7 @@ day: the days after go, that one stays · 9 planned and repeated, one «Annulla�
 
 ## The same conflicts on Oggi (27 Dec)
 27 rows of the table above, read for Oggi: 5 have no meaning there (a day is a page, the week has no end). **Of the other 22, 14 hold with a test** (`oggi/plan-conflicts.db.test.ts`, `oggi/take-out.db.test.ts`, `entries/kept.db.test.ts` and
-the kit's own), 4 in part or not, 4 have no test (a slide of the week against the page's swipe, the phone's back edge, a sheet's drag, a finger that lands on a day to scroll).
-The four: stopping a repeat does not say the entry planned by hand stays; taking out the
+the kit's own), 4 in part or not; the last 4 since 31 Dec: a slide of the week against the page's swipe, a finger that lands on a day to scroll and the page's back edge in `e2e/touch.spec.ts`, an entry's back edge in the kit's `finger.test.tsx`; no sheet has a drag.
+**Every pair of sideways slides, 31 Dec** ([slides.tsv](slides.tsv)): 40 found, 33 tried with a finger's events on the old build and 25 on the mended one, on a computer, never on the phone.
+The four in part or not: stopping a repeat does not say the entry planned by hand stays; taking out the
 day a repeat began on does not say the repeat stays; an add asked again after a lost answer gives no «Annulla»; one stored as skipped, from before, is drawn «saltato».
