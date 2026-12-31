@@ -449,6 +449,7 @@ const GROUP = {
   ],
   readExercises: ["O", "catalog · exercises with their uses · own"],
   readRoutines: ["O", "catalog · routines with exercises and uses · own"],
+  readRoutineExercises: ["O", "one id · a routine's exercise ids, in order · own"],
   readHistory: ["F", "sets · the last two sessions by exercise · all time"],
   readObject: ["O", "catalog or kinds · one thing · own"],
   readTyped: ["N", "kit: a typed number parsed"],
