@@ -62,7 +62,7 @@ const item = async (
 };
 type Line = {
   food: string;
-  marca?: string | undefined;
+  brand?: string | undefined;
   grams?: number;
   values?: Record<string, number>;
 };
@@ -77,7 +77,7 @@ const eaten = async (day: string, lines: Line[]) => {
       .insert(s.entryLines)
       .values({
         ...{ userId: o.id, entryId: e!.id, position, unit: "g", name: "Riga" },
-        ...{ itemId: l.food, productId: l.marca ?? null },
+        ...{ itemId: l.food, productId: l.brand ?? null },
         quantity: String(l.grams ?? 100),
       })
       .returning({ id: s.entryLines.id });
@@ -206,7 +206,7 @@ describe("a join leaves the past days as they were (MOD-11)", () => {
     const food = await item("food", "Latte", { kcal: 60 });
     const a = await item("product", "Lidl", { vitC: 10 }, food);
     const b = await item("product", "Granarolo", { vitC: 30, water: 88 }, food);
-    await eaten(DAYS[0]!, [{ food, marca: a }, { food, marca: b }, { food }]);
+    await eaten(DAYS[0]!, [{ food, brand: a }, { food, brand: b }, { food }]);
     await joinKeeps(() => unite(a, b));
   });
 
@@ -220,7 +220,7 @@ describe("a join leaves the past days as they were (MOD-11)", () => {
     await eaten(DAYS[1]!, [{ food: keep }]);
     await joinKeeps(() => brandOf(keep, gone));
     await brandOf(keep, gone);
-    const [marca] = await db
+    const [brand] = await db
       .select()
       .from(s.catalogItems)
       .where(
@@ -229,7 +229,7 @@ describe("a join leaves the past days as they were (MOD-11)", () => {
     const has = await db
       .select()
       .from(s.catalogValues)
-      .where(eq(s.catalogValues.itemId, marca!.id));
+      .where(eq(s.catalogValues.itemId, brand!.id));
     expect(
       Object.fromEntries(has.map((v) => [v.field, v.text ?? Number(v.num)])),
     ).toEqual(all);
@@ -242,7 +242,7 @@ describe("a join leaves the past days as they were (MOD-11)", () => {
     const [milk, oats] = [await item("food", "Latte"), await item("food", "Avena")];
     const a = await item("product", "Lidl", {}, milk);
     const b = await item("product", "Lidl bio", {}, oats);
-    await eaten(DAYS[0]!, [{ food: oats, marca: b }]);
+    await eaten(DAYS[0]!, [{ food: oats, brand: b }]);
     const rows = await ownerTables(db, o);
     expect(await act(db, o, "merge", "product", b, { into: a })).toMatchObject({
       ok: false,
@@ -346,7 +346,7 @@ it.each(Array.from({ length: SEEDS }, (_, i) => i + 1))(
       return { ...rest, ...(edible ? { edible: r.int(40, 100) } : {}) };
     };
     const foods: string[] = [];
-    const marche = new Map<string, string[]>();
+    const brands = new Map<string, string[]>();
     for (let i = 0; i < 6; i++) {
       const doses = i === 0;
       const f = await item("food", `Cibo ${i}`, clean(says(), doses));
@@ -363,7 +363,7 @@ it.each(Array.from({ length: SEEDS }, (_, i) => i + 1))(
           await item("format", r.pick(["500 g", "1 kg"]), { size: 500 }, p);
         mine.push(p);
       }
-      marche.set(f, mine);
+      brands.set(f, mine);
     }
     for (const day of DAYS)
       for (let n = r.int(1, 3); n > 0; n--)
@@ -371,10 +371,10 @@ it.each(Array.from({ length: SEEDS }, (_, i) => i + 1))(
           day,
           Array.from({ length: r.int(1, 4) }, () => {
             const food = r.pick(foods);
-            const mine = marche.get(food)!;
+            const mine = brands.get(food)!;
             return {
               food,
-              marca: mine.length && r.next() < 0.6 ? r.pick(mine) : undefined,
+              brand: mine.length && r.next() < 0.6 ? r.pick(mine) : undefined,
               grams: r.int(5, 400),
               values: {
                 ...{ kcal: r.int(1, 400), protein: r.int(0, 20), carbs: r.int(0, 60) },
@@ -389,7 +389,7 @@ it.each(Array.from({ length: SEEDS }, (_, i) => i + 1))(
     const did = [];
     for (let i = 0; i < 4; i++) {
       const keep = r.pick(foods);
-      const mine = marche.get(keep)!;
+      const mine = brands.get(keep)!;
       const [how, x, y] =
         r.next() < 0.3 && mine.length > 1
           ? ([unite, mine[0]!, mine[1]!] as const)

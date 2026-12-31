@@ -61,13 +61,18 @@ export async function objectRename(
   return editIt(type, id, { name });
 }
 
-async function editIt(
+const editIt = (type: string, id: string, p: Payloads["edit"]) =>
+  actOn("edit", type, id, p);
+
+/** One verb on one thing, answered with its sealed undo (PAT-21). */
+async function actOn<V extends "edit" | "merge">(
+  verb: V,
   type: string,
   id: string,
-  p: Payloads["edit"],
+  p: Payloads[V],
 ): Promise<VerbAnswer> {
   const owner = await requireOwner();
-  const r = await act(await getDb(), owner, "edit", type, id, p);
+  const r = await act(await getDb(), owner, verb, type, id, p);
   revalidatePath("/", "layout");
   return r.ok
     ? { ok: true, undo: r.undo && sealed(owner, r.undo) }
@@ -98,13 +103,8 @@ export async function objectMerge(
   keep: string,
   gone: string,
 ): Promise<VerbAnswer> {
-  const owner = await requireOwner();
   if (keep === gone) return { ok: false, refused: "invalid" };
-  const r = await act(await getDb(), owner, "merge", type, gone, { into: keep });
-  revalidatePath("/", "layout");
-  return r.ok
-    ? { ok: true, undo: r.undo && sealed(owner, r.undo) }
-    : { ok: false, refused: r.refused };
+  return actOn("merge", type, gone, { into: keep });
 }
 
 /** «Annulla» (PAT-21): the token a verb answered, its rows put back (Q-544 (a)). */

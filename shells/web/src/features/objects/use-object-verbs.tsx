@@ -287,19 +287,22 @@ export function useObjectVerbs(server: VerbServer) {
     return v;
   };
 
+  /** «Unisci» done: its words with «Annulla», or the refusal's (PAT-18). */
+  const join = async (t: VerbTarget, gone: string): Promise<string | null> => {
+    const r = await server.merge(t.type, t.id, gone);
+    if (!r.ok) return refusal(r.refused);
+    say(objects.merged, undoOf(r.undo));
+    router.refresh();
+    return null;
+  };
+
   /** «Unisci» open under a box's actions row (Q-381 (a)): the others as their closed boxes. */
   const joinIn = (t: VerbTarget) => (
     <MergeInPlace
       candidates={t.others.map((o) => ({ ...o, type: t.type, node: o.node ?? o.name }))}
       search={objects.find(t.typeName)}
       preview={(o) => server.mergePreview(t.type, t.id, o.id)}
-      onConfirm={async (o) => {
-        const r = await server.merge(t.type, t.id, o.id);
-        if (!r.ok) return refusal(r.refused);
-        say(objects.merged, undoOf(r.undo));
-        router.refresh();
-        return null;
-      }}
+      onConfirm={(o) => join(t, o.id)}
       onClose={() => setJoining(null)}
     />
   );
@@ -344,14 +347,7 @@ export function useObjectVerbs(server: VerbServer) {
           ? server.mergePreview(merging.type, merging.id, o.id)
           : Promise.resolve([])
       }
-      onConfirm={async (o) => {
-        if (!merging) return null;
-        const r = await server.merge(merging.type, merging.id, o.id);
-        if (!r.ok) return refusal(r.refused);
-        say(objects.merged, undoOf(r.undo));
-        router.refresh();
-        return null;
-      }}
+      onConfirm={async (o) => (merging ? join(merging, o.id) : null)}
       onClose={() => setMerging(null)}
     />
   );

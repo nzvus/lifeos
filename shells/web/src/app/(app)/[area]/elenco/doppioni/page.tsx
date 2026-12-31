@@ -14,7 +14,7 @@ import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { exerciseTwins, twinPairs } from "@/features/library/twins";
 import { readExercises } from "@lifeos/core/training";
 import { asBrand, asOne, notTwins } from "./actions";
-import { TwinAnswers, TwinForm, TwinKey } from "@/features/library/twin-answers";
+import { TwinForm, TwinKey } from "@/features/library/twin-answers";
 import { common } from "@/i18n/common";
 import { objects } from "@/i18n/objects";
 import { objectUndo } from "../../[type]/[id]/actions";
@@ -49,77 +49,83 @@ export default async function TwinsPage({
         }
         of={{ fam: "food" }}
       />
-      <TwinAnswers revert={objectUndo}>
-        <section className="k-section g3" aria-label="Doppioni">
-          <p className="k-help">
-            Per ognuno la proposta è il primo pulsante. I pasti già registrati restano
-            come sono: cambia solo da dove li prendi d’ora in poi.
-          </p>
-          {pairs.length + exercises.length === 0 && (
-            <p className="k-empty k-meta">Niente da sistemare.</p>
-          )}
-          {exercises.map((x) => (
-            // The same exercise under an English name (TRAIN-37): its sessions move to the Italian.
-            <div key={x.gone.id} className="k-box k-stack g2">
-              <span className="k-label">
-                «{x.gone.name}» e «{x.keep.name}»: lo stesso esercizio
-              </span>
-              <div className="k-line g2 wrap">
-                <TwinKey
-                  rank="main"
-                  does={asOne.bind(null, x.keep.id, x.gone.id)}
-                  said={objects.merged}
-                >
-                  Uniscili in «{x.keep.name}»
-                </TwinKey>
-                <TwinKey
-                  rank="quiet"
-                  does={notTwins.bind(null, x.keep.id, x.gone.id)}
-                  said={common.states.saved}
-                >
-                  Sono diversi
-                </TwinKey>
-              </div>
+      <section className="k-section g3" aria-label="Doppioni">
+        <p className="k-help">
+          Per ognuno la proposta è il primo pulsante. I pasti già registrati restano come
+          sono: cambia solo da dove li prendi d’ora in poi.
+        </p>
+        {pairs.length + exercises.length === 0 && (
+          <p className="k-empty k-meta">Niente da sistemare.</p>
+        )}
+        {exercises.map((x) => (
+          // The same exercise under an English name (TRAIN-37): its sessions move to the Italian.
+          <div key={x.gone.id} className="k-box k-stack g2">
+            <span className="k-label">
+              «{x.gone.name}» e «{x.keep.name}»: lo stesso esercizio
+            </span>
+            <div className="k-line g2 wrap">
+              <TwinKey
+                rank="main"
+                does={asOne.bind(null, x.keep.id, x.gone.id)}
+                said={objects.merged}
+                revert={objectUndo}
+              >
+                Uniscili in «{x.keep.name}»
+              </TwinKey>
+              <TwinKey
+                rank="quiet"
+                does={notTwins.bind(null, x.keep.id, x.gone.id)}
+                said={common.states.saved}
+                revert={objectUndo}
+              >
+                Sono diversi
+              </TwinKey>
             </div>
-          ))}
-          {pairs.map((t) => (
-            <div key={t.a.id + t.b.id} className="k-box k-stack g2">
-              <span className="k-label">
-                «{t.a.name}» e «{t.b.name}»
-              </span>
-              <TwinForm send={asBrand.bind(null, t.a.id, t.b.id)} said={objects.merged}>
-                <input
-                  className="k-text"
-                  name="brand"
-                  defaultValue={t.brand ?? ""}
-                  placeholder="la marca"
-                  aria-label={"Marca di «" + t.a.name + "»"}
-                  style={{ flex: 1, minWidth: "8rem" }}
-                />
-                <Key rank={t.propose === "brand" ? "main" : "side"} sends>
-                  È una marca di «{t.b.name}»
-                </Key>
-              </TwinForm>
-              <div className="k-line g2 wrap">
-                <TwinKey
-                  rank={t.propose === "merge" ? "main" : "side"}
-                  does={asOne.bind(null, t.b.id, t.a.id)}
-                  said={objects.merged}
-                >
-                  Sono la stessa cosa: uniscili
-                </TwinKey>
-                <TwinKey
-                  rank="quiet"
-                  does={notTwins.bind(null, t.a.id, t.b.id)}
-                  said={common.states.saved}
-                >
-                  Sono diversi
-                </TwinKey>
-              </div>
+          </div>
+        ))}
+        {pairs.map((t) => (
+          <div key={t.a.id + t.b.id} className="k-box k-stack g2">
+            <span className="k-label">
+              «{t.a.name}» e «{t.b.name}»
+            </span>
+            <TwinForm
+              send={asBrand.bind(null, t.a.id, t.b.id)}
+              said={objects.merged}
+              revert={objectUndo}
+            >
+              <input
+                className="k-text"
+                name="brand"
+                defaultValue={t.brand ?? ""}
+                placeholder="la marca"
+                aria-label={"Marca di «" + t.a.name + "»"}
+                style={{ flex: 1, minWidth: "8rem" }}
+              />
+              <Key rank={t.propose === "brand" ? "main" : "side"} sends>
+                È una marca di «{t.b.name}»
+              </Key>
+            </TwinForm>
+            <div className="k-line g2 wrap">
+              <TwinKey
+                rank={t.propose === "merge" ? "main" : "side"}
+                does={asOne.bind(null, t.b.id, t.a.id)}
+                said={objects.merged}
+                revert={objectUndo}
+              >
+                Sono la stessa cosa: uniscili
+              </TwinKey>
+              <TwinKey
+                rank="quiet"
+                does={notTwins.bind(null, t.a.id, t.b.id)}
+                said={common.states.saved}
+                revert={objectUndo}
+              >
+                Sono diversi
+              </TwinKey>
             </div>
-          ))}
-        </section>
-      </TwinAnswers>
+          </div>
+        ))}
+      </section>
     </main>
   );
 }
