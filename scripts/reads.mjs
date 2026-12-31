@@ -311,6 +311,10 @@ const GROUP = {
     "O",
     "settings (or the body the page's clock row read, 5e) · sex, birth year → EFSA's micro targets · one day",
   ],
+  readLackingRefs: [
+    "C",
+    "decisions + goals · the targets rows with no «valore» reference · every row of the person's",
+  ],
   readRangeDecisions: [
     "C",
     "decisions + goals · targets, the days said roughly (BD-46) · each day from…to",
