@@ -140,7 +140,8 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   of a blocco by weekdays, or daily, that holds this one thing opens on that blocco and changes or
   stops it, so nothing is planned twice; so does one, of any day, at that blocco's hour or in its
   part of the day: the same thing at the same hour or part is one repeat, at another a second one,
-  and one moved to where another stands becomes it, on the days of both, which the toast says; the
+  and one moved to where another stands becomes it, on the days of both, which the toast says; so do
+  those of two pasti made one (31 Dec, W-286; `plans/join-repeats.ts`); the
   row still planned and every entry of the one moved are its own from then on (25 Dec). Since 27 Dec (W-283) an esercizio by itself, a percorso walked and one run repeat too: a run planned has no set, its tick writes it and, taken off, takes it back. Any other blocco (a type's, a rotation, a ciclo's) is left
   as it is and the entry makes its own. One left untapped on a day gone stays planned, whatever the setting of MOD-15, and
   counts in no total, score or count (PL-41, PL-42); a day never opened holds nothing of it. For a
