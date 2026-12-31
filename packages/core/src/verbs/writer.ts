@@ -12,11 +12,20 @@
  * back waits, and goes with the next ones in one statement; the door sends the last ones, with the
  * verb's line in the list when no lock is taken out of turn (`send`). Nothing is read past a write that waits: `db` refuses.
  */
-import { and, eq, getTableColumns, or, SQL, sql, type SQLWrapper } from "drizzle-orm";
+import {
+  and,
+  eq,
+  getTableColumns,
+  not,
+  or,
+  SQL,
+  sql,
+  type SQLWrapper,
+} from "drizzle-orm";
 import { alias, getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
 import { pgError } from "../db/pg-error";
-import { whole } from "../db/whole";
+import { Stale, whole } from "../db/whole";
 import { ownedBy, type Owner } from "../identity/owner";
 import { addChange, addTogether, addWithChange, sideOf, writeName } from "../sync/list";
 import { json, names, rowJson, side, sides, type OwnedTable } from "./row-json";
@@ -47,8 +56,8 @@ type Waiting = { table: OwnedTable; write: SQLWrapper; adds: boolean; checked: b
  * Without it the update waits, then writes on what it had read before the wait.
  */
 const HELD = "no key update";
-/** How often a `put` runs when another command changed its row while it waited (W-287 (6)). */
-const TRIES = 5;
+/** How often a `put` runs when another command changed its row while it waited (W-287 (6)): far more than ever meet. */
+const TRIES = 50;
 
 export class Writer {
   readonly changes: Change[] = [];
@@ -376,18 +385,31 @@ export class Writer {
       return after;
     };
     // nothing set: another command wrote the row during the wait, and a statement begun now sees
-    // it (in a transaction the row is held since: the second try is the last)
-    for (let n = 0; n < TRIES; n += 1) {
+    // it. Each try lost is a save of another's that landed, so the tries end as those do
+    for (let n = 1; n <= TRIES; n += 1) {
       const after = await once();
       if (after) return after;
+      if (
+        n > 1 &&
+        (await this.anothers(table, and(...keys.map((k) => eq(cols[k]!, own[k])))!))
+      )
+        throw new Error(`put: ${getTableConfig(table).name}, a row of another owner`);
     }
-    // still nothing: the key is taken by a row that is not the owner's, the verb stops
-    throw new Error(`put: ${getTableConfig(table).name}, a row of another owner`);
+    throw new Stale(`put: ${getTableConfig(table).name}, a row changed at every try`);
+  }
+
+  /** Whether the row there is another owner's: said, never read. */
+  private async anothers(table: OwnedTable, at: SQL): Promise<boolean> {
+    const [row] = await this.db
+      .select({ one: sql`1` })
+      .from(table as PgTable)
+      .where(and(at, not(ownedBy(table, this.owner))));
+    return !!row;
   }
 
   /**
-   * Whole rows of the owner as they were, one statement (`revert`): set where the key is there,
-   * inserted where it is not. `before`: those there now, as the caller read and locked them in
+   * Whole rows of the owner as they were (`revert`): set where the key is there, inserted where it
+   * is not; a statement each. `before`: those there now, as the caller read and locked them in
    * this transaction. Answers how many it wrote: a key held by another owner's row is not set, nor
    * one another command added since (W-287).
    */
@@ -398,15 +420,31 @@ export class Writer {
     const set = Object.entries(cols)
       .filter(([k]) => !keys.includes(k))
       .map(([k, c]) => [k, sql`excluded.${sql.identifier(c.name)}`]);
-    const after = (await this.db
-      .insert(table)
-      .values(rows as never)
-      .onConflictDoUpdate({
-        target: keys.map((k) => cols[k]!),
-        set: Object.fromEntries(set) as never,
-        setWhere: before.length ? this.where(table, byKeys(table, before)) : sql`false`,
-      })
-      .returning()) as Row[];
+    const held = new Set(before.map((r) => keyText(keys, r)));
+    const there = rows.filter((r) => held.has(keyText(keys, r)));
+    const gone = rows.filter((r) => !held.has(keyText(keys, r)));
+    const after: Row[] = [];
+    // the held ones first: a place one of them leaves is free for a row inserted
+    if (there.length)
+      after.push(
+        ...((await this.db
+          .insert(table)
+          .values(there as never)
+          .onConflictDoUpdate({
+            target: keys.map((k) => cols[k]!),
+            set: Object.fromEntries(set) as never,
+            setWhere: ownedBy(table, this.owner),
+          })
+          .returning()) as Row[]),
+      );
+    if (gone.length)
+      after.push(
+        ...((await this.db
+          .insert(table)
+          .values(gone as never)
+          .onConflictDoNothing({ target: keys.map((k) => cols[k]!) })
+          .returning()) as Row[]),
+      );
     this.note(table, before, after);
     return after.length;
   }

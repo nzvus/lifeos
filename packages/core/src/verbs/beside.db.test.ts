@@ -1,16 +1,16 @@
 // Two commands at the same moment (W-287), as far as one connection can say: a command that finds
 // what it read is no more so runs again whole; a row put back never lands on one it did not read.
 // The meeting itself takes two connections: `scripts/race/pairs.ts`.
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import * as z from "zod";
 import type { Db } from "../db/db";
-import { settings } from "../db/schema";
+import { entries, entryValues, settings } from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { Stale } from "../db/whole";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { defineVerb, run } from "./door";
-import { Writer } from "./writer";
+import { revert, Writer } from "./writer";
 
 let db: Db;
 let close: () => Promise<void>;
@@ -58,3 +58,42 @@ it("a row put back is not set over one its caller did not find there", async () 
   expect(await w.putBack(settings, [was], [row!])).toBe(1);
   expect(await born()).toEqual([1970]);
 });
+
+it("the undo of 8,000 values changed, and of 7,200 with 800 taken out", async () => {
+  const [e] = await db
+    .insert(entries)
+    .values({ userId: a.id, kind: "meal", day: "2026-11-11", status: "done" })
+    .returning();
+  const own = { userId: a.id, entryId: e!.id };
+  const all = Array.from({ length: 8000 }, (_, i) => ({
+    ...own,
+    field: `f${i}`,
+    num: String(i),
+  }));
+  for (let i = 0; i < all.length; i += 4000)
+    await db.insert(entryValues).values(all.slice(i, i + 4000));
+  const values = () =>
+    db
+      .select()
+      .from(entryValues)
+      .where(eq(entryValues.entryId, e!.id))
+      .orderBy(entryValues.field);
+  const was = await values();
+  const last = sql`${entryValues.field} like '%9'`;
+  const verb = (out: boolean) =>
+    defineVerb({
+      name: "seven",
+      input: z.object({}),
+      write: async (w) => {
+        if (out) await w.drop(entryValues, last);
+        await w.change(entryValues, out ? sql`not ${last}` : sql`true`, { num: "7" });
+      },
+    });
+  for (const out of [false, true]) {
+    const ran = await run(db, a, verb(out), {});
+    if (!ran.ok) throw new Error(ran.detail);
+    expect(await values()).toHaveLength(out ? 7200 : 8000);
+    expect(await revert(db, a, ran.changes)).toEqual({ ok: true });
+    expect(await values()).toEqual(was);
+  }
+}, 60_000);

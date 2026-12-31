@@ -12,6 +12,7 @@ import { and, eq } from "drizzle-orm";
 import * as z from "zod";
 import { ownsItem } from "./items";
 import type { Db } from "../db/db";
+import { Stale } from "../db/whole";
 import { decisions } from "../db/schema";
 import { isoDay } from "../kinds/recurrence";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -127,7 +128,11 @@ export function setCycleTime(
   return call(db, owner, setCycleTimeVerb, { day, cycleId, line, atMin });
 }
 
-/** Read the day's override row, change its payload, write it back; an empty one is removed. */
+/**
+ * Read the day's override row, held, change its payload, write it back; an empty one is removed.
+ * One that is not there yet cannot be held: another command that adds it first is seen by its
+ * key, and this one runs again on what that one wrote (W-287).
+ */
 async function mergeOverride(
   w: Writer,
   day: string,
@@ -138,15 +143,15 @@ async function mergeOverride(
   const [row] = await w.db
     .select({ payload: decisions.payload })
     .from(decisions)
-    .where(and(ownedBy(decisions, w.owner), where));
+    .where(and(ownedBy(decisions, w.owner), where))
+    .for("update");
   const payload = change({ ...((row?.payload as Record<string, unknown> | null) ?? {}) });
-  if (Object.keys(payload).length === 0) {
-    await w.drop(decisions, where);
-    return;
-  }
-  await w.put(
-    decisions,
-    { kind: "cycle_override", day, key: cycleId, payload },
-    { payload },
-  );
+  const own = { kind: "cycle_override", day, key: cycleId, payload } as const;
+  const none = Object.keys(payload).length === 0;
+  // nothing there and nothing to say: one added meanwhile is another's
+  if (!row && none) return;
+  if (none) await w.drop(decisions, where);
+  else if (row) await w.put(decisions, own, { payload });
+  else if (!(await w.add(decisions, [own], { orNothing: true })).length)
+    throw new Stale("the day's change of the ciclo");
 }

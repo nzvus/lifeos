@@ -5,7 +5,9 @@
  * under a stopped repeat, no refusal of the database's, and a list of changes that says what is stored.
  * Four beds: a pasto repeated, a scheda repeated (a phone's push beside the commands of both), a food
  * with two repeats, one moved onto the other, and one value saved twice, there already or not: the
- * «Annulla» of the later save puts the earlier one's back.
+ * «Annulla» of the later save puts the earlier one's back. Of two changes of the repeats, or of one
+ * day of a ciclo, what is left is what one after the other leaves, in either order. Last, one save
+ * that loses its row to seven others, one a try.
  * The tests have one connection, so none of them can see this. By hand, about a minute:
  *
  *   npx tsx scripts/race/pairs.ts [--only stop,opening2] [--core <another core's src>]
@@ -17,7 +19,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
@@ -45,6 +47,7 @@ type Core = typeof import("../../packages/core/src/db/schema") &
   typeof import("../../packages/core/src/engines/time") &
   typeof import("../../packages/core/src/db/whole") &
   typeof import("../../packages/core/src/sync/batch") &
+  typeof import("../../packages/core/src/plans/day-changes") &
   typeof import("../../packages/core/src/day/closure") &
   typeof import("../../packages/core/src/account/settings") &
   typeof import("../../packages/core/src/identity/owner");
@@ -58,7 +61,7 @@ const files = [
   ],
   ...["plans/write-day", "entries/write", "entries/trash", "entries/status"],
   ...["training/session", "training/sets", "engines/time", "identity/owner"],
-  ...["db/whole", "sync/batch", "day/closure", "account/settings"],
+  ...["db/whole", "sync/batch", "day/closure", "account/settings", "plans/day-changes"],
 ];
 
 /** How long the first waits for the second: past it, the second is held by a row of the first. */
@@ -82,15 +85,21 @@ execFileSync(
 );
 
 /** The first command's connection: stopped before its `at`-th statement, where `meet` runs. */
-type Stop = { at: number; seen: number; meet: () => Promise<unknown> };
+type Stop = {
+  at: number;
+  seen: number;
+  meet: () => Promise<unknown>;
+  /** Its statements outside a transaction too. */
+  bare?: true;
+};
 function open(stop?: Stop, max = 3) {
   class Client extends pg.Client {}
   const ask = pg.Client.prototype.query as (...a: unknown[]) => unknown;
   const query = function (this: pg.Client, ...q: unknown[]) {
     const go = () => ask.apply(this, q);
     const text = typeof q[0] === "string" ? q[0] : (q[0] as { text?: string })?.text;
-    if (!stop || !text || /^\s*begin/i.test(text) || typeof q.at(-1) === "function")
-      return go();
+    const bare = typeof q.at(-1) === "function" && !stop?.bare;
+    if (!stop || !text || /^\s*begin/i.test(text) || bare) return go();
     stop.seen += 1;
     return stop.seen === stop.at ? stop.meet().then(go) : go();
   };
@@ -118,7 +127,7 @@ async function main() {
   const p = { today: TODAY, clock, at: NOW };
   const LATER = c.instantAt(TODAY, 1300, clock);
   const days = [1, 2, 3, 4, 5, 6, 7];
-  const at = (minute: number) => ({ days, at: { minute } });
+  const at = (minute: number, on = days) => ({ days: on, at: { minute } });
 
   type Of = "meal" | "session" | "two" | "new value" | "value";
   const set = (reps: number) => ({
@@ -242,7 +251,9 @@ async function main() {
     const e1 = rows.find((x) => x.day === d1 && x.blockId === r.blockId)!.id;
     const e3 = rows.find((x) => x.day === d3)?.id ?? "";
     const x1 = rows.find((x) => x.parentId === e1)?.id ?? "";
+    const cycle = await item("cycle", "Split");
     if (bedOf === "value") {
+      await c.setCycleTime(db, a, TODAY, cycle, "C", 800);
       await c.setClosure(db, a, TODAY, "complete");
       await c.saveSettings(db, a, profile(1980));
       await c.saveSet(db, a, x1, 0, set(5), NOW);
@@ -256,7 +267,7 @@ async function main() {
     }
     const push = pushes ? await pushOf(a, of, { e1, x1, meal }) : undefined;
     return {
-      ...{ a, userId, e0, e1, e3, x1, meal, wrote, into, reopened, push },
+      ...{ a, userId, e0, e1, e3, x1, meal, wrote, into, reopened, push, cycle },
       block: r.blockId,
       ask: crypto.randomUUID(),
     };
@@ -286,12 +297,24 @@ async function main() {
     part: held((db, b) => c.setClosure(db, b.a, TODAY, "partial")),
     reopen: held((db, b) => c.setClosure(db, b.a, TODAY, null)),
     undo: (db, b) => c.revert(db, b.a, b.reopened),
+    lineA: (db, b) => c.setCycleTime(db, b.a, TODAY, b.cycle, "A", 600),
+    lineB: (db, b) => c.setCycleTime(db, b.a, TODAY, b.cycle, "B", 700),
+    noLine: (db, b) => c.setCycleTime(db, b.a, TODAY, b.cycle, "C", null),
+    step: (db, b) => c.setCycleOverride(db, b.a, TODAY, b.cycle, 1),
     born81: (db, b) => c.saveSettings(db, b.a, profile(1981)),
     born90: (db, b) => c.saveSettings(db, b.a, profile(1990)),
     reps6: (db, b) => c.saveSet(db, b.a, b.x1, 0, set(6), NOW),
     reps9: (db, b) => c.saveSet(db, b.a, b.x1, 0, set(9), NOW),
   };
+  /** Two that say what the days are: judged by what they leave, one after the other. */
+  const inTurn = [
+    ["onto", "ontoE0", "back", "tue", "tue10"],
+    ["lineA", "lineB", "noLine", "step"],
+  ];
+  const pairOf = (sets: string[][], x: string, y: string) =>
+    sets.some((names) => names.includes(x) && names.includes(y));
   const oneValue = [
+    ...inTurn.slice(1),
     ["close", "part", "reopen", "undo"],
     ["born81", "born90"],
     ["reps6", "reps9"],
@@ -301,11 +324,15 @@ async function main() {
     value: values,
     two: {
       onto: (db, b) =>
-        c.changeRepeatOf(db, b.a, { ...p, blockId: b.block, when: at(900) }),
+        c.changeRepeatOf(db, b.a, { ...p, blockId: b.block, when: at(900, [1]) }),
       ontoE0: (db, b) =>
-        c.repeatEntry(db, b.a, { ...p, id: b.e0, when: at(900), amounts: false }),
+        c.repeatEntry(db, b.a, { ...p, id: b.e0, when: at(900, [1]), amounts: false }),
       back: (db, b) =>
         c.changeRepeatOf(db, b.a, { ...p, blockId: b.into, when: at(480) }),
+      tue: (db, b) =>
+        c.changeRepeatOf(db, b.a, { ...p, blockId: b.into, when: at(900, [2]) }),
+      tue10: (db, b) =>
+        c.changeRepeatOf(db, b.a, { ...p, blockId: b.into, when: at(600, [2]) }),
       stopInto: (db, b) => c.stopRepeatOf(db, b.a, { ...p, blockId: b.into }),
       stopOf: shared["stopOf"]!,
       opening2: shared["opening2"]!,
@@ -410,6 +437,46 @@ async function main() {
     return bad;
   }
 
+  const found = new Map<string, number[]>();
+  /** What the two repeats say, and the day's change of the ciclo. */
+  async function stands(b: Bed) {
+    const its = and(eq(c.decisions.userId, b.userId), eq(c.decisions.key, b.cycle));
+    const repeats = b.into ? [b.block, b.into] : [];
+    return JSON.stringify([
+      ...(await Promise.all(repeats.map((id) => c.readRepeatOf(db, b.a, id)))),
+      ...(await db.select({ of: c.decisions.payload }).from(c.decisions).where(its)).map(
+        ({ of }) => {
+          const { at: lines, ...rest } = of as { at?: Record<string, number> };
+          return [rest, Object.entries(lines ?? {}).sort()];
+        },
+      ),
+    ]);
+  }
+
+  /** A save whose row another changes while it waits, at each of its first seven tries. */
+  async function outrun() {
+    const b = await bed("value");
+    let left = 7;
+    const meet = async () => {
+      if (left-- <= 0) return;
+      stop.at += 1;
+      const t = await main.pool.connect();
+      await t.query("begin");
+      await t.query("update decisions set created_at = now() where user_id = $1", [
+        b.userId,
+      ]);
+      setTimeout(() => void t.query("commit").then(() => t.release()), HELD_MS);
+    };
+    const stop: Stop = { at: 1, seen: 0, meet, bare: true };
+    const own = open(stop);
+    const wrong = await c.setClosure(own.db, b.a, TODAY, "partial").then(
+      () => null,
+      (e: unknown) => `a save outrun seven times: ${String(e)}`,
+    );
+    await own.pool.end();
+    if (wrong || left > 0) found.set(wrong ?? "a save outrun: not met seven times", [1]);
+  }
+
   /** The «Annulla» of the later of two saves: what the earlier one left is there again. */
   async function undone(b: Bed) {
     const lines = await db
@@ -443,7 +510,6 @@ async function main() {
     );
 
   const only = args.only?.split(",");
-  const found = new Map<string, number[]>();
   const jobs: (() => Promise<void>)[] = [];
   let [pairs, runs] = [0, 0];
   for (const of of ["meal", "session", "two", "new value", "value"] as const)
@@ -451,10 +517,20 @@ async function main() {
       for (const [y, second] of Object.entries(commands[of])) {
         if (only && !only.includes(x) && !only.includes(y)) continue;
         // two values that are not one never meet
-        const apart = !oneValue.some((names) => names.includes(x) && names.includes(y));
-        if (commands[of] === values && apart) continue;
+        if (commands[of] === values && !pairOf(oneValue, x, y)) continue;
         pairs += 1;
         jobs.push(async () => {
+          const turns: string[] = [];
+          if (x !== y && pairOf(inTurn, x, y))
+            for (const [one, two] of [
+              [first, second],
+              [second, first],
+            ] as const) {
+              const b = await bed(of);
+              await one(db, b);
+              await two(db, b);
+              turns.push(await stands(b));
+            }
           for (let k = 1; ; k += 1) {
             const b = await bed(of, [x, y].includes("push"));
             const said = (r: Promise<unknown>) =>
@@ -493,6 +569,8 @@ async function main() {
             if (answers.some((v) => v?.refused === "conflict"))
               bad.push("a push refused");
             bad.push(...(await judge(b, asked)));
+            if (turns.length && !turns.includes(await stands(b)))
+              bad.push("neither order leaves this");
             if (commands[of] === values && x !== y) bad.push(...(await undone(b)));
             for (const w of new Set(bad)) {
               const key = `${of}: ${x} stopped, ${y} runs: ${w}`;
@@ -506,6 +584,7 @@ async function main() {
       for (let job; (job = jobs.shift());) await job();
     }),
   );
+  if (!only) await outrun();
   await main.pool.end();
   for (const [what, ks] of [...found].sort()) console.log(`${what} (at ${ks.join(",")})`);
   console.log(`${pairs} pairs, ${runs} meetings, ${found.size} wrong`);
