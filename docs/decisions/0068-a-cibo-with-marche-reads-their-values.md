@@ -56,7 +56,9 @@ Where the share eaten or the group moves, that alone is written (`est.edible`, `
 its food by it, a value filled in later too.
 A macro's kinds are kept together: one more of them would move the split. The mean of marche that differ also
 moves by eating one and by time, with no write to hold it: a line of such a food keeps it when it is written
-(`keepDrift`, one read more on a log with foods) or ticked (`keepStatus`, one more on the tick). One planned
+(`keepDrift`, one read more on a log with foods) or ticked (`keepStatus`, in the tick's own read).
+What the lines say after a write is worked out from its rows (`past-read.ts` `written`), read again only where a line,
+a use or a marca's food moved. One planned
 keeps nothing: it is of its food as it is, a joined one of the food kept, till it is eaten; planned again, it
 lets go of what it kept. One never ticked, only shown as confirmed by the setting (`pastState`), is planned. A join keeps the whole line (the mark `est`), so nothing is
 filled in from the other food. Counted on the export of 20 Dec: 39.315 rows to copy every value on every

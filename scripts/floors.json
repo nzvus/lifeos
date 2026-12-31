@@ -74,10 +74,11 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectRename": {
       "state": "open",
-      "now": "11 statements (2 write, 2 BEGIN and COMMIT) · 225 ms · 22,9 KB back with the page's lists held, 397,5 with none — a cibo's name (/cibo/elenco)",
+      "now": "13 statements (2 write, 2 BEGIN and COMMIT) · 225 ms · 22,9 KB back with the page's lists held, 397,5 with none — a cibo's name (/cibo/elenco)",
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 22,9 KB back are whole lists' pieces, not the changed row's"
+      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 22,9 KB back are whole lists' pieces, not the changed row's",
+      "since": "1 Jan (W-286, ADR-0068), statements 11 → 13, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectUndo": {
       "state": "open",
@@ -88,10 +89,11 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectVerb": {
       "state": "open",
-      "now": "13 statements (2 write, 2 BEGIN and COMMIT) · 283 ms · 24,5 KB back with the page's lists held, 394,5 with none — a cibo no meal holds, archived (/cibo/elenco)",
+      "now": "16 statements (2 write, 2 BEGIN and COMMIT) · 283 ms · 24,5 KB back with the page's lists held, 394,5 with none — a cibo no meal holds, archived (/cibo/elenco)",
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 5 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24,5 KB back are whole lists' pieces, not the changed row's"
+      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 5 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24,5 KB back are whole lists' pieces, not the changed row's",
+      "since": "1 Jan (W-286, ADR-0068), statements 13 → 16, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/block-actions.ts#saveBlockWhat": {
       "state": "open",
@@ -123,17 +125,19 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#addBrand": {
       "state": "open",
-      "now": "13 statements (2 write, 2 BEGIN and COMMIT) · 260 ms · 21,5 KB back with the page's lists held, 396,9 with none — a brand from his most used (/cibo/elenco)",
+      "now": "12 statements (2 write, 2 BEGIN and COMMIT) · 260 ms · 21,5 KB back with the page's lists held, 396,9 with none — a brand from his most used (/cibo/elenco)",
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 21,5 KB back are whole lists' pieces, not the changed row's"
+      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 21,5 KB back are whole lists' pieces, not the changed row's",
+      "since": "1 Jan (W-286, ADR-0068), statements 13 → 12, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#addBrandFromCode": {
       "state": "open",
-      "now": "24 statements (6 write, 4 BEGIN and COMMIT) · 283 ms · 22,9 KB back with the page's lists held, 399,2 with none · 1 outside request (a local stand-in) — a code's brand on a cibo; the stand-in answers (/cibo/elenco)",
+      "now": "22 statements (5 write, 4 BEGIN and COMMIT) · 283 ms · 22,9 KB back with the page's lists held, 399,2 with none · 1 outside request (a local stand-in) — a code's brand on a cibo; the stand-in answers (/cibo/elenco)",
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "6 write statements (catalog_items ×2, catalog_values ×2, changes ×2) to one CTE, the 4 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 22,9 KB back are whole lists' pieces, not the changed row's"
+      "next": "6 write statements (catalog_items ×2, catalog_values ×2, changes ×2) to one CTE, the 4 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 22,9 KB back are whole lists' pieces, not the changed row's",
+      "since": "1 Jan (W-286, ADR-0068), statements 24 → 22, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#addPack": {
       "state": "open",
@@ -158,17 +162,19 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#binBrand": {
       "state": "open",
-      "now": "16 statements (2 write, 2 BEGIN and COMMIT) · 266 ms · 24,1 KB back with the page's lists held, 397,8 with none — a brand and its packs (/cibo/elenco)",
+      "now": "14 statements (1 write, 2 BEGIN and COMMIT) · 266 ms · 24,1 KB back with the page's lists held, 397,8 with none — a brand and its packs (/cibo/elenco)",
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24,1 KB back are whole lists' pieces, not the changed row's"
+      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24,1 KB back are whole lists' pieces, not the changed row's",
+      "since": "1 Jan (W-286, ADR-0068), statements 16 → 14, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#binPack": {
       "state": "open",
-      "now": "11 statements (2 write, 2 BEGIN and COMMIT) · 175 ms · 22,2 KB back with the page's lists held, 397,6 with none — a pack (/cibo/elenco)",
+      "now": "9 statements (1 write, 2 BEGIN and COMMIT) · 175 ms · 22,2 KB back with the page's lists held, 397,6 with none — a pack (/cibo/elenco)",
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 22,2 KB back are whole lists' pieces, not the changed row's"
+      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 22,2 KB back are whole lists' pieces, not the changed row's",
+      "since": "1 Jan (W-286, ADR-0068), statements 11 → 9, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#bought": {
       "state": "open",
@@ -186,10 +192,11 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#estimateSet": {
       "state": "open",
-      "now": "12 statements (3 write, 2 BEGIN and COMMIT) · 191 ms · 21,8 KB back with the page's lists held, 397,5 with none — a cibo's calcium per 100 g (/cibo/elenco)",
+      "now": "10 statements (2 write, 2 BEGIN and COMMIT) · 191 ms · 21,8 KB back with the page's lists held, 397,5 with none — a cibo's calcium per 100 g (/cibo/elenco)",
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "3 write statements (catalog_values ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 21,8 KB back are whole lists' pieces, not the changed row's"
+      "next": "3 write statements (catalog_values ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 21,8 KB back are whole lists' pieces, not the changed row's",
+      "since": "1 Jan (W-286, ADR-0068), statements 12 → 10, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFood": {
       "state": "open",
@@ -200,10 +207,11 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFoodFromCode": {
       "state": "open",
-      "now": "29 statements (8 write, 6 BEGIN and COMMIT) · 267 ms · 22,3 KB back with the page's lists held, 397,9 with none · 1 outside request (a local stand-in) — a code's cibo, brand and pack; the stand-in answers (/cibo/elenco)",
+      "now": "28 statements (8 write, 6 BEGIN and COMMIT) · 267 ms · 22,3 KB back with the page's lists held, 397,9 with none · 1 outside request (a local stand-in) — a code's cibo, brand and pack; the stand-in answers (/cibo/elenco)",
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "8 write statements (catalog_items ×3, changes ×3, catalog_values ×2) to one CTE, the 6 BEGIN and COMMIT with them; 6 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 22,3 KB back are whole lists' pieces, not the changed row's"
+      "next": "8 write statements (catalog_items ×3, changes ×3, catalog_values ×2) to one CTE, the 6 BEGIN and COMMIT with them; 6 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 22,3 KB back are whole lists' pieces, not the changed row's",
+      "since": "1 Jan (W-286, ADR-0068), statements 29 → 28, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#newIntake": {
       "state": "open",
@@ -214,10 +222,11 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#offerFromCode": {
       "state": "open",
-      "now": "40 statements (6 write, 2 BEGIN and COMMIT) · 92 ms · 23,3 KB back · 1 outside request (a local stand-in) — a code's brand previewed on a cibo, written and rolled back; the stand-in answers (/cibo/elenco)",
+      "now": "38 statements (5 write, 2 BEGIN and COMMIT) · 92 ms · 23,3 KB back · 1 outside request (a local stand-in) — a code's brand previewed on a cibo, written and rolled back; the stand-in answers (/cibo/elenco)",
       "bound": "code-asked",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "the offer writes the brand and rolls it back to draw it (6 write statements, 6 BEGIN, SAVEPOINT or ROLLBACK): the box computed from the answer, nothing written; then one read of the cibo"
+      "next": "the offer writes the brand and rolls it back to draw it (6 write statements, 6 BEGIN, SAVEPOINT or ROLLBACK): the box computed from the answer, nothing written; then one read of the cibo",
+      "since": "1 Jan (W-286, ADR-0068), statements 40 → 38, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#packPrice": {
       "state": "open",
@@ -228,17 +237,19 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#saveFood": {
       "state": "open",
-      "now": "32 statements (8 write, 6 BEGIN and COMMIT) · 221 ms · 30,1 KB back — a new cibo, its label typed (/cibo/cibo/nuovo)",
+      "now": "31 statements (8 write, 6 BEGIN and COMMIT) · 221 ms · 30,1 KB back — a new cibo, its label typed (/cibo/cibo/nuovo)",
       "bound": "save-and-move",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "8 write statements (catalog_items ×3, changes ×3, catalog_values ×2) to one CTE, the 6 BEGIN and COMMIT with them; 6 reads before or between the writes folded into it; 10 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (30,1 KB): no part of it is a list the phone can say it holds"
+      "next": "8 write statements (catalog_items ×3, changes ×3, catalog_values ×2) to one CTE, the 6 BEGIN and COMMIT with them; 6 reads before or between the writes folded into it; 10 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (30,1 KB): no part of it is a list the phone can say it holds",
+      "since": "1 Jan (W-286, ADR-0068), statements 32 → 31, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#saveProduct": {
       "state": "open",
-      "now": "26 statements (6 write, 4 BEGIN and COMMIT) · 217 ms · 36,1 KB back — a new brand of a cibo, its label typed (/cibo/prodotto/nuovo?di=)",
+      "now": "24 statements (5 write, 4 BEGIN and COMMIT) · 217 ms · 36,1 KB back — a new brand of a cibo, its label typed (/cibo/prodotto/nuovo?di=)",
       "bound": "save-and-move",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "6 write statements (catalog_items ×2, catalog_values ×2, changes ×2) to one CTE, the 4 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 9 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (36,1 KB): no part of it is a list the phone can say it holds"
+      "next": "6 write statements (catalog_items ×2, catalog_values ×2, changes ×2) to one CTE, the 4 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 9 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (36,1 KB): no part of it is a list the phone can say it holds",
+      "since": "1 Jan (W-286, ADR-0068), statements 26 → 24, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#setPack": {
       "state": "open",
@@ -249,10 +260,11 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#sourceSet": {
       "state": "open",
-      "now": "7 statements (2 write, 2 BEGIN and COMMIT) · 160 ms · 21,7 KB back with the page's lists held, 397,4 with none — where a cibo's kcal come from (/cibo/elenco)",
+      "now": "6 statements (1 write, 2 BEGIN and COMMIT) · 160 ms · 21,7 KB back with the page's lists held, 397,4 with none — where a cibo's kcal come from (/cibo/elenco)",
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "2 write statements (catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; the 21,7 KB back are whole lists' pieces, not the changed row's"
+      "next": "2 write statements (catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; the 21,7 KB back are whole lists' pieces, not the changed row's",
+      "since": "1 Jan (W-286, ADR-0068), statements 7 → 6, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-view.ts#foodView": {
       "state": "open",
@@ -348,10 +360,11 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#logRecipeNow": {
       "state": "open",
-      "now": "33 statements (4 write, 2 BEGIN and COMMIT) · 286 ms · 521,9 KB back, 113,7 when the page it lands on was held too · 2 outside requests (a local stand-in) — a pasto logged now (/cibo/pasto/[id])",
+      "now": "34 statements (4 write, 2 BEGIN and COMMIT) · 286 ms · 521,9 KB back, 113,7 when the page it lands on was held too · 2 outside requests (a local stand-in) — a pasto logged now (/cibo/pasto/[id])",
       "bound": "save-and-move",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 521,9 → 113,7 KB; 4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 16 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
+      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 521,9 → 113,7 KB; 4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 16 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)",
+      "since": "1 Jan (W-286, ADR-0068), statements 33 → 34, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#replaceSaved": {
       "state": "open",
@@ -432,10 +445,11 @@
     },
     "action:shells/web/src/app/(app)/aggiungi/pasto/actions.ts#saveMeal": {
       "state": "open",
-      "now": "30 statements (5 write, 2 BEGIN and COMMIT) · 276 ms · 513,4 KB back, 67,4 when the page it lands on was held too · 2 outside requests (a local stand-in) — a pasto of three foods today (/aggiungi/pasto)",
+      "now": "31 statements (5 write, 2 BEGIN and COMMIT) · 276 ms · 513,4 KB back, 67,4 when the page it lands on was held too · 2 outside requests (a local stand-in) — a pasto of three foods today (/aggiungi/pasto)",
       "bound": "save-and-move",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 513,4 → 67,4 KB; 5 write statements (entries, entry_values, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 12 reads before or between the writes folded into it; 9 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
+      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 513,4 → 67,4 KB; 5 write statements (entries, entry_values, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 12 reads before or between the writes folded into it; 9 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)",
+      "since": "1 Jan (W-286, ADR-0068), statements 30 → 31, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/aggiungi/spesa/actions.ts#changeMovement": {
       "state": "open",
@@ -482,10 +496,11 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#changeStatus": {
       "state": "open",
-      "now": "16 statements (3 write, 2 BEGIN and COMMIT) · 207 ms · 45,5 KB back with the page's lists held, 493,1 with none · 2 outside requests (a local stand-in) — a pasto of today back to planned (/oggi)",
+      "now": "15 statements (2 write, 2 BEGIN and COMMIT) · 207 ms · 45,5 KB back with the page's lists held, 493,1 with none · 2 outside requests (a local stand-in) — a pasto of today back to planned (/oggi)",
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "3 write statements (entry_values, entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 6 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 45,5 KB back are whole lists' pieces, not the changed row's"
+      "next": "3 write statements (entry_values, entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 6 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 45,5 KB back are whole lists' pieces, not the changed row's",
+      "since": "1 Jan (W-286, ADR-0068), statements 16 → 15, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#entryBand": {
       "state": "open",
@@ -496,24 +511,27 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logIntake": {
       "state": "open",
-      "now": "32 statements (4 write, 2 BEGIN and COMMIT) · 306 ms · 33 KB back with the page's lists held, 494,3 with none · 2 outside requests (a local stand-in) — an assunzione logged today (/oggi)",
+      "now": "33 statements (4 write, 2 BEGIN and COMMIT) · 306 ms · 33 KB back with the page's lists held, 494,3 with none · 2 outside requests (a local stand-in) — an assunzione logged today (/oggi)",
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 14 reads before or between the writes folded into it; 10 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 33 KB back are whole lists' pieces, not the changed row's"
+      "next": "4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 14 reads before or between the writes folded into it; 10 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 33 KB back are whole lists' pieces, not the changed row's",
+      "since": "1 Jan (W-286, ADR-0068), statements 32 → 33, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logNow": {
       "state": "open",
-      "now": "26 statements (4 write, 2 BEGIN and COMMIT) · 197 ms · 37,9 KB back with the page's lists held, 677,8 with none — a saved pasto logged now (/cibo/elenco?vista=pasti)",
+      "now": "27 statements (4 write, 2 BEGIN and COMMIT) · 197 ms · 37,9 KB back with the page's lists held, 677,8 with none — a saved pasto logged now (/cibo/elenco?vista=pasti)",
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 16 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 37,9 KB back are whole lists' pieces, not the changed row's"
+      "next": "4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 16 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 37,9 KB back are whole lists' pieces, not the changed row's",
+      "since": "1 Jan (W-286, ADR-0068), statements 26 → 27, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logPick": {
       "state": "open",
-      "now": "32 statements (4 write, 2 BEGIN and COMMIT) · 263 ms · 87,2 KB back with the page's lists held, 544,7 with none · 2 outside requests (a local stand-in) — a saved pasto logged today at an hour (/oggi)",
+      "now": "33 statements (4 write, 2 BEGIN and COMMIT) · 263 ms · 87,2 KB back with the page's lists held, 544,7 with none · 2 outside requests (a local stand-in) — a saved pasto logged today at an hour (/oggi)",
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 15 reads before or between the writes folded into it; 9 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 87,2 KB back are whole lists' pieces, not the changed row's"
+      "next": "4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 15 reads before or between the writes folded into it; 9 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 87,2 KB back are whole lists' pieces, not the changed row's",
+      "since": "1 Jan (W-286, ADR-0068), statements 32 → 33, computed: the row measured before #834 plus the verb's own difference, held by `food-writes.db.test.ts`; not run through the action, and the counts in `next`, the ms and the KB are still the old ones"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logSteps": {
       "state": "open",

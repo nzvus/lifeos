@@ -315,6 +315,10 @@ const GROUP = {
     "C",
     "decisions + goals · the targets rows with no «valore» reference · every row of the person's",
   ],
+  readPast: [
+    "O",
+    "the eaten lines a food's write may move, and what they said · inside the write's own read",
+  ],
   readRangeDecisions: [
     "C",
     "decisions + goals · targets, the days said roughly (BD-46) · each day from…to",
