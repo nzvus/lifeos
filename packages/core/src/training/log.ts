@@ -3,7 +3,7 @@
  * sessions, newest first, each with its work sets and best e1RM (E6, warm-ups
  * left out; an exercise with no work set that day is not a session).
  */
-import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, trainingSets } from "../db/schema";
 import { dayE1rm } from "../engines/training/sets";
@@ -174,7 +174,8 @@ export function recordsOf(sessions: readonly ExerciseSession[]): ExerciseRecords
 
 /**
  * The session a scheda's box draws: the one asked, when it is one of the scheda's own, else the
- * last one done; null: neither. `asked`: an id (`UUID`).
+ * last one done with a working set, else the last one done (put on a day gone, its serie not said,
+ * it has nothing to draw: W-219); null: none. `asked`: an id (`UUID`).
  */
 export async function readRoutineSession(
   db: Db,
@@ -183,6 +184,11 @@ export async function readRoutineSession(
   asked?: string,
 ): Promise<string | null> {
   const its = asked === undefined ? undefined : eq(entries.id, asked);
+  // the outer row named by hand: a column in a subquery prints unqualified
+  const trained = sql`exists (select 1 from ${entries} x
+    join ${trainingSets} t on t.entry_id = x.id
+    where x.parent_id = "entries"."id" and x.user_id = "entries"."user_id"
+      and x.deleted_at is null and t.done and not t.warmup)`;
   const [one] = await db
     .select({ id: entries.id })
     .from(entries)
@@ -195,7 +201,12 @@ export async function readRoutineSession(
         or(eq(entries.status, "done"), its),
       ),
     )
-    .orderBy(...(its ? [desc(its)] : []), desc(entries.day), desc(entries.createdAt))
+    .orderBy(
+      ...(its ? [desc(its)] : []),
+      desc(trained),
+      desc(entries.day),
+      desc(entries.createdAt),
+    )
     .limit(1);
   return one?.id ?? null;
 }

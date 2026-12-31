@@ -39,8 +39,11 @@ for (const [id, cases] of together(results)) {
     now: nowOf(cases),
     bound,
     by: `run \`${run}\` (\`runs\`)`,
-    ...(state === "none" ? {} : { next }),
+    ...(next ? { next } : {}),
     ...(q ? { q } : {}),
+    // measured in another way (the scripts' weight, the waits the app timed): not this run's to drop
+    ...(was.since ? { since: was.since } : {}),
+    ...(was.seen ? { seen: was.seen } : {}),
   };
   done++;
 }

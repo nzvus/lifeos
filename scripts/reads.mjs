@@ -272,7 +272,12 @@ const routesOf = (callers) => {
 //  N  not a read of his data: a pure helper, the browser's storage, a parser, a file.
 const GROUP = {
   readSettingsCounts: ["O", "account · counts of his foods, own kinds, bin · own"],
-  readKindTable: ["F", "one type · every field · all time (the CSV export)"],
+  readKindTable: [
+    "F",
+    "one type · every field · days from…to, or one thing (the CSV export)",
+  ],
+  readKindThings: ["O", "the things one type's entries are about; the CSV export's list"],
+  readSetRows: ["F", "sessions · every column of their sets (the CSV export)"],
   readDock: ["O", "settings · the dock's pins · own"],
   readNotTwins: ["O", "settings · pairs marked «not twins» · own"],
   readPlace: ["O", "settings · his city · own"],
@@ -444,6 +449,7 @@ const GROUP = {
   ],
   readExercises: ["O", "catalog · exercises with their uses · own"],
   readRoutines: ["O", "catalog · routines with exercises and uses · own"],
+  readRoutineExercises: ["O", "one id · a routine's exercise ids, in order · own"],
   readHistory: ["F", "sets · the last two sessions by exercise · all time"],
   readObject: ["O", "catalog or kinds · one thing · own"],
   readTyped: ["N", "kit: a typed number parsed"],
@@ -556,7 +562,7 @@ const HELPERS = {
     "W",
     "the entry an id already made, read only when its write failed; things/log.ts, the add's forms",
   ],
-  lineValues: ["M", "a line's numbers by field; account/csv.ts:125"],
+  lineValues: ["M", "a line's numbers by field; account/csv.ts"],
   listBlocks: ["O", "his blocchi; piano/plan-list.tsx:19"],
   listObjects: ["O", "a catalog's live objects; verbs/index.ts:233, three pages"],
   listUserKinds: ["O", "his own kinds; area-index.tsx:41"],

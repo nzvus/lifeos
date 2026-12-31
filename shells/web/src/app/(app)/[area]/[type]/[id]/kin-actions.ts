@@ -17,7 +17,7 @@ import {
   setRecipeFoodBrand,
 } from "@lifeos/core/food/recipes";
 import { readFoodChoices } from "@lifeos/core/food/catalog";
-import { newLineQty } from "@lifeos/core/food/choices";
+import { isOffered, newLineQty } from "@lifeos/core/food/choices";
 import { setRecipeFoodPreps } from "@lifeos/core/food/preset";
 import { turnFood, type TurnTo } from "@lifeos/core/food/turn";
 import { createWay, joinMeal } from "@lifeos/core/food/way-verbs";
@@ -239,7 +239,8 @@ export async function newMeal(
   // the food picked is checked before the meal is made: never an empty one left behind
   const { clock } = await ownerClock();
   const foods = await readFoodChoices(db, owner, logicalDay(new Date(), clock));
-  if (!foods.some((f) => f.key === firstKey)) return { refused: food.make.foodGone };
+  if (!foods.some((f) => f.key === firstKey && isOffered(f)))
+    return { refused: food.make.foodGone };
   const id = await createRecipe(db, owner, n.name, []);
   await setRecipeFood(
     db,

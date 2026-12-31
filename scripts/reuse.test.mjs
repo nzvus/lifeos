@@ -120,10 +120,14 @@ describe("what a block must answer", () => {
   it("each of the first answers, used or passed over with a reason", () => {
     const f = (found) => faultsOf(block(SMALL + `- Found: ${found}`), ROWS, {});
     expect(f("Find used")).toEqual([expect.stringContaining("AddTile")]);
-    expect(f("Find used; AddTile passed over: no")).toEqual([
-      expect.stringContaining("no reason"),
-    ]);
+    for (const none of ["AddTile passed over", "AddTile passed over: "])
+      expect(f(`Find used; ${none}`)).toEqual([expect.stringContaining("no reason")]);
     expect(f("AddTile used; Find passed over: AddTile replaced it")).toEqual([]);
+  });
+  it("the words of a reason are not counted: the PR's Checker reads it (W-282)", () => {
+    const f = (found) => faultsOf(block(SMALL + `- Found: ${found}`), ROWS, {});
+    expect(f("AddTile used; Find passed over: obsolete")).toEqual([]);
+    expect(f("Find passed over: three fine words").join()).toContain("AddTile");
   });
   it("a whole block says more, and nothing opens beside or in a window", () => {
     const f = faultsOf(

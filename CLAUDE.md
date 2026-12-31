@@ -12,8 +12,8 @@
 
 **Read first, every session:** `~/.claude/plans/handoff-lifeos.md` (its `## READ FIRST`); then by **what the step leaves undecided** (Q-322 (a), his W-78), one line at the head of its plan: **decided** (every choice it needs is an ID: a pattern, type, approved look, model) → the files touched and the paragraphs of those IDs, found by a grep in `docs/spec` and BACKLOG (one truth per decision, PRD-36: the grep finds where else it is said); **open** (a choice no ID settles: a new pattern, model, word, screen, a migration, a refused round; or a gap a decided step finds) → also `docs/spec/product.md`, `model.md`, `patterns.md` (ADR-0061) and the `domains/` or `visual.md` file you touch, whole; quote back the lines you use before proposing anything. The spec's own rules (IDs, his words at once, change folders, `check.py`): `.claude/rules/spec.md` and the SessionStart hook. Cite the IDs you follow in every PR («Spec: PAT-13»).
 **Context, then plan, then work — every open topic** (his 21 and 27 Nov; global P-025): a searched
-reading list (proposal, BACKLOG, studies, ORCA, IDs, `RULES_LOG.md`, memory, the page, his export),
-read whole; the plan in the open change's proposal, its lines quoted, the option most coherent with
+reading list (proposal, BACKLOG, every answered Q-nn that names its W-nn, studies, ORCA, IDs,
+`RULES_LOG.md`, memory, the page, his export), read whole; the plan in the open change's proposal, its lines quoted, the option most coherent with
 every past decision; his word when rule 1 asks, else build; the effect checked on his data + the
 critic pass; the next topic's reading list in the handoff's `## READ FIRST`.
 
@@ -29,8 +29,8 @@ then speed — never speed first.
    seen; after «ap», «procedi senza di me»: an open question, and go on with work needing no
    pick). Only these get an ADR (`docs/decisions/`, template `0000-template.md`, Q-22 (a)); cheap
    ones: decide, one line where it belongs (proposal, PR). Every Q-nn's options say **Rests on:**
-   what was opened or counted for their claims (the function or table, the export count, the px
-   on his day) and each answered Q-nn they change (Q-230, Q-252, Q-600; `check.py` from Q-260).
+   what its writer opened or counted, never a worker's number copied (the function or
+   table, the export count, the px on his day) and each answered Q-nn they change (Q-230, Q-252, Q-600; `check.py` from Q-260).
 2. **Explain proportionally to reversibility, not novelty.** Big decision → full trade-offs; a
    small library → 2–3 sentences; deep-dive only if asked.
 3. **Small steps, few PRs.** A commit is one reviewable slice; after each step: what was done,

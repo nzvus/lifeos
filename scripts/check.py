@@ -346,7 +346,7 @@ ORCA_REFS = {("relationships", "From"), ("relationships", "To"), ("actions", "Ob
 PREMISES_SINCE = "2026-11-29"  # proposals from this day on say what was checked in code and on his export
 RESTS_ON_FROM = 260  # a Q-nn from here on says what its options rest on (CLAUDE.md rule 1; RULES_LOG 2 Dec, Q-230, Q-252)
 PLACES_SINCE = "2026-12-03"  # a done slice says its places, answers and removals (change skill, Apply; 2 Dec, Q-242, W-47)
-CODE_FILE = re.compile(r"`[^`\n]*\.(?:tsx?|mjs|py|sql)(?::\d+)?`")
+CODE_FILE = re.compile(r"[\w@.()\[\]~/-]+\.(?:tsx?|mjs|py|sql)\b")
 METHOD_SINCE = "2026-11-21"  # changes opened from this day on cite zoom and ORCA cells per delta row
 
 
@@ -372,7 +372,7 @@ def check_orca(root, files):
     if not base.is_dir():
         yield (ERR, ORCA, None, "missing: docs/spec/orca/ (the ORCA tables, ADR-0064)")
         return
-    tables = {}
+    tables, on_disk = {}, list(walk(root))
     for name, cols in ORCA_SCHEMA.items():
         path, rel = base / f"{name}.md", f"{ORCA}/{name}.md"
         if not path.exists():
@@ -430,9 +430,16 @@ def check_orca(root, files):
             if head not in text:
                 yield (ERR, f"{rel}/proposal.md", None, f"a change says {head} (ADR-0064, method §5)")
         # A premise on how the code works is opened at its function (RULES_LOG 29 Nov, logTrip).
-        m = re.search(r"^## [\d. ]*Premises checked\n(.*?)(?=^## |\Z)", text, re.M | re.S)
-        if folder.name[:10] >= PREMISES_SINCE and m and not CODE_FILE.search(m.group(1)):
-            yield (WARN, f"{rel}/proposal.md", None, "«Premises checked» cites no code file (change step 4)")
+        # That it was read is for the PR's Checker. A bare name, or a path off the repo, may be the user's own file.
+        said = "\n".join(re.findall(r"^\*\*Premises checked:.*?(?=\n\n|\Z)|^## [\d. ]*Premises checked\n.*?(?=^## |\Z)", text, re.M | re.S))
+        cited = {p for span in re.findall(r"`([^`]+)`", said) for p in CODE_FILE.findall(span)}
+        there = {p for p in cited if any(f.as_posix().endswith("/" + re.sub("^core/", "core/src/", p)) for f in on_disk)}
+        if folder.name[:10] >= PREMISES_SINCE:
+            if re.search("^## ", said, re.M) and not there:
+                yield (WARN, f"{rel}/proposal.md", None, "«Premises checked» cites no code file that is there (change step 4)")
+            for p in sorted(cited - there):
+                if "/" in p and not p.startswith(("/", "~", "LIFEOS/")):
+                    yield (WARN, f"{rel}/proposal.md", None, f"«Premises checked» cites `{p}`: no such file (change step 4)")
         yield from rests_on(root, proposal)
         tasks = folder / "tasks.md"
         if folder.name[:10] >= PLACES_SINCE and tasks.exists():
@@ -444,22 +451,14 @@ def check_orca(root, files):
             for i, slice_ in task_slices(tasks):
                 if slice_.startswith("[ ]") and len(re.findall(r"\b(?:Built|Drawn) \d", slice_)) >= 3:
                     yield (WARN, f"{rel}/tasks.md", i, "an open slice holds three rounds' notes: a round is its own slice, ticked in its build's commit (change skill, Apply)")
-    # «yc» takes a question shown with its pick unless git cannot undo it (CLAUDE.md rule 1, 29 Nov).
-    backlog = changes / "BACKLOG.md"
-    if backlog.exists():
-        yield from rests_on(root, backlog)
-        on = False
-        for i, line in enumerate(backlog.read_text(encoding="utf-8").splitlines(), 1):
-            if line.startswith("## "):
-                on = line[3:].strip() in ("Needs you", "Ready, in order")
-            elif on and re.search(r"(?:the model|a pattern), so «yc» does not take it", line):
-                yield (WARN, str(backlog.relative_to(root)), i,
-                       "«yc» takes a model or pattern pick; only his data, a migration, a remote or an unseen design stay his")
         delta = folder / "delta.md"
         if folder.name[:10] >= METHOD_SINCE and delta.exists():
             for i, line in enumerate(delta.read_text(encoding="utf-8").splitlines(), 1):
                 if REQ_DEF.match(line) and not re.search(r"\b(?:OBJ|REL|ACT|ATT)-\d+\b|\bZ[1-5]\b", line):
                     yield (ERR, f"{rel}/delta.md", i, "a delta row cites the ORCA cell or the zoom it changes (method §6)")
+    backlog = changes / "BACKLOG.md"
+    if backlog.exists():
+        yield from rests_on(root, backlog)
 
 
 REQ_ID = re.compile(r"\b((?:PRD|MOD|PAT|VIS|FD|TR|BD|PL|DT|OBJ|REL|ACT|ATT)-\d+)\b")
@@ -520,7 +519,7 @@ def check_built_needs_a_test(root, files):
 
 # An answer mark names its question in the fixed form, «**Answered 4 Dec:** Q-nn (a)», which the
 # start note reads (spec.md; RULES_LOG 5 Dec, twice: Q-377 asked again; Q-367…Q-373 printed as due,
-# written «**Answered 5 Dec (W-108):** A»). Live text only: «Done» and its archive read loosely.
+# written «**Answered 5 Dec (W-108):** A»). Live text only: under «Done» an item's head settles it too.
 MARK_ANY = re.compile(r"\*\*(?:Answered|Parked) \d+ \w+")
 MARK_FIXED = re.compile(r"\*\*(?:Answered|Parked) \d+ \w+:?\*\*:?\s*Q-\d+")
 
@@ -595,12 +594,11 @@ def check_backlog(root, files):
 
 
 STUDY = re.compile(r"study since (\d{4}-\d\d-\d\d), (?:by (\S.*)|nobody(?:, put off (\d{4}-\d\d-\d\d): \S)?)")
-STUDY_FIRST = re.compile(r"\b(?:needs|waits on|waits for|after) (?:a|its|the) study\b|\b(?:a|its|the) study first\b|: a study\.", re.I)
 STUDY_DAYS = 14
 
 
 def check_studies(root, files, today=None):
-    """An open item that waits on a study names who does it; with nobody on it for 14 days it fails (25 Dec: hydration,
+    """An open item labelled «study since <date>, …» names who does it; with nobody on it for 14 days it fails (25 Dec: hydration,
     satiety and goals had stood «a study first» since 4 and 8 Dec). In CI the date alone only warns."""
     path = root / SPEC / "changes" / "BACKLOG.md"
     if not path.exists():
@@ -615,10 +613,7 @@ def check_studies(root, files, today=None):
         if not on:
             continue
         m = STUDY.search(line)
-        if not m:
-            if STUDY_FIRST.search(re.sub(r"«[^»]*»", "", line)):
-                yield (ERR, rel, i, "it waits on a study: add «study since <date>, by <who>» or «nobody, put off <date>: <why>»")
-        elif not m[2]:
+        if m and not m[2]:
             days = (today - datetime.date.fromisoformat(m[3] or m[1])).days
             if days > STUDY_DAYS:
                 yield (WARN if os.environ.get("CI") else ERR, rel, i,

@@ -8,7 +8,7 @@
  */
 import { brandInName } from "@lifeos/core/catalog/brand-of";
 import { nameKey, nameTwins, pairKey } from "@lifeos/core/catalog/twins";
-import { fold, type FoodChoice } from "@lifeos/core/food/choices";
+import { fold, isOffered, type FoodChoice } from "@lifeos/core/food/choices";
 import { foodTwins } from "./library";
 
 export type Twin = {
@@ -28,9 +28,10 @@ const plain = (n: string) =>
     .trim();
 
 export function twinPairs(
-  foods: readonly FoodChoice[],
+  all: readonly FoodChoice[],
   notTwins: ReadonlySet<string>,
 ): Twin[] {
+  const foods = all.filter(isOffered);
   const out: Twin[] = [];
   const seen = new Set<string>();
   for (const f of foods) {

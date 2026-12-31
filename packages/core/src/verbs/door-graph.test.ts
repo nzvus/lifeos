@@ -70,6 +70,7 @@ describe("the door imports no Node module (PAT-24, ADR-0070)", () => {
     expect(found).toEqual([
       "node:async_hooks ← verbs/undo.ts",
       "node:crypto ← verbs/undo.ts",
+      "node:zlib ← verbs/undo.ts",
     ]);
   });
 });

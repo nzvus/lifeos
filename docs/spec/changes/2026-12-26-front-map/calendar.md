@@ -39,9 +39,9 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 
 | Key in the opened day | Where | What is written | How it is undone |
 |---|---|---|---|
-| **Put** (its label says the act and what it will be: «Prevedi alle 18:00», «Segna fatto»; the day is in the head above it) | every day but one a repeat fills or one planned and never ticked; a scheda or an esercizio not on a past day; a percorso only on coming days until 5 below | one entry, the way of Oggi's add (`logThing`); past, with no hour (never made up, PRD-22) | «Annulla»; later, Take out |
+| **Put** (its label says the act and what it will be: «Prevedi alle 18:00», «Segna fatto»; the day is in the head above it) | every day but one a repeat fills or one planned and never ticked; an esercizio not on a past day (6 below) | one entry, the way of Oggi's add (`logThing`); past, with no hour (never made up, PRD-22) | «Annulla»; later, Take out |
 | **Hour** | a use still planned and not running, today or to come | the entry's hour, and it stays planned; a repeat's: that day only. Before there is a use the hour is only part of Put's label: nothing is written | «Annulla» |
-| **Done**; a scheda: **Start**, or «go on» when its session runs | today; a past day never ticked, but not a scheda; never a day to come | the state, and today the hour of the tick (the planned one is kept, `status.ts`); Start goes to the gym, as the ring on Oggi | «Annulla»; later, the ring on that day; a Start: from the gym |
+| **Done**; a scheda: **Start**, or «go on» when its session runs | today; a past day never ticked, a scheda too, but not an esercizio; never a day to come | the state, and today the hour of the tick (the planned one is kept, `status.ts`); Start goes to the gym, as the ring on Oggi | «Annulla»; later, the ring on that day; a Start: from the gym |
 | **Take out** | a use that stands by itself. **Inside another thing (a cibo in a pasto, an esercizio in a session) there is none:** it would bin the whole pasto; only To the day. Nor in a session that runs | the entry goes to the Cestino. Where a repeat fills or stands under that day, today too: that day only, both | «Annulla»; later, the Cestino, or Put |
 | **Repeat** (kit `Repeat`, as on the timeline) | today and coming days | opened: nothing. Its tick: how it comes back. On an empty day of a thing that does not repeat yet its tick puts the thing there too, one command: only if that weekday is still chosen and, today, only if the hour is still to come; else the toast says the first day. It never writes a fatto. Where it repeats already it puts nothing on the day | «Annulla» takes both back; later, the lit tick stops it |
 | **To the day** | every day but today, and not in Oggi | nothing: Oggi opens on it (a session of the past is changed there) | back |
@@ -55,7 +55,7 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 | a slide of the row, the change of day on Oggi | the row's: the page's swipe never starts on what scrolls sideways | `PageSwipe` `owned` |
 | a slide of the row, an entry's swipe (done · taken out) | the calendar keeps its fingers (`OWN_FINGER`), and 12 px round it no entry moves (`nearOwn`) | `SwipeRow.tsx`, `swipe-axis.ts` |
 | the row at its end, one pull more | it stops there (`overscroll-behavior-x: contain`): nothing behind it moves; «+N» is tapped, never pulled | not tried on the phone |
-| the phone's own back, from the screen's edge | the row begins 22 px in; a slide begun nearer is the phone's, and back writes nothing | the S22: not tried |
+| the phone's own back, from the screen's edge | the row begins 22 px in; a slide begun nearer is the phone's, and back writes nothing | the S22: not tried. On a computer, the finger taken away: no entry goes (31 Dec; before, it was deleted or marked done) |
 | a sheet's own drag | none stands over a box: the last sheets go with their pages (kinds.md); up and down is the sheet's meanwhile | — |
 | tap on a day, tap to shut | the day shuts by its own cell or by back; the calendar by its title: always where it was opened | — |
 | a tap outside, a day opened | the day stays. Everywhere else a tap outside shuts what is grown (law, 6): here it would hide what was chosen | an exception, named in kinds.md |
@@ -85,7 +85,7 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 | pasto, with its ricette | days eaten; fuller when twice | yes | yes | that pasto with its amounts of that day |
 | cibo | alone, and inside a pasto, lighter | yes, as a pasto of one line | yes | its grams that day, and in which pasto |
 | assunzione | yes | yes | yes | its dose and hour |
-| scheda | yes | today and coming | yes | the session's panel, there already |
+| scheda | yes | yes; on a past day its session with no serie said (6 below) | yes | the session's panel, there already |
 | esercizio | yes | today and coming, as a session of one | yes, from an empty day too (27 Dec). Its calendar says when its schede come back, not lit | its series that day |
 | percorso | the days walked | yes | yes, from an empty day too (27 Dec) | its minutes and its part on foot |
 | **the steps of a day** | **a bar, not a mark: as high as the count against the goal** | **never**: they are counted. No coming day has one | never | the count, its hours; on a past day the count can be typed, as today |
@@ -93,7 +93,7 @@ with the write; if by then it would be the other one (the hour has come, midnigh
 A percorso is planned; its steps are inside the day's count, never added (BD-43). So «i passi» are two calendars: the percorso's, with keys, and the count's, that only looks.
 
 **Built, 27 Dec:** the scheda, then the five others: the place in a box is `features/library/days-place.tsx`. Which keys a day has is one pure function, `core/plans/day-keys.ts`: a new thing takes a line in `PLANS`. A second use
-is offered at a free hour, never the one taken. Left out, core has no way: a ciclo's turn with no blocco is begun today, never moved, skipped or repeated.
+is offered at a free hour, never the one taken. Left out: a ciclo's turn with no blocco is begun today, never moved, skipped or repeated. Only an older step holds its scheda with no blocco; none is written since Q-18 (a).
 
 ## What core lacks, before any build
 1. **Verbs for a repeat's day that has no entry yet:** read, change, stop, move the hour, by blocco and day; today every one asks for a live entry (`repeat.ts` `found`, `readRepeat`). Its row is written first, in the same command.
@@ -102,8 +102,10 @@ is offered at a free hour, never the one taken. Left out, core has no way: a cic
 3. **One day taken out of a repeat:** no new table. The planned row is written for its blocco and binned in one command; `writtenOn` counts binned rows, so the day is not filled again. One put by hand over it becomes that row, and is binned. Not written where the day holds a row of that blocco
    already (the unique index, `schema/facts.ts` 97). The Cestino lists it, and giving it back works. It goes along when a repeat joins another. A purge of the Cestino, if one is built, keeps the rows of a blocco on days to come.
 4. **An hour never changes the state** of a planned entry: built (now or later, #768; an hour gone by, 27 Dec, MOD-15); Put and Done carry the state they said.
-5. **Percorso:** on a later hour of today it is stored done, on a past day it takes the clock's time now (`logRoute`, `routes.ts` 225). Repeated: since 27 Dec.
-6. **A scheda or an esercizio:** planned later today: built 27 Dec (`planTraining`). Done on a past day: not there.
+5. **Percorso:** built. Repeated: since 27 Dec. On a past day, since 31 Dec, done with no hour and so with no length (`tripEnd`); a run keeps its minutes, on its set. Its steps are inside the day's count, as ever.
+6. **A scheda or an esercizio:** planned later today: built 27 Dec (`planTraining`). **A scheda done on a past day:** built 31 Dec: a session with no hour and no serie, its esercizi as «Finisci» leaves those with none. Counted: the scheda's times, its ciclo's turn.
+   Not touched: voto (none), next advice, history, records, muscles, kcal; its box still opens on the last session with serie. **An esercizio on a past day: not built.** It is its serie: with none, its log, records and times would not have the day its calendar marks.
+   It needs its serie typed there, with no hour (`saveSet` stamps one), and a look not drawn yet.
 7. **The read:** a thing's days in a span, done, planned and to come, through the read door (PAT-114).
 
 **Proven on a test database, 26 Dec** (made-up data; probe and answers in `LIFEOS/review/2026-12-26/time-map/`): 1 a repeat alone fills a coming day · 2 planned by hand over it: one, not two · 3 the hand-made one taken out: the repeat's comes
@@ -116,6 +118,7 @@ day: the days after go, that one stays · 9 planned and repeated, one «Annulla�
 
 ## The same conflicts on Oggi (27 Dec)
 27 rows of the table above, read for Oggi: 5 have no meaning there (a day is a page, the week has no end). **Of the other 22, 14 hold with a test** (`oggi/plan-conflicts.db.test.ts`, `oggi/take-out.db.test.ts`, `entries/kept.db.test.ts` and
-the kit's own), 4 in part or not, 4 have no test (a slide of the week against the page's swipe, the phone's back edge, a sheet's drag, a finger that lands on a day to scroll).
-The four: stopping a repeat does not say the entry planned by hand stays; taking out the
+the kit's own), 4 in part or not; the last 4 since 31 Dec: a slide of the week against the page's swipe, a finger that lands on a day to scroll and the page's back edge in `e2e/touch.spec.ts`, an entry's back edge in the kit's `finger.test.tsx`; no sheet has a drag.
+**Every pair of sideways slides, 31 Dec** ([slides.tsv](slides.tsv)): 40 found, 33 tried with a finger's events on the old build and 25 on the mended one, on a computer, never on the phone.
+The four in part or not: stopping a repeat does not say the entry planned by hand stays; taking out the
 day a repeat began on does not say the repeat stays; an add asked again after a lost answer gives no «Annulla»; one stored as skipped, from before, is drawn «saltato».

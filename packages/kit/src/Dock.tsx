@@ -59,7 +59,14 @@ export type DockStepTile = {
   less?: { aria: string; onClick: () => void };
   more?: { aria: string; onClick: () => void };
   /** Typed in place (W-48): the number as typed («500», «1:30»), its unit, and what it sets. */
-  typed?: { value: string; unit?: string; grouped?: boolean; onSet: (n: number) => void };
+  typed?: {
+    value: string;
+    unit?: string;
+    grouped?: boolean;
+    /** Not known stored: the same number sets it again. */
+    again?: boolean;
+    onSet: (n: number) => void;
+  };
 };
 
 export type DockEdit = {

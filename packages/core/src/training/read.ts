@@ -6,6 +6,7 @@
  * progression. All owned by the owner.
  */
 import { and, desc, eq, exists, inArray, isNull, ne, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
 import {
   catalogItems,
@@ -252,6 +253,36 @@ export async function readRoutines(
     }))
     .filter((r) => empty || r.exercises.length > 0)
     .sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name, "it"));
+}
+
+/** One live routine's live exercises, in order, in one statement; none: no such routine, or empty. */
+export async function readRoutineExercises(
+  db: Db,
+  owner: Owner,
+  routineId: string,
+): Promise<string[]> {
+  const routine = alias(catalogItems, "routine");
+  const live = (i: typeof catalogItems | typeof routine, catalog: string) =>
+    and(
+      ownedBy(i, owner),
+      eq(i.catalog, catalog),
+      isNull(i.deletedAt),
+      isNull(i.archivedAt),
+    );
+  const rows = await db
+    .select({ id: catalogParts.partItemId })
+    .from(catalogParts)
+    .innerJoin(
+      routine,
+      and(eq(routine.id, catalogParts.itemId), live(routine, "routine")),
+    )
+    .innerJoin(
+      catalogItems,
+      and(eq(catalogItems.id, catalogParts.partItemId), live(catalogItems, "exercise")),
+    )
+    .where(and(ownedBy(catalogParts, owner), eq(catalogParts.itemId, routineId)))
+    .orderBy(catalogParts.position);
+  return rows.map((r) => r.id);
 }
 
 export type History = { last: LastSet[]; before: LastSet[]; lastDay: IsoDate };

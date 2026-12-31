@@ -13,6 +13,7 @@
  */
 import Big from "big.js";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
+import { keptEstimates } from "./kept-line";
 import { MICRO_FIELDS } from "./micros";
 import {
   applyPreps,
@@ -44,7 +45,7 @@ export const MACROS = Object.keys(KINDS) as Macro[];
  * A line's estimates per 100 g as weighed (kinds, micros, compounds): its brand's own for each field it has,
  * else its food's — a brand stores only its differences (PAT-17); his 26 Nov: a «cotte» brand
  * «così che considero meno vitamine» (R-312). A line with no food (a stima's) says its own, held in
- * its snapshot (FD-07, W-56). Pure.
+ * its snapshot (FD-07, W-56); so does one a join would have moved to another food (`kept-line.ts`). Pure.
  */
 export function lineEstimates(
   l: {
@@ -56,6 +57,8 @@ export function lineEstimates(
   estimates: ReadonlyMap<string, Record<string, string>>,
   eaten = false,
 ): Record<string, string> | undefined {
+  const kept = keptEstimates(l.values);
+  if (kept) return kept;
   // so does a line logged as a typed pasto, that food now (`turn.ts`)
   if ((!l.itemId && !l.productId) || l.values?.[GRAMS_FIELD] !== undefined)
     return l.values && ownEstimates(l.values);

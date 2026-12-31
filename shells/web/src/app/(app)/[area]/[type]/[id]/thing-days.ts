@@ -46,8 +46,10 @@ import {
   USES_BACK,
   type ThingPage,
 } from "@lifeos/core/plans/thing-days";
+import { entryMade } from "@lifeos/core/plans/repeat-thing";
 import { UUID } from "@lifeos/core/shapes";
 import { whatMade, wroteBy } from "@lifeos/core/sync/list";
+import { finishSessionVerb } from "@lifeos/core/training/session";
 import { run, type Verb } from "@lifeos/core/verbs/door";
 import type { Change } from "@lifeos/core/verbs/writer";
 
@@ -260,6 +262,11 @@ async function act(at: At, id: string, p: z.infer<typeof ask>): Promise<Wrote | 
         return r.ok ? done({ before: r.before }) : why(r.refused);
       }
       if (again) return done();
+      // a scheda never begun, said done on a day gone: its end is not known
+      if (entryMade(catalog)?.made === "children")
+        return (await once(finishSessionVerb, { sessionId: entry!, endAt: null }))
+          ? done()
+          : no("changed");
       const tick = p.day === today ? { tick: { at: now, today } } : {};
       const was = await once(setEntryStatusVerb, { id: entry!, status: "done", ...tick });
       return was ? done() : no("changed");

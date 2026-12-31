@@ -6,10 +6,11 @@
  * continues on the kept one. The kept one takes the values it lacked and the
  * other's name as an alias; the other is archived with `mergedInto`, never
  * deleted. A recipe's own parts stay with it (they are its composition, not a
- * reference); one that goes into a meal holding it leaves its foods there. One verb through the
- * door (PAT-24): one transaction, owned by the owner.
+ * reference); one that goes into a meal holding it leaves its foods there. No number a past day
+ * showed moves (`keep-past.ts`, MOD-11). One verb through the door (PAT-24): one transaction, owned
+ * by the owner, one «Annulla» (PAT-21).
  */
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import {
@@ -21,7 +22,10 @@ import {
   entryLines,
   entryValues,
   priceObservations,
+  settings,
 } from "../db/schema";
+import { readClock } from "../day/read";
+import { logicalDay } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
 import { MEAL_ESTIMATE_FIELDS } from "../food/meal-estimate";
@@ -29,6 +33,7 @@ import { ESTIMATE_MARK, readRecipeFamily, rewriteParts } from "../food/recipes";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import { letGo, type Part } from "./family";
+import { keepPast } from "./keep-past";
 
 /** The names an item answers to besides its own, one per line. */
 export const ALIASES = "aliases";
@@ -81,7 +86,9 @@ export const mergeItemsVerb = defineVerb({
   name: "mergeItems",
   input: z.object({ keepId: z.string(), goneId: z.string(), at: time }),
   write: (w, { keepId, goneId, at }): Promise<MergeResult> =>
-    keepId === goneId ? Promise.resolve(null) : mergeIn(w, keepId, goneId, at, foodsStay),
+    keepId === goneId
+      ? Promise.resolve(null)
+      : mergeIn(w, keepId, goneId, at, { held: foodsStay }),
 });
 
 export async function mergeItems(
@@ -94,18 +101,44 @@ export async function mergeItems(
   return call(db, owner, mergeItemsVerb, { keepId, goneId, at: new Date() });
 }
 
-type Item = { id: string; name: string };
+type Item = { id: string; name: string; catalog: string };
 
 /**
- * «Unisci» through the verb's Writer (`makeBrandOf` ends with it); `at` stamps the one gone.
- * `held`: what is done where a meal holds the one gone (`foodsStay`); two foods hold nothing.
+ * Where a thing of the cibo is named besides `item_id`, by its type: the column of a logged line,
+ * the key of a saved meal's part, the prices. A type not here is named nowhere else.
+ */
+const NAMED: Partial<
+  Record<string, { line: "productId" | "formatId"; part: string; priced?: true }>
+> = {
+  product: { line: "productId", part: "preferredProduct" },
+  format: { line: "formatId", part: "preferredFormat", priced: true },
+};
+/** The foods whose lines may read something else once two are joined, by the two's type. */
+const READ_BY: Partial<
+  Record<string, (parent: string | null, ids: string[]) => string[]>
+> = {
+  food: (_, ids) => ids,
+  product: (parent) => (parent ? [parent] : []),
+};
+
+/**
+ * «Unisci» through the verb's Writer; `at` stamps the one gone. Null, nothing written: not two live
+ * things of one catalog and one parent — two marche of two ingredienti would leave past lines on one
+ * with the other's marca (FD-01): their ingredienti are joined first.
  */
 export async function mergeIn(
   w: Writer,
   keepId: string,
   goneId: string,
   at: Date,
-  held?: typeof foodsStay,
+  opts: {
+    /** What is done where a meal holds the one gone (`foodsStay`); two foods hold nothing. */
+    held?: typeof foodsStay;
+    /** Only things of this catalog. */
+    of?: string;
+    /** Written just before the join, once it is not refused (`makeBrandOf`). */
+    first?: () => Promise<void>;
+  } = {},
 ): Promise<MergeResult> {
   const both = await w.db
     .select()
@@ -120,8 +153,29 @@ export async function mergeIn(
     );
   const keep = both.find((i) => i.id === keepId);
   const gone = both.find((i) => i.id === goneId);
-  if (!keep || !gone || keep.catalog !== gone.catalog) return null;
-  return fold(w, keep, gone, at, held);
+  if (!keep || !gone || keep.catalog !== (opts.of ?? gone.catalog)) return null;
+  if (keep.catalog !== gone.catalog || keep.parentId !== gone.parentId) return null;
+  const { clock, dock } = await readClock(w.db, w.owner);
+  const foods = READ_BY[keep.catalog]?.(keep.parentId, [keepId, goneId]) ?? [];
+  const done = await keepPast(w, foods, logicalDay(at, clock), async () => {
+    await opts.first?.();
+    return fold(w, keep, gone, at, opts.held);
+  });
+  if (dock.pins.includes(goneId)) await movePin(w, dock.pins, keepId, goneId);
+  return done;
+}
+
+/** His dock's pin of the one gone is the kept one's, in its place, once (PAT-99). */
+async function movePin(
+  w: Writer,
+  pins: readonly string[],
+  keepId: string,
+  goneId: string,
+) {
+  const row = [...new Set(pins.map((id) => (id === goneId ? keepId : id)))];
+  await w.change(settings, sql`true`, {
+    prefs: sql`jsonb_set(${settings.prefs}, '{dock}', ${JSON.stringify(row)}::jsonb)`,
+  } as never);
 }
 
 /**
@@ -217,20 +271,19 @@ async function fold(
   }
 
   // What points at it as a brand or a format: logged lines, prices, saved meals' brand
-  // and pack (an id is one or the other).
-  await w.change(entryLines, eq(entryLines.productId, goneId), { productId: keepId });
-  await w.change(entryLines, eq(entryLines.formatId, goneId), { formatId: keepId });
-  await w.change(priceObservations, eq(priceObservations.formatId, goneId), {
-    formatId: keepId,
-  });
-  const isBrand = sql`${catalogParts.defaults}->>'preferredProduct' = ${goneId}`;
-  await w.change(
-    catalogParts,
-    sql`(${isBrand} or ${catalogParts.defaults}->>'preferredFormat' = ${goneId})`,
-    {
-      defaults: sql`jsonb_set(${catalogParts.defaults}, array[case when ${isBrand} then 'preferredProduct' else 'preferredFormat' end], ${JSON.stringify(keepId)}::jsonb)`,
-    } as never,
-  );
+  // and pack. Only what its catalog can be: a food, a meal or an exercise is neither.
+  const named = NAMED[gone.catalog];
+  if (named) {
+    const { line, part } = named;
+    await w.change(entryLines, eq(entryLines[line], goneId), { [line]: keepId });
+    if (named.priced)
+      await w.change(priceObservations, eq(priceObservations.formatId, goneId), {
+        formatId: keepId,
+      });
+    await w.change(catalogParts, sql`${catalogParts.defaults}->>${part} = ${goneId}`, {
+      defaults: sql`jsonb_set(${catalogParts.defaults}, array[${part}], ${JSON.stringify(keepId)}::jsonb)`,
+    } as never);
+  }
 
   const moved = await w.change(entries, eq(entries.itemId, goneId), { itemId: keepId });
   const lines = await w.change(entryLines, eq(entryLines.itemId, goneId), {
@@ -248,8 +301,16 @@ async function fold(
   await w.change(catalogValues, eq(catalogValues.refItemId, goneId), {
     refItemId: keepId,
   });
-  await w.change(catalogItems, eq(catalogItems.parentId, goneId), { parentId: keepId });
-  await w.change(catalogItems, eq(catalogItems.basedOnId, goneId), { basedOnId: keepId });
+  const moves = (col: typeof catalogItems.parentId | typeof catalogItems.basedOnId) =>
+    sql`case when ${col} = ${goneId} then ${keepId}::uuid else ${col} end`;
+  await w.change(
+    catalogItems,
+    or(eq(catalogItems.parentId, goneId), eq(catalogItems.basedOnId, goneId))!,
+    {
+      parentId: moves(catalogItems.parentId),
+      basedOnId: moves(catalogItems.basedOnId),
+    } as never,
+  );
 
   // The kept one takes the values it lacked (a guide, a pattern), then the other's names.
   const values = await db

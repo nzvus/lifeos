@@ -6241,9 +6241,8 @@ html {
    its results scrolling inside, the field on top (his §163, §178, §180) */
 .k-findwin {
   max-height: 220px;
-  overflow-y: auto;
+  overflow: hidden auto;
   scrollbar-width: none;
-  overscroll-behavior: contain;
   padding: 6px;
   border: 1px solid var(--find-edge);
   border-radius: var(--r-control);
@@ -6534,9 +6533,10 @@ html {
 }
 .k-box.bands .k-zones > .k-xorpanel {
   max-height: 320px;
-  overflow-y: auto;
+  /* up and down only: sideways it took the entry's swipe, held at its end it stopped the page
+     even with nothing more to show (W-219 (8)) */
+  overflow: hidden auto;
   scrollbar-width: none;
-  overscroll-behavior: contain;
 }
 .k-xorpanel::-webkit-scrollbar {
   display: none;
@@ -7968,6 +7968,35 @@ a.k-head.k-namego {
 ) {
   overflow-y: hidden;
   overscroll-behavior-x: none;
+}
+
+/* Such a row in an entry, with all it has in view: the browser took a finger there for a slide of
+   the row, that has nowhere to go, and the entry's swipe was lost (W-219 (8)). Its tiles leave
+   sideways to the entry; one with more to show keeps it. */
+.k-swipe
+  :is(
+    .k-hrow,
+    .k-msky-scroll,
+    .k-livechips,
+    .k-choices,
+    .k-box.bands .k-zones > :is(.k-actrow, .k-xor),
+    .k-box.bands .k-kinrow
+  ) {
+  container-type: scroll-state;
+}
+@container not scroll-state(scrollable: x) {
+  .k-swipe
+    :is(
+      .k-hrow,
+      .k-msky-scroll,
+      .k-livechips,
+      .k-choices,
+      .k-box.bands .k-zones > :is(.k-actrow, .k-xor),
+      .k-box.bands .k-kinrow
+    )
+    > * {
+    touch-action: pan-y;
+  }
 }
 
 /* Edge to edge (his §241 (f), 23 Nov: «tagli troppo lo schermo… la barra di sopra delle notifiche
@@ -11260,9 +11289,8 @@ body > .k-page {
   min-width: 0;
   box-sizing: border-box;
   /* no ground under the criteria's tiles: one level (his W-53 «ovunque sia»; VIS-04) */
-  /* up and down only, past 5 rows; it keeps its scroll from the page's (VIS-113) */
+  /* up and down only, past 5 rows (VIS-113); with no more to show the scroll is the page's */
   overflow: hidden auto;
-  overscroll-behavior-y: contain;
 }
 .k-voto.open .k-kcols {
   grid-template-columns: minmax(0, 1fr) 52px;
@@ -12861,7 +12889,6 @@ button.k-ring-sq {
      as the voto's criteria do (VIS-113) */
   max-height: calc(6 * var(--row-h) + 5 * var(--gap));
   overflow: hidden auto;
-  overscroll-behavior-y: contain;
 }
 /* the scroller squeezes no key: a whole finger (PRD-12, W-207) */
 .k-dc .k-kcolumns > .k-listnext {
@@ -13791,7 +13818,6 @@ button.k-livename {
   color: var(--ink);
   background: color-mix(in srgb, var(--mu, var(--muted)) 26%, var(--paper));
   box-shadow: inset 0 1px 0 color-mix(in srgb, white 10%, transparent);
-  touch-action: pan-x;
   user-select: none;
   -webkit-user-select: none;
 }

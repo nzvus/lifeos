@@ -74,6 +74,7 @@ export async function open({
     FLOORS_BAND: bandOn ? "on" : "",
     NODE_ENV: "production",
     ALLOW_SIGNUP: "true",
+    VAPID_PRIVATE_KEY: "", // no push leaves this computer (`/api/pausa`)
   };
   delete env.DATABASE_URL;
   // Next keeps an outside answer for an hour on disk: the first run would differ from the next

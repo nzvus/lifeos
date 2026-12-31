@@ -584,6 +584,94 @@ describe("skills (PAT-92)", () => {
   });
 });
 
+describe("the state is read, never a word near it (W-282)", () => {
+  const put = (root, file, text) => {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), text);
+  };
+  /** The questions the start note says wait for the user, of a made-up backlog. */
+  const due = (needs, done = "") => {
+    const root = tmp();
+    const hook = "scripts/hooks/spec_reminder.py";
+    put(root, hook, fs.readFileSync(path.join(ROOT, hook), "utf8"));
+    put(
+      root,
+      "docs/spec/changes/BACKLOG.md",
+      `## Needs you\n${needs}\n## Done\n${done}\n`,
+    );
+    const out = execFileSync("python3", [path.join(root, hook)], {
+      cwd: root,
+      encoding: "utf8",
+      env: { ...process.env, HOME: root },
+    });
+    const text = JSON.parse(out).hookSpecificOutput.additionalContext;
+    return /DUE: his answer on (.*?) —/.exec(text)?.[1] ?? "";
+  };
+
+  it("a question is settled by a head's or a mark's own id, not by a line that names it", () => {
+    const asked = "- **Q-8** one\n- **Q-9** two";
+    expect(
+      due(asked, "- **Q-8** — 18 Dec: taken, and Q-9 (a) was refused before it"),
+    ).toBe("Q-9");
+    expect(due(asked, "- **Q-8** (to Done 18 Dec) x\n- **Q-9** — 18 Dec x")).toBe("");
+  });
+  it("each mark of a line settles its question, not the first alone", () => {
+    const marks = "**Answered 4 Dec:** Q-8 (a) · **Answered 5 Dec:** Q-9 (b), not Q-7";
+    expect(due(`- **Q-7** · **Q-8** · **Q-9**\n  ${marks}`)).toBe("Q-7");
+  });
+
+  /** What check.py says of the premises of a made-up change, and of its backlog. */
+  const premises = (text, backlog = "") => {
+    const root = tmp();
+    const change = "docs/spec/changes/2026-12-30-x/proposal.md";
+    put(root, "docs/spec/orca/README.md", "");
+    put(root, "packages/core/src/day/read.ts", "");
+    put(root, "shells/web/src/app/(app)/oggi/[[...day]]/actions.ts", "");
+    put(root, "scripts/reads.mjs", "");
+    put(root, change, `**Premises checked:** § below.\n\n## Premises checked\n${text}\n`);
+    put(root, "docs/spec/changes/BACKLOG.md", `## Needs you\n${backlog}\n`);
+    const run = `import sys; from pathlib import Path; sys.path.insert(0, "scripts"); import check
+r = Path(sys.argv[1]); print(*(f[3] for f in check.check_orca(r, {}) if "remises checked»" in f[3] or "yc" in f[3]), sep="\\n")`;
+    const out = execFileSync("python3", ["-c", run, root], {
+      cwd: ROOT,
+      encoding: "utf8",
+    });
+    return out.trim();
+  };
+
+  it("a premise's file is there: a name typed is not a file", () => {
+    expect(premises("1. so: `nothing.ts`")).toContain("no code file that is there");
+    expect(premises("1. so: `core/day/read.ts:4`, `core/day/gone.ts:9`")).toMatch(
+      /^«Premises checked» cites `core\/day\/gone.ts`: no such file[^\n]*$/,
+    );
+    for (const there of [
+      "`read.ts:11–12`",
+      "`core/day/read.ts` `readDay()`",
+      "`oggi/[[...day]]/actions.ts:3`",
+      "`node scripts/reads.mjs --list` and `~/Projects/LIFEOS/review/x/count.py`",
+    ])
+      expect(premises(`1. so: ${there}`), there).toBe("");
+  });
+  it("a delta row cites its cell in every change folder, not in the last alone", () => {
+    const root = tmp();
+    put(root, "docs/spec/orca/README.md", "");
+    put(root, "docs/spec/changes/BACKLOG.md", "");
+    put(root, "docs/spec/changes/2026-12-29-a/delta.md", "- **PAT-1** no cell\n");
+    put(root, "docs/spec/changes/2026-12-30-b/delta.md", "- **PAT-2** Z3\n");
+    const run = `import sys; from pathlib import Path; sys.path.insert(0, "scripts"); import check
+print(*(f[1] for f in check.check_orca(Path(sys.argv[1]), {}) if "a delta row" in f[3]))`;
+    const out = execFileSync("python3", ["-c", run, root], {
+      cwd: ROOT,
+      encoding: "utf8",
+    });
+    expect(out.trim()).toBe("docs/spec/changes/2026-12-29-a/delta.md");
+  });
+  it("a pick held back from «yc» is judged by a reader, not by one sentence", () => {
+    const line = "- **W-1** his data go with the model, so «yc» does not take it";
+    expect(premises("`read.ts`", line)).toBe("");
+  });
+});
+
 describe("«built» needs a test that cites the ID (PRD-42)", () => {
   const probe = (root) =>
     execFileSync(
@@ -931,6 +1019,20 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     expect(of(10)).toBe("--maxWorkers=3");
     expect(of(64)).toBe("--maxWorkers=7");
     expect(of(64, "heavy")).toBe("--maxWorkers=3"); // four pass the 10 GB of a turn (27 Dec)
+  });
+
+  it("tests stopped at their limit are said so, never red alone (31 Dec)", () => {
+    const of = (slot) =>
+      spawnSync(
+        "python3",
+        [
+          "-c",
+          "import sys; sys.path.insert(0, 'scripts/hooks'); import guard as g; print(g.limit(), g.tail(124, 'timed out after 540 s' + chr(10) + 'x' * 3000)[:21], g.tail(1, 'FAIL a'))",
+        ],
+        { cwd: ROOT, encoding: "utf8", env: { ...process.env, FLEET_SLOT: slot } },
+      ).stdout.trim();
+    expect(of("")).toBe("540 timed out after 540 s FAIL a");
+    expect(of("heavy")).toBe("1500 timed out after 540 s FAIL a");
   });
 
   it("a push of text alone needs no turn; code and a database test do (26 Dec)", () => {

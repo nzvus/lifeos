@@ -62,7 +62,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** a scroll begun on any row of tiles moves the page, a message says what really happened, and a day turned in mid save still offers «Annulla».
   **Why:** faults found by the lead of «Ripeti» on 25 Dec, not the user's words. That is version one's thing 1, and its week of use allows mends.
   **Left:** (1) [half] a scroll begun on a sideways row moves the page (tried with a real touch in Chrome 153 and 159); left: the look on the user's phone, with the stretch of
-  §241, and the gym's chips (`.k-livechip`, their own `touch-action: pan-x`).
+  §241, and the gym's chips (mended 31 Dec, seen in the gallery).
   (2) [half] a lost answer says so in 28 of the day's 31 places; left: a set changed on the day (3), code shared with the gym.
   (3) done: the toast and its «Annulla» follow to the day on screen, the day they are of said first; a pick and a new thing from the add too, and an empty past day of
   Mente or Soldi. One toast, drawn by the page of the day (`add/pending.tsx`); seen in a browser at 360 and 320.
@@ -198,13 +198,18 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** a pasto, a ricetta, an ingrediente, a marca or a confezione is joined, put inside another, archived, deleted or turned into another kind, and the user knows before
   what becomes of its days, plans, numbers and prices. A ricetta is chosen as it is added, and two are told apart at a glance.
   **Why:** «hai studiato tutti i possibili casi e test cases? cosa dovrebbe succedere in ognuno di essi?» (31 Dec); the rest: words § W-286.
-  **Left:** (1) [not begun] the table of cases: each kind × join, use inside another, archive, delete, turn, plan, history; what the code does today (opened, with its test), what it should do.
-  Asked by name: an ingrediente turned into a pasto (a rough one?) and back (each ricetta a marca? equal shares two packs? €/kg?).
-  (2) [not begun] a test for each case, red where the code differs; the mends, one pull request a kind.
+  **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases: 57 right, 37 differ, 17 missing, 12 make no sense; each question of the user answered there.
+  (2) [half] the mends. Done 31 Dec: an archived food stays whole in its pasti, a marca given back brings its packs, an archived pack sets no price (`isOffered`: every new list of foods asks it). A
+  join and «È una marca di» move no number of a past day (`keep-past.ts`), one «Annulla» on each join. Left: the way back (archived ricetta, marca, pack), then the
+  plans, by the picks under Decided. Then the days that move with no join (Q-691 (a)): how each day keeps
+  its vitamins, kinds and water is worked out first; if the old days need a write, it is run on the user's yes, dry first, after a copy.
+  (2b) [not begun] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)); its look is drawn first.
   (3) [not begun] the ricetta picked while adding, in a pasto and in the day.
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
   **Here:** `core/catalog/merge.ts`, `joinMeal`, `toLibrary`, `way-verbs.ts`; `core/plans/thing-days.ts` («twice», «a ricetta's»); kit `VariantRow`, `Time`, `MergeInPlace`.
-  **Decided:** two levels, a pasto has ricette (Q-565 (b)); a voto is the mean by use (Q-567 (a)); joining and keeping have one «Annulla» (Q-568 (a), Q-569 (a)).
+  **Decided:** 31 Dec, the user: a food corrected never changes a day already eaten, only a missing value is filled in (Q-691 (a)); a cooked dish gives a new ingrediente (Q-692 (a)).
+  31 Dec, by Claude, undo a word: a pasto planned is done by any of its ricette, unless the plan was made on one; an archived thing's repeat stops for every kind, said in the toast, and
+  starts again if it comes back. Two levels, a pasto has ricette (Q-565 (b)); a voto is the mean by use (Q-567 (a)); joining and keeping have one «Annulla» (Q-568 (a), Q-569 (a)).
   **Not in it:** the calendar's own drawing (W-219); a food known only roughly (W-56).
   **Judged by:** the table with no empty cell, each cell a test; on a copy of the export, every case run and undone, the rows equal.
 
@@ -212,11 +217,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** in Profilo the user picks from one day to another, a kind or one thing alone, and gets a table for a spreadsheet, or the same copied as text for a chatbot. Workouts
   come with every exercise and set.
   **Why:** «selezionare solo determinati range di date […] solo lo storico delle sessioni o degli esercizi» (10 Dec); «poterli poter esportare le cose singole più facilmente» (27 Dec); words § W-160.
-  **Left:** (1) [not begun] what the usual formats are for workouts, food and weight; the columns follow the one most tools read.
-  (2) [half] the table of workouts: a row a set, with its exercise, reps, load, RIR, side, warm-up and times; today it holds neither exercise nor set.
-  (3) [not begun] ×2 from one day to another, for every kind; and one thing alone, its whole history.
-  (4) [not begun] the choice, and «copy as text», in the form that is there today; its new look comes with Profilo (W-207 (6)).
-  **Here:** `readKindTable`, `toCsv` (`packages/core/src/account/csv.ts`: reads entries and values, a meal by food, never `training_sets`) · its door
+  **Left:** (1) to (4) [done] 31 Dec: from a day to a day, one thing alone, a row a set, «Copia come testo», in today's form; the columns in Strong's order, in Italian (`csv.ts`, `set-table.ts`). Undo: `git revert`.
+  Seen in a browser at 390, 360 and 320 on made-up data. Left: a real month of the user against the whole export; the text pasted in a chatbot.
+  (5) [not begun] faults found there: «Spese» has no amount, shop or category; a pasto with no food line has no row; an assunzione does not list its foods; DT-40 still says «a zip of one CSV per table».
+  **Here:** `readKindTable`, `toCsv` (`packages/core/src/account/csv.ts`), `set-table.ts`, `ExportForm.tsx` · its door
   `/profilo/csv/route.ts` · the form «Un foglio per tipo» in `/profilo/page.tsx` · `readHistoryRows` in `core/training/history.ts`.
   **Decided:** a table plus copy as text (27 Dec; undo: a word); the whole file stays as it is: the backup, the only one that loads back (DT-40).
   **Not in it:** a second backup; the old exports (deleted 10 Dec).
@@ -225,13 +229,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-285** **A photo does the typing: camera, gallery and label**
   **Outcome:** on the phone's own app the user takes a sharp photo or picks one from the gallery, crops it, and the numbers of a label are proposed beside it, saved only after a yes.
   **Why:** «la fotocamera può avere focus, maggior controllo e tipo caricamento delle immagini dalla galleria» (27 Dec); the rest: words § W-285.
-  **Left:** study since 2026-12-27, nobody, put off 2026-12-27: after W-160, the week's limit.
-  (1) [not begun] what the phone's shell gives: focus, zoom, gallery, crop, sharpness; and what of it serves the barcode at once.
-  (2) [not begun] text read on the phone, nothing sent out: the system's own reader against a small model, on 20 real labels of the user, right fields counted, N of N.
-  (3) [not begun] the picture of it: photo and numbers side by side, for the user's look; then the build.
+  **Left:** (1) [done] 31 Dec, on paper: `2026-12-23-phone-app/camera-label.md`. The phone's own camera and gallery, opened by the page, and our crop: nothing new to install.
+  (2) [half] an open reader that sends nothing (PP-OCRv6, Tesseract as the floor). The checks find 1.011 of 1.755 wrong digits, so the eye stays. Left: the trial on 20 real labels, their photos from the user (W-201 (1)).
+  (3) [not begun] first the third key, «the phone's camera», and the crop, drawn; then the picture of it: photo and numbers side by side, for the user's look; then the build.
   **Here:** `barcode-camera.ts` (barcodes only: focus on tap, a light zoom, torch, a photo read once), PAT-64 · `shells/phone` (Capacitor, W-237) · W-201 (1), the packs still to read: the
   first real use, and the 20 labels.
-  **Decided:** nothing is written alone. The user reopens what was dropped in November (KEEP-13, FD-91 «no photo or receipt reading», PRD-27): the study's delta changes those lines, not before.
+  **Decided:** 31 Dec, by Claude: no Google reader, it tells Google how it is used; if the open ones fail the trial, it is asked then (undo: a word). Nothing is written alone. The user reopens what was dropped in November (KEEP-13, FD-91 «no photo or receipt reading», PRD-27): the study's delta changes those lines, not before.
   **Not in it:** receipts; a photo sent to a server; the reel on OCR, not found in `~/Syncthing/Hints` (27 Dec).
   **Judged by:** the count of (2) by field, a wrong number worse than a missing one; a label read faster than typed.
 
@@ -331,14 +334,14 @@ is now (its outcome, its parts, their order), and says which older part it chang
   for the hour first (27 Dec).
   (2) [not begun] ×2 a moved card takes its hour by the study's six rules, neighbours keep theirs.
   (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first. (4) [not begun] «Registra di nuovo», a copy with one key.
-  (5) [half] in `core`: a thing's days, a repeat from the day opened, one day skipped are in (#766, #768). Left: a scheda or an esercizio put on a past day (later
-  today is in); a ciclo's turn with no blocco.
-  (6) [done] `Time`, a row of days through the whole history, then the month, stands in every box of the Elenco: scheda (#789), and since 27 Dec pasto, cibo, assunzione, esercizio,
-  percorso («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`; opening one asks 2 statements, not 23 (27 Dec). Left: a percorso on a day gone (no hour known).
+  (5) [half] in `core`: a scheda on a past day is done with no hour and no serie, nothing judged on it (31 Dec). Left: an esercizio there, its serie typed with
+  no hour: a look first; a ciclo's turn with no blocco: count such steps in the export, none = dropped; a percorso planned with no hour takes the clock's minute (`tripEnd`).
+  (6) [done] `Time`, a row of days, then the month, in every box of the Elenco («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`. A percorso on a day gone
+  too, with no hour (31 Dec).
   (7) [not begun] a month slides with no cell made smaller: with a mouse its arrows take 32 px a side (`.k-swipe:has(> .k-side)`); they go in the title's line, in every
   month (`DateNav`, `RangeNav`, `Time`). The month's name takes no line of its own («crea troppo spazio», 31 Dec): drawings first.
-  (8) [not begun] every place where two sideways slides meet («capita già altre volte»), who wins, tried with a finger's events; `calendar.md` covers `Time` alone. On the
-  phone: the edge's back.
+  (8) [half] where two sideways slides meet («capita già altre volte»): 40 pairs in `slides.tsv`, 33 tried, five faults mended (31 Dec). Left: the rest, on
+  the desktop; a hard flick; the phone's «back».
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
   `core/entries/times.ts`, `core/plans/repeat-day.ts`; `core/plans/day-keys.ts`.
   **Decided:** 26 Dec, the user's «Yc»: the hour is the handle: dragged, the card goes and takes an hour 5 minutes from the card it passed; «Unisci» and «Registra di
@@ -949,3 +952,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
   are the whole dish's. (4) The opened day has a tile a food with its grams; inside another thing, that thing's name. (5) An esercizio's row of sessions goes: its days pick the session.
 
 ## Done
+
+- **Q-691** (to Done 31 Dec) *(31 Dec, W-286, MOD-11, ADR-0068. **Rests on:** `food/kinds.ts` 49, `food-cases.md`: kcal, macros and cost are kept on the day; vitamins, kinds and water are read from the food of now)* **You correct a food today, or add a marca. Do the vitamins of days already eaten change?**
+  (a) **recommended:** no; only a value that was missing is filled in · (b) yes, as today: old days follow the newest value · (c) no, and nothing is filled in.
+  **Answered 31 Dec, the user, «yc», told by the master:** (a). Undo: a word, before the build; after it `git revert`.
+
+- **Q-692** (to Done 31 Dec) *(31 Dec, W-286. **Rests on:** `food-cases.md`: a pasto made of foods is refused today as an ingrediente, for its foods would be lost)* **A dish you cooked (a ragù) should be used as an ingrediente. What happens?**
+  (a) **recommended:** a new ingrediente is made from one ricetta, its cooked weight asked; the pasto stays · (b) nothing new: the pasto goes inside the other one, as today · (c) the pasto itself becomes the ingrediente, its foods forgotten.
+  **Answered 31 Dec, the user, «yc», told by the master:** (a). Undo: the same.

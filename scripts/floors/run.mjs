@@ -168,7 +168,11 @@ async function measure(item) {
     case: item.case,
     asked: item.asked,
     status: got[0].status,
-    ok: effect && !stray && !wrong && got.every((g) => g.status < 400),
+    ok:
+      effect &&
+      !stray &&
+      !wrong &&
+      got.every((g) => (item.status ? g.status === item.status : g.status < 400)),
     why: !effect
       ? "no effect"
       : stray

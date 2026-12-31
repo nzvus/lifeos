@@ -28,7 +28,7 @@ import { pgError } from "../db/pg-error";
 import { OWNED_TABLES } from "../account/export";
 import { ownedBy, type Owner } from "../identity/owner";
 import { addChange, addTogether, addWithChange, sideOf, writeName } from "../sync/list";
-import { json, rowJson, type OwnedTable } from "./row-json";
+import { json, names, rowJson, side, sides, type OwnedTable } from "./row-json";
 
 type Row = Record<string, unknown>;
 /** The rows one write touched, before and after (an added row has no before, a dropped no after). */
@@ -116,38 +116,11 @@ export function revive(change: Change): Change {
   };
 }
 
-/** RETURNING's fields for a row after (`a.`) and before (`b.`), side by side: one statement. */
-function sides(table: OwnedTable, before: (k: string, c: PgColumn) => unknown) {
-  const cols = Object.entries(getTableColumns(table)) as [string, PgColumn][];
-  return Object.fromEntries(
-    cols.flatMap(([k, c]) => [
-      ["a." + k, c],
-      ["b." + k, before(k, c)],
-    ]),
-  ) as never;
-}
-
-/** One side of a row `sides` answered. */
-const side = (table: OwnedTable, row: Row, p: "a." | "b."): Row =>
-  Object.fromEntries(Object.keys(getTableColumns(table)).map((k) => [k, row[p + k]]));
-
 /**
  * A write that waits; `adds`: it frees no key; `checked`: the database looks at another table's rows
  * when its statement ends, and waits for one another command holds.
  */
 type Waiting = { table: OwnedTable; write: SQLWrapper; adds: boolean; checked: boolean };
-
-/** Whether a change of these columns names another row (by a foreign key). */
-const names = (table: OwnedTable, set: object) =>
-  getTableConfig(table).foreignKeys.some((fk) =>
-    fk
-      .reference()
-      .columns.some((c) =>
-        Object.entries(getTableColumns(table)).some(
-          ([k, x]) => x.name === c.name && k in set,
-        ),
-      ),
-  );
 
 export class Writer {
   readonly changes: Change[] = [];
@@ -753,7 +726,14 @@ async function hasUnder(
   return false;
 }
 
-/** A statement a row, last change first; `revertAtOnce` is held to it (`revert.db.test.ts`). */
+/** Rows only added that nothing can point to, taken away together this many at a time. */
+const TOGETHER = 5_000;
+
+/**
+ * A statement a row, last change first; `revertAtOnce` is held to it (`revert.db.test.ts`). Rows
+ * only added to a table nothing points to go together, each checked as left: no order among them
+ * can matter, and a join keeps thousands (`catalog/keep-past.ts`).
+ */
 function revertByRow(db: Db, owner: Owner, changes: Change[]): Promise<Change[]> {
   // every row the changes leave: each is checked as left before the transaction ends
   const named = new Set(
@@ -770,6 +750,20 @@ function revertByRow(db: Db, owner: Owner, changes: Change[]): Promise<Change[]>
       const table = TABLES.get(c.table);
       if (!table) throw new Error(`revert: ${c.table} is not an owned table`);
       const keys = keyOf(table);
+      if (!c.before.length && !UNDER.get(table)?.length) {
+        for (let i = 0; i < c.after.length; i += TOGETHER) {
+          const some = c.after.slice(i, i + TOGETHER);
+          const found = (await t
+            .select()
+            .from(table as PgTable)
+            .where(and(ownedBy(table, owner), byKeys(table, some)))) as Row[];
+          const live = new Map(found.map((r) => [keyText(keys, r), r]));
+          if (some.some((r) => !same(live.get(keyText(keys, r)) ?? null, r)))
+            throw new Changed();
+          await w.drop(table, byKeys(table, some));
+        }
+        continue;
+      }
       for (const row of c.after) {
         const [now] = (await t
           .select()

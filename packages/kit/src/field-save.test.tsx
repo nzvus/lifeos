@@ -43,5 +43,7 @@ describe("a field left as it opened saves nothing (PAT-13)", () => {
     expect(fieldCommit("x", 1.36, parse, "1,4")).toEqual({ refused: "no" });
     // a text field (a title, a note) gives no opening text: the value decides
     expect(fieldCommit("Riso", "Riso", (r) => ({ ok: r }))).toEqual({ same: true });
+    // not known stored: the same one is saved again (W-280 (2))
+    expect(fieldCommit("9", "9", (r) => ({ ok: r }), "9", true)).toEqual({ save: "9" });
   });
 });

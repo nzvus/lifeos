@@ -160,10 +160,14 @@ function rowText(row: Raw): string {
 }
 const stampOf = (rows: Raw[]) => md5(rows.map(rowText).join("\n"));
 
-/** `$n` only as a value's place: no dollar quote, no escape, none inside a literal or a name. */
+/**
+ * `$n` only as a value's place: no dollar quote, no escape, none inside a literal or a name. A `$`
+ * a literal holds before no digit (a pattern's end, `'^…$'`) moves nothing.
+ */
 function movable(text: string): boolean {
-  if (/\$(?!\d)/.test(text) || text.includes("\\")) return false;
+  if (text.includes("\\")) return false;
   const bare = text.replace(/'(?:[^']|'')*'/g, "''").replace(/"(?:[^"]|"")*"/g, '""');
+  if (/\$(?!\d)/.test(bare)) return false;
   return (text.match(/\$\d+/g)?.length ?? 0) === (bare.match(/\$\d+/g)?.length ?? 0);
 }
 

@@ -182,6 +182,43 @@ describe("each key writes once, and its «Annulla» puts it back", () => {
     expect((await seen(TODAY))!.uses).toMatchObject([{ status: "planned", minute: 480 }]);
   });
 
+  it("a day gone: put done with no hour and no serie, its box drawing nothing of it", async () => {
+    const P = on(-2);
+    const did = await press(P, null, { do: "put", minute: null });
+    const [u] = (await seen(P))!.uses;
+    expect(u).toMatchObject({ status: "done", minute: null, running: false });
+    // nothing to judge: no voto
+    expect(await routineView(push, u!.id)).toEqual({
+      on: u!.id,
+      ground: null,
+      voto: null,
+    });
+    await back(did);
+    expect(await db.select().from(s.entries).where(eq(s.entries.userId, a.id))).toEqual(
+      [],
+    );
+    // two on a day, as a pasto
+    await press(P, null, { do: "put", minute: null });
+    expect(await press(P, null, { do: "put", minute: null })).toMatchObject({ ok: true });
+    expect(await rows(P)).toHaveLength(2);
+  });
+
+  it("a day gone, planned and never ticked: said done at its planned hour, with no end", async () => {
+    const P = on(1);
+    const key = await planned(P);
+    const all = () => db.select().from(s.entries).where(eq(s.entries.userId, a.id));
+    const before = await all();
+    vi.setSystemTime(NOW.getTime() + 3 * 86_400_000);
+    const did = await press(P, { key, state: "planned" }, { do: "done" });
+    expect((await seen(P))!.uses).toMatchObject([{ status: "done", minute: 1080 }]);
+    const after = await all();
+    expect(after.find((e) => e.id === key)!.endAt).toBeNull();
+    expect(after.find((e) => e.parentId === key)!.status).toBe("skipped");
+    await back(did);
+    const by = (x: { id: string }, y: { id: string }) => (x.id < y.id ? -1 : 1);
+    expect((await all()).sort(by)).toEqual(before.sort(by));
+  });
+
   it("out: the entry; where only a repeat fills the day, that day only", async () => {
     const key = await planned(D);
     const did = await press(D, { key, state: "planned" }, { do: "out" });

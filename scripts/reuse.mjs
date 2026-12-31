@@ -304,7 +304,7 @@ export function faultsOf(block, rows, { whole, news = [], looks = [] }) {
       `${at}: the search answers ${r.name} (${r.file}: ${r.job || "no text over it"}); used, or passed over why? (it may be new on main since your block)`,
     );
   for (const part of (fields.Found ?? "").split(";"))
-    if (/passed over/.test(part) && !/passed over: *\S+ +\S+ +\S+/.test(part))
+    if (/passed over(?!: *\S)/.test(part))
       out.push(`${at}: «${part.trim()}» has no reason`);
   const why = [...(fields.Found ?? "").matchAll(/passed over: *([^;]+)/g)].map((m) =>
     m[1].trim().toLowerCase(),

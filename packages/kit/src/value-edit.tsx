@@ -46,6 +46,8 @@ export type ValueEditor<T> = {
   /** The field's name for a screen reader. */
   aria: string;
   mode: "decimal" | "numeric" | "text";
+  /** Not known stored: the same value left as it is saves again, where it only shuts else. */
+  again?: boolean | undefined;
 };
 
 /** A number typed in place: a decimal comma, never under 0; `above` refuses 0 too (a weight). */
@@ -269,6 +271,7 @@ function EditField<T>({
   const field = useFieldSave({
     value: first.value,
     opened: first.text,
+    again: first.again,
     parse: first.parse,
     save: commit,
     refuse,

@@ -50,16 +50,16 @@ export function paceSPerKm(a: CheckedActivity): number | null {
   return a.km ? Math.round((a.minutes * 60) / a.km) : null;
 }
 
-/** Writes the activity as a finished session ending at `end`; returns its id. A verb through
- * the door (PAT-24): its start is worked out from `end`, so a command replays the same rows. One
- * planned along a percorso has no set yet: its tick writes it (`run.ts`). */
+/** Writes the activity as a finished session ending at `end` (null: with no hour); returns its id. A
+ * verb through the door (PAT-24): its start is worked out from `end`, so a command replays the same
+ * rows. One planned along a percorso has no set yet: its tick writes it (`run.ts`). */
 export const logActivityVerb = defineVerb({
   name: "logActivity",
   input: z.object({
     day: isoDay,
     exerciseId: z.string(),
     label: z.string(),
-    end: time,
+    end: time.nullable(),
     activity: z.object({
       minutes: z.number(),
       km: z.number().nullable(),
@@ -70,7 +70,7 @@ export const logActivityVerb = defineVerb({
   }),
   write: async (w, p, given) => {
     const { minutes, km, rpe } = p.activity;
-    const start = new Date(p.end.getTime() - minutes * 60_000);
+    const start = p.end && new Date(p.end.getTime() - minutes * 60_000);
     const base = {
       day: p.day,
       status: p.status ?? ("done" as const),
@@ -118,7 +118,7 @@ export function logActivity(
     exerciseId: string;
     /** Its name, the session's title on Today («Corsa»). */
     label: string;
-    end: Date;
+    end: Date | null;
     activity: CheckedActivity;
     /** Where (a route, ADR-0060 TRAIN-37): the activity is what was done, the route where. */
     routeId?: string;

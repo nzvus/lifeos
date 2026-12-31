@@ -71,7 +71,10 @@ const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
     sessionId: aSession(r, p),
     value: r.pick([null, 1, 3, 5, 6, 0]),
   }),
-  finishSession: (r, p) => ({ sessionId: aSession(r, p), endAt: iso(r) }),
+  finishSession: (r, p) => ({
+    sessionId: aSession(r, p),
+    endAt: r.next() < 0.2 ? null : iso(r),
+  }),
   reopenSession: (r, p) => ({ sessionId: aSession(r, p) }),
   reorderExercises: (r, p) => {
     const sessionId = aSession(r, p);
@@ -98,7 +101,7 @@ const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
     day: r.pick(DAYS),
     exerciseId: anItem(r, p.exercises),
     label: r.pick(["Corsa", "Bici"]),
-    end: iso(r),
+    end: r.next() < 0.2 ? null : iso(r),
     activity: {
       minutes: r.pick([30, 1, 600, 45]),
       km: r.pick([null, 5.2, 0, 21.1]),
@@ -115,7 +118,7 @@ const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
       walkingM: r.pick([null, 800]),
     },
     day: r.pick(DAYS),
-    end: iso(r),
+    end: r.next() < 0.2 ? null : iso(r),
     minutes: r.pick([15, 40]),
     status: r.pick(["done", "planned"] as const),
   }),

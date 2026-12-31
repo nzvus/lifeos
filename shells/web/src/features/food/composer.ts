@@ -9,6 +9,7 @@
 import type { MacroKey, NutrientsData } from "@lifeos/kit";
 import { F, tint, ungrouped } from "@lifeos/kit";
 import {
+  isOffered,
   usualQty,
   weighed,
   type FoodChoice,
@@ -265,7 +266,10 @@ export function closeTheGap(
     ];
   });
   const add = choices
-    .filter((c) => c.uses > 0 && dense(c) && !lines.some((l) => l.key === c.key))
+    .filter(
+      (c) =>
+        isOffered(c) && c.uses > 0 && dense(c) && !lines.some((l) => l.key === c.key),
+    )
     .sort((a, b) => b.uses - a.uses)
     .slice(0, 6)
     .map((c) => {

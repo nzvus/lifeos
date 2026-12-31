@@ -5,6 +5,7 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { readFoodChoices, readFoodFormats, readPacks } from "./catalog";
+import { act } from "../verbs";
 import { recorded } from "../verbs/undo";
 import { revert } from "../verbs/writer";
 import { keptNames, removeBrand, removePack } from "./remove";
@@ -134,5 +135,79 @@ describe("the bin on a marca and on a confezione (PAT-13, MOD-20)", () => {
       ]),
     );
     expect((await keptNames(db, b, [priced, bare])).size).toBe(0);
+  });
+
+  const price = (formatId: string, cents: number, day = "2026-12-01") =>
+    db.insert(s.priceObservations).values({
+      ...{ userId: a.id, formatId, day, cents, packageQty: "1000", unit: "g" },
+      source: "manual",
+    });
+  const back = async (id: string) =>
+    expect(await act(db, a, "restore", "product", id, {})).toMatchObject({ ok: true });
+  const archived = async (id: string) => (await row(id)).archivedAt !== null;
+
+  // W-286 (2), food-cases MA-08: MOD-20 «go and come back with it»
+  it("a marca given back brings the confezioni hidden with it, never one archived before", async () => {
+    const brand = await item("product", "Conad", food);
+    const [old, bag] = [
+      await item("format", "500 g", brand),
+      await item("format", "1 kg", brand),
+    ];
+    await price(old, 300);
+    await price(bag, 400);
+    expect(await removePack(db, a, old)).toMatchObject({ how: "archived" });
+    await new Promise((r) => setTimeout(r, 5));
+    expect(await removeBrand(db, a, brand)).toEqual({
+      how: "archived",
+      ids: [brand, bag],
+    });
+    const { changes } = await recorded(() => back(brand));
+    const state = async () => Promise.all([brand, bag, old].map(archived));
+    expect(await state()).toEqual([false, false, true]);
+    // «Annulla» of it hides the two again
+    expect((await revert(db, a, changes)).ok).toBe(true);
+    expect(await state()).toEqual([true, true, true]);
+
+    // deleted from the archive, it comes back a step at a time, as it went
+    expect(await act(db, a, "delete", "product", brand, {})).toMatchObject({ ok: true });
+    await back(brand);
+    expect(await state()).toEqual([true, true, true]);
+    await back(brand);
+    expect(await state()).toEqual([false, false, true]);
+  });
+
+  // W-286 (2), food-cases CO-04
+  it("an archived confezione sets today's price only where no other has one", async () => {
+    const beans = await item("food", "Fagioli", null);
+    const brand = await item("product", "Valfrutta", beans);
+    const other = await item("product", "Bonduelle", beans);
+    const [tin, box, jar] = [
+      await item("format", "400 g", brand),
+      await item("format", "1 kg", brand),
+      await item("format", "300 g", other),
+    ];
+    await price(tin, 400);
+    await price(box, 1000);
+    await price(jar, 900);
+    const cents = async () => {
+      const by = new Map((await readFoodChoices(db, a, TODAY)).map((c) => [c.key, c]));
+      return [beans, beans + ":" + brand, beans + ":" + other].map((k) =>
+        Number(by.get(k)!.per100["cents"]),
+      );
+    };
+    // the food's own number is its marche's mean
+    expect((await cents()).slice(1)).toEqual([70, 90]);
+    await removePack(db, a, box);
+    expect(await cents()).toEqual([65, 40, 90]);
+    // a price of a day to come is none yet
+    await removePack(db, a, tin);
+    await price(await item("format", "2 kg", brand), 100, "2026-12-30");
+    expect((await cents())[1]).toBe(70);
+    // the prices paid are all still there
+    const paid = await db
+      .select()
+      .from(s.priceObservations)
+      .where(eq(s.priceObservations.formatId, box));
+    expect(paid.map((x) => x.cents)).toEqual([1000]);
   });
 });

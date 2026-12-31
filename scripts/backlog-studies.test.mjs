@@ -40,9 +40,9 @@ describe("a study first, and nobody on it (check.py)", () => {
   it("a date alone never stops a merge: CI only warns", () => {
     expect(said("- a; study since 2026-12-01, nobody", { ci: "true" })).toBe("WARN 3");
   });
-  it("a study named with no date fails; quoted words and closed items do not", () => {
-    expect(said("- a: it needs a study")).toBe("ERROR 3");
-    expect(said("- a: «it needs a study»")).toBe("");
-    expect(said("- a: it needs a study", { section: "Done" })).toBe("");
+  it("the label alone says it, never a word: a study told as history passes (W-282)", () => {
+    expect(said("- a: built after the study of #729")).toBe("");
+    expect(said("- a: it needs a study")).toBe("");
+    expect(said("- a; study since 2026-12-01, nobody", { section: "Done" })).toBe("");
   });
 });

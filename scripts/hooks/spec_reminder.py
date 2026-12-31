@@ -64,17 +64,14 @@ rules_open = [l for l in section(rules, "Open") if l.startswith("- ")]
 # «Refused» in its own text, and a «→ **Q-341**» inside a W line not seen). Asked: every bold
 # `**Q-nnn**` in BACKLOG's live sections and the open proposals, wherever on the line. Settled
 # only by one fixed mark naming it: «**Answered D Mon:** Q-nnn (x)», «**Parked D Mon:** Q-nnn»,
-# «**Refused D Mon**» on its own line. Lines under «Done» and in its archive keep the old reading
-# (loose words), so the past is not rewritten.
+# «**Refused D Mon**» on its own line; under «Done» and in its archive also by the item's own head.
+# A word on the line («taken», «answered») settles nothing: it settled ids the line only named (W-282).
 ASKED = re.compile(r"\*\*(Q-\d+)\*\*")
-MARK = re.compile(r"\*\*(?:Answered|Parked|Refused) \d+ \w+:?\*\*:?(.*)")
-SETTLED = re.compile(r"his answer|his word|taken|took|refused|answered|withdrawn|dropped|parked"
-                     r"|no question open|his «yc»|by his yc", re.I)
+MARK = re.compile(r"\*\*(?:Answered|Parked|Refused) \d+ \w+:?\*\*:?")
 _ID = r"Q-\d+(?:\s*(?:…|\.\.\.|–|,)\s*Q-\d+)*"
 # a head under «Done»: «— 18 Dec» (the archive's shape) or «(to Done 18 Dec)» (backlog-check's; 19 Dec:
 # Q-595's «**Answered 18 Dec night, …**» fit neither mark, so the head alone must settle it)
 _HEAD = re.compile(r"^\s*- \*\*(" + _ID + r")\*\* (?:— |\(to Done )\d+ \w+")
-_TAKEN = re.compile(r"(" + _ID + r")(?: \([a-z]\))?")
 _OPT = r"(?:\s*\([A-Za-z0-9]+\))?"
 _LEAD = re.compile(r"\s*((?:" + _ID + ")" + _OPT + r"(?:\s*,\s*(?:" + _ID + ")" + _OPT + ")*)")
 
@@ -100,21 +97,16 @@ _archived = [l for f in _done_files for l in f.read_text(encoding="utf-8").split
 # a fixed mark settles its question wherever it lies: an answered block moved to the archive by a
 # sweep keeps settling a question an open proposal still names (sweep of 6 Dec: Q-411 (A), Q-413 (A))
 for _l in backlog + _props + _archived:
-    _m = MARK.search(_l)
-    if _m:
+    for _m in MARK.finditer(_l):
         # only the list that opens the mark (RULES_LOG 18 Dec: «**Answered 18 Dec:** Q-574 (a) —
         # … by Q-576 …» settled Q-576 and Q-577, open; Q-559 the same way): as check.py's SETTLES
-        _lead = _LEAD.match(_m.group(1))
+        _lead = _LEAD.match(_l, _m.end())
         if _lead:
             _settled |= _ids(_lead.group(1))
-_old = section(backlog, "Done") + _archived
-for _l in _old:
+for _l in section(backlog, "Done") + _archived:
     _m = _HEAD.match(_l)
     if _m:
         _settled |= _ids(_m.group(1))
-    if SETTLED.search(_l):
-        for _g in re.findall("(" + _ID + r") \([a-z]\)", _l):
-            _settled |= _ids(_g)
 answers = [q for q in answers if q not in _settled]
 # Refused today (RULES_LOG 1 Dec, W-31 twice): a study first, never straight to a drawing; once
 # the study is done and he gave a direction, the next round goes on the same day (his 2 Dec;

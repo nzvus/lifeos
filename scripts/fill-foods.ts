@@ -55,7 +55,7 @@ import type { Data } from "./fill-foods-data";
 import { unitSteps } from "./fill-foods-units";
 import { packSteps } from "./fill-foods-packs";
 import { namesARow, unsourced } from "./fill-sources";
-import { faults, held, sources } from "./food-values";
+import { faults, held, lookUp, said, sources } from "./food-values";
 import { readScores, scoreLines } from "./fill-scores";
 
 const args = process.argv.slice(2);
@@ -94,14 +94,16 @@ if (guessed.length) {
   process.exit(1);
 }
 
-// W-201: and each number is what its row gives, each label makes its own sum.
-const wrong = faults(held([{ file, ...data }]), sources()).filter(
-  (f) => f.kind !== "source",
-);
+// W-201, W-282 (4): and each number is what its row gives, each label makes its own sum.
+const looked = lookUp({ file, ...data }, sources());
+const wrong = [
+  ...looked.refused,
+  ...faults(held([{ file, ...data }]), sources()).filter((f) => f.kind === "sum"),
+];
 if (wrong.length) {
   console.error(
     `${wrong.length} values do not hold (scripts/food-values.ts):\n  ` +
-      wrong.map((f) => `${f.item} · ${f.field} = ${f.num}: ${f.why}`).join("\n  "),
+      wrong.map(said).join("\n  "),
   );
   process.exit(1);
 }
@@ -751,6 +753,14 @@ async function scoresAfter(): Promise<string[]> {
 for (const s of steps) console.log("+ " + s.what);
 for (const k of kept) console.log("= " + k);
 if (missing.size) console.log("? no cibo named: " + [...missing].join(", "));
+const kinds = looked.unproven.map((h) => h.kind);
+const unproven = [...new Set(kinds)]
+  .map((kind) => `${kind} ${kinds.filter((k) => k === kind).length}`)
+  .join(", ");
+console.log(
+  `${looked.unproven.length} of the file's ${looked.values.length} values have no table here to prove them` +
+    (unproven && `: ${unproven}`),
+);
 console.log(`${steps.length} to write, ${kept.length} kept as they are`);
 if (!write) {
   if (steps.length) for (const l of await scoresAfter()) console.log(l);

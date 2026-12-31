@@ -213,6 +213,44 @@ describe("conditional reads", () => {
       expect(sent.length).toBeLessThan(2 + reads(plain).length);
     });
 
+    it("a pattern's «$» inside a text keeps the answer in the one check", async () => {
+      const ended = (d: TestDb) =>
+        d.execute(
+          sql`select "email" from "user" where "email" ~ '^odd[0-9]@example.test$' and "email" <> ${"$1"} order by "email"`,
+        );
+      const all = (d: TestDb) => [...reads(d), ended(d)];
+      await Promise.all(all(scoped()));
+      // a write no answer reads
+      await db.transaction((tx) =>
+        tx.execute(
+          sql`update "user" set "updated_at" = now() where "email" = 'odd1@example.test'`,
+        ),
+      );
+      sent.length = 0;
+      const after = await Promise.all(all(scoped()));
+      expect(after.at(-1)!.rows).toEqual((await ended(plain)).rows);
+      expect(sent.map((s) => s.text.includes("union all"))).toEqual([false, true]);
+    });
+
+    it("a dollar-quoted text, a quote inside it, is still asked alone", async () => {
+      const quoted = (d: TestDb) =>
+        d.execute(
+          sql`select "email" from "user" where "name" <> $$it's $1$$ and "name" <> 'x' order by "email"`,
+        );
+      const all = (d: TestDb) => [...reads(d), quoted(d)];
+      await Promise.all(all(scoped()));
+      await db.transaction((tx) =>
+        tx.execute(
+          sql`update "user" set "updated_at" = now() where "email" = 'odd1@example.test'`,
+        ),
+      );
+      sent.length = 0;
+      const after = await Promise.all(all(scoped()));
+      expect(after.at(-1)!.rows).toEqual((await quoted(plain)).rows);
+      expect(sent[1]!.text).not.toContain("$$");
+      expect(sent).toHaveLength(3);
+    });
+
     it("its own write and its own transaction are seen by its next read", async () => {
       const mine = scoped();
       await users(mine);

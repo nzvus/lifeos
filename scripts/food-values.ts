@@ -6,11 +6,12 @@
  * cannot come back by a fill. Read only: no database, nothing of the user's.
  *
  *   npx tsx scripts/food-values.ts [--all]     the faults (and with --all each value)
+ *   npx tsx scripts/food-values.ts --look-up   each file as `fill-foods.ts` would refuse it now
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { doubts } from "../packages/core/src/food/plausible";
-import { namesARow, novaByRule } from "./fill-sources";
+import { namesARow, noTable, novaByRule } from "./fill-sources";
 
 export type Rows = Readonly<Record<string, Readonly<Record<string, number | string>>>>;
 /** «cibo», «cibo › marca» or «cibo › marca › pack», a field, its number, its source, the file that wrote it last. */
@@ -99,6 +100,9 @@ const CITED =
   /\b(USDA SR Legacy \d+|USDA SR28 NDB \d{5}|CIQUAL \d+|CREA \d{6}|Open Food Facts \d{8,14}|USDA retention factors R6 \d+) «([^»]*)»/g;
 const NOTE = / \(Includes foods for USDA's Food Distribution Program\)/;
 
+/** The label's own saturates: a number of the food's pack and not of the row beside it. */
+const CITED_LABEL = /· label saturates$/;
+
 /** A row's fat kinds fitted to the food's own fat, whole or without its saturates. */
 const SCALE = /scaled to [^×]*fat[^×]*×([\d.]+)/;
 const WHOLE_FAT = /scaled to (?:his|the label's) fat ×([\d.]+)/;
@@ -122,9 +126,9 @@ export function computed(
     if (name !== c.name && name.replace(NOTE, "") !== c.name)
       return { fault: `${c.key} is «${name}», not «${c.name}»` };
   }
-  // the label's own saturates, a number of the food's pack and not of the row
-  if (/· label saturates$/.test(h.source)) return null;
+  if (CITED_LABEL.test(h.source)) return null;
   const foods = cited.filter((c) => !c.key.includes("retention"));
+  if (foods.length === 0) return { fault: "a cooking's factor, with no row of the food" };
   const read = (field: string) => {
     const xs = foods.map((c) => rows[c.key]![field]);
     return xs.every((x) => typeof x === "number")
@@ -205,6 +209,58 @@ export function faults(all: readonly Held[], rows: Rows): Fault[] {
   return out;
 }
 
+const NAMED =
+  /(?<!-)\b(?:USDA (?:SR Legacy|FDC|SR28 NDB|retention factors R6|R6)|CIQUAL|CREA) \d+/g;
+/** The lists of a fill that hold food values. */
+const LISTS = ["foods", "label", "fill", "brands", "correct"];
+
+/** Why a value is refused, from what its rows gave (`c`) or its kind with no table; null when it holds. */
+function whyNot(
+  h: Held,
+  c: ReturnType<typeof computed>,
+  kind: string | null,
+): string | null {
+  const cited = (h.source.match(CITED) ?? []).filter((x) => !x.startsWith("Open"));
+  if (!Number.isFinite(h.num)) return "not a number";
+  if (!namesARow(h.source)) return "its source names no row";
+  if ((h.source.match(NAMED) ?? []).length > cited.length)
+    return "a row not written «table number «name»», so it cannot be looked up";
+  if (c && "fault" in c) return c.fault;
+  if (c)
+    return near(h.num, c.value)
+      ? null
+      : `its row gives ${Math.round(c.value * 1000) / 1000}`;
+  if (kind) return null;
+  return CITED_LABEL.test(h.source)
+    ? "the label's own number, not the row's: name the label's photo and its day"
+    : "no table here holds its source, and it names no day";
+}
+
+/**
+ * A fill looked up before it is shown as ready (W-282 (4)): each value it writes, one that a later
+ * step covers too, against the row it names. `refused`: no row of `food-sources.json` gives it;
+ * `unproven`: its source has no table here, and is in its exact form (`noTable`).
+ */
+export function lookUp(fill: Fill, rows: Rows) {
+  const values = LISTS.flatMap((k) =>
+    ((fill[k] ?? []) as Entry[]).flatMap((e) => held([{ file: fill.file, [k]: [e] }])),
+  );
+  const refused: (Held & { why: string })[] = [];
+  const unproven: (Held & { kind: string })[] = [];
+  for (const h of values) {
+    const c = computed(h, rows);
+    const kind = noTable(h.source);
+    const why = whyNot(h, c, kind);
+    if (why) refused.push({ ...h, why });
+    else if (!c) unproven.push({ ...h, kind: kind! });
+  }
+  return { values, refused, unproven };
+}
+
+/** One refused value in a line: the food, the field, its number, why, the row. */
+export const said = (f: Held & { why: string }) =>
+  `${f.item} · ${f.field} = ${f.num}: ${f.why}  [${f.source || "no source"}]`;
+
 /** The fill files in the order they were run: by day, the day's first one before its others. */
 const RUN_FIRST = "foods-fill-2026-11-26.json";
 export function fills(dir = join(import.meta.dirname, "data")): Fill[] {
@@ -218,6 +274,20 @@ export const sources = (dir = join(import.meta.dirname, "data")): Rows =>
   JSON.parse(readFileSync(join(dir, "food-sources.json"), "utf8"));
 
 if (process.argv[1]?.endsWith("food-values.ts")) {
+  if (process.argv.includes("--look-up")) {
+    const rows = sources();
+    const sum = { values: 0, refused: 0, unproven: 0 };
+    for (const f of fills()) {
+      const r = lookUp(f, rows);
+      for (const x of r.refused) console.log(`${f.file}\t${said(x)}`);
+      for (const k of ["values", "refused", "unproven"] as const) sum[k] += r[k].length;
+    }
+    console.log(
+      `${sum.values} values written: ${sum.values - sum.refused - sum.unproven} as their row, ` +
+        `${sum.unproven} with no table here, ${sum.refused} refused`,
+    );
+    process.exit(0);
+  }
   const all = held(fills());
   const bad = faults(all, sources());
   if (process.argv.includes("--all"))
