@@ -158,7 +158,15 @@ describe("Claude Code hooks (PAT-91)", () => {
     for (const command of [
       "git push",
       "git add . && timeout 60 git push -q 2>&1 | tail -2",
-      "git commit -m x; (timeout -k 5 100 git push -q origin b)",
+      "git add .; (timeout -k 5 100 git push -q origin b)",
+      // unseen till 31 Dec: 88fb1cd4, 8a619376, 8924f344, each red in CI (W-282)
+      "flock ~/.cache/x.lock git -c credential.helper= push https://x b 2>&1 | tail -4",
+      "~/Projects/fleet/fleet.py heavy --minutes 30 git push https://x HEAD:b",
+      "bash scripts/heavy.sh timeout 60 git push",
+      `(bash -c "git -c credential.helper='!gh auth git-credential' push https://x HEAD:b; echo \\$?" > log 2>&1 &)`,
+      "setsid zsh -c 'git push'",
+      "bash <<'E'\ngit push\nE",
+      "git \\\n  push",
       "git -c credential.helper='!gh auth git-credential' push https://x HEAD:b",
       "GIT_TRACE=1 git --no-pager push",
       "if true; then git push; fi",
@@ -173,6 +181,10 @@ describe("Claude Code hooks (PAT-91)", () => {
       'git commit -m "then push"',
       "git stash push",
       "timeout 5 echo git push",
+      'git commit -m "flock the lane, then git push"',
+      "flock x.lock git status",
+      "bash -c 'git log --grep push'",
+      "cat > say.md <<'E'\ngit push\nE",
     ])
       expect(status(command, side), command).toBe(0);
   }, 60_000);
@@ -260,7 +272,13 @@ describe("Claude Code hooks (PAT-91)", () => {
     };
     delete env.FLEET_SLOT;
     // the hook, its times cut short where a test waits for them
-    const push = (more = {}, endsBy = 560, needs = 90, event = "pre_push") => {
+    const push = (
+      more = {},
+      endsBy = 560,
+      needs = 90,
+      event = "pre_push",
+      command = "git push",
+    ) => {
       fs.writeFileSync(log, "");
       const r = spawnSync(
         "python3",
@@ -269,11 +287,12 @@ describe("Claude Code hooks (PAT-91)", () => {
           "import importlib.util,sys;s=importlib.util.spec_from_file_location('g',sys.argv[1]);" +
             "g=importlib.util.module_from_spec(s);s.loader.exec_module(g);" +
             "g.ENDS_BY,g.NEEDS=map(int,sys.argv[2:4]);" +
-            "sys.exit(getattr(g,sys.argv[4])({'tool_input':{'command':'git push'}}))",
+            "sys.exit(getattr(g,sys.argv[4])({'tool_input':{'command':sys.argv[5]}}))",
           path.join(ROOT, "scripts/hooks/guard.py"),
           String(endsBy),
           String(needs),
           event,
+          command,
         ],
         { encoding: "utf8", env: { ...env, ...more } },
       );
@@ -431,30 +450,80 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(named(["nowhere" + "/index.ts"])).toEqual([]);
   });
 
-  it("runs every part of `npm run lint` before a push, or names where it runs (RULES_LOG 15 Dec)", () => {
-    const parts = JSON.parse(
+  it("refuses a push whose files the guard cannot read before it goes (W-282)", () => {
+    const { root, push } = pushed({});
+    const other = path.join(root, "../", path.basename(root) + "-other");
+    execFileSync("git", ["-C", root, "worktree", "add", "-q", other], {
+      stdio: "ignore",
+    });
+    const said = (command) => push({}, 560, 90, "pre_push", command).stderr;
+    // ca6dfa2e, 3ba8b8a9, 59c786b6: the merge or the edit in the call that pushed it
+    for (const first of [
+      'git commit -qam "x" && ',
+      "git merge origin/main; git status; ",
+      "git -c user.name=t cherry-pick abc\n",
+    ])
+      expect(said(`${first}git push`), first).toContain("changes the commit");
+    // 33f9a44a: a loop over checkouts, the main one read in their place
+    for (const command of [
+      `for b in a b; do cd ~/x/dl-$b; git push; done`,
+      `cd ${root}/nowhere && git push`,
+      `cd ${root} && git push; cd ${other} && git push`,
+    ])
+      expect(said(command), command).toContain("which checkout");
+    // told: a name given in the call, a folder that stays, git's words that move nothing
+    for (const command of [
+      `W=${root}; cd $W && git push`,
+      `cd "${root}"; git push`,
+      `cd $NOWHERE; cd ${root}; git push`,
+      `cd "$(git rev-parse --show-toplevel)" && git push`,
+      "git fetch -q; git merge-base HEAD x; git push; git merge x",
+    ])
+      expect(said(command), command).toBe("");
+    fs.rmSync(other, { recursive: true });
+  }, 60_000);
+
+  it("a worktree's push is judged by the worktree's own guard (d301596f, W-282)", () => {
+    const { root, put } = pushed({});
+    const side = path.join(root, "side");
+    execFileSync("git", ["-C", root, "worktree", "add", "-q", side], { stdio: "ignore" });
+    put(
+      "side/scripts/hooks/guard.py",
+      "import sys\nprint(sys.argv[1], sys.stdin.read())\nsys.exit(7)\n",
+    );
+    const at = (cwd, command = "git push") =>
+      hook("pre-push", { cwd, tool_input: { command } }, { CLAUDE_PROJECT_DIR: root });
+    expect(at(side)).toMatchObject({
+      status: 7,
+      stdout: expect.stringMatching(/^pre-push .*"git push"/),
+    });
+    expect(at(side, "git status").status).toBe(0);
+    expect(at(root, "git status").status).toBe(0);
+  }, 30_000);
+
+  // the list the guard runs, read as it reads it
+  const wholeRepo = (root) =>
+    JSON.parse(
       execFileSync(
         "python3",
         [
           "-c",
           "import importlib.util,json,sys;s=importlib.util.spec_from_file_location('g',sys.argv[1]);" +
             "g=importlib.util.module_from_spec(s);s.loader.exec_module(g);" +
-            "print(json.dumps([' '.join(c) for c in g.LINT_PARTS]))",
+            "print(json.dumps([' '.join(c) for c in g.whole_repo()]))",
           path.join(ROOT, "scripts/hooks/guard.py"),
         ],
-        { encoding: "utf8" },
+        { encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: root } },
       ),
     ).map((c) => c.replace("npx --no-install ", ""));
+
+  it("runs every part of `npm run lint` before a push (RULES_LOG 15 Dec)", () => {
+    const parts = wholeRepo(ROOT);
     const lint = JSON.parse(
       fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
     ).scripts.lint.split(" && ");
-    // run elsewhere: eslint per file (post-edit)
-    const elsewhere = [/^eslint /, /^npm run lint -w packages\/kit$/];
-    const left = lint.filter(
-      (p) => !elsewhere.some((r) => r.test(p)) && !parts.includes(p),
-    );
+    expect(lint.filter((p) => !parts.includes(p))).toEqual([]);
     // the logged case: #578 red on `tsx scripts/rename/left.ts --check`, never run before the push
-    expect(left).toEqual([]);
     expect(parts).toContain("tsx scripts/rename/left.ts --check");
     // 22 Dec: a new reader with no kind, red in CI's reads.test.mjs only
     expect(parts).toContain("node scripts/reads.mjs");
@@ -463,7 +532,44 @@ describe("Claude Code hooks (PAT-91)", () => {
     const tests = parts.find((c) => c.startsWith("vitest run "));
     expect(tests).toContain("shells/web/src/i18n/glossary.test.ts");
     expect(tests).toContain("scripts/client-weight.test.mjs");
+    // CI's static job is these and the typecheck: a step added there is added to the guard
+    const ci = fs.readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
+    const job = ci.slice(ci.indexOf("  static:"), ci.indexOf("  test:"));
+    expect([...job.matchAll(/run: (.+)/g)].map((m) => m[1])).toEqual([
+      "npm ci",
+      "python3 scripts/check.py",
+      "npm run typecheck",
+      "npm run lint",
+    ]);
   });
+
+  it("`checks` fails on every whole-repo part the push refuses (W-282)", () => {
+    const { root, put, push } = pushed({});
+    const lint = ["one", "two"].map((p) => `node scripts/${p}.mjs`);
+    put("package.json", JSON.stringify({ scripts: { lint: lint.join(" && ") } }));
+    const parts = ["scripts/one.mjs", "scripts/two.mjs", "scripts/reads.mjs"];
+    for (const p of parts) put(p, "");
+    expect(wholeRepo(root)).toEqual([...lint, "node scripts/reads.mjs"]);
+    const run = () => push({ GUARD_BEGUN: "" }, 560, 90, "checks");
+    const green = run();
+    expect(green.status, green.stdout + green.stderr).toBe(0);
+    for (const p of [...parts, "scripts/check.py"]) {
+      const red = p.endsWith(".py")
+        ? 'print("[ERROR] no such ID"); raise SystemExit(1)'
+        : 'console.log("no such ID"); process.exit(1)';
+      put(p, red);
+      const [mine, pushs] = [run(), push()];
+      expect([mine.status, pushs.status], p).toEqual([1, 2]);
+      expect(mine.stdout, p).toContain("no such ID");
+      expect(mine.did, "no big check after a cheap one failed").toEqual([]);
+      put(p, "");
+    }
+    // asked by the push, which has just run them: the big checks alone
+    put("scripts/one.mjs", "process.exit(1)");
+    put("packages/core/src/a.ts", "export const a = 3;\n");
+    const asked = push({ GUARD_BEGUN: path.join(root, "home/begun") }, 560, 90, "checks");
+    expect([asked.status, asked.did.length]).toEqual([0, 2]);
+  }, 60_000);
 
   it("weighs the pages before a push that changed what the browser gets, and no other (26 Dec)", () => {
     const code = `
