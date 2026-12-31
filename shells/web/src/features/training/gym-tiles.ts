@@ -249,8 +249,10 @@ export function usePairSteps(c: {
   /** Takes a side of a set not known stored (`useSent`); false: it is stored. */
   waiting?: (d: DoneSet, c: { left?: number; right?: number }) => boolean;
   failed: (why: string) => void;
+  /** What is told when no answer came, the number kept (`useShown`). */
+  lost?: string;
 }): DockStepTile[] {
-  const [by, show, drop] = useShown<number>();
+  const [by, show, drop] = useShown<number>(c.lost);
   const s = c.fixed?.d.sides;
   const [count, ...rest] = c.steps;
   if (!c.fixed || !count || s?.left == null || s.right == null) return [...c.steps];

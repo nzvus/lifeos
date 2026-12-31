@@ -47,6 +47,7 @@ import { MealIngredients } from "@/features/library/MealIngredients";
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
 import { Gym } from "@/features/training/Gym";
 import { usePoi } from "@/features/training/use-poi";
+import { repeat as REPEAT } from "@/i18n/repeat";
 import { training } from "@/i18n/training";
 import { useSessionGround } from "./set-fix";
 
@@ -228,30 +229,64 @@ describe("gym-4: a change to a saved set that is not stored goes back and is sai
     expect(shown(see().tiles, "reps")).toBe("10");
   });
 
-  for (const key of ["reps", "rir", "repsDx"])
-    it("the same set on the day's box: " + key, async () => {
-      const failed = vi.fn();
-      const d = key === "repsDx" ? pair : done();
-      const see = () =>
-        fake.draw(() =>
-          useSessionGround({
-            cube,
-            serie: { "x:0": { ...exercise(d), sets: [d] } },
-            pauses: { warmupRestS: 60, transitionS: 90 },
-            title: "Schiena",
-            actions: { change: lost, side: lost },
-            failed,
-          }),
-        )!;
-      see().card.serie!.onPick!(0);
-      const tile = () =>
-        (see().steps!.steps as unknown as Tile[]).find((t) => t.key === key)!;
+  /** The same set on the day's box, lit: a tile found by its key, and what was said. */
+  const onDay = (key: string, answer: (...a: unknown[]) => Promise<unknown>) => {
+    const failed = vi.fn();
+    const d = key === "repsDx" ? pair : key === "dur" ? timed : done();
+    const ask = vi.fn(answer);
+    const see = () =>
+      fake.draw(() =>
+        useSessionGround({
+          cube,
+          serie: { "x:0": { ...exercise(d), sets: [d] } },
+          pauses: { warmupRestS: 60, transitionS: 90 },
+          title: "Schiena",
+          actions: { change: ask, side: ask } as never,
+          failed,
+        }),
+      )!;
+    see().card.serie!.onPick!(0);
+    const tile = () =>
+      (see().steps!.steps as unknown as Tile[]).find((t) => t.key === key)!;
+    return { ask, tile, said: () => failed.mock.calls.flat() };
+  };
+  const timed = done({ reps: null, durationS: 30 });
+  const GONE = "Questa serie non c’è più.";
+  for (const key of ["reps", "kg", "dur", "rir", "repsDx"]) {
+    it("on the day's box, no answer: said so, what was typed stays: " + key, async () => {
+      const { tile, said } = onDay(key, lost);
       const before = tile().shown;
       tile().more!.onClick();
-      expect(tile().shown).not.toBe(before);
+      const typed = tile().shown;
+      expect(typed).not.toBe(before);
       await landed();
-      expect([tile().shown, failed.mock.calls]).toEqual([before, [[NOT_SAVED]]]);
+      expect([tile().shown, said()]).toEqual([typed, [REPEAT.unanswered]]);
     });
+
+    it("on the day's box, refused: not saved, and back: " + key, async () => {
+      // a side's action answers a bare no, a set's its words
+      const side = key === "repsDx";
+      const { tile, said } = onDay(key, async () => (side ? false : GONE));
+      const before = tile().shown;
+      tile().more!.onClick();
+      await landed();
+      expect([tile().shown, said()]).toEqual([before, [side ? NOT_SAVED : GONE]]);
+    });
+  }
+
+  it("on the day's box, no answer, then a tap that is refused: the page's own is back", async () => {
+    let n = 0;
+    const { ask, tile, said } = onDay("reps", () =>
+      n++ === 0 ? lost() : Promise.resolve(GONE),
+    );
+    tile().more!.onClick();
+    await landed();
+    tile().more!.onClick();
+    // from the number that stayed
+    expect(ask.mock.calls.map((c) => c[2])).toEqual([{ reps: "9" }, { reps: "10" }]);
+    await landed();
+    expect([tile().shown, said()]).toEqual(["8", [REPEAT.unanswered, GONE]]);
+  });
 });
 
 describe("undo-3: an «Annulla» that is not done says so", () => {
