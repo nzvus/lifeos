@@ -413,6 +413,11 @@ test("conformity: a loose word, a third line, a tile in a tile, words over a dra
   expect(await rules(`<div style="background: #222">${step}</div>`), "one").toEqual([]);
   const two = await rules(`<div style="background: #222">${step}${step}</div>`);
   expect(two, "two").toEqual(Array(6).fill("group"));
+  // the field over a number being typed is that number; over nothing, it is another
+  const typed = (left: number) =>
+    `<div style="background: #222; position: relative; height: 40px"><span>Peso</span><button style="${plain}; position: absolute; left: 60px; width: 60px">80 g</button><input class="k-misin" style="position: absolute; left: ${left}px; width: 60px" /></div>`;
+  expect(await rules(typed(60)), "typed").toEqual([]);
+  expect(await rules(typed(200)), "beside").toEqual(["group", "group"]);
   const drawing = (opacity: number) =>
     `<span class="k-artclip" aria-hidden="true" style="position: absolute; inset: 0; opacity: ${opacity}"><span class="k-glyph"><svg width="60" height="60"><circle cx="30" cy="30" r="30" /></svg></span></span>`;
   expect(await rules(box(title(), drawing(0.12)))).toEqual(["art"]);
