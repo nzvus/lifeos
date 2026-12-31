@@ -73,6 +73,14 @@ The counts are as first read, before any mend: the table's own rows say what is 
 - **Q4. A thing with a repeat is archived.** (a) The repeat stops for every kind, the toast says it, and it starts again if the thing comes back *(pick)*. (b) The repeat goes on for every kind. Today a pasto's stops and an ingrediente's goes on.
 - **Looks, to be drawn before they are asked** (W-286 (3), (4)): the ricetta chosen in the add's row; two uses on one day; the calendar of one ricetta, marca or confezione.
 
+## Found while mending, 31 Dec, still open
+
+- «Valore per euro» takes its reference from today's foods, so a past voto can move through it; `readCreatineDoses` ignores the edible share and the marca; an entry's own page reads its vitamins with no choices, unlike the day. All three belong with Q-691 (a).
+- An archived food that a pasto holds: a past line with no marca reads the mean of its marche again (read in the code, not tested): Q-691 (a) too.
+- «Annulla» on «Possibili doppioni» has no test. A join's undo that moved a pin is refused if the settings changed since. The gallery's Confirm sample still says «Non si può annullare».
+- A receipt's marca and the «Sono diversi» answers do not follow a join (IN-06). `mergeItems` on two pasti keeps a path of its own; no screen was found that offers it.
+- Before reverting the joins' commits: «Annulla» the joins made since, the old code does not know their `est…` rows.
+
 ## Not seen
 
 The user's own data, so how many past days each fault has already touched; any screen; «Ripeti» rotating ricette from a day; two joined repeats at one hour (tried with no hour).
