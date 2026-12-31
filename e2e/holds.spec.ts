@@ -5,6 +5,7 @@
 // choice opened by a hold alone (`FactRow` `ChoiceHold` without `tap`).
 import { expect, test, type CDPSession, type Locator, type Page } from "@playwright/test";
 import { HOLD_MS, LOCK_PX, SIGN_MS } from "../packages/kit/src/hold";
+import { galleryWhole } from "./gallery";
 
 // his phone's: 360 wide, what Chrome leaves of its height
 test.use({ viewport: { width: 360, height: 649 } });
@@ -252,13 +253,7 @@ async function finger(page: Page, k: Kind) {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.SLOW) });
   await page.goto("/kit");
   await page.waitForLoadState("networkidle");
-  // the samples drawn open, marked by React's effects or grown when their part has come late: till
-  // then all that is under them moves. Once, at the load: any tap outside shuts them
-  await page.waitForFunction(
-    () =>
-      document.querySelector("[data-press=open]") &&
-      document.querySelector("#scelta .k-grownpart"),
-  );
+  await galleryWhole(page);
   let { x, y } = await still(page, k.first ? k.first(page) : k.at(page));
   const send = (type: "touchStart" | "touchMove" | "touchEnd", dx = 0, dy = 0) =>
     cdp.send("Input.dispatchTouchEvent", {

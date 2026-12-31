@@ -345,7 +345,7 @@ const now = () => ({
       .map((u) => u.file)
       .filter(
         (f) =>
-          f.endsWith(".tsx") && !/^packages\/core|\/\(app\)\/kit\/|\/gallery\//.test(f),
+          f.endsWith(".tsx") && !/^packages\/core|\/\(gallery\)\/|\/gallery\//.test(f),
       ),
   ),
 });

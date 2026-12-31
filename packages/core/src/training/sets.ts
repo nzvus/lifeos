@@ -151,7 +151,7 @@ async function addNew(
   throw new Error("saveSet: the place asked is neither free nor taken");
 }
 
-/** A session, by its id or by one of its exercises' (`of`), held to the end of the write: a set saved
+/** A live session by its id, or the one of an exercise (`of`), held to the end of the write: a set saved
  * and a «Finisci» at the same moment come one wholly before the other, and the second reads the first. */
 export const holdSession = (w: Writer, id: string, of?: "exercise") =>
   w.db
@@ -173,7 +173,11 @@ export const holdSession = (w: Writer, id: string, of?: "exercise") =>
                 .from(entries)
                 .where(and(ownedBy(entries, w.owner), eq(entries.id, id))),
             )
-          : eq(entries.id, id),
+          : and(
+              eq(entries.id, id),
+              eq(entries.kind, "session"),
+              isNull(entries.deletedAt),
+            ),
       ),
     )
     .for("update");

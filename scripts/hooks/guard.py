@@ -4,10 +4,11 @@
   pre-edit   PreToolUse Edit|Write|MultiEdit: an edit under docs/spec/ (except changes/) is
              blocked unless a change folder is open (PRD-41: the spec changes only through one).
   pre-push   PreToolUse Bash: a `git push` is blocked while check.py has errors,
-             or a cheap whole-repo part fails: cpd, replaced, the English names, css-check, reads.mjs,
-             the map, old-forms and two tests (`lint_parts`; RULES_LOG 15 Dec: #578 red on 3 Italian names),
+             or a cheap whole-repo part fails: every part of the checkout's own `npm run lint`,
+             and those of CI's tests in `ALSO` (`whole_repo`; RULES_LOG 15 Dec: #578 red on 3 Italian names),
              or a page asks the browser for more script than its most (`weight_check`: a build, only
-             when what the browser gets changed).
+             when what the browser gets changed). What it looks at must be what goes out: one checkout,
+             named in full, with its commit made before the call (`push_folders`, `MOVES`).
              Also any `sed -i` substitution with no line address and no count of exactly 1
              checked before it (global P-039; 1 Dec it changed two models, `grep -c` said 2).
              Also a `gh pr create` without `--draft` (one draft PR a session, marked ready once:
@@ -24,10 +25,11 @@
              test red on CI after `vitest related` ran from the root only; #407 the same way).
              And every test whose text names a changed path, any kind, deleted too
              (`text_tests`; RULES_LOG 14 Dec: a rename turned `guards.test.mjs` red on #575).
-  checks     No hook: the related tests, the typecheck and the pages' weight, and the stamps the push
-             passes on; `tests` = the first two alone, the stop's. A push whose stamps are not right
-             runs it itself, in a turn of fleet's (`fleet.py heavy`), and stops it before the
-             hook's own time is over; a push so refused says the command to run in the background.
+  checks     No hook: all a push runs: check.py and the whole-repo parts, then the related tests, the
+             typecheck and the pages' weight, and the stamps the push passes on; `tests` = the related
+             tests and the typecheck alone, the stop's. A push whose stamps are not right runs it
+             itself, in a turn of fleet's (`fleet.py heavy`), and stops it before the hook's own time
+             is over; a push so refused says the command to run in the background.
   prompt     UserPromptSubmit: while a BACKLOG item refused today has two refused rounds or
              more, each of his messages carries a line: the next reply is a study sheet of
              6–8 families, not one more round (design.md 3; W-46 refused five times, 2 Dec).
@@ -46,6 +48,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 from typing import NamedTuple
@@ -64,9 +67,9 @@ NEEDS = 90  # s: checks that could start only later than this before ENDS_BY are
 CHECK = "lifeos guard"  # its row in fleet:features/checks.md
 
 
-def read_input() -> dict:
+def read_input(raw: str) -> dict:
     try:
-        return json.load(sys.stdin)
+        return json.loads(raw)
     except ValueError:
         return {}
 
@@ -87,12 +90,13 @@ def root_for(data: dict) -> Path:
     at = Path(data.get("cwd") or ROOT)
     if args.get("file_path"):
         at = (at / args["file_path"]).parent
-    body = HEREDOC.sub("\n", args.get("command", ""))
-    push = PUSH.search(body)
-    if push:
-        for to in (re.findall(rf"{START}cd\s+({WORD})", body[:push.start()])
-                   + re.findall(rf"\s-C\s+({WORD})", push.group())):
-            at = at / Path(to.strip("'\"")).expanduser()
+    if to := push_folders(commands(args.get("command", "")), at):
+        at = to[0] or at
+    return checkout(at)
+
+
+def checkout(at: Path) -> Path:
+    """The checkout of this repository a folder is in; ROOT for another repository's."""
     # os.path: a path too long is no folder; Path.is_dir raises on it before Python 3.14 (CI)
     while not os.path.isdir(at) and at != at.parent:
         at = at.parent
@@ -208,13 +212,64 @@ def unbounded_sed(cmd: str) -> bool:
     return False
 
 
+# What runs the rest of its line as a command, and a shell given its commands as one word: 88fb1cd4
+# (`flock … git push`), 8a619376 and f05bb2e3 (`fleet.py heavy git push`), 8924f344 (`bash -c "git …
+# push …"`) were pushed unseen, 22 to 27 Dec, and red in CI (W-282).
+WRAPPED = re.compile(rf"({START})(?:(?:python3?|bash|sh)[^\S\n]+)?(?:[^\s'\";&|(]*/)?"
+                     rf"(?:flock|fleet\.py[^\S\n]+heavy|heavy\.sh|nice|ionice|setsid|exec|command)"
+                     rf"(?:[^\S\n]+{WORD})*?[^\S\n]+(?=git\s|\S*sh[^\S\n]+-|eval\s)")
+SHELL = re.compile(rf"""({START})(?:(?:[^\s'";&|(]*/)?(?:ba|z|da)?sh(?:[^\S\n]+-[\w-]+)+|eval)[^\S\n]+"""
+                   r"""(?:'([^']*)'|"((?:[^"\\]|\\.)*)")""", re.S)
+
+
+TO_SHELL = re.compile(r"(?:^|[\s;&|(/])(?:ba|z|da)?sh\b[^;&|]*$")  # `bash <<E`: its text is commands
+
+
+def commands(cmd: str) -> str:
+    """The commands of a call as the shell runs them: no text of a file's heredoc, a wrapped one on its own."""
+    body = HEREDOC.sub(lambda m: m[0] if TO_SHELL.search(m.string, m.string.rfind("\n", 0, m.start()) + 1, m.start())
+                       else "\n", cmd.replace("\\\n", " "))
+    body = WRAPPED.sub(r"\1", body)
+    return SHELL.sub(lambda m: f"{m[1]}\n{m[2] or re.sub(r'\\(.)', r'\1', m[3] or '')}\n", body)
+
+
+# git's own verbs that change what a push sends or the files the guard reads
+MOVES = re.compile(rf"{START}git\s+{OPTIONS}(?:commit|merge|rebase|cherry-pick|revert|pull|am|reset"
+                   r"|checkout|switch|stash|restore|apply)(?![\w-])")
+GIVEN = re.compile(rf"(?:^|[\s;&|(])(\w+)=({WORD})")
+
+
+def push_folders(body: str, start: Path) -> list[Path | None]:
+    """The folder each push of a call runs in, None for one that cannot be told before the call runs:
+    33f9a44a went out in `for b in …; do cd …/dl-$b; … git push`, the main checkout read in its place."""
+    folders = []
+    for push in PUSH.finditer(body):
+        before = body[:push.start()]
+        names = {**os.environ, **{name: word.strip("'\"") for name, word in GIVEN.findall(before)}}
+        at: Path | None = start
+        for word in (re.findall(rf"{START}cd\s+({WORD})", before)
+                     + re.findall(rf"\s-C\s+({WORD})", push.group())):
+            word = word.strip("'\"")
+            if "git rev-parse --show-toplevel" in word:
+                continue
+            word = re.sub(r"\$\{?(\w+)\}?", lambda m: names.get(m[1], m[0]), word)
+            to = Path(word).expanduser()
+            if at is None and not to.is_absolute():
+                continue
+            # os.path: a path too long is no folder; Path.is_dir raises on it before Python 3.14 (CI)
+            at = (at or Path("/")) / to
+            at = at if os.path.isdir(at) else None
+        folders.append(at)
+    return folders
+
+
 # `gh pr create` as a command (not inside a heredoc's text)
 PR_CREATE = re.compile(rf"{START}gh\s+pr\s+create\b")
 
 
 def pre_push(data: dict) -> int:
     command = data.get("tool_input", {}).get("command", "")
-    body = HEREDOC.sub("\n", command)
+    body = commands(command)
     if PR_CREATE.search(body) and "--draft" not in body:
         return refuse("pr-not-draft",
             "Blocked: a PR is opened as a draft (`gh pr create --draft`), one a session; every "
@@ -225,16 +280,26 @@ def pre_push(data: dict) -> int:
             "Blocked: `sed -i 's/…/…/'` replaces every match, unseen (1 Dec: two models changed). "
             "Give it a line address (`345s/…/`), or check `[ $(grep -c '…' f) = 1 ] &&` first, "
             "or use Edit / a python replace with `assert s.count(old) == 1`.")
-    if not PUSH.search(command):
+    if not PUSH.search(body):
         return 0
     if not (ROOT / "scripts/check.py").exists():
         return 0
-    code, out = run(["python3", "scripts/check.py"], ROOT, timeout=60)
-    if code != 0:
-        errors = [line for line in out.splitlines() if line.startswith("[ERROR")]
+    folders = push_folders(body, Path(data.get("cwd") or ROOT))
+    if None in folders or len({checkout(at) for at in set(folders)}) > 1:
+        return refuse("push-folder",
+              "Blocked: which checkout this push sends cannot be told before the call runs, so another "
+              "one would be checked (33f9a44a, 24 Dec). One push a call, its folder written whole: "
+              "`cd /the/checkout && git push …`.")
+    pushes = [push.start() for push in PUSH.finditer(body)]
+    if pushes and MOVES.search(body, 0, pushes[-1]):
+        return refuse("push-same-call",
+              "Blocked: this call changes the commit and then pushes it, but the guard reads the files "
+              "before the call runs (six red pushes, 22 to 27 Dec). Nothing ran. Do the first part in a "
+              "call of its own, then `git push` alone.")
+    if failures := check_errors():
         return refuse("check-errors",
               "Blocked: check.py has errors (#491 went red on a 803-line file; RULES_LOG 5 Dec). "
-              "Fix, then push.\n" + "\n".join(errors or out.splitlines()[-5:])[-2000:])
+              "Fix, then push.\n" + failures[0])
     failures = lint_parts()
     if failures:
         return refuse("lint-part",
@@ -385,38 +450,44 @@ def changed_files() -> list[str]:
 
 
 ONE_WORKER = ["--maxWorkers=1"]
-# The whole-repo parts of `npm run lint` that take under 2 s together (measured 15 Dec: 0.06,
-# 1.0, 0.04, 0.09 s); eslint runs per file in post-edit, check.py above.
-LINT_PARTS = (
-    ["node", "scripts/cpd.mjs"],
-    ["node", "scripts/map.mjs"],
-    ["node", "scripts/replaced.mjs"],
-    ["node", "scripts/wall.mjs"],
-    ["node", "scripts/reuse.mjs"],
-    ["node", "scripts/front-map.mjs", "--check"],
-    ["npx", "--no-install", "tsx", "scripts/rename/left.ts", "--check"],
-    ["python3", "scripts/css-check.py"],
-    # not in `npm run lint`: CI's `reads.test.mjs` runs it (2,4 s; 22 Dec, red on a new reader with no kind)
+# CI's tests that read the whole repo, so no changed file's import leads to them; `npm run lint` has
+# them not, since CI's test job runs them (red on 22, 24 and 26 Dec: a reader with no kind, «zod by its
+# pieces», the glossary, #759)
+ALSO = (
     ["node", "scripts/reads.mjs"],
-    # CI's tests that read the whole repo, so no changed file's import leads to them (0,6 and 1,7 s;
-    # red in #759, and on 24 Dec «zod by its pieces» and the glossary)
     ["node", "scripts/old-forms.mjs"],
     ["npx", "--no-install", "vitest", "run", *ONE_WORKER,
      "scripts/client-weight.test.mjs", "shells/web/src/i18n/glossary.test.ts"],
 )
 
 
+def whole_repo() -> list[list[str]]:
+    """The cheap whole-repo parts: every part of the checkout's own `npm run lint`, read from its
+    package.json so that one added there is in the push and in `checks` too, and `ALSO`. eslint as well
+    (8 s, 31 Dec): the hook on an edit does not see a file written by a script."""
+    file = ROOT / "package.json"
+    lint = json.loads(file.read_text(encoding="utf-8")).get("scripts", {}).get("lint", "") if file.is_file() else ""
+    parts = [shlex.split(part) for part in lint.split(" && ") if part]
+    return ([part if part[0] in ("node", "npm", "npx", "python3") else ["npx", "--no-install", *part]
+             for part in parts]
+            + [part for part in ALSO if any((ROOT / word).is_file() for word in part)])
+
+
 def lint_parts() -> list[str]:
-    """Each cheap lint part on its own, so one failing does not hide the next (memory
-    lint-before-push: a chain stops at its first failure)."""
-    failures = []
-    for cmd in LINT_PARTS:
-        if not any((ROOT / part).is_file() for part in cmd if part.startswith("scripts/")):
-            continue
-        code, out = run(cmd, ROOT, timeout=60)
-        if code != 0:
-            failures.append(f"{' '.join(cmd)}:\n{out[-1500:]}")
-    return failures
+    """Each cheap part on its own, so one failing does not hide the next (memory
+    lint-before-push: a chain stops at its first failure); four at a time, 17 s in a row."""
+    parts = whole_repo()
+    with ThreadPoolExecutor(4) as pool:
+        done = pool.map(lambda cmd: run(cmd, ROOT, timeout=120), parts)
+        return [f"{' '.join(cmd)}:\n{out[-1500:]}" for cmd, (code, out) in zip(parts, done) if code != 0]
+
+
+def check_errors() -> list[str]:
+    code, out = run(["python3", "scripts/check.py"], ROOT, timeout=60)
+    if code == 0:
+        return []
+    errors = [line for line in out.splitlines() if line.startswith("[ERROR")]
+    return ["\n".join(errors or out.splitlines()[-5:])[-2000:]]
 
 
 class NotRun(Exception):
@@ -454,14 +525,22 @@ def apart(what: str, big: bool, wait: float) -> str:
 
 
 def checks(data: dict, parts=None) -> int:
-    """The big checks themselves, with no turn of their own: exit 1 and what failed."""
-    if begun := os.environ.pop("GUARD_BEGUN", ""):
+    """All a push runs, with no turn of its own: exit 1 and what failed. The cheap parts first (before
+    31 Dec they were the push's alone: green here, then refused there, a second turn in the line); not
+    again when the push itself asks, which has just run them."""
+    begun = os.environ.pop("GUARD_BEGUN", "")
+    if begun:
         Path(begun).touch()
-    for part in parts or (related_checks, weight_check):
+    cheap = () if begun or not (ROOT / "scripts/check.py").exists() else (cheap_parts,)
+    for part in parts or (*cheap, related_checks, weight_check):
         if failures := part():
             print("\n\n".join(failures))
             return 1
     return 0
+
+
+def cheap_parts() -> list[str]:
+    return check_errors() + lint_parts()
 
 
 def tests(data: dict) -> int:
@@ -571,8 +650,9 @@ def weight_due() -> str:
 def weight_check() -> list[str]:
     """A build and each page's weight as CI will read it (`scripts/push-weight.mjs`), when what the
     browser gets changed; a state that passed is not built again. Not here, by their cost: the
-    layout spec (187 s a run, 78 runs for the 16 reds CI's own 6 minutes found, 23 to 26 Dec) and
-    the kit's photos."""
+    layout spec and the kit's photos. The spec takes 404 s (31 Dec); its two tests behind 18 of 20
+    reds, 64 s with their build, four at a time; a list of pages by the files changed cuts little: 70 of
+    125 merges that reach a page reach all 74."""
     if not (now := weight_due()):
         return []
     for cmd in (["npm", "run", "build"], ["node", "scripts/push-weight.mjs"]):
@@ -677,6 +757,20 @@ def stop(data: dict) -> int:
     return 0
 
 
+def hand_over(raw: str) -> None:
+    """The checkout's own guard judges it. In a worktree the hook is the main checkout's file, often
+    commits behind: on 26 Dec it knew no `front-map.mjs`, and d301596f and b56e1822 went out red."""
+    own, handed = ROOT / "scripts/hooks/guard.py", os.environ.pop("GUARD_HANDED", "")
+    if handed or not own.is_file() or own.read_bytes() == Path(__file__).read_bytes():
+        return
+    with tempfile.TemporaryFile() as again:
+        again.write(raw.encode())
+        again.seek(0)
+        os.dup2(again.fileno(), 0)
+    os.environ["GUARD_HANDED"] = "1"
+    os.execv(sys.executable, [sys.executable, str(own), *sys.argv[1:]])
+
+
 if __name__ == "__main__":
     handlers = {"pre-edit": pre_edit, "pre-push": pre_push, "post-edit": post_edit, "stop": stop,
                 "prompt": prompt, "checks": checks, "tests": tests}
@@ -687,8 +781,14 @@ if __name__ == "__main__":
     if sys.argv[1] in ("checks", "tests"):  # no hook: no input, the checkout it is called in
         call = {"cwd": os.getcwd()}
     else:
-        ran(CHECK)
-        call = read_input()
+        raw = sys.stdin.read()
+        call = read_input(raw)
     ROOT = root_for(call)
+    command = (call.get("tool_input") or {}).get("command", "")
+    if sys.argv[1] in ("post-edit", "stop") or sys.argv[1] == "pre-push" and PUSH.search(commands(command)):
+        hand_over(raw)
+    os.environ.pop("GUARD_HANDED", "")
+    if sys.argv[1] not in ("checks", "tests"):
+        ran(CHECK)
     STATE = ROOT / ".claude/hooks-state"
     sys.exit(handlers[sys.argv[1]](call))

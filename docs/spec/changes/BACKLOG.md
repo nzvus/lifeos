@@ -150,9 +150,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** a check fails on the fault it names, and passes only when the fault is not there. The user sees no change.
   **Why:** the user, 26 Dec, in fleet: a list of words cannot judge a meaning; six places here (words § W-282).
   **Left:** (1) to (5), (7) and (8) [done] 31 Dec (#827, #829). The tap test's red was the page measured too early, mended on 26 Dec: the old test red 20 of 20 on a slowed computer, today's 0 of 60.
-  (6) [not begun] a push let through what CI refuses (26 Dec, 48 red commits): the layout spec is behind 16 and runs in CI only, 187 s; with a list of pages to look at it
-  would take under 70 s and join the push. 6 commits were red on parts the push already runs (a stale map, twice): how they went out is not found.
-  (9) [not begun] `guard.py checks` runs what the push guard runs too, `reuse.mjs`, `front-map.mjs`, `left.ts` (27 Dec): passing the first and refused by the second cost a second heavy turn.
+  (6) [done] 31 Dec: four ways a red commit went out are shut: an older guard, a push behind another command, a folder known only as it runs, a commit in the push's own call. The layout spec
+  stays in CI: 404 s whole, 64 s for its two tests of all pages four at a time; a list of pages cuts little (70 of 125 merges reach all 74).
+  (9) [done] 31 Dec: `checks` runs all a push runs, its parts read from `npm run lint`; 19 → 30 s.
   (10) [done] 31 Dec: the tap test waits for the late parts, 892 of 892 targets at 390 and 320; its floor 870.
   (11) [done] 31 Dec: `floors.py --stale` follows what a row runs, not its files; a part that makes over 20 rows old is said once: 158 → 70 rows and 18 lines. On #831's two builds the
   8 actions that moved are marked, and 1 of the 9 that did not.
@@ -764,7 +764,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   possibili, su tutte le aggiunte, su tutte le modifiche, su tutto?» (12 Dec); the rest: words § W-183.
   **Left:** (1) [half] ×3 the month's traffic read once on Neon's site, by the user: one number.
   (2) [half] ×3 the ledger measured again on 31 Dec: 162 of 167 rows, 165 open (#830; the table: `LIFEOS/review/2026-12-31/floors/table.txt`). 61 cases over 10 % worse, most for what was
-  asked. Next cuts: `/kit` drawn at each request (15 → 20 KB); `finishGym` reads its session three times; a kept read with no ORDER BY costs three statements after a rename.
+  asked. Cut on 31 Dec: `/kit` made at the build, 20,1 → 10,7 KB; `finishGym` 27 → 25 statements; a kept read whose rows
+  moved is no longer read whole (`replaceSaved` 33 → 31). Next cut: `finishGym`'s 6 write statements to one.
   (3) [half] files in order, held by a script: `change-cost.py` moves into `scripts/`, its numbers of 26 Dec a ceiling that only falls (3 files at the median, 11 at
   the 90th percentile, three zones in 26 %, `kit.css` in 19 %).
   (4) [half] the add's water row equal for any order of rows: 430 of 430 to be run on x1yoga; and a glass a device writes is left out by the row, not by the tap
@@ -862,6 +863,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not asked:** they said they will tell the day themselves, 24 Dec, until 20 Jan 2027.
 
 ## Decided by Claude
+
+- **31 Dec, a push and its commit are two calls (W-282 (6), (9)), undone by reverting 40953ba27:** the guard reads the files before the call runs. eslint runs whole at each push.
+- **31 Dec, three cuts (W-183 (2)), undone by reverting 3ffcb254e, 86f7191a0 or db75372e5:** a kept read says its rows' order in the difference, no ORDER BY added, so no first row changes; the
+  gallery moved to `app/(gallery)/kit`, not `force-static`, which would empty the cookies its own build needs.
 
 - **31 Dec, two commands at once (W-287), undone by reverting its pull request:** one statement more on a stop, a skip, «Togli i previsti», days taken off and each row Oggi's opening writes, for a set being saved to be seen; the ceiling in
   `repeat-read.db.test.ts` 3 → 4. A skip whose entry was ticked meanwhile answers «done». The pairs are a script run by hand, not a CI step: CI's tests have one connection.
