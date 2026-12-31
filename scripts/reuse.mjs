@@ -37,7 +37,7 @@ const FRONT =
   /^(packages\/(?!core\/)[^/]+\/src|(shells\/web\/)?src\/(features|app))\/.*\.tsx?$/;
 const isKit = (f) => /^packages\/kit\//.test(f);
 const sample = (f) =>
-  /\.(test|d|generated)\.|\/(page|layout)\.tsx$|\/testing\/|\/gallery\/|\/\(app\)\/kit\//.test(
+  /\.(test|d|generated)\.|\/(page|layout)\.tsx$|\/testing\/|\/gallery\/|\/\(gallery\)\/kit\//.test(
     f,
   );
 
