@@ -4,13 +4,11 @@
  */
 export const exported = {
   title: "Un foglio per tipo",
-  help: "Le voci di un tipo come foglio di calcolo (CSV), o come testo da incollare in una chat. Un pasto ha una riga per cibo, una sessione una riga per serie.",
-  kind: "Tipo",
+  help: "Le voci di un tipo come foglio di calcolo (CSV), o come testo da incollare in una chat. Un pasto ha una riga per cibo, una sessione una riga per serie. Senza giorni: tutti.",
   thing: "Solo",
   all: "Tutto",
   from: "Dal giorno",
   to: "Al giorno",
-  range: "Vuoti: tutti i giorni.",
   backwards: "Il primo giorno viene dopo l’ultimo.",
   download: "Scarica",
   copy: "Copia come testo",

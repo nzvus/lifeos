@@ -79,13 +79,9 @@ export function ExportForm({ kinds }: { kinds: FieldOption[] }) {
   };
   return (
     <Group send={{ get: AT }} holds="rows">
-      <Say as="name">{W.title}</Say>
-      <Say as="help" inline>
-        {W.help}
-      </Say>
       <Field
         name="tipo"
-        label={W.kind}
+        label={W.title}
         type="choice"
         required
         grows
@@ -93,6 +89,9 @@ export function ExportForm({ kinds }: { kinds: FieldOption[] }) {
         defaultValue={kind}
         onChange={setKind}
       />
+      <Say as="help" inline>
+        {W.help}
+      </Say>
       {things.length > 0 && (
         <Field
           key={kind}
@@ -110,9 +109,6 @@ export function ExportForm({ kinds }: { kinds: FieldOption[] }) {
         <Field name="dal" label={W.from} type="date" onChange={setFrom} />
         <Field name="al" label={W.to} type="date" onChange={setTo} />
       </Group>
-      <Say as="help" inline>
-        {W.range}
-      </Say>
       <FormError text={backwards ? W.backwards : error || undefined} />
       <Group flow="wrap">
         <Key sends off={backwards}>
