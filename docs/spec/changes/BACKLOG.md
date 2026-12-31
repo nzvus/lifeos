@@ -350,8 +350,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   too, with no hour (31 Dec).
   (7) [half] the month's name takes no line of its own («crea troppo spazio», 31 Dec) and no cell is made smaller by a mouse's arrows, in every month (`DateNav`, `RangeNav`, `Time`): drawn
   31 Dec, `2026-12-26-front-map/month-line.md`. Left: Q-694, then the build.
-  (8) [half] where two sideways slides meet («capita già altre volte»): 40 pairs in `slides.tsv`, 33 tried, five faults mended (31 Dec). Left: the rest, on
-  the desktop; a hard flick; the phone's «back».
+  (8) [half] where two sideways slides meet («capita già altre volte»): all 40 pairs of `slides.tsv` tried on a computer, six faults mended (31 Dec). Left: on the phone,
+  the «back» from the edge begun on an entry; a micro panel in Elenco cibi holds 6 px more than it shows (`.k-xorpanel`), so a scroll begun there stays.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
   `core/entries/times.ts`, `core/plans/repeat-day.ts`; `core/plans/day-keys.ts`.
   **Decided:** 26 Dec, the user's «Yc»: the hour is the handle: dragged, the card goes and takes an hour 5 minutes from the card it passed; «Unisci» and «Registra di
