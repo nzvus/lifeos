@@ -684,10 +684,10 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#skipRepeat": {
       "state": "open",
-      "now": "19 statements (2 write, 2 BEGIN and COMMIT; 19 to 24 by call) · 82 ms · 31,7 KB back with the page's lists held, 61,8 with none — tomorrow's row that a repeat fills, taken out (/oggi/<tomorrow>)",
+      "now": "11 statements (2 write, 2 BEGIN and COMMIT; 11 to 16 by call; 19 measured, less the 8 reads joined, which `repeat-skip-count.db.test.ts` counts) · 82 ms · 31,7 KB back with the page's lists held, 61,8 with none — tomorrow's row that a repeat fills, taken out (/oggi/<tomorrow>)",
       "bound": "tap-changed",
       "by": "run `2026-12-31-repeat-writes` (`runs`)",
-      "next": "the foods of the row taken out (8 reads: the Cestino gives it back whole) to one; the line in the list (1) into the write, as for `saveEntryRepeat`; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 31,7 KB back are whole pieces of the page, not the row gone"
+      "next": "the line in the list (1) into the write, as for `saveEntryRepeat`; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 31,7 KB back are whole pieces of the page, not the row gone"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#stopEntryRepeat": {
       "state": "open",
@@ -748,10 +748,10 @@
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#finishGym": {
       "state": "open",
-      "now": "25 statements (6 write, 2 BEGIN and COMMIT) · 338 ms · 527 KB back, 80,1 when the page it lands on was held too · 2 outside requests (a local stand-in) — the session ended (/corpo/sessione/[id], one set done)",
+      "now": "21 statements (2 write, 2 BEGIN and COMMIT; 25 measured, less the 4 writes joined, which `finish-write.db.test.ts` counts) · 338 ms · 527 KB back, 80,1 when the page it lands on was held too · 2 outside requests (a local stand-in) — the session ended (/corpo/sessione/[id], one set done)",
       "bound": "save-and-move",
       "by": "run `2026-12-31-three-cuts` (`runs`)",
-      "next": "split by part on 26 Dec (`LIFEOS/review/2026-12-26/w250/tree.mjs`): of the 79,4 KB with the landing page held, 20 are the add's scores: 134 go again and 265 of their numbers changed; a place that does not shift is the next cut, against a heavier first load (floors.md 7); 13 the four rows of the day, 5 the add's marks; the call says only what the page it is pressed on holds: with the landing page's lists said too, 527 → 80,1 KB; 6 write statements (entries ×3, entry_values ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 13 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
+      "next": "split by part on 26 Dec (`LIFEOS/review/2026-12-26/w250/tree.mjs`): of the 79,4 KB with the landing page held, 20 are the add's scores: 134 go again and 265 of their numbers changed; a place that does not shift is the next cut, against a heavier first load (floors.md 7); 13 the four rows of the day, 5 the add's marks; the call says only what the page it is pressed on holds: with the landing page's lists said too, 527 → 80,1 KB; 2 write statements (the rows as one, then the line in the list) to one: the Writer sends the line apart after an insert, for its foreign key, though the session's row is held already; BEGIN and COMMIT stay while the hold is a statement of its own, so that a set being saved is seen (W-287); the 2 reads before the write to one; 13 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#readinessGym": {
       "state": "open",

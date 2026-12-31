@@ -69,7 +69,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   Mente or Soldi. One toast, drawn by the page of the day (`add/pending.tsx`); seen in a browser at 360 and 320.
   (4) done: the ruler 114 → 134 px at 320. More needs − and + under it, a new look: not worth a question (undo: draw it, `LIFEOS/review/2026-12-26/w266/clock-*option*`).
   (5) [half] statements, 31 Dec, main and branch by one script: read 2 → 1, at its bound; save 20 → 16, stop 13 → 11, skip 41 → 19, every new entry 2 fewer; the same rows and undo in random
-  worlds. Next: skip's 8 food reads to one. The gain on production: not measured.
+  worlds. Skip again, 31 Dec: 19 → 11 (computed): its food reads are one statement, equal in 11.114 random calls.
+  Next: the list's line into the write; `putAndRepeat`'s food reads (`thingOf`). The gain on production: not measured.
   (7) done, #790: a kit photo fails at 10 pixels, not at 1 %. Its first run showed seven photos the old check had let pass with a tile's words moved (#783).
   (8) done: the toast test red now and then lost no toast: the gallery's scripts wake as one block, over 5 s on a slow computer. A field that opens styles the page once,
   not 8 times (`value-place.ts`): the toast after 1,6 → 0,95 s, at a quarter of the speed 5,7 → 2,2 s; held by a test in `e2e/edit.spec.ts`.
@@ -88,11 +89,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [done] 31 Dec: Oggi's opening writes a repeat's row only while the repeat is live, held so. (3) [done] 31 Dec: a command the database ended (40P01) runs again, three times at most.
   (4) [not begun] an hour or days changed beside Oggi's first opening: that day's row is written at the old hour (nothing lost; the `shortcut` in `write-day.ts`).
   (5) [done] 31 Dec, found by a Checker: an «Annulla» beside a tick of the same row deleted the ticked entry for good (`revertByRow` read with no lock); now the undo is refused.
-  (6) [not begun] two saves at once of a value not there yet: the second's «Annulla» takes the first's too (`Writer.put` reads its «before» ahead of the wait; seen with a made-up verb).
-  (7) [not begun] Oggi's opening beside a change of hour that moves the repeat onto another of the same food: the change is refused (23505, `moveInto`), nothing lost.
+  (6) [done] 31 Dec: a save sets a row only while it is the version its «before» was read from, else it runs again; a value already there had the fault too, and so had an «Annulla» of a
+  removal beside a new save.
+  (7) [done] 31 Dec: a repeat moved onto another holds that one first; stopped meanwhile, the command runs again. Before, planned rows were left under the stopped one.
   **Here:** `packages/core/src/verbs/writer.ts` (`HELD`) · `db/whole.ts` · `entries/begun.ts` (`holdWithParts`) · `plans/write-day.ts` (`heldLive`) ·
-  `scripts/race/pairs.ts`: 337 pairs on a Postgres of its own, half a minute, by hand after a change there: now 0 wrong. Not in it: (6), (7), a device's batch.
-  **Decided:** a stop, a skip, «Togli i previsti» and each row the opening writes send one statement more: what was logged comes before a read (31 Dec).
+  `scripts/race/pairs.ts`: 486 pairs on a Postgres of its own, about a minute, by hand after a change there: now 0 wrong, 43 on the core before; (6), (7) and a device's push are in it.
+  **Decided:** `xmin` and not `RETURNING old.*`, till Neon's version is known (it needs 18); a stop, a skip, «Togli i previsti» and each row the opening writes send one statement more: what was logged comes before a read (31 Dec).
   **Not in it:** what the device draws by itself (W-237).
   **Judged by:** the 169 pairs again, each red case green: no done entry in the Cestino, no planned row under an archived blocco, no refusal shown. CI has one connection, so it cannot see this:
   a test with two, or the script kept in `scripts/`.
@@ -749,7 +751,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [half] ×3 the month's traffic read once on Neon's site, by the user: one number.
   (2) [half] ×3 the ledger measured again on 31 Dec: 162 of 167 rows, 165 open (#830; the table: `LIFEOS/review/2026-12-31/floors/table.txt`). 61 cases over 10 % worse, most for what was
   asked. Cut on 31 Dec: `/kit` made at the build, 20,1 → 10,7 KB; `finishGym` 27 → 25 statements; a kept read whose rows
-  moved is no longer read whole (`replaceSaved` 33 → 31). Next cut: `finishGym`'s 6 write statements to one.
+  moved is no longer read whole (`replaceSaved` 33 → 31). `finishGym`'s
+  write statements 6 → 2, 25 → 21 in all (computed). Next cut: the line with the insert, by an option of the Writer's `addLater` (its parent is held).
   (3) [half] files in order, held by a script: `change-cost.py` moves into `scripts/`, its numbers of 26 Dec a ceiling that only falls (3 files at the median, 11 at
   the 90th percentile, three zones in 26 %, `kit.css` in 19 %).
   (4) [half] the add's water row equal for any order of rows: 430 of 430 to be run on x1yoga; and a glass a device writes is left out by the row, not by the tap
@@ -852,6 +855,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **31 Dec, three cuts (W-183 (2)), undone by reverting 3ffcb254e, 86f7191a0 or db75372e5:** a kept read says its rows' order in the difference, no ORDER BY added, so no first row changes; the
   gallery moved to `app/(gallery)/kit`, not `force-static`, which would empty the cookies its own build needs.
 
+- **31 Dec, a save beside a save (W-287 (6), (7)), undone by reverting 01e26fcdc:** the same statement runs again when the row changed under it, five times at most; no lock and no statement
+  more in the common case. A repeat moved onto another sends one more.
+- **31 Dec, a repeat's day reads its foods in one statement (W-280 (5)), undone by reverting d3055f3b5:** only in a verb; Oggi's opening asks one by one, as the page keeps those answers.
+- **31 Dec, «Finisci» writes each table once (W-183 (2)), undone by reverting f76bc5def.**
 - **31 Dec, two commands at once (W-287), undone by reverting its pull request:** one statement more on a stop, a skip, «Togli i previsti», days taken off and each row Oggi's opening writes, for a set being saved to be seen; the ceiling in
   `repeat-read.db.test.ts` 3 → 4. A skip whose entry was ticked meanwhile answers «done». The pairs are a script run by hand, not a CI step: CI's tests have one connection.
 - **31 Dec, a stale row (W-282 (11)), undone by reverting cb5331099:** the limit of 20 rows was picked on the 17 actions it was tried on, so it is no independent proof.
