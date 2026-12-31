@@ -650,8 +650,9 @@ def weight_due() -> str:
 def weight_check() -> list[str]:
     """A build and each page's weight as CI will read it (`scripts/push-weight.mjs`), when what the
     browser gets changed; a state that passed is not built again. Not here, by their cost: the
-    layout spec (187 s a run, 78 runs for the 16 reds CI's own 6 minutes found, 23 to 26 Dec) and
-    the kit's photos."""
+    layout spec and the kit's photos. The spec takes 404 s (31 Dec); its two tests behind 18 of 20
+    reds, 64 s with their build, four at a time; a list of pages by the files changed cuts little: 70 of
+    125 merges that reach a page reach all 74."""
     if not (now := weight_due()):
         return []
     for cmd in (["npm", "run", "build"], ["node", "scripts/push-weight.mjs"]):
