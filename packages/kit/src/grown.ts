@@ -50,7 +50,10 @@ export function useGrown(
       if (key === of && inside) return shut();
       byHand.current = true;
       swapped.current = key !== null && key !== of;
-      // tapped before its pieces came: it grows when they are here
+      // with its pieces here it grows in the tap's own paint: a paint later, what the tap also
+      // changes (the measure picked) was drawn alone first, and the box blinked (W-273 (8))
+      if (inside) return set(of);
+      // tapped before they came: it grows when they are here
       loadInside().then(
         () => set(of),
         () => {},

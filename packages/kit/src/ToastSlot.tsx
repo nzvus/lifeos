@@ -35,9 +35,10 @@ export function ToastSlot({ stamp, children }: { stamp: unknown; children: React
       slot.className = "k-toasts";
       document.body.append(slot);
     }
-    slot.append(holder);
-    return () => holder.remove();
+    // already the newest: left where it stands, for moving it plays its way in again (W-273 (8))
+    if (slot.lastElementChild !== holder) slot.append(holder);
   }, [holder, inline, stamp]);
+  useLayoutEffect(() => () => holder?.remove(), [holder]);
   useLayoutEffect(() => {
     if (!holder || !mounted || inline) return;
     let gone = false;
