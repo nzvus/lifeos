@@ -92,6 +92,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (6) [done] 31 Dec: a save sets a row only while it is the version its «before» was read from, else it runs again; a value already there had the fault too, and so had an «Annulla» of a
   removal beside a new save.
   (7) [done] 31 Dec: a repeat moved onto another holds that one first; stopped meanwhile, the command runs again. Before, planned rows were left under the stopped one.
+  (8) [half] found by a Checker, 31 Dec (`LIFEOS/review/2026-12-31/saves-check/`), begun on the branch `saves-checked`. Older: two lines of a ciclo moved on one day at once, one is lost
+  (`day-changes.ts`); a repeat moved onto one being changed takes its old days (`moveInto`). From (6): the undo of 8.000 values throws; a save that loses five times is refused.
   **Here:** `packages/core/src/verbs/writer.ts` (`HELD`) · `db/whole.ts` · `entries/begun.ts` (`holdWithParts`) · `plans/write-day.ts` (`heldLive`) ·
   `scripts/race/pairs.ts`: 486 pairs on a Postgres of its own, about a minute, by hand after a change there: now 0 wrong, 43 on the core before; (6), (7) and a device's push are in it.
   **Decided:** `xmin` and not `RETURNING old.*`, till Neon's version is known (it needs 18); a stop, a skip, «Togli i previsti» and each row the opening writes send one statement more: what was logged comes before a read (31 Dec).
