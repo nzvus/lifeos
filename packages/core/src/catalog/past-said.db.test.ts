@@ -4,7 +4,7 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { and, eq, like } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser, type TestDb } from "../db/test-db";
@@ -37,12 +37,12 @@ let db: Db;
 let o: Owner;
 let people = 0;
 let my: ReturnType<typeof past>;
-beforeAll(async () => {
+// a database a test: each read checks again every answer its database gave before
+// (`db/conditional.ts`, `sweep`), so the last tests paid for all of them (over 30 s in CI)
+afterEach(() => t.close());
+beforeEach(async () => {
   t = await createTestDb();
   db = t.db as unknown as Db;
-});
-afterAll(() => t.close());
-beforeEach(async () => {
   o = ownerFromVerifiedSession(await createTestUser(t.db, `s${people++}@example.test`));
   my = past(db, o);
 });
