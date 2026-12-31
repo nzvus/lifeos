@@ -28,6 +28,10 @@ const less = (v: number | null, least: number): number | null =>
 const more = (v: number | null, least: number, most: number): number =>
   v === null ? least : Math.min(most, v + 1);
 
+/** A tile whose number's save had no answer: held and confirmed as it is, it is sent again. */
+export const sentAgain = <T extends DockStepTile>(t: T, unsure: boolean): T =>
+  unsure && t.typed?.value ? { ...t, typed: { ...t.typed, again: true } } : t;
+
 /** A number he may leave unsaid, as a step tile (W-116): «—» by default, − back to «—». */
 function askStep(p: {
   key: string;
@@ -252,7 +256,7 @@ export function usePairSteps(c: {
   /** What is told when no answer came, the number kept (`useShown`). */
   lost?: string;
 }): DockStepTile[] {
-  const [by, show, drop] = useShown<number>(c.lost);
+  const [by, show, drop, unsure] = useShown<number>(c.lost);
   const s = c.fixed?.d.sides;
   const [count, ...rest] = c.steps;
   if (!c.fixed || !count || s?.left == null || s.right == null) return [...c.steps];
@@ -269,7 +273,7 @@ export function usePairSteps(c: {
         (why) => c.failed(why),
       );
     };
-    const t = stepTiles({
+    const own = stepTiles({
       timed: count.key === "dur",
       reps: v,
       dur: v,
@@ -278,6 +282,7 @@ export function usePairSteps(c: {
       stepKg: 1,
       put,
     })[0]!;
+    const t = sentAgain(own, unsure(k));
     return side === "left" ? t : { ...t, key: t.key + "Dx" };
   };
   return [tile("left", s.left), tile("right", s.right), ...rest];

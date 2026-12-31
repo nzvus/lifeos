@@ -18,7 +18,7 @@ import { footSteps, gymCard } from "@/features/training/GymK";
 import { restPlan } from "@/features/training/gym-k";
 import { ordered } from "@/features/training/gym-order";
 import { groundChips, readGround } from "@/features/training/ground";
-import { rirStep, usePairSteps } from "@/features/training/gym-tiles";
+import { rirStep, sentAgain, usePairSteps } from "@/features/training/gym-tiles";
 import { loadKeys } from "@/features/training/present";
 import { useShown } from "@/features/training/use-shown";
 import { repeat } from "@/i18n/repeat";
@@ -51,7 +51,7 @@ export function useSessionGround(c: Session): LiveGround | null {
   const [at, setAt] = useState(0);
   const [lit, setLit] = useState<number | null>(null);
   // the numbers as he stepped them, before the page reads them back; no answer came: they stay
-  const [by, show] = useShown<number | null>(repeat.unanswered);
+  const [by, show, , unsure] = useShown<number | null>(repeat.unanswered);
   const parts = (c.cube?.parts ?? []).map((p) => c.serie?.[p.key]);
   const part = parts[at];
   const d = lit !== null ? part?.sets[lit] : undefined;
@@ -74,7 +74,15 @@ export function useSessionGround(c: Session): LiveGround | null {
     by[keyOf("kg")] ?? (d?.loadKg != null ? Number(d.loadKg) / (perDb ? 2 : 1) : null);
   const put = (k: Num, v: number) => void send(k, round(v));
   const base = d
-    ? stepTiles({ timed, reps, dur, kg, perDb, ...loadKeys(part ?? { stepKg: 1 }), put })
+    ? stepTiles({
+        timed,
+        reps,
+        dur,
+        kg,
+        perDb,
+        ...loadKeys(part ?? { stepKg: 1 }),
+        put,
+      }).map((t) => sentAgain(t, unsure(keyOf(t.key as Num))))
     : [];
   // a pair: its count as two tiles, sx · dx, each side saved by itself (TR-13)
   const paired = usePairSteps({
@@ -100,14 +108,17 @@ export function useSessionGround(c: Session): LiveGround | null {
   const rir =
     fixed && d && !d.warmup
       ? [
-          rirStep(
-            fixed.e,
-            { ...d, rir: shownRir ?? null },
-            async (_e, _d, input) => {
-              await send("rir", input.rir ? Number(input.rir) : null);
-              return null; // told by `send`
-            },
-            c.failed,
+          sentAgain(
+            rirStep(
+              fixed.e,
+              { ...d, rir: shownRir ?? null },
+              async (_e, _d, input) => {
+                await send("rir", input.rir ? Number(input.rir) : null);
+                return null; // told by `send`
+              },
+              c.failed,
+            ),
+            unsure(rirKey),
           ),
         ]
       : [];

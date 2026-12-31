@@ -91,6 +91,7 @@ const typedEditor = (
     value: string;
     unit?: string | undefined;
     grouped?: boolean | undefined;
+    again?: boolean | undefined;
     onSet: (n: number) => void;
   },
 ): ValueEditor<string> => ({
@@ -107,6 +108,7 @@ const typedEditor = (
   said: (raw) => raw,
   aria: label,
   mode: "decimal",
+  again: t.again,
 });
 
 export type StepEnd = { aria: string; onClick: () => void };
@@ -125,6 +127,8 @@ export type StepEndsProps = {
         value: string;
         unit?: string | undefined;
         grouped?: boolean | undefined;
+        /** Not known stored: the same number sets it again (`ValueEditor`). */
+        again?: boolean | undefined;
         onSet: (n: number) => void;
       }
     | undefined;

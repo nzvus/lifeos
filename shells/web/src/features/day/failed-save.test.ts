@@ -41,6 +41,8 @@ vi.mock("react", async (orig) => ({ ...(await orig<object>()), ...fake.react }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 
 import { undoLast } from "../../../../../packages/kit/src/keys";
+import { fieldCommit } from "../../../../../packages/kit/src/field-save";
+import { readTyped } from "../../../../../packages/kit/src/Stepper";
 import { WORDS } from "../../../../../packages/kit/src/words";
 import { useToast } from "@lifeos/kit";
 import { MealIngredients } from "@/features/library/MealIngredients";
@@ -59,6 +61,7 @@ afterEach(() => fake.leave());
 type Tile = {
   key: string;
   shown: string;
+  typed?: { value: string; again?: boolean; onSet: (n: number) => void };
   more?: { onClick: () => void };
   less?: { onClick: () => void };
 };
@@ -273,6 +276,39 @@ describe("gym-4: a change to a saved set that is not stored goes back and is sai
       expect([tile().shown, said()]).toEqual([before, [side ? NOT_SAVED : GONE]]);
     });
   }
+
+  /** The tile held, its number confirmed as it stands: what the kit's field does. */
+  const confirm = (t: Tile) => {
+    const { value, again, onSet } = t.typed!;
+    const read = (raw: string) => ({ ok: raw });
+    const p = fieldCommit(value, value, read, value, again);
+    if ("save" in p) onSet(readTyped(p.save, undefined, true)!);
+  };
+  for (const key of ["reps", "kg", "dur", "rir", "repsDx"])
+    it(
+      "on the day's box, the same number confirmed: sent again only with no answer: " +
+        key,
+      async () => {
+        let answers: () => Promise<unknown> = lost;
+        const { ask, tile } = onDay(key, () => answers());
+        tile().more!.onClick();
+        await landed();
+        confirm(tile());
+        await landed();
+        expect(ask.mock.calls).toHaveLength(2);
+        const said = (c: unknown[]) => c.slice(0, 4);
+        expect(said(ask.mock.calls[1]!)).toEqual(said(ask.mock.calls[0]!));
+        // still no answer: once more, and this one is stored
+        answers = async () => (key === "repsDx" ? true : null);
+        confirm(tile());
+        await landed();
+        expect(ask.mock.calls).toHaveLength(3);
+        // stored: nothing to send
+        confirm(tile());
+        await landed();
+        expect(ask.mock.calls).toHaveLength(3);
+      },
+    );
 
   it("on the day's box, no answer, then a tap that is refused: the page's own is back", async () => {
     let n = 0;

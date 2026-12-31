@@ -12,10 +12,12 @@ export type Shown<V> = Readonly<Record<string, V>>;
 
 /**
  * `lost`: what is told when no answer came. The number then stays, as nobody knows if it is stored
- * (W-280 (2)); without it no answer is told, and goes back, as a refusal.
+ * (W-280 (2)), and is `unsure` until a save of its key is answered; without it no answer is told,
+ * and goes back, as a refusal.
  */
 export function useShown<V>(lost?: string) {
   const [by, setBy] = useState<Shown<V>>({});
+  const [open, setOpen] = useState<Shown<true>>({});
   const kept = useRef(new Map<string, V>());
   /** `no` gets the why, and the last value stored here; undefined: the page's own holds. */
   const put = async (
@@ -29,16 +31,22 @@ export function useShown<V>(lost?: string) {
       save,
       (why) => {
         const last = kept.current.get(key);
-        if (why !== lost)
+        if (why === lost) setOpen((o) => ({ ...o, [key]: true }));
+        else {
+          setOpen((o) => without(o, key, true));
           setBy((b) => {
             const back = without(b, key, v);
             return back === b || last === undefined ? back : { ...back, [key]: last };
           });
+        }
         no(why, last);
       },
       lost,
     );
-    if (ok) kept.current.set(key, v);
+    if (ok) {
+      kept.current.set(key, v);
+      setOpen((o) => without(o, key, true));
+    }
     return ok;
   };
   /** What is drawn is told by another from here on. */
@@ -46,5 +54,7 @@ export function useShown<V>(lost?: string) {
     kept.current.delete(key);
     setBy((b) => without(b, key, b[key]));
   };
-  return [by, put, drop] as const;
+  /** Its last save had no answer: the same number may be sent again. */
+  const unsure = (key: string) => key in open;
+  return [by, put, drop, unsure] as const;
 }
