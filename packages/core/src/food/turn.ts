@@ -33,6 +33,7 @@ import type { Writer } from "../verbs/writer";
 import { EDIBLE_FIELD } from "./edible";
 import { COMPOUND_FIELDS } from "./compounds";
 import { INTAKE_FIELDS } from "./intake";
+import { keptEstimates } from "./kept-line";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
 import {
   GRAMS_FIELD,
@@ -366,6 +367,8 @@ async function toMeal(
     lines.map((l) => l.id),
   );
   if (lines.some((l) => hasLinePreps(numbers.get(l.id)!))) return no("preps");
+  // it says another food's, a join since (`kept-line.ts`)
+  if (lines.some((l) => keptEstimates(numbers.get(l.id)))) return no("values");
   // × k keeps two decimals: another amount would move that pasto's totals
   const times = (q: string | number | null) => +(Number(q ?? 0) / grams).toFixed(2);
   for (const p of parts)

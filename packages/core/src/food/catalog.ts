@@ -516,16 +516,8 @@ async function estimateRows(
   fields: readonly string[],
   choices: readonly BrandChoice[],
 ) {
-  if (itemIds.length === 0)
-    return { values: new Map(), sources: new Map(), names: new Map<string, string>() };
-  const asked = new Set(itemIds);
-  const food = new Map(
-    choices.flatMap((c) =>
-      c.productId && c.foodId && asked.has(c.foodId)
-        ? [[c.productId, c.foodId] as const]
-        : [],
-    ),
-  );
+  if (itemIds.length === 0) return estimatesFrom([], itemIds, choices);
+  const food = brandFoods(new Set(itemIds), choices);
   const rows = await db
     .select({
       itemId: catalogValues.itemId,
@@ -540,10 +532,38 @@ async function estimateRows(
     .where(
       and(
         ownedBy(catalogValues, owner),
-        inArray(catalogValues.itemId, [...new Set([...asked, ...food.keys()])]),
+        inArray(catalogValues.itemId, [...new Set([...itemIds, ...food.keys()])]),
         inArray(catalogValues.field, [...fields]),
       ),
     );
+  return estimatesFrom(rows, itemIds, choices);
+}
+
+/** The asked foods' brands among the choices, each with its food. */
+const brandFoods = (asked: ReadonlySet<string>, choices: readonly BrandChoice[]) =>
+  new Map(
+    choices.flatMap((c) =>
+      c.productId && c.foodId && asked.has(c.foodId)
+        ? [[c.productId, c.foodId] as const]
+        : [],
+    ),
+  );
+
+/** The estimates the rows of `estimateRows` give (also `catalog/keep-past.ts`'s own read of them). Pure. */
+export function estimatesFrom(
+  rows: readonly {
+    itemId: string;
+    field: string;
+    num: string | null;
+    text: string | null;
+    source: string;
+    name: string;
+  }[],
+  itemIds: readonly string[],
+  choices: readonly BrandChoice[],
+) {
+  const asked = new Set(itemIds);
+  const food = brandFoods(asked, choices);
   const text = new Set([FIBRE_TYPES, "group", START_FIELD]);
   const est: EstimateRow[] = rows.map((r) => ({
     itemId: r.itemId,
@@ -591,6 +611,24 @@ export async function readFoodIds(db: Db, owner: Owner): Promise<string[]> {
   return rows.map((r) => r.id);
 }
 
+/** The fields a food's estimates are read from (`readFoodEstimates`). */
+export const ESTIMATE_FIELDS: readonly string[] = [
+  ...KIND_FIELDS,
+  FIBRE_TYPES,
+  ...MICRO_FIELDS,
+  ...COMPOUND_FIELDS,
+  // the share eaten of what he weighs, so a line's estimates are per 100 g weighed (FD-09)
+  EDIBLE_FIELD,
+  // the water in the food, for the day's (FD-71)
+  WATER_FIELD,
+  // The food's group, for a meal's variety (E7 FOOD v2).
+  "group",
+  // how the food is bought, his own (W-141 M2)
+  START_FIELD,
+  // its own factors per prep, for a line's saved preps (Q-331 (a), Q-332 (a))
+  ...OWN_FACTOR_FIELDS,
+];
+
 /**
  * The estimates of these foods (core/food/kinds and micros) and their compounds, by food: for the
  * lines of a day. A food with brands reads their values (ADR-0068), from the page's `choices`.
@@ -606,22 +644,7 @@ export async function readFoodEstimates(
     db,
     owner,
     itemIds,
-    [
-      ...KIND_FIELDS,
-      FIBRE_TYPES,
-      ...MICRO_FIELDS,
-      ...COMPOUND_FIELDS,
-      // the share eaten of what he weighs, so a line's estimates are per 100 g weighed (FD-09)
-      EDIBLE_FIELD,
-      // the water in the food, for the day's (FD-71)
-      WATER_FIELD,
-      // The food's group, for a meal's variety (E7 FOOD v2).
-      "group",
-      // how the food is bought, his own (W-141 M2)
-      START_FIELD,
-      // its own factors per prep, for a line's saved preps (Q-331 (a), Q-332 (a))
-      ...OWN_FACTOR_FIELDS,
-    ],
+    ESTIMATE_FIELDS,
     choices,
   );
   // the food's name, for the factors a study measured on that very food (Q-449 (a)): no new read

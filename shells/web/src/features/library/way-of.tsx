@@ -41,11 +41,16 @@ export function toldApart(name: string, others: readonly string[]): string {
 type Picked = Pick<Dish, "id" | "name" | "ways">;
 type Open = { id: string; title: string; ways: number };
 
-/** A meal's own lines as said: the same foods in the same amounts, one ricetta. */
+/**
+ * A meal's own lines as said: the same foods in the same amounts, on the same marca and confezione and
+ * with the same stati, one ricetta (core `sameFoods`).
+ */
 const said = (m: MealWay["meal"]) =>
   [
     ...(m.ingredients?.held ?? []).map((h) => h.id + "×" + h.k),
-    ...(m.ingredients?.own ?? []).map((f) => f.key + ":" + f.quantity),
+    ...(m.ingredients?.own ?? []).map((f) =>
+      [f.key, f.quantity, f.pack?.id, f.gone, f.stati?.join("+")].join(":"),
+    ),
   ]
     .sort()
     .join("|");

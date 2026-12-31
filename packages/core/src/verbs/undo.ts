@@ -10,6 +10,7 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { deflateRawSync, inflateRawSync } from "node:zlib";
 import type { Db } from "../db/db";
 import type { Owner } from "../identity/owner";
 import { onRun } from "./door";
@@ -41,10 +42,13 @@ const sign = (body: string, key: string) =>
     .update("lifeos-undo:" + body)
     .digest("base64url");
 
-/** The changes as a token for the screen; null when nothing was written. */
+/**
+ * The changes as a token for the screen; null when nothing was written. Packed: a food eaten on 300
+ * days and joined to another keeps about 12.000 numbers (W-286), and what an action is sent stops at 1 MB.
+ */
 export function sealUndo(owner: Owner, changes: Change[], key: string): string | null {
   if (!changes.length) return null;
-  const body = Buffer.from(JSON.stringify({ o: owner.id, c: changes })).toString(
+  const body = deflateRawSync(JSON.stringify({ o: owner.id, c: changes })).toString(
     "base64url",
   );
   return body + "." + sign(body, key);
@@ -58,7 +62,9 @@ export function openUndo(owner: Owner, token: unknown, key: string): Change[] | 
   const want = Buffer.from(sign(body, key));
   const got = Buffer.from(mac);
   if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
-  const { o, c } = JSON.parse(Buffer.from(body, "base64url").toString()) as {
+  const { o, c } = JSON.parse(
+    inflateRawSync(Buffer.from(body, "base64url")).toString(),
+  ) as {
     o: string;
     c: Change[];
   };

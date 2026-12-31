@@ -296,7 +296,7 @@ export function useObjectVerbs(server: VerbServer) {
       onConfirm={async (o) => {
         const r = await server.merge(t.type, t.id, o.id);
         if (!r.ok) return refusal(r.refused);
-        say(objects.merged);
+        say(objects.merged, undoOf(r.undo));
         router.refresh();
         return null;
       }}
@@ -348,7 +348,7 @@ export function useObjectVerbs(server: VerbServer) {
         if (!merging) return null;
         const r = await server.merge(merging.type, merging.id, o.id);
         if (!r.ok) return refusal(r.refused);
-        say(objects.merged);
+        say(objects.merged, undoOf(r.undo));
         router.refresh();
         return null;
       }}

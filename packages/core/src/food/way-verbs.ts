@@ -13,9 +13,11 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
 import { WAY_FIELD } from "../kinds/object-types";
 import { call, defineVerb, within } from "../verbs/door";
+import type { Part } from "../catalog/family";
 import { mergeIn } from "../catalog/merge";
 import { ESTIMATE_MARK, readRecipeFamily } from "./recipes";
 import { MEAL_ESTIMATE_FIELDS } from "./meal-estimate";
+import { presetPreps } from "./states";
 
 export const createWayVerb = defineVerb({
   name: "createWay",
@@ -151,14 +153,27 @@ export const makeWayOf = (
   dishId: string,
 ): Promise<"ok" | "taken" | "gone"> => call(db, owner, makeWayOfVerb, { mealId, dishId });
 
-/** The same foods in the same amounts, in any order: one ricetta written twice. */
+/**
+ * The same foods in the same amounts, in any order, each on the same marca and confezione and with the
+ * same stati: one ricetta written twice. A line that differs in one of them is another way of making
+ * it, as the box draws it (PA-02 of W-286; web `way-of.tsx` `said`).
+ */
+type SaidPart = Pick<Part, "partItemId" | "quantity"> & Partial<Pick<Part, "defaults">>;
 export function sameFoods(
-  a: readonly { partItemId: string; quantity: string | null }[] | null,
-  b: readonly { partItemId: string; quantity: string | null }[] | null,
+  a: readonly SaidPart[] | null,
+  b: readonly SaidPart[] | null,
 ): boolean {
   const said = (xs: typeof a) =>
     (xs ?? [])
-      .map((p) => p.partItemId + ":" + Number(p.quantity ?? 0))
+      .map((p) =>
+        JSON.stringify([
+          p.partItemId,
+          Number(p.quantity ?? 0),
+          p.defaults?.["preferredProduct"] ?? null,
+          p.defaults?.["preferredFormat"] ?? null,
+          presetPreps(p.defaults ?? {}) ?? [],
+        ]),
+      )
       .sort()
       .join("|");
   return !!a?.length && said(a) === said(b);

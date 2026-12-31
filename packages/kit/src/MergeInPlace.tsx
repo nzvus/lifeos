@@ -3,7 +3,7 @@
  * MergeInPlace (PAT-18, PAT-100, rule 05: no pop-up; his «yc» on Q-381 (a), 5 Dec): «Unisci» on a
  * box opens, under its actions row, the add tile of the other things of its type (PAT-109), each
  * the caller's own closed box. One picked: it stays on top, what moves is said as tiles (the
- * caller's `preview`, rule 04), then «Non si può annullare.» and «Scegli un altro» · «Unisci».
+ * caller's `preview`, rule 04), then «Scegli un altro» · «Unisci»; the caller's toast undoes it.
  * The box is the one kept; the one picked goes into it. The kit knows no type: results, sentences
  * and calls are the caller's. Replaces `MergeSheet` wherever a box holds the verb.
  */
@@ -79,12 +79,7 @@ export function MergeInPlace<T extends AddResult>({
       {lines === null ? (
         <div className="k-skel" aria-busy="true" />
       ) : (
-        <>
-          {lines.map((l) => (
-            <InfoTile key={l} text={l} />
-          ))}
-          <InfoTile text={WORDS.merge.once} doubt />
-        </>
+        lines.map((l) => <InfoTile key={l} text={l} />)
       )}
       <div className="k-hrow k-mergefoot">
         <button type="button" className="k-btn secondary" onClick={back}>

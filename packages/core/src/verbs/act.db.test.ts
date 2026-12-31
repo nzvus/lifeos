@@ -1,3 +1,4 @@
+import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { and, asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
@@ -327,7 +328,7 @@ describe("act through the door, «Annulla» = revert (PAT-24, PAT-21, Q-544 (a))
     );
   });
 
-  it("act answers its changes as its undo, «Unisci» none; undo reverts them", async () => {
+  it("act answers its changes as its undo, «Unisci» too; undo reverts them", async () => {
     await reseed();
     const before = await tables(a);
     const made = await act(db, a, "create", "route", null, {
@@ -340,7 +341,9 @@ describe("act through the door, «Annulla» = revert (PAT-24, PAT-21, Q-544 (a))
     expect(await tables(a)).toEqual(before);
     const [rice, milk] = pool.items.filter((i) => i.catalog === "food");
     const merged = await act(db, a, "merge", "food", milk!.id, { into: rice!.id });
-    expect(merged).toMatchObject({ ok: true, undo: null });
+    if (!merged.ok || !merged.undo) throw new Error("not merged");
+    expect(await undo(db, a, merged.undo)).toMatchObject({ ok: true });
+    expect(await tables(a)).toEqual(before);
   });
 
   it("a refusal after a write writes nothing (one transaction)", async () => {
@@ -379,9 +382,9 @@ describe("act through the door, «Annulla» = revert (PAT-24, PAT-21, Q-544 (a))
       refused: "invalid",
     });
     const [body, mac] = token.split(".");
-    const forged = Buffer.from(
-      Buffer.from(body!, "base64url").toString().replace(a.id, b.id),
-    ).toString("base64url");
+    const said = inflateRawSync(Buffer.from(body!, "base64url")).toString();
+    expect(said).toContain(a.id);
+    const forged = deflateRawSync(said.replace(a.id, b.id)).toString("base64url");
     expect(await revertSealed(db, b, forged + "." + mac, KEY)).toEqual({
       ok: false,
       refused: "invalid",
