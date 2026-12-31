@@ -93,6 +93,16 @@ const routes = [
     "every sleep as a sheet (?tipo=sleep)",
     "/profilo/csv?tipo=sleep",
   ),
+  route(
+    "/profilo/csv",
+    "every session as a sheet, a row a set (?tipo=session)",
+    "/profilo/csv?tipo=session",
+  ),
+  route(
+    "/profilo/csv",
+    "the things a pasto is about (?tipo=meal&come=cose)",
+    "/profilo/csv?tipo=meal&come=cose",
+  ),
   route("/profilo/esporta", "everything of his as a file", "/profilo/esporta"),
   route(
     "/api/meteo",

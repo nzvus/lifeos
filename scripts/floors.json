@@ -36,6 +36,7 @@
     "2026-12-27-skip": "As `2026-12-26-repeat` (the same made-up account and clock), in the heavy jobs' queue, not a quiet machine: the statements and the bytes hold, the ms are only an order of size. 7 calls an item, branch `take-out-filled`. `stopEntryRepeat` in the same run: 11 statements, as before. Raw: `LIFEOS/review/2026-12-27/take-out/floors/`.",
     "2026-12-26-repeat": "As `2026-12-25-repeat` (the same made-up account and clock), on the archlinux desktop, one heavy job at a time but not a quiet machine: the statements and the bytes hold, the ms are only read against the other build of the same run. 15 calls an item, code 890a3f58; main 1f67c575 in the same run: 7, 32 and 14 statements, 8,8, 87,9 and 62,9 ms. The panel is a repeated entry's; the save makes a new repeat.",
     "2026-12-25-weather": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data; the weather service answered by `scripts/floors/stand-in.mjs`, so its own time is not in the ms. Branch `device-whole`, 7 calls an item.",
+    "2026-12-31-export": "`node scripts/floors/run.mjs --only /profilo` (W-160), 7 calls an item, the code of the commit that wrote this line, on an i7-1185G7, in the heavy jobs' queue beside other jobs: the statements and the bytes hold, the ms do not. The made-up account of `e2e/made-up.ts`, the clock at 16 Dec 17:30 UTC, not the user's data: not to be read against the row it replaces (his data of 20 Dec: 5 statements, 169,7 KB for the pasti).",
     "2026-12-27-thing-days": "As `2026-12-26-repeat` (the made-up account of `e2e/made-up.ts`, the clock at 16 Dec 17:30 UTC), in the heavy jobs' queue, not a quiet machine: the statements and the bytes hold, the ms are only read against the other build of the same script. 7 calls an item, the code of the commit that wrote this line; main 819368b2a by the same script, a scheda, a cibo, a pasto: `thingDays` 23, 23, 23 statements · 26, 30, 26 ms, `thingDayAct` 47, 42, 42 · 82, 98, 84 ms, the bytes the same. The answers proven equal, old code against new: the export of 20 Dec whole, 3255 cases (465 things by 7 pages), and 588 on random changes of it. Raw: `LIFEOS/review/2026-12-27/thing-days/`."
   },
   "rows": {
@@ -1218,10 +1219,10 @@
     },
     "route:/profilo/csv": {
       "state": "open",
-      "now": "5 statements · 61 ms · 169,7 KB — every pasto as a sheet (?tipo=meal); 3 statements · 5,7 ms · 2,2 KB — every sleep as a sheet (?tipo=sleep)",
+      "now": "9 statements (2 BEGIN and COMMIT) · 257 ms · 29,5 KB — every pasto as a sheet (?tipo=meal); 6 (2) · 79 ms · 1,0 KB — every sleep (?tipo=sleep); 9 (2) · 105 ms · 11,5 KB — every session, a row a set (?tipo=session); 4 (2) · 30 ms · 0,7 KB — the things a pasto is about (?tipo=meal&come=cose)",
       "bound": "file-export",
-      "by": "run `2026-12-22` (`runs`)",
-      "next": "5 statements to one (settings, entries, values, lines, lines' values in one select); plain only on `next start`, as `/profilo/esporta` (169,7 KB, 19,2 with gzip)"
+      "by": "run `2026-12-31-export` (`runs`)",
+      "next": "the reads to one statement (settings, entries, values, names, lines or sets in one select); plain only on `next start`, as `/profilo/esporta` (169,7 KB, 19,2 with gzip)"
     },
     "route:/profilo/esporta": {
       "state": "open",
