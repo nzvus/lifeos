@@ -15,6 +15,7 @@ import {
   type Moment,
 } from "@lifeos/core/food/moment";
 import { foodParts, lineCuts, partsOf } from "@lifeos/core/food/score";
+import { dailyRefs } from "@lifeos/core/food/value-ref";
 
 export const PART_WORDS: Record<string, string> = {
   density: "densità di nutrienti",
@@ -69,22 +70,6 @@ const LIMIT_WORDS: Record<string, string> = {
 
 /** «Come valutiamo», one model at a time (`?modello=`). */
 const HOW = "/oggi/andamento/come-valutiamo?modello=";
-
-/** The day's references the food parts read (E5), from the targets. */
-export function dailyRefs(
-  targets: FoodTargets,
-  microTargets: readonly MicroTarget[] | null,
-  valueRef?: number,
-) {
-  return {
-    kcal: targets.kcal,
-    // A day without a protein or fibre target: that nutrient is left out of density.
-    protein: targets.protein ?? 0,
-    fibre: targets.fibre ?? 0,
-    micros: Object.fromEntries((microTargets ?? []).map((t) => [t.micro, t.value])),
-    ...(valueRef ? { valueRef } : {}),
-  };
-}
 
 /**
  * A pasto whose voto is not known (Q-636 (a), W-241): enough kcal to be judged, too few nutrients

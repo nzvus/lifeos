@@ -35,7 +35,12 @@ import {
   readMicroTargets,
   readRangeDecisions,
 } from "@lifeos/core/day";
-import { ensureWeekTargets, mondayOf, weekCostsReader } from "@lifeos/core/energy";
+import {
+  ensureWeekTargets,
+  fillValueRefs,
+  mondayOf,
+  weekCostsReader,
+} from "@lifeos/core/energy";
 import { energyBoxes } from "@/features/progress/energy";
 import { addDays, daysBetween, logicalDay } from "@lifeos/core/engines/time";
 import { readFoodChoices, readFoodEstimates } from "@lifeos/core/food/catalog";
@@ -50,7 +55,7 @@ import {
   waterBox,
   weighScore,
 } from "@/features/day/score";
-import { choiceIds, valueRefOf } from "@/features/day/value";
+import { choiceIds, valueRefOf } from "@lifeos/core/food/value-ref";
 import { OpenBox } from "@/features/day/OpenBox";
 import { averageScore } from "@/features/progress/average";
 import { stepsDomain } from "@/features/progress/steps";
@@ -139,29 +144,36 @@ export default async function ProgressPage({
   ]);
   // the foods, for «Valore per euro»'s reference as Today reads it (his Q-55 (a), §325)
   const choices = await readFoodChoices(db, owner, today);
-  const [{ targets, rough }, estimates, micros, weighings, goals, nights, profile] =
-    await Promise.all([
-      readRangeDecisions(
-        db,
-        owner,
-        days[0]!,
-        end,
-        undefined,
-        weekCostsReader(db, owner, today),
-      ),
-      // the period's lines' estimates and every food's, in one read
-      readFoodEstimates(
-        db,
-        owner,
-        [...new Set([...loaded.flatMap(foodIds), ...choiceIds(choices)])],
-        choices,
-      ),
-      readMicroTargets(db, owner, end),
-      readNumbers(db, owner, "weigh_in", "weightKg", addDays(days[0]!, -27), end),
-      readGoals(db, owner, end),
-      readSpans(db, owner, SLEEP_KINDS, addDays(days[0]!, -8), addDays(end, 1)),
-      readSettings(db, owner),
-    ]);
+  const [
+    { targets, rough, lacking },
+    estimates,
+    micros,
+    weighings,
+    goals,
+    nights,
+    profile,
+  ] = await Promise.all([
+    readRangeDecisions(
+      db,
+      owner,
+      days[0]!,
+      end,
+      undefined,
+      weekCostsReader(db, owner, today),
+    ),
+    // the period's lines' estimates and every food's, in one read
+    readFoodEstimates(
+      db,
+      owner,
+      [...new Set([...loaded.flatMap(foodIds), ...choiceIds(choices)])],
+      choices,
+    ),
+    readMicroTargets(db, owner, end),
+    readNumbers(db, owner, "weigh_in", "weightKg", addDays(days[0]!, -27), end),
+    readGoals(db, owner, end),
+    readSpans(db, owner, SLEEP_KINDS, addDays(days[0]!, -8), addDays(end, 1)),
+    readSettings(db, owner),
+  ]);
   const energy = energyBoxes(week as Record<string, unknown> | null, mondayOf(end));
   const { series, goal } = weighedFor(weighings, goals);
   // Each day as Today presents and scores it (features/day), from the rows already read.
@@ -192,13 +204,14 @@ export default async function ProgressPage({
     pick: (d: (typeof loaded)[number]) => (BoxEntry["score"] | undefined)[],
   ) => averageScore(loaded.flatMap(pick));
   const itemsOf = (d: (typeof loaded)[number]) => [...d.timed, ...d.untimed];
-  // each day's reference against its own targets, as Today judges that day (one per week's targets)
+  // each day's reference, as Oggi judges that day: its week's, else against its own targets
   const refs = new Map<string, number | undefined>();
-  const valueRefFor = (t: Parameters<typeof valueRefOf>[2]) => {
+  const refOf = (t: Parameters<typeof valueRefOf>[2]) => {
     const k = JSON.stringify(t);
     if (!refs.has(k)) refs.set(k, valueRefOf(choices, estimates, t, micros));
     return refs.get(k);
   };
+  await fillValueRefs(db, owner, lacking, refOf, today);
   const domains: BoxEntry[] = [
     {
       fam: "food",
@@ -213,7 +226,7 @@ export default async function ProgressPage({
             micros,
             null,
             known.weights,
-            valueRefFor(targets.get(d.day) ?? null),
+            targets.get(d.day)?.valueRef ?? refOf(targets.get(d.day) ?? null),
           ),
         ),
       ),
