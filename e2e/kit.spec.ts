@@ -257,6 +257,8 @@ test("every target takes its own tap: nothing drawn over it (PRD-12, VIS-05)", a
 }) => {
   // his 13 Dec: the passi's «+500» did nothing — the chip's 44 px touch layer lay over it
   await gallery(page);
+  // the parts that come late, as `holds.spec.ts` waits for them: before them 43 targets are missing
+  await page.waitForSelector("#scelta .k-grownpart");
   const { covered, checked } = await page.evaluate(() => {
     const covered: string[] = [];
     let checked = 0;
@@ -280,8 +282,9 @@ test("every target takes its own tap: nothing drawn over it (PRD-12, VIS-05)", a
     }
     return { covered, checked };
   });
-  // the page itself was looked at, not its loading drawing: there no target has a size
-  expect(checked).toBeGreaterThan(400);
+  // The whole gallery was looked at: 892 targets on 31 Dec, 849 without its late parts, none in its
+  // loading drawing. The margin lets a sample or two go; it stays over the count with a part missing.
+  expect(checked).toBeGreaterThan(870);
   expect(covered).toEqual([]);
 });
 
