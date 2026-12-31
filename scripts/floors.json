@@ -690,7 +690,7 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#stopEntryRepeat": {
       "state": "open",
-      "now": "11 statements (1 write, 2 BEGIN and COMMIT; 11 to 13 by call) · 73 ms · 28,7 KB back with the page's lists held, 137,4 with none · 2 outside requests (a local stand-in) — a pasto no longer repeated (/oggi)",
+      "now": "12 statements (1 write, 2 BEGIN and COMMIT; 12 to 14 by call; 11 measured, and the hold of W-287, which `repeat-read.db.test.ts` counts) · 73 ms · 28,7 KB back with the page's lists held, 137,4 with none · 2 outside requests (a local stand-in) — a pasto no longer repeated (/oggi)",
       "bound": "tap-changed",
       "by": "run `2026-12-31-repeat-writes` (`runs`)",
       "next": "the settings (1) into the locked read; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 28,7 KB back are whole pieces of the page, not the rows gone"

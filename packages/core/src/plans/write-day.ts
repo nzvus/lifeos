@@ -22,7 +22,7 @@ import { pgError, UNIQUE_VIOLATION } from "../db/pg-error";
 import { catalogItems, catalogParts, entries, entryValues } from "../db/schema";
 import { readUserKinds } from "../day";
 import type { DayClock, IsoDate } from "../engines/time";
-import { checkEntry, createEntry, type CheckedEntry } from "../entries";
+import { checkEntry, type CheckedEntry } from "../entries";
 import { DAY_PART } from "../entries/day-part";
 import { checkedEntry, time } from "../entries/inputs";
 import { entryLater } from "../entries/write";
@@ -35,6 +35,7 @@ import { kindRegistry, type Kind } from "../kinds";
 import { itemValues } from "../catalog/item-values";
 import { runExercise, usualMinutes } from "../training/run";
 import { call, defineVerb } from "../verbs/door";
+import type { Writer } from "../verbs/writer";
 import {
   categories,
   dayBlocks,
@@ -80,10 +81,8 @@ export async function writeDayPlanAnd(
   const onDay = new Set(input.written);
   for (const { e, exercises } of await plannedRows(db, owner, day, clock, held, input)) {
     try {
-      if (exercises.length)
-        await call(db, owner, writePlannedSessionVerb, { e, exercises });
-      else await createEntry(db, owner, e);
-      n++;
+      const p = { e, exercises, ifLive: true };
+      if (await call(db, owner, writePlannedSessionVerb, p)) n++;
     } catch (err) {
       // Another tab wrote it first: never twice (PL-40).
       if (pgError(err)?.code !== UNIQUE_VIOLATION) throw err;
@@ -231,8 +230,12 @@ export const writePlannedSessionVerb = defineVerb({
     exercises: z.array(z.string()),
     /** In the Cestino from the start, as taken out at this hour (`trashPlanned`). */
     binned: time.optional(),
+    /** Only while its blocco is live: a stop beside this one comes before it, or after (W-287). */
+    ifLive: z.boolean().optional(),
   }),
-  write: async (w, { e, exercises, binned }) => {
+  /** Its id; null: its blocco was stopped meanwhile, nothing written. */
+  write: async (w, { e, exercises, binned, ifLive }): Promise<string | null> => {
+    if (ifLive && e.blockId && !(await heldLive(w, e.blockId))) return null;
     const id = crypto.randomUUID();
     await entryLater(w, id, e, binned);
     const made = exercises.map((itemId) => ({
@@ -253,6 +256,21 @@ export const writePlannedSessionVerb = defineVerb({
     return id;
   },
 });
+
+/**
+ * Whether the blocco is live, held so to the end of the command.
+ * shortcut: one whose hour or days changed since the day was read is written where they were; read
+ * the day again under the lock when it is seen.
+ */
+async function heldLive(w: Writer, blockId: string) {
+  const live = and(isNull(catalogItems.archivedAt), isNull(catalogItems.deletedAt));
+  const [row] = await w.db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, blockId), live))
+    .for("share");
+  return !!row;
+}
 
 /** These routines' live exercises, in order; nothing read when there is none. */
 async function exercisesOf(db: Db, owner: Owner, routines: readonly string[]) {
