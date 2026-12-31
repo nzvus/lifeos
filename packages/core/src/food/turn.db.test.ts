@@ -3,7 +3,6 @@
 // all back; what would be lost refuses it.
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { readDays } from "../day/read";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
@@ -13,15 +12,14 @@ import { logThing } from "../things/log";
 import { run } from "../verbs/door";
 import { ownerTables } from "../verbs/property";
 import { revert } from "../verbs/writer";
-import { readFoodChoices, readFoodEstimates, readRecipeChoices } from "./catalog";
+import { readFoodChoices, readRecipeChoices } from "./catalog";
 import { createFood, createProduct, setEstimate } from "./edit";
 import { addParent, setParentK } from "./kin";
-import { lineEstimates, macroKinds } from "./kinds";
-import { dayMicros } from "./micros";
 import { createEstimateRecipe, createRecipe, setRecipeFood } from "./recipes";
 import { toLibrary } from "./to-library";
-import { lineTotals } from "./totals";
-import { scaled, turnFood, turnFoodVerb } from "./turn";
+import { dayNumbers } from "./test-turn";
+import { turnFood, turnFoodVerb } from "./turn";
+import { scaled } from "./turn-line";
 import { createWay } from "./way-verbs";
 
 const DAY = "2026-12-15";
@@ -81,41 +79,7 @@ describe("«Tipo» (W-56, FD-92)", () => {
     if (!r.ok) throw new Error(r.refused);
     return r.id;
   };
-  /** Each voce of the day as its numbers read: totals, micros, kinds. */
-  const days = async () => {
-    const [d] = await readDays(db, a, DAY, DAY);
-    const est = await readFoodEstimates(
-      db,
-      a,
-      d!.lines.flatMap((l) => (l.itemId ? [l.itemId] : [])),
-      await readFoodChoices(db, a, DAY),
-    );
-    return d!.entries.map((e) => {
-      const lines = d!.lines
-        .filter((l) => l.entryId === e.id)
-        .map((l) => {
-          const values = Object.fromEntries(
-            d!.lineValues.filter((v) => v.lineId === l.id).map((v) => [v.field, v.num]),
-          );
-          const estimates = lineEstimates({ ...l, values }, est);
-          return { quantity: l.quantity, values, ...(estimates ? { estimates } : {}) };
-        });
-      const near = (o: Record<string, unknown>) =>
-        Object.fromEntries(
-          Object.entries(o).map(([k, v]) => [
-            k,
-            // sodium is the salt × 400: whole mg
-            Number(Number(v).toFixed(k === "na" ? 0 : 2)),
-          ]),
-        );
-      return {
-        id: e.id,
-        totals: near(lineTotals(lines)),
-        micros: near(dayMicros([{ servings: null, lines }]) as never),
-        kinds: Object.values(macroKinds(lines)).map(near),
-      };
-    });
-  };
+  const days = () => dayNumbers(db, a, DAY);
   const rowsNow = () => ownerTables(db, a);
   const line = async (entryId: string) =>
     (await db.select().from(s.entryLines).where(eq(s.entryLines.entryId, entryId)))[0]!;

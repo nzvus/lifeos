@@ -262,6 +262,16 @@ export function catalogSlice(n: number) {
       await db
         .insert(s.catalogValues)
         .values({ userId: o.id, itemId: again, field: "of", refItemId: pizza });
+      // an ingrediente that was a rough pasto, repeated: a part of its blocco (W-286)
+      const toast = await item("food", "Toast", null, [
+        ...per100,
+        { field: "grams", num: "200" },
+      ]);
+      const daily = await item("block", "Toast, ogni giorno", null, [
+        { field: "kind", text: "meal" },
+        { field: "defaults", text: "{}" },
+      ]);
+      await parts(daily, [[toast, "200", { name: "Toast", per100: { kcal: "350" } }]]);
       // a ciclo's step naming the rice
       const cycle = await item("cycle", "Settimana");
       const [step] = await db
