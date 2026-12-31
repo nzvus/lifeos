@@ -10,18 +10,18 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
-- **Q-693** *(31 Dec, W-286 (2b), Q-692 (a). **Rests on:** the pictures, `~/Projects/LIFEOS/review/2026-12-31/cooked/index.html`; `way-of.tsx`, a change drawn before it is done; `MakeInPlace.tsx`, name and
+- **Q-693** *(31 Dec, W-286 (2b), Q-692 (a). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/scelte-31-dic/index.html`; `way-of.tsx`, a change drawn before it is done; `MakeInPlace.tsx`, name and
   dose in one line; `shelves.tsx`, the list of ingredienti is sent no pasto; `2026-12-26-front-map/cooked.md`)* **Where do you turn a dish you cooked into an ingrediente?**
   (a) **recommended:** in the pasto's own box: one key, you type the cooked weight, and every value is seen before you say yes · (b) in the list of ingredienti: «Ragù 980» in one line, only its shut row
   seen · (c) both: (a) now, (b) later. **Answer:** a, b or c.
 
-- **Q-695** *(31 Dec, W-286 (3), Q-409 (c), Q-565 (b), Q-646 (a). **Rests on:** the pictures, `~/Projects/LIFEOS/review/2026-12-31/ricetta-add/index.html`; `log.ts`, a tap logs the most used;
+- **Q-695** *(31 Dec, W-286 (3), Q-409 (c), Q-565 (b), Q-646 (a). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/scelte-31-dic/index.html`; `log.ts`, a tap logs the most used;
   `ways.tsx`, the Elenco's chips, reused; `2026-12-26-front-map/ricetta-add.md`. It changes Q-630 (a)'s tap on a held pasto, only where it has more ricette)* **You add a pasto that has more ricette: is
   this how you choose one?**
   (a) **recommended:** yes: one tap adds the most used, as today; its ricette stand as chips in the box, and under the line just added inside a pasto; a tap on another swaps the foods · (b) the same, but
   inside a pasto the line stays shut after the add, one tap more to choose · (c) only in the day; inside a pasto as today. **Answer:** a, b or c.
 
-- **Q-694** *(31 Dec, W-219 (7). **Rests on:** the pictures, `~/Projects/LIFEOS/review/2026-12-31/month-line/index.html`, nine states measured at 360, 320 and with a mouse; `Time`, `DateNav`, `RangeNav`, read;
+- **Q-694** *(31 Dec, W-219 (7). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/scelte-31-dic/index.html`, nine states measured at 360, 320 and with a mouse; `Time`, `DateNav`, `RangeNav`, read;
   `2026-12-26-front-map/month-line.md`)* **Where does the month's name go?** One look for the boxes, Oggi and the periods.
   (a) **recommended:** a tile of the row, «dic», before the days: the line above goes (28 px less in a box, 44 on Oggi), one day fewer is in sight, Oggi no longer says the week's number · (b) a line with the
   months as tiles, always there: 12 px more in a box · (c) at the row's end, and in the empty cells of the open month: the lowest, but its key moves from month to month. **Answer:** a, b or c.
@@ -864,6 +864,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **31 Dec, the three drawings mended before the user sees them (Q-693, Q-694, Q-695), undone by nothing built:** the weight asked keeps its row's one gap and its tiles still while typed; the days under an opened day
+  stuck at the edge are not drawn; the mouse's arrows have a ground; a held pasto shut says the dish and the chip's short name (`ricetta-add/shut-title.txt`). The builds take these. Left: two chips leave 13 px at the row's end (W-12).
 - **31 Dec, a push and its commit are two calls (W-282 (6), (9)), undone by reverting 40953ba27:** the guard reads the files before the call runs. eslint runs whole at each push.
 - **31 Dec, three cuts (W-183 (2)), undone by reverting 3ffcb254e, 86f7191a0 or db75372e5:** a kept read says its rows' order in the difference, no ORDER BY added, so no first row changes; the
   gallery moved to `app/(gallery)/kit`, not `force-static`, which would empty the cookies its own build needs.
