@@ -245,7 +245,7 @@ export async function repeatsOf(
 }
 
 /** A blocco as it is stored, without what it holds. */
-type Stored = Omit<Thing["blocks"][number], "parts">;
+type Stored = Omit<Thing["blocks"][number], "parts" | "ofIs">;
 
 /** The blocco of this id, and those it was moved into: what `standing` asks, with no entry. */
 export async function readBlockOf(db: Db, owner: Owner, id: string) {

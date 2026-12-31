@@ -177,7 +177,7 @@ async function actIn(
       // restored, it comes back without its links
       for (const h of await mealHolders(w, item.id)) await detachIn(w, h.id, item.id);
       const r = await setState(w, item, { archivedAt: at });
-      return stops ? { ...r, stops } : r;
+      return r.ok && stops ? { ...r, stops } : r;
     }
     case "restore":
       // one step back: a deleted thing to where it was (the archive, if it was there; Q-466 (a)),

@@ -25,7 +25,7 @@ let food: string;
 let milk: string;
 let dish: string;
 let way: string;
-const { item, rows } = repeatBed(() => ({ db, a, food }));
+const { item, routine, rows } = repeatBed(() => ({ db, a, food }));
 
 const kcal = (itemId: string) =>
   db.insert(s.catalogValues).values({ userId: a.id, itemId, field: "kcal", num: "100" });
@@ -104,6 +104,21 @@ const catalog = () =>
     .where(eq(s.catalogItems.userId, a.id))
     .orderBy(s.catalogItems.id);
 
+/** A daily blocco of this thing, as its Composer makes one. */
+const blockOf = async (thing: string) => {
+  const block = await item("block", "Ogni giorno");
+  await db
+    .insert(s.catalogParts)
+    .values({ userId: a.id, itemId: block, partItemId: thing, position: 0 });
+  await db
+    .insert(s.catalogValues)
+    .values(
+      Object.entries({ area: "Cibo", recurrence: '{"type":"daily"}' }).map(
+        ([field, text]) => ({ userId: a.id, itemId: block, field, text }),
+      ),
+    );
+};
+
 /** Each kind of thing: what is repeated, and what its bin archives. */
 const CASES: Record<string, () => Promise<[type: string, id: string]>> = {
   "PA-15 a pasto": async () => {
@@ -123,16 +138,26 @@ const CASES: Record<string, () => Promise<[type: string, id: string]>> = {
     return ["food", food];
   },
   "a blocco of one ricetta, its pasto archived": async () => {
-    const block = await item("block", "Colazione");
-    await holds(block, way);
-    await db
-      .insert(s.catalogValues)
-      .values(
-        Object.entries({ area: "Cibo", recurrence: '{"type":"daily"}' }).map(
-          ([field, text]) => ({ userId: a.id, itemId: block, field, text }),
-        ),
-      );
+    await blockOf(way);
     return ["recipe", dish];
+  },
+  "a blocco of the pasto itself": async () => {
+    await blockOf(dish);
+    return ["recipe", dish];
+  },
+  "a scheda": async () => {
+    const push = await routine();
+    const session = await createEntry(
+      db,
+      a,
+      {
+        ...{ kind: "session", day: TODAY, status: "done", itemId: push, note: "" },
+        ...{ startAt: instantAt(TODAY, 480, clock), endAt: null, values: [] },
+      },
+      NOW,
+    );
+    await repeat(session);
+    return ["routine", push];
   },
 };
 
