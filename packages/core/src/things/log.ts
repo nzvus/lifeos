@@ -17,7 +17,8 @@
  * starts at the spot with no end yet. A number never logged is left empty, typed on its «—»
  * tile in the box (Q-509 (a)); only a required one still asks first.
  * Not here: a routine now (the gym's start, until its redo, W-34; later today it is planned,
- * W-283), a planned ticked (its status, not a new entry).
+ * W-283; on a day gone it is done with no hour, W-219), an esercizio on a day gone (it is its serie,
+ * and none is said), a planned ticked (its status, not a new entry).
  * What only the user can measure or say (`saidThen`), planned or by its blocco's ring, is its hour
  * alone: the number is asked when it is done, never the last one said again (W-283, MOD-12).
  * A day to come (Q-438 (a), Q-440 (a)): every thing is saved planned at the spot's time (none:
@@ -47,7 +48,13 @@ import { everyWay } from "../food/ways";
 import { readingTotal } from "../engines/signals";
 import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time";
 import { logTrip, readRoutes, tripEnd } from "../movement/routes";
-import { logActivity, readExercises, readRoutines, startSession } from "../training";
+import {
+  logActivity,
+  readExercises,
+  readRoutineExercises,
+  readRoutines,
+  startSession,
+} from "../training";
 import { runExercise, usualMinutes } from "../training/run";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind, type KindRegistry } from "../kinds";
@@ -202,11 +209,12 @@ async function logOne(
   }
   if (what !== "item") return no("unknown");
   const tap = foodTap(id, ctx.choices, ctx.recipes ?? [], ask.amount);
-  if (tap === null)
-    return (
-      (await planTraining(db, owner, id, ask, ctx, into)) ??
-      logRoute(db, owner, id, ask, ctx, into)
-    );
+  if (tap === null) {
+    const planned = await planTraining(db, owner, id, ask, ctx, into);
+    if (planned) return planned;
+    const along = await logRoute(db, owner, id, ask, ctx, into);
+    return along ?? (await doneTraining(db, owner, id, ask, ctx, into)) ?? no("not_yet");
+  }
   if (typeof tap === "string") return no(tap);
   return write(
     db,
@@ -341,10 +349,37 @@ async function planTraining(
 }
 
 /**
+ * A routine put on a day gone (W-219): its session done, with no hour and no serie, for neither is
+ * known (PRD-22). It counts as one of the routine's and as its ciclo's turn; nothing is judged on it
+ * and no advice moves. Null: any other day, at an hour, or no routine. An esercizio is not here: its
+ * session is its serie, everywhere it is counted.
+ */
+async function doneTraining(
+  db: Db,
+  owner: Owner,
+  id: string,
+  ask: LogAsk,
+  ctx: LogContext,
+  into: Change[],
+): Promise<Wrote | null> {
+  if (ask.day >= ctx.today || ask.minute !== null) return null;
+  const exerciseIds = await readRoutineExercises(db, owner, id);
+  if (!exerciseIds.length) return null;
+  const entry = await startSession(
+    db,
+    owner,
+    { day: ask.day, startAt: null, routineId: id, exerciseIds, done: true },
+    into,
+    ctx.id,
+  );
+  return { ok: true, id: entry, kind: "session" };
+}
+
+/**
  * A route: its trip, ending now or lasting from the spot's minute (BD-43); a run's
- * route is a run on it, never a trip too (TRAIN-37, ADR-0060). Unknown: refused.
+ * route is a run on it, never a trip too (TRAIN-37, ADR-0060). Null: no route.
  * Later today, or on a day to come, it is planned (MOD-15, Q-440 (a)); with no spot, at this
- * minute of that day, as on a day gone (`tripEnd`).
+ * minute of that day, but on a day gone with no hour (`tripEnd`).
  */
 async function logRoute(
   db: Db,
@@ -353,11 +388,11 @@ async function logRoute(
   ask: LogAsk,
   ctx: LogContext,
   into: Change[],
-): Promise<Wrote> {
+): Promise<Wrote | null> {
   const route = (await readRoutes(db, owner, addDays(ctx.today, -90))).find(
     (r) => r.id === id,
   );
-  if (!route) return no("not_yet");
+  if (!route) return null;
   const run = route.mode === "run" ? await runExercise(db, owner) : undefined;
   const minutes = route.durationMin ?? usualMinutes(!!run);
   const end = tripEnd({
@@ -369,8 +404,8 @@ async function logRoute(
     clock: ctx.clock,
   });
   // MOD-15 as every kind (`createEntry`): the hour it starts at decides; with none it ends now
-  const start = new Date(end.getTime() - minutes * 60_000);
-  const at = ask.minute === null ? null : start;
+  const at =
+    ask.minute === null || !end ? null : new Date(end.getTime() - minutes * 60_000);
   const status = (await comesLater(db, owner, ask.day, at, ctx)) ? "planned" : "done";
   const entry = run
     ? await logActivity(

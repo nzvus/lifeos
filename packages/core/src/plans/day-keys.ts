@@ -13,24 +13,28 @@ type Side = "past" | "today" | "coming";
 
 /** What a kind of thing lets be done on a day. */
 type Plan = {
-  /** The days it is put on: on one gone it is done, with no hour; else planned, later than now. */
+  /**
+   * The days it is put on: on one gone it is done, with no hour; else planned, later than now. One
+   * begun in the gym and never ticked is said done where it may be put done.
+   */
   put: readonly Side[];
   /** Begun in the gym: it has «start» where another thing is ticked done. */
   gym?: true;
   /** It comes back by weekdays (`repeat.ts`, `whatOf`). */
   repeats: boolean;
 };
-/** Eaten or taken: any day. */
+/** Eaten, taken or walked: any day. */
 const ANY: Plan = { put: ["past", "today", "coming"], repeats: true };
 const SESSION: Plan = { put: ["coming"], repeats: true, gym: true };
+const GONE_TOO: Plan = { ...SESSION, put: ["past", "coming"] };
 /** By the catalog of the thing; an assunzione is a food. */
 const PLANS: Readonly<Record<string, Plan>> = {
-  routine: SESSION,
+  routine: GONE_TOO,
+  // done, it is its serie: with none said no log, record nor count of it has the day
   exercise: SESSION,
   food: ANY,
   recipe: ANY,
-  // on a day gone core would give it the hour it is now
-  route: { put: ["today", "coming"], repeats: true },
+  route: ANY,
 };
 const LOOKED_AT: Plan = { put: [], repeats: false };
 
@@ -97,7 +101,13 @@ function keysOf(
     ),
     ...given(planned && side === "today" && !!plan.gym, "start"),
     // one never ticked too, on its day; a thing only looked at is not
-    ...given(planned && side !== "coming" && !plan.gym && plan.put.length > 0, "done"),
+    ...given(
+      planned &&
+        side !== "coming" &&
+        plan.put.includes(side) &&
+        !(plan.gym && side === "today"),
+      "done",
+    ),
     "out",
   ];
 }

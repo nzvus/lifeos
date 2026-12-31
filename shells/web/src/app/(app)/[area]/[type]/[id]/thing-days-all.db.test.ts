@@ -151,11 +151,15 @@ describe.each(Object.keys(things))("the days of a %s (W-219 (6))", (what) => {
   it("a day gone: done with no hour, only where core can say it", async () => {
     const it_ = await things[what]!();
     const did = await press(it_, on(-2), null, { do: "put", minute: null });
-    if (what === "route" || what === "exercise")
-      return expect(did).toMatchObject({ ok: false, refused: "changed" });
-    expect((await seen(it_, on(-2)))!.uses).toMatchObject([
-      { status: "done", minute: null, shows: [{ of: "Avena" }] },
-    ]);
+    // an esercizio is its serie: none is said here
+    if (what === "exercise") {
+      expect(did).toMatchObject({ ok: false, refused: "changed" });
+      return expect(await rows(on(-2))).toHaveLength(0);
+    }
+    const [u] = (await seen(it_, on(-2)))!.uses;
+    expect(u).toMatchObject({ status: "done", minute: null });
+    // a percorso with no hour has no length either
+    expect(u!.shows?.map((x) => x.of)).toEqual(what === "route" ? undefined : ["Avena"]);
     await back(did);
     expect(await rows(on(-2))).toHaveLength(0);
     const wrong = await press(it_, on(-2), null, { do: "put", minute: 600 });

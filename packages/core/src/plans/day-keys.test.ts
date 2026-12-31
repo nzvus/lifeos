@@ -24,7 +24,12 @@ const keys = (uses: ThingUse[], catalog = "routine", day: string = DAY) =>
 
 describe("readDayKeys", () => {
   it("a thing whose keys are not said is only looked at; what is there can still be taken out", () => {
-    expect(keys([], "person")).toEqual({ parts: [], keys: ["toDay"], put: null, puts: "planned" });
+    expect(keys([], "person")).toEqual({
+      parts: [],
+      keys: ["toDay"],
+      put: null,
+      puts: "planned",
+    });
     expect(keys([use()], "person", "2026-12-01").parts[0]!.keys).toEqual(["out"]);
   });
 
@@ -34,9 +39,9 @@ describe("readDayKeys", () => {
   });
 
   const PAST = "2026-12-01";
-  it("a food or a pasto: put done on a day gone, ticked today and there, never in the gym", () => {
+  it("a food, a pasto or a percorso: put done on a day gone, ticked today and there, never in the gym", () => {
     const planned = [use({ status: "planned" })];
-    for (const c of ["food", "recipe"]) {
+    for (const c of ["food", "recipe", "route"]) {
       expect(keys([], c, PAST)).toMatchObject({ keys: ["put", "toDay"], puts: "done" });
       expect(keys(planned, c, PAST).parts[0]!.keys).toEqual(["done", "out"]);
       expect(keys(planned, c, TODAY).parts[0]!.keys).toEqual([
@@ -44,11 +49,23 @@ describe("readDayKeys", () => {
       ]);
       expect(keys(planned, c).parts[0]!.keys).toEqual(["hour", "repeat", "out"]);
     }
-    // core has no hour for a percorso of a day gone; an esercizio is begun in the gym
-    expect(keys([], "route", PAST).keys).toEqual(["toDay"]);
-    expect(keys(planned, "route", PAST).parts[0]!.keys).toEqual(["done", "out"]);
-    expect(keys(planned, "exercise", TODAY).parts[0]!.keys).toContain("start");
+  });
+
+  it("begun in the gym: a scheda is said done on a day gone, an esercizio is its serie and is not", () => {
+    const planned = [use({ status: "planned" })];
+    expect(keys([], "routine", PAST)).toMatchObject({
+      ...{ keys: ["put", "toDay"], put: null, puts: "done" },
+    });
+    expect(keys(planned, "routine", PAST).parts[0]!.keys).toEqual(["done", "out"]);
+    expect(keys([], "exercise", PAST).keys).toEqual(["toDay"]);
     expect(keys(planned, "exercise", PAST).parts[0]!.keys).toEqual(["out"]);
+    for (const c of ["routine", "exercise"]) {
+      expect(keys([], c, TODAY).keys).toEqual(["repeat"]);
+      expect(keys(planned, c, TODAY).parts[0]!.keys).toEqual([
+        ...["hour", "repeat", "start", "out"],
+      ]);
+      expect(keys(planned, c).parts[0]!.keys).toEqual(["hour", "repeat", "out"]);
+    }
   });
 
   it("inside a pasto that repeats, a cibo can still be put and repeated by itself", () => {
@@ -77,7 +94,16 @@ describe("readDayKeys", () => {
   });
 
   it("the keys of a line have one order, whatever the day gives", () => {
-    const all = ["toDay", "put", "out", "goOn", "done", "start", "repeat", "hour"] as const;
+    const all = [
+      "toDay",
+      "put",
+      "out",
+      "goOn",
+      "done",
+      "start",
+      "repeat",
+      "hour",
+    ] as const;
     expect(inPlace(all)).toEqual([...all].reverse());
     // on a day with nothing the first put stands where the hour will
     expect(inPlace(["toDay", "repeat", "put"], true)).toEqual(["put", "repeat", "toDay"]);

@@ -27,9 +27,10 @@ no hour and no «Ripeti», though core has them (`plans/repeat-day.ts`); it is t
 ## From the Elenco
 | Thing | Plan, repeat, hour, take out |
 |---|---|
-| scheda | in its box: the days, their hour, «Ripeti», out (#789) |
+| scheda | in its box: the days, their hour, «Ripeti», out (#789); on a day gone done, with no serie (31 Dec) |
 | pasto, ricetta, cibo, assunzione | missing: the same piece in their boxes; core takes them already. Today only «Registra», now, and a cibo has not even that |
-| esercizio, percorso | missing: the same piece in their boxes; core takes them already (27 Dec) |
+| percorso | in its box, on a day gone too: done, with no hour (31 Dec) |
+| esercizio | in its box; not on a day gone: it is its serie (calendar.md, core 6) |
 | acqua, peso, misure, umore, nota, sonno | no box in the Elenco, so nowhere to stand: a new surface, not proposed. «Ripeti» on Oggi (a) gives them the reminder |
 | marca, confezione, passi, signals | no sense, as above |
 
