@@ -831,7 +831,8 @@ print(json.dumps([m for (_,_,_,m) in floors.check(Path(sys.argv[1]))]))`,
     expect(out.some((m) => m.includes("«none» says no `now`"))).toBe(true);
   });
 
-  it("marks a row stale when a file it runs through changed after its number (W-242)", () => {
+  /** A made-up repo with the script in it. */
+  const repo = () => {
     const root = tmp();
     const put = (file, text) => {
       fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -845,11 +846,40 @@ print(json.dumps([m for (_,_,_,m) in floors.check(Path(sys.argv[1]))]))`,
           encoding: "utf8",
         },
       ).trim();
+    git("init", "-q");
     const commit = () => {
       git("add", "-A");
       git("commit", "-qm", "x", "--no-verify");
       return git("rev-parse", "--short", "HEAD");
     };
+    put(
+      "scripts/floors.py",
+      fs.readFileSync(path.join(ROOT, "scripts/floors.py"), "utf8"),
+    );
+    const stale = () =>
+      execFileSync("python3", [path.join(root, "scripts/floors.py"), "--stale"], {
+        encoding: "utf8",
+      });
+    /** Which rows were measured on which commit. */
+    const measured = (at) => {
+      const shas = Object.keys(at);
+      put(
+        "scripts/floors.json",
+        JSON.stringify({
+          runs: Object.fromEntries(shas.map((sha) => [sha, `code ${sha}, a build`])),
+          rows: Object.fromEntries(
+            shas.flatMap((sha) =>
+              at[sha].map((key) => [key, { ...open, by: `run \`${sha}\`` }]),
+            ),
+          ),
+        }),
+      );
+    };
+    return { put, commit, measured, stale };
+  };
+
+  it("marks a row stale when a file it runs through changed after its number (W-242)", () => {
+    const { put, commit, measured, stale } = repo();
     put(
       "shells/web/src/app/(app)/oggi/page.tsx",
       'import {\n  a,\n} from "@lifeos/core/a";\nimport type { T } from "@lifeos/core/t";\n',
@@ -858,24 +888,8 @@ print(json.dumps([m for (_,_,_,m) in floors.check(Path(sys.argv[1]))]))`,
     put("packages/core/src/a.ts", 'export * from "./deep";\n');
     put("packages/core/src/deep.ts", "export const a = 1;\n");
     put("packages/core/src/t.ts", "export type T = 1;\n");
-    git("init", "-q");
     const sha = commit();
-    const row = { ...open, by: "run `r` (`runs`)" };
-    put(
-      "scripts/floors.json",
-      JSON.stringify({
-        runs: { r: `code ${sha}, a build` },
-        rows: { "page:/oggi": row, "page:/piano": row },
-      }),
-    );
-    fs.copyFileSync(
-      path.join(ROOT, "scripts/floors.py"),
-      path.join(root, "scripts/floors.py"),
-    );
-    const stale = () =>
-      execFileSync("python3", [path.join(root, "scripts/floors.py"), "--stale"], {
-        encoding: "utf8",
-      });
+    measured({ [sha]: ["page:/oggi", "page:/piano"] });
     put("packages/core/src/t.ts", "export type T = 2;\n"); // a type: nothing runs through it
     commit();
     expect(stale()).toContain("0 stale");
@@ -885,6 +899,51 @@ print(json.dumps([m for (_,_,_,m) in floors.check(Path(sys.argv[1]))]))`,
     commit();
     expect(stale()).toContain(`page:/oggi: stale since ${changed} (1 of its files)`);
     expect(stale()).toContain("1 stale");
+  });
+
+  it("marks a row for its own change, and says once what many rows share (W-282 (11))", () => {
+    const { put, commit, measured, stale } = repo();
+    const acts = "shells/web/src/app/(app)/oggi/actions.ts";
+    const action = (name, body = "") =>
+      `export async function ${name}() {\n  return door.write(${body});\n}\n`;
+    const names = Array.from({ length: 21 }, (_, i) => `act${i}`);
+    const file = (own = "") =>
+      `"use server";\nimport * as door from "@lifeos/core/door";\n` +
+      names.map((n, i) => action(n, i === 0 ? own : "")).join("");
+    const door = (n, other = 1) =>
+      `export const write = () => ${n};\nexport const other = () => ${other};\n`;
+    put(acts, file());
+    put("packages/core/src/door.ts", door(1));
+    const keys = names.map((n) => `action:${acts}#${n}`);
+    const first = commit();
+    measured({ [first]: keys });
+
+    // a comment, a line's shape, a part of the same file no row runs: nothing to measure again
+    put(acts, `${file()}// a word more\n`);
+    put("packages/core/src/door.ts", door(1, 2).replace("() => 1", "() =>\n  1"));
+    commit();
+    expect(stale()).toContain("0 stale");
+    expect(stale()).toContain("0 shared files");
+
+    // the shared part alone: said once with its rows, none of them marked
+    put("packages/core/src/door.ts", door(2, 2));
+    const shared = commit();
+    const said = `shared: packages/core/src/door.ts: changed since ${shared}, 21 rows`;
+    expect(stale().split(said)).toHaveLength(2);
+    expect(stale()).toContain("0 stale");
+
+    // one action's own lines: that row, not the 20 others of its file; the shared part still said
+    put(acts, file('"own"'));
+    const own = commit();
+    expect(stale()).toContain(`${keys[0]}: stale since ${own} (1 of its files)`);
+    expect(stale()).toContain("1 stale");
+    expect(stale()).toContain(said);
+
+    // all but the last measured again: the shared part makes one row old, so it marks it
+    measured({ [own]: keys.slice(0, 20), [first]: keys.slice(20) });
+    expect(stale()).toContain(`${keys[20]}: stale since ${shared} (1 of its files)`);
+    expect(stale()).toContain("1 stale");
+    expect(stale()).toContain("0 shared files");
   });
 
   it("fails a new unmeasured row over the ledger's count", () => {
