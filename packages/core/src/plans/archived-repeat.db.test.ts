@@ -2,7 +2,7 @@
 // (PA-15, PA-16 of W-286; PL-40, PL-70); a pasto planned is done by any of its ricette, one made on a
 // ricetta only by that (PA-31; PL-02, PL-03, MOD-21).
 import { and, eq, isNull } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
@@ -38,13 +38,13 @@ const line = (itemId: string, name: string) => ({
   per100: { kcal: "100" },
 });
 
-beforeAll(async () => {
+// a database a test: each read checks again every answer its database gave before
+// (`db/conditional.ts`, `sweep`), so the last tests paid for all of them (over 30 s in CI)
+afterEach(() => close());
+beforeEach(async () => {
   const t = await createTestDb();
   db = t.db as unknown as Db;
   close = t.close;
-});
-afterAll(() => close());
-beforeEach(async () => {
   a = ownerFromVerifiedSession(
     await createTestUser(db as never, `stops${(n += 1)}@example.test`),
   );
