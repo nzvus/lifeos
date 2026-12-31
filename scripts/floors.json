@@ -39,7 +39,8 @@
     "2026-12-31-export": "`node scripts/floors/run.mjs --only /profilo` (W-160), 7 calls an item, the code of the commit that wrote this line, on an i7-1185G7, in the heavy jobs' queue beside other jobs: the statements and the bytes hold, the ms do not. The made-up account of `e2e/made-up.ts`, the clock at 16 Dec 17:30 UTC, not the user's data: not to be read against the row it replaces (his data of 20 Dec: 5 statements, 169,7 KB for the pasti).",
     "2026-12-27-thing-days": "As `2026-12-26-repeat` (the made-up account of `e2e/made-up.ts`, the clock at 16 Dec 17:30 UTC), in the heavy jobs' queue, not a quiet machine: the statements and the bytes hold, the ms are only read against the other build of the same script. 7 calls an item, the code of the commit that wrote this line; main 819368b2a by the same script, a scheda, a cibo, a pasto: `thingDays` 23, 23, 23 statements · 26, 30, 26 ms, `thingDayAct` 47, 42, 42 · 82, 98, 84 ms, the bytes the same. The answers proven equal, old code against new: the export of 20 Dec whole, 3255 cases (465 things by 7 pages), and 588 on random changes of it. Raw: `LIFEOS/review/2026-12-27/thing-days/`.",
     "2026-12-31": "As `2026-12-22`, on the same i5-14600K, the same copy of the data of 20 Dec with the 22 migrations, the clock at 20 Dec 21:00, 7 calls an item, code e4f1fd7b4 (W-185: every row but those of `repeat-actions.ts` and the push of `/api/pausa`, which needs a key). The computer to itself but for light tests at times: the ms are an order of size, the statements and the bytes hold. Raw, and the table before and now: `LIFEOS/review/2026-12-31/floors/` (`r2-*`, `table.txt`).",
-    "2026-12-31-repeat-writes": "As `2026-12-26-repeat` (the made-up account made again, the same clock), in the heavy jobs' queue, not a quiet machine: the statements and the bytes hold, the ms are only read against the other build. 7 calls an item, code 48e39e8e; main 7646cb75 with the same script: 2, 20, 13 and 41 statements (the page's own reads after the write vary by call: the save 17 to 22, now 16 to 19), 6,0, 86,5, 64,8 and 84,8 ms. Twenty other cases in the same runs: none has more statements, five that write a new entry have 2 fewer. Raw: `LIFEOS/review/2026-12-31/repeat-writes/`."
+    "2026-12-31-repeat-writes": "As `2026-12-26-repeat` (the made-up account made again, the same clock), in the heavy jobs' queue, not a quiet machine: the statements and the bytes hold, the ms are only read against the other build. 7 calls an item, code 48e39e8e; main 7646cb75 with the same script: 2, 20, 13 and 41 statements (the page's own reads after the write vary by call: the save 17 to 22, now 16 to 19), 6,0, 86,5, 64,8 and 84,8 ms. Twenty other cases in the same runs: none has more statements, five that write a new entry have 2 fewer. Raw: `LIFEOS/review/2026-12-31/repeat-writes/`.",
+    "2026-12-31-three-cuts": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), main and branch `three-cuts` each built, code db75372e5, other jobs beside it: the statements and the bytes hold, the ms are only an order of size. Raw: `LIFEOS/review/2026-12-31/three-cuts/`."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -282,16 +283,16 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodBrand": {
       "state": "open",
-      "now": "18 statements (3 write, 2 BEGIN and COMMIT) · 176 ms · 34,3 KB back with the page's lists held, 662,7 with none — a pasto's food on one of its brands (/cibo/elenco?vista=pasti)",
+      "now": "16 statements (3 write, 2 BEGIN and COMMIT) · 178 ms · 28,6 KB back with the page's lists held, 662,7 with none — a pasto's food on one of its brands (/cibo/elenco?vista=pasti)",
       "bound": "tap-changed",
-      "by": "run `2026-12-31` (`runs`)",
+      "by": "run `2026-12-31-three-cuts` (`runs`)",
       "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 9 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 34,3 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodPreps": {
       "state": "open",
-      "now": "20 statements (3 write, 2 BEGIN and COMMIT) · 192 ms · 23,5 KB back with the page's lists held, 657,6 with none — a pasto's food as he eats it (/cibo/elenco?vista=pasti)",
+      "now": "18 statements (3 write, 2 BEGIN and COMMIT) · 191 ms · 23,5 KB back with the page's lists held, 657,6 with none — a pasto's food as he eats it (/cibo/elenco?vista=pasti)",
       "bound": "tap-changed",
-      "by": "run `2026-12-31` (`runs`)",
+      "by": "run `2026-12-31-three-cuts` (`runs`)",
       "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 11 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 23,5 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealJoin": {
@@ -353,9 +354,9 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#replaceSaved": {
       "state": "open",
-      "now": "32 statements (5 write, 2 BEGIN and COMMIT) · 185 ms · 29,1 KB back — a pasto's foods, one more gram each (/cibo/pasto/[id]/componi)",
+      "now": "31 statements (5 write, 2 BEGIN and COMMIT) · 188 ms · 29,3 KB back — a pasto's foods, one more gram each (/cibo/pasto/[id]/componi)",
       "bound": "save-and-move",
-      "by": "run `2026-12-31` (`runs`)",
+      "by": "run `2026-12-31-three-cuts` (`runs`)",
       "next": "5 write statements (catalog_parts ×2, catalog_items, catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 16 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (29,1 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/route-actions.ts#newRoute": {
@@ -374,9 +375,9 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/routine-actions.ts#routineExercise": {
       "state": "open",
-      "now": "12 statements (3 write, 2 BEGIN and COMMIT) · 129 ms · 32,2 KB back — a scheda's exercise moved to the first place (/corpo/elenco?vista=schede)",
+      "now": "11 statements (3 write, 2 BEGIN and COMMIT) · 131 ms · 28,8 KB back — a scheda's exercise moved to the first place (/corpo/elenco?vista=schede)",
       "bound": "tap-changed",
-      "by": "run `2026-12-31` (`runs`)",
+      "by": "run `2026-12-31-three-cuts` (`runs`)",
       "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page goes back whole (32,2 KB): it has no list the phone can say it holds (ADR-0066)"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/routine-actions.ts#saveRoutine": {
@@ -747,10 +748,10 @@
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#finishGym": {
       "state": "open",
-      "now": "27 statements (6 write, 2 BEGIN and COMMIT) · 343 ms · 527 KB back, 80,1 when the page it lands on was held too · 2 outside requests (a local stand-in) — the session ended (/corpo/sessione/[id], one set done)",
+      "now": "25 statements (6 write, 2 BEGIN and COMMIT) · 338 ms · 527 KB back, 80,1 when the page it lands on was held too · 2 outside requests (a local stand-in) — the session ended (/corpo/sessione/[id], one set done)",
       "bound": "save-and-move",
-      "by": "run `2026-12-31` (`runs`)",
-      "next": "split by part on 26 Dec (`LIFEOS/review/2026-12-26/w250/tree.mjs`): of the 79,4 KB with the landing page held, 20 are the add's scores: 134 go again and 265 of their numbers changed; a place that does not shift is the next cut, against a heavier first load (floors.md 7); 13 the four rows of the day, 5 the add's marks; the call says only what the page it is pressed on holds: with the landing page's lists said too, 527 → 80,1 KB; 6 write statements (entries ×3, entry_values ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 4 reads before or between the writes folded into it; 13 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
+      "by": "run `2026-12-31-three-cuts` (`runs`)",
+      "next": "split by part on 26 Dec (`LIFEOS/review/2026-12-26/w250/tree.mjs`): of the 79,4 KB with the landing page held, 20 are the add's scores: 134 go again and 265 of their numbers changed; a place that does not shift is the next cut, against a heavier first load (floors.md 7); 13 the four rows of the day, 5 the add's marks; the call says only what the page it is pressed on holds: with the landing page's lists said too, 527 → 80,1 KB; 6 write statements (entries ×3, entry_values ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 13 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#readinessGym": {
       "state": "open",
@@ -1015,18 +1016,18 @@
     },
     "page:/kit": {
       "state": "open",
-      "now": "0 statements · 3,9 ms · 20,1 KB — /kit, as production has it: a «not found»",
+      "now": "0 statements · 2,1 ms · 10,7 KB — /kit, as production has it: a «not found»",
       "bound": "missing-file",
-      "by": "run `2026-12-31` (`runs`)",
-      "next": "drawn at each request (on 22 Dec it was made at the build; likely since the shell reads who is signed in, 13dc853ff): 20,1 KB of a «not found» inside the app's shell; the gallery out of the production build, its address missing as any other · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
+      "by": "run `2026-12-31-three-cuts` (`runs`)",
+      "next": "made at the build again, out of the app's shell; left: the 10,7 KB of a «not found» with its fonts and styles, against a status alone · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
       "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 408 → 342 KB packed, 1385 → 1073 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/kit/oggetto": {
       "state": "open",
-      "now": "0 statements · 4,4 ms · 19,2 KB — /kit/oggetto, as production has it: a «not found»",
+      "now": "0 statements · 1,4 ms · 9,9 KB — /kit/oggetto, as production has it: a «not found»",
       "bound": "missing-file",
-      "by": "run `2026-12-31` (`runs`)",
-      "next": "as /kit: 19,2 KB of shell around a «not found» · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "by": "run `2026-12-31-three-cuts` (`runs`)",
+      "next": "as /kit: 9,9 KB of a «not found» · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
       "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 295 → 215 KB packed, 922 → 670 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/locale": {
