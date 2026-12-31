@@ -404,19 +404,19 @@ it("PA-10: «Unisci» of a pasto with ricette: each is still there, its first to
 });
 
 it("PA-02: the same foods on another marca, confezione or stato are two ricette, as the box says", async () => {
-  const marca = await item("product", "Lidl", id["Latte"]!);
-  const pack = await item("format", "1 kg", marca);
+  const brand = await item("product", "Lidl", id["Latte"]!);
+  const pack = await item("format", "1 kg", brand);
   const line = async (name: string, defaults: Record<string, unknown>) =>
     db.insert(s.catalogParts).values({
       ...{ userId: o.id, itemId: await item("recipe", name), position: 0, defaults },
       ...{ partItemId: id["Latte"]!, quantity: "200" },
     });
-  await line("Con la marca", { preferredProduct: marca });
-  await line("Con la confezione", { preferredProduct: marca, preferredFormat: pack });
+  await line("Con la marca", { preferredProduct: brand });
+  await line("Con la confezione", { preferredProduct: brand, preferredFormat: pack });
   await line("Bollito", { stati: ["lessato"] });
   for (const other of ["Con la marca", "Con la confezione", "Bollito"])
     expect(await joinMeal(db, o, id[other]!, id["Gelato"]!), other).toBe("way");
   // alike in all three, one
-  await line("Di nuovo", { preferredFormat: pack, preferredProduct: marca });
+  await line("Di nuovo", { preferredFormat: pack, preferredProduct: brand });
   expect(await joinMeal(db, o, id["Di nuovo"]!, id["Gelato"]!)).toBe("same");
 });

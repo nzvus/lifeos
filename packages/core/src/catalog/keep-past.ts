@@ -6,7 +6,7 @@
  * something else keeps what it said, written on it (`food/kept-line.ts`). Nothing is copied where
  * nothing moves. In the join's own transaction, so its «Annulla» takes it off again.
  */
-import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import {
   catalogItems,
   catalogValues,
@@ -46,7 +46,7 @@ const unique = (ids: readonly (string | null)[]) => [
 
 /** The past lines on these foods, or on a marca of theirs, that still read them. */
 async function linesOn(w: Writer, foods: readonly string[]): Promise<Line[]> {
-  const marche = w.db
+  const brands = w.db
     .select({ id: catalogItems.id })
     .from(catalogItems)
     .where(
@@ -70,7 +70,7 @@ async function linesOn(w: Writer, foods: readonly string[]): Promise<Line[]> {
     .where(
       and(
         ownedBy(entryLines, w.owner),
-        or(inArray(entryLines.itemId, [...foods]), inArray(entryLines.productId, marche)),
+        or(inArray(entryLines.itemId, [...foods]), inArray(entryLines.productId, brands)),
       ),
     );
   return rows
@@ -139,7 +139,7 @@ async function readBy(w: Writer, lines: readonly Line[], today: IsoDate) {
       ),
     );
   const live = new Set(rows.flatMap((r) => (r.live ? [r.itemId] : [])));
-  const marche = new Map(
+  const brands = new Map(
     rows.flatMap((r) =>
       r.live && r.parentId && live.has(r.parentId)
         ? [[r.itemId, { foodId: r.parentId, productId: r.itemId, uses: r.uses }] as const]
@@ -151,7 +151,7 @@ async function readBy(w: Writer, lines: readonly Line[], today: IsoDate) {
       r.field === null ? [] : [{ ...r, field: r.field, source: r.source! }],
     ),
     ids,
-    [...marche.values()],
+    [...brands.values()],
   );
   for (const [id, v] of values) v[NAME_FIELD] = names.get(id)!;
   return (l: Line) => keptValues(lineEstimates(l, values), NUMBERS, TEXTS);

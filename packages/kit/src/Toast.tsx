@@ -82,10 +82,13 @@ export function Toast({
 }
 
 /** Who says what `sayPage` is told: the page's one `PageSaid`. */
-let page: ((text: string) => void) | null = null;
+let page: ((text: string, undo?: () => unknown) => void) | null = null;
 
-/** A word that must outlive the piece that says it: a clock shut by the tap that left its field. */
-export const sayPage = (text: string) => page?.(text);
+/**
+ * A word that must outlive the piece that says it: a clock shut by the tap that left its field, a
+ * question answered and gone, with its «Annulla».
+ */
+export const sayPage = (text: string, undo?: () => unknown) => page?.(text, undo);
 
 /** Its toast, once a page: mounted by the shell, like `Keys`. */
 export function PageSaid() {
