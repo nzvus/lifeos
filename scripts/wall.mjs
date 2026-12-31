@@ -36,7 +36,7 @@ const rel = relTo(ROOT);
 const counted = (f) =>
   /\.tsx?$/.test(f) &&
   !/\.test\.tsx?$|\/testing\//.test(f) &&
-  !f.startsWith("shells/web/src/app/(app)/kit/");
+  !f.startsWith("shells/web/src/app/(gallery)/kit/");
 
 const now = {};
 let files = 0;
