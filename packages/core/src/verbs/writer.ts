@@ -30,6 +30,7 @@ import { OWNED_TABLES } from "../account/export";
 import { ownedBy, type Owner } from "../identity/owner";
 import { addChange, addTogether, addWithChange, sideOf, writeName } from "../sync/list";
 import { json, names, rowJson, side, sides, type OwnedTable } from "./row-json";
+import { netOf, OneByOne } from "./net";
 import { pastOf } from "./past-of";
 
 type Row = Record<string, unknown>;
@@ -579,45 +580,7 @@ async function parentGone(db: Db, owner: Owner, changes: Change[]): Promise<bool
 
 class Changed extends Error {}
 
-/** `revertAtOnce` does not take these changes: nothing written, `revertByRow` answers. */
-class OneByOne extends Error {}
-
-/** The most values a statement of `revertAtOnce` holds (Postgres takes 65.535). */
-const MOST = 60_000;
 const same = (a: Row | null, b: Row | null) => JSON.stringify(a) === JSON.stringify(b);
-
-/** A row as it was before its change, and as the change left it (null: no row). */
-type Net = { was: Row | null; left: Row | null };
-
-/**
- * The changes as one, by table and key. Only a list that touches each row once: a row touched
- * twice had a version in between, which the way by row writes again and may be refused on (its
- * parent lost by a cascade, its name taken since) — folded away here, the undo would say done
- * with that row's child still lost. With one change a row, both ways write the same versions.
- */
-function netOf(owner: Owner, changes: Change[]): Map<OwnedTable, Map<string, Net>> {
-  const out = new Map<OwnedTable, Map<string, Net>>();
-  for (const c of changes) {
-    const table = TABLES.get(c.table);
-    if (!table) throw new OneByOne();
-    const keys = keyOf(table);
-    const before = new Map(c.before.map((r) => [keyText(keys, r), r]));
-    const after = new Map(c.after.map((r) => [keyText(keys, r), r]));
-    if (before.size !== c.before.length || after.size !== c.after.length)
-      throw new OneByOne();
-    const rows = out.get(table) ?? new Map<string, Net>();
-    out.set(table, rows);
-    for (const k of new Set([...before.keys(), ...after.keys()])) {
-      const from = before.get(k) ?? null;
-      if (rows.has(k)) throw new OneByOne();
-      if (from && from["userId"] !== owner.id) throw new OneByOne();
-      rows.set(k, { was: from, left: after.get(k) ?? null });
-    }
-    if (rows.size * Object.keys(getTableColumns(table)).length > MOST)
-      throw new OneByOne();
-  }
-  return out;
-}
 
 /** The owned tables, each after those its rows point to. */
 export const PARENTS_FIRST: OwnedTable[] = [];
