@@ -68,6 +68,15 @@ the lines on the food too, not only those the change wrote on).
 **A limit, accepted.** A device writes with the food as it has it. A pasto logged there offline, and sent after
 the food was corrected elsewhere, came with no kept value: it reads the corrected food. Its rows are stored as
 they are (ADR-0070), so the server would have to guess what the device showed.
+**«Valore per euro».** Its reference was the 80th percentile of the foods priced today, so a price moved past
+voti. Each `week_targets` / `day_targets` row keeps it for each of its days (`payload.valueRef`), never replaced.
+The first server page that has read the foods and finds a row without it gives it to every row of the person that
+lacks it, in one write (`energy/ensure.ts` `fillValueRefs`): one opening closes the whole past. Live only where
+missing (fewer than 5 foods priced, too). Today and the days to come use the week's number, so a new price moves the
+reference the next Monday. A past week made later by a page with no foods is given it when Oggi or Andamento shows
+it, or with the next new week. A device never writes it. A file exported before this has none: its past is given the
+reference of the day it is filled. The weights and the sex, changed on purpose, still move past voti. The old code
+ignores the key.
 **Undo of all this:** `git revert`; the old code does not read the rows without the mark, so the days read their foods
 again. Rows are taken off by each write's «Annulla».
 

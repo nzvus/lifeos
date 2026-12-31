@@ -140,7 +140,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 |---|---|---|---|
 | density | 30 | NR = mean share of daily reference per 100 kcal over the present nutrients (protein × quality 1 / 0.8 / 0.6, unknown 0.7; fibre, K, Ca, Fe, Mg, A, C, D, folate, omega-3), each ≤ 100 %; part = min(1, NR ÷ (4 × 100 / day kcal)); needs ≥ 6 of 11 | NRF9.3, Drewnowski 2009; the «4 ×» \* |
 | limits | 20 (locked) | each of free sugars, sodium, SFA, trans vs the WHO daily limit shared by the meal's kcal (≥ 10 % of the day's limit): 1 at it, 0 at twice; the worst decides | WHO 2015/2023 |
-| value | 10 | the density nutrients' shares of the day per €: 1 at the best fifth (80th percentile) of his own priced foods (Q-55 (a)); priced lines ≥ 80 % of kcal | his usual: sources only rank foods (Drewnowski 2010 doi:10.3945/ajcn.2010.29300), none gives a line |
+| value | 10 | the density nutrients' shares of the day per €: 1 at the best fifth (80th percentile) of his own priced foods (Q-55 (a)), as the day's week keeps it (ADR-0068); priced lines ≥ 80 % of kcal | his usual: sources only rank foods (Drewnowski 2010 doi:10.3945/ajcn.2010.29300), none gives a line |
 | portion | 14 | FD-55: kcal and the four macros against the meal's share of the day's ranges (model `food` v3; replaces «fit» 10 and «timing» 4, «yc» on Q-69 (a), 28 Nov) | the goal; ISSN 2017 |
 | carbs quality | 8 | mean of whole/intrinsic share (≤ 30 % → 0, ≥ 75 % → 1) and carbs per g fibre (≥ 25 → 0, ≤ 10 → 1); from 5 g carbs | Liu 2023 (10:1 marks a whole-grain food); the edges \* |
 | fat quality | 7 | unsaturated ÷ saturated (≤ 0.5 → 0, ≥ 2 → 1); from 3 g fat | AHA 2017 (the direction); the ratio \* |

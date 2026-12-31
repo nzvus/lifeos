@@ -75,7 +75,7 @@ The counts are as first read, before any mend: the table's own rows say what is 
 
 ## Found while mending, 31 Dec, still open
 
-- «Valore per euro» takes its reference from today's foods, so a past voto can move through it: past food values are stored nowhere, so it needs a new stored thing.
+- *(mended 1 Jan)* «Valore per euro» took its reference from today's foods, so a past voto could move: each week's targets row keeps it now (`payload.valueRef`, ADR-0068).
 - «Annulla» on «Possibili doppioni» has no test. A join's undo that moved a pin is refused if the settings changed since. The gallery's Confirm sample still says «Non si può annullare».
 - A receipt's marca and the «Sono diversi» answers do not follow a join (IN-06). `mergeItems` on two pasti keeps a path of its own; no screen was found that offers it.
 - Before reverting the joins' commits: «Annulla» the joins made since, the old code does not know their `est…` rows.
