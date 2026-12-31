@@ -225,13 +225,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-285** **A photo does the typing: camera, gallery and label**
   **Outcome:** on the phone's own app the user takes a sharp photo or picks one from the gallery, crops it, and the numbers of a label are proposed beside it, saved only after a yes.
   **Why:** «la fotocamera può avere focus, maggior controllo e tipo caricamento delle immagini dalla galleria» (27 Dec); the rest: words § W-285.
-  **Left:** study since 2026-12-27, nobody, put off 2026-12-27: after W-160, the week's limit.
-  (1) [not begun] what the phone's shell gives: focus, zoom, gallery, crop, sharpness; and what of it serves the barcode at once.
-  (2) [not begun] text read on the phone, nothing sent out: the system's own reader against a small model, on 20 real labels of the user, right fields counted, N of N.
-  (3) [not begun] the picture of it: photo and numbers side by side, for the user's look; then the build.
+  **Left:** (1) [done] 31 Dec, on paper: `2026-12-23-phone-app/camera-label.md`. The phone's own camera and gallery, opened by the page, and our crop: nothing new to install.
+  (2) [half] an open reader that sends nothing (PP-OCRv6, Tesseract as the floor). The checks find 1.011 of 1.755 wrong digits, so the eye stays. Left: the trial on 20 real labels, their photos from the user (W-201 (1)).
+  (3) [not begun] first the third key, «the phone's camera», and the crop, drawn; then the picture of it: photo and numbers side by side, for the user's look; then the build.
   **Here:** `barcode-camera.ts` (barcodes only: focus on tap, a light zoom, torch, a photo read once), PAT-64 · `shells/phone` (Capacitor, W-237) · W-201 (1), the packs still to read: the
   first real use, and the 20 labels.
-  **Decided:** nothing is written alone. The user reopens what was dropped in November (KEEP-13, FD-91 «no photo or receipt reading», PRD-27): the study's delta changes those lines, not before.
+  **Decided:** 31 Dec, by Claude: no Google reader, it tells Google how it is used; if the open ones fail the trial, it is asked then (undo: a word). Nothing is written alone. The user reopens what was dropped in November (KEEP-13, FD-91 «no photo or receipt reading», PRD-27): the study's delta changes those lines, not before.
   **Not in it:** receipts; a photo sent to a server; the reel on OCR, not found in `~/Syncthing/Hints` (27 Dec).
   **Judged by:** the count of (2) by field, a wrong number worse than a missing one; a label read faster than typed.
 
