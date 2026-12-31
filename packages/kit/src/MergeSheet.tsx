@@ -2,7 +2,7 @@
 /**
  * MergeSheet (PAT-18, PAT-73): «Unisci» in two steps inside one sheet. First «Quale è la stessa
  * cosa?» — a `Find` over the other objects of the type; then what moves, in words the caller
- * gives (its `preview`), «Non si può annullare.», and «Annulla» / «Unisci». The page is the one
+ * gives (its `preview`), and «Annulla» / «Unisci»; the caller's toast undoes it. The page is the one
  * kept; the one picked goes into it. The kit knows no type: items, sentences and callbacks.
  */
 import { Banner } from "./Banner";
@@ -85,7 +85,6 @@ export function MergeSheet<T extends FindItem>({
           {lines.map((l) => (
             <li key={l}>{l}</li>
           ))}
-          <li className="k-meta">{WORDS.merge.once}</li>
         </ul>
       )}
     </Sheet>

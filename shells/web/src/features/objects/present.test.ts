@@ -47,6 +47,10 @@ describe("an object's values on its page (PAT-04, PAT-13, PAT-30, PAT-93)", () =
     expect(mergeLines({ entries: 0, lines: 0, plans: 0 }, "Run", "Corsa")[0]).toContain(
       "non si sposta niente",
     );
+    // two pasti: the one that goes may stay, as a ricetta (PA-10 of W-286)
+    expect(mergeLines({ entries: 1, lines: 0, plans: 0 }, "A", "B", true)).toEqual([
+      "1 voce passa a «B».",
+    ]);
   });
 });
 

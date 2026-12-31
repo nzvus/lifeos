@@ -135,7 +135,6 @@ export const WORDS = {
     pick: "Quale è la stessa cosa?",
     /** The second step's title: which goes into which. */
     which: (gone: string, keep: string) => `«${gone}» in «${keep}»`,
-    once: "Non si può annullare.",
     other: "Scegli un altro",
   },
   /** «Ogni quanto» (PAT-61, PL-20). */
