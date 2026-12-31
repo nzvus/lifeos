@@ -259,7 +259,7 @@ describe("no box drawn around the door (PAT-108)", () => {
   const files = roots.flatMap((r) =>
     (readdirSync(r, { recursive: true }) as string[])
       .filter(
-        (f) => f.endsWith(".tsx") && !f.includes(".test.") && !/\(app\)\/kit\//.test(f),
+        (f) => f.endsWith(".tsx") && !f.includes(".test.") && !/\(gallery\)\/kit\//.test(f),
       )
       .map((f) => join(r, f)),
   );
