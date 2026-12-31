@@ -37,6 +37,8 @@ import {
 
 /** The row a line keeps its creatine in. */
 const OWN = KEPT + ".creatine";
+/** And the share eaten its food is read by. */
+const SHARE = KEPT + "." + EDIBLE_FIELD;
 
 const FIELDS = ["creatine", EDIBLE_FIELD];
 
@@ -58,7 +60,7 @@ export async function readCreatineDoses(
     select json_object_agg(${entryLineValues.field}, ${entryLineValues.num}::text)
     from ${entryLineValues}
     where ${ownedBy(entryLineValues, owner)} and ${entryLineValues.lineId} = ${entryLines.id}
-      and (${entryLineValues.field} in (${KEPT}, ${OWN}, ${GRAMS_FIELD})
+      and (${entryLineValues.field} in (${KEPT}, ${OWN}, ${SHARE}, ${GRAMS_FIELD})
         or starts_with(${entryLineValues.field}, ${PREP_PREFIX})))`;
   // its live marche's mean (ADR-0068): where they differ the line has its own (`keepDrift`)
   const mean = sql<string | null>`(

@@ -13,7 +13,7 @@
  */
 import Big from "big.js";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
-import { keptEstimates, overRead, saysAll } from "./kept-line";
+import { asKept, keptEstimates, overRead, saysAll } from "./kept-line";
 import { MICRO_FIELDS } from "./micros";
 import {
   applyPreps,
@@ -55,7 +55,9 @@ export function lineEstimates(
 ): Record<string, string> | undefined {
   const kept = keptEstimates(l.values);
   if (!kept) return readEstimates(l, estimates, eaten);
-  return saysAll(l.values) ? kept : overRead(readEstimates(l, estimates, eaten), kept);
+  return saysAll(l.values)
+    ? kept
+    : overRead(readEstimates(l, estimates, eaten, kept), kept);
 }
 
 type EstimatedLine = {
@@ -65,11 +67,12 @@ type EstimatedLine = {
   values?: Readonly<Record<string, string>>;
 };
 
-/** What a line reads of its food and its marca now. */
+/** What a line reads of its food and its marca now, by the share and the group it keeps itself. */
 function readEstimates(
   l: EstimatedLine,
   estimates: ReadonlyMap<string, Record<string, string>>,
   eaten: boolean,
+  kept?: Readonly<Record<string, string>>,
 ): Record<string, string> | undefined {
   // so does a line logged as a typed pasto, that food now (`turn.ts`)
   if ((!l.itemId && !l.productId) || l.values?.[GRAMS_FIELD] !== undefined)
@@ -79,15 +82,16 @@ function readEstimates(
   const read = () => (brand ? overFood(food, brand) : food);
   const prepped = l.values && hasLinePreps(l.values) ? l.values : null;
   // the same two foods read whole, on every line of theirs: made once, while neither can change
-  if (!eaten && !prepped && (food || brand))
+  if (!kept && !eaten && !prepped && (food || brand))
     return frozenPair(food, brand, () => {
       const est = read()!;
       return asWeighed(est, est[EDIBLE_FIELD]);
     });
-  const est = read();
+  const est = asKept(read(), kept);
   // per 100 g as weighed: its «parte edibile» (FD-09), resolved like any field, brand over food;
   // «eaten»: per 100 g eaten, as its own box shows and edits them
-  if (!est || eaten || !prepped) return est;
+  if (!est || eaten) return est;
+  if (!prepped) return asWeighed(est, est[EDIBLE_FIELD]);
   // a line with its preps: as eaten after them — the share it keeps, the micros each keeps; the
   // resistant starch is in its snapshot's fibre, split here by the kinds' shares
   return applyPreps(

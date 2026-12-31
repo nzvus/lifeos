@@ -1,7 +1,9 @@
 // A food changed today never changes a day already eaten, and only a value that was missing is filled in
 // (Q-691 (a), W-286 (2), MOD-11): the rows IN-22, IN-23 and MA-05 of `food-cases.tsv`, each undone by
 // «Annulla», then random changes on random days. The joins are in `past-kept.db.test.ts`.
+import type { PGlite } from "@electric-sql/pglite";
 import { and, eq, like } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
@@ -9,6 +11,9 @@ import { createTestDb, createTestUser, type TestDb } from "../db/test-db";
 import { composeDay } from "../day";
 import { readDaysAnd } from "../day/read";
 import { createEntry, setEntryLineBrand } from "../entries";
+import { addEntryLineVerb } from "../entries/lines";
+import { setEntryStatusVerb } from "../entries/status";
+import { updateEntryVerb } from "../entries/write";
 import { readFoodChoices, readFoodEstimates } from "../food/catalog";
 import { createProductVerb, setEstimateVerb } from "../food/edit";
 import { keptRows } from "../food/kept-line";
@@ -16,6 +21,7 @@ import { FIBRE_TYPES, KIND_FIELDS, lineEstimates } from "../food/kinds";
 import { MICRO_FIELDS } from "../food/micros";
 import { removeBrandVerb } from "../food/remove";
 import { setSourceVerb } from "../food/set-source";
+import { turnFoodVerb } from "../food/turn";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { EATEN_KINDS, kindRegistry } from "../kinds";
 import { actVerb } from "../verbs";
@@ -26,7 +32,7 @@ import { mergeItemsVerb } from "./merge";
 import { DAYS, past, TODAY, type Says } from "./test-past";
 
 const AT = "2026-12-20T12:00:00.000Z";
-let t: { db: TestDb; close: () => Promise<void> };
+let t: { db: TestDb; client: PGlite; close: () => Promise<void> };
 let db: Db;
 let o: Owner;
 let people = 0;
@@ -73,7 +79,7 @@ const says = (itemId: string, field: string, num: string | null) =>
   does(setEstimateVerb, { itemId, field, num });
 const act = (verb: string, type: string, id: string | null, payload: unknown = {}) =>
   does(actVerb, { verb, type, id, payload, at: AT });
-const marca = (foodId: string, brand: string, values: Record<string, string>) =>
+const brandOf = (foodId: string, brand: string, values: Record<string, string>) =>
   does(createProductVerb, { foodId, brand, values });
 const bin = (productId: string) => does(removeBrandVerb, { productId, at: AT });
 const unite = (keepId: string, goneId: string) =>
@@ -224,11 +230,11 @@ describe("a marca leaves the days eaten without one as they were (IN-23, MA-05)"
   it("one added", async () => {
     const food = await my.item("food", "Latte", { vitC: 5, caffeine: 1 });
     await log(DAYS[0]!, [{ food }]);
-    await my.joinKeeps(() => marca(food, "Lidl", { vitC: "10" }));
+    await my.joinKeeps(() => brandOf(food, "Lidl", { vitC: "10" }));
     await my.joinKeeps(() =>
       act("create", "product", null, { name: "Coop", parentId: food }),
     );
-    const c = idOf(await marca(food, "Bio", {}));
+    const c = idOf(await brandOf(food, "Bio", {}));
     await my.joinKeeps(() => says(c, "caffeine", "9"));
   });
 
@@ -284,7 +290,7 @@ describe("a marca leaves the days eaten without one as they were (IN-23, MA-05)"
     await act("restore", "product", a);
     await my.joinKeeps(() => act("delete", "product", a));
     // never eaten nor priced: deleted, not archived
-    const c = idOf(await marca(food, "Bio", {}));
+    const c = idOf(await brandOf(food, "Bio", {}));
     await says(c, "vitC", "90");
     await my.joinKeeps(() => bin(c));
   });
@@ -319,6 +325,238 @@ describe("a marca leaves the days eaten without one as they were (IN-23, MA-05)"
     await my.joinKeeps(() => act("restore", "food", food));
   });
 });
+
+/** One value of every line, eaten or planned, in the order they were logged. */
+const reads = async (field: string) =>
+  [...(await lines()).values()].map((e) => (e[field] ? Number(e[field]) : null));
+const undo = async (r: Awaited<ReturnType<typeof does>>) =>
+  r.ok ? revert(db, o, r.changes) : r;
+const share = (food: string, edible: number) =>
+  act("edit", "food", food, { values: { edible } });
+const planned = (food: string) => log(LATER, [{ food }], "planned");
+const LATER = "2026-12-04";
+
+describe("two changes, the first undone (Q-691 (a))", () => {
+  it("the share, then a value: each its own", async () => {
+    const food = await my.item("food", "Kiwi", RICH);
+    await log(DAYS[0]!, [{ food }]);
+    const first = await share(food, 60);
+    const second = await says(food, "vitC", "100");
+    expect(await undo(first)).toEqual({ ok: true });
+    expect(await reads("vitC")).toEqual([40]);
+    const rows = await ownerTables(db, o);
+    await my.joinKeeps(() => share(food, 60));
+    expect(await ownerTables(db, o)).toEqual(rows);
+    expect(await undo(second)).toEqual({ ok: true });
+    expect([await reads("vitC"), await keptOn()]).toEqual([[40], []]);
+  });
+
+  it("two kinds of one macro: the second still held once the first is back", async () => {
+    const food = await my.item("food", "Noci", { fat_sfa: 50, fat_mufa: 20 });
+    await log(DAYS[0]!, [{ food }]);
+    const was = await my.shown();
+    const first = await says(food, "fat_sfa", "10");
+    await says(food, "fat_mufa", "90");
+    expect(await undo(first)).toEqual({ ok: true });
+    expect(await my.shown()).toEqual(was);
+    expect([await reads("fat_sfa"), await reads("fat_mufa")]).toEqual([[50], [20]]);
+  });
+
+  it("a join, a value of the marca it moved, then the join undone", async () => {
+    const [keep, gone] = [
+      await my.item("food", "Pera", { vitC: 5 }),
+      await my.item("food", "Pera 2", { ca: 9 }),
+    ];
+    const brand = await my.item("product", "Lidl", { vitC: 50 }, gone);
+    await log(DAYS[0]!, [{ food: gone, brand }, { food: gone }]);
+    const was = await my.shown();
+    const joined = await unite(keep, gone);
+    await says(brand, "vitC", "70");
+    expect(await undo(joined)).toEqual({ ok: true });
+    expect(await my.shown()).toEqual(was);
+  });
+
+  it("eaten between a change and its «Annulla»: as its food is again (ADR-0068)", async () => {
+    const food = await my.item("food", "Kiwi", { vitC: 50 });
+    await log(DAYS[0]!, [{ food }]);
+    const first = await says(food, "vitC", "500");
+    await log(DAYS[1]!, [{ food }]);
+    expect(await reads("vitC")).toEqual([50, 500]);
+    expect(await undo(first)).toEqual({ ok: true });
+    expect(await reads("vitC")).toEqual([50, 50]);
+  });
+});
+
+describe("only what was eaten holds what it read (ADR-0068)", () => {
+  const two = async () => {
+    const food = await my.item("food", "Latte", { water: 88 });
+    const a = await my.item("product", "Lidl", { vitC: 100 }, food);
+    await my.item("product", "Coop", { vitC: 120 }, food);
+    return { food, a };
+  };
+  const statusOf = (id: string, status: "done" | "planned" | "skipped") =>
+    does(setEntryStatusVerb, { id, status });
+
+  it("a planned one follows the mean till its tick, then keeps it; unticked it follows again", async () => {
+    const { food, a } = await two();
+    const id = await planned(food);
+    expect(await keptOn()).toEqual([]);
+    await says(a, "vitC", "500");
+    expect(await keptOn()).toEqual([]);
+    const rows = await ownerTables(db, o);
+    const tick = await statusOf(id, "done");
+    expect([await reads("vitC"), await keptOn()]).toEqual([[310], ["est.vitC"]]);
+    await says(a, "vitC", "100");
+    expect(await reads("vitC")).toEqual([310]);
+    await my.joinKeeps(() => statusOf(id, "done"));
+    const off = await statusOf(id, "planned");
+    expect([await reads("vitC"), await keptOn()]).toEqual([[110], []]);
+    expect(await undo(off)).toEqual({ ok: true });
+    expect(await reads("vitC")).toEqual([310]);
+    await says(a, "vitC", "500");
+    expect(await undo(tick)).toEqual({ ok: true });
+    expect((await ownerTables(db, o)).length).toBe(rows.length);
+    expect(await keptOn()).toEqual([]);
+  });
+
+  it("said done, or planned again, from its sheet, with its lines or without", async () => {
+    const { food } = await two();
+    const id = await planned(food);
+    const e = {
+      ...{ kind: "meal", day: LATER, startAt: null, endAt: null, note: "", values: [] },
+    };
+    const line = {
+      itemId: food,
+      productId: null,
+      name: "Riga",
+      quantity: "9",
+      unit: "g",
+    };
+    for (const with_ of [
+      {},
+      { lines: [{ ...line, per100: { kcal: "1", "est.vitC": "7" } }] },
+    ]) {
+      await does(updateEntryVerb, {
+        ...{ id, managed: [], e: { ...e, ...with_, status: "done" } },
+      });
+      expect(await keptOn()).toEqual(["est.vitC"]);
+      await does(updateEntryVerb, {
+        ...{ id, managed: [], e: { ...e, ...with_, status: "planned" } },
+      });
+      expect(await keptOn()).toEqual([]);
+    }
+  });
+
+  it("a line put in a planned pasto, or moved to no marca there", async () => {
+    const { food, a } = await two();
+    const id = await planned(food);
+    const to = { itemId: food, productId: null, name: "Riga", unit: "g", per100: {} };
+    await does(addEntryLineVerb, { id, line: { ...to, quantity: "9" } });
+    const [line] = await db
+      .select({ id: s.entryLines.id })
+      .from(s.entryLines)
+      .where(eq(s.entryLines.entryId, id));
+    for (const productId of [a, null])
+      await setEntryLineBrand(db, o, id, line!.id, { ...to, productId, formatId: null });
+    expect(await keptOn()).toEqual([]);
+    await statusOf(id, "done");
+    expect(await keptOn()).toEqual(["est.vitC", "est.vitC"]);
+  });
+
+  it("a planned one whose food is joined to another is of that one", async () => {
+    const [keep, gone] = [
+      await my.item("food", "Pera", { vitC: 5 }),
+      await my.item("food", "Pera 2", { vitC: 50 }),
+    ];
+    await planned(gone);
+    await unite(keep, gone);
+    expect([await reads("vitC"), await keptOn()]).toEqual([[5], []]);
+  });
+});
+
+describe("the share eaten is the line's own, one row (FD-09)", () => {
+  it("moved: one row, and what is filled in later reads by it", async () => {
+    const food = await my.item("food", "Kiwi", RICH);
+    await log(DAYS[0]!, [{ food }]);
+    await my.joinKeeps(() => share(food, 50));
+    await share(food, 50);
+    expect(await keptOn()).toEqual(["est.edible"]);
+    await says(food, "fe", "10");
+    await says(food, "vitC", "70");
+    expect([await reads("fe"), await reads("vitC")]).toEqual([[8], [40]]);
+  });
+
+  it("a food with none gets one: what was eaten was weighed as it is", async () => {
+    const food = await my.item("food", "Clementine", { vitC: 50, creatine: 2 });
+    await log(DAYS[0]!, [{ food }]);
+    await my.joinKeeps(() => share(food, 77));
+    await share(food, 77);
+    await log(DAYS[1]!, [{ food }]);
+    expect([await reads("vitC"), await keptOn()]).toEqual([[50, 38.5], ["est.edible"]]);
+    const { creatine } = await my.shown();
+    expect(creatine.map(([, g]) => g).sort()).toEqual([1.54, 2]);
+  });
+
+  it("the group of a line cooked: one row, its factors those of the group it had", async () => {
+    const food = await my.item("food", "Broccoli", { ...RICH, group: "vegetables" });
+    await log(DAYS[0]!, [{ food, values: { "stato.lessato": "1" } }]);
+    await my.joinKeeps(() => act("edit", "food", food, { values: { group: "legumes" } }));
+    await act("edit", "food", food, { values: { group: "legumes" } });
+    expect(await keptOn()).toEqual(["est.group=vegetables"]);
+  });
+});
+
+it("two changes of one food at once: the owner's lock before its lines are read", async () => {
+  const food = await my.item("food", "Kiwi", { vitC: 50 });
+  await log(DAYS[0]!, [{ food }]);
+  const asked: string[] = [];
+  const logger = { logQuery: (q: string) => void asked.push(q) };
+  const heard = drizzle(t.client, { schema: s, logger }) as unknown as Db;
+  await run(heard, o, setEstimateVerb, { itemId: food, field: "vitC", num: "60" });
+  const first = (what: string) => asked.findIndex((q) => q.includes(what));
+  expect(first("pg_advisory_xact_lock")).toBeGreaterThan(-1);
+  expect(first("pg_advisory_xact_lock")).toBeLessThan(first('from "entry_lines"'));
+});
+
+it.each([200, 330])(
+  "a food of %i g corrected, its share said and taken back, is a pasto again (FD-92)",
+  async (grams) => {
+    const food = await my.item("food", "Panino", {
+      ...{ kcal: 200, protein: 9, carbs: 20, fat: 9, fibre: 2 },
+      ...{ grams, vitC: 12, ca: 30, fe: 2 },
+    });
+    await says(food, "fat_sfa", "3");
+    await log(DAYS[0]!, [{ food }]);
+    await says(food, "vitC", "5");
+    await says(food, "fat_mufa", "2");
+    await share(food, 50);
+    await log(DAYS[1]!, [{ food }]);
+    await act("edit", "food", food, { values: { edible: null } });
+    await says(food, "ca", "70");
+    // one joined to it says all of it itself
+    const gone = await my.item("food", "Toast", { vitC: 80, k: 9 });
+    await log(DAYS[2]!, [{ food: gone }]);
+    await unite(food, gone);
+    expect(await keptOn()).toContain("est.edible");
+    const kept = await lines();
+    // all but the weight a turned line says beside its numbers
+    const shown = async () =>
+      JSON.parse(
+        JSON.stringify(await my.shown(), (k, v) => (k === "grams" ? undefined : v)),
+      );
+    const [was, rows] = [await shown(), await ownerTables(db, o)];
+    const turned = await does(turnFoodVerb, { id: food, to: "recipe" });
+    expect(turned).toMatchObject({ value: { ok: true } });
+    expect(await shown()).toEqual(was);
+    const back = await does(turnFoodVerb, { id: food, to: "food" });
+    expect(back).toMatchObject({ value: { ok: true } });
+    expect(await shown()).toEqual(was);
+    expect(await undo(back)).toEqual({ ok: true });
+    expect(await undo(turned)).toEqual({ ok: true });
+    expect(await ownerTables(db, o)).toEqual(rows);
+    expect([...kept.values()].map((e) => Number(e["vitC"]))).toEqual([12, 2.5, 80]);
+  },
+);
 
 it("the creatine's doses are the day's own: the marca's, the share eaten, the only marca's (FOOD-40)", async () => {
   const [mono, mix, none] = [
@@ -398,7 +636,7 @@ it.each(Array.from({ length: SEEDS }, (_, i) => i + 1))(
     for (let i = 0; i < 10; i++) await eat();
     let rows = await ownerTables(db, o);
     let base = await lines();
-    let did: Change[][] = [];
+    let did: { changes: Change[]; why: string }[] = [];
     for (let i = 0; i < 12; i++) {
       const was = await lines();
       const of = () =>
@@ -410,7 +648,7 @@ it.each(Array.from({ length: SEEDS }, (_, i) => i + 1))(
         ],
         [
           "marca",
-          () => marca(r.pick(foods), `M${i}`, { [field()]: String(r.int(1, 99)) }),
+          () => brandOf(r.pick(foods), `M${i}`, { [field()]: String(r.int(1, 99)) }),
         ],
         [
           "group",
@@ -435,12 +673,17 @@ it.each(Array.from({ length: SEEDS }, (_, i) => i + 1))(
       ] as const);
       if (act_) {
         const done = await act_();
-        if (done.ok) did.push(done.changes);
+        if (done.ok) did.push({ changes: done.changes, why: `${i} ${why}` });
       } else {
         // eaten more: what was undone before it stays undone
-        for (const c of did.reverse())
-          expect(await revert(db, o, c)).toEqual({ ok: true });
-        expect(await ownerTables(db, o)).toEqual(rows);
+        // in any order at times: a refusal, or what was eaten before them all says the same
+        const inOrder = r.next() < 0.5;
+        for (const c of inOrder ? did.reverse() : did) {
+          const back = await revert(db, o, c.changes);
+          if (inOrder) expect(back).toEqual({ ok: true });
+          else if (back.ok) await stillSaid(base, `${c.why} undone`);
+        }
+        if (inOrder) expect(await ownerTables(db, o)).toEqual(rows);
         await stillSaid(base, "undone");
         did = [];
         await eat();
