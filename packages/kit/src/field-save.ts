@@ -18,18 +18,20 @@ import { waits } from "./waits";
 /**
  * What leaving a field does with its text: nothing when it is the text it opened with (`opened`:
  * a number's field may open rounded, «1,4» for 1,36 € — untouched, it must never write 1,40) or
- * the stored value; a refusal in words; else the value to save.
+ * the stored value; a refusal in words; else the value to save. `again`: that value is not known
+ * stored, so the same one is saved too.
  */
 export function fieldCommit<T>(
   raw: string,
   value: T,
   parse: (raw: string) => { ok: T } | { refused: string },
   opened?: string,
+  again = false,
 ): { same: true } | { refused: string } | { save: T } {
-  if (opened !== undefined && raw.trim() === opened) return { same: true };
+  if (!again && opened !== undefined && raw.trim() === opened) return { same: true };
   const p = parse(raw);
   if ("refused" in p) return p;
-  return p.ok === value ? { same: true } : { save: p.ok };
+  return !again && p.ok === value ? { same: true } : { save: p.ok };
 }
 
 export function useFieldSave<T>({
@@ -39,10 +41,13 @@ export function useFieldSave<T>({
   refuse,
   close,
   opened,
+  again,
 }: {
   value: T;
   /** The text the field opened with, when it may not say the whole value (a rounded number). */
   opened?: string;
+  /** The value is not known stored (`fieldCommit`). */
+  again?: boolean | undefined;
   /** The typed text as a value, or a refusal in words. */
   parse: (raw: string) => { ok: T } | { refused: string };
   /** Shuts the field and saves; the new value shows at once (`useValueEdit`). */
@@ -73,7 +78,7 @@ export function useFieldSave<T>({
   };
   const commit = (raw: string) =>
     end(() => {
-      const p = fieldCommit(raw, value, parse, opened);
+      const p = fieldCommit(raw, value, parse, opened, again);
       if ("refused" in p) refuse(p.refused);
       else if ("same" in p) close();
       else save(p.save);
