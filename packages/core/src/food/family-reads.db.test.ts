@@ -1,5 +1,6 @@
 // PRD-31, W-185: «Nell'Elenco» reads the family of pasti once before its write and once after it,
 // whether its dish is made one way or more; made one way, nothing more is read for its name.
+// A pasto put inside another reads who holds whom once, for both ways a loop could close.
 import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { Db } from "../db/db";
@@ -8,6 +9,8 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { createEntry } from "../entries/write";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { createFood } from "./edit";
+import { addParent } from "./kin";
+import { createRecipe } from "./recipes";
 import { toLibrary } from "./to-library";
 
 let db: Db;
@@ -63,4 +66,17 @@ it("the family is read once before the write and once after it, one ricetta or t
   expect(two.done).toMatchObject({ ok: true, dish: expect.any(String) });
   expect((two.done as { way?: string }).way).toBeTruthy();
   expect(two.families).toBe(2);
+});
+
+it("a pasto put inside another: who holds whom is read once", async () => {
+  const [inner, outer] = [
+    await createRecipe(db, a, "Sugo", []),
+    await createRecipe(db, a, "Pasta al sugo", []),
+  ];
+  sent.length = 0;
+  expect(await addParent(db, a, outer, inner)).toBe(true);
+  const holds = sent.filter((q) =>
+    q.startsWith('select "item_id", "part_item_id" from "catalog_parts"'),
+  );
+  expect(holds).toHaveLength(1);
 });
