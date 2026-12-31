@@ -3,18 +3,27 @@
  * owned by the owner. One read for the readers that take all of an item's values (a route's,
  * a confezione's). An empty list asks nothing.
  */
-import { and, inArray } from "drizzle-orm";
+import { and, type SQLWrapper } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
+import { among } from "../plans/items";
 
 export async function itemValues(
   db: Db,
   owner: Owner,
   ids: readonly string[],
 ): Promise<{ itemId: string; field: string; num: string | null; text: string | null }[]> {
-  if (ids.length === 0) return [];
-  return db
+  return ids.length === 0 ? [] : itemValuesAsked(db, owner, ids);
+}
+
+/** `itemValues`, asked; the items by id, or by a select of ids. */
+export const itemValuesAsked = (
+  db: Db,
+  owner: Owner,
+  ids: readonly string[] | SQLWrapper,
+) =>
+  db
     .select({
       itemId: catalogValues.itemId,
       field: catalogValues.field,
@@ -22,5 +31,4 @@ export async function itemValues(
       text: catalogValues.text,
     })
     .from(catalogValues)
-    .where(and(ownedBy(catalogValues, owner), inArray(catalogValues.itemId, [...ids])));
-}
+    .where(and(ownedBy(catalogValues, owner), among(catalogValues.itemId, ids)));

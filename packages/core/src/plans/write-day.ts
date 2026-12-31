@@ -15,25 +15,21 @@
  * Q-18) stays a computed row. Days to come and past days are never
  * written (PL-41, DT-03).
  */
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { pgError, UNIQUE_VIOLATION } from "../db/pg-error";
-import { catalogItems, catalogParts, entries, entryValues } from "../db/schema";
-import { readUserKinds } from "../day";
+import { catalogItems, entries, entryValues } from "../db/schema";
+import { together } from "../db/together";
 import type { DayClock, IsoDate } from "../engines/time";
 import { checkEntry, type CheckedEntry } from "../entries";
 import { DAY_PART } from "../entries/day-part";
 import { checkedEntry, time } from "../entries/inputs";
 import { entryLater } from "../entries/write";
-import { readFoodChoices, readRecipeChoices } from "../food/catalog";
-import { everyWay } from "../food/ways";
 import { ESTIMATE_CONFIDENCE, recipeLines } from "../food/meal";
-import { onUsualBrand } from "../food/usual-brand";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind } from "../kinds";
-import { itemValues } from "../catalog/item-values";
-import { runExercise, usualMinutes } from "../training/run";
+import { usualMinutes } from "../training/run";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import {
@@ -47,9 +43,10 @@ import {
   type DayBlocksInput,
   type PlannedBlock,
 } from "./day-blocks";
-import { kindAgain, type Block } from "./blocks";
+import { blockParts, blocksFrom, kindAgain, type Block } from "./blocks";
 import { spanAt } from "./repeat-kind";
 import type { KnownClock } from "./plan-day-once";
+import { readPlanned, readPlannedOnce, type Along } from "./planned-reads";
 import { linesOn } from "./repeat-lines";
 import { entryMade, RUN_OF, writesItself, type MadeAs } from "./repeat-thing";
 
@@ -76,21 +73,36 @@ export async function writeDayPlanAnd(
   day: IsoDate,
   clock: DayClock,
 ): Promise<{ wrote: number; input: DayBlocksInput }> {
-  const { held, input } = await readPlanDay(db, owner, day, clock);
   let n = 0;
-  const onDay = new Set(input.written);
-  for (const { e, exercises } of await plannedRows(db, owner, day, clock, held, input)) {
-    try {
-      const p = { e, exercises, ifLive: true };
-      if (await call(db, owner, writePlannedSessionVerb, p)) n++;
-    } catch (err) {
-      // Another tab wrote it first: never twice (PL-40).
-      if (pgError(err)?.code !== UNIQUE_VIOLATION) throw err;
+  for (let read = 1; ; read += 1) {
+    const { held, input } = await readPlanDay(db, owner, day, clock);
+    const rows = await plannedRows(db, owner, day, clock, held, input);
+    const onDay = new Set(input.written);
+    let moved = false;
+    for (const { e, exercises } of rows) {
+      const as = JSON.stringify(input.blocks.find((b) => b.id === e.blockId));
+      try {
+        if (await call(db, owner, writePlannedSessionVerb, { e, exercises, as })) n++;
+      } catch (err) {
+        if (err instanceof Moved) {
+          moved = true;
+          continue;
+        }
+        // Another tab wrote it first: never twice (PL-40).
+        if (pgError(err)?.code !== UNIQUE_VIOLATION) throw err;
+      }
+      onDay.add(e.blockId);
     }
-    onDay.add(e.blockId);
+    // changed at each read: left for the next opening, a computed row till then
+    if (!moved || read === READS)
+      return { wrote: n, input: { ...input, written: onDay } };
   }
-  return { wrote: n, input: { ...input, written: onDay } };
 }
+
+/** How often the day is read when a blocco of it changes meanwhile (W-287 (4)). */
+const READS = 3;
+/** A blocco is no more as the day was read: its row is not written. */
+class Moved extends Error {}
 
 /**
  * The day's entries with what says which blocco each stands for (its category, its foods), and
@@ -145,28 +157,34 @@ export async function plannedRows(
   clock: DayClock,
   held: readonly PlanEntry[],
   input: DayBlocksInput,
-  /** `only`: this blocco's row alone, nothing read for the others; `known`: the clock's row, read. */
+  /**
+   * `only`: this blocco's row alone, nothing read for the others; `known`: a verb's, the clock's row
+   * read with the day (`readPlanDayOnce`), and then the rest is asked in one statement too.
+   */
   p: { only?: string; known?: KnownClock } = {},
 ): Promise<PlannedRow[]> {
   const planned = planOn(day, held, input).filter(
     ({ block }) => !p.only || block!.id === p.only,
   );
   if (planned.length === 0) return [];
-  const registry = kindRegistry(await readUserKinds(db, owner));
   // How an object's entry is made, from its catalog type (`entryMade`): a meal's with its lines,
   // a routine's or an esercizio's as a plain session, a percorso's along it.
   const madeOf = ({ itemId, block }: PlannedBlock) => {
     const it = itemId ? input.items.get(itemId) : undefined;
     return it && writesItself(block!, it.catalog) ? entryMade(it.catalog)!.made : null;
   };
-  const needsMeal = planned.some((p) => madeOf(p) === "lines");
-  const needsFood = needsMeal || planned.some((p) => p.block!.lines);
-  const choices = needsFood
-    ? await readFoodChoices(db, owner, day, undefined, p.known)
-    : [];
-  const recipes = needsMeal
-    ? everyWay(await readRecipeChoices(db, owner, day, choices))
-    : [];
+  const ids = (made: MadeAs) =>
+    planned.flatMap((p) => (madeOf(p) === made ? [p.itemId!] : []));
+  const due = {
+    foods: planned.flatMap((p) => (p.block!.lines ?? []).flatMap((l) => l.itemId ?? [])),
+    meals: ids("lines"),
+    routines: ids("children"),
+    routes: ids("along"),
+  };
+  const { kinds, choices, recipes, onBrand, exercises, along } = p.known
+    ? await readPlannedOnce(db, owner, day, due, p.known)
+    : await readPlanned(db, owner, day, due);
+  const registry = kindRegistry(kinds);
   const byKey = new Map(choices.map((c) => [c.key, c]));
   // a meal's lines as a tap writes them (`logThing`): on the pack each ingredient names, else
   // his usual brand · confezione (Q-302 (a)), as eaten after its preset preps (Q-410 (a))
@@ -175,27 +193,13 @@ export async function plannedRows(
     const r = p.itemId ? recipes.find((x) => x.recipeId === p.itemId) : undefined;
     if (!r || r.estimate || r.parts.length === 0 || lines.has(r.recipeId)) continue;
     const got = recipeLines(r, byKey);
-    if (got)
-      lines.set(
-        r.recipeId,
-        await onUsualBrand(db, owner, day, got.lines, choices, got.stati),
-      );
+    if (got) lines.set(r.recipeId, await onBrand(got.lines, choices, got.stati));
   }
   // a blocco of foods: its lines on that day's values, by blocco
   const repeated = new Map<string, NonNullable<CheckedEntry["lines"]>>();
   for (const { block } of planned)
     if (block!.lines)
-      repeated.set(block!.id, await linesOn(db, owner, day, block!.lines, choices));
-  const exercises = await exercisesOf(
-    db,
-    owner,
-    planned.flatMap((p) => (madeOf(p) === "children" ? [p.itemId!] : [])),
-  );
-  const along = await alongOf(
-    db,
-    owner,
-    planned.flatMap((p) => (madeOf(p) === "along" ? [p.itemId!] : [])),
-  );
+      repeated.set(block!.id, await linesOn(block!.lines, choices, onBrand));
   return planned.flatMap((p) => {
     const made = madeOf(p);
     const way = made === "along" ? along.get(p.itemId!) : undefined;
@@ -230,12 +234,15 @@ export const writePlannedSessionVerb = defineVerb({
     exercises: z.array(z.string()),
     /** In the Cestino from the start, as taken out at this hour (`trashPlanned`). */
     binned: time.optional(),
-    /** Only while its blocco is live: a stop beside this one comes before it, or after (W-287). */
-    ifLive: z.boolean().optional(),
+    /**
+     * Its blocco as the day was read (`Block`, JSON), and only while it is so: a stop or a change
+     * beside this one comes before it, or after (W-287).
+     */
+    as: z.string().optional(),
   }),
   /** Its id; null: its blocco was stopped meanwhile, nothing written. */
-  write: async (w, { e, exercises, binned, ifLive }): Promise<string | null> => {
-    if (ifLive && e.blockId && !(await heldLive(w, e.blockId))) return null;
+  write: async (w, { e, exercises, binned, as }): Promise<string | null> => {
+    if (as && e.blockId && !(await heldAs(w, e.blockId, as))) return null;
     const id = crypto.randomUUID();
     await entryLater(w, id, e, binned);
     const made = exercises.map((itemId) => ({
@@ -257,73 +264,19 @@ export const writePlannedSessionVerb = defineVerb({
   },
 });
 
-/**
- * Whether the blocco is live, held so to the end of the command.
- * shortcut: one whose hour or days changed since the day was read is written where they were; read
- * the day again under the lock when it is seen.
- */
-async function heldLive(w: Writer, blockId: string) {
+/** Whether the blocco is live, held so to the end of the command; one no more `as` it was read throws. */
+async function heldAs(w: Writer, blockId: string, as: string) {
   const live = and(isNull(catalogItems.archivedAt), isNull(catalogItems.deletedAt));
   const [row] = await w.db
     .select({ id: catalogItems.id })
     .from(catalogItems)
     .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, blockId), live))
     .for("share");
-  return !!row;
-}
-
-/** These routines' live exercises, in order; nothing read when there is none. */
-async function exercisesOf(db: Db, owner: Owner, routines: readonly string[]) {
-  const out = new Map<string, string[]>();
-  if (routines.length === 0) return out;
-  const rows = await db
-    .select({ of: catalogParts.itemId, id: catalogParts.partItemId })
-    .from(catalogParts)
-    .innerJoin(
-      catalogItems,
-      and(
-        eq(catalogItems.id, catalogParts.partItemId),
-        ownedBy(catalogItems, owner),
-        isNull(catalogItems.archivedAt),
-        isNull(catalogItems.deletedAt),
-      ),
-    )
-    .where(and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, [...routines])))
-    .orderBy(catalogParts.itemId, catalogParts.position);
-  for (const r of rows) out.set(r.of, [...(out.get(r.of) ?? []), r.id]);
-  return out;
-}
-
-/** A percorso as its add takes it (`logRoute`): a run's esercizio when it is one. */
-export type Along = {
-  values: Record<string, string>;
-  minutes: number | null;
-  run: { id: string; name: string } | null;
-};
-
-/** These percorsi as they are now; nothing read when there is none. */
-export async function alongOf(db: Db, owner: Owner, ids: readonly string[]) {
-  const out = new Map<string, Along>();
-  if (ids.length === 0) return out;
-  const rows = await itemValues(db, owner, ids);
-  const its = (id: string) => rows.filter((v) => v.itemId === id);
-  const runs = rows.some((v) => v.field === "mode" && v.text === "run");
-  const run = runs ? await runExercise(db, owner) : undefined;
-  for (const id of ids) {
-    const said = Object.fromEntries(
-      its(id).flatMap((v) => {
-        const x = v.num === null ? v.text : String(Number(v.num));
-        return x === null ? [] : [[v.field, x]];
-      }),
-    );
-    const { mode = "mixed", distanceKm = "", walkingM = "", durationMin } = said;
-    out.set(id, {
-      values: { mode, distanceKm, walkingM },
-      minutes: durationMin ? Number(durationMin) : null,
-      run: mode === "run" ? (run ?? null) : null,
-    });
-  }
-  return out;
+  if (!row) return false;
+  // a statement of its own: it sees what the one that held the blocco wrote
+  const [now] = blocksFrom(await together(w.db, blockParts(w.db, w.owner, [blockId])));
+  if (JSON.stringify(now) !== as) throw new Moved(blockId);
+  return true;
 }
 
 /** What one planned blocco is written as, or null when it cannot be an entry by itself. */

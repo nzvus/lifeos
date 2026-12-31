@@ -126,7 +126,7 @@ export function blockParts(
     blocks: db
       .select({ id: catalogItems.id, name: catalogItems.name })
       .from(catalogItems)
-      .where(live)
+      .where(known ? and(live, inArray(catalogItems.id, [...known])) : live)
       .orderBy(catalogItems.name),
     blockValues: db
       .select({

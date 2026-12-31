@@ -23,6 +23,7 @@ import { liveTwin } from "../catalog/live";
 import { clockFrom } from "../day/read";
 import { dayMinute } from "../day/timeline";
 import type { Db } from "../db/db";
+import { Stale } from "../db/whole";
 import {
   catalogItems,
   catalogParts,
@@ -74,6 +75,7 @@ import {
   blockRow,
   endsOf,
   itsBlock,
+  readBlockOf,
   readThing,
   repeatsOf,
   type Thing,
@@ -400,6 +402,18 @@ export const holdBlock = (
     .for(how);
 
 /**
+ * A repeat held (`holdBlock`) as it was read ahead of the wait; stopped, started again, or on other
+ * days or at another hour since, the command reads it again (W-287).
+ */
+async function heldAs(w: Writer, was: Stand, live: boolean) {
+  await holdBlock(w, was.id, "no key update");
+  // a statement of its own: it sees what the one that held it wrote
+  const now = blockRow(await readBlockOf(w.db, w.owner, was.id), was.id);
+  if (now?.live !== live || JSON.stringify(standOfRow(now)) !== JSON.stringify(was))
+    throw new Stale("a repeat changed since it was read");
+}
+
+/**
  * Those rows at the new hour, or in the new part of the day; on a weekday taken off, gone. One
  * given another hour for that day only stays as it is (PL-44; `calendar.md`): `was` says where the
  * repeat stood, `came` whether each row of the one moved into it was moved so.
@@ -519,8 +533,12 @@ export async function moveInto(
   e: Thing | null,
   own: Stand,
   into: Stand,
-  p: { today: string; clock: DayClock; at: Date },
+  /** `stopped`: that one was read as stopped, and starts again. */
+  p: { today: string; clock: DayClock; at: Date; stopped?: boolean },
 ): Promise<Map<string, boolean>> {
+  // Oggi's opening may be writing that one's row of a day: it comes before the read, or after all
+  // this, when the day is taken (W-287 (7)). Stopped or changed since it was read: read again
+  await heldAs(w, into, !p.stopped);
   const rows = await w.db
     .select({
       ...PLACE,
@@ -605,7 +623,11 @@ export const repeatEntryVerb = defineVerb({
         // moved to where the same thing is repeated already: one repeat, on the days of both
         const into = blockRow(e, there);
         if (old?.live && into)
-          came = await moveInto(w, e, standOfRow(old), standOfRow(into), p);
+          came = await moveInto(w, e, standOfRow(old), standOfRow(into), {
+            ...p,
+            stopped: !into.live,
+          });
+        else if (into) await heldAs(w, standOfRow(into), into.live);
         its = there;
         old = into;
         if (old?.live) starts.push(old.values[FROM] ?? today);
