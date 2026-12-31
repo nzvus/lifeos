@@ -6,28 +6,16 @@
  * The snapshot a line keeps (ADR-0007) is taken from here, on the server:
  * never from values a client sends.
  */
-import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { itemValues } from "../catalog/item-values";
-import { recentDays } from "../catalog/uses";
 import type { Db } from "../db/db";
-import {
-  catalogItems,
-  catalogParts,
-  catalogValues,
-  entries,
-  entryLines,
-  priceObservations,
-} from "../db/schema";
-import { addDays, localParts, type DayClock, type IsoDate } from "../engines/time";
-import type { Use } from "../engines/standard";
+import { catalogItems, catalogValues, priceObservations } from "../db/schema";
+import type { DayClock, IsoDate } from "../engines/time";
 import { readClock } from "../day/read";
-import { levelOf, mealRoleAt, type MealRole, type RoleBounds } from "../kinds";
+import type { RoleBounds } from "../kinds";
 import { ownedBy, type Owner } from "../identity/owner";
 import { entryRows } from "../read/rows";
 import {
-  FOOD_DRAWING_FIELDS,
-  foodChoices,
-  GUESS,
   isOffered,
   SNAPSHOT_FIELDS,
   prepsFood,
@@ -35,70 +23,30 @@ import {
   type FoodChoice,
   weighed,
 } from "./choices";
-import { acrossBrands } from "./across-brands";
 import { overBrands, type BrandChoice, type EstimateRow } from "./brands";
 import { COMPOUND_FIELDS } from "./compounds";
 import { EDIBLE_FIELD } from "./edible";
 import { isTyped } from "./source";
 import { eatenWith, NAME_FIELD, OWN_FACTOR_FIELDS, START_FIELD } from "./states";
-import { INTAKE_FIELDS } from "./intake";
-import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
-import { FIBRE_TYPES, GRAMS_FIELD, KIND_FIELDS } from "./kinds";
-import { ESTIMATE_CONFIDENCE } from "./meal";
+import { formatPrices, PRICE_FIELD } from "./cost";
+import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
 import { typedMark } from "./typed-kinds";
 import { MICRO_FIELDS } from "./micros";
 import { WATER_FIELD } from "./water";
+import {
+  choicePricesAsked,
+  choicesFrom,
+  foodItemsAsked,
+  foodUsesAsked,
+  foodValuesAsked,
+  LAST_WRITTEN,
+  packsAsked,
+  packsFrom,
+  type Pack,
+} from "./foods-asked";
 
 export { readRecipeChoices, savedEstimates } from "./recipe-choices";
-
-const RECENT = 24;
-
-/** A line with its entry: the join every count of a food's use makes. */
-export const LINE_ENTRY = and(
-  eq(entries.id, entryLines.entryId),
-  eq(entries.userId, entryLines.userId),
-);
-/**
- * The entries whose lines count as a use: meals and «assunzioni» (FOOD-44: a coffee's last dose is
- * its last capsule), done, not trashed.
- */
-export const USED_IN = and(
-  inArray(entries.kind, ["meal", "intake"]),
-  eq(entries.status, "done"),
-  isNull(entries.deletedAt),
-);
-
-/** Each use's quantity with its meal's role from its local time (`mealRoleAt`), newest first. */
-function recentUses(
-  qty: readonly (string | null)[] | null,
-  at: readonly (string | number | null)[] | null,
-  clock: DayClock,
-  bounds: RoleBounds,
-): Use<MealRole>[] {
-  return (qty ?? []).flatMap((q, i) => {
-    const value = Number(q);
-    if (q === null || !(value > 0)) return [];
-    const t = at?.[i];
-    const ctx =
-      t === null || t === undefined
-        ? null
-        : mealRoleAt(
-            localParts(new Date(Number(t) * 1000), clock.timeZone).minute,
-            bounds,
-          );
-    return [{ value, ctx }];
-  });
-}
-
-/**
- * Purchases newest first; two of a pack on one day: the last written first, the one `formatPrices`
- * keeps (W-245). The id only settles rows written in one go.
- */
-const LAST_WRITTEN = [
-  desc(priceObservations.day),
-  desc(priceObservations.createdAt),
-  desc(priceObservations.id),
-];
+export { LINE_ENTRY, USED_IN, type Pack } from "./foods-asked";
 
 /**
  * The owner's live foods and products as choices, with their use up to `today`; and, marked
@@ -112,193 +60,17 @@ export async function readFoodChoices(
   days = USE_DAYS, // the days its uses count; the Library asks 30 (his §241 (k))
   known?: { clock: DayClock; roleBounds: RoleBounds }, // the page's clock row: no read (5e)
 ): Promise<FoodChoice[]> {
-  const items = await db
-    .select({
-      id: catalogItems.id,
-      catalog: catalogItems.catalog,
-      name: catalogItems.name,
-      parentId: catalogItems.parentId,
-      createdAt: catalogItems.createdAt,
-      archived: sql<boolean>`${catalogItems.archivedAt} is not null`,
-    })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        inArray(catalogItems.catalog, ["food", "product"]),
-        isNull(catalogItems.deletedAt),
-        // the outer row by its table: alone, «id» would be the part's own
-        or(
-          isNull(catalogItems.archivedAt),
-          and(
-            eq(catalogItems.catalog, "food"),
-            sql`exists (select 1 from ${catalogParts} where ${catalogParts.userId} = ${owner.id}
-              and ${catalogParts.partItemId} = ${sql.raw('"catalog_items"."id"')})`,
-          ),
-        ),
-      ),
-    )
-    // Products keep the order they were made in: «the first inserted» breaks a tie (§130).
-    .orderBy(asc(catalogItems.createdAt), asc(catalogItems.id));
+  const items = await foodItemsAsked(db, owner);
   if (items.length === 0) return [];
+  const ids = items.map((i) => i.id);
   // the uses count in the window; its whole life rides on the same read (MOD-20 «disusato»)
-  const recently = sql`${entries.day} >= ${addDays(today, -days)}`;
-  // two at one time: the last written first, by when its entry was made (never rewritten), then a
-  // meal's own lines by their place; the id only settles entries written in one go (W-255)
-  const newestFirst = sql`order by ${entries.day} desc, ${entries.startAt} desc nulls last, ${entries.createdAt} desc, ${entries.id} desc, ${entryLines.position} desc`;
-  const [values, uses, prices] = await Promise.all([
-    db
-      .select({
-        itemId: catalogValues.itemId,
-        field: catalogValues.field,
-        num: catalogValues.num,
-        text: catalogValues.text,
-        bool: catalogValues.bool,
-        // the source only where it is read: a food's own factors (Q-331 (a)), a kind typed (Q-689 (a))
-        source: sql<
-          string | null
-        >`case when ${catalogValues.field} like 'stato.%' or (split_part(${catalogValues.source}, ':', 1) = 'typed' and ${catalogValues.field} ~ '^(protein|carbs|fat|fibre)_') then ${catalogValues.source} when ${catalogValues.field} = 'kcal' and ${catalogValues.confidence} = ${ESTIMATE_CONFIDENCE}::numeric then ${GUESS} end`,
-      })
-      .from(catalogValues)
-      .where(
-        and(
-          ownedBy(catalogValues, owner),
-          inArray(
-            catalogValues.itemId,
-            items.map((i) => i.id),
-          ),
-          inArray(catalogValues.field, [
-            ...INTAKE_FIELDS,
-            ...COMPOUND_FIELDS,
-            ...SNAPSHOT_FIELDS,
-            ...KIND_FIELDS,
-            FIBRE_TYPES,
-            "unit",
-            // its own price, typed in place (his §221)
-            PRICE_FIELD,
-            // the share eaten of what he weighs (FD-09)
-            EDIBLE_FIELD,
-            // the portion it was as a typed pasto (W-56)
-            GRAMS_FIELD,
-            ...FOOD_DRAWING_FIELDS,
-            // its own factors per prep (Q-331 (a): FD-95 folded)
-            ...OWN_FACTOR_FIELDS,
-          ]),
-        ),
-      ),
-    db
-      .select({
-        itemId: entryLines.itemId,
-        productId: entryLines.productId,
-        uses: sql<number>`(count(*) filter (where ${recently}))::int`,
-        all: sql<number>`count(*)::int`,
-        last: sql<string | null>`max(${entries.day})::text`,
-        // the days of the preferito's window he logged it on (MOD-20, Q-313 (a))
-        days: recentDays(today),
-        lastQty: sql<
-          string | null
-        >`(array_agg(${entryLines.quantity}::text ${newestFirst}) filter (where ${recently}))[1]`,
-        // The newest uses with their time, for the standard (MOD-51, Q-50 (a)): 24 rows cover
-        // the last 8 of a role for anything eaten at more than one meal.
-        recentQty: sql<
-          (string | null)[]
-        >`(array_agg(${entryLines.quantity}::text ${newestFirst}) filter (where ${recently}))[1:${RECENT}]`,
-        recentAt: sql<
-          (string | number | null)[]
-        >`(array_agg(extract(epoch from ${entries.startAt})::bigint ${newestFirst}) filter (where ${recently}))[1:${RECENT}]`,
-        // each one's day as a count of days: `acrossBrands` puts a use with no start in its day
-        recentDay: sql<
-          (string | number | null)[]
-        >`(array_agg(${entries.day} - ${today}::date ${newestFirst}) filter (where ${recently}))[1:${RECENT}]`,
-      })
-      .from(entryLines)
-      .innerJoin(entries, LINE_ENTRY)
-      .where(and(ownedBy(entryLines, owner), USED_IN))
-      .groupBy(entryLines.itemId, entryLines.productId)
-      // level groups in a fixed order: `acrossBrands` keeps it for two uses at one time
-      .orderBy(
-        desc(sql`count(*) filter (where ${recently})`),
-        asc(entryLines.itemId),
-        asc(entryLines.productId),
-      ),
-    readChoicePrices(db, owner, today, items),
+  const [values, uses, bought] = await Promise.all([
+    foodValuesAsked(db, owner, ids),
+    foodUsesAsked(db, owner, today, days),
+    choicePricesAsked(db, owner),
   ]);
-  const { clock, roleBounds } = known ?? (await readClock(db, owner));
-  const whole = acrossBrands(uses, RECENT);
-  const rows = uses.flatMap(({ recentQty, recentAt, recentDay: _day, ...u }) => {
-    if (u.itemId === null) return [];
-    const all = u.productId === null ? whole.get(u.itemId) : undefined;
-    if (all) whole.delete(u.itemId);
-    return [
-      {
-        ...u,
-        itemId: u.itemId,
-        ...(all ? { lastQty: all.qty[0] ?? u.lastQty } : {}),
-        // used only before the window: as never used there, as before its life was read
-        ...(all
-          ? { recent: recentUses(all.qty, all.at, clock, roleBounds) }
-          : u.uses > 0
-            ? { recent: recentUses(recentQty, recentAt, clock, roleBounds) }
-            : {}),
-      },
-    ];
-  });
-  // a food logged only on its brands: its own row has no line, its «Di solito» has them all
-  for (const [itemId, all] of whole)
-    rows.push({
-      itemId,
-      productId: null,
-      uses: 0,
-      all: 0,
-      last: null,
-      days: null,
-      lastQty: all.qty[0] ?? null,
-      recent: recentUses(all.qty, all.at, clock, roleBounds),
-    });
-  return foodChoices(items, values, rows, prices);
-}
-
-/**
- * Each live food's and product's price per 100 on `today` (core/food/cost): the
- * price observations of their live formats, one narrow query.
- */
-async function readChoicePrices(
-  db: Db,
-  owner: Owner,
-  today: IsoDate,
-  items: readonly { id: string; catalog: string; parentId: string | null }[],
-): Promise<Map<string, string>> {
-  const rows = await db
-    .select({
-      formatId: priceObservations.formatId,
-      productId: catalogItems.parentId,
-      archived: sql<boolean>`${catalogItems.archivedAt} is not null`,
-      shop: priceObservations.shop,
-      day: priceObservations.day,
-      cents: priceObservations.cents,
-      packageQty: priceObservations.packageQty,
-    })
-    .from(priceObservations)
-    .innerJoin(
-      catalogItems,
-      and(
-        eq(catalogItems.id, priceObservations.formatId),
-        eq(catalogItems.userId, priceObservations.userId),
-      ),
-    )
-    .where(and(ownedBy(priceObservations, owner), isNull(catalogItems.deletedAt)))
-    .orderBy(...LAST_WRITTEN);
-  if (rows.length === 0) return new Map();
-  const formats = new Map(
-    rows.flatMap((r) => (r.productId ? [[r.formatId, r.productId] as const] : [])),
-  );
-  const products = new Map(
-    items.flatMap((i) =>
-      levelOf(i.catalog) === 1 && i.parentId ? [[i.id, i.parentId] as const] : [],
-    ),
-  );
-  const away = new Set(rows.flatMap((r) => (r.archived ? [r.formatId] : [])));
-  return choicePrices(formatPrices(rows, today), formats, products, away);
+  const by = known ?? (await readClock(db, owner));
+  return choicesFrom(items, values, uses, bought, today, by);
 }
 
 export type FoodFormat = {
@@ -398,71 +170,23 @@ export const purchasesOf = (db: Db, owner: Owner, ids: readonly string[]) =>
     )
     .orderBy(...LAST_WRITTEN);
 
-export type Pack = {
-  id: string;
-  name: string;
-  size: number | null;
-  /** The whole pack's price in cents on `day` (his Q-52 (a)): its latest per shop, the median. */
-  cents?: number | null;
-  /** Its barcode, when it has one (FD-03: a barcode belongs to the formato). */
-  code?: string;
-  /** Its own values per 100 where its label differs from its brand's (FD-01, Q-153 (a)). */
-  values?: Record<string, number>;
-};
-
 /**
  * Every live format by its product (ADR-0060), in one read for the Library's boxes: a brand's
  * packs («500 g», «1 kg»; his §217 «grammi», §221), each with its size when known.
  */
-/** A pack's own facts, not label values: its size, its code, how it is packed. */
-const PACK_FACTS = new Set(["size", "barcode", "shape", "unit", "description", "origin"]);
-
 export async function readPacks(
   db: Db,
   owner: Owner,
   /** With a day, each pack's price on it too. */
   day?: IsoDate,
 ): Promise<Map<string, Pack[]>> {
-  const rows = await db
-    .select({
-      id: catalogItems.id,
-      productId: catalogItems.parentId,
-      name: catalogItems.name,
-    })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.catalog, "format"),
-        isNull(catalogItems.deletedAt),
-        // an archived confezione is out of every choice (MOD-20, Q-463 (M1))
-        isNull(catalogItems.archivedAt),
-      ),
-    )
-    // in the order made, as the brands: «the first inserted» breaks a tie (§130, Q-302 (a))
-    .orderBy(asc(catalogItems.createdAt), asc(catalogItems.id));
+  const rows = await packsAsked(db, owner);
   if (rows.length === 0) return new Map();
   // its size, its barcode and its own label's numbers in one read (W-40; FD-01, FD-03)
   const vals = await itemValues(
     db,
     owner,
     rows.map((r) => r.id),
-  );
-  const size = new Map(
-    vals
-      .filter((x) => x.field === "size")
-      .map((x) => [x.itemId, x.num === null ? null : Number(x.num)]),
-  );
-  const own = new Map<string, Record<string, number>>();
-  for (const x of vals)
-    if (!PACK_FACTS.has(x.field) && x.num !== null && Number.isFinite(Number(x.num)))
-      own.set(x.itemId, { ...own.get(x.itemId), [x.field]: Number(x.num) });
-  const code = new Map(
-    vals.flatMap((x) =>
-      x.field === "barcode" && (x.text ?? x.num)
-        ? [[x.itemId, String(x.text ?? x.num)]]
-        : [],
-    ),
   );
   const per100 = day
     ? formatPrices(
@@ -474,26 +198,7 @@ export async function readPacks(
         day,
       )
     : null;
-  const by = new Map<string, Pack[]>();
-  for (const r of rows)
-    if (r.productId) {
-      const n = size.get(r.id) ?? null;
-      const p = per100?.get(r.id);
-      by.set(r.productId, [
-        ...(by.get(r.productId) ?? []),
-        {
-          id: r.id,
-          name: r.name,
-          size: n,
-          ...(code.get(r.id) ? { code: code.get(r.id)! } : {}),
-          ...(own.get(r.id) ? { values: own.get(r.id)! } : {}),
-          ...(per100
-            ? { cents: p && n ? Math.round(p.times(n).div(100).toNumber()) : null }
-            : {}),
-        },
-      ]);
-    }
-  return by;
+  return packsFrom(rows, vals, per100);
 }
 
 /** The fields a food reads from its brands (ADR-0068): every number of a kind, micro or compound. */

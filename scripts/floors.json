@@ -40,6 +40,7 @@
     "2026-12-27-thing-days": "As `2026-12-26-repeat` (the made-up account of `e2e/made-up.ts`, the clock at 16 Dec 17:30 UTC), in the heavy jobs' queue, not a quiet machine: the statements and the bytes hold, the ms are only read against the other build of the same script. 7 calls an item, the code of the commit that wrote this line; main 819368b2a by the same script, a scheda, a cibo, a pasto: `thingDays` 23, 23, 23 statements · 26, 30, 26 ms, `thingDayAct` 47, 42, 42 · 82, 98, 84 ms, the bytes the same. The answers proven equal, old code against new: the export of 20 Dec whole, 3255 cases (465 things by 7 pages), and 588 on random changes of it. Raw: `LIFEOS/review/2026-12-27/thing-days/`.",
     "2026-12-31": "As `2026-12-22`, on the same i5-14600K, the same copy of the data of 20 Dec with the 22 migrations, the clock at 20 Dec 21:00, 7 calls an item, code e4f1fd7b4 (W-185: every row but those of `repeat-actions.ts` and the push of `/api/pausa`, which needs a key). The computer to itself but for light tests at times: the ms are an order of size, the statements and the bytes hold. Raw, and the table before and now: `LIFEOS/review/2026-12-31/floors/` (`r2-*`, `table.txt`).",
     "2026-12-31-repeat-writes": "As `2026-12-26-repeat` (the made-up account made again, the same clock), in the heavy jobs' queue, not a quiet machine: the statements and the bytes hold, the ms are only read against the other build. 7 calls an item, code 48e39e8e; main 7646cb75 with the same script: 2, 20, 13 and 41 statements (the page's own reads after the write vary by call: the save 17 to 22, now 16 to 19), 6,0, 86,5, 64,8 and 84,8 ms. Twenty other cases in the same runs: none has more statements, five that write a new entry have 2 fewer. Raw: `LIFEOS/review/2026-12-31/repeat-writes/`.",
+    "2026-12-31-both-saves": "`skipRepeat` as `2026-12-31-repeat-writes`, `finishGym` as `2026-12-31` (each on that run's data and clock), 7 calls, alone in the heavy jobs' queue, code 527bf742a: the counts said before were computed, now measured the same (11 and 21). Raw: `LIFEOS/review/2026-12-31/both-saves/`.",
     "2026-12-31-three-cuts": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), main and branch `three-cuts` each built, code db75372e5, other jobs beside it: the statements and the bytes hold, the ms are only an order of size. Raw: `LIFEOS/review/2026-12-31/three-cuts/`."
   },
   "rows": {
@@ -684,10 +685,10 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#skipRepeat": {
       "state": "open",
-      "now": "19 statements (2 write, 2 BEGIN and COMMIT; 19 to 24 by call) · 82 ms · 31,7 KB back with the page's lists held, 61,8 with none — tomorrow's row that a repeat fills, taken out (/oggi/<tomorrow>)",
+      "now": "11 statements (2 write, 2 BEGIN and COMMIT; 11 to 16 by call) · 88 ms · 25,8 KB back with the page's lists held, 54,1 with none — tomorrow's row that a repeat fills, taken out (/oggi/<tomorrow>)",
       "bound": "tap-changed",
-      "by": "run `2026-12-31-repeat-writes` (`runs`)",
-      "next": "the foods of the row taken out (8 reads: the Cestino gives it back whole) to one; the line in the list (1) into the write, as for `saveEntryRepeat`; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 31,7 KB back are whole pieces of the page, not the row gone"
+      "by": "run `2026-12-31-both-saves` (`runs`)",
+      "next": "the line in the list (1) into the write, as for `saveEntryRepeat`; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 25,8 KB back are whole pieces of the page, not the row gone"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#stopEntryRepeat": {
       "state": "open",
@@ -748,10 +749,10 @@
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#finishGym": {
       "state": "open",
-      "now": "25 statements (6 write, 2 BEGIN and COMMIT) · 338 ms · 527 KB back, 80,1 when the page it lands on was held too · 2 outside requests (a local stand-in) — the session ended (/corpo/sessione/[id], one set done)",
+      "now": "21 statements (2 write, 2 BEGIN and COMMIT) · 350 ms · 528 KB back, 80,6 when the page it lands on was held too · 2 outside requests (a local stand-in) — the session ended (/corpo/sessione/[id], one set done)",
       "bound": "save-and-move",
-      "by": "run `2026-12-31-three-cuts` (`runs`)",
-      "next": "split by part on 26 Dec (`LIFEOS/review/2026-12-26/w250/tree.mjs`): of the 79,4 KB with the landing page held, 20 are the add's scores: 134 go again and 265 of their numbers changed; a place that does not shift is the next cut, against a heavier first load (floors.md 7); 13 the four rows of the day, 5 the add's marks; the call says only what the page it is pressed on holds: with the landing page's lists said too, 527 → 80,1 KB; 6 write statements (entries ×3, entry_values ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 13 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
+      "by": "run `2026-12-31-both-saves` (`runs`)",
+      "next": "split by part on 26 Dec (`LIFEOS/review/2026-12-26/w250/tree.mjs`): of the 79,4 KB with the landing page held, 20 are the add's scores: 134 go again and 265 of their numbers changed; a place that does not shift is the next cut, against a heavier first load (floors.md 7); 13 the four rows of the day, 5 the add's marks; the call says only what the page it is pressed on holds: with the landing page's lists said too, 527 → 80,1 KB; 2 write statements (the rows as one, then the line in the list) to one: the Writer sends the line apart after an insert, for its foreign key, though the session's row is held already; BEGIN and COMMIT stay while the hold is a statement of its own, so that a set being saved is seen (W-287); the 2 reads before the write to one; 13 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#readinessGym": {
       "state": "open",
