@@ -41,12 +41,13 @@ async function addChild(
   day: string,
   exerciseId: string,
   position: number,
+  status: "planned" | "skipped" = "planned",
 ) {
   const [x] = await w.add(entries, [
     {
       kind: "session_exercise",
       day,
-      status: "planned",
+      status,
       parentId: sessionId,
       itemId: exerciseId,
       source: "typed",
@@ -99,7 +100,9 @@ async function justBegun(
 }
 
 /** Starts a session on `day` at `startAt` with these exercises in order; its id. One
- *  planned on a day to come may have no time (`startAt` null; Q-440 (a), MOD-15). */
+ *  planned on a day to come may have no time (`startAt` null; Q-440 (a), MOD-15). `done`: put on a
+ *  day gone, its serie not said: as «Finisci» leaves one with none (`finishSession`), so no exercise
+ *  of it is a «last time», and nothing is judged on it (W-219). */
 export const startSessionVerb = defineVerb({
   name: "startSession",
   input: z.object({
@@ -109,6 +112,7 @@ export const startSessionVerb = defineVerb({
     exerciseIds: z.array(z.string()),
     /** Begun by a tap at this moment: one tap tried again begins none (`ONE_TAP_MS`). */
     tappedAt: time.optional(),
+    done: z.boolean().optional(),
   }),
   write: async (w, p, given) => {
     const same = p.tappedAt && (await justBegun(w, p, p.tappedAt));
@@ -118,14 +122,21 @@ export const startSessionVerb = defineVerb({
         ...(given ? { id: given } : {}),
         kind: "session",
         day: p.day,
-        status: "planned",
+        status: p.done ? "done" : "planned",
         startAt: p.startAt,
         itemId: p.routineId,
         source: "typed",
       },
     ]);
     for (const [position, exerciseId] of p.exerciseIds.entries())
-      await addChild(w, s!.id, p.day, exerciseId, position);
+      await addChild(
+        w,
+        s!.id,
+        p.day,
+        exerciseId,
+        position,
+        p.done ? "skipped" : "planned",
+      );
     return s!.id;
   },
 });
@@ -139,6 +150,7 @@ export function startSession(
     routineId: string | null;
     exerciseIds: readonly string[];
     tappedAt?: Date;
+    done?: boolean;
   },
   /** The rows it wrote are added here (`call`'s `into`). */
   into?: Change[],
@@ -284,17 +296,18 @@ async function endItHad(w: Writer, sessionId: string): Promise<Date | null> {
 /**
  * Ends a live session at `endAt`: it and its exercises are done, with its minutes. One finished
  * before keeps the end it had, unless a set was done after it: a second «Finisci» is no training.
+ * `endAt` null: said done on a day gone, when it ended is not known, and no end nor length is written.
  */
 export const finishSessionVerb = defineVerb({
   name: "finishSession",
-  input: z.object({ sessionId: z.string(), endAt: time }),
+  input: z.object({ sessionId: z.string(), endAt: time.nullable() }),
   write: async (w, { sessionId, endAt }) => {
     await holdSession(w, sessionId);
     const s = await liveEntry(w.db, w.owner, sessionId, "session");
     if (!s) return false;
     const had = await endItHad(w, sessionId);
-    const end = had && had < endAt ? had : endAt;
-    const start = s.startAt && s.startAt < end ? s.startAt : null;
+    const end = had && (!endAt || had < endAt) ? had : endAt;
+    const start = end && s.startAt && s.startAt < end ? s.startAt : null;
     await w.change(entries, eq(entries.id, sessionId), {
       status: "done",
       ...(start ? { endAt: end } : {}),
@@ -305,7 +318,7 @@ export const finishSessionVerb = defineVerb({
     await w.change(entries, and(childrenOf(sessionId), not(hasSets))!, {
       status: "skipped",
     });
-    if (start) await setValue(w, sessionId, "durationMin", minutes(start, end));
+    if (start && end) await setValue(w, sessionId, "durationMin", minutes(start, end));
     return true;
   },
 });

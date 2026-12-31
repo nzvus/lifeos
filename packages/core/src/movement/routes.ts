@@ -209,7 +209,8 @@ export async function readRoutes(
 /**
  * Pure: when a trip logged with one tap ends (ACT-18 «on the rail at its hour»; BD-43: a
  * span). Asked at a minute of the day (an empty time of the rail): it starts there and lasts
- * its minutes. Else it ends now — on another day, at this same hour of it.
+ * its minutes. Else it ends now; on a day to come, at this same hour of it. On a day gone nobody
+ * said when: null, no hour is made up (PRD-22).
  */
 export function tripEnd(o: {
   day: IsoDate;
@@ -218,17 +219,18 @@ export function tripEnd(o: {
   minutes: number;
   now: Date;
   clock: DayClock;
-}): Date {
+}): Date | null {
   if (o.at !== null)
     return new Date(instantAt(o.day, o.at, o.clock).getTime() + o.minutes * 60_000);
   if (o.day === o.today) return o.now;
+  if (o.day < o.today) return null;
   return instantAt(o.day, localParts(o.now, o.clock.timeZone).minute, o.clock);
 }
 
 /**
- * Logs a trip along a route, ending at `end` and lasting `minutes`, the route's values copied
- * (a snapshot, ADR-0007); its id. A verb through the door (PAT-24): its start is worked out
- * from `end`, so a command replays the same rows.
+ * Logs a trip along a route, ending at `end` and lasting `minutes` (`end` null: with no hour, and so
+ * no length), the route's values copied (a snapshot, ADR-0007); its id. A verb through the door
+ * (PAT-24): its start is worked out from `end`, so a command replays the same rows.
  */
 export const logTripVerb = defineVerb({
   name: "logTrip",
@@ -240,7 +242,7 @@ export const logTripVerb = defineVerb({
       walkingM: z.number().nullable(),
     }),
     day: isoDay,
-    end: time,
+    end: time.nullable(),
     minutes: z.number(),
     status: z.enum(["done", "planned"]),
   }),
@@ -251,7 +253,7 @@ export const logTripVerb = defineVerb({
         kind: "trip",
         day,
         status,
-        startAt: new Date(end.getTime() - minutes * 60_000),
+        startAt: end && new Date(end.getTime() - minutes * 60_000),
         endAt: end,
         itemId: route.id,
         source: "typed",
@@ -282,7 +284,7 @@ export function logTrip(
   owner: Owner,
   route: Route,
   day: IsoDate,
-  end: Date,
+  end: Date | null,
   minutes: number,
   /** Planned on a day to come (Q-440 (a)). */
   status: "done" | "planned" = "done",
