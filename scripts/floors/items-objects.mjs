@@ -62,6 +62,39 @@ const objects = [
   ),
   act(
     "actions.ts",
+    "objectRename",
+    "a cibo's name (/cibo/elenco)",
+    async (c, i) =>
+      from(FOODS, ["food", (await c.one(live("food", OWN), i)).id, "Misura " + i]),
+    { ok: said },
+  ),
+  act(
+    "food-view.ts",
+    "foodView",
+    "a cibo's box opened (/cibo/elenco)",
+    async (c, i) => from(FOODS, [(await c.one(live("food", OWN), i)).id]),
+    { reads: true, ok: made },
+  ),
+  act(
+    "exercise-view.ts",
+    "exerciseView",
+    "an esercizio's box opened (/corpo/elenco)",
+    async (c, i) =>
+      from("/corpo/elenco", [
+        (
+          await c.one(
+            live(
+              "exercise",
+              "and exists (select 1 from entries e where e.item_id = i.id)",
+            ),
+            i,
+          )
+        ).id,
+      ]),
+    { reads: true, ok: made },
+  ),
+  act(
+    "actions.ts",
     "objectMerge",
     "a cibo into another (/cibo/elenco)",
     async (c, i) =>
@@ -360,7 +393,7 @@ const foods = [
     "setPack",
     "a pack's size (/cibo/elenco)",
     async (c, i) => from(FOODS, [(await c.one(BRANDED, i)).format, 1111 + i, "g"]),
-    { ok: (g) => g.value === null },
+    { ok: said },
   ),
   act(
     "food-actions.ts",
@@ -496,6 +529,19 @@ const TYPED = live(
   "recipe",
   "and exists (select 1 from catalog_values v where v.item_id = i.id and v.field = 'estimate' and v.bool)",
 );
+/** One of the copy's typed pasti; a copy with none has one made, put back after the call. */
+async function typed(c, i) {
+  if (!(await c.q(TYPED)).length) {
+    const made = await c.one(
+      "insert into catalog_items (id, user_id, catalog, name) select gen_random_uuid(), user_id, 'recipe', 'Misura' from settings returning id, user_id",
+    );
+    await c.q(
+      "insert into catalog_values (user_id, item_id, field, bool) values ($1, $2, 'estimate', true)",
+      [made.user_id, made.id],
+    );
+  }
+  return c.one(TYPED, i);
+}
 const SAID = { kcal: 600, protein: 30, carbs: 70, fat: 20, fibre: 6, grams: 5000 };
 const LINE = `select p.item_id as id, p.part_item_id as food, p.defaults, b.id as product from catalog_parts p
   join catalog_items m on m.id = p.item_id and m.catalog = 'recipe' and m.deleted_at is null and m.archived_at is null
@@ -568,7 +614,7 @@ const meals = [
     (c, i, k) => from(MEALS, [k, "food"]),
     {
       setup: async (c, i) => {
-        const { id } = await c.one(TYPED, i);
+        const { id } = await typed(c, i);
         for (const said of Object.entries(SAID))
           await c.app.act(`${DIR}food-actions.ts#estimateSet`, MEALS, [id, ...said]);
         return id;
