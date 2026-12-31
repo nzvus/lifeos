@@ -61,6 +61,17 @@ export async function objectRename(
   return editIt(type, id, { name });
 }
 
+/** A verb's result for the screen: every page read again, its undo sealed (PAT-21). */
+function answered(
+  owner: Awaited<ReturnType<typeof requireOwner>>,
+  r: Awaited<ReturnType<typeof act>>,
+): VerbAnswer {
+  revalidatePath("/", "layout");
+  return r.ok
+    ? { ok: true, undo: r.undo && sealed(owner, r.undo) }
+    : { ok: false, refused: r.refused };
+}
+
 async function editIt(
   type: string,
   id: string,
@@ -68,10 +79,7 @@ async function editIt(
 ): Promise<VerbAnswer> {
   const owner = await requireOwner();
   const r = await act(await getDb(), owner, "edit", type, id, p);
-  revalidatePath("/", "layout");
-  return r.ok
-    ? { ok: true, undo: r.undo && sealed(owner, r.undo) }
-    : { ok: false, refused: r.refused };
+  return answered(owner, r);
 }
 
 /** PAT-18: what moves when `gone` goes into `keep`, said before it is done (PAT-73). */
@@ -101,10 +109,7 @@ export async function objectMerge(
   const owner = await requireOwner();
   if (keep === gone) return { ok: false, refused: "invalid" };
   const r = await act(await getDb(), owner, "merge", type, gone, { into: keep });
-  revalidatePath("/", "layout");
-  return r.ok
-    ? { ok: true, undo: r.undo && sealed(owner, r.undo) }
-    : { ok: false, refused: r.refused };
+  return answered(owner, r);
 }
 
 /** «Annulla» (PAT-21): the token a verb answered, its rows put back (Q-544 (a)). */
