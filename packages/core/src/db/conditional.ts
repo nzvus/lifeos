@@ -122,20 +122,22 @@ const stampOnly = (text: string) =>
   `with __c as materialized (${text}) select ${HASH} as ${STAMP} from __c`;
 /**
  * `$k`: the kept rows' short md5s, in their order. Answers the rows not among them, each with
- * its place (`__i`), and on the first row the whole answer's md5, its length and which kept
- * rows stay («+1,2») or leave («-3»), the shorter of the two.
+ * its place (`__i`), and on the first row the whole answer's md5, its length and the kept rows
+ * that stay, in the answer's order, by runs («1-4,6-9,5»: the fifth moved). A read with no ORDER BY
+ * gives a row just written in another place: without its order the rows were all read again.
  */
 const deltaOf = (text: string, k: number) =>
   `with __c as materialized (${text}),
 __m as (select row_number() over () as __i, substr(md5(__c::text), 1, 16) as __h from __c),
 __n as (select row_number() over () as __i, __c.* from __c),
 __o as (select __oh, __ord from unnest(string_to_array($${k}::text, ',')) with ordinality as __u(__oh, __ord)),
-__g as (select __ord, (__oh in (select __h from __m)) as __stay from __o),
+__s as (select __i, min(__ord) as __ord from __m join __o on __oh = __h group by __i),
+__b as (select *, case when __ord = lag(__ord) over (order by __i) + 1 then 0 else 1 end as __new from __s),
+__r as (select *, sum(__new) over (order by __i) as __run from __b),
+__g as (select __run, min(__ord) as __from, max(__ord) as __to from __r group by __run),
 __hd as (select (select ${HASH} from __c) as __s, (select count(*) from __c) as __count,
-  (select case when count(*) filter (where not __stay) <= count(*) filter (where __stay)
-    then '-' || coalesce(string_agg(__ord::text, ',' order by __ord) filter (where not __stay), '')
-    else '+' || coalesce(string_agg(__ord::text, ',' order by __ord) filter (where __stay), '') end
-   from __g) as __mark),
+  (select coalesce(string_agg(case when __from = __to then __from::text
+    else __from || '-' || __to end, ',' order by __run), '') from __g) as __mark),
 __d as (select __n.* from __n join __m on __m.__i = __n.__i where __m.__h not in (select __oh from __o))
 select case when row_number() over () = 1 then __hd.__s end as ${STAMP},
   case when row_number() over () = 1 then __hd.__count end as __count,
@@ -380,12 +382,10 @@ export function conditionalReads<C>(
     const mark = head?.[2];
     if (!head || typeof mark !== "string") return null;
     const n = Number(head[1]);
-    const ords = mark.length > 1 ? mark.slice(1).split(",").map(Number) : [];
-    const gone = new Set(ords);
-    const stay =
-      mark[0] === "-"
-        ? base.rows.filter((_, i) => !gone.has(i + 1))
-        : ords.map((o) => base.rows[o - 1]!);
+    const stay = (mark === "" ? [] : mark.split(",")).flatMap((run) => {
+      const [from, to = from] = run.split("-").map(Number);
+      return base.rows.slice(from! - 1, to);
+    });
     const fresh = a.rows.filter((r) => r[3] !== null);
     if (stay.length + fresh.length !== n) return null;
     const rows = new Array<Raw | undefined>(n);
