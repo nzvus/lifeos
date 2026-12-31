@@ -13,10 +13,12 @@
 import { and, eq, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
 import * as z from "zod";
 import { DEVICE } from "../band/said";
+import { keepStatus } from "../catalog/keep-past";
 import type { Db } from "../db/db";
 import { catalogItems, entries, entryValues, settings } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import type { IsoDate } from "../engines/time";
+import { isEaten } from "../kinds";
 import { keepRepeat, manyADay } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
@@ -26,7 +28,7 @@ import { readTiming } from "../account/timing";
 import { deviceField, putBeside, sameMinute } from "./beside";
 import { checkedEntry, time } from "./inputs";
 import { withSources } from "./line-sources";
-import { dropLines, linesLater, writeLines } from "./lines";
+import { dropLines, linesLater, ownLines, writeLines } from "./lines";
 import { PAST_PLAN, setEntryStatus, swapPlannedStart, type Status } from "./status";
 import { stateAt, stateMoved, TIMING_DEFAULTS, timingOf } from "./timing";
 
@@ -75,7 +77,8 @@ export async function entryLater(
   binned?: Date,
 ) {
   // read before the writes wait
-  const lines = await withSources(w, e.lines ?? [], { saved: e.itemId });
+  const said = await withSources(w, e.lines ?? [], { saved: e.itemId });
+  const lines = await ownLines(w, said, e.status === "done");
   await w.addLater(entries, [
     {
       id,
@@ -303,6 +306,9 @@ export const updateEntryVerb = defineVerb({
       );
     }
     if (done.length === 0) return false;
+    const [had, has] = [w.changes.at(-1)!.before[0]!, done[0]!];
+    if (e.lines === undefined && isEaten(has.kind))
+      await keepStatus(w, id, String(had["status"]), has.status);
     if (managed.length > 0)
       await w.drop(
         entryValues,
@@ -318,7 +324,7 @@ export const updateEntryVerb = defineVerb({
     if (e.lines !== undefined) {
       const written = await withSources(w, e.lines, { entry: id, saved: e.itemId });
       await dropLines(w, id);
-      await writeLines(w, id, written);
+      await writeLines(w, id, written, has.status === "done");
     }
     return true;
   },

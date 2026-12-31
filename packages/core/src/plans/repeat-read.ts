@@ -24,14 +24,21 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { parseRecurrence } from "../kinds/recurrence";
 import type { Change } from "../verbs/writer";
-import { blockOf, blocksOn, INTO, oneThing, type Block } from "./blocks";
+import { allGone, blockOf, blocksOn, INTO, OF, oneThing, type Block } from "./blocks";
 import { coveredBy, covers, inItsPart, runningOn, type PlanEntry } from "./day-blocks";
 import { thingId } from "./entry-thing";
 import { standsWhen } from "./repeat-kind";
 import type { repeatLine, RepeatPart } from "./repeat-lines";
+import { heldThing, nothingLeft, type HeldThing } from "./things-held";
 
 type Values = Record<string, string | undefined>;
 type Ends = { startAt: string | null; endAt: string | null };
+type Line = Parameters<typeof repeatLine>[0];
+/** The row as it is read: `is`, what is known of its thing and of each line's food. */
+type Read = Omit<Thing, "lines" | "gone"> & {
+  is: HeldThing;
+  lines: (Line & { is: HeldThing })[];
+};
 /** An entry as «Ripeti» knows it: `readThing`'s one row. */
 export type Thing = {
   id: string;
@@ -44,14 +51,18 @@ export type Thing = {
   name: string | null;
   catalog: string | null;
   values: Values;
-  lines: Parameters<typeof repeatLine>[0][];
+  lines: Line[];
+  /** All it is of is archived: nothing of it can be repeated. */
+  gone: boolean;
   /** Its own blocco, those that one was moved into, and with `all` or none its own every live one. */
   blocks: {
     id: string;
     name: string;
     live: boolean;
     values: Values;
-    parts: RepeatPart[];
+    /** What is known of the saved thing it is of, and of each part. */
+    ofIs: HeldThing;
+    parts: (RepeatPart & { is: HeldThing })[];
   }[];
   /** The day's live entries, itself too, and the blocchi written on it, one trashed too. */
   onDay: (Omit<PlanEntry, "day" | "minute"> & Ends)[];
@@ -80,7 +91,7 @@ export async function readThing(
   } = {},
 ): Promise<Thing | undefined> {
   const said = sql`trim_scale(num)::text, text, bool::text`;
-  const [row] = await db.select({ e: sql<Thing>`e` }).from(sql`(
+  const [row] = await db.select({ e: sql<Read>`e` }).from(sql`(
     with recursive it as (
       select id, kind, day, block_id, ${thingId} as item_id from ${entries}
       where ${ownedBy(entries, owner)} and ${eq(entries.id, id)}
@@ -104,11 +115,13 @@ export async function readThing(
       'id', it.id, 'kind', it.kind, 'day', it.day,
       'blockId', it.block_id, 'itemId', it.item_id,
       'name', catalog_items.name, 'catalog', catalog_items.catalog,
+      'is', ${heldThing(owner, sql.raw("it.item_id"))},
       'values', (select coalesce(json_object_agg(field, coalesce(${said})), '{}') from ${entryValues}
         where ${ownedBy(entryValues, owner)} and entry_id = it.id),
       'lines', (select coalesce(json_agg(json_build_object(
           'itemId', item_id, 'productId', product_id, 'formatId', format_id,
           'name', name, 'quantity', quantity::text, 'unit', unit,
+          'is', ${heldThing(owner, sql.raw("entry_lines.item_id"))},
           'values', coalesce(v.nums, '{}'), 'sources', v.sources) order by position), '[]')
         from ${entryLines} left join lateral (
           select json_object_agg(field, num::text) as nums,
@@ -121,9 +134,13 @@ export async function readThing(
           'values', (select coalesce(json_object_agg(field, coalesce(${said}, ref_item_id::text)), '{}')
             from ${catalogValues}
             where ${ownedBy(catalogValues, owner)} and item_id = blocks.id),
+          'ofIs', (select ${heldThing(owner, sql.raw("catalog_values.ref_item_id"))}
+            from ${catalogValues}
+            where ${ownedBy(catalogValues, owner)} and item_id = blocks.id and field = ${OF}),
           'parts', (select coalesce(json_agg(json_build_object(
               'position', position, 'partItemId', part_item_id,
-              'quantity', quantity::text, 'unit', unit, 'defaults', defaults)
+              'quantity', quantity::text, 'unit', unit, 'defaults', defaults,
+              'is', ${heldThing(owner, sql.raw("catalog_parts.part_item_id"))})
               order by position), '[]')
             from ${catalogParts}
             where ${ownedBy(catalogParts, owner)} and item_id = blocks.id))
@@ -150,7 +167,20 @@ export async function readThing(
           and ${inArray(changes.changeId, [...(p.lost ?? [])])})) as e
     from it left join ${catalogItems}
       on catalog_items.id = it.item_id and ${ownedBy(catalogItems, owner)}) as one`);
-  return row?.e;
+  if (!row) return undefined;
+  const { is, ...e } = row.e;
+  const { itemId: thing, lines, blocks } = e;
+  return {
+    ...e,
+    lines: lines.map(({ is: _, ...l }) => l),
+    gone: nothingLeft({
+      of: thing ? { id: thing, is } : null,
+      things: lines.flatMap((l) => (l.itemId ? [{ id: l.itemId, is: l.is }] : [])),
+      loose: lines.some((l) => !l.itemId),
+    }),
+    // one whose thing is archived is as one stopped
+    blocks: blocks.map((b) => ({ ...b, live: b.live && !allGone(b) })),
+  };
 }
 
 /** The live blocchi read with the entry, as `readBlocks` answers them. */
@@ -220,7 +250,7 @@ export function repeatsOf(e: Thing, clock: DayClock): RepeatsOf {
 }
 
 /** A blocco as it is stored, without what it holds. */
-type Stored = Omit<Thing["blocks"][number], "parts">;
+type Stored = Omit<Thing["blocks"][number], "parts" | "ofIs">;
 
 /** The blocco of this id, and those it was moved into: what `standing` asks, with no entry. */
 export async function readBlockOf(db: Db, owner: Owner, id: string) {

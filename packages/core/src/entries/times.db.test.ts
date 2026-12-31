@@ -7,7 +7,14 @@ import { night, none, ROME } from "../band/test-band";
 import { putBandVerb } from "../band/write";
 import { loadDay } from "../day";
 import type { Db } from "../db/db";
-import { entries, entryValues, settings } from "../db/schema";
+import {
+  catalogItems,
+  entries,
+  entryLines,
+  entryLineValues,
+  entryValues,
+  settings,
+} from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { instantAt } from "../engines/time";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
@@ -317,6 +324,21 @@ it("«Annulla» after it gives every row back equal (PAT-21)", async () => {
     { userId: a.id, entryId: meal, field: "role", text: "lunch" },
     { userId: a.id, entryId: meal, field: "roleSource", text: "auto" },
   ]);
+  // eaten of a food changed since: moved ahead of now it lets go of what it kept (W-286)
+  const [food] = await db
+    .insert(catalogItems)
+    .values({ userId: a.id, catalog: "food", name: "Kiwi" })
+    .returning({ id: catalogItems.id });
+  const [line] = await db
+    .insert(entryLines)
+    .values({
+      ...{ userId: a.id, entryId: meal, position: 0, itemId: food!.id },
+      ...{ name: "Kiwi", quantity: "100", unit: "g" },
+    })
+    .returning({ id: entryLines.id });
+  await db
+    .insert(entryLineValues)
+    .values({ userId: a.id, lineId: line!.id, field: "est.vitC", num: "4" });
   // planned for a part of the day: given an hour it stays planned, its part kept (PL-44)
   const part = await add("meal", null, null, { status: "planned" });
   await db

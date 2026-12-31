@@ -4,7 +4,7 @@
  */
 import type { PointerEventHandler, ReactNode, Ref } from "react";
 import { onHead } from "./found";
-import { nearOwn } from "./swipe-axis";
+import { nearOwn, onSlidingRow } from "./swipe-axis";
 
 export function SwipeRow({
   ref,
@@ -51,6 +51,13 @@ export function SwipeRow({
           onRemove();
       }}
       onPointerDown={(e) => {
+        // a row of tiles in it that slides: until the browser took the finger the entry moved too,
+        // by a whole hard flick. A mouse slides no row
+        if (
+          e.pointerType !== "mouse" &&
+          onSlidingRow(e.target as Element, e.currentTarget)
+        )
+          return;
         if (!nearOwn(e.clientX, e.clientY)) finger.down(e);
       }}
       onPointerMove={finger.move}

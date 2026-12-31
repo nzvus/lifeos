@@ -31,6 +31,7 @@ import type { Asked } from "@lifeos/core/sync/asked";
 type Binned = (Removed & { undo: string | null }) | { refused: string };
 import { common } from "@/i18n/common";
 import { objects } from "@/i18n/objects";
+import { repeat } from "@/i18n/repeat";
 import type { SourceKind } from "@lifeos/core/food/source";
 
 /** An exercise's picked session as its box draws it (W-129 (24)): the server's answer. */
@@ -52,8 +53,8 @@ export type RoutineView = {
 };
 
 export type Answer =
-  /** `doubt`: what «Salvato» adds, numbers typed that cannot be (FD-08). */
-  | { ok: true; undo: string | null; doubt?: string }
+  /** `doubt`: what «Salvato» adds, numbers typed that cannot be (FD-08); `stops`: its repeat too. */
+  | { ok: true; undo: string | null; doubt?: string; stops?: true }
   /** `offer`: the verb that would do instead («archive» for a thing in use). */
   | { ok: false; refused: string; offer?: string; detail?: string };
 
@@ -215,6 +216,9 @@ const DONE: Partial<Record<ObjectVerb, string>> = {
   trash: common.states.deleted,
   delete: common.states.deleted,
 };
+/** What a verb did, for its toast; an archived thing's repeat stops with it, said (PA-15). */
+export const saidOf = (v: ObjectVerb, title: string, stops?: true) =>
+  (DONE[v] ?? common.states.saved) + (stops ? " · " + repeat.stopped(title) : "");
 const DANGER = new Set<string>(["delete", "trash"]);
 
 /**
@@ -283,7 +287,7 @@ export function useObjectVerbs(server: VerbServer) {
       return say(
         r.refused === "held" && r.detail ? objects.heldIn(r.detail) : refusal(r.refused),
       );
-    say(DONE[v] ?? common.states.saved, undoOf(r.undo));
+    say(saidOf(v, t.title, r.stops), undoOf(r.undo));
     return v;
   };
 

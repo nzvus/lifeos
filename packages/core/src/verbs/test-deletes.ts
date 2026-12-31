@@ -116,11 +116,14 @@ export const DELETES: Record<string, readonly string[]> = {
     "entries.endAt",
     // a run's set, written by its tick (`training/run.ts`)
     "training_sets",
+    // what a line eaten kept of its food (`catalog/keep-past.ts`, W-286)
+    "entry_line_values:est.vitC",
   ],
   // on a reminder it is its tick: the hour an earlier one kept is written anew (W-283)
   setEntryNote: ["entries.note", "entry_values:plannedStart again"],
   moveEntry: ["entries.endAt"],
-  setEntryTime: ["entries.startAt", "entries.endAt"],
+  // moved ahead of now it is planned again, of its foods (W-286)
+  setEntryTime: ["entries.startAt", "entries.endAt", "entry_line_values:est.vitC"],
   swapPlannedStart: ["entry_values:tickedStart"],
   restoreEntry: ["entries.deletedAt"],
   // a food in a rough food's place: its line set aside, and back with the last food gone (W-56)

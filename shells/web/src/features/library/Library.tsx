@@ -7,7 +7,7 @@
  * of every catalog any more: «Tutto» is gone (W-07).
  */
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Box,
   Collection,
@@ -38,6 +38,7 @@ import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
+import { useGone } from "./gone";
 import { joined, likeness, toldApart, useJoin } from "./way-of";
 import { heldAs, MealWays, type WayRow, type WayVerbs } from "./ways";
 import { mealPlan } from "@/features/box/meal";
@@ -167,6 +168,7 @@ function List({
 }) {
   const verbs = useObjectVerbs(server);
   const join = useJoin(server, verbs.say);
+  const gone = useGone();
   const [query, setQuery] = useState(find ?? "");
   // the row he came for, open at once (his §210); the one just made in place too (K2)
   const [openName, setOpenName] = useState(find);
@@ -290,13 +292,13 @@ function List({
         : [];
     // one drawn in it: only «do it» and «leave it»
     if (mine.length === 2) return mine;
-    return [
+    return gone.beside(r, (x) => nodeOf(x), [
       ...mine,
       ...verbs.actions(
         { ...o, title: r.name, others, ...(r.archived ? { archived: true } : {}) },
         r.meal ? o.verbs.filter((v) => v !== "merge") : o.verbs,
       ),
-    ];
+    ]);
   };
   const addWay = server.meal?.way;
   const wayVerbs: WayVerbs | undefined = addWay &&
@@ -473,7 +475,7 @@ function List({
     );
   };
   // each row its type's own closed box (PAT-30)
-  const nodeOf = (r: LibraryRow) => {
+  const nodeOf = (r: LibraryRow): ReactNode => {
     const other = r.meal && join.pickedIn(r.meal.id);
     const its = other && lists.meals.find((x) => x.meal?.id === other.id);
     const coming = its ? joined(r, its) : null;

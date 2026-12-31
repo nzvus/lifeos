@@ -270,3 +270,4 @@ shells/web/src/features/library/DayKeys.tsx	time	data	210	current	6
 shells/web/src/features/library/ThingDays.tsx	time	data	287	current	6
 shells/web/src/features/library/days-place.tsx	time	data	53	current	6
 packages/kit/src/HourTile.tsx	time	joins	67	current	6
+shells/web/src/features/library/gone.tsx	thing	data	54	current	1

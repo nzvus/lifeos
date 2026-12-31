@@ -18,6 +18,7 @@ import {
   lt,
   lte,
   or,
+  sql,
   type SQL,
   type SQLWrapper,
 } from "drizzle-orm";
@@ -40,6 +41,7 @@ import { thingId } from "./entry-thing";
 import { among } from "./items";
 import { oneOfMany } from "./repeat-kind";
 import { entryMade } from "./repeat-thing";
+import { heldThing } from "./things-held";
 
 /** An entry as the Piano reads it: what it is of, when, and how it went. */
 export type PlanEntry = {
@@ -132,6 +134,17 @@ export const covers = (b: Block, v: PlanEntry) =>
       ? v.kind === b.kind && (category(b) === null || v.category === category(b))
       : v.itemId !== null && b.items.some((i) => i.itemId === v.itemId);
 
+/** What a blocco of a pasto is done by: that one, or any other ricetta of it (PA-31, MOD-21). */
+const isIts = (b: Block, own: string, id: string) =>
+  own === id || !!b.ways?.[own]?.includes(id);
+
+/** Whether an entry is of another ricetta of the pasto a blocco repeats: it does it too. */
+const doesIt = (b: Block, v: PlanEntry) =>
+  v.itemId !== null &&
+  (b.lines
+    ? v.kind === b.kind && !!b.of && isIts(b, b.of, v.itemId)
+    : !b.kind && b.items.some((i) => isIts(b, i.itemId, v.itemId!)));
+
 const registry = kindRegistry();
 const isOneOfMany = (b: Block) =>
   kindAgain(b) && registry.has(b.kind!) && oneOfMany(registry.get(b.kind!));
@@ -156,7 +169,8 @@ export const inItsPart = (
  * another's: its own starts the day after, or was stopped. Then the one at a blocco's hour; one
  * put again where a blocco was taken out (`binned`) is that one again, the others still due; then
  * any; of a kind that comes many times a day (`oneOfMany`), one inside its part of the day alone
- * (`bounds`: the parts' hours). `due`: those not written that day. The entries are taken by hour,
+ * (`bounds`: the parts' hours). Each time what it holds goes first, then another ricetta of its
+ * pasto (`doesIt`): that ricetta's own repeat has it before the pasto's. `due`: those not written that day. The entries are taken by hour,
  * whatever order they were read in: a phone and the server must answer the same.
  */
 export function coveredBy(
@@ -172,14 +186,26 @@ export function coveredBy(
   );
   for (const v of byHour)
     if (v.blockId && running.has(v.blockId)) used.set(v.id, v.blockId);
-  const take = (b: Block, fits: (v: PlanEntry) => boolean) => {
-    const v = byHour.find((x) => !used.has(x.id) && covers(b, x) && fits(x));
-    if (v) used.set(v.id, b.id);
-    return !!v;
-  };
-  const left = due.filter((b) => !take(b, (v) => atItsHour(b, v)));
-  for (const { block, minute } of binned) take(block, (v) => v.minute === minute);
-  for (const b of left) take(b, (v) => !isOneOfMany(b) || inItsPart(b, v.minute, bounds));
+  /** Those of them no entry that fits stands for. */
+  const left = <T extends { block: Block }>(
+    of: readonly T[],
+    fits: (b: T, v: PlanEntry) => boolean,
+  ) =>
+    [covers, doesIt].reduce(
+      (still, does) =>
+        still.filter((b) => {
+          const v = byHour.find((x) => !used.has(x.id) && does(b.block, x) && fits(b, x));
+          if (v) used.set(v.id, b.block.id);
+          return !v;
+        }),
+      of,
+    );
+  const later = left(
+    due.map((block) => ({ block })),
+    ({ block }, v) => atItsHour(block, v),
+  );
+  left(binned, ({ minute }, v) => v.minute === minute);
+  left(later, ({ block: b }, v) => !isOneOfMany(b) || inItsPart(b, v.minute, bounds));
   return used;
 }
 
@@ -207,7 +233,13 @@ export function lastDone(
     .filter((v) => v.status === "done" && v.itemId !== null)
     .sort((a, b) => a.day.localeCompare(b.day) || (a.minute ?? 0) - (b.minute ?? 0));
   for (const b of blocks.filter((x) => x.items.length > 1))
-    for (const v of done) if (covers(b, v)) out.set(b.id, v.itemId!);
+    for (const v of done) {
+      // a ricetta eaten is its pasto's turn
+      const its =
+        b.items.find((i) => i.itemId === v.itemId) ??
+        b.items.find((i) => isIts(b, i.itemId, v.itemId!));
+      if (its) out.set(b.id, its.itemId);
+    }
   return out;
 }
 
@@ -575,8 +607,7 @@ export const planItemsAsked = (
       id: catalogItems.id,
       name: catalogItems.name,
       catalog: catalogItems.catalog,
-      archivedAt: catalogItems.archivedAt,
-      deletedAt: catalogItems.deletedAt,
+      is: heldThing(owner, sql`${catalogItems.id}`),
     })
     .from(catalogItems)
     .where(and(ownedBy(catalogItems, owner), among(catalogItems.id, ids)));
@@ -591,7 +622,7 @@ export function planItemsFrom(
         name: r.name,
         catalog: r.catalog,
         kind: entryMade(r.catalog)?.kind ?? null,
-        live: r.archivedAt === null && r.deletedAt === null,
+        live: !r.is?.gone,
       },
     ]),
   );

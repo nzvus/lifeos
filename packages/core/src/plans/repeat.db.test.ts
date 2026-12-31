@@ -218,8 +218,11 @@ describe("«Ripeti» on an entry (PL-44)", () => {
     expect(await amounts(i.id)).toEqual([["Creatina", 5]]);
   });
 
-  it("a food changed since takes its values of the day; one archived comes back as it was (ADR-0007)", async () => {
-    const { food, id } = await oats();
+  it("a food changed since takes its values of the day; one of two archived comes back as it was (ADR-0007)", async () => {
+    // a lone food archived stops its repeat (PL-70, `archived-repeat.db.test.ts`)
+    const food = await item("food", "Avena", "370");
+    const milk = await item("food", "Latte", "47");
+    const id = await eaten([line(food, "Avena", "60"), line(milk, "Latte", "200", "47")]);
     await repeat(id);
     await db
       .update(s.catalogValues)
@@ -240,6 +243,7 @@ describe("«Ripeti» on an entry (PL-44)", () => {
           and(
             eq(s.entryLines.entryId, (await rows(day))[0]!.id),
             eq(s.entryLineValues.field, "kcal"),
+            eq(s.entryLines.itemId, food),
           ),
         );
       return Number(v!.num);

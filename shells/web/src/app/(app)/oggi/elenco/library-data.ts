@@ -55,16 +55,10 @@ import {
   type UseRule,
 } from "@lifeos/core/catalog/disused";
 import { disusedFood, preferredFood } from "@lifeos/core/food/disused";
-import { readArchived, type Archived } from "@lifeos/core/catalog/archived";
+import { readArchived } from "@lifeos/core/catalog/archived";
 import { asWeighed } from "@lifeos/core/food/edible";
 import type { MealFood } from "@/features/library/library";
-import {
-  areaSlug,
-  catalogType,
-  inLibrary,
-  typeAtSlug,
-  typeSlug,
-} from "@lifeos/core/kinds/catalog";
+import { areaSlug, inLibrary, typeAtSlug } from "@lifeos/core/kinds/catalog";
 import { pageVerbs } from "@/features/objects/present";
 import { NEW_FORMS } from "../../[area]/[type]/[id]/new-forms";
 import { EQUIPMENT_WORDS, PATTERN_WORDS } from "@/i18n/training";
@@ -89,6 +83,7 @@ import {
   type MealInBox,
   type LibraryView,
 } from "@/features/library/library";
+import { archivedRow, withGone } from "./archived-rows";
 import { heldAside, ownSources, readLabelSources, readMealSources } from "./own-sources";
 
 type Db = Awaited<ReturnType<typeof getDb>>;
@@ -623,44 +618,23 @@ export async function readLibrary(
   const apart = <R extends LibraryRow>(rows: R[]) =>
     rows.map((r) => ({ ...r, ...marked(r.key) }));
   // the archived, under the same chip with the bin (Q-465 (D1)): read apart, never in the add
+  // — and those of a live thing, in its box: only where its list is shown
   const shelved = await readArchived(db, owner, [
     ...(needFoods ? ["food", "recipe"] : []),
+    ...(!only || only === "foods" ? ["product", "format"] : []),
+    ...(!only || only === "meals" ? ["recipe_way"] : []),
     ...(needExercises ? ["exercise"] : []),
   ]);
   const binned = (catalog: string) =>
     shelved.filter((a) => a.catalog === catalog).map(archivedRow);
   return {
     lists: {
-      foods: withObjects(apart(food)).concat(binned("food")),
-      meals: withObjects(apart(meal)).concat(binned("recipe")),
+      foods: withGone(withObjects(apart(food)), shelved).concat(binned("food")),
+      meals: withGone(withObjects(apart(meal)), shelved).concat(binned("recipe")),
       exercises: withObjects(apart(judged)).concat(binned("exercise")),
     } satisfies Record<LibraryView, unknown>,
     opened: null as FoodView | null,
     row: null as LibraryRow | null,
-  };
-}
-
-/**
- * An archived thing's row (Q-465 (D1), MOD-20): its name and uses, under «Disusati» with the
- * bin; its verbs only the archive's two, «Ripristina» and «Elimina» (Q-466 (a)).
- */
-function archivedRow(a: Archived): LibraryRow {
-  const t = catalogType(a.catalog)!;
-  return {
-    key: "archived:" + a.id,
-    name: a.name,
-    sub: "",
-    uses: a.uses,
-    values: {},
-    disused: true,
-    archived: true,
-    obj: {
-      type: t.key,
-      id: a.id,
-      typeName: t.name,
-      verbs: ["restore", "delete"],
-      newHref: `/${areaSlug(t)}/${typeSlug(t)}/nuovo`,
-    },
   };
 }
 

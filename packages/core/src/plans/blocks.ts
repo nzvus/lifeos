@@ -5,7 +5,7 @@
  * `anchor` / `offsetMin` (PL-10) and whose how often is `recurrence` (the engine's, PL-20).
  * `readBlocks` turns his rows into `Block`s; `blocksOn` is the pure Piano of one day from them.
  */
-import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import {
   catalogItems,
@@ -15,6 +15,7 @@ import {
   entryValues,
   kinds,
 } from "../db/schema";
+import { together } from "../db/together";
 import { plannedOn, type Recurrence } from "../engines/time/recurrence";
 import { parseRecurrence } from "../kinds/recurrence";
 import type { IsoDate } from "../engines/time";
@@ -24,6 +25,7 @@ import { BUILTIN_KINDS } from "../kinds/builtins";
 import { dayPartOf, type DayPart } from "../entries/day-part";
 import { keptLines, type RepeatLine, type RepeatPart } from "./repeat-lines";
 import { AREAS, BLOCK_WHEN, type Area } from "../kinds/catalog";
+import { heldThing, nothingLeft, waysOf, type HeldThing } from "./things-held";
 
 export { parseRecurrence };
 
@@ -58,6 +60,8 @@ export type Block = {
   lines?: RepeatLine[] | null;
   /** The saved meal those foods are of, when the entry was one's. */
   of?: string | null;
+  /** Of a pasto it repeats, its other ricette: any of them does it (PA-31). */
+  ways?: Record<string, string[]>;
   /** The first day it plans (PL-44: the day after «Ripeti»); none: every day. */
   from?: IsoDate | null;
   defaults: Record<string, unknown>;
@@ -131,6 +135,8 @@ export function blockParts(
         num: catalogValues.num,
         text: catalogValues.text,
         ref: catalogValues.refItemId,
+        is: sql<HeldThing>`case when ${catalogValues.field} = ${OF}
+          then ${heldThing(owner, sql`${catalogValues.refItemId}`)} end`,
       })
       .from(catalogValues)
       .where(and(ownedBy(catalogValues, owner), among(catalogValues.itemId, ids))),
@@ -142,6 +148,7 @@ export function blockParts(
         quantity: catalogParts.quantity,
         unit: catalogParts.unit,
         defaults: catalogParts.defaults,
+        is: heldThing(owner, sql`${catalogParts.partItemId}`),
       })
       .from(catalogParts)
       .where(and(ownedBy(catalogParts, owner), among(catalogParts.itemId, ids)))
@@ -152,7 +159,7 @@ type BlockRows = {
   [K in keyof ReturnType<typeof blockParts>]: Awaited<ReturnType<typeof blockParts>[K]>;
 };
 
-/** His live blocchi (not archived, not deleted), with what they hold. */
+/** His live blocchi (not archived, not deleted, something left to repeat), with what they hold. */
 export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
   const blocks = await blockParts(db, owner).blocks;
   if (blocks.length === 0) return [];
@@ -165,7 +172,11 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
   return blocksFrom({ blocks, blockValues, blockHolds });
 }
 
-export function blocksFrom({ blocks, blockValues, blockHolds }: BlockRows): Block[] {
+/** `less`: as they would be with this thing archived too. */
+export function blocksFrom(
+  { blocks, blockValues, blockHolds }: BlockRows,
+  less?: string,
+): Block[] {
   const vals = new Map<string, Record<string, string | undefined>>();
   for (const v of blockValues) {
     const m = vals.get(v.itemId) ?? {};
@@ -173,25 +184,36 @@ export function blocksFrom({ blocks, blockValues, blockHolds }: BlockRows): Bloc
     vals.set(v.itemId, m);
   }
   return blocks.flatMap((r) =>
-    blockOf({
-      ...r,
-      values: vals.get(r.id) ?? {},
-      parts: blockHolds.filter((p) => p.itemId === r.id),
-    }),
+    blockOf(
+      {
+        ...r,
+        values: vals.get(r.id) ?? {},
+        ofIs: blockValues.find((v) => v.itemId === r.id && v.is)?.is,
+        parts: blockHolds.filter((p) => p.itemId === r.id),
+      },
+      less,
+    ),
   );
 }
 
-/** One blocco from its rows; none when it says no area, or no way of coming back. */
-export function blockOf(r: {
+/** Whether archiving this thing stops a repeat, as the toast then says (PA-15): one statement. */
+export async function stopsRepeat(db: Db, owner: Owner, id: string): Promise<boolean> {
+  const read = await together(db, blockParts(db, owner));
+  const left = new Set(blocksFrom(read, id).map((b) => b.id));
+  return blocksFrom(read).some((b) => b.recurrence.type !== "inCycle" && !left.has(b.id));
+}
+
+type BlockRow = {
   id: string;
   name: string;
   values: Readonly<Record<string, string | undefined>>;
-  parts: readonly RepeatPart[];
-}): Block[] {
-  const v = r.values;
-  const recurrence = parseRecurrence(v["recurrence"]);
-  const area = AREAS.find((a) => a === v["area"]);
-  if (!recurrence || !area) return [];
+  /** What is known of the saved thing it is of, and of each part. */
+  ofIs?: HeldThing | undefined;
+  parts: readonly (RepeatPart & { is?: HeldThing })[];
+};
+
+/** What a blocco holds: its defaults, its lines when it is of a kind, the things it repeats. */
+function heldIn({ values: v, ofIs, parts }: BlockRow) {
   let defaults: Record<string, unknown> = {};
   try {
     const d: unknown = v["defaults"] ? JSON.parse(v["defaults"]) : {};
@@ -200,7 +222,29 @@ export function blockOf(r: {
   } catch {
     defaults = {};
   }
-  const lines = v["kind"] ? keptLines(r.parts, defaults) : null;
+  const lines = v["kind"] ? keptLines(parts, defaults) : null;
+  const repeats = {
+    of: v[OF] ? { id: v[OF], is: ofIs } : null,
+    things: parts.map((p) => ({ id: p.partItemId, is: p.is })),
+    loose: !!lines?.some((l) => !l.itemId),
+  };
+  return { defaults, lines, repeats };
+}
+
+/** Whether all a blocco repeats is archived. */
+export const allGone = (r: BlockRow) => nothingLeft(heldIn(r).repeats);
+
+/**
+ * One blocco from its rows; none when it says no area, or no way of coming back, or when all it
+ * repeats is archived (`nothingLeft`): it is as one stopped, till that comes back.
+ */
+export function blockOf(r: BlockRow, less?: string): Block[] {
+  const v = r.values;
+  const recurrence = parseRecurrence(v["recurrence"]);
+  const area = AREAS.find((a) => a === v["area"]);
+  if (!recurrence || !area) return [];
+  const { defaults, lines, repeats } = heldIn(r);
+  if (nothingLeft(repeats, less)) return [];
   return [
     {
       id: r.id,
@@ -213,6 +257,7 @@ export function blockOf(r: {
       kind: v["kind"] ?? null,
       lines,
       of: v[OF] ?? null,
+      ...waysOf(repeats),
       from: v[FROM] ?? null,
       defaults,
       when: blockWhen(v),
