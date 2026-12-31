@@ -12,6 +12,8 @@ import { mealEstimateOf } from "../entries/estimate";
 import { ownedBy, type Owner } from "../identity/owner";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
+import { keepSaid, readFrom } from "../catalog/keep-past";
+import { KIND_FIELDS } from "./kinds";
 import { mealCatalogs } from "./recipes";
 import { saidAs, SOURCES, type SourceKind } from "./source";
 
@@ -37,7 +39,12 @@ async function ownNumber(w: Writer, of: SourceOf, id: string, field: string) {
   }
   const at = and(eq(catalogValues.itemId, id), eq(catalogValues.field, field))!;
   const [row] = await w.db
-    .select({ source: catalogValues.source })
+    .select({
+      source: catalogValues.source,
+      id: catalogItems.id,
+      catalog: catalogItems.catalog,
+      parentId: catalogItems.parentId,
+    })
     .from(catalogValues)
     .innerJoin(catalogItems, eq(catalogItems.id, catalogValues.itemId))
     .where(
@@ -52,7 +59,11 @@ async function ownNumber(w: Writer, of: SourceOf, id: string, field: string) {
   return row
     ? {
         was: row.source,
-        say: (source: string) => w.change(catalogValues, at, { source }),
+        // a kind said typed is grams, no more a share of its macro (Q-689 (a)): the past keeps it
+        say: (source: string) =>
+          keepSaid(w, KIND_FIELDS.includes(field) ? readFrom(row) : [], () =>
+            w.change(catalogValues, at, { source }),
+          ),
       }
     : null;
 }
