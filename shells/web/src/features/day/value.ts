@@ -4,7 +4,7 @@
  */
 import type { FoodTargets } from "@lifeos/core/day";
 import type { MicroTarget } from "@lifeos/core/engines/targets";
-import { weighed } from "@lifeos/core/food/choices";
+import { isOffered, weighed } from "@lifeos/core/food/choices";
 import { lineEstimates } from "@lifeos/core/food/kinds";
 import { foodParts } from "@lifeos/core/food/score";
 import { dailyRefs } from "@/features/food/lines-score";
@@ -43,6 +43,7 @@ export function valueRefOf(
   foods: readonly {
     foodId: string | null;
     productId: string | null;
+    archived?: true;
     per100: Record<string, string>;
     edible?: string;
   }[],
@@ -51,7 +52,7 @@ export function valueRefOf(
   microTargets: readonly MicroTarget[] | null,
 ): number | undefined {
   const xs = foods
-    .filter((f) => f.per100["cents"] !== undefined)
+    .filter((f) => isOffered(f) && f.per100["cents"] !== undefined)
     .flatMap((f) => {
       // per 100 g as bought: the price's grams, its «parte edibile» applied (FD-09)
       const est = lineEstimates({ itemId: f.foodId, productId: f.productId }, estimates);
@@ -68,11 +69,12 @@ export const valueInputs = (
   choices: readonly {
     foodId: string | null;
     productId: string | null;
+    archived?: true;
     per100: Record<string, string>;
     edible?: string;
   }[],
 ) =>
-  choices.map((c) => ({
+  choices.filter(isOffered).map((c) => ({
     foodId: c.foodId,
     productId: c.productId,
     per100: c.per100,

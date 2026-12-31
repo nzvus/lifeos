@@ -14,9 +14,9 @@ import {
   type UseRule,
 } from "../catalog/disused";
 import type { IsoDate } from "../engines/time";
-import type { FoodChoice, RecipeChoice } from "./choices";
+import { isOffered, type FoodChoice, type RecipeChoice } from "./choices";
 
-type Lived = Pick<FoodChoice, "key" | "foodId" | "life">;
+type Lived = Pick<FoodChoice, "key" | "foodId" | "life" | "archived">;
 
 /** Each food's life: its own with its brands's (the brand is where a line starts, MOD-51). */
 function foodLives(foods: readonly Lived[]): Map<string, Life[]> {
@@ -38,7 +38,10 @@ export function preferredFood(
 ): Set<string> {
   return new Set([
     ...preferredIds(
-      [...foodLives(foods)].map(([id, own]) => ({ id, life: lifeOf(own)! })),
+      [...foodLives(foods.filter(isOffered))].map(([id, own]) => ({
+        id,
+        life: lifeOf(own)!,
+      })),
       today,
       rule,
     ),

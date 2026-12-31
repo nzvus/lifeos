@@ -113,7 +113,8 @@ export async function readUsualBrand(
 /**
  * New lines, each on its food's usual brand · confezione where it names none: a line of a bare
  * food gets both, a line on a brand its pack; a line that names its pack (a meal's ingredient)
- * keeps it. The snapshot is that choice's on `day` (ADR-0007), as a line moved by hand carries
+ * keeps it, while that pack is there: one binned since counts as none named (`catalog/offered.ts`).
+ * The snapshot is that choice's on `day` (ADR-0007), as a line moved by hand carries
  * it (`lineOnBrand`): the brand's values as weighed, the pack's own label and price over them.
  * A line with no food (an estimate), or whose food has no brand, is left as it is.
  * `stati`, by line (Q-410 (a)): a saved meal's line's preset — its snapshot is then as eaten
@@ -136,10 +137,11 @@ export async function onUsualBrand(
   const by = new Map(choices.map((c) => [c.key, c]));
   const on = lines.map((l) => {
     if (!l.itemId) return null;
-    const to = l.formatId
+    const there = packs.get(l.productId ?? "")?.some((p) => p.id === l.formatId);
+    const to = there
       ? {
           key: l.productId ? l.itemId + ":" + l.productId : l.itemId,
-          format: l.formatId,
+          format: l.formatId!,
         }
       : usualBrand(l.itemId, choices, packs, used, l.productId);
     const c = to ? by.get(to.key) : undefined;

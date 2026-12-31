@@ -47,7 +47,12 @@ import { entryKindDoubts } from "@lifeos/core/food/typed-doubt";
 import { savedDoubt } from "@/features/food/doubt-words";
 import { everyWay } from "@lifeos/core/food/ways";
 import { putBackAside } from "@lifeos/core/entries/aside";
-import { newLineQty, weighed, type FoodChoice } from "@lifeos/core/food/choices";
+import {
+  isOffered,
+  newLineQty,
+  weighed,
+  type FoodChoice,
+} from "@lifeos/core/food/choices";
 import {
   itemKey,
   kindKey,
@@ -193,7 +198,7 @@ export async function addLine(
   const clock = await at.clock();
   const today = logicalDay(at.now, clock);
   const choices = await readFoodChoices(at.db, at.owner, today);
-  const c = choices.find((x) => x.key === key);
+  const c = choices.find((x) => x.key === key && isOffered(x));
   if (!c) return null;
   const quantity = typed ?? newLineQty(choices, key);
   // a new line starts on the brand · confezione he uses most (Q-302 (a))

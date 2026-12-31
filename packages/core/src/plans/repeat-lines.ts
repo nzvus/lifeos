@@ -9,7 +9,7 @@ import * as z from "zod";
 import type { Db } from "../db/db";
 import type { IsoDate } from "../engines/time";
 import type { CheckedLine } from "../entries/check";
-import type { FoodChoice } from "../food/choices";
+import { isOffered, type FoodChoice } from "../food/choices";
 import { recipeLines } from "../food/meal";
 import { linePreps, PRESET_FIELD, presetPreps } from "../food/states";
 import { onUsualBrand } from "../food/usual-brand";
@@ -145,7 +145,9 @@ export async function linesOn(
   lines: readonly RepeatLine[],
   choices: readonly FoodChoice[],
 ): Promise<CheckedLine[]> {
-  const byKey = new Map(choices.map((c) => [c.key, c]));
+  // an archived one some pasto holds is no longer offered either: as it was (ADR-0007)
+  const his = choices.filter(isOffered);
+  const byKey = new Map(his.map((c) => [c.key, c]));
   const now = lines.map(({ preps, ...was }) => {
     const branded = was.itemId + ":" + was.productId;
     const key = byKey.has(branded) ? branded : was.itemId;
@@ -174,7 +176,7 @@ export async function linesOn(
     owner,
     day,
     now.map((x) => x.line),
-    choices,
+    his,
     now.map((x) => x.preps),
   );
 }

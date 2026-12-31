@@ -12,6 +12,7 @@ import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/k
 import {
   eatenLine,
   fold,
+  isOffered,
   usualQty,
   weighed,
   type FoodChoice,
@@ -318,7 +319,7 @@ export const nameOfId = (rows: readonly LibraryRow[], id: string) =>
 export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
   const products = foods.filter((f) => f.productId !== null);
   return foods
-    .filter((f) => f.productId === null)
+    .filter((f) => f.productId === null && isOffered(f))
     .map((f) => {
       const own = products.filter((p) => p.foodId === f.foodId);
       return {
@@ -540,7 +541,7 @@ export function foodPage(
   foodId: string,
 ): FoodPage | null {
   const food = foods.find((f) => f.foodId === foodId && f.productId === null);
-  if (!food) return null;
+  if (!food || !isOffered(food)) return null;
   const keys = new Set(foods.filter((f) => f.foodId === foodId).map((f) => f.key));
   return {
     name: food.name,
@@ -657,11 +658,13 @@ export function foodTwins(
   foodId: string,
 ): { id: string; name: string }[] {
   const me = foods.find((f) => f.foodId === foodId && f.productId === null);
-  if (!me) return [];
+  if (!me || !isOffered(me)) return [];
   const mine = meaningful(me.name);
   if (mine.length === 0) return [];
   return foods
-    .filter((f) => f.productId === null && f.foodId && f.foodId !== foodId)
+    .filter(
+      (f) => f.productId === null && f.foodId && f.foodId !== foodId && isOffered(f),
+    )
     .map((f) => {
       const theirs = meaningful(f.name);
       const head = theirs.includes(mine[0]!) || (!!theirs[0] && mine.includes(theirs[0]));
@@ -701,7 +704,7 @@ export function likelyFoods(
   const want = new Set(words(name));
   if (want.size === 0) return [];
   return foods
-    .filter((f) => f.productId === null && f.foodId)
+    .filter((f) => f.productId === null && f.foodId && isOffered(f))
     .map((f) => {
       const have = words(f.name);
       const hit = have.filter((w) =>
