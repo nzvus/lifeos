@@ -15,6 +15,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (a) **recommended:** in the pasto's own box: one key, you type the cooked weight, and every value is seen before you say yes · (b) in the list of ingredienti: «Ragù 980» in one line, only its shut row
   seen · (c) both: (a) now, (b) later. **Answer:** a, b or c.
 
+- **Q-695** *(31 Dec, W-286 (3), Q-409 (c), Q-565 (b), Q-646 (a). **Rests on:** the pictures, `~/Projects/LIFEOS/review/2026-12-31/ricetta-add/index.html`; `log.ts`, a tap logs the most used;
+  `ways.tsx`, the Elenco's chips, reused; `2026-12-26-front-map/ricetta-add.md`. It changes Q-630 (a)'s tap on a held pasto, only where it has more ricette)* **You add a pasto that has more ricette: is
+  this how you choose one?**
+  (a) **recommended:** yes: one tap adds the most used, as today; its ricette stand as chips in the box, and under the line just added inside a pasto; a tap on another swaps the foods · (b) the same, but
+  inside a pasto the line stays shut after the add, one tap more to choose · (c) only in the day; inside a pasto as today. **Answer:** a, b or c.
+
 - **Q-694** *(31 Dec, W-219 (7). **Rests on:** the pictures, `~/Projects/LIFEOS/review/2026-12-31/month-line/index.html`, nine states measured at 360, 320 and with a mouse; `Time`, `DateNav`, `RangeNav`, read;
   `2026-12-26-front-map/month-line.md`)* **Where does the month's name go?** One look for the boxes, Oggi and the periods.
   (a) **recommended:** a tile of the row, «dic», before the days: the line above goes (28 px less in a box, 44 on Oggi), one day fewer is in sight, Oggi no longer says the week's number · (b) a line with the
@@ -214,7 +220,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   of a food's values goes through it; ADR-0068); an archived ricetta, marca or pack given back from its box; the plans' picks, two equal repeats joined into one. Left: a rough pasto's repeat turns
   with it (RP-09, M); «Valore per euro» judges a past day on today's foods, and needs a new thing stored; an archived tracker's repeat, not tried.
   (2b) [half] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)): drawn 31 Dec, `2026-12-26-front-map/cooked.md`. Left: Q-693, then the build.
-  (3) [not begun] the ricetta picked while adding, in a pasto and in the day.
+  (3) [half] the ricetta picked while adding, in a pasto and in the day: drawn 31 Dec, `2026-12-26-front-map/ricetta-add.md`. Left: Q-695, then the build.
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
   **Here:** `core/catalog/merge.ts`, `joinMeal`, `toLibrary`, `way-verbs.ts`; `core/plans/thing-days.ts` («twice», «a ricetta's»); kit `VariantRow`, `Time`, `MergeInPlace`.
   **Decided:** 31 Dec, the user: a food corrected never changes a day already eaten, only a missing value is filled in (Q-691 (a)); a cooked dish gives a new ingrediente (Q-692 (a)).
