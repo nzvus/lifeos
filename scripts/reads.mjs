@@ -401,6 +401,11 @@ const GROUP = {
   readCycleBook: ["O", "catalog · cicli with steps and items (old Piano) · own"],
   readPlanInput: ["C", "readBlocks + 28 days of voci → the old Piano's input · one day"],
   readPlanDay: ["C", "readPlanInput + the day's voci with their foods · one day"],
+  readPlanned: ["C", "the foods, pasti, routines and percorsi due on a day, one by one"],
+  readPlannedOnce: [
+    "O",
+    "readPlanned in one statement, for a repeat's day; only what is due",
+  ],
   readPlanDayOnce: [
     "O",
     "readPlanDay in one statement, for the day a repeat writes or skips · one day",
@@ -570,10 +575,15 @@ const HELPERS = {
   ],
   hasSettings: ["N", "whether a settings row exists; no caller outside tests"],
   hasTwin: ["W", "a set's twin on the other side; training/sets.ts, side.ts"],
-  itemValues: [
-    "O",
-    "values of catalog items; food/catalog.ts:400, movement/routes.ts:185",
-  ],
+  itemValuesAsked: ["O", "values of catalog items, asked; itemValues, foods-asked.ts"],
+  foodItemsAsked: ["O", "the choices' foods and marche; readFoodChoices, foodParts"],
+  foodValuesAsked: ["O", "their values; readFoodChoices, foodParts"],
+  foodUsesAsked: ["W", "their uses by marca; readFoodChoices, foodParts"],
+  choicePricesAsked: ["O", "every pack's purchases; readFoodChoices, foodParts"],
+  packsAsked: ["O", "the live packs; readPacks, foodParts"],
+  packUsesAsked: ["W", "the uses of each pack; readPackUses, foodParts"],
+  foodParts: ["O", "all of the foods a repeat's day writes, inside readPlannedOnce"],
+  dishParts: ["O", "the dishes and what they hold; readRecipeChoices, readPlannedOnce"],
   keepDeviceRow: ["W", "the device row kept; device.ts:256"],
   keptNames: ["O", "names of items, trashed too; oggi/day-brands.ts:124"],
   onceById: [
