@@ -47,5 +47,18 @@ mean moves into the query itself.
 - Righe keep their snapshot (ADR-0007): their kcal and macros do not move; their micros, read on
   each view (memory micros-computed-on-read), move where the cibo's own differed — said in the PR.
 
+## Amended 31 Dec 2026: a day already eaten keeps what it read (Q-691 (a), W-286)
+«Their micros, read on each view, move» above no longer holds for what was eaten. A write that changes what
+a food says (a value, its source, the group, the share eaten, the name; a marca made, archived, given back,
+deleted) writes on each line eaten the values that would move, and no other (`est.<field>`,
+`core/catalog/keep-past.ts` `keepSaid`); a value the food lacked is still read there once it is filled in.
+A macro's kinds are kept together: one more of them would move the split. The mean of marche that differ also
+moves by eating one and by time, with no write to hold it: a line of such a food keeps it when it is written
+(`keepDrift`, one read more on a log with foods). A join keeps the whole line (the mark `est`), so nothing is
+filled in from the other food. Counted on the export of 20 Dec: 39.315 rows to copy every value on every
+line eaten, 0 to start this way, one row a line for a micro corrected. No column, no migration.
+**Undo:** `git revert`; the old code does not read the rows without the mark, so the days read their foods
+again. Rows are taken off by each write's «Annulla».
+
 ## What I learned
 <to be written by the developer>

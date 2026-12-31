@@ -63,8 +63,8 @@ export default async function EntryEditPage({
       timed: dayData.timed.filter((i) => i.id !== id),
       untimed: dayData.untimed.filter((i) => i.id !== id),
     };
-    // no choices on this old page (rule 12, session 11): a food reads its own values, not its brands's
-    const kinds = await readFoodEstimates(db, owner, foodIds(dayData), []);
+    // by the page's choices, as the day reads them (ADR-0068): the same numbers in both places
+    const kinds = await readFoodEstimates(db, owner, foodIds(dayData), choices);
     const recipes = everyWay(await readRecipeChoices(db, owner, ctx.today, choices));
     const meal = loggedMeal(item, ctx.clock.timeZone);
     return (

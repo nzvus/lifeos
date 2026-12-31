@@ -24,6 +24,7 @@ import {
   entryLines,
   kinds,
 } from "../db/schema";
+import { isRead, keepSaid, readFrom } from "../catalog/keep-past";
 import { mergeIn, mergePreview } from "../catalog/merge";
 import { nameTooLong } from "../catalog/family";
 import { liveTwin } from "../catalog/live";
@@ -162,6 +163,29 @@ async function actIn(
   if (verb === "saveAs") return saveAs(w, t, id, payload as Payloads["saveAs"]);
   const item = id ? await readItem(w.db, w.owner, t, id) : null;
   if (!item || (item.deletedAt && verb !== "restore")) return refuse("not_found");
+  // what was eaten of it says what it said (MOD-11, Q-691 (a))
+  return keepSaid(w, movedBy(item, verb, payload), () =>
+    onItem(w, t, item, { verb, payload, at }),
+  );
+}
+
+/** The foods whose lines may read something else after this verb; a join keeps its own (`mergeIn`). */
+function movedBy(item: Item, verb: ActVerb, payload: unknown): string[] {
+  // a copy of an ingrediente is another one, with no past
+  if (verb === "merge" || (verb === "startFrom" && !item.parentId)) return [];
+  const p = payload as Payloads["edit"] | undefined;
+  // its name too: a study's factors for its stati go by it (Q-449 (a))
+  if (verb === "edit" && p?.name === undefined && !isRead(Object.keys(p?.values ?? {})))
+    return [];
+  return readFrom(item);
+}
+
+async function onItem(
+  w: Writer,
+  t: CatalogType,
+  item: Item,
+  { verb, payload, at }: Pick<Ask, "verb" | "payload" | "at">,
+): Promise<VerbResult> {
   switch (verb) {
     case "startFrom":
       return startFrom(w, item, payload as Payloads["startFrom"]);
@@ -405,10 +429,10 @@ async function create(
     return refuse("name_taken");
   const said = { catalog, name, parentId };
   const row = await w.addMade(catalogItems, given, said, isNull(catalogItems.deletedAt));
-  await writeValues(w, row.id, {
-    ...(values.data as Values),
-    ...(flag ? { [flag]: true } : {}),
-  });
+  const holds = { ...(values.data as Values), ...(flag ? { [flag]: true } : {}) };
+  // a new marca moves its ingrediente's mean; a new ingrediente has no past
+  const moved = parentId && isRead(Object.keys(holds)) ? readFrom(row) : [];
+  await keepSaid(w, moved, () => writeValues(w, row.id, holds));
   return done(row.id);
 }
 

@@ -8,6 +8,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { entryLines, entryLineValues } from "../db/schema";
+import { keepDrift } from "../catalog/keep-past";
 import { ownedBy, type Owner } from "../identity/owner";
 import { isEaten } from "../kinds";
 import { keepRepeat } from "../plans/stands-for";
@@ -56,11 +57,12 @@ export async function writeLines(
       unit: l.unit,
     })),
   );
+  const kept = await keepDrift(w, lines);
   await w.add(
     entryLineValues,
     made.flatMap((m) => {
       const { per100, sources } = lines[m.position - from]!;
-      return numberRows(m.id, per100, sources);
+      return numberRows(m.id, { ...per100, ...kept[m.position - from] }, sources);
     }),
   );
   return made.map((m) => m.id);
@@ -229,9 +231,14 @@ export const setEntryLineBrandVerb = defineVerb({
     const { productId, formatId, name, unit } = to;
     await w.change(entryLines, got.where, { productId, formatId, name, unit });
     await w.drop(entryLineValues, got.values);
+    const [kept] = await keepDrift(w, [to]);
     await w.add(
       entryLineValues,
-      Object.entries(to.per100).map(([field, num]) => ({ lineId, field, num })),
+      Object.entries({ ...to.per100, ...kept }).map(([field, num]) => ({
+        lineId,
+        field,
+        num,
+      })),
     );
     return {
       itemId: to.itemId,
