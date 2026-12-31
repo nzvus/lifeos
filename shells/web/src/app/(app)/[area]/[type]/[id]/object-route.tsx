@@ -54,7 +54,7 @@ export async function objectRoute(
   if (!o) notFound();
   const extra = (await EXTRAS[t.key]?.(db, owner, o.id, one(query))) ?? {};
   const others = t.verbs.includes("merge")
-    ? (await listObjects(db, owner, t.key)).filter((x) => x.id !== o.id)
+    ? (await listObjects(db, owner, t.key, o.id)).filter((x) => x.id !== o.id)
     : [];
   return (
     <ObjectView

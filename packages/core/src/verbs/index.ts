@@ -13,7 +13,7 @@
  * specialised values (nutrients, sets) stay in its folder (model.md §8); trackers (stored in
  * `kinds`) get archive, restore and their name here, the rest of their verbs when they move.
  */
-import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import {
@@ -31,7 +31,8 @@ import { time } from "../entries/inputs";
 import { restoreEntryVerb, trashEntryVerb } from "../entries/trash";
 import { detachIn } from "../food/kin";
 import { isPackName } from "../food/pack-name";
-import { readRecipeFamily } from "../food/recipes";
+import { mealCatalogs, readRecipeFamily } from "../food/recipes";
+import { joinMealVerb } from "../food/way-verbs";
 import { ownedBy, type Owner } from "../identity/owner";
 import { catalogType, valuesSchema, type CatalogType, type Verb } from "../kinds/catalog";
 import { BUILTIN_KINDS } from "../kinds/builtins";
@@ -85,12 +86,8 @@ const refuse = (refused: Refusal, detail?: string, offer?: Verb): VerbResult => 
   ...(detail ? { detail } : {}),
   ...(offer ? { offer } : {}),
 });
-/** Done; `undone`: its changes are its undo (all but «Unisci»), filled in by `act`. */
-const done = (id: string, undone = true): VerbResult => ({
-  ok: true,
-  id,
-  undo: undone ? [] : null,
-});
+/** Done; its changes are its undo, filled in by `act`. */
+const done = (id: string): VerbResult => ({ ok: true, id, undo: [] });
 
 /** A refusal judged after a write: thrown, so the door's transaction writes nothing. */
 class Refused extends Error {
@@ -234,11 +231,15 @@ export async function readObject(
   };
 }
 
-/** The owner's live, not archived objects of one catalog type, by name (PAT-18's choices). */
+/**
+ * The owner's live, not archived objects of one catalog type, by name (PAT-18's choices); `beside`:
+ * only those under the same thing as this one (the marche of its ingrediente).
+ */
 export async function listObjects(
   db: Db,
   owner: Owner,
   type: string,
+  beside?: string,
 ): Promise<{ id: string; name: string }[]> {
   const t = catalogType(type);
   if (!t) return [];
@@ -257,6 +258,10 @@ export async function listObjects(
         eq(catalogItems.catalog, t.storage.catalog),
         isNull(catalogItems.deletedAt),
         isNull(catalogItems.archivedAt),
+        beside
+          ? sql`${catalogItems.parentId} is not distinct from (select b.parent_id from ${catalogItems} b
+              where b.id = ${beside} and b.user_id = ${owner.id})`
+          : undefined,
       ),
     )
     .orderBy(asc(catalogItems.name));
@@ -459,7 +464,10 @@ async function edit(
   return done(item.id);
 }
 
-/** «Unisci» (PAT-18): not undone, so the screen confirms first (PAT-73). */
+/**
+ * «Unisci» (PAT-18), taken back by «Annulla» as every verb (PAT-21). Two pasti go the Elenco's one
+ * way (`joinMeal`, MOD-21): no food and no ricetta of either is lost.
+ */
 async function merge(
   w: Writer,
   t: CatalogType,
@@ -469,8 +477,15 @@ async function merge(
 ): Promise<VerbResult> {
   const keep = p?.into ? await readItem(w.db, w.owner, t, p.into) : null;
   if (!keep) return refuse("not_found", "into");
-  const r = keep.id === gone.id ? null : await mergeIn(w, keep.id, gone.id, at);
-  return r ? done(keep.id, false) : refuse("invalid", "merge");
+  if (keep.id === gone.id) return refuse("invalid", "merge");
+  if (mealCatalogs().includes(keep.catalog)) {
+    const did = await within(w, joinMealVerb, { mealId: gone.id, dishId: keep.id, at });
+    if (did === "taken") return refuse("name_taken");
+    return did === "gone" ? refuse("invalid", "merge") : done(keep.id);
+  }
+  return (await mergeIn(w, keep.id, gone.id, at))
+    ? done(keep.id)
+    : refuse("invalid", "merge");
 }
 
 async function setState(

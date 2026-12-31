@@ -287,7 +287,7 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
     });
   });
 
-  it("PAT-18 «Unisci»: moves the uses, and cannot be undone (undo null)", async () => {
+  it("PAT-18 «Unisci»: moves the uses, and «Annulla» moves them back (W-286)", async () => {
     const keep = ok(await act(db, a, "create", "exercise", null, { name: "Corsa" }));
     const gone = ok(await act(db, a, "create", "exercise", null, { name: "Run" }));
     await db.insert(s.entries).values({
@@ -298,12 +298,15 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
       itemId: gone.id,
     });
     const m = ok(await act(db, a, "merge", "exercise", gone.id, { into: keep.id }));
-    expect(m.undo).toBeNull();
-    const moved = await db
-      .select()
-      .from(s.entries)
-      .where(and(eq(s.entries.itemId, keep.id), eq(s.entries.kind, "session_exercise")));
-    expect(moved).toHaveLength(1);
+    const on = async (id: string) =>
+      await db
+        .select()
+        .from(s.entries)
+        .where(and(eq(s.entries.itemId, id), eq(s.entries.kind, "session_exercise")));
+    expect(await on(keep.id)).toHaveLength(1);
+    expect(await undo(db, a, m.undo!)).toMatchObject({ ok: true });
+    expect(await on(keep.id)).toHaveLength(0);
+    expect(await on(gone.id)).toHaveLength(1);
   });
 
   it("PAT-22 / MOD-14 «Salva come pasto»: the meal's lines become the pasto's parts", async () => {
