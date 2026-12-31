@@ -42,7 +42,7 @@ beforeEach(async () => {
 });
 
 /** A saved pasto of one food, eaten today and repeated. */
-const pasto = async (name: string, of: string, when: RepeatWhen) => {
+const saved = async (name: string, of: string, when: RepeatWhen) => {
   const id = await item("recipe", name);
   await db
     .insert(s.catalogParts)
@@ -101,8 +101,8 @@ describe.each([
     ["one hour", at(480, [1, 2, 3]), at(480, [3, 4, 5])],
     ["one part of the day", morning([1, 2, 3]), morning([3, 4, 5])],
   ])("at %s they become one, on the days of both", async (_at, mine, its) => {
-    const keep = await pasto("Porridge", food, mine);
-    const gone = await pasto("Avena calda", milk, its);
+    const keep = await saved("Porridge", food, mine);
+    const gone = await saved("Avena calda", milk, its);
     if (same) await sameNow(gone.id);
     const was = await all();
     const back = await join(gone.id, keep.id);
@@ -125,8 +125,8 @@ describe.each([
   });
 
   it("at another hour both stay", async () => {
-    const keep = await pasto("Porridge", food, at(480, [1, 2, 3, 4, 5, 6, 7]));
-    const gone = await pasto("Avena calda", milk, at(720, [1, 2, 3, 4, 5, 6, 7]));
+    const keep = await saved("Porridge", food, at(480, [1, 2, 3, 4, 5, 6, 7]));
+    const gone = await saved("Avena calda", milk, at(720, [1, 2, 3, 4, 5, 6, 7]));
     if (same) await sameNow(gone.id);
     await join(gone.id, keep.id);
     await writeDayPlan(db, a, on(1), clock);
@@ -134,8 +134,8 @@ describe.each([
   });
 
   it("the row of the one that goes, already written on a day to come, is the one kept's", async () => {
-    const keep = await pasto("Porridge", food, at(480, [1]));
-    const gone = await pasto("Avena calda", milk, at(480, [4]));
+    const keep = await saved("Porridge", food, at(480, [1]));
+    const gone = await saved("Avena calda", milk, at(480, [4]));
     if (same) await sameNow(gone.id);
     await writeDayPlan(db, a, on(1), clock);
     const [row] = await rows(on(1));
@@ -153,13 +153,13 @@ it("another user's repeats, and another pasto's at the same hour, are left", asy
     await createTestUser(db as never, `other${(n += 1)}@example.test`),
   );
   food = await item("food", "Avena");
-  const theirs = await pasto("Porridge", food, at(480, [1]));
+  const theirs = await saved("Porridge", food, at(480, [1]));
   const b = a;
   a = mine;
   food = await item("food", "Farro");
-  const third = await pasto("Zuppa", await item("food", "Ceci"), at(480, [2]));
-  const keep = await pasto("Porridge", food, at(480, [1]));
-  const gone = await pasto("Avena calda", milk, at(480, [2]));
+  const third = await saved("Zuppa", await item("food", "Ceci"), at(480, [2]));
+  const keep = await saved("Porridge", food, at(480, [1]));
+  const gone = await saved("Avena calda", milk, at(480, [2]));
   await join(gone.id, keep.id);
   expect((await readBlocks(db, a)).map((x) => x.id).sort()).toEqual(
     [keep.block, third.block].sort(),
