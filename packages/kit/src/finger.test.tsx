@@ -37,6 +37,7 @@ import {
   type DaySaid,
 } from "./DayTotal";
 import { SwipeRow } from "./SwipeRow";
+import { dragShift, nearOwn, type Drag } from "./swipe-axis";
 import { Repeat, type RepeatAt, type RepeatDraft } from "./Repeat";
 
 afterEach(() => fake.leave());
@@ -224,6 +225,55 @@ describe("a row that slides, with such a piece in it", () => {
     for (const y of [150, 187, 289]) at(180, y);
     for (const x of [27, 353]) at(x, 240);
     expect(down).toHaveBeenCalledTimes(5);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("a finger taken away in the middle of its slide (W-219 (8))", () => {
+  it("lifted it takes the row out; taken by a row in it or by the phone's «back», it does nothing", () => {
+    vi.stubGlobal("document", { querySelectorAll: () => [] });
+    const out = vi.fn();
+    let d: Drag | null = null;
+    const row = SwipeRow({
+      ...{ by: 0, under: { right: undefined, left: "Elimina" }, children: null },
+      // as an entry's
+      finger: {
+        down: (e) => void (d = { x: e.clientX, y: e.clientY, axis: null }),
+        move: (e) => void dragShift(d, e),
+        up: () => {
+          if ((d?.dx ?? 0) < -100) out();
+          d = null;
+        },
+      },
+    }).props as Props;
+    const at = (on: string, clientX: number) =>
+      call(row, on, {
+        ...{ clientX, clientY: 50, pointerId: 1 },
+        currentTarget: { setPointerCapture: () => {} },
+      });
+    for (const [end, times] of [
+      ["onPointerCancel", 0],
+      ["onPointerUp", 1],
+    ] as const) {
+      at("onPointerDown", 300);
+      at("onPointerMove", 140);
+      at(end, 140);
+      expect(out, end).toHaveBeenCalledTimes(times);
+    }
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("a finger on what stands over the page (W-219 (8))", () => {
+  it("is not near a piece under it, only near one of its own", () => {
+    const piece = {
+      getBoundingClientRect: () => ({ left: 40, right: 340, top: 600, bottom: 676 }),
+    };
+    vi.stubGlobal("document", { querySelectorAll: () => [piece] });
+    const dock = (holds: boolean) => ({ contains: () => holds }) as unknown as Element;
+    expect(nearOwn(180, 640)).toBe(true);
+    expect(nearOwn(180, 640, dock(false))).toBe(false);
+    expect(nearOwn(180, 640, dock(true))).toBe(true);
     vi.unstubAllGlobals();
   });
 });

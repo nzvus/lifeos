@@ -20,6 +20,9 @@ import { holdDown } from "./hold";
 const OWN =
   ".k-swipe, .k-iswipe, .k-week, .k-month, .k-band, input, textarea, select, [data-own-swipe]";
 
+/** What stands over the page: a finger there is not near what is under it. */
+const OVER = ".k-dock, .k-nav, .k-toasts";
+
 /** True when the touch starts inside something that moves sideways by itself. */
 function owned(t: EventTarget | null): boolean {
   if (!(t instanceof Element)) return true;
@@ -56,7 +59,10 @@ export function PageSwipe({
     const down = (e: TouchEvent) => {
       const t = e.touches[0];
       start.current =
-        e.touches.length === 1 && t && !owned(e.target) && !nearOwn(t.clientX, t.clientY)
+        e.touches.length === 1 &&
+        t &&
+        !owned(e.target) &&
+        !nearOwn(t.clientX, t.clientY, (e.target as Element).closest(OVER))
           ? { x: t.clientX, y: t.clientY, axis: null }
           : null;
     };

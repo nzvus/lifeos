@@ -39,10 +39,12 @@ export const REACH = 12;
 /**
  * Whether a finger landed on such a piece or within its reach, on any side. The piece need not be
  * in the row: an entry's clock stands under its box. A drag begun there is nobody's — no row goes,
- * no day turns —, or one that missed the clock by a pixel would delete the meal.
+ * no day turns —, or one that missed the clock by a pixel would delete the meal. `over`: the finger
+ * is on this, that stands over the page (the dock): only a piece in it is near.
  */
-export const nearOwn = (x: number, y: number) =>
+export const nearOwn = (x: number, y: number, over?: Element | null) =>
   [...document.querySelectorAll("[data-own-swipe]")].some((piece) => {
+    if (over && !over.contains(piece)) return false;
     const b = piece.getBoundingClientRect();
     return (
       x >= b.left - REACH &&
