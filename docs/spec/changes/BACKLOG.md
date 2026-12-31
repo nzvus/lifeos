@@ -27,7 +27,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 **Thursday 31 Dec, 15:00, nothing before** (the week's limit resets). A lead starts at 1 and asks nothing; this list does not wait for version one's week (the master's order, 27 Dec):
 1. **The grown tile:** W-216 (1) to (3), W-273 (1) and (2) are done, 27 Dec: the user picked A, one thin line. W-273 (3) is built.
 2. **The calendar:** W-219 (6), on pasto, cibo, assunzione, esercizio and percorso in one pull request. While the pictures of 1 wait, this goes on: its look has the user's yes.
-3. **Beside 1 and 2, from the first hour:** W-284 (4), whether the hour or the day matters; (1) to (3), the count and the goals, are done. It only reads, so it meets nobody's files.
+3. **Beside 1 and 2:** W-284 (4), whether the hour or the day matters, is measured (31 Dec): not beyond chance.
 4. **Then** W-271 (1), the main goal's kind chosen by hand (asked 16 Dec, «mantenimento»); W-286 (1), the cases of a ricetta (asked 31 Dec); W-160, an export of a part; W-283, the keys Oggi lacks; W-285, the camera's study.
 
 **After them, the front in line** (one `kit.css`): the rest of W-273 · W-219 (1), (2) · W-214 · W-207 · W-42 · W-80 · W-267 · W-265 · W-154.
@@ -184,7 +184,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [done] the goals, on paper, 27 Dec: `2026-12-26-front-map/goals.md`: the row says who set it, norm, usual and what follows from the main goal are worked out on read, one order. Its build is W-271 (4).
   (3) [done] the two cases, same file. The gap: a recomposition is judged as a loss, 10 weeks of 10. The gym: voto and live colour stay on the plan of before (Q-428, Q-429 (a)); judging later
   sets on the advice moves the voto by 0.8 of 100 at the median. Left to W-211 (1): the loss said in two, from the first set and from the later ones.
-  (4) [not begun] a third: a scheda's planned sessions, each with what is expected of it, and advice on when. First, on the export, if hour, weekday or distance matter beyond chance.
+  (4) [half] a third: a scheda's planned sessions, each with what is expected of it. Measured 31 Dec (`2026-12-26-front-map/when-matters.md`): hour, weekday and distance do not show beyond
+  chance, so no advice on when and no such term in what is expected. Left: what each planned session expects. Measured again at about 150 sessions.
   (5) [not begun] the mixes drawn on real screens beside today's, for the user. Then each owner builds its own: W-154, W-267, W-271, W-211, W-219.
   **Here:** MOD-12, MOD-41, MOD-42, MOD-52 · `2026-12-24-one-app/proposal.md` §2 · `nextTarget` (only the next target), `sessionCuts` (`score.ts`), PAT-63, TR-50 · the old studies, as leads:
   each conclusion checked again on the app of now.
@@ -335,7 +336,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [not begun] ×2 a moved card takes its hour by the study's six rules, neighbours keep theirs.
   (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first. (4) [not begun] «Registra di nuovo», a copy with one key.
   (5) [half] in `core`: a scheda on a past day is done with no hour and no serie, nothing judged on it (31 Dec). Left: an esercizio there, its serie typed with
-  no hour: a look first; a ciclo's turn with no blocco: count such steps in the export, none = dropped; a percorso planned with no hour takes the clock's minute (`tripEnd`).
+  no hour: a look first; a percorso planned with no hour takes the clock's minute (`tripEnd`).
   (6) [done] `Time`, a row of days, then the month, in every box of the Elenco («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`. A percorso on a day gone
   too, with no hour (31 Dec).
   (7) [not begun] a month slides with no cell made smaller: with a mouse its arrows take 32 px a side (`.k-swipe:has(> .k-side)`); they go in the title's line, in every
@@ -950,6 +951,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **27 Dec, a thing's days in every box (W-219 (6)), undone by `git revert` of its pull request:** (1) on a day gone «+» writes it done with no hour; today it is only offered later than now, the
   usual hour or one hour on, since «now» is the box's own «Registra». (2) A cibo inside a pasto that repeats can still be put and repeated by itself. (3) A dish puts the ricetta that is on; its days
   are the whole dish's. (4) The opened day has a tile a food with its grams; inside another thing, that thing's name. (5) An esercizio's row of sessions goes: its days pick the session.
+
+- **31 Dec, no advice on when to train, and a ciclo's turn with no blocco is dropped (W-284 (4), W-219 (5)), undone by reverting the commit that brought this line:** on the export hour, weekday
+  and distance do not show beyond chance, though so few sessions would miss an effect under 2 to 6 %. 17 old steps hold a scheda with no blocco, 14 in archived cicli and 3 in one in the bin, none in
+  the live one: only an old ciclo taken up again would bring one back.
 
 ## Done
 
