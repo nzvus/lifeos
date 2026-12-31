@@ -216,11 +216,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** in Profilo the user picks from one day to another, a kind or one thing alone, and gets a table for a spreadsheet, or the same copied as text for a chatbot. Workouts
   come with every exercise and set.
   **Why:** «selezionare solo determinati range di date […] solo lo storico delle sessioni o degli esercizi» (10 Dec); «poterli poter esportare le cose singole più facilmente» (27 Dec); words § W-160.
-  **Left:** (1) [not begun] what the usual formats are for workouts, food and weight; the columns follow the one most tools read.
-  (2) [half] the table of workouts: a row a set, with its exercise, reps, load, RIR, side, warm-up and times; today it holds neither exercise nor set.
-  (3) [not begun] ×2 from one day to another, for every kind; and one thing alone, its whole history.
-  (4) [not begun] the choice, and «copy as text», in the form that is there today; its new look comes with Profilo (W-207 (6)).
-  **Here:** `readKindTable`, `toCsv` (`packages/core/src/account/csv.ts`: reads entries and values, a meal by food, never `training_sets`) · its door
+  **Left:** (1) to (4) [done] 31 Dec: from a day to a day, one thing alone, a row a set, «Copia come testo», in today's form; the columns in Strong's order, in Italian (`csv.ts`, `set-table.ts`). Undo: `git revert`.
+  Seen in a browser at 390, 360 and 320 on made-up data. Left: a real month of the user against the whole export; the text pasted in a chatbot.
+  (5) [not begun] faults found there: «Spese» has no amount, shop or category; a pasto with no food line has no row; an assunzione does not list its foods; DT-40 still says «a zip of one CSV per table».
+  **Here:** `readKindTable`, `toCsv` (`packages/core/src/account/csv.ts`), `set-table.ts`, `ExportForm.tsx` · its door
   `/profilo/csv/route.ts` · the form «Un foglio per tipo» in `/profilo/page.tsx` · `readHistoryRows` in `core/training/history.ts`.
   **Decided:** a table plus copy as text (27 Dec; undo: a word); the whole file stays as it is: the backup, the only one that loads back (DT-40).
   **Not in it:** a second backup; the old exports (deleted 10 Dec).
