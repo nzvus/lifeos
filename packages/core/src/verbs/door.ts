@@ -13,6 +13,7 @@
  */
 import type { z } from "zod";
 import type { Db } from "../db/db";
+import { again, whole } from "../db/whole";
 import type { Owner } from "../identity/owner";
 import { sideOf } from "../sync/list";
 import { Writer, type Change } from "./writer";
@@ -92,9 +93,7 @@ export async function run<I, R>(
       changes: w.changes,
     };
   };
-  const ran = verb.once
-    ? await body(db)
-    : await db.transaction((tx) => body(tx as unknown as Db));
+  const ran = verb.once ? await again(db, () => body(db)) : await whole(db, body);
   for (const told of afterRun) told(ran.changes);
   return ran;
 }

@@ -185,8 +185,10 @@ async function onDay(w: Writer, blockId: string, p: { day: string; clock: DayClo
   /** The same written; its id. */
   const write = async (id: string) => {
     const made: string[] = [];
-    for (const r of await rowsOf(id))
-      made.push(await within(w, writePlannedSessionVerb, r));
+    for (const r of await rowsOf(id)) {
+      const row = await within(w, writePlannedSessionVerb, r);
+      if (row) made.push(row);
+    }
     return made;
   };
   const hand =
@@ -233,14 +235,21 @@ export const skipDayVerb = defineVerb({
     const fills = d.own ? d.stands.get(d.own.id) : byHand ? undefined : p.blockId;
     const made = fills && !(fills === p.blockId && d.own) ? await d.write(fills) : [];
     const ids = [...made, there.id];
-    await within(w, trashPlannedVerb, { ids, at: p.at });
+    const gone = await within(w, trashPlannedVerb, { ids, at: p.at });
+    if (!gone.includes(there.id)) {
+      // since it was read: out of the day by another's tap, or ticked, or a set saved in it (W-287)
+      const its = and(ownedBy(entries, w.owner), eq(entries.id, there.id));
+      const [now] = await w.db.select().from(entries).where(its);
+      if (now && !now.deletedAt && now.status !== "skipped")
+        throw new Refused(no(now.status === "done" ? "done" : "running"));
+    }
     return said;
   },
 });
 
 /** One day, today or to come, taken out of a repeat; the day after still repeats. */
 export const skipDay = (db: Db, owner: Owner, p: z.infer<typeof onBlock>) =>
-  command(db, owner, skipDayVerb, p);
+  whole(command(db, owner, skipDayVerb, p));
 
 export const onRepeatDayVerb = defineVerb({
   name: "onRepeatDay",

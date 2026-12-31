@@ -25,6 +25,7 @@ import {
 import { alias, getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
 import { pgError } from "../db/pg-error";
+import { whole } from "../db/whole";
 import { OWNED_TABLES } from "../account/export";
 import { ownedBy, type Owner } from "../identity/owner";
 import { addChange, addTogether, addWithChange, sideOf, writeName } from "../sync/list";
@@ -123,6 +124,13 @@ export function revive(change: Change): Change {
  */
 type Waiting = { table: OwnedTable; write: SQLWrapper; adds: boolean; checked: boolean };
 
+/**
+ * A changed row is held as it is read: when another command had it, `where` is judged again on the
+ * row that one left, so an entry ticked «done» meanwhile is no more one «still planned» (W-287).
+ * Without it the update waits, then writes on what it had read before the wait.
+ */
+const HELD = "no key update";
+
 export class Writer {
   readonly changes: Change[] = [];
   private writes = 0;
@@ -218,7 +226,7 @@ export class Writer {
     const own = getTableColumns(table) as Record<string, PgColumn>;
     const keys = keyOf(table);
     const name = getTableConfig(table).name;
-    // the row before, whole, from the statement's snapshot (`change`)
+    // the row before, whole, as it is once held (`change`)
     const was = this.on
       .select({
         ...Object.fromEntries(keys.map((k) => [k, sql`${own[k]}`.as(`was_${k}`)])),
@@ -226,6 +234,7 @@ export class Writer {
       })
       .from(table as PgTable)
       .where(this.where(table, where))
+      .for(HELD)
       .as("was");
     const old = was as unknown as Record<string, SQL>;
     const q = this.on
@@ -340,8 +349,8 @@ export class Writer {
         "change: not built for a verb that writes once and lists (Q-591 (a))",
       );
     // one statement (Q-574 (a)): the rows as they were come from the update's own FROM, read
-    // in the statement's snapshot, before its write; named `was_…`, so a column a `set` names
-    // still means the row being set
+    // and held before its write; named `was_…`, so a column a `set` names still means the row
+    // being set
     const cols = Object.entries(getTableColumns(table)) as [string, PgColumn][];
     const was = this.db
       .select(
@@ -351,6 +360,7 @@ export class Writer {
       )
       .from(table as PgTable)
       .where(this.where(table, where))
+      .for(HELD)
       .as("was");
     const own = getTableColumns(table) as Record<string, PgColumn>;
     const old = was as unknown as Record<string, PgColumn>;
@@ -631,8 +641,7 @@ export const PARENTS_FIRST: OwnedTable[] = [];
  */
 function revertAtOnce(db: Db, owner: Owner, changes: Change[]): Promise<Change[]> {
   const device = sideOf(db);
-  return db.transaction(async (tx) => {
-    const t = tx as unknown as Db;
+  return whole(db, async (t) => {
     const w = new Writer(t, owner);
     const net = netOf(owner, changes);
     const keepPast = await pastOf(w, changes);
@@ -735,6 +744,21 @@ async function hasUnder(
 const TOGETHER = 5_000;
 
 /**
+ * These rows held as they are read, a tick being saved waited for (W-287); refused when one is no
+ * longer as the change left it.
+ */
+async function holdAsLeft(t: Db, owner: Owner, table: OwnedTable, rows: Row[]) {
+  const found = (await t
+    .select()
+    .from(table as PgTable)
+    .where(and(ownedBy(table, owner), byKeys(table, rows)))
+    .for("update")) as Row[];
+  const keys = keyOf(table);
+  const live = new Map(found.map((r) => [keyText(keys, r), r]));
+  if (rows.some((r) => !same(live.get(keyText(keys, r)) ?? null, r))) throw new Changed();
+}
+
+/**
  * A statement a row, last change first; `revertAtOnce` is held to it (`revert.db.test.ts`). Rows
  * only added to a table nothing points to go together, each checked as left: no order among them
  * can matter, and a join keeps thousands (`catalog/keep-past.ts`).
@@ -748,37 +772,20 @@ function revertByRow(db: Db, owner: Owner, changes: Change[]): Promise<Change[]>
     }),
   );
   const device = sideOf(db);
-  return db.transaction(async (tx) => {
-    const t = tx as unknown as Db;
+  return whole(db, async (t) => {
     const w = new Writer(t, owner);
     const keepPast = await pastOf(w, changes);
     for (const c of [...changes].reverse()) {
       const table = TABLES.get(c.table);
       if (!table) throw new Error(`revert: ${c.table} is not an owned table`);
       const keys = keyOf(table);
-      if (!c.before.length && !UNDER.get(table)?.length) {
-        for (let i = 0; i < c.after.length; i += TOGETHER) {
-          const some = c.after.slice(i, i + TOGETHER);
-          const found = (await t
-            .select()
-            .from(table as PgTable)
-            .where(and(ownedBy(table, owner), byKeys(table, some)))) as Row[];
-          const live = new Map(found.map((r) => [keyText(keys, r), r]));
-          if (some.some((r) => !same(live.get(keyText(keys, r)) ?? null, r)))
-            throw new Changed();
-          await w.drop(table, byKeys(table, some));
-        }
-        continue;
+      const alone = !c.before.length && !UNDER.get(table)?.length;
+      for (let i = 0; i < c.after.length; i += TOGETHER) {
+        const some = c.after.slice(i, i + TOGETHER);
+        await holdAsLeft(t, owner, table, some);
+        if (alone) await w.drop(table, byKeys(table, some));
       }
-      for (const row of c.after) {
-        const [now] = (await t
-          .select()
-          .from(table as PgTable)
-          .where(and(ownedBy(table, owner), byKey(table, row)))) as Row[];
-        if (!now || JSON.stringify(now) !== JSON.stringify(row)) {
-          throw new Changed();
-        }
-      }
+      if (alone) continue;
       const was = new Map(c.before.map((r) => [keyText(keys, r), r]));
       const gone = c.after.filter((row) => !was.has(keyText(keys, row)));
       if (gone.length && (await hasUnder(t, owner, table, gone, named)))

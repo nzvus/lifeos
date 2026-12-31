@@ -15,7 +15,7 @@ const { catalogItems, entries, entryLines } = schema;
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 const today = "2026-11-11" as IsoDate;
 
-it("what each sends: the panel 1, a new repeat 4, a change of it 5, a stop 3; another's entry 1", async () => {
+it("what each sends: the panel 1, a new repeat 4, a change of it 5, a stop 4; another's entry 1", async () => {
   const t = await createTestDb({ reads: "plain" });
   const sent: string[] = [];
   const logger = { logQuery: (q: string) => void sent.push(q) };
@@ -64,9 +64,10 @@ it("what each sends: the panel 1, a new repeat 4, a change of it 5, a stop 3; an
     expect.objectContaining({ did: "changed" }),
   ]);
   expect(await panel()).toEqual([1, expect.objectContaining({ at: { minute: 540 } })]);
-  // the lock, the read; the blocco, its rows still planned and the change in one
+  // the lock, the read; its rows held, so a set being saved is seen (W-287); the blocco, those rows
+  // and the change in one
   expect(await counted(() => stopRepeat(db, owner, { ...p, id, asked: by() }))).toEqual([
-    3,
+    4,
     [],
   ]);
   await t.close();

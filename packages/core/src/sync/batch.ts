@@ -28,6 +28,7 @@ import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { pgError } from "../db/pg-error";
+import { whole } from "../db/whole";
 import { changes } from "../db/schema/changes";
 import { ownedBy, type Owner } from "../identity/owner";
 import { byKey, keyOf, keyText, revive, TABLES, type Change } from "../verbs/writer";
@@ -176,8 +177,7 @@ export async function storeBatch(
   let at: string | undefined;
   try {
     const list = sent.map((c) => ({ ...c, rows: owned(owner, c.rows) }));
-    return await db.transaction(async (tx) => {
-      const t = tx as unknown as Db;
+    return await whole(db, async (t) => {
       if (seen !== undefined) await nothingAfter(t, owner, device, seen);
       let stored = 0;
       for (const c of list) {
