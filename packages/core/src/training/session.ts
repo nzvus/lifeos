@@ -270,27 +270,26 @@ const valueOf = (sessionId: string, field: string) =>
   and(eq(entryValues.entryId, sessionId), eq(entryValues.field, field))!;
 
 /** The end the session already had, if no set was done after it; null: none, or it went on. */
-async function endItHad(w: Writer, sessionId: string): Promise<Date | null> {
-  const [s] = await w.db
-    .select({ status: entries.status, endAt: entries.endAt })
-    .from(entries)
-    .where(and(ownedBy(entries, w.owner), eq(entries.id, sessionId)));
+async function endItHad(
+  w: Writer,
+  s: { id: string; status: string; endAt: Date | null },
+): Promise<Date | null> {
   const kept = await w.db
     .select({ field: entryValues.field, text: entryValues.text })
     .from(entryValues)
     .where(
       and(
         ownedBy(entryValues, w.owner),
-        eq(entryValues.entryId, sessionId),
+        eq(entryValues.entryId, s.id),
         inArray(entryValues.field, [FINISHED_AT, "durationMin"]),
       ),
     );
   const text = kept.find((v) => v.field === FINISHED_AT)?.text;
   // its minutes say it was finished, also when the day's tick made it planned again
-  const finished = s?.status === "done" || kept.some((v) => v.field === "durationMin");
-  const had = text ? new Date(text) : finished ? (s?.endAt ?? null) : null;
+  const finished = s.status === "done" || kept.some((v) => v.field === "durationMin");
+  const had = text ? new Date(text) : finished ? s.endAt : null;
   if (!had) return null;
-  return (await anySet(w, sessionId, had)) ? null : had;
+  return (await anySet(w, s.id, had)) ? null : had;
 }
 
 /**
@@ -302,10 +301,9 @@ export const finishSessionVerb = defineVerb({
   name: "finishSession",
   input: z.object({ sessionId: z.string(), endAt: time.nullable() }),
   write: async (w, { sessionId, endAt }) => {
-    await holdSession(w, sessionId);
-    const s = await liveEntry(w.db, w.owner, sessionId, "session");
+    const [s] = await holdSession(w, sessionId);
     if (!s) return false;
-    const had = await endItHad(w, sessionId);
+    const had = await endItHad(w, s);
     const end = had && (!endAt || had < endAt) ? had : endAt;
     const start = end && s.startAt && s.startAt < end ? s.startAt : null;
     await w.change(entries, eq(entries.id, sessionId), {
