@@ -31,7 +31,15 @@ import { pgError } from "../db/pg-error";
 import { whole } from "../db/whole";
 import { changes } from "../db/schema/changes";
 import { ownedBy, type Owner } from "../identity/owner";
-import { byKey, keyOf, keyText, revive, TABLES, type Change } from "../verbs/writer";
+import {
+  byKey,
+  keyOf,
+  keyText,
+  parts,
+  revive,
+  TABLES,
+  type Change,
+} from "../verbs/tables";
 import { addChange, lockOwner, sideOf } from "./list";
 
 type Row = Record<string, unknown>;
@@ -137,17 +145,19 @@ export async function applyRows(t: Db, owner: Owner, list: Change[]) {
           .filter((k) => !keys.includes(k))
           .map((k) => [k, sql.raw(`excluded."${cols[k]!.name}"`)]),
       );
-      const done = await t
-        .insert(table)
-        .values(rows as never)
-        .onConflictDoUpdate({
-          target: keys.map((k) => cols[k]!),
-          set: set as never,
-          setWhere: ownedBy(table, owner),
-        })
-        .returning({ userId: (table as PgTable & { userId: PgColumn }).userId });
-      if (done.length !== rows.length)
-        throw new NotOwner(`${c.table}: a key not the owner's`);
+      for (const some of parts(table, rows)) {
+        const done = await t
+          .insert(table)
+          .values(some as never)
+          .onConflictDoUpdate({
+            target: keys.map((k) => cols[k]!),
+            set: set as never,
+            setWhere: ownedBy(table, owner),
+          })
+          .returning({ userId: (table as PgTable & { userId: PgColumn }).userId });
+        if (done.length !== some.length)
+          throw new NotOwner(`${c.table}: a key not the owner's`);
+      }
     }
   }
 }

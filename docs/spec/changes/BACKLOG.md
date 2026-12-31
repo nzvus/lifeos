@@ -1008,7 +1008,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Done:** a changed row is held as it is read; what takes planned rows out holds them first; a command the database ended, or that finds what it read is no more so, runs again; an «Annulla»
   beside a tick is refused; a save writes only over the version it read. Last, 31 Dec: two lines of a ciclo moved at once both stay (`day-changes.ts`); a repeat moved onto one being changed reads it
   again (`heldAs` in `plans/repeat.ts`); Oggi's opening writes a row only while its repeat is as the day was read, else the day is read again (`write-day.ts`); an undo of 8.000 values goes in parts,
-  as over 32.767 values in one statement PGlite, the phone's database too, answers nothing, then and after.
+  as over 32.767 values in one statement PGlite, the phone's database too, answers nothing, then and after; so does another device's change (`sync/batch.ts`).
   **Seen:** `scripts/race/pairs.ts`, a Postgres of its own, by hand after a change there: 625 pairs, 0 wrong; the same judges on the core before the last part: 34 wrong of 144 pairs. The Checker's script
   (`LIFEOS/review/2026-12-31/saves-check/`): 0 refused, 0 lost. CI has one connection and cannot see any of it.
   **Not in it:** what the device draws by itself (W-237).

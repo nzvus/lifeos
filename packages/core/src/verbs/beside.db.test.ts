@@ -1,7 +1,7 @@
 // Two commands at the same moment (W-287), as far as one connection can say: a command that finds
 // what it read is no more so runs again whole; a row put back never lands on one it did not read.
 // The meeting itself takes two connections: `scripts/race/pairs.ts`.
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import * as z from "zod";
 import type { Db } from "../db/db";
@@ -9,6 +9,7 @@ import { entries, entryValues, settings } from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { Stale } from "../db/whole";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { applyRows } from "../sync/batch";
 import { defineVerb, run } from "./door";
 import { revert, Writer } from "./writer";
 
@@ -59,7 +60,8 @@ it("a row put back is not set over one its caller did not find there", async () 
   expect(await born()).toEqual([1970]);
 });
 
-it("the undo of 8,000 values changed, and of 7,200 with 800 taken out", async () => {
+/** An entry with 8,000 values: more than PGlite, the phone's too, takes in one statement. */
+async function many() {
   const [e] = await db
     .insert(entries)
     .values({ userId: a.id, kind: "meal", day: "2026-11-11", status: "done" })
@@ -72,28 +74,42 @@ it("the undo of 8,000 values changed, and of 7,200 with 800 taken out", async ()
   }));
   for (let i = 0; i < all.length; i += 4000)
     await db.insert(entryValues).values(all.slice(i, i + 4000));
+  const its = eq(entryValues.entryId, e!.id);
   const values = () =>
-    db
-      .select()
-      .from(entryValues)
-      .where(eq(entryValues.entryId, e!.id))
-      .orderBy(entryValues.field);
-  const was = await values();
-  const last = sql`${entryValues.field} like '%9'`;
-  const verb = (out: boolean) =>
-    defineVerb({
+    db.select().from(entryValues).where(its).orderBy(entryValues.field);
+  return { its, values };
+}
+
+it.each([
+  ["8,000 values changed", 8000],
+  ["7,200 values changed and 800 taken out", 7200],
+])(
+  "the undo of %s",
+  async (_, left) => {
+    const { its, values } = await many();
+    const was = await values();
+    const last = and(its, sql`${entryValues.field} like '%9'`)!;
+    const verb = defineVerb({
       name: "seven",
       input: z.object({}),
       write: async (w) => {
-        if (out) await w.drop(entryValues, last);
-        await w.change(entryValues, out ? sql`not ${last}` : sql`true`, { num: "7" });
+        if (left < 8000) await w.drop(entryValues, last);
+        await w.change(entryValues, its, { num: "7" });
       },
     });
-  for (const out of [false, true]) {
-    const ran = await run(db, a, verb(out), {});
+    const ran = await run(db, a, verb, {});
     if (!ran.ok) throw new Error(ran.detail);
-    expect(await values()).toHaveLength(out ? 7200 : 8000);
+    expect(await values()).toHaveLength(left);
     expect(await revert(db, a, ran.changes)).toEqual({ ok: true });
     expect(await values()).toEqual(was);
-  }
+  },
+  60_000,
+);
+
+it("another device's change of 8,000 values is written whole", async () => {
+  const { values } = await many();
+  const before = await values();
+  const after = before.map((r) => ({ ...r, num: "7.0000" }));
+  await applyRows(db, a, [{ table: "entry_values", before, after }]);
+  expect(await values()).toEqual(after);
 }, 60_000);
