@@ -6,8 +6,12 @@
  * - **alone**, over its food: the food changed (a value, a marca), and the line keeps the values that
  *   would have moved, no other; one its food did not have is still read there, once it is filled in;
  * - **with the mark `est`**, whole: a join gave it another food, which it reads for nothing.
+ * Two of the first are what its food is read by, not what is read: `est.edible`, the share eaten of what
+ * was weighed (100: none was said), and `est.group`, whose stati factors it had. One row then holds all
+ * the values these move, and a value filled in later is read by them too (`asKept`).
  * A macro's kinds are one value (they are its split, ADR-0007): kept or read together. Pure.
  */
+import { EDIBLE_FIELD } from "./edible";
 import { TYPED_KINDS, typedKindsOf, typedMark } from "./typed-kinds";
 
 type Texts = Readonly<Record<string, string>>;
@@ -19,6 +23,10 @@ const FIELD = KEPT + ".";
 /** Whether a line's value is one of these, no number of its label. */
 export const isKept = (field: string): boolean =>
   field === KEPT || field.startsWith(FIELD);
+
+/** Whether it is one of these that is no amount: the mark, a text. */
+export const isKeptText = (field: string): boolean =>
+  field === KEPT || (field.startsWith(FIELD) && field.includes("="));
 
 /** Whether the line says all of it, its food read for nothing. */
 export const saysAll = (values: Texts | undefined): boolean =>
@@ -40,19 +48,38 @@ export function keptEstimates(
   return out;
 }
 
+/** What a line keeps that its food is read by. */
+export const READ_BY = [EDIBLE_FIELD, "group"] as const;
+
+/** Its food as the line reads it: by the share and the group it keeps itself. */
+export function asKept(food: Texts | undefined, kept: Texts | undefined) {
+  if (!food || !kept) return food;
+  const by = READ_BY.filter((f) => kept[f] !== undefined).map((f) => [f, kept[f]!]);
+  return by.length > 0 ? { ...food, ...Object.fromEntries(by) } : food;
+}
+
 const MACRO = /^(protein|carbs|fat|fibre)(?:_|Types$)/;
 /** What is kept or read as one: a macro's kinds, else the field alone. */
 const unitOf = (field: string): string => MACRO.exec(field)?.[1] ?? field;
+
+/** What is still read of its food beside what a line keeps itself; no mark of the kinds typed. */
+export function besideKept(read: Texts | undefined, kept: Texts): Record<string, string> {
+  const own = new Set(Object.keys(kept).map(unitOf));
+  return Object.fromEntries(
+    Object.entries(read ?? {}).filter(([f]) => f !== TYPED_KINDS && !own.has(unitOf(f))),
+  );
+}
 
 /** What a line keeps itself over what it reads of its food now. */
 export function overRead(read: Texts | undefined, kept: Texts): Record<string, string> {
   const own = new Set(Object.keys(kept).map(unitOf));
   const { [TYPED_KINDS]: _, ...said } = kept;
-  const out: Record<string, string> = {};
-  for (const [f, v] of Object.entries(read ?? {}))
-    if (f !== TYPED_KINDS && !own.has(unitOf(f))) out[f] = v;
   const typed = typedKindsOf(read).filter((f) => !own.has(unitOf(f)));
-  return { ...out, ...said, ...typedMark([...typed, ...typedKindsOf(kept)]) };
+  return {
+    ...besideKept(read, kept),
+    ...said,
+    ...typedMark([...typed, ...typedKindsOf(kept)]),
+  };
 }
 
 /** The rows that would keep what `est` says, by what is kept as one: `fields` numbers, `texts` texts. */

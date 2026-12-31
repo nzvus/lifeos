@@ -9,6 +9,7 @@ import * as z from "zod";
 import type { Db } from "../db/db";
 import { entryLines, entryLineValues } from "../db/schema";
 import { keepDrift } from "../catalog/keep-past";
+import { isKept } from "../food/kept-line";
 import { ownedBy, type Owner } from "../identity/owner";
 import { isEaten } from "../kinds";
 import { keepRepeat } from "../plans/stands-for";
@@ -18,7 +19,7 @@ import { nextPosition, setAside, takeBack } from "./aside";
 import type { CheckedLine } from "./check";
 import { checkedLine, type Line } from "./inputs";
 import { numberRows } from "./line-sources";
-import { lockedKind } from "./values";
+import { lockedRow } from "./values";
 
 const LINE_MAX = 5000;
 
@@ -32,11 +33,22 @@ export async function dropLines(w: Writer, id: string) {
   await w.drop(entryLines, eq(entryLines.entryId, id));
 }
 
+/** A line's numbers to write: one planned is of its food, whatever it kept once eaten. */
+const ownRows = (
+  l: { itemId: string | null; per100: Record<string, string> },
+  eaten: boolean,
+) =>
+  eaten || l.itemId === null
+    ? l.per100
+    : Object.fromEntries(Object.entries(l.per100).filter(([f]) => !isKept(f)));
+
 /** A composite's lines and their snapshot, through the verb's Writer; their ids. */
 export async function writeLines(
   w: Writer,
   id: string,
   lines: readonly Line[],
+  /** Its entry is done: only then a line keeps what it reads of its food (`keep-past.ts`). */
+  eaten: boolean,
   /** Where the first goes: 0 for a whole set, after the last for one more (his §261). */
   from = 0,
   /** The one line's id, when the screen made it (ADR-0070). */
@@ -57,12 +69,13 @@ export async function writeLines(
       unit: l.unit,
     })),
   );
-  const kept = await keepDrift(w, lines);
+  const own = lines.map((l) => ownRows(l, eaten));
+  const kept = eaten ? await keepDrift(w, lines) : [];
   await w.add(
     entryLineValues,
     made.flatMap((m) => {
-      const { per100, sources } = lines[m.position - from]!;
-      return numberRows(m.id, { ...per100, ...kept[m.position - from] }, sources);
+      const at = m.position - from;
+      return numberRows(m.id, { ...own[at], ...kept[at] }, lines[at]!.sources);
     }),
   );
   return made.map((m) => m.id);
@@ -81,13 +94,13 @@ export const addEntryLineVerb = defineVerb({
   write: async (w, { id, line }, given) => {
     if (!(Number(line.quantity) > 0) || Number(line.quantity) > LINE_MAX)
       return undefined;
-    const kind = await lockedKind(w.db, w.owner, id);
-    if (!kind || !isEaten(kind)) return undefined;
+    const row = await lockedRow(w.db, w.owner, id);
+    if (!row || !isEaten(row.kind)) return undefined;
     if (given && (await lineOn(w, id, given))) return given;
     await keepRepeat(w, id);
     if (line.itemId !== null) await setAside(w, id);
     const at = await nextPosition(w, id);
-    const [made] = await writeLines(w, id, [line], at, given);
+    const [made] = await writeLines(w, id, [line], row.status === "done", at, given);
     return made;
   },
 });
@@ -118,15 +131,16 @@ export function addEntryLine(
   return call(db, owner, addEntryLineVerb, { id, line }, undefined, given);
 }
 
-/** One line of a live eaten entry, its entry locked: the line's filter, or undefined. */
+/** One line of a live eaten entry, its entry locked: the line's filter and the status, or undefined. */
 async function lockedLine(db: Db, owner: Owner, id: string, lineId: string) {
-  const kind = await lockedKind(db, owner, id);
-  if (!kind || !isEaten(kind)) return undefined;
-  return and(
+  const row = await lockedRow(db, owner, id);
+  if (!row || !isEaten(row.kind)) return undefined;
+  const where = and(
     ownedBy(entryLines, owner),
     eq(entryLines.entryId, id),
     eq(entryLines.id, lineId),
   )!;
+  return { where, eaten: row.status === "done" };
 }
 
 /**
@@ -134,8 +148,9 @@ async function lockedLine(db: Db, owner: Owner, id: string, lineId: string) {
  * filters to take both away; undefined when not his or not eaten. Reads only.
  */
 async function lineAndSnapshot(db: Db, owner: Owner, id: string, lineId: string) {
-  const where = await lockedLine(db, owner, id, lineId);
-  if (!where) return undefined;
+  const at = await lockedLine(db, owner, id, lineId);
+  if (!at) return undefined;
+  const { where } = at;
   const [l] = await db.select().from(entryLines).where(where);
   if (!l) return undefined;
   const values = and(
@@ -149,7 +164,7 @@ async function lineAndSnapshot(db: Db, owner: Owner, id: string, lineId: string)
   const per100 = Object.fromEntries(
     rows.flatMap((v) => (v.num === null ? [] : [[v.field, String(Number(v.num))]])),
   );
-  return { l, where, values, per100 };
+  return { l, ...at, values, per100 };
 }
 
 /**
@@ -231,10 +246,10 @@ export const setEntryLineBrandVerb = defineVerb({
     const { productId, formatId, name, unit } = to;
     await w.change(entryLines, got.where, { productId, formatId, name, unit });
     await w.drop(entryLineValues, got.values);
-    const [kept] = await keepDrift(w, [to]);
+    const [kept] = got.eaten ? await keepDrift(w, [to]) : [];
     await w.add(
       entryLineValues,
-      Object.entries({ ...to.per100, ...kept }).map(([field, num]) => ({
+      Object.entries({ ...ownRows(to, got.eaten), ...kept }).map(([field, num]) => ({
         lineId,
         field,
         num,
@@ -272,7 +287,7 @@ export const setEntryLineQuantityVerb = defineVerb({
   input: z.object({ id: z.string(), lineId: z.string(), quantity: z.number() }),
   write: async (w, { id, lineId, quantity }) => {
     if (!(quantity > 0) || quantity > LINE_MAX) return undefined;
-    const where = await lockedLine(w.db, w.owner, id, lineId);
+    const where = (await lockedLine(w.db, w.owner, id, lineId))?.where;
     if (!where) return undefined;
     const [was] = await w.db
       .select({ q: entryLines.quantity })
