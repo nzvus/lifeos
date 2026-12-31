@@ -199,7 +199,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   what becomes of its days, plans, numbers and prices. A ricetta is chosen as it is added, and two are told apart at a glance.
   **Why:** «hai studiato tutti i possibili casi e test cases? cosa dovrebbe succedere in ognuno di essi?» (31 Dec); the rest: words § W-286.
   **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases: 57 right, 37 differ, 17 missing, 12 make no sense; each question of the user answered there.
-  (2) [half] the mends: first what loses data or moves a past day (joins, «È una marca di», an archived food that leaves its pasti), then the way back (archived ricetta, marca, pack), then the
+  (2) [half] the mends. Done 31 Dec: an archived food stays whole in its pasti, a marca given back brings its packs, an archived pack sets no price (`isOffered`: every new list of foods asks it). Then
+  what a join or «È una marca di» moves on past days, then the way back (archived ricetta, marca, pack), then the
   plans, by the picks under Decided. Then the days that move with no join (Q-691 (a)): how each day keeps
   its vitamins, kinds and water is worked out first; if the old days need a write, it is run on the user's yes, dry first, after a copy.
   (2b) [not begun] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)); its look is drawn first.
@@ -333,10 +334,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
   for the hour first (27 Dec).
   (2) [not begun] ×2 a moved card takes its hour by the study's six rules, neighbours keep theirs.
   (3) [not begun] two pasti joined, one «Annulla»; not an estimate, at first. (4) [not begun] «Registra di nuovo», a copy with one key.
-  (5) [half] in `core`: a thing's days, a repeat from the day opened, one day skipped are in (#766, #768). Left: a scheda or an esercizio put on a past day (later
-  today is in); a ciclo's turn with no blocco.
+  (5) [half] in `core`: a thing's days, a repeat from the day opened, one day skipped are in (#766, #768). A scheda on a past day is done with no hour and no
+  serie: nothing is judged on it (31 Dec; undo: `git revert`). Left: an esercizio on a past day, its serie typed with no hour (`saveSet` stamps the time now): a look first; a ciclo's turn
+  with no blocco: count the old steps that hold a scheda in the export, none = dropped; a percorso planned with no hour still takes the clock's minute (`tripEnd`).
   (6) [done] `Time`, a row of days through the whole history, then the month, stands in every box of the Elenco: scheda (#789), and since 27 Dec pasto, cibo, assunzione, esercizio,
-  percorso («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`; opening one asks 2 statements, not 23 (27 Dec). Left: a percorso on a day gone (no hour known).
+  percorso («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`; opening one asks 2 statements, not 23 (27 Dec). A percorso on a day gone too, with no hour and no length (31 Dec). Not seen on a screen.
   (7) [not begun] a month slides with no cell made smaller: with a mouse its arrows take 32 px a side (`.k-swipe:has(> .k-side)`); they go in the title's line, in every
   month (`DateNav`, `RangeNav`, `Time`). The month's name takes no line of its own («crea troppo spazio», 31 Dec): drawings first.
   (8) [not begun] every place where two sideways slides meet («capita già altre volte»), who wins, tried with a finger's events; `calendar.md` covers `Time` alone. On the
