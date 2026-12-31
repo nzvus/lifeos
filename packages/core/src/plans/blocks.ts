@@ -98,6 +98,17 @@ export function blockWhen(v: Readonly<Record<string, string | undefined>>): Bloc
   return { kind: "none" };
 }
 
+const liveBlock = (owner: Owner) =>
+  and(
+    ownedBy(catalogItems, owner),
+    eq(catalogItems.catalog, "block"),
+    isNull(catalogItems.archivedAt),
+    isNull(catalogItems.deletedAt),
+  );
+/** His live blocchi's ids, as a select inside another. */
+export const liveBlockIds = (db: Pick<Db, "select">, owner: Owner) =>
+  db.select({ id: catalogItems.id }).from(catalogItems).where(liveBlock(owner));
+
 /** What `blocksFrom` reads: his live blocchi, what they say and what they hold. */
 export function blockParts(
   db: Pick<Db, "select">,
@@ -105,13 +116,8 @@ export function blockParts(
   /** Their ids, once read; else named in the statement itself. */
   known?: readonly string[],
 ) {
-  const live = and(
-    ownedBy(catalogItems, owner),
-    eq(catalogItems.catalog, "block"),
-    isNull(catalogItems.archivedAt),
-    isNull(catalogItems.deletedAt),
-  );
-  const ids = known ?? db.select({ id: catalogItems.id }).from(catalogItems).where(live);
+  const live = liveBlock(owner);
+  const ids = known ?? liveBlockIds(db, owner);
   return {
     blocks: db
       .select({ id: catalogItems.id, name: catalogItems.name })

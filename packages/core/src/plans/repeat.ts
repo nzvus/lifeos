@@ -20,6 +20,7 @@ import { and, eq, gte, inArray, isNull, not, sql } from "drizzle-orm";
 import * as z from "zod";
 import { NAME_MAX } from "../catalog/family";
 import { liveTwin } from "../catalog/live";
+import { clockFrom } from "../day/read";
 import { dayMinute } from "../day/timeline";
 import type { Db } from "../db/db";
 import {
@@ -242,8 +243,8 @@ export async function writeWhen(
   when: RepeatWhen,
   from: string,
 ) {
-  await w.drop(catalogValues, valuesNamed(blockId, WHEN_FIELDS));
-  await w.add(catalogValues, ofBlock(blockId, whenValues(when, from)));
+  await w.dropLater(catalogValues, valuesNamed(blockId, WHEN_FIELDS));
+  await w.addLater(catalogValues, ofBlock(blockId, whenValues(when, from)));
 }
 
 /**
@@ -257,16 +258,16 @@ async function writeBlock(
 ) {
   const { parts, values } = heldBy(p.what);
   if (!p.made) {
-    await w.drop(catalogParts, eq(catalogParts.itemId, blockId));
+    await w.dropLater(catalogParts, eq(catalogParts.itemId, blockId));
     const its = [...WHAT_FIELDS, ...WHEN_FIELDS, ...(p.what.lasts ? [LASTS] : [])];
-    await w.drop(catalogValues, valuesNamed(blockId, its));
+    await w.dropLater(catalogValues, valuesNamed(blockId, its));
   }
-  await w.add(
+  await w.addLater(
     catalogParts,
     parts.map((x) => ({ itemId: blockId, ...x })),
   );
   const all = [...(p.made ?? []), ...values, ...p.when];
-  await w.add(catalogValues, ofBlock(blockId, all));
+  await w.addLater(catalogValues, ofBlock(blockId, all));
 }
 
 /**
@@ -292,13 +293,17 @@ export function namesIn(names: readonly string[], max: number): string {
 }
 
 /** A name no live blocco has: this one, else with a number after it and, beside it, this one. */
-async function freeName(w: Writer, names: readonly string[]) {
+async function freeName(w: Writer, e: Thing, names: readonly string[]) {
+  // as the entry was read with them; one that differs by its case alone is the database's to say
+  const taken = async (name: string) =>
+    e.names.includes(name) ||
+    (e.names.some((n) => n.toLowerCase() === name.toLowerCase()) &&
+      !!(await liveTwin(w.db, w.owner, "block", name)));
   const title = namesIn(names, NAME_MAX);
   for (let n = 1; ; n += 1) {
     const end = n === 1 ? "" : " " + n;
     const name = namesIn(names, NAME_MAX - end.length) + end;
-    if (!(await liveTwin(w.db, w.owner, "block", name)))
-      return { name, title: n === 1 ? null : title };
+    if (!(await taken(name))) return { name, title: n === 1 ? null : title };
   }
 }
 
@@ -320,8 +325,9 @@ const typed = sql`(${entries.note} <> '' or (${inArray(
  * change and a stop reach.
  */
 const stillPlanned = (blockId: string, today: string) =>
+  and(eq(entries.blockId, blockId), rowsToGo(today))!;
+const rowsToGo = (today: string) =>
   and(
-    eq(entries.blockId, blockId),
     eq(entries.source, "template"),
     eq(entries.status, "planned"),
     gte(entries.day, today),
@@ -376,8 +382,26 @@ async function lengthKept(
   const bare = (r: { kind: string; endAt: Date | null }) =>
     !r.endAt && registry.has(r.kind) && hasLength(registry.get(r.kind));
   if (!rows.some(bare)) return null;
+  await w.send();
   return ownLength(w.db, w.owner, blockId);
 }
+
+/** Held to the end of the command: two taps, or Oggi's first opening, come one after the other. */
+export const holdBlock = (w: Writer, blockId: string) =>
+  w.db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, blockId)))
+    .for("update");
+
+/** A held blocco's rows a change reaches; read before its writes, which touch none of them. */
+export const rowsPlanned = (w: Writer, blockId: string, today: string) =>
+  w.db
+    .select(PLACE)
+    .from(entries)
+    .leftJoin(entryValues, partOf)
+    .where(and(ownedBy(entries, w.owner), stillPlanned(blockId, today)))
+    .for("update", { of: entries });
 
 /**
  * Those rows at the new hour, or in the new part of the day; on a weekday taken off, gone. One
@@ -387,7 +411,7 @@ async function lengthKept(
 export async function moveRows(
   w: Writer,
   blockId: string,
-  today: string,
+  rows: Awaited<ReturnType<typeof rowsPlanned>>,
   { days, at }: RepeatWhen,
   p: {
     clock: DayClock;
@@ -397,29 +421,24 @@ export async function moveRows(
   },
 ) {
   const { clock } = p;
-  const rows = await w.db
-    .select(PLACE)
-    .from(entries)
-    .leftJoin(entryValues, partOf)
-    .where(and(ownedBy(entries, w.owner), stillPlanned(blockId, today)))
-    .for("update", { of: entries });
   const planned = rows.filter((r) => !(p.came?.get(r.id) ?? movedBy(r, p.was, clock)));
   const stays = (r: { day: string }) => days.includes(isoWeekday(r.day as IsoDate));
   const off = planned.filter((r) => !stays(r));
-  await within(w, trashPlannedVerb, { ids: off.map((r) => r.id), at: p.at });
+  if (off.length)
+    await within(w, trashPlannedVerb, { ids: off.map((r) => r.id), at: p.at });
   // a night, a nap or a percorso that had no hour has no length of its own: its blocco's
   const long = "part" in at ? null : await lengthKept(w, blockId, planned);
   for (const { id, day, kind, ...ends } of planned.filter(stays)) {
-    await w.drop(
+    await w.dropLater(
       entryValues,
       and(eq(entryValues.entryId, id), eq(entryValues.field, DAY_PART))!,
     );
     if ("part" in at)
-      await w.add(entryValues, [{ entryId: id, field: DAY_PART, text: at.part }]);
+      await w.addLater(entryValues, [{ entryId: id, field: DAY_PART, text: at.part }]);
     const minute = "part" in at ? null : wallToDay(at.minute, clock.boundaryMin);
     const to = minute === null ? null : instantAt(day as IsoDate, minute, clock);
     const own = registry.has(kind) ? registry.get(kind) : null;
-    await w.change(
+    await w.changeLater(
       entries,
       eq(entries.id, id),
       own ? spanAt(own, to, lengthOf(own, ends) ?? long) : { startAt: to, endAt: null },
@@ -429,26 +448,30 @@ export async function moveRows(
 
 /**
  * The entry as a command finds it, locked — two taps at once make one blocco, the second changes
- * it —, its blocco when it has one to change, and what the commands with no answer wrote: `done`
- * when this one is among them.
+ * it — with the blocco it names (`held`: no row of that one is written meanwhile), its blocco when
+ * it has one to change, and what the commands with no answer wrote: `done` when this one is among
+ * them.
  */
 async function found(
   w: Writer,
   p: { id: string; clock: DayClock; asked?: Asked | undefined },
-  all: boolean,
+  more: Parameters<typeof readThing>[3],
 ) {
-  await w.db
-    .select({ id: entries.id })
-    .from(entries)
-    .where(and(ownedBy(entries, w.owner), eq(entries.id, p.id)))
-    .for("update");
+  const its = and(ownedBy(entries, w.owner), eq(entries.id, p.id));
+  const [first] = await w.db.select({ held: sql<string | null>`held` }).from(
+    sql`(with it as (select id, block_id from ${entries} where ${its} for update),
+      block as (select id from ${catalogItems} where ${ownedBy(catalogItems, w.owner)}
+        and id = (select block_id from it) for update)
+      select (select id from block) as held) as one`,
+  );
   // a statement of its own: it sees what the one that held the lock wrote
   const { asked: ask } = p;
   const lost = ask ? [...ask.lost, ask.id] : [];
-  const e = await readThing(w.db, w.owner, p.id, { all, lost });
+  const e = await readThing(w.db, w.owner, p.id, { ...more, lost });
   if (!e) return null;
   return {
-    ...{ e, ...(await itsBlock(w.db, w.owner, e, p.clock)) },
+    ...{ e, ...itsBlock(e, p.clock) },
+    held: first!.held,
     before: e.lost.flatMap((l) => l.rows),
     done: e.lost.some((l) => l.id === ask?.id),
   };
@@ -460,17 +483,27 @@ async function found(
  */
 async function link(w: Writer, e: Thing, blockId: string) {
   if (e.blockId !== blockId && !e.written.includes(blockId))
-    await w.change(entries, eq(entries.id, e.id), { blockId });
+    await w.changeLater(entries, eq(entries.id, e.id), { blockId });
 }
 
 /** A repeat ended: its blocco archived, its rows still planned gone. */
-export async function end(w: Writer, blockId: string, today: string, at: Date) {
-  await w.change(catalogItems, eq(catalogItems.id, blockId), { archivedAt: at });
-  const rows = await w.db
-    .select({ id: entries.id })
-    .from(entries)
-    .where(and(ownedBy(entries, w.owner), stillPlanned(blockId, today)));
-  await within(w, trashPlannedVerb, { ids: rows.map((r) => r.id), at });
+export async function end(
+  w: Writer,
+  blockId: string,
+  today: string,
+  at: Date,
+  /** Those rows, when they were read with the blocco held. */
+  known?: readonly { id: string }[],
+) {
+  await w.changeLater(catalogItems, eq(catalogItems.id, blockId), { archivedAt: at });
+  if (!known) await w.send();
+  const rows =
+    known ??
+    (await w.db
+      .select({ id: entries.id })
+      .from(entries)
+      .where(and(ownedBy(entries, w.owner), stillPlanned(blockId, today))));
+  if (rows.length) await within(w, trashPlannedVerb, { ids: rows.map((r) => r.id), at });
 }
 
 /**
@@ -554,7 +587,7 @@ export const repeatEntryVerb = defineVerb({
     names: z.record(z.string(), z.string()).optional(),
   }),
   write: async (w, p, given): Promise<Repeated> => {
-    const it = await found(w, p, true);
+    const it = await found(w, p, { all: true, names: true });
     if (!it) return { ok: false, refused: "gone" };
     const { e, before } = it;
     let { blockId: its, old } = it;
@@ -565,7 +598,7 @@ export const repeatEntryVerb = defineVerb({
     const starts: string[] = it.same ? [firstDay([], today, e.day)] : [];
     if (old?.live) starts.push(old.values[FROM] ?? today);
     if (!it.done) {
-      const same = it.same ?? (await repeatsOf(w.db, w.owner, e, p.clock));
+      const same = it.same ?? repeatsOf(e, p.clock);
       const there = same.at(p.when.at);
       if (there && there !== its) {
         // moved to where the same thing is repeated already: one repeat, on the days of both
@@ -587,13 +620,15 @@ export const repeatEntryVerb = defineVerb({
       const takes = p.amounts || !old.live;
       const what = takes ? whatOf(e, p.names) : null;
       if (takes && !what) return { ok: false, refused: "cannot" };
+      if (its !== it.held) await holdBlock(w, its);
+      const rows = await rowsPlanned(w, its, today);
       if (!old.live)
-        await w.change(catalogItems, eq(catalogItems.id, its), { archivedAt: null });
+        await w.changeLater(catalogItems, eq(catalogItems.id, its), { archivedAt: null });
       const from = firstDay(starts, today, e.day);
       if (what) await writeBlock(w, its, { what, when: whenValues(when, from) });
       else await writeWhen(w, its, when, from);
       const { clock, at } = p;
-      await moveRows(w, its, today, when, { clock, at, was: standOfRow(old).at, came });
+      await moveRows(w, its, rows, when, { clock, at, was: standOfRow(old).at, came });
       await link(w, e, its);
       return { ...said, days: when.days };
     }
@@ -601,11 +636,9 @@ export const repeatEntryVerb = defineVerb({
     if (it.done) return { ok: false, refused: "gone" };
     const what = whatOf(e, p.names);
     if (!what) return { ok: false, refused: "cannot" };
-    const { name, title } = await freeName(w, what.names);
-    const [row] = await w.add(catalogItems, [
-      { ...(given ? { id: given } : {}), catalog: "block", name },
-    ]);
-    const blockId = row!.id;
+    const { name, title } = await freeName(w, e, what.names);
+    const blockId = given ?? crypto.randomUUID();
+    await w.addLater(catalogItems, [{ id: blockId, catalog: "block", name }]);
     await writeBlock(w, blockId, {
       what,
       when: whenValues(p.when, firstDay([], today, e.day)),
@@ -641,11 +674,15 @@ export const stopRepeatVerb = defineVerb({
   /** What the commands with no answer wrote (`Repeated`'s `before`); false: nothing to stop. */
   write: async (w, p): Promise<Change[] | false> => {
     const { today, at } = p;
-    const it = await found(w, p, false);
+    const it = await found(w, p, { planned: rowsToGo(today) });
     if (it?.done) return it.before;
     if (!it?.blockId || !it.old?.live) return false;
-    await link(w, it.e, it.blockId);
-    await end(w, it.blockId, today, at);
+    const { blockId } = it;
+    // read with the blocco, when it is the one held: none is written in between
+    const rows =
+      blockId === it.held ? it.e.planned.filter((r) => r.blockId === blockId) : undefined;
+    await link(w, it.e, blockId);
+    await end(w, blockId, today, at, rows);
     return it.before;
   },
 });
@@ -678,11 +715,12 @@ export async function readRepeat(
   db: Db,
   owner: Owner,
   id: string,
-  clock: DayClock,
+  /** The user's, when the caller has it; else read with the entry. */
+  clock?: DayClock,
 ): Promise<RepeatNow | null> {
   const e = await readThing(db, owner, id);
   if (!e) return null;
-  const { old: b } = await itsBlock(db, owner, e, clock);
+  const { old: b } = itsBlock(e, clock ?? clockFrom(e.set).clock);
   if (!b?.live) return null;
   return {
     days: daysOf(b),

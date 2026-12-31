@@ -11,11 +11,11 @@
  * repeat yet put on an empty day and repeated from it. Each is one command: undone whole or
  * refused whole, and asked again after its answer was lost it is stored once (`asked`, ADR-0070).
  */
-import { and, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import * as z from "zod";
 import { readClock } from "../day/read";
 import type { Db } from "../db/db";
-import { catalogItems, entries, entryValues } from "../db/schema";
+import { catalogItems, changes, entries, entryValues } from "../db/schema";
 import {
   addDays,
   instantAt,
@@ -56,11 +56,13 @@ import {
   daysOf,
   end,
   firstDay,
+  holdBlock,
   moveInto,
   moveRows,
   placeOf,
   repeatEntryVerb,
   repeatWhen,
+  rowsPlanned,
   standOf,
   writeWhen,
   WEEKDAYS,
@@ -68,14 +70,9 @@ import {
   type RepeatNow,
   type RepeatWhen,
 } from "./repeat";
+import { readPlanDayOnce } from "./plan-day-once";
 import { blockRow, readBlockOf, standing, standsAt } from "./repeat-read";
-import {
-  alongOf,
-  plannedRows,
-  readPlanDay,
-  writePlannedSessionVerb,
-  type Along,
-} from "./write-day";
+import { alongOf, plannedRows, writePlannedSessionVerb, type Along } from "./write-day";
 
 /**
  * Why nothing was written. `gone`: not a live repeat of the user's; `past`: a day gone;
@@ -119,20 +116,38 @@ const now = { today: isoDay, clock: dayClock, at: time, asked: asked.optional() 
 
 /** What the commands with no answer wrote; `done`: this one is among them. */
 async function lostOnes(w: Writer, ask: Asked | undefined) {
-  const lost = ask ? await wroteBy(w.db, w.owner, [...ask.lost, ask.id]) : [];
-  return {
-    before: lost.flatMap((l) => l.rows),
-    done: lost.some((l) => l.id === ask?.id),
-  };
+  return lostOf(ask ? await wroteBy(w.db, w.owner, [...ask.lost, ask.id]) : [], ask);
 }
+const lostOf = (
+  lost: readonly { id: string; rows: Change[] }[],
+  ask: Asked | undefined,
+) => ({
+  before: lost.flatMap((l) => l.rows),
+  done: lost.some((l) => l.id === ask?.id),
+});
 
-/** Held to the end of the command: two taps, or Oggi's first opening, come one after the other. */
-const lock = (w: Writer, blockId: string) =>
-  w.db
-    .select({ id: catalogItems.id })
-    .from(catalogItems)
-    .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, blockId)))
-    .for("update");
+/**
+ * `lostOnes` and the blocco's lock, one statement: the list is read as it was before the wait, as
+ * two would.
+ */
+async function opened(w: Writer, ask: Asked | undefined, blockId: string) {
+  const ids = ask ? [...ask.lost, ask.id] : [];
+  const its = and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, blockId));
+  const [row] = await w.db
+    .select({
+      lost: sql<{ id: string; rows: Change[] }[]>`lost`,
+      // asked, or the lock would not be taken
+      held: sql<number>`held`,
+    })
+    .from(
+      sql`(with its as (select id from ${catalogItems} where ${its} for update)
+      select (select count(*)::int from its) as held,
+        (select coalesce(json_agg(json_build_object('id', change_id, 'rows', rows) order by seq), '[]')
+          from ${changes}
+          where ${ownedBy(changes, w.owner)} and ${inArray(changes.changeId, ids)}) as lost) as one`,
+    );
+  return lostOf(row!.lost, ask);
+}
 
 /** The day's one row of a blocco, binned or not. */
 async function rowOf(db: Db, owner: Owner, blockId: string, day: string) {
@@ -149,25 +164,30 @@ async function rowOf(db: Db, owner: Owner, blockId: string, day: string) {
   return row;
 }
 
-/** A blocco on a day: its row, what stands for it, and how rows are written there. */
+/** A blocco on a day, held (`opened`): its row, what stands for it, and how rows are written there. */
 async function onDay(w: Writer, blockId: string, p: { day: string; clock: DayClock }) {
-  await lock(w, blockId);
   const day = p.day as IsoDate;
-  const { held, input } = await readPlanDay(w.db, w.owner, day, p.clock);
+  const { held, input, known } = await readPlanDayOnce(w.db, w.owner, day, p.clock);
   if (!input.blocks.some((b) => b.id === blockId)) return null;
   const falls = blocksOn(input.blocks, day).map((d) => d.block);
   const stands = standsOn(day, held, input);
-  const own = await rowOf(w.db, w.owner, blockId, day);
-  /** Writes a blocco's row, whatever stands for it now; its id, none when it makes no entry. */
-  const write = async (id: string) => {
+  const own = input.written.has(blockId)
+    ? await rowOf(w.db, w.owner, blockId, day)
+    : undefined;
+  /** A blocco's row, whatever stands for it now; none when it makes no entry. */
+  const rowsOf = (id: string) => {
     const others = held.flatMap((v) => {
       const its = stands.get(v.id);
       return its && its !== id ? [{ ...v, blockId: its }] : [];
     });
-    const rows = await plannedRows(w.db, w.owner, day, p.clock, others, input);
+    const only = { only: id, known };
+    return plannedRows(w.db, w.owner, day, p.clock, others, input, only);
+  };
+  /** The same written; its id. */
+  const write = async (id: string) => {
     const made: string[] = [];
-    for (const r of rows)
-      if (r.e.blockId === id) made.push(await within(w, writePlannedSessionVerb, r));
+    for (const r of await rowsOf(id))
+      made.push(await within(w, writePlannedSessionVerb, r));
     return made;
   };
   const hand =
@@ -178,6 +198,7 @@ async function onDay(w: Writer, blockId: string, p: { day: string; clock: DayClo
     /** The entry put by hand that stands for it. */
     hand,
     due: falls.some((b) => b.id === blockId),
+    rowsOf,
     write,
   };
 }
@@ -188,7 +209,7 @@ export const skipDayVerb = defineVerb({
   name: "skipDay",
   input: onBlock,
   write: async (w, p): Promise<Answer<object>> => {
-    const { before, done } = await lostOnes(w, p.asked);
+    const { before, done } = await opened(w, p.asked, p.blockId);
     const said = { ok: true, before } as const;
     if (done) return said;
     if (p.day < p.today) return no("past");
@@ -200,13 +221,19 @@ export const skipDayVerb = defineVerb({
     if (there?.status === "done") return no("done");
     if (there && (await hasBegun(w, there.id))) return no("running");
     if (!there && !d.due) return no("not_due");
+    if (!there) {
+      // nothing on the day: its row whole, for the Cestino to give back, and there from the start
+      const rows = await d.rowsOf(p.blockId);
+      for (const r of rows)
+        await writePlannedSessionVerb.write(w, { ...r, binned: p.at }, null);
+      return rows.length ? said : no("cannot");
+    }
     // one put by hand over it becomes its row as it goes (`nameRepeats`); with its own row there, only another repeat this one stood for (it was made from it, and starts
     // later) can still fill the day
     const byHand = d.hand && !d.hand.blockId;
     const fills = d.own ? d.stands.get(d.own.id) : byHand ? undefined : p.blockId;
     const made = fills && !(fills === p.blockId && d.own) ? await d.write(fills) : [];
-    if (!there && !made.length) return no("cannot");
-    const ids = [...made, ...(there ? [there.id] : [])];
+    const ids = [...made, there.id];
     await within(w, trashPlannedVerb, { ids, at: p.at });
     return said;
   },
@@ -228,7 +255,7 @@ export const onRepeatDayVerb = defineVerb({
     ]),
   }),
   write: async (w, p): Promise<Answer<{ id: string }>> => {
-    const { before, done } = await lostOnes(w, p.asked);
+    const { before, done } = await opened(w, p.asked, p.blockId);
     if (done) {
       const row = await rowOf(w.db, w.owner, p.blockId, p.day);
       return row ? { ok: true, id: row.id, before } : no("gone");
@@ -314,8 +341,8 @@ export const changeRepeatOfVerb = defineVerb({
     const today = p.today as IsoDate;
     const tomorrow = addDays(today, 1);
     if (!done) {
-      await lock(w, p.blockId);
-      const { held, input } = await readPlanDay(w.db, w.owner, today, p.clock);
+      await holdBlock(w, p.blockId);
+      const { held, input, known } = await readPlanDayOnce(w.db, w.owner, today, p.clock);
       const own = input.blocks.find((b) => b.id === p.blockId);
       if (!own) return no("gone");
       if (!oneThing(own)) return no("cannot");
@@ -324,7 +351,9 @@ export const changeRepeatOfVerb = defineVerb({
       const both = into ? [own, into] : [own];
       const ids = both.map((b) => b.id);
       // the change counts from tomorrow: today's, when Oggi has not written it yet, stays
-      for (const r of await plannedRows(w.db, w.owner, today, p.clock, held, input))
+      for (const r of await plannedRows(w.db, w.owner, today, p.clock, held, input, {
+        known,
+      }))
         if (ids.includes(r.e.blockId)) await within(w, writePlannedSessionVerb, r);
       // one not yet begun keeps its first day; of two made one, the first of either
       const starts = both.map((b) => b.from ?? today);
@@ -336,8 +365,11 @@ export const changeRepeatOfVerb = defineVerb({
       const by = { today: tomorrow, clock, at: p.at };
       const came = into && (await moveInto(w, null, standOf(own), standOf(into), by));
       const { id, at: was } = standOf(into ?? own);
+      if (id !== p.blockId) await holdBlock(w, id);
+      const rows = await rowsPlanned(w, id, tomorrow);
       await writeWhen(w, id, { days, at }, from);
-      await moveRows(w, id, tomorrow, { days, at }, { clock, at: p.at, was, came });
+      await moveRows(w, id, rows, { days, at }, { clock, at: p.at, was, came });
+      await w.send();
     }
     const set = await asSet(w, p.blockId, tomorrow);
     return set ? { ok: true, ...set, before } : no("gone");
@@ -357,7 +389,7 @@ export const stopRepeatOfVerb = defineVerb({
   write: async (w, p): Promise<Answer<object>> => {
     const { before, done } = await lostOnes(w, p.asked);
     if (done) return { ok: true, before };
-    await lock(w, p.blockId);
+    await holdBlock(w, p.blockId);
     if (!(await readRepeatOf(w.db, w.owner, p.blockId))) return no("gone");
     const row = await rowOf(w.db, w.owner, p.blockId, p.today);
     if (row && (await anySet(w, row.id))) return no("running");
@@ -518,7 +550,9 @@ export const putAndRepeatVerb = defineVerb({
     if (p.day < p.today) return no("past");
     const thing = await thingOf(w, p.key, p.today as IsoDate);
     if (!thing) return no("cannot");
-    const { held, input } = await readPlanDay(w.db, w.owner, day, p.clock, [thing.block]);
+    const { held, input } = await readPlanDayOnce(w.db, w.owner, day, p.clock, [
+      thing.block,
+    ]);
     const [its] = repeatOf(input.blocks, thing.block);
     if (its) return { ...no("repeats"), blockId: its.id };
     if (held.some((v) => v.status !== "skipped" && covers(thing.block, v)))

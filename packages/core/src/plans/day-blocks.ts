@@ -384,34 +384,80 @@ export async function readDayEntries(
   /** These too, though in the Cestino. */
   also: readonly string[] = [],
 ): Promise<PlanEntry[]> {
-  const rows = await db
-    .select({
-      id: entries.id,
-      kind: entries.kind,
-      itemId: thingId,
-      startAt: entries.startAt,
-      status: entries.status,
-      blockId: entries.blockId,
-    })
+  return planEntriesFrom(await dayEntriesAsked(db, owner, day, also), clock, day);
+}
+
+/** An entry's columns the Piano reads. */
+const PLAN_COLUMNS = {
+  id: entries.id,
+  kind: entries.kind,
+  itemId: thingId,
+  blockId: entries.blockId,
+  startAt: entries.startAt,
+  status: entries.status,
+};
+
+const topOn = (owner: Owner, day: IsoDate) =>
+  and(ownedBy(entries, owner), eq(entries.day, day), isNull(entries.parentId));
+/** `readDayEntries`' rows, asked. */
+export const dayEntriesAsked = (
+  db: Pick<Db, "select">,
+  owner: Owner,
+  day: IsoDate,
+  also: readonly string[] = [],
+) =>
+  db
+    .select(PLAN_COLUMNS)
+    .from(entries)
+    .where(
+      and(
+        topOn(owner, day),
+        or(isNull(entries.deletedAt), inArray(entries.id, [...also])),
+      ),
+    );
+/** Their ids, as a select inside another. */
+export const dayEntryIds = (db: Pick<Db, "select">, owner: Owner, day: IsoDate) =>
+  db
+    .select({ id: entries.id })
+    .from(entries)
+    .where(and(topOn(owner, day), isNull(entries.deletedAt)));
+
+/** The live entries of the 28 days before `day`, asked. */
+export const pastAsked = (db: Pick<Db, "select">, owner: Owner, day: IsoDate) =>
+  db
+    .select({ ...PLAN_COLUMNS, day: entries.day })
     .from(entries)
     .where(
       and(
         ownedBy(entries, owner),
-        eq(entries.day, day),
+        gte(entries.day, addDays(day, -PLAN_HISTORY_DAYS)),
+        lt(entries.day, day),
         isNull(entries.parentId),
-        or(isNull(entries.deletedAt), inArray(entries.id, [...also])),
+        isNull(entries.deletedAt),
       ),
     );
-  return rows.map((r) => ({
-    id: r.id,
-    day,
-    kind: r.kind,
-    itemId: r.itemId,
-    category: null,
-    minute: r.startAt ? dayMinute(r.startAt, day, clock) : null,
-    status: r.status,
-    blockId: r.blockId,
-  }));
+
+/** Rows of `PLAN_COLUMNS` as the Piano's entries; `day`: theirs, when they do not say it. */
+export function planEntriesFrom(
+  rows: readonly (Awaited<ReturnType<typeof dayEntriesAsked>>[number] & {
+    day?: string;
+  })[],
+  clock: DayClock,
+  day?: IsoDate,
+): PlanEntry[] {
+  return rows.map((v) => {
+    const on = (v.day ?? day) as IsoDate;
+    return {
+      id: v.id,
+      day: on,
+      kind: v.kind,
+      itemId: v.itemId,
+      category: null,
+      minute: v.startAt ? dayMinute(v.startAt, on, clock) : null,
+      status: v.status,
+      blockId: v.blockId,
+    };
+  });
 }
 
 /**
@@ -470,6 +516,10 @@ export type PlanItem = {
   live: boolean;
 };
 
+/** Whether a repeat of a part of the day has to know which of many is its own. */
+export const needsBounds = (blocks: readonly Block[]) =>
+  blocks.some((b) => b.when.kind === "part" && isOneOfMany(b));
+
 /**
  * What `dayBlocks` needs besides the day's own entries: his live blocchi, the objects they and the
  * steps hold (name, the entry kind they make, still live), and the entries of the 28 days before
@@ -483,54 +533,24 @@ export async function readPlanInput(
   clock: DayClock,
   stepItems: readonly string[] = [],
 ) {
-  const from = addDays(day, -PLAN_HISTORY_DAYS);
   const blocksRead = readBlocks(db, owner);
   const [blocks, past, { written, binned }] = await Promise.all([
     blocksRead,
-    db
-      .select({
-        id: entries.id,
-        day: entries.day,
-        kind: entries.kind,
-        itemId: thingId,
-        blockId: entries.blockId,
-        startAt: entries.startAt,
-        status: entries.status,
-      })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          gte(entries.day, from),
-          lt(entries.day, day),
-          isNull(entries.parentId),
-          isNull(entries.deletedAt),
-        ),
-      ),
+    pastAsked(db, owner, day),
     writtenOn(db, owner, [day, day], clock, blocksRead),
   ]);
   // the parts' hours, read only where a repeat has to know which acqua is its own (W-283)
-  const inPart = blocks.some((b) => b.when.kind === "part" && isOneOfMany(b));
+  const inPart = needsBounds(blocks);
   const [items, set] = await Promise.all([
     readPlanItems(db, owner, [
       ...new Set([...blocks.flatMap((b) => b.items.map((i) => i.itemId)), ...stepItems]),
     ]),
     inPart ? readClock(db, owner) : null,
   ]);
-  const history: PlanEntry[] = past.map((v) => ({
-    id: v.id,
-    day: v.day,
-    kind: v.kind,
-    itemId: v.itemId,
-    category: null,
-    minute: v.startAt ? dayMinute(v.startAt, v.day, clock) : null,
-    status: v.status,
-    blockId: v.blockId,
-  }));
   return {
     blocks,
     items,
-    history,
+    history: planEntriesFrom(past, clock),
     written: new Set(written.map((r) => r.blockId)),
     binned,
     bounds: set ? partBounds(clock.boundaryMin, set.roleBounds) : undefined,
@@ -605,18 +625,39 @@ export async function foodsOf<T extends PlanEntry>(
   dayEntries: T[],
   { blocks }: { blocks: readonly Block[] },
 ): Promise<T[]> {
+  const ids = byFoods(dayEntries, blocks);
+  return ids.length === 0
+    ? dayEntries
+    : foodsFrom(dayEntries, ids, await foodsAsked(db, owner, ids));
+}
+
+/** The entries whose foods say which blocco they stand for. */
+export function byFoods(dayEntries: readonly PlanEntry[], blocks: readonly Block[]) {
   const kinds = new Set(blocks.flatMap((b) => (b.lines ? [b.kind] : [])));
-  if (kinds.size === 0) return dayEntries;
-  const ids = dayEntries.flatMap((v) =>
+  if (kinds.size === 0) return [];
+  return dayEntries.flatMap((v) =>
     kinds.has(v.kind) && !(v.blockId && runningOn(blocks, v.day).has(v.blockId))
       ? [v.id]
       : [],
   );
-  if (ids.length === 0) return dayEntries;
-  const rows = await db
+}
+
+/** The foods of these entries, asked; by id, or by a select of ids. */
+export const foodsAsked = (
+  db: Pick<Db, "select">,
+  owner: Owner,
+  ids: readonly string[] | SQLWrapper,
+) =>
+  db
     .select({ entryId: entryLines.entryId, itemId: entryLines.itemId })
     .from(entryLines)
-    .where(and(ownedBy(entryLines, owner), inArray(entryLines.entryId, ids)));
+    .where(and(ownedBy(entryLines, owner), among(entryLines.entryId, ids)));
+
+export function foodsFrom<T extends PlanEntry>(
+  dayEntries: T[],
+  ids: readonly string[],
+  rows: Awaited<ReturnType<typeof foodsAsked>>,
+): T[] {
   const foods = (id: string) =>
     rows.flatMap((r) => (r.entryId === id && r.itemId ? [r.itemId] : []));
   return dayEntries.map((v) => (ids.includes(v.id) ? { ...v, foods: foods(v.id) } : v));
@@ -629,7 +670,17 @@ export async function categories<T extends PlanEntry>(
   dayEntries: readonly T[],
 ): Promise<T[]> {
   if (dayEntries.length === 0) return [];
-  const rows = await db
+  const ids = dayEntries.map((v) => v.id);
+  return categoriesFrom(dayEntries, await categoriesAsked(db, owner, ids));
+}
+
+/** The categories of these entries, asked; by id, or by a select of ids. */
+export const categoriesAsked = (
+  db: Pick<Db, "select">,
+  owner: Owner,
+  ids: readonly string[] | SQLWrapper,
+) =>
+  db
     .select({ entryId: entryValues.entryId, text: entryValues.text })
     .from(entryValues)
     .where(
@@ -637,12 +688,14 @@ export async function categories<T extends PlanEntry>(
         ownedBy(entryValues, owner),
         eq(entryValues.field, "category"),
         isNotNull(entryValues.text),
-        inArray(
-          entryValues.entryId,
-          dayEntries.map((v) => v.id),
-        ),
+        among(entryValues.entryId, ids),
       ),
     );
+
+export function categoriesFrom<T extends PlanEntry>(
+  dayEntries: readonly T[],
+  rows: Awaited<ReturnType<typeof categoriesAsked>>,
+): T[] {
   const of = new Map(rows.map((r) => [r.entryId, r.text]));
   return dayEntries.map((v) => ({ ...v, category: of.get(v.id) ?? null }));
 }

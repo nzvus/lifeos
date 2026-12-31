@@ -1,11 +1,10 @@
 /**
  * core/plans/repeat-read.ts — what «Ripeti» (PL-44, `repeat.ts`) knows of an entry before it
  * answers or writes: all of it in one statement (W-280 (5); `floors.json` box-open, tap-changed
- * P1), then judged here with no other read, but one: the hours his meals part the day at, asked
- * only of an entry whose thing repeats in a part of the day and not at its hour.
+ * P1), the user's clock with it, then judged here with no other read.
  */
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
-import { readClock } from "../day";
+import { and, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { clockFrom, clockJson, type ClockJson } from "../day/read";
 import { dayMinute } from "../day/timeline";
 import type { Db } from "../db/db";
 import {
@@ -17,6 +16,7 @@ import {
   entryLines,
   entryLineValues,
   entryValues,
+  settings,
 } from "../db/schema";
 import type { DayClock, IsoDate } from "../engines/time";
 import { partBounds, type DayPart } from "../entries/day-part";
@@ -58,6 +58,12 @@ export type Thing = {
   written: string[];
   /** What the commands `lost` wrote, the first first. */
   lost: { id: string; rows: Change[] }[];
+  /** The settings' row (`clockFrom`); null: none. */
+  set: ClockJson | null;
+  /** With `names`: every blocco's, an archived one's too. */
+  names: string[];
+  /** With `planned`: the rows of `blocks` it says. */
+  planned: { id: string; blockId: string }[];
 };
 
 /**
@@ -69,7 +75,13 @@ export async function readThing(
   db: Db,
   owner: Owner,
   id: string,
-  p: { all?: boolean; lost?: readonly string[] } = {},
+  p: {
+    all?: boolean;
+    lost?: readonly string[];
+    names?: boolean;
+    /** Which rows of a blocco to answer, by their own columns. */
+    planned?: SQL;
+  } = {},
 ): Promise<Thing | undefined> {
   const said = sql`trim_scale(num)::text, text, bool::text`;
   const [row] = await db.select({ e: sql<Thing>`e` }).from(sql`(
@@ -91,7 +103,9 @@ export async function readThing(
         and text not like '%inCycle%')),
     on_day as (
       select entries.*, ${thingId} as thing_id from ${entries} join it using (day)
-      where ${ownedBy(entries, owner)} and exists (select from look))
+      where ${ownedBy(entries, owner)} and exists (select from look)),
+    seen as (select * from blocks
+      where id in (select id from own) or live and exists (select from look))
     select json_build_object(
       'id', it.id, 'kind', it.kind, 'day', it.day,
       'blockId', it.block_id, 'itemId', it.item_id,
@@ -112,16 +126,24 @@ export async function readThing(
           'id', id, 'name', name, 'live', live,
           'values', (select coalesce(json_object_agg(field, coalesce(${said}, ref_item_id::text)), '{}')
             from ${catalogValues}
-            where ${ownedBy(catalogValues, owner)} and item_id = blocks.id),
+            where ${ownedBy(catalogValues, owner)} and item_id = seen.id),
           'parts', (select coalesce(json_agg(json_build_object(
               'position', position, 'partItemId', part_item_id,
               'quantity', quantity::text, 'unit', unit, 'defaults', defaults)
               order by position), '[]')
             from ${catalogParts}
-            where ${ownedBy(catalogParts, owner)} and item_id = blocks.id))
+            where ${ownedBy(catalogParts, owner)} and item_id = seen.id))
           order by name), '[]')
-        from blocks
-        where id in (select id from own) or live and exists (select from look)),
+        from seen),
+      'names', (select coalesce(json_agg(name), '[]') from blocks where ${p.names === true}),
+      'planned', ${
+        p.planned
+          ? sql`(select coalesce(json_agg(json_build_object('id', id, 'blockId', block_id)), '[]')
+              from ${entries} where ${ownedBy(entries, owner)}
+                and block_id in (select seen.id from seen) and ${p.planned})`
+          : sql`'[]'::json`
+      },
+      'set', (select ${clockJson} from ${settings} where ${ownedBy(settings, owner)}),
       'onDay', (select coalesce(json_agg(json_build_object(
           'id', id, 'kind', kind, 'itemId', thing_id, 'startAt', start_at, 'endAt', end_at,
           'status', status, 'blockId', block_id,
@@ -174,12 +196,7 @@ export type RepeatsOf = { id: string | null; at: (place: Place) => string | null
  * part is the same repeat, or it would be planned twice. Its own is that one, else the one it
  * fulfils that day; never a type's, a rotation, a ciclo's.
  */
-export async function repeatsOf(
-  db: Db,
-  owner: Owner,
-  e: Thing,
-  clock: DayClock,
-): Promise<RepeatsOf> {
+export function repeatsOf(e: Thing, clock: DayClock): RepeatsOf {
   const { day } = e;
   const blocks = liveBlocks(e);
   // the entry is judged by what it holds: with its own blocco it would stand for that one
@@ -197,7 +214,7 @@ export async function repeatsOf(
   if (!entry || !its.length) return { id: null, at: () => null };
   const parts = its.some((b) => b.when.kind === "part");
   const bounds = parts
-    ? partBounds(clock.boundaryMin, (await readClock(db, owner)).roleBounds)
+    ? partBounds(clock.boundaryMin, clockFrom(e.set).roleBounds)
     : undefined;
   const at: RepeatsOf["at"] = (place) => its.find((b) => standsAt(b, place))?.id ?? null;
   if (entry.minute !== null) {
@@ -277,11 +294,11 @@ export function standing<B extends Stored>(e: { blocks: readonly B[] }, id: stri
 }
 
 /** The blocco an entry repeats by: its own, else the one that repeats its thing already. */
-export async function itsBlock(db: Db, owner: Owner, e: Thing, clock: DayClock) {
+export function itsBlock(e: Thing, clock: DayClock) {
   const its = e.blockId ? standing(e, e.blockId) : null;
   // one it was moved into is its own, stopped or not
   if (its && (its.old?.live || its.blockId !== e.blockId)) return { ...its, same: null };
-  const same = await repeatsOf(db, owner, e, clock);
+  const same = repeatsOf(e, clock);
   return same.id
     ? { blockId: same.id, old: blockRow(e, same.id), same }
     : { blockId: e.blockId, old: its?.old ?? null, same };

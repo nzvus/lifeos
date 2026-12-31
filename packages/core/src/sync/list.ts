@@ -6,6 +6,8 @@
  *     change (`sync/batch.ts`); on a device the same call fills its outbox (slice 7).
  *   - `addWithChange`: a write and its line in one statement, for a verb that writes `once` (no
  *     transaction, Q-577 (a), Q-591 (a)), through its Writer (`verbs/writer.ts`).
+ *   - `addTogether`: several writes, and the line of the whole verb, in one statement: what a
+ *     Writer was asked to send later (W-280 (5)).
  * What a device reads back from it, and how a device takes it: `sync/batch.ts`.
  * Node-free: a device runs it (`verbs/door-graph.test.ts`).
  */
@@ -64,19 +66,66 @@ export async function addWithChange(
   table: string,
   write: SQLWrapper,
 ): Promise<Change | null> {
-  const agg = (k: string) =>
-    sql.raw(`coalesce(jsonb_agg("${k}") filter (where "${k}" is not null), '[]'::jsonb)`);
   const res = await db.execute(
     sql`with "w" as (${write.getSQL()}),
-      "c" as (select jsonb_build_array(jsonb_build_object('table', ${table}::text,
-        'before', ${agg("b")}, 'after', ${agg("a")})) as "rows" from "w" having count(*) > 0)
+      "c" as (select jsonb_build_array(${changeOf(table)}) as "rows" from "w" having count(*) > 0)
       ${lineInsert(owner, { device }, sql`"c"."rows"`, sql`, "c"`, sql`rows`)}`,
   );
+  return changesIn(res)[0] ?? null;
+}
+
+/** A write's change as JSON, from the rows its CTE answers (`a` after, `b` before). */
+const changeOf = (table: string) => {
+  const side = (k: string) =>
+    sql.raw(`coalesce(jsonb_agg("${k}") filter (where "${k}" is not null), '[]'::jsonb)`);
+  return sql`jsonb_build_object('table', ${table}::text, 'before', ${side("b")}, 'after', ${side("a")})`;
+};
+
+/** The one row of changes a statement answered; none when it answered no row. */
+function changesIn(res: unknown): Change[] {
   const [got] = rowsOf(res) as { rows: Change[] | string }[];
-  if (!got) return null;
-  const list =
-    typeof got.rows === "string" ? (JSON.parse(got.rows) as Change[]) : got.rows;
-  return list[0]!;
+  if (!got) return [];
+  return typeof got.rows === "string" ? (JSON.parse(got.rows) as Change[]) : got.rows;
+}
+
+/** The name of a statement's write by its place in it: a later one may wait for it. */
+export const writeName = (i: number) => sql.raw(`"w${i}"`);
+
+/**
+ * Several writes in one statement (W-280 (5)), each answering `a` and `b` as `addWithChange`'s;
+ * with `line`, the verb's line in the list too, `earlier` (what it wrote before this) first: the
+ * verb's last trip to the database. Answers these writes' changes in their order, those that
+ * touched no row left out; no line when nothing was written at all, as `addChange`.
+ * Every write sees the rows as they were when the statement began (the Writer keeps apart those
+ * that must not); the foreign keys are checked at its end.
+ */
+export async function addTogether(
+  db: Db,
+  owner: Owner,
+  writes: readonly { table: string; write: SQLWrapper }[],
+  line?: { device: string; changeId?: string; earlier: readonly Change[] },
+): Promise<Change[]> {
+  const named = writes.map(({ write }, i) => sql`${writeName(i)} as (${write.getSQL()})`);
+  const each = writes.map(
+    ({ table }, i) =>
+      sql`select ${sql.raw(String(i))} as n, ${changeOf(table)} as c from ${writeName(i)} having count(*) > 0`,
+  );
+  const listed =
+    line &&
+    lineInsert(
+      owner,
+      line,
+      sql`${JSON.stringify(line.earlier)}::jsonb || "c"."rows"`,
+      sql`, "c"${line.earlier.length ? sql`` : sql` where "c"."rows" <> '[]'::jsonb`}`,
+      sql`seq`,
+    );
+  const res = await db.execute(
+    sql`with ${sql.join(named, sql`, `)},
+      "c" as (select coalesce(jsonb_agg(c order by n), '[]'::jsonb) as "rows"
+        from (${sql.join(each, sql` union all `)}) as each)${listed ? sql`, "line" as (${listed})` : sql``}
+      select "rows" from "c"`,
+  );
+  return changesIn(res);
 }
 
 /**
