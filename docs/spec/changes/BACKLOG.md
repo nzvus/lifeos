@@ -31,7 +31,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 4. **Then** W-271 (1), the main goal's kind chosen by hand (asked 16 Dec, «mantenimento»); W-286 (1), the cases of a ricetta (asked 31 Dec); W-160, an export of a part; W-283, the keys Oggi lacks; W-285, the camera's study.
 
 **After them, the front in line** (one `kit.css`): the rest of W-273 · W-219 (1), (2) · W-214 · W-207 · W-42 · W-80 · W-267 · W-265 · W-154.
-**Version one's mends go on beside:** W-279 · W-280 · W-201 · W-266.
+**Version one's mends go on beside:** W-287 first, it touches logged data · W-279 · W-280 · W-201 · W-266.
 **Beside them**, a lead a line; a new look waits for its kind:
 * gym: W-34 · W-211 · W-272 · W-33 · W-271 · W-247
 * food: W-56 · W-268 · W-269 · W-159 · W-276 · W-25
@@ -68,8 +68,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (3) done: the toast and its «Annulla» follow to the day on screen, the day they are of said first; a pick and a new thing from the add too, and an empty past day of
   Mente or Soldi. One toast, drawn by the page of the day (`add/pending.tsx`); seen in a browser at 360 and 320.
   (4) done: the ruler 114 → 134 px at 320. More needs − and + under it, a new look: not worth a question (undo: draw it, `LIFEOS/review/2026-12-26/w266/clock-*option*`).
-  (5) [half] statements, 26 Dec: read 7 → 2, save 32 → 18, stop 14 → 11, the same rows written (450 random worlds, old against new). None at its bound: next, the writes in
-  one statement (the Writer's), then the page's second read. The gain on production: not measured.
+  (5) [half] statements, 31 Dec, main and branch by one script: read 2 → 1, at its bound; save 20 → 16, stop 13 → 11, skip 41 → 19, every new entry 2 fewer; the same rows and undo in random
+  worlds. Next: skip's 8 food reads to one. The gain on production: not measured.
   (7) done, #790: a kit photo fails at 10 pixels, not at 1 %. Its first run showed seven photos the old check had let pass with a tile's words moved (#783).
   (8) done: the toast test red now and then lost no toast: the gallery's scripts wake as one block, over 5 s on a slow computer. A field that opens styles the page once,
   not 8 times (`value-place.ts`): the toast after 1,6 → 0,95 s, at a quarter of the speed 5,7 → 2,2 s; held by a test in `e2e/edit.spec.ts`.
@@ -80,6 +80,20 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not in it:** «Ripeti» on the Oggi the device draws (W-237); the calendar (W-219, W-267).
   **Judged by:** (1) on the user's phone, a scroll begun on each kind of row; (2) and (3) a test with the answer dropped and the day turned; (5) the floors' rows
   measured again.
+
+- **W-287** **Two commands at the same moment never undo what was logged**
+  **Outcome:** a thing ticked «done» stays done whatever runs beside it, and two taps that meet both end well.
+  **Why:** found by a Checker on 31 Dec, not the user's words. Version one stops all work «but for a fault that loses data»; on main before that day.
+  **Left:** (1) [not begun] an entry ticked «done», its save not finished yet, goes to the Cestino when a stop, a skip or a delete of the planned rows runs beside it: the Writer's `change` and
+  `changeLater` read the status before the wait, not after it.
+  (2) [not begun] a stop beside Oggi's first opening leaves that day's planned row: `writeDayPlan` checks again, under the blocco's lock, that it is live.
+  (3) [not begun] a skip or a new hour beside Oggi's opening, or two commands on one repeat from two of its rows, end in a refused one (Postgres 40P01), and no code tries again: one more try in the door.
+  **Here:** `packages/core/src/verbs/writer.ts`, `door.ts` · `plans/repeat.ts` (`end`, `moveRows`, `holdBlock`) · `plans/write-day.ts` · the scripts, for a local Postgres:
+  `LIFEOS/review/2026-12-31/repeat-writes/checker/` (`race.txt`: all 169 pairs of 13 commands).
+  **Decided:** nothing yet.
+  **Not in it:** what the device draws by itself (W-237).
+  **Judged by:** the 169 pairs again, each red case green: no done entry in the Cestino, no planned row under an archived blocco, no refusal shown. CI has one connection, so it cannot see this:
+  a test with two, or the script kept in `scripts/`.
 
 - **W-201** **Every food number has a named source** (with W-248, W-241)
   **Outcome:** open any food that is eaten and each number comes from a label, a barcode or a row of a food table. None is a guess.
@@ -830,6 +844,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not asked:** they said they will tell the day themselves, 24 Dec, until 20 Jan 2027.
 
 ## Decided by Claude
+
+- **31 Dec, a verb's writes may wait and go as one statement (W-280 (5)), undone by reverting its pull request:** in the Writer, for every verb, not for «Ripeti» alone; a read past a waiting write
+  is refused. Kept though save and stop alone would not earn its code: skip and every new entry do, and 7 pairs of commands that stopped each other no longer do. One pair new, nothing lost: W-287.
 
 - **31 Dec, a fill's sources and the four checks (W-282, W-201), undone by reverting #827 or #829:** «· label saturates» is refused in a new fill, which names the label's photo and its day; the
   old files keep their count of refused values, held in CI. An empty «passed over» still fails. A set's number stays after a lost answer, while the day's typed fields still go back (#828).
