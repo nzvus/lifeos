@@ -23,6 +23,7 @@ import { liveTwin } from "../catalog/live";
 import { clockFrom } from "../day/read";
 import { dayMinute } from "../day/timeline";
 import type { Db } from "../db/db";
+import { Stale } from "../db/whole";
 import {
   catalogItems,
   catalogParts,
@@ -394,7 +395,7 @@ export const holdBlock = (
   how: "update" | "no key update" = "update",
 ) =>
   w.db
-    .select({ id: catalogItems.id })
+    .select({ id: catalogItems.id, archivedAt: catalogItems.archivedAt })
     .from(catalogItems)
     .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, blockId)))
     .for(how);
@@ -519,8 +520,14 @@ export async function moveInto(
   e: Thing | null,
   own: Stand,
   into: Stand,
-  p: { today: string; clock: DayClock; at: Date },
+  /** `stopped`: that one was read as stopped, and starts again. */
+  p: { today: string; clock: DayClock; at: Date; stopped?: boolean },
 ): Promise<Map<string, boolean>> {
+  // Oggi's opening may be writing that one's row of a day: it comes before the read, or after all
+  // this, when the day is taken (W-287 (7)). Stopped since it was read, it takes no row: read again
+  const [live] = await holdBlock(w, into.id, "no key update");
+  if (!p.stopped && live?.archivedAt !== null)
+    throw new Stale("the repeat it moves onto");
   const rows = await w.db
     .select({
       ...PLACE,
@@ -605,7 +612,10 @@ export const repeatEntryVerb = defineVerb({
         // moved to where the same thing is repeated already: one repeat, on the days of both
         const into = blockRow(e, there);
         if (old?.live && into)
-          came = await moveInto(w, e, standOfRow(old), standOfRow(into), p);
+          came = await moveInto(w, e, standOfRow(old), standOfRow(into), {
+            ...p,
+            stopped: !into.live,
+          });
         its = there;
         old = into;
         if (old?.live) starts.push(old.values[FROM] ?? today);
