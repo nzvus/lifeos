@@ -9,9 +9,10 @@
  * What it reads: the week once, up to today, each day's score computed from it, never stored;
  * the day's targets, foods, sessions, energy, the Piano; the add's things and the dock.
  * `write`: the server's page makes on its first open what the day lacks (today's Piano, the
- * week's targets). The device only reads (A1): two databases that each wrote a blocco's entry
- * would give it two ids (`entries_user_day_block_uq`), and the sync refuses the second. Unwritten
- * blocchi are then drawn as computed rows, a week with no targets as one without.
+ * week's targets and their «valore» reference). The device only reads (A1): two databases that
+ * each wrote a blocco's entry would give it two ids (`entries_user_day_block_uq`), and the sync
+ * refuses the second. Unwritten blocchi are then drawn as computed rows, a week with no targets
+ * as one without.
  * Node-free and shell-free: no `next/*`, no `server-only`, no action (`day-load.test.ts`).
  */
 import { withoutKept } from "@lifeos/core/band/items";
@@ -40,6 +41,7 @@ import {
 } from "@lifeos/core/goals";
 import {
   ensureWeekTargets,
+  fillValueRefs,
   plannedSessionCost,
   weekCostsReader,
 } from "@lifeos/core/energy";
@@ -65,7 +67,7 @@ import {
   sleepGrown,
   type ScoreContext,
 } from "@/features/day/score";
-import { choiceIds, valueInputs, valueRefOf } from "@/features/day/value";
+import { choiceIds, valueInputs, valueRefOf } from "@lifeos/core/food/value-ref";
 import { readPricedDay } from "@/features/day/priced";
 import { weekRhythm } from "@/features/day/rhythm";
 import { readEntryGrown } from "@/features/day/entry-grown-read";
@@ -186,7 +188,11 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
   // week in one read, not one per day (Q-266 (b): 14 statements were 2)
   const span = [...scored, date].sort();
   // BD-31: each day's share of its week's kcal, by the sessions it holds
-  const { targets: dayTargets, rough } = await readRangeDecisions(
+  const {
+    targets: dayTargets,
+    rough,
+    lacking,
+  } = await readRangeDecisions(
     db,
     owner,
     span[0]!,
@@ -226,9 +232,11 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
   const kinds = bothOf(ofHis!, ofOthers!);
   // the two below read nothing and take no clock: kept by their inputs alone (DT-63, task 5b)
   const refIn = { foods: valueInputs(choices), kinds, targets, micros };
-  const valueRef = await kept(db, owner, "valueRef", refIn, async () =>
-    valueRefOf(refIn.foods, kinds, targets, micros),
-  );
+  // — the day's own once its week holds it (W-286): a price changed today moves no day eaten
+  const refOf = (t: typeof targets) => valueRefOf(refIn.foods, kinds, t, micros);
+  const valueRef =
+    targets?.valueRef ??
+    (await kept(db, owner, "valueRef", refIn, async () => refOf(targets)));
   const items = [...day.timed, ...day.untimed];
   // The finished sessions' scores, as the gym gives them (TRAIN-36).
   const sessionViews = await readSessionViews(
@@ -547,6 +555,9 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
           .map(({ r }) => r)
           .slice(0, 2)
       : [];
+
+  // last, once a week: the day above is read and judged, by the very numbers stored here
+  if (write && food) await fillValueRefs(db, owner, lacking, refOf);
 
   return {
     date,

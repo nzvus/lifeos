@@ -20,7 +20,7 @@ import {
 } from "./score";
 import { sleepRowsOf } from "@lifeos/app/day/water";
 import { weightTrend } from "./weight-trend";
-import { valueRefOf } from "./value";
+import { valueRefOf } from "@lifeos/core/food/value-ref";
 import { addDays } from "@lifeos/core/engines/time";
 
 const meal = (lines: DayItem["lines"]): DayItem =>

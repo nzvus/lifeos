@@ -24,7 +24,7 @@ import {
 import { readMicroTargets, type Body, type readClock } from "@lifeos/core/day";
 import { readTargetsFor } from "@lifeos/core/energy";
 import { foodScore } from "@/features/day/score";
-import { foodPerEuro, valueRefOf } from "@/features/day/value";
+import { foodPerEuro, valueRefOn } from "@lifeos/core/food/value-ref";
 import {
   againstBest,
   dishBox,
@@ -742,8 +742,9 @@ export async function readJudgeRefs(
     micros,
     estimates,
     sources: from as Map<string, Record<string, string>>,
-    // «Valore per euro» full at the 80th percentile of his own priced foods (his Q-55 (a))
-    valueRef: valueRefOf(foods, estimates, targets, micros) as number | undefined,
+    // «Valore per euro» full at the 80th percentile of his own priced foods (his Q-55 (a)), the
+    // week's where it is stored: one yardstick a day on every screen (W-286)
+    valueRef: valueRefOn(foods, estimates, targets, micros) as number | undefined,
     packCents: new Map(
       [...packById.values()].flatMap((p) =>
         p.cents && p.size ? [[p.id, ((p.cents * 100) / p.size).toFixed(2)] as const] : [],

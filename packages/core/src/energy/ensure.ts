@@ -7,13 +7,18 @@
  * later open reads the one row. «Ricalcola» drops an automatic week and makes
  * it again (a past day edited, a weigh-in added late). A v1 check-in, or a
  * day the person fixed, is never replaced.
+ *
+ * A row that sets targets also keeps «Valore per euro»'s reference for each of its days
+ * (`payload.valueRef`; W-286, ADR-0068), given once by the first page that has read the foods
+ * (`fillValueRefs`): a price changed later moves no voto of a day eaten.
  */
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
+import { pgError } from "../db/pg-error";
 import { decisions } from "../db/schema";
 import { addDays, isoWeekday, type DayClock, type IsoDate } from "../engines/time";
-import { readDayTargets, type FoodTargets } from "../day/targets";
+import { readDayTargets, type FoodTargets, type LackingRef } from "../day/targets";
 import type { Body } from "../day/read";
 import { mainGoal } from "../goals/food";
 import { inForce, readGoalRows, type GoalRow } from "../goals/read";
@@ -84,18 +89,87 @@ export const ensureWeekTargetsVerb = defineVerb({
 });
 
 /**
- * «Ricalcola»: Monday's automatic decision replaced by `week` (none when null); a week that
- * is not automatic (a v1 check-in) is never dropped nor replaced. A verb (PAT-24).
+ * Gives each named row its days' `valueRef`, the first its own day's. Only a row that has none,
+ * judged in the write itself once the row is held: of two servers the second writes nothing, so a
+ * number stored is never replaced; no other key, no other row. One statement. A verb (PAT-24).
+ */
+export const fillValueRefsVerb = defineVerb({
+  name: "fillValueRefs",
+  input: z.object({
+    rows: z
+      .array(
+        z.object({
+          kind: z.enum(["week_targets", "day_targets"]),
+          day: isoDay,
+          refs: z.array(z.number().positive()).min(1).max(7),
+        }),
+      )
+      .min(1),
+  }),
+  write: async (w, { rows }) => {
+    const named = rows.map((r) =>
+      and(eq(decisions.kind, r.kind), eq(decisions.day, r.day), eq(decisions.key, "")),
+    );
+    const refs = JSON.stringify(
+      Object.fromEntries(rows.map((r) => [`${r.kind} ${r.day}`, r.refs])),
+    );
+    await w.changeLater(
+      decisions,
+      and(or(...named), sql`${decisions.payload}->'valueRef' is null`)!,
+      {
+        payload: sql`${decisions.payload} || jsonb_build_object('valueRef',
+          ${refs}::jsonb -> (${decisions.kind} || ' ' || ${decisions.day}::text))`,
+      },
+    );
+  },
+});
+
+/**
+ * The rows a page found with no `valueRef` (`readRangeDecisions` `lacking`) given it, by
+ * `refOf`, the page's own reference on a day's targets. No statement when none lacks it, nor
+ * while it cannot be known (fewer than five foods priced). A failure is no page's: the page has
+ * judged with the live number, and the next one tries again.
+ */
+export async function fillValueRefs(
+  db: Db,
+  owner: Owner,
+  lacking: readonly LackingRef[],
+  refOf: (targets: FoodTargets) => number | undefined,
+): Promise<void> {
+  const rows = lacking.flatMap(({ kind, day, days }) => {
+    const refs = days.flatMap((t) => refOf(t) ?? []);
+    return refs.length === days.length ? [{ kind, day, refs }] : [];
+  });
+  if (!rows.length) return;
+  try {
+    await call(db, owner, fillValueRefsVerb, { rows });
+  } catch (e) {
+    // its code alone: the message holds the statement's values
+    console.error("[valueRef] not stored:", pgError(e)?.code ?? (e as Error).name);
+  }
+}
+
+/**
+ * «Ricalcola»: Monday's automatic decision replaced by `week` (none when null), its `valueRef`
+ * kept; a week that is not automatic (a v1 check-in) is never dropped nor replaced. Answers the
+ * payload stored, null when it stored none. A verb (PAT-24).
  */
 export const recomputeWeekTargetsVerb = defineVerb({
   name: "recomputeWeekTargets",
   input: z.object({ monday: isoDay, week: weekPayload.nullable() }),
   write: async (w, { monday, week }) => {
-    await w.drop(
-      decisions,
-      and(thisWeek(monday), sql`${decisions.payload}->>'source' = 'auto'`)!,
-    );
-    if (week) await w.add(decisions, [weekRowOf(monday, week)], { orNothing: true });
+    const auto = and(thisWeek(monday), sql`${decisions.payload}->>'source' = 'auto'`)!;
+    const [old] = await w.db
+      .select({ payload: decisions.payload })
+      .from(decisions)
+      .where(and(ownedBy(decisions, w.owner), auto))
+      .for("update");
+    await w.drop(decisions, auto);
+    if (!week) return null;
+    const { valueRef } = (old?.payload ?? {}) as Record<string, unknown>;
+    const kept = valueRef === undefined ? week : { ...week, valueRef };
+    const [row] = await w.add(decisions, [weekRowOf(monday, kept)], { orNothing: true });
+    return (row?.payload ?? null) as Record<string, unknown> | null;
   },
 });
 
@@ -132,8 +206,9 @@ export async function recomputeWeekTargets(
   if (existing && (existing.payload as Record<string, unknown>)["source"] !== "auto")
     return existing.payload as Record<string, unknown>;
   const energy = await makeWeek(db, owner, monday, clock);
-  await call(db, owner, recomputeWeekTargetsVerb, { monday, week: energy });
-  return energy;
+  return (
+    (await call(db, owner, recomputeWeekTargetsVerb, { monday, week: energy })) ?? energy
+  );
 }
 
 /**

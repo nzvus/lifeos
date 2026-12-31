@@ -15,7 +15,7 @@ import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owne
 import { likelyFoods } from "@/features/library/library";
 import { twinPairs } from "@/features/library/twins";
 import { opened } from "@/features/test-form";
-import { valueInputs } from "@/features/day/value";
+import { valueInputs } from "@lifeos/core/food/value-ref";
 import { composeRecipe } from "../[area]/[type]/[id]/recipe-forms";
 import { newMeal } from "../[area]/[type]/[id]/kin-actions";
 import { addLine, logNow } from "../oggi/[[...day]]/actions";

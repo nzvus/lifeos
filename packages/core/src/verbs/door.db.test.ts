@@ -178,6 +178,17 @@ const DAY_INPUTS: Record<string, (r: R) => unknown> = {
     monday: r.pick(MONDAYS),
     week: r.pick([null, aWeek(r), aWeek(r)]),
   }),
+  // a week made, a v1 check-in, one there is not
+  fillValueRefs: (r) => ({
+    rows: [
+      {
+        kind: "week_targets",
+        day: r.pick(MONDAYS),
+        refs: Array.from({ length: 7 }, () => 1 + r.next()),
+      },
+      { kind: "day_targets", day: r.pick(DAYS), refs: [1 + r.next()] },
+    ],
+  }),
 };
 /** A row an earlier day left: a day closed, a week made by E4, or a v1 check-in (never replaced). */
 const keptDecision = (r: R, userId: string, verb?: string) =>
@@ -394,9 +405,12 @@ describe("the write door (PAT-24, ADR-0070)", () => {
       )[0]!.id;
       const r = seeded(verb.name.length * 7907);
       const v1Weeks = async () =>
-        (await tables(a))["decisions"]!.filter(
-          (x) => x.includes('"week_targets"') && !x.includes('"source":"auto"'),
-        );
+        (await tables(a))
+          ["decisions"]!.filter(
+            (x) => x.includes('"week_targets"') && !x.includes('"source":"auto"'),
+            // «valore»'s reference is given to a check-in too, beside its numbers (W-286)
+          )
+          .map((x) => x.replace(/,?"valueRef":\[[^\]]*\]/, ""));
       for (let k = 0; k < 8; k++)
         await db.insert(s.decisions).values(keptDecision(r, b.id)).onConflictDoNothing();
       for (const day of MONDAYS)
