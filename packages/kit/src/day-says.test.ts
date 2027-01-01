@@ -46,7 +46,10 @@ beforeEach(async () => {
   vi.resetModules();
   await import("react");
   vi.stubGlobal("window", small.it!.page);
-  vi.stubGlobal("document", small.it!.page);
+  vi.stubGlobal(
+    "document",
+    Object.assign(small.it!.page, { documentElement: { style: {} } }),
+  );
   // the hours' two readings turn at the browser's pace: nothing turns here
   vi.stubGlobal("requestAnimationFrame", () => 0);
   vi.stubGlobal("cancelAnimationFrame", () => {});
@@ -92,9 +95,7 @@ describe("the day's card says its signs where they are touched (PAT-115)", () =>
     expect(said()).toEqual([]);
     tap("k-bal");
     expect(said()).toHaveLength(1);
-    expect(said()[0]).toContain(
-      "In tutto 1.500 kcal: Mangiato 900 kcal e previsto 600 kcal",
-    );
+    expect(said()[0]).toContain("In tutto 1.500 kcal: mangiato 900 e previsto 600");
     expect(button("k-bal").props["aria-expanded"]).toBe(true);
   });
   it("a bar touched still swaps pasti and macro, and says itself in the same touch", async () => {
@@ -102,11 +103,11 @@ describe("the day's card says its signs where they are touched (PAT-115)", () =>
     tap("k-dc-hit", "spent");
     expect(button("k-dc-hit").props["aria-pressed"]).toBe(true);
     expect(said()).toHaveLength(1);
-    expect(said()[0]).toContain("Consumato 960 kcal e atteso 960 kcal");
+    expect(said()[0]).toContain("consumato 960 e atteso 960");
     tap("k-dc-hit", "eaten");
     expect(button("k-dc-hit").props["aria-pressed"]).toBe(false);
     expect(said()).toHaveLength(1);
-    expect(said()[0]).toContain("Mangiato 900 kcal");
+    expect(said()[0]).toContain("mangiato 900 e previsto 600");
   });
   it("the hours, once open, say the balance by now", async () => {
     const { said, tap } = await onPage();
@@ -114,6 +115,6 @@ describe("the day's card says its signs where they are touched (PAT-115)", () =>
     expect(said()).toEqual([]);
     tap("k-hours-say");
     expect(said()).toHaveLength(1);
-    expect(said()[0]).toContain("60 sotto il consumo fin qui, stimato 960 kcal");
+    expect(said()[0]).toContain("60 sotto il consumo fin qui, stimato 960.");
   });
 });

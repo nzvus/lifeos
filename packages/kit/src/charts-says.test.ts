@@ -39,7 +39,7 @@ const WEIGHT = chart([
 describe("a chart over time says its signs (PAT-115, W-154)", () => {
   it("each line's last point, the goal, the dashed line and its own day", () => {
     expect(read(trendSaid(WEIGHT, "2026-12-01", null))).toBe(
-      "Peso, media di 7 giorni, 76,2 kg: Ultimo punto il 30 dic. Il tuo obiettivo 72,3 kg. Vita 84,5 cm, linea tratteggiata, ultimo punto il 20 dic.",
+      "Peso, media di 7 giorni, 76,2 kg: Ultimo punto il 30 dic. Il tuo obiettivo 72,3. Vita 84,5 cm, linea tratteggiata, ultimo punto il 20 dic.",
     );
   });
   it("a line with no point in the window is not drawn, so not said", () => {
@@ -95,7 +95,7 @@ describe("a chart over time says its signs (PAT-115, W-154)", () => {
       },
     ]);
     expect(read(trendSaid(cost, "2026-12-01", null))).toBe(
-      "Spesa stimata 8,40 €: Ultimo punto il 30 dic. La media dei giorni con un prezzo 7,95 €.",
+      "Spesa stimata 8,40 €: Ultimo punto il 30 dic. La media dei giorni con un prezzo 7,95.",
     );
   });
 });
@@ -118,7 +118,7 @@ describe("a followed thing's ground says its signs (PAT-115, W-154)", () => {
     };
     const said = read(progressSaid(level(g), 0))!;
     expect(said).toBe(
-      "Peso, media di 7 giorni, 76,2 kg: Il tuo obiettivo 72,3 kg. Tra una settimana, a questo passo, atteso 76,3 kg, e il ventaglio dice solo che non è certo.",
+      "Peso, media di 7 giorni, 76,2 kg: il tuo obiettivo 72,3. Tra una settimana, a questo passo, atteso 76,3 kg, e il ventaglio dice solo che non è certo.",
     );
     expect(said).not.toContain("0,4");
     const plain: ProgressPanel = {
@@ -141,7 +141,7 @@ describe("a followed thing's ground says its signs (PAT-115, W-154)", () => {
       goal: { by: "norm", name: "il limite per dormire bene" },
     });
     expect(read(progressSaid(level(caffeine), 0))).toBe(
-      "Caffeina stimata quando vai a letto 34 mg: Il limite per dormire bene consigliato 50 mg.",
+      "Caffeina stimata quando vai a letto 34 mg: il limite per dormire bene consigliato 50.",
     );
     const mood = ground(4, 3.24, {
       unit: "",
@@ -149,7 +149,7 @@ describe("a followed thing's ground says its signs (PAT-115, W-154)", () => {
       goal: { by: "line", name: "la tua media di 28 giorni" },
     });
     expect(read(progressSaid(level(mood), 0))).toBe(
-      "Umore 4: La tua media di 28 giorni 3,2.",
+      "Umore 4: la tua media di 28 giorni 3,2.",
     );
   });
   it("the glasses: the marked day, not the last; what is due and the usual only where drawn", () => {
@@ -160,7 +160,7 @@ describe("a followed thing's ground says its signs (PAT-115, W-154)", () => {
       { d: "M", share: 0 },
     ];
     expect(read(progressSaid(level({ p: "glasses", days, usual: 0.88, says }), 0))).toBe(
-      "Acqua 57 %: Attesa a quest’ora 68 %. La media 88 %.",
+      "Acqua 57 %: attesa a quest’ora 68. La media 88.",
     );
     const first = [{ d: "L", share: 0.3, today: true }];
     expect(read(progressSaid(level({ p: "glasses", days: first, says }), 0))).toBe(

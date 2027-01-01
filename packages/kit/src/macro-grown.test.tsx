@@ -150,7 +150,7 @@ describe("what a macro's ring grows into (W-273)", () => {
     const html = draw("fat", { data: signed }).replace(/\u00a0/g, " ");
     expect(html.match(/k-infotile/g)).toHaveLength(1);
     expect(html).toContain("In tutto 54 g");
-    expect(html).toContain("6 sotto la fascia consigliata, 60–90 g");
+    expect(html).toContain("6 sotto la fascia consigliata, 60–90.");
     expect(html.indexOf("k-infotile")).toBeLessThan(html.indexOf("k-grownline"));
     expect(draw("fat")).not.toContain("k-infotile");
   });

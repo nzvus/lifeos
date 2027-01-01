@@ -84,12 +84,8 @@ function refSaid(r: SignRef, number: Num): string {
   const own = r.name && S.by[r.by] && !clear ? S.by[r.by] + " " : "";
   const sure = r.sd === undefined ? "" : " ±" + bare(r.sd, number);
   if (r.gap === undefined) return name + " " + own + v + sure;
-  const gap =
-    r.gap === 0
-      ? band
-        ? S.inside
-        : S.same
-      : S.gap(bare(Math.abs(r.gap), number), r.gap > 0);
+  if (r.gap === 0 && !band) return name + " " + own + v + sure + ", " + S.same;
+  const gap = r.gap === 0 ? S.inside : S.gap(bare(Math.abs(r.gap), number), r.gap > 0);
   return gap + " " + name + ", " + own + v + sure;
 }
 

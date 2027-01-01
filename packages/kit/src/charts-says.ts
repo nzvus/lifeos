@@ -30,6 +30,8 @@ const held = (
         },
       ];
 
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 type Line = TrendData["lines"][number];
 type LineSaid = SignSaid & { bits: string[] };
 
@@ -76,14 +78,14 @@ export function trendSaid(
   });
   const [head, ...rest] = all;
   if (!head) return null;
-  const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   return {
     title: head.title,
     text: [
       ...head.bits.map((b) => capital(b) + "."),
-      head.text,
+      // after the name's colon it goes on; after a full stop it starts again
+      head.bits.length ? capital(head.text) : head.text,
       ...rest.map(
-        (l) => [l.title, ...l.bits].join(", ") + "." + (l.text && " " + l.text),
+        (l) => [l.title, ...l.bits].join(", ") + "." + (l.text && " " + capital(l.text)),
       ),
     ]
       .filter(Boolean)

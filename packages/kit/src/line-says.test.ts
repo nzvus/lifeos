@@ -28,7 +28,7 @@ describe("a criterion of an open voto (VIS-113)", () => {
     );
   });
   it("on a line it is that line's; just under it, it never reads as on it", () => {
-    expect(said({ score: 0.7 })).toContain("Pari a: «raggiunto», 70.");
+    expect(said({ score: 0.7 })).toContain("«raggiunto» 70, pari.");
     expect(said({ score: 0.698 })).toBe(
       "Voto 69,8: 29,8 sopra «in parte», 40. 0,2 sotto «raggiunto», 70.",
     );
@@ -89,14 +89,14 @@ describe("a macro's kind with its good stretch marked (Q-258 (a))", () => {
   it("a floor, a limit, a band", () => {
     const d = fat({ sfa: 25, n3: 0.8, pufa6: 12 });
     expect(kind(d, "n3")).toBe(
-      "Omega-3 0,8 g: 0,7 sotto il fabbisogno del giorno, consigliato 1,5 g.",
+      "Omega-3 0,8 g: 0,7 sotto il fabbisogno del giorno, consigliato 1,5.",
     );
     expect(kind(d, "sfa")).toBe(
-      "Saturi 25 g: 3 sopra il limite del giorno, consigliato 22 g.",
+      "Saturi 25 g: 3 sopra il limite del giorno, consigliato 22.",
     );
-    expect(kind(d, "pufa6")).toBe("Omega-6 12 g: Dentro la fascia consigliata, 9–22 g.");
+    expect(kind(d, "pufa6")).toBe("Omega-6 12 g: dentro la fascia consigliata, 9–22.");
     expect(kind(fat({ pufa6: 7 }), "pufa6")).toBe(
-      "Omega-6 7 g: 2 sotto la fascia consigliata, 9–22 g.",
+      "Omega-6 7 g: 2 sotto la fascia consigliata, 9–22.",
     );
   });
   it("some of the macro's kind not known: a floor, judged only where more changes nothing", () => {
@@ -105,11 +105,11 @@ describe("a macro's kind with its good stretch marked (Q-258 (a))", () => {
       (p: Record<string, number>) => fat(p, { atLeast: true }),
     ]) {
       expect(kind(d({ n3: 0.8 }), "n3")).toBe(
-        "Omega-3 0,8 g: Il fabbisogno del giorno consigliato 1,5 g. È il minimo, di qualche cibo non si sa.",
+        "Omega-3 0,8 g: il fabbisogno del giorno consigliato 1,5. È il minimo, di qualche cibo non si sa.",
       );
       expect(kind(d({ sfa: 10 }), "sfa")).not.toMatch(/sotto/);
       expect(kind(d({ sfa: 25 }), "sfa")).toContain("3 sopra il limite del giorno");
-      expect(kind(d({ pufa6: 12 }), "pufa6")).not.toMatch(/Dentro/);
+      expect(kind(d({ pufa6: 12 }), "pufa6")).not.toMatch(/dentro/i);
       expect(kind(d({ n3: 2 }), "n3")).toContain("0,5 sopra il fabbisogno del giorno");
     }
   });

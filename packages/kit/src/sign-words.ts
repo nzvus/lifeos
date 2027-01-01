@@ -10,7 +10,7 @@ export const SIGNS = {
   state: {
     done: "fatto",
     planned: "previsto",
-    late: "previsto e non segnato, l’ora è passata,",
+    late: "da segnare",
     expected: "atteso",
     half: "fatto in parte",
     skipped: "saltato",
@@ -68,7 +68,7 @@ export const SIGNS = {
     noUsual: "Il tuo solito non si sa.",
   },
   gap: (v: string, over: boolean) => `${v} ${over ? "sopra" : "sotto"}`,
-  same: "pari a:",
+  same: "pari",
   inside: "dentro",
   atLeast: "è il minimo, di qualche cibo non si sa",
   /** A vitamin's, a mineral's, a macro's (`nutrient-says.ts`). */

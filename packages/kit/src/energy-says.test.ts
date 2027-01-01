@@ -36,12 +36,12 @@ const NOW = 1100;
 describe("the day's energy says itself at a tap (PAT-115, W-284 (5), W-267)", () => {
   it("the eaten: done, planned, the use and its doubt, the goal's stretch, the target", () => {
     expect(read(eatenSaid(day(), NOW))).toBe(
-      "In tutto 2.401 kcal: Mangiato 1.620 kcal e previsto 781 kcal. 490 sopra il consumo, stimato 1.910 kcal, 160 kcal in più o in meno. L’intervallo del tuo obiettivo stimato 1.410–1.710 kcal. L’obiettivo del giorno stimato 2.100 kcal. La giornata non è finita.",
+      "In tutto 2.401 kcal: mangiato 1.620 e previsto 781. 490 sopra il consumo, 1.910 ±160. L’intervallo del tuo obiettivo 1.410–1.710. L’obiettivo del giorno stimato 2.100. La giornata non è finita.",
     );
   });
   it("a plan whose hour is gone is said so, on a day over too; a day to come has none", () => {
-    const gone = "previsto e non segnato, l’ora è passata, 781 kcal";
-    expect(read(eatenSaid(day(), 1300))).toContain("Mangiato 1.620 kcal e " + gone);
+    const gone = "da segnare 781";
+    expect(read(eatenSaid(day(), 1300))).toContain("mangiato 1.620 e " + gone);
     const over = day({ spend: { end: 1912, sd: 158, sofar: null } });
     expect(read(eatenSaid(over, null))).toContain(gone);
     expect(read(eatenSaid(over, null))).not.toContain("finita");
@@ -52,26 +52,26 @@ describe("the day's energy says itself at a tap (PAT-115, W-284 (5), W-267)", ()
   });
   it("nothing logged, no use, no target, no goal: said as it is, nothing made up", () => {
     const none = day({ pasti: [], spend: null, target: null, range: null });
-    expect(read(eatenSaid(none, NOW))).toBe("Mangiato 0 kcal: La giornata non è finita.");
+    expect(read(eatenSaid(none, NOW))).toBe("Mangiato 0 kcal: la giornata non è finita.");
     expect(spentSaid(none, NOW)).toBeNull();
   });
   it("a day said roughly: its range is the name, its log what was written", () => {
     const d = day({ said: { low: 1800, high: 2600, kcal: 2200 } });
     expect(read(eatenSaid(d, null))).toMatch(
-      /^Detto a grandi linee 1\.800–2\.600 kcal: Mangiato 1\.620 kcal e .*\. 300 sopra il consumo/,
+      /^Detto a grandi linee 1\.800–2\.600 kcal: mangiato 1\.620 e .*\. 300 sopra il consumo/,
     );
     expect(read(hoursSaid(hours(d), d))).toBe(read(eatenSaid(d, NOW)));
   });
   it("the spent: by now, the session to do, the rest expected, its doubt", () => {
     expect(read(spentSaid(day(), NOW))).toBe(
-      "In tutto 1.910 kcal: Consumato 1.160 kcal, previsto 210 kcal e atteso 540 kcal. 160 kcal in più o in meno. La giornata non è finita.",
+      "In tutto 1.910 kcal: consumato 1.160, previsto 210 e atteso 540. 160 in più o in meno. La giornata non è finita.",
     );
     const over = day({
       parts: [part("base", 1912)],
       spend: { end: 1912, sd: 158, sofar: null },
     });
     expect(read(spentSaid(over, null))).toBe(
-      "Consumato 1.910 kcal: 160 kcal in più o in meno.",
+      "Consumato 1.910 kcal: 160 in più o in meno.",
     );
     expect(read(spentSaid({ ...over, ahead: true }, null))).toMatch(
       /^Atteso 1\.910 kcal/,
@@ -80,7 +80,7 @@ describe("the day's energy says itself at a tap (PAT-115, W-284 (5), W-267)", ()
   it("the hours: the balance by now leaves out a plan whose hour is gone", () => {
     const d = day();
     expect(read(hoursSaid(hours(d), d))).toBe(
-      "Mangiato 1.620 kcal: 460 sopra il consumo fin qui, stimato 1.160 kcal. Il consumo a fine giornata stimato 1.910 kcal, 160 kcal in più o in meno. Poi previsto 781 kcal. La giornata non è finita.",
+      "Mangiato 1.620 kcal: 460 sopra il consumo fin qui, stimato 1.160. Il consumo a fine giornata 1.910 ±160. Poi previsto 781. La giornata non è finita.",
     );
     expect(byNow(hours(d), 1300).eaten).toBeCloseTo(1620.2, 6);
   });
@@ -95,7 +95,7 @@ describe("the day's energy says itself at a tap (PAT-115, W-284 (5), W-267)", ()
     };
     const says = { unit: "mg", now: "adesso", end: "a fine giornata", mark: "il limite" };
     expect(read(levelSaid({ ...level, says }, { now: 720, to: 1440 }))).toBe(
-      "Adesso 72 mg: Il limite consigliato 50 mg.",
+      "Adesso 72 mg: il limite consigliato 50.",
     );
     expect(read(levelSaid({ ...level, says }, { now: null, to: 1440 }))).toContain(
       "A fine giornata 144 mg",
@@ -105,8 +105,8 @@ describe("the day's energy says itself at a tap (PAT-115, W-284 (5), W-267)", ()
   it("on random days the parts add up to what the bar writes, and the gap is the drawing's", () => {
     let seed = 11;
     const next = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
-    const kcal = (s: string) =>
-      [...s.matchAll(/([\d.]+)\skcal/g)].map((m) => Number(m[1]!.replace(/\./g, "")));
+    const numbers = (s: string) =>
+      [...s.matchAll(/\d[\d.]*/g)].map((m) => Number(m[0].replace(/\./g, "")));
     for (let i = 0; i < 2000; i++) {
       const meals = Array.from({ length: 1 + next(6) }, (_, k) =>
         meal("p" + k, 1 + next(9000) / 10, next(1440), !next(2)),
@@ -120,15 +120,16 @@ describe("the day's energy says itself at a tap (PAT-115, W-284 (5), W-267)", ()
         [eatenSaid(d, now), Math.round(g.logged)],
         [spentSaid(d, now)!, ten(end)],
       ] as const) {
-        const [whole] = kcal(said.title);
+        const [whole] = numbers(said.title);
+        expect(said.title).toMatch(/\d\skcal$/);
         expect(whole).toBe(total);
         if (!said.title.startsWith("In tutto")) continue;
-        const each = kcal(said.text.split(/\.\s/)[0]!);
+        const each = numbers(said.text.split(/\.\s/)[0]!);
         expect(each.reduce((a, b) => a + b, 0)).toBe(total);
       }
       const gap = Math.abs(g.gap).toLocaleString("de-DE");
       expect(eatenSaid(d, now).text).toContain(
-        g.gap === 0 ? "Pari a: il consumo" : gap + (g.gap > 0 ? " sopra" : " sotto"),
+        g.gap === 0 ? ", pari." : gap + (g.gap > 0 ? " sopra" : " sotto"),
       );
     }
   });

@@ -16,9 +16,14 @@ beforeEach(async () => {
   vi.stubGlobal("window", small.it!.page);
   vi.stubGlobal(
     "document",
-    Object.assign(small.it!.page, { querySelector: () => null, documentElement: {} }),
+    Object.assign(small.it!.page, {
+      querySelector: () => null,
+      documentElement: { style: {} },
+    }),
   );
   // no stylesheet, so no move to wait for: a part shut is gone at once
+  // what follows a tile as it shuts turns at the browser’s pace: nothing turns here
+  vi.stubGlobal("requestAnimationFrame", () => 0);
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
   await (await import("./inside-late")).loadInside();
 });
@@ -177,7 +182,7 @@ describe("Progress touched (PAT-115, W-154)", () => {
     const p = await onPage("Progress", one);
     expect([p.said(), p.open()]).toEqual([[], false]);
     p.tap(1);
-    expect([p.said(), p.open()]).toEqual([["Peso 76 kg: Il tuo obiettivo 72 kg."], true]);
+    expect([p.said(), p.open()]).toEqual([["Peso 76 kg: il tuo obiettivo 72."], true]);
     p.tap(1);
     expect([p.said(), p.open()]).toEqual([[], false]);
   });
@@ -193,12 +198,12 @@ describe("Progress touched (PAT-115, W-154)", () => {
     });
     p.tap(1);
     expect(p.label()).toContain("b: tocca per c");
-    expect(p.said()).toEqual(["Peso 75 kg: Il tuo obiettivo 72 kg."]);
+    expect(p.said()).toEqual(["Peso 75 kg: il tuo obiettivo 72."]);
     // no sign there: nothing to say
     p.tap(1);
     expect(p.label()).toContain("c: tocca per a");
     expect([p.said(), p.open()]).toEqual([[], false]);
     p.tap(1);
-    expect(p.said()).toEqual(["Peso 76 kg: Il tuo obiettivo 72 kg."]);
+    expect(p.said()).toEqual(["Peso 76 kg: il tuo obiettivo 72."]);
   });
 });

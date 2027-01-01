@@ -142,7 +142,7 @@ describe("a set's column", () => {
 describe("a run of work", () => {
   it("against the other two, in kilos", () => {
     expect(say("run:done", bench)).toBe(
-      "Fatto 920 kg: 540 sotto il previsto, 1.460 kg. 20 sopra l’ultima volta, 900 kg.",
+      "Fatto 920 kg: 540 sotto il previsto, 1.460. 20 sopra l’ultima volta, 900.",
     );
     expect(say("run:plan", bench)).toMatch(/^Previsto 1\.460 kg: 540 sopra quanto fatto/);
   });
@@ -153,7 +153,7 @@ describe("a run of work", () => {
   });
   it("reps and seconds are never kilos", () => {
     expect(say("run:done", legs)).toBe(
-      "Fatto 20 ripetizioni: 10 sotto l’ultima volta, 30 ripetizioni.",
+      "Fatto 20 ripetizioni: 10 sotto l’ultima volta, 30.",
     );
     const held = { work: 80, label: "1:20", pct: 1 };
     expect(say("run:done", { ...legs, sets: [held], last: [] })).toBe("Fatto 1:20: ");
@@ -186,13 +186,13 @@ describe("over time", () => {
   });
   it("a muscle's week under, in and over its range", () => {
     expect(say("group:petto")).toBe(
-      "Petto in 7 giorni 8 serie: 2 sotto la fascia consigliata, 10–20 serie.",
+      "Petto in 7 giorni 8 serie: 2 sotto la fascia consigliata, 10–20.",
     );
     expect(say("group:schiena")).toBe(
-      "Schiena in 7 giorni 14 serie: Dentro la fascia consigliata, 10–20 serie.",
+      "Schiena in 7 giorni 14 serie: dentro la fascia consigliata, 10–20.",
     );
     expect(say("group:bicipiti")).toBe(
-      "Bicipiti in 7 giorni 22,5 serie: 2,5 sopra la fascia consigliata, 10–20 serie.",
+      "Bicipiti in 7 giorni 22,5 serie: 2,5 sopra la fascia consigliata, 10–20.",
     );
   });
 });

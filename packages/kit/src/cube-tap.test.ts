@@ -61,10 +61,15 @@ beforeEach(async () => {
   await import("react");
   vi.stubGlobal("window", small.it!.page);
   // no sheet: nothing takes time to leave
+  // what follows a tile as it shuts turns at the browser’s pace: nothing turns here
+  vi.stubGlobal("requestAnimationFrame", () => 0);
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
   vi.stubGlobal(
     "document",
-    Object.assign(small.it!.page, { querySelector: () => null, documentElement: {} }),
+    Object.assign(small.it!.page, {
+      querySelector: () => null,
+      documentElement: { style: {} },
+    }),
   );
   await (await import("./inside-late")).loadInside();
 });

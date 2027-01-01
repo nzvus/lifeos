@@ -13,9 +13,11 @@ beforeEach(async () => {
   vi.resetModules();
   await import("react");
   vi.stubGlobal("window", small.it!.page);
-  const page = { querySelector: () => null, documentElement: {} };
+  const page = { querySelector: () => null, documentElement: { style: {} } };
   vi.stubGlobal("document", Object.assign(new EventTarget(), page));
   // no stylesheet: what shuts shuts at once (`leaveMs`)
+  // what follows a tile as it shuts turns at the browser’s pace: nothing turns here
+  vi.stubGlobal("requestAnimationFrame", () => 0);
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
   await (await import("./inside-late")).loadInside();
 });
@@ -126,6 +128,10 @@ describe("a tap that opens something says it there", () => {
     p.tap("k-head");
     expect(p.open("k-head")).toBe("true");
     expect(p.said()).toEqual(["Previsto: alle 20:30, l’ora è passata e non è segnato."]);
+    // one still to come has its hour beside it, whose clock says it: no words that always stand
+    const ahead = await box({ planned: true });
+    ahead.tap("k-head");
+    expect([ahead.open("k-head"), ahead.said()]).toEqual(["true", []]);
     const done = await box({});
     done.tap("k-head");
     expect([done.open("k-head"), done.said()]).toEqual(["true", []]);
@@ -315,7 +321,7 @@ describe("the day's whole food (BD-46)", () => {
     tap(540);
     expect(ends()).toEqual([1600, 3000]);
     expect(p.said()).toEqual([
-      "Detto a grandi linee 1.600–3.000 kcal: Segnato 1.600 kcal. Da confermare con la spunta.",
+      "Detto a grandi linee 1.600–3.000 kcal: segnato 1.600. Da confermare con la spunta.",
     ]);
     tap(648);
     expect(p.said()).toHaveLength(1);

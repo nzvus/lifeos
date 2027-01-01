@@ -21,7 +21,10 @@ beforeEach(async () => {
   vi.resetModules();
   await import("react");
   vi.stubGlobal("window", small.it!.page);
-  vi.stubGlobal("document", small.it!.page);
+  vi.stubGlobal(
+    "document",
+    Object.assign(small.it!.page, { documentElement: { style: {} } }),
+  );
   await (await import("./inside-late")).loadInside();
 });
 afterEach(() => {
@@ -176,7 +179,7 @@ describe("a macro's kind tapped (PAT-13)", () => {
     expect(now.key("omega-3")["aria-expanded"]).toBe(true);
     expect([now.parts, now.says.map((s) => s.replace(/\u00a0/g, " "))]).toEqual([
       1,
-      ["Omega-3 0,8 g: 0,7 sotto il fabbisogno del giorno, consigliato 1,5 g."],
+      ["Omega-3 0,8 g: 0,7 sotto il fabbisogno del giorno, consigliato 1,5."],
     ]);
     tap(now.key("omega-3"));
     expect(on(p.draw()).parts).toBe(0);

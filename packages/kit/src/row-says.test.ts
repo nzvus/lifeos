@@ -71,14 +71,14 @@ describe("the day's whole food (BD-46)", () => {
   it("roughly: its two ends, what is logged, and only once said what it changes", () => {
     const range = { low: 1800, high: 2400, rough: true };
     expect(day({ ...range, kept: true })).toBe(
-      "Detto a grandi linee 1.800–2.400 kcal: Segnato 1.620 kcal. I conti della giornata usano il valore a metà.",
+      "Detto a grandi linee 1.800–2.400 kcal: segnato 1.620. I conti della giornata usano il valore a metà.",
     );
     expect(day(range)).toContain("Da confermare con la spunta.");
     expect(day(range)).not.toContain("metà");
   });
   it("roughly and one number: never «1.800–1.800», never called all logged", () => {
     const one = day({ low: 1800, high: 1800, rough: true, kept: true });
-    expect(one).toBe("Detto a grandi linee 1.800 kcal: Segnato 1.620 kcal.");
+    expect(one).toBe("Detto a grandi linee 1.800 kcal: segnato 1.620.");
     expect(day({ rough: true, kept: true })).not.toContain("tutto");
   });
 });

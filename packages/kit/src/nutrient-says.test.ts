@@ -50,33 +50,33 @@ const zones = [
 describe("a micro's bar says its signs (PAT-115, W-284 (5))", () => {
   it("done and planned against the need, its advised range", () => {
     expect(iron({ planned: 4.2, zones })).toBe(
-      "In tutto 12 mg: Ferro 8 mg e previsto 4,2 mg. 2 sotto il fabbisogno del giorno, consigliato 14 mg. La fascia consigliata 14–45 mg.",
+      "In tutto 12 mg: ferro 8 e previsto 4,2. 2 sotto il fabbisogno del giorno, consigliato 14. La fascia consigliata 14–45.",
     );
   });
   it("only what is there: no plan, no range; only planned", () => {
     expect(iron({})).toBe(
-      "Ferro 8 mg: 6 sotto il fabbisogno del giorno, consigliato 14 mg.",
+      "Ferro 8 mg: 6 sotto il fabbisogno del giorno, consigliato 14.",
     );
     expect(iron({ v: 0, planned: 3 })).toMatch(/^Previsto 3 mg: /);
     expect(iron({ t: null })).toBe("Ferro 8 mg");
   });
   it("not known is said, and not judged; a floor is not called under", () => {
     expect(iron({ unknown: true })).toBe(
-      "Ferro non so: Il fabbisogno del giorno consigliato 14 mg.",
+      "Ferro non so: il fabbisogno del giorno consigliato 14 mg.",
     );
     expect(iron({ atLeast: true })).toBe(
-      "Ferro 8 mg: Il fabbisogno del giorno consigliato 14 mg. È il minimo, di qualche cibo non si sa.",
+      "Ferro 8 mg: il fabbisogno del giorno consigliato 14. È il minimo, di qualche cibo non si sa.",
     );
     expect(iron({ atLeast: true, v: 20 })).toContain("6 sopra il fabbisogno");
   });
   it("a limit: sale with the week's mean and its days, caffeine; a letter is a vitamin", () => {
     expect(salt({ planned: 1, mean: 6.24, meanDays: 6 })).toBe(
-      "In tutto 4 g: Sale 3 g e previsto 1 g. 1 sotto il limite del giorno, consigliato 5 g. La media della settimana (6 giorni) 6,2 g.",
+      "In tutto 4 g: sale 3 e previsto 1. 1 sotto il limite del giorno, consigliato 5. La media della settimana (6 giorni) 6,2.",
     );
     expect(salt({ v: 0.25 })).toContain("Sale 0,25 g: 4,8 sotto il limite");
     const caf = { name: "Caffeina", v: 480, t: 400, limit: true };
     expect(iron(caf)).toBe(
-      "Caffeina 480 mg: 80 sopra il limite del giorno, consigliato 400 mg.",
+      "Caffeina 480 mg: 80 sopra il limite del giorno, consigliato 400.",
     );
     expect(iron({ name: "B12", v: 2, unit: "µg", t: 4 })).toMatch(/^Vitamina B12 2 µg: /);
   });
@@ -87,7 +87,7 @@ describe("a micro's bar says its signs (PAT-115, W-284 (5))", () => {
       /^Ferro non so/,
     );
     expect(read(microSaid(bar({ v: 6 }, "food"), false, 75))).toBe(
-      "Ferro 6 mg: Prima della preparazione stimato 8 mg. Il fabbisogno del giorno consigliato 14 mg.",
+      "Ferro 6 mg: prima della preparazione stimato 8. Il fabbisogno del giorno consigliato 14.",
     );
   });
 });
@@ -100,10 +100,10 @@ describe("a macro's ring says its signs (PAT-115, W-284 (5))", () => {
   ];
   it("under, inside and over its advised range, the planned in it", () => {
     expect(ring({ planned: 20.4, zones: range })).toBe(
-      "In tutto 110 g: Proteine 90 g e previsto 20 g. 10 sotto la fascia consigliata, 120–165 g.",
+      "In tutto 110 g: proteine 90 e previsto 20. 10 sotto la fascia consigliata, 120–165.",
     );
     expect(ring({ v: 130, zones: range })).toBe(
-      "Proteine 130 g: Dentro la fascia consigliata, 120–165 g.",
+      "Proteine 130 g: dentro la fascia consigliata, 120–165.",
     );
     expect(ring({ v: 170, zones: range })).toContain("5 sopra la fascia consigliata");
   });
@@ -113,20 +113,20 @@ describe("a macro's ring says its signs (PAT-115, W-284 (5))", () => {
       { from: 18, level: "good" as const },
     ];
     expect(ring({ v: 12, zones: least })).toBe(
-      "Proteine 12 g: 6 sotto il minimo, consigliato 18 g.",
+      "Proteine 12 g: 6 sotto il minimo, consigliato 18.",
     );
     expect(ring({ v: 12, zones: least }, [], 30)).toBe(
-      "Proteine 12 g: Il minimo consigliato 18 g.",
+      "Proteine 12 g: il minimo consigliato 18.",
     );
   });
   it("the week's mean of the limit it carries; not known; a floor; no sign, nothing", () => {
     const sat: Limit = { key: "sat", v: 13, t: 22, mean: 18.3, meanDays: 5 };
     expect(ring({ key: "fat", v: 50 }, [sat])).toBe(
-      "Grassi 50 g: Saturi, la media della settimana (5 giorni) 18,3 g.",
+      "Grassi 50 g: saturi, la media della settimana (5 giorni) 18,3.",
     );
     expect(ring({ unknown: true })).toBe("Proteine non so");
     expect(ring({ atLeast: true, zones: range })).toBe(
-      "Proteine 90 g: La fascia consigliata 120–165 g. È il minimo, di qualche cibo non si sa.",
+      "Proteine 90 g: la fascia consigliata 120–165. È il minimo, di qualche cibo non si sa.",
     );
     expect(ring({})).toBeNull();
   });
