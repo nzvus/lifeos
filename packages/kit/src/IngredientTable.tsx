@@ -7,7 +7,6 @@
  * the Library's own shut row — and its amount is «× k»; where it has ricette they are its choices. The first row adds one. The kit knows no type (PAT-81): rows, words and callbacks.
  */
 import {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -18,7 +17,7 @@ import {
 import type { CriteriaData } from "./Score";
 import { RowScore } from "./Box";
 import type { ChoiceList, ChoiceOption, ChoiceSort } from "./ChoiceList";
-import { useInside } from "./inside-late";
+import { useGrown } from "./grown";
 import { inGrams } from "./typed-number";
 import { MeasureNumber } from "./MeasureNumber";
 import { factorsBy } from "./prep-factors";
@@ -41,7 +40,7 @@ export type IngredientRow = {
   meta?: string;
   /**
    * Its brand · confezione changed in place (his §311; Q-409 (c), W-145): a tap on its name's
-   * tile lights the line and shows its choices in one row under it; a tap picks.
+   * tile lights the line and grows it down to hold its choices (Q-697 (a)); a tap picks.
    */
   metaChoose?: {
     value: string;
@@ -254,21 +253,18 @@ function Row({
       : undefined;
   const meta = now?.label ?? r.meta;
   const score = now?.score ?? r.score;
-  // its brand · confezione as one row under the whole line, open while the line is lit by a tap
-  // on its name (Q-409 (c)); an amount typed lights it too, and opens nothing
-  const [choosing, setChoosing] = useState(!!r.metaChoose?.open);
-  const shut = useCallback(() => setChoosing(false), []);
-  // a held whole is no one piece of the bars: it lights none, its choices follow its own tap
-  const choices =
-    !!r.metaChoose && choosing && (!!r.held || lit || !light || !!r.metaChoose.open);
-  const inside = useInside(choices);
-  // opened by his hand on a line at the end of a band that scrolls inside: the row comes into view
+  // its choices: the line's own tile grown down to hold them (Q-697 (a), W-273 (5))
+  const line = lineOf(r);
+  const grown = useGrown(own?.open ? line : null);
+  const inside = own && grown.key === line ? grown.inside : null;
+  const choices = !!inside;
+  const grow = () => {
+    grown.toggle(line);
+    // shut by a tap elsewhere the line stays lit, its bars still read: the next tap opens it. A
+    // held whole is no one piece of the bars: it lights none
+    if (!r.held && lit === choices) onLight();
+  };
   const swipe = useRef<HTMLDivElement>(null);
-  const byHand = useRef(false);
-  useEffect(() => {
-    if (!choices || !byHand.current) return;
-    swipe.current?.nextElementSibling?.scrollIntoView?.({ block: "nearest" });
-  }, [choices]);
   // where the finger landed, and the axis once it is clear: a scroll never moves the row (his §241 (b))
   const start = useRef<Drag | null>(null);
   useKeepPull(swipe, start);
@@ -278,18 +274,13 @@ function Row({
   const openName = words.open ? words.open(r.name) : "Apri " + r.name;
   const style: CSSProperties = dx ? { transform: `translateX(${dx}px)` } : {};
   return (
-    // the line and the rows under it, one thing (Q-411 A, his 5 Dec night: «un'espansione…
-    // tramite il bordo»): open, the line's changing edge (R3) goes around them all
-    <div
-      className={"k-iriga" + (r.held ? " whole" : "") + (choices ? " choosing" : "")}
-      role="presentation"
-    >
+    <div className={"k-iriga" + (r.held ? " whole" : "")} role="presentation">
       <div
         ref={swipe}
-        className={"k-iswipe" + (lit ? " lit" : "") + (choices ? " choosing" : "")}
+        className={"k-iswipe" + (lit ? " lit" : "")}
         role="row"
         onKeyDown={(e) => {
-          if (e.key === "Escape") shut();
+          if (e.key === "Escape") grown.shut();
           // Del: what the slide to the left does (W-258)
           else lineKeys({ off: r.editable ? onRemove : undefined })(e);
         }}
@@ -331,15 +322,11 @@ function Row({
             <span role="cell">
               <button
                 type="button"
-                className="k-pick"
-                {...(r.metaChoose
-                  ? { "aria-expanded": choices }
+                className={"k-pick" + (choices ? " k-grown" : "")}
+                {...(own
+                  ? { "aria-expanded": choices, ...grown.tile(line) }
                   : { "aria-label": openName })}
-                onClick={() => {
-                  if (!r.metaChoose) return r.held!.onOpen();
-                  byHand.current = true;
-                  setChoosing(!choices);
-                }}
+                onClick={own ? grow : r.held.onOpen}
               >
                 {(choices && r.held.open) || r.held.node}
               </button>
@@ -349,21 +336,19 @@ function Row({
               // a brand under the name, a second small line (Q-262 (a), rule 04): both read whole
               className={
                 "k-iname" +
-                (meta || marks.length > 0 ? " two" : "") +
-                (r.metaChoose ? " k-editable" : "")
+                (!choices && (meta || marks.length > 0) ? " two" : "") +
+                (own ? " k-editable" : "") +
+                (choices ? " k-grown" : "")
               }
               role="cell"
               aria-pressed={lit}
-              {...(r.metaChoose ? { "aria-expanded": choices } : {})}
-              onClick={() => {
-                byHand.current = true;
-                if (r.metaChoose) setChoosing(light ? !lit : !choosing);
-                onLight();
-              }}
+              {...(own ? { "aria-expanded": choices, ...grown.tile(line) } : {})}
+              onClick={own ? grow : onLight}
               {...(bg ? { style: { background: bg } } : {})}
             >
               <span className="k-clip">{r.name}</span>
-              {(meta || marks.length > 0) && (
+              {/* grown it says the name alone: what is on stands picked right under it (rule 03) */}
+              {!choices && (meta || marks.length > 0) && (
                 <span className="k-meta k-clip">
                   {marks.length > 0 && (
                     <span className="k-metadraw" aria-hidden>
@@ -423,22 +408,22 @@ function Row({
         </div>
       </div>
       {/* under the line, outside its swipe: the «Togli» underlay stays the row's height */}
-      {choices && inside && r.metaChoose && (
-        <inside.ChoiceList
-          row
-          label={r.metaChoose.label}
-          value={r.metaChoose.value}
-          options={r.metaChoose.options}
-          save={r.metaChoose.save}
-          {...(r.metaChoose.sorts ? { sorts: r.metaChoose.sorts } : {})}
-          // its key: its preps light it, their factors in the box's micro columns (Q-334 A)
-          {...(r.metaChoose.stati
-            ? { stati: { ...r.metaChoose.stati, part: r.key } }
-            : {})}
-          {...(door ? { door: { href: door, label: openName } } : {})}
-          onPick={(to) => setPicked({ to, from: r.metaChoose!.value })}
-          onShut={shut}
-        />
+      {inside && own && (
+        <inside.GrownPart grown={grown} label={own.label}>
+          <inside.ChoiceList
+            row
+            label={own.label}
+            value={own.value}
+            options={own.options}
+            save={own.save}
+            {...(own.sorts ? { sorts: own.sorts } : {})}
+            // its key: its preps light it, their factors in the box's micro columns (Q-334 A)
+            {...(own.stati ? { stati: { ...own.stati, part: r.key } } : {})}
+            {...(door ? { door: { href: door, label: openName } } : {})}
+            onPick={(to) => setPicked({ to, from: own.value })}
+            onShut={grown.shut}
+          />
+        </inside.GrownPart>
       )}
     </div>
   );
