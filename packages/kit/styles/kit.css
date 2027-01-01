@@ -3136,6 +3136,8 @@ button.k-link {
   font-size: var(--fs-b3);
   line-height: var(--lh-b3);
   color: var(--muted);
+}
+.k-wxhead .now b + small {
   margin-top: 2px;
 }
 .k-wxhead .range {
@@ -5713,6 +5715,7 @@ html {
 .k-variant.k-grown,
 .k-stato.k-grown,
 .k-grownpart.tinted,
+.k-voto .k-krow.k-grown,
 .k-statorow + .k-grownpart {
   --grown: color-mix(in oklab, var(--kin, var(--fam, var(--ink))) 34%, var(--sheet));
 }
@@ -5790,7 +5793,7 @@ html {
 .k-grown:is(.k-ring, .k-nkcal) > .k-hold::after {
   display: none;
 }
-.k-grownpart > :is(.k-ringbar, .k-kcolumns, .k-msky-label) {
+.k-grownpart > :is(.k-ringbar, .k-kcolumns, .k-msky-label, .k-wx) {
   flex: 1 0 100%;
   min-width: 0;
 }
@@ -6006,8 +6009,15 @@ html {
 :is(.k-msky-label, .k-kcols) > .k-grownpart {
   grid-column: 1 / -1;
 }
-.k-kcols > .k-grownpart {
+.k-kcols > .k-grownpart:not(.k-voto *) {
   grid-column-start: 2;
+}
+/* a criterion's always fits its panel, which grows by it: the page alone makes room for it */
+.k-voto-grid .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
+  scroll-margin-block: 0;
+}
+html:has(.k-voto-grid .k-grownpart) {
+  scroll-padding-block: 60px calc(var(--nav-h, 65px) + 96px);
 }
 /* in the day card's short scroller it comes in sight by the least */
 .k-dc .k-grownpart {
@@ -6040,6 +6050,11 @@ html {
   display: grid;
   grid-column: 2 / -1;
   grid-template-columns: subgrid;
+}
+/* the criteria have no label on their side; their columns stand as far apart as their rows */
+.k-voto .k-kcols > .k-krow {
+  grid-column-start: 1;
+  column-gap: normal;
 }
 .k-msky-cell.k-grown > .k-msky-row,
 .k-krow.k-grown > :is(.k-kcells, .k-knums) > :is(.k-box.bands .k-kcols *, *) {
@@ -11276,6 +11291,10 @@ body > .k-page {
   /* up and down only, past 5 rows (VIS-113); with no more to show the scroll is the page's */
   overflow: hidden auto;
 }
+/* five rows and what one grows into, in the day's card too (W-169) */
+.k-voto.open .k-voto-grid {
+  max-height: none;
+}
 .k-voto.open .k-kcols {
   grid-template-columns: minmax(0, 1fr) 52px;
   gap: 3px;
@@ -11284,30 +11303,6 @@ body > .k-page {
 .k-voto.open .k-knums {
   gap: 3px;
   border: 0;
-}
-/* a criterion asked (PAT-13 «an open piece», Q-470 (V)): the names and the points become one
-   grid of rows (each cell's `order`), its «cos'è» a row of it right under its criterion, framed
-   in the criterion's colour; the body grows by it and the view keys fill the height (W-169) */
-.k-voto.open .k-kcols.asked > .k-kcells,
-.k-voto.open .k-kcols.asked > .k-knums {
-  display: contents;
-}
-.k-voto-ask {
-  position: relative;
-  grid-column: 1 / -1;
-  min-width: 0;
-}
-.k-voto-ask > .k-infotile {
-  margin: 0;
-}
-/* the frame over the whole tile, its «?» key too */
-.k-voto-ask::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 var(--ring) var(--id);
-  pointer-events: none;
 }
 .k-voto.open .k-kcell,
 .k-voto.open .k-knums > * {
@@ -11422,6 +11417,19 @@ body > .k-page {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* in a grown part it is one of its tiles to read: their ground and size, no strip */
+.k-grownpart > .k-infotile.explain {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  padding: 0 10px;
+  background: color-mix(in srgb, var(--paper) 45%, transparent);
+  box-shadow: none;
+}
+.k-grownpart > .k-infotile.explain .ln {
+  color: var(--ink);
+  font-size: var(--fs-b2);
+  line-height: 20px;
+}
 /* whole: every line of it (his 3 Dec: «fino a mostrare il testo completo») */
 .k-infotile.explain.whole .ln {
   display: block;
@@ -11430,7 +11438,7 @@ body > .k-page {
 }
 /* the app's words in a «cos'è» tile (Q-473 (C), W-131): a nutrient in its colour with its icon, a
    judged number with its VIS-21 mark and colour, bold; a criterion's name in the criteria's condensed type */
-.k-infotile.explain .k-term {
+:is(.k-infotile.explain, .k-readtile) .k-term {
   color: var(--term, inherit);
   font-weight: 600;
   /* its icon never wraps away from its word (round 3's drawing, 360) */
@@ -11441,7 +11449,7 @@ body > .k-page {
   vertical-align: -1px;
   margin-right: 2px;
 }
-.k-infotile.explain .k-term > .k-st {
+:is(.k-infotile.explain, .k-readtile) .k-term > .k-st {
   vertical-align: 0;
   margin-right: 3px;
 }
@@ -12539,13 +12547,19 @@ button.k-ring-sq {
   grid-template-columns: auto auto 1fr;
   align-items: center;
   column-gap: 8px;
+  width: fit-content;
   min-height: 44px;
   padding: 4px 8px;
   border-radius: var(--r-control);
-  background: color-mix(in srgb, var(--sky-b, var(--ink)) 14%, transparent);
+  background: var(--grown);
   box-shadow: inset 2px 0 0
     color-mix(in srgb, var(--sky-a, var(--muted)) 80%, transparent);
   cursor: pointer;
+}
+/* the sky's tint, the tile's ground and its part's (PAT-13) */
+.k-wxt,
+.k-wxt + .k-grownpart {
+  --grown: color-mix(in srgb, var(--sky-b, var(--ink)) 14%, transparent);
 }
 .k-wxt:focus-visible {
   outline: 2px solid var(--ink);
@@ -12575,12 +12589,6 @@ button.k-ring-sq {
 }
 .k-wxt-arc .moon {
   fill: color-mix(in srgb, var(--ink) 80%, var(--sheet));
-}
-.k-wxt-wrap.open {
-  grid-column: 1 / -1;
-}
-.k-wxt-panel {
-  margin-top: 8px;
 }
 /* The day's card without levels (W-47 task 4): its head, the bars' tap, the hours grown. */
 .k-dc-head {
@@ -12617,24 +12625,17 @@ button.k-ring-sq {
 .k-dc-head > .k-wxt {
   flex: 0 0 76px;
 }
-.k-dc-head > .k-wxt-wrap.open {
-  flex-basis: 100%;
-}
-.k-dc-head > .k-wxt,
-.k-dc-head > .k-wxt-wrap:not(.open) > .k-wxt {
+.k-dc-head > .k-wxt {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 2px;
-  width: 100%;
-  height: 100%;
   min-height: 64px;
   padding: 4px;
 }
 /* the weather's word once open: the small tile says sun and degrees (rule 03) */
-.k-dc-head > .k-wxt > span,
-.k-dc-head > .k-wxt-wrap:not(.open) > .k-wxt > span {
+.k-dc-head > .k-wxt > span {
   display: none;
 }
 .k-dc-voto {
@@ -12752,12 +12753,12 @@ button.k-ring-sq {
   border-left: 2px dashed var(--ink);
   opacity: 0.7;
 }
-/* the weather grown in its tile's place (W-173): its compact card on the card's tile ground */
-.k-dc-head .k-wxt-panel {
-  margin-top: 0;
+/* the weather grown (W-173, PAT-13): its part on a line of its own, the tiles above it unmoved */
+.k-dc-head > .k-grownpart {
+  flex: 1 0 100%;
 }
-/* compact, and every piece a tile (his «una via di mezzo»): the head one tile, the facts small
-   tiles filling one row, then the curve and the air | sun pair; the card's 4 px between all */
+/* its card compact, and every piece a tile (his «una via di mezzo»): the head one tile, the facts
+   small tiles filling one row, then the curve and the air | sun pair; the card's 4 px between all */
 .k-dc-head .k-wx {
   gap: 4px;
   padding: 0;
@@ -12773,7 +12774,8 @@ button.k-ring-sq {
 }
 .k-dc-head .k-wxhead {
   box-sizing: border-box;
-  padding: 6px 10px;
+  /* the part's own 4 px stand beside it: the range keeps its width */
+  padding: 6px;
 }
 .k-dc-head .k-wxline {
   gap: 4px;

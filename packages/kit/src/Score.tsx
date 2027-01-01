@@ -9,13 +9,13 @@
  * criteria (angle = weight, reach = score), else the bars — on one zoom of the scale for every
  * score (0–40 the inner quarter, 40–70 the next 30 %, 70–100 the outer 45 %); under it a side
  * column (fan · the number · bars) as tall as the criteria's grid, the grid at its right, by
- * points lost, scrolling past 5 rows. A tap on a row, a wedge or a bar rings it, dims the rest
- * and opens its «Come valutiamo» tile in place; the number shuts it again.
+ * points lost, scrolling past 5 rows. A tap on a row, a wedge or a bar dims the rest, and the
+ * row grows into its «Come valutiamo» (PAT-13, `ScoreAsk`); the number shuts the score again.
  */
-import { useId, useState, type CSSProperties } from "react";
+import { Fragment, useId, useState, type CSSProperties } from "react";
 import { ICONS } from "./icons.generated";
 import { useWidth } from "./width";
-import { ScoreAsk } from "./ScoreAsk";
+import { useGrown, type GrownKept } from "./grown";
 import { BARS_ICON, FAN_ICON } from "./score-icons";
 import { F, MET as MET100, PART as PART100 } from "./format";
 import { f2 } from "./numbers";
@@ -67,11 +67,10 @@ export type CriteriaFilter = {
   lit: string[] | null;
   /** Kept for the measures's link: the criteria a measure picked feeds, most weight first. */
   wide: string[];
-  /** The criterion picked: ringed, its «Come valutiamo» tile open. */
-  picked: string | null;
+  /** The criterion picked, its row grown, and how it is set: the caller lights its measures. */
+  picked: GrownKept;
   /** The part lit (an ingredient touched, A4): its pieces stay, the others dim. */
   part?: string | null;
-  onPick: (key: string) => void;
 };
 
 /** From this many criteria the open chart is the fan, else the bars (Q-168). */
@@ -276,7 +275,7 @@ function Fan({
             key={q.k}
             className={"k-voto-wedge" + (picked && !pk ? " dim" : "")}
             transform={`translate(${f2(off * Math.sin(mid))} ${f2(-off * Math.cos(mid))})`}
-            {...(onPick ? { onClick: () => onPick(q.k) } : {})}
+            {...(onPick ? { onClickCapture: () => onPick(q.k) } : {})}
           >
             {/* the whole sector answers a tap, not only its fill */}
             <path d={ring(hole, R, a0, a1)} className="k-voto-hit" />
@@ -380,7 +379,7 @@ export function ScoreBars({
           <g
             key={q.k}
             className={"k-voto-wedge" + (picked && picked !== q.k ? " dim" : "")}
-            {...(onPick ? { onClick: () => onPick(q.k) } : {})}
+            {...(onPick ? { onClickCapture: () => onPick(q.k) } : {})}
           >
             <rect x={f2(x0)} y="0" width={f2(w)} height={H} className="k-voto-hit" />
             <rect
@@ -523,13 +522,9 @@ export function Score({
 }) {
   const [open, setOpen] = useState(initialOpen);
   const [view, setView] = useState<"fan" | "bars">(initialView);
-  const [own, setOwn] = useState<string | null>(initialPick);
+  const grown = useGrown(initialPick, null, filter?.picked);
   const [ref, W] = useWidth(294);
-  // the «cos'è» row's height: the panel grows by it (Q-470 (V))
-  const [askH, setAskH] = useState(0);
-  const picked = filter ? filter.picked : own;
-  const pick = (k: string) =>
-    filter ? filter.onPick(k) : setOwn((p) => (p === k ? null : k));
+  const { key: picked, toggle: pick, inside } = grown;
   const parts: Part[] = data.parts.map((q, i) => ({
     ...q,
     k: q.key ?? q.name,
@@ -598,10 +593,9 @@ export function Score({
     !!(filter?.lit && !filter.lit.includes(k) && picked !== k);
   const rows = [...parts].sort((a, b) => lostOf(b) - lostOf(a));
   const n = rows.length + data.missing.length;
-  const vis = Math.min(ROWS, n);
-  // no ground, no padding around the criteria (W-53, VIS-04): the rows alone
-  const gridH = vis * ROW_H + (vis - 1) * GAP;
-  const pq = parts.find((q) => q.k === picked);
+  // the rows past the fifth are kept out of the panel's height, never their room to scroll: it is
+  // as tall as five and what one grows into, and the view keys beside it fill it (W-169)
+  const past = Math.max(0, n - ROWS) * (ROW_H + GAP);
   const tones = (q: Part) => {
     const pieces = q.split
       ? Object.entries(q.split)
@@ -644,10 +638,7 @@ export function Score({
         </span>
       )}
       {!list && data.compare && <CompareKey parts={parts} c={data.compare} />}
-      <div
-        className="k-voto-body"
-        style={{ height: gridH + (pq && askH ? askH + GAP : 0) }}
-      >
+      <div className="k-voto-body">
         <div className="k-voto-side">
           {fan && (
             <button
@@ -687,102 +678,92 @@ export function Score({
         </div>
         <div className="k-voto-grid k-kcolumns">
           <div
-            className={"k-kcols" + (pq ? " asked" : "")}
+            className="k-kcols"
             role="group"
             aria-label="criteri"
+            style={past ? { marginBottom: -past } : undefined}
           >
-            <div className="k-kcells">
-              {rows.map((q, row) => {
-                const d = iconOf(q.icon);
-                return (
-                  <button
-                    key={q.k}
-                    type="button"
-                    className={
-                      "k-kcell" +
-                      (picked === q.k ? " picked" : "") +
-                      (dimOf(q.k) ? " dim" : "")
-                    }
-                    style={{ "--id": crit(q.i), order: row * 10 } as CSSProperties}
-                    aria-pressed={picked === q.k}
-                    aria-label={
-                      `${q.name}: ${F.n(q.weight * 100 * q.score, 0)} su ${F.n(q.weight * 100, 0)}` +
-                      (q.against ? ", " + q.against : "")
-                    }
-                    onClick={() => pick(q.k)}
+            {rows.map((q) => {
+              const d = iconOf(q.icon);
+              const lost = lostOf(q);
+              const on = picked === q.k;
+              const dim = dimOf(q.k) ? " dim" : "";
+              const ink = { "--id": crit(q.i), "--kin": crit(q.i) } as CSSProperties;
+              return (
+                <Fragment key={q.k}>
+                  <div
+                    className={"k-krow" + (on && inside ? " k-grown" : "")}
+                    style={ink}
+                    {...grown.tile(q.k)}
                   >
-                    <span className="k-kname k-clip">
-                      {d && (
-                        <svg
-                          width="11"
-                          height="11"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path d={d} />
-                        </svg>
-                      )}
-                      {q.short ?? q.name}
+                    <div className="k-kcells">
+                      <button
+                        type="button"
+                        className={"k-kcell" + (on ? " picked" : "") + dim}
+                        aria-expanded={on}
+                        aria-label={
+                          `${q.name}: ${F.n(q.weight * 100 * q.score, 0)} su ${F.n(q.weight * 100, 0)}` +
+                          (q.against ? ", " + q.against : "")
+                        }
+                        onClick={() => pick(q.k)}
+                      >
+                        <span className="k-kname k-clip">
+                          {d && (
+                            <svg
+                              width="11"
+                              height="11"
+                              viewBox="0 0 24 24"
+                              aria-hidden="true"
+                            >
+                              <path d={d} />
+                            </svg>
+                          )}
+                          {q.short ?? q.name}
+                        </span>
+                        <span className="k-bar">{tones(q)}</span>
+                      </button>
+                    </div>
+                    <div className="k-knums">
+                      <span
+                        className={"k-num b3 k-voto-pts" + dim}
+                        style={{ color: band(q.score) }}
+                      >
+                        <span>{lost >= 0.5 ? "−" + F.n(lost, 0) : "✓"}</span>
+                        <span className="of">/{F.n(q.weight * 100, 0)}</span>
+                      </span>
+                    </div>
+                  </div>
+                  {on && inside && (
+                    <inside.ScoreAsk grown={grown} tint={crit(q.i)} of={q} />
+                  )}
+                </Fragment>
+              );
+            })}
+            {data.missing.map((m) => {
+              const i = m.indexOf(" (");
+              const name = i < 0 ? m : m.slice(0, i);
+              const why = i < 0 ? "" : m.slice(i + 2).replace(/\)$/, "");
+              return (
+                <div key={m} className="k-krow">
+                  <div className="k-kcells">
+                    <span
+                      className="k-kcell dim none"
+                      title={why}
+                      aria-label={name + (why ? ": " + why : "")}
+                    >
+                      <span className="k-kname k-clip">{name}</span>
+                      <span className="k-bar" />
                     </span>
-                    <span className="k-bar">{tones(q)}</span>
-                  </button>
-                );
-              })}
-              {data.missing.map((m, row) => {
-                const i = m.indexOf(" (");
-                const name = i < 0 ? m : m.slice(0, i);
-                const why = i < 0 ? "" : m.slice(i + 2).replace(/\)$/, "");
-                return (
-                  <span
-                    key={m}
-                    className="k-kcell dim none"
-                    style={{ order: (rows.length + row) * 10 }}
-                    title={why}
-                    aria-label={name + (why ? ": " + why : "")}
-                  >
-                    <span className="k-kname k-clip">{name}</span>
-                    <span className="k-bar" />
-                  </span>
-                );
-              })}
-            </div>
-            <div className="k-knums">
-              {rows.map((q, row) => {
-                const lost = lostOf(q);
-                return (
-                  <span
-                    key={q.k}
-                    className={"k-num b3 k-voto-pts" + (dimOf(q.k) ? " dim" : "")}
-                    style={{ color: band(q.score), order: row * 10 + 1 }}
-                  >
-                    <span>{lost >= 0.5 ? "−" + F.n(lost, 0) : "✓"}</span>
-                    <span className="of">/{F.n(q.weight * 100, 0)}</span>
-                  </span>
-                );
-              })}
-              {data.missing.map((m, row) => (
-                <span
-                  key={m}
-                  className="k-num b3 k-voto-pts dim"
-                  style={{ order: (rows.length + row) * 10 + 1 }}
-                >
-                  <span>–</span>
-                  <span className="of" />
-                </span>
-              ))}
-            </div>
-            {pq && (
-              // its «Come valutiamo» in place (PAT-51; Q-235 (a)): one line, a tap shows it whole — a
-              // row of the grid, under its criterion (PAT-13 «an open piece», Q-470 (V))
-              <ScoreAsk
-                key={pq.k}
-                order={rows.indexOf(pq) * 10 + 5}
-                tone={crit(pq.i)}
-                onHeight={setAskH}
-                onShut={() => pick(pq.k)}
-                of={pq}
-              />
-            )}
+                  </div>
+                  <div className="k-knums">
+                    <span className="k-num b3 k-voto-pts dim">
+                      <span>–</span>
+                      <span className="of" />
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

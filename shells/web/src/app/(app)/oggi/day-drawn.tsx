@@ -226,6 +226,7 @@ export function DayDrawn({
                             w={weather.w}
                             place={weather.p.name}
                             hour={weather.hour}
+                            headSays
                           />
                         ),
                       }
