@@ -288,10 +288,9 @@ function OwnTiles({ f }: { f: SmallFactData }) {
   );
 }
 
-/** What acts inside a grown fact: a tap on it only acts (its chips and lines, a chart's next level),
- * elsewhere it shuts. A chart of one level has no next, so a tap on it shuts too. */
-export const actsIn = (f: Pick<SmallFactData, "at">) =>
-  "button" + ((f.at?.levels.length ?? 0) > 1 ? "" : ":not(.k-at-hit)");
+/** What acts inside a grown fact: a tap on it only acts (its chips and lines, a chart's level or its
+ * sentence, PAT-115), and the sentence is read; elsewhere it shuts. */
+export const ACTS_IN = "button, .k-sfact-grown .k-grownpart";
 
 /** The last tile of the line `tile` stands on: its part goes after it, so the lines break where they
  * did and no tile moves sideways. */
@@ -356,7 +355,7 @@ export function SmallFacts({ facts }: { facts: SmallFactData[] }) {
                 <div
                   className="k-sfact-grown"
                   onClick={(e) => {
-                    if (!(e.target as Element).closest(actsIn(open))) grown.shut();
+                    if (!(e.target as Element).closest(ACTS_IN)) grown.shut();
                   }}
                 >
                   {open.trend ? (

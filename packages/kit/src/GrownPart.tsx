@@ -22,6 +22,7 @@ import { NAME, nutrientsL1, type NutrientsData } from "./nutrient-rows";
 import { sourceWord, type NumberSource } from "./number-source";
 import { ringSaid } from "./nutrient-says";
 import { RingBar } from "./RingBar";
+import { valueSaid } from "./sign-says";
 import { WORDS } from "./words";
 
 export function GrownPart({
@@ -161,7 +162,15 @@ export function MeasurePart({
   const limit = ring && limitSaid(data, ring);
   const m = day && nutrientsL1(data).macros.find((x) => x.key === k);
   const others = data.macros.find((x) => x.key === k)?.others;
-  const said = ring && ringSaid(ring, others);
+  const said = ring
+    ? ringSaid(ring, others)
+    : k === "kcal" && !data.kcal
+      ? valueSaid({
+          unit: "kcal",
+          done: WORDS.energy,
+          parts: [{ state: "done", v: null }],
+        })
+      : null;
   const title = ring ? NAME[ring.key] : WORDS.kcal;
   const sourced = !!from?.choose || !!sourceWord(from);
   const [asked, ask] = useState(false);

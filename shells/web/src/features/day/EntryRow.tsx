@@ -768,6 +768,11 @@ export function EntryRow({
             value={clockAt}
             band={band}
             advised={entry.advised?.[clockOf]}
+            planned={
+              clockOf === "time" && status === "planned" && !entry.running
+                ? { late: entry.late }
+                : undefined
+            }
             onSave={(t) => {
               setClock(null);
               if (t === clockAt) return;

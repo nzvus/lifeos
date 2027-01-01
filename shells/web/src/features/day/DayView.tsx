@@ -585,6 +585,14 @@ export function DayView({
   const chips = offered.fam.length + offered.status.length > 0;
   // A day to come shows its parts even empty, each offering what to plan (PAT-97, his O7).
   const ahead = !!clock && !clock.gone && !now;
+  /** A planned whose hour is gone and nobody marked it: its box says so (PAT-115). */
+  const timed = (r: (typeof shown)[number]) => ({
+    ...r,
+    late:
+      r.status === "planned" &&
+      !("running" in r && r.running) &&
+      (!!clock?.gone || (!!now && r.minute <= now.minute)),
+  });
 
   const filters = chips ? (
     <Choices
@@ -659,7 +667,7 @@ export function DayView({
                   // too (Q-439 (a), D2; PAT-15) — not an entry yet, so the ring opens the flow
                   // that makes it (its row's own door, `block-items`)
                   <EntryRow
-                    entry={r}
+                    entry={timed(r)}
                     status="planned"
                     proposed
                     mode={mode}
@@ -674,7 +682,7 @@ export function DayView({
                   <EntryRow
                     // drawn again, open, once it is the estimate just made (Q-277 (a))
                     key={r.id + (starts(r.id) ? ":open" : "")}
-                    entry={r}
+                    entry={timed(r)}
                     status={r.status}
                     mode={mode}
                     onRail={onRail}
