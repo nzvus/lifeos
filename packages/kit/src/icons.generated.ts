@@ -414,7 +414,7 @@ export const ICONS: IconRegistry = {
     parents: ["Genitori", "corner-left-up"],
     children: ["Figli", "corner-right-down"],
     brands: ["Marche", "tag"],
-    mean: ["Media", "stack-2"],
+    mean: ["Media", "mean"],
     packs: ["Confezioni", "package"],
     why: ["Come valutiamo", "question-mark"],
     about: ["Cos’è", "info-circle"],
@@ -662,6 +662,7 @@ export const ICONS: IconRegistry = {
     "moon-stars":
       "M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454zM17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2M19 11h2m-1 -1v2",
     mparallel: "M3 9h18M3 13.5h18M6 9v11M18 9v11M9 13.5v6.5M15 13.5v6.5",
+    mean: "M3 21L21 3M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0",
     mprot: "M8 21V3h6a5 5 0 0 1 0 10H8",
     mpullbar: "M2 5h20M6 5v15M18 5v15",
     mushroom:
@@ -825,6 +826,7 @@ export const ICONS: IconRegistry = {
     "meal-dinner",
     "meal-lunch",
     "meal-snack",
+    "mean",
     "mmachine",
     "mparallel",
     "mprot",

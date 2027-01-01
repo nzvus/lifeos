@@ -144,13 +144,16 @@ const gallery = async (page: Page) => {
   });
 };
 
-// In parts, each with its own minute: in one test the photos took 39 to 48 s at 390 in CI, and past
-// 60 on a slow runner, main's too (1 Jan).
+// The window is taller than every piece. For a taller one Chrome drops the phone for the time of the
+// photo: the whole gallery, 38.000 px, is styled again as a computer's with a mouse, and back. On a
+// slow runner one such frame takes up to 6 s, over the 5 a photo has: it, or the next one, failed.
+const TALL = 1700;
 const PARTS = 3;
 for (let part = 0; part < PARTS; part++)
   test(`each piece of the gallery, ${part + 1} of ${PARTS} (PAT-94)`, async ({
     page,
   }) => {
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: TALL });
     await gallery(page);
     await sameSigns(page);
     // These photos are the pieces in place: the sticky bar and «Salva» would float over a section
@@ -160,6 +163,12 @@ for (let part = 0; part < PARTS; part++)
         ".k-shell > .k-nav { visibility: hidden; } .k-formfoot { position: static; } html { scroll-padding: 0 !important; }",
     });
     expect(await wholePx(page, SECTIONS)).toEqual([]);
+    const taller = await page.evaluate(
+      ([ids, tall]) =>
+        ids.filter((id) => document.getElementById(id)!.offsetHeight > tall),
+      [SECTIONS, TALL] as const,
+    );
+    expect(taller, "raise TALL").toEqual([]);
     // soft: one run shows every piece that changed, not only the first (CI's images are then
     // taken from its artifact in one round, 25 Nov)
     for (const id of SECTIONS.filter((_, i) => i % PARTS === part))

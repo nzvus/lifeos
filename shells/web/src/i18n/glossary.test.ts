@@ -20,6 +20,7 @@ const CATALOGUES = [
     (f) => !f.endsWith("glossary.ts"),
   ),
   path.join(ROOT, "packages/kit/src/words.ts"),
+  path.join(ROOT, "packages/kit/src/sign-words.ts"),
 ].filter((f) => fs.existsSync(f));
 const SCREENS = [
   ...sourceFiles(path.join(ROOT, "shells/web/src/app")),
