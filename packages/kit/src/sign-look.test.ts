@@ -23,6 +23,10 @@ describe("The fill's signs", () => {
     const own = drawn(/repeating-linear-gradient\(/).filter((s) => !OLD.test(s));
     expect(own).toHaveLength(2);
     expect(own[0]).toContain(".k-shape.planned .k-box::before");
+    // shut, a planned row hatches its icon alone
+    expect(own[0]).toContain(
+      ".k-row.dense.planned .k-box:not(.is-open) > .k-top > .k-lead",
+    );
     // the lines under the cube's columns, 16 px apart: a grid
     expect(own[1]).toBe(".k-cubeview .k-cubesets");
     const planned =

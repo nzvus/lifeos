@@ -55,7 +55,6 @@ export function Rail({
         {...clock}
         {...edit.press(onTime ?? onRail)}
       >
-        <span className="bar" />
         <span className="t">{e.time}</span>
         <span className="ico">
           <Glyph of={of} size="s" />

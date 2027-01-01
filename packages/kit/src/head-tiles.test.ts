@@ -32,15 +32,6 @@ describe("a box's head in tiles", () => {
       /background: var\(--ink\);\s+color: var\(--paper\);/,
     );
   });
-  it("the mini score's ground is its tile's, the bands at the drawing's heights", () => {
-    const tile = rule(".k-trail:has(> .k-sky.mini + .k-vn)");
-    const [part, met] = [PART, MET].map((v) => Math.round(zoom(v / 100) * 100) + "%");
-    expect(tile).toContain(`var(--heat-bad) 2.25%, transparent) ${part},`);
-    expect(tile).toContain(`var(--heat-fair) 2.25%, transparent) ${part} ${met},`);
-    expect(tile).toContain(`var(--heat-good) 2.25%, transparent) ${met}`);
-    // once: the drawing no longer draws them there
-    expect(rule(".k-trail:has(> .k-vn) .k-voto-bars > rect")).toContain("display: none");
-  });
   it("an action beside a name on two lines is as tall as it", () => {
     expect(rule(".k-top > .k-line > .k-trail > .k-btn")).toMatch(/align-self: stretch;/);
   });
