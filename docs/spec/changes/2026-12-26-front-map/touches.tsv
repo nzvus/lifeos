@@ -680,13 +680,8 @@ shells/web/src/features/library/boxes.tsx#FoodPlanBox/{cp.preview ? foodWords.br
 shells/web/src/features/library/boxes.tsx#UsedIn/IngredientTable1	current	none	pass	part	fact	Read-only used-in lines; its set and remove do nothing	
 shells/web/src/features/library/boxes.tsx#UsedIn/{edit}1	current	none	pass	value	?	Only words held as data; no handler, nothing to touch	
 shells/web/src/features/library/boxes.tsx#UsedIn/{u.key}1	current	tap	go	thing	key	Used-in line's link: opens that meal's page	
-"shells/web/src/features/library/boxes.tsx#facts/{""pack:new""}1"	current	tap+hold+type	add	part	add	New-pack tile: type a size, a pack is added	
-"shells/web/src/features/library/boxes.tsx#facts/{""packprice:"" + p.id}1"	current	tap+hold+type	type	value	fact	Pack price tile: type euros in place	
-shells/web/src/features/library/boxes.tsx#facts/{save}1	current	tap+hold+type	type	value	fact	Label value tile (NOVA, edible share) typed in place	
-shells/web/src/features/library/boxes.tsx#facts/{save}2	current	tap+hold+type	type	value	fact	Price per kilo tile typed in place	
-shells/web/src/features/library/boxes.tsx#facts/{save}3	current	tap+hold+type	add	part	add	New-pack tile's save: typed size adds a pack	
-shells/web/src/features/library/boxes.tsx#facts/{save}4	current	tap+hold+type	type	value	fact	Pack size tile typed in place	
-shells/web/src/features/library/boxes.tsx#facts/{save}5	current	tap+hold+type	type	value	fact	Pack price tile's save: typed euros	
+shells/web/src/features/library/food-facts.ts#facts/{save}1	current	tap+hold+type	type	value	fact	Label value tile (edible share) typed in place	
+shells/web/src/features/library/food-facts.ts#facts/{save}2	current	tap+hold+type	type	value	fact	Price per kilo tile typed in place	
 shells/web/src/features/library/code-band.tsx#useCodeBand/video1	current	tap	other	value	fact	Band's camera picture: a touch focuses there	
 shells/web/src/features/library/code-band.tsx#useCodeBand/{W.leave}1	current	tap	cancel	action	key	Cross beside Confirm: drops the preview, nothing written	
 shells/web/src/features/library/code-band.tsx#useCodeBand/{W.open}1	current	tap	go	thing	key	Open button: goes to his food with this barcode	

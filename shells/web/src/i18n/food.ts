@@ -103,19 +103,21 @@ export const food = {
       sat: "Saturi",
       salt: "Sale",
       nova: "NOVA",
+      novas: {
+        1: "Non trasformato",
+        2: "Da cucina",
+        3: "Trasformato",
+        4: "Ultra-trasformato",
+      },
       /** A rough food's, typed (W-56). */
       weight: "Peso",
       price: "€/kg",
       /** The share eaten of what he weighs (FD-09): «Parte edibile 77 %». */
       edible: "Parte edibile",
       packs: "Confezioni",
-      pack: "Confezione",
       /** A pack's price tile (his Q-52 (a)): «Prezzo 500 g». */
       packPrice: (pack: string) => "Prezzo " + pack,
       packNoPrice: "— €",
-      /** A pack's «Valore per euro» (his Q-55 (a)): «Valore 250 g», «72 su 100». */
-      packValue: (pack: string) => "Valore " + pack,
-      outOf100: (n: number) => n + " su 100",
       newPack: "+ Confezione",
       /** The packs's row (W-40 zone 1): its «+» field, and what a new one needs. */
       packSize: "Grammi della confezione",
