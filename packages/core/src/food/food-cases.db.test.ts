@@ -135,6 +135,10 @@ describe("PA-06 a pasto with ricette joined", () => {
     // PA-07: the name that is twice is told; none, when nothing stops it
     expect(await nameTwice(db, o, meal, dish)).toBe("Alle noci");
     expect(await nameTwice(db, o, dish, dish)).toBeNull();
+    // the same by «Unisci» on its own page
+    expect(await act(db, o, "merge", "recipe", meal, { into: dish })).toEqual({
+      ...{ ok: false, refused: "name_taken", detail: "Alle noci" },
+    });
   });
 
   it("a ricetta archived is no twin: the one in use stays", async () => {

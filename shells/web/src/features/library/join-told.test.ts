@@ -18,7 +18,7 @@ vi.mock("@lifeos/kit", async (orig) => ({
 }));
 
 import { draw, leave } from "../../../../../packages/kit/src/test-react";
-import { useObjectVerbs } from "../objects/use-object-verbs";
+import { refusedOf, useObjectVerbs } from "../objects/use-object-verbs";
 import { TwinKey } from "./twin-answers";
 import type { LibraryRow, MealWay } from "./library";
 import { joined, useJoin } from "./way-of";
@@ -96,6 +96,9 @@ it("PA-07: a name taken is said with the name", async () => {
   keys()[0]!.onClick();
   await settled();
   expect(say).toHaveBeenCalledWith("Alle noci · Esiste già con questo nome");
+  // with no name its words alone; what holds a thing is said as before
+  expect(refusedOf({ refused: "name_taken" })).toBe("Esiste già con questo nome");
+  expect(refusedOf({ refused: "held", detail: "Coppa" })).toContain("«Coppa»");
 });
 
 it("MA-14: a marca binned, its repeat said to stop", async () => {

@@ -32,7 +32,7 @@ import { time } from "../entries/inputs";
 import { restoreEntryVerb, trashEntryVerb } from "../entries/trash";
 import { detachIn } from "../food/kin";
 import { isPackName } from "../food/pack-name";
-import { joinMealVerb } from "../food/way-verbs";
+import { joinMealVerb, nameTwice } from "../food/way-verbs";
 import { ownedBy, type Owner } from "../identity/owner";
 import { catalogType, valuesSchema, type CatalogType, type Verb } from "../kinds/catalog";
 import { BUILTIN_KINDS } from "../kinds/builtins";
@@ -501,7 +501,10 @@ async function merge(
   if (keep.id === gone.id) return refuse("invalid", "merge");
   if (isMeal(keep)) {
     const did = await within(w, joinMealVerb, { mealId: gone.id, dishId: keep.id, at });
-    if (did === "taken") return refuse("name_taken");
+    if (did === "taken") {
+      const twice = await nameTwice(w.db, w.owner, gone.id, keep.id);
+      return refuse("name_taken", twice ?? undefined);
+    }
     return did === "gone" ? refuse("invalid", "merge") : done(keep.id);
   }
   return (await mergeIn(w, keep.id, gone.id, at))

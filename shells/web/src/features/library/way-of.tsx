@@ -8,7 +8,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { PickInPlace, type PlanAction } from "@lifeos/kit";
-import { heard, refusal, type VerbServer } from "@/features/objects/use-object-verbs";
+import { heard, refusedOf, type VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
 import type { LibraryRow, MealWay } from "./library";
 
@@ -136,8 +136,7 @@ export function useJoin(
     const r = await heard(join!(other.id, dish.id));
     if (!r.ok) {
       sent.current = null;
-      // the name that is there already, when it is that (PA-07)
-      return say((r.detail ? r.detail + " · " : "") + refusal(r.refused));
+      return say(refusedOf(r));
     }
     const { undo } = r;
     // drawn till the page brings it as it is: nothing jumps back in between
