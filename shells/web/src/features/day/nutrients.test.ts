@@ -19,6 +19,17 @@ const week: FoodTargets = {
 };
 
 describe("the day as a Box with Nutrients L1", () => {
+  it("FD-20: the words name the floor that held the kcal: 1 200 when it is not the BMR", () => {
+    const held = (basis: object) =>
+      targetWords({
+        ...week,
+        kcal: 1200,
+        basis: { expenditureKcal: 1400, floored: true, ...basis },
+      });
+    expect(held({ least: 1200 })).toMatch(/ · non sotto 1\.200\skcal · dal /);
+    expect(held({})).toContain(" · non sotto il metabolismo basale · dal ");
+  });
+
   it("adds the meals, eaten and planned, against the week's targets", () => {
     const d = presentDay(
       day(

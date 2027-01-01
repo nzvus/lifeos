@@ -129,7 +129,7 @@ export function deficitKcal(
  * The gaps (eaten − used, kcal a day, signed) that are on the main goal's way (FD-21, W-271): its
  * healthy range, in the body's own density as the plan is, read outward to the ten as a gap is
  * shown. `planned`: the deficit the plan asks for this same goal, inside it by definition (a far
- * date asks less than the range). `spare`: what he uses over his BMR; a gap under it is never on
+ * date asks less than the range). `spare`: what he uses over the floor; a gap under it is never on
  * the way (FD-20).
  */
 export function gapRange(

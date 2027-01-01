@@ -217,7 +217,11 @@ export function targetWords(t: FoodTargets | null): string {
     (b.sigmaKcal ? " ± " + F.num(b.sigmaKcal, "") : "") +
     why +
     shareWords(t.kcal, b.weekKcal) +
-    (b.floored ? " · non sotto il metabolismo basale" : "") +
+    (b.least
+      ? " · non sotto " + F.num(b.least, "kcal")
+      : b.floored
+        ? " · non sotto il metabolismo basale"
+        : "") +
     " · dal " +
     F.date(t.since)
   );

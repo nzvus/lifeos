@@ -842,6 +842,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **1 Jan, the day's kcal never under 1 200 (FD-20), undone by reverting its commit:** the spec said it, the code held the BMR alone. Each day of a shared week is held too, the green of the gap stops
+  there, and the words name the floor that held. It changes a day only where the BMR is under 1,200.
+- **1 Jan, the push guard says every fault in one go (W-282), undone by reverting its commit:** nine pushes were refused one fault at a time, up to 7 minutes each. One cheap fault now waits for the
+  tests too. A run stopped at its limit keeps what it had found. What a new drawing file must be written in: `.claude/rules/kit.md`.
 - **1 Jan, the live session's signs (W-211, PAT-115), undone by reverting 50948b60d and 9e1cfc446:** the strip's mark of now stays silent, as its sentence would push the bars down while a set runs. A
   sentence open no longer hides the advice, so the foot's keys stand still; its three marks' legend is gone.
 - **1 Jan, whose a target's line is (W-271, W-284 (5)), undone by reverting 73e1cc875 and 5bd7e341d:** grams or kcal worked out from a goal are the app's (an empty flag), and the sentence names the

@@ -30,6 +30,8 @@
              tests and the typecheck alone, the stop's. A push whose stamps are not right runs it
              itself, in a turn of fleet's (`fleet.py heavy`), and stops it before the hook's own time
              is over; a push so refused says the command to run in the background.
+             Both run every check and list all that failed, never the first alone (1 Jan: nine pushes
+             refused one fault at a time, up to 7 min each).
   prompt     UserPromptSubmit: while a BACKLOG item refused today has two refused rounds or
              more, each of his messages carries a line: the next reply is a study sheet of
              6–8 families, not one more round (design.md 3; W-46 refused five times, 2 Dec).
@@ -296,36 +298,35 @@ def pre_push(data: dict) -> int:
               "Blocked: this call changes the commit and then pushes it, but the guard reads the files "
               "before the call runs (six red pushes, 22 to 27 Dec). Nothing ran. Do the first part in a "
               "call of its own, then `git push` alone.")
+    found: list[tuple[str, str]] = []
     if failures := check_errors():
-        return refuse("check-errors",
+        found.append(("check-errors",
               "Blocked: check.py has errors (#491 went red on a 803-line file; RULES_LOG 5 Dec). "
-              "Fix, then push.\n" + failures[0])
-    failures = lint_parts()
-    if failures:
-        return refuse("lint-part",
+              "Fix, then push.\n" + failures[0]))
+    if failures := lint_parts():
+        found.append(("lint-part",
               "Blocked: a whole-repo part of `npm run lint` fails, as CI's static job would "
               "(RULES_LOG 15 Dec: #578 red on 3 Italian names). Fix, then push.\n\n"
-              + "\n\n".join(failures)[-3000:])
+              + "\n\n".join(failures)))
     due, weight = tests_due(), weight_due()
-    if not due and not weight:
-        return 0
-    try:
-        # only tests that read a text need no turn
-        failures = apart("checks", bool(weight) or not due.light, ENDS_BY - NEEDS)
-    except NotRun as e:
-        return refuse("lane-busy",
-              f"Blocked: {e}, so the related tests, the typecheck or the pages' weight are not "
-              "known. Run this in the background, then push again: it passes at once on what this "
-              f"writes.\n{e.command}")
-    if failures and tests_due():
-        return refuse("push-tests",
-              "Blocked: related tests or typecheck fail in a touched workspace (PAT-91; "
-              f"RULES_LOG 2 Dec). Fix, then push.\n\n{failures[-3000:]}")
-    if failures:
-        return refuse("push-weight",
-              "Blocked: the build or the pages' weight, as in CI's build job (12 of the 48 commits "
-              f"red there, 23 to 26 Dec).\n\n{failures[-3000:]}")
-    return 0
+    if due or weight:
+        try:
+            # only tests that read a text need no turn
+            failures = apart("checks", bool(weight) or not due.light, ENDS_BY - NEEDS)
+            if failures and tests_due():
+                found.append(("push-tests",
+                      "Blocked: related tests or typecheck fail in a touched workspace (PAT-91; "
+                      f"RULES_LOG 2 Dec). Fix, then push.\n\n{failures}"))
+            elif failures:
+                found.append(("push-weight",
+                      "Blocked: the build or the pages' weight, as in CI's build job (12 of the 48 "
+                      f"commits red there, 23 to 26 Dec).\n\n{failures}"))
+        except NotRun as e:
+            found.append(("lane-busy",
+                  f"Blocked: {e}, so the related tests, the typecheck or the pages' weight are not "
+                  "known. Run this in the background, then push again: it passes at once on what this "
+                  f"writes.\n{e.command}"))
+    return refuse(found[0][0], "\n\n".join(text for _, text in found)) if found else 0
 
 
 def post_edit(data: dict) -> int:
@@ -521,6 +522,8 @@ def apart(what: str, big: bool, wait: float) -> str:
         why = (f"no turn for the checks in {since():.0f} s" if code == 124 and not begun.exists()
                else f"the checks were stopped after {since():.0f} s" if code == 124
                else f"the checks did not run to their end (exit {code}: {out[-300:]})")
+        if code == 124 and begun.exists() and (said := "\n".join(out.splitlines()[1:]).strip()):
+            why += f"; before that:\n{said[-3000:]}\n"
     raise NotRun(why, f"  cd {shlex.quote(str(ROOT))} && {shlex.join(cmd)}")
 
 
@@ -532,11 +535,12 @@ def checks(data: dict, parts=None) -> int:
     if begun:
         Path(begun).touch()
     cheap = () if begun or not (ROOT / "scripts/check.py").exists() else (cheap_parts,)
+    red = 0
     for part in parts or (*cheap, related_checks, weight_check):
         if failures := part():
-            print("\n\n".join(failures))
-            return 1
-    return 0
+            print("\n\n".join(failures), end="\n\n", flush=True)  # said at once: a run stopped later keeps it
+            red = 1
+    return red
 
 
 def cheap_parts() -> list[str]:
@@ -609,7 +613,6 @@ def related_checks() -> list[str]:
                          "--passWithNoTests", *mine], ROOT / ws, timeout=limit())
         if code != 0:
             failures.append(f"vitest related in {ws}:\n{tail(code, out)}")
-            continue
         code, out = run(["npx", "--no-install", "tsc", "--noEmit"], ROOT / ws)
         if code != 0:
             failures.append(f"tsc in {ws}:\n{out[-2500:]}")
