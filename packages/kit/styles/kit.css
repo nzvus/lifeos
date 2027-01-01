@@ -341,7 +341,8 @@ textarea {
     color-mix(in srgb, var(--mu, var(--muted)) 7%, transparent);
 }
 /* the usual, a mean of the user's own: dots, in any chart */
-.dots:is(.k-at *, .k-trend *, .k-sfact-spark *) {
+.dots:is(.k-at *, .k-trend *, .k-sfact-spark *),
+.k-sfact-dial .usual {
   fill: none;
   stroke: var(--ink);
   stroke-width: 2.2;
@@ -9308,8 +9309,9 @@ body > .k-page {
   position: absolute;
   top: 0;
   bottom: 16px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--fam) 14%, transparent);
+  /* the usual bed and wake: dots at each one's two ends */
+  border: dotted color-mix(in srgb, var(--ink) 60%, transparent);
+  border-width: 0 2px;
 }
 .k-at .threads {
   position: absolute;
@@ -12548,12 +12550,6 @@ button.k-ring-sq {
 .k-sfact-dial .tick {
   stroke: var(--muted);
   stroke-width: 1;
-}
-.k-sfact-dial .usual {
-  fill: none;
-  stroke: var(--heat-good);
-  stroke-width: 2;
-  stroke-linecap: round;
 }
 .k-sfact-dial .night {
   fill: none;

@@ -34,7 +34,7 @@ describe("The fill's signs", () => {
       drawn(/\bdashed\b|stroke-dasharray:\s*[\d. ]+;/).filter((s) => !OLD.test(s)),
       // dots, both round and of no length: the usual, the last time's line
     ).toEqual([
-      ".dots:is(.k-at *, .k-trend *, .k-sfact-spark *)",
+      ".dots:is(.k-at *, .k-trend *, .k-sfact-spark *), .k-sfact-dial .usual",
       ".k-cuberun path.last",
     ]);
     for (const sel of drawn(/var\(--dash(-line)?\)/)) expect(sel).toMatch(/ahead/);
