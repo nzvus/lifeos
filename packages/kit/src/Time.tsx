@@ -1,15 +1,17 @@
 "use client";
 /**
  * Time (W-219, PAT-13, VIS-05; calendar.md): the days of one thing, past, planned and to come, at
- * two levels, the title from one to the other: a row that slides, today in view, more than three
- * empty past days folded in one tile, «+N» at an end while there is more; and the month, whose
- * other months come with a swipe inside the piece. A day tapped opens under the calendar, on one
- * ground with its cell, and what it says is the caller's (`children`).
+ * two levels: a row that slides, today in view, more than three empty past days folded in one tile,
+ * «+N» at an end while there is more, its month a tile before it that opens the month; and the
+ * month, whose other months come with a swipe or by their tiles over it (`Months`), the lit one
+ * back to the row. A day tapped opens under the calendar, on one ground with its cell, and what it
+ * says is the caller's (`children`).
  * **Looking never writes:** its handlers open and move, none of them saves. A touch counts at the
  * lift, if the finger stayed still; a hold is a tap. A tap outside does not shut the day: its own
- * cell does, or back. Its cell is its name: it comes whole in sight as it opens, and when it is slid
- * or turned out of sight the title says the day (nothing twice, nothing lost). It keeps its fingers
- * (`OWN_FINGER`): neither the page nor an entry moves.
+ * cell does, or back. Its cell is its name: it comes whole in sight as it opens, slid out of sight it
+ * stands at the row's edge with its month over it, and with another month in view its own month's
+ * tile says it (nothing lost). It keeps its fingers (`OWN_FINGER`): neither the page nor an entry
+ * moves.
  */
 import {
   useEffect,
@@ -28,15 +30,19 @@ import { leaveMs, useLeave } from "./leave";
 import { joinCorners, keepJoined } from "./join";
 import { MoreKey } from "./List";
 import { MonthGrid } from "./MonthGrid";
+import { monthSaid, Months, MonthTile, monthShort } from "./Months";
 import { cssShare } from "./numbers";
 import { Swipe } from "./Swipe";
 import { OWN_FINGER } from "./swipe-axis";
-import { daySaid, monthSaid, rowTiles, TIME_WORDS, type TimeDays } from "./time-days";
+import { daySaid, rowTiles, TIME_WORDS, type TimeDays } from "./time-days";
 
 const W = TIME_WORDS;
-/** Where the row stands as it opens, px from its left: today with the days before it, a day opened. */
-const TODAY_AT = 182;
-const OPEN_AT = 138;
+/** Where today, or the day opened, stands in the row as it is drawn, px from its left. */
+const DAY_AT = 138;
+/** Between two days of the row and before its first, and past a day that comes in sight at its end,
+ *  px (kit.css `--day-gap`, `--day-inset`). */
+const GAP = 2;
+const END = 6;
 /** How high the goal's line stands in a day's bar. */
 const GOAL = 0.8;
 const STEPS: Record<string, readonly [number, number]> = {
@@ -49,6 +55,16 @@ const STEPS: Record<string, readonly [number, number]> = {
 export type TimeLevel = 0 | 1;
 
 const sameMonth = (a: string, b: string) => a.slice(0, 7) === b.slice(0, 7);
+
+const dayKey = (day: string) => `button[data-day="${day}"]`;
+
+/** Where a tile of the row is by itself: the opened one is held at the edge when its place is not in
+ *  sight, and there `offsetLeft` says the edge. */
+function placeOf(tile: HTMLElement): number {
+  if (!tile.classList.contains("opened")) return tile.offsetLeft;
+  const before = tile.previousElementSibling as HTMLElement | null;
+  return GAP + (before ? before.offsetLeft + before.offsetWidth : 0);
+}
 
 /** A count's day: its bar, and the goal's line across it. */
 const Count = ({ share }: { share: number }) => (
@@ -103,8 +119,8 @@ export function Time({
 }) {
   const [level, setLevel] = useState<TimeLevel>(startLevel);
   const [open, setOpen] = useState(startDay);
-  /** The opened day's cell is out of its row's sight. */
-  const [hidden, setHidden] = useState(false);
+  /** The opened day's own place is out of its row's sight. */
+  const [away, setAway] = useState(false);
   // the month in view: any day of it
   const [seen, setSeen] = useState(startDay ?? today);
   const root = useRef<HTMLDivElement>(null);
@@ -114,8 +130,13 @@ export function Time({
   const stood = useRef<ReadonlyMap<string, number> | null>(null);
   /** The day a finger just opened: its cell comes whole in sight. */
   const fresh = useRef<string | null>(null);
-  /** The day an arrow leads to, focused once drawn. */
+  /** What takes the focus once drawn: the day an arrow leads to, the key that leads back from the
+   *  level it was in. */
   const focus = useRef<string | null>(null);
+  /** The focus goes from the month's key to the one drawn in its place: the page stays. */
+  const inPlace = useRef(false);
+  /** The first whole day in the row's sight, and how far in: where the month goes back to. */
+  const first = useRef<{ day: string; in: number } | null>(null);
   const tap = useStillTap();
   // the day that shuts stays while it leaves
   const { shown } = useLeave(open !== null);
@@ -133,12 +154,19 @@ export function Time({
     onMonth?.(day.slice(0, 7) + "-01");
   };
   const toLevel = (n: TimeLevel) => {
-    if (n === 1) toMonth(open ?? seen);
+    // the month its tile says; an opened day of another one is said by that one's tile
+    if (n === 1) toMonth(seen);
+    if (root.current?.contains(document.activeElement)) {
+      focus.current = ".k-monthtile, .k-months > .on";
+      // the tap that shuts what is open above holds the page by itself (`keepStill`): a scroll of
+      // the focus's own, before it, would bring the key to the screen's middle
+      inPlace.current = !!document.activeElement?.matches(focus.current);
+    }
     setLevel(n);
     onLevel?.(n);
   };
-  const at = (day: string) =>
-    root.current?.querySelector<HTMLElement>(`button[data-day="${day}"]`);
+  const find = (what: string) => root.current?.querySelector<HTMLElement>(what);
+  const at = (day: string) => find(dayKey(day));
 
   const back = useRef(() => {});
   back.current = () => {
@@ -151,14 +179,20 @@ export function Time({
   const step = open !== null ? "day" : level === 1 ? "month" : null;
   useEffect(() => (step ? listenBack(() => back.current()) : undefined), [step]);
 
-  const middle = () => {
+  /** The month is that of the days beside its tile: the first whole one in sight. */
+  const standing = () => {
     const r = row.current;
     if (!r) return;
-    const mid = r.scrollLeft + r.clientWidth / 2;
-    const day = [...r.querySelectorAll<HTMLElement>("[data-day]")].findLast(
-      (c) => c.offsetLeft <= mid,
-    )?.dataset.day;
-    if (day) setSeen((s) => (sameMonth(s, day) ? s : day));
+    // the opened day held at the start covers what is under it
+    const held = r.querySelector<HTMLElement>(".opened");
+    const covers = held && placeOf(held) < r.scrollLeft - 1 ? held.offsetWidth : 0;
+    const tile = [...r.querySelectorAll<HTMLElement>("button[data-day]")].find(
+      (c) => placeOf(c) >= r.scrollLeft + covers - 1,
+    );
+    if (!tile) return;
+    const day = tile.dataset.day!;
+    first.current = { day, in: placeOf(tile) - r.scrollLeft };
+    setSeen((s) => (sameMonth(s, day) ? s : day));
   };
   useLayoutEffect(() => {
     const r = row.current;
@@ -169,25 +203,30 @@ export function Time({
     if (was) {
       // days added before: what was in view stays where it was
       const stays = tiles.find((c) => (was.get(c.dataset.day!) ?? -1) >= r.scrollLeft);
-      if (stays) r.scrollLeft += stays.offsetLeft - was.get(stays.dataset.day!)!;
+      if (stays) r.scrollLeft += placeOf(stays) - was.get(stays.dataset.day!)!;
     } else {
-      const day = open ?? (sameMonth(seen, today) ? today : seen);
+      // back from the month it left: where it was
+      const left = !open && first.current;
+      const same = left && sameMonth(left.day, seen) ? left : null;
+      const day = open ?? same?.day ?? (sameMonth(seen, today) ? today : seen);
       const tile = tiles.find((c) => c.dataset.day! >= day) ?? tiles.at(-1);
-      const want = open ? OPEN_AT : day === today ? TODAY_AT : r.clientWidth / 2;
+      const want = same?.in ?? (open || day === today ? DAY_AT : r.clientWidth / 2);
       if (tile)
         r.scrollLeft =
-          tile.offsetLeft - Math.min(want, r.clientWidth - 1.5 * tile.offsetWidth);
+          placeOf(tile) - Math.min(want, r.clientWidth - 1.5 * tile.offsetWidth);
     }
-    stood.current = new Map(tiles.map((c) => [c.dataset.day!, c.offsetLeft]));
-    middle();
+    stood.current = new Map(tiles.map((c) => [c.dataset.day!, placeOf(c)]));
+    standing();
   }, [level, from, to, days, drawn]);
   useLayoutEffect(() => {
-    if (level === 0 && fresh.current && fresh.current === drawn)
-      at(drawn)?.scrollIntoView({
-        ...{ block: "nearest", inline: "nearest" },
-        behavior: leaveMs() ? "smooth" : "auto",
-      });
+    const r = row.current;
+    const cell = r && fresh.current && fresh.current === drawn && at(drawn);
     fresh.current = null;
+    if (!cell) return;
+    const start = placeOf(cell) - r.scrollLeft;
+    const end = start + cell.offsetWidth + END - r.clientWidth;
+    const left = start < 0 ? start : Math.max(0, end);
+    if (left) r.scrollBy({ left, behavior: leaveMs() ? "smooth" : "auto" });
   }, [drawn]);
   // the opened cell and its part, one area wherever the row stands
   useLayoutEffect(() => {
@@ -197,14 +236,15 @@ export function Time({
       const cell = r.querySelector<HTMLElement>(".opened");
       if (!cell) return;
       joinCorners(cell, part);
-      const middle = cell.offsetLeft + cell.offsetWidth / 2 - r.scrollLeft;
-      setHidden(middle < 0 || middle > r.clientWidth);
+      const middle = placeOf(cell) + cell.offsetWidth / 2 - r.scrollLeft;
+      setAway(middle < 0 || middle > r.clientWidth);
     });
   }, [level, drawn]);
   useLayoutEffect(() => {
-    if (focus.current) at(focus.current)?.focus();
+    if (focus.current) find(focus.current)?.focus({ preventScroll: inPlace.current });
     focus.current = null;
-  }, [seen]);
+    inPlace.current = false;
+  }, [seen, level]);
 
   const arrows = (e: KeyboardEvent<HTMLElement>) => {
     const by = STEPS[e.key];
@@ -217,7 +257,7 @@ export function Time({
       e.preventDefault();
       const next = addDays(day, by[1]);
       if (sameMonth(next, seen)) return at(next)?.focus();
-      focus.current = next;
+      focus.current = dayKey(next);
       toMonth(next);
     } else if (level === 0 && by[0]) {
       e.preventDefault();
@@ -259,29 +299,22 @@ export function Time({
     n > 0 &&
     onMore && <MoreKey n={n} label={W.more[side](n)} press={tap(() => onMore(side))} />;
   const title = monthSaid(seen, today);
-  const away = open && (level ? !sameMonth(seen, open) : hidden);
   return (
     <div
       ref={root}
       className={"k-time " + (level ? "month" : "row") + (drawn ? " has" : "")}
       {...OWN_FINGER}
     >
-      <button
-        type="button"
-        className="k-timehead"
-        aria-expanded={level === 1}
-        aria-label={title + ". " + (level ? W.toRow : W.toMonth)}
-        {...tap(() => toLevel(level ? 0 : 1))}
-      >
-        <span>
-          {title}
-          {away && <small>{F.day(open) + " " + F.month(open)}</small>}
-        </span>
-        <span className="k-lv" aria-hidden="true">
-          <i className="on" />
-          <i className={level ? "on" : ""} />
-        </span>
-      </button>
+      {level === 0 && (
+        <MonthTile
+          day={seen}
+          levels={2}
+          level={0}
+          aria-expanded={false}
+          aria-label={title + ". " + W.toMonth}
+          {...tap(() => toLevel(1))}
+        />
+      )}
       <div onKeyDown={arrows}>
         {level === 0 ? (
           <div
@@ -289,7 +322,7 @@ export function Time({
             className="k-timerow"
             role="group"
             aria-label={W.row}
-            onScroll={middle}
+            onScroll={standing}
           >
             {more("before", before)}
             {tiles.map(({ day, folded, month }) =>
@@ -307,7 +340,11 @@ export function Time({
                   {...press(day, rowStop)}
                 >
                   {count(day)}
-                  <small>{(month ? F.month(day) : F.day(day)).slice(0, 3)}</small>
+                  <small>
+                    {month || (away && day === drawn)
+                      ? monthShort(day)
+                      : F.day(day).slice(0, 3)}
+                  </small>
                   <b>{Number(day.slice(8))}</b>
                 </button>
               ),
@@ -320,9 +357,14 @@ export function Time({
             next={shiftMonth(seen, 1)}
             move={toMonth}
             label={W.month}
-            prevLabel={W.prev}
-            nextLabel={W.next}
           >
+            <Months
+              day={seen}
+              today={today}
+              open={open}
+              to={(day) => tap(() => toMonth(day))}
+              back={{ said: W.toRow, ...tap(() => toLevel(0)) }}
+            />
             <MonthGrid
               day={seen}
               label={title}

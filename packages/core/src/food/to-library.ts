@@ -10,52 +10,47 @@
  * too, linked; one of a saved stima's name and numbers is that one's voce, with other numbers it is
  * refused and offered as one more ricetta (`offered`): a name does not bind (W-56); a stima its saved meal holds is that line × k; one beside
  * foods with no saved meal is saved too, and held by the new meal (MOD-23). The same
- * lines (or totals) as its saved meal → nothing written (`same`). Every write is an existing
- * verb run on this verb's Writer (`within`): `createRecipe`, `setRecipeParts`,
- * `createEstimateRecipe`, `replaceRecipe`, `linkEntryItem` (PAT-24). The new meal's id is the
- * command's (ADR-0070).
+ * lines (or totals) as its saved meal → nothing written (`same`). The voce and every saved meal are
+ * read in one statement (`readAll`), and what is written waits for the verb's end, so the meals
+ * held here are kept as the writes leave them (`Shelf`). The new meal's id is the command's (ADR-0070).
  */
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
-import {
-  catalogItems,
-  catalogValues,
-  entries,
-  entryLines,
-  entryLineValues,
-  entryValues,
-} from "../db/schema";
+import type { Answers } from "../db/together";
+import { entries, entryLines, entryLineValues, entryValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { expandParts, NAME_MAX, type Part } from "../catalog/family";
-import { liveTwin } from "../catalog/live";
-import { WAY_FIELD } from "../kinds/object-types";
-import { levelOf } from "../kinds/traits";
-import { goneBrandLines, storedBrand } from "../catalog/offered";
-import { linkEntryItemVerb } from "../entries/write";
-import { defineVerb, run, within } from "../verbs/door";
+import { storedBrand } from "../catalog/offered";
+import { defineVerb, run } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { mealEstimateLine } from "./meal";
-import {
-  createEstimateRecipeVerb,
-  createRecipeVerb,
-  ESTIMATE_MARK,
-  readRecipeFamily,
-  recipeName,
-  replaceRecipeVerb,
-  savedNumbers,
-  setRecipePartsVerb,
-} from "./recipes";
+import { recipeName } from "./recipes";
 import {
   GRAMS_FIELD,
   isMealEstimateField,
   lineGrams,
-  MEAL_ESTIMATE_FIELDS,
   MEAL_ESTIMATE_GRAMS,
 } from "./meal-estimate";
+import {
+  addMeal,
+  addWay,
+  dishOver,
+  dishWays,
+  estimateRows,
+  mealNamed,
+  mealsAsked,
+  nameOn,
+  round,
+  sameTotals,
+  savedTotals,
+  setLines,
+  setTotals,
+  shelfOf,
+  wayOf,
+  waysUnder,
+  type Shelf,
+} from "./shelf";
 import { sourcesOf } from "./source";
-import { createWayVerb } from "./way-verbs";
-import { wayLabels, type NamedWay } from "./ways";
 
 export type Shelved =
   | {
@@ -98,7 +93,6 @@ type Line = {
 
 /** The parts' stored brands no longer offered (`food:brand`): each counts as none (W-252). */
 type Gone = ReadonlySet<string>;
-const nameOn = (p: Part) => p.partItemId + ":" + storedBrand(p);
 
 /** A part holds the line: its food, and its brand where the meal names one still offered. */
 const fits = (p: Part, l: Line, gone: Gone) =>
@@ -194,8 +188,6 @@ function keepHeld(
   ];
 }
 
-const round = (n: number) => String(+n.toFixed(4));
-
 /**
  * The voce's lines a meal can hold: its cibi's, and each stima of the saved meal, × k. A stima's
  * line names no item: found by its name, or as the only one on both sides (renamed since).
@@ -285,75 +277,16 @@ function* dayNames(day: string) {
   yield* numbered(said("short"));
 }
 
-/**
- * The ricetta `id` as its dish's chips say it, the first too, whose row is the dish's own (W-159);
- * null for a dish made one way. Read after the write: its foods as they are now.
- */
-async function wayOf(w: Writer, id: string) {
-  const read = await readRecipeFamily(w.db, w.owner);
-  const own = read.family.get(id);
-  const dishId = own && levelOf(own.catalog) === 1 && own.parentId ? own.parentId : id;
-  if (![...read.family.values()].some((x) => x.parentId === dishId)) return null;
-  const said = await dishWays(w, dishId, read);
-  return said && { dish: said.dish, way: said.labels.get(id)! };
+/** The voce `id` and his saved meals, in one read; `entry` null when not his live one. */
+async function readAll(w: Writer, id: string) {
+  const read = await w.underLock({ ...entryAsked(w, id), ...mealsAsked(w, id) });
+  return { entry: entryOf(id, read), shelf: shelfOf(w, read) };
 }
 
-/** A dish's ricette and what each chip says, with one `coming` too when it is offered; the family as just read. */
-async function dishWays(
-  w: Writer,
-  dishId: string,
-  {
-    family,
-    partsOf,
-  }: Pick<Awaited<ReturnType<typeof readRecipeFamily>>, "family" | "partsOf">,
-  coming?: NamedWay,
-) {
-  const dish = family.get(dishId)?.name;
-  const ids = [
-    dishId,
-    ...[...family.keys()].filter((x) => family.get(x)!.parentId === dishId),
-  ];
-  if (!dish) return null;
-  const ways = ids.map((x) => ({ id: x, parts: expandParts(x, partsOf) }));
-  const foods = [...new Set(ways.flatMap((x) => x.parts.map((p) => p.partItemId)))];
-  const named = foods.length
-    ? await w.db
-        .select({ id: catalogItems.id, name: catalogItems.name })
-        .from(catalogItems)
-        .where(and(ownedBy(catalogItems, w.owner), inArray(catalogItems.id, foods)))
-    : [];
-  const names = new Map(named.map((f) => [f.id, f.name]));
-  const [first] = await w.db
-    .select({ text: catalogValues.text })
-    .from(catalogValues)
-    .where(
-      and(
-        ownedBy(catalogValues, w.owner),
-        eq(catalogValues.itemId, dishId),
-        eq(catalogValues.field, WAY_FIELD),
-      ),
-    );
-  const labels = wayLabels(dish, [
-    ...ways.map((x) => ({
-      id: x.id,
-      name: (x.id === dishId ? first?.text : null) ?? family.get(x.id)!.name ?? "",
-      foods: x.parts.map((p) => ({
-        id: p.partItemId,
-        name: names.get(p.partItemId) ?? "",
-        quantity: Number(p.quantity ?? 0),
-        unit: p.unit ?? "",
-      })),
-    })),
-    ...(coming ? [coming] : []),
-  ]);
-  return { dish, ids, labels };
-}
-
-/** The voce, its label and lines, its stima's totals, in one read; null when not his live one. */
-async function readEntryRows(w: Writer, id: string) {
-  const { db, owner } = w;
+/** The voce, its label and lines, its stima's numbers. */
+function entryAsked({ db, owner }: Writer, id: string) {
   const its = and(ownedBy(entryLines, owner), eq(entryLines.entryId, id));
-  const read = await w.underLock({
+  return {
     entry: db
       .select({ itemId: entries.itemId, day: entries.day, source: entries.source })
       .from(entries)
@@ -402,7 +335,10 @@ async function readEntryRows(w: Writer, id: string) {
           ),
         ),
       ),
-  });
+  };
+}
+
+function entryOf(id: string, read: Answers<ReturnType<typeof entryAsked>>) {
   const [e] = read.entry;
   if (!e) return null;
   const lines: (Line & { id: string })[] = read.lines;
@@ -434,16 +370,9 @@ async function readEntryRows(w: Writer, id: string) {
   };
 }
 
-/** A saved meal's estimate values, null when it is a meal of foods. */
-async function savedTotals(w: Writer, id: string) {
-  const kept = await savedNumbers(w, id, MEAL_ESTIMATE_FIELDS);
-  if (!kept.has(ESTIMATE_MARK)) return null;
-  return Object.fromEntries(
-    [...kept].flatMap(([field, num]) =>
-      isMealEstimateField(field) ? [[field, round(Number(num))]] : [],
-    ),
-  );
-}
+/** The voce is the saved meal's. */
+const link = ({ w }: Shelf, entry: Entry, itemId: string) =>
+  w.changeLater(entries, eq(entries.id, entry.id), { itemId });
 
 /**
  * The stima among a new meal's foods as a saved one the meal holds, so its typed numbers go with
@@ -451,17 +380,24 @@ async function savedTotals(w: Writer, id: string) {
  * («Panino, 25 dic»). Null: every such name is another meal's.
  */
 async function heldEstimate(
-  w: Writer,
+  s: Shelf,
   { beside, day, sources }: Entry & { beside: NonNullable<Entry["beside"]> },
 ): Promise<Part | null> {
   const { line, totals } = beside;
   const own = nameOf(line.name, [line]);
   for (const name of [own, ...[...dayNames(day)].map((d) => `${own}, ${d}`)]) {
-    const twin = await liveTwin(w.db, w.owner, "recipe", name);
-    const its = twin && (await savedTotals(w, twin));
+    const twin = mealNamed(s, name);
+    const its = twin && savedTotals(s, twin);
     if (twin && !(its && sameTotals(totals, its))) continue;
     const partItemId =
-      twin ?? (await within(w, createEstimateRecipeVerb, { name, totals, sources }));
+      twin ??
+      (await addMeal(
+        s,
+        { name },
+        null,
+        [],
+        (id) => estimateRows(id, [], totals, sources).add,
+      ));
     return { partItemId, quantity: "1", unit: null, defaults: {} };
   }
   return null;
@@ -473,11 +409,7 @@ const withHeld = (foods: readonly Line[], line: Line, itemId: string): Line[] =>
   { ...line, itemId, quantity: "1" },
 ];
 
-const sameTotals = (a: Record<string, string>, b: Record<string, string>) =>
-  Object.keys(a).length === Object.keys(b).length &&
-  Object.entries(a).every(([k, v]) => b[k] !== undefined && Number(b[k]) === Number(v));
-
-type Entry = NonNullable<Awaited<ReturnType<typeof readEntryRows>>>;
+type Entry = NonNullable<ReturnType<typeof entryOf>>;
 
 /**
  * A voce with a kept meal's name, which does not bind (W-56): offered as one more ricetta of it, and
@@ -485,41 +417,27 @@ type Entry = NonNullable<Awaited<ReturnType<typeof readEntryRows>>>;
  * it would never be offered.
  */
 async function offered(
-  w: Writer,
-  entry: Entry & { id: string },
+  s: Shelf,
+  entry: Entry,
   foods: readonly Line[],
   dishId: string,
   name: string,
   as: Asked["as"],
   given: string | null,
 ): Promise<Shelved> {
+  const { family, partsOf, mealEstimates } = s;
   const refused = { ok: false as const, refused: "taken" as const, name };
-  const [live] = await w.db
-    .select({ id: catalogItems.id })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, w.owner),
-        eq(catalogItems.id, dishId),
-        isNull(catalogItems.archivedAt),
-      ),
-    );
-  if (!live) return refused;
-  const { family, partsOf, mealEstimates } = await readRecipeFamily(w.db, w.owner);
+  if (family.get(dishId)!.archived) return refused;
   const dish = family.get(dishId)!.name ?? name;
-  const ids = [...family.keys()].filter(
-    (x) => x === dishId || family.get(x)!.parentId === dishId,
-  );
+  const ids = waysUnder(s, dishId);
   const typed = foods.length === 0 ? entry.estimate : null;
-  const link = (itemId: string) =>
-    w.change(entries, eq(entries.id, entry.id), { itemId });
   for (const x of ids) {
-    const its = mealEstimates.has(x) ? await savedTotals(w, x) : null;
+    const its = mealEstimates.has(x) ? savedTotals(s, x) : null;
     const same = typed
       ? its && sameTotals(typed, its)
       : !its && sameLines(foods, expandParts(x, partsOf), new Set());
     if (!same) continue;
-    await link(x);
+    await link(s, entry, x);
     return { ok: true, did: "same", itemId: x, name: family.get(x)!.name ?? "", dish };
   }
   const names = () =>
@@ -547,38 +465,20 @@ async function offered(
         unit: l.unit,
       })),
     };
-    const said = await dishWays(w, dishId, { family, partsOf }, coming);
+    const said = dishWays(s, dishId, coming);
     const ways = said!.ids.map((x) => ({ id: x, label: said!.labels.get(x)! }));
     return {
       ...refused,
       offer: { id: dishId, name: dish, ways, label: said!.labels.get("")! },
     };
   }
-  for (const called of names()) {
-    const way = { dishId, name: called, fromId: dishId };
-    const made = await within(w, createWayVerb, way, given);
-    if (made === "gone") return { ok: false, refused: "gone" };
-    if (made === "taken") continue;
-    if (typed) {
-      const lines = [{ ...mealEstimateLine(called, typed), sources: entry.sources }];
-      const checked = { lines, estimate: true, whole: true };
-      await within(w, replaceRecipeVerb, { id: made.id, name: called, checked });
-    } else {
-      // copied from a ricetta of typed numbers, those are not its foods'
-      if (mealEstimates.has(dishId))
-        await w.drop(
-          catalogValues,
-          and(
-            eq(catalogValues.itemId, made.id),
-            inArray(catalogValues.field, [ESTIMATE_MARK, ...MEAL_ESTIMATE_FIELDS]),
-          )!,
-        );
-      await within(w, setRecipePartsVerb, { id: made.id, parts: partsFrom(foods, []) });
-    }
-    await link(made.id);
-    return { ok: true, did: "made", itemId: made.id, name: called, dish };
-  }
-  return refused;
+  const made = typed
+    ? { typed, sources: entry.sources }
+    : { lines: partsFrom(foods, []) };
+  const way = await addWay(s, dishId, names(), dishId, made, given);
+  if (!way) return refused;
+  await link(s, entry, way.id);
+  return { ok: true, did: "made", itemId: way.id, name: way.name, dish };
 }
 
 type Asked = { id: string; as?: "auto" | "way" | undefined };
@@ -592,27 +492,28 @@ export const toLibraryVerb = defineVerb({
    */
   input: z.object({ id: z.string(), as: z.enum(["auto", "way"]).optional() }),
   write: async (w, asked, given): Promise<Shelved> => {
-    const done = await shelve(w, asked, given);
-    const way = done.ok ? await wayOf(w, done.itemId) : null;
+    const { entry, shelf } = await readAll(w, asked.id);
+    if (!entry) return { ok: false, refused: "gone" };
+    const done = await shelve(shelf, entry, asked.as, given);
+    const way = done.ok ? wayOf(shelf, done.itemId) : null;
     return way ? { ...done, ...way } : done;
   },
 });
 
 async function shelve(
-  w: Writer,
-  { id, as }: Asked,
+  s: Shelf,
+  entry: Entry,
+  as: Asked["as"],
   given: string | null,
 ): Promise<Shelved> {
-  const entry = await readEntryRows(w, id);
-  if (!entry) return { ok: false, refused: "gone" };
-  const { family, partsOf, mealEstimates } = await readRecipeFamily(w.db, w.owner);
+  const { family, partsOf, mealEstimates } = s;
   const linked = entry.itemId && family.has(entry.itemId) ? entry.itemId : null;
   // a stima of a saved stima's name may be that one's: no second of one name (W-159)
   const called = !linked && entry.estimate && nameOf(entry.label, entry.lines);
-  const twin = called ? await liveTwin(w.db, w.owner, "recipe", called) : null;
+  const twin = called ? mealNamed(s, called) : null;
   const alike = twin && mealEstimates.has(twin) ? twin : null;
   const saved = linked ?? alike;
-  const savedEst = saved ? await savedTotals(w, saved) : null;
+  const savedEst = saved ? savedTotals(s, saved) : null;
   const held = saved && !savedEst ? expandParts(saved, partsOf) : [];
   let foods = heldLines(
     entry.lines,
@@ -625,7 +526,7 @@ async function shelve(
   // numbers typed beside them, held by no part of its meal: a part too, never left out unsaid (W-56)
   if (saved && entry.beside && foods.length < entry.lines.length) {
     const { beside } = entry;
-    const part = await heldEstimate(w, { ...entry, beside });
+    const part = await heldEstimate(s, { ...entry, beside });
     const { line } = beside;
     if (!part) return { ok: false, refused: "taken", name: line.name };
     foods = withHeld(foods, line, part.partItemId);
@@ -635,59 +536,32 @@ async function shelve(
   if (!estimate && foods.length === 0) return { ok: false, refused: "empty" };
   // its own saved meal, of the same kind (a stima's a saved stima)
   if (saved && !!estimate === !!savedEst) {
-    const [row] = await w.db
-      .select({ name: catalogItems.name })
-      .from(catalogItems)
-      .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, saved)));
-    const name = row!.name;
+    const name = family.get(saved)!.name!;
     const done = { ok: true as const, itemId: saved, name };
     if (estimate) {
       const same = sameTotals(estimate, savedEst!);
       // of its name alone: other numbers stay on the day, never over the saved ones
-      if (alike && !same) return offered(w, entry, foods, saved, name, as, given);
-      if (alike && !entry.itemId)
-        await within(w, linkEntryItemVerb, { id, itemId: saved });
+      if (alike && !same) return offered(s, entry, foods, saved, name, as, given);
+      if (alike && !entry.itemId) await link(s, entry, saved);
       if (same) return { ...done, did: "same" };
-      await within(w, replaceRecipeVerb, {
-        id: saved,
-        name,
-        checked: {
-          lines: [{ ...mealEstimateLine(name, estimate), sources: entry.sources }],
-          estimate: true,
-          whole: true,
-        },
-      });
+      await setTotals(s, saved, estimate, entry.sources);
       return { ...done, did: "updated" };
     }
     if (sameLines(foods, held, new Set())) return { ...done, did: "same" };
-    const gone = new Set([...(await goneBrandLines(w.db, w.owner, held))].map(nameOn));
+    const gone = new Set(held.filter((p) => !s.offers(p)).map(nameOn));
     if (sameLines(foods, held, gone)) return { ...done, did: "same" };
     // the dish a new ricetta goes under; one archived takes none: it would never be offered
-    const { catalog, parentId } = family.get(saved)!;
-    const dishId = levelOf(catalog) === 1 && parentId ? parentId : saved;
-    const [dish] = as
-      ? await w.db
-          .select({ id: catalogItems.id, name: catalogItems.name })
-          .from(catalogItems)
-          .where(
-            and(
-              ownedBy(catalogItems, w.owner),
-              eq(catalogItems.id, dishId),
-              isNull(catalogItems.deletedAt),
-              isNull(catalogItems.archivedAt),
-            ),
-          )
-      : [];
+    const dishId = dishOver(family.get(saved)!) ?? saved;
+    const its = as ? family.get(dishId) : undefined;
+    const dish = its && !its.archived ? { name: its.name! } : null;
     let asNew = false;
     if (dish) {
       // made as another ricetta of the dish already: the voce is that one's
-      const made = [...family.keys()].find(
-        (x) =>
-          (x === dishId || family.get(x)!.parentId === dishId) &&
-          sameLines(foods, expandParts(x, partsOf), gone),
+      const made = waysUnder(s, dishId).find((x) =>
+        sameLines(foods, expandParts(x, partsOf), gone),
       );
       if (made) {
-        await w.change(entries, eq(entries.id, id), { itemId: made });
+        await link(s, entry, made);
         const called = family.get(made)!.name ?? "";
         return { ok: true, did: "same", itemId: made, name: called, dish: dish.name };
       }
@@ -702,20 +576,17 @@ async function shelve(
       gone,
     );
     if (!dish || !asNew) {
-      await within(w, setRecipePartsVerb, { id: saved, parts });
+      await setLines(s, saved, parts);
       return { ...done, did: "updated", ...(dish ? { dish: dish.name } : {}) };
     }
-    const names = wayNames(dish.name, foods, held, mealEstimates);
-    for (const called of [...names, ...numbered(dish.name)]) {
-      const way = { dishId: dish.id, name: called, fromId: saved };
-      const made = await within(w, createWayVerb, way, given);
-      if (made === "gone") return { ok: false, refused: "gone" };
-      if (made === "taken") continue;
-      await within(w, setRecipePartsVerb, { id: made.id, parts });
-      await w.change(entries, eq(entries.id, id), { itemId: made.id });
-      return { ok: true, did: "made", itemId: made.id, name: called, dish: dish.name };
-    }
-    return { ok: false, refused: "taken", name: dish.name };
+    const names = [
+      ...wayNames(dish.name, foods, held, mealEstimates),
+      ...numbered(dish.name),
+    ];
+    const way = await addWay(s, dishId, names, saved, { lines: parts }, given);
+    if (!way) return { ok: false, refused: "taken", name: dish.name };
+    await link(s, entry, way.id);
+    return { ok: true, did: "made", itemId: way.id, name: way.name, dish: dish.name };
   }
   // renamed as a stima, its label is that line's name, not the whole meal's
   const { beside } = entry;
@@ -723,39 +594,35 @@ async function shelve(
   const checked = recipeName(nameOf(label, estimate || beside ? entry.lines : foods));
   if (!checked.ok) return { ok: false, refused: "empty" };
   const { name } = checked;
-  // asked once already, of a rough one linked to none
-  const another = called === name ? twin : await liveTwin(w.db, w.owner, "recipe", name);
-  if (another && !beside) return offered(w, entry, foods, another, name, as, given);
+  const another = mealNamed(s, name);
+  if (another && !beside) return offered(s, entry, foods, another, name, as, given);
   // offered, nothing is written before the tick: the typed numbers are a part with no id yet
   if (another && beside && as !== "way") {
     const all = withHeld(foods, beside.line, "");
-    return offered(w, entry, all, another, name, as, given);
+    return offered(s, entry, all, another, name, as, given);
   }
-  const besideHeld = beside && (await heldEstimate(w, { ...entry, beside }));
+  const besideHeld = beside && (await heldEstimate(s, { ...entry, beside }));
   if (beside && !besideHeld)
     return { ok: false, refused: "taken", name: beside.line.name };
   if (another && beside) {
     const all = withHeld(foods, beside.line, besideHeld!.partItemId);
-    return offered(w, entry, all, another, name, as, given);
+    return offered(s, entry, all, another, name, as, given);
   }
   const made = estimate
-    ? await within(
-        w,
-        createEstimateRecipeVerb,
-        { name, totals: estimate, sources: entry.sources },
+    ? await addMeal(
+        s,
+        { name },
         given,
+        [],
+        (id) => estimateRows(id, [], estimate, entry.sources).add,
       )
-    : await within(w, createRecipeVerb, { name, lines: [], basedOnId: null }, given);
-  if (!estimate)
-    await within(w, setRecipePartsVerb, {
-      id: made,
-      parts: [...(besideHeld ? [besideHeld] : []), ...partsFrom(foods, [])],
-    });
-  // shortcut: a voce still naming another item (a meal deleted since) keeps that link, as
-  // `linkEntryItem` links only a voce with none; upgrade when a voce's link can be changed.
-  if (!entry.itemId) await within(w, linkEntryItemVerb, { id, itemId: made });
-  // it named the stima it was before its foods: the whole is this new meal's
-  else if (beside) await w.change(entries, eq(entries.id, id), { itemId: made });
+    : await addMeal(s, { name }, given, [
+        ...(besideHeld ? [besideHeld] : []),
+        ...partsFrom(foods, []),
+      ]);
+  // shortcut: a voce still naming another item (a meal deleted since) keeps that link; upgrade
+  // when a voce's link can be changed. A stima with foods beside it since is this new meal's.
+  if (!entry.itemId || beside) await link(s, entry, made);
   return { ok: true, did: "made", itemId: made, name };
 }
 

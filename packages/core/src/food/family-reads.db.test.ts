@@ -1,5 +1,5 @@
-// PRD-31, W-185: «Nell'Elenco» reads the family of pasti once before its write and once after it,
-// whether its dish is made one way or more; made one way, nothing more is read for its name.
+// PRD-31, W-185: «Nell'Elenco» reads the voce and the family of pasti in one statement, whether its
+// dish is made one way or more; then its writes are one, and its line in the list one.
 // A pasto put inside another reads who holds whom once, for both ways a loop could close.
 import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, beforeAll, expect, it } from "vitest";
@@ -28,12 +28,9 @@ afterAll(() => close());
 
 const T = new Date("2026-12-15T11:00:00Z");
 const NOW = new Date("2026-12-15T18:00:00Z");
-const families = () =>
-  sent.filter(
-    (q) => q.includes('left join "catalog_values"') && q.includes('"parent_id"'),
-  ).length;
+const families = () => sent.filter((q) => q.includes('from "catalog_parts"')).length;
 
-it("the family is read once before the write and once after it, one ricetta or two", async () => {
+it("the family is read once, with the voce, one ricetta or two", async () => {
   const food = async (name: string) =>
     ((await createFood(db, a, name, "g", { kcal: "100" })) as { id: string }).id;
   const [rice, egg, oil] = [await food("Riso"), await food("Uova"), await food("Olio")];
@@ -56,16 +53,19 @@ it("the family is read once before the write and once after it, one ricetta or t
   };
   const one = await save([line(rice, "Riso"), line(egg, "Uova")]);
   expect(one.done).toMatchObject({ ok: true, did: "made" });
-  expect(one.families).toBe(2);
-  // the last read before the list of changes is the family's: its lines, nothing for a name
-  const list = sent.findIndex((q) => q.startsWith('insert into "changes"'));
-  expect(sent[list - 1]).toContain('from "catalog_parts"');
+  expect(one).toMatchObject({ families: 1, statements: 3 });
 
   const dish = (one.done as { itemId: string }).itemId;
   const two = await save([line(rice, "Riso"), line(oil, "Olio")], dish);
   expect(two.done).toMatchObject({ ok: true, dish: expect.any(String) });
   expect((two.done as { way?: string }).way).toBeTruthy();
-  expect(two.families).toBe(2);
+  expect(two).toMatchObject({ families: 1, statements: 3 });
+  // the same lines again: nothing to write
+  const same = await save(
+    [line(rice, "Riso"), line(oil, "Olio")],
+    (two.done as { itemId: string }).itemId,
+  );
+  expect(same).toMatchObject({ done: { did: "same" }, families: 1, statements: 1 });
 });
 
 it("a pasto put inside another: who holds whom is read once", async () => {
