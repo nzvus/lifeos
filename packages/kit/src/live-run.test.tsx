@@ -6,7 +6,8 @@ import { BandRows, PairTiles } from "./LiveCard";
 import { AboutWords } from "./About";
 import type { Grown } from "./grown";
 import * as inside from "./inside";
-import { LiveChips, LiveHead, LiveSet, LiveSteps, LiveViews, WordsPart } from "./LiveRun";
+import { LiveHead } from "./LiveHead";
+import { LiveChips, LiveSet, LiveSteps, LiveViews, WordsPart } from "./LiveRun";
 
 const noop = () => {};
 const score = {

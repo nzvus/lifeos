@@ -193,7 +193,8 @@ const drawn = (all: { props: Props }[]) =>
   );
 
 it("one thing open at a time: the voto grows in the head, and a number, a bar, the add shut it", async () => {
-  const { LiveChips, LiveHead, LiveSet, LiveSteps } = await import("./LiveRun");
+  const { LiveChips, LiveSet, LiveSteps } = await import("./LiveRun");
+  const { LiveHead } = await import("./LiveHead");
   const { createElement: h } = await import("react");
   let added = 0;
   const step = { key: "kg", label: "kg", shown: "40", icon: "barbell", about: "load" };
