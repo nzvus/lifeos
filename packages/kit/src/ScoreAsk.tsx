@@ -14,7 +14,6 @@ export function ScoreAsk({
   tone,
   onHeight,
   of,
-  how,
   onShut,
 }: {
   /** A tap outside it and outside the criteria unpicks the criterion (Q-472 (b)). */
@@ -34,8 +33,6 @@ export function ScoreAsk({
     against?: string | undefined;
     why?: string | undefined;
   };
-  /** «Come valutiamo» for this score: the «?» opens it at this criterion. */
-  how?: string | undefined;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -86,9 +83,6 @@ export function ScoreAsk({
         text={of.why ?? ""}
         explain={{ tone }}
         {...(onShut ? { shut: { run: onShut, keep: (t) => t.closest(".k-kcols") } } : {})}
-        {...(how
-          ? { why: { href: how + "#c-" + of.k, label: "Come valutiamo: " + of.name } }
-          : {})}
       />
     </div>
   );
