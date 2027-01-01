@@ -47,14 +47,13 @@ is now (its outcome, its parts, their order), and says which older part it chang
   says so (26 Dec, tried offline in a browser). A set the phone keeps says «Tenuta sul telefono, la salvo appena c’è rete» (the user's yes, 27 Dec); one it does not
   keep says today's words. The writes land in their order: the late «Togli», «Finisci» and «Cambia» beside a save (#801), a set changed from Oggi (#802), a set landed after
   its «Finisci» (27 Dec, `countsNow`). Left: a set done in flight mode on a real phone.
-  (5) [done] read again whole, 1 Jan: 14 faults left, mended. A number read wrong: «1 l» stored as 50 ml, «12abc» as 12, «1:30» porzioni, a 0 refused in RIR and load, «Vale
-  come adesso» emptied saved 0, «1e3», 0,25 g opened as 0,3, a rack weight dropped unsaid. Stored twice after a lost answer: «Registra» in the Elenco, the gym's «+», a tracker.
-  Lost: porzioni not stored but shown, a note and a value with no answer, what was typed when the day ended or a row landed above.
+  (5) [done] read again whole, 1 Jan: 14 faults left, mended (#867, its commits say each): numbers read wrong, things stored twice after a lost answer, text lost with no word.
   (6) [done] an add sent again is the one stored, never «già c'è»: 16 adds, `catalog/once.ts`. 1 Jan: a form sent again with another unit, marca or pack size leaves one, as typed last; an add in place
   waits for its answer with no limit; the Elenco's five ids have their screen test. Known, left so: in place, another marca typed after a lost answer makes two (decision of 1 Jan); a page loaded
   again forgets the id, and «già c'è» may come.
   (7) [not begun] about 12 whole forms (Composer, FoodForm, EntrySheet, SettingsForm …) lose what was typed on «back» with no word: old pages, each mended as it is redone (W-207).
-  (8) [not begun] an entry opened by an add shuts the box open before it, and what is typed there then goes (read in `DayView.tsx`, `id + ":open"`, not run).
+  (8) [done] 1 Jan: an add's answer drew anew the box opened by the add before it, and 8 of 10 kinds of field lost what was typed (run in a browser). It is saved as by leaving the field, also where an
+  hour is taken off or a filter hides the entry; a save lost after its box shut says so. By its own rule the clock's hour is saved by ✓ alone.
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
   `useSaved`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
   `audit-2026-12/data-loss-2026-12-24.md`.
@@ -843,6 +842,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **1 Jan, what is typed in a box that shuts by itself is saved (W-279 (8), PAT-13), undone by reverting 26b407a3b:** not kept open, which would change what is seen; a number half typed is saved as it
+  stands, as when a day ends, and «Annulla» takes it back where there is one. Not for an entry gone by its bin.
 - **1 Jan, what a repeat writes on a day is read under the owner's lock (W-280 (6), W-287), undone by reverting its commit:** in the read's own statement, so none more; a command that came between makes it
   read again. Oggi's opening writes a row a command: a food archived between two of them is a right order, and the race script counts it as one.
 - **1 Jan, a name of the Elenco waits for its answer with no limit (W-279 (6), ADR-0070), undone by reverting ee714f04a:** there is one of a name, so however late it is the same one. Renamed or archived
