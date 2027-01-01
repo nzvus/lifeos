@@ -15,8 +15,8 @@ import { keepRepeat } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import { checkedLine } from "./inputs";
-import { withSources } from "./line-sources";
-import { dropLines, writeLines } from "./lines";
+import { sourcesAsked, withSources } from "./line-sources";
+import { dropLines, linesLater, ownLines } from "./lines";
 import { lockedRow } from "./values";
 
 /** What the voce is of now, when `wayId` is a ricetta of the same dish, not deleted; else null. */
@@ -81,9 +81,11 @@ export const setEntryWayVerb = defineVerb({
     );
     if (estimated)
       await w.add(entryValues, [{ entryId: id, field: "estimated", bool: true }]);
-    const said = await withSources(w, lines, { saved: wayId });
+    const { inSaved } = sourcesAsked(w, lines, { saved: wayId });
+    const said = withSources(lines, { inSaved: (await inSaved) ?? [] });
+    const own = await ownLines(w, said, row.status === "done", { entry: id });
     await dropLines(w, id);
-    await writeLines(w, id, said, row.status === "done");
+    await linesLater(w, id, own);
     return true;
   },
 });
