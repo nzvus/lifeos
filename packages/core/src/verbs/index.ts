@@ -32,7 +32,7 @@ import { time } from "../entries/inputs";
 import { restoreEntryVerb, trashEntryVerb } from "../entries/trash";
 import { detachIn } from "../food/kin";
 import { isPackName } from "../food/pack-name";
-import { joinMealVerb } from "../food/way-verbs";
+import { joinMealVerb, nameTwice } from "../food/way-verbs";
 import { ownedBy, type Owner } from "../identity/owner";
 import { catalogType, valuesSchema, type CatalogType, type Verb } from "../kinds/catalog";
 import { BUILTIN_KINDS } from "../kinds/builtins";
@@ -501,7 +501,10 @@ async function merge(
   if (keep.id === gone.id) return refuse("invalid", "merge");
   if (isMeal(keep)) {
     const did = await within(w, joinMealVerb, { mealId: gone.id, dishId: keep.id, at });
-    if (did === "taken") return refuse("name_taken");
+    if (did === "taken") {
+      const twice = await nameTwice(w.db, w.owner, gone.id, keep.id);
+      return refuse("name_taken", twice ?? undefined);
+    }
     return did === "gone" ? refuse("invalid", "merge") : done(keep.id);
   }
   return (await mergeIn(w, keep.id, gone.id, at))
@@ -529,10 +532,12 @@ const sameTime = (a: Date | null, b: Date | null) => a?.getTime() === b?.getTime
  * «Ripristina», one step back: a deleted thing to where it was (the archive, if it was there; Q-466
  * (a)), with the brands and packs that went with it, by its one stamp. From the archive to the lists:
  * a marca's bin stamps its packs with it (`removeBrand`), so those of its very stamp come back; one
- * archived before by itself has its own, and stays.
+ * archived before by itself has its own, and stays. A deleted one has left its name free: taken
+ * since, or one of its parts', it is refused, as an edit to that name.
  */
-function restore(w: Writer, its: Its) {
+async function restore(w: Writer, its: Its): Promise<VerbResult> {
   const { item, under } = its;
+  if (its.twin.length > 0) return refuse("name_taken");
   const back = item.deletedAt
     ? ownParts(its, item.deletedAt)
     : under.flatMap((k) =>
@@ -551,7 +556,7 @@ function restore(w: Writer, its: Its) {
 async function remove(w: Writer, its: Its, at: Date): Promise<VerbResult> {
   const { item, uses, under, holders } = its;
   if (item.archivedAt) return removeArchived(w, its, at);
-  const used = uses!.entries + uses!.lines + uses!.plans > 0;
+  const used = its.named || uses!.entries + uses!.lines + uses!.plans > 0;
   const child = under.some((k) => k.parentId === item.id && !k.deletedAt);
   // a repeat of it uses it too, though no day has it yet, or no more (PA-18); what holds it as a line,
   // and is not a pasto (a food in a pasto), is told before any change
