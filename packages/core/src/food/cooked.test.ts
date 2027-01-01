@@ -84,7 +84,9 @@ describe("potOf and cookedRows: what 100 g of a cooked dish hold (W-286 (2b))", 
   it("a line after its preset preps, and its own pack's price", () => {
     const rice = choice("rice", { ...LABEL, fibre: 1 }, { drawing: { group: "grains" } });
     const at = (preps?: string[]) =>
-      pot([rice], {}, [{ key: "rice", quantity: "500", ...(preps ? { stati: preps } : {}) }])!;
+      pot([rice], {}, [
+        { key: "rice", quantity: "500", ...(preps ? { stati: preps } : {}) },
+      ])!;
     expect(at(["cotto", "inFrigo"]).raw).toBe(500);
     const priced = potOf(
       { parts: [{ key: "beef", quantity: "500", format: "pack" }] },
