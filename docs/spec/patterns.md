@@ -238,7 +238,9 @@ A screen is only a composition of these pieces (PRD-18).
   first each meal it holds — the Library's own shut row (PAT-110, `ShutBox`), its name on the whole
   first line, its kcal and voto under it beside «× k», typed in place as a food's grams (PAT-13) —
   then its own foods. A tap on the row goes to that meal, open in
-  the list; a swipe takes the line out, its foods with it, with «Annulla» (PAT-21). A meal is put in
+  the list; where it is made in more ways (MOD-21, Q-695 (a)) the tap opens and shuts its ricette
+  under it, open right after it is put in: another one takes the line, its place and × k kept, and
+  the one on, tapped again, goes to its page; a swipe takes the line out, its foods with it, with «Annulla» (PAT-21). A meal is put in
   from the lines' one search, among the foods, a chip «Pasti salvati» narrowing to them; never
   itself, one it holds, or one that holds it. The list's search finds, by a held meal's name, every
   meal that holds it. Kit: `IngredientTable` `held`; web `features/library/MealIngredients.tsx`.
