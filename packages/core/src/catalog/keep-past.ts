@@ -307,7 +307,7 @@ export async function keepStatus(
   const it = read ?? (await w.underLock({ tick: tickAsked(w, id, is) })).tick[0]!;
   if (is !== "done") {
     // sent now: the guard of what a verb deletes reads `drop` alone (`verbs/deletes.test.ts`)
-    if (it.kept) await w.drop(entryLineValues, keptOn(w, id));
+    if (it.kept) await w.dropLater(entryLineValues, keptOn(w, id));
     return;
   }
   const past = asPast(it.past!);
