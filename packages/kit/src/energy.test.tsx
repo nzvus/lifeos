@@ -70,28 +70,28 @@ describe("a day said roughly on the card and the band (BD-46)", () => {
 describe("the fill on the day's kcal (PAT-115, Q-696 (a))", () => {
   const dinner = { key: "c", name: "Cena", kcal: 700, sub: "dinner", planned: true };
   const late = { key: "d", name: "Spuntino", kcal: 200, m: 11 * 60, planned: true };
-  const pasti = [day().pasti[0]!, late, day().pasti[1]!, { ...dinner, m: 20 * 60 }];
+  const meals = [day().pasti[0]!, late, day().pasti[1]!, { ...dinner, m: 20 * 60 }];
   it("the balance's mark is at what is eaten, the planned hatched from it to the day's end", () => {
-    const d = day({ pasti });
+    const d = day({ pasti: meals });
     const s = balanceScale(d, energyGeo(d))!;
     // the window: 1.100 kcal under the use to 400 over it
     const at = (kcal: number) => ((kcal - (2904 - 1100)) / 1500) * 100;
     expect(s.me).toBe(0);
     expect(s.planned).toBeCloseTo(at(2540), 6);
-    const more = day({ pasti: pasti.map((p) => (p.planned ? p : { ...p, kcal: 1000 })) });
+    const more = day({ pasti: meals.map((p) => (p.planned ? p : { ...p, kcal: 1000 })) });
     const m = balanceScale(more, energyGeo(more))!;
     expect(m.me).toBeCloseTo(at(2000), 6);
     expect(m.me + m.planned!).toBeCloseTo(at(2900), 6);
     expect(text(<BalanceTile d={more} />)).toContain('class="planned"');
   });
   it("nothing planned, or a day said roughly: no hatch on the balance", () => {
-    for (const d of [day(), day({ pasti, said: SAID })]) {
+    for (const d of [day(), day({ pasti: meals, said: SAID })]) {
       expect(balanceScale(d, energyGeo(d))!.planned).toBeNull();
       expect(text(<BalanceTile d={d} />)).not.toContain('class="planned"');
     }
   });
   it("now on the eaten bar is before the first planned to come, after one never ticked", () => {
-    const d = day({ pasti, now: 18 * 60 });
+    const d = day({ pasti: meals, now: 18 * 60 });
     const g = energyGeo(d);
     expect((eatenNow(d, g)! / 100) * g.top).toBeCloseTo(640 + 200 + 1000, 6);
     expect(text(<EnergyBars d={d} />)).toContain("k-ebar-sofar");
@@ -99,7 +99,7 @@ describe("the fill on the day's kcal (PAT-115, Q-696 (a))", () => {
     expect(text(<EnergyBars d={d} macro="all" />)).not.toContain("k-ebar-sofar");
     // none to come, a day over, one said roughly
     for (const x of [{ now: 21 * 60 }, {}, { now: 18 * 60, said: SAID }])
-      expect(eatenNow(day({ pasti, ...x }), g)).toBeNull();
+      expect(eatenNow(day({ pasti: meals, ...x }), g)).toBeNull();
   });
   it("the use fades for as long as its ± after its end", () => {
     const d = day();
