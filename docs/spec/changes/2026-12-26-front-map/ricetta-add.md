@@ -1,4 +1,4 @@
-# The ricetta picked while adding: drawn, not built (W-286 (3))
+# The ricetta picked while adding: drawn, built (W-286 (3))
 
 The pictures: `~/Projects/LIFEOS/review/2026-12-31/ricetta-add/index.html`, the app's real pages with a made-up account, a pasto of 2 ricette and one of 5, 360 and 320 px. The drawing's code is `drawing.patch` there.
 
