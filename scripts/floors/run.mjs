@@ -5,7 +5,9 @@
 //   node scripts/floors/run.mjs --db <pglite folder, ANALYZEd> --out <dir> [--now <iso>]
 //        [--only <text,text>] [--family <name,name>] [--times 7] [--port <n>] [--first page|route]
 //
-// The folder is copied, never written. Each item is called `--times` times after one call that is
+// The folder is copied, never written. The copy is first opened once and closed: what the past lacks
+// is filled then, as on production long ago (each day's `valueRef`, W-286), and the reads of that
+// one filling, kept ten minutes and checked at each write, are in no item's time. Each item is called `--times` times after one call that is
 // not counted, on the app started new. Before each call of an action every table is put back as it was, what the item needs
 // is made (`setup`, not counted) and the page the person is on is loaded; after it the tables are
 // compared with what they were: a write that changed nothing is «no effect», never a measure.
@@ -45,16 +47,17 @@ let app;
 let ctx;
 // stopped by hand: `exit` runs, and with it the server's end
 for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => process.exit(1));
+const SETTLED = path.join(out, "settled");
 /** The app started new, for one item: a number never hangs on the items before it, so `--only` gives
- *  what a whole run gives. */
+ *  what a whole run gives. No item: on the folder given, to settle the copy the others start from. */
 async function start(item) {
   app = await open({
-    db,
+    db: item ? SETTLED : db,
     out,
     port: PORT,
     now: NOW,
     first: opt("--first", "page"),
-    bandOn: item.bandOn,
+    bandOn: item?.bandOn,
     email: process.env.REPLAY_EMAIL ?? "agent-preview@example.invalid",
     password: process.env.REPLAY_PASSWORD ?? "preview-password-123",
   });
@@ -211,6 +214,11 @@ async function measure(item) {
   };
 }
 
+await start();
+await app.stop();
+fs.rmSync(SETTLED, { recursive: true, force: true });
+fs.renameSync(path.join(out, "pglite"), SETTLED);
+
 let bad = 0;
 for (const [name, items] of Object.entries(FAMILIES)) {
   const mine = items.filter((x) => !only || only.some((t) => x.id.includes(t)));
@@ -240,6 +248,7 @@ for (const [name, items] of Object.entries(FAMILIES)) {
     await app?.stop();
   }
 }
+fs.rmSync(SETTLED, { recursive: true, force: true });
 fs.writeFileSync(
   path.join(out, "results.json"),
   JSON.stringify(
