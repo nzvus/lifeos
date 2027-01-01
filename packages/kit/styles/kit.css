@@ -15756,3 +15756,7 @@ button.k-now::before {
 .k-sky.big > button.col {
   padding: 0;
 }
+/* in an opened box its sign's sentence is one tile more, a gap before the next */
+.k-box.bands > .k-infotile {
+  margin-bottom: var(--gap);
+}
