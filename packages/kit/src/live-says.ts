@@ -140,14 +140,13 @@ export function stripSaid({ parts, note }: LiveStripData): SignSaid {
   const off = parts.length - live.length;
   return said(left?.sets ? L.left(F.num(work! + rest! + change!, "min")) : L.noLeft, [
     !!left?.sets &&
-      L.leftOf(
-        left.sets,
-        [
-          L.work(work!, left.pace === undefined ? null : F.n(left.pace, 1)),
-          rest! > 0 && L.waits(rest!),
-          change! > 0 && L.changes(change!),
-        ].filter((x) => x !== false),
-      ),
+      [
+        L.work(work!, left.sets, left.pace === undefined ? null : F.n(left.pace, 1)),
+        rest! > 0 && L.waits(rest!),
+        change! > 0 && L.changes(change!),
+      ]
+        .filter(Boolean)
+        .join(", "),
     L.made(
       made,
       sum(live, (p) => p.size),

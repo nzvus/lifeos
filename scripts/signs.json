@@ -162,7 +162,7 @@
     "packages/kit/src/Progress.tsx#Panel/.bar.last": "silent: only the gallery draws it today",
     "packages/kit/src/Progress.tsx#Panel/legend .col": "not: the bar's own label on the axis",
     "packages/kit/src/Progress.tsx#Panel/legend .lg": "owed: a line of words under the cells (only the gallery draws it today)",
-    "packages/kit/src/Rail.tsx#Rail/.planned .bar": "says: rowSaid, in the clock its hour opens (ClockPicker `planned`); a planned with no clock to open (one the Piano proposes) only shows the hours",
+    "packages/kit/src/Rail.tsx#Rail/.planned .bar": "does: a tap marks it done, with «Annulla» (PAT-15); its row's icon and its hour's clock say it (rowSaid)",
     "packages/kit/src/Recurrence.tsx#Recurrence/w.removeDate(F.date(d))": "does: the date goes",
     "packages/kit/src/Repeat.tsx#Repeat/.k-repeat-key": "does: the day, hour or part goes on or off",
     "packages/kit/src/Repeat.tsx#Repeat/.k-repeat-key.tick": "does: the repeat is saved or stops, a toast says it",

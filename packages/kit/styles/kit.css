@@ -13784,7 +13784,7 @@ button.k-livename {
    was cut. A sign's sentence (PAT-115) leaves it: the keys under the thumb never move */
 .k-liverun:has(
     :is(
-      .k-livehead + .k-grownpart,
+      .k-livehead + .k-grownpart > .k-voto,
       :is(.k-blockhead, .k-blockrow) + .k-grownpart > .k-infotile.whole
     )
   )

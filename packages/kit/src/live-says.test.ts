@@ -149,7 +149,7 @@ describe("the head's strip", () => {
     // 1,45 + 10,45 + 0,9 = 12,8 min: rounded each alone they are 1 + 10 + 1
     const of = { sets: 2, workS: 87, restS: 627, changeS: 54, pace: 3.5 };
     expect(all(stripSaid({ label: "x", parts, note: { ...note, of } }))).toBe(
-      "Mancano circa 13 min: restano 2 serie: 1 min di lavoro (3,5 s a ripetizione), 11 di pause, 1 per cambiare esercizio. Fatte 4 serie su 6. Adesso quadricipiti, 1 su 3. Un esercizio saltato non conta. Il riscaldamento non è nel conto.",
+      "Mancano circa 13 min: 1 di lavoro (2 serie, 3,5 s a ripetizione), 11 di pause, 1 per cambiare esercizio. Fatte 4 serie su 6. Adesso quadricipiti, 1 su 3. Un esercizio saltato non conta. Riscaldamento escluso.",
     );
   });
   it("nothing to do: no time, only how far; held for seconds: no pace", () => {
@@ -160,6 +160,6 @@ describe("the head's strip", () => {
     const held = { sets: 1, workS: 60, restS: 0, changeS: 0 };
     expect(
       all(stripSaid({ label: "x", parts: [parts[1]!], note: { ...note, of: held } })),
-    ).toContain("resta 1 serie: 1 min di lavoro. Fatte 1 serie su 3.");
+    ).toContain("1 di lavoro (1 serie). Fatte 1 serie su 3.");
   });
 });

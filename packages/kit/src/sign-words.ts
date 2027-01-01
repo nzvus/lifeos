@@ -208,17 +208,15 @@ export const LIVE_SIGNS = {
   /** The head's strip: the time left, how far all of it is. */
   left: (min: string) => `Mancano circa ${min}`,
   noLeft: "Niente da fare",
-  leftOf: (sets: number, of: readonly string[]) =>
-    `${sets === 1 ? "resta 1 serie" : `restano ${sets} serie`}: ${of.join(", ")}`,
-  work: (min: number, pace: string | null) =>
-    `${min}\u00a0min di lavoro` + (pace ? ` (${pace}\u00a0s a ripetizione)` : ""),
+  work: (min: number, sets: number, pace: string | null) =>
+    `${min} di lavoro (${sets} serie` + (pace ? `, ${pace}\u00a0s a ripetizione)` : ")"),
   waits: (min: number) => `${min} di pause`,
   changes: (min: number) => `${min} per cambiare esercizio`,
   made: (n: number, of: number) => `fatte ${n} serie su ${of}`,
   nowOn: (name: string, n: number, of: number) => `adesso ${name}, ${n} su ${of}`,
   outOf: (n: number) =>
     n === 1 ? "un esercizio saltato non conta" : `${n} esercizi saltati non contano`,
-  noWarmups: "il riscaldamento non è nel conto",
+  noWarmups: "riscaldamento escluso",
   leftOut: "Saltato",
   off: "saltato, oggi non conta",
   offSets: (n: number) =>
