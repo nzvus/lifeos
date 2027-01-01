@@ -583,19 +583,31 @@ class Due(NamedTuple):
     tests: list[str]
     now: str
     light: bool  # no code of a workspace: only tests that read a text
+    code_now: str  # the same stamp without `NOTES`: what `vitest related` and `tsc` read
+
+
+NOTES = re.compile(r"docs/spec/changes/.*\.md$|RULES_LOG\.md$")
 
 
 def tests_due() -> Due | None:
-    """None: nothing to test, or this state passed already."""
+    """None: nothing to test, or this state passed already. Only the backlog, a change folder's texts
+    or the rules log changed since the code passed: the tests that name one, no more. 13 of the 57 later
+    pushes of a branch, 27 Dec to 1 Jan, changed texts alone and ran it all again (2 min at the median).
+    Not the spec's own tables: a test may make their name (`name + ".md"`, verbs/table.test.ts)."""
     files, paths = changed_files(), changed_paths()
-    named = text_tests(paths)
+    texts = [p for p in paths if NOTES.match(p)]
+    code, passed = content([p for p in paths if p not in texts]), STATE / "code-passed"
+    if files and passed.exists() and passed.read_text() == code:
+        files, named = [], text_tests(texts)
+    else:
+        named = text_tests(paths)
     if not files and not named:
         return None
     now = content(paths)
     stamp = STATE / "stop-passed"
     if stamp.exists() and stamp.read_text() == now:
         return None
-    return Due(files, named, now, not files and light(named))
+    return Due(files, named, now, not files and light(named), code)
 
 
 def related_checks() -> list[str]:
@@ -603,7 +615,7 @@ def related_checks() -> list[str]:
     (the kit's suite runs only from `packages/kit`). A state that passed is not run again."""
     if not (due := tests_due()):
         return []
-    files, tests, now, alone = due
+    files, tests, now, alone, code_now = due
     failures = []
     for ws in WORKSPACES:
         mine = [str(Path(f).relative_to(ws)) for f in files if workspace(f) == ws]
@@ -629,6 +641,7 @@ def related_checks() -> list[str]:
     if not failures:
         STATE.mkdir(parents=True, exist_ok=True)
         (STATE / "stop-passed").write_text(now)
+        (STATE / "code-passed").write_text(code_now)
     return failures
 
 
