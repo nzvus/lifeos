@@ -5,7 +5,13 @@ Every case is judged first against one rule: **a day already eaten never changes
 How it was known: the code was opened for all 123; 52 were also run, in a throwaway test kept out of the repo. Nothing was tried on the user's
 own data (no export found on this computer) nor on a screen.
 
-The counts are as first read, before any mend: the table's own rows say what is mended.
+The counts of this table are as first read, before any mend. **Counted again on 1 Jan 2027, all 123 from the code of then: 86 right, 12 differ, 13 missing, 12 make no sense** (31 Dec: 57, 37, 17, 12).
+The table's own rows say what is mended. None of the 25 left can be mended without a look or the user's word:
+
+- **The ricetta picked, a cooked dish** (5; Q-693, Q-695): PA-23, PA-28, PA-29, RI-11, RI-14.
+- **The way back of a join, and a ricetta or a marca moved** (7; a key in the box, not drawn): PA-22, RI-01, RI-02, RI-05, RI-10, MA-01, MA-09.
+- **Two uses on one day, and the days of one ricetta, marca or confezione** (10; W-286 (4), not drawn; the data is there): PA-37, RI-17, RI-18, RP-14, IN-24, IN-25, MA-15, MA-16, CO-12, CO-13.
+- **A word or a mark on the screen** (3): IN-09, an archived food marked in its pasto; IN-15, the weight of a portion asked; MA-06, the toast that says which pasti change with a deleted marca.
 
 | Kind | Cases | Right | Differs | Missing | Makes no sense |
 |---|---|---|---|---|---|
@@ -49,7 +55,7 @@ The counts are as first read, before any mend: the table's own rows say what is 
 
 ## The user's questions, answered
 
-- **Were all the cases studied?** No. Now they are listed; 51 have no test.
+- **Were all the cases studied?** No. Now they are listed; 51 had no test on 31 Dec.
 - **Joining pasti.** Same foods and amounts: one. Otherwise the second becomes a ricetta of the first, with its days and plans. Right, but for faults 5 and 7. Keep it, and leave one door only.
 - **A ricetta inside another pasto or ricetta.** Works, × an amount, never in a circle. Keep.
 - **Deleting and archiving.** The first bin deletes what was never used and archives the rest; the second hides it, and the days stay. Keep. What lacks is the way back (8) and a word when a repeat stops (10).
@@ -76,10 +82,12 @@ The counts are as first read, before any mend: the table's own rows say what is 
 ## Found while mending, 31 Dec, still open
 
 - *(mended 1 Jan)* «Valore per euro» took its reference from today's foods, so a past voto could move: each week's targets row keeps it now (`payload.valueRef`, ADR-0068).
-- «Annulla» on «Possibili doppioni» has no test. A join's undo that moved a pin is refused if the settings changed since. The gallery's Confirm sample still says «Non si può annullare».
-- A receipt's marca and the «Sono diversi» answers do not follow a join (IN-06). `mergeItems` on two pasti keeps a path of its own; no screen was found that offers it.
+- *(mended 1 Jan)* A join's undo that moved a pin was refused if the settings changed since: now only if the dock, or the «Sono diversi» pairs, did (`verbs/settings-net.ts`). The gallery's Confirm sample still says «Non si può annullare».
+- *(mended 1 Jan)* A receipt's marca and the «Sono diversi» answers follow a join (IN-06). `mergeItems` on two pasti keeps a path of its own; no screen was found that offers it.
 - Before reverting the joins' commits: «Annulla» the joins made since, the old code does not know their `est…` rows.
+- 1 Jan: a food held only by a deleted pasto is refused, named, but no screen shows that pasto: a dead end till the food can come back with it. *(mended 1 Jan)* A join was refused when two ricette share a name and one
+  of them is archived: the archived one takes a number. Numbers put back after a join stay on the kept pasto if only the join is undone.
 
 ## Not seen
 
-The user's own data, so how many past days each fault has already touched; any screen; «Ripeti» rotating ricette from a day; two joined repeats at one hour (tried with no hour).
+The user's own data, so how many past days each fault has already touched; any screen; «Ripeti» rotating ricette from a day. Two joined repeats at one hour: tested 1 Jan, by hour and by part of the day, the kept one with one or two there.

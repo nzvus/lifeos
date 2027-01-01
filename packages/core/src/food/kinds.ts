@@ -5,7 +5,7 @@
  * snapshot, ADR-0007); the catalog's estimates only give the shares within
  * each macro, so the kinds of a macro always add up to its total. A kind typed
  * by hand is grams, not a share (Q-689 (a)): it stays as typed, the shares take
- * the rest, and with none the rest is "none" («senza stima»), as is the whole
+ * the rest, and with none the rest is "none" («tipo non noto»), as is the whole
  * macro of a line whose food has no estimate for it.
  * For fibre, a food with no grams but v1's list of its fibre types
  * (`fibreTypes`, "insoluble,pectin") splits its fibre evenly among them: a

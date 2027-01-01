@@ -31,6 +31,7 @@ import { addChange, addTogether, addWithChange, sideOf, writeName } from "../syn
 import { netOf, OneByOne } from "./net";
 import { pastOf } from "./past-of";
 import { json, names, rowJson, side, sides, type OwnedTable } from "./row-json";
+import { onSettingsNow } from "./settings-net";
 import {
   byKey,
   byKeys,
@@ -466,7 +467,8 @@ export type Reverted = { ok: true } | { ok: false; refused: "changed" };
  * once it commits — a device's «Annulla» reaches the server as any write (PAT-24, ADR-0070
  * amended 18 Dec), and reverting them puts the change back. They go to the list of changes
  * in the same transaction, as the door's (DT-66, `sync/list.ts`). What was eaten before the changes
- * still says what it said, whatever came after them (`keepUndone`).
+ * still says what it said, whatever came after them (`keepUndone`). Of the settings only what the
+ * changes moved goes back (`settings-net.ts`).
  *
  * Two ways to one answer (W-250): `revertAtOnce` writes a statement a table; what it does not
  * take — a refusal, an order it cannot keep — it leaves whole to `revertByRow`, which answers it.
@@ -475,10 +477,11 @@ export type Reverted = { ok: true } | { ok: false; refused: "changed" };
 export async function revert(
   db: Db,
   owner: Owner,
-  changes: Change[],
+  told: Change[],
   into?: Change[],
   way: "at once" | "by row" = "at once",
 ): Promise<Reverted> {
+  const changes = await onSettingsNow(db, owner, told);
   try {
     // the revert first: `into?.push(…)` would skip its argument when no list is given
     const byRow = () => revertByRow(db, owner, changes);

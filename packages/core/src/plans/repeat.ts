@@ -533,12 +533,14 @@ export async function moveInto(
   e: Thing | null,
   own: Stand,
   into: Stand,
-  /** `stopped`: that one was read as stopped, and starts again. */
-  p: { today: string; clock: DayClock; at: Date; stopped?: boolean },
+  /** `stopped`: that one was read as stopped, and starts again; `others`: of the same thing too, at
+   *  this very place: a day one of them has, or falls on, is theirs. */
+  p: { today: string; clock: DayClock; at: Date; stopped?: boolean; others?: Stand[] },
 ): Promise<Map<string, boolean>> {
   // Oggi's opening may be writing that one's row of a day: it comes before the read, or after all
   // this, when the day is taken (W-287 (7)). Stopped or changed since it was read: read again
   await heldAs(w, into, !p.stopped);
+  const others = p.others ?? [];
   const rows = await w.db
     .select({
       ...PLACE,
@@ -550,17 +552,22 @@ export async function moveInto(
     .where(
       and(
         ownedBy(entries, w.owner),
-        inArray(entries.blockId, [own.id, into.id]),
+        inArray(
+          entries.blockId,
+          [own, into, ...others].map((b) => b.id),
+        ),
         gte(entries.day, p.today),
       ),
     );
-  const its = new Set(rows.flatMap((r) => (r.blockId === into.id ? [r.day] : [])));
-  const falls = (day: string) =>
-    into.days.includes(isoWeekday(day as IsoDate)) && (into.from ?? day) <= day;
+  const its = new Set(rows.flatMap((r) => (r.blockId === own.id ? [] : [r.day])));
+  const on = (b: Stand, day: string) =>
+    b.days.includes(isoWeekday(day as IsoDate)) && (b.from ?? day) <= day;
+  const falls = (day: string) => on(into, day);
   const come = rows.filter(
     (r) =>
       r.blockId === own.id &&
       !its.has(r.day) &&
+      !others.some((b) => on(b, r.day)) &&
       (r.planned || (r.deletedAt && !falls(r.day))),
   );
   if (come.length) {

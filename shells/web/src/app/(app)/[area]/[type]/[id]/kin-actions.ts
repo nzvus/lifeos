@@ -20,7 +20,7 @@ import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { isOffered, newLineQty } from "@lifeos/core/food/choices";
 import { setRecipeFoodPreps } from "@lifeos/core/food/preset";
 import { turnFood, type TurnTo } from "@lifeos/core/food/turn";
-import { createWay, joinMeal } from "@lifeos/core/food/way-verbs";
+import { createWay, joinMeal, nameTwice } from "@lifeos/core/food/way-verbs";
 import { readUsualBrand } from "@lifeos/core/food/usual-brand";
 import type { Db } from "@lifeos/core/db/db";
 import type { Owner } from "@lifeos/core/identity/owner";
@@ -112,8 +112,11 @@ export async function mealJoin(
   const { value, undo } = await withUndo(owner, () =>
     joinMeal(db, owner, mealId, dishId),
   );
-  if (value === "taken" || value === "gone")
-    return { ok: false, refused: value === "taken" ? "name_taken" : "not_found" };
+  if (value === "gone") return { ok: false, refused: "not_found" };
+  if (value === "taken") {
+    const detail = await nameTwice(db, owner, mealId, dishId);
+    return { ok: false, refused: "name_taken", ...(detail ? { detail } : {}) };
+  }
   revalidatePath("/", "layout");
   return { ok: true, undo, did: value };
 }

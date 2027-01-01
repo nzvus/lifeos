@@ -148,7 +148,7 @@ intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes)
   ripristina · elimina. Archived = out of pickers, kept in history. **Elimina** (Q-466 (a), his W-163 «irraggiungibili e non
   posso nemmeno eliminarli»): the first bin deletes a thing never used and archives a used one (a live repeat is a use); the second, from the
   archive, hides it from every list with its row kept (`deleted_at`): its days keep its name and numbers (ADR-0007), the
-  export keeps it. A food's brands and packs go and come back with it; a meal, a cycle or a repeat that holds it refuses, named; a
+  export keeps it. A food's brands and packs go and come back with it; a meal, a cycle or a repeat that holds it refuses, named (an archived blocco holds nothing); a
   thing merged into another is not listed (`core/catalog/archived.ts`, `removeArchived`). [n03, PLAN-33, P1] — Today: 6 «parti da»
   mechanisms; the archive reached for foods, saved meals and exercises, not for cycles.
   Meals: a meal held by another is a line × a multiplier (ADR-0065, MOD-23).
@@ -180,9 +180,11 @@ intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes)
   amounts, on the same marca and confezione and with the same stati, become one, else its own row
   goes one level down, with its lines and its name: its voci, the meals holding it and a blocco keep
   naming it, no total moves, and its uses count for the dish; the ricette it had go beside it, an
-  archived one still archived. IF two of them would have one name, THEN it is refused, nothing
-  written. One «Annulla» puts all back. Never by a rule or a job: the user picks. — Today: built
+  archived one still archived. IF two of them in use would have one name, THEN it is refused, nothing
+  written; an archived one of that name takes a number (1 Jan). One «Annulla» puts all back. Never by a rule or a job: the user picks. — Today: built
   (`way-verbs.ts` `joinMeal`, `way-of.db.test.ts`).
+  Each ricetta of the one joined made as one of the other's becomes that one; two rough ones are alike on
+  the same numbers and weight; a name that is twice is said (W-286, PA-06, RP-01, PA-07).
 - **MOD-22** Prices are observations (format, shop, day, cents); price per kg is derived.
   Formats inside meals and the mean across brands wait for a real case. [x06, c08]
 

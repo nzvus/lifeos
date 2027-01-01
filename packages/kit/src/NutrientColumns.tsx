@@ -14,11 +14,14 @@ import { MeasureNumber } from "./MeasureNumber";
 import { KINDS, nutrientsL1, SOURCES_SHOWN } from "./nutrient-rows";
 import { energyL1 } from "./energy-rows";
 import { WORDS } from "./words";
-/** Each macro's kinds named on the band's side (his §174, Claude's pick): what its kinds tell. */
+/**
+ * Each macro's kinds named on the band's side (his §174, Claude's pick): what its kinds tell, in a
+ * word as long as one row is high, since a macro with one kind known has one row (W-273 (8)).
+ */
 const KINDS_SIDE: Record<string, string> = {
   protein: "qualità",
   carbs: "tipo",
-  fat: "acidi grassi",
+  fat: "tipo",
   fiber: "tipo",
 };
 
