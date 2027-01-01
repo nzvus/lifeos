@@ -179,7 +179,9 @@ export function measureHeads() {
     const g = icon?.getBoundingClientRect();
     if (g && g.height > 0) {
       const y = g.top + g.height / 2;
-      const want = title;
+      // over the line at a shut row's foot the words stand 2 px higher, the icon in its middle (VIS-40)
+      const foot = top.querySelector(":scope > :is(.k-level, .k-lvstrip)");
+      const want = title + (foot ? 2 : 0);
       if (Math.abs(y - want) > 1.5)
         off.push(
           `«${tEl?.textContent?.slice(0, 20)}»: its icon ${Math.round((y - want) * 10) / 10} px off the centre`,
@@ -255,7 +257,7 @@ export function measureBoxLines() {
  * name from one day to the next (the baseline in `conformity-baseline.json`).
  *
  * - text (VIS-111): words whose nearest own surface is a card, a box or the page, not a tile: a
- *   Box's own name and value too (his 23 Dec, the smartband's row);
+ *   Box's own name and value too (his 23 Dec, the smartband's row); a shut row is one tile (VIS-40);
  * - group (P-129): words whose nearest surface stands round two things to press or more: a group's
  *   ground is not their tile;
  * - lines (VIS-111): three lines of text in one tile;
@@ -374,6 +376,8 @@ export function measureConformity() {
     return held.get(e)!;
   };
   // a card: a box, a section, «Il giorno» and its levels (a painted panel, not a tile)
+  // a shut row is one tile, its box (VIS-40, 1 Jan): its words stand on it
+  const ROW = ".k-row.dense .k-box.bands:not(.is-open)";
   const CARD =
     ".k-box, .k-section, .k-block, .k-elenco, .k-dh, .k-dh-level, .k-page, .k-sheet";
   // allowed without a tile, each for its reason:
@@ -414,7 +418,7 @@ export function measureConformity() {
     if (el.parentElement && seenText.has(el.parentElement)) continue;
     let s: Element | null = el;
     while (s && s !== main && !painted(s)) s = s.parentElement;
-    if (s && s.matches(CARD)) {
+    if (s && s.matches(CARD) && !s.matches(ROW)) {
       seenText.add(el);
       res.text.push(`${name(el)} «${clean(el.textContent ?? "")}»${where(el)}`);
       // the numbers over a chart's bars (`LiveRun`) are its labels, as an svg's are
@@ -453,7 +457,7 @@ export function measureConformity() {
 
   // lines: three lines of text in one tile; words side by side are one line
   for (const [tile, texts] of tiles) {
-    if (tile.matches(CARD)) continue;
+    if (tile.matches(CARD) && !tile.matches(ROW)) continue;
     const lines: { top: number; bottom: number }[] = [];
     for (const r of texts.flatMap((t) => t.rects).sort((a, b) => a.top - b.top)) {
       const l = lines.at(-1);
@@ -551,7 +555,7 @@ export function measureConformity() {
     const icon = box.querySelector(":scope > .k-top > .k-lead .k-glyph");
     let s: Element | null = title;
     while (s && s !== box && !painted(s)) s = s.parentElement;
-    const tiled = !!s && s !== box;
+    const tiled = !!s && (s !== box || box.matches(ROW));
     const centred = getComputedStyle(title).textAlign === "center";
     const range = document.createRange();
     range.selectNodeContents(title);
@@ -560,7 +564,7 @@ export function measureConformity() {
       tiled ? "name in a tile" : "name loose",
       ...(centred ? ["centred"] : []),
     ].join(", ");
-    const state = box.matches(".is-open") ? "open" : "shut";
+    const state = box.matches(".is-open") ? "open" : box.matches(ROW) ? "row" : "shut";
     const g = groups.get(key) ?? groups.set(key, new Map()).get(key)!;
     // a centred name starts where its length says: its edge is not judged
     // and one that rolls (`RollText`) has slid by its scroll: its edge is where it rests

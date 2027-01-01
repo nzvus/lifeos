@@ -8022,7 +8022,7 @@ body > .k-page {
   grid-column: 1 / -1;
 }
 /* its «× k» stands at the row's end, in a room the row keeps for it */
-.k-row.dense .k-irow.held .k-box.bands > .k-top {
+.k-irow.held .k-row.dense .k-box.bands:not(.is-open) > .k-top {
   padding-right: calc(56px + var(--gap));
 }
 .k-irow.held > .k-iqty {
