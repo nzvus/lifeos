@@ -108,7 +108,7 @@ const NO_GROUP: PrepOption[] = [
     off: true,
     nodata: true,
     bare: true,
-    about: { what: "Manca il gruppo.", touches: "" },
+    about: { what: "Scegli «Gruppo» qui sotto.", touches: "" },
   },
 ];
 function Row({

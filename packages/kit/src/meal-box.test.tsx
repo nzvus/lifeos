@@ -242,7 +242,7 @@ describe("A cibo's micros and kinds in depth (PAT-13, his §224): each origin, e
 });
 
 describe("a macro's kinds grid (W-53)", () => {
-  it("each kind has its icon; «senza stima» none", () => {
+  it("each kind has its icon; «tipo non noto» none", () => {
     const data = {
       kcal: { v: 400 },
       macros: [{ key: "fat" as const, v: 10, parts: { n3: 1.5, sfa: 3, none: 0.5 } }],
@@ -253,7 +253,7 @@ describe("a macro's kinds grid (W-53)", () => {
     // omega-3 and saturi each with a glyph before the name; the kind without an estimate bare
     expect(html.match(/k-kname[^>]*><span class="k-glyph/g)?.length).toBe(2);
     expect(html).toContain("omega-3");
-    expect(html).toMatch(/k-kname[^>]*>senza stima/);
+    expect(html).toMatch(/k-kname[^>]*>tipo non noto/);
   });
 });
 
