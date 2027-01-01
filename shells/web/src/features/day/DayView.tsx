@@ -14,7 +14,7 @@ import type { SetActions } from "./set-fix";
 import { food } from "@/i18n/food";
 import { dayWays, waysOf } from "./day-ways";
 import { called } from "./called";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
   F,
   ICONS,
@@ -22,6 +22,7 @@ import {
   type GlyphOf,
   type NutrientsData,
   NO_HELD,
+  saveTyped,
   useGo,
   useHeld,
   useUndos,
@@ -204,6 +205,8 @@ export function DayView({
   const water = useHeld(heldWater ?? NO_HELD)[0] ?? null;
   const brandList = useHeld(heldBrands ?? NO_HELD);
   const brands: Brands = useMemo(() => Object.fromEntries(brandList), [brandList]);
+  // an answer that comes after the day has ended brings the next one: what is typed here is saved
+  useLayoutEffect(() => saveTyped, [clock?.date]);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   // a pick's entry drawn before the server answers, until its row is here (Q-265 (a), PAT-60)
   const pending = usePending();
@@ -317,6 +320,7 @@ export function DayView({
         text: "«" + called(r) + "» × " + F.input(Number(servings), 2),
         ...back(done.undo),
       });
+    return !!done;
   };
   // An ingredient's amount typed in its open box (his §261): saved, «Annulla» puts it back.
   const reline = async (

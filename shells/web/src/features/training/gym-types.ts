@@ -129,7 +129,8 @@ export type GymActions = {
   ) => Promise<{ undo: string | null } | false>;
   /** «Annulla» by its token: the rows as they were (W-260). */
   revert: (token: string) => Promise<boolean>;
-  add: (sessionId: string, exerciseId: string) => Promise<boolean>;
+  /** `made`: the id it takes, made at the tap (ADR-0070). */
+  add: (sessionId: string, exerciseId: string, made?: string) => Promise<boolean>;
   finish: (sessionId: string) => Promise<void>;
   /** «Salta» an exercise for today (true), or put it back (false). */
   skip: (exerciseEntryId: string, skip: boolean) => Promise<boolean>;

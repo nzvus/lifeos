@@ -122,7 +122,14 @@ const row =
 const CASES: [string, string, (see: See) => unknown, string?][] = [
   ["deleted", "removeEntry", row("onIntent", "remove")],
   ["ticked", "changeStatus", row("onIntent", "done")],
-  ["servings", "setServings", row("onServings", "2")],
+  [
+    "servings",
+    "setServings",
+    async (see) => {
+      // the row is told, to put back the ones it drew
+      expect(await row("onServings", "2")(see)).toBe(false);
+    },
+  ],
   ["a line added", "addLine", row("onAddLine", "food:x", "Pera")],
   ["a line taken out", "removeLine", row("onRemoveLine", "l", "Pera")],
   ["the planned cleared", "removePlanned", (see) => see().clear!["onPress"]!()],

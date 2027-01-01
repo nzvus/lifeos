@@ -39,7 +39,7 @@ describe("a value typed in place, «back» pressed (PAT-13)", () => {
     page.location.href = "/cibo";
     leave();
     page.location.href = "/oggi";
-    expect(save.mock.calls).toEqual([[120]]);
+    expect(save.mock.calls).toEqual([[120, "120"]]);
   });
 
   it("only the field taken off, by a bin: still not saved", () => {

@@ -42,9 +42,12 @@ async function addChild(
   exerciseId: string,
   position: number,
   status: "planned" | "skipped" = "planned",
+  /** Its id, when its screen made one (ADR-0070). */
+  made: string | null = null,
 ) {
   const [x] = await w.add(entries, [
     {
+      ...(made ? { id: made } : {}),
       kind: "session_exercise",
       day,
       status,
@@ -170,11 +173,11 @@ async function keepOne(w: Writer, sessionId: string | null) {
   if (s?.status === "planned" && !s.itemId) await keepRepeat(w, sessionId);
 }
 
-/** Adds an exercise at the end of a live session; its entry id, or null. */
+/** Adds an exercise at the end of a live session, with the id it is given (ADR-0070); its entry id, or null. */
 export const addExerciseVerb = defineVerb({
   name: "addExercise",
   input: z.object({ sessionId: z.string(), exerciseId: z.string() }),
-  write: async (w, { sessionId, exerciseId }) => {
+  write: async (w, { sessionId, exerciseId }, given) => {
     const s = await liveEntry(w.db, w.owner, sessionId, "session");
     if (!s) return null;
     const [n] = await w.db
@@ -188,7 +191,7 @@ export const addExerciseVerb = defineVerb({
         ),
       );
     if (n!.n === 1) await keepOne(w, sessionId);
-    return addChild(w, sessionId, s.day, exerciseId, n!.n);
+    return addChild(w, sessionId, s.day, exerciseId, n!.n, "planned", given);
   },
 });
 
@@ -197,8 +200,10 @@ export function addExercise(
   owner: Owner,
   sessionId: string,
   exerciseId: string,
+  /** Its id, when the caller has one (ADR-0070). */
+  id?: string,
 ): Promise<string | null> {
-  return call(db, owner, addExerciseVerb, { sessionId, exerciseId });
+  return call(db, owner, addExerciseVerb, { sessionId, exerciseId }, undefined, id);
 }
 
 /** A whole number from 1 to `max`, or null (cleared). */

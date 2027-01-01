@@ -10,7 +10,8 @@
  *   longer text scrolls inside it.
  * - **The new value at once**: leaving or Enter shuts the field and writes the new value where the
  *   old one was, until the caller's value changes; a refusal puts the old one back and says why
- *   in the app's toast, which a phone shows too (a `title` never did).
+ *   in the app's toast, which a phone shows too (a `title` never did). No answer does the same, and
+ *   the field opened again has what was typed, to be sent again (W-279).
  * - **The gestures**: a hold (finger, mouse, right click) or Enter edits; a tap is the piece's
  *   own, or the edit too where a tap has nothing to say (`tap`).
  */
@@ -157,6 +158,8 @@ export function useValueEdit<T>(
   );
   const { say, toast } = useToast();
   const seq = useRef(0);
+  // typed over this value, and no answer came
+  const lost = useRef<{ raw: string; over: T } | null>(null);
   // the caller's value has changed: what it draws is the truth
   if (state.at === "saving" && editor && !Object.is(editor.value, state.from))
     setState({ at: "rest" });
@@ -170,22 +173,27 @@ export function useValueEdit<T>(
   };
   const handlers = useHold(editor ? begin : o.no ? () => say(o.no!) : undefined);
   const close = () => {
+    lost.current = null;
     setState({ at: "rest" });
     done.current?.();
   };
-  const commit = (value: T) => {
+  const commit = (value: T, raw: string) => {
     const n = ++seq.current;
+    const over = editor!.value;
+    lost.current = null;
     if (o.quiet) setState({ at: "rest" });
-    else setState({ at: "saving", now: value, from: editor!.value, n });
+    else setState({ at: "saving", now: value, from: over, n });
     done.current?.();
     const end = () =>
       setState((s) => (s.at === "saving" && s.n === n ? { at: "rest" } : s));
     void editor!
       .save(value)
-      .catch(() => WORDS.form.failed)
+      .catch(() => WORDS.form.unanswered)
       .then((refused) => {
         if (!refused) return void setTimeout(end, SETTLE_MS);
         end();
+        if (refused === WORDS.form.unanswered && seq.current === n)
+          lost.current = { raw, over };
         say(refused);
       });
   };
@@ -216,6 +224,11 @@ export function useValueEdit<T>(
       {editor && state.at === "open" && (
         <EditField
           editor={editor}
+          typed={
+            lost.current && Object.is(lost.current.over, editor.value)
+              ? lost.current.raw
+              : undefined
+          }
           host={host}
           of={o.of}
           still={!!o.still}
@@ -250,6 +263,7 @@ const textOf = (host: HTMLElement | null, of: string | undefined) =>
 /** The field, over the value's own text; it takes the focus without moving the page. */
 function EditField<T>({
   editor,
+  typed,
   host,
   of,
   still,
@@ -258,16 +272,20 @@ function EditField<T>({
   refuse,
 }: {
   editor: ValueEditor<T>;
+  /** What was typed the last time, when no answer came: it opens with it. */
+  typed: string | undefined;
   host: { current: HTMLElement | null };
   of: string | undefined;
   still: boolean;
   close: () => void;
-  commit: (value: T) => void;
+  commit: (value: T, raw: string) => void;
   refuse: (why: string) => void;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   // the value it opened on: a late answer to another save never changes what is being typed
-  const [first] = useState(editor);
+  const [first] = useState(
+    typed === undefined ? editor : { ...editor, text: typed, again: true },
+  );
   const field = useFieldSave({
     value: first.value,
     opened: first.text,

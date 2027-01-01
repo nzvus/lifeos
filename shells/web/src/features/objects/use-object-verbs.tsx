@@ -1,6 +1,6 @@
 "use client";
 import type { LineFood } from "@/features/add/LineAdd";
-import type { Picked } from "@/features/add/things-view";
+import type { Picked, Tap } from "@/features/add/things-view";
 import type { PrepsOf } from "@/features/box/preps-row";
 import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
@@ -146,7 +146,8 @@ export type VerbServer = {
   /** A thing logged now from its box (a meal saved's «Registra», PAT-60); «Annulla» reverts
    *  its token (Q-544 (a)). */
   log?: {
-    now: (key: string) => Promise<Picked>;
+    /** `tap`: the id its entry takes, made at the tap (ADR-0070). */
+    now: (key: string, tap: Tap) => Promise<Picked>;
     revert: (token: string) => Promise<boolean>;
   };
   /** A food, a meal or an exercise made in place in the Library (his §226–§228, K2; W-42): its
@@ -379,7 +380,9 @@ export function useObjectVerbs(
 
   /** A change made in place (PAT-13): «Salvato · Annulla»; a refusal in his words, or null. */
   const saved = async (answer: Promise<Answer>): Promise<string | null> => {
-    const r = await heard(answer);
+    const r = await answer.catch(() => null);
+    // it may be stored: said so, and the field keeps what was typed (`useValueEdit`)
+    if (!r) return repeat.unanswered;
     if (!r.ok) return refusal(r.refused);
     say(common.states.saved + (r.doubt ?? ""), undoOf(r.undo));
     router.refresh();
@@ -410,7 +413,7 @@ export function useObjectVerbs(
   /** An answer whose refusal is already in his words: «Salvato · Annulla», or that refusal. */
   const said = async (answer: Promise<Answer>): Promise<string | null> => {
     const r = await answer.catch(() => null);
-    if (!r) return refusal("lost");
+    if (!r) return repeat.unanswered;
     return r.ok ? saved(Promise.resolve(r)) : r.refused;
   };
   /** A kind or micro saved in place (his §224): «Salvato · Annulla»; a refusal, or null. */
