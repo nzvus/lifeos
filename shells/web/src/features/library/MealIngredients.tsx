@@ -2,8 +2,8 @@
 /**
  * A meal's «Ingredienti» band in its Library box (his §169, §172): the kit's `IngredientTable` —
  * first the meals it holds, each its own row of the Library and its × k (MOD-23, Q-630 (a)): a tap
- * goes to that meal, or, where it is made in more ways, opens its ricette under it, another one a tap
- * away (Q-695 (a)); then its own foods, each amount typed in place. A row swiped left goes out,
+ * goes to that meal, or opens its ricette where it has more (Q-695 (a)); then its own foods, each
+ * amount typed in place. A row swiped left goes out,
  * a held meal's foods with it. The first row turns the band into one search of the foods and the
  * saved meals (W-159: a meal is put inside another from here).
  */
