@@ -40,6 +40,9 @@ function join(tile: Element, part: HTMLElement) {
   joinCorners(tile, part);
 }
 
+/** Until when the page follows the tile touched last: one tap can shut more than one part. */
+let following: { kept: Element; end: number } | null = null;
+
 /**
  * What shuts above the tile touched pulls it up from under the finger: as long as it shuts the page
  * is scrolled by as much (W-273 (9)). By its place on the page, so the finger's own scroll stays;
@@ -56,14 +59,25 @@ function keepStill(touched: Element, above: Element) {
   const at = () => kept.getBoundingClientRect().top + window.scrollY;
   const page = document.documentElement.style;
   const end = performance.now() + leaveMs() + 50;
+  // followed already: a second part shut by the same tap is in the same pull, never counted twice
+  if (following?.kept === kept) {
+    following.end = end;
+    return;
+  }
+  const mine = (following = { kept, end });
   let was = at();
   page.overflowAnchor = "none";
   const step = () => {
+    // another tile touched meanwhile: its own follower goes on
+    if (following !== mine) return;
     const now = at();
     if (now < was) window.scrollBy(0, now - was);
     was = now;
-    if (kept.isConnected && performance.now() < end) requestAnimationFrame(step);
-    else page.overflowAnchor = "";
+    if (kept.isConnected && performance.now() < mine.end) requestAnimationFrame(step);
+    else {
+      following = null;
+      page.overflowAnchor = "";
+    }
   };
   requestAnimationFrame(step);
 }
