@@ -69,3 +69,12 @@ The calendar takes its first place, a scheda's box (W-219, W-267; `calendar.md`,
 **Need:** an answer on «Possibili doppioni» had no way back (W-286 (2), IN-05). Its file: `shells/web/src/features/library/twin-answers.tsx`, the page's own keys with their
 answer told by the shell's toast and «Annulla». **Kinds:** Key; the six stand. **Touches:** nothing new: the same tap. **Calendar:** nothing.
 **Order:** nothing moves: the file goes with its page, which goes in the thing.
+
+## Round 8, 1 Jan 2027
+A sign says itself where it is touched (PAT-115, W-284 (5); `four-signs.md`).
+
+**Need:** «usiamo una tile informativa al tocco, magari con variabili dinamiche che prendono le cifre del contesto e spiegano tutto». Its file:
+`packages/kit/src/SignPart.tsx` (the part with the one info tile, for every sign of the app). **Kinds:** a Fact; the six stand.
+**Touches:** the law's own: the tile touched grows; a tap that already did something still does it in the same touch. It writes nothing.
+**Calendar:** nothing of it changes; its days' signs take the same part when W-219 comes.
+**Order:** the day's card first, then the owners in `four-signs.md`'s order.

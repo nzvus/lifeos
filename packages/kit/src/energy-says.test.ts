@@ -7,7 +7,7 @@ import { ten } from "./numbers";
 
 const read = (x: { title: string; text: string } | null) =>
   x && (x.title + ": " + x.text).replace(/\u00a0/g, " ");
-const pasto = (key: string, kcal: number, m: number | null, planned = false) => ({
+const meal = (key: string, kcal: number, m: number | null, planned = false) => ({
   key,
   name: key,
   kcal,
@@ -23,7 +23,7 @@ const part = (key: string, kcal: number, planned = false) => ({
   ...(planned ? { planned } : {}),
 });
 const day = (p: Partial<EnergyData> = {}): EnergyData => ({
-  pasti: [pasto("a", 900.4, 480), pasto("b", 719.8, 780), pasto("c", 780.6, 1230, true)],
+  pasti: [meal("a", 900.4, 480), meal("b", 719.8, 780), meal("c", 780.6, 1230, true)],
   target: 2100,
   tone: "",
   spend: { end: 1912, sd: 158, sofar: 1163 },
@@ -108,13 +108,13 @@ describe("the day's energy says itself at a tap (PAT-115, W-284 (5), W-267)", ()
     const kcal = (s: string) =>
       [...s.matchAll(/([\d.]+)\skcal/g)].map((m) => Number(m[1]!.replace(/\./g, "")));
     for (let i = 0; i < 2000; i++) {
-      const pasti = Array.from({ length: 1 + next(6) }, (_, k) =>
-        pasto("p" + k, 1 + next(9000) / 10, next(1440), !next(2)),
+      const meals = Array.from({ length: 1 + next(6) }, (_, k) =>
+        meal("p" + k, 1 + next(9000) / 10, next(1440), !next(2)),
       );
       const now = next(3) ? next(1440) : null;
       const end = 1500 + next(20000) / 10;
       const sofar = now === null ? null : (end * now) / 1440;
-      const d = day({ pasti, parts: [], spend: { end, sd: 150, sofar } });
+      const d = day({ pasti: meals, parts: [], spend: { end, sd: 150, sofar } });
       const g = energyGeo(d);
       for (const [said, total] of [
         [eatenSaid(d, now), Math.round(g.logged)],
