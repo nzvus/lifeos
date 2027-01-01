@@ -10,11 +10,12 @@ import { and, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import type { Db } from "../db/db";
-import { catalogItems, catalogParts, entryLines, priceObservations } from "../db/schema";
+import { catalogItems, catalogParts } from "../db/schema";
 import { together } from "../db/together";
 import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
 import { keepLater } from "../catalog/keep-past";
+import { loggedOf, withOwn } from "../catalog/named";
 import { foodOf, pastOf } from "../catalog/past-read";
 import { madeOf } from "../kinds/traits";
 import { blockParts, repeatsNaming, stopsFrom } from "../plans/blocks";
@@ -40,16 +41,9 @@ const packsOf = (owner: Owner, productId: string) =>
     where ${ownedBy(pack, owner)} and ${pack.catalog} = 'format' and ${pack.parentId} = ${productId}
       and ${pack.deletedAt} is null and ${pack.archivedAt} is null`;
 
-/** Whether a line or a repeat names this brand or one of these packs (a select), or a price one of them. */
-const used = (owner: Owner, packs: SQL, productId: string | null) =>
-  sql`(exists (select 1 from ${entryLines} where ${ownedBy(entryLines, owner)}
-      and (${entryLines.formatId} in (${packs}) or ${entryLines.productId} = ${productId}::uuid))
-    or exists (select 1 from ${priceObservations} where ${ownedBy(priceObservations, owner)}
-      and ${priceObservations.formatId} in (${packs}))
-    or exists (select from ${repeatsNaming(
-      owner,
-      sql`(${packs} union all select ${productId}::uuid)`,
-    )} r))`;
+/** Whether a line, a price or a repeat names one of these (`ids`, a select in its brackets). */
+const used = (owner: Owner, ids: SQL) =>
+  sql`(${loggedOf(owner, ids)} or exists (select from ${repeatsNaming(owner, ids)} r))`;
 
 /** The live pasti and ricette naming this brand on its own food, or holding one that does, by name. */
 const mealsOn = (owner: Owner, productId: string) =>
@@ -98,7 +92,7 @@ export const removeBrandVerb = defineVerb({
         packs: sql<
           string[]
         >`${sql`(select coalesce(json_agg("id"), '[]') from (${packs}) as "x"("id"))`}`,
-        used: sql<boolean>`${used(w.owner, packs, productId)}`,
+        used: sql<boolean>`${used(w.owner, withOwn(w.owner, productId))}`,
         meals: mealsOn(w.owner, productId),
         past: pastOf(w, foodOf(w.owner, productId)),
       })
@@ -137,7 +131,7 @@ export const removePackVerb = defineVerb({
   write: async (w, { formatId, at }): Promise<Removed | "gone"> => {
     const asked = w.db
       .select({
-        used: sql<boolean>`${used(w.owner, sql`select ${formatId}::uuid`, null)}`,
+        used: sql<boolean>`${used(w.owner, sql`(select ${formatId}::uuid)`)}`,
       })
       .from(catalogItems)
       .where(live(w.owner, "format", formatId));

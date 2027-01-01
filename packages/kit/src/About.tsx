@@ -13,7 +13,7 @@ import type { Shut } from "./shut-outside";
 import { WORDS } from "./words";
 import type { Term } from "./terms";
 
-/** `how`: where it is judged, the «?» at the tile's right end (W-116, InfoTile `why`). */
+/** `how`: where it is judged, a key inside a grown tile (`TilePart`). */
 /** `name`: the thing's own, said first in bold where the caller gives no `title`. */
 export type AboutText = {
   name?: string;
@@ -87,8 +87,6 @@ export function AboutTile({
       }
       explain={{ ...(tone ? { tone } : {}), ...(a.source ? { source: a.source } : {}) }}
       {...(shut ? { shut } : {})}
-      // every info tile ends with its «?» (W-116; W-41's look): to where it is judged
-      {...(a.how ? { why: { href: a.how, label: WORDS.how + ": " + name } } : {})}
     />
   );
 }

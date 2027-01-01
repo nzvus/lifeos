@@ -347,7 +347,6 @@ export function LiveRunSample() {
         advice={{
           title: "recuperi −11",
           text: "tieni le pause tra 1 e 3 minuti",
-          why: { href: "#dal-vivo", label: "Come valutiamo" },
         }}
       >
         <ClockKey label="Serie 3" clock="+0:12" onClick={none} />

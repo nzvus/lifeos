@@ -4,9 +4,9 @@
  * piacciono di più gli Skyline che magari si scorrono orizzontalmente… etichetta quando
  * toccato»; VIS-50). At rest one tile of vertical bars (the study's family C, Apple Health's
  * bars), on the time charts' head (`ChartHead`, Q-250 (a)); the row scrolls sideways when its
- * bars do not fit (rule 05). Tapped, family B «Etichetta» grows under it: each micro's name,
- * amount and % of the need (% VNR, Reg. 1169/2011): `MicroLabel`, which comes late (W-237). The
- * readings are `micro-sky.ts`'s.
+ * bars do not fit (rule 05). Tapped, its own ground runs down into family B «Etichetta» (PAT-13,
+ * W-273 (5)): each micro's name, amount and % of the need (% VNR, Reg. 1169/2011): `MicroLabel`,
+ * which comes late (W-237). The readings are `micro-sky.ts`'s.
  *
  * In a food a micro is edited by a hold (W-251; his 22 Dec: «i micro da PC non riesco a
  * modificarli… nemmeno se tengo premuto o se tocco il numero»): on a bar — the one nearest the
@@ -16,7 +16,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChartHead } from "./ChartHead";
-import { useInside } from "./inside-late";
+import { useGrown } from "./grown";
 import type { SourceFor } from "./number-source";
 import { Glyph } from "./Glyph";
 import { useHold } from "./hold";
@@ -24,6 +24,9 @@ import { microSky, restingSky, DAY_SCALE, type SkyReading } from "./micro-sky";
 import { WORDS } from "./words";
 import type { NutrientsData } from "./nutrient-rows";
 import { usePartLight } from "./part-light";
+
+/** The one part the chart grows into. */
+const LABEL = "etichetta dei micro";
 
 export function MicroSky({
   micros,
@@ -48,7 +51,7 @@ export function MicroSky({
   reading: SkyReading;
   /** A food's measures, changed in place (the key is «micro:<field>», as the columns had it). */
   save?: ((key: string, value: number) => Promise<string | null>) | undefined;
-  /** The label open from the start (the gallery). */
+  /** The label grown from the start (the gallery). */
   open?: boolean;
   /**
    * The box's foods with their micros: the one lit with its preps on is shown alone, each bar's
@@ -59,7 +62,9 @@ export function MicroSky({
    *  values land (PAT-71, W-251, PAT-103). */
   waiting?: boolean;
 }) {
-  const [open, setOpen] = useState(openFirst);
+  const grown = useGrown(openFirst ? LABEL : null);
+  const { inside } = grown;
+  const open = grown.key !== null;
   // more to see sideways: the edge fades (his 2 Dec «poco spazio qui al lato? o perché si può
   // scorrere?»: a cut bar flush with the edge read as missing padding)
   const box = useRef<HTMLDivElement>(null);
@@ -80,7 +85,6 @@ export function MicroSky({
     };
     // the bars come after their waiting tile: looked at anew
   }, [waiting]);
-  const inside = useInside(open);
   // the micro a hold on its bar opened the label on, its amount then typed at once
   const [held, setHeld] = useState<string | null>(null);
   // why a hold types nothing here, said in the head's own line for as long as it takes to read
@@ -123,7 +127,7 @@ export function MicroSky({
     if (!b) return;
     if (!(amount && b.edit) && !(lit?.save && factorOf(b.key))) return setWhy(no);
     setHeld(b.key);
-    setOpen(true);
+    if (!open) grown.toggle(LABEL);
   }, column);
   if (waiting)
     return (
@@ -158,9 +162,9 @@ export function MicroSky({
         type="button"
         className="k-sfact k-missing"
         aria-expanded={false}
-        aria-label="Apri l'etichetta dei micro"
+        aria-label={"Apri l'" + LABEL}
         onClick={() => {
-          setOpen(true);
+          grown.toggle(LABEL);
           // this key goes: the chart's own, which shuts it, takes the focus
           requestAnimationFrame(() =>
             box.current?.querySelector("button")?.focus({ preventScroll: true }),
@@ -186,91 +190,99 @@ export function MicroSky({
         </span>
       </ChartHead>
       {/* the scroller is a plain box: a button does not scroll on touch (his 2 Dec «si deve poter
-          scorrere»); the button inside it is the tap that opens the label */}
-      <div className={"k-msky-scroll" + (more ? " more" : "")} ref={box}>
-        <button
-          type="button"
-          className="k-msky-bars"
-          aria-expanded={open}
-          aria-label={(open ? "Chiudi" : "Apri") + " l'etichetta dei micro"}
-          {...hold}
-          onPointerDown={(e) => {
-            under.current = column(e.currentTarget, e.clientX)?.dataset.k ?? null;
-            hold.onPointerDown?.(e);
-          }}
-          onClick={() => {
-            setHeld(null);
-            setOpen((x) => !x);
-          }}
-          style={{ "--goal": 1 / DAY_SCALE } as CSSProperties}
-        >
-          {bars.map((b) => (
-            <span
-              key={b.key}
-              data-k={b.key}
-              className={
-                "k-msky-col" +
-                (b.limit ? " limit" : "") +
-                (b.gap ? " gap" : "") +
-                (b.unknown ? " k-missing" : "")
-              }
-              role="img"
-              aria-label={b.aria}
-            >
-              <span className="k-msky-bar">
-                {factorOf(b.key) && (
-                  // what its preps took off: the height as bought, dashed (Q-334 A)
-                  <i
-                    className="was"
-                    style={
-                      {
-                        "--w": Math.min(1, b.h / (factorOf(b.key)!.kept / 100)),
-                        "--c": b.color,
-                      } as CSSProperties
-                    }
-                  />
-                )}
-                {b.band && (
-                  <i
-                    className="band"
-                    style={{ "--lo": b.band.lo, "--hi": b.band.hi } as CSSProperties}
-                  />
-                )}
-                {b.mean !== null && (
-                  <i className="mean" style={{ "--m": b.mean } as CSSProperties} />
-                )}
-                {/* where the planned take it, hatched over the done (VIS-22, FD-34) */}
-                {b.plan !== null && (
-                  <i
-                    className="pl"
-                    style={{ "--h": b.plan, "--c": b.color } as CSSProperties}
-                  />
-                )}
-                {/* not stored: dashed, no fill at all, so it never reads as a 0 (W-171, PAT-103) */}
-                {!b.unknown && (
-                  <i
-                    className={"fill" + (b.limit ? " limit" : "")}
-                    style={{ "--h": b.h, "--c": b.color } as CSSProperties}
-                  />
-                )}
+          scorrere»); the button inside it is the tap that opens the label. Its ground, grown, is
+          the tile's around it: the edge that fades fades the bars alone */}
+      <div
+        className={"k-msky-tile" + (open && inside ? " k-grown" : "")}
+        {...grown.tile(LABEL)}
+      >
+        <div className={"k-msky-scroll" + (more ? " more" : "")} ref={box}>
+          <button
+            type="button"
+            className="k-msky-bars"
+            aria-expanded={open}
+            aria-label={(open ? "Chiudi" : "Apri") + " l'" + LABEL}
+            {...hold}
+            onPointerDown={(e) => {
+              under.current = column(e.currentTarget, e.clientX)?.dataset.k ?? null;
+              hold.onPointerDown?.(e);
+            }}
+            onClick={() => {
+              setHeld(null);
+              grown.toggle(LABEL);
+            }}
+            style={{ "--goal": 1 / DAY_SCALE } as CSSProperties}
+          >
+            {bars.map((b) => (
+              <span
+                key={b.key}
+                data-k={b.key}
+                className={
+                  "k-msky-col" +
+                  (b.limit ? " limit" : "") +
+                  (b.gap ? " gap" : "") +
+                  (b.unknown ? " k-missing" : "")
+                }
+                role="img"
+                aria-label={b.aria}
+              >
+                <span className="k-msky-bar">
+                  {factorOf(b.key) && (
+                    // what its preps took off: the height as bought, dashed (Q-334 A)
+                    <i
+                      className="was"
+                      style={
+                        {
+                          "--w": Math.min(1, b.h / (factorOf(b.key)!.kept / 100)),
+                          "--c": b.color,
+                        } as CSSProperties
+                      }
+                    />
+                  )}
+                  {b.band && (
+                    <i
+                      className="band"
+                      style={{ "--lo": b.band.lo, "--hi": b.band.hi } as CSSProperties}
+                    />
+                  )}
+                  {b.mean !== null && (
+                    <i className="mean" style={{ "--m": b.mean } as CSSProperties} />
+                  )}
+                  {/* where the planned take it, hatched over the done (VIS-22, FD-34) */}
+                  {b.plan !== null && (
+                    <i
+                      className="pl"
+                      style={{ "--h": b.plan, "--c": b.color } as CSSProperties}
+                    />
+                  )}
+                  {/* not stored: dashed, no fill at all, so it never reads as a 0 (W-171, PAT-103) */}
+                  {!b.unknown && (
+                    <i
+                      className={"fill" + (b.limit ? " limit" : "")}
+                      style={{ "--h": b.h, "--c": b.color } as CSSProperties}
+                    />
+                  )}
+                </span>
+                <span className="k-msky-sym">{b.sym}</span>
               </span>
-              <span className="k-msky-sym">{b.sym}</span>
-            </span>
-          ))}
-        </button>
+            ))}
+          </button>
+        </div>
       </div>
       {open && inside && (
-        <inside.MicroLabel
-          bars={bars}
-          day={day}
-          whole={whole}
-          factorOf={factorOf}
-          held={held}
-          onNo={() => setWhy(no)}
-          {...(amount ? { save: amount } : {})}
-          {...(lit?.save ? { saveFactor: lit.save } : {})}
-          {...(source ? { source } : {})}
-        />
+        <inside.GrownPart grown={grown} label={LABEL}>
+          <inside.MicroLabel
+            bars={bars}
+            day={day}
+            whole={whole}
+            factorOf={factorOf}
+            held={held}
+            onNo={() => setWhy(no)}
+            {...(amount ? { save: amount } : {})}
+            {...(lit?.save ? { saveFactor: lit.save } : {})}
+            {...(source ? { source } : {})}
+          />
+        </inside.GrownPart>
       )}
     </div>
   );
