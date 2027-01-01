@@ -111,10 +111,16 @@ export type BoxAct = {
   disabled?: boolean;
 };
 
-/** What its own sign says once it is open (PAT-115): the hatch of a planned, the star, the bin. */
+/**
+ * What its own sign says once it is open (PAT-115): the star, the bin, a planned whose hour is gone
+ * or that has none. One still to come has its hour beside it, whose clock says it: no words that
+ * stand in every planned box (rule 03).
+ */
 const signOf = (e: BoxEntry): RowSign | null =>
   e.planned
-    ? { sign: "planned", time: e.time ?? null, late: e.late }
+    ? e.late || !e.time
+      ? { sign: "planned", time: e.time ?? null, late: e.late }
+      : null
     : e.mark === "fav" || e.mark === "bin"
       ? { sign: e.mark }
       : null;

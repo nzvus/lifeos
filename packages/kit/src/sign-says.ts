@@ -16,6 +16,9 @@ export type SignSaid = { title: string; text: string };
 const and = (xs: readonly string[]) =>
   xs.length < 2 ? (xs[0] ?? "") : xs.slice(0, -1).join(", ") + S.and + xs.at(-1);
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** A name inside a sentence; a letter alone (a vitamin's) keeps its own. */
+const small = (s: string) =>
+  /^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 
 /** How a part of a value stands: what its fill says (`four-signs.md`, the fill). */
 export type SignState = "done" | "planned" | "late" | "expected" | "half" | "skipped";
@@ -76,8 +79,10 @@ function refSaid(r: SignRef, number: Num): string {
   const band = typeof r.v !== "number";
   const v =
     typeof r.v === "number" ? number(r.v) : bare(r.v[0], number) + "–" + number(r.v[1]);
-  const own = r.name && S.by[r.by] ? S.by[r.by] + " " : "";
-  const sure = r.sd === undefined ? "" : ", " + S.sure(number(r.sd));
+  // a band or a ± already says it was worked out: not said again
+  const clear = r.by === "worked" && (band || r.sd !== undefined);
+  const own = r.name && S.by[r.by] && !clear ? S.by[r.by] + " " : "";
+  const sure = r.sd === undefined ? "" : " ±" + bare(r.sd, number);
   if (r.gap === undefined) return name + " " + own + v + sure;
   const gap =
     r.gap === 0
@@ -95,32 +100,40 @@ export function valueSaid(x: SignValue): SignSaid {
   const word = (p: SignValue["parts"][number]) =>
     (p.state === "done" && x.done ? x.done : S.state[p.state]) +
     (p.about ? " " + S.about : "");
+  // the unit is said once, by the name: after it a number stands alone
+  const first = x.parts[0]?.v;
+  const named = x.rough || (x.parts.length === 1 ? first != null : x.total != null);
+  const plain: Num = named ? (v) => bare(v, number) : number;
   const saying = (p: SignValue["parts"][number]) => ({
     word: word(p),
-    v: p.v === null ? WORDS.unknown : number(p.v),
+    v: p.v === null ? WORDS.unknown : plain(p.v),
   });
   const said = x.parts.map(saying);
-  const each = (xs: typeof said) => and(xs.map((p) => p.word + " " + p.v));
+  const each = (xs: typeof said) => and(xs.map((p) => small(p.word) + " " + p.v));
   // one part alone is the name; more: their sum is, and each is said after it
   const alone = said.length === 1 && !x.rough;
   const title = x.rough
     ? S.rough + " " + F.range(x.rough[0], x.rough[1], unit)
     : alone
-      ? capital(said[0]!.word) + " " + said[0]!.v
+      ? capital(said[0]!.word) + " " + (first == null ? WORDS.unknown : number(first))
       : S.all + " " + (x.total == null ? WORDS.unknown : number(x.total));
   const rest = [
     alone ? "" : each(said),
-    x.sd === undefined ? "" : S.sure(number(x.sd)),
-    ...(x.against ?? []).map((r) => refSaid(r, number)),
+    x.sd === undefined ? "" : S.sure(plain(x.sd)),
+    ...(x.against ?? []).map((r) => refSaid(r, plain)),
     x.then?.length ? S.then(each(x.then.map(saying))) : "",
-    x.was === undefined ? "" : S.was(number(x.was)),
+    x.was === undefined ? "" : S.was(plain(x.was)),
     x.today === undefined
       ? ""
-      : S.today + " " + (x.today === null ? WORDS.unknown : number(x.today)),
+      : S.today + " " + (x.today === null ? WORDS.unknown : plain(x.today)),
     x.atLeast ? S.atLeast : "",
     x.going ? S.going : "",
   ].filter(Boolean);
-  return { title, text: rest.map(capital).join(". ") + (rest.length ? "." : "") };
+  // after the name's colon the sentence goes on
+  return {
+    title,
+    text: rest.map((s, i) => (i ? capital(s) : s)).join(". ") + (rest.length ? "." : ""),
+  };
 }
 
 /** What a row of variants shows with none picked: a food's marche, a marca's confezioni, a dish's ricette. */

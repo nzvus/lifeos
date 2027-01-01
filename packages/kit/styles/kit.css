@@ -15736,6 +15736,16 @@ button.k-now {
   padding: 0;
   background: none;
 }
+/* grown, its ground goes round the hour: nothing moves */
+button.k-now.k-grown,
+.k-now + .k-grownpart {
+  box-sizing: border-box;
+  width: calc(100% + 12px);
+  margin-inline: -6px;
+}
+button.k-now.k-grown {
+  padding-inline: 6px;
+}
 button.k-now::before {
   content: "";
   position: absolute;
