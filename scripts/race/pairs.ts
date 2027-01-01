@@ -5,12 +5,13 @@
  * under a stopped repeat, no refusal of the database's, and a list of changes that says what is stored.
  * Four beds: a pasto repeated, a scheda repeated (a phone's push beside the commands of both), a food
  * with two repeats, one moved onto the other, and one value saved twice, there already or not: the
- * «Annulla» of the later save puts the earlier one's back. Of two changes of the repeats, or of one
+ * «Annulla» of the later save puts the earlier one's back. A fifth, a food eaten and planned: its
+ * values, name, marche and join. Of two changes of the repeats, of a food, or of one
  * day of a ciclo, what is left is what one after the other leaves, in either order. Last, one save
  * that loses its row to seven others, one a try.
  * The tests have one connection, so none of them can see this. By hand, about a minute:
  *
- *   npx tsx scripts/race/pairs.ts [--only stop,opening2] [--core <another core's src>]
+ *   npx tsx scripts/race/pairs.ts [--only stop,opening2] [--bed food] [--core <another core's src>]
  *
  * It needs Postgres on this computer (`initdb`, `pg_ctl`); its folder goes when it ends.
  */
@@ -27,7 +28,11 @@ import type { Db } from "../../packages/core/src/db/db";
 import type { Owner } from "../../packages/core/src/identity/owner";
 
 const { values: args } = parseArgs({
-  options: { only: { type: "string" }, core: { type: "string" } },
+  options: {
+    only: { type: "string" },
+    bed: { type: "string" },
+    core: { type: "string" },
+  },
 });
 const src = path.resolve(
   args.core ?? path.join(import.meta.dirname, "../../packages/core/src"),
@@ -50,6 +55,10 @@ type Core = typeof import("../../packages/core/src/db/schema") &
   typeof import("../../packages/core/src/plans/day-changes") &
   typeof import("../../packages/core/src/day/closure") &
   typeof import("../../packages/core/src/account/settings") &
+  typeof import("../../packages/core/src/food/edit") &
+  typeof import("../../packages/core/src/food/remove") &
+  typeof import("../../packages/core/src/catalog/merge") &
+  typeof import("../../packages/core/src/verbs/index") &
   typeof import("../../packages/core/src/identity/owner");
 const files = [
   ...[
@@ -62,6 +71,7 @@ const files = [
   ...["plans/write-day", "entries/write", "entries/trash", "entries/status"],
   ...["training/session", "training/sets", "engines/time", "identity/owner"],
   ...["db/whole", "sync/batch", "day/closure", "account/settings", "plans/day-changes"],
+  ...["food/edit", "food/remove", "catalog/merge", "verbs/index"],
 ];
 
 /** How long the first waits for the second: past it, the second is held by a row of the first. */
@@ -131,7 +141,7 @@ async function main() {
   const noFriday = days.filter((d) => d !== 5);
   const at = (minute: number, on = days) => ({ days: on, at: { minute } });
 
-  type Of = "meal" | "session" | "two" | "new value" | "value";
+  type Of = "meal" | "session" | "two" | "new value" | "value" | "food";
   const set = (reps: number) => ({
     ...{ reps, loadKg: "60", loadEntry: "total" as const, rir: null },
     ...{ durationS: null, warmup: false },
@@ -193,7 +203,7 @@ async function main() {
 
   /** A user whose oats, or whose scheda, repeats every day, tomorrow's row written. */
   async function bed(bedOf: Of, pushes = false) {
-    const of = bedOf === "meal" || bedOf === "two" ? "meal" : "session";
+    const of = ["meal", "two", "food"].includes(bedOf) ? "meal" : "session";
     const userId = crypto.randomUUID();
     await db
       .insert(c.user)
@@ -207,6 +217,28 @@ async function main() {
       return r!.id;
     };
     const thing = await item(of === "meal" ? "food" : "routine", "Oats");
+    const says = (itemId: string, field: string, num: string) =>
+      db.insert(c.catalogValues).values({ userId, itemId, field, num, source: "label" });
+    let [other, brand] = ["", ""];
+    let typed: Awaited<ReturnType<typeof c.run>> | undefined;
+    if (bedOf === "food") {
+      [other, brand] = [await item("food", "Rye"), crypto.randomUUID()];
+      const lidl = {
+        id: brand,
+        userId,
+        catalog: "product",
+        name: "Lidl",
+        parentId: thing,
+      };
+      await db.insert(c.catalogItems).values(lidl);
+      for (const [id, field, num] of [
+        [thing, "vitC", "50"],
+        [thing, "ca", "30"],
+        [other, "vitC", "5"],
+        [brand, "vitC", "9"],
+      ] as const)
+        await says(id, field, num);
+    }
     const line = {
       itemId: thing,
       productId: null,
@@ -255,6 +287,10 @@ async function main() {
     const e3 = rows.find((x) => x.day === d3)?.id ?? "";
     const x1 = rows.find((x) => x.parentId === e1)?.id ?? "";
     const cycle = await item("cycle", "Split");
+    if (bedOf === "food") {
+      const mg = { itemId: thing, field: "mg", num: "40" };
+      typed = await c.run(db, a, c.setEstimateVerb, mg);
+    }
     if (bedOf === "value") {
       await c.setCycleTime(db, a, TODAY, cycle, "C", 800);
       await c.setClosure(db, a, TODAY, "complete");
@@ -271,6 +307,7 @@ async function main() {
     const push = pushes ? await pushOf(a, of, { e1, x1, meal }) : undefined;
     return {
       ...{ a, userId, e0, e1, e3, e9, x1, meal, wrote, into, reopened, push, cycle },
+      ...{ thing, other, brand, typed: typed?.ok ? typed.changes : [] },
       block: r.blockId,
       ask: crypto.randomUUID(),
     };
@@ -312,20 +349,46 @@ async function main() {
     reps6: (db, b) => c.saveSet(db, b.a, b.x1, 0, set(6), NOW),
     reps9: (db, b) => c.saveSet(db, b.a, b.x1, 0, set(9), NOW),
   };
+  const estimate =
+    (field: string, num: string | null): Command =>
+    (db, b) =>
+      c.setEstimate(db, b.a, b.thing, field, num);
+  const edit =
+    (of: "thing" | "other", payload: object): Command =>
+    (db, b) =>
+      c.act(db, b.a, "edit", "food", b[of], payload);
+  /** What is done to a food eaten today and planned tomorrow. */
+  const food: Record<string, Command> = {
+    vitC60: estimate("vitC", "60"),
+    noCa: estimate("ca", null),
+    fe: estimate("fe", "2"),
+    values: edit("thing", { values: { vitC: 70, group: "legumes" } }),
+    name: edit("thing", { name: "Spelt" }),
+    sameName: edit("other", { name: "Spelt" }),
+    archive: (db, b) => c.act(db, b.a, "archive", "food", b.thing, {}),
+    join: (db, b) => c.mergeItems(db, b.a, b.other, b.thing),
+    brand: (db, b) => c.createProduct(db, b.a, b.thing, "Coop", { kcal: "80" }),
+    binBrand: (db, b) => c.removeBrand(db, b.a, b.brand),
+    log: (db, b) => c.call(db, b.a, c.createEntryVerb, b.meal),
+    tick1: (db, b) => c.setEntryStatus(db, b.a, b.e1, "done", { at: NOW, today: d1 }),
+    undoMg: (db, b) => c.revert(db, b.a, b.typed),
+  };
   /** Two that say what the days are: judged by what they leave, one after the other. */
   const inTurn = [
     ["onto", "ontoE0", "newOnto", "back", "tue", "tue10"],
     ["lineA", "lineB", "noLine", "step"],
   ];
+  const foods = [Object.keys(food)];
   const pairOf = (sets: string[][], x: string, y: string) =>
     sets.some((names) => names.includes(x) && names.includes(y));
   const oneValue = [
-    ...inTurn.slice(1),
+    inTurn[1]!,
     ["close", "part", "reopen", "undo"],
     ["born81", "born90"],
     ["reps6", "reps9"],
   ];
   const commands: Record<Of, Record<string, Command>> = {
+    food,
     "new value": values,
     value: values,
     two: {
@@ -460,8 +523,55 @@ async function main() {
   }
 
   const found = new Map<string, number[]>();
+  /** The foods with what they say, and what each line of them says itself; by name: an id is new. */
+  async function standsFood(b: Bed) {
+    const items = await db
+      .select()
+      .from(c.catalogItems)
+      .where(eq(c.catalogItems.userId, b.userId));
+    const nameOf = (id: string | null) => items.find((i) => i.id === id)?.name ?? null;
+    const values = await db
+      .select()
+      .from(c.catalogValues)
+      .where(eq(c.catalogValues.userId, b.userId));
+    const lines = await db
+      .select({ l: c.entryLines, e: c.entries })
+      .from(c.entryLines)
+      .innerJoin(c.entries, eq(c.entries.id, c.entryLines.entryId))
+      .where(eq(c.entryLines.userId, b.userId));
+    const kept = await db
+      .select()
+      .from(c.entryLineValues)
+      .where(eq(c.entryLineValues.userId, b.userId));
+    return JSON.stringify([
+      items
+        .filter((i) => i.catalog !== "block")
+        .map((i) => [i.name, nameOf(i.parentId), !!i.archivedAt, !!i.deletedAt].join())
+        .sort(),
+      values
+        .filter(
+          (v) => [b.thing, b.other].includes(v.itemId) || nameOf(v.itemId) === "Coop",
+        )
+        .map((v) =>
+          [nameOf(v.itemId), v.field, v.num, v.text, nameOf(v.refItemId)].join(),
+        )
+        .sort(),
+      lines
+        .map(({ l, e }) =>
+          [
+            ...[e.day, e.status, nameOf(l.itemId)],
+            ...kept
+              .filter((v) => v.lineId === l.id)
+              .map((v) => `${v.field}=${v.num}`)
+              .sort(),
+          ].join(),
+        )
+        .sort(),
+    ]);
+  }
   /** What the two repeats say, and the day's change of the ciclo. */
   async function stands(b: Bed) {
+    if (b.other) return standsFood(b);
     const its = and(eq(c.decisions.userId, b.userId), eq(c.decisions.key, b.cycle));
     const repeats = b.into ? [b.block, b.into] : [];
     return JSON.stringify([
@@ -534,16 +644,17 @@ async function main() {
   const only = args.only?.split(",");
   const jobs: (() => Promise<void>)[] = [];
   let [pairs, runs] = [0, 0];
-  for (const of of ["meal", "session", "two", "new value", "value"] as const)
+  for (const of of ["food", "meal", "session", "two", "new value", "value"] as const)
     for (const [x, first] of Object.entries(commands[of]))
       for (const [y, second] of Object.entries(commands[of])) {
         if (only && !only.includes(x) && !only.includes(y)) continue;
         // two values that are not one never meet
         if (commands[of] === values && !pairOf(oneValue, x, y)) continue;
+        if (args.bed && args.bed !== of) continue;
         pairs += 1;
         jobs.push(async () => {
           const turns: string[] = [];
-          if (x !== y && pairOf(inTurn, x, y))
+          if (x !== y && pairOf(of === "food" ? foods : inTurn, x, y))
             for (const [one, two] of [
               [first, second],
               [second, first],
