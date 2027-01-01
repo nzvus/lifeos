@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CubeData } from "@lifeos/kit";
+import { readTyped, type CubeData, type DockStepTile } from "@lifeos/kit";
 import {
   advance,
   keyClock,
@@ -19,7 +19,7 @@ import {
   stepTiles,
 } from "./gym-control";
 import { chipVerbs, gymVerbs, headVerbs } from "./gym-keys";
-import { askedSteps, countStep, withSets } from "./gym-tiles";
+import { askedSteps, countStep, footCounts, rirStep, withSets } from "./gym-tiles";
 import type { DoneSet, GymExercise } from "./gym-types";
 
 const nb = (s: string) => s.replace(/ /g, " ");
@@ -601,6 +601,63 @@ describe("the foot's counts (PAT-63, Q-376 (a))", () => {
     expect(got).toBe(2);
     t.typed!.onSet(9);
     expect(got).toBe(2);
+  });
+});
+
+describe("a text typed in each of the gym's tiles (W-279)", () => {
+  /** What the tile saves of a typed text; null: refused. */
+  const typed = (tile: (put: (n: number) => void) => DockStepTile, text: string) => {
+    let got: number | null = null;
+    const t = tile((n) => (got = n)).typed!;
+    const n = readTyped(text, t.unit, t.grouped, t);
+    if (n !== null) t.onSet(n);
+    return got;
+  };
+  const own = (timed: boolean, at: number) => (put: (n: number) => void) =>
+    stepTiles({
+      ...{ timed, reps: 8, dur: 40, kg: 30, perDb: false, stepKg: 2.5 },
+      put: (_, v) => put(v),
+    })[at]!;
+  const tiles = {
+    reps: own(false, 0),
+    dur: own(true, 0),
+    kg: own(false, 1),
+    setup: (put: (n: number) => void) => setupTile(5, put),
+    rest: (put: (n: number) => void) => restTile(90, put),
+    rir: (put: (n: number) => void) =>
+      rirStep(
+        null,
+        set(0, 8, "30"),
+        async (_, __, c) => (put(Number(c.rir)), null),
+        () => {},
+      ),
+  };
+  it.each<[string, (number | null)[]]>([
+    //          reps  dur  kg    setup rest RIR
+    ["1:30", [null, 90, null, 60, 90, null]],
+    ["0", [null, null, 0, 0, null, 0]],
+    ["7,5", [8, 10, 7.5, 8, 15, 4]],
+    ["40 kg", [null, null, 40, null, null, null]],
+    ["30 s", [null, 30, null, 30, 30, null]],
+    ["12abc", [null, null, null, null, null, null]],
+    ["", [null, null, null, null, null, null]],
+  ])("«%s»", (text, want) => {
+    const names = Object.keys(tiles);
+    expect(Object.values(tiles).map((t, i) => [names[i], typed(t, text)])).toEqual(
+      want.map((n, i) => [names[i], n]),
+    );
+  });
+  it("the warm-ups typed are as many as typed, none too, never one step towards it", () => {
+    const warm = { reps: 5, loadKg: "20" };
+    const ramps = [[], [warm], [warm, warm], [warm, warm, warm]];
+    const count = (ramp: number) => (put: (n: number) => void) =>
+      footCounts({
+        ...{ x: ex(), ramps, ramp, warmDone: 0, warmable: true, sets: () => {} },
+        warm: put,
+      })[1]!;
+    expect(typed(count(3), "0")).toBe(0);
+    expect(typed(count(1), "3")).toBe(3);
+    expect(typed(count(2), "2")).toBe(2);
   });
 });
 

@@ -11,5 +11,6 @@ describe("the stepper", () => {
 
   it("leaves what is not a number as it is", () => {
     expect(stepBy("abc", 1)).toBe("abc");
+    expect(stepBy("1e3", 1)).toBe("1e3");
   });
 });

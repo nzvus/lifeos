@@ -64,6 +64,7 @@ function askStep(p: {
     // held, typed by hand (W-48): within its range, empty for not said
     typed: {
       value: v === null ? "" : String(v),
+      least: p.least,
       onSet: (n) => p.save(Math.max(p.least, Math.min(p.most, Math.round(n)))),
     },
   };
@@ -95,6 +96,7 @@ export function countStep(p: {
       : {}),
     typed: {
       value: String(v),
+      least: p.least,
       onSet: (n) => p.save(Math.max(p.least, Math.min(p.most, Math.round(n)))),
     },
   };
@@ -145,7 +147,10 @@ export function footCounts(c: {
             least: Math.max(c.warmDone, Math.min(...lengths)),
             most: Math.max(...lengths),
             save: (n) => {
-              const to = rampStep(c.ramps, c.ramp, n > c.ramp ? 1 : -1, c.warmDone);
+              // typed, the length he said; a length it has not is the next one's way
+              const to = lengths.includes(n)
+                ? n
+                : rampStep(c.ramps, c.ramp, n > c.ramp ? 1 : -1, c.warmDone);
               if (to !== null) c.warm(to);
             },
           }),
