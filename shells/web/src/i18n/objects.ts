@@ -3,6 +3,7 @@
  * (MOD-01): a field shows its own `label` (a user kind) or its word here; one is required for
  * every declared field (objects.test.ts). PAT-93.
  */
+import { WORDS } from "@lifeos/kit";
 import { EXERCISE_FIELDS } from "./training";
 
 /** A food's or product's label values per 100 (FD-04): the words of the registry's LABEL_FIELDS. */
@@ -45,7 +46,7 @@ export const objects = {
     held: "È ancora in un pasto o in un ciclo: toglilo da lì",
     name_taken: "Esiste già con questo nome",
     not_found: "Non c'è più",
-    lost: "Non è stato salvato. Riprova.",
+    lost: WORDS.form.unanswered,
     other: "Non riuscito",
   },
   /** The same, with the meal that holds it. */

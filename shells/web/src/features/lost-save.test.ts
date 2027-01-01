@@ -20,7 +20,7 @@ vi.mock("react", async (orig) => {
   return { ...(await orig<object>()), useActionState: actionHook(seen) };
 });
 
-const FAILED = WORDS.form.failed;
+const LOST = WORDS.form.unanswered;
 const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 beforeEach(() => void delete seen.at);
 
@@ -104,7 +104,7 @@ describe("a form's save with no answer", () => {
       for (const k of Object.keys(typed)) expect(form.fields).toHaveProperty([k]);
       seen.at = await form.save(typed);
       const html = renderToStaticMarkup(screen(lost));
-      expect(html).toContain(FAILED);
+      expect(html).toContain(LOST);
       expect(posts(html)).toMatchObject(typed);
     });
 
@@ -122,7 +122,7 @@ describe("a form's save with no answer", () => {
     const form = opened(movement(save, lost), seen);
     seen.at = await form.save({ shop: "Lidl", remove: "yes" });
     const html = renderToStaticMarkup(movement(save, lost));
-    expect(html).toContain(FAILED);
+    expect(html).toContain(LOST);
     expect(posts(html)["shop"]).toBe("Lidl");
     expect(save).not.toHaveBeenCalled();
   });

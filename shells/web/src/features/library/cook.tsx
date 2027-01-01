@@ -5,11 +5,10 @@
  * and its cooked weight, which typed again works it out anew (Q-691 (a)).
  */
 import { lazy, startTransition, useState } from "react";
-import { F, type Fact, type PlanAction } from "@lifeos/kit";
+import { F, WORDS, type Fact, type PlanAction } from "@lifeos/kit";
 import { askOnce, type Lost } from "@/features/day/ask-once";
 import type { useObjectVerbs, VerbServer } from "@/features/objects/use-object-verbs";
 import { cook as W } from "@/i18n/cook";
-import { objects } from "@/i18n/objects";
 import type { LibraryRow } from "./library";
 import { heldAs } from "./ways";
 
@@ -47,7 +46,7 @@ export function useCook(server: VerbServer, verbs: ReturnType<typeof useObjectVe
               onClick: () =>
                 void loadBox().then(
                   () => startTransition(() => setOn(id)),
-                  () => verbs.say(objects.refused.lost, undefined),
+                  () => verbs.say(WORDS.form.failed, undefined),
                 ),
             },
           ]

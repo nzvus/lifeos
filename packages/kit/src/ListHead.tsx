@@ -28,7 +28,7 @@ export function useNaming(onMake?: (name: string) => Promise<string | null | fal
       return;
     }
     setBusy(true);
-    const refused = await onMake(name.trim()).catch(() => WORDS.form.failed);
+    const refused = await onMake(name.trim()).catch(() => WORDS.form.unanswered);
     setBusy(false);
     setError(refused || null);
     if (refused === null) setNaming(false);

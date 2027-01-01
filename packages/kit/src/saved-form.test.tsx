@@ -51,7 +51,7 @@ describe.each(Object.entries(FORMS))("%s", (_, made) => {
 
   it("no answer: said; stored after, no longer", async () => {
     await submit(lost);
-    expect(says(lost)).toBe(WORDS.form.failed);
+    expect(says(lost)).toBe(WORDS.form.unanswered);
     const save = vi.fn(async () => {});
     await submit(save);
     expect(save).toHaveBeenCalledOnce();

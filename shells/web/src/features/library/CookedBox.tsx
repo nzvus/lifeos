@@ -11,6 +11,7 @@ import {
   PlanBox,
   SHUT_ROW,
   typedNumber,
+  WORDS,
   type Fact,
   type NutrientsData,
 } from "@lifeos/kit";
@@ -76,7 +77,7 @@ export default function CookedBox({
     };
     read().then(
       (p) => (p ? here && setPot(p) : leave(W.notTurned.gone)),
-      () => leave(objects.refused.lost),
+      () => leave(WORDS.form.failed),
     );
     return () => {
       here = false;

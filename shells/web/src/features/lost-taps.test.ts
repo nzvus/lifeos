@@ -19,7 +19,9 @@ import { EntryRow } from "./day/EntryRow";
 import { WaterRow } from "./day/WaterRow";
 import { Library } from "./library/Library";
 import type { LibraryRow } from "./library/library";
+import { MakeInPlace } from "./library/MakeInPlace";
 import { PantryActions } from "./library/PantryActions";
+import { useShelf } from "./library/use-shelf";
 import { useJoin } from "./library/way-of";
 import { useObjectVerbs } from "./objects/use-object-verbs";
 import { ThisTime } from "./plan/ThisTime";
@@ -28,6 +30,7 @@ import { StartButton } from "./training/StartButton";
 import { usePoi } from "./training/use-poi";
 
 const FAILED = WORDS.form.failed;
+const LOST = WORDS.form.unanswered;
 const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 const settled = () => new Promise((r) => setTimeout(r));
 type Bag = Record<string, unknown>;
@@ -47,7 +50,7 @@ function deep(tree: unknown, is: (o: Bag) => boolean): Bag {
   throw new Error("not drawn");
 }
 const said = (tree: unknown) =>
-  expect(() => deep(tree, (o) => o["text"] === FAILED)).not.toThrow();
+  expect(() => deep(tree, (o) => o["text"] === LOST)).not.toThrow();
 
 beforeEach(() => {
   vi.stubGlobal("window", page);
@@ -322,6 +325,38 @@ describe("a tap whose save has no answer says so", () => {
     expect(await verbs.editEstimate!("f", "kcal", 1)).toBe(REPEAT.unanswered);
   });
 
+  const shelf = (make: Fn) =>
+    draw(() =>
+      useShelf({
+        ...{ type: { key: "route" }, server: {}, words: { add: "", name: "" } },
+        ...({ make, verbs: [], away: [], favs: [] } as object),
+      } as never),
+    ).list.add.make;
+  const inPlace = (kind: string) => (make: Fn) =>
+    deep(
+      draw(() =>
+        MakeInPlace({
+          ...{ kind, make: { [kind]: make }, query: "", search: "" },
+          ...({ onQuery: () => {}, onMade: () => {} } as object),
+        } as never),
+      ),
+      (o) => !!o["onMake"],
+    )["onMake"] as (name: string) => Promise<unknown>;
+  it.each([
+    ["an ingrediente", inPlace("cibo")],
+    ["an esercizio", inPlace("exercise")],
+    ["an assunzione", inPlace("intake")],
+    ["a percorso or a scheda", shelf],
+  ])("%s made in place, sent again: its id; another name, another", async (_, by) => {
+    const make = vi.fn<Fn>(lost);
+    const send = (name: string) => by(make)(name).catch(() => {});
+    for (const name of ["Farro", "Farro", "Orzo"]) await send(name);
+    const [first, again, other] = make.mock.calls.map((c) => c.at(-1));
+    expect(first).toMatch(/^[0-9a-f-]{36}$/);
+    expect(again).toBe(first);
+    expect(other).not.toBe(first);
+  });
+
   it("two meals joined, and its «Annulla» told to the toast", async () => {
     const say = vi.fn();
     const join = vi.fn<Fn>(lost);
@@ -334,7 +369,7 @@ describe("a tap whose save has no answer says so", () => {
     (deep(key("join")["opened"], (o) => !!o["onPick"])["onPick"] as Fn)(others[0]);
     (key("join")["onClick"] as Fn)();
     await settled();
-    expect(say).toHaveBeenCalledWith(FAILED);
+    expect(say).toHaveBeenCalledWith(LOST);
     // tried again: asked again, and what undoes it is the toast's to hear
     join.mockImplementation(async () => ({ ok: true, undo: "t", did: "same" }));
     (key("join")["onClick"] as Fn)();
@@ -352,7 +387,7 @@ describe("a tap whose save has no answer says so", () => {
     (deep(now(), (o) => o["children"] === "Comprato")["onClick"] as Fn)();
     const form = () => deep(now(), (o) => !!o["submitLabel"]);
     await (form()["action"] as Fn)(new FormData());
-    expect(form()["error"]).toBe(FAILED);
+    expect(form()["error"]).toBe(LOST);
   });
 
   it("«Comprato» sent again is the same purchase; the sheet opened anew, another", async () => {

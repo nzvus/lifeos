@@ -73,7 +73,7 @@ describe("a tap that saves, with no answer", () => {
     const asked = vi.fn(lost);
     seen.log = asked;
     await tap(log, "onClick");
-    expect(nodes(log).says(WORDS.form.failed)).toBe(true);
+    expect(nodes(log).says(WORDS.form.unanswered)).toBe(true);
     await tap(log, "onClick");
     const ids = (asked.mock.calls as unknown[][]).map((c) => c[1]);
     expect(ids[0]).toEqual(expect.any(String));
