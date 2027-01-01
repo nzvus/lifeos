@@ -67,9 +67,9 @@ function grow(place: string) {
 }
 
 it("marked before its part is scrolled in sight, and till two frames after it is gone", () => {
-  const voto = grow(".k-voto-grid");
-  expect(voto.scrolled).toEqual(["voto", "voto"]);
-  voto.off();
+  const score = grow(".k-voto-grid");
+  expect(score.scrolled).toEqual(["voto", "voto"]);
+  score.off();
   frame();
   expect(mark()).toBe("voto");
   frame();
