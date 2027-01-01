@@ -44,7 +44,9 @@
     "2027-01-01-way": "As `2026-12-26-repeat` (the made-up account of `e2e/made-up.ts`, the clock at 16 Dec 17:30 UTC), through the heavy jobs' queue: the statements and the bytes hold, the ms are only an order of size. 7 calls, branch `w286-ricetta-a`. Raw: `LIFEOS/review/2027-01-01/ricetta-add/floors/`.",
     "2026-12-31-three-cuts": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), main and branch `three-cuts` each built, code db75372e5, other jobs beside it: the statements and the bytes hold, the ms are only an order of size. Raw: `LIFEOS/review/2026-12-31/three-cuts/`.",
     "2027-01-01-foods": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code 99d8c5a98: the 25 food items #834 to #840 and W-286's last faults touch, in two halves. The 18 rows computed on 1 Jan are measured: 8 as computed; fewer, objectRename 10 (13), objectVerb 12 (16), logRecipeNow 32 (34), saveMeal 28 (31), logIntake 31, logPick 31 (33), logNow 25 (27); more, binPack 11 (9), binBrand 16 (14), saveProduct 25 (24): reads of the page after the write, not the verb's. Joining two pasti is dearer, 16 → 21: the repeats and the names of both are read before it. Raw: `LIFEOS/review/2027-01-01/floors/`.",
-    "2027-01-01-one-statement": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code da7e5a59b: 46 rows of the food writes and the day's lines, 870 → 684 statements in all, fewer in 29, one more in binBack (the verb's own fell, 2 writes to 1). The ms moved little: of a call most is the page after the write. Against the numbers of 31 Dec they are 10 to 54 ms higher, also where no statement changed; against those of `2027-01-01-foods`, a night older, level: not this change's, the cause not looked for. Raw: `LIFEOS/review/2027-01-01/one-statement/`."
+    "2027-01-01-one-statement": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code da7e5a59b: 46 rows of the food writes and the day's lines, 870 → 684 statements in all, fewer in 29, one more in binBack (the verb's own fell, 2 writes to 1). The ms moved little: of a call most is the page after the write. Against the numbers of 31 Dec they are 10 to 54 ms higher, also where no statement changed; against those of `2027-01-01-foods`, a night older, level: not this change's, the cause not looked for. Raw: `LIFEOS/review/2027-01-01/one-statement/`.",
+    "2027-01-01-cooked": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code 8413459f2: a cooked dish read, made and weighed again (Q-693 (a)), and the Elenco's rows it touches. main (107424056) measured right after, on sourceSet, heldAdd, the three mealFood, replaceSaved and the Elenco: the same statements, no row slower by over 4 ms, 0 to 0,2 KB more; what else differs from their numbers before came with main. The days' pages it also touches are not measured again. Raw: `LIFEOS/review/2027-01-01/cooked/floors/`.",
+    "2027-01-01-cooked-merged": "As `2027-01-01-cooked`, code 977edefa4, after main's food writes in few statements (#845): dishPot and dishCook again, 18 statements → 17 for a cooked ingrediente weighed again. sourceSet and offerFromCode, measured too, have `2027-01-01-one-statement`'s counts and keep its rows. Raw: `LIFEOS/review/2027-01-01/cooked/floors/merged/`."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -259,17 +261,17 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-view.ts#foodView": {
       "state": "open",
-      "now": "23 statements · 58 ms · 12,3 KB back — a cibo's box opened (/cibo/elenco)",
+      "now": "23 statements · 59 ms · 12,3 KB back — a cibo's box opened (/cibo/elenco)",
       "bound": "box-open",
-      "by": "run `2026-12-31` (`runs`)",
+      "by": "run `2027-01-01-cooked` (`runs`)",
       "next": "23 statements to one read of the cibo, its brands, its uses and its prices"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#heldAdd": {
       "state": "open",
-      "now": "12 statements (2 write, 2 BEGIN and COMMIT) · 170 ms · 59,6 KB back with the page's lists held, 691,7 with none — a pasto put inside another (/cibo/elenco?vista=pasti)",
+      "now": "12 statements (2 write, 2 BEGIN and COMMIT) · 212 ms · 59,8 KB back with the page's lists held, 696 with none — a pasto put inside another (/cibo/elenco?vista=pasti)",
       "bound": "tap-changed",
-      "by": "run `2026-12-31` (`runs`)",
-      "next": "2 write statements (catalog_parts, changes) to one CTE, the 2 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 59,6 KB back are whole lists' pieces, not the changed row's"
+      "by": "run `2027-01-01-cooked` (`runs`)",
+      "next": "2 write statements (catalog_parts, changes) to one CTE, the 2 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 59,8 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#heldSet": {
       "state": "open",
@@ -280,24 +282,24 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFood": {
       "state": "open",
-      "now": "16 statements (3 write, 2 BEGIN and COMMIT) · 177 ms · 27,9 KB back with the page's lists held, 658,9 with none — a pasto's food, its grams (/cibo/elenco?vista=pasti)",
+      "now": "16 statements (3 write, 2 BEGIN and COMMIT) · 216 ms · 27,3 KB back with the page's lists held, 662,2 with none — a pasto's food, its grams (/cibo/elenco?vista=pasti)",
       "bound": "tap-changed",
-      "by": "run `2026-12-31` (`runs`)",
-      "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 8 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 27,9 KB back are whole lists' pieces, not the changed row's"
+      "by": "run `2027-01-01-cooked` (`runs`)",
+      "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 8 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 27,3 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodBrand": {
       "state": "open",
-      "now": "16 statements (3 write, 2 BEGIN and COMMIT) · 178 ms · 28,6 KB back with the page's lists held, 662,7 with none — a pasto's food on one of its brands (/cibo/elenco?vista=pasti)",
+      "now": "16 statements (3 write, 2 BEGIN and COMMIT) · 217 ms · 29 KB back with the page's lists held, 663,1 with none — a pasto's food on one of its brands (/cibo/elenco?vista=pasti)",
       "bound": "tap-changed",
-      "by": "run `2026-12-31-three-cuts` (`runs`)",
-      "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 9 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 34,3 KB back are whole lists' pieces, not the changed row's"
+      "by": "run `2027-01-01-cooked` (`runs`)",
+      "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 8 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 29 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodPreps": {
       "state": "open",
-      "now": "18 statements (3 write, 2 BEGIN and COMMIT) · 191 ms · 23,5 KB back with the page's lists held, 657,6 with none — a pasto's food as he eats it (/cibo/elenco?vista=pasti)",
+      "now": "18 statements (3 write, 2 BEGIN and COMMIT) · 236 ms · 23,8 KB back with the page's lists held, 661,8 with none — a pasto's food as he eats it (/cibo/elenco?vista=pasti)",
       "bound": "tap-changed",
-      "by": "run `2026-12-31-three-cuts` (`runs`)",
-      "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 11 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 23,5 KB back are whole lists' pieces, not the changed row's"
+      "by": "run `2027-01-01-cooked` (`runs`)",
+      "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 10 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 23,8 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealJoin": {
       "state": "open",
@@ -330,16 +332,16 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/line-foods.ts#lineFoods": {
       "state": "open",
-      "now": "35 statements · 76 ms · 381,3 KB back — the foods and pasti a pasto's line can take (/cibo/elenco?vista=pasti); 35 statements · 74 ms · 269,7 KB back — the foods a line can take (/cibo/elenco?vista=pasti)",
+      "now": "35 statements · 74 ms · 269,7 KB back — the foods a line can take (/cibo/elenco?vista=pasti); 35 statements · 74 ms · 381,8 KB back — the foods and pasti a pasto's line can take (/cibo/elenco?vista=pasti)",
       "bound": "box-open",
-      "by": "run `2026-12-31` (`runs`)",
+      "by": "run `2027-01-01-cooked` (`runs`)",
       "next": "35 statements to one, and only what the picker draws of each cibo: 268 KB for the whole list at each opening; the phone holds the Elenco's rows already when it comes from there"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/meal-preps.ts#mealPreps": {
       "state": "open",
-      "now": "21 statements · 54 ms · 19,9 KB back with the page's lists held, 26,2 with none — a pasto's foods, how they can be eaten (/cibo/elenco?vista=pasti)",
+      "now": "21 statements · 53 ms · 19,9 KB back with the page's lists held, 26,2 with none — a pasto's foods, how they can be eaten (/cibo/elenco?vista=pasti)",
       "bound": "box-open",
-      "by": "run `2026-12-31` (`runs`)",
+      "by": "run `2027-01-01-cooked` (`runs`)",
       "next": "21 statements to one: only the foods of this pasto need their preps, the reader makes the whole meal first"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#createSaved": {
@@ -358,10 +360,10 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#replaceSaved": {
       "state": "open",
-      "now": "31 statements (5 write, 2 BEGIN and COMMIT) · 188 ms · 29,3 KB back — a pasto's foods, one more gram each (/cibo/pasto/[id]/componi)",
+      "now": "31 statements (5 write, 2 BEGIN and COMMIT) · 213 ms · 29,3 KB back — a pasto's foods, one more gram each (/cibo/pasto/[id]/componi)",
       "bound": "save-and-move",
-      "by": "run `2026-12-31-three-cuts` (`runs`)",
-      "next": "5 write statements (catalog_parts ×2, catalog_items, catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 16 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (29,1 KB): no part of it is a list the phone can say it holds"
+      "by": "run `2027-01-01-cooked` (`runs`)",
+      "next": "5 write statements (catalog_parts ×2, catalog_items, catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 15 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (29,3 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/route-actions.ts#newRoute": {
       "state": "open",
@@ -969,9 +971,9 @@
     },
     "page:/[area]/elenco": {
       "state": "open",
-      "now": "1 statement (2 at this server's first) · 93 ms · 506,3 KB — /cibo/elenco; 1 statement (3 at this server's first) · 74 ms · 821,4 KB — /cibo/elenco?vista=pasti; 1 statement (6 at this server's first) · 37 ms · 347,2 KB — /corpo/elenco; 1 statement (2 at this server's first) · 9,7 ms · 51,5 KB — /corpo/elenco?vista=schede; 0 statements · 5,4 ms · 28 KB — /soldi/elenco; 0 statements · 5,2 ms · 28 KB — /mente/elenco",
+      "now": "1 statement (2 at this server's first) · 86 ms · 507,8 KB — /cibo/elenco; 1 statement (4 at this server's first) · 72 ms · 826,1 KB — /cibo/elenco?vista=pasti; 1 statement (6 at this server's first) · 39 ms · 347,6 KB — /corpo/elenco; 1 statement (2 at this server's first) · 9,5 ms · 52 KB — /corpo/elenco?vista=schede; 0 statements · 5,4 ms · 28,2 KB — /soldi/elenco; 0 statements · 5,3 ms · 28,2 KB — /mente/elenco",
       "bound": "page-unchanged",
-      "by": "run `2026-12-31` (`runs`)",
+      "by": "run `2027-01-01-cooked` (`runs`)",
       "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
       "since": "read-door slice 5a, 20 Dec: `readEnergyRows` (the week's targets) 6 → 4 statements: /cibo/elenco 18 → 16 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the read on a copy of his 18 Dec export 1,00–1,01× the bytes, −0,9 … +0,5 ms (`LIFEOS/review/2026-12-20/read-door/slice5/5a.json`); the page's ms and KB over HTTP not timed again · read-door slice 5c, 20 Dec: `readTargetsFor` reads his goal rows once, for the week it makes and the day (`goalRows`): 16 → 15 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); on his visits −1 only on the first of a week (the week made), the same count after; on a copy of his 18 Dec export 12 → 11 (11 → 10 on 20 Nov) with the week made, 0,99× the bytes, −0,35 … −0,68 ms; the week found 6 · 6 · 5 the same, −0,04 … +0,41 ms (`LIFEOS/review/2026-12-20/read-door/slice5c/5c.json`); the page's ms and KB over HTTP not timed again · read-door slice 5e, 20 Dec (Q-614 (a)): the settings ride in `readClock`'s one row (his body for the micros and E5, his foods' clock), the doubles counted from the foods and exercises the list reads: /cibo/elenco 15 → 12, /corpo/elenco 6 → 5 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the page whole on a copy of his 18 Dec export 28 → 21 (cibi, pasti) and 18 → 16 statements, 0,76–0,92× the bytes, the tree handed to the client equal (`LIFEOS/review/2026-12-20/read-door/slice5e/5e.json`); the page's ms and KB over HTTP not timed again · send-changed task 6d, 22 Dec: a link or key to it is the app's move, not a page load; on a seeded account, not his data (`tasks.md` 6d, unpacked KB): from Oggi 80,8 → 41,9, a shelf's chip 74,9 → 40,2, a code already his 80,5 → 12,2 · Q-631 (a), 22 Dec: one statement more (`readMuscleDays`) where a session or an exercise's voti are shown, none on an empty account; about half the time of `readTrainingHistory` beside it (15 against 32 ms, median of 41, PGlite on his 21 Dec export, the laptop busy; `LIFEOS/review/2026-12-22/w162/time.txt`); the page's ms and KB over HTTP not timed again · the ricette, 23 Dec (W-159, run `2026-12-23`): /cibo/elenco 500 → 499,8 KB, its pasti 814,8 → 813,6, with no pasto of several ricette yet; one statement each, the page kept by the server · the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 471 → 375 KB packed, 1566 → 1150 unpacked (built files, main and branch by one script); over HTTP on a made-up account, main and branch in turn, two rounds of 9: /cibo/elenco 12 · 12 → 15 · 16 ms, 68,5 → 68,2 KB; the browser's own work on a load, CPU / 4: 677 · 702 → 536 · 585 ms",
       "seen": "phone: load 550 ms, 704 KB; tap 550 ms, 28 KB · computer: load 310 ms, 672 KB; tap 450 ms, 28 KB (`seen.mjs`, to 2026-12-20)"
@@ -1258,6 +1260,20 @@
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
       "next": "4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 17 reads before or between the writes folded into it; the 24,1 KB back are whole lists' pieces, not the changed row's"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/cook-actions.ts#dishPot": {
+      "state": "open",
+      "now": "2 statements · 25 ms · 0,7 KB back — what a pasto of foods holds, its key tapped (/cibo/elenco?vista=pasti)",
+      "bound": "box-open",
+      "by": "run `2027-01-01-cooked-merged` (`runs`)",
+      "next": "2 statements to one: the clock's settings folded into the read of the ricetta and its foods"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/cook-actions.ts#dishCook": {
+      "state": "open",
+      "now": "17 statements (3 write, 2 BEGIN and COMMIT) · 396 ms · 23 KB back with the page's lists held, 403,4 with none — a cooked ingrediente weighed again (/cibo/elenco); 17 statements (3 write, 2 BEGIN and COMMIT) · 357 ms · 24,6 KB back with the page's lists held, 663,9 with none — a cooked pasto made an ingrediente (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2027-01-01-cooked-merged` (`runs`)",
+      "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 5 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24,6 KB back are whole lists' pieces, not the changed row's"
     }
   }
 }

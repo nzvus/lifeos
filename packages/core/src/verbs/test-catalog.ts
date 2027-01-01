@@ -221,6 +221,17 @@ export function catalogSlice(n: number) {
         [porridge, "1", {}],
         [milk, "20", {}],
       ]);
+      // made of that ricetta, cooked; its iron no food of it says any more (Q-693 (a))
+      const cooked = await item("food", "Porridge cotto", null, [
+        ...[per100[0]!, { field: "cookedGrams", num: "200" }],
+      ]);
+      await db
+        .update(s.catalogItems)
+        .set({ basedOnId: fruity })
+        .where(eq(s.catalogItems.id, cooked));
+      await db.insert(s.catalogValues).values({
+        ...{ userId: o.id, itemId: cooked, field: "iron", num: "2", source: "cooked" },
+      });
       const pizza = await item("recipe", "Pizza", null, [
         { field: "kcal", num: "800" },
         { field: "grams", num: "400" },

@@ -300,6 +300,7 @@ export function FoodPlanBox({
   onStart,
   onDoseName,
   onTurn,
+  dish = [],
   onRefused,
   onOpen,
   stamp,
@@ -336,6 +337,7 @@ export function FoodPlanBox({
   /** What an assunzione's dose is called, typed on its tile (W-42): a refusal, or null. */
   onDoseName?: (foodId: string, name: string) => Promise<string | null>;
   /** «Tipo»: back to the typed pasto it was (W-56). */
+  dish?: Fact[]; // a cooked dish's own tiles, first (Q-693 (a))
   onTurn?: (foodId: string, to: TurnTo) => Promise<string | null>;
   /** Says a refusal no field shows (how it is bought, a prep off). */
   onRefused?: (why: string) => void;
@@ -702,6 +704,7 @@ export function FoodPlanBox({
             ? { slot: "nutrients", ...measures(own, ownSaver()) }
             : { slot: "nutrients", ...measures(early(r.values)) },
           facts: bySlot([
+            ...dish,
             ...usualFacts(r.usual, unit, saver("food", r.foodId)),
             // beside its weight, as a pasto's stands beside «Peso» (W-56)
             ...(onTurn && r.foodId
