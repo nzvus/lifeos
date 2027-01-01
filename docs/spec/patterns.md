@@ -168,7 +168,7 @@ A screen is only a composition of these pieces (PRD-18).
   choice, its days kept: the day's own line still reads its name, a saved meal that preferred it reads its food with no
   brand; a brand takes its packs with it, one «Annulla» (Q-463 (M1)).
   **A change shown before it is written** (Q-464 (P1), W-163): WHEN a source brings values to a food (a barcode) THEN its box
-  shows itself as it would be: what is new dashed, each tile that would change yellowed (`--warn`), a tap keeps his
+  shows itself as it would be: what is new hatched, each tile that would change yellowed (`--warn`), a tap keeps his
   value (a thin edge); «Conferma» writes, the close key leaves all as it was.
   **The advised value back** (Q-394 (c), W-136): a «↺» in the tile's lower left corner where he set a value the app has an
   advice for.
@@ -181,6 +181,8 @@ A screen is only a composition of these pieces (PRD-18).
   numbers, and none that is not; what is not known is said so. WHEN the tap already does something THEN it still does it
   in the same touch, and the sentence goes in what it opens. The sentence is made in one place (`sign-says.ts`) from the
   values the drawing was given. Held by `scripts/signs.mjs`: a sign with no sentence, and a legend, can only go.
+  Each look means one thing, in every place (Q-696 (a), held by `sign-look.test.ts`): solid, done; hatch, planned; a dashed
+  edge, expected; a diagonal, skipped; a fade, how sure; a band, a norm; dots, the user's usual.
   The unit is said once, in its name; the sentence goes where the tap opened something. A box opened holds it only WHEN the tap was on
   its icon tile, where the star, the bin or the hatch is; opened elsewhere it holds none (the user's «se lo tocchi»),
   and a planned with its hour to come never: its hour's clock says it. A target's line has a flag: full WHEN the user set it,
@@ -270,13 +272,13 @@ A screen is only a composition of these pieces (PRD-18).
   ricetta») only when searched. Web: `features/library/ways.tsx` `MealWays`; kit `MealBox` `variants`.
   **Two more doors to a ricetta** (R1, the user's 25 Dec; W-159). In a pasto's box the join icon opens the
   search over the other pasti in place; a tap draws the dish as it will be, its two ricette as chips, the one
-  that comes in dashed, then a tick or a cross under them: nothing is written before the tick, one «Annulla»
+  that comes in hatched, then a tick or a cross under them: nothing is written before the tick, one «Annulla»
   puts all back. «Nell'Elenco» on a voce asks nothing: its foods decide (MOD-21), the toast says which
   ricetta. A ricetta with no name of its own is called by the food the others do not have, never by a number.
   Web: `features/library/way-of.tsx`; kit `PickInPlace`.
   **A number not known yet keeps its drawing** (the user's 25 Dec, W-56): unknown, planned or known change only
   the line and the fill of one drawing, never its shape, size or place. Asked for, the kcal bar, the
-  macros' rings and the price are the same pieces, their line dashed, their fill gone, «+» and the unit for
+  macros' rings and the price are the same pieces, their line faint, their fill gone, «+» and the unit for
   the number; a tap types it there (PAT-13). Only its micros, none known, are one line «+ micro» that opens (Q-688,
   waits for the user). Kit: `asks`, `.k-missing`; `e2e/kit.spec.ts` compares the
   boxes of the two states.
@@ -315,14 +317,14 @@ A screen is only a composition of these pieces (PRD-18).
   surface is the instrument, cut by pivot chips over its measures (volume · reps · load · e1RM ·
   RIR · rest · time) × dimensions (set · exercise · muscolo · time in the activity · activities
   over time): **Le serie** (each set a bar on the activity's clock — length = load × reps, the last
-  time a dashed outline, the record a notch, the rest the gap, warm-up shaded, planned hatched),
+  time dots, the record a line, the rest the gap, warm-up shaded, planned hatched),
   **Per esercizio** (or, by its second tap, per muscolo, against 10–20 sets a week, TR-25), **Nel tempo**.
   Its rows (Q-175): the bars in their tile, the run in its own; no key (PAT-115): a run touched is lit in every chart
   and says itself against the other two. «Nel tempo» is not drawn where the time chart is (VIS-115;
   rule 03); one cut left, no chips. A tap on a set, an exercise or a muscle lights it in every cut (A4);
   the chip opens on the cut that says most today. Replaces §283's columns. [Q-45 (a)] Kit ✓ `Cube`.
   **A session not done with no working set yet** (put ahead, or begun and left) shows every set still to do
-  (W-139, Q-407 (a)): each set the gym proposes for today dashed, the last time behind, the record above, no voto;
+  (W-139, Q-407 (a)): each set the gym proposes for today hatched, the last time behind, the record above, no voto;
   its head says the expected minutes («≈ 53 min»), its time chart has no point for today until a working set is
   done. — Today: built (`session-score.ts` `drawnAsRoutine`; `session-score.test.ts`).
   **A session and an exercise are drawn by the gym's pieces** (Q-422 (a), Q-435 (a), 10 Dec, over the cube there; his «andrebbe
@@ -394,7 +396,7 @@ A screen is only a composition of these pieces (PRD-18).
   **The homes.** *The food's box in the Library*: what it is when bought is set — the row's lock,
   tapped or held, grows into its words and three keys (Dry · Frozen · Già cooked: drawing
   and name), a tap sets one on or off, more can be on; each one on
-  is a locked tile, on a line too; bought raw shows a dashed lock, there only; its cookings,
+  is a locked tile, on a line too; bought raw shows a small lock, there only; its cookings,
   keeping and warming are a lens — one lit at a time, the micro columns and macros shown after
   it, a factor or his own resistant share held to type it; a prep held is off for that food
   (dimmed there, not offered on a line); a food with no group shows «Senza gruppo». *A saved
@@ -405,7 +407,7 @@ A screen is only a composition of these pieces (PRD-18).
   are not drawn and undoing it brings them back; keeping, then warming, are offered after it.
   **The marks.** WHEN a food is not bought raw THEN how it is bought is the row's first tile, on,
   filled whole, a small lock in its corner, never saved on a line, never «Crudo». WHEN no source
-  has a number for a prep on the food's group THEN its tile has no fill and a dashed border and
+  has a number for a prep on the food's group THEN its tile has no fill and a faint border and
   its «cos'è» says «Nessun dato: non cambia nulla.» WHEN any other prep tile is drawn with no
   fill or no score THEN the gallery compare (`round-lib` `piecesOff`) names it; the gallery holds a
   `locked`, a `nodata` and a `chips` sample.
@@ -640,7 +642,7 @@ A screen is only a composition of these pieces (PRD-18).
   **the card**, two views a tap apart: the lit exercise's sets as bars (height the load, reps at the foot, solid in the
   judged colour or outline and hatch while to do, VIS-22), the pausa before each a block judged too (TR-63), **the last
   time a section at the foot of each** with its number (Q-426 (a)), a star on a set that reached his most reps at that load
-  (Q-432 (a)), the legend in three tiles, the exercise's time chart (VIS-115); then the session: its routine's sessions as
+  (Q-432 (a)), the exercise's time chart (VIS-115); then the session: its routine's sessions as
   stacked cells, the week's muscles against their range, each exercise's tonnage beside the last time's;
   **the foot**: one-line step tiles, − at one end, + at the other, the number large over its faint icon, no word (a tap
   on the number: its «cos'è», PAT-112, grown under its own line of tiles, PAT-13, two lines, whole at a tap, and it
