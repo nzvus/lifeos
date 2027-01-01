@@ -163,12 +163,10 @@ export const setEntryTimeVerb = defineVerb({
     // it stands for its repeat by the hour it leaves
     if (row.status === "planned" && manyADay(row.kind))
       await keepRepeat(w, id, undefined, read.repeat);
-    if (isEaten(row.kind)) {
-      await keepStatus(w, id, row.status, status, read.tick[0]);
-      await w.changeLater(entries, thisEntry(id), { startAt, endAt, status });
-      if (startAt) await roleFollows(w, id, row.kind, startAt, read);
-      // the others' count is held as it was (`statements.db.test.ts`)
-    } else await w.change(entries, thisEntry(id), { startAt, endAt, status });
+    const eaten = isEaten(row.kind);
+    if (eaten) await keepStatus(w, id, row.status, status, read.tick[0]);
+    await w.changeLater(entries, thisEntry(id), { startAt, endAt, status });
+    if (eaten && startAt) await roleFollows(w, id, row.kind, startAt, read);
     const was = atEnd ? row.endAt : row.startAt;
     return was ? localParts(was, clock.timeZone).minute : null;
   },
@@ -226,12 +224,12 @@ async function moveEnd(
   const long = Math.abs(t - other);
   if (long > MAX_PIECE_MIN * 60_000 && long > length) {
     const moved = nearest(was, minute, day, clock).getTime();
-    await w.change(entries, thisEntry(id), {
+    await w.changeLater(entries, thisEntry(id), {
       startAt: new Date(end === "start" ? moved : moved - length),
       endAt: new Date(end === "start" ? moved + length : moved),
     });
   } else
-    await w.change(
+    await w.changeLater(
       entries,
       thisEntry(id),
       end === "start" ? { startAt: new Date(t) } : { endAt: new Date(t) },

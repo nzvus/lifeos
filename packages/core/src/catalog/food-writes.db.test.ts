@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
+import { putBackAsideVerb } from "../entries/aside";
 import {
   addEntryLineVerb,
   removeEntryLineVerb,
@@ -265,6 +266,40 @@ it.each([false, true])("a line of a food whose marche differ: %s", async (differ
   expect(sends).toEqual(held(LINE, Number(differ)));
 });
 
+// a food in a rough food's place, its typed line of a saved pasto or of none
+const ROUGH = `
+food added to it        3/2    3/2
+another food added      3/2    3/2
+one of two taken out    3/2    3/2
+numbers put back        3/2    3/2
+last food taken out     3/2    3/2`;
+it.each([false, true])("a rough food's line set aside, of a pasto: %s", async (kept) => {
+  const totals = { kcal: "620", protein: "31", carbs: "70", fat: "24", fibre: "5" };
+  const rough = { name: "Panino", totals: { ...totals, grams: "330" } };
+  const saved = kept ? await run(db, o, createEstimateRecipeVerb, rough) : null;
+  const typed = { ...line(""), itemId: null, per100: totals };
+  const made = await run(db, o, createEntryVerb, {
+    ...meal("done", typed as never),
+    values: [{ field: "estimated", bool: true }],
+    ...(saved?.ok && { itemId: saved.value }),
+  });
+  const id = made.ok ? made.value : "";
+  const food = { id, line: line(await item("food", "Kiwi", SAYS)) };
+  const add = async () => {
+    const r = await run(db, o, addEntryLineVerb, food);
+    return { id, lineId: (r.ok && r.value) || "" };
+  };
+  await both("food added to it", addEntryLineVerb, food);
+  const first = await add();
+  await both("another food added", addEntryLineVerb, food);
+  const second = await add();
+  await both("one of two taken out", removeEntryLineVerb, second);
+  await both("numbers put back", putBackAsideVerb, { id });
+  await run(db, o, removeEntryLineVerb, second);
+  await both("last food taken out", removeEntryLineVerb, first);
+  expect(sends).toEqual(held(ROUGH, Number(kept)));
+});
+
 // the whole of it on one that was there: a read, the rows, the line in the list
 const WHOLE = `
 food alone              3/2
@@ -274,7 +309,7 @@ a code on a pack        3/2
 pasto to food           4/2
 food to pasto           3/2
 eaten, to food          4/3
-pasto kept             10/2`;
+pasto kept              3/2`;
 it("a food with its marca and pack in one command, and «Tipo»", async () => {
   const values = { kcal: "100" };
   const food = { name: "Farro", unit: "g", values, barcode: null, extra: {} };
