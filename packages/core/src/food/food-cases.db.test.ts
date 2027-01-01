@@ -10,6 +10,7 @@ import * as s from "../db/schema";
 import { addEntryLine } from "../entries";
 import { putBackAside, putBackAsideVerb } from "../entries/aside";
 import { readBlocks } from "../plans/blocks";
+import { WAY_FIELD } from "../kinds/object-types";
 import { act } from "../verbs";
 import { run } from "../verbs/door";
 import { ownerTables } from "../verbs/property";
@@ -67,6 +68,32 @@ describe("PA-06 a pasto with ricette joined", () => {
         expect(await ofEntry(was)).toBe(dish);
       },
     );
+  });
+
+  it("its first, folded, leaves the other's first its own name", async () => {
+    const dish = await makeDish("Pasta", [[milk, "200"]]);
+    await makeDish("Veloce", [[nuts, "30"]], dish);
+    const meal = await makeDish("Pasta 2", [[milk, "200"]]);
+    await db.insert(s.catalogValues).values({
+      ...{ userId: o.id, itemId: meal, field: WAY_FIELD, text: "Veloce" },
+      source: "typed",
+    });
+    await keeps(
+      () => join(meal, dish),
+      async () =>
+        expect((await ways(dish)).map(([name]) => name)).toEqual(["Pasta", "Veloce"]),
+    );
+  });
+
+  it("one folded holds nothing more: what it held can be deleted", async () => {
+    const base = await makeDish("Base", [[nuts, "10"]]);
+    const dish = await makeDish("Torta", [[milk, "200"]]);
+    await makeDish("Con base", [[base, "1"]], dish);
+    const meal = await makeDish("Torta 2", [[milk, "200"]]);
+    await makeDish("Alla base", [[base, "1"]], meal);
+    expect((await join(meal, dish)).ok).toBe(true);
+    expect(await act(db, o, "archive", "recipe", base, {})).toMatchObject({ ok: true });
+    expect(await act(db, o, "delete", "recipe", base, {})).toMatchObject({ ok: true });
   });
 
   it("any of its ricette made as one of the other's: each folded into its own, its repeat too", async () => {

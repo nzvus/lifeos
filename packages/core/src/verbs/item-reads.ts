@@ -5,6 +5,7 @@
  */
 import { and, asc, eq, inArray, isNull, not, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { MERGED_INTO } from "../catalog/family";
 import { isRead, isReadFrom } from "../catalog/keep-past";
 import { twinAsked } from "../catalog/live";
 import { usesAsked } from "../catalog/merge";
@@ -84,6 +85,9 @@ export const holdersAsked = (w: Writer, ids: string[] | SQL) =>
         ownedBy(catalogParts, w.owner),
         inArray(catalogParts.partItemId, ids),
         not(idle),
+        // one joined into another holds nothing: the kept one does
+        sql`not exists (select from ${catalogValues} v where v.user_id = ${w.owner.id}
+          and v.item_id = ${catalogItems.id} and v.field = ${MERGED_INTO})`,
       ),
     );
 

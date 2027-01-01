@@ -40,6 +40,7 @@ import {
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import { letGo, MERGED_INTO, type Part } from "./family";
+import { WAY_FIELD } from "../kinds/object-types";
 import { keepPast } from "./keep-past";
 import { pairKey } from "./twins";
 
@@ -360,8 +361,8 @@ async function fold(
       !has.has(v.field) &&
       // a meal of foods never becomes the estimate folded into it, nor takes a number of it (W-56)
       !(composed && estimated.has(v.field)) &&
-      v.field !== ALIASES &&
-      v.field !== MERGED_INTO,
+      // its own names stay its own: a pasto's first ricetta is not called as the other's
+      ![ALIASES, MERGED_INTO, WAY_FIELD].includes(v.field),
   );
   await w.add(
     catalogValues,

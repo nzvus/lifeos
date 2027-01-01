@@ -89,16 +89,14 @@ const blocco = async () => {
 
 describe.each(Object.entries(KINDS))(
   "PA-18, PA-20 %s in a repeat alone",
-  (kind, made) => {
+  (_, made) => {
     it("in the lists: not deleted, its archive offered, and its repeat said", async () => {
       const [type, id] = await made();
       expect(await act(db, a, "delete", type, id, {})).toEqual({
         ...{ ok: false, refused: "in_use", offer: "archive" },
       });
       const gone = await act(db, a, "archive", type, id, {});
-      // the food of a marca or of a confezione goes on
-      const goesOn = ["a marca", "a confezione"].includes(kind);
-      expect(gone.ok && gone.stops).toBe(goesOn ? undefined : true);
+      expect(gone.ok && gone.stops).toBe(true);
     });
     it("from the archive: refused, the repeat named", async () => {
       const [type, id] = await made();
@@ -109,7 +107,8 @@ describe.each(Object.entries(KINDS))(
 
 it("PA-18 the bin of a marca and of a confezione in a repeat alone: archived, not deleted", async () => {
   const [, pack] = await KINDS["a confezione"]!();
-  expect(await removePack(db, a, pack)).toEqual({ how: "archived", ids: [pack] });
+  const gone = await removePack(db, a, pack);
+  expect(gone).toEqual({ how: "archived", ids: [pack], stops: true });
   const [row] = await db.select().from(s.catalogItems).where(eq(s.catalogItems.id, pack));
   const its = row!.parentId!;
   expect(await removeBrand(db, a, its)).toEqual({ how: "archived", ids: [its] });
