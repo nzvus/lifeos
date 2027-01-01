@@ -153,7 +153,7 @@ async function main() {
   const noFriday = days.filter((d) => d !== 5);
   const at = (minute: number, on = days) => ({ days: on, at: { minute } });
 
-  type Of = "meal" | "session" | "two" | "marca" | "new value" | "value" | "food";
+  type Of = "meal" | "session" | "two" | "brands" | "new value" | "value" | "food";
   const set = (reps: number) => ({
     ...{ reps, loadKg: "60", loadEntry: "total" as const, rir: null },
     ...{ durationS: null, warmup: false },
@@ -214,7 +214,12 @@ async function main() {
   }
 
   /** Two marche of the food, made now: the line of `id` was on the second, and was taken off it. */
-  async function marche(a: Owner, foodId: string, id: string, meal: { lines: object[] }) {
+  async function brandsOf(
+    a: Owner,
+    foodId: string,
+    id: string,
+    meal: { lines: object[] },
+  ) {
     const [line] = meal.lines;
     const wrote = async <I, R>(
       verb: Parameters<typeof c.run<I, R>>[2],
@@ -243,14 +248,14 @@ async function main() {
     });
     await wrote(c.setEntryLineBrandVerb, to(brandOf(two)));
     const off = await wrote(c.setEntryLineBrandVerb, to(null));
-    const pasto = await wrote(c.createEntryVerb, meal);
-    const more = { id: pasto[0]!.after[0]!["id"] as string, line };
+    const logged = await wrote(c.createEntryVerb, meal);
+    const more = { id: logged[0]!.after[0]!["id"] as string, line };
     return {
       foodId,
       one,
       two,
       off,
-      pasto,
+      logged,
       more,
       brand: brandOf(one),
       on: to(brandOf(one)),
@@ -259,7 +264,7 @@ async function main() {
 
   /** A user whose oats, or whose scheda, repeats every day, tomorrow's row written. */
   async function bed(bedOf: Of, pushes = false) {
-    const of = ["meal", "two", "marca", "food"].includes(bedOf) ? "meal" : "session";
+    const of = ["meal", "two", "brands", "food"].includes(bedOf) ? "meal" : "session";
     const userId = crypto.randomUUID();
     await db
       .insert(c.user)
@@ -361,11 +366,11 @@ async function main() {
       const r = await c.run(db, a, c.setClosureVerb, { day: TODAY, state: null });
       reopened = r.ok ? r.changes : [];
     }
-    const marca = bedOf === "marca" ? await marche(a, thing, e0, meal) : null;
+    const brands = bedOf === "brands" ? await brandsOf(a, thing, e0, meal) : null;
     const push = pushes ? await pushOf(a, of, { e1, x1, meal }) : undefined;
     return {
       ...{ a, userId, e0, e1, e3, e9, x1, meal, wrote, into, reopened, push, cycle },
-      ...{ thing, other, brand, marca, typed: typed?.ok ? typed.changes : [] },
+      ...{ thing, other, brand, brands, typed: typed?.ok ? typed.changes : [] },
       block: r.blockId,
       ask: crypto.randomUUID(),
     };
@@ -496,22 +501,22 @@ async function main() {
       trash1: (db, b) => c.trashEntry(db, b.a, b.e1),
       put: (db, b) => c.call(db, b.a, c.createEntryVerb, b.meal),
     },
-    marca: {
-      undoOne: (db, b) => c.revert(db, b.a, b.marca!.one),
-      undoTwo: (db, b) => c.revert(db, b.a, b.marca!.two),
+    brands: {
+      undoOne: (db, b) => c.revert(db, b.a, b.brands!.one),
+      undoTwo: (db, b) => c.revert(db, b.a, b.brands!.two),
       /** The line back on the second marca. */
-      undoOff: (db, b) => c.revert(db, b.a, b.marca!.off),
+      undoOff: (db, b) => c.revert(db, b.a, b.brands!.off),
       /** With that marca's making undone it is refused so, one after the other too. */
       onOne: (db, b) =>
-        c.call(db, b.a, c.setEntryLineBrandVerb, b.marca!.on).catch((e: unknown) => {
+        c.call(db, b.a, c.setEntryLineBrandVerb, b.brands!.on).catch((e: unknown) => {
           if ((e as { cause?: { code?: string } }).cause?.code !== "23503") throw e;
         }),
-      undoPasto: (db, b) => c.revert(db, b.a, b.marca!.pasto),
-      lineMore: (db, b) => c.call(db, b.a, c.addEntryLineVerb, b.marca!.more),
-      sayOne: (db, b) => c.call(db, b.a, c.setEstimateVerb, vitC(b.marca!.brand)),
-      sayFood: (db, b) => c.call(db, b.a, c.setEstimateVerb, vitC(b.marca!.foodId)),
+      undoMeal: (db, b) => c.revert(db, b.a, b.brands!.logged),
+      lineMore: (db, b) => c.call(db, b.a, c.addEntryLineVerb, b.brands!.more),
+      sayOne: (db, b) => c.call(db, b.a, c.setEstimateVerb, vitC(b.brands!.brand)),
+      sayFood: (db, b) => c.call(db, b.a, c.setEstimateVerb, vitC(b.brands!.foodId)),
       binOne: (db, b) =>
-        c.call(db, b.a, c.removeBrandVerb, { productId: b.marca!.brand, at: NOW }),
+        c.call(db, b.a, c.removeBrandVerb, { productId: b.brands!.brand, at: NOW }),
     },
     session: {
       ...shared,
@@ -675,7 +680,15 @@ async function main() {
   const only = args.only?.split(",");
   const jobs: (() => Promise<void>)[] = [];
   let [pairs, runs] = [0, 0];
-  const beds = ["food", "meal", "session", "two", "marca", "new value", "value"] as const;
+  const beds = [
+    "food",
+    "meal",
+    "session",
+    "two",
+    "brands",
+    "new value",
+    "value",
+  ] as const;
   for (const of of beds)
     for (const [x, first] of Object.entries(commands[of]))
       for (const [y, second] of Object.entries(commands[of])) {

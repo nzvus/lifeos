@@ -32,7 +32,7 @@ afterAll(() => close());
 const DAY = "2026-12-20";
 const ODD = 'à «x» "q" \\ \n\t 🍏 null';
 const JSONS = { b: [1, 2.5, null, { a: "1" }], a: { "": ODD }, n: null, t: true };
-const [food, pasto, entry, line, goal, kind] = Array.from({ length: 6 }, () =>
+const [food, meal, entry, line, goal, kind] = Array.from({ length: 6 }, () =>
   crypto.randomUUID(),
 ) as [string, string, string, string, string, string];
 
@@ -45,9 +45,9 @@ async function fill() {
     .values({ ...own, heightCm: "180.5", birthYear: 1980, prefs: JSONS as never });
   await db.insert(catalogItems).values([
     { ...own, id: food, catalog: "food", name: ODD, archivedAt: at },
-    { ...own, id: pasto, catalog: "recipe", name: "null" },
+    { ...own, id: meal, catalog: "recipe", name: "null" },
   ]);
-  const part = { ...own, itemId: pasto, partItemId: food, position: 0 };
+  const part = { ...own, itemId: meal, partItemId: food, position: 0 };
   await db
     .insert(catalogParts)
     .values({ ...part, quantity: "0.125", unit: "g", defaults: JSONS });

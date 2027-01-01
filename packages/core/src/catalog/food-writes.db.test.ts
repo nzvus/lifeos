@@ -196,9 +196,9 @@ it.each(Object.keys(EATEN) as (keyof typeof EATEN)[])("a food %s", async (how) =
   await both("marca given back", actVerb, act("restore", "product", brand));
   const other = await item("food", "Actinidia", { vitC: 5 });
   await both("joined", mergeItemsVerb, { keepId: other, goneId: food, at: AT });
-  const pane = await item("food", "Pane", SAYS);
-  await EATEN[how](pane);
-  const asBrand = { keepId: other, goneId: pane, brand: "Forno", at: AT };
+  const bread = await item("food", "Pane", SAYS);
+  await EATEN[how](bread);
+  const asBrand = { keepId: other, goneId: bread, brand: "Forno", at: AT };
   await both("made a marca", makeBrandOfVerb, asBrand);
   expect(sends).toEqual(held(FOOD, Object.keys(EATEN).indexOf(how)));
 });
