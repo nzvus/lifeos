@@ -5,10 +5,9 @@ Every case is judged first against one rule: **a day already eaten never changes
 How it was known: the code was opened for all 123; 52 were also run, in a throwaway test kept out of the repo. Nothing was tried on the user's
 own data (no export found on this computer) nor on a screen.
 
-The counts of this table are as first read, before any mend. **Counted again on 1 Jan 2027, all 123 from the code of then: 90 right, 10 differ, 11 missing, 12 make no sense** (31 Dec: 57, 37, 17, 12).
-The table's own rows say what is mended. None of the 25 left can be mended without a look or the user's word:
+The counts of this table are as first read, before any mend. **Counted again on 1 Jan 2027, all 123 from the code of then: 91 right, 9 differ, 11 missing, 12 make no sense** (31 Dec: 57, 37, 17, 12).
+The table's own rows say what is mended. None of the 20 left can be mended without a look or the user's word:
 
-- **The ricetta picked, a cooked dish** (5; Q-693, Q-695): PA-23, PA-28, PA-29, RI-11, RI-14.
 - **The way back of a join, and a ricetta or a marca moved** (7; a key in the box, not drawn): PA-22, RI-01, RI-02, RI-05, RI-10, MA-01, MA-09.
 - **Two uses on one day, and the days of one ricetta, marca or confezione** (10; W-286 (4), not drawn; the data is there): PA-37, RI-17, RI-18, RP-14, IN-24, IN-25, MA-15, MA-16, CO-12, CO-13.
 - **A word or a mark on the screen** (3): IN-09, an archived food marked in its pasto; IN-15, the weight of a portion asked; MA-06, the toast that says which pasti change with a deleted marca.

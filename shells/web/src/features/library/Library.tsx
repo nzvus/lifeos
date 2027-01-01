@@ -41,7 +41,7 @@ import { useCook } from "./cook";
 import { MakeInPlace } from "./MakeInPlace";
 import { useGone } from "./gone";
 import { joined, likeness, toldApart, useJoin } from "./way-of";
-import { heldAs, MealWays, type WayRow, type WayVerbs } from "./ways";
+import { heldAs, heldWays, MealWays, type WayRow, type WayVerbs } from "./ways";
 import { mealPlan } from "@/features/box/meal";
 import { catalogType } from "@lifeos/core/kinds/catalog";
 import { WAY_FIELD } from "@lifeos/core/kinds/object-types";
@@ -472,8 +472,10 @@ function List({
                 brandsOf,
                 saved: verbs.saved,
                 refused: (why) => verbs.say(why),
-                heldRow: (id) => {
-                  const x = heldAs(lists.meals, id);
+                heldWays: (id) => heldWays(lists.meals, id),
+                heldRow: (id, name) => {
+                  const its = heldAs(lists.meals, id);
+                  const x = its && { ...its, name: name ?? its.name };
                   // its kcal, whatever the list is sorted by: a line says what it brings
                   return x && shut(x, headValue(x, "kcal", tab));
                 },

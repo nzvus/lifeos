@@ -2,7 +2,8 @@
 /**
  * A meal's «Ingredienti» band in its Library box (his §169, §172): the kit's `IngredientTable` —
  * first the meals it holds, each its own row of the Library and its × k (MOD-23, Q-630 (a)): a tap
- * goes to that meal; then its own foods, each amount typed in place. A row swiped left goes out,
+ * goes to that meal, or opens its ricette where it has more (Q-695 (a)); then its own foods, each
+ * amount typed in place. A row swiped left goes out,
  * a held meal's foods with it. The first row turns the band into one search of the foods and the
  * saved meals (W-159: a meal is put inside another from here).
  */
@@ -24,35 +25,52 @@ import {
 import { RICETTA, usePrepsRows, type PrepsOf } from "@/features/box/preps-row";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import { askOnce, type Lost } from "@/features/day/ask-once";
+import type { Asked } from "@lifeos/core/sync/asked";
 import type { Answer, VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
 import { canBeHeld } from "@lifeos/core/things/things";
 import { useDaysPlace, type DaysGiven } from "./days-place";
 import { foodsCents, lineAt, lineIds } from "./held";
 import type { LibraryRow, MealFood } from "./library";
+import type { HeldWays } from "./ways";
 
 const w = food.meal.ingredients;
 
 type Groups = NonNullable<NonNullable<LibraryRow["meal"]>["ingredients"]>;
 
-/** By meal: the meals put inside it whose answer never came. */
+/** By meal, or by the line held: the changes of what it holds whose answer never came. */
 const lostHolds = new Map<string, { lost: Lost }>();
 
-/** A meal put inside another; tapped again after a lost answer it is the same one, stored once. */
-export async function holdOnce(
-  hold: NonNullable<VerbServer["meal"]>["hold"],
-  mealId: string,
-  heldId: string,
+/** Asked again after a lost answer it is the same one, stored once. */
+async function once(
+  key: string,
+  what: string,
+  send: (by: Asked) => Promise<Answer>,
 ): Promise<Answer> {
   let no: Answer | null = null;
-  const done = await askOnce(lostHolds, mealId, { lost: [] }, heldId, async (by) => {
-    const r = await hold(mealId, heldId, by);
+  const done = await askOnce(lostHolds, key, { lost: [] }, what, async (by) => {
+    const r = await send(by);
     if (r.ok) return r;
     no = r;
     return null;
   });
   return done ?? no!;
 }
+
+/** A meal put inside another. */
+export const holdOnce = (
+  hold: NonNullable<VerbServer["meal"]>["hold"],
+  mealId: string,
+  heldId: string,
+) => once(mealId, heldId, (by) => hold(mealId, heldId, by));
+
+/** A held meal on another ricetta of its dish. */
+export const swapOnce = (
+  swap: NonNullable<NonNullable<VerbServer["meal"]>["swap"]>,
+  mealId: string,
+  heldId: string,
+  toId: string,
+) => once(mealId + ":" + heldId, toId, (by) => swap(mealId, heldId, toId, by));
 
 /** Every food of a meal once, what its held meals bring and its own summed. Pure. */
 export function mealFoods(g: Groups): MealFood[] {
@@ -188,6 +206,7 @@ export function MealIngredients({
   saved,
   refused,
   heldRow,
+  heldWays,
   onHeld,
   not,
   stati: preps,
@@ -207,7 +226,9 @@ export function MealIngredients({
   /** The foods and meals «+» offers, read when it opens (`LineAdd`, PAT-109); none: no «+». */
   readFoods?: ReadLines | undefined;
   /** A meal's own row of the Library, for one held here (`ShutBox`, PAT-110). */
-  heldRow: (id: string) => ReactNode;
+  heldRow: (id: string, name?: string) => ReactNode;
+  /** A held meal's ricette, where it is made in more ways (Q-695 (a)). */
+  heldWays?: (id: string) => HeldWays | undefined;
   /** A held meal tapped: the list goes to it. */
   onHeld: (id: string) => void;
   /** The meals never offered here: the meal itself, what it holds, what holds it. */
@@ -220,15 +241,49 @@ export function MealIngredients({
   const prepsOf = preps?.prepsOf ?? {};
   const prepsRow = preps?.row;
   const priced = mealFoods(ingredients).reduce((a, f) => a + (cents(f) ?? 0), 0);
-  const heldLines: IngredientRow[] = ingredients.held.map((h) => ({
-    key: h.id,
-    name: h.name,
-    amount: "×\u00a0" + F.input(h.k, 2),
-    value: h.k,
-    unit: "",
-    editable: !still,
-    held: { node: heldRow(h.id) ?? h.name, onOpen: () => onHeld(h.id) },
-  }));
+  // a held line by its dish, the same line whichever ricetta is on it
+  const heldIds = (ids: readonly string[]) =>
+    lineIds(ids.map((x) => ({ key: heldWays?.(x)?.dish ?? x })));
+  const holds = ingredients.held.map((h) => h.id);
+  const heldAt = heldIds(holds);
+  // the one just put in shows its ricette, as a voce just added does on the day
+  const [came, setCame] = useState<string>();
+  const heldLines: IngredientRow[] = ingredients.held.map((h, i) => {
+    const its = heldWays?.(h.id);
+    return {
+      key: h.id,
+      line: heldAt[i]!,
+      name: h.name,
+      amount: "×\u00a0" + F.input(h.k, 2),
+      value: h.k,
+      unit: "",
+      editable: !still,
+      held: { node: heldRow(h.id, its?.title) ?? h.name, onOpen: () => onHeld(h.id) },
+      ...(its && !still ? wayChoice(h, its, heldAt[i] === came) : {}),
+    };
+  });
+  /** A held meal's ricette as its line's choices, those it may hold; one alone is no choice. */
+  function wayChoice(
+    { id: on, name }: Groups["held"][number],
+    its: HeldWays,
+    open: boolean,
+  ): Partial<IngredientRow> {
+    const swap = server.swap;
+    const options = its.options.filter((o) => o.value === on || !not.has(o.value));
+    if (!swap || options.length < 2) return {};
+    return {
+      metaChoose: {
+        ...{ label: food.meal.ways.row(its.name), value: on, options, open },
+        save: (to) => kept(swapOnce(swap, id, on, to)),
+      },
+      held: {
+        node: heldRow(on, its.title) ?? name,
+        open: heldRow(on, its.name),
+        href: its.href,
+        onOpen: () => onHeld(on),
+      },
+    };
+  }
   const lines = lineIds(ingredients.own);
   const rows: IngredientRow[] = ingredients.own.map((f, i) => {
     const c = cents(f);
@@ -249,11 +304,11 @@ export function MealIngredients({
         : {}),
     };
   });
-  const isHeld = (key: string) => ingredients.held.some((h) => h.id === key);
   /** A line's amount set, or taken out (null), then «Salvato · Annulla» (PAT-21); a refusal's words. */
   async function set(line: string, to: number | null): Promise<string | null> {
     // a held meal's × k; out, its foods go with it
-    if (isHeld(line)) return saved(server.held(id, line, to));
+    const held = holds[heldAt.indexOf(line)];
+    if (held) return saved(server.held(id, held, to));
     const f = ingredients.own[lines.indexOf(line)];
     if (!f) return food.brands.gone;
     return kept(server.food(id, lineAt(f), to === null ? null : +to.toFixed(1)));
@@ -326,6 +381,7 @@ export function MealIngredients({
             not={not}
             onPick={(c) => {
               setAdding(false);
+              if (canBeHeld(c)) setCame(heldIds([...holds, c.id]).at(-1));
               if (canBeHeld(c)) tell(saved(holdOnce(server.hold, id, c.id)));
               else void stored(() => pickFood(c.id), refused);
             }}

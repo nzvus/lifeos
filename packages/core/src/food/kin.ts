@@ -10,11 +10,10 @@ import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
-import { together } from "../db/together";
 import { levelOf } from "../kinds/traits";
 import { letGo, MAX_KIN_DEPTH } from "../catalog/family";
 import { asked, type Asked } from "../sync/asked";
-import { lockOwner, wroteBy } from "../sync/list";
+import { lockOwner, wroteAsked, wroteBy } from "../sync/list";
 import { call, defineVerb, run, within } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import { circles } from "./cooked-circle";
@@ -173,13 +172,10 @@ export const swapParentVerb = defineVerb({
   }),
   write: async (w, { childId, parentId, toId, asked: ask }): Promise<Change[] | null> => {
     const { db, owner } = w;
-    // of two at once the second reads what the first wrote: never a loop made by both
-    await lockOwner(db, owner);
-    const lost = ask ? await wroteBy(db, owner, [...ask.lost, ask.id]) : [];
-    const before = lost.flatMap((l) => l.rows);
-    if (lost.some((l) => l.id === ask?.id)) return before;
     const { id, catalog, parentId: under, archivedAt, deletedAt } = catalogItems;
-    const read = await together(db, {
+    // of two at once the second reads what the first wrote: never a loop made by both
+    const read = await w.underLock({
+      ...(ask && { lost: wroteAsked(db, owner, [...ask.lost, ask.id]) }),
       meals: db
         .select({ id, catalog, under, archivedAt })
         .from(catalogItems)
@@ -192,6 +188,9 @@ export const swapParentVerb = defineVerb({
         ),
       parts: partsAsked(db, owner),
     });
+    const lost = read.lost ?? [];
+    const before = lost.flatMap((l) => l.rows);
+    if (lost.some((l) => l.id === ask?.id)) return before;
     const meals = new Map(read.meals.map((m) => [m.id, m]));
     const isLine = (p: Held) => p.itemId === childId && p.partItemId === parentId;
     const [from, to] = [meals.get(parentId), meals.get(toId)];
@@ -206,7 +205,7 @@ export const swapParentVerb = defineVerb({
       meals,
     );
     if (heldBy(toId).has(childId) || heldBy(childId).has(toId)) return null;
-    await w.change(
+    await w.changeLater(
       catalogParts,
       and(eq(catalogParts.itemId, childId), eq(catalogParts.partItemId, parentId))!,
       { partItemId: toId },

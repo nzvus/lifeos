@@ -7,7 +7,13 @@ import { revalidatePath } from "next/cache";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { withUndo } from "@/app/_server/undo";
-import { addParentVerb, holdMeal, setParentK } from "@lifeos/core/food/kin";
+import {
+  addParentVerb,
+  holdMeal,
+  setParentK,
+  swapHeld,
+  swapParentVerb,
+} from "@lifeos/core/food/kin";
 import type { Asked } from "@lifeos/core/sync/asked";
 import {
   createRecipe,
@@ -23,6 +29,7 @@ import { turnFood, type TurnTo } from "@lifeos/core/food/turn";
 import { createWay, joinMeal, nameTwice } from "@lifeos/core/food/way-verbs";
 import { readUsualBrand } from "@lifeos/core/food/usual-brand";
 import type { Db } from "@lifeos/core/db/db";
+import type { Change } from "@lifeos/core/verbs/writer";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@lifeos/core/engines/time";
@@ -55,11 +62,32 @@ export async function heldAdd(
     asked: by,
   });
   if (!p.success) return { ok: false, refused: "invalid" };
+  return once((db, owner) => holdMeal(db, owner, p.data));
+}
+
+/** A held meal on another ricetta of its dish, its place and × k kept (Q-695 (a)); `by` as above. */
+export async function heldSwap(
+  mealId: string,
+  heldId: string,
+  toId: string,
+  by?: Asked,
+): Promise<VerbAnswer> {
+  const p = swapParentVerb.input.safeParse({
+    ...{ childId: mealId, parentId: heldId, toId, asked: by },
+  });
+  if (!p.success) return { ok: false, refused: "invalid" };
+  return once((db, owner) => swapHeld(db, owner, p.data));
+}
+
+/** A change that says what its lost commands wrote: one «Annulla» takes them all back. */
+async function once(
+  change: (db: Db, owner: Owner) => Promise<Change[] | null>,
+): Promise<VerbAnswer> {
   const owner = await requireOwner();
   const db = await getDb();
   const { value, undo } = await withUndo(
     owner,
-    () => holdMeal(db, owner, p.data),
+    () => change(db, owner),
     (before) => before ?? [],
   );
   if (!value) return { ok: false, refused: "invalid" };

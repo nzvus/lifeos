@@ -7499,13 +7499,15 @@ button.k-kname::after {
 .k-variant.opens.on > .k-kinname {
   max-width: none;
 }
-/* a voce's ricette, none made there (no «+»): the row is filled edge to edge (VIS-111, Q-695 (a)).
+/* a voce's ricette, or a held pasto's under its riga, none made there (no «+»): the row is filled edge to edge (VIS-111, Q-695 (a)).
    Two share it, the one on whole, the other's name cut only where there is no room; more take
    what the row has left, and slide as ever where it has none */
-.k-kinrows > .k-kinrow.variants:not(:has(> .k-kinadd)) > .k-variant.opens {
+:is(.k-kinrows, .k-iriga.whole > .k-choicelist)
+  > .k-kinrow.variants:not(:has(> .k-kinadd))
+  > .k-variant.opens {
   flex-grow: 1;
 }
-.k-kinrows
+:is(.k-kinrows, .k-iriga.whole > .k-choicelist)
   > .k-kinrow.variants:not(:has(> .k-kinadd)):has(
     > .k-variant.opens:first-child:nth-last-child(2)
   )
@@ -7515,7 +7517,7 @@ button.k-kname::after {
   }
   &:not(.on) {
     flex-shrink: 1;
-    min-width: 120px;
+    min-width: 116px;
   }
 }
 .k-variant.opens > :is(.k-kinmeta, .k-vn) {
