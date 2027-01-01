@@ -25,7 +25,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-04** A food carries ~40 nutrients per 100 g/ml (MOD §8) plus: food group (~16 from EFSA FoodEx2 L1),
   DIAAS band (high ≥ 100, medium 75–99, low < 75; group default), leucine, fatty acids (SFA, MUFA, PUFA n-6,
   ALA, EPA+DHA, trans), free vs intrinsic sugars, whole/refined grain, GI when published, water, caffeine mg
-  and creatine g per 100, NOVA (shown, never scored); each value with source and confidence (MOD-12).
+  and creatine g per 100, NOVA (shown, never scored; picked among its four classes); each value with source and confidence (MOD-12).
   [FOOD-06, FOOD-08, FOOD-15, FOOD-24, kinds.md; FAO 2013, Atkinson 2021] — Today: partial (DIAAS as a
   high/medium/low stand-in; no GI, fibre types, origin).
 - **FD-05** Two views of each macro: **kind** = the segments of its bar (protein by DIAAS band; carbs whole / refined /

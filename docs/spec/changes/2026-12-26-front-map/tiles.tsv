@@ -369,13 +369,8 @@ shells/web/src/features/library/boxes.tsx#FoodPlanBox/{W.facts.packPrice(k.name)
 shells/web/src/features/library/boxes.tsx#FoodPlanBox/{W.facts.packSize}1	yes	thing	confezione chip (grams)	number	no	-	picks	types+bin	fill	slides-row	Enter (types)	small	none	seen	Face is the pack name, mostly its weight; hold is types+bin
 shells/web/src/features/library/boxes.tsx#FoodPlanBox/{cp.preview ? foodWords.brands.code.confi}1	yes	key	add as brand / confirm	words	yes	done	acts	nothing	-	none	Enter	small	writes with no Annulla; undo is the brand bin	seen	Same button as code-band make.label
 shells/web/src/features/library/boxes.tsx#UsedIn/{u.key}1	yes	key	used-in open tile	icon	no	-	opens-page	nothing	-	none	Enter	small	name tap lights the part; end tile leaves page	seen	
-shells/web/src/features/library/boxes.tsx#facts/{"pack:new"}1	no	-	-	-	-	-	-	-	-	-	-	-	-	-	Dead: facts() is never given its pack argument (boxes.tsx 519, 709)
-shells/web/src/features/library/boxes.tsx#facts/{"packprice:" + p.id}1	no	-	-	-	-	-	-	-	-	-	-	-	-	-	Dead: packprice tile never built (pack argument never passed)
-shells/web/src/features/library/boxes.tsx#facts/{save}1	yes	fact	label value: NOVA, edible share	words+number	yes	percentage	types	types	nothing	slides-row	Enter	small	none	seen	percentage fits edible share; nothing fits NOVA
-shells/web/src/features/library/boxes.tsx#facts/{save}2	yes	fact	price per kilo	words+number	yes	none	types	types	nothing	slides-row	Enter	small	none	seen	Only in food box, only while no pack has a price
-shells/web/src/features/library/boxes.tsx#facts/{save}3	no	-	-	-	-	-	-	-	-	-	-	-	-	-	Dead: pack:new tile save; pack argument never passed
-shells/web/src/features/library/boxes.tsx#facts/{save}4	no	-	-	-	-	-	-	-	-	-	-	-	-	-	Dead: pack size tile never built; pack argument never passed
-shells/web/src/features/library/boxes.tsx#facts/{save}5	no	-	-	-	-	-	-	-	-	-	-	-	-	-	Dead: pack price tile save never built
+shells/web/src/features/library/food-facts.ts#facts/{save}1	yes	fact	label value: edible share	words+number	yes	percentage	types	types	nothing	slides-row	Enter	small	none	seen	percentage fits edible share
+shells/web/src/features/library/food-facts.ts#facts/{save}2	yes	fact	price per kilo	words+number	yes	none	types	types	nothing	slides-row	Enter	small	none	seen	Only in food box, only while no pack has a price
 shells/web/src/features/library/code-band.tsx#useCodeBand/video1	yes	fact	camera picture (focus)	drawing	no	-	acts	nothing	-	none	none	big	none	seen	pointerdown focuses; writes nothing
 shells/web/src/features/library/code-band.tsx#useCodeBand/{W.leave}1	yes	key	leave barcode preview	icon	no	-	changes-view	nothing	-	none	Enter	small	none	seen	
 shells/web/src/features/library/code-band.tsx#useCodeBand/{W.open}1	yes	key	open the food with this code	words	yes	link	opens-page	nothing	-	none	Enter	small	none	seen	

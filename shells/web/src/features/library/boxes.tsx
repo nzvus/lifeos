@@ -39,6 +39,7 @@ import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import { useDaysPlace, type DaysGiven } from "./days-place";
 import { useCodePreview } from "./code-preview";
 import { doseFacts, usualFacts } from "./dose-facts";
+import { facts, type Save } from "./food-facts";
 import { natureFacts, type NatureField } from "./nature-facts";
 import { useFoodPreps } from "./food-preps";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
@@ -58,113 +59,6 @@ type Used = NonNullable<FoodView["food"]["usedIn"]>;
 const bySlot = (fs: Fact[]): At<Fact>[] =>
   fs.map((f) => ({ ...f, slot: f.key.split(":")[0]! }));
 const W = foodWords.brands;
-
-/**
- * Its other values as tiles (his §217–§218: all shown, each label value edited in place): the
- * limits, NOVA, its price, its packs, what it is.
- */
-type Packs = NonNullable<Product["packs"]>;
-/** A brand's packs changed in place (his §221): one added, or one's size. */
-type PackSave = {
-  add: (size: number) => Promise<string | null>;
-  set: (formatId: string, size: number) => Promise<string | null>;
-  /** A pack's price in € (his Q-52 (a)). */
-  price?: (formatId: string, euros: number) => Promise<string | null>;
-};
-function facts(
-  v: Record<string, number>,
-  perKg: number | null,
-  save: Save | undefined,
-  packs?: Packs,
-  /** What it is, after its numbers (`natureFacts`). */
-  nature: readonly Fact[] = [],
-  pack?: PackSave,
-): Fact[] {
-  const label = (k: string, name: string, unit: string): Fact => ({
-    key: k,
-    label: name,
-    shown: v[k] !== undefined ? F.num(v[k], unit) : "—",
-    ...(save ? { edit: { value: v[k] ?? 0, save: (n: number) => save(k, n) } } : {}),
-  });
-  // sugars, saturi and sale sit with the macros now (W-40 zone 4)
-  return [
-    label("nova", W.facts.nova, ""),
-    // the share eaten of what he weighs (FD-09): «—» is all of it
-    label("edible", W.facts.edible, "%"),
-    {
-      key: "price",
-      label: W.facts.price,
-      shown: perKg !== null ? F.num(perKg, "€") : "—",
-      // his §221: a plain field, €/kg typed, kept as cents per 100 — while no pack has a price;
-      // then it comes from them (his Q-52 (a)) and is not typed here
-      ...(save && !(packs ?? []).some((p) => p.cents)
-        ? { edit: { value: perKg ?? 0, save: (n: number) => save("cents", n * 10) } }
-        : {}),
-    },
-    // a brand: each pack its tile, its size changed in place, «+» at their head adds one (his §221);
-    // the food itself: all its brands's packs, shown
-    ...(pack
-      ? [
-          // «+» first, before the packs it adds to (VIS-110: never at the end)
-          {
-            key: "pack:new",
-            label: W.facts.packs,
-            shown: W.facts.newPack,
-            edit: { value: 0, grouped: true, save: (n: number) => pack.add(n) },
-          },
-          ...(packs ?? []).flatMap((p): Fact[] => [
-            {
-              key: "pack:" + p.id,
-              label: W.facts.pack,
-              shown: p.name,
-              ...(p.size !== null
-                ? {
-                    edit: {
-                      value: p.size,
-                      grouped: true,
-                      save: (n: number) => pack.set(p.id, n),
-                    },
-                  }
-                : {}),
-            },
-            // its price beside it, held to type it (his Q-52 (a)); a pack needs its size first
-            ...(p.size !== null && pack.price
-              ? [
-                  {
-                    key: "packprice:" + p.id,
-                    label: W.facts.packPrice(p.name),
-                    shown: p.cents ? F.num(p.cents / 100, "€") : "—",
-                    edit: {
-                      value: p.cents ? p.cents / 100 : 0,
-                      save: (n: number) => pack.price!(p.id, n),
-                    },
-                  },
-                ]
-              : []),
-            // its «Valore per euro» from that price (his Q-55 (a)): computed, never typed
-            ...(p.value !== undefined
-              ? [
-                  {
-                    key: "packvalue:" + p.id,
-                    label: W.facts.packValue(p.name),
-                    shown: W.facts.outOf100(p.value),
-                  },
-                ]
-              : []),
-          ]),
-        ]
-      : packs?.length
-        ? [
-            {
-              key: "packs",
-              label: W.facts.packs,
-              shown: packs.map((p) => p.name).join(" · "),
-            },
-          ]
-        : []),
-    ...nature,
-  ];
-}
 
 /** «Nutrienti» (the measure picked, in depth) | «Usato in» (the meals with it), his §217. */
 function halves(
@@ -261,7 +155,6 @@ const marked = (fs: Fact[], ds: readonly Doubt[] | undefined): Fact[] => {
 /** A food with no barcode band asks nothing (the hook is always there, the band not). */
 const noLookup = (): Promise<BarcodeAnswer> => Promise.resolve({ status: "missing" });
 
-type Save = (key: string, value: number) => Promise<string | null>;
 /**
  * Its measures per 100 — kcal, the four macros, Micro — picked like a meal's and linked to its score
  * (§200); with `save`, the picked one's number edited in place (his §197, PAT-13).

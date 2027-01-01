@@ -6145,6 +6145,11 @@ html:has(.k-voto-grid .k-grownpart) {
   background: var(--ink);
   color: var(--paper);
 }
+/* a class's number and its name are one thing, side by side */
+.k-choicelist.inside .k-choicesub {
+  margin-inline-start: 0;
+  color: inherit;
+}
 .k-choicewhat {
   font: 400 var(--fs-b2) / 20px var(--font-body);
 }

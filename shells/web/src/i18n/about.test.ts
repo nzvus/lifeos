@@ -54,6 +54,8 @@ function declared(): string[] {
     (f) => f.key === "origin",
   )!;
   add("origin", origin.choices!);
+  // the four classes `checkFood` takes
+  add("nova", ["1", "2", "3", "4"]);
   add("nutrient", [
     ...BASE,
     ...Object.entries(KINDS).flatMap(([m, ks]) => ks.map((k) => m + "_" + k)),
@@ -138,6 +140,7 @@ describe("the «cos'è» texts (Q-304 (a), PAT-112)", () => {
       equipment: EQUIPMENT_WORDS,
       sides: SIDES_WORDS,
       origin: foodWords.brands.facts.origins,
+      nova: foodWords.brands.facts.novas,
       muscle: MUSCLE_WORDS,
     }).flatMap(([f, w]) => Object.entries(w).map(([k, l]) => [f + ":" + k, l]));
     const named = Object.entries(ABOUT).flatMap(([k, a]) =>
@@ -173,6 +176,10 @@ describe("the «cos'è» texts (Q-304 (a), PAT-112)", () => {
     const unread = Object.keys(ABOUT).filter((k) => ABOUT[k]!.judged === null);
     expect(unread.sort()).toEqual([
       "kind:vitals",
+      "nova:1",
+      "nova:2",
+      "nova:3",
+      "nova:4",
       "origin:animal",
       "origin:mixed",
       "origin:plant",

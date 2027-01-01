@@ -161,7 +161,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (4) [not begun] a pack's own name, typed in the grown part where €/kg stands. Checked: the marca says the median of its packs, not the picked one's, so it must follow the pack first; then
   «the mean of all» needs a key in the marca. A new optional field: a migration, a copy first.
   (5) [half] ×4 every other place moves to it (rows of `grown.tsv`): the ring, the micros' chart, a criterion,
-  the weather, the day's small facts, a pasto's costs, its lines and the gym are done. Left: NOVA (row 9), after `w286-cooked-a`.
+  the weather, the day's small facts, a pasto's costs, its lines, the gym and NOVA are done: every row of `grown.tsv` marked yes.
   (6) [half] ×3 what is inside: kcal, macros, micros and cost in one way, with their source and foods, the most first; the micros keep their bars, numbers along them; the voto's bars cut by
   criteria (Q-651 (a)); every stored value typed there (an esercizio's muscles and guide cannot be); «↺» on a value the user set.
   (7) [not begun] words of two lines at most: 97 of 415 «cos'è» at 360 take more, 145 at 320. A drawing faint behind its number, «magari non ovunque è applicabile».
@@ -841,6 +841,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **1 Jan, NOVA is picked, not typed (W-273 (5), row 9), undone by reverting its commit:** its number stays alone on the tile; grown, each class has its number and a name («Da cucina» for the published
+  «processed culinary ingredients»), its words by Monteiro 2019. On a food whose brands hold it a pick is refused with the same words as before.
 - **1 Jan, a pasto's line shuts as every grown tile (Q-697 (a), W-273 (5)), undone by reverting its commit:** a tap outside shuts it too, where it stayed open; the food stays lit, so the bars above still
   read it, and one tap opens it again. Why: one open at a time (27 Dec), no rule of its own in the shared piece. The brand under the name goes while it is open: it stands picked right below.
 - **1 Jan, the key that takes a pick off (W-273 (10)), undone by reverting its commit:** the mean's sign stands only where a mean is shown; off a confezione it is the marca's own icon, off a food's only marca the

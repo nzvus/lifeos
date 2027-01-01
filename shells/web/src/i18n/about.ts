@@ -128,6 +128,26 @@ const BASE: Record<string, About> = {
   },
 };
 
+/** A food's NOVA class: shown, read by no criterion. */
+const nova = (what: string): About => ({
+  what,
+  touches: BASE["nova"]!.touches,
+  source: BASE["nova"]!.source!,
+  judged: null,
+});
+const NOVAS: Record<string, About> = {
+  1: nova(
+    "Com'è in natura, o solo macinato, surgelato, pastorizzato.",
+  ),
+  2: nova("Si ricava dai cibi e serve a cucinarli: olio, burro, zucchero, sale."),
+  3: nova(
+    "Un cibo con sale, olio o zucchero aggiunti: pane, formaggio, legumi in scatola.",
+  ),
+  4: nova(
+    "Ricetta industriale con aromi, emulsionanti, dolcificanti.",
+  ),
+};
+
 const FAO = "FAO 2013 (DIAAS)";
 const CARBS_Q = "«Qualità dei carboidrati»";
 const FAT_Q = "«Qualità dei grassi»: insaturi contro saturi, almeno 2 a 1";
@@ -659,6 +679,7 @@ const keyed = (family: string, texts: Record<string, About>) =>
 export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
   ...keyed("group", GROUPS),
   ...keyed("origin", ORIGINS),
+  ...keyed("nova", NOVAS),
   ...keyed("nutrient", { ...BASE, ...KINDS, ...MICROS, ...COMPOUNDS }),
   ...keyed("serie", SET),
   ...keyed("pattern", PATTERNS),
