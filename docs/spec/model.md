@@ -146,9 +146,9 @@ intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes)
 - **MOD-20** Every catalog object has the same life: crea · parte da (based_on) · «variante di» is gone (his
   27 Nov §333, R-333; an older export loads an old variant meal as one holding its base, MOD-23) · modifica in place · unisci · archivia ·
   ripristina · elimina. Archived = out of pickers, kept in history. **Elimina** (Q-466 (a), his W-163 «irraggiungibili e non
-  posso nemmeno eliminarli»): the first bin deletes a thing never used and archives a used one; the second, from the
+  posso nemmeno eliminarli»): the first bin deletes a thing never used and archives a used one (a live repeat is a use); the second, from the
   archive, hides it from every list with its row kept (`deleted_at`): its days keep its name and numbers (ADR-0007), the
-  export keeps it. A food's brands and packs go and come back with it; a meal or a cycle that holds it refuses, named; a
+  export keeps it. A food's brands and packs go and come back with it; a meal, a cycle or a repeat that holds it refuses, named; a
   thing merged into another is not listed (`core/catalog/archived.ts`, `removeArchived`). [n03, PLAN-33, P1] — Today: 6 «parti da»
   mechanisms; the archive reached for foods, saved meals and exercises, not for cycles.
   Meals: a meal held by another is a line × a multiplier (ADR-0065, MOD-23).

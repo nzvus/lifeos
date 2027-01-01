@@ -216,11 +216,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
   what becomes of its days, plans, numbers and prices. A ricetta is chosen as it is added, and two are told apart at a glance.
   **Why:** «hai studiato tutti i possibili casi e test cases? cosa dovrebbe succedere in ognuno di essi?» (31 Dec); the rest: words § W-286.
   **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases: 57 right, 37 differ, 17 missing, 12 make no sense; each question of the user answered there.
-  (2) [half] the mends. Done 31 Dec: archived foods and packs (every new list of foods asks `isOffered`); no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write
-  of a food's values goes through it; ADR-0068); an archived ricetta, marca or pack given back from its box; the plans' picks, two equal repeats joined into one. Done 1 Jan: a rough pasto's repeat turns
-  with it (RP-09); «Valore per euro» judges a past day on its own week's number. A food's writes send
-  fewer statements: a value corrected 11 → 4 on a food eaten, 8 → 3 on one never eaten (6 before #834), held by `food-writes.db.test.ts`. Left: `readItem` in `verbs/index.ts` (group, share, name,
-  archive still send 2 or 3 more than before #834, on W-183's ground); every write's bound is 1; the 18 ledger rows run again; an archived tracker's repeat, not tried.
+  (2) [half] the mends, each said in the table's own row. Done 31 Dec and 1 Jan: no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write of a food's values goes through
+  it; ADR-0068), nor its «Valore per euro»; archived things stay out of new lists and come back from their box; a repeat turns with its pasto (RP-09), stops with its thing, a tracker too, and holds it
+  from deletion; a food's writes send 3 or 4 statements (`item-reads.ts`, `food-writes.db.test.ts`).
+  Left: every write's bound is 1 (next: the owner's lock in the read, the read in the write); the 18 ledger rows run again.
   (2b) [half] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)): drawn 31 Dec, `2026-12-26-front-map/cooked.md`. Left: Q-693, then the build.
   (3) [half] the ricetta picked while adding, in a pasto and in the day: drawn 31 Dec, `2026-12-26-front-map/ricetta-add.md`. Left: Q-695, then the build.
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
@@ -1010,6 +1009,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **1 Jan, a repeat turns with its thing (W-286, RP-09), undone the same way:** a line with its own numbers keeps them, one with the food's follows the food; several things in turn are still refused, by name,
   for whose turn it is could no longer be read.
 - **1 Jan, a number over a number changes its row in place (W-286), undone by reverting 42cbad83c:** it was deleted and added; the past is read in the write's own statement (`past-read.ts`).
+- **1 Jan, a live repeat counts as a use (W-286, PA-18, PA-20), undone by reverting f3074a123:** what only a repeat names is archived, not deleted, a marca and a confezione too; from the archive it is
+  refused, the repeat named. A deleted ciclo no longer holds a thing (5e21f5dd9).
 
 ## Done
 
