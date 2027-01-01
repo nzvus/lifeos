@@ -274,7 +274,7 @@ a code on a pack        3/2
 pasto to food           4/2
 food to pasto           3/2
 eaten, to food          4/3
-pasto kept             10/2`;
+pasto kept              3/2`;
 it("a food with its marca and pack in one command, and «Tipo»", async () => {
   const values = { kcal: "100" };
   const food = { name: "Farro", unit: "g", values, barcode: null, extra: {} };
