@@ -8,7 +8,7 @@
  * never more statements than the old. A difference is reported, never tolerated. These copies
  * live for this step only (the change's step 5).
  */
-import { and, eq, gte, ilike, inArray, isNull, lte } from "drizzle-orm";
+import { and, eq, gte, ilike, inArray, isNull, lte, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import { entries, entryLines, entryValues } from "../db/schema";
@@ -172,9 +172,18 @@ function oldReadCreatineLines(
   day: IsoDate,
 ): Promise<CreatineLine[]> {
   return db
-    .select({ day: entries.day, quantity: entryLines.quantity, unit: entryLines.unit })
+    .select({
+      day: entries.day,
+      // as eaten, × the porzioni (2 Jan)
+      quantity: sql<string>`(${entryLines.quantity} * coalesce(${entryValues.num}, 1))::float8::text`,
+      unit: entryLines.unit,
+    })
     .from(entryLines)
     .innerJoin(entries, eq(entryLines.entryId, entries.id))
+    .leftJoin(
+      entryValues,
+      and(eq(entryValues.entryId, entries.id), eq(entryValues.field, "servings")),
+    )
     .where(
       and(
         ownedBy(entries, owner),

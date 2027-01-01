@@ -248,6 +248,32 @@ describe("a session in gym mode", () => {
     expect(open.children.map((c) => c.status)).toEqual(["planned"]);
   });
 
+  it("an exercise added after one was taken off comes last, never beside another", async () => {
+    const id = await startSession(db, a, {
+      day: "2026-10-21",
+      startAt: new Date("2026-10-21T16:00:00Z"),
+      routineId: push,
+      exerciseIds: [bench, curl],
+    });
+    const kids = async () =>
+      (await readEntry(db, a, id))!.children.map((c) => [
+        c.item?.name,
+        Number(c.values.position),
+      ]);
+    const [x, y] = (await readEntry(db, a, id))!.children.map((c) => c.id);
+    await dropExercise(db, a, x!, true);
+    await addExercise(db, a, id, bench);
+    expect(await kids()).toEqual([
+      ["Curl con manubri", 1],
+      ["Panca piana", 2],
+    ]);
+    // the last one off, another added, the first back: each has its own place
+    await dropExercise(db, a, y!, true);
+    await addExercise(db, a, id, curl);
+    await dropExercise(db, a, y!, false);
+    expect(new Set((await kids()).map(([, at]) => at)).size).toBe(3);
+  });
+
   it("«Fai dopo» reorders a live session's exercises, all or nothing (session.md §5.2)", async () => {
     const id = await startSession(db, a, {
       day: "2026-10-20",
@@ -267,6 +293,7 @@ describe("a session in gym mode", () => {
       ["Panca piana", 1],
     ]);
     expect(await reorderExercises(db, a, id, [y!])).toBe(false); // one missing
+    expect(await reorderExercises(db, a, id, [x!, x!])).toBe(false); // one twice
     expect(await reorderExercises(db, b, id, [x!, y!])).toBe(false); // not theirs
   });
 
