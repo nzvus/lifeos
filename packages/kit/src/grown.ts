@@ -22,7 +22,7 @@ export function useGrown(
   const [key, set] = useState(start);
   /** The tile grown, and how its part goes back up into it (set by the part itself). */
   const at = useRef<HTMLElement | null>(null);
-  const leave = useRef<(() => void) | null>(null);
+  const leave = useRef<((kept?: Element) => void) | null>(null);
   /** Grown by a hand, not drawn so: it moves, and comes in sight. */
   const byHand = useRef(false);
   /** It took the place of another's part: only what is inside changes, nothing runs down. */

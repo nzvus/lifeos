@@ -7,6 +7,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import type { Grown } from "./grown";
+import { holdPage } from "./hold-page";
 import { joinCorners, keepJoined } from "./join";
 import { leaveMs, msOf } from "./leave";
 import { useShutOutside } from "./shut-outside";
@@ -39,18 +40,42 @@ function join(tile: Element, part: HTMLElement) {
   joinCorners(tile, part);
 }
 
+/**
+ * What shuts above the tile touched pulls it up from under the finger: as long as it shuts the page
+ * is scrolled by as much (W-273 (9)). By its place on the page, so the finger's own scroll stays;
+ * the browser's own answer to the same pull is off meanwhile, or the two would add up.
+ */
+function keepStill(kept: Element, above: Element) {
+  if (!(above.compareDocumentPosition(kept) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+  const at = () => kept.getBoundingClientRect().top + window.scrollY;
+  const page = document.documentElement.style;
+  const end = performance.now() + leaveMs() + 50;
+  let was = at();
+  page.overflowAnchor = "none";
+  const step = () => {
+    const now = at();
+    if (now < was) window.scrollBy(0, now - was);
+    was = now;
+    if (kept.isConnected && performance.now() < end) requestAnimationFrame(step);
+    else page.overflowAnchor = "";
+  };
+  requestAnimationFrame(step);
+}
+
 /** The parts drawn now: one grown by a hand shuts the others. */
-const drawn = new Map<Element, () => void>();
+const drawn = new Map<Element, (kept: Element) => void>();
 
 /** The part's element, moved and joined as long as it is drawn: a tile's part is drawn anew. */
 export function useGrowing(grown: Grown | undefined) {
   const part = useRef<HTMLDivElement | null>(null);
   const leaving = useRef(false);
 
-  const shut = () => {
+  const shut = (kept?: Element) => {
     const el = part.current;
     if (!grown || !el || leaving.current) return;
     const { at, key, set } = grown;
+    holdPage();
+    if (kept) keepStill(kept, el);
     // another tile may have grown meanwhile: only this one is shut
     const done = () => set((now) => (now === key ? null : now));
     // a key held inside it goes with it: its tile takes the focus back
@@ -77,8 +102,8 @@ export function useGrowing(grown: Grown | undefined) {
     if (!grown || !t || !p || !row) return;
     // a tap shuts what is open elsewhere (`shut-outside.ts`); a hold's lift is no tap: said here
     if (grown.byHand.current)
-      for (const [other, shutIt] of drawn) if (!other.contains(t)) shutIt();
-    drawn.set(p, () => grown.leave.current?.());
+      for (const [other, shutIt] of drawn) if (!other.contains(t)) shutIt(t);
+    drawn.set(p, (kept) => grown.leave.current?.(kept));
     // grown by a hand, not drawn so: it and its end come in sight by the least, and it moves
     if (grown.byHand.current) t.scrollIntoView({ block: "nearest", inline: "nearest" });
     // its row slid sideways, or drawn again at another size, too
