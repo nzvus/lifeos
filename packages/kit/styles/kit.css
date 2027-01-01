@@ -4021,23 +4021,38 @@ button.k-link {
   flex: 1 0 auto;
   width: auto;
 }
-/* Q-411 A «Cornice» (his 5 Dec night: «un'espansione… tramite il bordo», «sembra infilato a
-   caso»): the riga and the rows under it are one thing — at rest the wrapper is not a box; open,
-   the changing edge (R3) goes around the riga, its choices and its stati, in the gap the rows
-   already have (an outline: nothing is made narrower). The name's own edge goes: one edge */
+/* at rest a riga and what it grows into are no box of their own: two children of the table */
 .k-iriga {
   display: contents;
 }
-.k-iriga.choosing {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap, 4px);
-  border-radius: 8px;
-  outline: 2px solid var(--fam, var(--ink));
-  outline-offset: 0;
+/* open, its name's ground runs down through the rows' gap into its part (Q-697 (a), W-273 (5));
+   a slide to the left still ends at the line's sides */
+.k-iswipe:has(.k-grown):is(.k-box.bands *, *) {
+  overflow: visible;
+  clip-path: inset(0 0 calc(-1 * var(--gap, 4px)) 0);
 }
-.k-box.bands .k-iswipe.lit.choosing .k-iname {
-  box-shadow: none;
+.k-iswipe:has(.k-grown) > .k-irow {
+  border-radius: 8px;
+}
+.k-grownpart > .k-choicelist.row {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+/* a table in no box has lines and no gap between its rows: the part keeps clear of them by itself */
+.k-iriga:not(.k-box.bands *) > .k-grownpart {
+  margin-block: var(--gap, 4px);
+}
+/* the part's own 4 px a side, taken from the ricetta that gives way */
+.k-iriga.whole .k-choicelist {
+  --least: 108px;
+}
+/* a stato that is off, on a lighter ground than the box's: as readable as it was */
+.k-iriga .k-statorow:not(.lens) > .k-stato.k-hchip:not(.on, [aria-disabled="true"]) {
+  opacity: 0.52;
+}
+/* seven squares in the day's box at 320: 218 px, where seven of 28 ask 220 */
+.k-iriga .k-hrow.k-statorow.sq > .k-stato.k-hchip:not(.open) {
+  min-width: 27px;
 }
 /* the rows under a riga: one height (the choices' 28 px), one left edge, no bleed */
 .k-choicelist.row > .k-statorow {
@@ -4055,7 +4070,7 @@ button.k-link {
 .k-choicelist.row > .k-choices {
   scrollbar-width: none;
 }
-.k-box.bands .k-iswipe.choosing .k-iname.k-editable::before {
+.k-iname.k-editable.k-grown::before {
   display: none;
 }
 /* on the marked tile (ink on light) its price keeps the tile's ink */
@@ -5695,6 +5710,8 @@ html {
 .k-stato.k-grown,
 :is(.k-livestep.part, .k-livechip).k-grown,
 .k-grownpart.tinted,
+.k-iriga .k-grown,
+.k-iriga > .k-grownpart,
 .k-voto .k-krow.k-grown,
 .k-sfact.on.k-grown,
 .k-statorow + .k-grownpart {
@@ -6531,12 +6548,6 @@ html:has(.k-voto-grid .k-grownpart) {
   border-radius: var(--r-control);
 }
 /* the ingredients table (his §172): names | amounts, a line between, rows split by lines */
-/* 3 px on every side, given and taken back (nothing moves): the room of an open riga's frame
-   (Q-411 A), which the panel that scrolls the righe cut at its edge */
-.k-box.bands .k-zones > .k-xorpanel:has(.k-itable) {
-  padding: 3px;
-  margin: -3px;
-}
 .k-itable {
   display: flex;
   flex-direction: column;
@@ -6765,7 +6776,7 @@ html:has(.k-voto-grid .k-grownpart) {
   opacity: 1;
 }
 /* «Nutrienti»: a side band with its label on its side, the rows, the numbers (his §174) */
-.k-box.bands .k-zones > .k-xorpanel:has(.k-kcolumns) {
+.k-box.bands .k-zones > .k-xorpanel:has(.k-kcolumns, .k-itable) {
   padding: 0;
 }
 .k-kcolumns {
@@ -7502,12 +7513,12 @@ button.k-kname::after {
 /* a voce's ricette, or a held pasto's under its riga, none made there (no «+»): the row is filled edge to edge (VIS-111, Q-695 (a)).
    Two share it, the one on whole, the other's name cut only where there is no room; more take
    what the row has left, and slide as ever where it has none */
-:is(.k-kinrows, .k-iriga.whole > .k-choicelist)
+:is(.k-kinrows, .k-iriga.whole .k-choicelist)
   > .k-kinrow.variants:not(:has(> .k-kinadd))
   > .k-variant.opens {
   flex-grow: 1;
 }
-:is(.k-kinrows, .k-iriga.whole > .k-choicelist)
+:is(.k-kinrows, .k-iriga.whole .k-choicelist)
   > .k-kinrow.variants:not(:has(> .k-kinadd)):has(
     > .k-variant.opens:first-child:nth-last-child(2)
   )
@@ -7517,7 +7528,7 @@ button.k-kname::after {
   }
   &:not(.on) {
     flex-shrink: 1;
-    min-width: 116px;
+    min-width: var(--least, 116px);
   }
 }
 .k-variant.opens > :is(.k-kinmeta, .k-vn) {
@@ -7676,6 +7687,12 @@ button.k-kname::after {
 }
 .k-box.bands .k-irow:has(> .k-iname.two) {
   min-height: 40px;
+}
+/* the name alone, whole: a long one on two lines, the tile as high */
+.k-iname.k-grown > .k-clip {
+  white-space: normal;
+  line-height: 1.1;
+  text-wrap: balance;
 }
 /* ---------- §197: thinner rows in the kin, the ingredients and the Nutrienti columns; the head's
    value a small tile, its unit a size smaller («kcal/100» a small fraction) ---------- */
@@ -13625,13 +13642,6 @@ button.k-ring-sq > .k-num {
   vertical-align: -2px;
   color: var(--ink);
 }
-/* the riga being changed: its name lit in the frame's colour (his W-148 «un glow uguale al contorno») */
-.k-iriga.choosing .k-iname > .k-clip:first-child {
-  text-shadow:
-    0 0 7px var(--fam, var(--ink)),
-    0 0 2px var(--fam, var(--ink));
-}
-
 /* ---------- PAT-63, round K (his W-107…W-113, 5 Dec): the live screen at one level ---------- */
 /* judged colours: how a done thing went (heat good · fair · bad) */
 .j-good {

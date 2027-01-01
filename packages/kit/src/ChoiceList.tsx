@@ -16,8 +16,8 @@
  * `row` (Q-409 (c), his W-145 «preferisco sotto», 5 Dec): a line's brand · confezione — the same
  * tiles in one sideways row under the line, at the Library's own height, no sort band and no
  * search (two or three choices), ordered by its first sort key, no score beside a tile (the line's
- * own changes: his 5 Dec night, Q-411); it shuts with its line — never after a pick, never on a tap
- * outside (the line stays lit while he tries the choices and looks at the bars). Its tiles are the
+ * own changes: his 5 Dec night, Q-411); it stands in its line's grown part and shuts with it, never
+ * after a pick (Q-697 (a)). Its tiles are the
  * Library's brands (W-214, Q-646 (a)): small, each its `face`; the one picked is the open one.
  */
 import { useAway } from "./away";
