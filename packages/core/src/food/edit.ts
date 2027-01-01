@@ -5,7 +5,7 @@
  * removed. Logged meals keep their snapshot (ADR-0007) and what else they said (`keepSaid`): only
  * what is logged from now on reads the new values. Each write a verb through the door (PAT-24).
  */
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import type { Db } from "../db/db";
@@ -16,13 +16,24 @@ import { isLevelsRoot } from "../kinds/traits";
 import { isoDay } from "../kinds/recurrence";
 import { time } from "../entries/inputs";
 import { isRead, keepLater } from "../catalog/keep-past";
-import { liveItem, liveTwin } from "../catalog/live";
+import { liveItem, liveTwin, twinAsked } from "../catalog/live";
 import { asPast, foodOf, pastOf, type Past } from "../catalog/past-read";
 import { call, defineVerb } from "../verbs/door";
+import type { Writer } from "../verbs/writer";
 import { SNAPSHOT_FIELDS } from "./choices";
 import { COMPOUND_FIELDS } from "./compounds";
 import { KIND_FIELDS } from "./kinds";
 import { MICRO_FIELDS } from "./micros";
+import {
+  brandRows,
+  foodRows,
+  newBrand,
+  newFood,
+  newPack,
+  packRows,
+  type NewRows,
+  type ValueSources,
+} from "./new-rows";
 import { isPackName } from "./pack-name";
 import { OWN_FACTOR_FIELDS } from "./states";
 
@@ -41,6 +52,7 @@ import {
 } from "./recipes";
 import { mealEstimateFits } from "./meal-estimate";
 
+export type { ValueSources };
 export type FoodField = (typeof SNAPSHOT_FIELDS)[number];
 export type FoodValueError = "number" | "too_much" | "nova";
 /** The limits the registry declares for the label values (MOD-01: one declaration). */
@@ -78,17 +90,6 @@ export function checkFood(
   return { ok: true, name: n.name, values };
 }
 
-/** A label's values per 100 and the like, as typed: field → its number as text. */
-const typedValues = z.record(z.string(), z.string());
-const unit = z.enum(["g", "ml"]);
-
-/** Where each value comes from (MOD-12), by field; one not named is typed. */
-export type ValueSources = Record<string, { source: string; confidence: string }>;
-const valueSources: z.ZodType<ValueSources> = z.record(
-  z.string(),
-  z.object({ source: z.string(), confidence: z.string() }),
-);
-
 /**
  * Pure: a food's or a brand's label values to copy onto a new brand, each with its own source and
  * confidence (W-201): a copy is never «typed» unless what it copies was.
@@ -112,33 +113,32 @@ export function labelCopy(
   return { values, sources };
 }
 
+/** These things' rows, sent together with the verb's other writes. */
+export async function addNew(w: Writer, things: readonly NewRows[]) {
+  await w.addLater(
+    catalogItems,
+    things.map((x) => x.item),
+  );
+  await w.addLater(
+    catalogValues,
+    things.flatMap((x) => x.values),
+  );
+}
+
+/** A live ingrediente of this name, asked. */
+export const foodNamed = (w: Writer, name: string) =>
+  twinAsked(w.db, w.owner, "food", name, isNull(catalogItems.parentId));
+
 /** A new food with its unit (g or ml) and typed values; "taken" if a live food has the name. */
 export const createFoodVerb = defineVerb({
   name: "createFood",
-  input: z.object({
-    name: z.string(),
-    unit,
-    values: typedValues,
-    barcode: z.string().nullable(),
-    extra: typedValues,
-    sources: valueSources.optional(),
-  }),
+  input: newFood,
   write: async (w, f, given): Promise<{ id: string } | "taken"> => {
-    if (await liveTwin(w.db, w.owner, "food", f.name, null)) return "taken";
-    const [row] = await w.add(catalogItems, [
-      { ...(given ? { id: given } : {}), catalog: "food", name: f.name },
-    ]);
-    const id = row!.id;
-    await w.add(catalogValues, [
-      { itemId: id, field: "unit", text: f.unit },
-      ...(f.barcode ? [{ itemId: id, field: "barcode", text: f.barcode }] : []),
-      ...Object.entries({ ...f.extra, ...f.values }).map(([field, num]) => ({
-        itemId: id,
-        field,
-        num,
-        ...f.sources?.[field],
-      })),
-    ]);
+    // under the lock: of two of one name at once, the second finds the first's
+    const { twin } = await w.underLock({ twin: foodNamed(w, f.name) });
+    if (twin.length) return "taken";
+    const id = given ?? crypto.randomUUID();
+    await addNew(w, [foodRows(id, f)]);
     return { id };
   },
 });
@@ -175,57 +175,57 @@ export function createFood(
  */
 export const createProductVerb = defineVerb({
   name: "createProduct",
-  input: z.object({
-    foodId: z.string(),
-    brand: z.string(),
-    values: typedValues,
-    sources: valueSources.optional(),
-    barcode: z.string().optional(),
-  }),
-  write: async (w, { foodId, brand, values, sources, barcode }, given) => {
-    const moves = isRead(Object.keys(values));
-    const twin = alias(catalogItems, "twin");
-    const taken = sql`exists (select 1 from ${catalogItems} as "twin"
-      where ${ownedBy(twin, w.owner)} and ${twin.catalog} = 'product'
-        and ${twin.parentId} = ${foodId} and ${twin.deletedAt} is null
-        and lower(${twin.name}) = lower(${brand}))`;
-    const asked = w.db
-      .select({
-        taken: sql<boolean>`${taken}`,
-        past: moves ? pastOf(w, [foodId]) : sql<Past | null>`null`,
-      })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, w.owner),
-          eq(catalogItems.id, foodId),
-          eq(catalogItems.catalog, "food"),
-          isNull(catalogItems.deletedAt),
-        ),
-      );
-    const [food] = moves ? (await w.underLock({ asked })).asked : await asked;
+  input: newBrand.extend({ foodId: z.string() }),
+  write: async (w, { foodId, ...b }, given) => {
+    const { asked } = await w.underLock({ asked: brandAsked(w, foodId, b) });
+    const [food] = asked;
     if (!food) return "gone" as const;
-    if (food.taken) return "taken" as const;
+    if (food.twin) return "taken" as const;
     const id = given ?? crypto.randomUUID();
-    const row = { id, catalog: "product", name: brand, parentId: foodId };
-    const says = Object.entries(values).map(([field, num]) => ({
-      ...{ itemId: id, field, num },
-      ...sources?.[field],
-    }));
-    await w.addLater(catalogItems, [row]);
-    await w.addLater(catalogValues, [
-      ...says,
-      ...(barcode ? [{ itemId: id, field: "barcode", text: barcode }] : []),
-    ]);
-    // a new marca moves its ingrediente's mean: what was eaten of it says what it said
-    if (food.past)
-      await keepLater(w, asPast(food.past), [
-        { table: "catalog_items", before: [], after: [row] },
-        { table: "catalog_values", before: [], after: says },
-      ]);
+    const made = brandRows(id, foodId, b);
+    await addNew(w, [made]);
+    await keepBeside(w, food.past, made);
     return { id };
   },
 });
+
+/** The live food a marca goes on, with its live marca of that name and what was eaten of it, asked. */
+export function brandAsked(
+  w: Writer,
+  foodId: string,
+  { brand, values }: { brand: string; values: object },
+) {
+  const twin = alias(catalogItems, "twin");
+  return w.db
+    .select({
+      twin: sql<string | null>`(select "twin"."id" from ${catalogItems} as "twin"
+        where ${ownedBy(twin, w.owner)} and ${twin.catalog} = 'product'
+          and ${twin.parentId} = ${foodId} and ${twin.deletedAt} is null
+          and lower(${twin.name}) = lower(${brand}) limit 1)`,
+      past: isRead(Object.keys(values))
+        ? pastOf(w, [foodId])
+        : sql<Past | null>`null::json`,
+    })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, w.owner),
+        eq(catalogItems.id, foodId),
+        eq(catalogItems.catalog, "food"),
+        isNull(catalogItems.deletedAt),
+      ),
+    );
+}
+
+/** A new marca moves its ingrediente's mean: what was eaten of it says what it said. */
+export async function keepBeside(w: Writer, past: Past | null, made: NewRows) {
+  if (!past) return;
+  const says = made.values.filter((v) => v.num != null);
+  await keepLater(w, asPast(past), [
+    { table: "catalog_items", before: [], after: [made.item] },
+    { table: "catalog_values", before: [], after: says },
+  ]);
+}
 
 export function createProduct(
   db: Db,
@@ -578,52 +578,67 @@ export const packMade = (r: string | null | PackRefused): r is string =>
  */
 export const createFormatVerb = defineVerb({
   name: "createFormat",
-  input: z.object({
-    productId: z.string(),
-    name: z.string(),
-    unit,
-    size: z.string().nullable(),
-    barcode: z.string().nullable(),
-  }),
+  input: newPack.extend({ productId: z.string() }),
   write: async (w, { productId, ...f }, given): Promise<string | null | PackRefused> => {
-    const product = await liveItem(w.db, w.owner, productId, "product");
-    if (!product) return null;
+    const product = w.db
+      .select({ id: catalogItems.id })
+      .from(catalogItems)
+      .where(
+        and(
+          ownedBy(catalogItems, w.owner),
+          eq(catalogItems.id, productId),
+          eq(catalogItems.catalog, "product"),
+          isNull(catalogItems.deletedAt),
+        ),
+      );
+    const read = await w.underLock({
+      product,
+      pack: packAsked(w, eq(catalogItems.parentId, productId), f.name),
+    });
+    if (!read.product.length) return null;
     if (!isPackName(f.name)) return "name";
-    // one pack per size and brand (his §317: a second «250 g» crashed the save)
-    const there = await liveTwin(w.db, w.owner, "format", f.name, productId);
-    if (there) {
-      if (!f.barcode) return "taken";
-      const [has] = await w.db
-        .select({ code: catalogValues.text })
-        .from(catalogValues)
-        .where(
-          and(
-            ownedBy(catalogValues, w.owner),
-            eq(catalogValues.itemId, there),
-            eq(catalogValues.field, "barcode"),
-          ),
-        );
-      if (has) return has.code === f.barcode ? there : "taken";
-      await w.add(catalogValues, [{ itemId: there, field: "barcode", text: f.barcode }]);
-      return there;
-    }
-    const [row] = await w.add(catalogItems, [
-      {
-        ...(given ? { id: given } : {}),
-        catalog: "format",
-        name: f.name,
-        parentId: productId,
-      },
-    ]);
-    const id = row!.id;
-    await w.add(catalogValues, [
-      { itemId: id, field: "unit", text: f.unit },
-      ...(f.size ? [{ itemId: id, field: "size", num: f.size }] : []),
-      ...(f.barcode ? [{ itemId: id, field: "barcode", text: f.barcode }] : []),
-    ]);
+    const there = read.pack[0];
+    if (there) return packTakes(w, there, f.barcode);
+    const id = given ?? crypto.randomUUID();
+    await addNew(w, [packRows(id, productId, f)]);
     return id;
   },
 });
+
+/** The live confezione of this name under `under`, with its code, asked. */
+export const packAsked = (w: Writer, under: SQL, name: string) =>
+  w.db
+    .select({
+      id: catalogItems.id,
+      code: sql<string | null>`(select v.text from ${catalogValues} v
+        where v.user_id = ${w.owner.id} and v.item_id = "catalog_items"."id"
+          and v.field = 'barcode')`,
+    })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, w.owner),
+        eq(catalogItems.catalog, "format"),
+        under,
+        isNull(catalogItems.deletedAt),
+        sql`lower(${catalogItems.name}) = lower(${name})`,
+      ),
+    )
+    .limit(1);
+
+/** One pack per size and brand (his §317): the one there answers its id when it has the code, or takes it. */
+export async function packTakes(
+  w: Writer,
+  there: { id: string; code: string | null },
+  barcode: string | null,
+): Promise<string> {
+  if (!barcode) return "taken";
+  if (there.code !== null) return there.code === barcode ? there.id : "taken";
+  await w.addLater(catalogValues, [
+    { itemId: there.id, field: "barcode", text: barcode },
+  ]);
+  return there.id;
+}
 
 export function createFormat(
   db: Db,

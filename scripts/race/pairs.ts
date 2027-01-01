@@ -57,6 +57,7 @@ type Core = typeof import("../../packages/core/src/db/schema") &
   typeof import("../../packages/core/src/account/settings") &
   typeof import("../../packages/core/src/food/edit") &
   typeof import("../../packages/core/src/food/remove") &
+  typeof import("../../packages/core/src/food/turn") &
   typeof import("../../packages/core/src/catalog/merge") &
   typeof import("../../packages/core/src/verbs/index") &
   typeof import("../../packages/core/src/identity/owner");
@@ -71,7 +72,7 @@ const files = [
   ...["plans/write-day", "entries/write", "entries/trash", "entries/status"],
   ...["training/session", "training/sets", "engines/time", "identity/owner"],
   ...["db/whole", "sync/batch", "day/closure", "account/settings", "plans/day-changes"],
-  ...["food/edit", "food/remove", "catalog/merge", "verbs/index"],
+  ...["food/edit", "food/remove", "food/turn", "catalog/merge", "verbs/index"],
 ];
 
 /** How long the first waits for the second: past it, the second is held by a row of the first. */
@@ -234,6 +235,7 @@ async function main() {
       for (const [id, field, num] of [
         [thing, "vitC", "50"],
         [thing, "ca", "30"],
+        [thing, "grams", "200"],
         [other, "vitC", "5"],
         [brand, "vitC", "9"],
       ] as const)
@@ -371,6 +373,7 @@ async function main() {
     binBrand: (db, b) => c.removeBrand(db, b.a, b.brand),
     log: (db, b) => c.call(db, b.a, c.createEntryVerb, b.meal),
     tick1: (db, b) => c.setEntryStatus(db, b.a, b.e1, "done", { at: NOW, today: d1 }),
+    turn: (db, b) => c.turnFood(db, b.a, b.thing, "recipe"),
     undoMg: (db, b) => c.revert(db, b.a, b.typed),
   };
   /** Two that say what the days are: judged by what they leave, one after the other. */

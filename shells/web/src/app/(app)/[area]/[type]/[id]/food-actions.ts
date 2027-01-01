@@ -20,9 +20,7 @@ import {
   checkFood,
   createFood,
   createFormat,
-  createProduct,
   createProductFrom,
-  productByBrand,
   readFoodByBarcode,
   readFoodName,
   setEstimate,
@@ -32,6 +30,7 @@ import {
   type ValueSources,
   type FoodValueError,
 } from "@lifeos/core/food/edit";
+import { makeWithPack } from "@lifeos/core/food/make-with-pack";
 import { removeBrand, removePack, type Removed } from "@lifeos/core/food/remove";
 import { revertToken, withUndo } from "@/app/_server/undo";
 import { isValidGtin } from "@lifeos/core/food/barcode";
@@ -142,19 +141,17 @@ export async function saveFood(
   // a code is a pack's, and a pack is named by its size (FD-03, W-201): asked, never «confezione»
   if ((barcode || packageSize) && !packName(packageSize, unit))
     return again({ packageSize: foodWords.brands.packBad });
-  const made = await createFood(
-    db,
-    owner,
-    checked.name,
-    unit,
-    checked.values,
-    null,
-    values,
-  );
-  if (made === "taken") return again({ name: "Hai già un ingrediente con questo nome." });
   // The brand is the food's first product (its values are the food's); the package and
   // the barcode are its format (ADR-0060: a barcode is one size of one product).
-  await addBrandFormat(db, owner, made.id, unit, brand, packageSize ?? null, barcode);
+  const made = await makeWithPack(db, owner, {
+    food: {
+      ...{ name: checked.name, unit, barcode: null },
+      ...{ values: checked.values, extra: values },
+    },
+    brand: brandWithPack(unit, brand, packageSize ?? null, barcode),
+  });
+  if (typeof made === "string")
+    return again({ name: "Hai già un ingrediente con questo nome." });
   revalidatePath("/", "layout");
   redirect(back ?? "/cibo/cibo/" + made.id);
 }
@@ -191,50 +188,40 @@ export async function saveProduct(
   if ((barcode || typed) && !packName(size, unit))
     return again({ packageSize: foodWords.brands.packBad });
   // From a scan («È una marca di un tuo cibo?»): a brand it already has gets a new format.
-  const known = barcode ? await productByBrand(db, owner, foodId, checked.name) : null;
-  if (!known) {
-    const made = await createProduct(db, owner, foodId, checked.name, checked.values);
-    if (made === "gone") return again({ form: "Questo ingrediente non c’è più." });
-    if (made === "taken")
-      return again({ name: "Questo ingrediente ha già questa marca." });
-  }
-  const pack = size
-    ? await addBrandFormat(db, owner, foodId, unit, checked.name, size, barcode)
-    : null;
-  if (pack === "taken") return again({ packageSize: foodWords.brands.packTaken });
+  const made = await makeWithPack(db, owner, {
+    food: { id: foodId },
+    brand: brandWithPack(unit, checked.name, size, barcode, checked.values),
+  });
+  if (made === "gone") return again({ form: "Questo ingrediente non c’è più." });
+  if (made === "taken") return again({ name: "Questo ingrediente ha già questa marca." });
+  if (made === "pack") return again({ packageSize: foodWords.brands.packTaken });
   revalidatePath("/", "layout");
   redirect("/cibo/cibo/" + foodId);
 }
 
 /**
- * The format a scan or a package brings (ADR-0060): under the food's product of
- * that brand (made when missing; «marca non indicata» with no brand), named by
- * its size («500 g»), with the barcode. A code with no size (Open Food Facts gives none) makes no
- * pack: it stays on the brand made here (W-201). Nothing when there is neither. "taken": that
- * pack is there with another barcode, and keeps it.
+ * The brand a scan or a package brings (ADR-0060), for the food made or there already («marca non
+ * indicata» with no name): its format named by its size («500 g»), with the barcode. A code with no
+ * size (Open Food Facts gives none) makes no pack: it stays on the brand made here (W-201). Null when
+ * there is none of the three.
  */
-async function addBrandFormat(
-  db: Awaited<ReturnType<typeof getDb>>,
-  owner: Awaited<ReturnType<typeof requireOwner>>,
-  foodId: string,
+function brandWithPack(
   unit: "g" | "ml",
   brand: string,
   size: string | null,
   barcode: string | null,
-): Promise<"taken" | null> {
+  values: Readonly<Record<string, string>> = {},
+  sources?: ValueSources,
+) {
   if (!brand && !size && !barcode) return null;
-  const name = brand || "marca non indicata";
-  const pack = packName(size, unit);
-  let product = await productByBrand(db, owner, foodId, name);
-  if (!product) {
-    const code = pack ? null : barcode;
-    const made = await createProduct(db, owner, foodId, name, {}, undefined, code);
-    if (typeof made !== "object") return null;
-    product = made.id;
-  }
-  if (!pack) return null;
-  const f = { name: pack, unit, size, barcode };
-  return (await createFormat(db, owner, product, f)) === "taken" ? "taken" : null;
+  const name = packName(size, unit);
+  return {
+    brand: brand || "marca non indicata",
+    values: { ...values },
+    ...(sources ? { sources } : {}),
+    ...(!name && barcode ? { barcode } : {}),
+    pack: name ? { name, unit, size, barcode } : null,
+  };
 }
 
 /**
@@ -441,23 +428,16 @@ async function brandFromCode(
       prefill[f] && !keep.includes(f) ? [[f, prefill[f]]] : [],
     ),
   );
-  const sized = packName(prefill.packageSize, prefill.unit) !== null;
-  const code = sized ? null : barcode;
   const from = readBy(barcode, values);
-  const made = await createProduct(db, owner, foodId, brand, values, from, code);
-  if (made === "gone") return made;
-  if (made === "taken" && !sized) return "size" as const;
-  // a brand of that name already there: the code goes on it, its values stay as they are
-  const pack = await addBrandFormat(
-    db,
-    owner,
-    foodId,
-    prefill.unit,
-    brand,
-    prefill.packageSize || null,
-    barcode,
-  );
-  return pack ?? { brand, made };
+  const size = prefill.packageSize || null;
+  const made = await makeWithPack(db, owner, {
+    food: { id: foodId },
+    // a brand of that name already there: the code goes on it, its values stay as they are
+    brand: brandWithPack(prefill.unit, brand, size, barcode, values, from),
+  });
+  if (made === "taken") return "size" as const;
+  if (made === "pack") return "taken" as const;
+  return made === "gone" ? made : { brand, made: made.brand! };
 }
 
 /**
@@ -496,10 +476,10 @@ export async function offerFromCode(
     );
     const lower = r.brand.toLowerCase();
     const p = lib.row?.products?.find((x) =>
-      r.made === "taken" ? x.name.toLowerCase() === lower : x.id === r.made.id,
+      r.made.made ? x.id === r.made.id : x.name.toLowerCase() === lower,
     );
     return lib.row && lib.opened && p
-      ? { row: lib.row, view: lib.opened, key: p.key, taken: r.made === "taken" }
+      ? { row: lib.row, view: lib.opened, key: p.key, taken: !r.made.made }
       : { say: W.gone };
   });
 }
@@ -520,7 +500,7 @@ export async function addBrandFromCode(
   if (r === "size") return { ok: false, say: W.packBad };
   if (r === "taken") return { ok: false, say: W.packTaken };
   revalidatePath("/", "layout");
-  return { ok: true, say: r.made === "taken" ? W.code.onBrand(r.brand) : W.code.added };
+  return { ok: true, say: r.made.made ? W.code.added : W.code.onBrand(r.brand) };
 }
 
 /** «In casa»: back to the food's page; a wrong value comes back as `?dispensa=<field>`. */
@@ -663,17 +643,12 @@ export async function newFoodFromCode(code: string): Promise<MadeInPlace> {
     Object.entries(p.extras).filter(([, v]) => v && /^\d{1,6}(\.\d{1,3})?$/.test(v)),
   ) as Record<string, string>;
   const from = readBy(code, { ...extras, ...values });
-  const made = await createFood(db, owner, name, p.unit, values, null, extras, from);
-  if (made === "taken") return { refused: foodWords.make.taken };
-  await addBrandFormat(
-    db,
-    owner,
-    made.id,
-    p.unit,
-    (p.description || "").slice(0, 80),
-    p.packageSize || null,
-    code,
-  );
+  const brand = (p.description || "").slice(0, 80);
+  const made = await makeWithPack(db, owner, {
+    food: { name, unit: p.unit, values, barcode: null, extra: extras, sources: from },
+    brand: brandWithPack(p.unit, brand, p.packageSize || null, code),
+  });
+  if (typeof made === "string") return { refused: foodWords.make.taken };
   revalidatePath("/", "layout");
   return { made: name };
 }
