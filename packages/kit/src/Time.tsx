@@ -133,6 +133,8 @@ export function Time({
   /** What takes the focus once drawn: the day an arrow leads to, the key that leads back from the
    *  level it was in. */
   const focus = useRef<string | null>(null);
+  /** The focus goes from the month's key to the one drawn in its place: the page stays. */
+  const inPlace = useRef(false);
   /** The first whole day in the row's sight, and how far in: where the month goes back to. */
   const first = useRef<{ day: string; in: number } | null>(null);
   const tap = useStillTap();
@@ -154,8 +156,12 @@ export function Time({
   const toLevel = (n: TimeLevel) => {
     // the month its tile says; an opened day of another one is said by that one's tile
     if (n === 1) toMonth(seen);
-    if (root.current?.contains(document.activeElement))
+    if (root.current?.contains(document.activeElement)) {
       focus.current = ".k-monthtile, .k-months > .on";
+      // the tap that shuts what is open above holds the page by itself (`keepStill`): a scroll of
+      // the focus's own, before it, would bring the key to the screen's middle
+      inPlace.current = !!document.activeElement?.matches(focus.current);
+    }
     setLevel(n);
     onLevel?.(n);
   };
@@ -235,8 +241,9 @@ export function Time({
     });
   }, [level, drawn]);
   useLayoutEffect(() => {
-    if (focus.current) find(focus.current)?.focus();
+    if (focus.current) find(focus.current)?.focus({ preventScroll: inPlace.current });
     focus.current = null;
+    inPlace.current = false;
   }, [seen, level]);
 
   const arrows = (e: KeyboardEvent<HTMLElement>) => {
