@@ -143,17 +143,17 @@ export function siblingsInPage(bandPx = 24) {
       );
     // one under the other, nearly on one column: the same left edge and width
     // — not a tile of a row that slides: as wide as its words, it stands by chance over another's edge
-    const slides = (el) => {
+    const slider = (el) => {
       for (let up = el.parentElement; up && up !== card; up = up.parentElement)
         if (
           up.scrollWidth > up.clientWidth + 1 &&
           /auto|scroll/.test(getComputedStyle(up).overflowX)
         )
-          return true;
-      return false;
+          return up;
+      return null;
     };
     const cols = new Set();
-    const still = tiles.filter((t) => !slides(t.el));
+    const still = tiles.filter((t) => !slider(t.el));
     for (const a of still)
       for (const b of still) {
         if (a.cut || b.cut || b.r.top < a.r.bottom - 1 || b.r.top - a.r.bottom > 24)
@@ -171,11 +171,15 @@ export function siblingsInPage(bandPx = 24) {
     // a neighbour beside it ends more than 8 px above that neighbour's foot — the column keeps
     // its own height while the row grew. Two single tiles are the «heights» finding above;
     // the shorter column made of a grid's cells is left out (`.k-month`: 12 per page, all noise).
+    // A tile of a row that slides is in no column with what stands under its row: a ricetta's «+»
+    // is by chance as wide as the key below it (W-286 (2b)).
     const stacks = [];
     for (const t of tiles) {
       if (t.cut) continue;
+      const row = slider(t.el);
       const s = stacks.find(
         (c) =>
+          c.row === row &&
           Math.abs(c.left - t.r.left) <= 1 &&
           Math.abs(c.right - t.r.right) <= 1 &&
           t.r.top - c.bottom <= 24 &&
@@ -192,6 +196,7 @@ export function siblingsInPage(bandPx = 24) {
           bottom: t.r.bottom,
           n: 1,
           el: t.el,
+          row,
         });
     }
     for (const a of stacks)
