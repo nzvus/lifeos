@@ -39,7 +39,7 @@ const WEIGHT = chart([
 describe("a chart over time says its signs (PAT-115, W-154)", () => {
   it("each line's last point, the goal, the dashed line and its own day", () => {
     expect(read(trendSaid(WEIGHT, "2026-12-01", null))).toBe(
-      "Peso, media di 7 giorni, 76,2 kg: Ultimo punto il 30 dic. Il tuo obiettivo 72,3. Vita 84,5 cm, linea tratteggiata, ultimo punto il 20 dic.",
+      "Peso, media di 7 giorni, 76,2 kg: ultimo punto il 30 dic. Il tuo obiettivo 72,3. Vita 84,5 cm, linea tratteggiata, ultimo punto il 20 dic.",
     );
   });
   it("a line with no point in the window is not drawn, so not said", () => {
@@ -69,17 +69,17 @@ describe("a chart over time says its signs (PAT-115, W-154)", () => {
       },
     ]);
     expect(read(trendSaid(d, "2026-12-01", "2026-12-30"))).toBe(
-      "Forza 68 kg: La volta prima 66. Volume 12 serie, linea tratteggiata. Voto 90.",
+      "Forza 68 kg: la volta prima 66. Volume 12 serie, linea tratteggiata. Voto 90.",
     );
     expect(read(trendSaid(d, "2026-12-01", "2026-12-20"))).toBe(
-      "Forza 14 × 25 kg: Punto vuoto, quel giorno la linea non ha un valore. Volume 6 serie, linea tratteggiata. Voto non so.",
+      "Forza 14 × 25 kg: punto vuoto, quel giorno la linea non ha un valore. Volume 6 serie, linea tratteggiata. Voto non so.",
     );
   });
   it("a band has its two ends; its owner not given is not made up; a cost as its head rounds it", () => {
     const steps = { key: "a", name: "Passi", values: [1, 2, 8412] };
     expect(
       read(trendSaid(chart([{ ...steps, band: [7000, 10000] }]), "2026-12-01", null)),
-    ).toBe("Passi 8.412: Ultimo punto il 30 dic. La fascia 7.000–10.000.");
+    ).toBe("Passi 8.412: ultimo punto il 30 dic. La fascia 7.000–10.000.");
     const cost = chart([
       {
         key: "c",
@@ -95,7 +95,7 @@ describe("a chart over time says its signs (PAT-115, W-154)", () => {
       },
     ]);
     expect(read(trendSaid(cost, "2026-12-01", null))).toBe(
-      "Spesa stimata 8,40 €: Ultimo punto il 30 dic. La media dei giorni con un prezzo 7,95.",
+      "Spesa stimata 8,40 €: ultimo punto il 30 dic. La media dei giorni con un prezzo 7,95.",
     );
   });
 });
@@ -179,9 +179,9 @@ describe("a followed thing's ground says its signs (PAT-115, W-154)", () => {
       says: { name: "Notte", usual },
     });
     expect(read(progressSaid(level(g("la media delle 7 notti prima")), 0))).toBe(
-      "Notte 00:43–08:44: Di solito 00:15–08:20, la media delle 7 notti prima.",
+      "Notte 00:43–08:44: di solito 00:15–08:20, la media delle 7 notti prima.",
     );
-    expect(read(progressSaid(level(g(null)), 0))).toContain("Il tuo solito non si sa.");
+    expect(read(progressSaid(level(g(null)), 0))).toContain("il tuo solito non si sa.");
   });
   it("a level with no sign, or with no words given for them, says nothing", () => {
     expect(progressSaid(level({ p: "facts", facts: [] }), 0)).toBeNull();

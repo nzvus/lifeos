@@ -93,7 +93,7 @@ export function DayCard({ d }: { d: DayCardData }) {
         {d.energy && said === "balance" && says.inside && (
           <says.inside.SignPart
             grown={says}
-            said={says.inside.eatenSaid(d.energy, now)}
+            said={says.inside.balanceSaid(d.energy, now)}
           />
         )}
       </div>

@@ -83,6 +83,8 @@ export function ThingBox({
 }) {
   const { open, leaving, moved, settled, toggle } = useOpenMove(startOpen);
   // One door open at a time; a second tap on it shuts it («Oggi a livelli»).
+  // what its sign means stands only where the sign itself was touched (PAT-115)
+  const [told, setTold] = useState(false);
   const [door, setDoor] = useState<string | null>(null);
   return (
     <Box
@@ -96,6 +98,8 @@ export function ThingBox({
       moving={leaving ? "out" : moved ? "in" : undefined}
       settled={settled}
       onToggle={toggle}
+      told={told}
+      onTouched={setTold}
       doors={doors}
       {...(verbs ? { verbs } : {})}
       door={door}

@@ -15,7 +15,7 @@ export type SignSaid = { title: string; text: string };
 /** «a», «a e b», «a, b e c». */
 const and = (xs: readonly string[]) =>
   xs.length < 2 ? (xs[0] ?? "") : xs.slice(0, -1).join(", ") + S.and + xs.at(-1);
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** A name inside a sentence; a letter alone (a vitamin's) keeps its own. */
 const small = (s: string) =>
   /^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
@@ -73,7 +73,7 @@ type Num = (v: number) => string;
 /** The number alone where its unit is said after it. */
 const bare = (v: number, num: Num) => cut(num(v))[0];
 
-function refSaid(r: SignRef, number: Num): string {
+export function refSaid(r: SignRef, number: Num): string {
   const name = r.name ?? S.against[r.by];
   if (r.v === null) return S.noRef(name);
   const band = typeof r.v !== "number";

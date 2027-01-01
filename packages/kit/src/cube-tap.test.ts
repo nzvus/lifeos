@@ -139,7 +139,7 @@ describe("the cube says its signs where they are touched (PAT-115)", () => {
     expect(open(c.key("set:1"))).toBe(false);
     expect(c.said()).toHaveLength(1);
     expect(c.said()[0]).toMatch(
-      /^Fatto 8 × 60 kg: Come previsto\. L’ultima volta 8 × 50 kg/,
+      /^Fatto 8 × 60 kg: come previsto\. L’ultima volta 8 × 50 kg/,
     );
   });
 
@@ -251,7 +251,7 @@ describe("the cube says its signs where they are touched (PAT-115)", () => {
     const c = await onPage();
     c.chip("Nel tempo");
     c.click(c.key("time"));
-    expect(c.said()[0]).toMatch(/^Tendenza in 3 sessioni: Da 0,8 t a 1,7 t\./);
+    expect(c.said()[0]).toMatch(/^Tendenza in 3 sessioni: da 0,8 t a 1,7 t\./);
     c.chip("Per esercizio");
     expect(c.said()).toEqual([]);
   });

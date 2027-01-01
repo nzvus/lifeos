@@ -124,7 +124,7 @@ describe("Trend touched (PAT-115, W-154)", () => {
     expect(t.label()).toContain("Forza 68 kg");
     expect(t.open()).toBe(true);
     expect(t.said()).toEqual([
-      "Forza 68 kg: La volta prima 64. Volume 7 serie, linea tratteggiata.",
+      "Forza 68 kg: la volta prima 64. Volume 7 serie, linea tratteggiata.",
     ]);
   });
   it("another day changes the sentence; the same day again lets both go", async () => {
@@ -150,7 +150,7 @@ describe("Trend touched (PAT-115, W-154)", () => {
     const t = await onPage("Trend", STEPS);
     t.tap(0);
     expect(t.said()).toEqual([
-      "Passi 8.412: Ultimo punto il 30 nov. Il tuo obiettivo 8.000.",
+      "Passi 8.412: ultimo punto il 30 nov. Il tuo obiettivo 8.000.",
     ]);
     expect([t.open(), t.label()]).toEqual([true, "nel tempo"]);
     t.tap(0);

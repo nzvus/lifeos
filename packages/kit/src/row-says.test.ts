@@ -62,10 +62,10 @@ describe("the day's whole food (BD-46)", () => {
     });
   it("untouched, and closed whole", () => {
     expect(day({})).toBe(
-      "Segnato 1.620 kcal: Se è tutto tocca la spunta, se manca qualcosa tira la barra.",
+      "Segnato 1.620 kcal: se è tutto tocca la spunta, se manca qualcosa tira la barra.",
     );
     expect(day({ kept: true })).toBe(
-      "Segnato 1.620 kcal: È tutto quello che hai mangiato.",
+      "Segnato 1.620 kcal: è tutto quello che hai mangiato.",
     );
   });
   it("roughly: its two ends, what is logged, and only once said what it changes", () => {

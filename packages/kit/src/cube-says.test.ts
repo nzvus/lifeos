@@ -86,12 +86,12 @@ const say = (sign: string, lit?: CubePart, data = d, grp: string | null = null) 
 describe("a set's column", () => {
   it("a record, against its plan, the last time and the record before", () => {
     expect(say("set:1", bench)).toBe(
-      "Fatto 8 × 62,5 kg: Come previsto. L’ultima volta 8 × 60 kg. È un record, prima era 76,7 kg di e1RM.",
+      "Fatto 8 × 62,5 kg: come previsto. L’ultima volta 8 × 60 kg. È un record, prima era 76,7 kg di e1RM.",
     );
   });
   it("under the line: how much of the record it is", () => {
     expect(say("set:2", bench)).toBe(
-      "Fatto 7 × 60 kg: Previsto 8 × 60 kg. Come l’ultima volta. 96 % del record di prima, 76,7 kg di e1RM.",
+      "Fatto 7 × 60 kg: previsto 8 × 60 kg. Come l’ultima volta. 96 % del record di prima, 76,7 kg di e1RM.",
     );
   });
   it("a set still to do says so, and no plan beside itself", () => {
@@ -106,12 +106,12 @@ describe("a set's column", () => {
   });
   it("a warm-up is held against no record", () => {
     expect(say("set:0", bench)).toBe(
-      "Riscaldamento 10 × 20 kg: Come l’ultima volta. Non conta nel totale né per il record.",
+      "Riscaldamento 10 × 20 kg: come l’ultima volta. Non conta nel totale né per il record.",
     );
   });
   it("with no load it counts reps", () => {
     expect(say("set:0", legs)).toBe(
-      "Fatto 20 ripetizioni: L’ultima volta 30 ripetizioni. 67 % del record di prima, 30 ripetizioni.",
+      "Fatto 20 ripetizioni: l’ultima volta 30 ripetizioni. 67 % del record di prima, 30 ripetizioni.",
     );
   });
   it("no record before, or none handed over: said so", () => {
@@ -126,11 +126,11 @@ describe("a set's column", () => {
         ...more,
       });
     };
-    expect(of({ before: null })).toBe("Fatto 8 × 60 kg: Prima di oggi nessun record.");
-    expect(of({})).toBe("Fatto 8 × 60 kg: Il record di prima non si sa.");
+    expect(of({ before: null })).toBe("Fatto 8 × 60 kg: prima di oggi nessun record.");
+    expect(of({})).toBe("Fatto 8 × 60 kg: il record di prima non si sa.");
     // over the line and no record (more than 12 reps): only the line is said
     expect(of({ before: "70 kg" }, { pct: 1.1 })).toBe(
-      "Fatto 8 × 60 kg: Il record di prima è 70 kg.",
+      "Fatto 8 × 60 kg: il record di prima è 70 kg.",
     );
   });
   it("a column that is not there says nothing", () => {
@@ -171,18 +171,18 @@ describe("a run of work", () => {
 describe("over time", () => {
   it("an exercise: its trend, today's record, and its plan where the tile draws it", () => {
     expect(say("over", bench)).toBe(
-      "Tendenza in 4 sessioni: Da 72 kg a 79 kg di e1RM. Oggi è il record, 2,5 kg sopra il migliore di prima.",
+      "Tendenza in 4 sessioni: da 72 kg a 79 kg di e1RM. Oggi è il record, 2,5 kg sopra il migliore di prima.",
     );
     expect(say("part:b:0")).toMatch(/ Previsto 8 × 62,5 kg, 8 × 60 kg\.$/);
   });
   it("too few sessions for a line", () => {
-    expect(say("part:l:1")).toBe("e1RM: Meno di due sessioni, nessuna tendenza.");
+    expect(say("part:l:1")).toBe("e1RM: meno di due sessioni, nessuna tendenza.");
   });
   it("the sessions, and a pick's own share of them", () => {
-    expect(say("time")).toBe("Tendenza in 3 sessioni: Da 3,9 t a 4,5 t.");
+    expect(say("time")).toBe("Tendenza in 3 sessioni: da 3,9 t a 4,5 t.");
     expect(say("time", legs)).toBeNull();
     const none = { ...d, sessions: [{ work: 0 }, { work: 0, today: true }] };
-    expect(say("time", undefined, none)).toContain("Nessun carico da contare");
+    expect(say("time", undefined, none)).toContain("nessun carico da contare");
   });
   it("a muscle's week under, in and over its range", () => {
     expect(say("group:petto")).toBe(

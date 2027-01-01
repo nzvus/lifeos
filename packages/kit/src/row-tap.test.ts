@@ -114,7 +114,7 @@ describe("a tile with no tap of its own grows, once, and shuts", () => {
 });
 
 describe("a tap that opens something says it there", () => {
-  it("a planned box, open only; a done one has no such sign", async () => {
+  it("a box opened by its sign; opened elsewhere it says none, a done one has none", async () => {
     const { ThingBox } = await import("./ThingBox");
     const box = (over: object) =>
       onPage((h) =>
@@ -123,23 +123,34 @@ describe("a tap that opens something says it there", () => {
           doors: [],
         }),
       );
+    /** The finger on the box's icon tile, where its sign is, or on its name; then the head opens. */
+    const touch = (b: Awaited<ReturnType<typeof box>>, clientX: number) => {
+      const lead = { left: 10, right: 50, top: 10, bottom: 50 };
+      const on = { querySelector: () => ({ getBoundingClientRect: () => lead }) };
+      b.call("k-box", "onClickCapture", { currentTarget: on, clientX, clientY: 30 });
+      b.tap("k-head");
+    };
     const p = await box({ planned: true, late: true });
     expect([p.said(), p.open("k-head")]).toEqual([[], "false"]);
-    p.tap("k-head");
+    touch(p, 30);
     expect(p.open("k-head")).toBe("true");
     expect(p.said()).toEqual(["Previsto: alle 20:30, l’ora è passata e non è segnato."]);
     // one still to come has its hour beside it, whose clock says it: no words that always stand
     const ahead = await box({ planned: true });
-    ahead.tap("k-head");
+    touch(ahead, 30);
     expect([ahead.open("k-head"), ahead.said()]).toEqual(["true", []]);
     const done = await box({});
-    done.tap("k-head");
+    touch(done, 30);
     expect([done.open("k-head"), done.said()]).toEqual(["true", []]);
     const star = await box({ mark: "fav", markLabel: "preferito" });
-    star.tap("k-head");
+    touch(star, 30);
     expect(star.said()).toEqual([expect.stringContaining("Preferito: ")]);
+    // opened by its name it holds no words of its sign: none that always stand
+    star.tap("k-head");
+    touch(star, 200);
+    expect([star.open("k-head"), star.said()]).toEqual(["true", []]);
     const away = await box({ mark: "away", markLabel: "disusato" });
-    away.tap("k-head");
+    touch(away, 30);
     expect(away.said()).toEqual([]);
   });
   it("a folded part: opened by the tap it counts its planned; open from the start it says none", async () => {
@@ -334,7 +345,7 @@ describe("the day's whole food (BD-46)", () => {
     const { d, p, tick } = await day();
     tick();
     expect([d.said, p.open("k-repeat-key")]).toEqual(["whole", true]);
-    expect(p.said()).toEqual(["Segnato 1.600 kcal: È tutto quello che hai mangiato."]);
+    expect(p.said()).toEqual(["Segnato 1.600 kcal: è tutto quello che hai mangiato."]);
     tick();
     expect([d.said, p.said(), p.open("k-repeat-key")]).toEqual([null, [], false]);
     const range = await day({ low: 1800, high: 2400 });

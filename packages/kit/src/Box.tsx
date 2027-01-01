@@ -12,7 +12,7 @@
  * the same for `acts`, the row's actions (tick, skip) in its trail.
  */
 import { NumUnit } from "./NumUnit";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { HoldHead } from "./HoldHead";
 import { Rail } from "./Rail";
@@ -112,9 +112,8 @@ export type BoxAct = {
 };
 
 /**
- * What its own sign says once it is open (PAT-115): the star, the bin, a planned whose hour is gone
- * or that has none. One still to come has its hour beside it, whose clock says it: no words that
- * stand in every planned box (rule 03).
+ * What its own sign says (PAT-115): the star, the bin, a planned whose hour is gone or that has
+ * none. One still to come has its hour beside it, whose clock says it.
  */
 const signOf = (e: BoxEntry): RowSign | null =>
   e.planned
@@ -124,6 +123,19 @@ const signOf = (e: BoxEntry): RowSign | null =>
     : e.mark === "fav" || e.mark === "bin"
       ? { sign: e.mark }
       : null;
+
+/** Did the tap land on its icon tile, where its sign is: the star or the bin on its corner, a planned's hatch. */
+const onItsSign = (ev: MouseEvent) => {
+  const r = ev.currentTarget.querySelector(".k-lead")?.getBoundingClientRect();
+  const out = 6; // the mark stands 5 px out of its tile
+  return (
+    !!r &&
+    ev.clientX >= r.left - out &&
+    ev.clientX <= r.right + out &&
+    ev.clientY >= r.top - out &&
+    ev.clientY <= r.bottom + out
+  );
+};
 
 export function Box({
   entry: e,
@@ -137,6 +149,8 @@ export function Box({
   moving,
   settled,
   onToggle,
+  told = false,
+  onTouched,
   doors,
   verbs,
   door = null,
@@ -168,6 +182,10 @@ export function Box({
   /** Its opening is over: what comes later stands at once, no slide (`useOpenMove`, W-251). */
   settled?: boolean;
   onToggle?: () => void;
+  /** Open, its sign's sentence stands: the tap that opened it was on the sign (PAT-115). */
+  told?: boolean;
+  /** A tap on it shut, before it opens: was it on its sign? */
+  onTouched?: (onSign: boolean) => void;
   /**
    * Levels (VIS-40, «Oggi a livelli»): closed = the head and its strip, nothing else but
    * the line's actions; open = what it says, `children`, then these doors (and «Voto» for
@@ -215,7 +233,7 @@ export function Box({
   // jumped in at once when the way out was over (W-273 (8))
   const face = !!expanded && moving !== "out";
   const shut = levels && !expanded;
-  const sign = expanded ? signOf(e) : null;
+  const sign = expanded && told ? signOf(e) : null;
   const dense = density === "row";
   // The score (UI-75, decided 30 Oct combining the developer's picks): the skyline
   // without a frame, each column as wide as its weight, as full as its score and in
@@ -364,6 +382,9 @@ export function Box({
             // nothing more to open: its name and its second line are read here, whole; a thing's
             // shut row (it asks for the drawing) keeps the Library's one line
             (levels || drawing ? "" : " says")
+          }
+          onClickCapture={
+            onTouched && !expanded ? (ev) => onTouched(onItsSign(ev)) : undefined
           }
           // Closed, the whole box opens it, not only its head (his 19 Nov: «interagibili per
           // intero»); a tap on its own buttons and links stays theirs. Open, only the head

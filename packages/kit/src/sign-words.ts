@@ -53,6 +53,8 @@ export const SIGNS = {
     useAtEnd: "il consumo a fine giornata",
     way: "l’intervallo del tuo obiettivo",
     target: "l’obiettivo del giorno",
+    even: "Pari al consumo",
+    counts: (v: string) => `comprende ${v} da mangiare`,
   },
   /** The charts over time (`charts-says.ts`). */
   charts: {
@@ -64,8 +66,8 @@ export const SIGNS = {
     last: (day: string) => `ultimo punto il ${day}`,
     ahead: (when: string, v: string) =>
       `${when} atteso ${v}, e il ventaglio dice solo che non è certo.`,
-    usual: (span: string, of: string) => `Di solito ${span}, ${of}.`,
-    noUsual: "Il tuo solito non si sa.",
+    usual: (span: string, of: string) => `di solito ${span}, ${of}.`,
+    noUsual: "il tuo solito non si sa.",
   },
   gap: (v: string, over: boolean) => `${v} ${over ? "sopra" : "sotto"}`,
   same: "pari",
@@ -178,10 +180,10 @@ export const ROW_SIGNS = {
   nowWhy: "sopra la riga quello che viene prima, sotto quello che deve venire.",
   fill: (add: string) => `tocca «${add}» per aggiungere qui.`,
   logged: "segnato",
-  closed: "È tutto quello che hai mangiato.",
+  closed: "è tutto quello che hai mangiato.",
   middle: "I conti della giornata usano il valore a metà.",
   toTick: "Da confermare con la spunta.",
-  orPull: "Se è tutto tocca la spunta, se manca qualcosa tira la barra.",
+  orPull: "se è tutto tocca la spunta, se manca qualcosa tira la barra.",
   repeats: "si ripete",
   amountsHere: "Con le quantità di qui",
   amountsBefore: "Con le quantità di prima",

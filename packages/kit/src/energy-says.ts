@@ -6,8 +6,16 @@
 import type { DayHoursData, DayLane } from "./DayHours";
 import { byNow, valueAt } from "./day-hours";
 import { energyGeo, type EnergyData } from "./energy";
+import { F } from "./format";
 import { ten } from "./numbers";
-import { valueSaid, type SignRef, type SignSaid, type SignValue } from "./sign-says";
+import {
+  capital,
+  refSaid,
+  valueSaid,
+  type SignRef,
+  type SignSaid,
+  type SignValue,
+} from "./sign-says";
 import { SIGNS } from "./sign-words";
 
 const S = SIGNS.energy;
@@ -42,7 +50,44 @@ const some = (state: Part["state"], v: number): Part[] => (v > 0 ? [{ state, v }
 const useOf = (e: EnergyData, name: string): SignRef[] =>
   e.spend ? [{ by: "worked", name, v: ten(e.spend.end), sd: ten(e.spend.sd) }] : [];
 
-/** «Mangiato» and the balance: its parts, against the use, the goal's own stretch and the target. */
+/** What the eaten is held against: the use with its gap, the goal's own stretch, the target. */
+function againstOf(e: EnergyData): [use: SignRef[], goal: SignRef[]] {
+  const use = useOf(e, S.use).map((r) => ({ ...r, gap: energyGeo(e).gap }));
+  const goal: SignRef[] = [];
+  if (e.spend && e.range)
+    goal.push({
+      by: "worked",
+      name: S.way,
+      v: [ten(e.spend.end + e.range[0]), ten(e.spend.end + e.range[1])],
+    });
+  if (e.target !== null)
+    goal.push({ by: "worked", name: S.target, v: Math.round(e.target) });
+  return [use, goal];
+}
+
+/**
+ * The balance: how far from the use, then the signs of its small scale. What is eaten is the bar's to
+ * say, under it (rule 03); of a day said roughly the same as the bar's.
+ */
+export function balanceSaid(e: EnergyData, now: number | null): SignSaid {
+  const { gap } = energyGeo(e);
+  const [[use], goal] = againstOf(e);
+  if (!use || e.said) return eatenSaid(e, now);
+  const { late, planned } = eatenSums(e, clockOf(e, now));
+  const n = (v: number) => F.n(v, 0);
+  const facts = [
+    n(Number(use.v)) + " ±" + n(use.sd ?? 0),
+    ...goal.map((r) => refSaid(r, n)),
+    ...(late + planned > 0 ? [S.counts(n(late + planned))] : []),
+  ];
+  return {
+    title:
+      gap === 0 ? S.even : SIGNS.gap(F.num(Math.abs(gap), "kcal"), gap > 0) + " " + S.use,
+    text: facts.map((s, i) => (i ? capital(s) : s)).join(". ") + ".",
+  };
+}
+
+/** «Mangiato»: its parts, against the use, the goal's own stretch and the target. */
 export function eatenSaid(e: EnergyData, now: number | null): SignSaid {
   const g = energyGeo(e);
   const { done, planned, late } = eatenSums(e, clockOf(e, now));
@@ -52,30 +97,13 @@ export function eatenSaid(e: EnergyData, now: number | null): SignSaid {
     ...(done > 0 || !plans.length ? [{ state: "done" as const, v: done }] : []),
     ...plans,
   ];
-  const use = useOf(e, S.use).map((r) => ({ ...r, gap: g.gap }));
-  const way: SignRef[] =
-    e.spend && e.range
-      ? [
-          {
-            by: "worked",
-            name: S.way,
-            v: [ten(e.spend.end + e.range[0]), ten(e.spend.end + e.range[1])],
-          },
-        ]
-      : [];
   return valueSaid({
     unit: "kcal",
     done: S.eaten,
     parts,
     total: Math.round(g.logged),
     ...(e.said ? { rough: [e.said.low, e.said.high] as const } : {}),
-    against: [
-      ...use,
-      ...way,
-      ...(e.target === null
-        ? []
-        : [{ by: "worked" as const, name: S.target, v: Math.round(e.target) }]),
-    ],
+    against: againstOf(e).flat(),
     going: now !== null,
   });
 }

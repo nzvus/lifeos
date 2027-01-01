@@ -7,13 +7,12 @@
 import type { CubeData, CubeGroup, CubePart, CubeSet } from "./Cube";
 import { drawnRuns, fit, planOf, runsOf, timeOf, toDo, type RunKind } from "./cube-lines";
 import { F } from "./format";
-import { valueSaid, type SignSaid } from "./sign-says";
+import { capital, valueSaid, type SignSaid } from "./sign-says";
 import { SIGNS } from "./sign-words";
 
 const S = SIGNS.cube;
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const said = (title: string, facts: readonly (string | null | undefined)[]): SignSaid => {
-  const text = facts.filter((x) => !!x).map((x) => capital(x!));
+  const text = facts.filter((x) => !!x).map((x, i) => (i ? capital(x!) : x!));
   return { title, text: text.length ? text.join(". ") + "." : "" };
 };
 

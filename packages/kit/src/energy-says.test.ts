@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DayHoursData } from "./DayHours";
 import { byNow } from "./day-hours";
 import { energyGeo, type EnergyData } from "./energy";
-import { eatenSaid, hoursSaid, levelSaid, spentSaid } from "./energy-says";
+import { balanceSaid, eatenSaid, hoursSaid, levelSaid, spentSaid } from "./energy-says";
 import { ten } from "./numbers";
 
 const read = (x: { title: string; text: string } | null) =>
@@ -38,6 +38,15 @@ describe("the day's energy says itself at a tap (PAT-115, W-284 (5), W-267)", ()
     expect(read(eatenSaid(day(), NOW))).toBe(
       "In tutto 2.401 kcal: mangiato 1.620 e previsto 781. 490 sopra il consumo, 1.910 ±160. L’intervallo del tuo obiettivo 1.410–1.710. L’obiettivo del giorno stimato 2.100. La giornata non è finita.",
     );
+  });
+  it("the balance: how far from the use and its scale's signs; what is eaten stays the bar's to say", () => {
+    expect(read(balanceSaid(day(), NOW))).toBe(
+      "490 kcal sopra il consumo: 1.910 ±160. L’intervallo del tuo obiettivo 1.410–1.710. L’obiettivo del giorno stimato 2.100. Comprende 781 da mangiare.",
+    );
+    const over = day({ pasti: [meal("a", 1912, 480)], target: null, range: null });
+    expect(read(balanceSaid(over, null))).toBe("Pari al consumo: 1.910 ±160.");
+    const rough = day({ said: { low: 1800, high: 2600, kcal: 2200 } });
+    expect(balanceSaid(rough, NOW)).toEqual(eatenSaid(rough, NOW));
   });
   it("a plan whose hour is gone is said so, on a day over too; a day to come has none", () => {
     const gone = "da segnare 781";

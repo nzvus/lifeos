@@ -95,7 +95,7 @@ describe("the day's card says its signs where they are touched (PAT-115)", () =>
     expect(said()).toEqual([]);
     tap("k-bal");
     expect(said()).toHaveLength(1);
-    expect(said()[0]).toContain("In tutto 1.500 kcal: mangiato 900 e previsto 600");
+    expect(said()[0]).toContain("420 kcal sotto il consumo: 1.920 ±150. ");
     expect(button("k-bal").props["aria-expanded"]).toBe(true);
   });
   it("a bar touched still swaps pasti and macro, and says itself in the same touch", async () => {
