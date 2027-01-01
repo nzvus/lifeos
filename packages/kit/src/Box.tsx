@@ -423,9 +423,6 @@ export function Box({
         >
           {drawing && !row && (
             <span className="k-artclip" aria-hidden="true">
-              <span className="k-art a1">
-                <Glyph of={of} size="xl" />
-              </span>
               <span className="k-art a2">
                 <Glyph of={{ fam: e.fam }} size="xl" />
               </span>

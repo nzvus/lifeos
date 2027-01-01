@@ -567,15 +567,11 @@ textarea {
   color: var(--fam);
   transform-origin: 50% 50%;
   --rest: rotate(-12deg);
-  --times: var(--rest);
   --big: scale(1.9) rotate(0deg);
   transform: var(--rest);
   transition:
     transform var(--t-box) var(--ease),
     opacity var(--t-box) var(--ease);
-}
-.k-art.a1 {
-  opacity: 0.12;
 }
 .k-box.is-open .k-art,
 .k-box.day .k-art {
@@ -585,46 +581,29 @@ textarea {
   opacity: 0;
   transform: var(--rest) scale(0.6);
 }
-.k-row.times .k-art.a1 {
-  transform: var(--times);
-}
-.k-box.is-open .k-art.a1 {
-  opacity: 0;
-  transform: var(--big);
-}
 .k-box.is-open .k-art.a2 {
   opacity: 0.09;
   transform: var(--big);
   transition-duration: 0.55s;
 }
 .k-box.food .k-art {
-  --times: rotate(-100deg) scale(0.9);
   --big: translate(10px, 10px) scale(1.9) rotate(8deg);
 }
 .k-box.train .k-art {
-  --times: translateY(-6px) rotate(0deg) scale(0.9);
   --big: translate(12px, 6px) scale(1.9) rotate(-20deg);
 }
 .k-box.sleep .k-art {
-  --times: rotate(-40deg) translate(2px, 4px) scale(0.9);
   --big: translate(10px, 12px) scale(1.9) rotate(12deg);
 }
 .k-box.body .k-art {
   left: 20px;
-  --times: translateX(4px) rotate(0deg) scale(0.9);
   --big: translate(14px, 8px) scale(1.8) rotate(-6deg);
 }
 .k-box.drink .k-art {
-  --times: translateY(6px) rotate(0deg) scale(0.9);
   --big: translate(10px, 10px) scale(1.9) rotate(0deg);
 }
 .k-box.day .k-art {
   --big: translate(10px, 10px) scale(1.7) rotate(0deg);
-}
-.k-box.mind .k-art,
-.k-box.money .k-art,
-.k-box.habit .k-art {
-  --times: translateX(4px) rotate(8deg) scale(0.9);
 }
 
 /* ---------- head of a box ---------- */
@@ -938,20 +917,6 @@ textarea {
 .k-row.dense .k-box {
   --r: var(--r-row);
   --r-wide: var(--r-card);
-  padding: 8px 12px;
-}
-.k-row.dense .k-box.train {
-  padding-left: 16px;
-  padding-right: 16px;
-}
-.k-row.dense .k-box.body {
-  padding-left: 24px;
-}
-.k-row.dense .k-art {
-  width: 30px;
-  height: 30px;
-  margin-top: -15px;
-  left: 4px;
 }
 .k-row.dense .k-label {
   font-size: var(--fs-b1);
@@ -1669,9 +1634,6 @@ textarea {
 }
 
 /* ---------- more to the eye: accents on sections ---------- */
-.k-row.dense .k-art {
-  display: none;
-}
 .k-section > h2 {
   justify-content: flex-start;
   align-items: center;
@@ -3479,11 +3441,6 @@ button.k-link {
 .k-box.habit {
   padding: 12px 16px;
 }
-.k-row.dense .k-box.train,
-.k-row.dense .k-box.body {
-  padding-left: 12px;
-  padding-right: 12px;
-}
 /* UI-79: the icon before the title, always; in the times mode the rail carries it */
 .k-glyph-lead {
   display: inline-flex;
@@ -3517,24 +3474,6 @@ button.k-link {
   margin-top: 0;
   width: 64px;
   height: 64px;
-}
-.k-box .k-art.a1 {
-  opacity: 0;
-}
-.k-box:is(:has(> .k-bin), :has(.k-top > .k-sub), .day):not(.is-open) .k-art.a1 {
-  opacity: 0.12;
-  animation: k-art-in var(--t-box) var(--ease) backwards;
-}
-@keyframes k-art-in {
-  from {
-    opacity: 0;
-    transform: rotate(-50deg) scale(0.6);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .k-box .k-art.a1 {
-    animation: none;
-  }
 }
 /* UI-78: colour separates — a page's sections sit on a surface lightly tinted by their
    area, no frame and no rule; the day's own panel the same; air between the boxes */
@@ -3638,11 +3577,6 @@ button.k-link {
   .k-box:is(:has(> .k-bin), :has(.k-top > .k-sub), .day):not(.is-open)
   .k-bpills {
   padding-right: 36px;
-}
-/* a dense row already shows its icon (tile or lead): no drawing behind it */
-.k-row.dense .k-box .k-art.a1 {
-  opacity: 0;
-  animation: none;
 }
 /* a level that appears grows in with the one open/close time (UI-28, UI-80) */
 @keyframes k-lv-in {
@@ -4015,8 +3949,7 @@ button.k-link {
     width: 40px;
     height: 22px;
   }
-  .k-vsky .col,
-  .k-trail .k-sky.mini .col {
+  .k-vsky .col {
     min-width: 3px;
   }
   .k-month,
@@ -7920,17 +7853,6 @@ a.k-head.k-namego {
   width: 76px;
   height: 76px;
   margin-top: 0;
-}
-.k-row .k-box.bands:not(.is-open) .k-art.a1,
-.k-box.bands:not(.is-open) .k-art.a1 {
-  opacity: 0.1;
-  animation: k-art-in var(--t-box) var(--ease) backwards;
-}
-/* shut, the drawing goes to the lower left: the mini voto holds the right (his §212) */
-.k-row .k-box.bands:not(.is-open) .k-art,
-.k-box.bands:not(.is-open) .k-art {
-  right: auto;
-  left: -14px;
 }
 /* shut, the strip sits as the tiles do: one gap from the contour on every side (his §212) */
 .k-box.bands > .k-lvstrip {
@@ -13351,7 +13273,7 @@ button.k-ring-sq > .k-num {
 .k-row.away > .k-shape {
   --lit: 0.3;
 }
-.k-row.away :is(.k-lead, .k-head, .k-ribbon, .k-artclip) {
+.k-row.away :is(.k-lead, .k-head, .k-ribbon, .k-level) {
   opacity: 0.45;
   filter: saturate(0.3);
 }
@@ -14959,7 +14881,7 @@ button.k-blockhead {
 .k-row.dense .k-box.bands > .k-top > .k-lvstrip > span {
   box-shadow: none;
 }
-.k-row.dense.planned .k-box.bands > .k-top > .k-lvstrip {
+.k-row.dense.planned .k-box.bands > .k-top > :is(.k-level, .k-lvstrip) {
   opacity: 0.45;
 }
 /* the day stands on the page's own ground, its rows on theirs */
