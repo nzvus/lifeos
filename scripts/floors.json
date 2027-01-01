@@ -48,7 +48,8 @@
     "2026-12-31-three-cuts": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), main and branch `three-cuts` each built, code db75372e5, other jobs beside it: the statements and the bytes hold, the ms are only an order of size. Raw: `LIFEOS/review/2026-12-31/three-cuts/`.",
     "2027-01-01-foods": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code 99d8c5a98: the 25 food items #834 to #840 and W-286's last faults touch, in two halves. The 18 rows computed on 1 Jan are measured: 8 as computed; fewer, objectRename 10 (13), objectVerb 12 (16), logRecipeNow 32 (34), saveMeal 28 (31), logIntake 31, logPick 31 (33), logNow 25 (27); more, binPack 11 (9), binBrand 16 (14), saveProduct 25 (24): reads of the page after the write, not the verb's. Joining two pasti is dearer, 16 → 21: the repeats and the names of both are read before it. Raw: `LIFEOS/review/2027-01-01/floors/`.",
     "2027-01-01-one-statement": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code da7e5a59b: 46 rows of the food writes and the day's lines, 870 → 684 statements in all, fewer in 29, one more in binBack (the verb's own fell, 2 writes to 1). The ms moved little: of a call most is the page after the write. Against the numbers of 31 Dec they are 10 to 54 ms higher, also where no statement changed; against those of `2027-01-01-foods`, a night older, level: not this change's, the cause not looked for. Raw: `LIFEOS/review/2027-01-01/one-statement/`.",
-    "2027-01-01-rest-of-food": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code b21285cca: the nine rows the rest of W-286 (2) touches, 129 → 118 statements. saveToLibrary 24 → 15 (the verb's own writes 5 to 2, its reads 7 to 1), logSteps 16 → 15, setEnd 10 → 9; the other six as they were. The ms: the day's actions are slower than on 31 Dec by the code, not by the machine: setDrinkMl on the code of 31 Dec (e4f1fd7b4) and on this one, in turn, twice each in one hour: 193 and 195 against 220 and 222 ms, 12 statements in both. Raw: `LIFEOS/review/2027-01-01/one-statement/` (`e`, `day-speed`)."
+    "2027-01-01-rest-of-food": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code b21285cca: the nine rows the rest of W-286 (2) touches, 129 → 118 statements. saveToLibrary 24 → 15 (the verb's own writes 5 to 2, its reads 7 to 1), logSteps 16 → 15, setEnd 10 → 9; the other six as they were. The ms: the day's actions are slower than on 31 Dec by the code, not by the machine: setDrinkMl on the code of 31 Dec (e4f1fd7b4) and on this one, in turn, twice each in one hour: 193 and 195 against 220 and 222 ms, 12 statements in both. Raw: `LIFEOS/review/2027-01-01/one-statement/` (`e`, `day-speed`).",
+    "2027-01-01-repeat": "The four rows of `repeat-actions.ts` by `run.mjs`, 7 calls an item, alone, on the copy of `2026-12-31` settled once (#855), W-280 (6) and W-279 (6) in the build. The ms are those of the day's other runs of 1 Jan on that copy (225 to 249 ms an action), not comparable with 31 Dec's. Raw: `LIFEOS/review/2027-01-01/w280-5/`."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -693,30 +694,30 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#readEntryRepeat": {
       "state": "none",
-      "now": "1 statement · 5,3 ms · 0,1 KB back — how a pasto repeats, its panel opened (/oggi)",
+      "now": "1 statement · 7,6 ms · 0,1 KB back — how a pasto repeats, its panel opened (/oggi)",
       "bound": "box-open",
-      "by": "run `2026-12-31-repeat-writes` (`runs`)"
+      "by": "run `2027-01-01-repeat` (`runs`)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#saveEntryRepeat": {
       "state": "open",
-      "now": "14 statements (1 write, 2 BEGIN and COMMIT; 14 to 17 by call; computed 1 Jan: 16 measured, less the line and the settings, which `repeat-read.db.test.ts` and `repeat-clock.db.test.ts` count) · 88 ms · 32,2 KB back with the page's lists held, 142,4 with none · 2 outside requests (a local stand-in) — a pasto repeated every day (/oggi)",
+      "now": "12 statements (1 write, 2 BEGIN and COMMIT; 12 to 15 by call) · 210 ms · 31,1 KB back with the page's lists held, 495,2 with none · 2 outside requests (a local stand-in) — a pasto repeated every day (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2026-12-31-repeat-writes` (`runs`)",
-      "next": "BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 32,2 KB back are whole pieces of the page, where only the row's key and the coming days read what was written"
+      "by": "run `2027-01-01-repeat` (`runs`)",
+      "next": "BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 31,1 KB back are whole pieces of the page, where only the row's key and the coming days read what was written"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#skipRepeat": {
       "state": "open",
-      "now": "10 statements (1 write, 2 BEGIN and COMMIT; 10 to 15 by call; computed 1 Jan: 11 measured, less the line, which `repeat-skip-count.db.test.ts` counts) · 88 ms · 25,8 KB back with the page's lists held, 54,1 with none — tomorrow's row that a repeat fills, taken out (/oggi/<tomorrow>)",
+      "now": "11 statements (2 writes, 2 BEGIN and COMMIT; 10 to 11 by call) · 195 ms · 22,7 KB back with the page's lists held, 215,2 with none · 2 outside requests (a local stand-in) — tomorrow's row that a repeat fills, taken out (/oggi/<tomorrow>)",
       "bound": "tap-changed",
-      "by": "run `2026-12-31-both-saves` (`runs`)",
-      "next": "the settings (1), read again with the day's plan; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 25,8 KB back are whole pieces of the page, not the row gone"
+      "by": "run `2027-01-01-repeat` (`runs`)",
+      "next": "the verb's line goes apart (1) where the row names a thing not held (by reading, not run: the saved pasto a repeat of foods is of, `namedAsked`); the settings (1), read again with the day's plan; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 22,7 KB back are whole pieces of the page, not the row gone"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#stopEntryRepeat": {
       "state": "open",
-      "now": "11 statements (1 write, 2 BEGIN and COMMIT; 11 to 13 by call; computed 1 Jan: 11 measured, and the hold of W-287, less the settings, which `repeat-clock.db.test.ts` counts) · 73 ms · 28,7 KB back with the page's lists held, 137,4 with none · 2 outside requests (a local stand-in) — a pasto no longer repeated (/oggi)",
+      "now": "9 statements (1 write, 2 BEGIN and COMMIT) · 178 ms · 29,7 KB back with the page's lists held, 493,6 with none · 2 outside requests (a local stand-in) — a pasto no longer repeated (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2026-12-31-repeat-writes` (`runs`)",
-      "next": "BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 28,7 KB back are whole pieces of the page, not the rows gone"
+      "by": "run `2027-01-01-repeat` (`runs`)",
+      "next": "BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 29,7 KB back are whole pieces of the page, not the rows gone"
     },
     "action:shells/web/src/app/(app)/oggi/andamento/come-valutiamo/actions.ts#resetWeights": {
       "state": "open",
