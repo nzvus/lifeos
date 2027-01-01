@@ -17,6 +17,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
 import { PGlite, types } from "@electric-sql/pglite";
 import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
@@ -25,6 +27,14 @@ import { conditionalPglite, pgliteDb } from "./client";
 import type { ConditionalOptions } from "./conditional";
 import * as schema from "./schema";
 import { packedStore } from "./store";
+
+/**
+ * Node's own collector, asked at each close. A closed database keeps its memory until Node collects it,
+ * and Node sees a small object, not the WebAssembly memory behind it: files with a database for each
+ * test held several gigabytes of closed ones.
+ */
+setFlagsFromString("--expose-gc");
+const collect = runInNewContext("gc") as (() => void) | undefined;
 
 export type TestDb = PgliteDatabase<typeof schema>;
 
@@ -135,7 +145,14 @@ export async function createTestDb({
         process.env.READS_STORE ? { store: shared, ...reads } : reads,
       ),
     );
-  return { db, client, close: () => client.close() };
+  return {
+    db,
+    client,
+    close: async () => {
+      await client.close();
+      collect?.();
+    },
+  };
 }
 
 /** A user row, inserted directly (no login in data tests); returns its id. */
