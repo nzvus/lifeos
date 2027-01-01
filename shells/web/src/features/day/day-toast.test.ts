@@ -25,6 +25,7 @@ import { AddThings } from "@/features/add/AddThings";
 import { usePending } from "@/features/add/pending";
 import { DayDock } from "./DayDock";
 import { DayView, type DayActions } from "./DayView";
+import type { DayWays } from "./day-ways";
 import { EntryRow } from "./EntryRow";
 import { sayOf, useDayToast } from "./day-toast";
 import { tapPlanned } from "./plan-tap";
@@ -71,7 +72,13 @@ function toastOf(els: El[]) {
 const DAY = "2026-12-23";
 /** A day with one untimed entry, its actions these. */
 function day(actions: Partial<DayActions>, date = DAY, id = "a", more = {}) {
+  // a dish of two ricette: a voce of it has them in its box (Q-695 (a))
+  const ricetta = (x: string, label: string) => ({
+    ...{ key: "item:" + x, id: x, name: "Porridge", type: "recipe", uses: [] },
+    ...{ entry: { fam: "food", title: "Porridge" }, way: { of: "w1", label } },
+  });
   const entry = {
+    details: { way: "w1", stats: [], lines: [], foot: "", voce: {} },
     ...more,
     id,
     title: "Mela",
@@ -84,6 +91,7 @@ function day(actions: Partial<DayActions>, date = DAY, id = "a", more = {}) {
     untimed: heldHere([{ ...entry, time: "08:00" }]),
     now: { minute: 600, label: "10:00" },
     actions,
+    add: { things: heldHere([ricetta("w1", "Liscio"), ricetta("w2", "Ricco")]) },
     clock: {
       date,
       gone: false,
@@ -125,6 +133,15 @@ const CASES: [string, string, (see: See) => unknown, string?][] = [
     row("onBrand", "l", "Pera", "k", null, null, "Orto"),
     food.brands.gone,
   ],
+  [
+    "another ricetta",
+    "setWay",
+    async (see) => {
+      const { chips } = see().row!["ways"] as unknown as DayWays;
+      // not saved: the chip lit before is lit again
+      expect(await chips.onPicked("w2")).toBe(false);
+    },
+  ],
   ["its time", "setTime", row("onTime", "09:00")],
   ["one end", "setEnd", row("onEnd", "start", "23:00")],
   ["a number", "saveEntryNum", row("onField", "f", "Peso", 3), "Non salvato"],
@@ -151,6 +168,19 @@ describe("a save of the day says what really happened", () => {
       expect(await says(lost)).toBe(W.unanswered);
     });
   }
+
+  it("another ricetta: saved, its name and «Annulla»", async () => {
+    const setWay = vi.fn(async () => ({ undo: "t" }));
+    const revert = vi.fn<DayActions["revert"]>().mockResolvedValue(true);
+    const see = day({ setWay, revert });
+    const { chips } = see().row!["ways"] as unknown as DayWays;
+    expect(await chips.onPicked("w2")).toBe(true);
+    expect(setWay).toHaveBeenCalledWith("a", "w2");
+    expect([see().text, see().keys]).toEqual(["«Ricco»", ["Annulla"]]);
+    see().press("Annulla");
+    await landed();
+    expect(revert).toHaveBeenCalledWith("t");
+  });
 
   for (const [how, answer, text] of [
     ["refused", async () => null, NOT_SAVED],

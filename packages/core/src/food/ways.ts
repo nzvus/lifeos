@@ -96,53 +96,38 @@ export type NamedWay = {
  * id. Pure; nothing is written.
  */
 export function wayLabels(dish: string, ways: readonly NamedWay[]): Map<string, string> {
-  const big = (s: string) => s.charAt(0).toLocaleUpperCase("it") + s.slice(1);
-  // one alone has no other to differ from
-  if (ways.length === 1 && ways[0]!.foods.length > 0)
-    return new Map([[ways[0]!.id, ways[0]!.name]]);
-  return new Map(
-    ways.map((w) => {
-      const under = w.name.toLowerCase().startsWith(dish.toLowerCase());
-      const left = (under ? w.name.slice(dish.length) : w.name).replace(
-        /^[\s,·:–-]+/,
-        "",
+  const has = (foods: NamedWay["foods"], f: { id: string }) =>
+    foods.some((x) => x.id === f.id);
+  const label = ({ id, name, foods }: NamedWay): string => {
+    // one alone has no other to differ from
+    if (ways.length === 1 && foods.length > 0) return name;
+    const under = name.toLowerCase().startsWith(dish.toLowerCase());
+    const left = (under ? name.slice(dish.length) : name).replace(/^[\s,·:–-]+/, "");
+    if (left && !/^\d+$/.test(left))
+      return left.charAt(0).toLocaleUpperCase("it") + left.slice(1);
+    const others = ways.filter((o) => o.id !== id).map((o) => o.foods);
+    const own = foods.filter((f) => !others.some((o) => has(o, f)));
+    if (own.length)
+      return own
+        .slice(0, 2)
+        .map((f) => f.name)
+        .join(", ");
+    const without = others[0]?.find(
+      (f) => !has(foods, f) && others.every((o) => has(o, f)),
+    );
+    // «TVP» keeps its capitals
+    if (without)
+      return (
+        "Senza " + without.name.replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLowerCase())
       );
-      if (left && !/^\d+$/.test(left)) return [w.id, big(left)];
-      const others = ways.filter((o) => o.id !== w.id).map((o) => o.foods);
-      const own = w.foods.filter(
-        (f) => !others.some((o) => o.some((x) => x.id === f.id)),
-      );
-      if (own.length)
-        return [
-          w.id,
-          own
-            .slice(0, 2)
-            .map((f) => f.name)
-            .join(", "),
-        ];
-      const without = others[0]?.find(
-        (f) =>
-          !w.foods.some((x) => x.id === f.id) &&
-          others.every((o) => o.some((x) => x.id === f.id)),
-      );
-      // «TVP» keeps its capitals
-      if (without)
-        return [
-          w.id,
-          "Senza " +
-            without.name.replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLocaleLowerCase("it")),
-        ];
-      const moved = w.foods.find((f) =>
-        others.some((o) => o.some((x) => x.id === f.id && x.quantity !== f.quantity)),
-      );
-      return [
-        w.id,
-        moved
-          ? `${moved.name} ${String(moved.quantity).replace(".", ",")} ${moved.unit}`
-          : w.name,
-      ];
-    }),
-  );
+    const moved = foods.find((f) =>
+      others.some((o) => o.some((x) => x.id === f.id && x.quantity !== f.quantity)),
+    );
+    return moved
+      ? `${moved.name} ${String(moved.quantity).replace(".", ",")} ${moved.unit}`
+      : name;
+  };
+  return new Map(ways.map((w) => [w.id, label(w)]));
 }
 
 /** What a tap on a dish logs: its most used ricetta (`withWays` puts it first), or itself. */

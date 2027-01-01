@@ -61,6 +61,24 @@ const dosed = async (c, i) => {
     .id;
 };
 
+/** A saved pasto of the last day with one ricetta more, made through the app: the voce, that one. */
+const twoWays = async (c, i) => {
+  const e = await c.one(
+    entry(
+      "meal",
+      `and exists (select 1 from catalog_items d where d.id = e.item_id and d.catalog = 'recipe'
+       and d.archived_at is null and d.deleted_at is null)`,
+    ),
+  );
+  const way = await run(
+    c,
+    "[area]/[type]/[id]/kin-actions.ts#wayAdd",
+    "/cibo/elenco?vista=pasti",
+    [e.item, "Ricetta " + i, e.item],
+  );
+  return { meal: e.id, way: way.value.made };
+};
+
 const day = [
   act(
     TODAY_PAGE + "addLine",
@@ -98,6 +116,12 @@ const day = [
       return from("/oggi/" + d, [l.entry, l.id, `${l.food}:${l.product}`, null, null]);
     },
     { ok: some },
+  ),
+  act(
+    TODAY_PAGE + "setWay",
+    "a pasto of the last day on another of its dish's ricette (/oggi)",
+    async (c, i, { meal, way }) => from(DAY, [meal, way]),
+    { setup: twoWays, ok: some },
   ),
   act(
     TODAY_PAGE + "entryBand",
