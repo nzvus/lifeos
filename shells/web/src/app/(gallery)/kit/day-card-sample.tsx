@@ -158,6 +158,7 @@ const TANK = {
 const FACTS: SmallFactData[] = [
   {
     key: "sonno",
+    name: "Sonno",
     draw: {
       kind: "dial",
       bed: 1395,
@@ -218,6 +219,7 @@ const FACTS: SmallFactData[] = [
   },
   {
     key: "crea",
+    name: "Creatina",
     draw: { kind: "fill", level: 0.61 },
     v: "61 %",
     // shut as A (his §8): the arrow and the chip say the trend, no words

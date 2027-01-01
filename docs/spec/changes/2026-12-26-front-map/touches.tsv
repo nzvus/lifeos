@@ -319,12 +319,10 @@ packages/kit/src/ScreenAsk.tsx#ScreenAsk/button1	current	tap	cancel	page	frame	D
 packages/kit/src/SecondLine.tsx#SecondLine/button1	current	tap	grow	value	fact	Cut second line shows whole, again shuts	
 packages/kit/src/Sheet.tsx#Sheet/ScreenAsk1	current	none	pass	page	frame	Sheet; hands close to the screen	
 packages/kit/src/Slider.tsx#Slider/input1	current	drag+tap+key	type	value	fact	Range slider sets the value within its allowed band	
-packages/kit/src/SmallFact.tsx#Grown/div1	current	tap	grow	value	fact	Grown trend tile tapped (not its buttons) shuts	
-packages/kit/src/SmallFact.tsx#Grown/div2	current	tap	grow	value	fact	Grown progress tile tapped shuts back to small fact	
-packages/kit/src/SmallFact.tsx#Shut/button1	current	tap	switch	option	choice	Small fact chip switches on or off	
-packages/kit/src/SmallFact.tsx#Shut/button2	current	tap	grow	value	fact	Small fact tile opens into its chart	
-packages/kit/src/SmallFact.tsx#SmallFacts/Grown1	current	none	pass	value	fact	Grown tile; hands the shut tap on	
-packages/kit/src/SmallFact.tsx#SmallFacts/Shut1	current	none	pass	value	fact	Small fact; hands the open tap on	
+packages/kit/src/SmallFact.tsx#SmallFacts/div1	current	tap	grow	value	fact	Grown trend tile tapped (not its buttons) shuts	
+packages/kit/src/SmallFact.tsx#Tile/button1	current	tap	switch	option	choice	Small fact chip switches on or off	
+packages/kit/src/SmallFact.tsx#Tile/button2	current	tap	grow	value	fact	Small fact tile opens into its chart	
+packages/kit/src/SmallFact.tsx#SmallFacts/Tile1	current	none	pass	value	fact	Small fact; hands the open tap on	
 packages/kit/src/SmallFact.tsx#SmallFacts/Typed1	current	none	pass	value	fact	Typed fact; hands its editor on	
 packages/kit/src/SmallFact.tsx#Typed/button1	current	tap+hold+key	type	value	fact	Small fact tapped is typed in place	
 packages/kit/src/SmallFact.tsx#Typed/useValueEdit()1	current	tap+hold+key	type	value	fact	Edit engine of the typed small fact	
