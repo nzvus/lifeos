@@ -25,6 +25,7 @@ import { Glyph } from "./Glyph";
 import { resolveGlyph, type GlyphOf } from "./glyph";
 import { ICONS } from "./icons.generated";
 import { useRowSlide } from "./row-slide";
+import { rowBefore } from "./shut-outside";
 import { useWaits } from "./waits";
 
 /** What a chip that opens when touched says (W-214, Q-646 (a)). */
@@ -295,6 +296,9 @@ export function VariantRow({
   // held, a tile whose one value is its name has its field open at once (law 3)
   const [held, setHeld] = useState<string | null>(null);
   const open = items.find((v) => v.key === grown.key);
+  // the pick just taken off by its key: what is seen now is said, till a tap elsewhere (PAT-115)
+  const [told, setTold] = useState(false);
+  const Sign = told && on === undefined && !open && grown.inside?.InfoTile;
   const Part = grown.inside?.VariantPart;
   // typed in the part and not yet the caller's: the shut tile says it at once (PAT-13)
   const [saved, setSaved] = useState<Saved | null>(null);
@@ -305,6 +309,7 @@ export function VariantRow({
   const icon = { of: ICON[kind], ...(kind === "packs" ? { shut: true } : {}) };
   const press = (v: VariantTile, byHold: boolean) => {
     if (still) return;
+    setTold(false);
     // a finger's hold takes no focus: what is being typed is saved before its field goes
     if (document.activeElement?.matches("input.k-misin"))
       (document.activeElement as HTMLElement).blur();
@@ -387,9 +392,32 @@ export function VariantRow({
           onSaved={setSaved}
           all={
             words.all && open.key === on
-              ? { label: words.all, run: () => onPick(open.key) }
+              ? {
+                  label: words.all,
+                  // the mean's sign only where a mean is what is shown
+                  of:
+                    kind === "packs"
+                      ? ICON.brands
+                      : items.length > 1
+                        ? { ui: "mean" }
+                        : { fam: "food" },
+                  run: () => {
+                    onPick(open.key);
+                    setTold(true);
+                  },
+                }
               : undefined
           }
+        />
+      )}
+      {Sign && grown.inside && (
+        <Sign
+          {...grown.inside.pickOffSaid(
+            kind,
+            items.map((v) => ({ name: v.label, shown: v.values?.[0] })),
+          )}
+          explain={{}}
+          shut={{ run: () => setTold(false), keep: rowBefore() }}
         />
       )}
       {error && (
