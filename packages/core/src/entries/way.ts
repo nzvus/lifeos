@@ -1,0 +1,95 @@
+/**
+ * core/entries/way.ts — a voce on another ricetta of its dish (MOD-21, W-286 (3), Q-695 (a)): the
+ * lines are that ricetta's, as it is logged now; the day, hour, state, porzioni and note are not
+ * touched, so a voce done stays done whatever its hour (`updateEntry` would judge it again). A verb
+ * through the door (PAT-24): its «Annulla» puts back the foods as they were, changed by hand or not.
+ */
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import * as z from "zod";
+import type { Db } from "../db/db";
+import { catalogItems, entries, entryValues } from "../db/schema";
+import { ownedBy, type Owner } from "../identity/owner";
+import { isEaten } from "../kinds";
+import { levelOf, madeOf } from "../kinds/traits";
+import { keepRepeat } from "../plans/stands-for";
+import { call, defineVerb } from "../verbs/door";
+import type { Writer } from "../verbs/writer";
+import { checkedLine } from "./inputs";
+import { withSources } from "./line-sources";
+import { dropLines, writeLines } from "./lines";
+import { lockedRow } from "./values";
+
+/** What the voce is of now, when `wayId` is a ricetta of the same dish, not deleted; else null. */
+async function ofSameDish(w: Writer, id: string, wayId: string): Promise<string | null> {
+  const its = w.db
+    .select({ id: entries.itemId })
+    .from(entries)
+    .where(and(ownedBy(entries, w.owner), eq(entries.id, id)));
+  const both = await w.db
+    .select({
+      id: catalogItems.id,
+      catalog: catalogItems.catalog,
+      parentId: catalogItems.parentId,
+      deletedAt: catalogItems.deletedAt,
+      is: sql<boolean>`${catalogItems.id} in ${its}`,
+    })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, w.owner),
+        inArray(catalogItems.catalog, madeOf("food")),
+        or(eq(catalogItems.id, wayId), inArray(catalogItems.id, its)),
+      ),
+    );
+  const to = both.find((i) => i.id === wayId);
+  const was = both.find((i) => i.is);
+  const dish = (i: (typeof both)[number]) =>
+    levelOf(i.catalog) === 1 ? i.parentId : i.id;
+  return to && was && !to.deletedAt && dish(to) === dish(was) ? was.id : null;
+}
+
+export const setEntryWayVerb = defineVerb({
+  name: "setEntryWay",
+  input: z.object({
+    id: z.string(),
+    wayId: z.string(),
+    /** The ricetta's lines as it is logged now, each on its usual pack (ADR-0007). */
+    lines: z.array(checkedLine).min(1),
+    /** Its numbers are typed by eye, all or some (MOD-12). */
+    estimated: z.boolean(),
+    confidence: z.string(),
+  }),
+  write: async (w, { id, wayId, lines, estimated, confidence }): Promise<boolean> => {
+    const row = await lockedRow(w.db, w.owner, id);
+    if (!row || !isEaten(row.kind)) return false;
+    const was = await ofSameDish(w, id, wayId);
+    if (!was) return false;
+    // asked again after its answer was lost: it is there, nothing more to write
+    if (was === wayId) return true;
+    await keepRepeat(w, id);
+    await w.change(entries, and(eq(entries.id, id), isNull(entries.deletedAt))!, {
+      itemId: wayId,
+      confidence,
+    });
+    // a stima's own name was the other ricetta's
+    await w.drop(
+      entryValues,
+      and(
+        eq(entryValues.entryId, id),
+        inArray(entryValues.field, ["estimated", "label"]),
+      )!,
+    );
+    if (estimated)
+      await w.add(entryValues, [{ entryId: id, field: "estimated", bool: true }]);
+    const said = await withSources(w, lines, { saved: wayId });
+    await dropLines(w, id);
+    await writeLines(w, id, said, row.status === "done");
+    return true;
+  },
+});
+
+export const setEntryWay = (
+  db: Db,
+  owner: Owner,
+  to: z.infer<typeof setEntryWayVerb.input>,
+): Promise<boolean> => call(db, owner, setEntryWayVerb, to);

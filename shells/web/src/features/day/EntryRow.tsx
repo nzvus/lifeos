@@ -66,6 +66,7 @@ import { useAsideTile, offerActs, offerWays, type Offered } from "./offer";
 import { STATUS_LABEL, type Status } from "./filter";
 import { mealEstimateBox } from "./meal-estimate-box";
 import { asMeal, called } from "./called";
+import type { DayWays } from "./day-ways";
 import { NAMES } from "./words";
 import { stepServings, typedServings } from "./servings";
 
@@ -96,6 +97,7 @@ export function EntryRow({
   onRemoveLine,
   onToLibrary,
   offer,
+  ways,
   repeating,
   cibi: foods = [],
   rankAt,
@@ -194,6 +196,8 @@ export function EntryRow({
   onToLibrary?: () => void;
   /** Its name is a kept meal's: that dish with this as one more ricetta, to say yes or no (W-56). */
   offer?: (Offered & { yes: () => void; no: () => void }) | undefined;
+  /** Its dish's ricette, this one lit (Q-695 (a)). */
+  ways?: DayWays | undefined;
   /** «Ripeti» (PL-44): its actions and the day's toast. */
   repeating?: Repeating;
   /**
@@ -286,17 +290,8 @@ export function EntryRow({
   // Shown at once, the server's value when it comes back (optimistic, UI-59).
   const [served, setServed] = useState(entry.servings ?? null);
   useEffect(() => setServed(entry.servings ?? null), [entry.servings]);
-  const serve = (dir: 1 | -1) => {
-    if (served === null || !onServings) return;
-    const next = stepServings(served, dir);
-    if (next === served) return;
-    setServed(next);
-    onServings(next);
-  };
-  const serveTyped = (n: number) => {
-    if (served === null || !onServings) return;
-    const next = typedServings(n);
-    if (next === served) return;
+  const serve = (next: string) => {
+    if (!onServings || next === served) return;
     setServed(next);
     onServings(next);
   };
@@ -417,6 +412,8 @@ export function EntryRow({
   // a stima's name, numbers and price are typed in its box (W-56)
   const { weight, source, ...typed } = mealEstimateBox(entry, onField, onChoice) ?? {};
   const mealEstimate = "onRename" in typed || "asks" in typed ? typed : undefined;
+  const named = !!mealEstimate?.onRename;
+  const cost = entry.details?.stats.find((s) => s.key === "cost");
 
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
@@ -435,10 +432,13 @@ export function EntryRow({
               minus: "Meno porzioni di " + called(entry),
               plus: "Più porzioni di " + called(entry),
             },
-            onMinus: () => serve(-1),
-            onPlus: () => serve(1),
+            onMinus: () => serve(stepServings(served, -1)),
+            onPlus: () => serve(stepServings(served, 1)),
             // typed by hand too (W-48)
-            typed: { value: F.input(Number(served), 2), onSet: serveTyped },
+            typed: {
+              value: F.input(Number(served), 2),
+              onSet: (n: number) => serve(typedServings(n)),
+            },
           },
         ]
       : []),
@@ -518,7 +518,13 @@ export function EntryRow({
             // band over it when open, its moment's icon first when shut
             // a stima's title is typed (a hold), so it is no link while open
             {...mealEstimate}
-            entry={asMeal(shown, entry.l0.kcal?.v, !!mealEstimate?.onRename)}
+            entry={asMeal(
+              shown,
+              entry.l0.kcal?.v,
+              named,
+              open && !offer && !named ? ways?.dish : undefined,
+            )}
+            onOpened={setOpen}
             band={{
               // no moment yet (nothing typed): its name is the title under it, never twice
               label:
@@ -552,7 +558,7 @@ export function EntryRow({
                   entry.l0.kcal && entry.l0.kcal.v / (Number(entry.servings) || 1),
                   mealPlan("meal", { details: entry.details ?? null }).slots,
                 )
-              : {})}
+              : ways?.chips)}
             // shut, the Library's row: its mini score with the number over it, the kcal with its unit
             density="row"
             {...railing}
@@ -561,23 +567,19 @@ export function EntryRow({
             // ingredients as the second half — read only here until an entry's lines change in
             // place (ADR-0007)
             sources={CRITERION_SOURCES}
-            {...(() => {
-              const c = entry.details?.stats.find((s) => s.key === "cost");
-              if (mealEstimate?.price) return {};
-              return c
-                ? {
-                    price: {
-                      v: c.value,
-                      w: "",
-                      shares: (entry.details?.lines ?? []).map((l) => l.cents ?? 0),
-                      costs: (entry.details?.lines ?? []).map((l) => ({
-                        label: l.label,
-                        shown: l.cents === undefined ? "—" : F.num(l.cents / 100, "€"),
-                      })),
-                    },
-                  }
-                : {};
-            })()}
+            {...(cost && !mealEstimate?.price
+              ? {
+                  price: {
+                    v: cost.value,
+                    w: "",
+                    shares: (entry.details?.lines ?? []).map((l) => l.cents ?? 0),
+                    costs: (entry.details?.lines ?? []).map((l) => ({
+                      label: l.label,
+                      shown: l.cents === undefined ? "—" : F.num(l.cents / 100, "€"),
+                    })),
+                  },
+                }
+              : {})}
             {...(entry.details?.lines.length
               ? {
                   words: food.meal.views,
@@ -684,10 +686,7 @@ export function EntryRow({
             {...(mealEstimate?.onRename && shown.title === entry.details?.lines[0]?.label
               ? { onRename: mealEstimate.onRename }
               : {})}
-            {...(() => {
-              const c = entry.details?.stats.find((s) => s.key === "cost");
-              return c ? { price: { v: c.value, w: "" } } : {};
-            })()}
+            {...(cost ? { price: { v: cost.value, w: "" } } : {})}
             density="row"
             {...railing}
             // its instrument and its other values (a weigh-in's conditions, its waist: one

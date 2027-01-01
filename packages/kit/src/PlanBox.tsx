@@ -279,8 +279,11 @@ export function PlanBox({
   variants?: PlanVariant[];
   /** The variant on at first; the first when missing. */
   picked?: string;
-  /** Told the variant on, none when the lit one is tapped: a caller whose whole box follows it. */
-  onPicked?: (key: string | undefined) => void;
+  /**
+   * Told the variant on, none when the lit one is tapped: a caller whose whole box follows it. One
+   * that saves the pick answers whether it did: not saved, the one before is lit again.
+   */
+  onPicked?: (key: string | undefined) => void | Promise<boolean>;
   /** The variants' row's name, for a screen reader only. */
   variantsLabel?: string;
   /** «+» on the variants' row: makes one with that name; a refusal to show, or null (§197). */
@@ -470,7 +473,7 @@ export function PlanBox({
       onPick={(k) => {
         const on = nextPick(key, k);
         setKey(on);
-        onPicked?.(on);
+        void onPicked?.(on)?.then((saved) => !saved && setKey(key));
       }}
       {...(onAddVariant ? { onAdd: onAddVariant } : {})}
       words={{

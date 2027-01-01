@@ -12,6 +12,7 @@
  */
 import type { SetActions } from "./set-fix";
 import { food } from "@/i18n/food";
+import { dayWays, waysOf } from "./day-ways";
 import { called } from "./called";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -128,6 +129,8 @@ export type DayActions = PlanLog & {
     format: string | null,
     preps?: readonly string[] | null,
   ) => Promise<Saved>;
+  /** A voce on another ricetta of its dish (Q-695 (a)). */
+  setWay?: (id: string, wayId: string) => Promise<Saved>;
   /** A session's set changed on its cube, its times kept (W-129 (23), ACT-13, TR-13). */
   serie?: SetActions;
   /** One stored number of an entry changed on its tile (his §311). */
@@ -195,6 +198,7 @@ export function DayView({
   const { things, scores } = useAddThings(add);
   // the foods an entry's open box adds from (his §261): the add's own rows (PAT-109, S5)
   const foods = useMemo(() => things.filter(isLine), [things]);
+  const waysBy = useMemo(() => waysOf(things), [things]);
   const allRows = useHeld(heldRows);
   const allUntimed = useHeld(heldUntimed);
   const water = useHeld(heldWater ?? NO_HELD)[0] ?? null;
@@ -352,6 +356,12 @@ export function DayView({
       food.brands.gone,
     );
   };
+  // A voce on another ricetta of its dish (Q-695 (a)): saved, «Annulla» puts back the foods it had.
+  const reway = async (r: Row, wayId: string, label: string) => {
+    const done = await ask(() => actions.setWay!(r.id, wayId));
+    if (done) say({ text: "«" + label + "»", ...back(done.undo) });
+    return !!done;
+  };
   const told = (text: string, undo: string | null, then?: () => void) =>
     say({ text, ...back(undo, then) });
   const shelf = useShelf(actions.toLibrary, ask, told);
@@ -360,6 +370,7 @@ export function DayView({
     ...(actions.repeat
       ? { repeating: { actions: actions.repeat, say: told, kept: kept.repeats } }
       : {}),
+    ways: actions.setWay && dayWays(waysBy, r.details, (w, l) => reway(r, w, l)),
     cibi: foods,
     onRefused: (why: string) => say({ text: why }),
     // its foods ranked for its own time, an untimed entry for now
