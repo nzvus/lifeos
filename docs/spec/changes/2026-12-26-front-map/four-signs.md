@@ -5,6 +5,8 @@ Pictures: `~/Syncthing/.fleet-carry/from-lifeos/quattro-segni/index.html`, real 
 Originals, the stylesheet and the script that draws: `LIFEOS/review/2027-01-01/four-signs/` (`code/`, `reuse.md`, `shots/measured.jsonl`).
 The forecasts, the coming sessions' loads and a stima's ± are examples: the app does not work them all out.
 
+**Answered 1 Jan: A, the fill, and no legend:** a tap says it (PAT-115).
+
 ## The three languages
 
 | | When | What | How sure | Against what | A sum |

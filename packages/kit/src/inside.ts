@@ -14,3 +14,5 @@ export { holdPage } from "./hold-page";
 export { HourTile } from "./HourTile";
 export { MicroLabel } from "./MicroLabel";
 export { EnergyColumns, MacroColumns } from "./NutrientColumns";
+export { InfoTile } from "./InfoTile";
+export { pickOffSaid } from "./sign-says";

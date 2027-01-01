@@ -173,6 +173,14 @@ A screen is only a composition of these pieces (PRD-18).
   advice for.
   Today: all but «↺» (not built) and one toast wording for every save (more than one today) — kit `FactRow`, `ScoreAsk`,
   `SmallFacts` `own`, `LiveCard` `steps`, `Preview`; `core/food/remove.ts`, `core/db/dry-run.ts`.
+- **PAT-115** **A sign is explained by a tap, never by words that always stand there** (the user's 1 Jan: «usiamo una
+  tile informativa al tocco, magari con variabili dinamiche che prendono le cifre del contesto e spiegano tutto»; Q-696 (a)).
+  No legend row, no word on a key. WHEN a sign (a fill, an edge, a flag, a band, an icon that stands alone) is tapped
+  THEN one `InfoTile` (PAT-51) where it stands says each sign that is there with that place's own
+  numbers, and none that is not; what is not known is said so. WHEN the tap already does something THEN it still does it
+  in the same touch, and the sentence goes in what it opens. The sentence is made in one place (`sign-says.ts`) from the
+  values the drawing was given. Held by `scripts/signs.mjs`: a sign with no sentence, and a legend, can only go.
+  [Q-696, W-273, W-284] — Today: the key that takes a variant's pick off.
 
 ## 3. Object page and entry
 - **PAT-30** One piece per type at three levels (his «ap yc», 15 Nov; his «riusare le schede che si
