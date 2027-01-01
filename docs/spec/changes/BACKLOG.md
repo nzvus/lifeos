@@ -180,7 +180,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (6) [half] ×3 what is inside: kcal, macros, micros and cost in one way, with their source and foods, the most first; the micros keep their bars, numbers along them; the voto's bars cut by
   criteria (Q-651 (a)); every stored value typed there (an esercizio's muscles and guide cannot be); «↺» on a value the user set.
   (7) [not begun] words of two lines at most: 97 of 415 «cos'è» at 360 take more, 145 at 320. A drawing faint behind its number, «magari non ovunque è applicabile».
-  (8) [half] faults: the gym's «?» and its dead `why`. The food's four, the day's price and sleep's chart are mended, 1 Jan. Left of them: a
+  (8) [half] faults: all seven mended, 1 Jan. Left of them: a
   micro typed on a pack goes to its brand, and a day's line reads the brand's micro (read in the code; a verb's change).
   (9) [half] «tutta la tile superiore o altre a fianco lampeggiano» (31 Dec): four causes mended (`no-blink.test.tsx`), the last 1 Jan: the page no longer slides when
   what shuts is at its end (`hold-page.ts`). Left: the user's phone.
