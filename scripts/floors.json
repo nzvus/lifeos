@@ -699,24 +699,24 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#saveEntryRepeat": {
       "state": "open",
-      "now": "16 statements (2 write, 2 BEGIN and COMMIT; 16 to 19 by call) · 88 ms · 32,2 KB back with the page's lists held, 142,4 with none · 2 outside requests (a local stand-in) — a pasto repeated every day (/oggi)",
+      "now": "14 statements (1 write, 2 BEGIN and COMMIT; 14 to 17 by call; computed 1 Jan: 16 measured, less the line and the settings, which `repeat-read.db.test.ts` and `repeat-clock.db.test.ts` count) · 88 ms · 32,2 KB back with the page's lists held, 142,4 with none · 2 outside requests (a local stand-in) — a pasto repeated every day (/oggi)",
       "bound": "tap-changed",
       "by": "run `2026-12-31-repeat-writes` (`runs`)",
-      "next": "the line in the list (1) into the write: the rows it names locked before the owner's lock, else two commands wait for each other; the settings (1) into the locked read; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 32,2 KB back are whole pieces of the page, where only the row's key and the coming days read what was written"
+      "next": "BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 32,2 KB back are whole pieces of the page, where only the row's key and the coming days read what was written"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#skipRepeat": {
       "state": "open",
-      "now": "11 statements (2 write, 2 BEGIN and COMMIT; 11 to 16 by call) · 88 ms · 25,8 KB back with the page's lists held, 54,1 with none — tomorrow's row that a repeat fills, taken out (/oggi/<tomorrow>)",
+      "now": "10 statements (1 write, 2 BEGIN and COMMIT; 10 to 15 by call; computed 1 Jan: 11 measured, less the line, which `repeat-skip-count.db.test.ts` counts) · 88 ms · 25,8 KB back with the page's lists held, 54,1 with none — tomorrow's row that a repeat fills, taken out (/oggi/<tomorrow>)",
       "bound": "tap-changed",
       "by": "run `2026-12-31-both-saves` (`runs`)",
-      "next": "the line in the list (1) into the write, as for `saveEntryRepeat`; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 25,8 KB back are whole pieces of the page, not the row gone"
+      "next": "the settings (1), read again with the day's plan; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 25,8 KB back are whole pieces of the page, not the row gone"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#stopEntryRepeat": {
       "state": "open",
-      "now": "12 statements (1 write, 2 BEGIN and COMMIT; 12 to 14 by call; 11 measured, and the hold of W-287, which `repeat-read.db.test.ts` counts) · 73 ms · 28,7 KB back with the page's lists held, 137,4 with none · 2 outside requests (a local stand-in) — a pasto no longer repeated (/oggi)",
+      "now": "11 statements (1 write, 2 BEGIN and COMMIT; 11 to 13 by call; computed 1 Jan: 11 measured, and the hold of W-287, less the settings, which `repeat-clock.db.test.ts` counts) · 73 ms · 28,7 KB back with the page's lists held, 137,4 with none · 2 outside requests (a local stand-in) — a pasto no longer repeated (/oggi)",
       "bound": "tap-changed",
       "by": "run `2026-12-31-repeat-writes` (`runs`)",
-      "next": "the settings (1) into the locked read; BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 28,7 KB back are whole pieces of the page, not the rows gone"
+      "next": "BEGIN, the lock and COMMIT (3) stay while a tap that waited must see what the first wrote; the 28,7 KB back are whole pieces of the page, not the rows gone"
     },
     "action:shells/web/src/app/(app)/oggi/andamento/come-valutiamo/actions.ts#resetWeights": {
       "state": "open",

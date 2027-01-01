@@ -50,7 +50,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (5) [done] read again whole, 1 Jan: 14 faults left, mended. A number read wrong: «1 l» stored as 50 ml, «12abc» as 12, «1:30» porzioni, a 0 refused in RIR and load, «Vale
   come adesso» emptied saved 0, «1e3», 0,25 g opened as 0,3, a rack weight dropped unsaid. Stored twice after a lost answer: «Registra» in the Elenco, the gym's «+», a tracker.
   Lost: porzioni not stored but shown, a note and a value with no answer, what was typed when the day ended or a row landed above.
-  (6) [half] an add held only by its unique name says «già c'è» of its own first save, sent again: 14 places (branch `w279-retries`).
+  (6) [half] an add sent again is the one stored, never «già c'è»: 16 adds, `catalog/once.ts`. Left, after a lost answer only: g changed to ml, a marca or a pack size changed before sending
+  again makes a second one; after 5 minutes an add in place says «già c'è»; the Elenco's ids for marca, confezione, ricetta and barcode have no screen test.
   (7) [not begun] about 12 whole forms (Composer, FoodForm, EntrySheet, SettingsForm …) lose what was typed on «back» with no word: old pages, each mended as it is redone (W-207).
   (8) [not begun] an entry opened by an add shuts the box open before it, and what is typed there then goes (read in `DayView.tsx`, `id + ":open"`, not run).
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
@@ -67,15 +68,14 @@ is now (its outcome, its parts, their order), and says which older part it chang
   §241, and the gym's chips (mended 31 Dec, seen in the gallery).
   (2) [half] a lost answer says so in all 35 of the day's places (counted again 31 Dec, #828); a set's number with no answer stays, and confirmed again it is sent again. Left: the
   look on the user's phone.
-  (3) done: the toast and its «Annulla» follow to the day on screen, the day they are of said first; a pick and a new thing from the add too, and an empty past day of
-  Mente or Soldi. One toast, drawn by the page of the day (`add/pending.tsx`); seen in a browser at 360 and 320.
+  (3), (7), (8) done: the toast follows to the day on screen; a kit photo fails at 10 pixels (#790); the late toast.
   (4) done: the ruler 114 → 134 px at 320. More needs − and + under it, a new look: not worth a question (undo: draw it, `LIFEOS/review/2026-12-26/w266/clock-*option*`).
   (5) [half] statements, 31 Dec, main and branch by one script: read 2 → 1, at its bound; save 20 → 16, stop 13 → 11, skip 41 → 19, every new entry 2 fewer; the same rows and undo in random
   worlds. Skip again, 31 Dec: 19 → 11 (computed): its food reads are one statement, equal in 11.114 random calls.
-  Next: the list's line into the write; `putAndRepeat`'s food reads (`thingOf`). The gain on production: not measured.
-  (7) done, #790: a kit photo fails at 10 pixels, not at 1 %. Its first run showed seven photos the old check had let pass with a tile's words moved (#783).
-  (8) done: the toast test red now and then lost no toast: the gallery's scripts wake as one block, over 5 s on a slow computer. A field that opens styles the page once,
-  not 8 times (`value-place.ts`): the toast after 1,6 → 0,95 s, at a quarter of the speed 5,7 → 2,2 s; held by a test in `e2e/edit.spec.ts`.
+  1 Jan: the list's line goes with the rows (new repeat 4 → 3, a day taken out 5 → 4), what they name locked first; `putAndRepeat` reads its thing in one (a food 21 → 9); save and stop ask no
+  clock (1 each). Equal to main in 1.620 random commands. Next: the three rows measured by `run.mjs`. The gain on production: not measured.
+  (6) [not begun] a fault on main too, 1 Jan: a day taken out at the same moment as its food is joined or archived leaves what neither order would (5 pairs of 165, `race/pairs.ts` with a new repeat
+  beside the food changes, which it lacks); the same `putAndRepeat` twice at once with no id fails with 23505, not in words.
   **Here:** `kit.css` (the shared rule and the exception «a scroll begun on a day is the page's») · `DayView.tsx` (`FAILED`, the day's toast) · kit `Toast`, `Repeat`
   · `features/day/repeat.tsx` (`W.unanswered`, the honest words already written) · `core/plans/repeat.ts` · `scripts/floors.json`, the three `repeat-actions.ts` rows,
   each with its next cut.
@@ -844,6 +844,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **1 Jan, a new thing sent again is the one stored (ADR-0070, W-279), undone by reverting 779d0411c:** in place the id goes with the name typed, for 5 minutes, as one id for the whole list would rename
+  the first thing; a form sent again writes what is typed now. Any save with no answer says it is not known whether it is stored (undo: 7021a07bf).
+- **1 Jan, «Ripeti» in fewer statements (W-280 (5)), undone by reverting c4082c8c3 (the line), c7c60d384 (the reads), d3c887923 (the clock):** a verb tells its Writer which rows it holds; a write that names
+  any other keeps its line apart. Three pinned counts went down with it.
 - **1 Jan, a number is the tile's own unit or refused (W-279), undone by reverting bc7f11375:** «12abc» is no longer 12; an ml tile reads l and cl; «m:ss» only where it is a time; 0 only where the tile goes to 0.
   Warm-ups typed go to the count typed, not one step. A rack with 0 or over 200 kg is refused whole with today's words (undo: f1a6dd027). «10,12 14» stays 10,12 and 14: the comma is the decimal too.
 - **1 Jan, no answer keeps what was typed (W-279, PAT-13), undone by reverting b22415914 and 9f4f3cf5c:** the field does not open by itself, as it would take the focus and, offline, send and reopen at each leaving;

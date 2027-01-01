@@ -30,13 +30,11 @@ export async function entryRepeat(at: Place, id: string): Promise<RepeatNow | nu
   return readRepeat(at.db, at.owner, id);
 }
 
-/** What both writes need: when, and the command's id. */
-async function asking(at: Place, id: string, by: Asked) {
+/** What each write needs: when, and the command's id. The user's clock is read by core, with the entry. */
+function asking(at: Place, id: string, by: Asked) {
   const asked = askedShape.safeParse(by);
   if (!UUID.test(id) || !asked.success) return null;
-  const { timeZone, boundaryMin } = await at.clock();
-  const clock = { timeZone, boundaryMin };
-  return { id, today: logicalDay(at.now, clock), clock, at: at.now, asked: asked.data };
+  return { id, at: at.now, asked: asked.data };
 }
 
 export type RepeatSaved = {
@@ -53,7 +51,7 @@ export async function saveEntryRepeat(
   by: Asked,
 ): Promise<RepeatSaved | null> {
   const days = repeatWhen.safeParse(when);
-  const p = await asking(at, id, by);
+  const p = asking(at, id, by);
   if (!p || !days.success) return null;
   const { value, undo } = await at.keep(
     () =>
@@ -75,7 +73,7 @@ export async function stopEntryRepeat(
   id: string,
   by: Asked,
 ): Promise<{ undo: string | null } | null> {
-  const p = await asking(at, id, by);
+  const p = asking(at, id, by);
   if (!p) return null;
   const { value, undo } = await at.keep(
     () => stopRepeat(at.db, at.owner, p),
@@ -96,9 +94,12 @@ export async function skipRepeat(
   day: string,
   by: Asked,
 ): Promise<{ undo: string | null } | null> {
-  const p = await asking(at, blockId, by);
+  const p = asking(at, blockId, by);
   if (!p || !ISO.test(day)) return null;
-  const { id, ...when } = p;
+  const { id, ...rest } = p;
+  const { timeZone, boundaryMin } = await at.clock();
+  const clock = { timeZone, boundaryMin };
+  const when = { ...rest, clock, today: logicalDay(at.now, clock) };
   const { value, undo } = await at.keep(
     () => skipDay(at.db, at.owner, { ...when, blockId: id, day }),
     (r) => (r.ok ? r.before : []),
