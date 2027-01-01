@@ -322,7 +322,7 @@ def handoff_archive(path, arch):
 
 
 def dates_in(text):
-    """Every date a text names, read as `entry_date` reads them but keeping the future ones."""
+    """Every date a text names, the future ones too; with no year, the one nearest to today (1 Jan 2027: «23 Dec» was read as the next one)."""
     days = []
     for m in re.finditer(r"\b(20\d\d)-(\d\d)-(\d\d)\b", text):
         try:
@@ -330,11 +330,8 @@ def dates_in(text):
         except ValueError:
             pass
     for m in re.finditer(r"\b(\d{1,2}) (%s)[a-z]*\b(?: (20\d\d))?" % "|".join(MONTHS), text):
-        try:
-            d = datetime.date(int(m[3] or TODAY.year), MONTHS.index(m[2]) + 1, int(m[1]))
-        except ValueError:
-            continue
-        days.append(d if m[3] or (TODAY - d).days < 180 else d.replace(year=d.year + 1))   # «3 Jan», read in December
+        if day := near_day(m[0], TODAY):
+            days.append(day)
     return days
 
 

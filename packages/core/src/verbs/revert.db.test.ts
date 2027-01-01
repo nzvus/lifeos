@@ -12,8 +12,31 @@ import { dryRun } from "../db/dry-run";
 import { pgError } from "../db/pg-error";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
+import { makeBrandOfVerb } from "../catalog/brand-of";
+import { mergeItemsVerb } from "../catalog/merge";
+import {
+  pastOfLines,
+  pastUndone,
+  readersOf,
+  readPast,
+  written,
+  type Past,
+} from "../catalog/past-read";
+import {
+  addEntryLineVerb,
+  removeEntryLineVerb,
+  setEntryLineBrandVerb,
+} from "../entries/lines";
+import { setEntryStatusVerb } from "../entries/status";
+import { createProductVerb, setEstimateVerb } from "../food/edit";
+import { isKept } from "../food/kept-line";
+import { applyRows, owned } from "../sync/batch";
+import { turnFoodVerb } from "../food/turn";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
-import { seeded, type Seeded } from "./property";
+import { actVerb } from "./index";
+import { netOf } from "./net";
+import { run } from "./door";
+import { seeded, strayId, type Seeded } from "./property";
 import { keyOf, keyText, revert, TABLES, Writer, type Change } from "./writer";
 
 /** Lists tried in each seed, and the seeds: more of them by hand, `REVERT_SEEDS=2000 REVERT_FROM=1`. */
@@ -206,12 +229,24 @@ describe("revert: at once and by row (W-250)", () => {
       return { said, tables, wrote: ends(wrote), statements };
     });
 
+  /** The list the last undo told, in its order. */
+  let list: Change[] = [];
   const by = (way: "at once" | "by row") => (changes: Change[]) =>
     after(async (tx) => {
-      const back: Change[] = [];
-      return (await revert(tx, a, changes, back, way)).ok ? back : "refused";
+      list = [];
+      return (await revert(tx, a, changes, list, way)).ok ? list : "refused";
     });
   const [atOnce, byRow] = [by("at once"), by("by row")];
+
+  /**
+   * The same rows on another device that gets an undo's list, sent as text and written one change at
+   * a time (`storeBatch`): a row deleted while others still hang from it is refused there (23001).
+   */
+  const sent = (told: Change[]) =>
+    dryRun(db, async (tx) => {
+      await applyRows(tx, a, owned(a, JSON.parse(JSON.stringify(told)) as Change[]));
+      return all(tx);
+    });
 
   /** Both persons' rows in every owned table, in one statement. */
   const all = async (tx: Db) => {
@@ -250,12 +285,15 @@ describe("revert: at once and by row (W-250)", () => {
         }
         if (r.next() < 0.15) await write(db, a, r, []);
         if (!changes.length) continue;
-        const [one, two] = [await atOnce(changes), await byRow(changes)];
+        const one = await atOnce(changes);
+        const told = list;
+        const two = await byRow(changes);
         const said = `REVERT_FROM=${seed} REVERT_SEEDS=1, list ${i}: ${changes.map((c) => `${c.table} ${c.before.length}→${c.after.length}`).join(", ")}`;
         expect({ ...one, statements: 0 }, said).toEqual({ ...two, statements: 0 });
         expect(one.tables.b, said).toEqual(others);
         if (one.said === "done") {
           seen.done++;
+          expect(await sent(told), said).toEqual(one.tables);
           if (one.statements > two.statements) seen.byRow++;
           if (r.next() < 0.5) {
             expect(await revert(db, a, changes), said).toEqual({ ok: true });
@@ -268,6 +306,244 @@ describe("revert: at once and by row (W-250)", () => {
     console.log(`undo, seeds ${FROM}-${FROM + SEEDS - 1}:`, JSON.stringify(seen));
     expect(seen.done).toBeGreaterThan(SEEDS * 3);
     if (SEEDS >= 20) expect(seen.refused + seen.error).toBeGreaterThan(3);
+  }, 1_800_000);
+
+  const seen = { done: 0, refused: 0, error: 0, kept: 0, let: 0, apart: 0, counted: 0 };
+  /** Random commands on foods eaten, any of the last ones undone both ways, each seed by itself. */
+  async function foodsEaten(seed: number) {
+    const r = seeded(seed);
+    for (const t of ["changes", "entries", "catalog_values", "catalog_items"])
+      await db.execute(sql`delete from ${sql.identifier(t)}`);
+    const own = { userId: a.id };
+    const foods: string[] = [];
+    const field = () => r.pick(["vitC", "vitC", "ca", "carbs_free", "group", "edible"]);
+    const num = () => String(r.int(1, 99));
+    const item = async (name: string, parentId: string | null) => {
+      const catalog = parentId ? "product" : "food";
+      const row = { ...own, id: strayId(r), catalog, name, parentId };
+      const [made] = await db.insert(s.catalogItems).values(row).returning();
+      for (const f of ["vitC", "ca", "carbs_free"])
+        if (r.next() < 0.7)
+          await db.insert(s.catalogValues).values({
+            ...own,
+            itemId: made!.id,
+            field: f,
+            num: num(),
+            source: "typed",
+          });
+      return made!.id;
+    };
+    for (const name of ["Kiwi", "Pera"]) {
+      foods.push(await item(name, null));
+      for (const brand of ["Lidl", "Coop"]) {
+        if (r.next() < 0.4) continue;
+        const product = await item(brand, foods.at(-1)!);
+        const pack = { ...own, id: strayId(r), catalog: "format", name: "500 g" };
+        await db.insert(s.catalogItems).values({ ...pack, parentId: product });
+        // read by no line, whatever it says
+        const says = { itemId: pack.id, field: "vitC", num: num(), source: "typed" };
+        await db.insert(s.catalogValues).values({ ...own, ...says });
+      }
+    }
+    const brands = async () =>
+      (await db.select().from(s.catalogItems).orderBy(asc(s.catalogItems.id))).filter(
+        (x) => x.catalog === "product",
+      );
+    const line = async () => {
+      const itemId = r.pick(foods);
+      const its = (await brands()).filter((x) => x.parentId === itemId);
+      return {
+        ...{ itemId, name: "Riga", quantity: "100", unit: "g" },
+        productId: its.length && r.next() < 0.6 ? r.pick(its).id : null,
+        per100: { kcal: "100" },
+      };
+    };
+    // the uses of the last ninety days, and older ones
+    const recent = new Date().toISOString().slice(0, 10);
+    const meals: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      const day = r.pick([recent, recent, "2026-01-02"]);
+      const row = {
+        ...own,
+        id: strayId(r),
+        kind: "meal",
+        day,
+        status: r.pick(["done", "done", "planned"] as const),
+      };
+      const [e] = await db.insert(s.entries).values(row).returning();
+      meals.push(e!.id);
+    }
+    const did: { name: string; changes: Change[] }[] = [];
+    const does = async (name: string, verb: unknown, input: unknown) => {
+      const got = await run<unknown, unknown>(db, a, verb as never, input as never, {
+        id: strayId(r),
+      });
+      if (got.ok && got.changes.length) did.push({ name, changes: got.changes });
+    };
+    const act = (verb: string, type: string, id: string, payload: unknown = {}) =>
+      does(verb, actVerb, { verb, type, id, payload, at: new Date() });
+    const one = async (i: number) => {
+      const [food, other, meal] = [r.pick(foods), r.pick(foods), r.pick(meals)];
+      const all = await brands();
+      const product = all.length ? r.pick(all) : null;
+      const lines = await db.select().from(s.entryLines).orderBy(asc(s.entryLines.id));
+      const n = i < 8 ? r.int(0, 2) : r.int(0, 16);
+      if (n <= 1) return does("line", addEntryLineVerb, { id: meal, line: await line() });
+      if (n <= 3) {
+        const status = n === 2 ? "done" : r.pick(["done", "planned"]);
+        return does("tick", setEntryStatusVerb, { id: meal, status });
+      }
+      if (n <= 7) {
+        const f = field();
+        const itemId = product && r.next() < 0.5 ? product.id : food;
+        if (f === "group") {
+          const group = r.pick(["fruit", "legumes"]);
+          return act("edit", "food", food, { values: { group } });
+        }
+        if (f === "edible")
+          return act("edit", "food", food, { values: { edible: r.int(40, 99) } });
+        const to = r.next() < 0.2 ? null : num();
+        return does("value", setEstimateVerb, { itemId, field: f, num: to });
+      }
+      if (n === 8 || n === 9)
+        return does("marca", createProductVerb, {
+          ...{ foodId: food, brand: r.pick(["Lidl", "Coop", "M" + i]) },
+          values: { vitC: num() },
+        });
+      if (n <= 11 && product)
+        return act(r.pick(["archive", "restore", "delete"]), "product", product.id);
+      if (n === 12 && food !== other)
+        return does("join", mergeItemsVerb, {
+          keepId: other,
+          goneId: food,
+          at: new Date(),
+        });
+      if (n === 13 && food !== other) {
+        const as = { keepId: other, goneId: food, brand: "Forno" };
+        return does("made a marca", makeBrandOfVerb, { ...as, at: new Date() });
+      }
+      if (n <= 15 && lines.length) {
+        const l = r.pick(lines);
+        const its = all.filter((x) => x.parentId === l.itemId);
+        const productId = its.length && r.next() < 0.7 ? r.pick(its).id : null;
+        const to = { itemId: l.itemId, productId, formatId: null, name: "Riga" };
+        const which = { id: l.entryId, lineId: l.id };
+        const per100 = { kcal: num() };
+        return does("line's marca", setEntryLineBrandVerb, {
+          ...which,
+          to: { ...to, unit: "g", per100 },
+        });
+      }
+      if (n === 16 && lines.length && r.next() < 0.5) {
+        const l = r.pick(lines);
+        return does("line off", removeEntryLineVerb, { id: l.entryId, lineId: l.id });
+      }
+      return n === 16 ? does("turned", turnFoodVerb, { id: food, to: "recipe" }) : null;
+    };
+    /** Whether they touch each row once: others go back a row at a time (`net.ts`). */
+    const once = (changes: Change[]) => {
+      try {
+        return !!netOf(a, changes);
+      } catch {
+        return false;
+      }
+    };
+    for (let i = 0; i < 40; i++) {
+      await one(i);
+      if (i < 8 || !did.length || r.next() < 0.3) continue;
+      // any of the last ones: what came after it may have leant on what it kept
+      const last = did.length - 1;
+      const ofFood = did.flatMap((d, k) => (/^(line|tick)$/.test(d.name) ? [] : [k]));
+      const at =
+        ofFood.length && r.next() < 0.8 ? r.pick(ofFood.slice(-10)) : r.int(0, last);
+      const both = at > 0 && r.next() < 0.15;
+      const some = did.slice(both ? at - 1 : at, at + 1);
+      const changes = some.flatMap((d) => d.changes);
+      const here = await atOnce(changes);
+      const told = list;
+      const there = await byRow(changes);
+      const said = `REVERT_FROM=${seed} REVERT_SEEDS=1, at ${i}: ${some.map((d) => d.name).join(", ")}`;
+      expect({ ...here, statements: 0 }, said).toEqual({ ...there, statements: 0 });
+      if (here.said !== "done") {
+        if (here.said === "refused") seen.refused++;
+        else seen.error++;
+        continue;
+      }
+      seen.done++;
+      expect(await sent(told), said).toEqual(here.tables);
+      // in a transaction: the rows held, the lock, the rest of the read, the write
+      if (here.statements > 4) {
+        seen.apart++;
+        // a name one marca joined frees for another is the one left to the way by row
+        const names = /join|marca$/.test(some[0]!.name);
+        expect(both || names || !once(changes), said).toBe(true);
+      }
+      const its = changes.filter((c) => c.table === "entry_line_values");
+      const name = (x: Record<string, unknown>) => `${x["lineId"]} ${x["field"]}`;
+      const after = new Set(its.flatMap((c) => c.after.map(name)));
+      const own = its.flatMap((c) => [...c.before, ...c.after]);
+      const numbers = new Set(
+        own.flatMap((x) => (isKept(x["field"] as string) ? [] : x["lineId"])),
+      );
+      const gone = new Set<string>();
+      for (const x of here.wrote) {
+        const [k, [was, is]] = JSON.parse(x) as [string, [never, never]];
+        if (k.startsWith("entry_line_values") && !is) gone.add(name(was));
+      }
+      // the rows they wrote that stay, a later change leaning on them; those of a food left
+      if (
+        own.some(
+          (x) => !numbers.has(x["lineId"]) && after.has(name(x)) && !gone.has(name(x)),
+        )
+      )
+        seen.kept++;
+      if ([...gone].some((x) => !after.has(x))) seen.let++;
+      if (r.next() < 0.4) {
+        // what each line eaten reads after it, worked out before it
+        const w = new Writer(db, a);
+        const ids = (await db.select({ id: s.entryLines.id }).from(s.entryLines)).map(
+          (x) => x.id,
+        );
+        const before = await readPast(w, pastUndone(w, ids, changes));
+        const undone = changes
+          .map((c) => ({ ...c, before: c.after, after: c.before }))
+          .reverse();
+        const then = once(changes) ? written(before, undone) : null;
+        // the same with the lock in the read's own statement
+        expect(await revert(db, a, changes), said).toEqual({ ok: true });
+        if (then) {
+          const is = await readPast(
+            w,
+            pastOfLines(
+              w,
+              then.lines.map((l) => l.id),
+            ),
+          );
+          const [guess, read] = [readersOf(then).now, readersOf(is).now];
+          const at = (x: Past) => new Map(x.lines.map((l) => [l.id, l]));
+          const stored = at(is);
+          expect(stored.size, said).toBe(then.lines.length);
+          // the rows kept are the undo's to write: read without them, on both sides
+          const bare = (l: Past["lines"][number]) => ({ ...l, values: {} });
+          for (const l of then.lines)
+            expect(guess(bare(l)), said).toEqual(read(bare(stored.get(l.id)!)));
+          if (before.moves) seen.counted++;
+        }
+        expect((await all(db)).a, said).toEqual(here.tables.a);
+        did.splice(both ? at - 1 : at, some.length);
+      }
+    }
+  }
+
+  it(`what the lines eaten keep, the same as one row at a time: seeds ${FROM} to ${FROM + SEEDS - 1}`, async () => {
+    for (let seed = FROM; seed < FROM + SEEDS; seed++) await foodsEaten(seed);
+    console.log(
+      `undo of what is kept, seeds ${FROM}-${FROM + SEEDS - 1}:`,
+      JSON.stringify(seen),
+    );
+    expect(seen.done).toBeGreaterThan(SEEDS * 3);
+    if (SEEDS >= 20)
+      expect(Math.min(seen.kept, seen.let, seen.counted)).toBeGreaterThan(0);
   }, 1_800_000);
 
   it("an entry moved under its own child, then dropped: the child is lost, so it is refused as by row", async () => {
@@ -354,6 +630,36 @@ describe("revert: at once and by row (W-250)", () => {
     });
     expect((await byRow([...list].reverse())).said).toBe("23503");
     expect((await byRow(list)).said).toBe("done");
+  });
+
+  it("a marca made with lines moved to it: undone by row too, and «changed» once a line moved on", async () => {
+    const [keepId, goneId, entryId, lineId] = [0, 1, 2, 3].map(() =>
+      crypto.randomUUID(),
+    ) as [string, string, string, string];
+    const own = { userId: a.id };
+    await db.insert(s.catalogItems).values([
+      { ...own, id: keepId, catalog: "food", name: "Passata" },
+      { ...own, id: goneId, catalog: "food", name: "Passata (Mutti)" },
+    ]);
+    await db
+      .insert(s.entries)
+      .values({ ...own, id: entryId, kind: "meal", day: DAY, status: "done" });
+    const food = { quantity: "10", unit: "g", name: "Passata", position: 0 };
+    await db
+      .insert(s.entryLines)
+      .values({ ...own, ...food, id: lineId, entryId, itemId: goneId });
+    const input = { goneId, keepId, brand: "Mutti", at: new Date() };
+    const made = await run(db, a, makeBrandOfVerb, input, { id: crypto.randomUUID() });
+    if (!made.ok) throw new Error("not made");
+    const [one, two] = [await atOnce(made.changes), await byRow(made.changes)];
+    expect(two.said).toBe("done");
+    expect({ ...one, statements: 0 }).toEqual({ ...two, statements: 0 });
+    await db
+      .update(s.entryLines)
+      .set({ quantity: "20" })
+      .where(eq(s.entryLines.id, lineId));
+    for (const way of [atOnce, byRow])
+      expect((await way(made.changes)).said).toBe("refused");
   });
 
   it("a list that names another's row writes nothing", async () => {

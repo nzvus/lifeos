@@ -80,6 +80,9 @@ export function siblingsInPage(bandPx = 24) {
       if (up === card) tiles.push({ el, ...t });
     }
     if (tiles.length < 2) continue;
+    // between what stands over a month and its days is the line of the weekdays' letters: no gap of
+    // the two, nor one column (W-219 (7): the months, as tiles, over their grid)
+    const overDays = (a, b) => !a.el.closest(".k-month") && !!b.el.closest(".k-month");
     const gaps = [];
     for (const a of tiles) {
       let near = null;
@@ -88,7 +91,10 @@ export function siblingsInPage(bandPx = 24) {
         if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) <= 8) continue;
         if (!near || b.r.top < near.r.top) near = b;
       }
-      const g = near && !a.cut && !near.cut ? Math.round(near.r.top - a.r.bottom) : null;
+      const g =
+        near && !a.cut && !near.cut && !overDays(a, near)
+          ? Math.round(near.r.top - a.r.bottom)
+          : null;
       if (g !== null && g <= 24) gaps.push(g);
     }
     if (gaps.some((g) => g <= 0))
@@ -104,6 +110,8 @@ export function siblingsInPage(bandPx = 24) {
       // nor a lit act or chip (`.on`): the one filled primary, chips ink when on (VIS-85) — its
       // state, not a second look (the box's «✓» lit beside «× 1» and the bin, W-120)
       if (t.el.classList.contains("on")) continue;
+      // nor an exercise skipped, its stripes (`.off`): its state too, not a second look (W-273 (5))
+      if (t.el.matches(".k-livechip.off")) continue;
       // nor a grown tile: one ground with its area below, flat as that is (PAT-13, `kinds.md` 9)
       if (t.el.classList.contains("k-grown")) continue;
       const k = Math.round(t.r.top) + "|" + Math.round(t.r.height / 4);
@@ -152,6 +160,7 @@ export function siblingsInPage(bandPx = 24) {
       for (const b of still) {
         if (a.cut || b.cut || b.r.top < a.r.bottom - 1 || b.r.top - a.r.bottom > 24)
           continue;
+        if (overDays(a, b)) continue;
         const dl = Math.abs(a.r.left - b.r.left);
         const dr = Math.abs(a.r.right - b.r.right);
         if ((dl > 1 && dl <= 12 && dr <= 12) || (dl <= 1 && dr > 1 && dr <= 12))

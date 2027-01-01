@@ -1,15 +1,19 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { loadInside } from "./inside-late";
+import { BandRows, PairTiles } from "./LiveCard";
+import { AboutWords } from "./About";
+import type { Grown } from "./grown";
+import * as inside from "./inside";
 import {
-  BandRows,
   LiveChips,
   LiveHead,
   LiveKeys,
   LiveSet,
   LiveSteps,
   LiveViews,
-  PairTiles,
+  WordsPart,
 } from "./LiveRun";
 
 const noop = () => {};
@@ -141,14 +145,17 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(on).not.toContain("k-glyph");
   });
 
-  it("a chip held: the chip, then a tile a verb in the row's place — the one that deletes in the danger colour (Q-417 (a))", () => {
+  it("a chip held: it grows into a tile a verb under the row, the others in view — the one that deletes in the danger colour (Q-417 (a), PAT-13)", async () => {
+    await loadInside();
     const html = renderToStaticMarkup(
       <LiveChips
         label="x"
         lit="a"
         pick={noop}
+        onHold={noop}
         chips={[
           { key: "a", name: "Lat pulldown", hue: "back", marks: [{ done: "good" }] },
+          { key: "b", name: "Pulley row", hue: "back", marks: [{}] },
         ]}
         held={{
           key: "a",
@@ -162,12 +169,13 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
         }}
       />,
     );
-    expect(html).toContain("k-livechips held");
-    // the chip itself shuts the row: no «Chiudi» tile (his 6 Dec)
+    // the chip itself shuts it: no «Chiudi» tile (his 6 Dec)
     expect(html).toMatch(
-      /k-livechip on[^>]*aria-label="Lat pulldown: chiudi"[^>]*><span class="n">Lat pulldown/,
+      /k-livechip mu-back k-grown"[^>]*aria-label="Lat pulldown: chiudi" aria-expanded="true"/,
     );
-    expect(html).toMatch(/k-livechip verb"[^>]*>.*Salta/);
+    expect(html.indexOf(">Pulley row<")).toBeGreaterThan(0);
+    expect(html.indexOf(">Pulley row<")).toBeLessThan(html.indexOf("k-grownpart"));
+    expect(html).toMatch(/k-grownpart tinted".*k-livechip verb"[^>]*>.*Salta/);
     expect(html).toMatch(/k-livechip verb danger"[^>]*>.*Togli/);
   });
 
@@ -364,4 +372,22 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(rule).toContain("text-overflow: ellipsis");
     expect(rule).not.toMatch(/display: (flex|grid)/);
   });
+});
+
+it("a number's words: the explained tile alone in the part, two lines till a tap (VIS-111, W-273)", () => {
+  const grown = { inside, at: { current: null }, leave: {} } as unknown as Grown;
+  const html = renderToStaticMarkup(
+    <AboutWords words={{ rir: { what: "Quante ne restano.", touches: "Il voto." } }}>
+      <WordsPart grown={grown} of="rir" title="RIR" />
+    </AboutWords>,
+  );
+  expect(html).toMatch(/^<div class="k-grownpart"[^>]*><div class="k-infotile explain/);
+  expect(html).toContain('<button type="button" class="txt" aria-expanded="false">');
+  expect(html).not.toContain("k-readtile");
+});
+
+it("words of the card read whole take the advice's room: between two sets their end was cut (W-273)", () => {
+  const css = readFileSync(new URL("../styles/kit.css", import.meta.url), "utf8");
+  const gone = /([^{}]*)\.k-liveadvice \{\s*display: none;/.exec(css)![1]!;
+  expect(gone).toContain(".k-liveviews > .k-grownpart > .k-infotile.whole");
 });

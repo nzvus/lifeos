@@ -2,8 +2,9 @@
  * The days of one thing, worked out (W-219; calendar.md): which days the row draws and which it
  * folds, how a day is said. Pure: `Time` draws it.
  */
-import { addDays, iso } from "./calendar";
+import { addDays } from "./calendar";
 import { F } from "./format";
+import { monthSaid } from "./Months";
 import { WORDS } from "./words";
 
 /** The piece's own words: here, not in `WORDS`, which every page loads. */
@@ -12,8 +13,6 @@ export const TIME_WORDS = {
   month: "Il mese: scorri per quello prima o dopo",
   toMonth: "Tocca per aprire il mese",
   toRow: "Tocca per tornare alla riga",
-  prev: "Mese prima",
-  next: "Mese dopo",
   /** Over the number of empty days folded in one tile. */
   days: "giorni",
   today: "oggi",
@@ -47,7 +46,7 @@ export type RowTile = {
   day: string;
   /** How many empty days this tile stands for; 0: it is a day. */
   folded: number;
-  /** Its month over it in place of its weekday: the row's first, a month's first, a use after a fold. */
+  /** Its month over it in place of its weekday: a month's first, a use after a fold. */
   month: boolean;
 };
 
@@ -67,7 +66,7 @@ export function rowTiles(
   let run: string[] = [];
   const one = (day: string) => {
     const use = !empty(days[day]) && day !== span.today;
-    const month = !out.length || day.endsWith("-01") || (use && out.at(-1)!.folded > 0);
+    const month = day.endsWith("-01") || (use && !!out.at(-1)?.folded);
     out.push({ day, folded: 0, month });
   };
   const flush = () => {
@@ -87,11 +86,6 @@ export function rowTiles(
   flush();
   return out;
 }
-
-/** «dicembre», with its year when it is not today's. */
-export const monthSaid = (day: string, today: string) =>
-  F.month(day) +
-  (day.slice(0, 4) === today.slice(0, 4) ? "" : " " + iso(day).getUTCFullYear());
 
 /** A day and its state in words: «venerdì 18 dicembre, previsto». */
 export function daySaid(day: string, d: TimeDay | undefined, today: string): string {

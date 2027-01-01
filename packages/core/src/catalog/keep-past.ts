@@ -15,10 +15,11 @@
  *   mean by use (ADR-0068), which moves by eating one of them or by time alone, with no write to hold
  *   it: kept from the start;
  * - `keepUndone`, an «Annulla» (`verbs/writer.ts` `revert`): what a later change left unwritten, as this
- *   one's rows held it already, is written as they go.
+ *   one's rows held it already, is written as they go; `undoing`, the same by its one read and one write.
  */
 import { and, eq, isNotNull, notInArray, sql } from "drizzle-orm";
 import { entryLines, entryLineValues } from "../db/schema";
+import type { Asked } from "../db/together";
 import { Stale } from "../db/whole";
 import type { IsoDate } from "../engines/time";
 import { ESTIMATE_FIELDS } from "../food/catalog";
@@ -30,12 +31,14 @@ import type { Change, Writer } from "../verbs/writer";
 import {
   asPast,
   driftOf,
+  idsIn,
   keptRow,
   pastAsked,
   pastOf,
   pastOfLines,
   pastTicked,
   pastToBe,
+  pastUndone,
   readersOf,
   readPast,
   written,
@@ -343,31 +346,49 @@ export async function keepStatus(
   await addRowsLater(w, rows);
 }
 
-/** The lines these changes put on another food or marca (`own`): what they kept there since, taken off. */
-async function letGo(w: Writer, changes: readonly Change[], own: ReadonlySet<string>) {
-  const named = changes.flatMap((c) =>
-    c.table === "entry_line_values"
-      ? (c.after as { lineId: string; field: string }[]).filter((r) => isKept(r.field))
-      : [],
-  );
+type KeptRow = { lineId: string; field: string };
+
+/**
+ * The lines these changes wrote on: `held`, those they wrote only what they keep on; `leaving`, those
+ * they put on another food or marca, and wrote the numbers of: each with what it keeps by their rows.
+ */
+function touched(changes: readonly Change[]) {
+  const [held, own] = [new Set<string>(), new Set<string>()];
+  const named = new Map<string, string[]>();
+  for (const c of changes)
+    if (c.table === "entry_line_values")
+      for (const [rows, there] of [
+        [c.after, true],
+        [c.before, false],
+      ] as const)
+        for (const { lineId, field } of rows as KeptRow[])
+          if (!isKept(field)) own.add(lineId);
+          else if (there) {
+            held.add(lineId);
+            named.set(lineId, [...(named.get(lineId) ?? []), field]);
+          }
+  const leaving = new Map<string, string[]>();
   for (const c of changes) {
     if (c.table !== "entry_lines") continue;
     const was = new Map((c.before as Line[]).map((l) => [l.id, l]));
     for (const { id, itemId, productId } of c.after as Line[]) {
       const l = was.get(id);
-      if (!l || !own.has(id) || (l.itemId === itemId && l.productId === productId))
-        continue;
-      const theirs = named.filter((r) => r.lineId === id).map((r) => r.field);
-      await w.drop(
-        entryLineValues,
-        and(
-          eq(entryLineValues.lineId, id),
-          keptRow(),
-          theirs.length > 0 ? notInArray(entryLineValues.field, theirs) : undefined,
-        )!,
-      );
+      if (l && own.has(id) && (l.itemId !== itemId || l.productId !== productId))
+        leaving.set(id, named.get(id) ?? []);
     }
   }
+  return { held: [...held].filter((id) => !own.has(id)), leaving };
+}
+
+/** What each line eaten before an «Annulla» and after it writes, to say what it said. */
+function saidStill(past: Past, then: Past): LineRows {
+  const read = readersOf(past).now;
+  const was = new Map(past.lines.map((l) => [l.id, l]));
+  // what moves by this undo alone: it is no write of the lines, that keeps a mean from the start
+  const is = { ...readersOf(then), later: [] };
+  return then.lines
+    .filter((l) => was.has(l.id) && !saysAll(l.values))
+    .map((l) => [l.id, rowsOver(l, read(was.get(l.id)!), is)] as const);
 }
 
 /**
@@ -382,34 +403,71 @@ export async function keepUndone(
   w: Writer,
   changes: readonly Change[],
 ): Promise<() => Promise<void>> {
-  const [held, own] = [new Set<string>(), new Set<string>()];
-  for (const c of changes)
-    if (c.table === "entry_line_values")
-      for (const [rows, past] of [
-        [c.after, held],
-        [c.before, null],
-      ] as const)
-        for (const r of rows as { lineId: string; field: string }[])
-          if (!isKept(r.field)) own.add(r.lineId);
-          else past?.add(r.lineId);
-  await letGo(w, changes, own);
-  const ids = [...held].filter((id) => !own.has(id));
-  if (ids.length === 0) return async () => {};
-  const past = await readPast(w, pastOfLines(w, ids));
+  const { held, leaving } = touched(changes);
+  for (const [id, theirs] of leaving)
+    await w.drop(
+      entryLineValues,
+      and(
+        eq(entryLineValues.lineId, id),
+        keptRow(),
+        theirs.length > 0 ? notInArray(entryLineValues.field, theirs) : undefined,
+      )!,
+    );
+  if (held.length === 0) return async () => {};
+  const past = await readPast(w, pastOfLines(w, held));
   if (past.lines.length === 0) return async () => {};
-  const read = readersOf(past).now;
-  const was = new Map(past.lines.map((l) => [l.id, read(l)]));
   const from = w.changes.length;
   return async () => {
     const then =
-      written(past, w.changes.slice(from)) ?? (await readPast(w, pastOfLines(w, ids)));
-    const lines = then.lines.filter((l) => was.has(l.id) && !saysAll(l.values));
-    if (lines.length === 0) return;
-    // what moves by this undo alone: it is no write of the lines, that keeps a mean from the start
-    const is = { ...readersOf(then), later: [] };
-    await addRows(
-      w,
-      lines.map((l) => [l.id, rowsOver(l, was.get(l.id)!, is)] as const),
-    );
+      written(past, w.changes.slice(from)) ?? (await readPast(w, pastOfLines(w, held)));
+    await addRows(w, saidStill(past, then));
+  };
+}
+
+/** `keepUndone` for an «Annulla» of one read and one write (`verbs/revert.ts` `revertAtOnce`). */
+export type Undoing = {
+  /** What it looks at, for the undo's own read under the lock. */
+  asked: Record<string, Asked>;
+  /** From that read: the rows that go with those the undo deletes. */
+  letGo: (read: Record<string, unknown[]>) => KeptRow[];
+  /**
+   * The rows the lines keep, with the undo's writes, all of them waiting: `rows`, what these write.
+   * Where only the database can judge what is read after them (`written`), they are sent first.
+   */
+  keep: (read: Record<string, unknown[]>, rows: readonly Change[]) => Promise<void>;
+};
+
+export function undoing(w: Writer, changes: readonly Change[]): Undoing {
+  const { held, leaving } = touched(changes);
+  const kept = () =>
+    w.db
+      .select({ lineId: entryLineValues.lineId, field: entryLineValues.field })
+      .from(entryLineValues)
+      .where(
+        and(
+          ownedBy(entryLineValues, w.owner),
+          sql`${entryLineValues.lineId} in ${idsIn([...leaving.keys()])}`,
+          keptRow(),
+        ),
+      );
+  return {
+    asked: {
+      ...(leaving.size > 0 && { kept: kept() }),
+      ...(held.length > 0 && { past: pastAsked(w, pastUndone(w, held, changes)) }),
+    },
+    letGo: (read) =>
+      ((read["kept"] ?? []) as KeptRow[]).filter(
+        (r) => !leaving.get(r.lineId)!.includes(r.field),
+      ),
+    keep: async (read, rows) => {
+      const [got] = (read["past"] ?? []) as { past: Past }[];
+      if (!got) return;
+      const past = asPast(got.past);
+      if (past.lines.length === 0) return;
+      const then = written(past, rows);
+      if (then) return addRowsLater(w, saidStill(past, then));
+      await w.send();
+      await addRows(w, saidStill(past, await readPast(w, pastOfLines(w, held))));
+    },
   };
 }

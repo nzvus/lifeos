@@ -4,7 +4,7 @@
  * pasto, or written again from a form, has none with it: each number still the one that was there
  * takes that one's source; a number changed is typed by eye, and says none.
  */
-import { and, eq, inArray, isNotNull, ne, or } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, ne, or, type SQL } from "drizzle-orm";
 import {
   catalogItems,
   catalogParts,
@@ -20,19 +20,6 @@ import type { Line } from "./inputs";
 /** A source by field, one line's or one saved pasto's. */
 export type Sources = Readonly<Record<string, string>>;
 type Known = { name: string; field: string; num: string | null; source: string | null };
-
-/** One line's own numbers, per 100, and the sources they say. */
-export async function ownNumbers(w: Writer, lineId: string) {
-  const rows = await w.db
-    .select({
-      field: entryLineValues.field,
-      num: entryLineValues.num,
-      source: entryLineValues.source,
-    })
-    .from(entryLineValues)
-    .where(and(ownedBy(entryLineValues, w.owner), eq(entryLineValues.lineId, lineId)));
-  return { rows, sources: sourcesOf(rows) };
-}
 
 /** A line's numbers as rows to write, each with the source it says. Pure. */
 export const numberRows = (
@@ -78,9 +65,12 @@ const ofSaved = (w: Writer, itemId: string) =>
       ),
     );
 
-/** What the lines of the entry `id` say now, before they are written again. */
-const ofEntry = (w: Writer, id: string) =>
-  w.db
+/** The numbers of the lines `which` finds, per 100, each with its line's name and the source it says: asked. */
+export const ownNumbers = (
+  { db, owner }: Pick<Writer, "db" | "owner">,
+  which: SQL | undefined,
+) =>
+  db
     .select({
       name: entryLines.name,
       field: entryLineValues.field,
@@ -89,13 +79,11 @@ const ofEntry = (w: Writer, id: string) =>
     })
     .from(entryLineValues)
     .innerJoin(entryLines, eq(entryLines.id, entryLineValues.lineId))
-    .where(
-      and(
-        ownedBy(entryLineValues, w.owner),
-        eq(entryLines.entryId, id),
-        isNotNull(entryLineValues.source),
-      ),
-    );
+    .where(and(ownedBy(entryLineValues, owner), which));
+
+/** What the lines of the entry `id` say now, before they are written again. */
+const ofEntry = (w: Writer, id: string) =>
+  ownNumbers(w, and(eq(entryLines.entryId, id), isNotNull(entryLineValues.source)));
 
 const asks = (l: Line) => l.itemId === null && !l.sources;
 

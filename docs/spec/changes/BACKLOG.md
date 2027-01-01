@@ -10,6 +10,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
+- **Q-697** *(1 Jan, W-273 (5), row 8 of `grown.tsv`. **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/linea-pasto/index.html`, 10 open lines measured at 320, 360 and 390 for each look;
+  `IngredientTable.tsx` `Row`; the edge is the user's own pick of 5 Dec, one of six)* **In a meal, how does a food's line show that the choices under it are its own?**
+  (a) **recommended:** the food's own tile grows down and holds its choices, as brands, states and rings already do; no edge · (b) the name turns light, no ground, no edge · (c) today's bright edge stays.
+  **Answer:** a, b or c.
+
 ## Ready, in order
 
 **Version one** (Q-681 (a)): seven things, all built, then a week of the user's use. Till then only its mends, and faults that lose data. Still open:
@@ -157,17 +162,18 @@ is now (its outcome, its parts, their order), and says which older part it chang
   § W-273, § W-214, § W-56.
   **Left:** the rows 2 to 4 of `one-tile.md` §4, after W-216.
   (1) to (3) [done] 27 Dec: `grown.md`, `grown.tsv`, way A (undo: `from-lifeos/grown-tile/index.html`); the piece, `TilePart.tsx`, with marca, confezione and stato on it. In a food's box the
-  tap picks and grows; where a thing is only chosen the first tap picks, a tap on the one that is on grows it to read.
+  tap picks and grows; where a thing is only chosen the first tap picks, the next one grows it.
   (4) [not begun] a pack's own name, typed in the grown part where €/kg stands. Checked: the marca says the median of its packs, not the picked one's, so it must follow the pack first; then
   «the mean of all» needs a key in the marca. A new optional field: a migration, a copy first.
-  (5) [half] ×4 every other place moves to it, one pull request each, its old code deleted there (rows of `grown.tsv`): the ring, the micros' chart, a criterion and the weather are done.
+  (5) [half] ×4 every other place moves to it (rows of `grown.tsv`): the ring, the micros' chart, a criterion,
+  the weather, the day's small facts, a pasto's costs and the gym are done. Left: NOVA (row 9), after `w286-cooked-a`; Q-697.
   (6) [half] ×3 what is inside: kcal, macros, micros and cost in one way, with their source and foods, the most first; the micros keep their bars, numbers along them; the voto's bars cut by
   criteria (Q-651 (a)); every stored value typed there (an esercizio's muscles and guide cannot be); «↺» on a value the user set.
   (7) [not begun] words of two lines at most: 97 of 415 «cos'è» at 360 take more, 145 at 320. A drawing faint behind its number, «magari non ovunque è applicabile».
-  (8) [half] faults: all seven mended, 1 Jan. Left of them: a
+  (8) [half] faults: mended, 1 Jan, and the tile touched stays still on a slow phone too. Left: a
   micro typed on a pack goes to its brand, and a day's line reads the brand's micro (read in the code; a verb's change).
-  (9) [half] «tutta la tile superiore o altre a fianco lampeggiano» (31 Dec): four causes mended (`no-blink.test.tsx`), the last 1 Jan: the page no longer slides when
-  what shuts is at its end (`hold-page.ts`). Left: the user's phone.
+  (9) [half] «tutta la tile superiore o altre a fianco lampeggiano» (31 Dec): four causes mended (`no-blink.test.tsx`), the last
+  1 Jan (`hold-page.ts`). Left: the user's phone.
   (10) [half] the mean's key («non capisco a che serve il tasto con lo stack», 31 Dec): its sign, and the same touch says what is seen
   (PAT-115). Left: the phone. Words on the key, **Refused 1 Jan** «1 no, non mi piace il testo, facciamo che se lo tocchi compare ima tile imformativa cje te lo spiega, cosa cje dovrebbe comunqie accadere no?»: never offered again.
   **Here:** `one-tile.md`, `kinds.md`, `tiles.tsv`, `touches.tsv` · kit `VariantRow`, `PrepTiles`, `ChoiceList`, `FactRow`, `value-edit.tsx`; `PlanBox`, `LiveRun`, `Nutrients`, `Score`.
@@ -183,9 +189,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases, counted again 1 Jan: 88 right, 10 differ, 13 missing, 12 make no sense; the 23 wait for a look.
   (2) [half] the mends, each said in the table's own row. Done 31 Dec and 1 Jan: no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write of a food's values goes through
   it; ADR-0068), nor its «Valore per euro»; archived things stay out of new lists and come back from their box; a repeat turns with its pasto (RP-09), stops with its thing, a tracker too, and holds it
-  from deletion; a food's writes and the day's lines send 2 or 3 statements, their «Annulla» 2 to 5 (`Writer.underLock`, `food-writes.db.test.ts`);
+  from deletion; a food's writes, the day's lines and «Nell'Elenco» send 1 to 3 statements, their «Annulla» 2 (`food-writes.db.test.ts`);
   a join's «Annulla» holds though another setting was saved since; an archived ricetta's name stops no join; two repeats at one hour take a third with no day twice; one rule of what uses a marca.
-  Left: 2 for the rest too (an «Annulla» of kept values, a rough line set aside, «Nell'Elenco»); the bound is 1.
+  Left: the bound is 1; more than 2 only for an «Annulla» of a row touched twice, a name freed in the same write, over 5.000 rows.
   (2b) [half] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)): drawn 31 Dec, `2026-12-26-front-map/cooked.md`. The user's answer, 1 Jan: in the pasto's own box (Q-693 (a)). Left: the build.
   (3) [half] the ricetta picked while adding (Q-695 (a), `2026-12-26-front-map/ricetta-add.md`): built in the day, 1 Jan (`setEntryWay`). Left: inside a pasto (`swapHeld` is ready).
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
@@ -342,8 +348,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   no hour: a look first; a percorso planned with no hour takes the clock's minute (`tripEnd`).
   (6) [done] `Time`, a row of days, then the month, in every box of the Elenco («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`. A percorso on a day gone
   too, with no hour (31 Dec).
-  (7) [half] the month's name takes no line of its own («crea troppo spazio», 31 Dec) and no cell is made smaller by a mouse's arrows, in every month:
-  look A, 1 Jan (Q-694 (a)), `2026-12-26-front-map/month-line.md`. Left: the build.
+  (7) [done] 1 Jan: «dic» is a tile, before the days and in Oggi's title; no cell is made smaller by a mouse's arrows (Q-694 (a), `2026-12-26-front-map/month-line.md`).
   (8) [half] where two sideways slides meet («capita già altre volte»): all 40 pairs of `slides.tsv` tried on a computer, six faults mended (31 Dec). Left: on the phone,
   the «back» from the edge begun on an entry; a micro panel in Elenco cibi holds 6 px more than it shows (`.k-xorpanel`), so a scroll begun there stays.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
@@ -694,6 +699,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
   Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
+  (8) [not begun] two faults of Oggi on the device, 1 Jan, in main since 26 Dec: the day drawn ahead reads the kit's `data-grow` as its own (`painted.ts` 251, `grown.ts` 64), throws, and
+  the bars after it have no height till the live day comes; `HeldLost` at a start (`held.ts` 159). CI does not run the offline suite, red on main.
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
   **Decided:** the phone's own app before the rest of the list (the user's «yc», 26 Dec; it changes Q-681 (a) for (6) only); Capacitor on the phone, Chrome's installed
@@ -994,6 +1001,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
   export of 20 Dec none would move.
 - **31 Dec, archived things (W-286), undone the same way:** «Disusati», the list's own word, is the key that shows them in a box; a repeat stopped by an archive is worked out on read, nothing is
   written on it; one archived food of several leaves the repeat going on.
+- **1 Jan, the month's tile (W-219 (7), Q-694 (a)), undone by `git revert -m 1` of its merge, which takes back `growing.ts`'s mend too:** with the month open on Oggi the tile keeps only its dots, as drawn,
+  and a tap there changes the level; a box's tile opens the month it names, though the opened day is in another: that month's tile then says «16 dic», not over two months away. At 320 a tap on a day does not
+  move the row, so four whole days show, not the drawn five. `keepStill` follows what a key stood in when its own tap draws it away.
+- **1 Jan, zod out of the pages' first scripts (found by Q-695's build), undone by the numbers in `MOST` (`client-weight.mjs`) and `git revert`:** the app's own types fill their defaults in plain code, a test
+  holds them equal to the schemas; 28 to 46 KB less a page, the limits lowered with it.
 - **1 Jan, «Valore per euro» keeps the week's number (W-286, Q-691 (a)), undone by `git revert`, the rows need no cleaning:** its reference is kept in the week's targets row, not on each pasto
   (5 to 6 reads more a log) nor worked out from the foods eaten (81 to 98 past voti would move the first day). On the export of 20 Dec no voto of 335 moves by it, nor after 99 prices × 3.
   His weights and sex, changed on purpose, still move past voti: no ID says otherwise.
@@ -1002,6 +1014,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **1 Jan, a write's lock goes in the read it guards (W-286), undone by reverting #845:** the verb's own line finds whether another command came between, and then the verb runs again, the lock first.
   With it: a new food, its marca and its pack are made whole or not at all (before, a later failure left the first part, unsaid); the lines of a food that goes, with several live marche, go to the one
   made first (no order was said); every tick and move of a voce holds the lock from its read.
+- **1 Jan, «Nell'Elenco» and a rough line in few statements (W-286), undone by reverting the pull request that brought this line:** a pasto's ricette are read by creation date (no order was said), a
+  name's twin is found by JavaScript's lower case, no longer the database's; an undo made row by row takes a made marca away after the lines have left it (before, it failed with an error).
 - **1 Jan, a number over a number changes its row in place (W-286), undone by reverting 42cbad83c:** it was deleted and added; the past is read in the write's own statement (`past-read.ts`).
 - **1 Jan, a live repeat counts as a use (W-286, PA-18, PA-20), undone by reverting f3074a123:** what only a repeat names is archived, not deleted, a marca and a confezione too; from the archive it is
   refused, the repeat named. A deleted ciclo no longer holds a thing (5e21f5dd9), nor an archived or deleted blocco (c7902b86c).

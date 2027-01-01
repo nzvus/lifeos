@@ -15,6 +15,7 @@ import {
   LiveSteps,
   LiveStrip,
   type LiveCardData,
+  type LiveChip,
 } from "@lifeos/kit";
 
 const none = () => {};
@@ -193,6 +194,17 @@ const score = {
   missing: [],
 };
 
+/** The one on and the next: in the row, and in the one with its verbs open. */
+const TWO: LiveChip[] = [
+  {
+    key: "b",
+    name: "Pulley row",
+    hue: "back",
+    marks: [{ done: "fair" }, { done: "good" }, {}],
+  },
+  { key: "c", name: "Face pull", hue: "shoulders", marks: [{}, {}, {}] },
+];
+
 export function LiveRunSample() {
   const [reps, setReps] = useState(11);
   const [kg, setKg] = useState(40);
@@ -253,28 +265,18 @@ export function LiveRunSample() {
               { done: "good" },
             ],
           },
-          {
-            key: "b",
-            name: "Pulley row",
-            hue: "back",
-            marks: [{ done: "fair" }, { done: "good" }, {}],
-          },
-          { key: "c", name: "Face pull", hue: "shoulders", marks: [{}, {}, {}] },
+          ...TWO,
           { key: "d", name: "Hammer curl", hue: "arms", marks: [{}, {}, {}], off: true },
         ]}
       />
-      {/* a chip held (Q-417 (a)): the chip, then a tile a verb */}
+      {/* a chip held (Q-417 (a)): its verbs in the part it grew into, the others in view */}
       <LiveChips
         label="Gli esercizi"
         lit="b"
         pick={none}
         chips={[
-          {
-            key: "b",
-            name: "Pulley row",
-            hue: "back",
-            marks: [{ done: "fair" }, { done: "good" }, {}],
-          },
+          ...TWO,
+          { key: "d", name: "Curl", hue: "arms", marks: [{}, {}, {}], off: true },
         ]}
         held={{
           key: "b",

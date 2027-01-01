@@ -25,6 +25,7 @@ import {
   type IsoDate,
 } from "@lifeos/core/engines/time";
 import { roughEaten, type RoughDay } from "@lifeos/core/engines/body";
+import { common } from "@/i18n/common";
 import { dayNow } from "./burn";
 import { dayEnergy, type EnergyMealIn } from "./day-energy";
 import type { NutrientsData } from "@lifeos/kit";
@@ -169,6 +170,7 @@ export function smallFactsOf(a: {
     const hours = (n.end.getTime() - n.start.getTime()) / 3_600_000;
     facts.push({
       key: "sonno",
+      name: common.facts.sleep,
       draw: {
         kind: "dial",
         bed: a.clockOf(n.start),
@@ -190,6 +192,7 @@ export function smallFactsOf(a: {
   if (a.creatine)
     facts.push({
       key: "crea",
+      name: common.facts.creatine,
       draw: { kind: "fill", level: a.creatine.level },
       glyph: { fam: "drink", kind: "supplement" },
       v: Math.round(a.creatine.level * 100) + " %",
@@ -206,6 +209,7 @@ export function smallFactsOf(a: {
   if (a.goal)
     facts.push({
       key: "goal",
+      name: common.facts.weight,
       draw: { kind: "none" },
       glyph: { fam: "body", kind: "weight" },
       v: a.goal.v,
@@ -215,6 +219,7 @@ export function smallFactsOf(a: {
   if (a.cost)
     facts.push({
       key: "cost",
+      name: common.facts.cost,
       draw: { kind: "none" },
       glyph: { fam: "money" },
       v: a.cost,

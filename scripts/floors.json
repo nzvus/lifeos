@@ -44,7 +44,8 @@
     "2027-01-01-way": "As `2026-12-26-repeat` (the made-up account of `e2e/made-up.ts`, the clock at 16 Dec 17:30 UTC), through the heavy jobs' queue: the statements and the bytes hold, the ms are only an order of size. 7 calls, branch `w286-ricetta-a`. Raw: `LIFEOS/review/2027-01-01/ricetta-add/floors/`.",
     "2026-12-31-three-cuts": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), main and branch `three-cuts` each built, code db75372e5, other jobs beside it: the statements and the bytes hold, the ms are only an order of size. Raw: `LIFEOS/review/2026-12-31/three-cuts/`.",
     "2027-01-01-foods": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code 99d8c5a98: the 25 food items #834 to #840 and W-286's last faults touch, in two halves. The 18 rows computed on 1 Jan are measured: 8 as computed; fewer, objectRename 10 (13), objectVerb 12 (16), logRecipeNow 32 (34), saveMeal 28 (31), logIntake 31, logPick 31 (33), logNow 25 (27); more, binPack 11 (9), binBrand 16 (14), saveProduct 25 (24): reads of the page after the write, not the verb's. Joining two pasti is dearer, 16 → 21: the repeats and the names of both are read before it. Raw: `LIFEOS/review/2027-01-01/floors/`.",
-    "2027-01-01-one-statement": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code da7e5a59b: 46 rows of the food writes and the day's lines, 870 → 684 statements in all, fewer in 29, one more in binBack (the verb's own fell, 2 writes to 1). The ms moved little: of a call most is the page after the write. Against the numbers of 31 Dec they are 10 to 54 ms higher, also where no statement changed; against those of `2027-01-01-foods`, a night older, level: not this change's, the cause not looked for. Raw: `LIFEOS/review/2027-01-01/one-statement/`."
+    "2027-01-01-one-statement": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code da7e5a59b: 46 rows of the food writes and the day's lines, 870 → 684 statements in all, fewer in 29, one more in binBack (the verb's own fell, 2 writes to 1). The ms moved little: of a call most is the page after the write. Against the numbers of 31 Dec they are 10 to 54 ms higher, also where no statement changed; against those of `2027-01-01-foods`, a night older, level: not this change's, the cause not looked for. Raw: `LIFEOS/review/2027-01-01/one-statement/`.",
+    "2027-01-01-rest-of-food": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code b21285cca: the nine rows the rest of W-286 (2) touches, 129 → 118 statements. saveToLibrary 24 → 15 (the verb's own writes 5 to 2, its reads 7 to 1), logSteps 16 → 15, setEnd 10 → 9; the other six as they were. The ms: the day's actions are slower than on 31 Dec by the code, not by the machine: setDrinkMl on the code of 31 Dec (e4f1fd7b4) and on this one, in turn, twice each in one hour: 193 and 195 against 220 and 222 ms, 12 statements in both. The cause, found after it: the copy's rows lack `valueRef`, so each item's new server filled them once (`fillValueRefs`) and then checked that filling's reads at every write; on rows that hold it, as on production after one opening, the two codes check the same 66 reads in 109 ms. `run.mjs` settles the copy first since 1 Jan: 6 to 14 ms less on setDrinkMl and addWater, two rounds, the same statements and bytes; the ms of the runs of 1 Jan before it are that much too high. Raw: `LIFEOS/review/2027-01-01/one-statement/` (`e`, `day-speed`)."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -84,9 +85,9 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectUndo": {
       "state": "open",
-      "now": "8 statements (1 write, 2 BEGIN and COMMIT) · 267 ms · 26,4 KB back with the page's lists held, 397,7 with none — a cibo's archiving undone (/cibo/elenco)",
+      "now": "8 statements (1 write, 2 BEGIN and COMMIT) · 270 ms · 26,4 KB back with the page's lists held, 397,7 with none — a cibo's archiving undone (/cibo/elenco)",
       "bound": "tap-changed",
-      "by": "run `2027-01-01-one-statement` (`runs`)",
+      "by": "run `2027-01-01-rest-of-food` (`runs`)",
       "next": "1 read before the write folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 26,4 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectVerb": {
@@ -470,16 +471,16 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#addLine": {
       "state": "open",
-      "now": "22 statements (2 write, 2 BEGIN and COMMIT) · 268 ms · 48,6 KB back with the page's lists held, 493,6 with none · 2 outside requests (a local stand-in) — a cibo added to today's fullest pasto (/oggi)",
+      "now": "22 statements (2 write, 2 BEGIN and COMMIT) · 271 ms · 48,6 KB back with the page's lists held, 493,6 with none · 2 outside requests (a local stand-in) — a cibo added to today's fullest pasto (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2027-01-01-one-statement` (`runs`)",
+      "by": "run `2027-01-01-rest-of-food` (`runs`)",
       "next": "2 write statements (entry_lines, changes) to one CTE, the 2 BEGIN and COMMIT with them; 10 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 48,6 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#addWater": {
       "state": "open",
-      "now": "15 statements (2 write, 2 BEGIN and COMMIT) · 224 ms · 32,5 KB back with the page's lists held, 493 with none · 2 outside requests (a local stand-in) — 250 ml of water today (/oggi)",
+      "now": "15 statements (2 write, 2 BEGIN and COMMIT) · 219 ms · 32,5 KB back with the page's lists held, 493 with none · 2 outside requests (a local stand-in) — 250 ml of water today (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2027-01-01-one-statement` (`runs`)",
+      "by": "run `2027-01-01-rest-of-food` (`runs`)",
       "next": "2 write statements (entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 4 reads before or between the writes folded into it; 5 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 32,5 KB back are whole lists' pieces, not the changed row's",
       "since": "DT-62 slice 1 and task 2, 13 Dec, in a browser on his export (`LIFEOS/review/2026-12-13/speed/held-browser.mjs`, a production build, local Postgres): +250 ml on his 12 Dec 749,2 → 221,3 KB (slice 1), 241,1 → 101,1 KB (task 2: the day's voci, water and brands held; `speed/t2/`); 104,5 → 30,8 KB (task 3: the about words from the script, the card held; `speed/t3/`)"
     },
@@ -520,10 +521,10 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logSteps": {
       "state": "open",
-      "now": "16 statements (3 write, 2 BEGIN and COMMIT) · 206 ms · 39,1 KB back with the page's lists held, 494,6 with none · 2 outside requests (a local stand-in) — today's steps typed (/oggi)",
+      "now": "15 statements (2 write, 2 BEGIN and COMMIT) · 230 ms · 39,1 KB back with the page's lists held, 495,1 with none · 2 outside requests (a local stand-in) — today's steps typed (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2026-12-31` (`runs`)",
-      "next": "3 write statements (entries, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 6 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 39,1 KB back are whole lists' pieces, not the changed row's"
+      "by": "run `2027-01-01-rest-of-food` (`runs`)",
+      "next": "2 write statements (entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 6 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 39,1 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#makeEstimate": {
       "state": "open",
@@ -541,9 +542,9 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#removeLine": {
       "state": "open",
-      "now": "10 statements (2 write, 2 BEGIN and COMMIT) · 234 ms · 45,6 KB back with the page's lists held, 489,9 with none · 2 outside requests (a local stand-in) — a riga of today taken out (/oggi)",
+      "now": "10 statements (2 write, 2 BEGIN and COMMIT) · 237 ms · 45,6 KB back with the page's lists held, 489,9 with none · 2 outside requests (a local stand-in) — a riga of today taken out (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2027-01-01-one-statement` (`runs`)",
+      "by": "run `2027-01-01-rest-of-food` (`runs`)",
       "next": "2 write statements (entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 45,6 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#removePlanned": {
@@ -555,9 +556,9 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#revertChange": {
       "state": "open",
-      "now": "12 statements (1 write, 2 BEGIN and COMMIT) · 248 ms · 45,6 KB back with the page's lists held, 492,4 with none · 2 outside requests (a local stand-in) — a pasto's logging undone (/oggi)",
+      "now": "12 statements (1 write, 2 BEGIN and COMMIT) · 242 ms · 45,6 KB back with the page's lists held, 492,4 with none · 2 outside requests (a local stand-in) — a pasto's logging undone (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2027-01-01-one-statement` (`runs`)",
+      "by": "run `2027-01-01-rest-of-food` (`runs`)",
       "next": "1 read before the write folded into it; 6 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 45,6 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveDockPins": {
@@ -590,10 +591,10 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveToLibrary": {
       "state": "open",
-      "now": "24 statements (5 write, 2 BEGIN and COMMIT) · 424 ms · 66,4 KB back with the page's lists held, 510,2 with none · 2 outside requests (a local stand-in) — a pasto's foods as a saved pasto (/oggi/[day])",
+      "now": "15 statements (2 write, 2 BEGIN and COMMIT) · 426 ms · 66,4 KB back with the page's lists held, 510,2 with none · 2 outside requests (a local stand-in) — a pasto's foods as a saved pasto (/oggi/[day])",
       "bound": "tap-changed",
-      "by": "run `2027-01-01-one-statement` (`runs`)",
-      "next": "5 write statements (catalog_parts ×2, catalog_items, entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 7 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 3 statements more); the 66,4 KB back are whole lists' pieces, not the changed row's"
+      "by": "run `2027-01-01-rest-of-food` (`runs`)",
+      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 3 statements more); the 66,4 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#sayDay": {
       "state": "open",
@@ -612,10 +613,10 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setEnd": {
       "state": "open",
-      "now": "10 statements (2 write, 2 BEGIN and COMMIT) · 196 ms · 48,9 KB back with the page's lists held, 493 with none · 2 outside requests (a local stand-in) — a sleep's end (/oggi)",
+      "now": "9 statements (1 write, 2 BEGIN and COMMIT) · 215 ms · 48,6 KB back with the page's lists held, 493,2 with none · 2 outside requests (a local stand-in) — a sleep's end (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2026-12-31` (`runs`)",
-      "next": "2 write statements (entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 48,9 KB back are whole lists' pieces, not the changed row's"
+      "by": "run `2027-01-01-rest-of-food` (`runs`)",
+      "next": "2 reads before the write folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 48,6 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setLineBrand": {
       "state": "open",
@@ -647,9 +648,9 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setTime": {
       "state": "open",
-      "now": "12 statements (1 write, 2 BEGIN and COMMIT) · 236 ms · 39,5 KB back with the page's lists held, 492,9 with none · 2 outside requests (a local stand-in) — a pasto of today at another hour (/oggi)",
+      "now": "12 statements (1 write, 2 BEGIN and COMMIT) · 243 ms · 39,5 KB back with the page's lists held, 492,9 with none · 2 outside requests (a local stand-in) — a pasto of today at another hour (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2027-01-01-one-statement` (`runs`)",
+      "by": "run `2027-01-01-rest-of-food` (`runs`)",
       "next": "2 reads before the write folded into it; 5 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 39,5 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#swapTime": {

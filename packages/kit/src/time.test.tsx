@@ -14,6 +14,7 @@ vi.mock("react", async (orig) => ({
 import { HOLD_MS, holdReset } from "./hold";
 import { MoreKey } from "./List";
 import { MonthGrid } from "./MonthGrid";
+import { Months, MonthTile } from "./Months";
 import { Swipe } from "./Swipe";
 import { Time } from "./Time";
 import { daySaid, rowTiles, type TimeDay, type TimeDays } from "./time-days";
@@ -80,7 +81,7 @@ function all(tree: unknown): El[] {
   if (Array.isArray(tree)) return tree.flatMap(all);
   const e = tree as El | null;
   if (!e?.props) return [];
-  const own = [MoreKey, MonthGrid, Swipe].includes(e.type as never);
+  const own = [MoreKey, MonthGrid, Months, MonthTile, Swipe].includes(e.type as never);
   return own
     ? [e, ...all((e.type as (p: Props) => unknown)(e.props))]
     : [e, ...all(e.props["children"])];
@@ -150,7 +151,17 @@ function piece(day: string, d: TimeDay | undefined, startLevel: 0 | 1 = 0) {
       const g = now().find((e) => e.props["className"] === "k-timeground");
       return g ? all(g).at(-1)!.props["children"] : null;
     },
-    title: () => one((p) => p["className"] === "k-timehead"),
+    /** The key of the other level: the month's tile, then the lit month. */
+    title: () =>
+      one((p) => /^(k-monthtile|on)$/.test(String(p["className"])) && p["onClick"]),
+    /** The months over the grid, as they read; one of them, as a key. */
+    months: () =>
+      now()
+        .filter((e) => e.type === Months)
+        .flatMap((e) => all(Months(e.props as Parameters<typeof Months>[0])))
+        .filter((e) => e.type === "button")
+        .map((e) => [e.props["children"], e.props["aria-label"]]),
+    month: (name: string) => one((p) => p["aria-label"] === name && p["onClick"]),
     more: () => one((p) => p["className"] === "k-chip k-hchip k-listnext"),
   };
 }
@@ -356,6 +367,35 @@ it("no more at an end: no «+N» there", () => {
       ),
     ).filter((e) => e.type === MoreKey).length;
   expect([html(0, 0), html(3, 0), html(3, 4)]).toEqual([0, 1, 2]);
+});
+
+describe("the months over the grid (W-219 (7))", () => {
+  it("two before, two after; one tapped comes in view, the lit one goes back to the row", () => {
+    const p = piece(TODAY, undefined, 1);
+    expect(p.months()).toEqual([
+      ["ott", "ottobre"],
+      ["nov", "novembre"],
+      ["dicembre", "dicembre. Tocca per tornare alla riga"],
+      ["gen", "gennaio 2027"],
+      ["feb", "febbraio 2027"],
+    ]);
+    p.tap(p.month("febbraio 2027"));
+    expect(p.said()).toEqual(["onMonth 2027-02-01"]);
+    expect(p.months()[2]![0]).toBe("febbraio 2027");
+    p.tap(p.title());
+    expect(p.said()).toEqual(["onLevel 0"]);
+  });
+  it("the day opened is said by its own month's tile while another is in view", () => {
+    const p = piece(TODAY, { times: 1 }, 1);
+    p.tap(p.cell());
+    p.tap(p.month("novembre"));
+    expect(p.months()).toContainEqual(["16 dic", "dicembre, mercoledì 16"]);
+    expect(p.opened()).toBe("content " + TODAY);
+  });
+  it("in the row the month is a tile before the days, its whole name said", () => {
+    const p = piece(TODAY, undefined);
+    expect(p.title()["aria-label"]).toBe("dicembre. Tocca per aprire il mese");
+  });
 });
 
 describe("the keyboard", () => {
