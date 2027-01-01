@@ -172,9 +172,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); «Pattern e non copia e incolla» (27 Dec); the rest: words
   § W-273, § W-214, § W-56.
   **Left:** the rows 2 to 4 of `one-tile.md` §4, after W-216.
-  (1), (2) [done] 27 Dec: `grown.md`, `grown.tsv`; A, one thin line (undo: `from-lifeos/grown-tile/index.html`).
-  (3) [done] the piece (`TilePart.tsx`), with marca, confezione and stato on it in one go. In a food's box the tap picks and grows: fields and bin. Where a thing is only chosen (a pasto's line, the
-  add, the gym) the first tap picks, a tap on the one that is on grows it to read, with one key to its food.
+  (1) to (3) [done] 27 Dec: `grown.md`, `grown.tsv`, way A (undo: `from-lifeos/grown-tile/index.html`); the piece, `TilePart.tsx`, with marca, confezione and stato on it. In a food's box the
+  tap picks and grows; where a thing is only chosen the first tap picks, a tap on the one that is on grows it to read.
   (4) [not begun] a pack's own name, typed in the grown part where €/kg stands. Checked: the marca says the median of its packs, not the picked one's, so it must follow the pack first; then
   «the mean of all» needs a key in the marca. A new optional field: a migration, a copy first.
   (5) [half] ×4 every other place moves to it, one pull request each, its old code deleted there: 21 facts open beside or under (a macro's ring is done, #794).
