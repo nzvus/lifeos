@@ -2,11 +2,21 @@
 // read from it (the path's step 3, task 1), so a type exists in exactly one of them, by its form.
 import { describe, expect, it } from "vitest";
 import { BUILTIN_KINDS } from "./builtins";
-import { CATALOG_TYPES } from "./catalog";
+import { CATALOG_TYPES, catalogTypeSchema } from "./catalog";
+import { kindSchema } from "./kind";
 import { typeSchema } from "./type";
-import { TYPES, typeOf } from "./types";
+import { DECLARED, TYPES, typeOf } from "./types";
 
 describe("the registry, one shape (MOD-01)", () => {
+  // the pages read it unchecked (no zod in their scripts): a broken declaration is refused here
+  it("every type, and each view of it, is what its schema makes of the declaration", () => {
+    expect(TYPES).toStrictEqual(DECLARED.map((t) => typeSchema.parse(t)));
+    expect(CATALOG_TYPES).toStrictEqual(
+      CATALOG_TYPES.map((t) => catalogTypeSchema.parse(t)),
+    );
+    expect(BUILTIN_KINDS).toStrictEqual(BUILTIN_KINDS.map((k) => kindSchema.parse(k)));
+  });
+
   it("holds every type once, and each view is its forms", () => {
     expect(new Set(TYPES.map((t) => t.key)).size).toBe(TYPES.length);
     const keysOf = (forms: string[]) =>

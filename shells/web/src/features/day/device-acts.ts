@@ -56,6 +56,7 @@ export const deviceActs: DayActs = {
   addLine: as<Day["addLine"]>("addLine", none),
   removeLine: as<Day["removeLine"]>("removeLine", none),
   setLineBrand: as<Day["setLineBrand"]>("setLineBrand", none),
+  setWay: as<Day["setWay"]>("setWay", none),
   setServings: as<Day["setServings"]>("setServings", none),
   setTime: as<Day["setTime"]>("setTime", none),
   setEnd: as<Day["setEnd"]>("setEnd", none),

@@ -5,7 +5,7 @@
  * his 27 Nov export): cucinato 4 entries, uscita 2, attività, lettura, faccenda, shopping and
  * scorta 0 in two months — kept, offered nowhere.
  */
-import { SEAL } from "../band/said";
+import { SEAL } from "../band/seal";
 import { MEAL_SESSION } from "../engines/time";
 import { ADVISED } from "./advised";
 import type { EntryTypeInput } from "./type";

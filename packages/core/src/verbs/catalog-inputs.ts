@@ -165,6 +165,12 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
     childId: anItem(r, p, "recipe"),
     parentId: anItem(r, p, "recipe"),
   }),
+  swapParent: (r, p) => ({
+    ...(r.next() < 0.7
+      ? { childId: named(p, "Porridge (2)"), parentId: named(p, "Porridge") }
+      : { childId: anItem(r, p, "recipe"), parentId: anItem(r, p, "recipe") }),
+    toId: anItem(r, p, "recipe_way", "recipe"),
+  }),
   createRecipe: (r, p) => ({
     name: aName(r, "Porridge"),
     lines: [aLine(r, p), aLine(r, p)].slice(0, r.int(0, 2)),
