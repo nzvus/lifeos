@@ -20,7 +20,8 @@ import { gzipSync } from "node:zlib";
  *  26 Dec, 10 KB less on the days: a session's gym pieces and the lines that roll come after the
  *  drawing (`useLater`), and seven forms of `…/nuovo` and `…/componi` only there (`own-forms.tsx`).
  *  1 Jan, 28 to 38 KB less where a box or a day is drawn: zod is the server's (`checked`, W-286);
- *  about 4.5 KB over the build.
+ *  about 4.5 KB over the build. And 2 KB less on the live session: its list of exercises to add comes
+ *  after the drawing (`GymAdd`, W-284).
  *  The numbers are CI's: the same files pack about 0.3 % smaller on the desktop. */
 export const MOST = [
   [/\/\[\[\.\.\.day\]\]$/, 346],
@@ -34,7 +35,7 @@ export const MOST = [
   [/^\/kit$/, 331],
   // the one sign of a hold, which every held piece carries (27 Dec, W-216); the page goes (24 Dec)
   [/^\/oggi\/andamento$/, 241],
-  [/\/sessione\/\[id\]$/, 264],
+  [/\/sessione\/\[id\]$/, 262],
   [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 278],
   [/./, 240],
 ];

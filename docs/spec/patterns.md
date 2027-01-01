@@ -187,7 +187,8 @@ A screen is only a composition of these pieces (PRD-18).
   empty WHEN the app worked it out, none WHEN that is not known, and the tap says which (W-271). [Q-696, W-273, W-284] — Today: the key that takes a variant's
   pick off; the day's card (balance, bars, hours, rings, micros), its rows and its whole food; the charts over time;
   the voto's lines and a macro's kinds; the gym's cube; the live session, where a bar's tap picks its set and says it in
-  the same touch, and a block of small marks is one key: the mark nearest the finger speaks. Left: the days and the month.
+  the same touch, and a block of small marks is one key: the mark nearest the finger speaks; a day's
+  hours and its count in the day a tap opens; the small facts, in what their tile opens.
 
 ## 3. Object page and entry
 - **PAT-30** One piece per type at three levels (his «ap yc», 15 Nov; his «riusare le schede che si
