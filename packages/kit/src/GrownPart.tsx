@@ -17,8 +17,10 @@ import type { Grown } from "./grown";
 import { useGrowing } from "./growing";
 import { limitSaid, macroRings } from "./macro-rings";
 import { MacroColumns } from "./NutrientColumns";
+import { InfoTile } from "./InfoTile";
 import { NAME, nutrientsL1, type NutrientsData } from "./nutrient-rows";
 import { sourceWord, type NumberSource } from "./number-source";
+import { ringSaid } from "./nutrient-says";
 import { RingBar } from "./RingBar";
 import { WORDS } from "./words";
 
@@ -158,6 +160,8 @@ export function MeasurePart({
   const ring = macroRings(data).find((r) => r.key === k);
   const limit = ring && limitSaid(data, ring);
   const m = day && nutrientsL1(data).macros.find((x) => x.key === k);
+  const others = data.macros.find((x) => x.key === k)?.others;
+  const said = ring && ringSaid(ring, others);
   const title = ring ? NAME[ring.key] : WORDS.kcal;
   const sourced = !!from?.choose || !!sourceWord(from);
   const [asked, ask] = useState(false);
@@ -188,6 +192,8 @@ export function MeasurePart({
           {what}
         </div>
       )}
+      {/* what its signs mean, with this place's numbers; none drawn, none said (PAT-115) */}
+      {said && <InfoTile {...said} explain={{ open: true }} />}
       {limit && (
         <div className="k-grownline">
           <ReadTile name={limit.name}>

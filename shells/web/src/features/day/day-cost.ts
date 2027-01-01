@@ -57,7 +57,7 @@ export function costTrend(
           unit: "€",
           name: "spesa stimata",
           step: 0.1,
-          band: { by: "level", name: "la media dei giorni con un prezzo" },
+          band: { by: "mean", name: "la media dei giorni con un prezzo" },
         },
       },
     ],

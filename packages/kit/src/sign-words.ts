@@ -24,6 +24,7 @@ export const SIGNS = {
     worked: "il valore calcolato",
     norm: "la fascia consigliata",
     usual: "il tuo solito",
+    mean: "la media della settimana",
     level: "la linea",
   },
   /** The same after its name: whose number it is. */
@@ -32,6 +33,8 @@ export const SIGNS = {
     worked: "stimato",
     norm: "consigliato",
     usual: "di solito",
+    mean: "",
+    level: "",
   },
   noRef: (name: string) => `${name} non si sa`,
   sure: (sd: string) => `${sd} in più o in meno`,
@@ -62,6 +65,18 @@ export const SIGNS = {
   },
   gap: (v: string, over: boolean) => `${v} ${over ? "sopra" : "sotto"}`,
   same: "pari a:",
+  inside: "dentro",
+  atLeast: "è il minimo, di qualche cibo non si sa",
+  /** A vitamin's, a mineral's, a macro's (`nutrient-says.ts`). */
+  nutrient: {
+    vitamin: (letter: string) => `vitamina ${letter}`,
+    need: "il fabbisogno del giorno",
+    limit: "il limite del giorno",
+    least: "il minimo",
+    before: "prima della preparazione",
+    week: (days: number | undefined) =>
+      "la media della settimana" + (days === undefined ? "" : ` (${days} giorni)`),
+  },
   /** With no variant picked in a row (`VariantRow`). */
   pickOff: {
     brands: {

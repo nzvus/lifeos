@@ -158,7 +158,7 @@ export function entryGrown(
               says: {
                 unit: scale ? "" : unit,
                 name: word,
-                goal: { by: "level", name: "la tua media in " + span },
+                goal: { by: "mean", name: "la tua media in " + span },
               },
             },
           ],

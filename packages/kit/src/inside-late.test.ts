@@ -83,7 +83,15 @@ describe("a number not the thing's own (MOD-12)", () => {
   it("its source at rest stays in the head of its grown line", async () => {
     vi.doMock("./inside", () => ({}));
     const { MicroLabel } = await import("./MicroLabel");
-    const bar = { key: "zn", sym: "Zn", name: "Zinco", amount: "1 mg", origin: "CIQUAL" };
+    const raw = { unit: "mg", v: 1, planned: 0, t: 10, atLeast: false, zone: null };
+    const bar = {
+      key: "zn",
+      sym: "Zn",
+      name: "Zinco",
+      amount: "1 mg",
+      origin: "CIQUAL",
+      raw,
+    };
     const label = () =>
       draw(() =>
         MicroLabel({

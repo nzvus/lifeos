@@ -106,7 +106,13 @@ describe("MacroRings: the previsto and the limits (VIS-22, FD-34, FD-33; Q-242 (
       ...DAY,
       limits: [{ key: "sugars", v: 40, t: 50, mean: 62, meanDays: 5 }],
     });
-    expect(r[1]!.limit).toEqual({ key: "sugars", v: 40, t: 50, mean: 62 });
+    expect(r[1]!.limit).toEqual({
+      key: "sugars",
+      v: 40,
+      t: 50,
+      mean: 62,
+      meanDays: 5,
+    });
   });
 });
 

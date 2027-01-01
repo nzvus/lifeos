@@ -8,9 +8,11 @@ import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from 
 import { AboutTiles, GrownPart, SourceTiles } from "./GrownPart";
 import { useGrown } from "./grown";
 import { useHold } from "./hold";
+import { InfoTile } from "./InfoTile";
 import { measureEditor } from "./MeasureNumber";
 import type { SkyBar } from "./micro-sky";
 import { sourceWord, type SourceFor } from "./number-source";
+import { microSaid } from "./nutrient-says";
 import type { usePartLight } from "./part-light";
 import { numberEditor, useValueEdit } from "./value-edit";
 import { WORDS } from "./words";
@@ -30,6 +32,7 @@ export function MicroLabel({
   whole,
   factorOf,
   held,
+  touched = null,
   onNo,
   save,
   saveFactor,
@@ -43,6 +46,8 @@ export function MicroLabel({
   factorOf: (key: string) => Factor | null;
   /** The micro a hold on its bar opened the label on, its amount then typed at once. */
   held: string | null;
+  /** The bar the tap fell on: what its signs mean stands first, in the same touch (PAT-115). */
+  touched?: string | null;
   /** Held where nothing can be typed. */
   onNo: () => void;
   /** Saves an amount, by its field; none: seen after a prep, or not this thing's own. */
@@ -79,47 +84,56 @@ export function MicroLabel({
       }),
     };
   };
+  const said = (b: SkyBar | undefined) => {
+    const s = b && microSaid(b, day, factorOf(b.key)?.kept);
+    return s && <InfoTile {...s} explain={{ open: true }} />;
+  };
   return (
-    <div className="k-msky-label">
-      {bars.map((b) => {
-        const on = grown.key === b.key;
-        const from = source?.(b.edit?.field ?? "micro:" + b.key);
-        // grown, the marked choice says where it comes from: its head only what none says; a number
-        // not this thing's own has no choices, its head goes on saying it
-        const origin =
-          on && from?.choose ? (sourceWord(from) ?? null) : (from?.word ?? b.origin);
-        return (
-          <Fragment key={b.key}>
-            <div
-              className={"k-msky-cell" + (on ? " k-grown" : "")}
-              {...grown.tile(b.key)}
-            >
-              <MicroLine
-                // held anew, the line is typed anew
-                key={held === b.key ? "held" : "line"}
-                b={b}
-                origin={origin}
-                day={day}
-                factor={factorOf(b.key)}
-                typed={typed(b)}
-                ownFactor={!!saveFactor}
-                start={held === b.key}
-                about={on}
-                onAbout={() => grown.toggle(b.key)}
-                onNo={onNo}
-              />
-            </div>
-            {on && (
-              // across the label, under its line: the micro beside it keeps its place
-              <GrownPart grown={grown} label={b.name}>
-                <AboutTiles of={"nutrient:" + b.key} whole={whole} />
-                <SourceTiles from={from} headSays onShut={grown.shut} />
-              </GrownPart>
-            )}
-          </Fragment>
-        );
-      })}
-    </div>
+    <>
+      {said(bars.find((b) => b.key === touched))}
+      <div className="k-msky-label">
+        {bars.map((b) => {
+          const on = grown.key === b.key;
+          const from = source?.(b.edit?.field ?? "micro:" + b.key);
+          // grown, the marked choice says where it comes from: its head only what none says; a number
+          // not this thing's own has no choices, its head goes on saying it
+          const origin =
+            on && from?.choose ? (sourceWord(from) ?? null) : (from?.word ?? b.origin);
+          return (
+            <Fragment key={b.key}>
+              <div
+                className={"k-msky-cell" + (on ? " k-grown" : "")}
+                {...grown.tile(b.key)}
+              >
+                <MicroLine
+                  // held anew, the line is typed anew
+                  key={held === b.key ? "held" : "line"}
+                  b={b}
+                  origin={origin}
+                  day={day}
+                  factor={factorOf(b.key)}
+                  typed={typed(b)}
+                  ownFactor={!!saveFactor}
+                  start={held === b.key}
+                  about={on}
+                  onAbout={() => grown.toggle(b.key)}
+                  onNo={onNo}
+                />
+              </div>
+              {on && (
+                // across the label, under its line: the micro beside it keeps its place
+                <GrownPart grown={grown} label={b.name}>
+                  {/* said once: the touched bar's stands first */}
+                  {b.key !== touched && said(b)}
+                  <AboutTiles of={"nutrient:" + b.key} whole={whole} />
+                  <SourceTiles from={from} headSays onShut={grown.shut} />
+                </GrownPart>
+              )}
+            </Fragment>
+          );
+        })}
+      </div>
+    </>
   );
 }
 
