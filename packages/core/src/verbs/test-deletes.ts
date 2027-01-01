@@ -140,6 +140,12 @@ export const DELETES: Record<string, readonly string[]> = {
     "entry_lines.formatId",
     "entry_line_values:*",
   ],
+  setEntryWay: [
+    "entry_lines",
+    "entry_line_values:*",
+    "entry_values:estimated",
+    "entry_values:label",
+  ],
   setEntryNum: ["entry_values:*"],
   setEntryChoice: ["entry_values:*"],
   setEntryServings: ["entry_values:servings"],

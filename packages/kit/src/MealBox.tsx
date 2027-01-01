@@ -63,8 +63,8 @@ export function MealBox({
   variants?: PlanVariant[];
   /** The way on at first. */
   picked?: string;
-  /** Told the way on, none for the dish's own: the caller hands the box that way whole. */
-  onPicked?: (key: string | undefined) => void;
+  /** Told the way on, none for the dish's own: the caller hands the box that way whole (`PlanBox`). */
+  onPicked?: ComponentProps<typeof PlanBox>["onPicked"];
   /** The row's name; its «+» and its name field's words; what «+» does. */
   variantsLabel?: string;
   variantWords?: NonNullable<ComponentProps<typeof PlanBox>["variantWords"]>;

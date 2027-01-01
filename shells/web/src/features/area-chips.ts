@@ -6,15 +6,13 @@
  * that one in the browser, and the registry has no business there.
  */
 import type { Area } from "@lifeos/kit";
-import { CATALOG_TYPES, kindRegistry } from "@lifeos/core/kinds";
+import { BUILTIN_KINDS, CATALOG_TYPES } from "@lifeos/core/kinds";
 import { AREA_HREF, areaOf, type FilteredPlace } from "./places";
 
 const ORDER: readonly Area[] = ["oggi", "cibo", "corpo", "mente", "soldi"];
 /** The areas with an entry type he is offered. */
 const OF_ENTRIES = new Set<string | null>(
-  kindRegistry()
-    .all.filter((k) => !k.away && !k.child)
-    .map((k) => areaOf(k.domain)),
+  BUILTIN_KINDS.filter((k) => !k.away && !k.child).map((k) => areaOf(k.domain)),
 );
 /** The areas with a thing of the catalog he is offered. */
 const OF_THINGS = new Set<string>(

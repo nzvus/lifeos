@@ -13,8 +13,7 @@
  */
 import * as z from "zod";
 
-/** The value that holds it (declared `internal` in the registry, on no sheet and no box). */
-export const SEAL = "bandRead";
+export { SEAL } from "./seal";
 /** `entries.source` of a row a device wrote. */
 export const DEVICE = "device";
 /**

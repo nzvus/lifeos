@@ -19,21 +19,23 @@ import { gzipSync } from "node:zlib";
  *  forms' time and recurrence fields, 6 KB, in a file Oggi shares: not Oggi's own, a cut to make.
  *  26 Dec, 10 KB less on the days: a session's gym pieces and the lines that roll come after the
  *  drawing (`useLater`), and seven forms of `…/nuovo` and `…/componi` only there (`own-forms.tsx`).
+ *  1 Jan, 28 to 38 KB less where a box or a day is drawn: zod is the server's (`checked`, W-286);
+ *  about 4.5 KB over the build.
  *  The numbers are CI's: the same files pack about 0.3 % smaller on the desktop. */
 export const MOST = [
-  [/\/\[\[\.\.\.day\]\]$/, 374],
-  [/\]\/elenco$/, 378.5],
+  [/\/\[\[\.\.\.day\]\]$/, 346],
+  [/\]\/elenco$/, 350.5],
   // Oggi drawn on the device: with its weather, the sign of what waits and its start (25 Dec)
-  [/^\/locale$/, 380],
-  [/\/\[type\]\/\[id\]$/, 344],
+  [/^\/locale$/, 352],
+  [/\/\[type\]\/\[id\]$/, 314],
   // the gallery, nobody's page: each pair of a value not known and known (25 Dec, PAT-103), and
   // the days of one thing, which only it draws (26 Dec, W-219), and a macro's ring grown (27 Dec, W-273),
   // and what only the holds' trial presses (27 Dec, W-216)
-  [/^\/kit$/, 361],
+  [/^\/kit$/, 331],
   // the one sign of a hold, which every held piece carries (27 Dec, W-216); the page goes (24 Dec)
   [/^\/oggi\/andamento$/, 241],
   [/\/sessione\/\[id\]$/, 264],
-  [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 316],
+  [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 278],
   [/./, 240],
 ];
 const most = (page) => MOST.find(([is]) => is.test(page))[1];
@@ -41,14 +43,18 @@ const most = (page) => MOST.find(([is]) => is.test(page))[1];
 const names = (file) =>
   fs.readFileSync(file, "utf8").matchAll(/static\/chunks\/([^"\\]+\.js)/g);
 
-/** Every page of a build: its scripts, their KB as they are and packed. */
+/** A word only zod's own code has: the checker, 30 KB packed, is the server's (1 Jan: the registry
+ *  was parsed on every page; W-286). A page that needs a check of its own asks for it late. */
+const CHECKER = "invalid_type";
+
+/** Every page of a build: its scripts, their KB as they are and packed, zod among them or not. */
 export function weigh(build) {
   const app = path.join(build, "server/app");
   const packed = new Map();
   const size = (name) => {
     if (!packed.has(name)) {
       const bytes = fs.readFileSync(path.join(build, "static/chunks", name));
-      packed.set(name, [bytes.length, gzipSync(bytes).length]);
+      packed.set(name, [bytes.length, gzipSync(bytes).length, bytes.includes(CHECKER)]);
     }
     return packed.get(name);
   };
@@ -63,12 +69,20 @@ export function weigh(build) {
       );
       const sum = (i) => [...all].reduce((n, name) => n + size(name)[i], 0) / 1024;
       const page = "/" + dir.replace(/\([^)]*\)\/?/g, "");
-      return { page, files: all.size, kb: sum(0), packed: sum(1) };
+      const checker = [...all].some((name) => size(name)[2]);
+      return { page, files: all.size, kb: sum(0), packed: sum(1), checker };
     })
     .sort((a, b) => b.packed - a.packed);
 }
 
 export const tooHeavy = (pages) => pages.filter((p) => p.packed > most(p.page));
+/** What a page with zod in its first scripts is told; null: none has it. */
+export const checked = (pages) => {
+  const on = pages.filter((p) => p.checker).map((p) => p.page);
+  return on.length
+    ? `zod is in the first scripts of ${on.join(", ")}: a module they load imports it (core's \`kinds/types.ts\` says how the registry does without)`
+    : null;
+};
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pages = weigh(process.argv[2] ?? "shells/web/.next");
@@ -80,5 +94,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const over = tooHeavy(pages);
   for (const p of over)
     console.error(`${p.page}: ${p.packed.toFixed(1)} KB packed, at most ${most(p.page)}`);
-  if (over.length) process.exit(1);
+  const zod = checked(pages);
+  if (zod) console.error(zod);
+  if (over.length || zod) process.exit(1);
 }
