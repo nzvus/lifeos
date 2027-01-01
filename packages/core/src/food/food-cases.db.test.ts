@@ -384,6 +384,34 @@ describe("IN-06 what his receipts and «Sono diversi» say of the one joined", (
   });
 });
 
+/** «Archivia» as the door runs it, its toast's `stops` seen, the past as it was, one «Annulla». */
+async function stopsAt(type: string, id: string) {
+  const live = async () => (await readBlocks(db, o)).length;
+  expect(await live()).toBe(1);
+  await hands.joinKeeps(async () => {
+    const r = await act(db, o, "archive", type, id, {});
+    expect(r).toMatchObject({ ok: true, stops: true });
+    expect(await live()).toBe(0);
+    return { ok: true, value: r, changes: r.ok ? r.undo! : [] } as never;
+  });
+  expect(await live()).toBe(1);
+}
+
+describe("an archived thing stops its repeat, said, with one «Annulla» (PL-70)", () => {
+  it("RI-06: the only ricetta repeated; its pasto stays", async () => {
+    const dish = await makeDish("Gelato", [[milk, "200"]]);
+    const way = await makeDish("Alle noci", [[nuts, "30"]], dish);
+    await ate(dish);
+    await repeat(await ate(way, nuts));
+    await stopsAt("recipe_way", way);
+  });
+
+  it("IN-21: an ingrediente eaten alone", async () => {
+    await repeat(await hands.eaten(DAYS[0]!, [{ food: nuts, values: LABEL }]));
+    await stopsAt("food", nuts);
+  });
+});
+
 describe("MA-06 a marca never eaten that a pasto names, binned", () => {
   const bed = async () => {
     const brand = await hands.item("product", "Lidl", { kcal: 72, vitC: 3 }, milk);

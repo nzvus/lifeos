@@ -111,3 +111,16 @@ it("MA-14: a marca binned, its repeat said to stop", async () => {
   await now().bin!("pack", "p", "500 g");
   expect(text()).toContain("500 g · Eliminato");
 });
+
+it("IN-05: two ingredienti joined from «Possibili doppioni»: told, with its «Annulla»", async () => {
+  const revert = vi.fn(async () => ({ ok: true as const, undo: null }));
+  const does = async () => ({ ok: true as const, undo: "token" });
+  const key = draw(() =>
+    TwinKey({ rank: "main", does, said: "Uniti", revert, children: "Uniscili" }),
+  ) as unknown as { props: { does: Fn } };
+  await key.props.does();
+  const [text, back] = page.said.at(-1)! as [string, () => Promise<boolean>];
+  expect(text).toBe("Uniti");
+  expect(await back()).toBe(true);
+  expect(revert).toHaveBeenCalledWith("token");
+});
