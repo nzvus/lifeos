@@ -7515,6 +7515,25 @@ button.k-kname::after {
 .k-variant.opens.on > .k-kinname {
   max-width: none;
 }
+/* a voce's ricette, none made there (no «+»): the row is filled edge to edge (VIS-111, Q-695 (a)).
+   Two share it, the one on whole, the other's name cut only where there is no room; more take
+   what the row has left, and slide as ever where it has none */
+.k-kinrows > .k-kinrow.variants:not(:has(> .k-kinadd)) > .k-variant.opens {
+  flex-grow: 1;
+}
+.k-kinrows
+  > .k-kinrow.variants:not(:has(> .k-kinadd)):has(
+    > .k-variant.opens:first-child:nth-last-child(2)
+  )
+  > .k-variant.opens {
+  & > .k-kinname {
+    max-width: none;
+  }
+  &:not(.on) {
+    flex-shrink: 1;
+    min-width: 120px;
+  }
+}
 .k-variant.opens > :is(.k-kinmeta, .k-vn) {
   flex: none;
   white-space: nowrap;
