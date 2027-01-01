@@ -615,8 +615,9 @@ A screen is only a composition of these pieces (PRD-18).
   green. WHEN the name is held THEN its verb takes the head's place: «Elimina la sessione», asked first, 30 days in the
   bin, none while a set runs (Q-581 (a));
   **the exercises' row**: the add first (`AddTile`, PAT-109: only exercises), then a chip each, a mark a set: a warm-up small,
-  a done set in its judged colour, one to do a ring. A tap goes there. WHEN a chip is held THEN its verbs take the row's
-  place: Cambia (not begun), Togli (its sets with it, «Annulla»; Q-417 (a)); nothing on a row takes more than the row;
+  a done set in its judged colour, one to do a ring. A tap goes there. WHEN a chip is held, or the one on is tapped,
+  THEN it grows into its verbs under the row, the others in view (PAT-13): Cambia (not begun), Togli (its sets with it,
+  «Annulla»; Q-417 (a)); nothing on a row takes more than the row;
   **the card**, two views a tap apart: the lit exercise's sets as bars (height the load, reps at the foot, solid in the
   judged colour or outline and hatch while to do, VIS-22), the pausa before each a block judged too (TR-63), **the last
   time a section at the foot of each** with its number (Q-426 (a)), a star on a set that reached his most reps at that load
@@ -634,7 +635,7 @@ A screen is only a composition of these pieces (PRD-18).
   stands above the key: before the first set what was logged before it, the low ones first; then the criterion that lost
   most and what to do; nothing lost, what to add (TR-34). It gives its room to a number that grows, and the card gives
   the rest, a whole piece at a time: the time chart, the legend, then the bars lower; the key never moves.
-  **One thing open at a time** (W-273 (4)): WHEN the voto, a number, a legend tile, a block's head or the «+» opens
+  **One thing open at a time** (W-273 (4)): WHEN the voto, a number, a legend tile, a block's head, a chip or the «+» opens
   THEN whatever else is open there shuts in the same moment; − and + open nothing and shut nothing.
   **The judging**: a set against its plan, one at another load read first as its reps at the planned load (TR-21; Q-427
   (a)), as the score reads it; the next set's reps start on the forecast, the set just done less his usual drop (Q-429 (a)),

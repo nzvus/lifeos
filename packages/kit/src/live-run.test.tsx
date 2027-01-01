@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { loadInside } from "./inside-late";
 import { BandRows, PairTiles } from "./LiveCard";
 import { LiveChips, LiveHead, LiveKeys, LiveSet, LiveSteps, LiveViews } from "./LiveRun";
 
@@ -133,14 +134,17 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(on).not.toContain("k-glyph");
   });
 
-  it("a chip held: the chip, then a tile a verb in the row's place — the one that deletes in the danger colour (Q-417 (a))", () => {
+  it("a chip held: it grows into a tile a verb under the row, the others in view — the one that deletes in the danger colour (Q-417 (a), PAT-13)", async () => {
+    await loadInside();
     const html = renderToStaticMarkup(
       <LiveChips
         label="x"
         lit="a"
         pick={noop}
+        onHold={noop}
         chips={[
           { key: "a", name: "Lat pulldown", hue: "back", marks: [{ done: "good" }] },
+          { key: "b", name: "Pulley row", hue: "back", marks: [{}] },
         ]}
         held={{
           key: "a",
@@ -154,12 +158,13 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
         }}
       />,
     );
-    expect(html).toContain("k-livechips held");
-    // the chip itself shuts the row: no «Chiudi» tile (his 6 Dec)
+    // the chip itself shuts it: no «Chiudi» tile (his 6 Dec)
     expect(html).toMatch(
-      /k-livechip on[^>]*aria-label="Lat pulldown: chiudi"[^>]*><span class="n">Lat pulldown/,
+      /k-livechip mu-back k-grown"[^>]*aria-label="Lat pulldown: chiudi" aria-expanded="true"/,
     );
-    expect(html).toMatch(/k-livechip verb"[^>]*>.*Salta/);
+    expect(html.indexOf(">Pulley row<")).toBeGreaterThan(0);
+    expect(html.indexOf(">Pulley row<")).toBeLessThan(html.indexOf("k-grownpart"));
+    expect(html).toMatch(/k-grownpart tinted".*k-livechip verb"[^>]*>.*Salta/);
     expect(html).toMatch(/k-livechip verb danger"[^>]*>.*Togli/);
   });
 

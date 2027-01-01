@@ -4,10 +4,11 @@
  * `LIFEOS/review/2026-12-05/study/FK1-360.png`, `FK2-360.png`, `FK4-360.png`). One level, no box:
  * - `LiveHead`: the row's score tile (the shut-row score of every box, his §234) beside the
  *   `LiveStrip`, all 44 high; a tap on the score grows it into its chart and criteria (PAT-13);
- *   the name held shows the whole thing's verbs in their place, as a chip held does (Q-581 (a)).
+ *   the name held shows the whole thing's verbs in their place (Q-581 (a)).
  * - `LiveChips`: the parts in one sideways row that fades at its edge, the add at its head; each
  *   chip its name over a mark per step — a warm-up small, a done one filled in its judged colour,
- *   one to do a ring; a part left out faint and hatched. A hold shows its verbs in the row's place.
+ *   one to do a ring; a part left out faint and hatched. Held, or tapped when it is the one on,
+ *   it grows into its verbs under the row (PAT-13), the others in view.
  * - `LiveViews`: the card under them, its views one tap apart, two dots in its corner (VIS-70).
  * - `LiveSerie` + `LiveKeys`: the lit part's steps as bars — done solid in its judged colour,
  *   to do outline + hatch (VIS-22), the last time a section at its foot with its number
@@ -21,6 +22,7 @@
 import {
   Fragment,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -215,7 +217,7 @@ export type LiveVerb = {
   danger?: boolean;
 };
 
-/** The verbs of what is held, a tile each: a chip's row and the head draw the same ones. */
+/** The verbs of what is held, a tile each: a chip's part and the head draw the same ones. */
 const VerbTiles = ({ verbs }: { verbs: readonly LiveVerb[] }) =>
   verbs.map((v) => (
     <button
@@ -257,10 +259,10 @@ export function LiveChips({
   lit: string | null;
   pick: (key: string) => void;
   add?: { label: string; onClick: () => void };
-  /** A chip held (½ s): the caller gives its verbs as `held`. */
+  /** A chip held, or the one on tapped: the caller gives its verbs as `held`. */
   onHold?: (key: string) => void;
-  /** The chip held and its verbs, in the row's place: the chip first — a tap on it shuts the
-   * row (`onShut`, its aria `shut`) — then a tile a verb. */
+  /** The chip held and its verbs, in the part it grows into: a tap on it shuts it (`onShut`, its
+   * aria `shut`). */
   held?: {
     key: string;
     label: string;
@@ -270,83 +272,97 @@ export function LiveChips({
   };
 }) {
   const row = useRef<HTMLDivElement>(null);
-  const hold = useHoldAway(onHold);
   // the lit chip in view: under the finger that tapped it, else by the least scroll
   const slide = useRowSlide(row, lit);
   const lone = loneSymbols(chips);
-  // the held row from its start, the chip in view; faded at its edge only when it scrolls
-  const heldRow = useRef<HTMLDivElement>(null);
-  const [over, setOver] = useState(false);
-  const heldKey = held ? held.key + ":" + held.verbs.length : null;
+  // which one is grown is the caller's, who gives its verbs; none to give now (a set runs): not grown
+  const none = held?.verbs.length === 0;
+  const key = held && !none ? held.key : null;
+  const at = useRef(key);
+  useLayoutEffect(() => {
+    at.current = key;
+  });
+  const grown = useLiveGrown([
+    key,
+    (to) => {
+      const next = typeof to === "function" ? to(at.current) : to;
+      if (next === null) held?.onShut();
+      else onHold?.(next);
+    },
+  ]);
   useEffect(() => {
-    const r = heldRow.current;
-    if (!r) return;
-    r.scrollLeft = 0;
-    setOver(r.scrollWidth > r.clientWidth + 1);
-  }, [heldKey]);
-  if (held) {
-    const c = chips.find((k) => k.key === held.key);
-    return (
+    if (none) held?.onShut();
+  }, [none, held]);
+  const hold = useHoldAway(onHold && grown.toggle);
+  const Part = grown.inside?.GrownPart;
+  const open = Part && held && chips.find((c) => c.key === key);
+  return (
+    <>
       <div
-        className={"k-livechips held" + (over ? " over" : "")}
+        className={"k-livechips" + (open ? " grown" : "")}
         role="group"
-        aria-label={held.label}
-        ref={heldRow}
+        aria-label={label}
+        ref={row}
+        // the one on does not move as it grows
+        onClickCapture={(e) =>
+          (e.target as Element).closest("[aria-pressed=true]") || slide(e)
+        }
       >
-        {c && (
+        {add && (
           <button
             type="button"
-            className={"k-livechip on" + mu(c.hue) + (c.off ? " off" : "")}
-            data-press="open"
-            aria-label={c.name + ": " + held.shut}
-            aria-expanded="true"
-            onClick={held.onShut}
+            className="k-livechip add"
+            aria-label={add.label}
+            onClick={() => (opensAlone(), add.onClick())}
           >
-            <span className="n">{c.name}</span>
-            <ChipMarks c={c} />
+            <Glyph of={{ ui: "add" }} size="m" />
           </button>
         )}
-        <VerbTiles verbs={held.verbs} />
+        {chips.map((c) => (
+          <VariantChip
+            key={c.key}
+            v={{
+              key: c.key,
+              label: c.name,
+              marks: <ChipMarks c={c} />,
+              ...(c.symbol ? { symbol: c.symbol } : {}),
+            }}
+            on={lit === c.key}
+            lone={lone.has(c.key)}
+            // another one is only picked, and what was open goes with the one it was of
+            onPick={() =>
+              onHold && lit === c.key
+                ? grown.toggle(c.key)
+                : (held?.onShut(), pick(c.key))
+            }
+            place={{
+              className:
+                "k-livechip" +
+                mu(c.hue) +
+                (c.off ? " off" : "") +
+                (open === c ? " k-grown" : ""),
+              handlers: {
+                ...(open === c
+                  ? { "aria-label": c.name + ": " + held?.shut }
+                  : hold.on(c.key)),
+                ...(onHold && lit === c.key ? { "aria-expanded": open === c } : {}),
+                ...grown.tile(c.key),
+              },
+            }}
+          />
+        ))}
       </div>
-    );
-  }
-  return (
-    <div
-      className="k-livechips"
-      role="group"
-      aria-label={label}
-      ref={row}
-      onClickCapture={slide}
-    >
-      {add && (
-        <button
-          type="button"
-          className="k-livechip add"
-          aria-label={add.label}
-          onClick={() => (opensAlone(), add.onClick())}
+      {Part && held && open && (
+        <Part
+          key={open.key}
+          grown={grown}
+          label={held.label}
+          tint={open.hue ? `var(--muscle-${open.hue})` : "var(--muted)"}
         >
-          <Glyph of={{ ui: "add" }} size="m" />
-        </button>
+          <VerbTiles verbs={held.verbs} />
+        </Part>
       )}
-      {chips.map((c) => (
-        <VariantChip
-          key={c.key}
-          v={{
-            key: c.key,
-            label: c.name,
-            marks: <ChipMarks c={c} />,
-            ...(c.symbol ? { symbol: c.symbol } : {}),
-          }}
-          on={lit === c.key}
-          lone={lone.has(c.key)}
-          onPick={() => pick(c.key)}
-          place={{
-            className: "k-livechip" + mu(c.hue) + (c.off ? " off" : ""),
-            handlers: hold.on(c.key),
-          }}
-        />
-      ))}
-    </div>
+    </>
   );
 }
 
@@ -640,7 +656,7 @@ export function LiveSteps({
               grown={grown}
               of={open.about}
               title={open.label}
-              tint={open.part && "var(--mu)"}
+              tint={open.part && "var(--mu, var(--muted))"}
             />
           )}
         </Fragment>

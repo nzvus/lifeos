@@ -1,6 +1,6 @@
 // The live gym's words grow out of their own tile (PAT-13, W-273 (4)): under its line, one at a
-// time, the same tap shuts; the advice gives its room meanwhile. The voto too (W-273 (4),
-// row 12). No DOM in node: the small React.
+// time, the same tap shuts; the advice gives its room meanwhile. The voto and a chip's verbs too
+// (W-273 (4), rows 12 and 7). No DOM in node: the small React.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Grown } from "./grown";
 
@@ -178,4 +178,71 @@ it("one thing open at a time: the voto grows in the head, and a number, the lege
   expect(await press((p) => p["aria-label"] === "Aggiungi")).toBe("");
   expect(added).toBe(1);
   page.leave();
+});
+
+describe("an exercise's chip", () => {
+  const chips = ["a", "b", "c"].map((key) => ({
+    key,
+    name: key,
+    hue: "back",
+    marks: [],
+  }));
+  const verb = { key: "drop", label: "Togli", icon: "minus", onClick: () => {} };
+  /** The caller, as the gym is: the one picked, and whether its verbs are asked for. */
+  const gym = async (verbs = [verb]) => {
+    const { LiveChips } = await import("./LiveRun");
+    const at = { lit: "a", held: false };
+    const draw = () =>
+      small.it!.draw(() =>
+        LiveChips({
+          label: "x",
+          chips,
+          lit: at.lit,
+          pick: (k) => void (at.lit = k),
+          onHold: (k) => void ((at.lit = k), (at.held = true)),
+          ...(at.held
+            ? {
+                held: {
+                  key: at.lit,
+                  label: "Cosa fare",
+                  shut: "chiudi",
+                  verbs,
+                  onShut: () => void (at.held = false),
+                },
+              }
+            : {}),
+        }),
+      );
+    draw();
+    await settle();
+    const chip = (k: string) =>
+      small.it!.find(draw(), (p) => (p["v"] as { key: string } | undefined)?.key === k);
+    const tap = (k: string) => (chip(k)["onPick"] as () => void)();
+    const grown = () =>
+      chips
+        .filter(({ key }) =>
+          (chip(key)["place"] as { className: string }).className.includes("k-grown"),
+        )
+        .map((c) => c.key);
+    return { at, draw, tap, grown };
+  };
+  it("the one on, tapped, grows into its verbs; the others stay; another tapped is only picked", async () => {
+    const g = await gym();
+    g.tap("b");
+    expect([g.at.lit, g.at.held]).toEqual(["b", false]);
+    g.tap("b");
+    expect(g.at.held).toBe(true);
+    expect(g.grown()).toEqual(["b"]);
+    expect(partOf(g.draw())).toBeTruthy();
+    g.tap("c");
+    expect([g.at.lit, g.at.held]).toEqual(["c", false]);
+    expect(g.grown()).toEqual([]);
+  });
+  it("with no verb now (a set runs) nothing grows, nor by itself when they come back", async () => {
+    const g = await gym([]);
+    g.tap("a");
+    g.draw();
+    expect(g.at.held).toBe(false);
+    expect(g.grown()).toEqual([]);
+  });
 });

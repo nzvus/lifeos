@@ -34,7 +34,7 @@ test("a right click is the hold, on a chip and a set of the gym too (PAT-13, W-2
     .getByRole("button", { name: "Lat pulldown" })
     .first()
     .click({ button: "right" });
-  await expect(live.locator(".k-livechips.held").first()).toContainText("Lat pulldown");
+  await expect(live.locator(".k-livechip.k-grown").first()).toContainText("Lat pulldown");
 });
 
 test("a mouse that leaves a small piece by a few px still holds it (PAT-13, W-251)", async ({

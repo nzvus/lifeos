@@ -5700,7 +5700,10 @@ html {
 .k-grownpart {
   --grown: color-mix(in srgb, var(--ink) 15%, transparent);
 }
-:is(.k-facts, .k-kinrow, .k-statorow).grown:is(.k-box.bands .k-kinrows > .k-kinrow, *) {
+:is(.k-facts, .k-kinrow, .k-statorow, .k-livechips).grown:is(
+    .k-box.bands .k-kinrows > .k-kinrow,
+    *
+  ) {
   /* room for the ground to run down in: a sideways row cuts what leaves it */
   padding-bottom: var(--bridge, 4px);
   margin-bottom: calc(-1 * var(--bridge, 4px));
@@ -5712,7 +5715,7 @@ html {
 /* a brand's tile, its pack's, a stato's: the area is the tile's own colour, not grey (W-273 (3)) */
 .k-variant.k-grown,
 .k-stato.k-grown,
-.k-livestep.part.k-grown,
+:is(.k-livestep.part, .k-livechip).k-grown,
 .k-grownpart.tinted,
 .k-voto .k-krow.k-grown,
 .k-statorow + .k-grownpart {
@@ -5958,7 +5961,8 @@ html {
   position: absolute;
   inset: calc(var(--sp-1) * -1) 0;
 }
-.k-grownask.k-binkey {
+.k-grownask.k-binkey,
+.k-grownpart > .k-livechip.danger {
   background: color-mix(in srgb, var(--tomato) 12%, var(--sheet));
   color: var(--tomato);
 }
@@ -13861,15 +13865,15 @@ button.k-livename {
 }
 /* small, its movement's symbol with its tool's mark, or its name cut; on, the name whole (W-214,
    Q-646 (a)): the height, ground and ring are the row's own (PAT-102) */
-.k-livechips:not(.held) > .k-livechip {
+.k-livechips > .k-livechip {
   align-items: center;
   min-width: var(--touch);
   max-width: 100%;
 }
-.k-livechips:not(.held) > .k-livechip > .n {
+.k-livechips > .k-livechip > .n {
   max-width: 11ch;
 }
-.k-livechips:not(.held) > .k-livechip[aria-pressed="true"] > .n {
+.k-livechips > .k-livechip[aria-pressed="true"] > .n {
   max-width: 100%;
 }
 .k-livechip[aria-pressed] > .k-glyph {
@@ -13894,26 +13898,12 @@ button.k-livename {
   padding: 0;
   background: var(--tile-bg);
 }
-.k-livechip[aria-pressed="true"],
-.k-livechip.on {
+.k-livechip[aria-pressed="true"] {
   background: color-mix(in srgb, var(--mu, var(--muted)) 52%, var(--paper));
   box-shadow: inset 0 0 0 var(--ring) var(--ink);
 }
-/* the held chip's verbs (Q-417 (a); rule 04): tiles as high as the chips, filling the row —
-   the icon over its word; a verb that deletes in the danger colour */
-.k-livechips.held:not(.over) {
-  padding-right: 0;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-/* the held chip gives way to its verbs: its name shortens before the row scrolls */
-.k-livechips.held > .k-livechip.on {
-  flex: 0 1 auto;
-  min-width: 72px;
-}
-.k-livechips.held > .k-livechip.on > .n {
-  max-width: 100%;
-}
+/* the verbs of a held chip or of the head (Q-417 (a); rule 04): tiles as high as the chips, filling
+   their row — the icon over its word; a verb that deletes in the danger colour */
 .k-livechip.verb {
   flex: 1 0 auto;
   align-items: center;
@@ -13971,6 +13961,9 @@ button.k-livename {
   );
   box-shadow: inset 0 0 0 1.5px
     color-mix(in srgb, var(--mu, var(--muted)) 40%, transparent);
+}
+.k-livechip.off.k-grown {
+  opacity: 1;
 }
 .k-livechip.off > .marks > i {
   width: 7px;
@@ -14440,8 +14433,8 @@ button.k-livename {
   background: none;
 }
 /* grown, the area is one ground with its tile; a side's halves stay: its words are about them */
-.k-livestep.part.k-grown {
-  --kin: var(--mu);
+:is(.k-livestep.part, .k-livechip).k-grown {
+  --kin: var(--mu, var(--muted));
 }
 .k-livestep.k-grown:not(.sx, .dx) > .k-step {
   background: none;
