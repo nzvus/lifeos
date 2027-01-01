@@ -108,8 +108,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-266** **The day's bar, its last three faults**
   **Outcome:** a day said roughly is said and read without anything covering the bar, at any size of phone.
   **Why:** «dobbiamo poter mettere a segnare un qualcosa di grossolano» (24 Dec); built in #690; the rest: words § W-266.
-  **Left:** [half] the three are mended (the toast stands over the bar, the arrows stay the bar's on the tick too, the scale's numbers part up to 150.000 kcal), in main, seen again in the pictures of
-  26 Dec; left: the user's look on the phone.
+  **Left:** [half] the three are mended, in main; measured again on 1 Jan after #865, days of 0, 3.000 and 20.000 kcal at 320 and 360, 6 of 6: the numbers 9,5 px apart at least, the toast 8 px over
+  the bar, no arrow turned the day (`LIFEOS/review/2027-01-01/w266/`). Left: the user's look on the phone.
   **Here:** kit `DayTotal.tsx` (the bar, its two ends, its tick; `dayTotalTop`, `MOST` 20,000), `features/day/SayDay.tsx` (the save and its toast), kit
   `ToastSlot.tsx`.
   **Decided:** BD-46 and the 21 choices of `2026-12-24-rough-day/proposal.md`. The range is the look the user approved (24 Dec).
@@ -405,7 +405,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «mi piace già come adesso […] Vorrei tutto più smooth […] vedi tutti gli errori, le cose brutte e aggiustale» (23 Dec); the rest: words § W-265, § W-263, §
   W-253.
   **Left:** (1) [half] ×2 the frozen faults: 833 cases on 73 pages, from 81 causes (23 Dec); `conformity-baseline.json` holds 2.653 lines (27 Dec), the gallery's too.
-  Each cause goes with the kind that owns its piece; after each kind, count, then the biggest left. Seen on Oggi: the cost tile is cut; `InfoTile` is 48 px where a
+  Each cause goes with the kind that owns its piece; after each kind, count, then the biggest left. Seen on Oggi: the cost tile is cut; «niente · dalle 04:00» of an empty Mattina is cut at both ends at 320 (1 Jan); `InfoTile` is 48 px where a
   cell is 36.
   Also: rows off one grid (`scripts/ui-grid.mjs`, 27 Dec: 28 lines, 7 causes, 4 lines on a page in use, a food's rings 11 px off the chips above) go in CI by `e2e/layout.spec.ts`; the
   gym's page is wider than the screen with a very long scheda name; `EntrySheet.tsx` has a loose line (`night`); the made-up data name a muscle there is not, `back` (`seed.ts`, `made-up.ts`).
