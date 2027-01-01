@@ -6,7 +6,7 @@
 //   legend  an element that holds a mark and its word, and no more
 //   key     a button or link that shows only an icon, always or in one of its states
 // Each has its verdict in signs.json: «says: who makes the sentence», «does: what is seen to happen»,
-// «decor: why it means nothing», «silent», «owed» (a legend that must go), «not: why» (no legend after all).
+// («says: who, in Card.tsx» where the tap is its caller's), «decor: why it means nothing», «silent», «owed» (a legend that must go), «not: why» (no legend after all).
 // usage: node scripts/signs.mjs [--list | --json | --save] [--root <folder>]
 //        no flag: the check. --save writes a lower count of silent and owed, never a higher one.
 import fs from "node:fs";
@@ -704,9 +704,16 @@ export function faults(tree, rows, ledger) {
     else if (m?.[1] === "says") {
       const name = /^[\w$]+/.exec(m[2])?.[0];
       const holds = [...tree.mods.values()].filter((x) => name && x.units.has(name));
-      const reach = r.file ? reaches(tree, r.file) : new Set();
+      // «says: eatenSaid, in DayCard.tsx»: the tap is its caller's, which reaches the drawing too
+      const by = /, in ([\w./-]+\.tsx)$/.exec(m[2])?.[1];
+      const from = by
+        ? [...tree.mods.values()].find((x) => x.rel.endsWith("/" + by))?.file
+        : r.file;
+      const reach = from ? reaches(tree, from) : new Set();
       if (!holds.length)
         out.push(`${id}: says «${name}», and nothing in the code has that name`);
+      else if (by && !reach.has(r.file))
+        out.push(`${id}: says «${name}» in ${by}, which does not draw it`);
       else if (!holds.some((x) => reach.has(x.file)))
         out.push(
           `${id}: says «${name}», and its file does not reach ${holds.map((x) => x.rel).join(", ")}`,

@@ -13,6 +13,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { ChartHead } from "./ChartHead";
 import { Glyph } from "./Glyph";
+import { useGrown } from "./grown";
 import type { GlyphOf } from "./glyph";
 import { useMorph } from "./morph";
 import { useWidth } from "./width";
@@ -86,6 +87,9 @@ export function DayHours({
   const [ref, W] = useWidth(276);
   const [balance, setBalance] = useState(false);
   const t = useMorph(balance);
+  // touched, its signs say themselves (PAT-115): a lane with a level its own, else the hours
+  const grown = useGrown();
+  const { inside } = grown;
   const { from, to } = d;
   const X = (m: number) => ((m - from) / (to - from)) * W;
   const M = samples(from, to);
@@ -123,6 +127,13 @@ export function DayHours({
   const H = laneY(d.lanes.length) - GAP;
   const ticks = HOURS.filter((m) => m > from && m < to);
   const balNow = byNow(d, end).gap;
+  const laneAt = (y: number) =>
+    d.lanes.find((l, j) => l.level?.says && y >= laneY(j) && y < laneY(j) + LANE)?.key;
+  const level = d.lanes.find((l) => l.key === grown.key)?.level;
+  const said =
+    grown.key !== null && inside
+      ? ((level && inside.levelSaid(level, d)) ?? inside.hoursSaid(d, e))
+      : null;
   return (
     <div className={"k-hours" + (shut ? " shut" : "")}>
       {/* the time charts' one head (Q-250 (a)): its icon, then its reading as a tile to tap and
@@ -196,128 +207,144 @@ export function DayHours({
             ))}
           </span>
           <div ref={ref} className="k-hours-grid" style={{ height: H }}>
-            <svg width={W} height={H} aria-hidden="true">
-              {ticks.map((m) => (
-                <line key={m} x1={X(m)} x2={X(m)} y1="0" y2={H} className="grid" />
-              ))}
-              {d.lanes.map((l, j) => (
-                <rect
-                  key={l.key}
-                  x="0"
-                  y={laneY(j)}
-                  width={W}
-                  height={LANE}
-                  rx="6"
-                  className="lane"
-                />
-              ))}
-              <defs>
-                <pattern
-                  id="k-hours-hatch"
-                  width="4"
-                  height="4"
-                  patternUnits="userSpaceOnUse"
-                  patternTransform="rotate(135)"
-                >
-                  <rect width="2" height="4" className="hatch" />
-                </pattern>
-              </defs>
-              {/* the eaten: its rates above the axis in «ritmo», its running totals in «saldo»;
-              a meal still to eat hatched (VIS-22) */}
-              {inS.map((s, j) => {
-                const shape = band(
-                  inR[j]!.lo.map((v, i) => lerp(Yr(v), Ys(s.lo[i]!))),
-                  inR[j]!.hi.map((v, i) => lerp(Yr(v), Ys(s.hi[i]!))),
-                );
-                const l = layers[j]!;
-                return (
-                  <g key={l.key}>
-                    <path
-                      d={shape}
-                      fill={l.dim ? dimmed(l.c, 35) : l.planned ? dimmed(l.c, 45) : l.c}
-                    />
-                    {l.planned && <path d={shape} fill="url(#k-hours-hatch)" />}
-                  </g>
-                );
-              })}
-              <g opacity={1 - t}>
-                {outR.map((s, j) => (
-                  <path
-                    key={d.pieces[j]!.key}
-                    d={band(s.lo.map(Yd), s.hi.map(Yd), done)}
-                    fill={pieceBg(d.pieces[j]!.fam)}
+            <button
+              type="button"
+              className={"k-dc-hit k-hours-say" + (said ? " k-grown" : "")}
+              aria-label="Le ore: tocca per leggerle"
+              aria-expanded={!!said}
+              {...grown.tile(grown.key ?? "hours")}
+              onClick={(ev) => {
+                const top = ev.currentTarget.getBoundingClientRect().top;
+                // by the keyboard there is no place touched: the hours
+                grown.toggle((ev.detail && laneAt(ev.clientY - top)) || "hours");
+              }}
+            >
+              <svg width={W} height={H} aria-hidden="true">
+                {ticks.map((m) => (
+                  <line key={m} x1={X(m)} x2={X(m)} y1="0" y2={H} className="grid" />
+                ))}
+                {d.lanes.map((l, j) => (
+                  <rect
+                    key={l.key}
+                    x="0"
+                    y={laneY(j)}
+                    width={W}
+                    height={LANE}
+                    rx="6"
+                    className="lane"
                   />
                 ))}
-                {d.now !== null &&
-                  outR.map((s, j) => (
+                <defs>
+                  <pattern
+                    id="k-hours-hatch"
+                    width="4"
+                    height="4"
+                    patternUnits="userSpaceOnUse"
+                    patternTransform="rotate(135)"
+                  >
+                    <rect width="2" height="4" className="hatch" />
+                  </pattern>
+                </defs>
+                {/* the eaten: its rates above the axis in «ritmo», its running totals in «saldo»;
+              a meal still to eat hatched (VIS-22) */}
+                {inS.map((s, j) => {
+                  const shape = band(
+                    inR[j]!.lo.map((v, i) => lerp(Yr(v), Ys(s.lo[i]!))),
+                    inR[j]!.hi.map((v, i) => lerp(Yr(v), Ys(s.hi[i]!))),
+                  );
+                  const l = layers[j]!;
+                  return (
+                    <g key={l.key}>
+                      <path
+                        d={shape}
+                        fill={l.dim ? dimmed(l.c, 35) : l.planned ? dimmed(l.c, 45) : l.c}
+                      />
+                      {l.planned && <path d={shape} fill="url(#k-hours-hatch)" />}
+                    </g>
+                  );
+                })}
+                <g opacity={1 - t}>
+                  {outR.map((s, j) => (
                     <path
-                      key={"f" + d.pieces[j]!.key}
-                      d={band(s.lo.map(Yd), s.hi.map(Yd), ahead)}
+                      key={d.pieces[j]!.key}
+                      d={band(s.lo.map(Yd), s.hi.map(Yd), done)}
                       fill={pieceBg(d.pieces[j]!.fam)}
-                      className="ahead"
                     />
                   ))}
-                {/* a session still to do: its rate hatched over its colour (Q-248 (a)) */}
-                {outR.map(
-                  (s, j) =>
-                    d.pieces[j]!.planned && (
+                  {d.now !== null &&
+                    outR.map((s, j) => (
                       <path
-                        key={"h" + d.pieces[j]!.key}
-                        d={band(s.lo.map(Yd), s.hi.map(Yd))}
-                        fill="url(#k-hours-hatch)"
+                        key={"f" + d.pieces[j]!.key}
+                        d={band(s.lo.map(Yd), s.hi.map(Yd), ahead)}
+                        fill={pieceBg(d.pieces[j]!.fam)}
+                        className="ahead"
                       />
-                    ),
-                )}
-                <line x1="0" x2={W} y1={AX} y2={AX} className="axis" />
-                {d.meals.map((q, j) => (
-                  <circle
-                    key={j}
-                    cx={X(q.m)}
-                    cy={AX}
-                    r="2.5"
-                    fill={q.c}
-                    className="meal"
-                  />
-                ))}
-              </g>
-              <g opacity={t}>
-                <path
-                  d={band(
-                    M.map((_, i) => Ys(Math.max(0, outC[i]! - fan(i)))),
-                    M.map((_, i) => Ys(outC[i]! + fan(i))),
-                    fanIdx,
+                    ))}
+                  {/* a session still to do: its rate hatched over its colour (Q-248 (a)) */}
+                  {outR.map(
+                    (s, j) =>
+                      d.pieces[j]!.planned && (
+                        <path
+                          key={"h" + d.pieces[j]!.key}
+                          d={band(s.lo.map(Yd), s.hi.map(Yd))}
+                          fill="url(#k-hours-hatch)"
+                        />
+                      ),
                   )}
-                  className="sd"
-                />
-                <path d={"M" + pts(outC.map(Ys), done).join(" L")} className="spent" />
-                {d.now === null && !e.said && (
-                  <line
-                    x1={W - 1.5}
-                    x2={W - 1.5}
-                    y1={Ys(endIn)}
-                    y2={Ys(endOut)}
-                    stroke={balanceTone(e, ten(endIn - endOut))}
-                    className="gapl"
+                  <line x1="0" x2={W} y1={AX} y2={AX} className="axis" />
+                  {d.meals.map((q, j) => (
+                    <circle
+                      key={j}
+                      cx={X(q.m)}
+                      cy={AX}
+                      r="2.5"
+                      fill={q.c}
+                      className="meal"
+                    />
+                  ))}
+                </g>
+                <g opacity={t}>
+                  <path
+                    d={band(
+                      M.map((_, i) => Ys(Math.max(0, outC[i]! - fan(i)))),
+                      M.map((_, i) => Ys(outC[i]! + fan(i))),
+                      fanIdx,
+                    )}
+                    className="sd"
                   />
+                  <path d={"M" + pts(outC.map(Ys), done).join(" L")} className="spent" />
+                  {d.now === null && !e.said && (
+                    <line
+                      x1={W - 1.5}
+                      x2={W - 1.5}
+                      y1={Ys(endIn)}
+                      y2={Ys(endOut)}
+                      stroke={balanceTone(e, ten(endIn - endOut))}
+                      className="gapl"
+                    />
+                  )}
+                </g>
+                {d.now !== null && (
+                  <line x1={X(end)} x2={X(end)} y1="0" y2={MAIN} className="now" />
                 )}
-              </g>
-              {d.now !== null && (
-                <line x1={X(end)} x2={X(end)} y1="0" y2={MAIN} className="now" />
+                {d.lanes.map((l, j) => (
+                  <g key={l.key}>{lane(l, laneY(j), X, W)}</g>
+                ))}
+              </svg>
+              {/* said roughly (BD-46): the hours of the rest were never said, so no balance by them */}
+              {d.now !== null && !e.said && (
+                <b
+                  className="k-hours-bal"
+                  style={{ left: X(end), color: balanceTone(e, balNow) } as CSSProperties}
+                >
+                  adesso {signed(balNow)}
+                </b>
               )}
-              {d.lanes.map((l, j) => (
-                <g key={l.key}>{lane(l, laneY(j), X, W)}</g>
-              ))}
-            </svg>
-            {/* said roughly (BD-46): the hours of the rest were never said, so no balance by them */}
-            {d.now !== null && !e.said && (
-              <b
-                className="k-hours-bal"
-                style={{ left: X(end), color: balanceTone(e, balNow) } as CSSProperties}
-              >
-                adesso {signed(balNow)}
-              </b>
-            )}
+            </button>
           </div>
+          {said && inside && (
+            <inside.SignPart key={grown.key} grown={grown} said={said} />
+          )}
         </>
       )}
     </div>

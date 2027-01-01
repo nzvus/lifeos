@@ -141,6 +141,22 @@ describe("signs.mjs: what a tap says on a sign", () => {
     fails("its file does not reach packages/kit/src/far.ts");
   });
 
+  it("a tap of its caller says it: the caller reaches the maker and draws it, or it fails", () => {
+    put(
+      KIT + "Card.tsx",
+      `import { Bar } from "./Bar";
+      import { farSaid } from "./far";
+      export const Card = () => <button onClick={farSaid}><Bar />x</button>;`,
+    );
+    const by = (v) => ledger(2, { ...ROWS, [PLAN]: v });
+    by("says: farSaid, in Card.tsx");
+    expect(signs().status).toBe(0);
+    by("says: farSaid, in Keys.tsx");
+    fails("in Keys.tsx, which does not draw it");
+    by("says: farSaid, in Nobody.tsx");
+    fails("in Nobody.tsx, which does not draw it");
+  });
+
   it("fails a name of sign-says.ts that makes no sentence", () => {
     edit(KIT + "sign-says.ts", "planSaid", "planOf");
     edit(KIT + "Bar.tsx", "planSaid", "planOf");

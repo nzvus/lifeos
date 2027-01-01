@@ -17,3 +17,5 @@ export { MicroLabel } from "./MicroLabel";
 export { EnergyColumns, MacroColumns } from "./NutrientColumns";
 export { InfoTile } from "./InfoTile";
 export { pickOffSaid } from "./sign-says";
+export { SignPart } from "./SignPart";
+export { eatenSaid, hoursSaid, levelSaid, spentSaid } from "./energy-says";

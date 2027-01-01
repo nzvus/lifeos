@@ -56,6 +56,11 @@ export function DayCard({ d }: { d: DayCardData }) {
   // the head's number opens the score under it: a new key so the score starts in that state
   const [score, setScore] = useState({ open: false, n: 0 });
   const wx = d.weather;
+  // what its signs say when they are touched (PAT-115): the balance, or the bar under the finger
+  const says = useGrown();
+  const said = says.inside && says.key;
+  const bar = said === "eaten" || said === "spent" ? said : null;
+  const now = d.hours ? d.hours.now : d.now;
   return (
     <div className="k-dh k-dc" role="group" aria-label={d.title} style={skyStyle(d.now)}>
       <div className="k-dc-head">
@@ -70,11 +75,26 @@ export function DayCard({ d }: { d: DayCardData }) {
             <NumberTile value={d.score.value} big />
           </button>
         )}
-        {d.energy && <BalanceTile d={d.energy} />}
+        {d.energy && (
+          <BalanceTile
+            d={d.energy}
+            tap={{
+              open: said === "balance",
+              run: () => says.toggle("balance"),
+              tile: says.tile("balance"),
+            }}
+          />
+        )}
         {wx === "awaited" ? (
           <span className="k-wxt-wrap" aria-hidden="true" />
         ) : (
           wx && <WeatherTile temp={wx.temp} word={wx.word} now={d.now} panel={wx.panel} />
+        )}
+        {d.energy && said === "balance" && says.inside && (
+          <says.inside.SignPart
+            grown={says}
+            said={says.inside.eatenSaid(d.energy, now)}
+          />
         )}
       </div>
       {d.score && (
@@ -88,15 +108,32 @@ export function DayCard({ d }: { d: DayCardData }) {
       {d.energy && (
         <button
           type="button"
-          className="k-dc-hit"
+          className={"k-dc-hit" + (bar ? " k-grown" : "")}
           aria-pressed={byMacro}
+          aria-expanded={!!bar}
+          {...says.tile(says.key === "spent" ? "spent" : "eaten")}
           aria-label={
             byMacro ? "Per macro: tocca per i pasti" : "Per pasto: tocca per i macro"
           }
-          onClick={() => setByMacro((x) => !x)}
+          onClick={(e) => {
+            // the tap swaps pasti and macro, and says the bar it fell on in the same touch
+            setByMacro((x) => !x);
+            const on = (e.target as Element).closest<HTMLElement>("[data-bar]");
+            says.toggle(on?.dataset["bar"] ?? "eaten");
+          }}
         >
           <EnergyBars d={d.energy} macro={macro} />
         </button>
+      )}
+      {d.energy && bar && says.inside && (
+        <says.inside.SignPart
+          key={bar}
+          grown={says}
+          said={
+            (bar === "spent" && says.inside.spentSaid(d.energy, now)) ||
+            says.inside.eatenSaid(d.energy, now)
+          }
+        />
       )}
       {/* the hours open at rest (his Q-240 (a)), their actions at their head */}
       {d.energy && d.hours && (
