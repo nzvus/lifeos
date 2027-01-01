@@ -160,8 +160,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   tap picks and grows; where a thing is only chosen the first tap picks, the next one grows it.
   (4) [not begun] a pack's own name, typed in the grown part where €/kg stands. Checked: the marca says the median of its packs, not the picked one's, so it must follow the pack first; then
   «the mean of all» needs a key in the marca. A new optional field: a migration, a copy first.
-  (5) [half] ×4 every other place moves to it (rows of `grown.tsv`): the ring, the micros' chart, a criterion,
-  the weather, the day's small facts, a pasto's costs, its lines, the gym and NOVA are done: every row of `grown.tsv` marked yes.
+  (5) [done] ×4 every other place moves to it (rows of `grown.tsv`): the ring, the micros' chart, a criterion,
+  the weather, the day's small facts, a pasto's costs, its lines, the gym, NOVA: 21 rows, 1 Jan; the other ten stay, the reason there.
   (6) [half] ×3 what is inside: kcal, macros, micros and cost in one way, with their source and foods, the most first; the micros keep their bars, numbers along them; the voto's bars cut by
   criteria (Q-651 (a)); every stored value typed there (an esercizio's muscles and guide cannot be); «↺» on a value the user set.
   (7) [not begun] words of two lines at most: 97 of 415 «cos'è» at 360 take more, 145 at 320. A drawing faint behind its number, «magari non ovunque è applicabile».
