@@ -6016,7 +6016,7 @@ html {
 .k-voto-grid .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
   scroll-margin-block: 0;
 }
-html:has(.k-voto-grid .k-grownpart) {
+html[data-grown~="voto"] {
   scroll-padding-block: 60px calc(var(--nav-h, 65px) + 96px);
 }
 /* in the day card's short scroller it comes in sight by the least */
