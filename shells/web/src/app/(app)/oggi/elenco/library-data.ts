@@ -6,7 +6,8 @@
 import type { Rack } from "@lifeos/core/engines/training";
 import { COMPOUND_FIELDS } from "@lifeos/core/food/compounds";
 import { doubts, kindDoubts } from "@lifeos/core/food/plausible";
-import { typedKindsOf } from "@lifeos/core/food/typed-kinds";
+import { ownEstimates } from "@lifeos/core/food/kinds";
+import { overFood, typedKindsOf } from "@lifeos/core/food/typed-kinds";
 import { readPreSessionUses } from "@lifeos/core/food/moment-read";
 import { energyStrip, F } from "@lifeos/kit";
 import type { requireOwner } from "@/app/_server/owner";
@@ -209,13 +210,20 @@ export async function readLibrary(
   };
   // One thing judged and drawn per 100 g: a food, or one of its brands (PAT-30, §130).
   // a number's origin in his words: a brand's own over its food's (his §224)
-  const originsOf = (foodId: string | undefined, productId?: string) => {
+  const originsOf = (
+    foodId: string | undefined,
+    productId?: string,
+    /** A confezione's own numbers: their origin is not its brand's. */
+    over: Record<string, number> = {},
+  ) => {
     if (!refs || !foodId) return undefined;
     const raw = {
       ...refs.sources.get(foodId),
       ...(productId ? refs.sources.get(productId) : {}),
     };
-    return Object.fromEntries(Object.entries(raw).map(([f, s]) => [f, originWord(s)]));
+    return Object.fromEntries(
+      Object.entries(raw).flatMap(([f, s]) => (f in over ? [] : [[f, originWord(s)]])),
+    );
   };
   // a meal's line: its food's (or brand's) own score, as the day's rows show it (Q-184 (a); his
   // 1 Dec «quella cosa dei voti in ingredienti anche nell'elenco, al posto delle icone»)
@@ -230,6 +238,8 @@ export async function readLibrary(
     values: Record<string, number>,
     id: string | undefined,
     group?: string,
+    /** What its estimates are read from (a confezione's own are over its brand's). */
+    from = refs,
   ) => {
     const choice = by.get(key);
     return scoreFoods && refs && id
@@ -239,7 +249,7 @@ export async function readLibrary(
             Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v)])),
             choice?.edible,
           ),
-          choice ? estimatesOf(choice, refs) : refs.estimates.get(id),
+          choice ? estimatesOf(choice, from!) : refs.estimates.get(id),
           refs.targets,
           refs.micros,
           group,
@@ -257,7 +267,23 @@ export async function readLibrary(
     over?: Record<string, number>,
   ) => {
     const choice = by.get(key);
-    const sc = scoreOf(key, values, id, group);
+    const label = Object.fromEntries(
+      Object.entries(over ?? {}).map(([k, v]) => [k, String(v)]),
+    );
+    // its kinds and micros are read from the estimates, not from the label's values beside them
+    const est = ownEstimates(label);
+    const brandId = choice?.productId;
+    const from =
+      refs && est && brandId
+        ? {
+            ...refs,
+            estimates: new Map(refs.estimates).set(
+              brandId,
+              overFood(refs.estimates.get(brandId), est),
+            ),
+          }
+        : refs;
+    const sc = scoreOf(key, values, id, group, from);
     // per 100 g eaten, as its label says and its tiles edit (FD-09): no share on it here
     const own = choice && { ...choice };
     if (own) delete own.edible;
@@ -265,12 +291,8 @@ export async function readLibrary(
       own && (over || choice?.edible)
         ? new Map(by).set(key, {
             ...own,
-            per100: {
-              ...own.per100,
-              ...Object.fromEntries(
-                Object.entries(over ?? {}).map(([k, v]) => [k, String(v)]),
-              ),
-            },
+            per100: { ...own.per100, ...label },
+            ...(est ? { estimates: overFood(own.estimates, est) } : {}),
           })
         : by;
     return {
@@ -281,8 +303,8 @@ export async function readLibrary(
             ...linesData(
               [{ key, quantity: "100" }],
               drawn,
-              refs,
-              originsOf(id, choice?.productId ?? undefined),
+              from!,
+              originsOf(id, choice?.productId ?? undefined, over),
               true,
             ),
             ...ownSources(ownRead, choice?.productId ?? id, over),

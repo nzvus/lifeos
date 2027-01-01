@@ -263,6 +263,10 @@ describe("what a cibo's own box sets on its row (PAT-113, FD-96; his W-141 M2, M
     const lens = prepsTiles("Spinaci", raw, [], () => {}, true, { buy: () => {} });
     expect(lens.options[0]).toMatchObject({ key: "start", bare: true, locked: true });
     expect(lens.options[0]!.chips?.options.every((o) => !o.on)).toBe(true);
+    // its head already says its name: the text under it never again (W-273 (8))
+    const { label, about } = lens.options[0]!;
+    expect(about!.what.toLowerCase()).not.toContain(label.toLowerCase());
+    expect(about!.what).toContain("Crudo");
   });
 
   it("a stato off for this cibo: dimmed and held on again in its box, not offered on a riga", () => {
@@ -299,6 +303,6 @@ describe("what a cibo's own box sets on its row (PAT-113, FD-96; his W-141 M2, M
       true,
     );
     expect(p.options.map((o) => o.key)).toEqual(["start", "noGroup"]);
-    expect(p.options[1]!.about?.what).toContain("Manca il gruppo");
+    expect(p.options[1]!.about?.what).toContain("Scegli «Gruppo»");
   });
 });

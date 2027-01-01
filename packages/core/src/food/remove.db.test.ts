@@ -68,6 +68,27 @@ describe("the bin on a marca and on a confezione (PAT-13, MOD-20)", () => {
     expect(await packs()).toContain(jar);
   });
 
+  it("a marca whose archived confezione has a price is archived, as «Elimina» refuses it (W-286)", async () => {
+    const coop = await item("product", "Coop", food);
+    const old = await item("format", "300 g", coop);
+    await db
+      .insert(s.priceObservations)
+      .values({
+        userId: a.id,
+        formatId: old,
+        day: "2026-12-01",
+        cents: 200,
+        packageQty: "300",
+        unit: "g",
+        source: "manual",
+      });
+    await act(db, a, "archive", "format", old, {});
+    expect(await act(db, a, "delete", "product", coop, {})).toMatchObject({
+      ...{ ok: false, refused: "in_use" },
+    });
+    expect(await removeBrand(db, a, coop)).toEqual({ how: "archived", ids: [coop] });
+  });
+
   it("a marca a logged riga names is archived: out of every choice, its row and name kept", async () => {
     const lidl = await item("product", "Lidl", food);
     const bag = await item("format", "800 g", lidl);

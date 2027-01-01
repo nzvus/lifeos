@@ -177,19 +177,18 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); «Pattern e non copia e incolla» (27 Dec); the rest: words
   § W-273, § W-214, § W-56.
   **Left:** the rows 2 to 4 of `one-tile.md` §4, after W-216.
-  (1), (2) [done] 27 Dec: `grown.md`, `grown.tsv`; A, one thin line (undo: `from-lifeos/grown-tile/index.html`).
-  (3) [done] the piece (`TilePart.tsx`), with marca, confezione and stato on it in one go. In a food's box the tap picks and grows: fields and bin. Where a thing is only chosen (a pasto's line, the
-  add, the gym) the first tap picks, a tap on the one that is on grows it to read, with one key to its food.
+  (1) to (3) [done] 27 Dec: `grown.md`, `grown.tsv`, way A (undo: `from-lifeos/grown-tile/index.html`); the piece, `TilePart.tsx`, with marca, confezione and stato on it. In a food's box the
+  tap picks and grows; where a thing is only chosen the first tap picks, a tap on the one that is on grows it to read.
   (4) [not begun] a pack's own name, typed in the grown part where €/kg stands. Checked: the marca says the median of its packs, not the picked one's, so it must follow the pack first; then
   «the mean of all» needs a key in the marca. A new optional field: a migration, a copy first.
   (5) [half] ×4 every other place moves to it, one pull request each, its old code deleted there: 21 facts open beside or under (a macro's ring is done, #794).
   (6) [half] ×3 what is inside: kcal, macros, micros and cost in one way, with their source and foods, the most first; the micros keep their bars, numbers along them; the voto's bars cut by
   criteria (Q-651 (a)); every stored value typed there (an esercizio's muscles and guide cannot be); «↺» on a value the user set.
   (7) [not begun] words of two lines at most: 97 of 415 «cos'è» at 360 take more, 145 at 320. A drawing faint behind its number, «magari non ovunque è applicabile».
-  (8) [half] faults: the gym's «?» and its dead `why`; `startRaw` says its name twice; «acidi grassi» cut, «senza stima» unclear; the day's price alone and cut; a pack's own micro not
-  drawn; a tap on sleep's chart both steps and shuts it.
-  (9) [half] «tutta la tile superiore o altre a fianco lampeggiano» (31 Dec): three causes mended (`no-blink.test.tsx`). Left: the user's phone; a part that shuts at the page's end
-  slides the whole page.
+  (8) [half] faults: all seven mended, 1 Jan. Left of them: a
+  micro typed on a pack goes to its brand, and a day's line reads the brand's micro (read in the code; a verb's change).
+  (9) [half] «tutta la tile superiore o altre a fianco lampeggiano» (31 Dec): four causes mended (`no-blink.test.tsx`), the last 1 Jan: the page no longer slides when
+  what shuts is at its end (`hold-page.ts`). Left: the user's phone.
   (10) [not begun] the mean's key («non capisco a che serve il tasto con lo stack», 31 Dec) gets a clearer sign, drawn.
   **Here:** `one-tile.md`, `kinds.md`, `tiles.tsv`, `touches.tsv` · kit `VariantRow`, `PrepTiles`, `ChoiceList`, `FactRow`, `value-edit.tsx`; `PlanBox`, `LiveRun`, `Nutrients`, `Score`.
   **Decided:** 27 Dec, the user: it grows below; a shut tile with two values is not typed into, tap and hold both open it. The pack shut stays icon, weight, price; no name, no word
@@ -204,8 +203,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases, counted again 1 Jan: 86 right, 12 differ, 13 missing, 12 make no sense; the 25 wait for a look.
   (2) [half] the mends, each said in the table's own row. Done 31 Dec and 1 Jan: no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write of a food's values goes through
   it; ADR-0068), nor its «Valore per euro»; archived things stay out of new lists and come back from their box; a repeat turns with its pasto (RP-09), stops with its thing, a tracker too, and holds it
-  from deletion; a food's writes send 3 or 4 statements (`item-reads.ts`, `food-writes.db.test.ts`).
-  Left: every write's bound is 1 (next: the owner's lock in the read, the read in the write); the 18 ledger rows run again.
+  from deletion; a food's writes send 3 or 4 statements (`item-reads.ts`, `food-writes.db.test.ts`);
+  a join's «Annulla» holds though another setting was saved since; an archived ricetta's name stops no join; two repeats at one hour take a third with no day twice; one rule of what uses a marca.
+  Left: every write's bound is 1 (next: the owner's lock in the read, the read in the write; a join of two pasti asks its names twice, 16 → 21 statements since #834).
   (2b) [half] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)): drawn 31 Dec, `2026-12-26-front-map/cooked.md`. Left: Q-693, then the build.
   (3) [half] the ricetta picked while adding, in a pasto and in the day: drawn 31 Dec, `2026-12-26-front-map/ricetta-add.md`. Left: Q-695, then the build.
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
@@ -858,6 +858,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **1 Jan, four small faults of a food's join (W-286), undone by reverting 2ad322d80:** an archived ricetta of a name in use takes a number («Alle noci 2») and is not folded into the other, whose foods may differ;
+  a join whose pin or pair was itself changed since is still refused its «Annulla», as the later choice would be lost; a day two repeats of the kept pasto could take goes to the one that has it already.
 - **31 Dec, the three drawings mended before the user sees them (Q-693, Q-694, Q-695), undone by nothing built:** the weight asked keeps its row's one gap and its tiles still while typed; the days under an opened day
   stuck at the edge are not drawn; the mouse's arrows have a ground; a held pasto shut says the dish and the chip's short name (`ricetta-add/shut-title.txt`). The builds take these. Left: two chips leave 13 px at the row's end (W-12).
 - **31 Dec, a push and its commit are two calls (W-282 (6), (9)), undone by reverting 40953ba27:** the guard reads the files before the call runs. eslint runs whole at each push.
