@@ -137,7 +137,7 @@ const nova = (what: string): About => ({
 });
 const NOVAS: Record<string, About> = {
   1: nova(
-    "Com'è in natura, o solo macinato, surgelato, pastorizzato.",
+    "Com'è in natura, o solo macinato o surgelato.",
   ),
   2: nova("Si ricava dai cibi e serve a cucinarli: olio, burro, zucchero, sale."),
   3: nova(
