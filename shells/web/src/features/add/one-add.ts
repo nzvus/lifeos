@@ -9,7 +9,9 @@
 const AGAIN_MS = 5 * 60_000;
 
 /** The adds whose answer never came, by what they add. */
-const lost = new Map<string, { id: string; at: number }>();
+const lost = new Map<string, Lost>();
+/** `typed`: as first asked; `retyped`: asked with another text since, so either may be stored. */
+type Lost = { id: string; at: number; typed: string; retyped: boolean };
 
 type What = readonly (string | number | null)[];
 
@@ -23,15 +25,20 @@ export const addOnce = <T>(what: What, send: (id: string) => Promise<T>) =>
 /**
  * The same for a new thing of the catalog, `what` its name and where it goes: there is one of a name,
  * so however late it is the same one. What was there before, or renamed since, is the server's to say
- * (`thingOnce`).
+ * (`thingOnce`). `typed`: all that was typed, where it says more than the name; `send` is told whether
+ * it is not what was typed the first time.
  */
-export const makeOnce = <T>(what: What, send: (id: string) => Promise<T>) =>
-  once(["new", ...what], send, Infinity);
+export const makeOnce = <T>(
+  what: What,
+  send: (id: string, retyped: boolean) => Promise<T>,
+  typed = "",
+) => once(["new", ...what], send, Infinity, typed);
 
 async function once<T>(
   what: What,
-  send: (id: string) => Promise<T>,
+  send: (id: string, retyped: boolean) => Promise<T>,
   within: number,
+  typed = "",
 ): Promise<T> {
   const key = JSON.stringify(what);
   const before = lost.get(key);
@@ -39,10 +46,12 @@ async function once<T>(
   lost.delete(key);
   const again = before && Date.now() - before.at < within;
   const id = again ? before.id : crypto.randomUUID();
+  const first = again ? before.typed : typed;
+  const retyped = !!again && (before.retyped || first !== typed);
   try {
-    return await send(id);
+    return await send(id, retyped);
   } catch (why) {
-    lost.set(key, { id, at: Date.now() });
+    lost.set(key, { id, at: Date.now(), typed: first, retyped });
     throw why;
   }
 }

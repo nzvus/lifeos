@@ -31,7 +31,13 @@ import {
   type ValueSources,
   type FoodValueError,
 } from "@lifeos/core/food/edit";
-import { makeIntake, makeWithPack, type Made } from "@lifeos/core/food/make-with-pack";
+import {
+  makeIntake,
+  makeWithPack,
+  nextId,
+  setUnit,
+  type Made,
+} from "@lifeos/core/food/make-with-pack";
 import { act } from "@lifeos/core/verbs";
 import { removeBrand, removePack, type Removed } from "@lifeos/core/food/remove";
 import { revertToken, withUndo } from "@/app/_server/undo";
@@ -39,7 +45,6 @@ import { isValidGtin } from "@lifeos/core/food/barcode";
 import { typedIntake } from "@lifeos/core/food/intake";
 import { setSource } from "@lifeos/core/food/set-source";
 import type { SourceKind } from "@lifeos/core/food/source";
-import { isPackName } from "@lifeos/core/food/pack-name";
 import { fetchOff } from "@/app/_server/openfoodfacts";
 import { dryRun } from "@lifeos/core/db/dry-run";
 import { readLibrary } from "../../../oggi/elenco/library-data";
@@ -55,18 +60,13 @@ import { RECIPE_WORDS } from "@/features/food/composer";
 import { food as foodWords } from "@/i18n/food";
 import { foodGrouped } from "@/features/library/food-grouped";
 import type { FoodFormState } from "@/features/library/FoodForm";
+import { brandOnce, brandWithPack, packName, typedAgain, typedBrand } from "./brand-once";
 
 const WORDS: Record<FoodValueError, string> = {
   number: "Scrivi un numero, per esempio 13 o 13,5.",
   too_much: "È troppo per 100 g: controlla il numero.",
   nova: "NOVA va da 1 a 4.",
 };
-
-/** A pack's name, its size written with its unit («500 g»); null for a size that makes none. */
-function packName(size: string | null | undefined, unit: "g" | "ml"): string | null {
-  const name = size ? F.num(Number(size), unit) : "";
-  return isPackName(name) ? name : null;
-}
 
 /** The name of a live food this one likely repeats (ADR-0060 slice f), or null. */
 async function nearFood(
@@ -82,26 +82,6 @@ async function nearFood(
     await readFoodChoices(db, owner, logicalDay(new Date(), clock)),
   );
   return near.find((f) => f.foodId !== made)?.name ?? null;
-}
-
-/**
- * A form sent again after an answer that never came: what it made holds its name and its label as
- * typed now. False when the name is another's.
- */
-async function typedAgain(
-  db: Db,
-  owner: Owner,
-  type: "food" | "product",
-  id: string,
-  name: string,
-  label: Readonly<Record<string, string>>,
-): Promise<boolean> {
-  const values = Object.fromEntries(
-    SNAPSHOT_FIELDS.map((f) => [f, label[f] ? Number(label[f]) : null]),
-  );
-  const r = await act(db, owner, "edit", type, id, { name, values });
-  if (!r.ok && r.refused !== "name_taken") throw new Error("typedAgain: " + r.refused);
-  return r.ok;
 }
 
 /** A number of the food's form as typed, without the dots of its thousands (door-7). */
@@ -174,7 +154,7 @@ export async function saveFood(
     ...{ values: checked.values, extra: values },
   };
   const its = brandWithPack(unit, brand, packageSize ?? null, barcode);
-  const made = await thingOnce<Made>(
+  const made = await thingOnce<Made | "brand">(
     db,
     owner,
     id,
@@ -184,11 +164,15 @@ export async function saveFood(
         return "taken";
       for (const [field, num] of Object.entries(values))
         await setEstimate(db, owner, id, field, num);
-      // its marca is there already, or was typed since
-      if (its) await makeWithPack(db, owner, { food: { id }, brand: its });
-      return { id, brand: null };
+      await setUnit(db, owner, id, unit);
+      const brandId = nextId(id);
+      if (!its) await removeBrand(db, owner, brandId);
+      const on = its && (await brandOnce(db, owner, id, its, brandId, typedBrand(its)));
+      return on === "taken" ? "brand" : on === "pack" ? on : { id, brand: null };
     },
   );
+  if (made === "brand") return again({ brand: foodWords.brands.taken });
+  if (made === "pack") return again({ packageSize: foodWords.brands.packTaken });
   if (typeof made === "string")
     return again({ name: "Hai già un ingrediente con questo nome." });
   revalidatePath("/", "layout");
@@ -227,68 +211,15 @@ export async function saveProduct(
   if ((barcode || typed) && !packName(size, unit))
     return again({ packageSize: foodWords.brands.packBad });
   // From a scan («È una marca di un tuo cibo?»): a brand it already has gets a new format.
-  const brand = brandWithPack(unit, checked.name, size, barcode, checked.values);
-  const made = await brandOnce(db, owner, foodId, brand, madeOf(data), async (id) => {
-    if (!(await typedAgain(db, owner, "product", id, checked.name, checked.values)))
-      return "taken";
-    const pack = brand?.pack && (await createFormat(db, owner, id, brand.pack));
-    // «taken» with no code to hold is the confezione it made
-    return pack === "taken" && barcode ? "pack" : null;
-  });
+  const brand = brandWithPack(unit, checked.name, size, barcode, checked.values)!;
+  const typedNow = typedBrand(brand, checked.values);
+  const made = await brandOnce(db, owner, foodId, brand, madeOf(data), typedNow);
   if (made === "gone") return again({ form: "Questo ingrediente non c’è più." });
   if (made === "taken") return again({ name: "Questo ingrediente ha già questa marca." });
   if (made === "pack") return again({ packageSize: foodWords.brands.packTaken });
   revalidatePath("/", "layout");
   redirect("/cibo/cibo/" + foodId);
 }
-
-/**
- * The brand a scan or a package brings (ADR-0060), for the food made or there already («marca non
- * indicata» with no name): its format named by its size («500 g»), with the barcode. A code with no
- * size (Open Food Facts gives none) makes no pack: it stays on the brand made here (W-201). Null when
- * there is none of the three.
- */
-function brandWithPack(
-  unit: "g" | "ml",
-  brand: string,
-  size: string | null,
-  barcode: string | null,
-  values: Readonly<Record<string, string>> = {},
-  sources?: ValueSources,
-) {
-  if (!brand && !size && !barcode) return null;
-  const name = packName(size, unit);
-  return {
-    brand: brand || "marca non indicata",
-    values: { ...values },
-    ...(sources ? { sources } : {}),
-    ...(!name && barcode ? { barcode } : {}),
-    pack: name ? { name, unit, size, barcode } : null,
-  };
-}
-
-/**
- * A marca made on an ingrediente once (ADR-0070): `id` its own, made by the screen. Asked again after
- * an answer that never came, `typed` writes what was typed since on the one there, or refuses it.
- */
-const brandOnce = (
-  db: Db,
-  owner: Owner,
-  foodId: string,
-  brand: ReturnType<typeof brandWithPack>,
-  id: string | undefined,
-  /** None: made of its name alone, in place. */
-  typed?: (id: string) => Promise<"taken" | "pack" | null>,
-) =>
-  thingOnce<Made>(
-    db,
-    owner,
-    id,
-    (id) => makeWithPack(db, owner, { food: { id: foodId }, brand }, id),
-    async (id) => (await typed?.(id)) ?? { id: foodId, brand: { id, made: true } },
-    (r) => typeof r === "string" || (r.brand?.id === id && !r.brand?.made),
-    typed ? undefined : brand?.brand,
-  );
 
 /**
  * «+» on a food's brands in its box (his §197): a new brand from the most used one (`fromId`);
@@ -663,6 +594,8 @@ async function madeByName(
     id?: string,
   ) => ReturnType<typeof createFood>,
   near?: (db: Db, owner: Owner, name: string) => Promise<string | null>,
+  /** What else was typed, written on the one it made the first time. */
+  again?: (db: Db, owner: Owner, id: string) => Promise<void>,
 ): Promise<MadeInPlace> {
   const checked = checkFood(typed, {});
   if (!checked.ok)
@@ -679,7 +612,10 @@ async function madeByName(
     owner,
     id,
     (id) => make(db, owner, name, id),
-    (id) => ({ id }),
+    async (id) => {
+      await again?.(db, owner, id);
+      return { id };
+    },
     undefined,
     name,
   );
@@ -710,13 +646,27 @@ export async function newFood(
  * «+ Nuova assunzione» (W-42, PAT-60, FD-64): its name and what one dose weighs, in one line; the
  * dose's name, its caffeina, creatina and kcal are then typed in its box (PAT-13).
  */
-export async function newIntake(typed: string, id?: string): Promise<MadeInPlace> {
+export async function newIntake(
+  typed: string,
+  id?: string,
+  /** Asked again after a lost answer, and not as it was typed the first time. */
+  retyped = false,
+): Promise<MadeInPlace> {
   const t = typedIntake(typed);
   if (!t) return { refused: foodWords.make.noDose };
   // no kcal, as the old form's empty field: energy-free until typed (FD-64)
   const its = { unit: t.unit, values: { kcal: "0" }, barcode: null, extra: {} };
-  return madeByName(t.name, id, (db, owner, name, id) =>
-    makeIntake(db, owner, { food: { name, ...its }, dose: t.dose }, id),
+  return madeByName(
+    t.name,
+    id,
+    (db, owner, name, id) =>
+      makeIntake(db, owner, { food: { name, ...its }, dose: t.dose }, id),
+    undefined,
+    async (db, owner, id) => {
+      if (!retyped) return;
+      await setUnit(db, owner, id, t.unit);
+      await act(db, owner, "edit", "food", id, { values: { dose: Number(t.dose) } });
+    },
   );
 }
 

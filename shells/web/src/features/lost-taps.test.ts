@@ -351,10 +351,27 @@ describe("a tap whose save has no answer says so", () => {
     const make = vi.fn<Fn>(lost);
     const send = (name: string) => by(make)(name).catch(() => {});
     for (const name of ["Farro", "Farro", "Orzo"]) await send(name);
-    const [first, again, other] = make.mock.calls.map((c) => c.at(-1));
+    const [first, again, other] = make.mock.calls.map((c) =>
+      c.find((x) => /^[0-9a-f-]{36}$/.test(String(x))),
+    );
     expect(first).toMatch(/^[0-9a-f-]{36}$/);
     expect(again).toBe(first);
     expect(other).not.toBe(first);
+  });
+
+  it("an assunzione in place, its dose typed anew: its id, and told so", async () => {
+    const make = vi.fn<Fn>(lost);
+    const send = (typed: string) => inPlace("intake")(make)(typed).catch(() => {});
+    for (const typed of ["Zinco 3 g", "Zinco 3 g", "Zinco 4 ml", "Zinco 4 ml"])
+      await send(typed);
+    const [first] = make.mock.calls.map((c) => c[1]);
+    expect(make.mock.calls.map((c) => [c[1], c[2]])).toEqual([
+      [first, false],
+      [first, false],
+      [first, true],
+      // that one's answer may be the lost one: still not the first typed
+      [first, true],
+    ]);
   });
 
   it("two meals joined, and its «Annulla» told to the toast", async () => {

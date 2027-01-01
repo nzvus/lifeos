@@ -11,6 +11,7 @@
  */
 import { useState } from "react";
 import { Glyph, ListHead, Group, Key, Say, WORDS } from "@lifeos/kit";
+import { typedIntake } from "@lifeos/core/food/intake";
 import { makeOnce } from "@/features/add/one-add";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
@@ -19,10 +20,16 @@ import { training } from "@/i18n/training";
 import { CodeBand } from "./code-band";
 
 const W = food.make;
-/** What is made from one typed line: the word of its «+», and what to type. */
+/** What is made from one typed line: the word of its «+», what to type, and the name in it. */
 const BY_NAME = {
-  exercise: { add: training.exercise.make.add, name: training.exercise.make.add },
-  intake: { add: W.assunzione, name: W.intakeName },
+  exercise: {
+    words: { add: training.exercise.make.add, name: training.exercise.make.add },
+    named: (typed: string) => typed,
+  },
+  intake: {
+    words: { add: W.assunzione, name: W.intakeName },
+    named: (typed: string) => typedIntake(typed)?.name ?? typed,
+  },
 };
 const DIGITS = /^\d{8,14}$/;
 
@@ -103,9 +110,13 @@ export function MakeInPlace({
       <ListHead
         query={query}
         onQuery={onQuery}
-        words={{ search, ...BY_NAME[kind] }}
+        words={{ search, ...BY_NAME[kind].words }}
         onMake={async (name) => {
-          const r = await makeOnce([kind, name], (id) => make[kind](name, id));
+          const r = await makeOnce(
+            [kind, BY_NAME[kind].named(name)],
+            (id, retyped) => make[kind](name, id, retyped),
+            name,
+          );
           if (!("made" in r)) return r.refused;
           onMade(r.made);
           return null;

@@ -172,10 +172,11 @@ export type VerbServer = {
       name: string,
       id: string,
     ) => Promise<{ made: string } | { refused: string }>;
-    /** Its name and its dose, as typed («Magnesio 3 g»). */
+    /** Its name and its dose, as typed («Magnesio 3 g»); `retyped`: not as the first time. */
     intake: (
       typed: string,
       id: string,
+      retyped: boolean,
     ) => Promise<{ made: string } | { refused: string }>;
     route: (name: string, id: string) => Promise<{ made: string } | { refused: string }>;
     /** Empty: its exercises are added in its box (W-42). */
