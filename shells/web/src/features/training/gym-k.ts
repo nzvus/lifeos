@@ -22,6 +22,7 @@ import { REST_BAND, restVerdict, WARMUP_REST } from "@lifeos/core/engines/traini
 import { equipmentOf, type Equipment } from "@lifeos/core/engines/training/equipment";
 import { training } from "@/i18n/training";
 import type { SetPart } from "./done-set";
+import { label } from "./session-cube";
 
 const W = training.gym;
 
@@ -259,7 +260,22 @@ export function setBars(
             plan: more.aim.load ?? undefined,
           })
         : undefined;
+    // what a tap says of it (PAT-115): a set to do stands on the keys, its plan is the aim
+    const asked = done
+      ? plan
+      : next && more.aim
+        ? {
+            work: 0,
+            reps: more.aim.reps,
+            label: label({
+              reps: more.aim.reps,
+              loadKg: more.aim.load ?? null,
+              durationS: null,
+            }),
+          }
+        : undefined;
     return {
+      of: { s, plan: asked, last, day: p.lastDay, best },
       ...(reaches && done ? { reached: true } : {}),
       ...(reaches && next ? { reach: true } : {}),
       ...(keyed && keyed !== "good" ? { keyed } : {}),
@@ -283,6 +299,7 @@ export function setBars(
                 ? { last: Math.min(last.restS / gapTop, 1), was: mins(last.restS) }
                 : {}),
               done: r !== null,
+              ...(r !== null ? { plan: mins(planRest(i)) } : {}),
               ...judgedGap(r, i),
             },
           }
@@ -321,6 +338,7 @@ export function sessionView(cube: CubeData) {
     const all = parts.reduce((a, [, w]) => a + w, 0) || 1;
     return {
       size: s.work / top,
+      tons: s.work / 1000,
       ...(s.today ? { now: true } : {}),
       parts: parts.map(([k, w]) => ({
         ...(hueOf.get(k) ? { hue: hueOf.get(k)! } : {}),

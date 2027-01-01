@@ -2,7 +2,7 @@
 /**
  * The live screen of round K in the gallery (PAT-63; his W-111…W-113): the head with the row's
  * score, the parts' row with its marks, the card's two views (the set with their pausa blocks
- * and legend; the session in tiles), the foot in one-line tiles with what is asked. Standalone
+ * blocks; the session in tiles), the foot in one-line tiles with what is asked. Standalone
  * pieces, not the fixed screen, so the photo stays in its section. Last in the gallery.
  */
 import { useState } from "react";
@@ -98,7 +98,6 @@ const card: LiveCardData = {
       },
     ],
   },
-  keys: { done: "fatto", plan: "previsto", last: "l'ultima volta" },
   session: {
     heads: [
       { icon: { icon: "chart-donut" }, name: "Pull nel tempo", unit: "7,2 t l’ultima" },
@@ -139,6 +138,7 @@ const card: LiveCardData = {
     tiles: [
       {
         key: "a",
+        name: "Lat pulldown",
         icon: { fam: "train" },
         hue: "back",
         was: 1.6,
@@ -150,6 +150,7 @@ const card: LiveCardData = {
       },
       {
         key: "b",
+        name: "Pulley row",
         icon: { fam: "train" },
         hue: "back",
         was: 1.4,
@@ -161,6 +162,7 @@ const card: LiveCardData = {
       },
       {
         key: "c",
+        name: "Face pull",
         icon: { fam: "train" },
         hue: "shoulders",
         was: 0.8,
@@ -171,6 +173,7 @@ const card: LiveCardData = {
       },
       {
         key: "d",
+        name: "Hammer curl",
         icon: { fam: "train" },
         hue: "arms",
         was: 0.7,

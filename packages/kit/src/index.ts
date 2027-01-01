@@ -236,7 +236,6 @@ export { ClockKey, LiveFoot, LiveStrip, type LivePart } from "./Live";
 export {
   LiveChips,
   LiveHead,
-  LiveKeys,
   LiveSet,
   LiveSteps,
   LiveViews,

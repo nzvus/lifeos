@@ -5643,7 +5643,6 @@ html {
   button.k-bartile,
   button.k-sfact,
   .k-liveserie div.col:first-of-type > .bar,
-  .k-livekeys3 > button:first-child,
   .k-chead > .k-chead-line:first-of-type,
   .k-opens
 )::after,
@@ -5663,7 +5662,6 @@ html {
   button.k-bartile,
   button.k-sfact,
   .k-liveserie div.col:first-of-type > .bar,
-  .k-livekeys3 > button:first-child,
   .k-chead > .k-chead-line:first-of-type,
   .k-opens
 )::after {
@@ -5683,7 +5681,7 @@ html {
   background: var(--kin, var(--fam, currentColor));
 }
 /* the pieces with no place of their own to hang the corner on */
-:is(.k-msky-bars, .k-voto-shut, .k-livekeys3 > button, .k-chead-line, .k-opens) {
+:is(.k-msky-bars, .k-voto-shut, .k-chead-line, .k-opens) {
   position: relative;
 }
 /* One tile, one move (PAT-13; his 26 Dec «tocchi, la stessa si estende»; `kinds.md` 9): the grown
@@ -5726,7 +5724,6 @@ html {
 .k-variant.k-hold.k-grown::after,
 .k-statorow.lens > .k-stato.k-grown::after,
 button.k-sfact.k-grown::after,
-.k-livekeys3 > .k-grown::after,
 .k-stato.k-grown > .k-statolock,
 .k-msky-tile.k-grown .k-msky-bars::after {
   display: none;
@@ -13700,16 +13697,19 @@ button.k-livename {
   }
 }
 /* the advice of now gives its room back while the voto is open: the open voto says it, criterion
-   by criterion (Q-433 (b)); and while the card's words are read whole: between two sets the
-   longest was cut */
+   by criterion (Q-433 (b)); and while a block's «cos'è» is read whole: between two sets the longest
+   was cut. A sign's sentence (PAT-115) leaves it: the keys under the thumb never move */
 .k-liverun:has(
-    :is(.k-livehead + .k-grownpart, .k-liveviews > .k-grownpart > .k-infotile.whole)
+    :is(
+      .k-livehead + .k-grownpart,
+      :is(.k-blockhead, .k-blockrow) + .k-grownpart > .k-infotile.whole
+    )
   )
   .k-liveadvice {
   display: none;
 }
 /* the card gives its room to what grows in it or under it, whole pieces at a time: first the time
-   chart, then the legend, then the bars get low; never one cut in two */
+   chart, then the bars get low; never one cut in two */
 .k-liverun .k-liveviews {
   container: livecard / size;
   flex-basis: 52px;
@@ -13720,9 +13720,6 @@ button.k-livename {
   }
 }
 @container livecard (height < 146px) {
-  .k-liverun .k-livekeys3 {
-    display: none;
-  }
   .k-liverun .k-liveserie {
     min-height: 40px;
   }
@@ -14007,15 +14004,13 @@ button.k-livename {
   max-height: calc(100% - 20px);
   border-radius: 5px;
 }
-.k-liveserie .bar > i.done,
-.k-livekeys3 .m.done {
+.k-liveserie .bar > i.done {
   background: linear-gradient(
     color-mix(in srgb, var(--jc, var(--mu, var(--muted))) 80%, white),
     var(--jc, var(--mu, var(--muted)))
   );
 }
-.k-liveserie .bar > i.plan,
-.k-livekeys3 .m.plan {
+.k-liveserie .bar > i.plan {
   background: repeating-linear-gradient(
     135deg,
     color-mix(in srgb, var(--mu, var(--muted)) 45%, transparent) 0 2px,
@@ -14093,8 +14088,7 @@ button.k-livename {
    above it (Q-426 (a), his W-129 (29): «una sezione dentro quella attuale… sia per le singole
    rep che per le singole pause») */
 .k-liveserie .bar > i > u.was,
-.k-liveserie .gap > u.was,
-.k-livekeys3 .m.last {
+.k-liveserie .gap > u.was {
   background: color-mix(in srgb, var(--paper) 50%, transparent);
 }
 .k-liveserie .bar > i > u.was {
@@ -14180,61 +14174,12 @@ button.k-livename {
   box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 55%, transparent);
   content: "";
 }
-/* the legend: three tiles, each its mark and its word */
-.k-livekeys3 {
-  display: grid;
-  flex: none;
-  /* each key a third, never wider: a word that does not fit ends «…» and rolls (RollText) */
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.k-livekeys3 > * {
-  min-width: 0;
-}
 .k-liveviews > .k-grownpart {
   flex: none;
 }
 /* the live screen fits whole and never scrolls: nothing of it is brought in sight */
 .k-liverun .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
   scroll-margin-block: 0;
-}
-.k-livekeys3 .w {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.k-livekeys3 > span,
-.k-livekeys3 > button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: var(--ctl-dense);
-  padding: 0 4px;
-  border-radius: var(--r-control);
-  font-size: var(--fs-b3);
-  white-space: nowrap;
-  background: var(--tile-bg);
-}
-.k-livekeys3 .m {
-  flex: none;
-  width: 14px;
-  height: 12px;
-  border-radius: 3px;
-}
-.k-livekeys3 .m.done {
-  width: 7px;
-}
-.k-livekeys3 .m.done + .m.done {
-  margin-left: -4px;
-}
-/* «l'ultima volta»: a bar with its section at the foot */
-.k-livekeys3 .m.last {
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--paper) 75%, var(--muted)) 5px,
-    color-mix(in srgb, var(--ink) 40%, transparent) 5px
-  );
 }
 /* the foot: each tile one line — round − / + at its ends, icon · number · word in the middle */
 .k-livesteps {
@@ -14398,6 +14343,15 @@ button.k-livename {
   align-items: stretch;
   gap: 6px;
   min-height: 40px;
+}
+/* a block is one key (PAT-115): a low one, a muscle alone, is touched over 44 px (VIS-05) */
+.k-dc-hit:is(.k-stackcells, .k-bandrows) {
+  position: relative;
+}
+.k-dc-hit:is(.k-stackcells, .k-bandrows)::before {
+  position: absolute;
+  inset: min(0px, calc((100% - var(--touch)) / 2)) 0;
+  content: "";
 }
 .k-stackcells > .cell {
   display: flex;
@@ -14605,9 +14559,7 @@ button.k-livename {
   min-width: 0;
 }
 /* the voto open (FK4): the card keeps the serie only, smaller */
-.k-liverun:has(:is(.k-livehead + .k-grownpart, .k-liveadd))
-  .k-liveviews
-  :is(.k-trend, .k-livekeys3) {
+.k-liverun:has(:is(.k-livehead + .k-grownpart, .k-liveadd)) .k-liveviews .k-trend {
   display: none;
 }
 .k-liverun:has(:is(.k-livehead + .k-grownpart, .k-liveadd)) .k-liveserie {
@@ -14661,9 +14613,7 @@ button.k-livename {
   );
 }
 
-/* a legend tile and a block's head that say what they are (PAT-112, Q-375 (a)): a button with the
-   tile's look, lit while its «cos'è» is open — as a trend line's key */
-.k-livekeys3 > button,
+/* a block's head that says what it is (PAT-112, Q-375 (a)): a button with the tile's look, lit while its «cos'è» is open — as a trend line's key */
 button.k-blockhead {
   border: 0;
   color: inherit;

@@ -567,22 +567,6 @@ const SIDES: Record<string, About> = {
  * best e1RM, Volume = set in 7 days), `core/training/plan.ts` (proposed from the last time).
  */
 const CHART: Record<string, About> = {
-  done: {
-    judged: "session.progression",
-    what: "Una serie fatta: verde con le ripetizioni previste, gialla con una in meno, rossa sotto; un altro carico conta per quanto vale. La stella: il tuo massimo a quel carico.",
-    touches: "Il colore delle barre; una pausa è verde entro il 20 % della prevista.",
-  },
-  plan: {
-    judged: "session.volume",
-    what: "Una serie ancora da fare: bordo e righe. Il numero parte da quello che ti aspetta dopo l'ultima serie; giallo o rosso se è sotto il previsto.",
-    touches:
-      "Il tempo che resta nella testa, e il «volume» del voto che conta le serie fatte contro le previste.",
-  },
-  last: {
-    judged: "session.progression",
-    what: "La stessa serie l'ultima volta, grigia accanto a quella di oggi.",
-    touches: "Il carico e le ripetizioni proposti oggi partono dall'ultima volta.",
-  },
   forza: {
     judged: "session.progression",
     what: "La forza stimata di ogni sessione: il massimo su una ripetizione (e1RM) dalla tua serie migliore. Cerchio vuoto: la serie migliore ha oltre 10 ripetizioni o è senza peso, niente stima.",
