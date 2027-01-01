@@ -327,6 +327,35 @@ test("a scroll begun on a short panel that could scroll in place moves the page 
   await day.context().close();
 });
 
+test("a fact tapped while one above it is open stays under the finger, on a slow phone too (W-273 (9))", async ({
+  browser,
+}) => {
+  const page = await mine(browser, { width: 320, height: 649 });
+  await page.goto("/oggi/2026-12-15");
+  await page.waitForLoadState("networkidle");
+  const shut = page.locator(
+    'main button:is(.k-part.toggle, .k-head)[aria-expanded="false"]',
+  );
+  for (let i = 0; i < 20 && (await shut.count()); i++) await shut.first().click();
+  const above = page.locator(".k-sfacts > button.k-sfact").first();
+  await above.tap();
+  await expect(page.locator(".k-sfacts > .k-grownpart")).toHaveCount(1);
+  const below = page.locator(".k-zones .k-sfacts > button.k-sfact").last();
+  await below.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.waitForTimeout(400);
+  // slowed, the part above is gone well after the 180 ms its way out is made of
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  const top = async () => (await below.boundingBox())!.y;
+  const was = await top();
+  await below.tap();
+  await expect(below).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".k-sfacts > .k-grownpart")).toHaveCount(1);
+  await page.waitForTimeout(500);
+  expect(Math.abs((await top()) - was)).toBeLessThan(2);
+  await page.context().close();
+});
+
 /** The pieces a toast stands on, by their class. */
 const covered = (page: Page) =>
   page.evaluate(() => {

@@ -40,8 +40,32 @@ function join(tile: Element, part: HTMLElement) {
   joinCorners(tile, part);
 }
 
-/** Until when the page follows the tile touched last: one tap can shut more than one part. */
-let following: { kept: Element; end: number } | null = null;
+/** How many moves the page's own anchor is off for. */
+let moving = 0;
+
+/**
+ * The browser keeps its place by a thing of its choice, and slides the page by what grew above that:
+ * off as long as a part moves, and no longer, or what is drawn late above would push the page
+ * (W-273 (5)). Gives back the end of it, which counts once.
+ */
+function anchorOff(): () => void {
+  const page = document.documentElement.style;
+  moving++;
+  page.overflowAnchor = "none";
+  let on = true;
+  return () => {
+    if (on && --moving === 0) page.overflowAnchor = "";
+    on = false;
+  };
+}
+
+/** The tile touched last, which the page follows: one tap can shut more than one part. */
+let following: {
+  kept: Element;
+  end: number;
+  shutting: Element[];
+  pull: () => void;
+} | null = null;
 
 /**
  * What shuts above the tile touched pulls it up from under the finger: as long as it shuts the page
@@ -59,21 +83,17 @@ function keepStill(touched: Element, above: Element) {
     round.push([e, e.getBoundingClientRect().top]);
   }
   if (!(above.compareDocumentPosition(kept) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
-  const page = document.documentElement.style;
   const end = performance.now() + leaveMs() + 50;
   // followed already: a second part shut by the same tap is in the same pull, never counted twice
   if (following?.kept === kept) {
     following.end = end;
+    following.shutting.push(above);
     return;
   }
-  const mine = (following = { kept, end });
   const from = window.scrollY;
   let [el, stood] = round[0]!;
   let was = stood + from;
-  page.overflowAnchor = "none";
-  const step = () => {
-    // another tile touched meanwhile: its own follower goes on
-    if (following !== mine) return;
+  const pull = () => {
     // a key its own tap draws away (the month's tile, W-219 (7)): what it stood in is followed
     if (!el.isConnected) {
       [el, stood] = round.find(([e]) => e.isConnected)!;
@@ -82,13 +102,23 @@ function keepStill(touched: Element, above: Element) {
     const top = el.getBoundingClientRect().top;
     const now = top + window.scrollY;
     // never past where it stood: what opens by the same tap may have scrolled it back in sight
-    const back = Math.min(was - now, stood - top);
-    if (back > 0) window.scrollBy(0, -back);
+    const up = Math.min(was - now, stood - top);
+    if (up > 0) window.scrollBy(0, -up);
     was = now;
-    if (performance.now() < mine.end) requestAnimationFrame(step);
+  };
+  const mine = (following = { kept, end, shutting: [above], pull });
+  const back = anchorOff();
+  // till the parts are gone, not by the clock: a slow computer shuts them later (2 s more at most)
+  const goesOn = (now: number) =>
+    now < mine.end || (now < mine.end + 2000 && mine.shutting.some((p) => p.isConnected));
+  const step = () => {
+    // another tile touched meanwhile: its own follower goes on
+    if (following !== mine) return back();
+    pull();
+    if (goesOn(performance.now())) requestAnimationFrame(step);
     else {
       following = null;
-      page.overflowAnchor = "";
+      back();
     }
   };
   requestAnimationFrame(step);
@@ -108,8 +138,13 @@ export function useGrowing(grown: Grown | undefined) {
     const { at, key, set } = grown;
     holdPage();
     if (kept) keepStill(kept, el);
+    // by its own tile: till the page is drawn without it
+    const back = kept ? null : anchorOff();
     // another tile may have grown meanwhile: only this one is shut
-    const done = () => set((now) => (now === key ? null : now));
+    const done = () => {
+      set((now) => (now === key ? null : now));
+      if (back) requestAnimationFrame(() => requestAnimationFrame(back));
+    };
     // a key held inside it goes with it: its tile takes the focus back
     if (el.contains(document.activeElement))
       (at.current?.matches("button")
@@ -121,7 +156,7 @@ export function useGrowing(grown: Grown | undefined) {
     leaving.current = true;
     move.finished.then(
       () => flushSync(done),
-      () => {},
+      () => back?.(),
     );
   };
   useLayoutEffect(() => {
@@ -132,6 +167,7 @@ export function useGrowing(grown: Grown | undefined) {
     const p = part.current;
     const row = t?.parentElement;
     if (!grown || !t || !p || !row) return;
+    const back = grown.byHand.current ? anchorOff() : null;
     // a tap shuts what is open elsewhere (`shut-outside.ts`); a hold's lift is no tap: said here
     if (grown.byHand.current)
       for (const [other, shutIt] of drawn) if (!other.contains(t)) shutIt(t);
@@ -146,15 +182,22 @@ export function useGrowing(grown: Grown | undefined) {
     );
     if (grown.byHand.current) {
       p.scrollIntoView({ block: "nearest" });
-      if (!grown.swapped.current) play(p, false);
+      const move = grown.swapped.current ? null : play(p, false);
+      const end = () => requestAnimationFrame(() => back?.());
+      if (move) move.finished.then(end, end);
+      else requestAnimationFrame(end);
     }
     return () => {
+      back?.();
+      // gone in this same instant, not a frame later: on a slow page that frame is long in coming
+      void Promise.resolve().then(() => following?.pull());
       drawn.delete(p);
       apart();
       row.style.removeProperty("--bridge");
     };
     // once, as it is drawn: a part is one tile's
   }, []);
-  useShutOutside(part, grown && { run: shut, keep: () => grown.at.current });
+  const keep = () => grown?.at.current;
+  useShutOutside(part, grown && { run: shut, keep, spare: grown.spare });
   return part;
 }
