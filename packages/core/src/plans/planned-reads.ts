@@ -5,7 +5,7 @@
  * and asked again by the page itself; `readPlannedOnce`: in one statement, for a verb, that reads
  * inside its transaction, where nothing is kept (as `plan-day-once.ts`, W-280 (5)).
  */
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { itemValues, itemValuesAsked } from "../catalog/item-values";
 import { readUserKinds } from "../day";
 import { clockFrom, clockJson } from "../day/read";
@@ -71,8 +71,11 @@ export async function readPlanned(
   };
 }
 
-/** `of`, with the reads of one thing (`readTapped`): its catalog, live, and the dish's ricette. */
-type Once = Read & { of: string | null; ways: string[] };
+/**
+ * `of`, with the reads of one thing (`readTapped`): its catalog, live, and the dish's ricette; `held`,
+ * with `hold`: the things a row due may name, locked as its foreign keys lock them (`Writer.holds`).
+ */
+type Once = Read & { of: string | null; ways: string[]; held: string[] };
 
 /** `tapped`: one thing due as whatever it is, with no day read before it: the clock's row too. */
 export async function readPlannedOnce(
@@ -80,7 +83,7 @@ export async function readPlannedOnce(
   owner: Owner,
   day: IsoDate,
   due: Due,
-  p: { known: KnownClock } | { tapped: string },
+  p: { known: KnownClock; hold?: boolean } | { tapped: string },
 ): Promise<Once> {
   const tapped = "tapped" in p ? p.tapped : null;
   const eaten = [...due.foods, ...due.meals];
@@ -101,6 +104,7 @@ export async function readPlannedOnce(
         set: db.select({ of: clockJson }).from(settings).where(ownedBy(settings, owner)),
         is: liveAsked(db, owner, tapped),
       }),
+      ...("hold" in p && p.hold && { held: namedAsked(db, owner, due, !!food) }),
     },
     food?.names,
   );
@@ -121,6 +125,7 @@ export async function readPlannedOnce(
     onBrand: (lines, of, preps) => onBrands(brands, lines, of, preps),
     exercises: exercisesFrom(got.exercises ?? []),
     along: await alongFrom(db, owner, due.routes, got.routeValues ?? []),
+    held: (got.held ?? []).map((x) => x.id),
     of: got.is?.[0]?.catalog ?? null,
     ways: dishes.flatMap((d) => (d.parentId === tapped ? [d.id] : [])),
   };
@@ -139,6 +144,33 @@ export async function readTapped(db: Db, owner: Owner, today: IsoDate, id: strin
   const got = await read([id]);
   const guess = got.recipes.some((r) => r.recipeId === id && r.estimate);
   return guess && got.ways.length ? read([id, ...got.ways]) : got;
+}
+
+/** What is due, the esercizi of its schede, and its foods with their marche and confezioni: held. */
+function namedAsked(db: Db, owner: Owner, due: Due, food: boolean) {
+  const own = ownedBy(catalogItems, owner);
+  const under = sql`${catalogItems.parentId} in (select id from due)`;
+  const brands = db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(and(own, under));
+  const lifts = db
+    .select({ id: catalogParts.partItemId })
+    .from(catalogParts)
+    .where(and(ownedBy(catalogParts, owner), among(catalogParts.itemId, due.routines)));
+  const its = [
+    among(catalogItems.id, [...due.meals, ...due.routines, ...due.routes]),
+    ...(due.routines.length ? [inArray(catalogItems.id, lifts)] : []),
+    ...(food
+      ? [
+          sql`${catalogItems.id} in (select id from due)`,
+          under,
+          inArray(catalogItems.parentId, brands),
+        ]
+      : []),
+  ];
+  const all = db.select({ id: catalogItems.id }).from(catalogItems);
+  return all.where(and(own, or(...its))).for("key share");
 }
 
 const liveAsked = (db: Db, owner: Owner, id: string) =>

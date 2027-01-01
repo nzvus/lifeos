@@ -159,9 +159,10 @@ export async function plannedRows(
   input: DayBlocksInput,
   /**
    * `only`: this blocco's row alone, nothing read for the others; `known`: a verb's, the clock's row
-   * read with the day (`readPlanDayOnce`), and then the rest is asked in one statement too.
+   * read with the day (`readPlanDayOnce`), and then the rest is asked in one statement too; `hold`:
+   * that verb's Writer, told the things those rows name, locked as they are read.
    */
-  p: { only?: string; known?: KnownClock } = {},
+  p: { only?: string; known?: KnownClock; hold?: Writer } = {},
 ): Promise<PlannedRow[]> {
   const planned = planOn(day, held, input).filter(
     ({ block }) => !p.only || block!.id === p.only,
@@ -181,9 +182,11 @@ export async function plannedRows(
     routines: ids("children"),
     routes: ids("along"),
   };
-  const { kinds, choices, recipes, onBrand, exercises, along } = p.known
-    ? await readPlannedOnce(db, owner, day, due, { known: p.known })
-    : await readPlanned(db, owner, day, due);
+  const once = p.known && { known: p.known, hold: !!p.hold };
+  const got = once ? await readPlannedOnce(db, owner, day, due, once) : null;
+  if (got) p.hold?.holds(got.held);
+  const { kinds, choices, recipes, onBrand, exercises, along } =
+    got ?? (await readPlanned(db, owner, day, due));
   const registry = kindRegistry(kinds);
   const byKey = new Map(choices.map((c) => [c.key, c]));
   // a meal's lines as a tap writes them (`logThing`): on the pack each ingredient names, else

@@ -16,7 +16,7 @@ import { repeatEntry } from "./repeat";
 import { onRepeatDayVerb, skipDayVerb } from "./repeat-day";
 import { at8, on, p, repeatBed, TODAY } from "./test-repeat";
 
-it("a day taken out: 5 for a food on its brand, however many other repeats there are", async () => {
+it("a day taken out: 4 for a food on its brand, however many other repeats there are", async () => {
   const t = await createTestDb({ reads: "plain" });
   let sent = 0;
   const logger = { logQuery: () => void (sent += 1) };
@@ -55,12 +55,12 @@ it("a day taken out: 5 for a food on its brand, however many other repeats there
 
   const oats = await branded("Avena");
   // the lock with the commands before it, the day's plan; the kinds and the foods with their brands,
-  // packs and prices; the row whole, the change
+  // packs and prices, held; the row whole with the change
   const one = await skip(oats);
-  expect(one.sent).toBe(5);
+  expect(one.sent).toBe(4);
   await branded("Riso");
   const rice = await branded("Orzo");
-  expect((await skip(rice)).sent).toBe(5);
+  expect((await skip(rice)).sent).toBe(4);
   // out already: the lock, the day's plan, its row
   expect((await skip(rice)).sent).toBe(3);
 

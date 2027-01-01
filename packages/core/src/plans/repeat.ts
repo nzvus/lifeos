@@ -491,6 +491,7 @@ async function found(
   const lost = ask ? [...ask.lost, ask.id] : [];
   const e = await readThing(w.db, w.owner, p.id, { ...more, lost });
   if (!e) return null;
+  w.holds([p.id, ...e.held, ...(first!.held ? [first!.held] : [])]);
   const clock = p.clock ?? clockFrom(e.set).clock;
   return {
     ...{ e, clock, today: p.today ?? logicalDay(p.at, clock), ...itsBlock(e, clock) },
@@ -617,7 +618,7 @@ export const repeatEntryVerb = defineVerb({
     names: z.record(z.string(), z.string()).optional(),
   }),
   write: async (w, p, given): Promise<Repeated> => {
-    const it = await found(w, p, { all: true, names: true });
+    const it = await found(w, p, { all: true, names: true, hold: true });
     if (!it) return { ok: false, refused: "gone" };
     const { e, before, clock, today } = it;
     let { blockId: its, old } = it;

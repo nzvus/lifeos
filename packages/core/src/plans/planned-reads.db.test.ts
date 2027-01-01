@@ -127,12 +127,13 @@ it("one statement for each thing, a run's esercizio apart: the rows as read one 
   expect([all.sent, all.got.length]).toEqual([3, things.length]);
   expect(all.got).toEqual((await rows({})).got);
 
-  // the whole command: the lock, the day's plan, what is counted above, the row whole, the change;
-  // a line with no food (the pasto's stima) asks where its numbers come from
+  // the whole command: the lock, the day's plan, what is counted above, the row whole with the change;
+  // a line with no food (the pasto's stima) asks where its numbers come from; the run's esercizio is
+  // not held, so the change goes after the row
   for (const [what, reads] of things) {
     sent = 0;
     const got = await run(db, a, skipDayVerb, { ...p, blockId: repeats[what]!, day });
-    const writes = what === "pasto" ? 5 : 4;
+    const writes = what === "pasto" || what === "run" ? 4 : 3;
     expect([what, got.ok && got.value.ok, sent]).toEqual([what, true, writes + reads]);
   }
   await t.close();

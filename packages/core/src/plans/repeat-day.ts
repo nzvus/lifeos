@@ -144,6 +144,7 @@ async function opened(w: Writer, ask: Asked | undefined, blockId: string) {
           from ${changes}
           where ${ownedBy(changes, w.owner)} and ${inArray(changes.changeId, ids)}) as lost) as one`,
     );
+  if (row!.held) w.holds([blockId]);
   return lostOf(row!.lost, ask);
 }
 
@@ -172,13 +173,14 @@ async function onDay(w: Writer, blockId: string, p: { day: string; clock: DayClo
   const own = input.written.has(blockId)
     ? await rowOf(w.db, w.owner, blockId, day)
     : undefined;
-  /** A blocco's row, whatever stands for it now; none when it makes no entry. */
-  const rowsOf = (id: string) => {
+  /** A blocco's row, whatever stands for it now; none when it makes no entry. `hold`: with what it
+   *  names held, when its write is the command's last. */
+  const rowsOf = (id: string, hold = false) => {
     const others = held.flatMap((v) => {
       const its = stands.get(v.id);
       return its && its !== id ? [{ ...v, blockId: its }] : [];
     });
-    const only = { only: id, known };
+    const only = { only: id, known, ...(hold ? { hold: w } : {}) };
     return plannedRows(w.db, w.owner, day, p.clock, others, input, only);
   };
   /** The same written; its id. */
@@ -223,7 +225,7 @@ export const skipDayVerb = defineVerb({
     if (!there && !d.due) return no("not_due");
     if (!there) {
       // nothing on the day: its row whole, for the Cestino to give back, and there from the start
-      const rows = await d.rowsOf(p.blockId);
+      const rows = await d.rowsOf(p.blockId, true);
       for (const r of rows)
         await writePlannedSessionVerb.write(w, { ...r, binned: p.at }, null);
       return rows.length ? said : no("cannot");
