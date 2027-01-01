@@ -16,6 +16,8 @@ import type { ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { HoldHead } from "./HoldHead";
 import { Rail } from "./Rail";
+import type { RowSign } from "./row-says";
+import { SaidTile } from "./SaidTile";
 import type { GlyphOf } from "./glyph";
 import { Score, ScoreBars, type CriteriaData } from "./Score";
 import { SecondLine } from "./SecondLine";
@@ -32,6 +34,8 @@ export type BoxEntry = {
   /** "08:05": written by F before it gets here. */
   time?: string;
   planned?: boolean;
+  /** Planned, its hour gone and nobody marked it: its place knows the clock, the box says it. */
+  late?: boolean;
   faded?: boolean;
   /**
    * Its mark in a list (PAT-110, his W-78, W-79; Q-314 (a)): `fav`, a star on the icon's free
@@ -106,6 +110,14 @@ export type BoxAct = {
   /** It waits (a tap being saved): in place, dimmed, not tappable — never gone (PAT-15). */
   disabled?: boolean;
 };
+
+/** What its own sign says once it is open (PAT-115): the hatch of a planned, the star, the bin. */
+const signOf = (e: BoxEntry): RowSign | null =>
+  e.planned
+    ? { sign: "planned", time: e.time ?? null, late: e.late }
+    : e.mark === "fav" || e.mark === "bin"
+      ? { sign: e.mark }
+      : null;
 
 export function Box({
   entry: e,
@@ -197,6 +209,7 @@ export function Box({
   // jumped in at once when the way out was over (W-273 (8))
   const face = !!expanded && moving !== "out";
   const shut = levels && !expanded;
+  const sign = expanded ? signOf(e) : null;
   const dense = density === "row";
   // The score (UI-75, decided 30 Oct combining the developer's picks): the skyline
   // without a frame, each column as wide as its weight, as full as its score and in
@@ -505,6 +518,7 @@ export function Box({
             </div>
             {!(levels && !face) && e.meta && <SecondLine key={e.meta} text={e.meta} />}
           </div>
+          {sign && <SaidTile of={sign} />}
           {expanded && !scoreElsewhere && parts}
           {levels && !face && strip}
           {shut && e.pills?.some((p) => p.href) && (

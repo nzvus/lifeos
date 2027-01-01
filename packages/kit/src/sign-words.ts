@@ -143,3 +143,45 @@ export const SIGNS = {
   weighed: "Conta di più quella che usi di più.",
   alone: (one: string) => `Tocca ${one} per vederla sola.`,
 } as const;
+
+/** The signs of the day's rows, of a thing's row and of the clock (`row-says.ts`, W-267). */
+export const ROW_SIGNS = {
+  planned: "Previsto",
+  hour: (time: string) => `alle ${time}`,
+  hourAt: (time: string) => `Alle ${time}`,
+  noHour: "senza orario",
+  at: { morning: "al mattino", afternoon: "nel pomeriggio", evening: "di sera" },
+  notMarked: "non ancora segnato",
+  late: "l’ora è passata e non è segnato",
+  toSave: "da salvare con la spunta",
+  running: "In corso",
+  since: (time: string) => `dalle ${time}`,
+  notOver: "non è finito",
+  fav: "Preferito",
+  favWhy: "è tra quelli che registri in più giorni. Si calcola da solo.",
+  bin: "Archiviato",
+  binWhy: "non compare più quando aggiungi. Quello che hai registrato resta.",
+  some: (planned: number, of: number) =>
+    `${planned} ${planned === 1 ? "prevista" : "previste"}` +
+    (planned < of ? ` su ${of}` : ""),
+  oneNotMarked: "non ancora segnata.",
+  someNotMarked: "non ancora segnate.",
+  now: (time: string) => `Adesso, ${time}`,
+  nowWhy: "sopra la riga quello che viene prima, sotto quello che deve venire.",
+  fill: (add: string) => `tocca «${add}» per aggiungere qui.`,
+  logged: "segnato",
+  closed: "È tutto quello che hai mangiato.",
+  middle: "I conti della giornata usano il valore a metà.",
+  toTick: "Da confermare con la spunta.",
+  orPull: "Se è tutto tocca la spunta, se manca qualcosa tira la barra.",
+  repeats: "si ripete",
+  amountsHere: "Con le quantità di qui",
+  amountsBefore: "Con le quantità di prima",
+  noExact: ", senza un’ora precisa",
+  atThis: "a quest’ora",
+  advised: "Ore consigliate",
+  proven: "con prove solide",
+  chosen: (time: string, how: string | null) =>
+    how === null ? `${time} è fuori.` : `${time} è dentro, ${how}.`,
+  fresh: (one: string) => `${one} non ancora salvata, resta solo se confermi.`,
+} as const;
