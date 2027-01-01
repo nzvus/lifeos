@@ -126,6 +126,10 @@ A screen is only a composition of these pieces (PRD-18).
   the shell (`sayPage`), so a clock shut by the tap that left a bad hour still says why. **A tick acts only on a press begun
   on it** (25 Dec): a short drag begun beside it that lifts over it presses nothing. Today:
   built (kit `away.ts`, `Toast.tsx` `PageSaid`, `own-press.ts`; tests `away.test.ts`, `finger.test.tsx`).
+- PAT-13, since 1 Jan 2027 (W-279): **no answer is not a refusal**: the old value is back and the toast says it is not known
+  whether the new one is stored; the field opened again holds what was typed, and Enter sends it. A refusal, Esc or a value
+  changed since drops it. What is being typed when the day ends, or when a row lands above it, is saved, never lost. — Today: built
+  (`useValueEdit`, `ActionRow`, `saveTyped`).
 - PAT-13, since 27 Dec (W-219, the user's «difetto grafico come vedi, probabilmente starà anche altrove»): **a small
   tile and the part under it are one ground** wherever its row is slid: the part's top corner is as round as the
   room the tile leaves it, never under the tile's edge. Today: built (kit `join.ts`, for the opened day, a fact, a

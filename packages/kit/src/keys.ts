@@ -86,7 +86,7 @@ export function keepUndo(run: Undo | undefined, undone?: Undone): Undo | undefin
       drop(undo);
       if (why !== null) undone?.(why, undefined);
     } catch {
-      undone?.(WORDS.form.failed, undos.includes(undo) ? undo : undefined);
+      undone?.(WORDS.form.unanswered, undos.includes(undo) ? undo : undefined);
     } finally {
       running.delete(undo);
     }

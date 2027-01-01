@@ -247,6 +247,16 @@ describe("a pasto's riga changed, then «Annulla» (W-260)", () => {
   });
 });
 
+it.each([0.25, 0.04, 80.25])(
+  "%d g typed is stored, and read again, as typed (W-279)",
+  async (g) => {
+    await lines([rice, 80, {}], [milk, 200, {}]);
+    await (await box()).amount(0, g);
+    expect((await stored())[0]).toEqual([rice, g, {}]);
+    expect((await box()).rows[0]!.value).toBe(g);
+  },
+);
+
 describe("two righe of one food, one on a marca no longer there and one on none (W-260)", () => {
   beforeEach(() =>
     lines(

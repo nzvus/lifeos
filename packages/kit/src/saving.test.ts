@@ -9,8 +9,8 @@ describe("a save not stored is said (the audit of 24 Dec)", () => {
     for (const bad of [false, "Troppo", { refused: "Via" }])
       expect(await ask(bad)).toBe(false);
     expect(await stored(() => Promise.reject(new TypeError("offline")), no)).toBe(false);
-    const failed = WORDS.form.failed;
-    expect(no.mock.calls.flat()).toEqual([failed, "Troppo", "Via", failed]);
+    const { failed, unanswered } = WORDS.form;
+    expect(no.mock.calls.flat()).toEqual([failed, "Troppo", "Via", unanswered]);
     for (const yes of [true, null, undefined, { undo: null }])
       expect(await ask(yes)).toBe(true);
     expect(no).toHaveBeenCalledTimes(4);

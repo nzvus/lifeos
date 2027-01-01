@@ -27,6 +27,7 @@ import { MICRO_FIELDS } from "./micros";
 import {
   brandRows,
   foodRows,
+  intakeRows,
   newBrand,
   newFood,
   newPack,
@@ -155,15 +156,11 @@ export function createFood(
   extra: Readonly<Record<string, string>> = {},
   /** Where each value read elsewhere comes from; one not named is typed (MOD-12). */
   sources?: ValueSources,
+  /** Its id, when the caller has one (ADR-0070). */
+  id?: string,
 ): Promise<{ id: string } | "taken"> {
-  return call(db, owner, createFoodVerb, {
-    name,
-    unit,
-    values,
-    barcode,
-    extra,
-    ...(sources ? { sources } : {}),
-  });
+  const food = { name, unit, values, barcode, extra, ...(sources ? { sources } : {}) };
+  return call(db, owner, createFoodVerb, food, undefined, id);
 }
 
 /**
@@ -235,14 +232,11 @@ export function createProduct(
   values: Partial<Record<FoodField, string>>,
   sources?: ValueSources,
   barcode?: string | null,
+  id?: string,
 ): Promise<{ id: string } | "taken" | "gone"> {
-  return call(db, owner, createProductVerb, {
-    foodId,
-    brand,
-    values,
-    ...(sources ? { sources } : {}),
-    ...(barcode ? { barcode } : {}),
-  });
+  const more = { ...(sources ? { sources } : {}), ...(barcode ? { barcode } : {}) };
+  const made = { foodId, brand, values, ...more };
+  return call(db, owner, createProductVerb, made, undefined, id);
 }
 
 /**
@@ -257,6 +251,7 @@ export async function createProductFrom(
   foodId: string,
   brand: string,
   fromId: string | null,
+  id?: string,
 ): Promise<{ id: string } | "taken" | "gone"> {
   let copy: ReturnType<typeof labelCopy> = { values: {}, sources: {} };
   if (fromId) {
@@ -280,7 +275,7 @@ export async function createProductFrom(
       );
     copy = labelCopy(rows);
   }
-  return createProduct(db, owner, foodId, brand, copy.values, copy.sources);
+  return createProduct(db, owner, foodId, brand, copy.values, copy.sources, null, id);
 }
 
 /** A kind's or micro's value before it was changed, to put it back (his §224: «Annulla»). */
@@ -645,8 +640,9 @@ export function createFormat(
   owner: Owner,
   productId: string,
   f: { name: string; unit: "g" | "ml"; size: string | null; barcode: string | null },
+  id?: string,
 ): Promise<string | null | PackRefused> {
-  return call(db, owner, createFormatVerb, { productId, ...f });
+  return call(db, owner, createFormatVerb, { productId, ...f }, undefined, id);
 }
 
 /**
@@ -766,11 +762,7 @@ export const setIntakeVerb = defineVerb({
         inArray(catalogValues.field, ["intake", "dose", "doseName"]),
       )!,
     );
-    await w.add(catalogValues, [
-      { itemId: foodId, field: "intake", bool: i.intake },
-      ...(i.dose ? [{ itemId: foodId, field: "dose", num: i.dose }] : []),
-      ...(i.doseName ? [{ itemId: foodId, field: "doseName", text: i.doseName }] : []),
-    ]);
+    await w.add(catalogValues, intakeRows(foodId, i));
     return true;
   },
 });

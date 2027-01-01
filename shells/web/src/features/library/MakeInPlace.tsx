@@ -10,7 +10,8 @@
  * name and dose (W-42). Undo: its box's «Elimina».
  */
 import { useState } from "react";
-import { Glyph, ListHead, Group, Key, Say } from "@lifeos/kit";
+import { Glyph, ListHead, Group, Key, Say, WORDS } from "@lifeos/kit";
+import { addOnce } from "@/features/add/one-add";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
@@ -73,9 +74,10 @@ export function MakeInPlace({
                   read={readFoods}
                   search={W.first}
                   onPick={(c) =>
-                    void make
-                      .pasto(mealName, c.id)
-                      .catch(() => ({ refused: W.lost }))
+                    void addOnce(["pasto", mealName], (id) =>
+                      make.pasto(mealName, c.id, id),
+                    )
+                      .catch(() => ({ refused: WORDS.form.unanswered }))
                       .then((r) => {
                         if ("made" in r) {
                           setMealName(null);
@@ -103,7 +105,7 @@ export function MakeInPlace({
         onQuery={onQuery}
         words={{ search, ...BY_NAME[kind] }}
         onMake={async (name) => {
-          const r = await make[kind](name);
+          const r = await addOnce([kind, name], (id) => make[kind](name, id));
           if (!("made" in r)) return r.refused;
           onMade(r.made);
           return null;
@@ -127,7 +129,9 @@ export function MakeInPlace({
         }
         // a name typed: a code's answer from before goes (the camera stays if open)
         setScan((s) => (s?.camera ? { camera: true } : null));
-        const r = await make.cibo(name, twinSaid === name);
+        const r = await addOnce([kind, name], (id) =>
+          make.cibo(name, twinSaid === name, id),
+        );
         if ("made" in r) {
           setScan(null);
           onMade(r.made);
@@ -158,7 +162,9 @@ export function MakeInPlace({
                 make={{
                   label: W.fromCode,
                   run: async (code) => {
-                    const r = await make.foodFromCode(code);
+                    const r = await addOnce(["code", code], (id) =>
+                      make.foodFromCode(code, id),
+                    );
                     if (!("made" in r)) return { ok: false, say: r.refused };
                     setScan(null);
                     onMade(r.made);

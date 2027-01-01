@@ -57,7 +57,7 @@ export function heldAndOwn(
       ? [
           {
             key: p.key,
-            quantity: +q.toFixed(1),
+            quantity: +q.toFixed(2),
             ...(p.format ? { format: p.format } : {}),
             ...(p.stati ? { stati: p.stati } : {}),
             ...(p.gone ? { gone: p.gone } : {}),

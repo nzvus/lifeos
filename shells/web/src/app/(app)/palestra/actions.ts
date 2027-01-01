@@ -250,15 +250,23 @@ export async function untickSet(
   return value && { undo };
 }
 
+/** «+» in the gym; `made`: its id, so sent again after a lost answer it is the one there (ADR-0070). */
 export async function addGymExercise(
   sessionId: string,
   exerciseId: string,
+  made?: string,
 ): Promise<boolean> {
   if (!UUID.test(sessionId) || !UUID.test(exerciseId)) return false;
   const owner = await requireOwner();
   const db = await getDb();
   if (!(await readExercises(db, owner)).some((e) => e.id === exerciseId)) return false;
-  const id = await addExercise(db, owner, sessionId, exerciseId);
+  const id = await onceById(
+    db,
+    owner,
+    made !== undefined && UUID.test(made) ? made : undefined,
+    (its) => addExercise(db, owner, sessionId, exerciseId, its),
+    (its) => its,
+  );
   revalidatePath("/corpo/sessione", "layout");
   return id !== null;
 }

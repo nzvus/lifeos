@@ -411,6 +411,10 @@ const GROUP = {
     "O",
     "catalog · one blocco as stored, by its id, and those it was moved into (W-219) · own",
   ],
+  readTapped: [
+    "O",
+    "catalog · one thing with its dish's ricette and lines, in one statement (W-280) · own",
+  ],
   readRepeatOf: ["C", "readBlockOf → its days and hour (W-219)"],
   readEntryRepeat: ["C", "readRepeat, asked by the entry's key in Oggi (PL-44)"],
   readCycles: ["O", "catalog · every ciclo (old Piano) · own"],
@@ -618,6 +622,10 @@ const HELPERS = {
   onceById: [
     "W",
     "the entry an id already made, read only when its write failed; things/log.ts, the add's forms",
+  ],
+  thingOnce: [
+    "W",
+    "the thing an id already made, read only when its create was refused or failed; catalog/once.ts",
   ],
   lineValues: ["M", "a line's numbers by field; account/csv.ts"],
   listBlocks: ["O", "his blocchi; piano/plan-list.tsx:19"],

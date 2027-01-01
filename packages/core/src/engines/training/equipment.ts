@@ -93,7 +93,8 @@ export function learnStep(loads: readonly number[]): number | null {
  */
 export type Rack = readonly number[];
 
-/** A rack typed as text: numbers apart by spaces, «;» or «, »; «2-10» every kg between. */
+/** A rack typed as text: numbers apart by spaces, «;» or «, »; «2-10» every kg between.
+ * A weight no dumbbell has (0, over 200) refuses the whole: one left out unsaid was lost (W-279). */
 export function parseRack(text: string): Rack | null {
   const out: number[] = [];
   for (const raw of text.split(/[\s;]+|,\s+/).filter(Boolean)) {
@@ -106,7 +107,8 @@ export function parseRack(text: string): Rack | null {
     } else if (/^\d+(?:\.\d+)?$/.test(t)) out.push(Number(t));
     else return null;
   }
-  const kg = [...new Set(out.filter((x) => x > 0 && x <= 200))].sort((a, b) => a - b);
+  if (out.some((x) => x <= 0 || x > 200)) return null;
+  const kg = [...new Set(out)].sort((a, b) => a - b);
   return kg.length >= 2 ? kg : null;
 }
 

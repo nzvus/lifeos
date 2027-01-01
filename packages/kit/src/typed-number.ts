@@ -18,10 +18,13 @@ export function ungrouped(raw: string, grouped = false): string {
   return dots ? t.replaceAll(".", "") : raw;
 }
 
+/** Digits with one comma or dot, a sign before: never «1e3» or «0x10», which `Number` reads. */
+const DIGITS = /^[+-]?(\d+[.,]?\d*|[.,]\d+)$/;
+
 /** A typed number; null: not a number. */
 export function typedNumber(raw: string, grouped = false): number | null {
-  const n = Number(ungrouped(raw, grouped).replace(",", "."));
-  return raw.trim() !== "" && Number.isFinite(n) ? n : null;
+  const t = ungrouped(raw, grouped).trim();
+  return DIGITS.test(t) ? Number(t.replace(",", ".")) : null;
 }
 
 /** An amount in grams or millilitres. */

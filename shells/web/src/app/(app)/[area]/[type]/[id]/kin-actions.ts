@@ -14,10 +14,12 @@ import {
   swapHeld,
   swapParentVerb,
 } from "@lifeos/core/food/kin";
+import { thingOnce } from "@lifeos/core/catalog/once";
 import type { Asked } from "@lifeos/core/sync/asked";
 import {
   createRecipe,
   recipeName,
+  readRecipe,
   recipeNameTaken,
   setRecipeFood,
   setRecipeFoodBrand,
@@ -114,6 +116,8 @@ export async function wayAdd(
   dishId: string,
   name: string,
   fromId: string,
+  /** Its own, made at the tap (ADR-0070): tried again, it is the one stored. */
+  made?: string,
 ): Promise<VerbAnswer & { made?: string }> {
   const n = recipeName(name);
   if (!n.ok || !UUID.test(dishId) || !UUID.test(fromId))
@@ -121,7 +125,13 @@ export async function wayAdd(
   const owner = await requireOwner();
   const db = await getDb();
   const { value, undo } = await withUndo(owner, () =>
-    createWay(db, owner, dishId, n.name, fromId),
+    thingOnce(
+      db,
+      owner,
+      made,
+      (id) => createWay(db, owner, dishId, n.name, fromId, id),
+      (id) => ({ id }),
+    ),
   );
   if (typeof value === "string")
     return { ok: false, refused: value === "taken" ? "name_taken" : "not_found" };
@@ -261,18 +271,30 @@ export async function mealFoodPreps(
 export async function newMeal(
   name: string,
   firstKey: string,
+  made?: string,
 ): Promise<{ made: string } | { refused: string }> {
   const n = recipeName(name);
   if (!n.ok) return { refused: RECIPE_WORDS[n.error] };
   const db = await getDb();
   const owner = await requireOwner();
-  if (await recipeNameTaken(db, owner, n.name)) return { refused: RECIPE_WORDS.taken };
+  if (await recipeNameTaken(db, owner, n.name, made))
+    return { refused: RECIPE_WORDS.taken };
   // the food picked is checked before the meal is made: never an empty one left behind
   const { clock } = await ownerClock();
   const foods = await readFoodChoices(db, owner, logicalDay(new Date(), clock));
   if (!foods.some((f) => f.key === firstKey && isOffered(f)))
     return { refused: food.make.foodGone };
-  const id = await createRecipe(db, owner, n.name, []);
+  const id = await thingOnce(
+    db,
+    owner,
+    made,
+    (id) => createRecipe(db, owner, n.name, [], null, id),
+    (id) => id,
+    () => false,
+  );
+  // made the first time with its food, then changed in its box: that stays
+  if (id === made && (await readRecipe(db, owner, id))?.parts.length)
+    return { made: n.name };
   await setRecipeFood(
     db,
     owner,

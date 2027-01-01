@@ -219,6 +219,13 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
   }),
   removeBrand: (r, p) => ({ productId: anItem(r, p, "product"), at: iso(r) }),
   removePack: (r, p) => ({ formatId: anItem(r, p, "format"), at: iso(r) }),
+  makeIntake: (r) => ({
+    food: {
+      ...{ name: aName(r, "Riso", "riso"), unit: r.pick(["g", "ml"]) },
+      ...{ values: { kcal: "0" }, barcode: null, extra: {} },
+    },
+    dose: r.pick(["3", "2.5"]),
+  }),
   makeWithPack: (r, p) => ({
     food:
       r.next() < 0.5

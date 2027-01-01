@@ -1,6 +1,6 @@
 "use client";
 /** What can be done to a thing in its Box, one row of keys (PAT-101); its note typed in the row. */
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { StepTile, type StepAction } from "./Stepper";
 import { useFieldSave } from "./field-save";
@@ -76,12 +76,15 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
   const stepOpened = "step" in (opened ?? {});
   const [noting, setNoting] = useState(false);
   const note = actions.find((a) => "note" in a);
-  // the note just written shows at once, until the caller's comes; refused, the old one is back
+  // the note just written shows at once, until the caller's comes; not stored, the old one is back
   const { say, toast } = useToast();
   const [wrote, setWrote] = useState<{ text: string; from: string } | null>(null);
   const there = note && "note" in note ? note.note.text : "";
   if (wrote && there !== wrote.from) setWrote(null);
   const words = wrote?.text ?? there;
+  // no answer came: what was typed is in the field when it is opened again, as a value's (PAT-13)
+  const [lost, setLost] = useState<{ text: string; from: string } | null>(null);
+  const last = useRef<object | null>(null);
   // the same row, so nothing above or below it is drawn anew (R1)
   const typing = noting && note && "note" in note ? note : null;
   return (
@@ -95,15 +98,28 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
           <NoteField
             label={typing.label}
             text={words}
-            close={() => setNoting(false)}
-            save={(text) => {
+            typed={lost?.from === there ? lost.text : undefined}
+            close={() => {
               setNoting(false);
-              setWrote({ text, from: there });
-              void typing.note.save(text).then((refused) => {
-                if (!refused) return;
-                setWrote(null);
-                say(refused);
-              });
+              setLost(null);
+            }}
+            save={(text) => {
+              const now = { text, from: there };
+              setNoting(false);
+              setLost(null);
+              setWrote(now);
+              last.current = now;
+              void typing.note
+                .save(text)
+                .catch(() => WORDS.form.unanswered)
+                .then((refused) => {
+                  if (!refused) return;
+                  say(refused);
+                  // another was written since: that one is shown, and kept
+                  if (last.current !== now) return;
+                  setWrote(null);
+                  if (refused === WORDS.form.unanswered) setLost(now);
+                });
             }}
           />
         )}
@@ -195,16 +211,20 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
 function NoteField({
   label,
   text,
+  typed,
   save,
   close,
 }: {
   label: string;
   text: string;
+  /** What was typed the last time, when no answer came: it opens with it. */
+  typed: string | undefined;
   save: (text: string) => void;
   close: () => void;
 }) {
   const field = useFieldSave({
     value: text,
+    again: typed !== undefined,
     parse: (raw) => ({ ok: raw.trim() }),
     save,
     refuse: close,
@@ -216,7 +236,7 @@ function NoteField({
       <input
         className="k-noteinput"
         type="text"
-        defaultValue={text}
+        defaultValue={typed ?? text}
         aria-label={label}
         enterKeyHint="done"
         autoFocus

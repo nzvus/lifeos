@@ -155,8 +155,8 @@ export function EntryRow({
   mode?: "compact" | "times";
   onRail?: () => void;
   onIntent: (intent: RowIntent) => void;
-  /** −/+ on the servings: the new value, saved by the day. */
-  onServings?: (servings: string) => void;
+  /** −/+ on the servings: the new value, saved by the day; false: not stored. */
+  onServings?: (servings: string) => Promise<boolean>;
   /**
    * Its time changed from the rail (his §244): a tap on the rail's time opens the clock under the
    * entry; «HH:MM», or null for none; saved by the day.
@@ -289,11 +289,14 @@ export function EntryRow({
   };
   // Shown at once, the server's value when it comes back (optimistic, UI-59).
   const [served, setServed] = useState(entry.servings ?? null);
-  useEffect(() => setServed(entry.servings ?? null), [entry.servings]);
-  const serve = (next: string) => {
+  const kept = useRef(served);
+  useEffect(() => setServed((kept.current = entry.servings ?? null)), [entry.servings]);
+  const serve = async (next: string) => {
     if (!onServings || next === served) return;
     setServed(next);
-    onServings(next);
+    if (await onServings(next)) kept.current = next;
+    // not stored: the last ones that were, unless others were typed since
+    else setServed((now) => (now === next ? kept.current : now));
   };
   const stays = proposed && !entry.comesBack;
   const [dx, setDx] = useState(0);

@@ -15,18 +15,12 @@ import { loggedHref } from "@/app/_server/undo";
 import { ownerToday } from "@/app/_server/clock";
 import { readFoodChoices, readRecipeChoices } from "@lifeos/core/food/catalog";
 import { everyWay } from "@lifeos/core/food/ways";
-import {
-  createEstimateRecipe,
-  createRecipe,
-  recipeName,
-  recipeNameTaken,
-  replaceRecipe,
-} from "@lifeos/core/food/recipes";
+import { recipeName, recipeNameTaken, replaceRecipe } from "@lifeos/core/food/recipes";
 import type { MealState } from "@/features/food/Composer";
 import { parseLines, RECIPE_WORDS } from "@/features/food/composer";
 import { errorsAt, mealOver, savedMeal } from "@/features/food/meal-form";
-import { OPENED, openedOf } from "@/features/typed-over";
-import { formLines } from "../../../aggiungi/pasto/meal-input";
+import { madeOf, OPENED, openedOf } from "@/features/typed-over";
+import { formLines, saveAsRecipe } from "../../../aggiungi/pasto/meal-input";
 import { readRecipeName } from "@lifeos/core/food/kin";
 import { logNow } from "@/app/(app)/oggi/[[...day]]/actions";
 
@@ -78,14 +72,19 @@ export async function createSaved(
 ): Promise<MealState> {
   const r = await read(prev, data);
   if (!r.checked.ok || !r.name.ok || Object.keys(r.errors).length > 0) return r.again();
-  if (await recipeNameTaken(r.db, r.owner, r.name.name))
+  if (await recipeNameTaken(r.db, r.owner, r.name.name, madeOf(data)))
     return r.again({ recipeName: RECIPE_WORDS.taken });
   // «Parti da…» only from a live saved meal of the person's own.
   const recipes = everyWay(await readRecipeChoices(r.db, r.owner, r.today, r.choices));
   const base = recipes.some((x) => x.recipeId === basedOn) ? basedOn : null;
-  const id = r.checked.estimate
-    ? await createEstimateRecipe(r.db, r.owner, r.name.name, r.checked.lines[0]!.per100)
-    : await createRecipe(r.db, r.owner, r.name.name, r.checked.lines, base);
+  const id = await saveAsRecipe(
+    r.db,
+    r.owner,
+    r.name.name,
+    r.checked,
+    madeOf(data),
+    base,
+  );
   revalidatePath("/", "layout");
   redirect("/cibo/pasto/" + id);
 }

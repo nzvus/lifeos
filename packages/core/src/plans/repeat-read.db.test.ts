@@ -15,7 +15,7 @@ const { catalogItems, entries, entryLines } = schema;
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 const today = "2026-11-11" as IsoDate;
 
-it("what each sends: the panel 1, a new repeat 4, a change of it 5, a stop 4; another's entry 1", async () => {
+it("what each sends: the panel 1, a new repeat 3, a change of it 5, a stop 4; another's entry 1", async () => {
   const t = await createTestDb({ reads: "plain" });
   const sent: string[] = [];
   const logger = { logQuery: (q: string) => void sent.push(q) };
@@ -52,8 +52,9 @@ it("what each sends: the panel 1, a new repeat 4, a change of it 5, a stop 4; an
   };
   const panel = (who = owner, of = id) => counted(() => readRepeat(db, who, of, clock));
   expect(await panel()).toEqual([1, null]);
-  // the lock, the read; the blocco, its parts, its values and the entry in one, the change
-  expect(await counted(save(480))).toEqual([4, expect.objectContaining({ did: "made" })]);
+  // the lock, the read, what it names held; the blocco, its parts, its values, the entry and the
+  // change in one
+  expect(await counted(save(480))).toEqual([3, expect.objectContaining({ did: "made" })]);
   expect(await panel()).toEqual([1, expect.objectContaining({ at: { minute: 480 } })]);
   // the same foods on another entry, of no blocco: found with no other read
   expect(await panel(owner, twin)).toEqual([1, null]);

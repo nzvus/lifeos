@@ -205,7 +205,7 @@ describe("gym-4: a change to a saved set that is not stored goes back and is sai
         .more!.onClick();
       expect(shown(see().tiles, key)).not.toBe(before);
       await landed();
-      expect([shown(see().tiles, key), see().word]).toEqual([before, NOT_SAVED]);
+      expect([shown(see().tiles, key), see().word]).toEqual([before, REPEAT.unanswered]);
     });
   }
 
@@ -355,7 +355,7 @@ describe("undo-3: an «Annulla» that is not done says so", () => {
     const see = await taken(revert);
     see().putBack();
     await landed();
-    expect(see().now).toMatchObject({ text: NOT_SAVED, undoable: true });
+    expect(see().now).toMatchObject({ text: REPEAT.unanswered, undoable: true });
     // Ctrl+Z has it too
     expect(undoLast()).toBe(true);
     await landed();
@@ -466,6 +466,6 @@ describe("door-10: a food picked for a saved meal that is not stored is said", (
     };
     add.onPick({ id: "f", key: "food:f" });
     await landed();
-    expect(said.mock.calls).toEqual([[NOT_SAVED]]);
+    expect(said.mock.calls).toEqual([[REPEAT.unanswered]]);
   });
 });

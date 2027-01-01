@@ -161,6 +161,11 @@ describe("what an open box shows", () => {
     expect(plain(d.foot)).toBe("stima (affidabilità 60 %) · al ristorante");
   });
 
+  it("a line of 0,25 g opens on 0,25, as stored, never 0,3 (W-279)", () => {
+    const d = details(item("meal", { lines: [line("Zafferano", "g", "0.25", "310")] }));
+    expect(d.lines[0]!.edit!.amount).toBe(0.25);
+  });
+
   it("a meal's cost: each line's, the meal's as a tile, «senza prezzo» only beside a priced one", () => {
     const priced = {
       ...line("Avena", "g", "80", "370"),

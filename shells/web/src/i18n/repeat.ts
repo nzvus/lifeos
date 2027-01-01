@@ -1,4 +1,5 @@
 /** «Ripeti» on an entry of the day (PL-44): its key, what the toast says; its block's: the kit's. */
+import { WORDS } from "@lifeos/kit";
 import type { DayPart } from "@lifeos/core/entries/day-part";
 
 export const repeat = {
@@ -20,6 +21,6 @@ export const repeat = {
   skipped: (title: string) => "«" + title + "» tolto per questo giorno",
   ahead: (title: string) => "«" + title + "» si conferma quel giorno",
   /** No answer came: it may be stored; tapped again it is stored once. */
-  unanswered: "Nessuna risposta: non so se è salvato. Riprova.",
+  unanswered: WORDS.form.unanswered,
   unread: "Non riesco a leggere come si ripete. Riprova.",
 };

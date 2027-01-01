@@ -15,14 +15,22 @@ vi.mock("next/navigation", async (orig) => ({
 import { draw, leave, page } from "../../../../packages/kit/src/test-react";
 import { AddThings } from "./add/AddThings";
 import { useDayToast } from "./day/day-toast";
+import { EntryRow } from "./day/EntryRow";
 import { WaterRow } from "./day/WaterRow";
+import { Library } from "./library/Library";
+import type { LibraryRow } from "./library/library";
+import { MakeInPlace } from "./library/MakeInPlace";
 import { PantryActions } from "./library/PantryActions";
+import { useShelf } from "./library/use-shelf";
 import { useJoin } from "./library/way-of";
+import { useObjectVerbs } from "./objects/use-object-verbs";
 import { ThisTime } from "./plan/ThisTime";
 import { WeightsForm } from "./progress/WeightsForm";
 import { StartButton } from "./training/StartButton";
+import { usePoi } from "./training/use-poi";
 
 const FAILED = WORDS.form.failed;
+const LOST = WORDS.form.unanswered;
 const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 const settled = () => new Promise((r) => setTimeout(r));
 type Bag = Record<string, unknown>;
@@ -42,7 +50,7 @@ function deep(tree: unknown, is: (o: Bag) => boolean): Bag {
   throw new Error("not drawn");
 }
 const said = (tree: unknown) =>
-  expect(() => deep(tree, (o) => o["text"] === FAILED)).not.toThrow();
+  expect(() => deep(tree, (o) => o["text"] === LOST)).not.toThrow();
 
 beforeEach(() => {
   vi.stubGlobal("window", page);
@@ -185,6 +193,102 @@ describe("a tap whose save has no answer says so", () => {
     expect(shows("gone")).not.toThrow();
   });
 
+  it("«Registra» in the Elenco: said so, and tapped again it is the same one", async () => {
+    const log = vi.fn<Fn>(lost);
+    const r = { key: "i", foodId: "f", name: "Creatina", sub: "", uses: 0, values: {} };
+    const now = () =>
+      draw(() => {
+        const list = Library({
+          server: { log: { now: log, revert: lost } } as never,
+          ...{ meals: [], exercises: [], view: "intakes" },
+          foods: [{ ...r, intake: true, food: { strip: [] } } as unknown as LibraryRow],
+        });
+        return (list.type as Fn)(list.props);
+      });
+    const tap = async () => {
+      (deep(now(), (o) => o["key"] === "log")["onClick"] as Fn)();
+      await settled();
+    };
+    const shows = (text: string) => () => deep(now(), (o) => o["text"] === text);
+    await tap();
+    expect(shows(REPEAT.unanswered)).not.toThrow();
+    await tap();
+    const sent = () => log.mock.calls.map(([key, by]) => [key, (by as Bag)?.["id"]]);
+    expect(sent()[0]).toEqual(["item:f", expect.any(String)]);
+    expect(sent()[1]).toEqual(sent()[0]);
+    // refused: it is not there, and the next one is another
+    log.mockImplementation(async () => ({ refused: "unknown" }));
+    await tap();
+    expect(shows(FAILED)).not.toThrow();
+    log.mockImplementation(async () => ({ id: "x", undo: null }));
+    await tap();
+    expect(sent()[2]).toEqual(sent()[0]);
+    expect(sent()[3]![1]).not.toBe(sent()[0]![1]);
+  });
+
+  it("porzioni typed on the day: not stored, the tile goes back and they are sent again", async () => {
+    const onServings = vi.fn<(n: string) => Promise<boolean>>(async () => false);
+    const entry = { fam: "food", title: "Riso", type: "meal", servings: "1" } as const;
+    const row = { entry, status: "done", onIntent: () => {}, onServings } as const;
+    const tile = () =>
+      deep(
+        draw(() => EntryRow(row)),
+        (o) => o["key"] === "servings",
+      ) as { typed: { value: string; onSet: Fn } };
+    const type = async (n: number) => {
+      tile().typed.onSet(n);
+      const at = tile().typed.value;
+      await settled();
+      return [at, tile().typed.value];
+    };
+    expect(await type(1.5)).toEqual(["1,5", "1"]);
+    onServings.mockResolvedValue(true);
+    expect(await type(1.5)).toEqual(["1,5", "1,5"]);
+    // the last ones stored, not those the page was drawn with
+    onServings.mockResolvedValue(false);
+    expect(await type(2)).toEqual(["2", "1,5"]);
+    expect(onServings.mock.calls).toEqual([["1.5"], ["1.5"], ["2"]]);
+  });
+
+  it("porzioni: a late no never takes off what was typed after", async () => {
+    let no: (stored: boolean) => void = () => {};
+    const onServings = vi.fn<(n: string) => Promise<boolean>>(async () => true);
+    onServings.mockImplementationOnce(() => new Promise((r) => (no = r)));
+    const entry = { fam: "food", title: "Riso", type: "meal", servings: "1" } as const;
+    const row = { entry, status: "done", onIntent: () => {}, onServings } as const;
+    const tile = () =>
+      deep(
+        draw(() => EntryRow(row)),
+        (o) => o["key"] === "servings",
+      ) as { typed: { value: string; onSet: Fn } };
+    tile().typed.onSet(1.5);
+    tile().typed.onSet(2);
+    no(false);
+    await settled();
+    expect(tile().typed.value).toBe("2");
+  });
+
+  it("«+» in the gym: picked again, the same exercise's id; another has its own", async () => {
+    const add = vi.fn<Fn>(lost);
+    const no = vi.fn();
+    const poi = () =>
+      draw(() => usePoi({ actions: { add } as never, catalog: [], say: () => {}, no }));
+    expect(await poi().add("s", "x")).toBe(false);
+    await poi().add("s", "y");
+    await poi().add("s", "x");
+    expect(no).toHaveBeenCalledTimes(3);
+    const [first, other, again] = add.mock.calls.map((c) => c[2]);
+    expect(first).toEqual(expect.any(String));
+    expect(again).toBe(first);
+    expect(other).not.toBe(first);
+    // stored: the next one is a new one
+    add.mockImplementation(async () => true);
+    expect(await poi().add("s", "x")).toBe(true);
+    await poi().add("s", "x");
+    expect(add.mock.calls[3]![2]).toBe(first);
+    expect(add.mock.calls[4]![2]).not.toBe(first);
+  });
+
   it("a drink's time on its clock", async () => {
     const say = vi.fn();
     const now = () =>
@@ -213,6 +317,46 @@ describe("a tap whose save has no answer says so", () => {
     expect(say).toHaveBeenCalledWith(REPEAT.unanswered);
   });
 
+  it("a value of the Elenco: nobody knows if it is stored, and its field is told so", async () => {
+    const server = { rename: lost, edit: lost, brand: { estimate: lost } } as never;
+    const verbs = draw(() => useObjectVerbs(server));
+    expect(await verbs.rename!("food", "f", "Riso")).toBe(REPEAT.unanswered);
+    expect(await verbs.editValue!("food", "f", "k", 1)).toBe(REPEAT.unanswered);
+    expect(await verbs.editEstimate!("f", "kcal", 1)).toBe(REPEAT.unanswered);
+  });
+
+  const shelf = (make: Fn) =>
+    draw(() =>
+      useShelf({
+        ...{ type: { key: "route" }, server: {}, words: { add: "", name: "" } },
+        ...({ make, verbs: [], away: [], favs: [] } as object),
+      } as never),
+    ).list.add.make;
+  const inPlace = (kind: string) => (make: Fn) =>
+    deep(
+      draw(() =>
+        MakeInPlace({
+          ...{ kind, make: { [kind]: make }, query: "", search: "" },
+          ...({ onQuery: () => {}, onMade: () => {} } as object),
+        } as never),
+      ),
+      (o) => !!o["onMake"],
+    )["onMake"] as (name: string) => Promise<unknown>;
+  it.each([
+    ["an ingrediente", inPlace("cibo")],
+    ["an esercizio", inPlace("exercise")],
+    ["an assunzione", inPlace("intake")],
+    ["a percorso or a scheda", shelf],
+  ])("%s made in place, sent again: its id; another name, another", async (_, by) => {
+    const make = vi.fn<Fn>(lost);
+    const send = (name: string) => by(make)(name).catch(() => {});
+    for (const name of ["Farro", "Farro", "Orzo"]) await send(name);
+    const [first, again, other] = make.mock.calls.map((c) => c.at(-1));
+    expect(first).toMatch(/^[0-9a-f-]{36}$/);
+    expect(again).toBe(first);
+    expect(other).not.toBe(first);
+  });
+
   it("two meals joined, and its «Annulla» told to the toast", async () => {
     const say = vi.fn();
     const join = vi.fn<Fn>(lost);
@@ -225,7 +369,7 @@ describe("a tap whose save has no answer says so", () => {
     (deep(key("join")["opened"], (o) => !!o["onPick"])["onPick"] as Fn)(others[0]);
     (key("join")["onClick"] as Fn)();
     await settled();
-    expect(say).toHaveBeenCalledWith(FAILED);
+    expect(say).toHaveBeenCalledWith(LOST);
     // tried again: asked again, and what undoes it is the toast's to hear
     join.mockImplementation(async () => ({ ok: true, undo: "t", did: "same" }));
     (key("join")["onClick"] as Fn)();
@@ -243,7 +387,7 @@ describe("a tap whose save has no answer says so", () => {
     (deep(now(), (o) => o["children"] === "Comprato")["onClick"] as Fn)();
     const form = () => deep(now(), (o) => !!o["submitLabel"]);
     await (form()["action"] as Fn)(new FormData());
-    expect(form()["error"]).toBe(FAILED);
+    expect(form()["error"]).toBe(LOST);
   });
 
   it("«Comprato» sent again is the same purchase; the sheet opened anew, another", async () => {

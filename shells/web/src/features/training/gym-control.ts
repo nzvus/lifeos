@@ -171,6 +171,8 @@ export function setupTile(setupS: number, put: (setupS: number) => void): DockSt
     typed: {
       value: String(setupS),
       grouped: true,
+      time: true,
+      least: 0,
       onSet: (s: number) => put(Math.min(SETUP_MAX_S, Math.round(s))),
     },
   };
@@ -198,6 +200,7 @@ export function restTile(restS: number, put: (restS: number) => void): DockStepT
     typed: {
       value: F.clock(restS),
       grouped: true,
+      time: true,
       onSet: (s: number) =>
         put(Math.min(REST_MAX_S, Math.max(REST_STEP_S, Math.round(s)))),
     },
@@ -370,7 +373,9 @@ export function stepTiles(s: {
     typed: {
       value: value === null ? "" : F.input(value, 2),
       // a count, never a load (`groupedField`)
-      ...(key !== "kg" ? { grouped: true as const } : {}),
+      ...(key !== "kg" ? { grouped: true } : { unit: "kg" }),
+      time: key === "dur",
+      least,
       onSet: (n: number) =>
         s.put(
           key,

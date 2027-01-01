@@ -5,11 +5,12 @@
  * and asked again by the page itself; `readPlannedOnce`: in one statement, for a verb, that reads
  * inside its transaction, where nothing is kept (as `plan-day-once.ts`, W-280 (5)).
  */
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { itemValues, itemValuesAsked } from "../catalog/item-values";
 import { readUserKinds } from "../day";
+import { clockFrom, clockJson } from "../day/read";
 import type { Db } from "../db/db";
-import { catalogItems, catalogParts } from "../db/schema";
+import { catalogItems, catalogParts, settings } from "../db/schema";
 import { together } from "../db/together";
 import type { IsoDate } from "../engines/time";
 import { readFoodChoices, readRecipeChoices } from "../food/catalog";
@@ -70,13 +71,21 @@ export async function readPlanned(
   };
 }
 
+/**
+ * `of`, with the reads of one thing (`readTapped`): its catalog, live, and the dish's ricette; `held`,
+ * with `hold`: the things a row due may name, locked as its foreign keys lock them (`Writer.holds`).
+ */
+type Once = Read & { of: string | null; ways: string[]; held: string[] };
+
+/** `tapped`: one thing due as whatever it is, with no day read before it: the clock's row too. */
 export async function readPlannedOnce(
   db: Db,
   owner: Owner,
   day: IsoDate,
   due: Due,
-  known: KnownClock,
-): Promise<Read> {
+  p: { known: KnownClock; hold?: boolean } | { tapped: string },
+): Promise<Once> {
+  const tapped = "tapped" in p ? p.tapped : null;
   const eaten = [...due.foods, ...due.meals];
   const food = eaten.length ? foodParts(db, owner, day, eaten) : null;
   const got = await together(
@@ -91,12 +100,18 @@ export async function readPlannedOnce(
       ...(due.routes.length && {
         routeValues: itemValuesAsked(db, owner, due.routes),
       }),
+      ...(tapped && {
+        set: db.select({ of: clockJson }).from(settings).where(ownedBy(settings, owner)),
+        is: liveAsked(db, owner, tapped),
+      }),
+      ...("hold" in p && p.hold && { held: namedAsked(db, owner, due, !!food) }),
     },
     food?.names,
   );
   // what was not asked is as nothing found
   const { foods = [], foodValues = [], foodUses = [], bought = [] } = got;
   const { dishes = [], dishParts: held = [], dishUses = [], dishValues = [] } = got;
+  const known = "known" in p ? p.known : clockFrom(got.set?.[0]?.of);
   const choices = choicesFrom(foods, foodValues, foodUses, bought, day, known);
   const brands = {
     packs: packsFrom(got.packs ?? [], got.packValues ?? []),
@@ -110,8 +125,66 @@ export async function readPlannedOnce(
     onBrand: (lines, of, preps) => onBrands(brands, lines, of, preps),
     exercises: exercisesFrom(got.exercises ?? []),
     along: await alongFrom(db, owner, due.routes, got.routeValues ?? []),
+    held: (got.held ?? []).map((x) => x.id),
+    of: got.is?.[0]?.catalog ?? null,
+    ways: dishes.flatMap((d) => (d.parentId === tapped ? [d.id] : [])),
   };
 }
+
+/**
+ * All that one tap on a thing of the catalog writes from (`putAndRepeat`), whatever the thing is: in
+ * one statement. A stima with ricette under it asks again with their foods: its line is called by its
+ * own ricetta's name while another has a food (`withWays`).
+ */
+export async function readTapped(db: Db, owner: Owner, today: IsoDate, id: string) {
+  const read = (meals: string[]) => {
+    const due = { foods: [], meals, routines: [id], routes: [id] };
+    return readPlannedOnce(db, owner, today, due, { tapped: id });
+  };
+  const got = await read([id]);
+  const guess = got.recipes.some((r) => r.recipeId === id && r.estimate);
+  return guess && got.ways.length ? read([id, ...got.ways]) : got;
+}
+
+/** What is due, the esercizi of its schede, and its foods with their marche and confezioni: held. */
+function namedAsked(db: Db, owner: Owner, due: Due, food: boolean) {
+  const own = ownedBy(catalogItems, owner);
+  const under = sql`${catalogItems.parentId} in (select id from due)`;
+  const brands = db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(and(own, under));
+  const lifts = db
+    .select({ id: catalogParts.partItemId })
+    .from(catalogParts)
+    .where(and(ownedBy(catalogParts, owner), among(catalogParts.itemId, due.routines)));
+  const its = [
+    among(catalogItems.id, [...due.meals, ...due.routines, ...due.routes]),
+    ...(due.routines.length ? [inArray(catalogItems.id, lifts)] : []),
+    ...(food
+      ? [
+          sql`${catalogItems.id} in (select id from due)`,
+          under,
+          inArray(catalogItems.parentId, brands),
+        ]
+      : []),
+  ];
+  const all = db.select({ id: catalogItems.id }).from(catalogItems);
+  return all.where(and(own, or(...its))).for("key share");
+}
+
+const liveAsked = (db: Db, owner: Owner, id: string) =>
+  db
+    .select({ catalog: catalogItems.catalog })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        eq(catalogItems.id, id),
+        isNull(catalogItems.archivedAt),
+        isNull(catalogItems.deletedAt),
+      ),
+    );
 
 /** These routines' live exercises, in order. */
 const exercisesAsked = (db: Db, owner: Owner, routines: readonly string[]) =>
@@ -144,7 +217,7 @@ export type Along = {
 };
 
 /** These percorsi as they are now; nothing read when there is none. */
-export const alongOf = async (db: Db, owner: Owner, ids: readonly string[]) =>
+const alongOf = async (db: Db, owner: Owner, ids: readonly string[]) =>
   alongFrom(db, owner, ids, await itemValues(db, owner, ids));
 
 /** The same from their values; the esercizio a run is of is read only when one is a run. */

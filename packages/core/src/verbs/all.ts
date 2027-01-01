@@ -77,7 +77,7 @@ import {
   setPackSizeVerb,
 } from "../food/edit";
 import { addParentVerb, setParentKVerb, swapParentVerb } from "../food/kin";
-import { makeWithPackVerb } from "../food/make-with-pack";
+import { makeIntakeVerb, makeWithPackVerb } from "../food/make-with-pack";
 import {
   createEstimateRecipeVerb,
   createRecipeVerb,
@@ -220,6 +220,7 @@ export const CATALOG_VERBS = [
   setRecipePartsVerb,
   removeBrandVerb,
   removePackVerb,
+  makeIntakeVerb,
   makeWithPackVerb,
 ] as const;
 

@@ -1,6 +1,6 @@
 "use client";
 import type { LineFood } from "@/features/add/LineAdd";
-import type { Picked } from "@/features/add/things-view";
+import type { Picked, Tap } from "@/features/add/things-view";
 import type { PrepsOf } from "@/features/box/preps-row";
 import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
@@ -113,6 +113,7 @@ export type VerbServer = {
       dishId: string,
       name: string,
       fromId: string,
+      id: string,
     ) => Promise<Answer & { made?: string }>;
     /** «Tipo»: a typed pasto made an ingrediente, or back (W-56); `refused` in his words. */
     turn?: (id: string, to: TurnTo) => Promise<Answer>;
@@ -146,37 +147,56 @@ export type VerbServer = {
   /** A thing logged now from its box (a meal saved's «Registra», PAT-60); «Annulla» reverts
    *  its token (Q-544 (a)). */
   log?: {
-    now: (key: string) => Promise<Picked>;
+    /** `tap`: the id its entry takes, made at the tap (ADR-0070). */
+    now: (key: string, tap: Tap) => Promise<Picked>;
     revert: (token: string) => Promise<boolean>;
   };
   /** A food, a meal or an exercise made in place in the Library (his §226–§228, K2; W-42): its
-   *  name, or why not. */
+   *  name, or why not. `id`, here and in `brand`: its own, made at the tap (ADR-0070, `addOnce`). */
   make?: {
     cibo: (
       name: string,
       twinOk: boolean,
+      id: string,
     ) => Promise<{ made: string } | { refused: string; twin?: true }>;
     foodFromCode: (
       code: string,
+      id: string,
     ) => Promise<{ made: string } | { refused: string; twin?: true }>;
     pasto: (
       name: string,
       firstKey: string,
+      id: string,
     ) => Promise<{ made: string } | { refused: string }>;
-    exercise: (name: string) => Promise<{ made: string } | { refused: string }>;
+    exercise: (
+      name: string,
+      id: string,
+    ) => Promise<{ made: string } | { refused: string }>;
     /** Its name and its dose, as typed («Magnesio 3 g»). */
-    intake: (typed: string) => Promise<{ made: string } | { refused: string }>;
-    route: (name: string) => Promise<{ made: string } | { refused: string }>;
+    intake: (
+      typed: string,
+      id: string,
+    ) => Promise<{ made: string } | { refused: string }>;
+    route: (name: string, id: string) => Promise<{ made: string } | { refused: string }>;
     /** Empty: its exercises are added in its box (W-42). */
-    routine: (name: string) => Promise<{ made: string } | { refused: string }>;
+    routine: (
+      name: string,
+      id: string,
+    ) => Promise<{ made: string } | { refused: string }>;
   };
   brand?: {
-    add: (foodId: string, name: string, fromId: string | null) => Promise<string | null>;
+    add: (
+      foodId: string,
+      name: string,
+      fromId: string | null,
+      id: string,
+    ) => Promise<string | null>;
     /** A brand's packs in its box (his §221): one added, or one's size changed. */
     addPack: (
       productId: string,
       size: number,
       unit: "g" | "ml",
+      id: string,
     ) => Promise<string | null>;
     setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<Answer>;
     /** A pack's price in € typed in its box (his Q-52 (a)): a purchase today. */
@@ -187,7 +207,8 @@ export type VerbServer = {
     fromCode: (
       foodId: string,
       code: string,
-      keep?: string[],
+      keep: string[],
+      id: string,
     ) => Promise<{ ok: boolean; say: string }>;
     /** The box as the code would leave it, nothing written (Q-464 (P1)). */
     offer?: (foodId: string, code: string, keep: string[]) => Promise<CodeOffer>;
@@ -379,7 +400,9 @@ export function useObjectVerbs(
 
   /** A change made in place (PAT-13): «Salvato · Annulla»; a refusal in his words, or null. */
   const saved = async (answer: Promise<Answer>): Promise<string | null> => {
-    const r = await heard(answer);
+    const r = await answer.catch(() => null);
+    // it may be stored: said so, and the field keeps what was typed (`useValueEdit`)
+    if (!r) return repeat.unanswered;
     if (!r.ok) return refusal(r.refused);
     say(common.states.saved + (r.doubt ?? ""), undoOf(r.undo));
     router.refresh();
@@ -410,7 +433,7 @@ export function useObjectVerbs(
   /** An answer whose refusal is already in his words: «Salvato · Annulla», or that refusal. */
   const said = async (answer: Promise<Answer>): Promise<string | null> => {
     const r = await answer.catch(() => null);
-    if (!r) return refusal("lost");
+    if (!r) return repeat.unanswered;
     return r.ok ? saved(Promise.resolve(r)) : r.refused;
   };
   /** A kind or micro saved in place (his §224): «Salvato · Annulla»; a refusal, or null. */

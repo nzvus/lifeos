@@ -109,7 +109,7 @@ describe("a form's save with no answer", () => {
       const next = (await f.save(typed as Record<string, string>)) as State;
       seen.at = next;
       const html = renderToStaticMarkup(form());
-      expect(html).toContain(WORDS.form.failed);
+      expect(html).toContain(WORDS.form.unanswered);
       // the form's key: the same, and nothing on it is drawn anew
       if (how === "left") expect(next.n).toBe(was.n);
       else expect(posts(html)).toMatchObject(typed);

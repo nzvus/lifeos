@@ -85,8 +85,10 @@ export const createWay = (
   dishId: string,
   name: string,
   fromId: string,
+  /** Its id, when the caller has one (ADR-0070). */
+  id?: string,
 ): Promise<{ id: string } | "taken" | "gone"> =>
-  call(db, owner, createWayVerb, { dishId, name, fromId });
+  call(db, owner, createWayVerb, { dishId, name, fromId }, undefined, id);
 
 /** Who reads, in a verb's transaction or not. */
 type On = Pick<Writer, "db" | "owner">;

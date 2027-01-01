@@ -6,7 +6,7 @@
  * added: its own box («Elimina»).
  */
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
-import { BarcodeBand, TOAST_MS, useGoNew, type BarcodeState } from "@lifeos/kit";
+import { BarcodeBand, TOAST_MS, useGoNew, WORDS, type BarcodeState } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import type { FoodView, LibraryRow } from "./library";
 import { readPhoto, useBarcodeCamera } from "./barcode-camera";
@@ -132,7 +132,7 @@ export function useCodeBand({
             onClick: () => {
               const mine = life.current;
               const turn = asked.current;
-              const lost = () => ({ ok: false, say: food.make.lost });
+              const lost = () => ({ ok: false, say: WORDS.form.unanswered });
               void make
                 .run(answer.code)
                 .catch(lost)

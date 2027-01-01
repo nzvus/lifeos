@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { StepEnds, readTyped, stepBy } from "./Stepper";
+import { typedNumber } from "./typed-number";
 
 const noop = () => {};
 
@@ -8,11 +9,51 @@ describe("readTyped — a number typed his way (W-48)", () => {
   it("reads his comma, a dot, a unit after it and a clock", () => {
     expect(readTyped("1,5")).toBe(1.5);
     expect(readTyped("1.5")).toBe(1.5);
-    expect(readTyped(" 250 ml ")).toBe(250);
-    expect(readTyped("1:30")).toBe(90);
+    expect(readTyped(" 250 ml ", "ml")).toBe(250);
+    expect(readTyped("1:30", undefined, true, { time: true })).toBe(90);
   });
   it("is null for nothing, zero, a negative or a word", () => {
     for (const t of ["", "0", "-2", "abc", "1:75"]) expect(readTyped(t)).toBeNull();
+  });
+});
+
+describe("the same texts in each kind of tile (W-279): what was meant, or refused", () => {
+  const no = null;
+  const kinds = {
+    porzioni: (t: string) => readTyped(t),
+    "a drink's ml": (t: string) => readTyped(t, "ml"),
+    "reps, the dock's steps": (t: string) => readTyped(t, undefined, true),
+    "a load": (t: string) => readTyped(t, "kg", false, { least: 0 }),
+    RIR: (t: string) => readTyped(t, undefined, false, { least: 0 }),
+    "a setup's seconds": (t: string) =>
+      readTyped(t, undefined, true, { least: 0, time: true }),
+    "a number typed in a field": (t: string) => typedNumber(t),
+    "a field's grams": (t: string) => typedNumber(t, true),
+  };
+  it.each<[string, (number | null)[]]>([
+    //          porz  ml    reps  kg   RIR  setup field grams
+    ["1.000", [1, 1000, 1000, 1, 1, 1000, 1, 1000]],
+    ["1,5", [1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5]],
+    ["", [no, no, no, no, no, no, no, no]],
+    ["12abc", [no, no, no, no, no, no, no, no]],
+    ["1e3", [no, no, no, no, no, no, no, no]],
+    ["0x10", [no, no, no, no, no, no, no, no]],
+    ["1:30", [no, no, no, no, no, 90, no, no]],
+    ["0", [no, no, no, 0, 0, 0, 0, 0]],
+    ["-5", [no, no, no, no, no, no, -5, -5]],
+    ["1 l", [no, 1000, no, no, no, no, no, no]],
+    ["0,5 l", [no, 500, no, no, no, no, no, no]],
+    ["1.000 l", [no, 1000, no, no, no, no, no, no]],
+    ["33 cl", [no, 330, no, no, no, no, no, no]],
+    ["250 ML", [no, 250, no, no, no, no, no, no]],
+    ["80 kg", [no, no, no, 80, no, no, no, no]],
+    ["30 s", [no, no, no, no, no, 30, no, no]],
+    [" 2 ", [2, 2, 2, 2, 2, 2, 2, 2]],
+  ])("«%s»", (text, want) => {
+    const names = Object.keys(kinds);
+    expect(Object.values(kinds).map((read, i) => [names[i], read(text)])).toEqual(
+      want.map((n, i) => [names[i], n]),
+    );
   });
 });
 

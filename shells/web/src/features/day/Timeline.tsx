@@ -95,7 +95,7 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
       <>
         {chip}
         {rows.map((r, i) => (
-          <OnRail as="entry" key={i}>
+          <OnRail as="entry" key={r.id ?? i}>
             {i === nowAt && line}
             {row(r, mode, toggle)}
           </OnRail>
@@ -198,7 +198,8 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
         empty(last, r.minute, "g" + p.name + i);
       if (!nowDrawn && now && r.minute > now.minute) nowLine(r.minute);
       out.push(
-        <OnRail as="entry" key={"r" + p.name + i}>
+        // its own, not its place: one that lands above never takes off a field being typed (W-279)
+        <OnRail as="entry" key={"r" + (r.id ?? p.name + i)}>
           {row(r, mode, toggle)}
         </OnRail>,
       );

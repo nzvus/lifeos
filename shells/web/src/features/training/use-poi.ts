@@ -4,8 +4,8 @@
  * «Cambia» (another exercise in its place), each told in the kit's toast with «Annulla»
  * (PAT-74); one not stored says so (`no`). Split from Gym.tsx.
  */
-import { useState } from "react";
-import { stored } from "@lifeos/kit";
+import { useRef, useState } from "react";
+import { stored, storedOnce } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 import type { DoneSet, GymActions, GymExercise } from "./Gym";
 
@@ -68,9 +68,15 @@ export function usePoi(p: {
     return true;
   };
 
+  // what each pick adds: picked again after a lost answer, one (ADR-0070)
+  const added = useRef<Record<string, { current: string }>>({});
   /** «+»: another exercise at the session's end. */
   const add = (sessionId: string, exerciseId: string) =>
-    stored(() => p.actions.add(sessionId, exerciseId), p.no);
+    storedOnce(
+      (added.current[exerciseId] ??= { current: "" }),
+      (made) => p.actions.add(sessionId, exerciseId, made),
+      p.no,
+    );
 
   return { swapping, setSwapping, skip, swapTo, drop, take, add };
 }

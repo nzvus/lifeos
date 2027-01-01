@@ -265,7 +265,8 @@ export async function readUserKind(
 /**
  * Writes a built kind for the owner; its key (a verb through the door, PAT-24). A key he already
  * has is refused by the database (`kinds_user_key_uq`): thrown, nothing written. Takes the id
- * it is given (ADR-0070).
+ * it is given (ADR-0070): his own there already, sent again after a lost answer, takes what is
+ * typed now and keeps its key, which its entries name.
  */
 export const createUserKindVerb = defineVerb({
   name: "createUserKind",
@@ -278,6 +279,11 @@ export const createUserKindVerb = defineVerb({
     definition: z.record(z.string(), z.unknown()),
   }),
   write: async (w, row, given) => {
+    if (given) {
+      const { key: _key, ...typed } = row;
+      const [had] = await w.change(kinds, eq(kinds.id, given), typed);
+      if (had) return had.key;
+    }
     await w.add(kinds, [{ ...(given ? { id: given } : {}), ...row }]);
     return row.key;
   },
@@ -294,8 +300,10 @@ export function createUserKind(
     entryMode: string;
     definition: Record<string, unknown>;
   },
+  /** Its id, when its form made one (ADR-0070). */
+  id?: string,
 ): Promise<string> {
-  return call(db, owner, createUserKindVerb, row);
+  return call(db, owner, createUserKindVerb, row, undefined, id);
 }
 
 /** The keys in use for the owner, archived ones too (a key is the owner's once). */

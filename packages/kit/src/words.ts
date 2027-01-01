@@ -182,6 +182,8 @@ export const WORDS = {
     yes: "Sì",
     no: "No",
     failed: "Non è stato salvato. Riprova.",
+    /** No answer came: it may be stored. */
+    unanswered: "Nessuna risposta: non so se è salvato. Riprova.",
   },
   /** What a «cos'è» says of a food's number, left out where the numbers are a portion's or a day's. */
   per100: ", per 100 g",

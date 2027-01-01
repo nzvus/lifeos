@@ -9,7 +9,7 @@ export { dragShift, lockAxis, type Drag } from "./swipe-axis";
 export { resolveGlyph, type GlyphOf, type IconRegistry } from "./glyph";
 export { ICONS } from "./icons.generated";
 export { Glyph, type GlyphSize } from "./Glyph";
-export { useWaits } from "./waits";
+export { saveTyped, useWaits } from "./waits";
 export {
   Box,
   MiniScore,

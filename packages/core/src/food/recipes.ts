@@ -55,8 +55,10 @@ export async function recipeNameTaken(
   db: Db,
   owner: Owner,
   name: string,
+  /** Any but this one: the meal a form made already (ADR-0070). */
+  except?: string,
 ): Promise<boolean> {
-  return (await recipeIdByName(db, owner, name)) !== null;
+  return (await liveTwin(db, owner, "recipe", name, null, except)) !== null;
 }
 
 /** His live meal of that name (any case), or null: «Salva come giornata tipo» reuses it. */
@@ -92,8 +94,11 @@ export function createRecipe(
   name: string,
   lines: readonly CheckedLine[],
   basedOnId: string | null = null,
+  /** Its id, when the caller has one (ADR-0070). */
+  id?: string,
 ): Promise<string> {
-  return call(db, owner, createRecipeVerb, { name, lines, basedOnId });
+  const meal = { name, lines, basedOnId };
+  return call(db, owner, createRecipeVerb, meal, undefined, id);
 }
 
 /** Checked lines as parts: food, quantity, unit, the product kept as preferred. */
@@ -493,8 +498,9 @@ export function createEstimateRecipe(
   owner: Owner,
   name: string,
   totals: MealEstimateTotals,
+  id?: string,
 ): Promise<string> {
-  return call(db, owner, createEstimateRecipeVerb, { name, totals });
+  return call(db, owner, createEstimateRecipeVerb, { name, totals }, undefined, id);
 }
 
 export type RecipeForEdit = {

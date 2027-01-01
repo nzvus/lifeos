@@ -77,7 +77,7 @@ describe("the page's undos (W-258, PAT-21)", () => {
     const sent = undo?.();
     expect(undoLast()).toBe(false);
     await sent;
-    expect(undone.mock.calls).toEqual([[WORDS.form.failed, undo]]);
+    expect(undone.mock.calls).toEqual([[WORDS.form.unanswered, undo]]);
     await undo?.();
     await undo?.();
     expect([run.mock.calls.length, undone.mock.calls.length]).toEqual([2, 1]);

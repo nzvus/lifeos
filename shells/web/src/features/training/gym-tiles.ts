@@ -32,6 +32,16 @@ const more = (v: number | null, least: number, most: number): number =>
 export const sentAgain = <T extends DockStepTile>(t: T, unsure: boolean): T =>
   unsure && t.typed?.value ? { ...t, typed: { ...t.typed, again: true } } : t;
 
+/** Held, typed by hand (W-48): within its range, empty for not said. */
+const typedIn = (
+  p: { least: number; most: number; save: (v: number) => void },
+  v: number | null,
+) => ({
+  value: v === null ? "" : String(v),
+  least: p.least,
+  onSet: (n: number) => p.save(Math.max(p.least, Math.min(p.most, Math.round(n)))),
+});
+
 /** A number he may leave unsaid, as a step tile (W-116): «—» by default, − back to «—». */
 function askStep(p: {
   key: string;
@@ -61,11 +71,7 @@ function askStep(p: {
           },
         }
       : {}),
-    // held, typed by hand (W-48): within its range, empty for not said
-    typed: {
-      value: v === null ? "" : String(v),
-      onSet: (n) => p.save(Math.max(p.least, Math.min(p.most, Math.round(n)))),
-    },
+    typed: typedIn(p, v),
   };
 }
 
@@ -93,10 +99,7 @@ export function countStep(p: {
     ...(v < p.most
       ? { more: { aria: W.more(p.label), onClick: () => p.save(v + 1) } }
       : {}),
-    typed: {
-      value: String(v),
-      onSet: (n) => p.save(Math.max(p.least, Math.min(p.most, Math.round(n)))),
-    },
+    typed: typedIn(p, v),
   };
 }
 
@@ -145,7 +148,10 @@ export function footCounts(c: {
             least: Math.max(c.warmDone, Math.min(...lengths)),
             most: Math.max(...lengths),
             save: (n) => {
-              const to = rampStep(c.ramps, c.ramp, n > c.ramp ? 1 : -1, c.warmDone);
+              // typed, the length he said; a length it has not is the next one's way
+              const to = lengths.includes(n)
+                ? n
+                : rampStep(c.ramps, c.ramp, n > c.ramp ? 1 : -1, c.warmDone);
               if (to !== null) c.warm(to);
             },
           }),
