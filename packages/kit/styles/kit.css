@@ -11431,7 +11431,11 @@ body > .k-page {
   background: color-mix(in srgb, var(--paper) 45%, transparent);
   box-shadow: none;
 }
-/* on the live screen, which never scrolls, the size of its advice: bigger, the longest was cut */
+/* on the live screen, which never scrolls, the size and the sides of its advice: bigger, the
+   longest was cut */
+:is(.k-livesteps, .k-liveviews) > .k-grownpart > .k-infotile.explain {
+  padding: 0 12px;
+}
 .k-grownpart:not(.k-livesteps > *, .k-liveviews > *) > .k-infotile.explain .ln {
   color: var(--ink);
   font-size: var(--fs-b2);
@@ -13781,8 +13785,12 @@ button.k-livename {
   }
 }
 /* the advice of now gives its room back while the voto is open: the open voto says it, criterion
-   by criterion (Q-433 (b)) */
-.k-liverun:has(.k-livehead + .k-grownpart) .k-liveadvice {
+   by criterion (Q-433 (b)); and while the card's words are read whole: between two sets the
+   longest was cut */
+.k-liverun:has(
+    :is(.k-livehead + .k-grownpart, .k-liveviews > .k-grownpart > .k-infotile.whole)
+  )
+  .k-liveadvice {
   display: none;
 }
 /* the card gives its room to what grows in it or under it, whole pieces at a time: first the time

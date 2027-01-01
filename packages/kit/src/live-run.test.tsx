@@ -385,3 +385,9 @@ it("a number's words: the explained tile alone in the part, two lines till a tap
   expect(html).toContain('<button type="button" class="txt" aria-expanded="false">');
   expect(html).not.toContain("k-readtile");
 });
+
+it("words of the card read whole take the advice's room: between two sets their end was cut (W-273)", () => {
+  const css = readFileSync(new URL("../styles/kit.css", import.meta.url), "utf8");
+  const gone = /([^{}]*)\.k-liveadvice \{\s*display: none;/.exec(css)![1]!;
+  expect(gone).toContain(".k-liveviews > .k-grownpart > .k-infotile.whole");
+});
