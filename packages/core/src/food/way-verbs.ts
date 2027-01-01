@@ -92,21 +92,23 @@ export const createWay = (
 type On = Pick<Writer, "db" | "owner">;
 
 /**
- * The name two ricette under the dish would both have once the meal is joined to it; null for none. The
- * archived count, their index does too. `folded`: the meal's that become one of the dish's.
+ * The name two ricette in use under the dish would both have once the meal is joined to it; null for
+ * none. An archived one of a name in use stops nothing, and nobody sees it to mend it: it takes a number
+ * (`renamed`; their index counts it). `folded`: the meal's that become one of the dish's.
  */
 async function namesClash(
   w: On,
   mealId: string,
   dishId: string,
   folded: readonly string[] = [],
-): Promise<string | null> {
+): Promise<{ twice: string | null; renamed: { id: string; name: string }[] }> {
   const both = [mealId, dishId];
   const rows = await w.db
     .select({
       id: catalogItems.id,
       name: catalogItems.name,
       key: sql<string>`lower(${catalogItems.name})`,
+      archivedAt: catalogItems.archivedAt,
     })
     .from(catalogItems)
     .where(
@@ -115,7 +117,8 @@ async function namesClash(
         or(inArray(catalogItems.id, both), inArray(catalogItems.parentId, both)),
         isNull(catalogItems.deletedAt),
       ),
-    );
+    )
+    .orderBy(catalogItems.createdAt, catalogItems.id);
   const [first] = await w.db
     .select({
       name: catalogValues.text,
@@ -129,18 +132,36 @@ async function namesClash(
         eq(catalogValues.field, WAY_FIELD),
       ),
     );
-  const names = rows.flatMap((r) =>
-    folded.includes(r.id) ? [] : [r.id === dishId && first?.name ? first : r],
+  const its = rows.flatMap((r) =>
+    folded.includes(r.id)
+      ? []
+      : [r.id === dishId && first?.name ? { ...r, name: first.name, key: first.key } : r],
   );
-  const twice = names.find((x, i) => names.findIndex((y) => y.key === x.key) < i);
-  return twice?.name ?? null;
+  // those in use first: an archived one gives its name up to them
+  its.sort((a, b) => Number(!!a.archivedAt) - Number(!!b.archivedAt));
+  const again = its.filter((x, i) => its.findIndex((y) => y.key === x.key) < i);
+  const twice = again.find((x) => !x.archivedAt)?.name ?? null;
+  const taken = new Set(its.map((x) => x.key));
+  const renamed = again.map(({ id, name }) => {
+    let n = 2;
+    while (taken.has(`${name} ${n}`.toLowerCase())) n += 1;
+    taken.add(`${name} ${n}`.toLowerCase());
+    return { id, name: `${name} ${n}` };
+  });
+  return { twice, renamed };
+}
+
+/** The archived ricette of a name in use, each under its new one, before they are under one dish. */
+async function rename(w: Writer, renamed: readonly { id: string; name: string }[]) {
+  for (const { id, name } of renamed)
+    await w.change(catalogItems, eq(catalogItems.id, id), { name });
 }
 
 /**
  * «È una ricetta di…» (Q-569 (a), MOD-21): a saved meal of his becomes a ricetta of another dish. Its
  * row stays the same row, one level down, so nothing that names it moves: its voci (their name and
  * totals), the meals holding it as a line, a blocco. Its own ricette go under the dish beside it, an
- * archived one still archived. «taken»: two of them, or one and the dish's first way, have one name.
+ * archived one still archived. «taken»: two in use, the dish's first way too, have one name.
  * «gone»: not two different live meals out of the archive (a joined one would come back unasked, or
  * leave the lists with its dish).
  */
@@ -162,7 +183,9 @@ export const makeWayOfVerb = defineVerb({
         ),
       );
     if (dishes.length < 2) return "gone";
-    if ((await namesClash(w, mealId, dishId)) !== null) return "taken";
+    const { twice, renamed } = await namesClash(w, mealId, dishId);
+    if (twice !== null) return "taken";
+    await rename(w, renamed);
     // the binned ones too: put back, each is under the dish
     await w.change(catalogItems, eq(catalogItems.parentId, mealId), { parentId: dishId });
     await w.change(catalogItems, eq(catalogItems.id, mealId), {
@@ -257,7 +280,7 @@ async function joining(w: On, mealId: string, dishId: string) {
   // alone and made alike, it brings no name
   const names = more || !twins.has(mealId);
   const clash = names ? await namesClash(w, mealId, dishId, [...twins.keys()]) : null;
-  return { twins, all, clash };
+  return { twins, all, clash: clash?.twice ?? null, renamed: clash?.renamed ?? [] };
 }
 
 /** The name `joinMeal` was refused for, «taken»: two ricette would both have it (PA-07 of W-286). */
@@ -282,6 +305,7 @@ export const joinMealVerb = defineVerb({
     if (how.clash !== null) return "taken";
     const { twins, all } = how;
     const own = twins.get(mealId);
+    await rename(w, how.renamed);
     const fold = async (goneId: string, keepId: string) =>
       (await mergeIn(w, keepId, goneId, at, { ways: true })) !== null;
     for (const [goneId, keepId] of twins)

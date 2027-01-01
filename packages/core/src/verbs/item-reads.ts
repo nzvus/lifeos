@@ -9,6 +9,7 @@ import { MERGED_INTO } from "../catalog/family";
 import { isRead, isReadFrom } from "../catalog/keep-past";
 import { twinAsked } from "../catalog/live";
 import { usesAsked } from "../catalog/merge";
+import { loggedOf, withOwn } from "../catalog/named";
 import { asPast, foodOf, pastAsked, pastOf, type Past } from "../catalog/past-read";
 import type { Db } from "../db/db";
 import {
@@ -17,8 +18,6 @@ import {
   catalogValues,
   cycleStepItems,
   cycleSteps,
-  entryLines,
-  priceObservations,
 } from "../db/schema";
 import { together } from "../db/together";
 import { mealCatalogs } from "../food/recipes";
@@ -107,22 +106,11 @@ function underAsked(w: Writer, id: string) {
     );
 }
 
-/** Its id and those of its own parts still there, as a select. */
-const withOwn = (w: Writer, id: string) => sql`(
-  with recursive own(id) as (
-    select ${id}::uuid union
-    select k.id from ${catalogItems} k join own on k.parent_id = own.id
-      where k.user_id = ${w.owner.id} and k.deleted_at is null)
-  select id from own)`;
-
 /** Whether a day's line is of one of these marche or confezioni, or a price of one of them. */
 const namedAsked = ({ db, owner }: Writer, ids: SQL) =>
   db
     .select({
-      is: sql<boolean>`exists (select from ${entryLines} l where l.user_id = ${owner.id}
-          and (l.product_id in ${ids} or l.format_id in ${ids}))
-        or exists (select from ${priceObservations} p where p.user_id = ${owner.id}
-          and p.format_id in ${ids})`,
+      is: loggedOf(owner, ids),
     })
     .from(sql`(select 1) as "one"`);
 
@@ -264,11 +252,11 @@ export async function readFor(
     }),
     ...((gone || verb === "restore") && { under: underAsked(w, id) }),
     ...(verb === "restore" && { twin: takenAsked(w, id) }),
-    ...(gone && LABELS.includes(catalog) && { named: namedAsked(w, withOwn(w, id)) }),
+    ...(gone && LABELS.includes(catalog) && { named: namedAsked(w, withOwn(owner, id)) }),
     ...(gone && {
       uses: usesAsked(db, owner, id),
-      holders: holdersAsked(w, withOwn(w, id)),
-      holder: holderAsked(w, { catalog }, withOwn(w, id)),
+      holders: holdersAsked(w, withOwn(owner, id)),
+      holder: holderAsked(w, { catalog }, withOwn(owner, id)),
     }),
     ...(verb === "merge" && p.into && { into: itemAsked(db, owner, storage, p.into) }),
   });

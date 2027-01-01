@@ -524,6 +524,10 @@ const HELPERS = {
     "W",
     "a live twin by name; `liveTwin` (the verbs, productByBrand, recipeIdByName), `readFor`",
   ],
+  onSettingsNow: [
+    "W",
+    "the settings as they are, for an «Annulla» that moved a part; `revert`",
+  ],
   usesAsked: ["O", "what a merge moves, what a delete finds; `mergePreview`, `readFor`"],
   addChange: [
     "W",
