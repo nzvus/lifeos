@@ -4,7 +4,7 @@
  * from; and a saved meal of his joined to a dish as one (`makeWayOf`, «È una ricetta di…», Q-569 (a)).
  * Through the verbs' door (PAT-24), so «Annulla» takes it back.
  */
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import * as z from "zod";
 import { liveItem, liveTwin } from "../catalog/live";
 import type { Db } from "../db/db";
@@ -12,11 +12,13 @@ import { catalogItems, catalogParts, catalogValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
 import { WAY_FIELD } from "../kinds/object-types";
+import { levelOf } from "../kinds/traits";
 import { call, defineVerb, within } from "../verbs/door";
+import type { Writer } from "../verbs/writer";
 import type { Part } from "../catalog/family";
 import { mergeIn } from "../catalog/merge";
 import { joinRepeats } from "../plans/join-repeats";
-import { ESTIMATE_MARK, readRecipeFamily } from "./recipes";
+import { ESTIMATE_MARK, readRecipeFamily, roughNumbers } from "./recipes";
 import { MEAL_ESTIMATE_FIELDS } from "./meal-estimate";
 import { presetPreps } from "./states";
 
@@ -86,6 +88,54 @@ export const createWay = (
 ): Promise<{ id: string } | "taken" | "gone"> =>
   call(db, owner, createWayVerb, { dishId, name, fromId });
 
+/** Who reads, in a verb's transaction or not. */
+type On = Pick<Writer, "db" | "owner">;
+
+/**
+ * The name two ricette under the dish would both have once the meal is joined to it; null for none. The
+ * archived count, their index does too. `folded`: the meal's that become one of the dish's.
+ */
+async function namesClash(
+  w: On,
+  mealId: string,
+  dishId: string,
+  folded: readonly string[] = [],
+): Promise<string | null> {
+  const both = [mealId, dishId];
+  const rows = await w.db
+    .select({
+      id: catalogItems.id,
+      name: catalogItems.name,
+      key: sql<string>`lower(${catalogItems.name})`,
+    })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, w.owner),
+        or(inArray(catalogItems.id, both), inArray(catalogItems.parentId, both)),
+        isNull(catalogItems.deletedAt),
+      ),
+    );
+  const [first] = await w.db
+    .select({
+      name: catalogValues.text,
+      key: sql<string>`lower(${catalogValues.text})`,
+    })
+    .from(catalogValues)
+    .where(
+      and(
+        ownedBy(catalogValues, w.owner),
+        eq(catalogValues.itemId, dishId),
+        eq(catalogValues.field, WAY_FIELD),
+      ),
+    );
+  const names = rows.flatMap((r) =>
+    folded.includes(r.id) ? [] : [r.id === dishId && first?.name ? first : r],
+  );
+  const twice = names.find((x, i) => names.findIndex((y) => y.key === x.key) < i);
+  return twice?.name ?? null;
+}
+
 /**
  * «È una ricetta di…» (Q-569 (a), MOD-21): a saved meal of his becomes a ricetta of another dish. Its
  * row stays the same row, one level down, so nothing that names it moves: its voci (their name and
@@ -100,7 +150,7 @@ export const makeWayOfVerb = defineVerb({
   write: async (w, { mealId, dishId }): Promise<"ok" | "taken" | "gone"> => {
     const both = [mealId, dishId];
     const dishes = await w.db
-      .select({ id: catalogItems.id, name: sql<string>`lower(${catalogItems.name})` })
+      .select({ id: catalogItems.id })
       .from(catalogItems)
       .where(
         and(
@@ -111,31 +161,8 @@ export const makeWayOfVerb = defineVerb({
           isNull(catalogItems.archivedAt),
         ),
       );
-    const meal = dishes.find((d) => d.id === mealId);
-    const dish = dishes.find((d) => d.id === dishId);
-    if (!meal || !dish || mealId === dishId) return "gone";
-    const ways = await w.db
-      .select({ name: sql<string>`lower(${catalogItems.name})` })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, w.owner),
-          inArray(catalogItems.parentId, both),
-          isNull(catalogItems.deletedAt),
-        ),
-      );
-    const [first] = await w.db
-      .select({ name: sql<string>`lower(${catalogValues.text})` })
-      .from(catalogValues)
-      .where(
-        and(
-          ownedBy(catalogValues, w.owner),
-          eq(catalogValues.itemId, dishId),
-          eq(catalogValues.field, WAY_FIELD),
-        ),
-      );
-    const names = [first?.name ?? dish.name, meal.name, ...ways.map((x) => x.name)];
-    if (new Set(names).size < names.length) return "taken";
+    if (dishes.length < 2) return "gone";
+    if ((await namesClash(w, mealId, dishId)) !== null) return "taken";
     // the binned ones too: put back, each is under the dish
     await w.change(catalogItems, eq(catalogItems.parentId, mealId), { parentId: dishId });
     await w.change(catalogItems, eq(catalogItems.id, mealId), {
@@ -181,10 +208,67 @@ export function sameFoods(
 }
 
 /**
+ * The same numbers and the same weight, two rough ones (RP-01 of W-286): one with a number the other
+ * has not is another, and two with none are not known to be one (FD-06).
+ */
+function sameNumbers(a: ReadonlyMap<string, number>, b: ReadonlyMap<string, number>) {
+  return a.size > 0 && a.size === b.size && [...a].every(([f, n]) => b.get(f) === n);
+}
+
+/** Each ricetta of the meal, its first too, made as one of the dish's: with that one. */
+async function twinsOf(
+  w: On,
+  { family, partsOf, mealEstimates }: Awaited<ReturnType<typeof readRecipeFamily>>,
+  mealId: string,
+  dishId: string,
+) {
+  const ways = (id: string) => [
+    id,
+    ...[...family].flatMap(([x, i]) => (i.parentId === id && !i.archived ? [x] : [])),
+  ];
+  const [mine, there] = [ways(mealId), ways(dishId)];
+  const rough = (ids: string[]) => ids.filter((x) => mealEstimates.has(x));
+  // read only where there is one of each to compare
+  const both =
+    rough(mine).length && rough(there).length ? rough([...mine, ...there]) : [];
+  const numbers = await roughNumbers(w.db, w.owner, both);
+  const alike = (a: string, b: string) => {
+    const [x, y] = [numbers.get(a), numbers.get(b)];
+    return x && y ? sameNumbers(x, y) : sameFoods(partsOf(a), partsOf(b));
+  };
+  const twins = new Map<string, string>();
+  for (const x of mine) {
+    const twin = there.find((y) => alike(x, y));
+    if (twin) twins.set(x, twin);
+  }
+  return { twins, all: twins.size === mine.length };
+}
+
+/** How the two would be joined, read before anything is written; null: not two live dishes. */
+async function joining(w: On, mealId: string, dishId: string) {
+  const read = await readRecipeFamily(w.db, w.owner);
+  const isDish = (id: string) => {
+    const i = read.family.get(id);
+    return !!i && levelOf(i.catalog) === 0 && !i.archived;
+  };
+  if (mealId === dishId || !isDish(mealId) || !isDish(dishId)) return null;
+  const { twins, all } = await twinsOf(w, read, mealId, dishId);
+  const more = [...read.family.values()].some((i) => i.parentId === mealId);
+  // alone and made alike, it brings no name
+  const names = more || !twins.has(mealId);
+  const clash = names ? await namesClash(w, mealId, dishId, [...twins.keys()]) : null;
+  return { twins, all, clash };
+}
+
+/** The name `joinMeal` was refused for, «taken»: two ricette would both have it (PA-07 of W-286). */
+export const nameTwice = async (db: Db, owner: Owner, mealId: string, dishId: string) =>
+  (await joining({ db, owner }, mealId, dishId))?.clash ?? null;
+
+/**
  * Two saved meals that are one dish (change 2026-12-24-recipe-rough, R1 and R2), asked of no kind:
- * the meal made as the dish, or as one of its ricette, becomes that one, its days with it; made
- * otherwise, it is a ricetta beside them (`makeWayOf`). Its repeat at the dish's own hour becomes the
- * dish's (PA-32, PL-44). «Annulla» puts either back.
+ * each ricetta of the meal, its first too, made as one of the dish's becomes that one, its days with
+ * it; made otherwise, it is a ricetta beside them (PA-06 of W-286). A repeat at the other's own hour
+ * becomes the other's (PA-32, PL-44). «Annulla» puts either back.
  */
 export const joinMealVerb = defineVerb({
   name: "joinMeal",
@@ -193,29 +277,35 @@ export const joinMealVerb = defineVerb({
     w,
     { mealId, dishId, at },
   ): Promise<"same" | "way" | "taken" | "gone"> => {
-    const { family, partsOf } = await readRecipeFamily(w.db, w.owner);
-    const under = (id: string) =>
-      [...family].filter(([, i]) => i.parentId === id).map(([x]) => x);
-    const mine = partsOf(mealId);
-    const twin =
-      under(mealId).length > 0
-        ? undefined
-        : [dishId, ...under(dishId)].find((x) => sameFoods(mine, partsOf(x)));
-    const join = async () => {
-      if (twin === dishId)
-        return (await mergeIn(w, dishId, mealId, at)) ? "same" : "gone";
-      const r = await within(w, makeWayOfVerb, { mealId, dishId });
-      if (r !== "ok") return r;
-      if (twin === undefined) return "way";
-      return (await mergeIn(w, twin, mealId, at)) ? "same" : "gone";
-    };
-    let did: Awaited<ReturnType<typeof join>> = "gone";
-    const keepIds = [dishId, ...(twin ? [twin] : [])];
-    await joinRepeats(w, { goneId: mealId, keepIds, at }, async () => {
-      did = await join();
-      return did === "same" || did === "way";
-    });
-    return did;
+    const how = await joining(w, mealId, dishId);
+    if (!how) return "gone";
+    if (how.clash !== null) return "taken";
+    const { twins, all } = how;
+    const own = twins.get(mealId);
+    const fold = async (goneId: string, keepId: string) =>
+      (await mergeIn(w, keepId, goneId, at, { ways: true })) !== null;
+    for (const [goneId, keepId] of twins)
+      if (goneId !== mealId)
+        await joinRepeats(w, { goneId, keepIds: [keepId], at }, async () => {
+          const done = await fold(goneId, keepId);
+          // out of the live names, as a marca folded with its ingrediente (`merge.ts`)
+          await w.change(catalogItems, eq(catalogItems.id, goneId), { deletedAt: at });
+          return done;
+        });
+    await joinRepeats(
+      w,
+      { goneId: mealId, keepIds: [dishId, ...(own ? [own] : [])], at },
+      async () => {
+        if (!own) return (await within(w, makeWayOfVerb, { mealId, dishId })) === "ok";
+        // what is under it goes to the dish, never under a ricetta (MOD-21)
+        if (own !== dishId)
+          await w.change(catalogItems, eq(catalogItems.parentId, mealId), {
+            parentId: dishId,
+          });
+        return fold(mealId, own);
+      },
+    );
+    return all ? "same" : "way";
   },
 });
 

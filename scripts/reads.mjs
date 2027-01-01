@@ -525,6 +525,7 @@ const HELPERS = {
   ],
   addWithChange: ["W", "a list name added with its change; writer.ts:175"],
   asideCount: ["W", "how many changes are set aside; device.ts (Q-683 (a))"],
+  roughNumbers: ["W", "two rough pasti's numbers, compared in a join; food/way-verbs.ts"],
   blockSeedOf: ["W", "a blocco's seed; saveDayToStep (plans/day-type.ts:57)"],
   changesSince: [
     "W",

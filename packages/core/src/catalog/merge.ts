@@ -29,7 +29,12 @@ import { logicalDay } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
 import { MEAL_ESTIMATE_FIELDS } from "../food/meal-estimate";
-import { ESTIMATE_MARK, readRecipeFamily, rewriteParts } from "../food/recipes";
+import {
+  ESTIMATE_MARK,
+  mealCatalogs,
+  readRecipeFamily,
+  rewriteParts,
+} from "../food/recipes";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import { letGo, type Part } from "./family";
@@ -136,6 +141,8 @@ export async function mergeIn(
     held?: typeof foodsStay;
     /** Only things of this catalog. */
     of?: string;
+    /** Two ricette made alike, a pasto's first too, whichever pasto each is of (`joinMeal`). */
+    ways?: true;
     /** Written just before the join, once it is not refused (`makeBrandOf`). */
     first?: () => Promise<void>;
   } = {},
@@ -153,8 +160,10 @@ export async function mergeIn(
     );
   const keep = both.find((i) => i.id === keepId);
   const gone = both.find((i) => i.id === goneId);
-  if (!keep || !gone || keep.catalog !== (opts.of ?? gone.catalog)) return null;
-  if (keep.catalog !== gone.catalog || keep.parentId !== gone.parentId) return null;
+  if (!keep || !gone || (opts.of && keep.catalog !== opts.of)) return null;
+  const alike = keep.catalog === gone.catalog && keep.parentId === gone.parentId;
+  const ways = opts.ways && [keep, gone].every((i) => mealCatalogs().includes(i.catalog));
+  if (!alike && !ways) return null;
   const { clock, dock } = await readClock(w.db, w.owner);
   const foods = READ_BY[keep.catalog]?.(keep.parentId, [keepId, goneId]) ?? [];
   const done = await keepPast(w, foods, logicalDay(at, clock), async () => {

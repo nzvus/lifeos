@@ -15,7 +15,7 @@ import type { LibraryRow, MealWay } from "./library";
 const w = food.meal.ways;
 
 /** A saved meal it may be joined to; one in the archive is never offered. */
-type Dish = { id: string; name: string; node: ReactNode; ways: number; archived?: true };
+type Dish = { id: string; name: string; node: ReactNode; archived?: true };
 
 /** The letters a shut row shows of a name on the narrowest phone, beside its voto. */
 const SHOWN = 14;
@@ -38,20 +38,25 @@ export function toldApart(name: string, others: readonly string[]): string {
   return first.length + end.length + 2 < name.length ? first + "… " + end : name;
 }
 
-type Picked = Pick<Dish, "id" | "name" | "ways">;
+type Picked = Pick<Dish, "id" | "name">;
+/** `ways`: its ricette, as they will be once one is picked. */
 type Open = { id: string; title: string; ways: number };
 
 /**
- * A meal's own lines as said: the same foods in the same amounts, on the same marca and confezione and
- * with the same stati, one ricetta (core `sameFoods`).
+ * What a ricetta is made of, as said: the same foods in the same amounts, on the same marca and
+ * confezione and with the same stati, one ricetta (core `sameFoods`); a rough one the same numbers and
+ * weight (`sameNumbers`). Empty: nothing known, like no other.
  */
-const said = (m: MealWay["meal"]) =>
-  [
-    ...(m.ingredients?.held ?? []).map((h) => h.id + "×" + h.k),
-    ...(m.ingredients?.own ?? []).map((f) =>
-      [f.key, f.quantity, f.pack?.id, f.gone, f.stati?.join("+")].join(":"),
-    ),
-  ]
+const said = ({ meal: m, values }: MealWay) =>
+  (m.estimate
+    ? Object.entries(values).map(String)
+    : [
+        ...(m.ingredients?.held ?? []).map((h) => h.id + "×" + h.k),
+        ...(m.ingredients?.own ?? []).map((f) =>
+          [f.key, f.quantity, f.pack?.id, f.gone, f.stati?.join("+")].join(":"),
+        ),
+      ]
+  )
     .sort()
     .join("|");
 
@@ -83,25 +88,29 @@ export function likeness(a: LibraryRow, b: LibraryRow): number {
   return both ? both / (x.size + y.size - both) : 0;
 }
 
-/** The dish as it will be once `other` is in it, and the ricetta to look at. Pure. */
+/**
+ * The dish as it will be once `other` is in it, and the ricetta to look at: each of the other's made as
+ * one of the dish's is that one (`joinMeal`). Pure.
+ */
 export function joined(
   r: LibraryRow,
   other: LibraryRow,
 ): { row: LibraryRow; on: string } {
   const mine = waysOf(r);
   const its = waysOf(other);
-  const twin =
-    its.length === 1 ? mine.find((x) => said(x.meal) === said(its[0]!.meal)) : undefined;
-  const ways = twin
-    ? mine.map((x) =>
-        x === twin
-          ? { ...x, planned: true as const, uses: (x.uses ?? 0) + other.uses }
-          : x,
-      )
-    : [...mine, ...its.map((x) => ({ ...x, planned: true as const }))];
+  const twins = its.map((x) => mine.find((y) => said(x) && said(y) === said(x)));
+  const planned = true as const;
+  const ways = [
+    ...mine.map((x) => {
+      const into = its.filter((_, i) => twins[i] === x);
+      const uses = into.reduce((n, y) => n + (y.uses ?? 0), x.uses ?? 0);
+      return into.length ? { ...x, planned, uses } : x;
+    }),
+    ...its.flatMap((x, i) => (twins[i] ? [] : [{ ...x, planned }])),
+  ];
   return {
     row: { ...r, uses: r.uses + other.uses, meal: { ...r.meal!, ways } },
-    on: twin ? twin.meal.id : its[0]!.meal.id,
+    on: (twins[0] ?? its[0]!).meal.id,
   };
 }
 
@@ -127,14 +136,13 @@ export function useJoin(
     const r = await heard(join!(other.id, dish.id));
     if (!r.ok) {
       sent.current = null;
-      return say(refusal(r.refused));
+      // the name that is there already, when it is that (PA-07)
+      return say((r.detail ? r.detail + " · " : "") + refusal(r.refused));
     }
     const { undo } = r;
     // drawn till the page brings it as it is: nothing jumps back in between
     say(
-      r.did === "same"
-        ? w.join.one(dish.title)
-        : w.join.two(dish.title, dish.ways + other.ways),
+      r.did === "same" ? w.join.one(dish.title) : w.join.two(dish.title, dish.ways),
       undo
         ? async () => {
             shut();
