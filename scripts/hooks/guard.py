@@ -27,11 +27,8 @@
              (`text_tests`; RULES_LOG 14 Dec: a rename turned `guards.test.mjs` red on #575).
   checks     No hook: all a push runs: check.py and the whole-repo parts, then the related tests, the
              typecheck and the pages' weight, and the stamps the push passes on; `tests` = the related
-             tests and the typecheck alone, the stop's. A push whose stamps are not right runs it
-             itself, in a turn of fleet's (`fleet.py heavy`), and stops it before the hook's own time
-             is over; a push so refused says the command to run in the background.
-             Both run every check and list all that failed, never the first alone (1 Jan: nine pushes
-             refused one fault at a time, up to 7 min each).
+             tests and the typecheck alone, the stop's. A push whose stamps are not right runs it (`apart`).
+             Both list all that failed (1 Jan: nine pushes refused one fault at a time, 7 min each).
   prompt     UserPromptSubmit: while a BACKLOG item refused today has two refused rounds or
              more, each of his messages carries a line: the next reply is a study sheet of
              6–8 families, not one more round (design.md 3; W-46 refused five times, 2 Dec).
@@ -418,6 +415,7 @@ def text_tests(paths: list[str]) -> list[str]:
 
 
 COMMENT = re.compile(r"\s*(?://|/\*|\*)")
+NOTES = re.compile(r"docs/spec/changes/.*\.md$|RULES_LOG\.md$")
 
 
 def light(tests: list[str]) -> bool:
@@ -475,8 +473,7 @@ def whole_repo() -> list[list[str]]:
 
 
 def lint_parts() -> list[str]:
-    """Each cheap part on its own, so one failing does not hide the next (memory
-    lint-before-push: a chain stops at its first failure); four at a time, 17 s in a row."""
+    """Each cheap part on its own, so one failing does not hide the next; four at a time, 17 s in a row."""
     parts = whole_repo()
     with ThreadPoolExecutor(4) as pool:
         done = pool.map(lambda cmd: run(cmd, ROOT, timeout=120), parts)
@@ -528,8 +525,7 @@ def apart(what: str, big: bool, wait: float) -> str:
 
 
 def checks(data: dict, parts=None) -> int:
-    """All a push runs, with no turn of its own: exit 1 and what failed. The cheap parts first (before
-    31 Dec they were the push's alone: green here, then refused there, a second turn in the line); not
+    """All a push runs, with no turn of its own: exit 1 and what failed. The cheap parts first, not
     again when the push itself asks, which has just run them."""
     begun = os.environ.pop("GUARD_BEGUN", "")
     if begun:
@@ -566,13 +562,12 @@ def workers() -> list[str]:
 
 
 def limit() -> int:
-    """Seconds one vitest may take. In a turn by hand 25 min: on 31 Dec 2,961 green tests took over
-    540 s and were called red. In the hook `apart` stops it well before."""
+    """Seconds one vitest may take: in a turn 25 min (2,961 green tests took over 540 s, 31 Dec); `apart` stops the hook's."""
     return 1500 if os.environ.get("FLEET_SLOT") else 540
 
 
 def tail(code: int, out: str) -> str:
-    """The end of what failed; one stopped at its limit says so first (its first line was cut off)."""
+    """The end of what failed; one stopped at its limit says so first."""
     said = out.splitlines()[0] + " (no test is known to be red)\n" if code == 124 and out else ""
     return said + out[-2500:]
 
@@ -586,14 +581,10 @@ class Due(NamedTuple):
     code_now: str  # the same stamp without `NOTES`: what `vitest related` and `tsc` read
 
 
-NOTES = re.compile(r"docs/spec/changes/.*\.md$|RULES_LOG\.md$")
-
-
 def tests_due() -> Due | None:
-    """None: nothing to test, or this state passed already. Only the backlog, a change folder's texts
-    or the rules log changed since the code passed: the tests that name one, no more. 13 of the 57 later
-    pushes of a branch, 27 Dec to 1 Jan, changed texts alone and ran it all again (2 min at the median).
-    Not the spec's own tables: a test may make their name (`name + ".md"`, verbs/table.test.ts)."""
+    """None: nothing to test, or this state passed already. Only `NOTES` changed since the code passed:
+    the tests that name one (13 of the 57 later pushes of a branch, 27 Dec to 1 Jan, ran all again for
+    that). Not the spec's tables: a test may make their name (`name + ".md"`, verbs/table.test.ts)."""
     files, paths = changed_files(), changed_paths()
     texts = [p for p in paths if NOTES.match(p)]
     code, passed = content([p for p in paths if p not in texts]), STATE / "code-passed"
@@ -611,8 +602,7 @@ def tests_due() -> Due | None:
 
 
 def related_checks() -> list[str]:
-    """`vitest related` then `tsc` in each workspace the branch touches, from that workspace
-    (the kit's suite runs only from `packages/kit`). A state that passed is not run again."""
+    """`vitest related` then `tsc` in each workspace touched, from it (the kit's suite runs only there)."""
     if not (due := tests_due()):
         return []
     files, tests, now, alone, code_now = due
