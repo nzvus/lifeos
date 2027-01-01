@@ -4038,6 +4038,10 @@ button.k-link {
   flex: 1 0 100%;
   min-width: 0;
 }
+/* a table in no box has lines and no gap between its rows: the part keeps clear of them by itself */
+.k-iriga:not(.k-box.bands *) > .k-grownpart {
+  margin-block: var(--gap, 4px);
+}
 /* the part's own 4 px a side, taken from the ricetta that gives way */
 .k-iriga.whole .k-choicelist {
   --least: 108px;

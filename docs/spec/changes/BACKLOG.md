@@ -845,6 +845,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   «processed culinary ingredients»), its words by Monteiro 2019. On a food whose brands hold it a pick is refused with the same words as before.
 - **1 Jan, a pasto's line shuts as every grown tile (Q-697 (a), W-273 (5)), undone by reverting its commit:** a tap outside shuts it too, where it stayed open; the food stays lit, so the bars above still
   read it, and one tap opens it again. Why: one open at a time (27 Dec), no rule of its own in the shared piece. The brand under the name goes while it is open: it stands picked right below.
+  A tap on an amount of the table leaves it open: an edit moves no piece of the box (PAT-13; CI's `edit.spec.ts` found the box 40 px lower).
 - **1 Jan, the key that takes a pick off (W-273 (10)), undone by reverting its commit:** the mean's sign stands only where a mean is shown; off a confezione it is the marca's own icon, off a food's only marca the
   food's. The sentence lists the numbers as the tiles draw them, and says the mean is weighed by use (ADR-0068, Q-567 (a)): a user who adds them up finds another number.
 - **1 Jan, four small faults of a food's join (W-286), undone by reverting 2ad322d80:** an archived ricetta of a name in use takes a number («Alle noci 2») and is not folded into the other, whose foods may differ;
