@@ -532,7 +532,7 @@ describe("a weigh-in is its instrument (§277; ATT-28/29, VIS-111)", () => {
     const tr = t.trend!;
     expect(tr.days).toEqual(days);
     expect(tr.lines.map((l) => l.key)).toEqual(["peso", "vita"]);
-    expect(tr.lines[1]!.dashed).toBe(true);
+    expect(tr.lines[1]!.thin).toBe(true);
     expect(tr.lines[0]!.band).toEqual([ctx.weightGoal!.value, ctx.weightGoal!.value]);
     expect(tr.head!.value).toMatch(/^\d+,\d → \d+,\d$/);
     expect(tr.head!.unit).toBe("kg");

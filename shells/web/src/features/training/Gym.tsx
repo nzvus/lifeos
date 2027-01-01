@@ -12,7 +12,6 @@ import {
   Banner,
   ClockKey,
   Confirm,
-  F,
   LiveChips,
   useToast,
   type BoxEntry,
@@ -34,7 +33,7 @@ import {
   rampChoices,
   hourOf,
   restTile,
-  secondsLeft,
+  leftNote,
   setEnd,
   setupEnd,
   setupTile,
@@ -633,12 +632,7 @@ export function Gym({
                 ? {
                     ...(nowPart.hue ? { hue: nowPart.hue } : {}),
                     name: nowPart.groups[0],
-                    left: W.left(
-                      F.num(
-                        Math.round(secondsLeft(exercises, session, restOf) / 60),
-                        "min",
-                      ),
-                    ),
+                    ...leftNote(exercises, session, restOf),
                   }
                 : null
             }

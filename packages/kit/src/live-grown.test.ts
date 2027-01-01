@@ -199,8 +199,9 @@ it("one thing open at a time: the voto grows in the head, and a number, a bar, t
   const step = { key: "kg", label: "kg", shown: "40", icon: "barbell", about: "load" };
   const s = { work: 440, label: "11 × 40 kg", reps: 11 };
   const bars = [{ size: 1, done: true, of: { s }, aria: "serie 1" }];
+  const strip = { label: "La sessione", parts: [{ key: "a", size: 3, done: 1 / 3 }] };
   const page = small.it!.onPage(() => [
-    h(LiveHead, { name: "Pull", score, scoreLabel: "Il voto", children: null }),
+    h(LiveHead, { name: "Pull", score, scoreLabel: "Il voto", strip }),
     h(LiveChips, {
       label: "x",
       chips: [],
@@ -226,6 +227,9 @@ it("one thing open at a time: the voto grows in the head, and a number, a bar, t
   expect(await head()).toBe("score* part of Il voto");
   expect(await number()).toBe("kg* part of kg");
   expect(await bar()).toMatch(/^0\* part of Fatto 11 × 40 kg/);
+  expect(await head()).toBe("score* part of Il voto");
+  // the strip beside it says itself (PAT-115), in the voto's place
+  expect(await press((p) => p["data-grow"] === "strip")).toMatch(/^strip\* part of /);
   expect(await head()).toBe("score* part of Il voto");
   expect(await press((p) => p["aria-label"] === "Aggiungi")).toBe("");
   expect(added).toBe(1);

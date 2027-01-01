@@ -11839,7 +11839,7 @@ body > .k-page {
   height: 0;
   border-top: 2px solid var(--lc);
 }
-.k-chead-line.dashed > i {
+.k-chead-line.thin > i {
   border-top-width: 1px;
 }
 .k-chead-line[aria-pressed="true"] {
@@ -11957,7 +11957,7 @@ body > .k-page {
   stroke-width: 2;
   stroke-linejoin: round;
 }
-.k-trend .ln.dashed {
+.k-trend .ln.thin {
   stroke-width: 1;
 }
 .k-trend circle {
@@ -13690,6 +13690,13 @@ button.k-livename {
 }
 .k-livehead .k-liveadv {
   overflow: hidden;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+}
+.k-livehead .k-liveadv.k-grown {
+  background: var(--grown);
 }
 .k-livehead .k-liveadv > .cap > b {
   min-width: 0;

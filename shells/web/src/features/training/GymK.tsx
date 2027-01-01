@@ -10,7 +10,7 @@ import {
   LiveCard,
   LiveHead,
   LiveSteps,
-  LiveStrip,
+  type LiveStripData,
   type BoxEntry,
   type CubeData,
   type DockStepTile,
@@ -40,7 +40,7 @@ export function GymHead({
 }: {
   entry: BoxEntry;
   parts: LivePart[];
-  note: { hue?: string; name: string; left: string } | null;
+  note: NonNullable<LiveStripData["note"]> | null;
   verbs: readonly LiveVerb[];
   onFinish: () => void;
 }) {
@@ -50,14 +50,13 @@ export function GymHead({
       score={entry.score}
       scoreLabel={W.scoreOpen}
       held={verbs.length > 0 ? { label: W.heldHead, shut: W.close, verbs } : undefined}
-    >
-      <LiveStrip
-        label={W.session}
-        parts={parts}
-        out={{ label: W.finish, onClick: onFinish, icon: { ui: "save" } }}
-        {...(note ? { note } : {})}
-      />
-    </LiveHead>
+      strip={{
+        label: W.session,
+        parts,
+        out: { label: W.finish, onClick: onFinish, icon: { ui: "save" } },
+        ...(note ? { note } : {}),
+      }}
+    />
   );
 }
 

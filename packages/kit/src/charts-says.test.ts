@@ -31,7 +31,7 @@ const WEIGHT = chart([
     key: "vita",
     name: "vita",
     values: [86, 84.5, null],
-    dashed: true,
+    thin: true,
     sign: { unit: "cm" },
   },
 ]);
@@ -58,7 +58,7 @@ describe("a chart over time says its signs (PAT-115, W-154)", () => {
         key: "volume",
         name: "Volume",
         values: [3, 6, 12],
-        dashed: true,
+        thin: true,
         says: [3, 6, 12].map((n) => ({ text: n + " serie" })),
       },
       {

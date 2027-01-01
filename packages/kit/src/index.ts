@@ -233,7 +233,8 @@ export { MergeSheet } from "./MergeSheet";
 export { Library, type LibraryRow, type LibrarySection } from "./Library";
 export { Composer, type ComposerLine } from "./Composer";
 export { Timer } from "./Timer";
-export { ClockKey, LiveFoot, LiveStrip, type LivePart } from "./Live";
+export { ClockKey, LiveFoot, LiveStrip } from "./Live";
+export type { LiveLeft, LivePart, LiveStripData } from "./Live";
 export {
   LiveChips,
   LiveHead,

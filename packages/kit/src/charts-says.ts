@@ -50,7 +50,7 @@ function lineSaid(l: Line, i: number, last: string | null): LineSaid {
     title: l.says ? `${name} ${day?.text ?? WORDS.unknown}` : said.title,
     text: said.text,
     bits: [
-      ...(l.dashed ? [S.dashed] : []),
+      ...(l.thin ? [S.thin] : []),
       ...(day?.was ? [S.before(day.was)] : []),
       ...(day && v === null ? [S.hollow] : []),
       ...(last ? [S.last(F.date(last))] : []),

@@ -95,7 +95,7 @@ const LIFT: TrendData = {
       key: "volume",
       name: "Volume",
       values: [3, 6, 7],
-      dashed: true,
+      thin: true,
       says: [3, 6, 7].map((n) => ({ text: n + " serie" })),
     },
   ],

@@ -63,7 +63,7 @@ export function weightTrend(
                     key: "vita",
                     name: "vita",
                     values: cm,
-                    dashed: true,
+                    thin: true,
                     sign: { unit: "cm" },
                   },
                 ]

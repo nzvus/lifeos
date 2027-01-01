@@ -238,7 +238,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   chance, so no advice on when and no such term in what is expected. Left: what each planned session expects. Measured again at about 150 sessions.
   (5) [half] the mixes drawn: `2026-12-26-front-map/four-signs.md`. The user took (a), the fill, no legend (Q-696). Built (PAT-115): every sign of the day's card, its rows,
   the charts, the voto, the cube, the live session, the days, the month and the small facts says itself at a tap, legends out; a flag says whose a target's line is.
-  Built: the fill's look, one meaning a look. Left: the planned session in `DateNav`, a link; the gym's «≈ 13 min» and proposed number, not dashed.
+  Built: the fill's look, one meaning a look. Left: only signs on pages to redo (`signs.json`).
   **Here:** MOD-12, MOD-41, MOD-42, MOD-52 · `2026-12-24-one-app/proposal.md` §2 · `nextTarget` (only the next target), `sessionCuts` (`score.ts`), PAT-63, TR-50 · the old studies, as leads:
   each conclusion checked again on the app of now.
   **Decided:** by the master, till the study: the user's goal decides the colour, the healthy range stays in view, a warning when unsafe (27 Dec; undo: a word). Looking never writes.
@@ -850,6 +850,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   minimum reads as exact. A shut part hatches its planned icons, and the strips under the voto are left out: the hatch says it. Forecasts and coming loads are not drawn, as there is no such data.
 - **1 Jan, the days and the small facts say their signs (W-219, PAT-115), undone by reverting e48de7409:** a tap on a day opens it as before, and its hours' or its count's sentence stands in what opened; a planned
   hour no longer speaks by itself. **The live session's list of exercises to add comes after the drawing (`GymAdd.tsx`), undone by reverting its commit:** the page was 0.5 KB over its limit; 4.1 KB less, the limit 264 to 262.
+- **1 Jan, the live session's strip says its time left (PAT-115), undone by reverting the commit that brought this line:** it was silent so that nothing moves during a set; but the voto beside it
+  already grows so, and only a tap opens it. The proposed number on a key and the week's planned session say nothing new: the ringed bar, and the day the tap opens, say them.
 - **1 Jan, a cube keeps its height while a sign says itself (PAT-115), undone by reverting 96abb5e80:** the session's page gives the cube the room left, so a sentence squeezed it and a muscle's key jumped 70 px.
 - **1 Jan, NOVA is picked, not typed (W-273 (5), row 9), undone by reverting its commit:** its number stays alone on the tile; grown, each class has its number and a name («Da cucina» for the published
   «processed culinary ingredients»), its words by Monteiro 2019. On a food whose brands hold it a pick is refused with the same words as before.

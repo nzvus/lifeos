@@ -1,5 +1,5 @@
 {
-  "most": 33,
+  "most": 31,
   "owed": 2,
   "rows": {
     "packages/kit/src/ActionRow.tsx#ActionRow/a.aria ?? a.label": "does: the verb is done on the thing",
@@ -55,7 +55,7 @@
     "packages/kit/src/CubeKeys.tsx#CubeKeys/live.add.label": "does: opens the add of an exercise",
     "packages/kit/src/DateNav.tsx#DateNav/Profilo e impostazioni": "does: opens the settings",
     "packages/kit/src/DateNav.tsx#DateNav/Torna a oggi": "does: goes back to today",
-    "packages/kit/src/DateNav.tsx#DayBarsMark/.plan": "silent: a session planned; the tap opens the day",
+    "packages/kit/src/DateNav.tsx#DayBarsMark/.plan": "does: opens the day, where the planned session says itself (rowSaid)",
     "packages/kit/src/DayHero.tsx#DayHero/.k-dh-now": "silent",
     "packages/kit/src/DayHero.tsx#DayHero/.pace": "silent",
     "packages/kit/src/DayHero.tsx#DayHero/.plan": "silent",
@@ -101,7 +101,7 @@
     "packages/kit/src/IngredientTable.tsx#Row/openName + (score?.value != null ? \", voto \" + score.value : \"\")": "does: opens the food's page",
     "packages/kit/src/ListHead.tsx#ListHead/words.add": "does: opens the page that makes one",
     "packages/kit/src/ListHead.tsx#ListHead/words.add~2": "does: the field asks the new one's name, or makes it",
-    "packages/kit/src/Live.tsx#LiveStrip/.now": "silent: its sentence would push the row of exercises and the bars down while a set or a pausa runs",
+    "packages/kit/src/Live.tsx#LiveStrip/.now": "says: stripSaid, in the live head",
     "packages/kit/src/Live.tsx#LiveStrip/out.onClick": "does: opens the sheet that ends the session",
     "packages/kit/src/LiveCard.tsx#BandRows/.band": "says: weekSaid",
     "packages/kit/src/LiveCard.tsx#BandRows/.pl": "says: weekSaid",

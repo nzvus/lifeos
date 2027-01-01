@@ -3,7 +3,8 @@
  * A live activity's screen, round K (PAT-63; his W-107…W-113, 5 Dec, «mi piace»; photos
  * `LIFEOS/review/2026-12-05/study/FK1-360.png`, `FK2-360.png`, `FK4-360.png`). One level, no box:
  * - `LiveHead`: the row's score tile (the shut-row score of every box, his §234) beside the
- *   `LiveStrip`, all 44 high; a tap on the score grows it into its chart and criteria (PAT-13);
+ *   `LiveStrip`, all 44 high; a tap on the score grows it into its chart and criteria (PAT-13), one
+ *   on the strip into what it shows, how far and the time left (PAT-115, `live-says.ts`);
  *   the name held shows the whole thing's verbs in their place (Q-581 (a)).
  * - `LiveChips`: the parts in one sideways row that fades at its edge, the add at its head; each
  *   chip its name over a mark per step — a warm-up small, a done one filled in its judged colour,
@@ -40,6 +41,7 @@ import { loneSymbols, VariantChip } from "./VariantRow";
 import { InfoTile } from "./InfoTile";
 import { StepEnds } from "./Stepper";
 import type { DockStepTile } from "./Dock";
+import { LiveStrip, type LiveStripData } from "./Live";
 import type { CubeSet } from "./Cube";
 import { Score, type CriteriaData } from "./Score";
 
@@ -111,15 +113,16 @@ export function WordsPart({
  * explained tile, in the foot above the key. */
 export type LiveAdviceData = { title: string; text: string };
 
-/** The head's one tile that grows. */
+/** The head's two tiles that grow. */
 const SCORE = "score";
+const STRIP = "strip";
 
 export function LiveHead({
   name,
   score,
   scoreLabel: scoreLabel,
   held,
-  children,
+  strip,
 }: {
   /** The thing's name alone, a tile at the far left, the score after it (W-116: «Pull»). */
   name?: string | undefined;
@@ -130,8 +133,8 @@ export function LiveHead({
   /** The whole thing's verbs: the name held shows them in place of the score and the strip, a
    * tap on it (its aria `shut`) puts those back. None now: the name is only read. */
   held?: { label: string; shut: string; verbs: readonly LiveVerb[] } | undefined;
-  /** The `LiveStrip`. */
-  children: ReactNode;
+  /** The `LiveStrip`'s: how far all of it is. */
+  strip?: LiveStripData | undefined;
 }) {
   const [on, setOn] = useState(false);
   const grown = useLiveGrown(undefined, onStep);
@@ -143,6 +146,7 @@ export function LiveHead({
     if (none) setOn(false);
   }, [none]);
   const Part = score && grown.key === SCORE && grown.inside?.GrownPart;
+  const says = strip && grown.key === STRIP ? grown.inside : null;
   const row = on && held && (
     <div className="k-livehead held" role="group" aria-label={held.label}>
       <button
@@ -182,8 +186,20 @@ export function LiveHead({
               <RowScore score={score} />
             </button>
           )}
-          {children}
+          {strip && (
+            <LiveStrip
+              {...strip}
+              tap={{
+                on: !!says,
+                onClick: () => grown.toggle(STRIP),
+                ...grown.tile(STRIP),
+              }}
+            />
+          )}
         </div>
+      )}
+      {says && strip && (
+        <says.SignPart key={STRIP} grown={grown} said={says.stripSaid(strip)} />
       )}
       {Part && (
         <Part grown={grown} label={scoreLabel}>

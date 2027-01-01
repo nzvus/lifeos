@@ -66,7 +66,7 @@ function trendOf(t: SessionTrend, glyph: TrendData["glyph"]): TrendData {
         key: "volume",
         name: w.volume,
         values: t.volume,
-        dashed: true,
+        thin: true,
         sign: { unit: training.gym.weekUnit },
       },
       { key: "voto", name: w.voto, values: t.voto },

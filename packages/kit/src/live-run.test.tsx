@@ -23,22 +23,18 @@ it("the live screen lies under the toast and the sheet drawn on <body> (PAT-21, 
   expect(z(".k-toastbar")).toBeLessThan(z(".k-sheet-wrap.k-screen"));
 });
 
+const strip = { label: "La sessione", parts: [] };
+
 describe("LiveRun (PAT-63): the live screen of round K", () => {
   it("the head (W-116): the name first, then the row voto tile, then the strip; none without a voto", () => {
     const html = renderToStaticMarkup(
-      <LiveHead name="Pull" score={score} scoreLabel="Il voto: aprilo">
-        <i className="strip" />
-      </LiveHead>,
+      <LiveHead name="Pull" score={score} scoreLabel="Il voto: aprilo" strip={strip} />,
     );
     expect(html.indexOf("k-livename")).toBeLessThan(html.indexOf("k-livevoto"));
-    expect(html.indexOf("k-livevoto")).toBeLessThan(html.indexOf("strip"));
+    expect(html.indexOf("k-livevoto")).toBeLessThan(html.indexOf("k-livestrip"));
     expect(html).toContain('aria-label="Il voto: aprilo"');
     expect(html).toContain(">87<");
-    const bare = renderToStaticMarkup(
-      <LiveHead scoreLabel="x">
-        <i />
-      </LiveHead>,
-    );
+    const bare = renderToStaticMarkup(<LiveHead scoreLabel="x" strip={strip} />);
     expect(bare).not.toContain("k-livevoto");
   });
 
@@ -57,9 +53,8 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
                 }
               : undefined
           }
-        >
-          <i className="strip" />
-        </LiveHead>,
+          strip={strip}
+        />,
       );
     expect(draw(false)).toContain('<span class="k-livename">Pull</span>');
     expect(draw(true)).toMatch(

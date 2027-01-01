@@ -579,7 +579,7 @@ const TREND: TrendData = {
         { text: "70\u00a0kg" },
       ],
     },
-    { key: "volume", name: "Volume", values: [3, 3, 6, 3, 6, 6, 3, 6], dashed: true },
+    { key: "volume", name: "Volume", values: [3, 3, 6, 3, 6, 6, 3, 6], thin: true },
     { key: "voto", name: "Voto", values: [70, 80, null, 65, 90, 85, 75, 100] },
   ],
   windows: [7, 30, 90],

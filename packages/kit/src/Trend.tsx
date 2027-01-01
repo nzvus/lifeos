@@ -37,7 +37,8 @@ export type TrendData = {
     key: string;
     name: string;
     values: (number | null)[];
-    dashed?: boolean;
+    /** Drawn thin: beside the one that counts. */
+    thin?: boolean;
     /** Its target range [lo, hi], drawn behind it and inside its scale (the steps's
      * 7.000–10.000, Q-183 (a)). */
     band?: [number, number];
@@ -269,10 +270,7 @@ export function Trend({
               key={l.key}
               type="button"
               className={
-                "k-chead-line l" +
-                n +
-                (l.dashed ? " dashed" : "") +
-                (sayOf(l) ? " said" : "")
+                "k-chead-line l" + n + (l.thin ? " thin" : "") + (sayOf(l) ? " said" : "")
               }
               aria-pressed={alone === l.key}
               onClick={() => setAlone((a) => (a === l.key ? null : l.key))}
@@ -359,7 +357,7 @@ export function Trend({
           )}
           {lines.map(({ l, n, vs, y, path, lastK, hollow }) => (
             <g key={l.key} className={"l" + n + (alone && alone !== l.key ? " dim" : "")}>
-              <path d={path} className={"ln" + (l.dashed ? " dashed" : "")} />
+              <path d={path} className={"ln" + (l.thin ? " thin" : "")} />
               {/* a short window: every session a point; else today's alone */}
               {vs.map((v, k) =>
                 v !== null && (win <= 7 || k === lastK || k === at) ? (

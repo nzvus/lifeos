@@ -6,6 +6,7 @@ import {
   keyTone,
   restTile,
   secondsLeft,
+  timeLeft,
   setEnd,
   setupEnd,
   setupTile,
@@ -515,6 +516,14 @@ describe("the look of the control (PAT-63, TR-07; his §20, Q-123 (a), Q-125 (1)
     // the pausa he stepped on an exercise
     expect(secondsLeft([begun], t, () => 130)).toBe(51 + 130);
     expect(secondsLeft([], t)).toBe(0);
+    // in its parts, for the strip's tap (PAT-115)
+    expect(timeLeft([begun, ex({ entryId: "f" })], t)).toEqual({
+      sets: 5,
+      workS: 132,
+      restS: 300,
+      changeS: 60,
+      pace: 3,
+    });
   });
 });
 

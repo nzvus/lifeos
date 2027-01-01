@@ -122,9 +122,7 @@ export function HoldsSample() {
             },
           ],
         }}
-      >
-        {null}
-      </LiveHead>
+      />
       <LiveCube />
       <div data-hold="micro">
         <MicroSky micros={OWN_MICROS} reading="food" save={save} />

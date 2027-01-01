@@ -108,7 +108,7 @@ export function trendData(t: ExerciseTrend, glyph: TrendData["glyph"]): TrendDat
         key: "volume",
         name: w.volume,
         values: t.volume,
-        dashed: true,
+        thin: true,
         says: t.volume.map((v) => ({ text: F.num(v, training.gym.weekUnit) })),
       },
       {

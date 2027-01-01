@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { CubeSet } from "./Cube";
 import { F } from "./format";
 import type { LiveBar } from "./LiveRun";
-import { barSaid, colsSaid, offSaid, pairSaid, weekSaid } from "./live-says";
+import { barSaid, colsSaid, offSaid, pairSaid, stripSaid, weekSaid } from "./live-says";
 
 const ws = (kg: number, reps: number, more: Partial<CubeSet> = {}): CubeSet => ({
   work: kg * reps,
@@ -135,5 +135,31 @@ describe("the session's blocks (PAT-115, W-211)", () => {
       "Saltato: le sue 3 serie oggi non contano.",
     );
     expect(all(offSaid([{}]))).toBe("Saltato: la sua serie oggi non conta.");
+  });
+});
+
+describe("the head's strip", () => {
+  const parts = [
+    { key: "a", size: 3, done: 1 },
+    { key: "b", size: 3, done: 1 / 3, now: true },
+    { key: "c", size: 2, done: 0, off: true },
+  ];
+  const note = { name: "quadricipiti", left: "≈ 13 min" };
+  it("the time left in its parts, which sum up; how far, the part of now, what does not count", () => {
+    // 1,45 + 10,45 + 0,9 = 12,8 min: rounded each alone they are 1 + 10 + 1
+    const of = { sets: 2, workS: 87, restS: 627, changeS: 54, pace: 3.5 };
+    expect(all(stripSaid({ label: "x", parts, note: { ...note, of } }))).toBe(
+      "Mancano circa 13 min: restano 2 serie: 1 min di lavoro (3,5 s a ripetizione), 11 di pause, 1 per cambiare esercizio. Fatte 4 serie su 6. Adesso quadricipiti, 1 su 3. Un esercizio saltato non conta. Il riscaldamento non è nel conto.",
+    );
+  });
+  it("nothing to do: no time, only how far; held for seconds: no pace", () => {
+    const over = { sets: 0, workS: 0, restS: 0, changeS: 0 };
+    expect(
+      all(stripSaid({ label: "x", parts: [parts[0]!], note: { ...note, of: over } })),
+    ).toBe("Niente da fare: fatte 3 serie su 3.");
+    const held = { sets: 1, workS: 60, restS: 0, changeS: 0 };
+    expect(
+      all(stripSaid({ label: "x", parts: [parts[1]!], note: { ...note, of: held } })),
+    ).toContain("resta 1 serie: 1 min di lavoro. Fatte 1 serie su 3.");
   });
 });

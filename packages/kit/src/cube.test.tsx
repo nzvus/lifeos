@@ -199,7 +199,7 @@ describe("Cube (PAT-106)", () => {
       days: ["2026-11-20", "2026-11-25", "2026-11-30"],
       lines: [
         { key: "forza", name: "Forza", values: [66, 68, 70] },
-        { key: "volume", name: "Volume", values: [3, 7, 7], dashed: true },
+        { key: "volume", name: "Volume", values: [3, 7, 7], thin: true },
         { key: "voto", name: "Voto", values: [80, null, 100] },
       ],
       windows: [7, 30, 90],
