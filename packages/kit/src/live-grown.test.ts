@@ -1,11 +1,13 @@
 // The live gym's words grow out of their own tile (PAT-13, W-273 (4)): under its line, one at a
-// time, the same tap shuts; the advice gives its room meanwhile. No DOM in node: the small React.
+// time, the same tap shuts; the advice gives its room meanwhile. The voto too (W-273 (4),
+// row 12). No DOM in node: the small React.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Grown } from "./grown";
 
 vi.mock("react", async (actual) => ({
   ...(await actual<typeof import("react")>()),
   ...(small.it = await import("./test-react")).react,
+  useId: () => "id",
 }));
 const small = vi.hoisted(() => ({ it: null as typeof import("./test-react") | null }));
 const settle = () => new Promise((r) => setTimeout(r, 20));
@@ -121,4 +123,59 @@ it("a block's head: its part right under it, after its «+N»", async () => {
   (small.it!.find(draw(), (p) => "data-grow" in p)["onClick"] as () => void)();
   await settle();
   expect(order(draw())).toEqual(["head", "part of chart:week"]);
+});
+
+const score = {
+  value: 87,
+  parts: [{ name: "progressi", score: 0.4, weight: 1 }],
+  missing: [],
+};
+
+/** Every key and every part drawn, in order: a grown one starred, a part by its label. */
+const drawn = (all: { props: Props }[]) =>
+  all.flatMap(({ props: p }) =>
+    "data-grow" in p
+      ? [String(p["data-grow"]) + (String(p["className"]).includes("k-grown") ? "*" : "")]
+      : "grown" in p && "label" in p
+        ? ["part of " + String(p["label"])]
+        : [],
+  );
+
+it("one thing open at a time: the voto grows in the head, and a number, the legend, the add shut it", async () => {
+  const { LiveChips, LiveHead, LiveKeys, LiveSteps } = await import("./LiveRun");
+  const { createElement: h } = await import("react");
+  let added = 0;
+  const step = { key: "kg", label: "kg", shown: "40", icon: "barbell", about: "load" };
+  const keys = { done: "a", plan: "b", last: "c" };
+  const page = small.it!.onPage(() => [
+    h(LiveHead, { name: "Pull", score, scoreLabel: "Il voto", children: null }),
+    h(LiveChips, {
+      label: "x",
+      chips: [],
+      lit: null,
+      pick: () => {},
+      add: { label: "Aggiungi", onClick: () => (added += 1) },
+    }),
+    h(LiveKeys, { ...keys, about: keys }),
+    h(LiveSteps, { label: "serie", steps: [step], children: null }),
+  ]);
+  const now = () => drawn(page.draw() as never).filter((x) => /\*|part/.test(x));
+  const press = async (is: (p: Props) => boolean, how = "onClick") => {
+    const el = page.draw().find((e) => is(e.props))!;
+    (el.props[how] as () => void)();
+    await settle();
+    return now().join(" ");
+  };
+  page.draw();
+  await settle();
+  const head = () => press((p) => p["data-grow"] === "score");
+  const number = () => press((p) => p["label"] === "kg" && "tap" in p, "tap");
+  const legend = () => press((p) => p["data-grow"] === "done");
+  expect(await head()).toBe("score* part of Il voto");
+  expect(await number()).toBe("kg* part of kg");
+  expect(await legend()).toBe("done* part of a");
+  expect(await head()).toBe("score* part of Il voto");
+  expect(await press((p) => p["aria-label"] === "Aggiungi")).toBe("");
+  expect(added).toBe(1);
+  page.leave();
 });

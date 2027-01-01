@@ -9,7 +9,6 @@ import { Fragment, type ComponentProps, type CSSProperties, type ReactNode } fro
 import { F } from "./format";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
-import { useGrown } from "./grown";
 import {
   judged,
   LiveKeys,
@@ -19,6 +18,7 @@ import {
   mu,
   pct,
   type Judged,
+  useLiveGrown,
   WordsPart,
 } from "./LiveRun";
 import { LIST_STEP } from "./list";
@@ -114,7 +114,7 @@ export function BlockHead({
   /** Its «cos'è» (`AboutWords`' key): a tap grows the head into it (PAT-112, PAT-13). */
   about?: string;
 }) {
-  const grown = useGrown();
+  const grown = useLiveGrown();
   const open = grown.key === HEAD;
   const inside = (
     <>

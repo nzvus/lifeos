@@ -13754,22 +13754,34 @@ button.k-livename {
     width: 48px;
   }
 }
-/* the voto open, small: its skyline 46 high (W-111) */
-.k-livevotoopen {
-  flex: none;
-}
-.k-livevotoopen :is(.k-voto-chart, .k-voto-chart svg) {
-  height: 46px;
-}
-/* the fan lower in the gym, so the card under the open voto keeps its serie (round K: «the card
-   then keeping only the serie»; it kept 12 px — Round 18) */
-.k-livevotoopen .k-voto-fan {
-  width: 100%;
-  height: 46px;
+/* the voto grown, small: its skyline, or its fan, 42 high (W-111), so the card under it keeps its
+   serie (round K, Round 18); what one of its criteria grows into scrolls in it */
+.k-livehead + .k-grownpart {
+  flex: 0 1 auto;
+  min-height: 0;
+  /* five criteria and one's points: past it, its words would lay the card's numbers on each other */
+  max-height: 257px;
+  overflow-y: auto;
+  > .k-voto {
+    flex: 1 0 100%;
+    gap: var(--sp-1);
+  }
+  :is(.k-voto-chart, .k-voto-chart svg, .k-voto-fan) {
+    height: 42px;
+  }
+  .k-voto-fan {
+    width: 100%;
+  }
+  /* its number stands on the tile it grew from; the two views' keys alone are left beside the
+     criteria, where there are two */
+  .k-voto-numbtn,
+  .k-voto-side:not(:has(.k-voto-view)) {
+    display: none;
+  }
 }
 /* the advice of now gives its room back while the voto is open: the open voto says it, criterion
    by criterion (Q-433 (b)) */
-.k-liverun:has(.k-livevotoopen) .k-liveadvice {
+.k-liverun:has(.k-livehead + .k-grownpart) .k-liveadvice {
   display: none;
 }
 /* the card gives its room to what grows in it or under it, whole pieces at a time: first the time
@@ -13805,9 +13817,8 @@ button.k-livename {
     overflow-y: auto;
   }
 }
-/* and no longer than the screen: then the words scroll in their part, the key stays. With the «+»'s
-   add open it is the add that gives way */
-.k-liverun:has(> .k-livesteps > .k-grownpart):not(:has(.k-liveadd)) {
+/* and no longer than the screen: then the words scroll in their part, the key stays */
+.k-liverun:has(> .k-livesteps > .k-grownpart) {
   > .k-liveground {
     flex-shrink: 0;
   }
@@ -14699,13 +14710,18 @@ button.k-livename {
   min-width: 0;
 }
 /* the voto open (FK4): the card keeps the serie only, smaller */
-.k-liverun:has(:is(.k-livevotoopen, .k-liveadd))
+.k-liverun:has(:is(.k-livehead + .k-grownpart, .k-liveadd))
   .k-liveviews
   :is(.k-trend, .k-livekeys3) {
   display: none;
 }
-.k-liverun:has(:is(.k-livevotoopen, .k-liveadd)) .k-liveserie {
+.k-liverun:has(:is(.k-livehead + .k-grownpart, .k-liveadd)) .k-liveserie {
   min-height: 40px;
+}
+/* the second view shares the room with the add by what each holds */
+.k-liverun:has(.k-liveadd) .k-liveviews:has(> .k-blockhead) {
+  container-type: normal;
+  flex-basis: auto;
 }
 .k-liveviews {
   overflow: hidden;

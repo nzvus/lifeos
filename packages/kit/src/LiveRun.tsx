@@ -3,7 +3,7 @@
  * A live activity's screen, round K (PAT-63; his W-107…W-113, 5 Dec, «mi piace»; photos
  * `LIFEOS/review/2026-12-05/study/FK1-360.png`, `FK2-360.png`, `FK4-360.png`). One level, no box:
  * - `LiveHead`: the row's score tile (the shut-row score of every box, his §234) beside the
- *   `LiveStrip`, all 44 high; a tap on the score takes it out of the head and opens it below;
+ *   `LiveStrip`, all 44 high; a tap on the score grows it into its chart and criteria (PAT-13);
  *   the name held shows the whole thing's verbs in their place, as a chip held does (Q-581 (a)).
  * - `LiveChips`: the parts in one sideways row that fades at its edge, the add at its head; each
  *   chip its name over a mark per step — a warm-up small, a done one filled in its judged colour,
@@ -29,7 +29,7 @@ import {
 import { RowScore } from "./Box";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
-import { useGrown, type Grown } from "./grown";
+import { useGrown, type Grown, type GrownKept } from "./grown";
 import { useHold } from "./hold";
 import { useHoldAway } from "./hold-away";
 import { useRowSlide } from "./row-slide";
@@ -46,6 +46,37 @@ export const mu = (h?: string) => (h ? " mu-" + h : "");
 export const pct = (v: number) =>
   Math.round(Math.min(Math.max(v, 0), 1) * 1000) / 10 + "%";
 export const judged = (j?: Judged) => (j ? " j-" + j : "");
+
+/** Said on the document as a thing of the live screen opens: whatever else is open there shuts. */
+const OPENS = "live-opens";
+const opensAlone = () => document.dispatchEvent(new Event(OPENS));
+/** The foot's tiles: − and + there act, and leave open what is (a shut would move them). */
+const onStep = (t: Element) => !!t.closest(".k-livestep");
+
+/**
+ * A tile that grows on the live screen, where one thing is open at a time (W-273 (4)): the screen
+ * never scrolls, and two at once took each other's room and the card's. In the tap's own paint,
+ * not once the other's way out is played: the new part is measured with the room it will have.
+ */
+export function useLiveGrown(kept?: GrownKept, spare?: (t: Element) => boolean) {
+  const grown = useGrown(null, null, kept, spare);
+  const shutNow = useRef(grown.set);
+  useEffect(() => {
+    shutNow.current = grown.set;
+  });
+  useEffect(() => {
+    const shut = () => shutNow.current(null);
+    document.addEventListener(OPENS, shut);
+    return () => document.removeEventListener(OPENS, shut);
+  }, []);
+  return {
+    ...grown,
+    toggle: (of: string) => {
+      if (grown.key !== of) opensAlone();
+      grown.toggle(of);
+    },
+  };
+}
 
 /** A tile's «cos'è», grown out of it (PAT-13, W-273): nothing till its pieces are here. */
 export function WordsPart({
@@ -75,6 +106,9 @@ export function WordsPart({
  * explained tile, in the foot above the key. */
 export type LiveAdviceData = { title: string; text: string };
 
+/** The head's one tile that grows. */
+const SCORE = "score";
+
 export function LiveHead({
   name,
   score,
@@ -94,15 +128,16 @@ export function LiveHead({
   /** The `LiveStrip`. */
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
   const [on, setOn] = useState(false);
-  const hold = useHold(held && (() => setOn(true)));
+  const grown = useLiveGrown(undefined, onStep);
+  // the verbs take the head's place: no voto there to hang from
+  const hold = useHold(held && (() => (opensAlone(), setOn(true))));
   const none = !held;
   // the verbs gone (a set starts): the head is back, and stays so when they return
   useEffect(() => {
     if (none) setOn(false);
   }, [none]);
-  const shut = !open && !!score;
+  const Part = score && grown.key === SCORE && grown.inside?.GrownPart;
   const row = on && held && (
     <div className="k-livehead held" role="group" aria-label={held.label}>
       <button
@@ -130,13 +165,14 @@ export function LiveHead({
       {row || (
         <div className="k-livehead">
           {name && title}
-          {shut && (
+          {score && (
             <button
               type="button"
-              className="k-livevoto"
+              className={"k-livevoto" + (Part ? " k-grown" : "")}
               aria-label={scoreLabel}
-              aria-expanded={false}
-              onClick={() => setOpen(true)}
+              aria-expanded={!!Part}
+              onClick={() => grown.toggle(SCORE)}
+              {...grown.tile(SCORE)}
             >
               <RowScore score={score} />
             </button>
@@ -144,10 +180,10 @@ export function LiveHead({
           {children}
         </div>
       )}
-      {open && score && (
-        <div className="k-livevotoopen">
-          <Score data={score} initialOpen onShut={() => setOpen(false)} />
-        </div>
+      {Part && (
+        <Part grown={grown} label={scoreLabel}>
+          <Score data={score} initialOpen />
+        </Part>
       )}
     </>
   );
@@ -287,7 +323,7 @@ export function LiveChips({
           type="button"
           className="k-livechip add"
           aria-label={add.label}
-          onClick={add.onClick}
+          onClick={() => (opensAlone(), add.onClick())}
         >
           <Glyph of={{ ui: "add" }} size="m" />
         </button>
@@ -494,7 +530,7 @@ export function LiveKeys({
   /** Each mark's «cos'è» (`AboutWords`' keys): a tap grows the tile into it (PAT-112, PAT-13). */
   about?: { done: string; plan: string; last: string };
 }) {
-  const grown = useGrown();
+  const grown = useLiveGrown();
   const words = { done, plan, last };
   const marks = {
     done: (
@@ -570,7 +606,7 @@ export function LiveSteps({
 }) {
   // − and + beside it leave it open: shut, the line under the finger moved, and + twice on the
   // pausa set the serie's count
-  const grown = useGrown(null, null, undefined, (t) => !!t.closest(".k-livestep"));
+  const grown = useLiveGrown(undefined, onStep);
   const at = steps.findIndex((s) => s.about && s.key === grown.key);
   const open = steps[at];
   // two tiles a line: the part hangs under the line of its own, across both

@@ -609,10 +609,11 @@ A screen is only a composition of these pieces (PRD-18).
   activity takes the whole screen, in its type's own look** (his 29 Nov; his «mi piace» of 5 Dec on round K; W-107…W-117,
   Q-363…Q-365, Q-370, Q-373): fixed, the nav hidden, no page header, no box, four parts 6 px apart; every text in a tile
   (VIS-111), its controls the kit's size (VIS-05). For a session:
-  **the head**, 44 high: the name in a tile at the far left; the score's row tile (a tap opens the score under the head,
-  small); the strip — a segment an exercise in its muscle's colour, as wide as its sets, the muscle of now and the time
-  left; the save, an icon in the key's green. WHEN the name is held THEN its verb takes the head's place: «Elimina la sessione»,
-  asked first, 30 days in the bin, none while a set runs (Q-581 (a));
+  **the head**, 44 high: the name in a tile at the far left; the score's row tile (a tap grows it under the head,
+  small, PAT-13: its chart and its criteria, the number on the tile alone); the strip — a segment an exercise in its
+  muscle's colour, as wide as its sets, the muscle of now and the time left; the save, an icon in the key's
+  green. WHEN the name is held THEN its verb takes the head's place: «Elimina la sessione», asked first, 30 days in the
+  bin, none while a set runs (Q-581 (a));
   **the exercises' row**: the add first (`AddTile`, PAT-109: only exercises), then a chip each, a mark a set: a warm-up small,
   a done set in its judged colour, one to do a ring. A tap goes there. WHEN a chip is held THEN its verbs take the row's
   place: Cambia (not begun), Togli (its sets with it, «Annulla»; Q-417 (a)); nothing on a row takes more than the row;
@@ -633,6 +634,8 @@ A screen is only a composition of these pieces (PRD-18).
   stands above the key: before the first set what was logged before it, the low ones first; then the criterion that lost
   most and what to do; nothing lost, what to add (TR-34). It gives its room to a number that grows, and the card gives
   the rest, a whole piece at a time: the time chart, the legend, then the bars lower; the key never moves.
+  **One thing open at a time** (W-273 (4)): WHEN the voto, a number, a legend tile, a block's head or the «+» opens
+  THEN whatever else is open there shuts in the same moment; − and + open nothing and shut nothing.
   **The judging**: a set against its plan, one at another load read first as its reps at the planned load (TR-21; Q-427
   (a)), as the score reads it; the next set's reps start on the forecast, the set just done less his usual drop (Q-429 (a)),
   their number in the colour the bar would get when under the plan; the plan itself never moves live.
