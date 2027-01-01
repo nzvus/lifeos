@@ -4073,12 +4073,6 @@ button.k-link {
 .k-iswipe:has(.k-grown) > .k-irow {
   border-radius: 8px;
 }
-/* the name alone, whole: a long one on two lines, the tile as high */
-.k-iname.k-grown > .k-clip {
-  white-space: normal;
-  line-height: 1.1;
-  text-wrap: balance;
-}
 .k-grownpart > .k-choicelist.row {
   flex: 1 0 100%;
   min-width: 0;
@@ -6798,7 +6792,7 @@ html:has(.k-voto-grid .k-grownpart) {
   opacity: 1;
 }
 /* «Nutrienti»: a side band with its label on its side, the rows, the numbers (his §174) */
-.k-box.bands .k-zones > .k-xorpanel:has(.k-kcolumns) {
+.k-box.bands .k-zones > .k-xorpanel:has(.k-kcolumns, .k-itable) {
   padding: 0;
 }
 .k-kcolumns {
@@ -7709,6 +7703,12 @@ button.k-kname::after {
 }
 .k-box.bands .k-irow:has(> .k-iname.two) {
   min-height: 40px;
+}
+/* the name alone, whole: a long one on two lines, the tile as high */
+.k-iname.k-grown > .k-clip {
+  white-space: normal;
+  line-height: 1.1;
+  text-wrap: balance;
 }
 /* ---------- §197: thinner rows in the kin, the ingredients and the Nutrienti columns; the head's
    value a small tile, its unit a size smaller («kcal/100» a small fraction) ---------- */

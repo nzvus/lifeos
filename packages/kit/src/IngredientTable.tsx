@@ -336,7 +336,7 @@ function Row({
               // a brand under the name, a second small line (Q-262 (a), rule 04): both read whole
               className={
                 "k-iname" +
-                (!choices && (meta || marks.length > 0) ? " two" : "") +
+                (meta || marks.length > 0 ? " two" : "") +
                 (own ? " k-editable" : "") +
                 (choices ? " k-grown" : "")
               }

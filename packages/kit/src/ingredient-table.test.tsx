@@ -249,7 +249,7 @@ describe("ChoiceList as a riga's row (Q-409 (c)): one sideways row, no band, no 
       />,
     );
     // its own tile grown, one piece with every other (Q-697 (a)): no frame, its marca said once
-    expect(html).toContain('class="k-iname k-editable k-grown"');
+    expect(html).toContain('class="k-iname two k-editable k-grown"');
     expect(html).toContain('<div class="k-grownpart" role="group"');
     expect(html).not.toContain("choosing");
     expect(html).not.toContain("k-meta ");
