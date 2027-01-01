@@ -16,10 +16,9 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
 import { keepLater } from "../catalog/keep-past";
 import { loggedOf, withOwn } from "../catalog/named";
-import { foodOf, pastOf } from "../catalog/past-read";
+import { asPast, foodOf, pastOf } from "../catalog/past-read";
 import { madeOf } from "../kinds/traits";
 import { blockParts, repeatsNaming, stopsFrom } from "../plans/blocks";
-import { lockOwner } from "../sync/list";
 import { call, defineVerb } from "../verbs/door";
 
 /** A pasto or a ricetta whose food is now the plain one; `dish`, the pasto a ricetta is of. */
@@ -85,7 +84,6 @@ export const removeBrandVerb = defineVerb({
   input: z.object({ productId: z.string(), at: time }),
   write: async (w, { productId, at }): Promise<Removed | "gone"> => {
     // its ingrediente reads one marca less: what was eaten of it does not (MOD-11, Q-691 (a))
-    await lockOwner(w.db, w.owner);
     const packs = packsOf(w.owner, productId);
     const asked = w.db
       .select({
@@ -99,7 +97,7 @@ export const removeBrandVerb = defineVerb({
       .from(catalogItems)
       .where(live(w.owner, "product", productId));
     // his repeats too, in one statement: one of it stops with it (MA-14 of W-286)
-    const read = await together(w.db, { asked, ...blockParts(w.db, w.owner) });
+    const read = await w.underLock({ asked, ...blockParts(w.db, w.owner) });
     const [it] = read.asked;
     if (!it) return "gone";
     const how = howOf(it.used);
@@ -107,7 +105,9 @@ export const removeBrandVerb = defineVerb({
     const stops = stopsFrom(read, productId);
     await w.changeLater(catalogItems, inArray(catalogItems.id, ids), stamp(how, at));
     const after = [{ id: productId, ...stamp(how, at) }];
-    await keepLater(w, it.past, [{ table: "catalog_items", before: after, after }]);
+    await keepLater(w, asPast(it.past), [
+      { table: "catalog_items", before: after, after },
+    ]);
     return {
       ...{ how, ids },
       ...(it.meals.length ? { meals: it.meals } : {}),

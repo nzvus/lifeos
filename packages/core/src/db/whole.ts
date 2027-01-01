@@ -19,12 +19,12 @@ const APART_MS = 60;
 /** What a command read ahead of a wait is no more so: nothing of it written, it runs again. */
 export class Stale extends Error {}
 
-/** `run`, again after a deadlock or a `Stale`. Inside a transaction once: only the whole of it can run again. */
-export async function again<T>(db: Db, run: () => Promise<T>): Promise<T> {
+/** `run`, again after a deadlock or a `Stale`; `first`: it is the first try, and another may follow. Inside a transaction once: only the whole of it can run again. */
+export async function again<T>(db: Db, run: (first: boolean) => Promise<T>): Promise<T> {
   const tries = is(db, PgTransaction) ? 1 : TRIES;
   for (let n = 1; ; n += 1)
     try {
-      return await run();
+      return await run(n === 1 && n < tries);
     } catch (e) {
       const ended = pgError(e)?.code === DEADLOCK;
       if (n >= tries || !(ended || e instanceof Stale)) throw e;
@@ -33,5 +33,8 @@ export async function again<T>(db: Db, run: () => Promise<T>): Promise<T> {
 }
 
 /** `body` in one transaction, all of it run again as `again` does: it keeps nothing outside. */
-export const whole = <T>(db: Db, body: (t: Db) => Promise<T>): Promise<T> =>
-  again(db, () => db.transaction((tx) => body(tx as unknown as Db)));
+export const whole = <T>(
+  db: Db,
+  body: (t: Db, first: boolean) => Promise<T>,
+): Promise<T> =>
+  again(db, (first) => db.transaction((tx) => body(tx as unknown as Db, first)));

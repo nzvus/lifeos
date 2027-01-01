@@ -477,10 +477,13 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
     "%s: do then undo leaves every table as it was",
     async (_name, verb) => {
       // each verb from the same days (the runs before it kept their moves)
-      await db.delete(s.entries).where(eq(s.entries.userId, a.id));
-      await db.delete(s.catalogItems).where(eq(s.catalogItems.userId, a.id));
-      Object.assign(pool, await seed(a));
-      await refresh();
+      const again = async () => {
+        await db.delete(s.entries).where(eq(s.entries.userId, a.id));
+        await db.delete(s.catalogItems).where(eq(s.catalogItems.userId, a.id));
+        Object.assign(pool, await seed(a));
+        await refresh();
+      };
+      await again();
       const r = seeded(verb.name.length * 15485863 + verb.name.charCodeAt(3));
       await undoLoop(
         { db, a, b },
@@ -488,7 +491,7 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
         asVerb(verb),
         r,
         (name) => INPUTS[name]!(r, pool),
-        { refresh },
+        { refresh, again },
       );
     },
   );

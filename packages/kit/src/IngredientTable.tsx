@@ -24,6 +24,7 @@ import { MeasureNumber } from "./MeasureNumber";
 import { factorsBy } from "./prep-factors";
 import { Glyph } from "./Glyph";
 import { PRICE_LIT, usePartLight } from "./part-light";
+import { useKeepPull } from "./keep-pull";
 import { lineKeys } from "./keys";
 import { DRAG, dragShift, type Drag } from "./swipe-axis";
 
@@ -265,6 +266,7 @@ function Row({
   }, [choices]);
   // where the finger landed, and the axis once it is clear: a scroll never moves the row (his §241 (b))
   const start = useRef<Drag | null>(null);
+  useKeepPull(swipe, start);
   // the € tile on: its share of the price in the price colour
   const bg = priced && r.cost ? priceBackground(r.cost.w) : undefined;
   const style: CSSProperties = dx ? { transform: `translateX(${dx}px)` } : {};

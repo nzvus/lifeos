@@ -13,19 +13,22 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useGo } from "./go";
 import { holdDown } from "./hold";
+import { useKeepPull } from "./keep-pull";
 import { lockAxis, slideTo, type Drag } from "./swipe-axis";
 
 const WHEEL = 120;
 
-/** The pointer and wheel handlers of a strip that moves to `prev` / `next`. */
-export function useSideMove(
+/** The ref and the pointer and wheel handlers of a strip that moves to `prev` / `next`. */
+export function useSideMove<T extends HTMLElement>(
   prev: string | null,
   next: string | null,
   keys = false,
   onGo?: () => void,
   into?: (to: string) => void,
 ) {
+  const self = useRef<T>(null);
   const start = useRef<Drag | null>(null);
+  useKeepPull(self, start);
   const wheel = useRef({ sum: 0, at: 0 });
   // the app's move when it gave one (task 6, DT-62), else a page load
   const page = useGo();
@@ -49,6 +52,7 @@ export function useSideMove(
     return () => window.removeEventListener("keydown", onKey);
   }, [keys, prev, next, move]);
   return {
+    ref: self,
     onPointerDown: (e: { clientX: number; clientY: number }) => {
       start.current = { x: e.clientX, y: e.clientY, axis: null };
     },
@@ -137,7 +141,7 @@ export function Swipe({
   move?: (to: string) => void;
   children: ReactNode;
 }) {
-  const side = useSideMove(prev, next, keys, onGo, move);
+  const side = useSideMove<HTMLDivElement>(prev, next, keys, onGo, move);
   return (
     <div className="k-swipe" aria-label={label} {...side}>
       {children}
