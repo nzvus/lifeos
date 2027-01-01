@@ -141,6 +141,77 @@ test("a scroll begun on a sideways row moves the page, one along it the row alon
   expect(today.unseen).toEqual([".k-tabs", ".k-at-facts"]);
 });
 
+/**
+ * Each piece a finger pulls sideways, as `useKeepPull` keeps it, those of the gallery and those of
+ * Oggi: how far it is flicked, px, on Oggi short of what it does; and the ms till the tap, while
+ * the throw that was left behind still ran.
+ */
+const PULLED: Record<string, [string, number, number]> = {
+  "a pasto's line": ["#ingredienti .k-irow:has(.k-iamount)", 180, 400],
+  "a clock": [".k-clock-ruler", 180, 400],
+  "the day's food": [".k-daytotal [role=slider]", 180, 400],
+};
+const PULLED_TODAY: typeof PULLED = {
+  "the week": [".k-week", 65, 150],
+  "an entry": [".k-swipe:has(> .under):has(.k-box)", 95, 300],
+};
+
+test("after a piece is flicked sideways the next tap is a tap (W-216 (5))", async ({
+  page,
+  browser,
+}) => {
+  // the browser kept a throw no one saw, and the tap, on «Annulla» too, was the hand that stops it
+  const flickThenTap = async (
+    on: Page,
+    [selector, by, wait]: [string, number, number],
+  ) => {
+    const finger = await on.context().newCDPSession(on);
+    const send = (type: "touchStart" | "touchMove" | "touchEnd", at?: [number, number]) =>
+      finger.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: at ? [{ x: at[0], y: at[1] }] : [],
+      });
+    const at = await on
+      .locator(selector)
+      .first()
+      .evaluate((e) => {
+        e.scrollIntoView({ block: "center", behavior: "instant" });
+        const r = e.getBoundingClientRect();
+        document.querySelector("#tap")?.remove();
+        const key = document.createElement("button");
+        key.id = "tap";
+        key.style.cssText =
+          "position:fixed;right:0;bottom:0;width:60px;height:60px;z-index:99";
+        key.onclick = () => key.setAttribute("data-tapped", "");
+        document.body.append(key);
+        return { x: r.right - 30, y: r.y + Math.min(r.height / 2, 20) };
+      });
+    await on.waitForTimeout(300);
+    await send("touchStart", [at.x, at.y]);
+    for (const part of [0.25, 0.5, 0.75, 1])
+      await send("touchMove", [at.x - by * part, at.y]);
+    await send("touchEnd");
+    await on.waitForTimeout(wait);
+    const { width, height } = on.viewportSize()!;
+    await send("touchStart", [width - 30, height - 30]);
+    await send("touchEnd");
+    await on.waitForTimeout(200);
+    return on.locator("#tap[data-tapped]").count();
+  };
+  await page.goto("/kit");
+  await page.waitForLoadState("networkidle");
+  await galleryWhole(page);
+  const tapped: Record<string, number> = {};
+  for (const [name, piece] of Object.entries(PULLED))
+    tapped[name] = await flickThenTap(page, piece);
+  const { day } = await anEntry(browser);
+  for (const [name, piece] of Object.entries(PULLED_TODAY))
+    tapped[name] = await flickThenTap(day, piece);
+  await day.context().close();
+  const kinds = Object.keys({ ...PULLED, ...PULLED_TODAY });
+  expect(tapped).toEqual(Object.fromEntries(kinds.map((k) => [k, 1])));
+});
+
 /** Its box's first entry opened, nothing it sends answered: what a test does is never kept. */
 async function anEntry(browser: Browser) {
   const day = await mine(browser, { width: 360, height: 649 });

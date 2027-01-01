@@ -168,8 +168,6 @@ test("a tap on a month goes there, the lit one in the line's middle; a swipe on 
   if (await months.evaluate((l) => l.scrollWidth <= l.clientWidth)) {
     await finger(page, on, { dx: 90 });
     await expect(on).toHaveText("novembre");
-    // the browser gives no click to a tap so close to a slide begun there
-    await page.waitForTimeout(500);
   }
   await finger(page, on);
   await expect(box.locator(".k-timerow")).toBeVisible();

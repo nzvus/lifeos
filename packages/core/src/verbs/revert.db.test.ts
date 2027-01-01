@@ -6,7 +6,6 @@
  * rows for his list of changes. The other person's rows never move.
  */
 import { and, asc, eq, sql } from "drizzle-orm";
-import { getTableConfig } from "drizzle-orm/pg-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import { dryRun } from "../db/dry-run";
@@ -396,17 +395,10 @@ describe("revert: at once and by row (W-250)", () => {
       }
       changes.push(...w.changes);
     });
-    const under = [...TABLES.values()]
-      .flatMap((t) => getTableConfig(t).foreignKeys)
-      .filter((f) =>
-        ["entries", "entry_values"].includes(
-          getTableConfig(f.reference().foreignTable).name,
-        ),
-      );
     const [one, two] = [await atOnce(changes), await byRow(changes)];
     expect({ ...one, statements: 0 }).toEqual({ ...two, statements: 0 });
-    // two reads, a look under each foreign key, two deletes, his list's line
-    expect(one.statements).toBe(2 + under.length + 2 + 1);
+    // the rows held, the lock (inside a transaction, by itself), those under them, the deletes with the line
+    expect(one.statements).toBe(4);
     expect(two.statements).toBeGreaterThan(200);
   });
 });

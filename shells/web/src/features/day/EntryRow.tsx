@@ -509,7 +509,7 @@ export function EntryRow({
               label: called(entry) + ": Canc per eliminare",
               onRemove: () => onIntent("remove"),
             })}
-        finger={{ down, move, up }}
+        finger={{ down, move, up, drag }}
       >
         {entry.l0 ? (
           // A meal: the one box of every place (PAT-30); the day adds its porzioni and «Elimina».

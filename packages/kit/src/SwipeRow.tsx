@@ -1,10 +1,12 @@
+"use client";
 /**
  * A row a finger moves aside: what the side it uncovers says, and the row over it. The
  * caller reads the finger and says how far; Del, or Backspace on the row itself, takes it away.
  */
-import type { PointerEventHandler, ReactNode, Ref } from "react";
+import type { PointerEventHandler, ReactNode, RefObject } from "react";
 import { onHead } from "./found";
-import { nearOwn, onSlidingRow } from "./swipe-axis";
+import { useKeepPull } from "./keep-pull";
+import { nearOwn, onSlidingRow, type Drag } from "./swipe-axis";
 
 export function SwipeRow({
   ref,
@@ -16,7 +18,7 @@ export function SwipeRow({
   finger,
   children,
 }: {
-  ref?: Ref<HTMLDivElement>;
+  ref: RefObject<HTMLDivElement | null>;
   /** How far it is moved, px: right of 0 it does, left it takes away. */
   by: number;
   under: { right: string | undefined; left: string };
@@ -30,9 +32,12 @@ export function SwipeRow({
     down: PointerEventHandler<HTMLDivElement>;
     move: PointerEventHandler<HTMLDivElement>;
     up: PointerEventHandler<HTMLDivElement>;
+    /** Where it landed and its axis once clear, while it is down. */
+    drag: RefObject<Drag | null>;
   };
   children: ReactNode;
 }) {
+  useKeepPull(ref, finger.drag);
   return (
     <div
       ref={ref}

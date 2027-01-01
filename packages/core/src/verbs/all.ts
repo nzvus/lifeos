@@ -76,6 +76,7 @@ import {
   setPackSizeVerb,
 } from "../food/edit";
 import { addParentVerb, setParentKVerb } from "../food/kin";
+import { makeWithPackVerb } from "../food/make-with-pack";
 import {
   createEstimateRecipeVerb,
   createRecipeVerb,
@@ -214,6 +215,7 @@ export const CATALOG_VERBS = [
   setRecipePartsVerb,
   removeBrandVerb,
   removePackVerb,
+  makeWithPackVerb,
 ] as const;
 
 /** A catalog thing past the foods: a goal, a tracker of his own, a route, an exercise, a routine. */

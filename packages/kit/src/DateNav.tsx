@@ -100,7 +100,7 @@ export function DateNav({
   const title = F.Day(day);
   const week = (n: number) => href(addDays(day, n * 7));
   const away = day !== today;
-  const weekMove = useSideMove(
+  const weekMove = useSideMove<HTMLElement>(
     levelKey ? week(-1) : null,
     levelKey ? week(1) : null,
     Boolean(levelKey),

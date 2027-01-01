@@ -203,9 +203,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases, counted again 1 Jan: 86 right, 12 differ, 13 missing, 12 make no sense; the 25 wait for a look.
   (2) [half] the mends, each said in the table's own row. Done 31 Dec and 1 Jan: no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write of a food's values goes through
   it; ADR-0068), nor its «Valore per euro»; archived things stay out of new lists and come back from their box; a repeat turns with its pasto (RP-09), stops with its thing, a tracker too, and holds it
-  from deletion; a food's writes send 3 or 4 statements (`item-reads.ts`, `food-writes.db.test.ts`);
+  from deletion; a food's writes and the day's lines send 2 or 3 statements, their «Annulla» 2 to 5 (`Writer.underLock`, `food-writes.db.test.ts`);
   a join's «Annulla» holds though another setting was saved since; an archived ricetta's name stops no join; two repeats at one hour take a third with no day twice; one rule of what uses a marca.
-  Left: every write's bound is 1 (next: the owner's lock in the read, the read in the write; a join of two pasti asks its names twice, 16 → 21 statements since #834).
+  Left: 2 for the rest too (an «Annulla» of kept values, a rough line set aside, «Nell'Elenco»); the bound is 1.
   (2b) [half] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)): drawn 31 Dec, `2026-12-26-front-map/cooked.md`. Left: Q-693, then the build.
   (3) [half] the ricetta picked while adding, in a pasto and in the day: drawn 31 Dec, `2026-12-26-front-map/ricetta-add.md`. Left: Q-695, then the build.
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
@@ -1017,6 +1017,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   His weights and sex, changed on purpose, still move past voti: no ID says otherwise.
 - **1 Jan, a repeat turns with its thing (W-286, RP-09), undone the same way:** a line with its own numbers keeps them, one with the food's follows the food; several things in turn are still refused, by name,
   for whose turn it is could no longer be read.
+- **1 Jan, a write's lock goes in the read it guards (W-286), undone by reverting #845:** the verb's own line finds whether another command came between, and then the verb runs again, the lock first.
+  With it: a new food, its marca and its pack are made whole or not at all (before, a later failure left the first part, unsaid); the lines of a food that goes, with several live marche, go to the one
+  made first (no order was said); every tick and move of a voce holds the lock from its read.
 - **1 Jan, a number over a number changes its row in place (W-286), undone by reverting 42cbad83c:** it was deleted and added; the past is read in the write's own statement (`past-read.ts`).
 - **1 Jan, a live repeat counts as a use (W-286, PA-18, PA-20), undone by reverting f3074a123:** what only a repeat names is archived, not deleted, a marca and a confezione too; from the archive it is
   refused, the repeat named. A deleted ciclo no longer holds a thing (5e21f5dd9), nor an archived or deleted blocco (c7902b86c).

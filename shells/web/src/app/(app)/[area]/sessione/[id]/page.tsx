@@ -9,6 +9,7 @@
 import { notFound, redirect } from "next/navigation";
 import { F } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
+import { toItsDay } from "@/app/_server/gone";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import type { DayItem } from "@lifeos/core/day";
@@ -96,7 +97,8 @@ export default async function GymPage({
     readExercises(db, owner),
   ]);
   const session = read?.item;
-  if (!session || !hasParts(session.kind)) notFound();
+  if (!session) return toItsDay(db, owner, id);
+  if (!hasParts(session.kind)) notFound();
   const byId = new Map(catalog.map((e) => [e.id, e]));
   const muscles = new Map(catalog.map((e) => [e.id, e.muscles]));
   const ids = session.children.flatMap((c) => (c.item ? [c.item.id] : []));
