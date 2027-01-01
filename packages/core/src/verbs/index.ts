@@ -578,7 +578,9 @@ async function remove(w: Writer, item: Item, at: Date): Promise<VerbResult> {
     )
     .limit(1);
   const holders = await holdersOf(w, item.id);
-  if (used.entries + used.lines + used.plans > 0 || child)
+  // a repeat of it uses it too, though no day has it yet, or no more (PA-18)
+  const planned = (await holderName(w, item)) !== undefined;
+  if (used.entries + used.lines + used.plans > 0 || child || planned)
     return refuse("in_use", undefined, "archive");
   // held as a line by something, and not a meal (a food in a meal): refused before any change
   if (holders.length > 0 && !(await readRecipeFamily(w.db, w.owner)).family.has(item.id))
@@ -629,7 +631,7 @@ async function restoreOwnParts(w: Writer, id: string, gone: Date) {
  */
 async function removeArchived(w: Writer, item: Item, at: Date): Promise<VerbResult> {
   const own = await ownParts(w, item.id);
-  const holder = await holderName(w, item.catalog, [item.id, ...own]);
+  const holder = await holderName(w, item);
   if (holder !== undefined) return refuse("held", holder);
   // a dish's ricette go with it: a meal holding one lets it go too; those that go keep their lines
   for (const id of [item.id, ...own])

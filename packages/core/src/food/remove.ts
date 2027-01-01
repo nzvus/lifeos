@@ -1,7 +1,7 @@
 /**
  * core/food/remove.ts — the bin on one brand or one confezione of a food (Q-463 (M1), PAT-13;
  * his W-163 «Non si possono eliminare singole marche o singole porzioni»). MOD-20's rule: one
- * no line and no price ever named is deleted; one the days or the prices use is archived — out
+ * no line, no price and no repeat names is deleted; one they use is archived — out
  * of every choice, its row and its name kept for them. A brand takes its packs with it.
  * Each answer says what was done to which rows; the toast's «Annulla» reverts the rows the
  * door wrote (Q-544 (a)). Each a verb through the door (PAT-24); the time it stamps is in its input.
@@ -15,6 +15,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
 import { keepLater } from "../catalog/keep-past";
 import { foodOf, pastOf } from "../catalog/past-read";
+import { repeatsNaming } from "../plans/blocks";
 import { lockOwner } from "../sync/list";
 import { call, defineVerb } from "../verbs/door";
 
@@ -28,12 +29,16 @@ const packsOf = (owner: Owner, productId: string) =>
     where ${ownedBy(pack, owner)} and ${pack.catalog} = 'format' and ${pack.parentId} = ${productId}
       and ${pack.deletedAt} is null and ${pack.archivedAt} is null`;
 
-/** Whether a line names this brand or one of these packs, or a price one of them. */
+/** Whether a line or a repeat names this brand or one of these packs (a select), or a price one of them. */
 const used = (owner: Owner, packs: SQL, productId: string | null) =>
   sql`(exists (select 1 from ${entryLines} where ${ownedBy(entryLines, owner)}
       and (${entryLines.formatId} in (${packs}) or ${entryLines.productId} = ${productId}::uuid))
     or exists (select 1 from ${priceObservations} where ${ownedBy(priceObservations, owner)}
-      and ${priceObservations.formatId} in (${packs})))`;
+      and ${priceObservations.formatId} in (${packs}))
+    or exists (select from ${repeatsNaming(
+      owner,
+      sql`(${packs} union all select ${productId}::uuid)`,
+    )} r))`;
 
 /** One live thing of this catalog, still in the lists. */
 const live = (owner: Owner, catalog: "product" | "format", id: string) =>
@@ -92,7 +97,7 @@ export const removePackVerb = defineVerb({
   write: async (w, { formatId, at }): Promise<Removed | "gone"> => {
     const [f] = await w.db
       .select({
-        used: sql<boolean>`${used(w.owner, sql`${formatId}::uuid`, null)}`,
+        used: sql<boolean>`${used(w.owner, sql`select ${formatId}::uuid`, null)}`,
       })
       .from(catalogItems)
       .where(live(w.owner, "format", formatId));

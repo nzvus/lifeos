@@ -5,7 +5,7 @@
  * `anchor` / `offsetMin` (PL-10) and whose how often is `recurrence` (the engine's, PL-20).
  * `readBlocks` turns his rows into `Block`s; `blocksOn` is the pure Piano of one day from them.
  */
-import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import type { Db } from "../db/db";
 import {
   catalogItems,
@@ -119,6 +119,20 @@ const liveBlock = (owner: Owner) =>
 /** His live blocchi's ids, as a select inside another. */
 export const liveBlockIds = (db: Pick<Db, "select">, owner: Owner) =>
   db.select({ id: catalogItems.id }).from(catalogItems).where(liveBlock(owner));
+
+/**
+ * The live blocchi that name one of these (`ids`, a select) outside their parts: the saved thing a
+ * «Ripeti» is of, the marca or the confezione of a line (PL-44). With the parts, all that holds a thing.
+ */
+export const repeatsNaming = (owner: Owner, ids: SQL) => sql`(
+  select b.id from ${catalogItems} b
+  where b.user_id = ${owner.id} and b.catalog = 'block' and b.archived_at is null
+    and b.deleted_at is null and (
+      exists (select from ${catalogValues} v where v.user_id = b.user_id and v.item_id = b.id
+        and v.field = ${OF} and v.ref_item_id in ${ids})
+      or exists (select from ${catalogParts} p where p.user_id = b.user_id and p.item_id = b.id
+        and exists (select from ${ids} x(id) where x.id::text in
+          (p.defaults->>'preferredProduct', p.defaults->>'preferredFormat')))))`;
 
 /** What `blocksFrom` reads: his live blocchi, what they say and what they hold. */
 export function blockParts(

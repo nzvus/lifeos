@@ -134,6 +134,17 @@ it("another tracker's, a built-in kind's and another person's go on", async () =
   expect((await db.select().from(s.kinds).where(own))[0]!.archivedAt).not.toBeNull();
 });
 
+it("it is never deleted, repeated or not: archived only (PA-18)", async () => {
+  await blockOf("Ogni mattina", DAILY, key);
+  for (const verb of ["archive", "restore"] as const) {
+    expect(await act(db, a, "delete", "tracker", id, {})).toMatchObject({
+      refused: "verb_not_allowed",
+    });
+    await bin(verb);
+  }
+  expect(await comes(on(1))).toEqual([1, 1]);
+});
+
 it("«Ripeti» is not offered on one: nothing to stop there", async () => {
   const hand = await byHand(TODAY);
   const r = await repeatEntry(db, a, { id: hand, when: at8, amounts: false, ...p });
