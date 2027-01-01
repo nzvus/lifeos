@@ -581,7 +581,7 @@ const HELPERS = {
     "W",
     "the command that made an entry, for its «Annulla» asked again (W-219)",
   ],
-  wroteBy: [
+  wroteAsked: [
     "W",
     "what a command asked again had written; rough.ts, kin.ts, repeat-day.ts",
   ],

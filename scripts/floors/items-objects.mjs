@@ -554,6 +554,13 @@ const holding = async (c, i) => {
   await c.app.act(`${DIR}kin-actions.ts#heldAdd`, MEALS, [meal.id, held.id]);
   return { meal: meal.id, held: held.id };
 };
+/** The same, the held one's dish made in one more way. */
+const twoWaysHeld = async (c, i) => {
+  const k = await holding(c, i);
+  const add = `${DIR}kin-actions.ts#wayAdd`;
+  const { value } = await c.app.act(add, MEALS, [k.held, "Misura " + i, k.held]);
+  return { ...k, way: value.made };
+};
 /** A pasto whose name no cibo has: it can be one. */
 const DISH = MEAL.replace(
   " order by ",
@@ -610,6 +617,13 @@ const meals = [
     "a held pasto swiped out (/cibo/elenco?vista=pasti)",
     (c, i, k) => from(MEALS, [k.meal, k.held, null]),
     { case: "out", setup: holding, ok: said },
+  ),
+  act(
+    "kin-actions.ts",
+    "heldSwap",
+    "a held pasto on another of its ricette (/cibo/elenco?vista=pasti)",
+    (c, i, k) => from(MEALS, [k.meal, k.held, k.way, once()]),
+    { setup: twoWaysHeld, ok: said },
   ),
   act(
     "kin-actions.ts",

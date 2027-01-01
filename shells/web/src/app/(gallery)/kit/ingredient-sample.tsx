@@ -1,7 +1,7 @@
 "use client";
 /**
  * The ingredients table in the gallery (PAT-103, PAT-13): a pasto held as a line, the
- * Library's own shut row with its «× k» (Q-630 (a)); an amount typed in place, and each row's tile that opens its page (§241 (g)); a line's brand · confezione
+ * Library's own shut row with its «× k» (Q-630 (a)), one with its ricette open under it (Q-695 (a)); an amount typed in place, and each row's tile that opens its page (§241 (g)); a line's brand · confezione
  * as one row of the Library's tiles under it (Q-409 (c)).
  */
 import { useState } from "react";
@@ -15,6 +15,25 @@ import {
 } from "@lifeos/kit";
 
 const saved = async () => null;
+const strip = [
+  { w: 42, c: "var(--protein)" },
+  { w: 46, c: "var(--carbs)" },
+  { w: 12, c: "var(--fat)" },
+];
+const shut = (title: string, value: string) => (
+  <ShutBox entry={{ fam: "food", of: { kind: "meal" }, title, value, strip }} />
+);
+/** A pasto's ricetta, as the Elenco says it. */
+const ricetta = (
+  value: string,
+  label: string,
+  kcal: string,
+  more: string[],
+  i: number,
+) => ({
+  ...{ value, label, tint: brandTint(i), face: { values: [kcal], more, strip } },
+  reads: { name: label, facts: more, icon: { kind: "meal", fam: "food" } as const },
+});
 
 export function IngredientSample() {
   const [oats, setOats] = useState(60);
@@ -32,21 +51,31 @@ export function IngredientSample() {
       editable: true,
       held: {
         onOpen: () => {},
-        node: (
-          <ShutBox
-            entry={{
-              fam: "food",
-              of: { kind: "meal" },
-              title: "Gelato proteico",
-              value: "251 kcal",
-              strip: [
-                { w: 42, c: "var(--protein)" },
-                { w: 46, c: "var(--carbs)" },
-                { w: 12, c: "var(--fat)" },
-              ],
-            }}
-          />
-        ),
+        node: shut("Gelato proteico", "251 kcal"),
+      },
+    },
+    {
+      ...{
+        key: "ways",
+        name: "Porridge alla mela",
+        amount: "×\u00a01",
+        value: 1,
+        unit: "",
+      },
+      editable: true,
+      held: {
+        onOpen: () => {},
+        node: shut("Porridge alla mela · Senza mandorle", "421 kcal"),
+        open: shut("Porridge alla mela", "421 kcal"),
+        href: "#ingredienti",
+      },
+      metaChoose: {
+        ...{ label: "Ricette di Porridge alla mela", value: "plain", open: true },
+        save: saved,
+        options: [
+          ricetta("plain", "Senza mandorle", "421 kcal", ["≈ 0,96 €"], 0),
+          ricetta("rich", "Con le mandorle", "541 kcal", ["≈ 1,40 €"], 1),
+        ],
       },
     },
     {

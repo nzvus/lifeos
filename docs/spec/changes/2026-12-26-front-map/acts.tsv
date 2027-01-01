@@ -90,6 +90,7 @@ app/(app)/oggi/[[...day]]/actions.ts#saveToLibrary	key	save	an entry kept in the
 app/(app)/palestra/actions.ts#saveRoutineGym	key	save	the scheda as done today	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1
 app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFood	thing	add	a pasto's line put in, changed, taken out	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
 app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodBrand	thing	choose	a line's marca and confezione	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
+app/(app)/[area]/[type]/[id]/kin-actions.ts#heldSwap	thing	choose	a held pasto's ricetta	yes	/[area]/elenco	app/(app)/[area]/[type]/[id]/verb-server.ts	1
 app/(app)/oggi/[[...day]]/actions.ts#setLineBrand	thing	choose	a line's marca and confezione, on the day	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
 app/(app)/oggi/[[...day]]/actions.ts#setWay	thing	choose	an entry's ricetta, on the day	yes	/[area]/[[...day]] /oggi/[[...day]]	app/(app)/oggi/day-actions.ts	1
 app/(app)/palestra/actions.ts#swapGym	thing	choose	an esercizio in the place of another	yes	/[area]/sessione/[id]	app/(app)/[area]/sessione/[id]/page.tsx	1

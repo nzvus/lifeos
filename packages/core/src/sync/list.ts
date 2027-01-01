@@ -178,13 +178,19 @@ export async function wroteBy(
   owner: Owner,
   ids: readonly string[],
 ): Promise<{ id: string; rows: Change[] }[]> {
-  if (!ids.length) return [];
-  return db
+  return ids.length ? wroteAsked(db, owner, ids) : [];
+}
+/** The same, to be asked with a verb's own read (`Writer.underLock`). */
+export const wroteAsked = (
+  db: Pick<Db, "select">,
+  owner: Owner,
+  ids: readonly string[],
+) =>
+  db
     .select({ id: changes.changeId, rows: changes.rows })
     .from(changes)
     .where(and(ownedBy(changes, owner), inArray(changes.changeId, [...ids])))
     .orderBy(changes.seq);
-}
 
 /**
  * What the command that made this entry wrote, none when the list does not hold it: for the

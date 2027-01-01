@@ -124,7 +124,7 @@
     "packages/kit/src/HourTile.tsx#HourTile/.k-timehour.planned": "silent: the tap opens its clock",
     "packages/kit/src/HourTile.tsx#HourTile/.k-timehour.running": "silent: the tap opens its clock",
     "packages/kit/src/HourTile.tsx#HourTile/label": "does: opens the clock, or puts it at that hour",
-    "packages/kit/src/IngredientTable.tsx#Row/(words.open ? words.open(r.name) : \"Apri \" + r.name) + (score?.value !": "does: opens the food's page",
+    "packages/kit/src/IngredientTable.tsx#Row/openName + (score?.value != null ? \", voto \" + score.value : \"\")": "does: opens the food's page",
     "packages/kit/src/IngredientTable.tsx#Row/legend .k-meta": "not: the preps on and the marca, the line's own facts",
     "packages/kit/src/Library.tsx#Library/.k-findrow.add": "does: opens the page that makes one",
     "packages/kit/src/ListHead.tsx#ListHead/.k-kinadd.k-hchip": "does: the field asks the new one's name, or makes it",
