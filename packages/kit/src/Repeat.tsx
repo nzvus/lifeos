@@ -5,13 +5,16 @@
  * icon holding the whole week as seven dots; under it when — the hour (a tap on the lit one opens
  * the clock below) or a part of the day by its sun — and the tick. What is chosen is planned: the
  * previsto's hatch (VIS-22). Its one tick saves what is new or changed; lit, it repeats as shown
- * and a tap stops it. It keeps its fingers (`OWN_FINGER`). It knows no entry: its place saves.
+ * and a tap stops it. The scale and the suns say what they now do when they are tapped (PAT-115). It
+ * keeps its fingers (`OWN_FINGER`). It knows no entry: its place saves.
  */
 import { useEffect, useRef, useState } from "react";
 import { ClockPicker, useHourKey } from "./ClockPicker";
 import { PartSun } from "./DayPart";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
+import { useGrown } from "./grown";
+import type { RowSign } from "./row-says";
 import { OWN_FINGER } from "./swipe-axis";
 import { WORDS } from "./words";
 
@@ -122,6 +125,13 @@ export function Repeat({
   // one place, one key: untouched it stops, a change or a new one is saved
   const stops = repeats && !amounts && same([days, at], [days0, at0]);
   const tick = useHourKey(self, () => (stops ? onStop() : onSave(days, at, amounts)));
+  // a key that only lights says what it now does; tapped back, it shuts (PAT-115)
+  const grown = useGrown();
+  const { inside } = grown;
+  const lit = inside ? grown.key : null;
+  const says = (sign: RowSign) =>
+    inside && <inside.SignPart key={lit} grown={grown} said={inside.rowSaid(sign)} />;
+  const key = (of: string) => "k-repeat-key" + (lit === of ? " k-grown" : "");
   return (
     <div
       ref={self}
@@ -150,15 +160,23 @@ export function Repeat({
         {differs && (
           <button
             type="button"
-            className="k-repeat-key"
+            className={key("amounts")}
             aria-pressed={amounts}
+            aria-expanded={lit === "amounts"}
             aria-label={W.amounts}
-            onClick={() => choose({ amounts: !amounts })}
+            {...grown.tile("amounts")}
+            onClick={() => {
+              choose({ amounts: !amounts });
+              grown.toggle("amounts");
+            }}
           >
             <Glyph of={{ icon: "scale-outline" }} size="s" decorative />
           </button>
         )}
       </div>
+      {differs &&
+        lit === "amounts" &&
+        says({ sign: "amounts", here: amounts, saved: stops })}
       <div className="k-repeat-line">
         <Lead of={{ ui: "time" }} />
         <button
@@ -177,10 +195,16 @@ export function Repeat({
             <button
               key={part}
               type="button"
-              className="k-repeat-key"
+              className={key(part)}
               aria-pressed={on}
+              aria-expanded={lit === part}
               aria-label={W.parts[part]}
-              onClick={() => (on ? toHour(hour) : choose({ at: { part } }))}
+              {...grown.tile(part)}
+              onClick={() => {
+                if (on) toHour(hour);
+                else choose({ at: { part } });
+                grown.toggle(part);
+              }}
             >
               <PartSun part={part} />
             </button>
@@ -197,6 +221,14 @@ export function Repeat({
           <Glyph of={{ ui: "done" }} size="s" decorative />
         </button>
       </div>
+      {lit !== null &&
+        lit !== "amounts" &&
+        says({
+          sign: "when",
+          part: timed ? null : at.part,
+          hour: show(hour),
+          saved: stops,
+        })}
       {timed && clockOpen && (
         <ClockPicker
           value={show(hour)}

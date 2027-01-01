@@ -474,7 +474,7 @@ describe("the day's water", () => {
       false,
     ]);
     expect(glasses.usual).toBeCloseTo((1.2 + 0.7) / 2);
-    expect(glasses.usualWord).toBe("media");
+    expect(glasses.says!.usual).toContain("media");
     // at 14:00 part of the need is due: dashed in today's glass, between empty and full
     const plan = glasses.days[4]!.plan!;
     expect(plan).toBeGreaterThan(0);
@@ -493,6 +493,7 @@ describe("a weigh-in is its instrument (§277; ATT-28/29, VIS-111)", () => {
     const ground = g.at.levels[0]!.panels[0]!;
     if (ground.p !== "ground") throw new Error("no ground");
     expect(ground.goal).toBe(72.3);
+    expect(ground.says).toMatchObject({ unit: "kg", goal: { by: "goal" } });
     // nine weigh-ins in the 28 days, each the mean of its week
     expect(ground.smooth).toHaveLength(9);
     expect(ground.smooth[0]).toBe(75.5);
@@ -556,6 +557,8 @@ describe("a night is its instrument (§280; ATT-31…33, VIS-111)", () => {
     expect(t.nights).toHaveLength(4);
     expect(t.nights.every((x) => x.bed >= 0 && x.wake <= 18)).toBe(true);
     expect(t.usual.spread).toBe(0.5);
+    // what a tap says of it counts the nights it is the mean of (PAT-115)
+    expect(t.says).toEqual({ name: "Notte", usual: "la media delle 3 notti prima" });
   });
 
   it("a piece that is not the night's own stays a plain box", () => {

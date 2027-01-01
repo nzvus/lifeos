@@ -158,22 +158,17 @@ describe("Voto — one element for every voto (VIS-113)", () => {
       renderToStaticMarkup(<ScoreBars parts={low} W={300} H={150} small />),
     ).not.toMatch(/y1="0\.00"[^>]*k-voto-l70/);
   });
-  it("a comparison says what it is: its key names the other and its voto (VIS-113, VIS-112)", () => {
-    const h = renderToStaticMarkup(
-      <Score
-        data={{
-          ...meal,
-          compare: { label: "Lidl", value: 60, scores: { density: 0.5, limits: 0.8 } },
-        }}
-        initialOpen
-      />,
-    );
-    expect(h).toContain(">meglio<");
-    expect(h).toContain(">peggio<");
-    expect(h).toContain("Lidl 60");
-    expect(renderToStaticMarkup(<Score data={meal} initialOpen />)).not.toContain(
-      "k-voto-cmp",
-    );
+  it("a comparison stands with no words: a criterion tapped says it (PAT-115)", () => {
+    const compare = { label: "Lidl", value: 60, scores: { density: 0.5, limits: 0.8 } };
+    const draw = (pick: string | null) =>
+      renderToStaticMarkup(
+        <Score data={{ ...meal, compare }} initialOpen initialPick={pick} />,
+      );
+    expect(draw(null)).not.toMatch(/Lidl|k-cubekeytile/);
+    expect(draw("density")).toContain("24 sotto «Lidl» (60 in tutto), qui 50.");
+    expect(draw("limits")).toContain("20 sopra «Lidl» (60 in tutto), qui 80.");
+    // the same there, or not judged there: nothing of it is drawn, nothing said
+    expect(draw("value")).not.toContain("Lidl");
   });
   it("a Box opened shows its voto shut; a shut row keeps the strip (VIS-43)", () => {
     const open = renderToStaticMarkup(

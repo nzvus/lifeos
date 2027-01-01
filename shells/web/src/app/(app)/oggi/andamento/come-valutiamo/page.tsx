@@ -105,11 +105,6 @@ export default async function ScoresPage({
                 parts={score.parts}
               />
             )}
-            <Say as="note">
-              Lo stesso skyline dei riquadri, in grande: ogni colonna è un criterio, larga
-              quanto il suo peso, piena quanto il suo voto. Il tratteggio è il 70: sopra,
-              raggiunto.
-            </Say>
           </>
         ) : (
           <Say as="note">

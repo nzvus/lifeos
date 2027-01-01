@@ -81,6 +81,8 @@ export function dayEnergy(a: {
   said?: EnergyData["said"];
   priced: PricedDay | null;
   now: DayNow | null;
+  /** A day still to come: nothing of it is done. */
+  ahead?: boolean;
   /** The day's clock even when it is not today (the frame and `minuteOf`). */
   frameNow: DayNow;
   planned: { count: number; prior: { low: number; high: number } } | null;
@@ -122,6 +124,7 @@ export function dayEnergy(a: {
     })),
     target: a.kcal?.t ?? null,
     ...(a.said ? { said: a.said } : {}),
+    ...(a.ahead ? { ahead: true } : {}),
     tone: a.tone,
     spend,
     parts: pieces.map((p) => ({

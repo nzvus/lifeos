@@ -71,6 +71,15 @@ answer told by the shell's toast and «Annulla». **Kinds:** Key; the six stand.
 **Order:** nothing moves: the file goes with its page, which goes in the thing.
 
 ## Round 8, 1 Jan 2027
+A sign says itself where it is touched (PAT-115, W-284 (5); `four-signs.md`).
+
+**Need:** «usiamo una tile informativa al tocco, magari con variabili dinamiche che prendono le cifre del contesto e spiegano tutto». Its file:
+`packages/kit/src/SignPart.tsx` (the part with the one info tile, for every sign of the app);
+`packages/kit/src/SaidTile.tsx` (the same sentence in what a tap already opened). **Kinds:** a Fact; the six stand.
+**Touches:** the law's own: the tile touched grows; a tap that already did something still does it in the same touch. It writes nothing.
+**Calendar:** nothing of it changes; its days' signs take the same part when W-219 comes.
+**Order:** the day's card first, then the owners in `four-signs.md`'s order.
+
 **Need:** a dish cooked once, weighed in other pasti, could not be an ingrediente (W-286 (2b), Q-693 (a), `cooked.md`). Its acts: `app/(app)/[area]/[type]/[id]/cook-actions.ts#dishPot` ·
 `app/(app)/[area]/[type]/[id]/cook-actions.ts#dishCook`. Its files: `shells/web/src/features/library/CookedBox.tsx` · `shells/web/src/features/library/cook.tsx`.
 **Kinds:** Key, as «Unisci»: the box redrawn before the yes; the six stand. **Touches:** nothing new: a tap, a number typed. **Calendar:** nothing. **Order:** nothing moves.

@@ -228,7 +228,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-284** **When, what, how sure, against what: said one way in the whole app** (a study; it joins what W-154, W-219, W-267 and W-271 each asked alone)
   **Outcome:** on any value the user sees at a look if it is past, now or to come; done, planned, expected or advised; how sure; and what it is judged against. One sign means one thing.
   **Why:** «Dobbiamo unificare la visualizzazione anche di questo» and «queste combinazioni sono già molto disordinate attualmente» (27 Dec); the rest: words § W-284.
-  **Waits on:** `w273-grown-rest` in main (it holds `kit.css` and the day card's tests), then (5) goes on.
+  **Waits on:** nothing for (5).
   **Left:** study since 2026-12-27. No build.
   (1) [done] the count, 129 of 129 facts read from their code (the last 87 on 1 Jan), ten mixes: `2026-12-26-front-map/four-questions.md`; its faults wait for (5): the hours' «adesso» counts a past plan as eaten.
   (2) [done] the goals, on paper, 27 Dec: `2026-12-26-front-map/goals.md`: the row says who set it, norm, usual and what follows from the main goal are worked out on read, one order. Its build is W-271 (4).
@@ -236,8 +236,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   sets on the advice moves the voto by 0.8 of 100 at the median. Left to W-211 (1): the loss said in two, from the first set and from the later ones.
   (4) [half] a third: a scheda's planned sessions, each with what is expected of it. Measured 31 Dec (`2026-12-26-front-map/when-matters.md`): hour, weekday and distance do not show beyond
   chance, so no advice on when and no such term in what is expected. Left: what each planned session expects. Measured again at about 150 sessions.
-  (5) [half] the mixes drawn on real screens beside today's, 1 Jan: `2026-12-26-front-map/four-signs.md`. The user took (a), the fill, 1 Jan, with no legend (Q-696). Built: the sentence maker (PAT-115).
-  Left: the kit's hatch, dash, fade and flags with the day's card, its legend out as its tap's tile comes; then each owner: W-267, W-154, W-271, W-211, W-219.
+  (5) [half] the mixes drawn on real screens beside today's, 1 Jan: `2026-12-26-front-map/four-signs.md`. The user took (a), the fill, 1 Jan, with no legend (Q-696). Built: every sign of the day's card, its rows,
+  the charts, the voto and the cube says itself at a tap, their legends out (PAT-115, #853).
+  Left: the fill's look in the kit (hatch only planned, dash only expected, the flags); then the owners' signs: W-271, W-211 (the live session), W-219 (the days, the month).
   **Here:** MOD-12, MOD-41, MOD-42, MOD-52 · `2026-12-24-one-app/proposal.md` §2 · `nextTarget` (only the next target), `sessionCuts` (`score.ts`), PAT-63, TR-50 · the old studies, as leads:
   each conclusion checked again on the app of now.
   **Decided:** by the master, till the study: the user's goal decides the colour, the healthy range stays in view, a warning when unsafe (27 Dec; undo: a word). Looking never writes.
@@ -841,6 +842,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **1 Jan, a sign's sentence (PAT-115), undone by reverting its commit:** the unit is said once and a doubt as «±», as the bars write it (six lines became four); a planned box with its hour to come holds no
+  sentence, as the hour beside it has one at its tap and words that always stand were refused; one whose hour is gone says so. «level» and «line» were one idea: `line`.
 - **1 Jan, the three choices accepted by the user after a look at the app (Q-693, Q-694, Q-695), nothing to undo:** «the things you built in lifeos are ok. yc». It covers these three alone, not the signs (#853), a pasto's line nor NOVA.
 - **1 Jan, CI's kit photos in five parts, 20 minutes each (W-274), undone by reverting its commit:** four parts took 390 to 904 s, and two runs of #862 were cancelled at their 15 minutes, one with 4 of 70 tests left,
   its photos lost with it. Playwright never splits a file, so a part cannot go under its longest one: five parts take about a third off the worst. No test left the check.

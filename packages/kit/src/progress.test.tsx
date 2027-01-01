@@ -71,7 +71,7 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
     expect(h).not.toContain("k-at ");
   });
 
-  it("the week's glasses: today marked by its day, what is due by now dashed, the usual a dotted line with its word (§290)", () => {
+  it("the week's glasses: today marked by its day, what is due by now dashed, the usual a dotted line (§290)", () => {
     const h = renderToStaticMarkup(
       <Progress
         d={{
@@ -96,7 +96,7 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
                     { d: "M", share: 0 },
                   ],
                   usual: 0.9,
-                  usualWord: "media",
+                  says: { name: "acqua", plan: "attesa", usual: "la media" },
                 },
               ],
             },
@@ -107,7 +107,8 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
     expect(h.match(/class="glass today"/g)).toHaveLength(1);
     expect(h).toContain('class="plan" style="bottom:60%"');
     expect(h).toContain('class="mean" style="bottom:90%"');
-    expect(h).toContain(">media<");
+    // no word on a mark: a tap says it (PAT-115)
+    expect(h).not.toContain("media");
     // its parts as numbers with their icons in place of the line, which the label still says
     expect(h).not.toContain("k-chead-say");
     expect(h.match(/class="k-chead-val"/g)).toHaveLength(3);

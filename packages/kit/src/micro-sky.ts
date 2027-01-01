@@ -55,7 +55,29 @@ export type SkyBar = {
   /** Not stored (a food's own box, W-171): dashed and empty, unlike a stored 0 (PAT-103). */
   unknown?: boolean;
   aria: string;
+  /** The numbers it is drawn from, for what it says at a tap (`microSaid`, PAT-115). */
+  raw: SkyRaw;
 };
+
+/** A bar's own numbers, in its unit. */
+type SkyRaw = {
+  unit: string;
+  v: number;
+  planned: number;
+  t: number | null;
+  atLeast: boolean;
+  /** The good zone's two ends, where it has both (the day only). */
+  zone: readonly [number, number] | null;
+  mean?: number;
+  meanDays?: number;
+};
+
+/** An amount as its line writes it: under 10 a tenth («0,3 mg», never «0 mg» beside «3%»). */
+export const microNum = (v: number, unit: string) =>
+  F.n(v, v < 10 ? 1 : 0) + "\u00a0" + F.unit(unit);
+/** Sale's: under a gram two decimals, «0 g» beside «1%» read as a contradiction (W-93). */
+export const saltNum = (v: number) =>
+  v > 0 && v < 1 ? F.n(v, 2) + "\u00a0g" : F.num(v, "g");
 
 const SYM: Record<string, string> = {
   Folati: "B9",
@@ -140,12 +162,9 @@ export function microSky(
       band: reading === "day" ? { lo: 0, hi: 1 / M } : null,
       color: salt.unknown ? "transparent" : level ? HEAT_COLOR[level] : "var(--tomato)",
       level,
-      // under a gram two decimals: «0 g» beside «1%» read as a contradiction (W-93)
       amount: salt.unknown
         ? "—"
-        : (saltPlan ? "→\u00a0" : "") +
-          (salt.atLeast ? "≥\u00a0" : "") +
-          (v > 0 && v < 1 ? F.n(v, 2) + "\u00a0g" : F.num(v, "g")),
+        : (saltPlan ? "→\u00a0" : "") + (salt.atLeast ? "≥\u00a0" : "") + saltNum(v),
       share: salt.unknown ? "—" : pct(v / salt.t),
       limit: true,
       mean:
@@ -161,6 +180,16 @@ export function microSky(
         " su " +
         F.num(salt.t, "g") +
         (level ? ", " + LEVEL_WORD[level] : ""),
+      raw: {
+        unit: "g",
+        v: salt.v,
+        planned: salt.planned ?? 0,
+        t: salt.t,
+        atLeast: !!salt.atLeast,
+        zone: null,
+        ...(reading === "day" && salt.mean !== undefined ? { mean: salt.mean } : {}),
+        ...(salt.meanDays !== undefined ? { meanDays: salt.meanDays } : {}),
+      },
     };
   }
   micros?.groups.forEach((g, gi) =>
@@ -188,17 +217,12 @@ export function microSky(
               hi: zones[good + 1] ? fill(zones[good + 1]!.from / i.t) : 1,
             }
           : null;
-      // a tenth under 10, as the micro rows wrote it: «0,3 mg», never «0 mg» beside «3%»
       // a floor (some lines lack it) says so on its numbers (Q-283 (a))
       const floor = i.atLeast ? "≥\u00a0" : "";
       // not stored (a food's own box): «—», the bar empty, typed by a hold as any other (W-171)
       const amount = i.unknown
         ? "—"
-        : (planned > 0 ? "→\u00a0" : "") +
-          floor +
-          F.n(all, all < 10 ? 1 : 0) +
-          "\u00a0" +
-          F.unit(i.unit);
+        : (planned > 0 ? "→\u00a0" : "") + floor + microNum(all, i.unit);
       bars.push({
         key: i.key ?? i.name,
         name: i.name,
@@ -229,6 +253,18 @@ export function microSky(
           (i.unknown ? "non noto" : amount) +
           (i.t ? " su " + F.num(i.t, i.unit) : "") +
           (level ? ", " + LEVEL_WORD[level] : ""),
+        raw: {
+          unit: i.unit,
+          v: i.v,
+          planned,
+          t: i.t,
+          atLeast: !!i.atLeast,
+          // a limit's good zone starts at nothing: its line says it
+          zone:
+            band && zones[good]!.from > 0 && zones[good + 1]
+              ? [zones[good]!.from, zones[good + 1]!.from]
+              : null,
+        },
       });
     }),
   );

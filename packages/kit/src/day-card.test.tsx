@@ -15,7 +15,7 @@ import { arrived, eatenLayers, rates, samples, stacked, valueAt } from "./day-ho
 import { EnergyBars } from "./EnergyBars";
 import { DayHours, type DayHoursData } from "./DayHours";
 import { loadInside } from "./inside-late";
-import { actsIn, SmallFacts, type SmallFactData } from "./SmallFact";
+import { ACTS_IN, SmallFacts, type SmallFactData } from "./SmallFact";
 import { Progress, type ProgressData } from "./Progress";
 import { Weather, type WeatherData } from "./Weather";
 import { WeatherTile } from "./WeatherTile";
@@ -306,13 +306,9 @@ describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults
     expect(renderToStaticMarkup(<SmallFacts facts={[]} />)).toBe("");
   });
 
-  it("grown, a tap on what acts only acts: a chart with a next level steps, one with none shuts (W-273 (8))", () => {
-    expect(actsIn({})).toBe("button:not(.k-at-hit)");
-    expect(actsIn({ at: { ...at, levels: at.levels.slice(0, 1) } })).toBe(
-      "button:not(.k-at-hit)",
-    );
-    const level = { name: "ore", panels: [] };
-    expect(actsIn({ at: { ...at, levels: [level, level] } })).toBe("button");
+  it("grown, a tap on what acts only acts, a sentence is read: neither shuts the fact (W-273 (8), PAT-115)", () => {
+    // the fact's own part holds the drawing: only a part inside it is a sentence
+    expect(ACTS_IN).toBe("button, .k-sfact-grown .k-grownpart");
   });
 
   it("on the day's card a fact takes the width of its words, never half the row (W-273 (8))", () => {

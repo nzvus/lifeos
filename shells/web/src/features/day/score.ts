@@ -416,7 +416,11 @@ export const WATER_SAY: WaterSay = {
   left: "Ne mancano",
   past: "Oltre il bisogno",
   week: "la settimana",
-  usual: "media",
+  glass: {
+    name: "acqua sul bisogno del giorno",
+    plan: "attesa a quest’ora",
+    usual: "la media dei giorni prima, in settimana",
+  },
   initials: ["L", "M", "M", "G", "V", "S", "D"],
   score: wordsOf(WATER, WATER_WORDS),
 };
@@ -533,6 +537,10 @@ export function sleepGrown(
                 bed: (usual ?? nights.at(-1)!).bed - from,
                 wake: (usual ?? nights.at(-1)!).wake - from,
                 spread: usual ? 0.5 : 0,
+              },
+              says: {
+                name: "Notte",
+                usual: usual ? "la media delle " + before.length + " notti prima" : null,
               },
               span,
               axis: Array.from({ length: Math.floor(span / 3) + 1 }, (_, k) =>

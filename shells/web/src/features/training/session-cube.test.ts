@@ -107,6 +107,28 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
     expect(cube.parts[1]!.records).toEqual({ "50": 10 });
   });
 
+  it("the record's line in words: the best e1RM before the session, or the reps; none before, null (PAT-115)", () => {
+    // 60 kg × 8: Epley's 76
+    expect(cube.parts[0]!.before?.replace(/\u00a0/g, " ")).toBe("76 kg di e1RM");
+    const one = (past: TrainingHistory["byExercise"], sets: DayItem["sets"]) =>
+      sessionCube(
+        item({ children: [item({ id: "b", item: bench.item, sets })] }),
+        { ...history, byExercise: past },
+        muscles,
+        [],
+        "2026-11-08",
+      ).parts[0]!.before;
+    expect(one(new Map(), bench.sets)).toBeNull();
+    const bare = (reps: number | null, durationS: number | null) =>
+      [{ ...set(1, "0"), loadKg: null, reps, durationS }] as unknown as DayItem["sets"];
+    const past = (reps: number | null, durationS: number | null) =>
+      new Map([
+        ["bench", [{ ...hist([], "2026-11-01"), sets: bare(reps, durationS) }]],
+      ]) as unknown as TrainingHistory["byExercise"];
+    expect(one(past(36, null), bare(30, null))).toBe("36 ripetizioni");
+    expect(one(past(null, 90), bare(null, 60))).toBe("1:30");
+  });
+
   it("a new best e1RM is a record; its change against the best before is a number, drawn as chevrons (§289)", () => {
     expect(cube.parts[0]!.best).toMatchObject({ record: true });
     expect(cube.parts[0]!.best!.delta).toBeGreaterThan(0);

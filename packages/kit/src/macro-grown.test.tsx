@@ -140,4 +140,18 @@ describe("what a macro's ring grows into (W-273)", () => {
     expect(html).toContain("monoinsaturi");
     expect(draw("fat", { data: kinds })).not.toContain("monoinsaturi");
   });
+  it("a ring with signs says them in one info tile, first; one with none does not (PAT-115)", () => {
+    const zones = [
+      { from: 0, level: "bad" as const },
+      { from: 60, level: "good" as const },
+      { from: 90, level: "fair" as const },
+    ];
+    const signed = { macros: [{ key: "fat" as const, v: 50, planned: 4, zones }] };
+    const html = draw("fat", { data: signed }).replace(/\u00a0/g, " ");
+    expect(html.match(/k-infotile/g)).toHaveLength(1);
+    expect(html).toContain("In tutto 54 g");
+    expect(html).toContain("6 sotto la fascia consigliata, 60–90.");
+    expect(html.indexOf("k-infotile")).toBeLessThan(html.indexOf("k-grownline"));
+    expect(draw("fat")).not.toContain("k-infotile");
+  });
 });
