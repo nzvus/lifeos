@@ -41,6 +41,7 @@
     "2026-12-31": "As `2026-12-22`, on the same i5-14600K, the same copy of the data of 20 Dec with the 22 migrations, the clock at 20 Dec 21:00, 7 calls an item, code e4f1fd7b4 (W-185: every row but those of `repeat-actions.ts` and the push of `/api/pausa`, which needs a key). The computer to itself but for light tests at times: the ms are an order of size, the statements and the bytes hold. Raw, and the table before and now: `LIFEOS/review/2026-12-31/floors/` (`r2-*`, `table.txt`).",
     "2026-12-31-repeat-writes": "As `2026-12-26-repeat` (the made-up account made again, the same clock), in the heavy jobs' queue, not a quiet machine: the statements and the bytes hold, the ms are only read against the other build. 7 calls an item, code 48e39e8e; main 7646cb75 with the same script: 2, 20, 13 and 41 statements (the page's own reads after the write vary by call: the save 17 to 22, now 16 to 19), 6,0, 86,5, 64,8 and 84,8 ms. Twenty other cases in the same runs: none has more statements, five that write a new entry have 2 fewer. Raw: `LIFEOS/review/2026-12-31/repeat-writes/`.",
     "2026-12-31-both-saves": "`skipRepeat` as `2026-12-31-repeat-writes`, `finishGym` as `2026-12-31` (each on that run's data and clock), 7 calls, alone in the heavy jobs' queue, code 527bf742a: the counts said before were computed, now measured the same (11 and 21). Raw: `LIFEOS/review/2026-12-31/both-saves/`.",
+    "2027-01-01-way-held": "As `2027-01-01-way`, code 4101199f2 (branch `w286-ricetta-held`, main with #847 in it), alone in the heavy jobs' queue. Raw: `LIFEOS/review/2027-01-01/ricetta-add/floors-held/`.",
     "2027-01-01-way": "As `2026-12-26-repeat` (the made-up account of `e2e/made-up.ts`, the clock at 16 Dec 17:30 UTC), through the heavy jobs' queue: the statements and the bytes hold, the ms are only an order of size. 7 calls, branch `w286-ricetta-a`. Raw: `LIFEOS/review/2027-01-01/ricetta-add/floors/`.",
     "2026-12-31-three-cuts": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), main and branch `three-cuts` each built, code db75372e5, other jobs beside it: the statements and the bytes hold, the ms are only an order of size. Raw: `LIFEOS/review/2026-12-31/three-cuts/`.",
     "2027-01-01-foods": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code 99d8c5a98: the 25 food items #834 to #840 and W-286's last faults touch, in two halves. The 18 rows computed on 1 Jan are measured: 8 as computed; fewer, objectRename 10 (13), objectVerb 12 (16), logRecipeNow 32 (34), saveMeal 28 (31), logIntake 31, logPick 31 (33), logNow 25 (27); more, binPack 11 (9), binBrand 16 (14), saveProduct 25 (24): reads of the page after the write, not the verb's. Joining two pasti is dearer, 16 → 21: the repeats and the names of both are read before it. Raw: `LIFEOS/review/2027-01-01/floors/`.",
@@ -279,6 +280,13 @@
       "bound": "tap-changed",
       "by": "run `2026-12-31` (`runs`)",
       "next": "2 write statements (catalog_parts, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 29,7 KB back are whole lists' pieces, not the changed row's"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#heldSwap": {
+      "state": "open",
+      "now": "8 statements (2 write, 2 BEGIN and COMMIT) · 60 ms · 22,3 KB back with the page's lists held, 49,7 with none — a held pasto on another of its ricette (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2027-01-01-way-held` (`runs`)",
+      "next": "2 write statements (catalog_parts, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 22,3 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFood": {
       "state": "open",
@@ -628,10 +636,10 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setWay": {
       "state": "open",
-      "now": "35 statements (6 write, 2 BEGIN and COMMIT) · 136 ms · 47 KB back with the page's lists held, 139,8 with none — a pasto of the last day on another of its dish's ricette (/oggi)",
+      "now": "28 statements (2 write, 2 BEGIN and COMMIT) · 119 ms · 46,5 KB back with the page's lists held, 139,3 with none — a pasto of the last day on another of its dish's ricette (/oggi)",
       "bound": "tap-changed",
-      "by": "run `2027-01-01-way` (`runs`)",
-      "next": "6 write statements (entries, entry_values, entry_line_values, entry_lines ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 18 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 47 KB back are whole lists' pieces, not the changed row's"
+      "by": "run `2027-01-01-way-held` (`runs`)",
+      "next": "2 write statements (the voce's and its lines' in one, changes) to one CTE, the 2 BEGIN and COMMIT with them; 15 reads before the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 46,5 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setLineQuantity": {
       "state": "open",
