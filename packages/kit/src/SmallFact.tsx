@@ -232,6 +232,15 @@ function Tile({
     </button>
   );
 }
+/** A target's flag over its line in the chip, both heights of 18: its drawing is 14 px under 3 of its
+ * own. At the end, or at the start where it would cover the last point. */
+function flagOver(line: number, last: number) {
+  const px = (v: number) => 3 + (v / 18) * 14;
+  const top = Math.max(0, px(line) - 11);
+  const hides = px(last) > top - 2 && px(last) < top + 9;
+  return { top, [hides ? "left" : "right"]: 3 };
+}
+
 /**
  * A time chart shut (his §8: «i piccoli grafici chiusi in tile come i voti minimizzati
  * nell'elenco», VIS-43's chip): its first line in its tone and what it is held against, drawn as
@@ -275,11 +284,7 @@ function Spark({ d }: { d: TrendData }) {
         <path d={path} />
       </svg>
       {flat && (by === "goal" || by === "worked") && (
-        // over its line, at the chip's end: 14 px of drawing under 3 of its own
-        <Flag
-          own={by === "goal"}
-          style={{ right: 3, top: Math.max(0, 3 + (+flat.y1 / H) * 14 - 11) }}
-        />
+        <Flag own={by === "goal"} style={flagOver(+flat.y1, +y(vs.at(-1) ?? lo))} />
       )}
     </span>
   );

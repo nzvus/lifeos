@@ -4909,6 +4909,7 @@ button.k-part.toggle {
 .k-part .ics > .planned {
   display: inline-flex;
   --hp: 50%;
+  margin: -2px 0;
   padding: 2px;
   border-radius: 4px;
   background: var(--hatch);
@@ -12785,6 +12786,7 @@ button.k-ring-sq {
   top: -2px;
   height: 10px;
   border-radius: 2px;
+  --hp: 100%;
   background: var(--hatch);
 }
 .k-bal-scale > .plan {
