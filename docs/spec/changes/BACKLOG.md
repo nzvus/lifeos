@@ -183,9 +183,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases, counted again 1 Jan: 90 right, 10 differ, 11 missing, 12 make no sense; the 21 wait for a look.
   (2) [half] the mends, each said in the table's own row. Done 31 Dec and 1 Jan: no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write of a food's values goes through
   it; ADR-0068), nor its «Valore per euro»; archived things stay out of new lists and come back from their box; a repeat turns with its pasto (RP-09), stops with its thing, a tracker too, and holds it
-  from deletion; a food's writes and the day's lines send 2 or 3 statements, their «Annulla» 2 to 5 (`Writer.underLock`, `food-writes.db.test.ts`);
+  from deletion; a food's writes, the day's lines and «Nell'Elenco» send 1 to 3 statements, their «Annulla» 2 (`food-writes.db.test.ts`);
   a join's «Annulla» holds though another setting was saved since; an archived ricetta's name stops no join; two repeats at one hour take a third with no day twice; one rule of what uses a marca.
-  Left: 2 for the rest too (an «Annulla» of kept values, a rough line set aside, «Nell'Elenco»); the bound is 1.
+  Left: the bound is 1; more than 2 only for an «Annulla» of a row touched twice, a name freed in the same write, over 5.000 rows.
   (2b) [done] 1 Jan: a cooked dish becomes an ingrediente in the pasto's own box (Q-693 (a), `cooked.md`). Left: a pasto's box in the Elenco shows a micro one food
   lacks as a whole sum (142 of 332, 21 pasti).
   (3) [half] the ricetta picked while adding (Q-695 (a), `2026-12-26-front-map/ricetta-add.md`): built in the day, 1 Jan (`setEntryWay`). Left: inside a pasto (`swapHeld` is ready).
@@ -1011,6 +1011,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **1 Jan, a write's lock goes in the read it guards (W-286), undone by reverting #845:** the verb's own line finds whether another command came between, and then the verb runs again, the lock first.
   With it: a new food, its marca and its pack are made whole or not at all (before, a later failure left the first part, unsaid); the lines of a food that goes, with several live marche, go to the one
   made first (no order was said); every tick and move of a voce holds the lock from its read.
+- **1 Jan, «Nell'Elenco» and a rough line in few statements (W-286), undone by reverting the pull request that brought this line:** a pasto's ricette are read by creation date (no order was said), a
+  name's twin is found by JavaScript's lower case, no longer the database's; an undo made row by row takes a made marca away after the lines have left it (before, it failed with an error).
 - **1 Jan, a number over a number changes its row in place (W-286), undone by reverting 42cbad83c:** it was deleted and added; the past is read in the write's own statement (`past-read.ts`).
 - **1 Jan, a live repeat counts as a use (W-286, PA-18, PA-20), undone by reverting f3074a123:** what only a repeat names is archived, not deleted, a marca and a confezione too; from the archive it is
   refused, the repeat named. A deleted ciclo no longer holds a thing (5e21f5dd9), nor an archived or deleted blocco (c7902b86c).
