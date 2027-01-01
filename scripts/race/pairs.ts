@@ -3,12 +3,12 @@
  * Postgres of its own and two connections. The first stops before each of its statements in turn,
  * the second runs there, and what is left is judged: nothing logged in the Cestino, no planned row
  * under a stopped repeat, no refusal of the database's, and a list of changes that says what is stored.
- * Five beds: a pasto repeated, a scheda repeated (a phone's push beside the commands of both), a food
+ * The beds: a pasto repeated, a scheda repeated (a phone's push beside the commands of both), a food
  * with two repeats, one moved onto the other, and one value saved twice, there already or not: the
  * «Annulla» of the later save puts the earlier one's back; a food with two marche, each made and
  * undone beside a line put on it, a value of it, its bin; a pasto undone beside a line added to it;
  * and a food eaten and planned: its values, name, marche, join and turn; and «Nell'Elenco» beside
- * its voce, its meal, its name and its foods. Of two changes of the repeats, of a food, or of one
+ * its voce, its meal, its name and its foods; and a rough food's numbers set aside and back. Of two changes of the repeats, of a food, or of one
  * day of a ciclo, what is left is what one after the other leaves, in either order. Last, one save
  * that loses its row to seven others, one a try.
  * The tests have one connection, so none of them can see this. By hand, about a minute:
@@ -28,7 +28,8 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 import type { Db } from "../../packages/core/src/db/db";
 import type { Owner } from "../../packages/core/src/identity/owner";
-import { mealsTwice, shelfBed, shelfCommands, standsFood, standsShelf } from "./foods";
+import { shelfRace, standsFood } from "./foods";
+import { roughRace } from "./rough";
 
 const { values: args } = parseArgs({
   options: {
@@ -63,6 +64,9 @@ type Core = typeof import("../../packages/core/src/db/schema") &
   typeof import("../../packages/core/src/food/turn") &
   typeof import("../../packages/core/src/food/recipes") &
   typeof import("../../packages/core/src/food/to-library") &
+  typeof import("../../packages/core/src/food/way-verbs") &
+  typeof import("../../packages/core/src/entries/aside") &
+  typeof import("../../packages/core/src/entries/estimate") &
   typeof import("../../packages/core/src/catalog/merge") &
   typeof import("../../packages/core/src/verbs/index") &
   typeof import("../../packages/core/src/entries/lines") &
@@ -82,7 +86,8 @@ const files = [
     "food/edit",
     "food/remove",
     "food/turn",
-    ...["food/recipes", "food/to-library"],
+    ...["food/recipes", "food/to-library", "food/way-verbs"],
+    ...["entries/aside", "entries/estimate"],
     "catalog/merge",
     "verbs/index",
     "entries/lines",
@@ -156,8 +161,11 @@ async function main() {
   const noFriday = days.filter((d) => d !== 5);
   const at = (minute: number, on = days) => ({ days: on, at: { minute } });
 
-  type Of =
-    "meal" | "session" | "two" | "brands" | "new value" | "value" | "food" | "kept";
+  /** The beds with things of their own. */
+  const races = { kept: shelfRace(c), rough: roughRace(c) };
+  type Own = keyof typeof races;
+  const raceOf = (of: Of) => (of in races ? races[of as Own] : null);
+  type Of = "meal" | "session" | "two" | "brands" | "new value" | "value" | "food" | Own;
   const set = (reps: number) => ({
     ...{ reps, loadKg: "60", loadEntry: "total" as const, rir: null },
     ...{ durationS: null, warmup: false },
@@ -268,9 +276,9 @@ async function main() {
 
   /** A user whose oats, or whose scheda, repeats every day, tomorrow's row written. */
   async function bed(bedOf: Of, pushes = false) {
-    const of = ["meal", "two", "brands", "food", "kept"].includes(bedOf)
-      ? "meal"
-      : "session";
+    const race = raceOf(bedOf);
+    const of =
+      race || ["meal", "two", "brands", "food"].includes(bedOf) ? "meal" : "session";
     const userId = crypto.randomUUID();
     await db
       .insert(c.user)
@@ -288,7 +296,7 @@ async function main() {
       db.insert(c.catalogValues).values({ userId, itemId, field, num, source: "label" });
     let [other, brand] = ["", ""];
     let typed: Awaited<ReturnType<typeof c.run>> | undefined;
-    if (bedOf === "food" || bedOf === "kept") {
+    if (bedOf === "food" || race) {
       [other, brand] = [await item("food", "Rye"), crypto.randomUUID()];
       const lidl = {
         id: brand,
@@ -373,12 +381,19 @@ async function main() {
       reopened = r.ok ? r.changes : [];
     }
     const brands = bedOf === "brands" ? await brandsOf(a, thing, e0, meal) : null;
-    const shelf =
-      bedOf === "kept" ? await shelfBed(db, c, { a, thing, other }, NOW) : null;
+    const made = await race?.make(db, { a, thing, other }, NOW);
     const push = pushes ? await pushOf(a, of, { e1, x1, meal }) : undefined;
     return {
       ...{ a, userId, e0, e1, e3, e9, x1, meal, wrote, into, reopened, push, cycle },
-      ...{ thing, other, brand, brands, shelf, typed: typed?.ok ? typed.changes : [] },
+      ...{
+        thing,
+        other,
+        brand,
+        brands,
+        made,
+        race,
+        typed: typed?.ok ? typed.changes : [],
+      },
       block: r.blockId,
       ask: crypto.randomUUID(),
     };
@@ -451,11 +466,7 @@ async function main() {
     ["onto", "ontoE0", "newOnto", "back", "tue", "tue10"],
     ["lineA", "lineB", "noLine", "step"],
   ];
-  const kept = shelfCommands(c);
-  const inBed: Partial<Record<Of, string[][]>> = {
-    food: [Object.keys(food)],
-    kept: [Object.keys(kept.all)],
-  };
+  const foods = [Object.keys(food)];
   const pairOf = (sets: string[][], x: string, y: string) =>
     sets.some((names) => names.includes(x) && names.includes(y));
   const oneValue = [
@@ -466,7 +477,8 @@ async function main() {
   ];
   const commands: Record<Of, Record<string, Command>> = {
     food,
-    kept: kept.all,
+    kept: races.kept.commands,
+    rough: races.rough.commands,
     "new value": values,
     value: values,
     two: {
@@ -620,7 +632,7 @@ async function main() {
   const found = new Map<string, number[]>();
   /** What the two repeats say, and the day's change of the ciclo. */
   async function stands(b: Bed) {
-    if (b.shelf) return standsShelf(db, c, b.userId);
+    if (b.race) return b.race.stands(db, b.userId);
     if (b.other) return standsFood(db, c, b);
     const its = and(eq(c.decisions.userId, b.userId), eq(c.decisions.key, b.cycle));
     const repeats = b.into ? [b.block, b.into] : [];
@@ -694,27 +706,19 @@ async function main() {
   const only = args.only?.split(",");
   const jobs: (() => Promise<void>)[] = [];
   let [pairs, runs] = [0, 0];
-  const beds = [
-    ...(["food", "kept"] as const),
-    "meal",
-    "session",
-    "two",
-    "brands",
-    "new value",
-    "value",
-  ] as const;
-  for (const of of beds)
+  for (const of of Object.keys(commands) as Of[])
     for (const [x, first] of Object.entries(commands[of]))
       for (const [y, second] of Object.entries(commands[of])) {
         if (only && !only.includes(x) && !only.includes(y)) continue;
         // two values that are not one never meet
         if (commands[of] === values && !pairOf(oneValue, x, y)) continue;
         if (args.bed && args.bed !== of) continue;
-        if (of === "kept" && !kept.keeps.has(x) && !kept.keeps.has(y)) continue;
+        const race = raceOf(of);
+        if (race && !race.meets(x, y)) continue;
         pairs += 1;
         jobs.push(async () => {
           const turns: string[] = [];
-          if ((x !== y || of === "kept") && pairOf(inBed[of] ?? inTurn, x, y))
+          if (race || (x !== y && pairOf(of === "food" ? foods : inTurn, x, y)))
             for (const [one, two] of [
               [first, second],
               [second, first],
@@ -761,7 +765,7 @@ async function main() {
               bad.push("«done» said of an entry that is not");
             if (answers.some((v) => v?.refused === "conflict"))
               bad.push("a push refused");
-            if (b.shelf) bad.push(...(await mealsTwice(db, c, b.userId)));
+            bad.push(...((await race?.wrong(db, b)) ?? []));
             bad.push(...(await judge(b, asked, [x, y].includes("time2"))));
             if (turns.length && !turns.includes(await stands(b)))
               bad.push("neither order leaves this");

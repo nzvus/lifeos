@@ -53,7 +53,7 @@ export async function standsFood(
   ]);
 }
 
-type Core = typeof import("../../packages/core/src/db/schema") &
+export type Core = typeof import("../../packages/core/src/db/schema") &
   typeof import("../../packages/core/src/verbs/door") &
   typeof import("../../packages/core/src/verbs/writer") &
   typeof import("../../packages/core/src/verbs/index") &
@@ -62,14 +62,24 @@ type Core = typeof import("../../packages/core/src/db/schema") &
   typeof import("../../packages/core/src/entries/lines") &
   typeof import("../../packages/core/src/food/recipes") &
   typeof import("../../packages/core/src/food/to-library");
-type Foods = { a: Owner; thing: string; other: string };
+export type Foods = { a: Owner; thing: string; other: string };
+/** A bed with things of its own (`made`), on the two foods of every one: what meets what, and how it is judged. */
+export type Race = {
+  make: (db: Db, foods: Foods, at: Date) => Promise<unknown>;
+  commands: Record<string, (db: Db, b: Foods & { made: unknown }) => Promise<unknown>>;
+  meets: (x: string, y: string) => boolean;
+  /** What is left, held against the two orders. */
+  stands: (db: Db, userId: string) => Promise<string>;
+  /** What no order leaves. */
+  wrong: (db: Db, b: { userId: string; made: unknown }) => Promise<string[]>;
+};
 
 /**
  * The voci «Nell'Elenco» is asked on: two named «Porridge» of other foods, kept by none; one of the
  * saved «Soup» with a food more; numbers typed by hand; and «Cream», kept already (`kept`: what that
  * wrote). «Other» is a saved meal that may take a name.
  */
-export async function shelfBed(db: Db, c: Core, { a, thing, other }: Foods, at: Date) {
+async function shelfBed(db: Db, c: Core, { a, thing, other }: Foods, at: Date) {
   const line = (itemId: string | null, quantity: string) => ({
     ...{ itemId, productId: null, quantity, unit: "g" },
     ...{ name: itemId === thing ? "Oats" : itemId ? "Rye" : "Toast" },
@@ -99,21 +109,22 @@ export async function shelfBed(db: Db, c: Core, { a, thing, other }: Foods, at: 
     kept: made.changes,
   };
 }
-export type Shelf = Awaited<ReturnType<typeof shelfBed>>;
+type Shelf = Awaited<ReturnType<typeof shelfBed>>;
 
-type Command = (db: Db, b: Foods & { shelf: Shelf | null }) => Promise<unknown>;
+type Command = Race["commands"][string];
 /** «Nell'Elenco» and its «Annulla» (`keeps`), each met by itself, by another, and by what moves beside. */
-export function shelfCommands(c: Core) {
+export function shelfRace(c: Core): Race {
+  const its = (b: { made: unknown }) => b.made as Shelf;
   type Act = "edit" | "archive" | "delete";
   type Voce = "one" | "two" | "saved" | "rough" | "cream" | "creamAgain";
   const keep =
     (of: Voce, as?: "auto" | "way"): Command =>
     (db, b) =>
-      c.toLibrary(db, b.a, b.shelf![of], undefined, as);
+      c.toLibrary(db, b.a, its(b)[of], undefined, as);
   const meal =
     (verb: Act, of: "soup" | "meal" | "creamMeal", payload: object = {}): Command =>
     (db, b) =>
-      c.act(db, b.a, verb, "recipe", b.shelf![of], payload);
+      c.act(db, b.a, verb, "recipe", its(b)[of], payload);
   const food =
     (verb: Act): Command =>
     (db, b) =>
@@ -121,7 +132,7 @@ export function shelfCommands(c: Core) {
   const more =
     (of: Voce): Command =>
     (db, b) =>
-      c.call(db, b.a, c.addEntryLineVerb, { id: b.shelf![of], line: b.shelf!.more });
+      c.call(db, b.a, c.addEntryLineVerb, { id: its(b)[of], line: its(b).more });
   const keeps: Record<string, Command> = {
     keep: keep("one", "auto"),
     keepTwo: keep("two", "auto"),
@@ -131,14 +142,14 @@ export function shelfCommands(c: Core) {
     keepRough: keep("rough", "auto"),
     keepCream: keep("cream", "auto"),
     keepCreamAgain: keep("creamAgain", "way"),
-    undoKeep: (db, b) => c.revert(db, b.a, b.shelf!.kept),
+    undoKeep: (db, b) => c.revert(db, b.a, its(b).kept),
   };
   const beside: Record<string, Command> = {
     line: more("one"),
     lineOff: (db, b) =>
       c.call(db, b.a, c.removeEntryLineVerb, {
-        id: b.shelf!.one,
-        lineId: b.shelf!.lineId,
+        id: its(b).one,
+        lineId: its(b).lineId,
       }),
     lineSaved: more("saved"),
     lineCream: more("cream"),
@@ -152,19 +163,25 @@ export function shelfCommands(c: Core) {
     soupNamed: meal("edit", "soup", { name: "Broth" }),
     soupArchived: meal("archive", "soup"),
     soupGone: meal("delete", "soup"),
-    soupLines: (db, b) => c.setRecipeFood(db, b.a, b.shelf!.soup, b.thing, 90),
+    soupLines: (db, b) => c.setRecipeFood(db, b.a, its(b).soup, b.thing, 90),
     creamNamed: meal("edit", "creamMeal", { name: "Custard" }),
     creamArchived: meal("archive", "creamMeal"),
-    creamLines: (db, b) => c.setRecipeFood(db, b.a, b.shelf!.creamMeal, b.thing, 90),
+    creamLines: (db, b) => c.setRecipeFood(db, b.a, its(b).creamMeal, b.thing, 90),
     joined: (db, b) => c.mergeItems(db, b.a, b.thing, b.other),
     foodArchived: food("archive"),
     foodGone: food("delete"),
   };
-  return { keeps: new Set(Object.keys(keeps)), all: { ...keeps, ...beside } };
+  return {
+    commands: { ...keeps, ...beside },
+    meets: (x, y) => x in keeps || y in keeps,
+    make: (db, foods, at) => shelfBed(db, c, foods, at),
+    stands: (db, userId) => standsShelf(db, c, userId),
+    wrong: (db, { userId }) => mealsTwice(db, c, userId),
+  };
 }
 
 /** The live meals of one name under one parent: never two. */
-export async function mealsTwice(db: Db, c: Core, userId: string) {
+async function mealsTwice(db: Db, c: Core, userId: string) {
   const items = await db
     .select()
     .from(c.catalogItems)
