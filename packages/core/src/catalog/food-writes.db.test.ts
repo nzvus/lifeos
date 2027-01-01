@@ -81,24 +81,30 @@ const held = (table: string, column: number) =>
       .map((row) => [row.slice(0, 22).trim(), row.slice(22).trim().split(/ +/)[column]]),
   );
 // never eaten, on a day planned, on a day eaten
+// («deleted» with a day on it is refused: what is asked before it is known, and no write)
 const FOOD = `
 value                    3/3    3/3    4/6
 value filled in          4/3    4/3    4/3
 value taken away         4/3    4/3    5/6
-kcal                     4/4    4/4    4/4
+kcal                    3/3    3/3    3/3
 source of a kind         3/3    3/3    3/3
 source of a vitamin      2/3    2/3    2/3
-group                    6/4    6/4    7/7
-share eaten              6/3    6/3    7/6
-name                     6/3    6/3    6/3
-archived                 7/3    7/3    7/3
+group                   3/3    3/3    4/6
+share eaten             4/3    4/3    4/6
+name                    3/3    3/3    3/3
+archived                3/3    3/3    3/3
+deleted                 3/3    2/0    2/0
+merged                 19/5   19/7  21/11
+given back              3/3    3/3    3/3
+deleted, archived       3/3    3/3    3/3
+given back, deleted     3/3    3/3    3/3
 marca made              4/24   4/24   4/27
 marca made, no value    3/22   3/22   3/22
 pack binned              2/3    2/3    2/3
 marca binned             3/3    3/3    4/6
-marca archived           7/3    7/3    8/6
-marca deleted           10/3   10/3   11/6
-marca given back         5/3    5/3    5/3
+marca archived          3/3    3/3    4/6
+marca deleted           3/3    3/3    4/6
+marca given back        3/3    3/3    3/3
 joined                  19/5   19/7  21/11`;
 // the marche of the line's food say the same, or not
 const LINE = `
@@ -147,6 +153,18 @@ it.each(Object.keys(EATEN) as (keyof typeof EATEN)[])("a food %s", async (how) =
   await both("share eaten", ...edit(food, { values: { edible: 80 } }));
   await both("name", ...edit(food, { name: "Kiwi giallo" }));
   await both("archived", actVerb, act("archive", "food", food));
+  const plum = await item("food", "Prugna", SAYS);
+  await EATEN[how](plum);
+  const plumDoes = (verb: string, payload?: unknown) =>
+    [actVerb, act(verb, "food", plum, payload)] as const;
+  await both("deleted", ...plumDoes("delete"));
+  const into = await item("food", "Susina", { vitC: 5 });
+  await both("merged", ...plumDoes("merge", { into }));
+  await run(db, o, actVerb, plumDoes("archive")[1] as never);
+  await both("given back", ...plumDoes("restore"));
+  await both("deleted, archived", ...plumDoes("delete"));
+  await run(db, o, actVerb, plumDoes("delete")[1] as never);
+  await both("given back, deleted", ...plumDoes("restore"));
   const made = { foodId: food, brand: "Lidl", values: { kcal: "90", vitC: "9" } };
   await both("marca made", createProductVerb, made);
   await both("marca made, no value", createProductVerb, { ...made, values: {} });

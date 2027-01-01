@@ -13,7 +13,7 @@
  * specialised values (nutrients, sets) stay in its folder (model.md §8); trackers (stored in
  * `kinds`) get archive, restore and their name here, the rest of their verbs when they move.
  */
-import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import {
@@ -24,21 +24,28 @@ import {
   entryLines,
   kinds,
 } from "../db/schema";
-import { isRead, keepSaid, readFrom } from "../catalog/keep-past";
-import { mergeIn, mergePreview } from "../catalog/merge";
+import { isRead, keepLater, keepSaid, readFrom } from "../catalog/keep-past";
+import { mergeIn } from "../catalog/merge";
 import { nameTooLong } from "../catalog/family";
 import { liveTwin } from "../catalog/live";
 import { time } from "../entries/inputs";
 import { restoreEntryVerb, trashEntryVerb } from "../entries/trash";
 import { detachIn } from "../food/kin";
 import { isPackName } from "../food/pack-name";
-import { mealCatalogs, readRecipeFamily } from "../food/recipes";
 import { joinMealVerb } from "../food/way-verbs";
 import { ownedBy, type Owner } from "../identity/owner";
 import { catalogType, valuesSchema, type CatalogType, type Verb } from "../kinds/catalog";
 import { BUILTIN_KINDS } from "../kinds/builtins";
 import { defineVerb, run, within } from "./door";
-import { holderName } from "./item-reads";
+import {
+  holdersAsked,
+  isMeal,
+  readFor,
+  readItem,
+  type Item,
+  type Its,
+  type Value,
+} from "./item-reads";
 import { stopsRepeat } from "../plans/blocks";
 import { revert, type Change, type Writer } from "./writer";
 
@@ -91,7 +98,11 @@ const refuse = (refused: Refusal, detail?: string, offer?: Verb): VerbResult => 
   ...(offer ? { offer } : {}),
 });
 /** Done; its changes are its undo, filled in by `act`. */
-const done = (id: string): VerbResult => ({ ok: true, id, undo: [] });
+const done = (id: string): Extract<VerbResult, { ok: true }> => ({
+  ok: true,
+  id,
+  undo: [],
+});
 
 /** A refusal judged after a write: thrown, so the door's transaction writes nothing. */
 class Refused extends Error {
@@ -164,55 +175,48 @@ async function actIn(
   if (t.storage.table === "kinds") return actOnTracker(w, verb, id, payload, at);
   if (verb === "create") return create(w, t, payload as Payloads["create"], given);
   if (verb === "saveAs") return saveAs(w, t, id, payload as Payloads["saveAs"]);
-  const item = id ? await readItem(w.db, w.owner, t, id) : null;
-  if (!item || (item.deletedAt && verb !== "restore")) return refuse("not_found");
-  // what was eaten of it says what it said (MOD-11, Q-691 (a))
-  return keepSaid(w, movedBy(item, verb, payload), () =>
-    onItem(w, t, item, { verb, payload, at }),
-  );
+  const its = id ? await readFor(w, t, id, verb, payload) : null;
+  if (!its || (its.item.deletedAt && verb !== "restore")) return refuse("not_found");
+  return onItem(w, t, its, { verb, payload, at });
 }
 
-/** The foods whose lines may read something else after this verb; a join keeps its own (`mergeIn`). */
-function movedBy(item: Item, verb: ActVerb, payload: unknown): string[] {
-  // a copy of an ingrediente is another one, with no past
-  if (verb === "merge" || (verb === "startFrom" && !item.parentId)) return [];
-  const p = payload as Payloads["edit"] | undefined;
-  // its name too: a study's factors for its stati go by it (Q-449 (a))
-  if (verb === "edit" && p?.name === undefined && !isRead(Object.keys(p?.values ?? {})))
-    return [];
-  return readFrom(item);
+/**
+ * The verb's last writes (`rows`, as a change says them), after those it sent already (`from`, where
+ * its own begin): what was eaten of the thing says what it said (MOD-11, Q-691 (a)).
+ */
+async function keepEaten(w: Writer, { past }: Its, from: number, rows: Change[]) {
+  if (past) await keepLater(w, past, [...w.changes.slice(from), ...rows]);
 }
 
 async function onItem(
   w: Writer,
   t: CatalogType,
-  item: Item,
+  its: Its,
   { verb, payload, at }: Pick<Ask, "verb" | "payload" | "at">,
 ): Promise<VerbResult> {
+  const { item } = its;
   switch (verb) {
     case "startFrom":
-      return startFrom(w, item, payload as Payloads["startFrom"]);
+      // a copy of a marca moves its ingrediente's mean; one of an ingrediente has no past
+      return keepSaid(w, item.parentId ? readFrom(item) : [], () =>
+        startFrom(w, item, payload as Payloads["startFrom"]),
+      );
     case "edit":
-      return edit(w, t, item, payload as Payloads["edit"]);
+      return edit(w, t, its, payload as Payloads["edit"]);
     case "merge":
-      return merge(w, t, item, payload as Payloads["merge"], at);
+      return merge(w, its, at);
     case "archive": {
-      const stops = await stopsRepeat(w.db, w.owner, item.id);
+      const from = w.changes.length;
       // the meals holding an archived one let it go, as a deleted one does (Q-447 (a), MOD-23):
       // restored, it comes back without its links
-      for (const h of await mealHolders(w, item.id)) await detachIn(w, h.id, item.id);
-      const r = await setState(w, item, { archivedAt: at });
-      return r.ok && stops ? { ...r, stops } : r;
+      if (isMeal(item)) for (const h of its.holders) await detachIn(w, h.id, item.id);
+      const r = await setState(w, its, from, [item.id], { archivedAt: at });
+      return its.stops ? { ...r, stops: true } : r;
     }
     case "restore":
-      // one step back: a deleted thing to where it was (the archive, if it was there; Q-466 (a)),
-      // with the brands that went with it; an archived one to the lists, with the packs its bin
-      // hid with it
-      if (!item.deletedAt) return unarchive(w, item);
-      await restoreOwnParts(w, item.id, item.deletedAt);
-      return setState(w, item, { deletedAt: null });
+      return restore(w, its);
     case "delete":
-      return remove(w, item, at);
+      return remove(w, its, at);
     default:
       return refuse("verb_not_allowed", verb);
   }
@@ -311,42 +315,6 @@ export async function listObjects(
   return rows.filter((r) => ok.has(r.id));
 }
 
-type Item = typeof catalogItems.$inferSelect;
-
-async function readItem(
-  db: Db,
-  owner: Owner,
-  t: CatalogType,
-  id: string,
-): Promise<Item | null> {
-  if (t.storage.table !== "catalog_items") return null;
-  const [row] = await db
-    .select()
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.id, id),
-        eq(catalogItems.catalog, t.storage.catalog),
-      ),
-    );
-  if (!row) return null;
-  if (t.storage.flag) {
-    const [flag] = await db
-      .select({ bool: catalogValues.bool })
-      .from(catalogValues)
-      .where(
-        and(
-          ownedBy(catalogValues, owner),
-          eq(catalogValues.itemId, id),
-          eq(catalogValues.field, t.storage.flag),
-        ),
-      );
-    if (flag?.bool !== true) return null;
-  }
-  return row;
-}
-
 /** One live name per catalog and parent (catalog_items_live_name_uq), asked before writing. */
 const nameTaken = async (
   w: Writer,
@@ -365,20 +333,37 @@ const asColumns = (v: string | number | boolean) =>
       ? { bool: v }
       : { text: v };
 
+/**
+ * These values alone over what the thing says; `had`: its rows of them, when they were read with the
+ * owner's lock held. One over one changes its row in place, which waits for no other table's (the door's
+ * line goes with it). Answers the rows, as a change says them.
+ */
 async function writeValues(
   w: Writer,
   itemId: string,
   values: Values,
   sources: Sources = {},
-) {
-  for (const [field, v] of Object.entries(values)) {
-    await w.drop(
-      catalogValues,
-      and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, field))!,
-    );
-    if (v !== null && v !== "")
-      await w.add(catalogValues, [{ itemId, field, ...asColumns(v), ...sources[field] }]);
+  had?: readonly Value[],
+): Promise<Change> {
+  const fields = Object.keys(values);
+  const before = fields.map((field) => ({ itemId, field }));
+  const says = Object.entries(values).flatMap(([field, v]) =>
+    v === null || v === "" ? [] : [{ field, is: { ...asColumns(v), ...sources[field] } }],
+  );
+  const after = says.map(({ field, is }) => ({ itemId, field, ...is }));
+  const at = and(eq(catalogValues.itemId, itemId), inArray(catalogValues.field, fields))!;
+  const [old] = had ?? [];
+  const [one] = says;
+  if (old?.refItemId === null && one && fields.length === 1)
+    await w.changeLater(catalogValues, at, {
+      ...{ num: null, text: null, bool: null, unit: null },
+      ...{ source: "typed", confidence: "1", ...one.is },
+    });
+  else {
+    if (fields.length && had?.length !== 0) await w.dropLater(catalogValues, at);
+    await w.addLater(catalogValues, after);
   }
+  return { table: "catalog_values", before, after };
 }
 
 async function readValues(
@@ -477,9 +462,10 @@ async function startFrom(
 async function edit(
   w: Writer,
   t: CatalogType,
-  item: Item,
+  its: Its,
   p: Payloads["edit"],
 ): Promise<VerbResult> {
+  const { item } = its;
   const values = valuesSchema(t).safeParse(p?.values ?? {});
   if (!values.success) return refuse("invalid", values.error.message);
   const name = p?.name === undefined ? undefined : cleanName(p.name);
@@ -488,10 +474,17 @@ async function edit(
   // a new pack name is its weight; the word it has stays (W-201)
   if (name && t.named === "weight" && name !== item.name && !isPackName(name))
     return refuse("invalid", "name");
-  if (name && (await nameTaken(w, item.catalog, item.parentId, name, item.id)))
-    return refuse("name_taken");
-  if (name) await w.change(catalogItems, eq(catalogItems.id, item.id), { name });
-  await writeValues(w, item.id, values.data as Values, p?.sources);
+  if (name && its.twin.length > 0) return refuse("name_taken");
+  const from = w.changes.length;
+  const rows: Change[] = [];
+  if (name) {
+    await w.changeLater(catalogItems, eq(catalogItems.id, item.id), { name });
+    const named = [{ id: item.id, name }];
+    rows.push({ table: "catalog_items", before: named, after: named });
+  }
+  const said = values.data as Values;
+  rows.push(await writeValues(w, item.id, said, p?.sources, its.had));
+  await keepEaten(w, its, from, rows);
   return done(item.id);
 }
 
@@ -501,15 +494,12 @@ async function edit(
  */
 async function merge(
   w: Writer,
-  t: CatalogType,
-  gone: Item,
-  p: Payloads["merge"],
+  { item: gone, into: keep }: Its,
   at: Date,
 ): Promise<VerbResult> {
-  const keep = p?.into ? await readItem(w.db, w.owner, t, p.into) : null;
   if (!keep) return refuse("not_found", "into");
   if (keep.id === gone.id) return refuse("invalid", "merge");
-  if (mealCatalogs().includes(keep.catalog)) {
+  if (isMeal(keep)) {
     const did = await within(w, joinMealVerb, { mealId: gone.id, dishId: keep.id, at });
     if (did === "taken") return refuse("name_taken");
     return did === "gone" ? refuse("invalid", "merge") : done(keep.id);
@@ -519,129 +509,93 @@ async function merge(
     : refuse("invalid", "merge");
 }
 
+/** The stamp of these things, the verb's last write (`from`: `keepEaten`). */
 async function setState(
   w: Writer,
-  item: Item,
+  its: Its,
+  from: number,
+  ids: string[],
   set: { archivedAt?: Date | null; deletedAt?: Date | null },
 ) {
-  await w.change(catalogItems, eq(catalogItems.id, item.id), set);
-  return done(item.id);
+  await w.changeLater(catalogItems, inArray(catalogItems.id, ids), set);
+  const rows = ids.map((id) => ({ id, ...set }));
+  await keepEaten(w, its, from, [{ table: "catalog_items", before: rows, after: rows }]);
+  return done(its.item.id);
 }
+
+const sameTime = (a: Date | null, b: Date | null) => a?.getTime() === b?.getTime();
 
 /**
- * «Ripristina» from the archive: a marca's bin stamps its packs with it (`removeBrand`), so those of
- * its very stamp come back; one archived before by itself has its own, and stays.
+ * «Ripristina», one step back: a deleted thing to where it was (the archive, if it was there; Q-466
+ * (a)), with the brands and packs that went with it, by its one stamp. From the archive to the lists:
+ * a marca's bin stamps its packs with it (`removeBrand`), so those of its very stamp come back; one
+ * archived before by itself has its own, and stays.
  */
-async function unarchive(w: Writer, item: Item): Promise<VerbResult> {
-  const withIt = item.archivedAt
-    ? and(
-        eq(catalogItems.parentId, item.id),
-        eq(catalogItems.archivedAt, item.archivedAt),
-        isNull(catalogItems.deletedAt),
-      )
-    : undefined;
-  await w.change(catalogItems, or(eq(catalogItems.id, item.id), withIt)!, {
-    archivedAt: null,
-  });
-  return done(item.id);
-}
-
-/** The items that hold this one as a line (a meal its foods, or another meal). */
-const holdersOf = (w: Writer, id: string) =>
-  w.db
-    .select({ id: catalogParts.itemId })
-    .from(catalogParts)
-    .where(and(ownedBy(catalogParts, w.owner), eq(catalogParts.partItemId, id)));
-
-/** The meals holding a meal as a line; none for anything that is not a meal. */
-async function mealHolders(w: Writer, id: string) {
-  const holders = await holdersOf(w, id);
-  return holders.length > 0 && (await readRecipeFamily(w.db, w.owner)).family.has(id)
-    ? holders
-    : [];
+function restore(w: Writer, its: Its) {
+  const { item, under } = its;
+  const back = item.deletedAt
+    ? ownParts(its, item.deletedAt)
+    : under.flatMap((k) =>
+        k.parentId === item.id &&
+        !k.deletedAt &&
+        k.archivedAt &&
+        sameTime(k.archivedAt, item.archivedAt)
+          ? [k.id]
+          : [],
+      );
+  const set = item.deletedAt ? { deletedAt: null } : { archivedAt: null };
+  return setState(w, its, w.changes.length, [item.id, ...back], set);
 }
 
 /** «Elimina» an object (PAT-20): only if nothing uses it; otherwise Archivia is offered. */
-async function remove(w: Writer, item: Item, at: Date): Promise<VerbResult> {
-  if (item.deletedAt) return refuse("not_found");
-  if (item.archivedAt) return removeArchived(w, item, at);
-  const used = await mergePreview(w.db, w.owner, item.id);
-  const [child] = await w.db
-    .select({ id: catalogItems.id })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, w.owner),
-        eq(catalogItems.parentId, item.id),
-        isNull(catalogItems.deletedAt),
-      ),
-    )
-    .limit(1);
-  const holders = await holdersOf(w, item.id);
-  // a repeat of it uses it too, though no day has it yet, or no more (PA-18)
-  const planned = (await holderName(w, item)) !== undefined;
-  if (used.entries + used.lines + used.plans > 0 || child || planned)
-    return refuse("in_use", undefined, "archive");
-  // held as a line by something, and not a meal (a food in a meal): refused before any change
-  if (holders.length > 0 && !(await readRecipeFamily(w.db, w.owner)).family.has(item.id))
+async function remove(w: Writer, its: Its, at: Date): Promise<VerbResult> {
+  const { item, uses, under, holders } = its;
+  if (item.archivedAt) return removeArchived(w, its, at);
+  const used = uses!.entries + uses!.lines + uses!.plans > 0;
+  const child = under.some((k) => k.parentId === item.id && !k.deletedAt);
+  // a repeat of it uses it too, though no day has it yet, or no more (PA-18); what holds it as a line,
+  // and is not a pasto (a food in a pasto), is told before any change
+  if (used || child || its.holder || (holders.length > 0 && !isMeal(item)))
     return refuse("in_use", undefined, "archive");
   // a meal only held by others: each lets it go, its foods their own (W-28, Q-117
   // (a), his 30 Nov «non riesco… a eliminare… pasti perché entrano in conflitto con i
   // genitori»); anything else held as a part (a food in a meal) stays refused. Restored, the
   // meal comes back without its links: the lines' search puts it back in.
+  const from = w.changes.length;
   for (const h of holders)
     if (!(await detachIn(w, h.id, item.id)))
       return refuse("in_use", undefined, "archive");
-  return setState(w, item, { deletedAt: at });
+  return setState(w, its, from, [item.id], { deletedAt: at });
 }
 
 /** A thing's own parts, as its box holds them (PAT-30): a food's brands and their packs, a dish's
- *  ricette. */
-async function ownParts(w: Writer, id: string, gone: Date | null = null) {
-  const under = (parents: string[]) =>
-    parents.length === 0
-      ? Promise.resolve([] as { id: string }[])
-      : w.db
-          .select({ id: catalogItems.id })
-          .from(catalogItems)
-          .where(
-            and(
-              ownedBy(catalogItems, w.owner),
-              inArray(catalogItems.parentId, parents),
-              gone ? eq(catalogItems.deletedAt, gone) : isNull(catalogItems.deletedAt),
-            ),
-          );
-  const brands = (await under([id])).map((r) => r.id);
-  return [...brands, ...(await under(brands)).map((r) => r.id)];
-}
-
-/** «Ripristina» of a deleted thing: the brands and packs that went with it, by its one stamp. */
-async function restoreOwnParts(w: Writer, id: string, gone: Date) {
-  const ids = await ownParts(w, id, gone);
-  if (ids.length)
-    await w.change(catalogItems, inArray(catalogItems.id, ids), { deletedAt: null });
+ *  ricette; those still there, or those deleted at `gone`. */
+function ownParts({ item, under }: Its, gone: Date | null = null): string[] {
+  const its = (parents: string[]) =>
+    under.flatMap((k) =>
+      parents.includes(k.parentId!) && sameTime(k.deletedAt, gone) ? [k.id] : [],
+    );
+  const brands = its([item.id]);
+  return [...brands, ...its(brands)];
 }
 
 /**
  * «Elimina» from the archive (Q-466 (a), MOD-20; his W-163 (6) «non posso nemmeno eliminarli»):
  * the days' use no longer holds it — they keep its name and numbers, its row stays (ADR-0007).
  * Its brands and packs go with it, one stamp «Ripristina» puts back. What holds it, or
- * one of its brands, still refuses, by name (`holderName`): it would change. A
+ * one of its brands, still refuses, by name (`Its.holder`): it would change. A
  * meal only held by others is let go by them, as `remove` (W-28). Never offers «Archivia».
  */
-async function removeArchived(w: Writer, item: Item, at: Date): Promise<VerbResult> {
-  const own = await ownParts(w, item.id);
-  const holder = await holderName(w, item);
-  if (holder !== undefined) return refuse("held", holder);
+async function removeArchived(w: Writer, its: Its, at: Date): Promise<VerbResult> {
+  if (its.holder) return refuse("held", its.holder);
+  const all = [its.item.id, ...ownParts(its)];
+  const from = w.changes.length;
   // a dish's ricette go with it: a meal holding one lets it go too; those that go keep their lines
-  for (const id of [item.id, ...own])
-    for (const h of await holdersOf(w, id))
-      if (h.id !== item.id && !own.includes(h.id) && !(await detachIn(w, h.id, id)))
-        return refuse("held");
-  await w.change(catalogItems, inArray(catalogItems.id, [item.id, ...own]), {
-    deletedAt: at,
-  });
-  return done(item.id);
+  if (its.holders.some((h) => !all.includes(h.id)))
+    for (const id of all)
+      for (const h of await holdersAsked(w, [id]))
+        if (!all.includes(h.id) && !(await detachIn(w, h.id, id))) return refuse("held");
+  return setState(w, its, from, all, { deletedAt: at });
 }
 
 /** «Salva come …» (MOD-14): an entry's lines or children become the parts of a new object. */

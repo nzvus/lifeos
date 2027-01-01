@@ -221,8 +221,11 @@ export function blocksFrom(
 }
 
 /** Whether archiving this thing stops a repeat, as the toast then says (PA-15): one statement. */
-export async function stopsRepeat(db: Db, owner: Owner, id: string): Promise<boolean> {
-  const read = await together(db, blockParts(db, owner));
+export const stopsRepeat = async (db: Db, owner: Owner, id: string) =>
+  stopsFrom(await together(db, blockParts(db, owner)), id);
+
+/** The same of blocchi read already. */
+export function stopsFrom(read: BlockRows, id: string): boolean {
   const left = new Set(blocksFrom(read, id).map((b) => b.id));
   return blocksFrom(read).some((b) => b.recurrence.type !== "inCycle" && !left.has(b.id));
 }

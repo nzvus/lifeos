@@ -189,15 +189,18 @@ function whole(w: Writer, l: SQL, { today, drifting, ticked, on }: Asks): SQL<Pa
       'things', (select coalesce(json_agg(${thing}), '[]') from ${catalogItems} as "c"
         where ${ownedBy(c, owner)} and ${c.id} in (select "id" from "t"))))`;
   // wrapped: in a select's own list Drizzle takes the table's name off a column it finds there
-  return sql<Past>`${all}`.mapWith((x: Past | string) => {
-    const past = typeof x === "string" ? (JSON.parse(x) as Past) : x;
-    // sorted out here: ninety names in the statement cost more to plan than the rows to send
-    const things = past.things.map((t) => ({
-      ...t,
-      says: t.says.filter((y) => READS.has(y.field)),
-    }));
-    return { ...past, things };
-  });
+  return sql<Past>`${all}`.mapWith(asPast);
+}
+
+/** `Past` as the database gave it; one read with others (`together`) comes here by hand. */
+export function asPast(x: Past | string): Past {
+  const past = typeof x === "string" ? (JSON.parse(x) as Past) : x;
+  // sorted out here: ninety names in the statement cost more to plan than the rows to send
+  const things = past.things.map((t) => ({
+    ...t,
+    says: t.says.filter((y) => READS.has(y.field)),
+  }));
+  return { ...past, things };
 }
 
 /** The stored lines `which` picks, of their entries, as `whole` takes them. */
@@ -261,9 +264,13 @@ export function pastToBe(
   return whole(w, l, { drifting: true, on });
 }
 
-/** One of the four above, read by itself. */
+/** One of the four above as a select of its own. */
+export const pastAsked = (w: Writer, past: SQL<Past>) =>
+  w.db.select({ past }).from(sql`(select 1) as "one"`);
+
+/** The same, read by itself. */
 export async function readPast(w: Writer, past: SQL<Past>): Promise<Past> {
-  const [row] = await w.db.select({ past }).from(sql`(select 1) as "one"`);
+  const [row] = await pastAsked(w, past);
   return row!.past;
 }
 
