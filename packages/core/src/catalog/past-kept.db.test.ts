@@ -1,7 +1,7 @@
 // A join never moves a number of a day already eaten (W-286 (2), MOD-11): the rows IN-01, IN-02, IN-07,
 // IN-17 and MA-02 of `food-cases.tsv`, then random pasts joined at random.
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { readClock } from "../day/read";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
@@ -30,12 +30,12 @@ let shown: Hands["shown"];
 let joinKeeps: Hands["joinKeeps"];
 type Hands = ReturnType<typeof past>;
 
-beforeAll(async () => {
+// a database a test: each read checks again every answer its database gave before
+// (`db/conditional.ts`, `sweep`), so the last tests paid for all of them
+afterEach(() => t.close());
+beforeEach(async () => {
   t = await createTestDb();
   db = t.db as unknown as Db;
-});
-afterAll(() => t.close());
-beforeEach(async () => {
   o = ownerFromVerifiedSession(await createTestUser(t.db, `p${people++}@example.test`));
   ({ item, eaten, shown, joinKeeps } = past(db, o));
 });

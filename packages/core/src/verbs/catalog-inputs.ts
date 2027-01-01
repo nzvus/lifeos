@@ -141,7 +141,11 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
   turnFood: (r, p) => {
     const pick = r.next();
     const id =
-      pick < 0.4 ? named(p, "Pizza") : anItem(r, p, "food", "recipe", "recipe_way");
+      pick < 0.3
+        ? named(p, "Pizza")
+        : pick < 0.5
+          ? named(p, "Toast")
+          : anItem(r, p, "food", "recipe", "recipe_way");
     const at = p.items.find((i) => i.id === id)?.catalog as TurnTo;
     return { id, to: (r.next() < 0.1 ? null : WAS[at]) ?? "food" };
   },

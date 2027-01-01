@@ -10,70 +10,41 @@
  *   nothing of the other food is ever filled in;
  * - `keepSaid`, a food or a marca changed, made, archived, given back, deleted: a line keeps the
  *   values that move, and still reads the others there: one that was missing is filled in;
+ *   `keepLater`, the same for a verb that read them in its own read (`past-read.ts`);
  * - `keepDrift`, a line written, and `keepStatus`, one ticked: a food whose marche differ reads their
  *   mean by use (ADR-0068), which moves by eating one of them or by time alone, with no write to hold
  *   it: kept from the start;
  * - `keepUndone`, an «Annulla» (`verbs/writer.ts` `revert`): what a later change left unwritten, as this
  *   one's rows held it already, is written as they go.
  */
-import {
-  and,
-  eq,
-  inArray,
-  isNotNull,
-  isNull,
-  notInArray,
-  or,
-  sql,
-  type SQL,
-  type SQLWrapper,
-} from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
-import {
-  catalogItems,
-  catalogParts,
-  catalogValues,
-  entries,
-  entryLines,
-  entryLineValues,
-} from "../db/schema";
-import { addDays, type IsoDate } from "../engines/time";
-import {
-  estimatesFrom,
-  ESTIMATE_FIELDS,
-  LINE_ENTRY,
-  OVER_BRANDS,
-  USED_IN,
-} from "../food/catalog";
-import { USE_DAYS } from "../food/choices";
-import { COMPOUND_FIELDS } from "../food/compounds";
-import { EDIBLE_FIELD, edibleShare } from "../food/edible";
-import { isKept, KEPT, keptRows, READ_BY, saysAll } from "../food/kept-line";
-import { FIBRE_TYPES, KIND_FIELDS, lineEstimates } from "../food/kinds";
-import { MICRO_FIELDS } from "../food/micros";
-import { hasLinePreps, NAME_FIELD, PREP_PREFIX } from "../food/states";
-import { WATER_FIELD } from "../food/water";
+import { and, eq, isNotNull, inArray, notInArray, sql } from "drizzle-orm";
+import { entryLines, entryLineValues } from "../db/schema";
+import type { IsoDate } from "../engines/time";
+import { ESTIMATE_FIELDS } from "../food/catalog";
+import { EDIBLE_FIELD } from "../food/edible";
+import { isKept, KEPT, READ_BY, saysAll } from "../food/kept-line";
 import { ownedBy } from "../identity/owner";
 import { levelOf } from "../kinds/traits";
 import { lockOwner } from "../sync/list";
 import type { Change, Writer } from "../verbs/writer";
+import {
+  driftOf,
+  keptRow,
+  pastOf,
+  pastOfLines,
+  pastTicked,
+  pastToBe,
+  readersOf,
+  readPast,
+  written,
+  type Line,
+  type Past,
+  type Readers,
+  type Said,
+} from "./past-read";
 
-/** What a line says of its food: numbers per 100 g, and texts. */
-const NUMBERS = [...KIND_FIELDS, ...MICRO_FIELDS, ...COMPOUND_FIELDS, WATER_FIELD];
-const TEXTS = ["group", FIBRE_TYPES];
 /** Rows a statement adds at once: five values a row, and PGlite takes 32.767 in one (Postgres 65.535). */
 const AT_ONCE = 5_000;
-
-type Line = {
-  id: string;
-  itemId: string | null;
-  productId: string | null;
-  values: Record<string, string>;
-};
-
-const unique = (ids: readonly (string | null)[]) => [
-  ...new Set(ids.filter((x): x is string => x !== null)),
-];
 
 /** Whether writing these fields of a food or a marca may move what its lines read. */
 export const isRead = (fields: readonly string[]): boolean =>
@@ -89,191 +60,6 @@ export const readFrom = (i: {
   if (level === 0) return [i.id];
   return level === 1 && i.parentId ? [i.parentId] : [];
 };
-
-/** The lines on these foods, or on a marca of theirs. */
-function ofFoods(w: Writer, foods: readonly string[]): SQL {
-  const brands = w.db
-    .select({ id: catalogItems.id })
-    .from(catalogItems)
-    .where(
-      and(ownedBy(catalogItems, w.owner), inArray(catalogItems.parentId, [...foods])),
-    );
-  return or(
-    inArray(entryLines.itemId, [...foods]),
-    inArray(entryLines.productId, brands),
-  )!;
-}
-
-/** The lines eaten among these: only what was eaten is past. */
-async function eatenOf(w: Writer, which: SQL): Promise<Line[]> {
-  const rows = await w.db
-    .select({
-      id: entryLines.id,
-      itemId: entryLines.itemId,
-      productId: entryLines.productId,
-      // what decides how it reads them: its stati, and what it says its own already
-      values: sql<Record<string, string> | null>`(
-        select json_object_agg(${entryLineValues.field}, ${entryLineValues.num}::text)
-        from ${entryLineValues}
-        where ${ownedBy(entryLineValues, w.owner)}
-          and ${entryLineValues.lineId} = "entry_lines"."id"
-          and (${entryLineValues.field} in ('grams', ${KEPT})
-            or starts_with(${entryLineValues.field}, ${KEPT + "."})
-            or starts_with(${entryLineValues.field}, ${PREP_PREFIX})))`,
-    })
-    .from(entryLines)
-    .innerJoin(entries, LINE_ENTRY)
-    .where(and(ownedBy(entryLines, w.owner), eq(entries.status, "done"), which));
-  return rows.map((l) => ({ ...l, values: l.values ?? {} }));
-}
-
-/** A row a line keeps (`isKept`). */
-const keptRow = () =>
-  or(
-    eq(entryLineValues.field, KEPT),
-    sql`starts_with(${entryLineValues.field}, ${KEPT + "."})`,
-  )!;
-
-/** The row of a share eaten: 100 where none is said, as it reads. */
-const shareRow = (edible: string | undefined) => ({
-  [KEPT + "." + EDIBLE_FIELD]: edibleShare(edible)?.times(100).toString() ?? "100",
-});
-
-type Said = ReturnType<typeof keptRows>;
-type Reader = (l: Pick<Line, "itemId" | "productId" | "values">) => Said;
-
-/** A weight no use reaches: that marca alone makes the mean. */
-const ALONE = 1e12;
-
-/**
- * What these lines read of their foods, as the day reads it: `readFoodEstimates` by the page's
- * choices (a food with live marche is their mean, by his uses; ADR-0068), in one statement. `now`,
- * and `later`: what no write would stop them from reading, each marca the only one eaten, an archived
- * food held by a pasto (its marche still read) or by none.
- */
-async function readBy(
-  w: Writer,
-  lines: readonly Pick<Line, "itemId" | "productId">[],
-  today: IsoDate | null,
-): Promise<{ now: Reader; later: Reader[] }> {
-  const foods = unique(lines.map((l) => l.itemId));
-  const ids = unique([...foods, ...lines.map((l) => l.productId)]);
-  const since: SQL = today
-    ? sql`${addDays(today, -USE_DAYS)}`
-    : sql`(now() at time zone 'UTC')::date - ${sql.raw(String(USE_DAYS))}`;
-  const uses = w.db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(entryLines)
-    .innerJoin(entries, LINE_ENTRY)
-    .where(
-      and(
-        ownedBy(entryLines, w.owner),
-        // the outer row's, named by hand: a column in a subquery binds to the inner table
-        sql`${entryLines.productId} = "catalog_items"."id"`,
-        sql`${entryLines.itemId} = "catalog_items"."parent_id"`,
-        USED_IN,
-        sql`${entries.day} >= ${since}`,
-      ),
-    );
-  const items = w.db
-    .select({
-      id: catalogItems.id,
-      name: catalogItems.name,
-      parentId: catalogItems.parentId,
-      // as `readFoodChoices` gives them: an archived food is read whole while a pasto holds it
-      state: sql<"live" | "held" | "away" | "gone">`case
-        when ${catalogItems.deletedAt} is not null then 'gone'
-        when ${catalogItems.archivedAt} is null then 'live'
-        when exists (select 1 from ${catalogParts} where ${ownedBy(catalogParts, w.owner)}
-          and ${catalogParts.partItemId} = "catalog_items"."id") then 'held'
-        else 'away' end`.as("state"),
-      uses: sql<number>`(${uses})`.as("uses"),
-    })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, w.owner),
-        or(inArray(catalogItems.id, ids), inArray(catalogItems.parentId, foods)),
-      ),
-    )
-    .as("i");
-  const rows = await w.db
-    .select({
-      itemId: items.id,
-      name: items.name,
-      parentId: items.parentId,
-      state: items.state,
-      uses: items.uses,
-      field: catalogValues.field,
-      num: catalogValues.num,
-      text: catalogValues.text,
-      source: catalogValues.source,
-    })
-    .from(items)
-    .leftJoin(
-      catalogValues,
-      and(
-        ownedBy(catalogValues, w.owner),
-        eq(catalogValues.itemId, items.id),
-        inArray(catalogValues.field, [...ESTIMATE_FIELDS]),
-      ),
-    );
-  const states = new Map(rows.map((r) => [r.itemId, r.state]));
-  const values = rows.flatMap((r) =>
-    r.field === null ? [] : [{ ...r, field: r.field, source: r.source! }],
-  );
-  const brands = [...new Map(rows.map((r) => [r.itemId, r])).values()].flatMap((r) =>
-    r.state === "live" && r.parentId
-      ? [{ foodId: r.parentId, productId: r.itemId, uses: r.uses }]
-      : [],
-  );
-  const reader = (of: readonly string[], alone?: number): Reader => {
-    const nth = new Map<string, number>();
-    const choices = brands.flatMap((b) => {
-      if (!of.includes(states.get(b.foodId) ?? "gone")) return [];
-      const n = nth.get(b.foodId) ?? 0;
-      nth.set(b.foodId, n + 1);
-      return [n === alone ? { ...b, uses: ALONE } : b];
-    });
-    const { values: est, names } = estimatesFrom(values, ids, choices);
-    for (const [id, v] of est) {
-      v[NAME_FIELD] = names.get(id)!;
-      Object.freeze(v);
-    }
-    // the same food, marca, stati and kept values read once, on however many days
-    const had = new Map<string, Said>();
-    return (l) => {
-      const key = JSON.stringify([l.itemId, l.productId, l.values]);
-      let said = had.get(key);
-      if (!said) {
-        const of = lineEstimates(l, est);
-        said = keptRows(of, NUMBERS, TEXTS);
-        // the share its food is read by; one that says all, or its own stati, is read by none
-        if (!saysAll(l.values) && !hasLinePreps(l.values))
-          said.set(EDIBLE_FIELD, shareRow(of?.[EDIBLE_FIELD]));
-        had.set(key, said);
-      }
-      return said;
-    };
-  };
-  const most = Math.max(0, ...countBy(brands).values());
-  const away = [...states.values()].some((x) => x === "held" || x === "away");
-  return {
-    now: reader(["live", "held"]),
-    later: [
-      ...(most > 1
-        ? Array.from({ length: most }, (_, n) => reader(["live", "held"], n))
-        : []),
-      ...(away ? [reader(["live"]), reader(["live", "held", "away"])] : []),
-    ],
-  };
-}
-
-function countBy(brands: readonly { foodId: string }[]): Map<string, number> {
-  const out = new Map<string, number>();
-  for (const b of brands) out.set(b.foodId, (out.get(b.foodId) ?? 0) + 1);
-  return out;
-}
 
 const withoutKept = (values: Readonly<Record<string, string>>) =>
   Object.fromEntries(Object.entries(values).filter(([f]) => !isKept(f)));
@@ -295,11 +81,7 @@ const moving = (said: Said, is: readonly Said[]): Record<string, string> =>
  * read before a change (none: it is written now), a value filled in now as those it had. First what
  * its food is read by, then what still moves read so.
  */
-function rowsOver(
-  l: Line,
-  said: Said | null,
-  is: { now: Reader; later: Reader[] },
-): Record<string, string> {
+function rowsOver(l: Line, said: Said | null, is: Readers): Record<string, string> {
   const out: Record<string, string> = {};
   for (const by of [true, false]) {
     const at = { ...l, values: { ...l.values, ...out } };
@@ -314,16 +96,35 @@ function rowsOver(
   );
 }
 
-async function addRows(
-  w: Writer,
-  of: readonly (readonly [string, Record<string, string>])[],
-) {
-  const rows = of.flatMap(([lineId, put]) =>
+type LineRows = readonly (readonly [string, Record<string, string>])[];
+const rowsOf = (of: LineRows) =>
+  of.flatMap(([lineId, put]) =>
     Object.entries(put).map(([field, num]) => ({ lineId, field, num })),
   );
+
+async function addRows(w: Writer, of: LineRows) {
+  const rows = rowsOf(of);
   for (let i = 0; i < rows.length; i += AT_ONCE)
     await w.add(entryLineValues, rows.slice(i, i + AT_ONCE));
 }
+
+/** `addRows` with the verb's writes that wait, unless they are more than a statement takes. */
+async function addRowsLater(w: Writer, of: LineRows) {
+  const rows = rowsOf(of);
+  if (rows.length > AT_ONCE) await addRows(w, of);
+  else await w.addLater(entryLineValues, rows);
+}
+
+/** What each of these lines writes to say what it said, `is` what they read after a change. */
+const held = (past: Past, then: Past) => {
+  const [was, is] = [readersOf(past).now, readersOf(then)];
+  return past.lines
+    .filter((l) => !saysAll(l.values))
+    .map((l) => [l.id, rowsOver(l, was(l), is)] as const);
+};
+
+/** What the lines read after a change: worked out from its rows, or read again, as the test asks to compare. */
+type Way = "worked out" | "read again";
 
 /**
  * `change`, which may move what the lines eaten of `foods` say. `join`: they go to another food or
@@ -335,26 +136,28 @@ async function keep<T>(
   foods: readonly string[],
   today: IsoDate | null,
   change: () => Promise<T>,
-  join: boolean,
+  { join = false, way = "worked out" }: { join?: boolean; way?: Way } = {},
 ): Promise<T> {
   if (foods.length === 0) return change();
   await lockOwner(w.db, w.owner);
-  const lines = (await eatenOf(w, ofFoods(w, foods))).filter((l) => !saysAll(l.values));
+  const past = await readPast(w, pastOf(w, foods, today));
+  const lines = past.lines.filter((l) => !saysAll(l.values));
   if (lines.length === 0) return change();
-  const was = (await readBy(w, lines, today)).now;
   const from = w.changes.length;
   const done = await change();
-  const now = new Map(lines.map((l) => [l.id, l]));
-  for (const c of w.changes.slice(from))
-    if (c.table === "entry_lines")
-      for (const r of c.after as Pick<Line, "id" | "itemId" | "productId">[]) {
-        const l = now.get(r.id);
-        if (l) now.set(r.id, { ...l, itemId: r.itemId, productId: r.productId });
-      }
-  const is = await readBy(w, [...now.values()], today);
+  await w.send();
+  const ids = lines.map((l) => l.id);
+  const then =
+    (way === "worked out" ? written(past, w.changes.slice(from)) : null) ??
+    (await readPast(w, pastOfLines(w, ids, today)));
+  if (!join) {
+    await addRows(w, held(past, then));
+    return done;
+  }
+  const [was, is] = [readersOf(past).now, readersOf(then)];
+  const now = new Map(then.lines.map((l) => [l.id, l]));
   const rows = lines.map((l) => {
     const to = now.get(l.id)!;
-    if (!join) return [l.id, rowsOver(to, was(l), is)] as const;
     // what the other food says, whatever the line keeps itself already
     const [said, other] = [was(l), is.now({ ...to, values: withoutKept(to.values) })];
     const units = [...said.keys(), ...other.keys()].filter((u) => u !== EDIBLE_FIELD);
@@ -380,102 +183,122 @@ export const keepPast = <T>(
   foods: readonly string[],
   today: IsoDate,
   join: () => Promise<T>,
-): Promise<T> => keep(w, foods, today, join, true);
+): Promise<T> => keep(w, foods, today, join, { join: true });
 
 /** `change` of `foods` (`readFrom`), or of a marca of theirs: what was eaten of them says what it said. */
 export const keepSaid = <T>(
   w: Writer,
   foods: readonly string[],
   change: () => Promise<T>,
-): Promise<T> => keep(w, foods, null, change, false);
+  way?: Way,
+): Promise<T> => keep(w, foods, null, change, way ? { way } : {});
 
 /**
- * The foods, of these or of all, whose lines move with no write on them: two marche that differ on a
- * value, so their mean is by use; or an archived one with a marca, whole only while a pasto holds it.
+ * `keepSaid` for a verb that read what was eaten in a read of its own (`pastOf`, `lockOwner` before it),
+ * before its writes: `rows`, what these write of the food, as a change says them. The rows the lines
+ * keep go with them (`addLater`).
  */
-export async function drifting(
-  w: Writer,
-  foods?: readonly string[] | SQLWrapper,
-): Promise<string[]> {
-  const food = alias(catalogItems, "f");
-  const rows = await w.db
-    .selectDistinct({ id: sql<string>`${catalogItems.parentId}` })
-    .from(catalogItems)
-    .innerJoin(food, and(ownedBy(food, w.owner), eq(food.id, catalogItems.parentId)))
-    .innerJoin(
-      catalogValues,
-      and(ownedBy(catalogValues, w.owner), eq(catalogValues.itemId, catalogItems.id)),
-    )
-    .where(
-      and(
-        ownedBy(catalogItems, w.owner),
-        eq(catalogItems.catalog, "product"),
-        foods ? inArray(catalogItems.parentId, foods as string[]) : undefined,
-        isNull(catalogItems.archivedAt),
-        isNull(catalogItems.deletedAt),
-        inArray(catalogValues.field, [...OVER_BRANDS]),
-      ),
-    )
-    .groupBy(catalogItems.parentId, catalogValues.field)
-    .having(
-      sql`count(distinct ${catalogValues.num}) > 1 or bool_or(${food.archivedAt} is not null)`,
-    );
-  return rows.map((r) => r.id);
+export async function keepLater(w: Writer, past: Past, rows: readonly Change[]) {
+  const then = written(past, rows);
+  if (!then) throw new Error("keepLater: rows only the database can judge, use keepSaid");
+  await addRowsLater(w, held(past, then));
 }
+
+/**
+ * The foods whose lines move with no write on them: two marche that differ on a value, so their mean is
+ * by use; or an archived one with a marca, whole only while a pasto holds it.
+ */
+export async function drifting(w: Writer): Promise<string[]> {
+  return (await driftOf(w)).map((r) => r.id);
+}
+
+type LineToBe = Pick<Line, "itemId" | "productId">;
 
 /**
  * What each line about to be written keeps of its food from the start (`keepDrift`, above): the rows
- * beside its snapshot, by the line's place. One read, and a second only for a food that drifts.
+ * beside its snapshot, by the line's place. One read. `on`: the entry there already they go on, `off`
+ * the line of it one takes the place of: their uses count as if they were written.
  */
 export async function keepDrift(
   w: Writer,
-  lines: readonly {
-    itemId: string | null;
-    productId: string | null;
-    per100: Readonly<Record<string, string>>;
-  }[],
+  lines: readonly (LineToBe & { per100: Readonly<Record<string, string>> })[],
+  on?: { entry: string; off?: LineToBe },
 ): Promise<Record<string, string>[]> {
-  const foods = unique(lines.map((l) => (saysAll(l.per100) ? null : l.itemId)));
-  const drift = new Set(foods.length > 0 ? await drifting(w, foods) : []);
-  const at = lines.map((l) => ({ ...l, values: { ...l.per100 } }));
-  const of = at.filter((l) => l.itemId !== null && drift.has(l.itemId));
-  if (of.length === 0) return lines.map(() => ({}));
-  const is = await readBy(w, of, null);
-  return at.map((l) =>
-    of.includes(l) && !saysAll(l.values) ? rowsOver({ ...l, id: "" }, null, is) : {},
+  const ask = lines.filter((l) => l.itemId !== null && !saysAll(l.per100));
+  if (ask.length === 0) return lines.map(() => ({}));
+  const past = await readPast(w, pastToBe(w, ask, on?.entry));
+  const drift = new Set(past.drift);
+  if (drift.size === 0) return lines.map(() => ({}));
+  const uses = (l: LineToBe | undefined, id: string, food: string | null) =>
+    past.counts && l?.productId === id && l.itemId === food ? 1 : 0;
+  const things = past.things.map((t) => ({
+    ...t,
+    uses: lines.reduce(
+      (n, l) => n + uses(l, t.id, t.parentId),
+      t.uses - uses(on?.off, t.id, t.parentId),
+    ),
+  }));
+  const is = readersOf({ things });
+  return lines.map((l) =>
+    l.itemId !== null && drift.has(l.itemId) && !saysAll(l.per100)
+      ? rowsOver({ ...l, id: "", values: { ...l.per100 } }, null, is)
+      : {},
   );
 }
 
+/** What a verb read of an entry about to be ticked, or its tick taken off, in a read of its own. */
+export type Tick = { past: Past | null; kept: boolean };
+/** Its columns: the lines of a food that drifts if it is to be done; else whether one kept a row. */
+export const tickOf = (w: Writer, id: string, is: string) => ({
+  past: is === "done" ? pastTicked(w, id) : sql<Past | null>`null`,
+  kept: sql<boolean>`${is === "done" ? sql`false` : sql`exists (select 1 from ${entryLineValues} where ${ownedBy(entryLineValues, w.owner)} and ${keptOn(w, id)})`}`,
+});
+/** Whether a status moved is a tick, or one taken off. */
+export const isTick = (was: string, is: string) => (was === "done") !== (is === "done");
+
+/** The rows the lines of this entry keep (a line of no food is its own, whatever its entry). */
+const keptOn = (w: Writer, id: string) =>
+  and(
+    inArray(
+      entryLineValues.lineId,
+      w.db
+        .select({ id: entryLines.id })
+        .from(entryLines)
+        .where(
+          and(
+            ownedBy(entryLines, w.owner),
+            eq(entryLines.entryId, id),
+            isNotNull(entryLines.itemId),
+          ),
+        ),
+    ),
+    keptRow(),
+  )!;
+
 /**
- * An entry's status moved, once it is written: done, its lines keep the mean they would drift from;
- * no more done, they are of their foods again (a line of no food is its own, whatever its entry).
+ * An entry's status moved: done, its lines keep the mean they would drift from; no more done, they are
+ * of their foods again. Before its own write or after it: its lines count as uses once it is done.
+ * `read`: what the verb read of it (`tickOf`), and then the rows wait for the verb's other writes.
  */
-export async function keepStatus(w: Writer, id: string, was: string, is: string) {
-  if ((was === "done") === (is === "done")) return;
-  const ofEntry = and(eq(entryLines.entryId, id), isNotNull(entryLines.itemId))!;
-  const of = (column: typeof entryLines.id | typeof entryLines.itemId) =>
-    w.db
-      .select({ id: column })
-      .from(entryLines)
-      .where(and(ownedBy(entryLines, w.owner), ofEntry));
+export async function keepStatus(
+  w: Writer,
+  id: string,
+  was: string,
+  is: string,
+  read?: Tick,
+) {
+  if (!isTick(was, is)) return;
   if (is !== "done") {
-    await w.drop(
-      entryLineValues,
-      and(inArray(entryLineValues.lineId, of(entryLines.id)), keptRow())!,
-    );
+    if (read?.kept !== false) await w.drop(entryLineValues, keptOn(w, id));
     return;
   }
-  const foods = await drifting(w, of(entryLines.itemId));
-  if (foods.length === 0) return;
-  const lines = await eatenOf(w, and(ofEntry, inArray(entryLines.itemId, foods))!);
-  const rows = await keepDrift(
-    w,
-    lines.map((l) => ({ ...l, per100: l.values })),
-  );
-  await addRows(
-    w,
-    lines.map((l, i) => [l.id, rows[i]!] as const),
-  );
+  const past = read?.past ?? (await readPast(w, pastTicked(w, id)));
+  const by = readersOf(past);
+  const rows = past.lines
+    .filter((l) => !saysAll(l.values))
+    .map((l) => [l.id, rowsOver(l, null, by)] as const);
+  if (read) await addRowsLater(w, rows);
+  else await addRows(w, rows);
 }
 
 /** The lines these changes put on another food or marca (`own`): what they kept there since, taken off. */
@@ -530,21 +353,18 @@ export async function keepUndone(
   await letGo(w, changes, own);
   const ids = [...held].filter((id) => !own.has(id));
   if (ids.length === 0) return async () => {};
-  const past = async () => {
-    const out: Line[] = [];
-    for (let i = 0; i < ids.length; i += AT_ONCE)
-      out.push(...(await eatenOf(w, inArray(entryLines.id, ids.slice(i, i + AT_ONCE)))));
-    return out;
-  };
-  const before = await past();
-  if (before.length === 0) return async () => {};
-  const read = (await readBy(w, before, null)).now;
-  const was = new Map(before.map((l) => [l.id, read(l)]));
+  const past = await readPast(w, pastOfLines(w, ids));
+  if (past.lines.length === 0) return async () => {};
+  const read = readersOf(past).now;
+  const was = new Map(past.lines.map((l) => [l.id, read(l)]));
+  const from = w.changes.length;
   return async () => {
-    const lines = (await past()).filter((l) => was.has(l.id) && !saysAll(l.values));
+    const then =
+      written(past, w.changes.slice(from)) ?? (await readPast(w, pastOfLines(w, ids)));
+    const lines = then.lines.filter((l) => was.has(l.id) && !saysAll(l.values));
     if (lines.length === 0) return;
     // what moves by this undo alone: it is no write of the lines, that keeps a mean from the start
-    const is = { ...(await readBy(w, lines, null)), later: [] };
+    const is = { ...readersOf(then), later: [] };
     await addRows(
       w,
       lines.map((l) => [l.id, rowsOver(l, was.get(l.id)!, is)] as const),

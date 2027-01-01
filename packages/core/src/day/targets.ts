@@ -10,10 +10,12 @@
  *      core/goals `foodParams`; MOD-42, FD-20…22, PL-61) turn them into
  *      numbers (`dynamicTargets`);
  *   3. else none.
+ * Either row may hold `valueRef`, «Valore per euro»'s reference for each of its days, the first its
+ * own (`FoodTargets.valueRef`; W-286, ADR-0068); `lacking` names the rows that do not.
  * No day model lends targets any more (PL-61, change 2026-11-07-piano).
  * Maxima a decision does not hold come from its kcal (E5 `dayMaxima`).
  */
-import { and, desc, eq, gte, inArray, lte, type SQL } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { decisions, settings } from "../db/schema";
 import { addDays, type IsoDate } from "../engines/time";
@@ -44,6 +46,8 @@ export type FoodTargets = {
   sugars: number;
   saturatedFat: number;
   salt: number;
+  /** «Valore per euro»'s reference this day keeps (`food/value-ref.ts`); none: not stored yet. */
+  valueRef?: number;
   /** How they were made, for the words on the day: present for an automatic week's. */
   basis?: {
     /** E4's expenditure and the deficit. */
@@ -246,6 +250,43 @@ function fromPayload(
 export function targetsOn(
   rows: readonly TargetDecision[],
   day: IsoDate,
+  params?: FoodParams,
+  weeks?: readonly WeekCosts[],
+): FoodTargets | null {
+  const made = madeOn(rows, day, params, weeks);
+  const row =
+    made && rows.find((r) => r.day === made.since && r.kind === KIND[made.from]);
+  const refs = row?.payload["valueRef"];
+  const kept = row && Array.isArray(refs) ? numOf(refs[daysFrom(row.day, day)]) : null;
+  return made && kept ? { ...made, valueRef: kept } : made;
+}
+
+const KIND = { day: "day_targets", week: "week_targets" } as const;
+const daysFrom = (since: IsoDate, day: IsoDate) =>
+  (Date.parse(day) - Date.parse(since)) / 86_400_000;
+
+/** A row that sets targets and holds no `valueRef`, with the targets of each of its days. */
+export type LackingRef = Pick<TargetDecision, "kind" | "day"> & { days: FoodTargets[] };
+
+/** Pure: the rows to be given one, each judged alone; one that sets no targets is left out. */
+function lackingRefs(
+  rows: readonly TargetDecision[],
+  paramsOn: (day: IsoDate) => FoodParams,
+  weeks: readonly WeekCosts[],
+): LackingRef[] {
+  return rows.flatMap((row) => {
+    const span = { day_targets: 1, week_targets: 7 }[row.kind] ?? 0;
+    if (!span || row.payload["valueRef"] !== undefined) return [];
+    const days = Array.from({ length: span }, (_, i) => addDays(row.day, i)).flatMap(
+      (d) => targetsOn([row], d, paramsOn(d), weeks) ?? [],
+    );
+    return days.length === span ? [{ kind: row.kind, day: row.day, days }] : [];
+  });
+}
+
+function madeOn(
+  rows: readonly TargetDecision[],
+  day: IsoDate,
   params: FoodParams = foodParams([]),
   weeks: readonly WeekCosts[] = [],
 ): FoodTargets | null {
@@ -260,7 +301,7 @@ export function targetsOn(
   if (!inForce) return null;
   if (inForce.payload["source"] === "auto") {
     const w = weeks.find((x) => x.monday === inForce.day);
-    const index = w ? (Date.parse(day) - Date.parse(w.monday)) / 86_400_000 : -1;
+    const index = w ? daysFrom(w.monday, day) : -1;
     return dynamicTargets(params, inForce, w ? { costs: w.costs, index } : undefined);
   }
   return weekPayload(inForce, day);
@@ -327,7 +368,7 @@ export async function readMicroTargets(
 }
 
 /** The owner's targets on each day of a range, from two queries, and in the same statement the
- * range's days said roughly (BD-46). */
+ * range's days said roughly (BD-46); `lacking`: the rows read that hold no `valueRef`. */
 export async function readRangeDecisions(
   db: Db,
   owner: Owner,
@@ -340,6 +381,7 @@ export async function readRangeDecisions(
 ): Promise<{
   targets: Map<IsoDate, FoodTargets | null>;
   rough: Map<IsoDate, RoughDay>;
+  lacking: LackingRef[];
 }> {
   const goals = goalRows ?? readGoalRows(db, owner);
   const rows = await targetRows(
@@ -353,13 +395,36 @@ export async function readRangeDecisions(
     goals,
     costsOf ? costsOf(autoWeeks(rows as TargetDecision[])) : [],
   ]);
+  const paramsOn = (d: IsoDate) => foodParams(inForce(all, d));
   const out = new Map<IsoDate, FoodTargets | null>();
   for (let d = from; d <= to; d = addDays(d, 1))
-    out.set(
-      d,
-      targetsOn(rows as TargetDecision[], d, foodParams(inForce(all, d)), weeks),
-    );
-  return { targets: out, rough: roughIn(rows) };
+    out.set(d, targetsOn(rows as TargetDecision[], d, paramsOn(d), weeks));
+  return {
+    targets: out,
+    rough: roughIn(rows),
+    lacking: lackingRefs(rows as TargetDecision[], paramsOn, weeks),
+  };
+}
+
+/** Every row of the owner's that holds no `valueRef`, whatever its day (`energy` `fillValueRefs`). */
+export async function readLackingRefs(
+  db: Db,
+  owner: Owner,
+  costsOf: CostsOf,
+  goalRows?: Promise<GoalRow[]>,
+): Promise<LackingRef[]> {
+  const [read, all] = await Promise.all([
+    targetRows(
+      db,
+      owner,
+      inArray(decisions.kind, ["day_targets", "week_targets"]),
+      sql`${decisions.payload}->'valueRef' is null`,
+    ),
+    goalRows ?? readGoalRows(db, owner),
+  ]);
+  const rows = read as TargetDecision[];
+  const weeks = await costsOf(autoWeeks(rows));
+  return lackingRefs(rows, (d) => foodParams(inForce(all, d)), weeks);
 }
 
 /** The week's priors summed (bmr + everyday + steps + training + tef), when the decision has them. */

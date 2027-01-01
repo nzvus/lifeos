@@ -21,7 +21,7 @@ import { readPantry } from "@lifeos/core/pantry";
 import { OpenBox } from "@/features/day/OpenBox";
 import { microsOf } from "@/features/day/nutrients";
 import { foodScore } from "@/features/day/score";
-import { choiceIds, valueRefOf } from "@/features/day/value";
+import { choiceIds, valueRefOn } from "@lifeos/core/food/value-ref";
 import {
   mealFoods,
   mealKinds,
@@ -74,7 +74,7 @@ export const foodExtra: Build = async (db, owner, id, query) => {
     micros,
     self?.drawing?.["group"],
     weights,
-    valueRefOf(foods, estimates, targets, micros),
+    valueRefOn(foods, estimates, targets, micros),
   );
   // 100 of it as the composer draws a meal, with its micros next to a day's need (not judged).
   const by = new Map(mine.map((f) => [f.key, f]));

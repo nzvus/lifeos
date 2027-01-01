@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lineTotals } from "./totals";
-import { scaled } from "./turn";
+import { scaled } from "./turn-line";
 
 describe("a meal's totals", () => {
   it("sums value × quantity / 100 per line, exactly, times the servings", () => {

@@ -18,6 +18,8 @@ export const LOOSE = "lines";
 export type RepeatLine = CheckedLine & {
   /** Its preps (Q-332 (a)), when it carries some. */
   preps?: string[];
+  /** Its numbers are its own, not its food's (`food/turn-repeats.ts`): written as they are. */
+  own?: true;
 };
 
 /** A blocco's part as stored (`catalog_parts`). */
@@ -29,15 +31,19 @@ export type RepeatPart = {
   defaults: Record<string, unknown>;
 };
 
-const worth = z.object({ name: z.string(), per100: z.record(z.string(), z.string()) });
+const byField = z.record(z.string(), z.string());
+const worth = z.object({
+  ...{ name: z.string(), per100: byField, sources: byField.optional() },
+});
 const loose = z.array(
-  worth.extend({
-    position: z.number(),
-    quantity: z.string(),
-    unit: z.string(),
-    sources: z.record(z.string(), z.string()).optional(),
-  }),
+  worth.extend({ position: z.number(), quantity: z.string(), unit: z.string() }),
 );
+export type LooseLine = z.infer<typeof loose>[number];
+/** The lines with no food a blocco's `defaults` hold. */
+export function looseLines(defaults: Readonly<Record<string, unknown>>): LooseLine[] {
+  const got = loose.safeParse(defaults[LOOSE]);
+  return got.success ? got.data : [];
+}
 
 /** An entry's line as a blocco repeats it. */
 export function repeatLine(
@@ -102,7 +108,6 @@ export function keptLines(
   parts: readonly RepeatPart[],
   defaults: Readonly<Record<string, unknown>>,
 ): RepeatLine[] | null {
-  const none = loose.safeParse(defaults[LOOSE]);
   const at = [
     ...parts.map((p) => {
       const was = worth.safeParse(p.defaults);
@@ -118,10 +123,12 @@ export function keptLines(
           unit: p.unit ?? "g",
           per100: was.success ? was.data.per100 : {},
           ...(preps ? { preps: [...preps] } : {}),
+          ...(p.defaults["own"] === true ? { own: true as const } : {}),
+          ...(was.data?.sources ? { sources: was.data.sources } : {}),
         },
       };
     }),
-    ...(none.success ? none.data : []).map(({ position, ...l }) => ({
+    ...looseLines(defaults).map(({ position, ...l }) => ({
       position,
       line: { ...l, itemId: null, productId: null, formatId: null },
     })),
@@ -138,8 +145,9 @@ export type OnBrand = (
 
 /**
  * The lines as an entry of `day` holds them: each food on its brand and pack with that day's
- * values, its preps on it, as a tap writes them (`logThing`); a food no longer offered, or a
- * line with none, as it was. `onBrand`: that day's `onUsualBrand`, however its packs are read.
+ * values, its preps on it, as a tap writes them (`logThing`); a food no longer offered, a line
+ * with none, or one whose numbers are its own, as it was. `onBrand`: that day's `onUsualBrand`,
+ * however its packs are read.
  */
 export async function linesOn(
   lines: readonly RepeatLine[],
@@ -149,7 +157,8 @@ export async function linesOn(
   // an archived one some pasto holds is no longer offered either: as it was (ADR-0007)
   const his = choices.filter(isOffered);
   const byKey = new Map(his.map((c) => [c.key, c]));
-  const now = lines.map(({ preps, ...was }) => {
+  const now = lines.map(({ preps, own, ...was }) => {
+    if (own) return { line: was, preps: undefined };
     const branded = was.itemId + ":" + was.productId;
     const key = byKey.has(branded) ? branded : was.itemId;
     const format = key === branded ? was.formatId : null;
@@ -172,9 +181,10 @@ export async function linesOn(
       ? { line: got.lines[0]!, preps: got.stati[0] }
       : { line: was, preps: undefined };
   });
-  return onBrand(
+  const on = await onBrand(
     now.map((x) => x.line),
     his,
     now.map((x) => x.preps),
   );
+  return on.map((l, i) => (lines[i]!.own ? now[i]!.line : l));
 }

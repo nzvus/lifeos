@@ -1,5 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser, type TestDb } from "../db/test-db";
@@ -182,13 +182,15 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     return { o, ...(await seed(db, o)) };
   };
 
-  beforeAll(async () => {
+  // a database a test: each read checks again every answer its database gave before
+  // (`db/conditional.ts`, `sweep`), so the last tests paid for all of them
+  afterEach(() => t.close());
+  beforeEach(async () => {
     t = await createTestDb();
     db = t.db as unknown as Db;
     b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
     theirs = (await seed(db, b)).ids;
   });
-  afterAll(() => t.close());
 
   it("is the one verb of its list, and a bad input is refused with nothing written", async () => {
     expect(LIBRARY_VERBS.map((v) => v.name)).toEqual(["toLibrary"]);

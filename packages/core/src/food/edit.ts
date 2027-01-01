@@ -5,7 +5,8 @@
  * removed. Logged meals keep their snapshot (ADR-0007) and what else they said (`keepSaid`): only
  * what is logged from now on reads the new values. Each write a verb through the door (PAT-24).
  */
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entryLines, priceObservations } from "../db/schema";
@@ -14,8 +15,10 @@ import { LABEL_FIELDS } from "../kinds/catalog";
 import { isLevelsRoot } from "../kinds/traits";
 import { isoDay } from "../kinds/recurrence";
 import { time } from "../entries/inputs";
-import { isRead, keepSaid, readFrom } from "../catalog/keep-past";
+import { isRead, keepLater } from "../catalog/keep-past";
 import { liveItem, liveTwin } from "../catalog/live";
+import { foodOf, pastOf, type Past } from "../catalog/past-read";
+import { lockOwner } from "../sync/list";
 import { call, defineVerb } from "../verbs/door";
 import { SNAPSHOT_FIELDS } from "./choices";
 import { COMPOUND_FIELDS } from "./compounds";
@@ -181,29 +184,46 @@ export const createProductVerb = defineVerb({
     barcode: z.string().optional(),
   }),
   write: async (w, { foodId, brand, values, sources, barcode }, given) => {
-    const food = await liveItem(w.db, w.owner, foodId, "food");
+    const moves = isRead(Object.keys(values));
+    if (moves) await lockOwner(w.db, w.owner);
+    const twin = alias(catalogItems, "twin");
+    const taken = sql`exists (select 1 from ${catalogItems} as "twin"
+      where ${ownedBy(twin, w.owner)} and ${twin.catalog} = 'product'
+        and ${twin.parentId} = ${foodId} and ${twin.deletedAt} is null
+        and lower(${twin.name}) = lower(${brand}))`;
+    const [food] = await w.db
+      .select({
+        taken: sql<boolean>`${taken}`,
+        past: moves ? pastOf(w, [foodId]) : sql<Past | null>`null`,
+      })
+      .from(catalogItems)
+      .where(
+        and(
+          ownedBy(catalogItems, w.owner),
+          eq(catalogItems.id, foodId),
+          eq(catalogItems.catalog, "food"),
+          isNull(catalogItems.deletedAt),
+        ),
+      );
     if (!food) return "gone" as const;
-    if (await liveTwin(w.db, w.owner, "product", brand, foodId)) return "taken" as const;
-    const [row] = await w.add(catalogItems, [
-      {
-        ...(given ? { id: given } : {}),
-        catalog: "product",
-        name: brand,
-        parentId: foodId,
-      },
+    if (food.taken) return "taken" as const;
+    const id = given ?? crypto.randomUUID();
+    const row = { id, catalog: "product", name: brand, parentId: foodId };
+    const says = Object.entries(values).map(([field, num]) => ({
+      ...{ itemId: id, field, num },
+      ...sources?.[field],
+    }));
+    await w.addLater(catalogItems, [row]);
+    await w.addLater(catalogValues, [
+      ...says,
+      ...(barcode ? [{ itemId: id, field: "barcode", text: barcode }] : []),
     ]);
-    const id = row!.id;
-    await keepSaid(w, isRead(Object.keys(values)) ? [foodId] : [], () =>
-      w.add(catalogValues, [
-        ...Object.entries(values).map(([field, num]) => ({
-          itemId: id,
-          field,
-          num,
-          ...sources?.[field],
-        })),
-        ...(barcode ? [{ itemId: id, field: "barcode", text: barcode }] : []),
-      ]),
-    );
+    // a new marca moves its ingrediente's mean: what was eaten of it says what it said
+    if (food.past)
+      await keepLater(w, food.past, [
+        { table: "catalog_items", before: [], after: [row] },
+        { table: "catalog_values", before: [], after: says },
+      ]);
     return { id };
   },
 });
@@ -291,7 +311,32 @@ export const setEstimateVerb = defineVerb({
   ): Promise<EstimateBefore | "gone" | "field"> => {
     // a food's own factor per prep (Q-336 (a)): % kept, on the food only (its brands read it)
     const factor = OWN_FACTOR_FIELDS.includes(field);
-    const meal = await liveItem(w.db, w.owner, itemId, mealCatalogs());
+    await lockOwner(w.db, w.owner);
+    const at = and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, field))!;
+    const [item] = await w.db
+      .select({
+        catalog: catalogItems.catalog,
+        old: catalogValues,
+        past: pastOf(w, foodOf(w.owner, itemId)),
+      })
+      .from(catalogItems)
+      .leftJoin(
+        catalogValues,
+        and(
+          ownedBy(catalogValues, w.owner),
+          at,
+          eq(catalogValues.itemId, catalogItems.id),
+        ),
+      )
+      .where(
+        and(
+          ownedBy(catalogItems, w.owner),
+          eq(catalogItems.id, itemId),
+          inArray(catalogItems.catalog, ["food", "product", ...mealCatalogs()]),
+          isNull(catalogItems.deletedAt),
+        ),
+      );
+    const meal = !!item && mealCatalogs().includes(item.catalog);
     if (meal && !(await readRecipeFamily(w.db, w.owner)).mealEstimates.has(itemId))
       return "gone";
     if (
@@ -305,42 +350,28 @@ export const setEstimateVerb = defineVerb({
     if (field === "na" && num !== null) return "field";
     if (factor && num !== null && !(Number(num) > 0 && Number(num) <= 200))
       return "field";
-    const [item] = await w.db
-      .select({
-        id: catalogItems.id,
-        catalog: catalogItems.catalog,
-        parentId: catalogItems.parentId,
-      })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, w.owner),
-          eq(catalogItems.id, itemId),
-          inArray(
-            catalogItems.catalog,
-            factor ? ["food"] : ["food", "product", ...mealCatalogs()],
-          ),
-          isNull(catalogItems.deletedAt),
-        ),
-      );
-    if (!item) return "gone";
-    const typed = meal ? { confidence: ESTIMATE_CONFIDENCE } : {};
-    const at = and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, field))!;
-    const [old] = await w.db
-      .select({
-        num: catalogValues.num,
-        source: catalogValues.source,
-        confidence: catalogValues.confidence,
-      })
-      .from(catalogValues)
-      .where(at);
-    await keepSaid(w, readFrom(item), async () => {
-      await w.drop(catalogValues, at);
-      if (num !== null)
-        await w.add(catalogValues, [
-          { itemId, field, num, source: "typed", confidence: "1", ...typed, ...as },
-        ]);
-    });
+    if (!item || (factor && !isLevelsRoot(item.catalog))) return "gone";
+    const { old } = item;
+    const says = {
+      ...{ num, source: "typed", confidence: "1" },
+      ...(meal ? { confidence: ESTIMATE_CONFIDENCE } : {}),
+      ...as,
+    };
+    // a number over a number: its row changed in place
+    if (num !== null && old?.num != null)
+      await w.changeLater(catalogValues, at, { ...says, unit: null });
+    else {
+      if (old) await w.drop(catalogValues, at);
+      if (num !== null) await w.addLater(catalogValues, [{ itemId, field, ...says }]);
+    }
+    const key = { itemId, field };
+    await keepLater(w, item.past, [
+      {
+        table: "catalog_values",
+        before: [key],
+        after: num === null ? [] : [{ ...key, ...says }],
+      },
+    ]);
     return {
       num: old?.num ?? null,
       source: old?.source ?? null,

@@ -4,7 +4,7 @@
  * an item of the Elenco (`catalog_values`) and the one line of a rough food (`entry_line_values`).
  * Only the source is written, never the number nor how sure it is.
  */
-import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entryLineValues } from "../db/schema";
@@ -12,7 +12,9 @@ import { mealEstimateOf } from "../entries/estimate";
 import { ownedBy, type Owner } from "../identity/owner";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { keepSaid, readFrom } from "../catalog/keep-past";
+import { keepLater } from "../catalog/keep-past";
+import { foodOf, pastOf, type Past } from "../catalog/past-read";
+import { lockOwner } from "../sync/list";
 import { KIND_FIELDS } from "./kinds";
 import { mealCatalogs } from "./recipes";
 import { saidAs, SOURCES, type SourceKind } from "./source";
@@ -38,8 +40,14 @@ async function ownNumber(w: Writer, of: SourceOf, id: string, field: string) {
       : null;
   }
   const at = and(eq(catalogValues.itemId, id), eq(catalogValues.field, field))!;
+  // a kind said typed is grams, no more a share of its macro (Q-689 (a)): the past keeps it
+  const kind = KIND_FIELDS.includes(field);
+  if (kind) await lockOwner(w.db, w.owner);
   const [row] = await w.db
-    .select({ source: catalogValues.source, item: catalogItems })
+    .select({
+      ...{ source: catalogValues.source, num: catalogValues.num },
+      past: kind ? pastOf(w, foodOf(w.owner, id)) : sql<Past | null>`null`,
+    })
     .from(catalogValues)
     .innerJoin(catalogItems, eq(catalogItems.id, catalogValues.itemId))
     .where(
@@ -54,11 +62,14 @@ async function ownNumber(w: Writer, of: SourceOf, id: string, field: string) {
   return row
     ? {
         was: row.source,
-        // a kind said typed is grams, no more a share of its macro (Q-689 (a)): the past keeps it
-        say: (source: string) =>
-          keepSaid(w, KIND_FIELDS.includes(field) ? readFrom(row.item) : [], () =>
-            w.change(catalogValues, at, { source }),
-          ),
+        say: async (source: string) => {
+          await w.changeLater(catalogValues, at, { source });
+          const is = { itemId: id, field, num: row.num, source };
+          if (row.past)
+            await keepLater(w, row.past, [
+              { table: "catalog_values", before: [], after: [is] },
+            ]);
+        },
       }
     : null;
 }

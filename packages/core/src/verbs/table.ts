@@ -82,6 +82,7 @@ export const ON: Readonly<Record<string, On>> = {
   setCycleTime: { on: { orca: "OBJ-66" }, actions: ["change"] },
   ensureWeekTargets: { on: { orca: "OBJ-59" }, actions: ["change"] },
   recomputeWeekTargets: { on: { orca: "OBJ-59" }, actions: ["change"] },
+  fillValueRefs: { on: { orca: "OBJ-59" }, actions: ["change"] },
   // a serie (OBJ-07: a part with no key; ACT-13, ACT-16, ACT-17)
   saveSet: { on: { orca: "OBJ-07" }, actions: ["log"] },
   changeSet: { on: { orca: "OBJ-07" }, actions: ["change"] },

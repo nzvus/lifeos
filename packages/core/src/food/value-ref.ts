@@ -1,13 +1,15 @@
 /**
- * «Valore per euro» (his Q-55 (a)): a food's density nutrients per euro, and the reference every
- * place reads its score against (the Library, Today, a food's page, Progress; §325, §327).
+ * core/food/value-ref.ts — «Valore per euro» (Q-55 (a)): a food's density nutrients per euro, and
+ * the reference every place reads its score against (the Elenco, Oggi, a food's page, Andamento;
+ * §325, §327). The reference is of the foods priced now, so a day keeps the one its week was
+ * given (`FoodTargets.valueRef`, stored by `energy/ensure.ts` `fillValueRefs`; W-286, ADR-0068):
+ * a price or a food changed later moves no voto of a day eaten.
  */
-import type { FoodTargets } from "@lifeos/core/day";
-import type { MicroTarget } from "@lifeos/core/engines/targets";
-import { isOffered, weighed } from "@lifeos/core/food/choices";
-import { lineEstimates } from "@lifeos/core/food/kinds";
-import { foodParts } from "@lifeos/core/food/score";
-import { dailyRefs } from "@/features/food/lines-score";
+import type { FoodTargets } from "../day/targets";
+import type { MicroTarget } from "../engines/targets";
+import { isOffered, weighed } from "./choices";
+import { lineEstimates } from "./kinds";
+import { dailyRefs, foodParts } from "./score";
 
 /**
  * A food's density nutrients per euro, raw (his Q-55 (a)): what its 100 kcal bring of the day's
@@ -37,7 +39,8 @@ export function foodPerEuro(
 /**
  * «Valore per euro»'s full value (his Q-55 (a)): the 80th percentile of his priced foods's
  * `foodPerEuro`, each with its estimates (a brand's own over its food's); none under 5 priced.
- * One reference for every place a score is read — the Library, Today, a food's page (§325).
+ * One reference for every place a score is read (§325), but a day's stored one wins:
+ * `valueRefOn`.
  */
 export function valueRefOf(
   foods: readonly {
@@ -62,6 +65,10 @@ export function valueRefOf(
     .sort((a, b) => a - b);
   return xs.length >= 5 ? xs[Math.floor(0.8 * (xs.length - 1))] : undefined;
 }
+
+/** The reference a day is judged with: its week's, else the one of the foods priced now. */
+export const valueRefOn = (...of: Parameters<typeof valueRefOf>): number | undefined =>
+  of[2]?.valueRef ?? valueRefOf(...of);
 
 /** What `valueRefOf` reads of each choice, nothing more: a key of these alone does not move
  *  when a line's grams change a food's uses (DT-63, task 5d). */

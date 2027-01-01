@@ -4,7 +4,7 @@
  * named in the add. Each on seeded inputs: log, then its token reverted = every `V2_TABLES` table
  * as before (the entry gone, not trashed); another person's token, or a forged one, refused.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
@@ -31,7 +31,10 @@ describe("a log's «Annulla» reverts its token (PAT-21, PAT-60, Q-544 (a))", ()
   let creatine: string;
   let porridge: string;
 
-  beforeAll(async () => {
+  // a database a test: each read checks again every answer its database gave before
+  // (`db/conditional.ts`, `sweep`), so the last tests paid for all of them
+  afterEach(() => close());
+  beforeEach(async () => {
     const t = await createTestDb();
     db = t.db as unknown as Db;
     close = t.close;
@@ -71,7 +74,6 @@ describe("a log's «Annulla» reverts its token (PAT-21, PAT-60, Q-544 (a))", ()
     );
     await logThing(db, b, { key: "item:" + theirs, day: TODAY, minute: 600 }, ctxB);
   });
-  afterAll(() => close());
 
   const ctx = async () => {
     const choices = await readFoodChoices(db, a, TODAY);

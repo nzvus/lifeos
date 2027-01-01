@@ -5,10 +5,10 @@
  * pasto and per 100 g as an ingrediente; the portion's weight stays on it as `grams`, and that mark is
  * what lets it go back. What was logged keeps its totals (ADR-0007): its line is weighed, its own
  * numbers per 100 g, and its `grams` (100 of each 100) says they are its own, never read from the food
- * (`lineEstimates`); what it keeps of a food changed since (`kept-line.ts`) goes with it. The pasti holding it: × k becomes k portions in grams. Refused where something
- * would be lost, said by name. One verb through the door (PAT-24), so one «Annulla» puts all back.
+ * (`lineEstimates`); what it keeps of a food changed since (`kept-line.ts`) goes with it. The pasti holding it: × k becomes k portions in grams; its repeats turn with it (`turn-repeats.ts`). Refused where
+ * something would be lost, said by name. One verb through the door (PAT-24), so one «Annulla» puts all back.
  */
-import { and, eq, inArray, isNull, notInArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import * as z from "zod";
 import { liveTwin } from "../catalog/live";
 import type { Db } from "../db/db";
@@ -16,8 +16,6 @@ import {
   catalogItems,
   catalogParts,
   catalogValues,
-  cycleStepItems,
-  cycleSteps,
   entries,
   entryLines,
   entryLineValues,
@@ -27,23 +25,19 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { LABEL_FIELDS } from "../kinds/catalog";
 import { numberRows, type Sources } from "../entries/line-sources";
 import { isTyped, sourcesOf } from "./source";
-import { OF } from "../plans/blocks";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
 import { COMPOUND_FIELDS } from "./compounds";
 import { INTAKE_FIELDS } from "./intake";
-import { besideKept, isKeptText, KEPT, keptEstimates, saysAll } from "./kept-line";
+import { besideKept, KEPT, keptEstimates, saysAll } from "./kept-line";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
-import {
-  GRAMS_FIELD,
-  isMealEstimateField,
-  lineGrams,
-  MEAL_ESTIMATE_GRAMS,
-} from "./meal-estimate";
+import { GRAMS_FIELD, isMealEstimateField } from "./meal-estimate";
 import { MICRO_FIELDS } from "./micros";
 import { ESTIMATE_MARK, mealCatalogs, readRecipeFamily } from "./recipes";
 import { hasLinePreps, OWN_FACTOR_FIELDS } from "./states";
+import { asFoodLine, asMealLine, portionsOf, scaled } from "./turn-line";
+import { heldInTurn, repeatsStay, repeatsToFood, repeatsToMeal } from "./turn-repeats";
 
 export type TurnTo = "food" | "recipe";
 /** What each was before. */
@@ -77,24 +71,6 @@ const MOST = new Map<string, number>([
   ...LABEL_FIELDS.map((f) => [f.key, f.max] as const),
   ...KIND_FIELDS.map((f) => [f, 100] as const),
 ]);
-
-/**
- * A number × `times`, in the column's four decimals. One typed with two comes back as typed: the
- * other way's rounding, at most half its last decimal × `times`, is taken off. Pure.
- */
-export function scaled(n: string | number, times: number): string {
-  const x = Number(n) * times;
-  const plain = +x.toFixed(2);
-  return String(
-    times > 1 && Math.abs(plain - x) <= 0.00006 * times ? plain : +x.toFixed(4),
-  );
-}
-
-/** A line's numbers of another amount; what it keeps as a text (`kept-line.ts`) is of none. */
-const times = (values: Readonly<Record<string, string>>, k: number) =>
-  Object.fromEntries(
-    Object.entries(values).map(([f, v]) => [f, isKeptText(f) ? v : scaled(v, k)]),
-  );
 
 type Line = {
   id: string;
@@ -174,33 +150,6 @@ async function holders(w: Writer, id: string): Promise<Set<string>> {
       }
   }
   return out;
-}
-
-/** A live blocco or ciclo that has it, by name: it logs the thing as what it was. */
-async function plannedIn(w: Writer, id: string): Promise<string | undefined> {
-  const [block] = await w.db
-    .select({ name: catalogItems.name })
-    .from(catalogParts)
-    .innerJoin(catalogItems, holder)
-    .where(
-      and(
-        ownedBy(catalogParts, w.owner),
-        eq(catalogParts.partItemId, id),
-        notInArray(catalogItems.catalog, mealCatalogs()),
-        isNull(catalogItems.deletedAt),
-        isNull(catalogItems.archivedAt),
-      ),
-    )
-    .limit(1);
-  if (block) return block.name;
-  const [cycle] = await w.db
-    .select({ name: catalogItems.name })
-    .from(cycleStepItems)
-    .innerJoin(cycleSteps, eq(cycleSteps.id, cycleStepItems.stepId))
-    .innerJoin(catalogItems, eq(catalogItems.id, cycleSteps.cycleId))
-    .where(and(ownedBy(cycleStepItems, w.owner), eq(cycleStepItems.itemId, id)))
-    .limit(1);
-  return cycle?.name;
 }
 
 /** The parts of his pasti that are it. */
@@ -297,14 +246,12 @@ async function toFood(
     mine.map((l) => l.id),
   );
   for (const l of mine) {
-    const values = numbers.get(l.id)!;
-    const q = Number(l.quantity);
-    const quantity = +(
-      lineGrams({ quantity: l.quantity, values }, l.source) ??
-      (grams * q) / MEAL_ESTIMATE_GRAMS
-    ).toFixed(2);
-    const own = { ...times(values, q / quantity), [GRAMS_FIELD]: "100" };
-    await rewriteLine(w, l, id, String(quantity), own, said.get(l.id)!);
+    const { quantity, values } = asFoodLine(
+      { quantity: l.quantity, values: numbers.get(l.id)! },
+      grams,
+      l.source,
+    );
+    await rewriteLine(w, l, id, quantity, values, said.get(l.id)!);
   }
   const left = new Set(lines.filter((l) => !mine.includes(l)).map((l) => l.entryId));
   for (const e of new Set(mine.map((l) => l.entryId)))
@@ -317,11 +264,7 @@ async function toFood(
       and(eq(catalogParts.itemId, p.itemId), eq(catalogParts.position, p.position))!,
       { quantity: String(+(Number(p.quantity ?? 1) * grams).toFixed(2)), unit: "g" },
     );
-  // a blocco of its own foods only remembers which pasto it came from: it is of none now
-  await w.drop(
-    catalogValues,
-    and(eq(catalogValues.field, OF), eq(catalogValues.refItemId, id))!,
-  );
+  await repeatsToFood(w, { ...item, rows, grams }, held);
   await rescale(w, id, rows, 100 / grams);
   await w.drop(
     catalogValues,
@@ -381,13 +324,10 @@ async function toMeal(
   );
   if (lines.some((l) => hasLinePreps(numbers.get(l.id)!))) return no("preps");
   // × k keeps two decimals: another amount would move that pasto's totals
-  const portions = (q: string | number | null) => +(Number(q ?? 0) / grams).toFixed(2);
   for (const p of parts)
-    if (
-      !(portions(p.quantity) > 0) ||
-      Math.abs(portions(p.quantity) * grams - Number(p.quantity)) > 0.005
-    )
-      return no("amount", p.name);
+    if (portionsOf(p.quantity, grams) === null) return no("amount", p.name);
+  const stays = await repeatsStay(w, id, grams);
+  if (stays) return no(stays.refused, stays.name);
 
   // read before its numbers change: what a line that never said its own takes from it
   const read = Object.fromEntries(
@@ -417,21 +357,15 @@ async function toMeal(
         ? { ...readHere(read, values), ...values }
         : values;
     const q = Number(l.quantity);
-    // its portion's line × k where two decimals say it, else its own amount as one portion
-    const share = (q / grams) * MEAL_ESTIMATE_GRAMS;
-    const two = Math.abs(+share.toFixed(2) - share) < 1e-9 ? +share.toFixed(2) : 0;
-    const quantity = two > 0 ? two : MEAL_ESTIMATE_GRAMS;
-    const { [GRAMS_FIELD]: _, [SHARE]: __, ...of } = own;
-    const per = times(of, q / quantity);
-    const weight = scaled(q, MEAL_ESTIMATE_GRAMS / quantity);
+    const { [SHARE]: _, ...of } = own;
+    const { quantity, values: typed } = asMealLine(q, of, grams);
     // with no food any more, a number still the food's says the source that one has
     const its = rows.filter(
       (r) =>
         r.source !== "typed" && r.num !== null && Number(own[r.field]) === Number(r.num),
     );
     const from = { ...sourcesOf(its), ...said.get(l.id) };
-    const typed = { ...per, [GRAMS_FIELD]: weight };
-    await rewriteLine(w, l, null, String(quantity), typed, from);
+    await rewriteLine(w, l, null, quantity, typed, from);
     // alone and of its weight, the voce is that pasto's again; of another, a rough food of its own
     if (count.get(l.entryId) === 1 && q === grams && l.of === null)
       await w.change(entries, eq(entries.id, l.entryId), { itemId: id });
@@ -445,8 +379,9 @@ async function toMeal(
     await w.change(
       catalogParts,
       and(eq(catalogParts.itemId, p.itemId), eq(catalogParts.position, p.position))!,
-      { quantity: String(portions(p.quantity)), unit: null },
+      { quantity: String(portionsOf(p.quantity, grams)), unit: null },
     );
+  await repeatsToMeal(w, { ...item, rows, grams });
   await rescale(w, id, rows, grams / 100);
   await w.add(catalogValues, [{ itemId: id, field: ESTIMATE_MARK, bool: true }]);
   await w.change(catalogItems, eq(catalogItems.id, id), { catalog: "recipe" });
@@ -481,7 +416,7 @@ export const turnFoodVerb = defineVerb({
     // no weight: not typed yet, or an ingrediente that never was a pasto
     if (!(grams > 0)) return no("weight");
     if (await liveTwin(w.db, w.owner, to, item.name, null)) return no("taken");
-    const planned = await plannedIn(w, id);
+    const planned = await heldInTurn(w, id);
     if (planned) return no("held", planned);
     return TURN[to](w, item, rows, grams);
   },

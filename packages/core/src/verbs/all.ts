@@ -19,7 +19,11 @@ import {
   setCycleSkipVerb,
   setCycleTimeVerb,
 } from "../plans/day-changes";
-import { ensureWeekTargetsVerb, recomputeWeekTargetsVerb } from "../energy/ensure";
+import {
+  ensureWeekTargetsVerb,
+  fillValueRefsVerb,
+  recomputeWeekTargetsVerb,
+} from "../energy/ensure";
 import { changeSetVerb, removeSetVerb, saveSetVerb } from "../training/sets";
 import { changeSideVerb } from "../training/side";
 import { putBackAsideVerb } from "../entries/aside";
@@ -138,6 +142,7 @@ export const DAY_VERBS = [
   setCycleTimeVerb,
   ensureWeekTargetsVerb,
   recomputeWeekTargetsVerb,
+  fillValueRefsVerb,
 ] as const;
 
 /** A voce (an entry, its values, its lines): the entries storage. */

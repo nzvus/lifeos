@@ -6,96 +6,74 @@
  * Each answer says what was done to which rows; the toast's «Annulla» reverts the rows the
  * door wrote (Q-544 (a)). Each a verb through the door (PAT-24); the time it stamps is in its input.
  */
-import { and, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, entryLines, priceObservations } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
-import { keepSaid } from "../catalog/keep-past";
+import { keepLater } from "../catalog/keep-past";
+import { foodOf, pastOf } from "../catalog/past-read";
+import { lockOwner } from "../sync/list";
 import { call, defineVerb } from "../verbs/door";
-import type { Writer } from "../verbs/writer";
 
 export type Removed = { how: "deleted" | "archived"; ids: string[] };
 
-/** The live (not deleted, not archived) rows of one catalog among `ids` or under `parents`. */
-const live = (
-  db: Db,
-  owner: Owner,
-  catalog: "product" | "format",
-  by: "id" | "parent",
-  ids: string[],
-) =>
-  db
-    .select({ id: catalogItems.id, parentId: catalogItems.parentId })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.catalog, catalog),
-        inArray(by === "id" ? catalogItems.id : catalogItems.parentId, ids),
-        isNull(catalogItems.deletedAt),
-        isNull(catalogItems.archivedAt),
-      ),
-    );
+const pack = alias(catalogItems, "pack");
+
+/** The packs of a brand still in the lists. */
+const packsOf = (owner: Owner, productId: string) =>
+  sql`select ${pack.id} from ${catalogItems} as "pack"
+    where ${ownedBy(pack, owner)} and ${pack.catalog} = 'format' and ${pack.parentId} = ${productId}
+      and ${pack.deletedAt} is null and ${pack.archivedAt} is null`;
 
 /** Whether a line names this brand or one of these packs, or a price one of them. */
-async function used(db: Db, owner: Owner, productId: string | null, formatIds: string[]) {
-  const named = [
-    ...(productId ? [eq(entryLines.productId, productId)] : []),
-    ...(formatIds.length ? [inArray(entryLines.formatId, formatIds)] : []),
-  ];
-  const [line] = named.length
-    ? await db
-        .select({ id: entryLines.id })
-        .from(entryLines)
-        .where(and(ownedBy(entryLines, owner), or(...named)))
-        .limit(1)
-    : [];
-  if (line) return true;
-  if (formatIds.length === 0) return false;
-  const [price] = await db
-    .select({ id: priceObservations.id })
-    .from(priceObservations)
-    .where(
-      and(
-        ownedBy(priceObservations, owner),
-        inArray(priceObservations.formatId, formatIds),
-      ),
-    )
-    .limit(1);
-  return !!price;
-}
+const used = (owner: Owner, packs: SQL, productId: string | null) =>
+  sql`(exists (select 1 from ${entryLines} where ${ownedBy(entryLines, owner)}
+      and (${entryLines.formatId} in (${packs}) or ${entryLines.productId} = ${productId}::uuid))
+    or exists (select 1 from ${priceObservations} where ${ownedBy(priceObservations, owner)}
+      and ${priceObservations.formatId} in (${packs})))`;
 
-async function mark(
-  w: Writer,
-  ids: string[],
-  how: Removed["how"],
-  at: Date,
-): Promise<Removed> {
-  await w.change(
-    catalogItems,
-    inArray(catalogItems.id, ids),
-    how === "deleted" ? { deletedAt: at } : { archivedAt: at },
+/** One live thing of this catalog, still in the lists. */
+const live = (owner: Owner, catalog: "product" | "format", id: string) =>
+  and(
+    ownedBy(catalogItems, owner),
+    eq(catalogItems.catalog, catalog),
+    eq(catalogItems.id, id),
+    isNull(catalogItems.deletedAt),
+    isNull(catalogItems.archivedAt),
   );
-  return { how, ids };
-}
+
+const howOf = (isUsed: boolean): Removed["how"] => (isUsed ? "archived" : "deleted");
+const stamp = (how: Removed["how"], at: Date) =>
+  how === "deleted" ? { deletedAt: at } : { archivedAt: at };
 
 /** The bin on a brand: it and its packs, deleted when nothing names them, else archived. */
 export const removeBrandVerb = defineVerb({
   name: "removeBrand",
   input: z.object({ productId: z.string(), at: time }),
   write: async (w, { productId, at }): Promise<Removed | "gone"> => {
-    const [p] = await live(w.db, w.owner, "product", "id", [productId]);
-    if (!p) return "gone";
-    const packs = (await live(w.db, w.owner, "format", "parent", [productId])).map(
-      (f) => f.id,
-    );
-    const how = (await used(w.db, w.owner, productId, packs)) ? "archived" : "deleted";
     // its ingrediente reads one marca less: what was eaten of it does not (MOD-11, Q-691 (a))
-    return keepSaid(w, p.parentId ? [p.parentId] : [], () =>
-      mark(w, [productId, ...packs], how, at),
-    );
+    await lockOwner(w.db, w.owner);
+    const packs = packsOf(w.owner, productId);
+    const [it] = await w.db
+      .select({
+        packs: sql<
+          string[]
+        >`${sql`(select coalesce(json_agg("id"), '[]') from (${packs}) as "x"("id"))`}`,
+        used: sql<boolean>`${used(w.owner, packs, productId)}`,
+        past: pastOf(w, foodOf(w.owner, productId)),
+      })
+      .from(catalogItems)
+      .where(live(w.owner, "product", productId));
+    if (!it) return "gone";
+    const how = howOf(it.used);
+    const ids = [productId, ...it.packs];
+    await w.changeLater(catalogItems, inArray(catalogItems.id, ids), stamp(how, at));
+    const after = [{ id: productId, ...stamp(how, at) }];
+    await keepLater(w, it.past, [{ table: "catalog_items", before: after, after }]);
+    return { how, ids };
   },
 });
 
@@ -112,10 +90,16 @@ export const removePackVerb = defineVerb({
   name: "removePack",
   input: z.object({ formatId: z.string(), at: time }),
   write: async (w, { formatId, at }): Promise<Removed | "gone"> => {
-    const [f] = await live(w.db, w.owner, "format", "id", [formatId]);
+    const [f] = await w.db
+      .select({
+        used: sql<boolean>`${used(w.owner, sql`${formatId}::uuid`, null)}`,
+      })
+      .from(catalogItems)
+      .where(live(w.owner, "format", formatId));
     if (!f) return "gone";
-    const how = (await used(w.db, w.owner, null, [formatId])) ? "archived" : "deleted";
-    return mark(w, [formatId], how, at);
+    const how = howOf(f.used);
+    await w.changeLater(catalogItems, eq(catalogItems.id, formatId), stamp(how, at));
+    return { how, ids: [formatId] };
   },
 });
 

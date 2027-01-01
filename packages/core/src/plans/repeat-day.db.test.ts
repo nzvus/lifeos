@@ -2,7 +2,7 @@
 // one day taken out, its hour or its tick with no entry there yet, the whole repeat by its blocco,
 // a thing put on a day and repeated from it. Each one command: undone whole or refused whole.
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
@@ -35,17 +35,17 @@ describe("a repeat from a day", () => {
   let food: string;
   let n = 0;
   const { item, put, repeated, routine, rows } = repeatBed(() => ({ db, a, food }));
-  beforeAll(async () => {
-    const t = await createTestDb();
-    db = t.db as unknown as Db;
-    close = t.close;
-  });
-  afterAll(() => close());
   const user = async () =>
     ownerFromVerifiedSession(
       await createTestUser(db as never, `day${(n += 1)}@example.test`),
     );
+  // a database a test: each read checks again every answer its database gave before
+  // (`db/conditional.ts`, `sweep`), so the last tests paid for all of them
+  afterEach(() => close());
   beforeEach(async () => {
+    const t = await createTestDb();
+    db = t.db as unknown as Db;
+    close = t.close;
     a = await user();
     food = await item("food", "Avena");
   });
