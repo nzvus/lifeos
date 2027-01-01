@@ -37,6 +37,7 @@ import { useLater } from "@/features/later";
 import { daysGiven } from "./days-place";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
+import { addOnce, askField } from "@/features/day/day-toast";
 import { useCook } from "./cook";
 import { MakeInPlace } from "./MakeInPlace";
 import { useGone } from "./gone";
@@ -259,15 +260,19 @@ function List({
     key: "log",
     label: w.log,
     icon: "log",
-    onClick: () =>
-      void server
-        .log!.now("item:" + id)
-        .catch(() => null)
-        .then((p) =>
-          p && "id" in p
-            ? verbs.say(name + " · " + add.inPlace.logged, undoOf(server.log!.revert, p))
-            : verbs.say(add.inPlace.failed),
-        ),
+    onClick: async () => {
+      const { now, revert } = server.log!;
+      const key = "item:" + id;
+      const why = await askField(
+        async () => {
+          // tapped again after a lost answer, it is the same one (ADR-0070)
+          const p = await addOnce(["now", key], (made) => now(key, { id: made }));
+          return p && "id" in p ? p : null;
+        },
+        (p) => verbs.say(name + " · " + add.inPlace.logged, undoOf(revert, p)),
+      );
+      if (why !== null) verbs.say(why);
+    },
   });
   // Each box's actions row (PAT-101): its object's verbs (MOD-20), «Altro» gone.
   // a dish's ricette, as it will be with the one picked to join in it (PA-06)

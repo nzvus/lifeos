@@ -18,6 +18,7 @@ import {
   type UserKindInput,
 } from "@lifeos/core/kinds/user";
 import type { TrackerState } from "@/features/account/TrackerForm";
+import { madeOf } from "@/features/typed-over";
 
 const WORDS: Record<string, string> = {
   name: "Un nome di 2–40 caratteri.",
@@ -61,7 +62,7 @@ export async function createTracker(
       else errors["field." + x.field] = WORDS[x.error]!;
     return { errors, n: prev.n + 1 };
   }
-  const key = await createUserKind(db, owner, built.row);
+  const key = await createUserKind(db, owner, built.row, madeOf(data));
   const id = await userKindId(db, owner, key);
   revalidatePath("/", "layout");
   redirect(id ? "/oggi/tracker/" + id : "/oggi/elenco");

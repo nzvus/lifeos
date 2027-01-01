@@ -16,11 +16,14 @@ import { draw, leave, page } from "../../../../packages/kit/src/test-react";
 import { AddThings } from "./add/AddThings";
 import { useDayToast } from "./day/day-toast";
 import { WaterRow } from "./day/WaterRow";
+import { Library } from "./library/Library";
+import type { LibraryRow } from "./library/library";
 import { PantryActions } from "./library/PantryActions";
 import { useJoin } from "./library/way-of";
 import { ThisTime } from "./plan/ThisTime";
 import { WeightsForm } from "./progress/WeightsForm";
 import { StartButton } from "./training/StartButton";
+import { usePoi } from "./training/use-poi";
 
 const FAILED = WORDS.form.failed;
 const lost = () => Promise.reject(new TypeError("Failed to fetch"));
@@ -183,6 +186,60 @@ describe("a tap whose save has no answer says so", () => {
     start.mockImplementation(async () => "gone");
     await pick("item:x");
     expect(shows("gone")).not.toThrow();
+  });
+
+  it("«Registra» in the Elenco: said so, and tapped again it is the same one", async () => {
+    const log = vi.fn<Fn>(lost);
+    const r = { key: "i", foodId: "f", name: "Creatina", sub: "", uses: 0, values: {} };
+    const now = () =>
+      draw(() => {
+        const list = Library({
+          server: { log: { now: log, revert: lost } } as never,
+          ...{ meals: [], exercises: [], view: "intakes" },
+          foods: [{ ...r, intake: true, food: { strip: [] } } as unknown as LibraryRow],
+        });
+        return (list.type as Fn)(list.props);
+      });
+    const tap = async () => {
+      (deep(now(), (o) => o["key"] === "log")["onClick"] as Fn)();
+      await settled();
+    };
+    const shows = (text: string) => () => deep(now(), (o) => o["text"] === text);
+    await tap();
+    expect(shows(REPEAT.unanswered)).not.toThrow();
+    await tap();
+    const sent = () => log.mock.calls.map(([key, by]) => [key, (by as Bag)?.["id"]]);
+    expect(sent()[0]).toEqual(["item:f", expect.any(String)]);
+    expect(sent()[1]).toEqual(sent()[0]);
+    // refused: it is not there, and the next one is another
+    log.mockImplementation(async () => ({ refused: "unknown" }));
+    await tap();
+    expect(shows(FAILED)).not.toThrow();
+    log.mockImplementation(async () => ({ id: "x", undo: null }));
+    await tap();
+    expect(sent()[2]).toEqual(sent()[0]);
+    expect(sent()[3]![1]).not.toBe(sent()[0]![1]);
+  });
+
+  it("«+» in the gym: picked again, the same exercise's id; another has its own", async () => {
+    const add = vi.fn<Fn>(lost);
+    const no = vi.fn();
+    const poi = () =>
+      draw(() => usePoi({ actions: { add } as never, catalog: [], say: () => {}, no }));
+    expect(await poi().add("s", "x")).toBe(false);
+    await poi().add("s", "y");
+    await poi().add("s", "x");
+    expect(no).toHaveBeenCalledTimes(3);
+    const [first, other, again] = add.mock.calls.map((c) => c[2]);
+    expect(first).toEqual(expect.any(String));
+    expect(again).toBe(first);
+    expect(other).not.toBe(first);
+    // stored: the next one is a new one
+    add.mockImplementation(async () => true);
+    expect(await poi().add("s", "x")).toBe(true);
+    await poi().add("s", "x");
+    expect(add.mock.calls[3]![2]).toBe(first);
+    expect(add.mock.calls[4]![2]).not.toBe(first);
   });
 
   it("a drink's time on its clock", async () => {

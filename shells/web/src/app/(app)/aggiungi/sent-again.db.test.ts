@@ -11,6 +11,7 @@ import { createTestDb, createTestUser, type TestDb } from "@lifeos/core/db/test-
 import { readEntry, trashEntry } from "@lifeos/core/entries";
 import { createMovement } from "@lifeos/core/money";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
+import { createExercise, startSession } from "@lifeos/core/training";
 import { opened } from "@/features/test-form";
 import EntryEditPage from "../voce/[id]/page";
 import MealPage from "./pasto/page";
@@ -18,7 +19,8 @@ import MovementPage from "./spesa/page";
 import { objectCreate } from "../[area]/[type]/[id]/actions";
 import { bought, counted } from "../[area]/[type]/[id]/food-actions";
 import { saveGoal } from "../oggi/andamento/obiettivi/nuovo/actions";
-import { startGym } from "../palestra/actions";
+import { createTracker } from "../[area]/[type]/[id]/tracker-actions";
+import { addGymExercise, startGym } from "../palestra/actions";
 import { saveSettingsForm } from "../profilo/actions";
 
 const state = vi.hoisted(() => ({}) as { db?: unknown; owner?: unknown; at?: unknown });
@@ -312,6 +314,84 @@ describe("sent again after a lost answer, stored once", () => {
       vi.useRealTimers();
     }
     expect(await stored()).toHaveLength(1);
+  });
+});
+
+describe("an exercise added in the gym and a new tracker, sent again", () => {
+  const another = async () =>
+    ownerFromVerifiedSession(
+      await createTestUser(db as TestDb, "third" + n + "@example.com"),
+    );
+  const gym = async (of: Owner) => {
+    const none = { pattern: null, equipment: null, sides: "both" } as const;
+    const exercise = await createExercise(db, of, "Rematore", none);
+    if (exercise === "taken") throw new Error("taken");
+    const { id } = exercise;
+    const session = await startSession(db, of, {
+      ...{ day: DAY as never, startAt: new Date(), routineId: null, exerciseIds: [] },
+    });
+    return { id, session };
+  };
+  const parts = async (session: string) =>
+    (await db.select().from(s.entries).where(eq(s.entries.parentId, session))).filter(
+      (e) => !e.deletedAt,
+    );
+
+  it("the exercise: one; taken off since, a new one; another tap, another", async () => {
+    const { id, session } = await gym(a);
+    const made = crypto.randomUUID();
+    expect(await addGymExercise(session, id, made)).toBe(true);
+    expect(await addGymExercise(session, id, made)).toBe(true);
+    expect((await parts(session)).map((e) => e.id)).toEqual([made]);
+    await trashEntry(db, a, made);
+    expect(await addGymExercise(session, id, made)).toBe(true);
+    expect(await addGymExercise(session, id, crypto.randomUUID())).toBe(true);
+    expect(await parts(session)).toHaveLength(2);
+  });
+
+  it("the exercise: another person's id is neither answered nor changed", async () => {
+    const mine = await gym(a);
+    const made = crypto.randomUUID();
+    await addGymExercise(mine.session, mine.id, made);
+    const [before] = await parts(mine.session);
+    const b = (state.owner = await another());
+    const theirs = await gym(b as Owner);
+    await expect(addGymExercise(theirs.session, theirs.id, made)).rejects.toThrow();
+    expect(await parts(theirs.session)).toEqual([]);
+    expect(await parts(mine.session)).toEqual([before]);
+  });
+
+  const tracker = (made: string, name: string, family = "habit") =>
+    createTracker(
+      { errors: {}, n: 0 },
+      posted(made, { name, family, shape: "instant", fields: "[]" }),
+    );
+  const trackers = async (of: Owner) =>
+    (await db.select().from(s.kinds).where(eq(s.kinds.userId, of.id))).map((k) => [
+      k.key,
+      k.name,
+      (k.definition as { family: string }).family,
+    ]);
+
+  it("the tracker: one, as typed the last time; another form's is its own", async () => {
+    const made = crypto.randomUUID();
+    await saved(tracker(made, "Mal di testa"));
+    await saved(tracker(made, "Mal di testa"));
+    expect(await trackers(a)).toEqual([["mal_di_testa", "Mal di testa", "habit"]]);
+    await saved(tracker(made, "Emicrania", "body"));
+    // what was logged on it names its key: it stays
+    expect(await trackers(a)).toEqual([["mal_di_testa", "Emicrania", "body"]]);
+    await saved(tracker(crypto.randomUUID(), "Mal di testa"));
+    expect(await trackers(a)).toHaveLength(2);
+  });
+
+  it("the tracker: another person's id is never written over", async () => {
+    const made = crypto.randomUUID();
+    await saved(tracker(made, "Mal di testa"));
+    const b = (state.owner = await another()) as Owner;
+    await expect(tracker(made, "Suo")).rejects.not.toThrow(/^\//);
+    expect(await trackers(a)).toEqual([["mal_di_testa", "Mal di testa", "habit"]]);
+    expect(await trackers(b)).toEqual([]);
   });
 });
 

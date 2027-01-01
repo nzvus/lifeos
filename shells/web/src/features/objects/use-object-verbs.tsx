@@ -1,6 +1,6 @@
 "use client";
 import type { LineFood } from "@/features/add/LineAdd";
-import type { Picked } from "@/features/add/things-view";
+import type { Picked, Tap } from "@/features/add/things-view";
 import type { PrepsOf } from "@/features/box/preps-row";
 import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
@@ -146,7 +146,8 @@ export type VerbServer = {
   /** A thing logged now from its box (a meal saved's «Registra», PAT-60); «Annulla» reverts
    *  its token (Q-544 (a)). */
   log?: {
-    now: (key: string) => Promise<Picked>;
+    /** `tap`: the id its entry takes, made at the tap (ADR-0070). */
+    now: (key: string, tap: Tap) => Promise<Picked>;
     revert: (token: string) => Promise<boolean>;
   };
   /** A food, a meal or an exercise made in place in the Library (his §226–§228, K2; W-42): its
