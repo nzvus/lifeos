@@ -133,7 +133,6 @@ export const training = {
     savedInto: (name: string) => "Aggiornata con oggi la scheda «" + name + "»",
     less: (what: string) => what + ": meno",
     more: (what: string) => what + ": più",
-    how: "Come valutiamo",
     adviceScore: "voto",
     adviceNone: "niente perso finora",
     adviceAdd: "da aggiungere",

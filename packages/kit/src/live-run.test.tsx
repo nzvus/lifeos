@@ -311,11 +311,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
   });
 
   it("the advice of now (Q-433 (b), W-129 (30)): one explained tile above the key, no «?» (Q-471); none given, none drawn", () => {
-    const foot = (advice?: {
-      title: string;
-      text: string;
-      why: { href: string; label: string };
-    }) =>
+    const foot = (advice?: { title: string; text: string }) =>
       renderToStaticMarkup(
         <LiveSteps label="serie 3 di 3" steps={[]} {...(advice ? { advice } : {})}>
           <button type="button">Serie 3</button>
@@ -324,11 +320,10 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     const html = foot({
       title: "recuperi −11",
       text: "tieni le pause vicine a quelle previste",
-      why: { href: "/come", label: "Come valutiamo" },
     });
     expect(html).toContain("k-liveadvice");
     expect(html).toContain("k-infotile explain");
-    expect(html).not.toContain('href="/come"'); // no «?» on a «cos'è» (Q-471 (A))
+    expect(html).not.toContain("<a "); // no «?» on a «cos'è» (Q-471 (A))
     expect(html.indexOf("k-liveadvice")).toBeLessThan(html.indexOf("k-livekeyrow"));
     expect(foot()).not.toContain("k-liveadvice");
   });
