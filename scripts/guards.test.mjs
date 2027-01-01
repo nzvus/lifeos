@@ -561,9 +561,18 @@ describe("Claude Code hooks (PAT-91)", () => {
       const [mine, pushs] = [run(), push()];
       expect([mine.status, pushs.status], p).toEqual([1, 2]);
       expect(mine.stdout, p).toContain("no such ID");
-      expect(mine.did, "no big check after a cheap one failed").toEqual([]);
       put(p, "");
     }
+    // every fault in one go (1 Jan: nine pushes refused one fault at a time)
+    put("scripts/check.py", 'print("[ERROR] no such ID"); raise SystemExit(1)');
+    for (const p of parts) put(p, `console.log("red ${p}"); process.exit(1)`);
+    put("packages/core/src/a.ts", "export const a = 9;\n");
+    put("home/bin/npx", '#!/bin/sh\necho "red $2"; exit 1\n');
+    for (const said of [run().stdout, push().stderr])
+      for (const fault of ["no such ID", ...parts, "vitest", "tsc"])
+        expect(said, fault).toContain(fault.startsWith("no") ? fault : `red ${fault}`);
+    put("home/bin/npx", `#!/bin/sh\necho "npx $*" >> ${root}/home/log\n`);
+    for (const p of [...parts, "scripts/check.py"]) put(p, "");
     // asked by the push, which has just run them: the big checks alone
     put("scripts/one.mjs", "process.exit(1)");
     put("packages/core/src/a.ts", "export const a = 3;\n");

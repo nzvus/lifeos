@@ -61,6 +61,8 @@ export type FoodTargets = {
     /** The gaps (eaten − used, signed kcal) on the main goal's way (FD-21); none without a goal. */
     range?: [low: number, high: number];
     floored?: boolean;
+    /** The floor that held, when it is not the BMR: `LEAST_KCAL` (FD-20). */
+    least?: number;
     /**
      * What the priors said the same week cost (WeekEnergy.priors summed): the
      * learnt expenditure over it calibrates a single day (ledger BODY-30).
@@ -96,7 +98,7 @@ const autoWeeks = (rows: readonly TargetDecision[]) =>
 /**
  * The food follows the day (BD-31): the week keeps its kcal, each day gets the week's kcal less
  * the mean of the days' costs plus its own. Integers by largest remainder, so the days sum to
- * days × weekKcal exactly — unless the base falls under `floorKcal` (the BMR, BD-30): then the
+ * days × weekKcal exactly — unless the base falls under `floorKcal` (FD-20, BD-30): then the
  * base is the floor and the week ends higher (`floored`).
  */
 export function shareWeek(
@@ -130,6 +132,8 @@ const FLAT_DENSITY = 7700;
 /** The least fat of a day (FD-22, the user's written rule): both hold, whatever the goal says. */
 const FAT_MIN_SHARE = 0.2;
 const FAT_MIN_PER_KG = 0.6;
+/** No day's target goes under it, whatever the BMR (FD-20). */
+export const LEAST_KCAL = 1200;
 const FIBRE_PER_1000 = 14;
 const FIBRE_MIN = 25;
 
@@ -170,7 +174,7 @@ function rangeOf(
 
 /**
  * An automatic week's targets with the food goals (FD-20…22): kcal = E − deficit (the weight
- * goal's pace, else the deficit goal), never under the BMR; protein and fat per kg of the trend
+ * goal's pace, else the deficit goal), never under the BMR nor 1 200; protein and fat per kg of the trend
  * weight, fat at least 20 % of kcal and 0.6 g per kg; carbs the rest; fibre 14 g per 1 000 kcal,
  * at least 25 g. Null for a week that is not automatic.
  */
@@ -189,11 +193,14 @@ export function dynamicTargets(
   const paceDeficit = numOf(p["deficitKcal"]);
   const deficit = paceDeficit ?? params.deficitKcal ?? DEFAULT_DYNAMIC.deficitKcal;
   const wanted = Math.round(E - deficit);
-  const weekKcal = Math.max(Math.round(bmr), wanted);
+  const floor = Math.max(Math.round(bmr), LEAST_KCAL);
+  const weekKcal = Math.max(floor, wanted);
+  // each day's share is held too, so a rest day never goes under it
   const shared =
     share && share.costs.length === 7 && share.index >= 0 && share.index < 7
-      ? shareWeek(weekKcal, share.costs, Math.round(bmr))
+      ? shareWeek(weekKcal, share.costs, floor)
       : null;
+  const floored = weekKcal > wanted || (shared?.floored ?? false);
   const kcal = shared ? shared.kcal[share!.index]! : weekKcal;
   const protein = Math.round((params.proteinGPerKg ?? DEFAULT_DYNAMIC.proteinGPerKg) * W);
   const fat = Math.max(
@@ -218,8 +225,15 @@ export function dynamicTargets(
         paceDeficit !== null ? "pace" : params.deficitKcal !== null ? "goal" : "none",
       ratePctWeek: numOf(p["ratePctWeek"]),
       trendKg: W,
-      ...rangeOf(params, week, W, Math.round(E) - weekKcal, Math.max(0, E - bmr)),
-      floored: weekKcal > wanted || (shared?.floored ?? false),
+      ...rangeOf(
+        params,
+        week,
+        W,
+        Math.round(E) - weekKcal,
+        Math.max(0, E - Math.max(bmr, LEAST_KCAL)),
+      ),
+      floored,
+      ...(floored && bmr < LEAST_KCAL ? { least: LEAST_KCAL } : {}),
       ...priorSum(p["priors"]),
       ...(shared
         ? { weekKcal, costKcal: Math.round(Math.max(0, share!.costs[share!.index]!)) }

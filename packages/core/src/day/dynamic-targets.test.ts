@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { foodParams, type Goal } from "../goals";
-import { dynamicTargets, targetsOn, whoseKcal, type TargetDecision } from "./targets";
+import {
+  dynamicTargets,
+  LEAST_KCAL,
+  targetsOn,
+  whoseKcal,
+  type TargetDecision,
+} from "./targets";
 
 // «Rec»'s numbers as goals (drizzle/0008 copies them unchanged) and the automatic week of 19 Oct.
 const goal = (source: string, value: number): Goal => ({
@@ -54,6 +60,29 @@ describe("a day's targets from the food goals (FD-20, FD-21, FD-22, PL-61)", () 
       kcal: 1792,
       basis: { floored: true },
     });
+  });
+
+  it("FD-20: never under 1 200 either, when the BMR is lower; each day of a shared week too", () => {
+    const small = (expenditureKcal: number) => ({
+      ...auto,
+      payload: { ...auto.payload, bmr: 1050, trendKg: 45, expenditureKcal },
+    });
+    const held = dynamicTargets(rec, small(1400))!; // 1400 − 322 = 1078, over the BMR
+    expect(held).toMatchObject({
+      kcal: 1200,
+      basis: { floored: true, least: LEAST_KCAL },
+    });
+    const over = dynamicTargets(rec, small(1600))!;
+    expect(over.kcal).toBe(1278);
+    expect([over.basis!.floored, over.basis!.least]).toEqual([false, undefined]);
+    // the gap's green stops there as the plan does (FD-21)
+    expect(held.basis!.range![0]).toBeGreaterThanOrEqual(LEAST_KCAL - 1400);
+    const costs = [300, 0, 300, 0, 300, 0, 0];
+    const days = costs.map((_, index) =>
+      dynamicTargets(rec, small(1600), { costs, index })!,
+    );
+    expect(Math.min(...days.map((d) => d.kcal))).toBe(1200);
+    expect(days[0]).toMatchObject({ kcal: 1500, basis: { least: LEAST_KCAL } });
   });
 
   it("FD-22: no food goals → maintenance, 1.8 g/kg protein, 0.8 g/kg fat", () => {
