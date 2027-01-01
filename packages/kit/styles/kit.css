@@ -12568,9 +12568,9 @@ button.k-ring-sq {
   display: grid;
   grid-template-columns: auto auto 1fr;
   align-items: center;
-  column-gap: 8px;
+  column-gap: var(--space-row);
   width: fit-content;
-  min-height: 44px;
+  min-height: var(--touch);
   padding: 4px 8px;
   border-radius: var(--r-control);
   background: var(--grown);
