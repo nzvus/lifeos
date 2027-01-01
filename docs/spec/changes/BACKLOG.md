@@ -184,7 +184,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** a pasto, a ricetta, an ingrediente, a marca or a confezione is joined, put inside another, archived, deleted or turned into another kind, and the user knows before
   what becomes of its days, plans, numbers and prices. A ricetta is chosen as it is added, and two are told apart at a glance.
   **Why:** «hai studiato tutti i possibili casi e test cases? cosa dovrebbe succedere in ognuno di essi?» (31 Dec); the rest: words § W-286.
-  **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases, counted again 1 Jan: 86 right, 12 differ, 13 missing, 12 make no sense; the 25 wait for a look.
+  **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases, counted again 1 Jan: 88 right, 10 differ, 13 missing, 12 make no sense; the 23 wait for a look.
   (2) [half] the mends, each said in the table's own row. Done 31 Dec and 1 Jan: no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write of a food's values goes through
   it; ADR-0068), nor its «Valore per euro»; archived things stay out of new lists and come back from their box; a repeat turns with its pasto (RP-09), stops with its thing, a tracker too, and holds it
   from deletion; a food's writes send 3 or 4 statements (`item-reads.ts`, `food-writes.db.test.ts`);
