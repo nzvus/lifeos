@@ -17,7 +17,15 @@ import type { GlyphOf } from "./glyph";
 import { useMorph } from "./morph";
 import { useWidth } from "./width";
 import { balanceTone, pieceBg, dimmed, signed, type EnergyData } from "./energy";
-import { eatenLayers, rates, samples, stacked, valueAt, type Meal } from "./day-hours";
+import {
+  byNow,
+  eatenLayers,
+  rates,
+  samples,
+  stacked,
+  valueAt,
+  type Meal,
+} from "./day-hours";
 import { ten } from "./numbers";
 
 export type DayLane = {
@@ -26,7 +34,13 @@ export type DayLane = {
   /** Spans on the lane, each in its family's colour (`fam-*`). */
   spans?: { from: number; to: number; fam: string }[];
   /** A level through the day (caffeine's mg), drawn as an area to `top`, a dashed line at `mark`. */
-  level?: { pts: [number, number][]; mark: number; fam: string };
+  level?: {
+    pts: [number, number][];
+    mark: number;
+    fam: string;
+    /** Its words when tapped (PAT-115): its unit, what it is now and at the day's end, its line. */
+    says?: { unit: string; now: string; end: string; mark: string };
+  };
 };
 
 export type DayHoursData = {
@@ -108,14 +122,7 @@ export function DayHours({
   const laneY = (j: number) => MAIN + GAP + j * (LANE + GAP);
   const H = laneY(d.lanes.length) - GAP;
   const ticks = HOURS.filter((m) => m > from && m < to);
-  const eatenNow = d.meals.reduce((a, q) => a + (q.m <= end ? q.kcal : 0), 0);
-  const balNow = ten(
-    eatenNow -
-      valueAt(
-        M.map((m, i) => [m, outC[i]!] as [number, number]),
-        end,
-      ),
-  );
+  const balNow = byNow(d, end).gap;
   return (
     <div className={"k-hours" + (shut ? " shut" : "")}>
       {/* the time charts' one head (Q-250 (a)): its icon, then its reading as a tile to tap and

@@ -32,6 +32,8 @@ export type EnergyData = {
   tone: string;
   /** The day's use: its end, its ± and what is spent by now (null on a closed day). */
   spend: { end: number; sd: number; sofar: number | null } | null;
+  /** A day still to come: nothing of it is done yet. */
+  ahead?: true;
   /** The use's pieces in the bar's order (`DAY_TAGS`), adding up to `spend.end`. */
   parts: {
     key: string;

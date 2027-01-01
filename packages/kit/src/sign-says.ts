@@ -41,6 +41,10 @@ export type SignValue = {
   total?: number | null;
   /** The word for what is done here: «mangiato». */
   done?: string;
+  /** How sure all of it is, as much above as below. */
+  sd?: number;
+  /** What comes after a value of now: not in `parts`, nor in their sum. */
+  then?: SignValue["parts"];
   /** Said only roughly: the two ends. */
   rough?: readonly [number, number];
   against?: readonly SignRef[];
@@ -66,7 +70,7 @@ function refSaid(r: SignRef, unit: string): string {
   if (r.v === null) return S.noRef(name);
   const v = typeof r.v === "number" ? number(r.v, unit) : F.range(r.v[0], r.v[1], unit);
   const own = r.name ? S.by[r.by] + " " : "";
-  const sure = r.sd === undefined ? "" : S.sure(number(r.sd, unit));
+  const sure = r.sd === undefined ? "" : ", " + S.sure(number(r.sd, unit));
   if (r.gap === undefined) return name + " " + own + v + sure;
   const gap = r.gap === 0 ? S.same : S.gap(bare(Math.abs(r.gap), unit), r.gap > 0);
   return gap + " " + name + ", " + own + v + sure;
@@ -78,10 +82,12 @@ export function valueSaid(x: SignValue): SignSaid {
   const word = (p: SignValue["parts"][number]) =>
     (p.state === "done" && x.done ? x.done : S.state[p.state]) +
     (p.about ? " " + S.about : "");
-  const said = x.parts.map((p) => ({
+  const saying = (p: SignValue["parts"][number]) => ({
     word: word(p),
     v: p.v === null ? WORDS.unknown : number(p.v, unit),
-  }));
+  });
+  const said = x.parts.map(saying);
+  const each = (xs: typeof said) => and(xs.map((p) => p.word + " " + p.v));
   // one part alone is the name; more: their sum is, and each is said after it
   const alone = said.length === 1 && !x.rough;
   const title = x.rough
@@ -90,8 +96,10 @@ export function valueSaid(x: SignValue): SignSaid {
       ? capital(said[0]!.word) + " " + said[0]!.v
       : S.all + " " + (x.total == null ? WORDS.unknown : number(x.total, unit));
   const rest = [
-    alone ? "" : and(said.map((p) => p.word + " " + p.v)),
+    alone ? "" : each(said),
+    x.sd === undefined ? "" : S.sure(number(x.sd, unit)),
     ...(x.against ?? []).map((r) => refSaid(r, unit)),
+    x.then?.length ? S.then(each(x.then.map(saying))) : "",
     x.was === undefined ? "" : S.was(number(x.was, unit)),
     x.today === undefined
       ? ""

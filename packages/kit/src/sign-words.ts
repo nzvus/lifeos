@@ -33,7 +33,19 @@ export const SIGNS = {
     usual: "di solito",
   },
   noRef: (name: string) => `${name} non si sa`,
-  sure: (sd: string) => `, ${sd} in più o in meno`,
+  sure: (sd: string) => `${sd} in più o in meno`,
+  /** What is still to come, after a value of now. */
+  then: (each: string) => `poi ${each}`,
+  /** The day's energy (`energy-says.ts`). */
+  energy: {
+    eaten: "mangiato",
+    spent: "consumato",
+    use: "il consumo",
+    useByNow: "il consumo fin qui",
+    useAtEnd: "il consumo a fine giornata",
+    way: "l’intervallo del tuo obiettivo",
+    target: "l’obiettivo del giorno",
+  },
   gap: (v: string, over: boolean) => `${v} ${over ? "sopra" : "sotto"}`,
   same: "pari a:",
   /** With no variant picked in a row (`VariantRow`). */

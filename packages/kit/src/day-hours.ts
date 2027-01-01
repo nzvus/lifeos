@@ -7,6 +7,7 @@
  * big meal arrives later and longer. Totals = parts: each meal's curve reaches its kcal.
  */
 import { MACRO_KEYS } from "./energy";
+import { ten } from "./numbers";
 
 const STEP_MIN = 10;
 
@@ -49,6 +50,19 @@ export type Meal = {
   /** Still to eat: hatched (VIS-22, his Q-242 (a)). */
   planned?: boolean;
 };
+
+/** The balance by minute `now`: what is eaten, never a plan whose hour is gone, less what is spent. */
+export function byNow(
+  d: {
+    meals: readonly Meal[];
+    pieces: readonly { pts: readonly (readonly [number, number])[] }[];
+  },
+  now: number,
+): { eaten: number; spent: number; gap: number } {
+  const eaten = d.meals.reduce((a, q) => a + (q.m <= now && !q.planned ? q.kcal : 0), 0);
+  const spent = d.pieces.reduce((a, p) => a + valueAt(p.pts, now), 0);
+  return { eaten, spent, gap: ten(eaten - spent) };
+}
 
 /** The lag before a meal's energy arrives, minutes. */
 const LAG = 10;
