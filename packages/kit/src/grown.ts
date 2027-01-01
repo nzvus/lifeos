@@ -17,6 +17,8 @@ export function useGrown(
   start: string | null = null,
   /** What else a tap showed of the same late pieces (`useInside`). */
   tapped: string | null = null,
+  /** Where a tap outside it leaves it open: a shut would move the key under the next tap. */
+  spare?: (t: Element) => boolean,
 ) {
   const inside = useInside(tapped);
   const [key, set] = useState(start);
@@ -43,6 +45,7 @@ export function useGrown(
     leave,
     byHand,
     swapped,
+    spare,
     onKeyDown,
     shut,
     /** The tap that grows it, and shuts it when it is grown. */

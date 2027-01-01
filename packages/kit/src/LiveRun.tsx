@@ -18,8 +18,14 @@
  * The second view is `LiveCard.tsx`'s.
  * The kit knows no type (PAT-81): words, numbers, hues, icons and taps are the caller's.
  */
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { AboutTile } from "./About";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { RowScore } from "./Box";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
@@ -51,7 +57,8 @@ export function WordsPart({
   grown: Grown;
   of: string;
   title: string;
-  tint?: string | undefined;
+  /** The tile's own colour; none: the grey of a tile with none. */
+  tint?: string | false | undefined;
 }) {
   if (!grown.inside) return null;
   const { AboutTiles, GrownPart } = grown.inside;
@@ -540,7 +547,7 @@ export type LiveStep = DockStepTile & {
   icon: string;
   /** On the lit part's colour (the part's own numbers); else the tile's ground (the times). */
   part?: boolean;
-  /** Its «cos'è» (`AboutWords`' key): a tap on the number shows it under the tiles, a hold types. */
+  /** Its «cos'è» (`AboutWords`' key): a tap on the number grows the tile into it, a hold types. */
   about?: string;
   /** One side at a time (TR-13): the side this number is of, as the bar's halves — sx left, dx right. */
   side?: "sx" | "dx";
@@ -556,50 +563,54 @@ export function LiveSteps({
   label: string;
   hue?: string | undefined;
   steps: readonly LiveStep[];
-  /** The advice of now: in the «cos'è» tile's place while none is open (Q-433 (b)). */
+  /** The advice of now: it gives its room to a tile that grows (Q-433 (b)). */
   advice?: LiveAdviceData | null | undefined;
   /** The key, under the tiles, as wide as them. */
   children: ReactNode;
 }) {
-  // a tap on a tile's number: its «cos'è» under the tiles, a tap again folds it (PAT-112, W-115)
-  const [about, setAbout] = useState<string | null>(null);
-  const open = steps.find((s) => s.key === about);
+  // − and + beside it leave it open: shut, the line under the finger moved, and + twice on the
+  // pausa set the serie's count
+  const grown = useGrown(null, null, (t) => !!t.closest(".k-livestep"));
+  const at = steps.findIndex((s) => s.about && s.key === grown.key);
+  const open = steps[at];
+  // two tiles a line: the part hangs under the line of its own, across both
+  const end = at < 0 ? -1 : Math.min(at | 1, steps.length - 1);
   return (
     <div className={"k-livesteps" + mu(hue)} role="group" aria-label={label}>
-      {steps.map((s) => (
-        <span
-          key={s.key}
-          className={
-            "k-livestep" + (s.part ? " part" : "") + (s.side ? " " + s.side : "")
-          }
-        >
-          <StepEnds
-            label={s.label}
-            shown={s.shown}
-            typed={s.typed}
-            less={s.less}
-            more={s.more}
-            lead={<Glyph of={{ icon: s.icon }} size="m" />}
-            {...(s.about
-              ? {
-                  tap: () => setAbout((k) => (k === s.key ? null : s.key)),
-                  on: about === s.key,
-                }
-              : {})}
-          />
-        </span>
+      {steps.map((s, i) => (
+        <Fragment key={s.key}>
+          <span
+            className={
+              "k-livestep" +
+              (s.part ? " part" : "") +
+              (s.side ? " " + s.side : "") +
+              (i === at ? " k-grown" : "")
+            }
+            {...(s.about ? grown.tile(s.key) : {})}
+          >
+            <StepEnds
+              label={s.label}
+              shown={s.shown}
+              typed={s.typed}
+              less={s.less}
+              more={s.more}
+              lead={<Glyph of={{ icon: s.icon }} size="m" />}
+              {...(s.about ? { tap: () => grown.toggle(s.key), on: i === at } : {})}
+            />
+          </span>
+          {i === end && open?.about && (
+            <WordsPart
+              key={open.key}
+              grown={grown}
+              of={open.about}
+              title={open.label}
+              tint={open.part && "var(--mu)"}
+            />
+          )}
+        </Fragment>
       ))}
-      {open?.about && (
-        <div className="k-liveabout">
-          <AboutTile
-            of={open.about}
-            title={open.label}
-            shut={{ run: () => setAbout(null), keep: (t) => t.closest(".k-livesteps") }}
-          />
-        </div>
-      )}
       {!open && advice && (
-        <div className="k-liveabout k-liveadvice">
+        <div className="k-liveadvice">
           <InfoTile {...advice} explain={{}} />
         </div>
       )}

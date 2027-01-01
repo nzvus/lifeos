@@ -13,11 +13,14 @@ export type Shut = {
   run: () => void;
   /** The row its key stands in, found from the tile. */
   keep?: (tile: Element) => Element | null | undefined;
+  /** A tap there does its own job and leaves it open. */
+  spare?: ((t: Element) => boolean) | undefined;
 };
 
 /** Whether a tap on `t` shuts the tile: outside it and its key's row, and no hold's lift. */
-export function shutsAt(own: Element | null, s: Shut, t: Node): boolean {
-  return !!own && !heldLift() && !own.contains(t) && !s.keep?.(own)?.contains(t);
+export function shutsAt(own: Element | null, s: Shut, t: Element): boolean {
+  const mine = own?.contains(t) || (own && s.keep?.(own)?.contains(t));
+  return !!own && !heldLift() && !mine && !s.spare?.(t);
 }
 
 export function useShutOutside(tile: RefObject<Element | null>, shut: Shut | undefined) {
@@ -31,7 +34,7 @@ export function useShutOutside(tile: RefObject<Element | null>, shut: Shut | und
     if (!on) return;
     // a click, not a pointerdown: a finger landing to scroll is no tap (memory no-active-motion)
     const out = (e: MouseEvent) => {
-      const t = e.target as Node;
+      const t = e.target as Element;
       const s = now.current;
       if (s && shutsAt(tile.current, s, t)) s.run();
     };

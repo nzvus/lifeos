@@ -98,6 +98,7 @@ export function useGrowing(grown: Grown | undefined) {
     };
     // once, as it is drawn: a part is one tile's
   }, []);
-  useShutOutside(part, grown && { run: shut, keep: () => grown.at.current });
+  const keep = () => grown?.at.current;
+  useShutOutside(part, grown && { run: shut, keep, spare: grown.spare });
   return part;
 }

@@ -1,6 +1,7 @@
 // The live gym's words grow out of their own tile (PAT-13, W-273 (4)): under its line, one at a
 // time, the same tap shuts; the advice gives its room meanwhile. No DOM in node: the small React.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Grown } from "./grown";
 
 vi.mock("react", async (actual) => ({
   ...(await actual<typeof import("react")>()),
@@ -38,6 +39,49 @@ function order(tree: unknown): string[] {
           : [];
   return [...own, ...order(p["children"])];
 }
+/** The part goes up into its tile, as the browser plays it. */
+const partOf = (tree: unknown) =>
+  small.it!.find(tree, (p) => "grown" in p)["grown"] as Grown;
+
+describe("the foot's numbers", () => {
+  const step = (key: string) => ({
+    key,
+    label: key,
+    shown: "1",
+    icon: "clock",
+    about: key,
+  });
+  it("the words hang under their own line, before the next one; the advice goes and comes back", async () => {
+    const { LiveSteps } = await import("./LiveRun");
+    const draw = () =>
+      small.it!.draw(() =>
+        LiveSteps({
+          label: "serie 1 di 3",
+          steps: ["reps", "kg", "rest", "setup", "rir"].map(step),
+          advice: { title: "recuperi −11", text: "tieni le pause" },
+          children: null,
+        }),
+      );
+    const tap = async (k: string) => {
+      const t = small.it!.find(draw(), (p) => p["label"] === k && "tap" in p);
+      (t["tap"] as () => void)();
+      await settle();
+      return order(draw()).join(" ");
+    };
+    draw();
+    await settle();
+    expect(order(draw()).join(" ")).toBe("reps kg rest setup rir advice key");
+    expect(await tap("reps")).toBe("reps kg part of reps rest setup rir key");
+    // the other of the same line, then one of another line: one part, moved
+    expect(await tap("kg")).toBe("reps kg part of kg rest setup rir key");
+    expect(await tap("rest")).toBe("reps kg rest setup part of rest rir key");
+    expect(await tap("rir")).toBe("reps kg rest setup rir part of rir key");
+    const grown = partOf(draw());
+    grown.leave.current = () => grown.set(null);
+    expect(await tap("rir")).toBe("reps kg rest setup rir advice key");
+  });
+});
+
 it("the legend: a part under the three, one at a time", async () => {
   const { LiveKeys } = await import("./LiveRun");
   const draw = () =>

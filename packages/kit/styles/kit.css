@@ -5712,6 +5712,7 @@ html {
 /* a brand's tile, its pack's, a stato's: the area is the tile's own colour, not grey (W-273 (3)) */
 .k-variant.k-grown,
 .k-stato.k-grown,
+.k-livestep.part.k-grown,
 .k-grownpart.tinted,
 .k-statorow + .k-grownpart {
   --grown: color-mix(in oklab, var(--kin, var(--fam, var(--ink))) 34%, var(--sheet));
@@ -13769,12 +13770,52 @@ button.k-livename {
 .k-liverun:has(.k-livevotoopen) .k-liveadvice {
   display: none;
 }
-/* with a fourth row of tiles and the advice, the card holds the serie and the legend: the time
-   chart would be cut (seen on a sessione just started, Round 18) */
-.k-liverun:has(.k-livesteps > .k-livestep:nth-child(7)):has(.k-liveadvice)
-  .k-liveviews
-  .k-trend {
-  display: none;
+/* the card gives its room to what grows in it or under it, whole pieces at a time: first the time
+   chart, then the legend, then the bars get low; never one cut in two */
+.k-liverun .k-liveviews {
+  container: livecard / size;
+  flex-basis: 52px;
+}
+@container livecard (height < 254px) {
+  .k-liverun .k-trend {
+    display: none;
+  }
+}
+@container livecard (height < 146px) {
+  .k-liverun .k-livekeys3 {
+    display: none;
+  }
+  .k-liverun .k-liveserie {
+    min-height: 40px;
+  }
+}
+.k-liverun .k-liveviews:has(> .k-liveserie ~ .k-grownpart) {
+  > .k-trend {
+    display: none;
+  }
+  /* lower, a bar's two numbers lie on each other */
+  > .k-liveserie {
+    min-height: 56px;
+  }
+  > .k-grownpart {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+/* and no longer than the screen: then the words scroll in their part, the key stays. With the «+»'s
+   add open it is the add that gives way */
+.k-liverun:has(> .k-livesteps > .k-grownpart):not(:has(.k-liveadd)) {
+  > .k-liveground {
+    flex-shrink: 0;
+  }
+  > .k-livesteps {
+    flex-shrink: 1;
+    min-height: 0;
+  }
+}
+.k-liverun > .k-livesteps > .k-grownpart {
+  overflow-y: auto;
 }
 /* the parts: one sideways row, faded at its edge (W-109 (1)) */
 .k-livechips {
@@ -14385,14 +14426,21 @@ button.k-livename {
   border-radius: var(--r-control);
   background: none;
 }
-/* its «cos'è» open: the tile ringed once (the focus ring is that ring), the text under the tiles */
+/* grown, the area is one ground with its tile; a side's halves stay: its words are about them */
+.k-livestep.part.k-grown {
+  --kin: var(--mu);
+}
+.k-livestep.k-grown:not(.sx, .dx) > .k-step {
+  background: none;
+}
+.k-livesteps > .k-grownpart {
+  grid-column: 1 / -1;
+}
 /* a finger's tap; the keyboard keeps its ring (:focus-visible) */
 .k-livestep > .k-step:has(.k-steptap):not(:has(:focus-visible)):focus-within {
   outline: none;
 }
-.k-livestep:has(.k-steptap.on) > .k-step {
-  box-shadow: inset 0 0 0 1.5px var(--ink);
-}
+.k-liveadvice,
 .k-liveabout {
   grid-column: 1 / -1;
 }
@@ -14681,7 +14729,7 @@ button.k-livename {
   box-shadow: 0 0 0 var(--ring) var(--fam, var(--ink));
 }
 /* a tile alone in its row (a past serie lit: RIR, no times): the whole row */
-.k-livesteps > .k-livestep:nth-child(odd):not(:has(+ .k-livestep)) {
+.k-livesteps > .k-livestep:nth-child(odd of .k-livestep):not(:has(+ .k-livestep)) {
   grid-column: 1 / 3;
 }
 

@@ -622,7 +622,8 @@ A screen is only a composition of these pieces (PRD-18).
   (Q-432 (a)), the legend in three tiles, the exercise's time chart (VIS-115); then the session: its routine's sessions as
   stacked cells, the week's muscles against their range, each exercise's tonnage beside the last time's;
   **the foot**: one-line step tiles, − at one end, + at the other, the number large over its faint icon, no word (a tap
-  on the number: its «cos'è», PAT-112; a hold types it): reps and kg on the muscle's colour, the pausa and the setup
+  on the number: its «cos'è», PAT-112, grown under its own line of tiles, PAT-13, and it stays while − and + are
+  pressed; a hold types it): reps and kg on the muscle's colour, the pausa and the setup
   (TR-62) on the tile's, while no set runs how many sets and warm-ups (Q-376 (a); the sets kept on the entry,
   Q-379 (a), and the score counts against them), and what is asked — RIR, «come ti senti» — as a step tile that says «—» until
   said. Under them **one primary that is the clock**: its word is what a tap does, its number the rest left (the set's
@@ -630,7 +631,8 @@ A screen is only a composition of these pieces (PRD-18).
   green when a tap starts, the type's colour while he works. «Togli» or «Annulla» beside it only while they apply.
   **The advice of now** (Q-433 (b), MOD-52, TR-26): WHEN no set runs and there is something to say THEN one explained tile
   stands above the key: before the first set what was logged before it, the low ones first; then the criterion that lost
-  most and what to do; nothing lost, what to add (TR-34).
+  most and what to do; nothing lost, what to add (TR-34). It gives its room to a number that grows, and the card gives
+  the rest, a whole piece at a time: the time chart, the legend, then the bars lower; the key never moves.
   **The judging**: a set against its plan, one at another load read first as its reps at the planned load (TR-21; Q-427
   (a)), as the score reads it; the next set's reps start on the forecast, the set just done less his usual drop (Q-429 (a)),
   their number in the colour the bar would get when under the plan; the plan itself never moves live.
@@ -672,8 +674,8 @@ A screen is only a composition of these pieces (PRD-18).
   a field — has one text, said once, sourced: in `i18n/about.ts`, the score criteria in `judgements.ts`,
   a prep's in `i18n/food.ts` beside its drawing; `touches` names only what the code reads. A test
   lists every declared thing; one with no text stands in `about-baseline.json`, which only shrinks.
-  It is shown in place by the kit `About` (`AboutTile`, W-51's `InfoTile` `explain`): a second tap
-  gives the whole text, never a pop-up (PAT-100). [prep change §4–§6, archive] — Today: built for
+  It is shown in place: its tile grows into it (PAT-13, kit `AboutTiles`), or the kit `AboutTile` opens (W-51's
+  `InfoTile` `explain`; a second tap gives the whole text), never a pop-up (PAT-100). [prep change §4–§6, archive] — Today: built for
   gruppi, nutrients, the macros' kinds, the preps; the exercise values, the chart's parts; the rest in the baseline.
   Each text names the criterion of «Come valutiamo» that reads it.
 
