@@ -622,12 +622,12 @@ print(push(page))`;
 
   it("reads a desktop's weight as CI will: 383.2 KB here were 384.1 there (9812f036)", () => {
     // the real case: CI refused the Library over 384, the desktop's own passed, 0.8 under it;
-    // the limit has come down since, so each is as far under today's as it was under that one
+    // the limit has come down since, and CI's part is a share: each is put at the same share of today's
     const most = MOST.find(([is]) => is.test("/[area]/elenco"))[1];
-    const page = (packed) => [{ page: "/[area]/elenco", packed }];
-    const [red] = over(page(most - 0.8));
-    expect((red.packed - most).toFixed(1)).toBe("0.1");
-    expect(over(page(most - 1.7))).toEqual([]); // main the same day, 383.2 in CI
+    const was = (kb) => [{ page: "/[area]/elenco", packed: (kb / 384) * most }];
+    const [red] = over(was(383.2));
+    expect(((red.packed / most) * 384).toFixed(1)).toBe("384.1");
+    expect(over(was(382.3))).toEqual([]); // main the same day, 383.2 in CI
   });
 
   it("holds a turn that drew for the user and did not say of what (W-207)", () => {
