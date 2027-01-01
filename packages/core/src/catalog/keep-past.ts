@@ -19,6 +19,7 @@
  */
 import { and, eq, isNotNull, notInArray, sql } from "drizzle-orm";
 import { entryLines, entryLineValues } from "../db/schema";
+import { Stale } from "../db/whole";
 import type { IsoDate } from "../engines/time";
 import { ESTIMATE_FIELDS } from "../food/catalog";
 import { EDIBLE_FIELD } from "../food/edible";
@@ -171,7 +172,9 @@ function joined(lines: readonly Line[], past: Past, then: Past): LineRows {
   const [was, is] = [readersOf(past).now, readersOf(then)];
   const now = new Map(then.lines.map((l) => [l.id, l]));
   return lines.map((l) => {
-    const to = now.get(l.id)!;
+    const to = now.get(l.id);
+    // its tick taken off, or the line, by a command that came between
+    if (!to) throw new Stale("joined: a line is no more eaten");
     // what the other food says, whatever the line keeps itself already
     const [said, other] = [was(l), is.now({ ...to, values: withoutKept(to.values) })];
     const units = [...said.keys(), ...other.keys()].filter((u) => u !== EDIBLE_FIELD);
