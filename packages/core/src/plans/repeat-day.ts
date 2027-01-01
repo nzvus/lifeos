@@ -69,6 +69,7 @@ import {
 import { readPlanDayOnce } from "./plan-day-once";
 import { blockRow, readBlockOf, standing, standsAt } from "./repeat-read";
 import { readTapped, type Along } from "./planned-reads";
+import { entryMade } from "./repeat-thing";
 import { plannedRows, writePlannedSessionVerb } from "./write-day";
 
 /**
@@ -472,15 +473,14 @@ async function thingOf(w: Writer, key: string, today: IsoDate) {
   }
   const items = [{ itemId: id, quantity: null }];
   const block: Block = { ...blank, area: "Corpo", items, kind: null };
-  const along = read.of === "route" ? read.along.get(id) : undefined;
+  const made = read.of ? entryMade(read.of)?.made : null;
+  const along = made === "along" ? read.along.get(id) : undefined;
   if (along) return { block, along };
-  const its = { routine: read.exercises.get(id), exercise: [id] };
   // a scheda with no esercizio starts nothing (W-244)
-  const exerciseIds =
-    read.of === "routine" || read.of === "exercise" ? its[read.of] : null;
+  const held = made === "children" ? read.exercises.get(id) : undefined;
+  const exerciseIds = made === "one" ? [id] : held;
   if (!exerciseIds) return null;
-  const routineId = read.of === "routine" ? id : null;
-  return { block, session: { routineId, exerciseIds } };
+  return { block, session: { routineId: held ? id : null, exerciseIds } };
 }
 
 /** An entry this command made, gone from it: by name, so its «Annulla» knows each row. */
