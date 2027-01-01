@@ -102,6 +102,24 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
     expect(p.sets[2]!.restS).toBe(120);
   });
 
+  it("the last time's day: its newest session's, or the one the proposal started from (TR-20, PAT-115)", () => {
+    expect(cube.parts[0]!.lastDay).toBe(history.byExercise.get("bench")!.at(-1)!.day);
+    const older = history.byExercise.get("bench")![0]!.sets;
+    const from = (day: string | null) =>
+      sessionCube(
+        item({ children: [bench] }),
+        history,
+        muscles,
+        [],
+        "2026-11-08",
+        [],
+        [older],
+        [day],
+      ).parts[0]!;
+    expect(from("2026-10-02").lastDay).toBe("2026-10-02");
+    expect("lastDay" in from(null)).toBe(false);
+  });
+
   it("his most reps at each load before the sessione, by the load as a bar writes it (Q-432 (a), TR-23)", () => {
     expect(cube.parts[0]!.records).toEqual({ "60": 8 });
     expect(cube.parts[1]!.records).toEqual({ "50": 10 });

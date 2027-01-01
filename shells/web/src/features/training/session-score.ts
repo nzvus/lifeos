@@ -423,6 +423,7 @@ async function sessionViewsOf(
         s.day,
         advices.map((a) => a.proposed),
         advices.map((a) => a.last),
+        advices.map((a) => a.lastDay),
       ),
       serie: setOf(
         s,

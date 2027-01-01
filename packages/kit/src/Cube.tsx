@@ -68,12 +68,12 @@ export type CubePart = {
   /** Its main muscle's family (chest · back · shoulders · arms · core · legs): its colour. */
   hue?: string;
   sets: CubeSet[];
-  /** The same part the last time: faint. */
+  /** The same part the last time: faint; and its day, where it is known. */
   last: CubeSet[];
+  lastDay?: string;
   /** What was proposed for it today: dashed. */
   plan: CubeSet[];
-  /** His most reps at each load before this session, by the load as a set writes it («62,5»;
-   * «» with no load): a set that reaches it is marked (Q-432 (a), TR-23). */
+  /** His most reps at each load before today, by the load as written («62,5», «» none; Q-432 (a)). */
   records?: Readonly<Record<string, number>>;
   /** The record's line in words, the best before today («76,7 kg di e1RM»); null: none before. */
   before?: string | null;
