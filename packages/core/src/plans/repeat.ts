@@ -35,6 +35,7 @@ import {
   addDays,
   instantAt,
   isoWeekday,
+  logicalDay,
   wallToDay,
   type DayClock,
   type IsoDate,
@@ -464,6 +465,9 @@ export async function moveRows(
   }
 }
 
+/** The user's clock and the day it is; left out, they are read with the entry (`found`). */
+const itsClock = z.object({ today: isoDay.optional(), clock: dayClock.optional() });
+
 /**
  * The entry as a command finds it, locked — two taps at once make one blocco, the second changes
  * it — with the blocco it names (`held`: a day of that one acted on, `repeat-day.ts`, comes before or after), its blocco when
@@ -472,7 +476,7 @@ export async function moveRows(
  */
 async function found(
   w: Writer,
-  p: { id: string; clock: DayClock; asked?: Asked | undefined },
+  p: { id: string; at: Date; asked?: Asked | undefined } & z.infer<typeof itsClock>,
   more?: Parameters<typeof readThing>[3],
 ) {
   const its = and(ownedBy(entries, w.owner), eq(entries.id, p.id));
@@ -487,8 +491,9 @@ async function found(
   const lost = ask ? [...ask.lost, ask.id] : [];
   const e = await readThing(w.db, w.owner, p.id, { ...more, lost });
   if (!e) return null;
+  const clock = p.clock ?? clockFrom(e.set).clock;
   return {
-    ...{ e, ...itsBlock(e, p.clock) },
+    ...{ e, clock, today: p.today ?? logicalDay(p.at, clock), ...itsBlock(e, clock) },
     held: first!.held,
     before: e.lost.flatMap((l) => l.rows),
     done: e.lost.some((l) => l.id === ask?.id),
@@ -605,8 +610,7 @@ export const repeatEntryVerb = defineVerb({
     when: repeatWhen,
     /** The amounts of this entry from now on, over those the blocco repeats. */
     amounts: z.boolean(),
-    today: isoDay,
-    clock: dayClock,
+    ...itsClock.shape,
     /** Now: when a row still planned goes. */
     at: time,
     asked: asked.optional(),
@@ -615,23 +619,22 @@ export const repeatEntryVerb = defineVerb({
   write: async (w, p, given): Promise<Repeated> => {
     const it = await found(w, p, { all: true, names: true });
     if (!it) return { ok: false, refused: "gone" };
-    const { e, before } = it;
+    const { e, before, clock, today } = it;
     let { blockId: its, old } = it;
-    const today = p.today as IsoDate;
     let when = p.when;
     let came: Map<string, boolean> | undefined;
     // an entry with no repeat of its own counts from the day after, on one still to begin too
     const starts: string[] = it.same ? [firstDay([], today, e.day)] : [];
     if (old?.live) starts.push(old.values[FROM] ?? today);
     if (!it.done) {
-      const same = it.same ?? repeatsOf(e, p.clock);
+      const same = it.same ?? repeatsOf(e, clock);
       const there = same.at(p.when.at);
       if (there && there !== its) {
         // moved to where the same thing is repeated already: one repeat, on the days of both
         const into = blockRow(e, there);
         if (old?.live && into)
           came = await moveInto(w, e, standOfRow(old), standOfRow(into), {
-            ...p,
+            ...{ today, clock, at: p.at },
             stopped: !into.live,
           });
         else if (into) await heldAs(w, standOfRow(into), into.live);
@@ -657,8 +660,8 @@ export const repeatEntryVerb = defineVerb({
       const from = firstDay(starts, today, e.day);
       if (what) await writeBlock(w, its, { what, when: whenValues(when, from) });
       else await writeWhen(w, its, when, from);
-      const { clock, at } = p;
-      await moveRows(w, its, today, when, { clock, at, was: standOfRow(old).at, came });
+      const by = { clock, at: p.at, was: standOfRow(old).at, came };
+      await moveRows(w, its, today, when, by);
       await link(w, e, its);
       return { ...said, days: when.days };
     }
@@ -696,20 +699,18 @@ export const stopRepeatVerb = defineVerb({
   name: "stopRepeat",
   input: z.object({
     id: z.string(),
-    today: isoDay,
-    clock: dayClock,
+    ...itsClock.shape,
     at: time,
     asked: asked.optional(),
   }),
   /** What the commands with no answer wrote (`Repeated`'s `before`); false: nothing to stop. */
   write: async (w, p): Promise<Change[] | false> => {
-    const { today, at } = p;
     const it = await found(w, p);
     if (it?.done) return it.before;
     if (!it?.blockId || !it.old?.live) return false;
     if (it.blockId !== it.held) await holdBlock(w, it.blockId, "no key update");
     await link(w, it.e, it.blockId);
-    await end(w, it.blockId, today, at);
+    await end(w, it.blockId, it.today, p.at);
     return it.before;
   },
 });
