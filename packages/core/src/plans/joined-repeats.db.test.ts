@@ -5,12 +5,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
-import { instantAt } from "../engines/time";
+import { instantAt, isoWeekday } from "../engines/time";
 import { createEntry } from "../entries";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { act, undo } from "../verbs";
 import { readBlocks } from "./blocks";
-import { repeatEntry, type RepeatWhen } from "./repeat";
+import { daysOf, repeatEntry, type RepeatWhen } from "./repeat";
 import { clock, NOW, on, p, repeatBed, TODAY } from "./test-repeat";
 import { writeDayPlan } from "./write-day";
 
@@ -132,6 +132,47 @@ describe.each([
     await writeDayPlan(db, a, on(1), clock);
     expect(await rows(on(1))).toHaveLength(2);
   });
+
+  // two of one thing at one hour are made by a join of days: here, as the rows of one put on the other
+  it.each([
+    ["the first's", [1], [2, 3], [1, 4], [1, 4], [2, 3]],
+    ["the second's", [1], [2, 3], [2, 4], [1], [2, 3, 4]],
+    ["of each", [1], [2, 3], [1, 2, 3], [1], [2, 3]],
+    ["of neither", [1], [2], [4], [1, 4], [2]],
+  ])(
+    "the kept one repeats twice at that hour, the days %s: no day twice, none lost",
+    async (_whose, first, second, its, one, two) => {
+      const keep = await saved("Porridge", food, at(480, first));
+      const more = await saved("Zuppa", await item("food", "Ceci"), at(480, second));
+      await db
+        .update(s.catalogValues)
+        .set({ refItemId: keep.id })
+        .where(eq(s.catalogValues.refItemId, more.id));
+      const gone = await saved("Avena calda", milk, at(480, its));
+      if (same) await sameNow(gone.id);
+      // what is to come is written already, each by its own
+      for (const d of [1, 2, 5, 6, 7]) await writeDayPlan(db, a, on(d), clock);
+      const was = await all();
+      const back = await join(gone.id, keep.id);
+      const left = await all();
+      expect(await undo(db, a, back)).toMatchObject({ ok: true });
+      expect(await all()).toEqual(was);
+      await join(gone.id, keep.id);
+      expect((await all()).map((x) => x.length)).toEqual(left.map((x) => x.length));
+      const now = new Map((await readBlocks(db, a)).map((b) => [b.id, daysOf(b)]));
+      expect(now).toEqual(
+        new Map([
+          [keep.block, one],
+          [more.block, two],
+        ]),
+      );
+      for (const d of [1, 2, 5, 6, 7]) {
+        await writeDayPlan(db, a, on(d), clock);
+        const falls = [...one, ...two].includes(isoWeekday(on(d)));
+        expect(await rows(on(d)), `day ${d}`).toHaveLength(falls ? 1 : 0);
+      }
+    },
+  );
 
   it("the row of the one that goes, already written on a day to come, is the one kept's", async () => {
     const keep = await saved("Porridge", food, at(480, [1]));

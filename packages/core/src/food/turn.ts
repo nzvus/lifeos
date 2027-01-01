@@ -45,6 +45,11 @@ export const WAS = { food: "recipe", recipe: "food" } as const satisfies Record<
   TurnTo,
   TurnTo
 >;
+/** What a thing may hold that is lost in each: a pasto its ricette, an ingrediente its marche. */
+const UNDER = { food: "ways", recipe: "brands" } as const satisfies Record<
+  TurnTo,
+  TurnRefusal
+>;
 /** What the change would lose, or why it cannot be. */
 export type TurnRefusal =
   | "gone"
@@ -213,7 +218,7 @@ async function toFood(
   const { id } = item;
   // a pasto of foods is its foods
   if (!rows.some((r) => r.field === ESTIMATE_MARK)) return no("gone");
-  if (await hasUnder(w, id)) return no("ways");
+  if (await hasUnder(w, id)) return no(UNDER.food);
   // an ingrediente says 0 for what it lacks: a number not known is typed first (PRD-22)
   if (SAID.some((f) => !rows.some((r) => r.field === f && r.num !== null)))
     return no("unsaid");
@@ -303,7 +308,7 @@ async function toMeal(
   grams: number,
 ): Promise<Turned> {
   const { id } = item;
-  if (await hasUnder(w, id)) return no("brands");
+  if (await hasUnder(w, id)) return no(UNDER.recipe);
   if (rows.some((r) => r.field === INTAKE_FIELDS[0] && r.bool)) return no("intake");
   if (rows.some((r) => OWN_FACTORS.has(r.field))) return no("preps");
   // a kind from a source is a share of its macro; typed, whatever source is said, it is grams as
@@ -414,7 +419,7 @@ export const turnFoodVerb = defineVerb({
       .where(and(ownedBy(catalogValues, w.owner), eq(catalogValues.itemId, id)));
     const grams = Number(rows.find((r) => r.field === GRAMS_FIELD)?.num ?? 0);
     // no weight: not typed yet, or an ingrediente that never was a pasto
-    if (!(grams > 0)) return no("weight");
+    if (!(grams > 0)) return no((await hasUnder(w, id)) ? UNDER[to] : "weight");
     if (await liveTwin(w.db, w.owner, to, item.name, null)) return no("taken");
     const planned = await heldInTurn(w, id);
     if (planned) return no("held", planned);

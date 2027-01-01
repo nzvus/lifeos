@@ -10,7 +10,7 @@
  * confidence and marked `estimate`, so logging it again is an estimate too.
  * Each write a verb through the door (PAT-24), its rows through the Writer.
  */
-import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts, catalogValues } from "../db/schema";
@@ -139,6 +139,7 @@ export async function readRecipeFamily(db: Db, owner: Owner) {
       parentId: catalogItems.parentId,
       catalog: catalogItems.catalog,
       name: catalogItems.name,
+      archived: sql<boolean>`${catalogItems.archivedAt} is not null`,
       mealEstimate: catalogValues.bool,
     })
     .from(catalogItems)
@@ -157,7 +158,9 @@ export async function readRecipeFamily(db: Db, owner: Owner) {
         isNull(catalogItems.deletedAt),
       ),
     );
-  const family = new Map<string, FamilyItem>(items.map((i) => [i.id, i]));
+  const family = new Map<string, FamilyItem & { archived: boolean }>(
+    items.map((i) => [i.id, i]),
+  );
   const rows =
     items.length === 0
       ? []
@@ -281,6 +284,29 @@ const totalRows = (
         ],
   );
 const markRow = (id: string) => ({ itemId: id, field: ESTIMATE_MARK, bool: true });
+
+/** The numbers of these rough ones, by id, each field with its number: what two are compared by. */
+export async function roughNumbers(
+  db: Db,
+  owner: Owner,
+  ids: readonly string[],
+): Promise<Map<string, Map<string, number>>> {
+  const out = new Map(ids.map((id) => [id, new Map<string, number>()]));
+  if (ids.length === 0) return out;
+  const rows = await db
+    .select()
+    .from(catalogValues)
+    .where(
+      and(
+        ownedBy(catalogValues, owner),
+        inArray(catalogValues.itemId, [...ids]),
+        inArray(catalogValues.field, [...MEAL_ESTIMATE_FIELDS]),
+      ),
+    );
+  for (const v of rows)
+    if (v.num !== null) out.get(v.itemId)!.set(v.field, Number(v.num));
+  return out;
+}
 
 /** What a saved meal keeps of a stima, by field: its mark, and the `fields` it has. */
 export async function savedNumbers(w: Writer, id: string, fields: readonly string[]) {

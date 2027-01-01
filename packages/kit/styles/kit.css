@@ -5700,7 +5700,8 @@ html {
 /* grown it says no more what a touch does: no corner, no lock, no edge of its own */
 .k-variant.k-hold.k-grown::after,
 .k-statorow.lens > .k-stato.k-grown::after,
-.k-stato.k-grown > .k-statolock {
+.k-stato.k-grown > .k-statolock,
+.k-msky-tile.k-grown .k-msky-bars::after {
   display: none;
 }
 .k-grown:is(
@@ -5765,7 +5766,7 @@ html {
 .k-grown:is(.k-ring, .k-nkcal) > .k-hold::after {
   display: none;
 }
-.k-grownpart > :is(.k-ringbar, .k-kcolumns) {
+.k-grownpart > :is(.k-ringbar, .k-kcolumns, .k-msky-label) {
   flex: 1 0 100%;
   min-width: 0;
 }
@@ -13163,6 +13164,9 @@ button.k-ring-sq > .k-num {
   overscroll-behavior-x: contain;
   touch-action: pan-x pan-y;
   scrollbar-width: none;
+}
+.k-msky-tile.k-grown > .k-msky-scroll {
+  background: none;
 }
 .k-msky-bars {
   display: flex;

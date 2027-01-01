@@ -3,21 +3,13 @@
  * thing, with its type's flag, and all its verb looks at, in one statement (W-286, floors.md): what was
  * eaten of it (`past-read.ts`), a name there already, the repeats it stops, what holds it.
  */
-import {
-  and,
-  asc,
-  eq,
-  inArray,
-  isNull,
-  notInArray,
-  or,
-  sql,
-  type SQL,
-} from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, not, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { MERGED_INTO } from "../catalog/family";
 import { isRead, isReadFrom } from "../catalog/keep-past";
 import { twinAsked } from "../catalog/live";
 import { usesAsked } from "../catalog/merge";
+import { loggedOf, withOwn } from "../catalog/named";
 import { asPast, foodOf, pastAsked, pastOf, type Past } from "../catalog/past-read";
 import type { Db } from "../db/db";
 import {
@@ -40,6 +32,9 @@ export type Value = typeof catalogValues.$inferSelect;
 
 /** A pasto or a ricetta: made of foods, and let go by a pasto that holds it. */
 export const isMeal = (i: { catalog: string }) => mealCatalogs().includes(i.catalog);
+
+/** A marca and a confezione: a line names them beside its food (`entry_lines`). */
+const LABELS: readonly string[] = ["product", "format"];
 
 /** One thing of this stored catalog, whatever its life, its flag true where its type has one; asked. */
 const itemAsked = (
@@ -73,12 +68,27 @@ export async function readItem(
   return (await itemAsked(db, owner, storage, id))[0] ?? null;
 }
 
+/** A blocco out of the plan holds nothing: no screen takes a thing out of it, and given back with
+ *  nothing left to repeat it brings nothing (`nothingLeft`). */
+const idle = sql`(${catalogItems.catalog} = 'block'
+  and (${catalogItems.archivedAt} is not null or ${catalogItems.deletedAt} is not null))`;
+
 /** What holds one of these as a line (a meal its foods, or another meal). */
 export const holdersAsked = (w: Writer, ids: string[] | SQL) =>
   w.db
     .select({ id: catalogParts.itemId })
     .from(catalogParts)
-    .where(and(ownedBy(catalogParts, w.owner), inArray(catalogParts.partItemId, ids)));
+    .innerJoin(catalogItems, eq(catalogItems.id, catalogParts.itemId))
+    .where(
+      and(
+        ownedBy(catalogParts, w.owner),
+        inArray(catalogParts.partItemId, ids),
+        not(idle),
+        // one joined into another holds nothing: the kept one does
+        sql`not exists (select from ${catalogValues} v where v.user_id = ${w.owner.id}
+          and v.item_id = ${catalogItems.id} and v.field = ${MERGED_INTO})`,
+      ),
+    );
 
 const kid = alias(catalogItems, "kid");
 /** What stands under it, whatever its life, two levels down: brands and their packs, ricette. */
@@ -96,17 +106,42 @@ function underAsked(w: Writer, id: string) {
     );
 }
 
-/** Its id and those of its own parts still there, as a select. */
-const withOwn = (w: Writer, id: string) => sql`(
-  with recursive own(id) as (
-    select ${id}::uuid union
-    select k.id from ${catalogItems} k join own on k.parent_id = own.id
-      where k.user_id = ${w.owner.id} and k.deleted_at is null)
-  select id from own)`;
+/** Whether a day's line is of one of these marche or confezioni, or a price of one of them. */
+const namedAsked = ({ db, owner }: Writer, ids: SQL) =>
+  db
+    .select({
+      is: loggedOf(owner, ids),
+    })
+    .from(sql`(select 1) as "one"`);
+
+/**
+ * A live thing with the name, beside it, of this deleted one, or of one of its own that comes back with
+ * it (`ownParts`: of its very stamp): giving it back would make two (MOD-20).
+ */
+const takenAsked = ({ db, owner }: Writer, id: string) =>
+  db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        sql`${catalogItems.id} in (
+          with recursive back as (
+            select i.* from ${catalogItems} i
+              where i.id = ${id} and i.user_id = ${owner.id} and i.deleted_at is not null
+            union all select k.* from ${catalogItems} k join back on k.parent_id = back.id
+              and k.user_id = back.user_id and k.deleted_at = back.deleted_at)
+          select y.id from back join ${catalogItems} y on y.user_id = back.user_id
+            and y.catalog = back.catalog and y.parent_id is not distinct from back.parent_id
+            and lower(y.name) = lower(back.name) and y.deleted_at is null)`,
+      ),
+    )
+    .limit(1);
 
 /**
  * What still holds one of these, by name (MOD-20): a pasto's or a blocco's line, a live repeat that
- * names it, a ciclo's step. A pasto held by another is no matter: that one lets it go.
+ * names it, a ciclo's step. A pasto held by another is no matter: that one lets it go; a deleted one
+ * cannot, and given back it would come without it, unsaid: it holds what it held.
  */
 function holderAsked(w: Writer, its: { catalog: string }, ids: SQL) {
   const steps = w.db
@@ -120,14 +155,20 @@ function holderAsked(w: Writer, its: { catalog: string }, ids: SQL) {
     .where(
       and(
         ownedBy(catalogItems, w.owner),
-        isNull(catalogItems.deletedAt),
         or(
           and(
             inArray(catalogItems.id, holdersAsked(w, ids)),
-            isMeal(its) ? notInArray(catalogItems.catalog, mealCatalogs()) : undefined,
+            isMeal(its)
+              ? not(
+                  and(
+                    inArray(catalogItems.catalog, mealCatalogs()),
+                    isNull(catalogItems.deletedAt),
+                  )!,
+                )
+              : undefined,
           ),
           inArray(catalogItems.id, repeatsNaming(w.owner, ids)),
-          inArray(catalogItems.id, steps),
+          and(inArray(catalogItems.id, steps), isNull(catalogItems.deletedAt)),
         ),
       ),
     )
@@ -140,7 +181,8 @@ export type Its = {
   item: Item;
   /** What was eaten of it, or of its ingrediente, when the verb may move it. */
   past: Past | null;
-  /** «Modifica»: another live one of the new name, and its rows of the values written. */
+  /** «Modifica»: another live one of the new name, and its rows of the values written;
+   *  «Ripristina» of a deleted one: one of its name, or of its parts'. */
   twin: { id: string }[];
   had: Value[];
   /** «Archivia»: whether a repeat stops with it. */
@@ -151,6 +193,8 @@ export type Its = {
   holder: string | undefined;
   under: Pick<Item, "id" | "parentId" | "archivedAt" | "deletedAt">[];
   uses: { entries: number; lines: number; plans: number } | undefined;
+  /** «Elimina» of a marca or a confezione: a line or a price is of it. */
+  named: boolean;
   /** «Unisci»: the one that stays. */
   into: Item | null;
 };
@@ -207,10 +251,12 @@ export async function readFor(
       holders: holdersAsked(w, [id]),
     }),
     ...((gone || verb === "restore") && { under: underAsked(w, id) }),
+    ...(verb === "restore" && { twin: takenAsked(w, id) }),
+    ...(gone && LABELS.includes(catalog) && { named: namedAsked(w, withOwn(owner, id)) }),
     ...(gone && {
       uses: usesAsked(db, owner, id),
-      holders: holdersAsked(w, withOwn(w, id)),
-      holder: holderAsked(w, { catalog }, withOwn(w, id)),
+      holders: holdersAsked(w, withOwn(owner, id)),
+      holder: holderAsked(w, { catalog }, withOwn(owner, id)),
     }),
     ...(verb === "merge" && p.into && { into: itemAsked(db, owner, storage, p.into) }),
   });
@@ -227,6 +273,7 @@ export async function readFor(
     holder: read.holder?.[0]?.name,
     under: read.under ?? [],
     uses: read.uses?.[0],
+    named: !!read.named?.[0]?.is,
     into: read.into?.[0] ?? null,
   };
 }
