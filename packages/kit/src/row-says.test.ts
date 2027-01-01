@@ -17,7 +17,9 @@ describe("the day's rows say their signs (PAT-115, W-267)", () => {
     );
   });
   it("no hour is said so; an hour its place shows is not said again", () => {
-    expect(read({ sign: "planned", time: null })).toContain("senza orario");
+    expect(read({ sign: "planned", time: null, late: true })).toBe(
+      "Previsto: senza orario, non ancora segnato.",
+    );
     expect(read({ sign: "planned", time: null, part: "evening" })).toBe(
       "Previsto: di sera, non ancora segnato.",
     );

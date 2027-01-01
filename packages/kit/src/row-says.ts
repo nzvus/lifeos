@@ -130,7 +130,7 @@ export function rowSaid(x: RowSign): SignSaid {
         title: S.planned,
         text: line(
           hourSaid(x.time, x.part),
-          x.moved ? S.toSave : x.late ? S.late : S.notMarked,
+          x.moved ? S.toSave : x.late && x.time !== null ? S.late : S.notMarked,
         ),
       };
     case "running":

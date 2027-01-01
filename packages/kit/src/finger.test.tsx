@@ -14,6 +14,7 @@ const fake = vi.hoisted(() => {
       },
       useRef: (v: unknown) => slot({ current: v }).v,
       useEffect: () => {},
+      useSyncExternalStore: (_: unknown, now: () => unknown) => now(),
     },
     draw: <T,>(f: () => T): T => ((at = 0), f()),
     leave: () => (slots = []),
@@ -658,7 +659,7 @@ describe("BD-46: the day's whole food on its bar", () => {
   it("← → anywhere on it, its tick too, never turn the day; other keys go on (W-266)", () => {
     const b = bar();
     b.tick();
-    const root = b.see()[0]!;
+    const root = b.of("k-daytotal");
     const stopped = (key: string) => {
       const stopPropagation = vi.fn();
       call(root, "onKeyDown", { key, stopPropagation });
@@ -773,7 +774,7 @@ describe("BD-46: the day's whole food on its bar", () => {
   it("keeps its fingers and its arrows from the row and the page under it", () => {
     const b = bar();
     const stopPropagation = vi.fn();
-    const root = b.see()[0]!;
+    const root = b.of("k-daytotal");
     expect(root).toHaveProperty("data-own-swipe");
     call(root, "onPointerDown", { stopPropagation });
     const key = (name: string) =>
