@@ -11,7 +11,7 @@
  */
 import { useState } from "react";
 import { Glyph, ListHead, Group, Key, Say, WORDS } from "@lifeos/kit";
-import { addOnce } from "@/features/add/one-add";
+import { makeOnce } from "@/features/add/one-add";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
@@ -74,7 +74,7 @@ export function MakeInPlace({
                   read={readFoods}
                   search={W.first}
                   onPick={(c) =>
-                    void addOnce(["pasto", mealName], (id) =>
+                    void makeOnce(["pasto", mealName], (id) =>
                       make.pasto(mealName, c.id, id),
                     )
                       .catch(() => ({ refused: WORDS.form.unanswered }))
@@ -105,7 +105,7 @@ export function MakeInPlace({
         onQuery={onQuery}
         words={{ search, ...BY_NAME[kind] }}
         onMake={async (name) => {
-          const r = await addOnce([kind, name], (id) => make[kind](name, id));
+          const r = await makeOnce([kind, name], (id) => make[kind](name, id));
           if (!("made" in r)) return r.refused;
           onMade(r.made);
           return null;
@@ -129,7 +129,7 @@ export function MakeInPlace({
         }
         // a name typed: a code's answer from before goes (the camera stays if open)
         setScan((s) => (s?.camera ? { camera: true } : null));
-        const r = await addOnce([kind, name], (id) =>
+        const r = await makeOnce([kind, name], (id) =>
           make.cibo(name, twinSaid === name, id),
         );
         if ("made" in r) {
@@ -162,7 +162,7 @@ export function MakeInPlace({
                 make={{
                   label: W.fromCode,
                   run: async (code) => {
-                    const r = await addOnce(["code", code], (id) =>
+                    const r = await makeOnce(["code", code], (id) =>
                       make.foodFromCode(code, id),
                     );
                     if (!("made" in r)) return { ok: false, say: r.refused };

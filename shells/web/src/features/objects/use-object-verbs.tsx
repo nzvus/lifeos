@@ -152,7 +152,7 @@ export type VerbServer = {
     revert: (token: string) => Promise<boolean>;
   };
   /** A food, a meal or an exercise made in place in the Library (his §226–§228, K2; W-42): its
-   *  name, or why not. `id`, here and in `brand`: its own, made at the tap (ADR-0070, `addOnce`). */
+   *  name, or why not. `id`, here and in `brand`: its own, made at the tap (ADR-0070, `makeOnce`). */
   make?: {
     cibo: (
       name: string,

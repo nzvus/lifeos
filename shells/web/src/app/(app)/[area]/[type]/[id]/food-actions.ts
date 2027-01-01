@@ -277,15 +277,17 @@ const brandOnce = (
   foodId: string,
   brand: ReturnType<typeof brandWithPack>,
   id: string | undefined,
-  typed: (id: string) => Promise<"taken" | "pack" | null> = async () => null,
+  /** None: made of its name alone, in place. */
+  typed?: (id: string) => Promise<"taken" | "pack" | null>,
 ) =>
   thingOnce<Made>(
     db,
     owner,
     id,
     (id) => makeWithPack(db, owner, { food: { id: foodId }, brand }, id),
-    async (id) => (await typed(id)) ?? { id: foodId, brand: { id, made: true } },
+    async (id) => (await typed?.(id)) ?? { id: foodId, brand: { id, made: true } },
     (r) => typeof r === "string" || (r.brand?.id === id && !r.brand?.made),
+    typed ? undefined : brand?.brand,
   );
 
 /**
@@ -308,6 +310,8 @@ export async function addBrand(
     id,
     (id) => createProductFrom(db, owner, foodId, name, fromId, id),
     (id) => ({ id }),
+    undefined,
+    name,
   );
   if (made === "taken") return foodWords.brands.taken;
   if (made === "gone") return foodWords.brands.gone;
@@ -336,6 +340,7 @@ export async function addPack(
     (id) => createFormat(db, owner, productId, pack, id),
     (id) => id,
     (r) => !packMade(r),
+    pack.name,
   );
   if (made === "taken") return foodWords.brands.packTaken;
   if (made === "name") return foodWords.brands.packBad;
@@ -675,6 +680,8 @@ async function madeByName(
     id,
     (id) => make(db, owner, name, id),
     (id) => ({ id }),
+    undefined,
+    name,
   );
   if (made === "taken") return { refused: foodWords.make.taken };
   revalidatePath("/", "layout");
@@ -753,6 +760,8 @@ export async function newFoodFromCode(code: string, id?: string): Promise<MadeIn
     id,
     (id) => makeWithPack(db, owner, it, id),
     (id) => ({ id, brand: null }),
+    undefined,
+    name,
   );
   if (typeof made === "string") return { refused: foodWords.make.taken };
   revalidatePath("/", "layout");

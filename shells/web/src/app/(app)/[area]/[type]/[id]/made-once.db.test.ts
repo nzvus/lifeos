@@ -269,6 +269,37 @@ describe.each(IN_PLACE)("%s, changed in its box since", (_, name, add) => {
   });
 });
 
+describe.each(IN_PLACE)("%s, its name not its own any more", (_, name, add) => {
+  const since = async (
+    made: string,
+    set: Partial<typeof s.catalogItems.$inferInsert>,
+  ) => {
+    await done(add(made, a.has));
+    await db.update(s.catalogItems).set(set).where(eq(s.catalogItems.id, made));
+    return (await all(a.o)).find((i) => i.id === made);
+  };
+
+  it("renamed since, its first name typed again: a new one, the first as it is", async () => {
+    const made = crypto.randomUUID();
+    const first = await since(made, { name: F.num(751, "g") });
+    expect(await done(add(made, a.has))).toBe(true);
+    expect((await all(a.o)).find((i) => i.id === made)).toEqual(first);
+    const now = await named(a.o, name);
+    expect([now.length, now.includes(made)]).toEqual([1, false]);
+  });
+
+  it("archived since: it is there already, and stays archived", async () => {
+    const made = crypto.randomUUID();
+    await since(made, { archivedAt: new Date() });
+    const first = await all(a.o);
+    expect(await done(add(made, a.has))).not.toBe(true);
+    expect(await all(a.o)).toEqual(first);
+    const of = eq(s.catalogItems.id, made);
+    const [row] = await db.select().from(s.catalogItems).where(of);
+    expect(row!.archivedAt).not.toBeNull();
+  });
+});
+
 describe.each(FORMS)("%s, typed on since", (_, name, add) => {
   it("sent again, it is the same one with its new name; one taken is refused", async () => {
     const made = crypto.randomUUID();

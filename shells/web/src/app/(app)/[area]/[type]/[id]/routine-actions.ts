@@ -35,7 +35,15 @@ export async function newRoutine(typed: string, id?: string): Promise<MadeInPlac
     return { refused: name.error === "empty" ? E.name : training.exercise.make.long };
   const said = { name: name.name };
   const [db, owner] = [await getDb(), await requireOwner()];
-  const made = await act(db, owner, "create", "routine", null, said, id);
+  const create = (id?: string) => act(db, owner, "create", "routine", null, said, id);
+  let made = await create(id);
+  // asked again after a lost answer, renamed or archived since: that one stays as it was, and the
+  // name is judged as a new one's (`thingOnce`)
+  const was = made.ok && made.undo?.[0]?.before[0];
+  if (made.ok && was && (was["name"] !== name.name || was["archivedAt"])) {
+    await undo(db, owner, made.undo!);
+    made = await create();
+  }
   if (!made.ok) return { refused: made.refused === "name_taken" ? E.taken : E.name };
   revalidatePath("/", "layout");
   return { made: name.name };
