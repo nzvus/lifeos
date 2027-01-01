@@ -53,13 +53,10 @@ export type RowSign =
   | { sign: "new"; of: NoneOf; name: string };
 
 /** A box and what it carries: which of its signs is there is found here (`BoxEntry`). */
-export type BoxSign = {
-  sign: "box";
-  planned: boolean | undefined;
-  late: boolean | undefined;
-  time: string | undefined;
-  mark: BoxEntry["mark"] | undefined;
-};
+export type BoxSign = { sign: "box" } & Pick<
+  BoxEntry,
+  "planned" | "late" | "time" | "mark"
+>;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const clock = (m: number) => pad(Math.floor(m / 60) % 24) + ":" + pad(m % 60);

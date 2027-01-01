@@ -522,17 +522,7 @@ export function Box({
             </div>
             {!(levels && !face) && e.meta && <SecondLine key={e.meta} text={e.meta} />}
           </div>
-          {expanded && told && (
-            <SaidTile
-              of={{
-                sign: "box",
-                planned: e.planned,
-                late: e.late,
-                time: e.time,
-                mark: e.mark,
-              }}
-            />
-          )}
+          {expanded && told && <SaidTile of={{ ...e, sign: "box" }} />}
           {expanded && !scoreElsewhere && parts}
           {levels && !face && strip}
           {shut && e.pills?.some((p) => p.href) && (
