@@ -67,7 +67,7 @@ export const SIGNS = {
   charts: {
     band: "la fascia",
     line: "la linea",
-    dashed: "linea tratteggiata",
+    dashed: "linea sottile",
     before: (v: string) => `la volta prima ${v}`,
     hollow: "punto vuoto, quel giorno la linea non ha un valore",
     last: (day: string) => `ultimo punto il ${day}`,

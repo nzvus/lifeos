@@ -2,7 +2,7 @@
  * «Come valutiamo» (V-16, the board Scores): `/oggi/andamento/come-valutiamo`,
  * one E7 model at a time (`?modello=`): what it judges, the latest thing it
  * scored as a box and as the big skyline (each column a part, as wide as its
- * weight, as full as its score; the dashed line at 70), then each part with
+ * weight, as full as its score; the line at 70), then each part with
  * its weight, the range it may move in and why it is there, and the
  * sources. The weights move within their ranges (`WeightsForm`), kept
  * dated in prefs (core/account/weights); every score reads them.

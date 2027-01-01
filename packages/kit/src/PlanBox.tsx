@@ -128,7 +128,7 @@ export type PlanMeasures =
       nutrients: NutrientsData;
       byPart?: boolean;
       partial?: boolean;
-      /** Its kcal and macros not known are asked for: dashed, empty, typed there. */
+      /** Its kcal and macros not known are asked for: faint, empty, typed there. */
       asks?: boolean;
       /** They are a portion's, not per 100 g. */
       whole?: boolean;

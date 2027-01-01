@@ -79,6 +79,9 @@
   --rule-heavy: 3px;
   --rule-strong: 2px;
   --rule-medium: 1px;
+  /* expected, and nothing else (PAT-115, Q-696 (a)): an edge, a line in a chart */
+  --dash: 1.5px dashed;
+  --dash-line: 3 3;
   --font-display: "Barlow Condensed", "Barlow Condensed Stand-in", "Arial Narrow", system-ui, sans-serif;
   --font-body: "Barlow", "Barlow Stand-in", system-ui, -apple-system, "Segoe UI", sans-serif;
 }

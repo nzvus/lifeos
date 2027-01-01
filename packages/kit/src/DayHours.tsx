@@ -5,12 +5,12 @@
  * above the axis and the use's pieces stacked below it in the bar's own colours and order (the
  * bar's parts unrolled into the hours), then the lanes (sleep, movimento, caffè). The corner is a
  * button between two readings: «ritmo» (what goes out each hour, the meals as dots on the axis)
- * and «saldo» (the same day as running totals: the eaten in steps, the use a dashed line and
+ * and «saldo» (the same day as running totals: the eaten in steps, the use a line and
  * its ±; the gap between them is the balance through the day), morphed in 0,5 s (VIS-90). On a
  * day still going the use stops at «now», its ± fans on to the day's end, and the balance by
  * now is written there.
  */
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ChartHead } from "./ChartHead";
 import { Glyph } from "./Glyph";
 import { useGrown } from "./grown";
@@ -34,7 +34,7 @@ export type DayLane = {
   glyph: GlyphOf;
   /** Spans on the lane, each in its family's colour (`fam-*`). */
   spans?: { from: number; to: number; fam: string }[];
-  /** A level through the day (caffeine's mg), drawn as an area to `top`, a dashed line at `mark`. */
+  /** A level through the day (caffeine's mg): an area up to now, then dashed; a line at `mark`. */
   level?: {
     pts: [number, number][];
     mark: number;
@@ -328,15 +328,12 @@ export function DayHours({
                   <line x1={X(end)} x2={X(end)} y1="0" y2={MAIN} className="now" />
                 )}
                 {d.lanes.map((l, j) => (
-                  <g key={l.key}>{lane(l, laneY(j), X, W)}</g>
+                  <g key={l.key}>{lane(l, laneY(j), X, W, d.now)}</g>
                 ))}
               </svg>
               {/* said roughly (BD-46): the hours of the rest were never said, so no balance by them */}
               {d.now !== null && !e.said && (
-                <b
-                  className="k-hours-bal"
-                  style={{ left: X(end), color: balanceTone(e, balNow) } as CSSProperties}
-                >
+                <b className="k-hours-bal" style={{ left: X(end) }}>
                   adesso {signed(balNow)}
                 </b>
               )}
@@ -351,7 +348,30 @@ export function DayHours({
   );
 }
 
-function lane(l: DayLane, y: number, X: (m: number) => number, W: number): ReactNode {
+/** A line's points up to a minute and from it on, the point at that minute in both. */
+export function cutAt(
+  pts: readonly (readonly [number, number])[],
+  at: number,
+): [[number, number][], [number, number][]] {
+  const been = pts.filter(([m]) => m <= at).map(([m, v]) => [m, v] as [number, number]);
+  const toCome = pts.filter(([m]) => m > at).map(([m, v]) => [m, v] as [number, number]);
+  const a = been.at(-1);
+  const b = toCome[0];
+  if (a && b) {
+    const v = a[1] + ((b[1] - a[1]) * (at - a[0])) / (b[0] - a[0]);
+    if (a[0] < at) been.push([at, v]);
+    toCome.unshift([at, v]);
+  }
+  return [been, toCome];
+}
+
+function lane(
+  l: DayLane,
+  y: number,
+  X: (m: number) => number,
+  W: number,
+  now: number | null,
+): ReactNode {
   const spans = (l.spans ?? []).map((s, j) => (
     <rect
       key={j}
@@ -368,14 +388,23 @@ function lane(l: DayLane, y: number, X: (m: number) => number, W: number): React
   const hi = Math.max(mark * 2.2, Math.max(0, ...pts.map(([, v]) => v)) * 1.1);
   const y0 = y + LANE - 3;
   const Yc = (v: number) => y0 - (Math.min(v, hi) / hi) * (LANE - 6);
-  const ps = pts.map(([m, v]) => X(m).toFixed(1) + "," + Yc(v).toFixed(1));
+  const line = (of: readonly (readonly [number, number])[]) =>
+    of.map(([m, v]) => X(m).toFixed(1) + "," + Yc(v).toFixed(1)).join(" L");
+  const [been, toCome] = now === null ? [pts, []] : cutAt(pts, now);
+  const ends = now === null ? W : X(now);
   return (
     <>
       {spans}
-      <path
-        d={`M0,${y0} L${ps.join(" L")} L${W},${y0} Z`}
-        className={"level fam-" + fam}
-      />
+      {been.length > 0 && (
+        <path
+          d={`M0,${y0} L${line(been)} L${ends},${y0} Z`}
+          className={"level fam-" + fam}
+        />
+      )}
+      {/* after now it is what is expected, dashed as the use above it (PAT-115) */}
+      {toCome.length > 1 && (
+        <path d={"M" + line(toCome)} className={"ahead fam-" + fam} />
+      )}
       <line x1={0} x2={W} y1={Yc(mark)} y2={Yc(mark)} className="mark" />
     </>
   );

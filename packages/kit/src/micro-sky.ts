@@ -4,7 +4,7 @@
  *
  * One piece, two readings (rule 01; the W-50 study §3): in a food each bar is its share of the
  * day's need, in its identity colour (`microShade`), no judgement; in the day the bar is coloured
- * by its zone, the good zone a faint band behind it, 100 % a dashed line at two thirds of the
+ * by its zone, the good zone a faint band behind it, 100 % a line at two thirds of the
  * height (the scale runs to 150 %). Sale is the one limit drawn here (Q-249 (a)): sugars and
  * saturi are the rings' red arcs, so they are not drawn twice (rule 03).
  */
@@ -52,7 +52,7 @@ export type SkyBar = {
   /** Its field («micro:fe», «salt») and stored number, for changing it in place (a food's,
    * Q-239 (a); sale too since W-52 (1)). */
   edit: { field: string; raw: number; grouped?: true } | null;
-  /** Not stored (a food's own box, W-171): dashed and empty, unlike a stored 0 (PAT-103). */
+  /** Not stored (a food's own box, W-171): faint and empty, unlike a stored 0 (PAT-103). */
   unknown?: boolean;
   aria: string;
   /** The numbers it is drawn from, for what it says at a tap (`microSaid`, PAT-115). */

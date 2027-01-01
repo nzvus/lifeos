@@ -66,7 +66,7 @@ export type FactEdit = {
   value: number;
   label: string;
   save: (value: number) => Promise<string | null>;
-  /** Not known yet and asked for: dashed and empty, typed where it stands. */
+  /** Not known yet and asked for: faint and empty, typed where it stands. */
   asks?: boolean;
 };
 

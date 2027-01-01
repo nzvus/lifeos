@@ -42,7 +42,7 @@ export type ProgressPanel =
        * the fan ends («Tra una settimana»). */
       says?: { unit: string; name: string; goal?: ChartRef; ahead?: string };
       fan?: { steps: number; to: number; spread: number };
-      /** A second measure on its own scale, dashed (the waist beside the weight, his 2 Dec
+      /** A second measure on its own scale, thin (the waist beside the weight, his 2 Dec
        * Q-241 (a)): one value per point of `smooth`, null where not measured. */
       second?: { values: (number | null)[]; label: string };
     }
@@ -50,11 +50,11 @@ export type ProgressPanel =
   | {
       p: "glasses";
       /** Each day filled to its share of the need; today marked, with what is due by now
-       * (`plan`, dashed: the «previsto», his §290). */
+       * (`plan`, a line: what is due by now, his §290). */
       days: { d: string; share: number; today?: boolean; plan?: number }[];
       /** The usual share (the mean of the days before), a faint line across. */
       usual?: number;
-      /** What a tap says (PAT-115): the marked day's name, the dashed line's, the usual's. */
+      /** What a tap says (PAT-115): the marked day's name, the line's, the usual's. */
       says?: { name: string; plan: string; usual: string };
     }
   | {

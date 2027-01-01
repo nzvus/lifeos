@@ -701,7 +701,7 @@ function Draft({
               entry={{
                 fam: "day",
                 title: dayLabel,
-                meta: "il pasto è la parte tratteggiata",
+                meta: "il pasto è la parte a righe",
               }}
             >
               <Nutrients data={dayWithMeal(dayNutrients, totals)} />

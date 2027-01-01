@@ -252,8 +252,8 @@ export function secondsLeft<
 }
 
 /**
- * The session's cube with what is to do on the exercise of now (PAT-106: proposed dashed): the
- * warm-ups still to do, each a dashed column before the working sets. The other parts are
+ * The session's cube with what is to do on the exercise of now (PAT-106: proposed hatched): the
+ * warm-ups still to do, each a hatched column before the working sets. The other parts are
  * untouched.
  */
 export function liveCube(

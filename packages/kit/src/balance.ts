@@ -1,6 +1,6 @@
 /**
  * The day's balance on the kcal bar (his W-14, 27 Nov; Q-61 (a); bars-study §22.1 «Balance»):
- * the spend's ± as a light band and its dashed landmark, «finora» a dot on the fill, and a
+ * the spend's ± as a light band and its landmark, «finora» a dot on the fill, and a
  * bracket over the bar from what is eaten (and planned) to the spend, its number on it in the
  * colour of the bar's judgement (deficit «−», surplus «+»). Positions on the bar's one scale.
  * Pure.
