@@ -440,6 +440,6 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   totals); each meal's eating curve is a «stima»;
   *the rings and the skyline* (VIS-50), a micro in order dimmed;
   *the small facts* (sleep, creatine, the goal, the cost), two by two, each one thin line: icon · number · arrow ·
-  word · its chart in a chip; grown, its time chart (VIS-115) at full width;
+  word · its chart in a chip; grown where it stands (PAT-13), its name alone on the tile, its time chart (VIS-115) in the part;
   *the legend*, one thin tile, last: fatto · previsto · fabbisogno · limite (Q-480 (a)).
   — Today: built (kit `DayCard`, `BalanceTile`, `EnergyBars`, `DayHours`, `SmallFacts`; `day-card.test.tsx`).

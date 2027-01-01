@@ -146,9 +146,10 @@ A screen is only a composition of these pieces (PRD-18).
   on says its «cos'è» (over Q-507 (C)'s words on every choice; the user's 26 Dec, way B).
   **The same tile grows** (the user's 26 Dec: «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco», «ci
   devono essere pochi tipi di tile»; over Q-393 (a)'s row of choices, Q-653 (a)'s rolling line and, here only, «no piece
-  moves»). WHEN a marca, a confezione, a ricetta, a stato, a fact's tile with choices or with words, a macro's ring, the kcal's bar, a micro's line, a kind's row or a voto's criterion is tapped THEN that tile stays
+  moves»). WHEN a marca, a confezione, a ricetta, a stato, a fact's tile with choices or with words, a macro's ring, the kcal's bar, a micro's line, a kind's row, a voto's criterion or a day's small fact is tapped THEN that tile stays
   where it is, at its size, and its ground runs down into a part as wide as its row (`useGrown`, `GrownPart`): one area.
-  Its neighbours do not move sideways nor change order; what is below makes room. **Inside, all is tiles** (`kinds.md` 9:
+  Its neighbours do not move sideways nor change order; what is below makes room; in a row of several lines the part is
+  under its tile's own one. A chart's tile says its name alone as long as it is grown, its part the number. **Inside, all is tiles** (`kinds.md` 9:
   «mi sta bene che venga unito tutta l'area», «non mi piace nemmeno il testo libero»): a dark one is read, its name in bold
   and what it says on the same line («**serve a** vista, pelle, difese»); a light one is touched; the chosen one is ink.
   Two short ones share a line, a line is always full. WHEN a choice inside is on THEN the head does not say it too

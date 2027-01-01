@@ -3,14 +3,15 @@
  * SmallFact — the day's small facts side by side, each one thin line (his 2 Dec, Q-241 (a): «molto
  * molto più sottili») (W-47 round 6, his 2 Dec): sleep the 24-hour
  * circle (Apple's sleep clock, his «preferivo il cerchio»), creatine only its fill (his «deve solo
- * dimostrare un riempimento»), each a number and its word. A tap grows one in place: it takes the
- * full row and the other moves under it at full width, never a half-empty row (fault 1). Grown,
- * each is a time chart under the one head (Q-250 (a)): sleep its `Progress` of nights, creatine,
- * the goal and the cost their `Trend`. Shut with a chart, as A (his §8): the number and its arrow
+ * dimostrare un riempimento»), each a number and its word. A tap grows one where it stands
+ * (PAT-13, W-273 (4)): its ground runs down into the one part under its own line, no other moving,
+ * and it says its name, the part its number: a time chart under the one head (Q-250 (a)), sleep its
+ * `Progress` of nights, creatine, the goal and the cost their `Trend`. Shut with a chart, as A (his §8): the number and its arrow
  * coloured, the chart in its chip. One piece in the day's card and the timeline (rule 01).
  */
 import { Trend, type TrendData } from "./Trend";
-import { useState } from "react";
+import { Fragment, useEffect, useState, type MouseEvent } from "react";
+import { useGrown, type Grown } from "./grown";
 import { Progress, type ProgressData } from "./Progress";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
@@ -34,6 +35,8 @@ export type FactDraw =
 
 export type SmallFactData = {
   key: string;
+  /** What it is: grown it says this alone, its part the number. */
+  name?: string;
   draw: FactDraw;
   /** Its icon at the line's head (sleep has its dial instead). */
   glyph?: GlyphOf;
@@ -124,7 +127,19 @@ function Typed({ f, edit: of }: { f: SmallFactData; edit: FactEdit }) {
   );
 }
 
-function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
+function Tile({
+  f,
+  grown,
+  onTap,
+}: {
+  f: SmallFactData;
+  grown: Grown;
+  onTap: (tile: HTMLElement) => void;
+}) {
+  const tap = (e: MouseEvent<HTMLElement>) => {
+    onTap(e.currentTarget);
+    grown.toggle(f.key);
+  };
   const fill = f.draw.kind === "fill";
   // its chip: its trend's, or its own when it grows into a progress (sleep, his Q-251 (a))
   const chart = f.trend ?? f.spark;
@@ -132,6 +147,7 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
     f.glyph && (f.draw.kind !== "dial" || chart) ? (
       <Glyph of={f.glyph} size="xs" />
     ) : null;
+  const on = grown.key === f.key && !!grown.inside;
   if (f.press && !f.at && !f.trend)
     return (
       <button
@@ -164,9 +180,14 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   return (
     <button
       type="button"
-      className={"k-sfact" + (fill && f.at && !chart ? " fill " + f.at.fam : "")}
-      aria-expanded={false}
-      onClick={onTap}
+      className={
+        "k-sfact" +
+        (fill && f.at && !chart ? " fill " + f.at.fam : "") +
+        (on ? " k-grown" : "")
+      }
+      aria-expanded={on}
+      {...grown.tile(f.key)}
+      onClick={tap}
     >
       {f.draw.kind === "dial" ? (
         chart ? null : (
@@ -194,6 +215,13 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
       )}
       {f.w && <span>{f.w}</span>}
       {chart && <Spark d={chart} />}
+      {/* over its own face, which keeps the tile's width: nothing beside it moves */}
+      {on && (
+        <span className="k-grownname">
+          {ic}
+          <span className="k-kinname">{f.name}</span>
+        </span>
+      )}
     </button>
   );
 }
@@ -259,37 +287,66 @@ function OwnTiles({ f }: { f: SmallFactData }) {
 export const actsIn = (f: Pick<SmallFactData, "at">) =>
   "button" + ((f.at?.levels.length ?? 0) > 1 ? "" : ":not(.k-at-hit)");
 
-function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
-  return (
-    <div
-      className="k-sfact-grown"
-      onClick={(e) => {
-        if (!(e.target as Element).closest(actsIn(f))) onTap();
-      }}
-    >
-      {f.trend ? <Trend d={f.trend} /> : f.at && <Progress d={f.at} wide />}
-    </div>
-  );
+/** The last tile of the line `tile` stands on: its part goes after it, so the lines break where they
+ * did and no tile moves sideways. */
+export function lineEnd(tile: HTMLElement): number {
+  const row = tile.parentElement?.querySelectorAll<HTMLElement>(":scope > .k-sfact");
+  return [...(row ?? [])].findLastIndex((e) => e.offsetTop === tile.offsetTop);
 }
 
 export function SmallFacts({ facts }: { facts: SmallFactData[] }) {
-  const [open, setOpen] = useState<string | null>(null);
+  const grown = useGrown();
+  const { inside, at } = grown;
+  const [end, setEnd] = useState(-1);
+  const open = facts.find((f) => f.key === grown.key && (f.at || f.trend));
+  const owner = facts.find((f) => f.press?.on && f.own?.length);
+  const key = open?.key;
+  // at another width its line may break elsewhere: looked at without the part
+  useEffect(() => {
+    const tile = at.current;
+    const row = tile?.parentElement;
+    if (!key || !tile || !row) return;
+    let wide = row.clientWidth;
+    const size = new ResizeObserver(() => {
+      if (row.clientWidth === wide) return;
+      wide = row.clientWidth;
+      const part = row.querySelector<HTMLElement>(":scope > .k-grownpart");
+      if (part) part.style.display = "none";
+      setEnd(lineEnd(tile));
+      if (part) part.style.display = "";
+    });
+    size.observe(row);
+    return () => size.disconnect();
+  }, [key, at]);
   if (facts.length === 0) return null;
-  const tog = (k: string) => setOpen((o) => (o === k ? null : k));
-  const grown = facts.find((f) => f.key === open && (f.at || f.trend));
-  // grown: it first at full width, the others under it at full width
-  const rest = facts.filter((f) => f !== grown);
-  const owner = rest.find((f) => f.press?.on && f.own?.length);
+  const after = end < 0 ? facts.length - 1 : Math.min(end, facts.length - 1);
   return (
-    <div className={"k-sfacts" + (grown ? " open" : "") + (owner ? " owning" : "")}>
-      {grown && <Grown f={grown} onTap={() => tog(grown.key)} />}
-      {rest.map((f) =>
-        f.edit ? (
-          <Typed key={f.key} f={f} edit={f.edit} />
-        ) : (
-          <Shut key={f.key} f={f} onTap={() => tog(f.key)} />
-        ),
-      )}
+    <div className={"k-sfacts" + (owner ? " owning" : "")}>
+      {facts.map((f, i) => (
+        <Fragment key={f.key}>
+          {f.edit ? (
+            <Typed f={f} edit={f.edit} />
+          ) : (
+            <Tile f={f} grown={grown} onTap={(tile) => setEnd(lineEnd(tile))} />
+          )}
+          {i === after && open && inside && (
+            <inside.GrownPart key={open.key} grown={grown} label={open.name ?? open.v}>
+              <div
+                className="k-sfact-grown"
+                onClick={(e) => {
+                  if (!(e.target as Element).closest(actsIn(open))) grown.shut();
+                }}
+              >
+                {open.trend ? (
+                  <Trend d={open.trend} />
+                ) : (
+                  open.at && <Progress d={open.at} wide />
+                )}
+              </div>
+            </inside.GrownPart>
+          )}
+        </Fragment>
+      ))}
       {owner && <OwnTiles f={owner} />}
     </div>
   );

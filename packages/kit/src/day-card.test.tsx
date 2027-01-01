@@ -301,7 +301,7 @@ describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults
     expect(h).toContain("k-sfact-dial");
     expect(h).toContain("night ok");
     expect(h).toContain("width:61%");
-    expect(h).not.toContain("k-sfacts open");
+    expect(h).not.toContain("k-grown");
     expect(renderToStaticMarkup(<SmallFacts facts={[]} />)).toBe("");
   });
 
@@ -316,10 +316,8 @@ describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults
 
   it("on the day's card a fact takes the width of its words, never half the row (W-273 (8))", () => {
     const css = readFileSync(new URL("../styles/kit.css", import.meta.url), "utf8");
-    expect(css).toMatch(
-      /\.k-dc > \.k-sfacts:not\(\.open\) > \.k-sfact \{\s*flex: 1 1 auto;/,
-    );
-    expect(css).not.toMatch(/\.k-dc > \.k-sfacts:not\(\.open\) \{/);
+    expect(css).toMatch(/\.k-dc > \.k-sfacts > \.k-sfact \{\s*flex: 1 1 auto;/);
+    expect(css).not.toMatch(/\.k-dc > \.k-sfacts \{/);
   });
 
   it("the € tile (Q-237 (a), Q-256 (b)): a switch, the number at the left, the parts' split line filling the rest", () => {
