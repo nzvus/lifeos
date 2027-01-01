@@ -305,7 +305,7 @@ test("a tile joined to the part under it: one ground, no notch, no step, whereve
   expect(grew, "tiles that grow in the gallery").toBeGreaterThan(5);
 });
 
-test("an opened day comes whole in sight; slid out of it, the title says which day it is (PAT-13, W-219)", async ({
+test("an opened day comes whole in sight; slid out of it, it stands at the row's edge with its month (PAT-13, W-219)", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -327,12 +327,17 @@ test("an opened day comes whole in sight; slid out of it, the title says which d
       return Math.max(b!.left - a!.left, a!.right - b!.right);
     });
   await expect.poll(past).toBeLessThanOrEqual(0.5);
-  const said = days.locator(".k-timehead small");
-  await expect(said).toHaveCount(0);
-  await row.evaluate((r) => void (r.scrollLeft = 0));
-  await expect(said).toContainText("16");
-  await cell.evaluate((c) => c.scrollIntoView({ inline: "center", block: "nearest" }));
-  await expect(said).toHaveCount(0);
+  const over = cell.locator("small");
+  await expect(over).toHaveText("mer");
+  const stood = await row.evaluate((r) => r.scrollLeft);
+  for (const end of [0, 99_999]) {
+    await row.evaluate((r, x) => void (r.scrollLeft = x), end);
+    await expect(over).toHaveText("dic");
+    expect(await past(), "whole at the row's edge").toBeLessThanOrEqual(0.5);
+    expect(await joinsAlong(page, cell)).toEqual([]);
+  }
+  await row.evaluate((r, x) => void (r.scrollLeft = x), stood);
+  await expect(over).toHaveText("mer");
 });
 
 /** The made-up account's own browser page, its clock at the instant its server stands at. */

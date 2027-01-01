@@ -342,8 +342,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   no hour: a look first; a percorso planned with no hour takes the clock's minute (`tripEnd`).
   (6) [done] `Time`, a row of days, then the month, in every box of the Elenco («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`. A percorso on a day gone
   too, with no hour (31 Dec).
-  (7) [half] the month's name takes no line of its own («crea troppo spazio», 31 Dec) and no cell is made smaller by a mouse's arrows, in every month:
-  look A, 1 Jan (Q-694 (a)), `2026-12-26-front-map/month-line.md`. Left: the build.
+  (7) [done] 1 Jan: «dic» is a tile, before the days and in Oggi's title; no cell is made smaller by a mouse's arrows (Q-694 (a), `2026-12-26-front-map/month-line.md`).
   (8) [half] where two sideways slides meet («capita già altre volte»): all 40 pairs of `slides.tsv` tried on a computer, six faults mended (31 Dec). Left: on the phone,
   the «back» from the edge begun on an entry; a micro panel in Elenco cibi holds 6 px more than it shows (`.k-xorpanel`), so a scroll begun there stays.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
@@ -694,6 +693,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
   Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
+  (8) [not begun] two faults of Oggi on the device, 1 Jan, in main since 26 Dec: the day drawn ahead reads the kit's `data-grow` as its own (`painted.ts` 251, `grown.ts` 64), throws, and
+  the bars after it have no height till the live day comes; `HeldLost` at a start (`held.ts` 159). CI does not run the offline suite, red on main.
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
   **Decided:** the phone's own app before the rest of the list (the user's «yc», 26 Dec; it changes Q-681 (a) for (6) only); Capacitor on the phone, Chrome's installed
@@ -994,6 +995,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
   export of 20 Dec none would move.
 - **31 Dec, archived things (W-286), undone the same way:** «Disusati», the list's own word, is the key that shows them in a box; a repeat stopped by an archive is worked out on read, nothing is
   written on it; one archived food of several leaves the repeat going on.
+- **1 Jan, the month's tile (W-219 (7), Q-694 (a)), undone by `git revert -m 1` of its merge, which takes back `growing.ts`'s mend too:** with the month open on Oggi the tile keeps only its dots, as drawn,
+  and a tap there changes the level; a box's tile opens the month it names, though the opened day is in another: that month's tile then says «16 dic», not over two months away. At 320 a tap on a day does not
+  move the row, so four whole days show, not the drawn five. `keepStill` follows what a key stood in when its own tap draws it away.
+- **1 Jan, zod out of the pages' first scripts (found by Q-695's build), undone by the numbers in `MOST` (`client-weight.mjs`) and `git revert`:** the app's own types fill their defaults in plain code, a test
+  holds them equal to the schemas; 28 to 46 KB less a page, the limits lowered with it.
 - **1 Jan, «Valore per euro» keeps the week's number (W-286, Q-691 (a)), undone by `git revert`, the rows need no cleaning:** its reference is kept in the week's targets row, not on each pasto
   (5 to 6 reads more a log) nor worked out from the foods eaten (81 to 98 past voti would move the first day). On the export of 20 Dec no voto of 335 moves by it, nor after 99 prices × 3.
   His weights and sex, changed on purpose, still move past voti: no ID says otherwise.
