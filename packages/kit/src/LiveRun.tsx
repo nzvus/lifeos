@@ -28,6 +28,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { AboutTile } from "./About";
 import { RowScore } from "./Box";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
@@ -80,7 +81,8 @@ export function useLiveGrown(kept?: GrownKept, spare?: (t: Element) => boolean) 
   };
 }
 
-/** A tile's «cos'è», grown out of it (PAT-13, W-273): nothing till its pieces are here. */
+/** A tile's «cos'è», grown out of it (PAT-13, W-273), two lines, whole at a tap (VIS-111):
+ * nothing till its pieces are here. */
 export function WordsPart({
   grown,
   of,
@@ -94,10 +96,10 @@ export function WordsPart({
   tint?: string | false | undefined;
 }) {
   if (!grown.inside) return null;
-  const { AboutTiles, GrownPart } = grown.inside;
+  const { GrownPart } = grown.inside;
   return (
     <GrownPart grown={grown} label={title} {...(tint ? { tint } : {})}>
-      <AboutTiles of={of} title={title} />
+      <AboutTile of={of} title={title} {...(tint ? { tone: tint } : {})} />
     </GrownPart>
   );
 }

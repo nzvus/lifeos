@@ -3,7 +3,18 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { loadInside } from "./inside-late";
 import { BandRows, PairTiles } from "./LiveCard";
-import { LiveChips, LiveHead, LiveKeys, LiveSet, LiveSteps, LiveViews } from "./LiveRun";
+import { AboutWords } from "./About";
+import type { Grown } from "./grown";
+import * as inside from "./inside";
+import {
+  LiveChips,
+  LiveHead,
+  LiveKeys,
+  LiveSet,
+  LiveSteps,
+  LiveViews,
+  WordsPart,
+} from "./LiveRun";
 
 const noop = () => {};
 const score = {
@@ -361,4 +372,16 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(rule).toContain("text-overflow: ellipsis");
     expect(rule).not.toMatch(/display: (flex|grid)/);
   });
+});
+
+it("a number's words: the explained tile alone in the part, two lines till a tap (VIS-111, W-273)", () => {
+  const grown = { inside, at: { current: null }, leave: {} } as unknown as Grown;
+  const html = renderToStaticMarkup(
+    <AboutWords words={{ rir: { what: "Quante ne restano.", touches: "Il voto." } }}>
+      <WordsPart grown={grown} of="rir" title="RIR" />
+    </AboutWords>,
+  );
+  expect(html).toMatch(/^<div class="k-grownpart"[^>]*><div class="k-infotile explain/);
+  expect(html).toContain('<button type="button" class="txt" aria-expanded="false">');
+  expect(html).not.toContain("k-readtile");
 });

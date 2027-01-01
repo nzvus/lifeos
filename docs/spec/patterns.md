@@ -624,8 +624,8 @@ A screen is only a composition of these pieces (PRD-18).
   (Q-432 (a)), the legend in three tiles, the exercise's time chart (VIS-115); then the session: its routine's sessions as
   stacked cells, the week's muscles against their range, each exercise's tonnage beside the last time's;
   **the foot**: one-line step tiles, − at one end, + at the other, the number large over its faint icon, no word (a tap
-  on the number: its «cos'è», PAT-112, grown under its own line of tiles, PAT-13, and it stays while − and + are
-  pressed; a hold types it): reps and kg on the muscle's colour, the pausa and the setup
+  on the number: its «cos'è», PAT-112, grown under its own line of tiles, PAT-13, two lines, whole at a tap, and it
+  stays while − and + are pressed; a hold types it): reps and kg on the muscle's colour, the pausa and the setup
   (TR-62) on the tile's, while no set runs how many sets and warm-ups (Q-376 (a); the sets kept on the entry,
   Q-379 (a), and the score counts against them), and what is asked — RIR, «come ti senti» — as a step tile that says «—» until
   said. Under them **one primary that is the clock**: its word is what a tap does, its number the rest left (the set's

@@ -11431,7 +11431,8 @@ body > .k-page {
   background: color-mix(in srgb, var(--paper) 45%, transparent);
   box-shadow: none;
 }
-.k-grownpart > .k-infotile.explain .ln {
+/* on the live screen, which never scrolls, the size of its advice: bigger, the longest was cut */
+.k-grownpart:not(.k-livesteps > *, .k-liveviews > *) > .k-infotile.explain .ln {
   color: var(--ink);
   font-size: var(--fs-b2);
   line-height: 20px;
@@ -13811,24 +13812,6 @@ button.k-livename {
   > .k-liveserie {
     min-height: 56px;
   }
-  > .k-grownpart {
-    flex: 0 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-  }
-}
-/* and no longer than the screen: then the words scroll in their part, the key stays */
-.k-liverun:has(> .k-livesteps > .k-grownpart) {
-  > .k-liveground {
-    flex-shrink: 0;
-  }
-  > .k-livesteps {
-    flex-shrink: 1;
-    min-height: 0;
-  }
-}
-.k-liverun > .k-livesteps > .k-grownpart {
-  overflow-y: auto;
 }
 /* the parts: one sideways row, faded at its edge (W-109 (1)) */
 .k-livechips {
