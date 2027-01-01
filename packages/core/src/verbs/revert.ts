@@ -159,7 +159,8 @@ const ofKeys = (table: OwnedTable, rows: Row[]) => {
  * `revertByRow`'s answer in two statements: all it looks at, then all it writes, his list's line with
  * it. The rows to delete go first, so a name or a place they hold is free again; one that has a row under
  * it moving back to its old parent goes too, as the cascade looks once the statement has written all; in
- * the list those rows come last, for the other device writes it one change at a time.
+ * the list its table's come last, for the other device writes it one change at a time, and no other's: what
+ * a line keeps may go and come back in one undo.
  * Children leave before their parents and come back after them, so every row is written by name here,
  * none by a cascade. What the lines eaten keep is in both (`undoing`).
  *
@@ -195,7 +196,7 @@ async function revertAtOnce(db: Db, owner: Owner, told: Change[]): Promise<Chang
       const own = Object.entries(getTableColumns(child)) as [string, PgColumn][];
       // the key's own columns are another kind, with no type of theirs
       const its = cols.map((c) => own.find(([, x]) => x.name === c.name)!);
-      return { child, its, parent, gone };
+      return { table, child, its, parent, gone };
     });
   });
 
@@ -257,14 +258,18 @@ async function revertAtOnce(db: Db, owner: Owner, told: Change[]): Promise<Chang
       for (const [k, n] of net.get(table)!)
         if (!same(live.get(k) ?? null, n.left)) throw new OneByOne();
     }
-    let moved = false;
-    for (const [i, { child, its, parent, gone }] of below.entries()) {
+    /** The tables whose rows go last in the list: one still has a row under it that moves, or that goes last. */
+    const last = new Set<OwnedTable>();
+    // children first, as they leave: what is under a table is known before it
+    for (const [i, { table, child, its, parent, gone }] of [
+      ...below.entries(),
+    ].reverse()) {
       const rows = net.get(child);
       const keys = keyOf(child);
       for (const row of read[`under${i}`]!) {
         const n = rows?.get(keyText(keys, row));
         if (!n) throw new OneByOne();
-        moved ||= n.was !== null;
+        if (n.was || last.has(child)) last.add(table);
       }
       // a row to be put back under one that goes: no order keeps both
       const held = its.map(([k]) => k);
@@ -272,6 +277,19 @@ async function revertAtOnce(db: Db, owner: Owner, told: Change[]): Promise<Chang
       for (const n of rows?.values() ?? [])
         if (n.was && ids.has(keyText(held, n.was))) throw new OneByOne();
     }
+    // a row moved back under one of its own table that is made again: the list says the moves first
+    for (const table of order)
+      for (const { child, cols, parent } of UNDER.get(table) ?? []) {
+        if (child !== table) continue;
+        const own = Object.entries(getTableColumns(child));
+        const held = cols.map((c) => own.find(([, x]) => x.name === c.name)![0]);
+        const all = [...net.get(table)!.values()];
+        const made = new Set(
+          all.flatMap((n) => (n.was && !n.left ? [keyText(parent, n.was)] : [])),
+        );
+        if (all.some((n) => n.was && n.left && made.has(keyText(held, n.was))))
+          throw new OneByOne();
+      }
 
     const toWrite: string[] = [];
     const will = (table: OwnedTable, rows: Row[]) => {
@@ -281,7 +299,8 @@ async function revertAtOnce(db: Db, owner: Owner, told: Change[]): Promise<Chang
     };
     for (const table of [...order].reverse()) {
       const gone = [...goes(net, table), ...(table === entryLineValues ? letGo : [])];
-      if (will(table, gone)) await w.dropLater(table, ofKeys(table, gone), moved);
+      if (will(table, gone))
+        await w.dropLater(table, ofKeys(table, gone), last.has(table));
     }
     for (const table of order) {
       const rows = [...net.get(table)!.values()].flatMap((n): Row[] =>

@@ -30,6 +30,7 @@ import {
 import { setEntryStatusVerb } from "../entries/status";
 import { createProductVerb, setEstimateVerb } from "../food/edit";
 import { isKept } from "../food/kept-line";
+import { applyRows, owned } from "../sync/batch";
 import { turnFoodVerb } from "../food/turn";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { actVerb } from "./index";
@@ -228,12 +229,24 @@ describe("revert: at once and by row (W-250)", () => {
       return { said, tables, wrote: ends(wrote), statements };
     });
 
+  /** The list the last undo told, in its order. */
+  let list: Change[] = [];
   const by = (way: "at once" | "by row") => (changes: Change[]) =>
     after(async (tx) => {
-      const back: Change[] = [];
-      return (await revert(tx, a, changes, back, way)).ok ? back : "refused";
+      list = [];
+      return (await revert(tx, a, changes, list, way)).ok ? list : "refused";
     });
   const [atOnce, byRow] = [by("at once"), by("by row")];
+
+  /**
+   * The same rows on another device that gets an undo's list, sent as text and written one change at
+   * a time (`storeBatch`): a row deleted while others still hang from it is refused there (23001).
+   */
+  const sent = (told: Change[]) =>
+    dryRun(db, async (tx) => {
+      await applyRows(tx, a, owned(a, JSON.parse(JSON.stringify(told)) as Change[]));
+      return all(tx);
+    });
 
   /** Both persons' rows in every owned table, in one statement. */
   const all = async (tx: Db) => {
@@ -272,12 +285,15 @@ describe("revert: at once and by row (W-250)", () => {
         }
         if (r.next() < 0.15) await write(db, a, r, []);
         if (!changes.length) continue;
-        const [one, two] = [await atOnce(changes), await byRow(changes)];
+        const one = await atOnce(changes);
+        const told = list;
+        const two = await byRow(changes);
         const said = `REVERT_FROM=${seed} REVERT_SEEDS=1, list ${i}: ${changes.map((c) => `${c.table} ${c.before.length}→${c.after.length}`).join(", ")}`;
         expect({ ...one, statements: 0 }, said).toEqual({ ...two, statements: 0 });
         expect(one.tables.b, said).toEqual(others);
         if (one.said === "done") {
           seen.done++;
+          expect(await sent(told), said).toEqual(one.tables);
           if (one.statements > two.statements) seen.byRow++;
           if (r.next() < 0.5) {
             expect(await revert(db, a, changes), said).toEqual({ ok: true });
@@ -443,7 +459,9 @@ describe("revert: at once and by row (W-250)", () => {
       const both = at > 0 && r.next() < 0.15;
       const some = did.slice(both ? at - 1 : at, at + 1);
       const changes = some.flatMap((d) => d.changes);
-      const [here, there] = [await atOnce(changes), await byRow(changes)];
+      const here = await atOnce(changes);
+      const told = list;
+      const there = await byRow(changes);
       const said = `REVERT_FROM=${seed} REVERT_SEEDS=1, at ${i}: ${some.map((d) => d.name).join(", ")}`;
       expect({ ...here, statements: 0 }, said).toEqual({ ...there, statements: 0 });
       if (here.said !== "done") {
@@ -452,6 +470,7 @@ describe("revert: at once and by row (W-250)", () => {
         continue;
       }
       seen.done++;
+      expect(await sent(told), said).toEqual(here.tables);
       // in a transaction: the rows held, the lock, the rest of the read, the write
       if (here.statements > 4) {
         seen.apart++;
