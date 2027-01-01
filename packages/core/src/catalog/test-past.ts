@@ -25,8 +25,10 @@ export const DAYS = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"];
 
 export type Says = Record<string, number | string>;
 type Line = {
-  food: string;
+  /** None: a rough pasto's one line, its numbers its own. */
+  food: string | null;
   brand?: string | undefined;
+  pack?: string;
   grams?: number;
   values?: Record<string, number>;
 };
@@ -53,18 +55,18 @@ export function past(db: Db, o: Owner) {
     if (values.length) await db.insert(s.catalogValues).values(values);
     return r!.id;
   };
-  /** One pasto eaten on `day`: its lines, each with its label's snapshot. */
-  const eaten = async (day: string, lines: Line[]) => {
+  /** One pasto eaten on `day`, of the saved one `of`: its lines, each with its label's snapshot. */
+  const eaten = async (day: string, lines: Line[], of: string | null = null) => {
     const [e] = await db
       .insert(s.entries)
-      .values({ userId: o.id, kind: "meal", day, status: "done" })
+      .values({ userId: o.id, kind: "meal", day, status: "done", itemId: of })
       .returning({ id: s.entries.id });
     for (const [position, l] of lines.entries()) {
       const [row] = await db
         .insert(s.entryLines)
         .values({
           ...{ userId: o.id, entryId: e!.id, position, unit: "g", name: "Riga" },
-          ...{ itemId: l.food, productId: l.brand ?? null },
+          ...{ itemId: l.food, productId: l.brand ?? null, formatId: l.pack ?? null },
           quantity: String(l.grams ?? 100),
         })
         .returning({ id: s.entryLines.id });
@@ -75,6 +77,7 @@ export function past(db: Db, o: Owner) {
         })),
       );
     }
+    return e!.id;
   };
 
   /** Every number his past days show: the sums, the kinds, the micros, the compounds, the water, the voto. */

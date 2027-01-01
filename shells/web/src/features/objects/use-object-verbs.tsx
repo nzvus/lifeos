@@ -246,6 +246,12 @@ export function rowVerbs(
 export const refusal = (r: string) =>
   objects.refused[r as keyof typeof objects.refused] ?? objects.refused.other;
 
+/** With the name it is for: what holds the thing, or the one that is there already (PA-07). */
+export const refusedOf = ({ refused, detail }: { refused: string; detail?: string }) =>
+  detail && refused === "held"
+    ? objects.heldIn(detail)
+    : (detail ? detail + " · " : "") + refusal(refused);
+
 /** An answer that never came (no network): a refusal as any other, said by who asked. */
 export const heard = <A extends Answer>(answer: Promise<A>) =>
   answer.catch((): Extract<Answer, { ok: false }> => ({ ok: false, refused: "lost" }));
@@ -283,10 +289,7 @@ export function useObjectVerbs(server: VerbServer) {
       v = "archive";
       r = await heard(server.run(t.type, t.id, v));
     }
-    if (!r.ok)
-      return say(
-        r.refused === "held" && r.detail ? objects.heldIn(r.detail) : refusal(r.refused),
-      );
+    if (!r.ok) return say(refusedOf(r));
     say(saidOf(v, t.title, r.stops), undoOf(r.undo));
     return v;
   };
@@ -294,7 +297,7 @@ export function useObjectVerbs(server: VerbServer) {
   /** The other joined into this one, told with «Annulla» (PAT-21); a refusal in his words. */
   const join = async (t: VerbTarget, other: string): Promise<string | null> => {
     const r = await server.merge(t.type, t.id, other);
-    if (!r.ok) return refusal(r.refused);
+    if (!r.ok) return refusedOf(r);
     say(objects.merged, undoOf(r.undo));
     router.refresh();
     return null;
@@ -424,7 +427,7 @@ export function useObjectVerbs(server: VerbServer) {
         say(
           name +
             " · " +
-            (r.how === "deleted" ? common.states.deleted : common.states.archived),
+            saidOf(r.how === "deleted" ? "delete" : "archive", name, r.stops),
           r.undo ? undoing(() => bins.back(r.undo!)) : undefined,
         );
         router.refresh();
