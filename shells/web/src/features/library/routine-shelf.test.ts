@@ -73,7 +73,7 @@ it("«+» is a button that makes the name typed: no link, no window, no step aft
   const onMake = list["onMake"] as (n: string) => Promise<unknown>;
   // null: made, the head is done; never `false`, which keeps it open for one more step
   expect(await onMake("Pull")).toBeNull();
-  expect(make).toHaveBeenCalledWith("Pull");
+  expect(make).toHaveBeenCalledWith("Pull", expect.any(String));
   expect(await onMake("Push")).toBe(W.errors.taken);
 });
 

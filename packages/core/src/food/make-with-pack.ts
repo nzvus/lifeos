@@ -8,12 +8,28 @@ import { sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import type { Db } from "../db/db";
-import { catalogItems } from "../db/schema";
+import { catalogItems, catalogValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
-import { call, defineVerb } from "../verbs/door";
+import { call, defineVerb, within } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { addNew, brandAsked, foodNamed, keepBeside, packAsked, packTakes } from "./edit";
-import { brandRows, foodRows, newBrand, newFood, newPack, packRows } from "./new-rows";
+import {
+  addNew,
+  brandAsked,
+  createFoodVerb,
+  foodNamed,
+  keepBeside,
+  packAsked,
+  packTakes,
+} from "./edit";
+import {
+  brandRows,
+  foodRows,
+  intakeRows,
+  newBrand,
+  newFood,
+  newPack,
+  packRows,
+} from "./new-rows";
 
 const input = z.object({
   /** The ingrediente to make, or the one it goes on. */
@@ -86,5 +102,35 @@ export const makeWithPackVerb = defineVerb({
   },
 });
 
-export const makeWithPack = (db: Db, owner: Owner, it: Input): Promise<Made> =>
-  call(db, owner, makeWithPackVerb, it);
+/** `id`: the ingrediente's, or the marca's on one already there (ADR-0070). */
+export const makeWithPack = (
+  db: Db,
+  owner: Owner,
+  it: Input,
+  id?: string,
+): Promise<Made> => call(db, owner, makeWithPackVerb, it, undefined, id);
+
+const newIntake = z.object({ food: newFood, dose: z.string() });
+
+/** «+ Nuova assunzione» (W-42): the ingrediente and its dose, both or none. */
+export const makeIntakeVerb = defineVerb({
+  name: "makeIntake",
+  input: newIntake,
+  write: async (w, { food, dose }, given): Promise<{ id: string } | "taken"> => {
+    const made = await within(w, createFoodVerb, food, given);
+    if (made === "taken") return made;
+    await w.add(
+      catalogValues,
+      intakeRows(made.id, { intake: true, dose, doseName: null }),
+    );
+    return made;
+  },
+});
+
+export const makeIntake = (
+  db: Db,
+  owner: Owner,
+  it: z.infer<typeof newIntake>,
+  id?: string,
+): Promise<{ id: string } | "taken"> =>
+  call(db, owner, makeIntakeVerb, it, undefined, id);

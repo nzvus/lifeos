@@ -8,6 +8,7 @@ import { useState, type ReactNode } from "react";
 import type { BoxEntry, PlanAction } from "@lifeos/kit";
 import { markedBy, thingMark, type Marked } from "@lifeos/core/catalog/disused";
 import type { CatalogType } from "@lifeos/core/kinds/catalog";
+import { addOnce } from "@/features/add/one-add";
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
 import { common } from "@/i18n/common";
 
@@ -35,7 +36,7 @@ export function useShelf({
   /** The verbs' server side (server actions from the page). */
   server: VerbServer;
   words: { add: string; name: string };
-  make: ((name: string) => Promise<Made>) | undefined;
+  make: ((name: string, id: string) => Promise<Made>) | undefined;
   /** The verbs its boxes offer (`pageVerbs`). */
   verbs: readonly string[];
   /** The others «Unisci» can join it to, each its closed box (Q-381 (a), PAT-109). */
@@ -60,7 +61,7 @@ export function useShelf({
         label: words.add,
         name: words.name,
         make: async (name: string) => {
-          const r = await make!(name);
+          const r = await addOnce([type.key, name], (id) => make!(name, id));
           if (!("made" in r)) return r.refused;
           setMade(r.made);
           setQuery(r.made);

@@ -162,8 +162,10 @@ export function createExercise(
     equipment: (typeof EQUIPMENT)[number] | null;
     sides: Sides;
   },
+  /** Its id, when the caller has one (ADR-0070). */
+  id?: string,
 ): Promise<{ id: string } | "taken"> {
-  return call(db, owner, createExerciseVerb, { name, ...e });
+  return call(db, owner, createExerciseVerb, { name, ...e }, undefined, id);
 }
 
 /**

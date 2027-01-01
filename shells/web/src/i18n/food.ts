@@ -39,7 +39,6 @@ export const food = {
       "»: se è una sua marca, aggiungila nel suo box. Se è un’altra cosa, premi di nuovo Invio.",
     taken: "Hai già un ingrediente con questo nome.",
     /** No answer from the server. */
-    lost: "Non è stato salvato. Riprova.",
     noName: "Open Food Facts non dà un nome: scrivilo tu.",
     /** An assunzione is made with its dose: «+» asks both in one line (W-42). */
     intakeName: "Nome e dose (3 g)",

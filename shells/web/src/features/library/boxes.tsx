@@ -31,6 +31,7 @@ import {
 } from "@lifeos/kit";
 import type { TurnTo } from "@lifeos/core/food/turn";
 import { boughtText, OFF_OWN, PREP_PREFIX } from "@lifeos/core/food/states";
+import { addOnce } from "@/features/add/one-add";
 import { brandFace, packPerKg } from "@/features/box/brand-choice";
 import { turnFact } from "@/features/box/turn-fact";
 import { planBox, type At } from "@/features/box/plan";
@@ -235,7 +236,8 @@ export function FoodPlanBox({
   /** Says a refusal no field shows (how it is bought, a prep off). */
   onRefused?: (why: string) => void;
   /** A brand's packs in place (his §221). */
-  onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack"> & {
+  onPack?: {
+    addPack: (brandId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
     setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
   };
   /** A pack's price in € typed in place, «Salvato · Annulla» said (his Q-52 (a)). */
@@ -292,7 +294,9 @@ export function FoodPlanBox({
       label: cp.preview ? foodWords.brands.code.confirm : foodWords.brands.code.add,
       run: (c) =>
         onCode && r.foodId
-          ? onCode.fromCode(r.foodId, c, cp.keep).then((x) => (x.ok && cp.leave(), x))
+          ? addOnce(["code", r.foodId, c], (id) =>
+              onCode.fromCode(r.foodId!, c, cp.keep, id),
+            ).then((x) => (x.ok && cp.leave(), x))
           : Promise.resolve({ ok: false, say: "" }),
       ...(cp.preview ? { preview: cp.preview } : {}),
     },

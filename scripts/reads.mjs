@@ -619,6 +619,10 @@ const HELPERS = {
     "W",
     "the entry an id already made, read only when its write failed; things/log.ts, the add's forms",
   ],
+  thingOnce: [
+    "W",
+    "the thing an id already made, read only when its create was refused or failed; catalog/once.ts",
+  ],
   lineValues: ["M", "a line's numbers by field; account/csv.ts"],
   listBlocks: ["O", "his blocchi; piano/plan-list.tsx:19"],
   listObjects: ["O", "a catalog's live objects; verbs/index.ts:233, three pages"],

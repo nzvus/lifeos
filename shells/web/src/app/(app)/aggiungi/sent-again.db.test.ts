@@ -148,6 +148,14 @@ describe("a new meal", () => {
       lines: e!.lines.map((l) => Number(l.quantity)),
       of: e!.item?.name ?? null,
     }));
+  const meals = async () =>
+    (
+      await db
+        .select({ name: s.catalogItems.name, grams: s.catalogParts.quantity })
+        .from(s.catalogItems)
+        .innerJoin(s.catalogParts, eq(s.catalogParts.itemId, s.catalogItems.id))
+        .where(and(eq(s.catalogItems.userId, a.id), eq(s.catalogItems.catalog, "recipe")))
+    ).map((m) => [m.name, Number(m.grams)]);
 
   it("sent again is one, with the grams typed since", async () => {
     const form = await page(MealPage(query));
@@ -164,6 +172,23 @@ describe("a new meal", () => {
     await saved(form.save(typed));
     await saved(form.save(typed, lost));
     expect(await eaten()).toEqual([{ lines: [80], of: "Riso in bianco" }]);
+    // what was typed since is the meal saved too, and it is still one
+    const since = { ...typed, lines: lines("90"), recipeName: "Riso bollito" };
+    await saved(form.save(since, lost));
+    expect(await eaten()).toEqual([{ lines: [90], of: "Riso bollito" }]);
+    expect(await meals()).toEqual([["Riso bollito", 90]]);
+  });
+
+  it("changed and saved as a meal, sent again: its own name is not «taken»", async () => {
+    const first = await page(MealPage(query));
+    await saved(first.save({ lines: lines("80") }));
+    const [meal] = await stored();
+    const form = await page(EntryEditPage({ params: Promise.resolve({ id: meal!.id }) }));
+    const typed = { lines: lines("80"), saveAs: "yes", recipeName: "Riso in bianco" };
+    await saved(form.save(typed));
+    await saved(form.save(typed));
+    expect(await eaten()).toEqual([{ lines: [80], of: "Riso in bianco" }]);
+    expect(await meals()).toEqual([["Riso in bianco", 80]]);
   });
 
   it("over 40 foods: refused in words on the form, its foods there", async () => {

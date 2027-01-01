@@ -13,7 +13,8 @@ import { useWaterHere } from "./water-here";
 import type { WaterSay } from "@lifeos/app/day/water";
 import { repeat as REPEAT } from "@/i18n/repeat";
 import { undoOf, type Made, type Tap } from "@/features/add/things-view";
-import { addOnce, askField } from "./day-toast";
+import { askField } from "./day-toast";
+import { addOnce } from "@/features/add/one-add";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
   ClockPicker,

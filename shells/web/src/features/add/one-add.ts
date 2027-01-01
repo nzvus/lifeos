@@ -12,13 +12,13 @@ const AGAIN_MS = 5 * 60_000;
 const lost = new Map<string, { id: string; at: number }>();
 
 /**
- * Asks an add by `send`, with its id; `what`: the thing, its day, minute and amount. Null when no
- * answer came: said as not saved.
+ * Asks an add by `send`, with its id; `what`: the thing, its day, minute and amount. No answer
+ * throws, as any save's does.
  */
-export async function oneAdd<T>(
+export async function addOnce<T>(
   what: readonly (string | number | null)[],
   send: (id: string) => Promise<T>,
-): Promise<T | null> {
+): Promise<T> {
   const key = JSON.stringify(what);
   const before = lost.get(key);
   // taken out while it is asked: a second tap meanwhile is a second add
@@ -27,8 +27,8 @@ export async function oneAdd<T>(
   const id = again ? before.id : crypto.randomUUID();
   try {
     return await send(id);
-  } catch {
+  } catch (why) {
     lost.set(key, { id, at: Date.now() });
-    return null;
+    throw why;
   }
 }

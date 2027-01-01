@@ -46,7 +46,7 @@ export function useMergeSteps<T>({
   const confirm = async () => {
     if (other === null) return;
     setBusy(true);
-    const refused = await onConfirm(other).catch(() => WORDS.form.failed);
+    const refused = await onConfirm(other).catch(() => WORDS.form.unanswered);
     setBusy(false);
     if (refused) setError(refused);
     else close();

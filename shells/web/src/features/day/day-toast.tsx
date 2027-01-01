@@ -10,7 +10,6 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { F, KeyToast, stored, TOAST_MS, useUndos } from "@lifeos/kit";
-import { oneAdd } from "@/features/add/one-add";
 import { repeat as W } from "@/i18n/repeat";
 
 type Undo = () => unknown;
@@ -50,22 +49,6 @@ export async function askField<T>(
   const done = await answered(save, (w) => void (why = w), refusal);
   if (done !== null) said(done);
   return why;
-}
-
-/** `oneAdd`, whose null is both a no and no answer: here no answer throws, as any save's does. */
-export async function addOnce<T>(
-  what: Parameters<typeof oneAdd>[0],
-  send: (id: string) => Promise<T>,
-): Promise<T | null> {
-  let lost: { why: unknown } | null = null as { why: unknown } | null;
-  const done = await oneAdd(what, (id) =>
-    send(id).catch((why: unknown) => {
-      lost = { why };
-      throw why;
-    }),
-  );
-  if (lost) throw lost.why;
-  return done;
 }
 
 /** A toast, the day it is about, and how long it still shows. */

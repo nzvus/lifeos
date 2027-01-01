@@ -14,6 +14,7 @@ import type { Owner } from "@lifeos/core/identity/owner";
 import { typedAmount } from "@/features/library/pantry";
 import { amountCents } from "@/features/money/movement-form";
 import { madeOf } from "@/features/typed-over";
+import { thingOnce } from "@lifeos/core/catalog/once";
 import { logCount, logPurchase } from "@lifeos/core/pantry";
 import { SNAPSHOT_FIELDS } from "@lifeos/core/food/choices";
 import {
@@ -21,16 +22,17 @@ import {
   createFood,
   createFormat,
   createProductFrom,
+  packMade,
   readFoodByBarcode,
   readFoodName,
   setEstimate,
-  setIntake,
   setPackPrice,
   setPackSize,
   type ValueSources,
   type FoodValueError,
 } from "@lifeos/core/food/edit";
-import { makeWithPack } from "@lifeos/core/food/make-with-pack";
+import { makeIntake, makeWithPack, type Made } from "@lifeos/core/food/make-with-pack";
+import { act } from "@lifeos/core/verbs";
 import { removeBrand, removePack, type Removed } from "@lifeos/core/food/remove";
 import { revertToken, withUndo } from "@/app/_server/undo";
 import { isValidGtin } from "@lifeos/core/food/barcode";
@@ -71,13 +73,35 @@ async function nearFood(
   db: Awaited<ReturnType<typeof getDb>>,
   owner: Awaited<ReturnType<typeof requireOwner>>,
   name: string,
+  /** The one this very ask made, its answer lost: never its own likely repeat. */
+  made: string | undefined,
 ): Promise<string | null> {
   const { clock } = await ownerClock();
   const near = likelyFoods(
     name,
     await readFoodChoices(db, owner, logicalDay(new Date(), clock)),
   );
-  return near[0]?.name ?? null;
+  return near.find((f) => f.foodId !== made)?.name ?? null;
+}
+
+/**
+ * A form sent again after an answer that never came: what it made holds its name and its label as
+ * typed now. False when the name is another's.
+ */
+async function typedAgain(
+  db: Db,
+  owner: Owner,
+  type: "food" | "product",
+  id: string,
+  name: string,
+  label: Readonly<Record<string, string>>,
+): Promise<boolean> {
+  const values = Object.fromEntries(
+    SNAPSHOT_FIELDS.map((f) => [f, label[f] ? Number(label[f]) : null]),
+  );
+  const r = await act(db, owner, "edit", type, id, { name, values });
+  if (!r.ok && r.refused !== "name_taken") throw new Error("typedAgain: " + r.refused);
+  return r.ok;
 }
 
 /** A number of the food's form as typed, without the dots of its thousands (door-7). */
@@ -112,7 +136,9 @@ export async function saveFood(
   }
   const db = await getDb();
   // A likely duplicate is said once (ADR-0060 slice f); saving again goes on.
-  const near = form["twinOk"] !== "yes" ? await nearFood(db, owner, checked.name) : null;
+  const id = madeOf(data);
+  const near =
+    form["twinOk"] !== "yes" ? await nearFood(db, owner, checked.name, id) : null;
   if (near)
     return {
       errors: {
@@ -143,13 +169,26 @@ export async function saveFood(
     return again({ packageSize: foodWords.brands.packBad });
   // The brand is the food's first product (its values are the food's); the package and
   // the barcode are its format (ADR-0060: a barcode is one size of one product).
-  const made = await makeWithPack(db, owner, {
-    food: {
-      ...{ name: checked.name, unit, barcode: null },
-      ...{ values: checked.values, extra: values },
+  const food = {
+    ...({ name: checked.name, unit, barcode: null } as const),
+    ...{ values: checked.values, extra: values },
+  };
+  const its = brandWithPack(unit, brand, packageSize ?? null, barcode);
+  const made = await thingOnce<Made>(
+    db,
+    owner,
+    id,
+    (id) => makeWithPack(db, owner, { food, brand: its }, id),
+    async (id) => {
+      if (!(await typedAgain(db, owner, "food", id, food.name, food.values)))
+        return "taken";
+      for (const [field, num] of Object.entries(values))
+        await setEstimate(db, owner, id, field, num);
+      // its marca is there already, or was typed since
+      if (its) await makeWithPack(db, owner, { food: { id }, brand: its });
+      return { id, brand: null };
     },
-    brand: brandWithPack(unit, brand, packageSize ?? null, barcode),
-  });
+  );
   if (typeof made === "string")
     return again({ name: "Hai già un ingrediente con questo nome." });
   revalidatePath("/", "layout");
@@ -188,9 +227,13 @@ export async function saveProduct(
   if ((barcode || typed) && !packName(size, unit))
     return again({ packageSize: foodWords.brands.packBad });
   // From a scan («È una marca di un tuo cibo?»): a brand it already has gets a new format.
-  const made = await makeWithPack(db, owner, {
-    food: { id: foodId },
-    brand: brandWithPack(unit, checked.name, size, barcode, checked.values),
+  const brand = brandWithPack(unit, checked.name, size, barcode, checked.values);
+  const made = await brandOnce(db, owner, foodId, brand, madeOf(data), async (id) => {
+    if (!(await typedAgain(db, owner, "product", id, checked.name, checked.values)))
+      return "taken";
+    const pack = brand?.pack && (await createFormat(db, owner, id, brand.pack));
+    // «taken» with no code to hold is the confezione it made
+    return pack === "taken" && barcode ? "pack" : null;
   });
   if (made === "gone") return again({ form: "Questo ingrediente non c’è più." });
   if (made === "taken") return again({ name: "Questo ingrediente ha già questa marca." });
@@ -225,20 +268,46 @@ function brandWithPack(
 }
 
 /**
+ * A marca made on an ingrediente once (ADR-0070): `id` its own, made by the screen. Asked again after
+ * an answer that never came, `typed` writes what was typed since on the one there, or refuses it.
+ */
+const brandOnce = (
+  db: Db,
+  owner: Owner,
+  foodId: string,
+  brand: ReturnType<typeof brandWithPack>,
+  id: string | undefined,
+  typed: (id: string) => Promise<"taken" | "pack" | null> = async () => null,
+) =>
+  thingOnce<Made>(
+    db,
+    owner,
+    id,
+    (id) => makeWithPack(db, owner, { food: { id: foodId }, brand }, id),
+    async (id) => (await typed(id)) ?? { id: foodId, brand: { id, made: true } },
+    (r) => typeof r === "string" || (r.brand?.id === id && !r.brand?.made),
+  );
+
+/**
  * «+» on a food's brands in its box (his §197): a new brand from the most used one (`fromId`);
  * null when made, else why not, in his words.
+ * Here and on every add below, `id` is its own, made at the tap (ADR-0070): tried again after an
+ * answer that never came, it is the one stored.
  */
 export async function addBrand(
   foodId: string,
   name: string,
   fromId: string | null,
+  id?: string,
 ): Promise<string | null> {
-  const made = await createProductFrom(
-    await getDb(),
-    await requireOwner(),
-    foodId,
-    name,
-    fromId,
+  const db = await getDb();
+  const owner = await requireOwner();
+  const made = await thingOnce(
+    db,
+    owner,
+    id,
+    (id) => createProductFrom(db, owner, foodId, name, fromId, id),
+    (id) => ({ id }),
   );
   if (made === "taken") return foodWords.brands.taken;
   if (made === "gone") return foodWords.brands.gone;
@@ -254,14 +323,20 @@ export async function addPack(
   productId: string,
   size: number,
   unit: "g" | "ml",
+  id?: string,
 ): Promise<string | null> {
   if (!(size > 0)) return foodWords.brands.packBad;
-  const made = await createFormat(await getDb(), await requireOwner(), productId, {
-    name: F.num(size, unit),
-    unit,
-    size: String(size),
-    barcode: null,
-  });
+  const db = await getDb();
+  const owner = await requireOwner();
+  const pack = { name: F.num(size, unit), unit, size: String(size), barcode: null };
+  const made = await thingOnce(
+    db,
+    owner,
+    id,
+    (id) => createFormat(db, owner, productId, pack, id),
+    (id) => id,
+    (r) => !packMade(r),
+  );
   if (made === "taken") return foodWords.brands.packTaken;
   if (made === "name") return foodWords.brands.packBad;
   if (!made) return foodWords.brands.gone;
@@ -421,6 +496,7 @@ async function brandFromCode(
   prefill: OffPrefill,
   barcode: string,
   keep: readonly string[],
+  id?: string,
 ) {
   const brand = (prefill.description || prefill.name).slice(0, 80);
   const values = Object.fromEntries(
@@ -430,11 +506,9 @@ async function brandFromCode(
   );
   const from = readBy(barcode, values);
   const size = prefill.packageSize || null;
-  const made = await makeWithPack(db, owner, {
-    food: { id: foodId },
-    // a brand of that name already there: the code goes on it, its values stay as they are
-    brand: brandWithPack(prefill.unit, brand, size, barcode, values, from),
-  });
+  // a brand of that name already there: the code goes on it, its values stay as they are
+  const its = brandWithPack(prefill.unit, brand, size, barcode, values, from);
+  const made = await brandOnce(db, owner, foodId, its, id);
   if (made === "taken") return "size" as const;
   if (made === "pack") return "taken" as const;
   return made === "gone" ? made : { brand, made: made.brand! };
@@ -489,13 +563,14 @@ export async function addBrandFromCode(
   foodId: string,
   code: string,
   keep: string[] = [],
+  id?: string,
 ): Promise<{ ok: boolean; say: string }> {
   const W = foodWords.brands;
   const off = await fetchOff(code);
   if (off.status !== "found") return { ok: false, say: W.codeGone };
   const db = await getDb();
   const owner = await requireOwner();
-  const r = await brandFromCode(db, owner, foodId, off.prefill, code, keep);
+  const r = await brandFromCode(db, owner, foodId, off.prefill, code, keep, id);
   if (r === "gone") return { ok: false, say: W.gone };
   if (r === "size") return { ok: false, say: W.packBad };
   if (r === "taken") return { ok: false, say: W.packTaken };
@@ -572,46 +647,70 @@ export async function counted(foodId: string, data: FormData): Promise<void> {
 /** What a food made in place answers (his §228, K2): its name, or why not in his words. */
 export type MadeInPlace = { made: string } | { refused: string; twin?: true };
 
-/**
- * «+ Nuovo cibo» in the Library (his §226–§228, K2): a food of only its name, every value then
- * typed in its box. A likely duplicate is said once (`twinOk` false); Enter again makes it.
- */
-export async function newFood(name: string, twinOk: boolean): Promise<MadeInPlace> {
-  const checked = checkFood(name, {});
+/** A food made in place of its name alone, once; `near`: why not, before it is made. */
+async function madeByName(
+  typed: string,
+  id: string | undefined,
+  make: (
+    db: Db,
+    owner: Owner,
+    name: string,
+    id?: string,
+  ) => ReturnType<typeof createFood>,
+  near?: (db: Db, owner: Owner, name: string) => Promise<string | null>,
+): Promise<MadeInPlace> {
+  const checked = checkFood(typed, {});
   if (!checked.ok)
     return {
       refused: RECIPE_WORDS[checked.name ?? "empty"].replace("pasto", "cibo"),
     };
+  const { name } = checked;
   const db = await getDb();
   const owner = await requireOwner();
-  const near = twinOk ? null : await nearFood(db, owner, checked.name);
-  if (near) return { refused: foodWords.make.twin(near), twin: true };
-  const made = await createFood(db, owner, checked.name, "g", {});
+  const twin = await near?.(db, owner, name);
+  if (twin) return { refused: foodWords.make.twin(twin), twin: true };
+  const made = await thingOnce(
+    db,
+    owner,
+    id,
+    (id) => make(db, owner, name, id),
+    (id) => ({ id }),
+  );
   if (made === "taken") return { refused: foodWords.make.taken };
   revalidatePath("/", "layout");
-  return { made: checked.name };
+  return { made: name };
+}
+
+/**
+ * «+ Nuovo cibo» in the Library (his §226–§228, K2): a food of only its name, every value then
+ * typed in its box. A likely duplicate is said once (`twinOk` false); Enter again makes it.
+ */
+export async function newFood(
+  typed: string,
+  twinOk: boolean,
+  id?: string,
+): Promise<MadeInPlace> {
+  return madeByName(
+    typed,
+    id,
+    (db, owner, name, id) =>
+      createFood(db, owner, name, "g", {}, null, {}, undefined, id),
+    twinOk ? undefined : (db, owner, name) => nearFood(db, owner, name, id),
+  );
 }
 
 /**
  * «+ Nuova assunzione» (W-42, PAT-60, FD-64): its name and what one dose weighs, in one line; the
  * dose's name, its caffeina, creatina and kcal are then typed in its box (PAT-13).
  */
-export async function newIntake(typed: string): Promise<MadeInPlace> {
+export async function newIntake(typed: string, id?: string): Promise<MadeInPlace> {
   const t = typedIntake(typed);
   if (!t) return { refused: foodWords.make.noDose };
-  const checked = checkFood(t.name, {});
-  if (!checked.ok)
-    return {
-      refused: RECIPE_WORDS[checked.name ?? "empty"].replace("pasto", "cibo"),
-    };
-  const db = await getDb();
-  const owner = await requireOwner();
   // no kcal, as the old form's empty field: energy-free until typed (FD-64)
-  const made = await createFood(db, owner, checked.name, t.unit, { kcal: "0" });
-  if (made === "taken") return { refused: foodWords.make.taken };
-  await setIntake(db, owner, made.id, { intake: true, dose: t.dose, doseName: null });
-  revalidatePath("/", "layout");
-  return { made: checked.name };
+  const its = { unit: t.unit, values: { kcal: "0" }, barcode: null, extra: {} };
+  return madeByName(t.name, id, (db, owner, name, id) =>
+    makeIntake(db, owner, { food: { name, ...its }, dose: t.dose }, id),
+  );
 }
 
 /**
@@ -619,7 +718,7 @@ export async function newIntake(typed: string): Promise<MadeInPlace> {
  * food — its name, its label's values and micros — and its brand carries the pack and the code
  * (ADR-0060), as the old «Nuovo cibo» page did.
  */
-export async function newFoodFromCode(code: string): Promise<MadeInPlace> {
+export async function newFoodFromCode(code: string, id?: string): Promise<MadeInPlace> {
   const off = await fetchOff(code);
   if (off.status !== "found") return { refused: foodWords.brands.codeGone };
   const p = off.prefill;
@@ -644,10 +743,17 @@ export async function newFoodFromCode(code: string): Promise<MadeInPlace> {
   ) as Record<string, string>;
   const from = readBy(code, { ...extras, ...values });
   const brand = (p.description || "").slice(0, 80);
-  const made = await makeWithPack(db, owner, {
+  const it = {
     food: { name, unit: p.unit, values, barcode: null, extra: extras, sources: from },
     brand: brandWithPack(p.unit, brand, p.packageSize || null, code),
-  });
+  };
+  const made = await thingOnce<Made>(
+    db,
+    owner,
+    id,
+    (id) => makeWithPack(db, owner, it, id),
+    (id) => ({ id, brand: null }),
+  );
   if (typeof made === "string") return { refused: foodWords.make.taken };
   revalidatePath("/", "layout");
   return { made: name };

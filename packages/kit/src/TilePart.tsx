@@ -60,7 +60,7 @@ function useOutliving<T>(
     },
     save: async (value) => {
       onSaved?.(value);
-      const why = await e.save(value).catch(() => WORDS.form.failed);
+      const why = await e.save(value).catch(() => WORDS.form.unanswered);
       if (why) {
         onSaved?.(null);
         refuse(why);

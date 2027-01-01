@@ -42,7 +42,7 @@ export function useChosen() {
     setNo((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== key)));
     setPicks((all) => ({ ...all, [key]: { to, from: value, n } }));
     void save(to)
-      .catch(() => WORDS.form.failed)
+      .catch(() => WORDS.form.unanswered)
       .then((refused) => {
         if (!refused) return void setTimeout(() => drop(key, n), SETTLE_MS);
         drop(key, n);

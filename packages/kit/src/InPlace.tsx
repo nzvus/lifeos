@@ -53,7 +53,7 @@ export function InPlace({
     if (c.kind === "error") return setError(c.error);
     if (c.kind === "same") return close();
     setBusy(true);
-    const refused = await onSave(c.value).catch(() => WORDS.form.failed);
+    const refused = await onSave(c.value).catch(() => WORDS.form.unanswered);
     setBusy(false);
     if (refused) setError(refused);
     else close();

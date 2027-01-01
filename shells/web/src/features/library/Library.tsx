@@ -37,7 +37,8 @@ import { useLater } from "@/features/later";
 import { daysGiven } from "./days-place";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
-import { addOnce, askField } from "@/features/day/day-toast";
+import { askField } from "@/features/day/day-toast";
+import { addOnce } from "@/features/add/one-add";
 import { useCook } from "./cook";
 import { MakeInPlace } from "./MakeInPlace";
 import { useGone } from "./gone";
@@ -328,7 +329,7 @@ function List({
     verbs.rename &&
     verbs.editValue && {
       add: async (dish, name, from) => {
-        const made = addWay(dish, name, from);
+        const made = addOnce(["way", dish, name], (id) => addWay(dish, name, from, id));
         const no = await verbs.saved(made);
         const a = no === null ? await made : null;
         return a?.ok && a.made ? { made: a.made } : { refused: no ?? "" };
@@ -575,9 +576,15 @@ function List({
         // a cooked dish is not bought: no marca, no barcode
         {...(server.brand && !r.cooked
           ? {
-              onAddBrand: server.brand.add,
+              onAddBrand: (food: string, name: string, from: string | null) =>
+                addOnce(["brand", food, name], (id) =>
+                  server.brand!.add(food, name, from, id),
+                ),
               onPack: {
-                addPack: server.brand.addPack,
+                addPack: (brand: string, size: number, unit: "g" | "ml") =>
+                  addOnce(["pack", brand, size], (id) =>
+                    server.brand!.addPack(brand, size, unit, id),
+                  ),
                 // a confezione's grams typed on its held tile (Q-463 (M1)): «Salvato · Annulla»
                 setPack: async (id: string, size: number, unit: "g" | "ml") => {
                   const a = await server.brand!.setPack(id, size, unit);

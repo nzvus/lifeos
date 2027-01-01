@@ -113,6 +113,7 @@ export type VerbServer = {
       dishId: string,
       name: string,
       fromId: string,
+      id: string,
     ) => Promise<Answer & { made?: string }>;
     /** «Tipo»: a typed pasto made an ingrediente, or back (W-56); `refused` in his words. */
     turn?: (id: string, to: TurnTo) => Promise<Answer>;
@@ -151,33 +152,51 @@ export type VerbServer = {
     revert: (token: string) => Promise<boolean>;
   };
   /** A food, a meal or an exercise made in place in the Library (his §226–§228, K2; W-42): its
-   *  name, or why not. */
+   *  name, or why not. `id`, here and in `brand`: its own, made at the tap (ADR-0070, `addOnce`). */
   make?: {
     cibo: (
       name: string,
       twinOk: boolean,
+      id: string,
     ) => Promise<{ made: string } | { refused: string; twin?: true }>;
     foodFromCode: (
       code: string,
+      id: string,
     ) => Promise<{ made: string } | { refused: string; twin?: true }>;
     pasto: (
       name: string,
       firstKey: string,
+      id: string,
     ) => Promise<{ made: string } | { refused: string }>;
-    exercise: (name: string) => Promise<{ made: string } | { refused: string }>;
+    exercise: (
+      name: string,
+      id: string,
+    ) => Promise<{ made: string } | { refused: string }>;
     /** Its name and its dose, as typed («Magnesio 3 g»). */
-    intake: (typed: string) => Promise<{ made: string } | { refused: string }>;
-    route: (name: string) => Promise<{ made: string } | { refused: string }>;
+    intake: (
+      typed: string,
+      id: string,
+    ) => Promise<{ made: string } | { refused: string }>;
+    route: (name: string, id: string) => Promise<{ made: string } | { refused: string }>;
     /** Empty: its exercises are added in its box (W-42). */
-    routine: (name: string) => Promise<{ made: string } | { refused: string }>;
+    routine: (
+      name: string,
+      id: string,
+    ) => Promise<{ made: string } | { refused: string }>;
   };
   brand?: {
-    add: (foodId: string, name: string, fromId: string | null) => Promise<string | null>;
+    add: (
+      foodId: string,
+      name: string,
+      fromId: string | null,
+      id: string,
+    ) => Promise<string | null>;
     /** A brand's packs in its box (his §221): one added, or one's size changed. */
     addPack: (
       productId: string,
       size: number,
       unit: "g" | "ml",
+      id: string,
     ) => Promise<string | null>;
     setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<Answer>;
     /** A pack's price in € typed in its box (his Q-52 (a)): a purchase today. */
@@ -188,7 +207,8 @@ export type VerbServer = {
     fromCode: (
       foodId: string,
       code: string,
-      keep?: string[],
+      keep: string[],
+      id: string,
     ) => Promise<{ ok: boolean; say: string }>;
     /** The box as the code would leave it, nothing written (Q-464 (P1)). */
     offer?: (foodId: string, code: string, keep: string[]) => Promise<CodeOffer>;
