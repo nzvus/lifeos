@@ -15255,7 +15255,7 @@ button.k-blockhead[aria-pressed="true"] > span {
   display: flex;
   gap: 2px;
   box-sizing: border-box;
-  padding: 4px 0;
+  padding: var(--space-unit) 0;
   overflow: auto hidden;
   scrollbar-width: none;
 }
@@ -15290,7 +15290,7 @@ button.k-blockhead[aria-pressed="true"] > span {
 }
 .k-months > .on {
   flex: 1.6 0 max-content;
-  padding: 0 8px;
+  padding: 0 var(--space-row);
   background: var(--ink);
   color: var(--sheet);
 }
