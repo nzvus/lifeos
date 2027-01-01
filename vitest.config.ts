@@ -2,6 +2,7 @@
 import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { BySeconds } from "./scripts/test-parts";
 import { ownTmp } from "./scripts/test-tmp";
 
 // Before vitest asks for a folder of its own (the kit's config imports this file, so it too).
@@ -44,6 +45,7 @@ export default defineConfig({
     // (a session's and the Stop hook's, 29 workers on 20 cores) froze the desktop for 8 minutes.
     // CI keeps vitest's default (its runner is small).
     ...(process.env.CI ? {} : { maxWorkers: localWorkers() }),
+    sequence: { sequencer: BySeconds },
     testTimeout: 30_000,
     hookTimeout: 60_000,
   },

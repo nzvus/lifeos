@@ -3,7 +3,7 @@
 # so nothing reaches production without it (docs/runbooks/setup.md step 6).
 #
 # Four jobs side by side (2026-10-04: one job in a row took 5 minutes):
-# static checks, tests (in three parts, W-215), build, kit photos (in five, W-274). `check` waits for them and holds the migration
+# static checks, tests (in three parts, W-215), build, kit photos (in six, W-274). `check` waits for them and holds the migration
 # gate; it is the status branch protection requires, so its name stays.
 # No secrets are used: tests run on PGlite (in-process Postgres), and the build
 # doesn't need DATABASE_URL because every page is rendered per request.
@@ -62,7 +62,8 @@ jobs:
       - run: npm ci
       # The migrations run once a part (core/db/test-setup.ts, test-db.ts); each test
       # database is a copy of that one. The two commands are `npm test`'s; `job-total` is the
-      # matrix's length, so no part can be left out of the count.
+      # matrix's length, so no part can be left out of the count. Cut by seconds, not by files:
+      # scripts/test-parts.ts.
       - name: Tests (includes cross-user isolation and snapshot tests)
         run: npx vitest run --shard=${{ matrix.part }}/${{ strategy.job-total }}
       - name: Kit tests
@@ -103,13 +104,16 @@ jobs:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     container: mcr.microsoft.com/playwright:v1.63.0-noble # keep in step with @playwright/test
-    # Five machines, four till 1 Jan (W-274: one was the longest job of every run, 700 s in the middle). Playwright
-    # cuts by file and width, never inside a file: of 709 s of tests on 26 Dec, three parts left
-    # one of 324, four one of 236. Each part builds the app and has its own databases.
+    # Six machines (W-274: one was the longest job of every run, 700 s in the middle). Playwright cuts
+    # by the number of tests, in the order of width and file, and its tests take 0.3 to 174 s: of the
+    # 2,251 s of 1 Jan five equal parts left one of 670 (1,025 s on a slow machine). `PWTEST_SHARD_WEIGHTS` is the
+    # share of the tests each part takes, so that none has over 413 s. Any weights run every test once.
+    # A part far longer than the others: count its seconds in the log, move the numbers.
+    # Each part builds the app and has its own databases.
     strategy:
       fail-fast: false # every changed photo in one round
       matrix:
-        part: [1, 2, 3, 4, 5]
+        part: [1, 2, 3, 4, 5, 6]
     # 20, not 15: two parts were cancelled at 15:00 on 1 Jan, one with 4 of its 70 tests left
     timeout-minutes: 20
     steps:
@@ -123,6 +127,7 @@ jobs:
         run: npm run shots -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
         env:
           CI: "1"
+          PWTEST_SHARD_WEIGHTS: "41:60:54:48:25:38" # one for each part; Playwright stops if they are not as many
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
