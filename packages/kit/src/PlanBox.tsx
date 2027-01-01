@@ -10,7 +10,13 @@
  * `variants` are a thing's children he picks (a food's brands, §132 (b)): each has its own head
  * and slots; one is on at first (the caller's rule), a tap on another redraws the Box with it.
  */
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
 import { Progress, type ProgressData } from "./Progress";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
 import type { LiveChips, LiveStep } from "./LiveRun";
@@ -279,8 +285,11 @@ export function PlanBox({
   variants?: PlanVariant[];
   /** The variant on at first; the first when missing. */
   picked?: string;
-  /** Told the variant on, none when the lit one is tapped: a caller whose whole box follows it. */
-  onPicked?: (key: string | undefined) => void;
+  /**
+   * Told the variant on, none when the lit one is tapped: a caller whose whole box follows it. One
+   * that saves the pick answers whether it did: not saved, the one before is lit again.
+   */
+  onPicked?: (key: string | undefined) => void | Promise<boolean>;
   /** The variants' row's name, for a screen reader only. */
   variantsLabel?: string;
   /** «+» on the variants' row: makes one with that name; a refusal to show, or null (§197). */
@@ -372,12 +381,15 @@ export function PlanBox({
   const scoreFilter = {
     lit: sources && pickedM ? fed : null,
     wide: crit ? [crit] : sources ? fedWide : [],
-    picked: crit,
+    picked: [
+      crit,
+      (to: SetStateAction<string | null>) => {
+        // a criterion picked puts the measure down; one shut by a tap on a measure leaves it
+        if (typeof to === "string") setPickedM(null);
+        setCrit(to);
+      },
+    ] as const,
     part,
-    onPick: (k: string) => {
-      setPickedM(null);
-      setCrit((c) => (c === k ? null : k));
-    },
   };
   const cells = (m: PlanMeasures) =>
     "waiting" in m ? (
@@ -470,7 +482,7 @@ export function PlanBox({
       onPick={(k) => {
         const on = nextPick(key, k);
         setKey(on);
-        onPicked?.(on);
+        void onPicked?.(on)?.then((saved) => !saved && setKey(key));
       }}
       {...(onAddVariant ? { onAdd: onAddVariant } : {})}
       words={{

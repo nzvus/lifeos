@@ -253,12 +253,13 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 
 ## 9. Weather
 - **VIS-75** The weather is a small tile in the first row of the day's card, tinted by the sky («7° Quasi sereno», the
-  sun or the moon on its arc). WHEN it is tapped THEN it grows in its place into one compact card on the app's
-  ground (his W-98, W-173, 12 Dec: «mi piaceva come era compatto prima… non mi piaceva che si ripetessero più tile
-  ridondanti»): one head tile (the sky, the degrees, the word and the city, the range) and one row of small tiles
-  (humidity, air, daylight); a second tap adds the hours' curve, the air on EEA's six `--air-*` and the sun's arc; one
-  more shuts it. No dots, nothing said twice, never stored (x11). [UI-80 «b con a in espansione», UI-99, D4, S15]
-  — Today: built (`WeatherTile`, `Weather`; `day-card.test.tsx`).
+  sun or the moon on its arc). WHEN it is tapped THEN it stays and its ground runs down into one compact card (PAT-13,
+  W-273 (4)): the voto and the balance do not move (his W-98, W-173, 12 Dec: «mi piaceva come era compatto prima… non
+  mi piaceva che si ripetessero più tile ridondanti»): one head tile (the sky, the word and the city, the range; the
+  degrees now are the tile's) and one row of small tiles (humidity, air, daylight); a tap on it adds the hours' curve,
+  the air on EEA's six `--air-*` and the sun's arc, one more takes them away; the tile, a tap outside and Esc shut it.
+  No dots, nothing said twice, never stored (x11). [UI-80 «b con a in espansione», UI-99, D4, S15]
+  — Today: built (`WeatherTile`, `Weather`; `weather-tile.test.ts`, `day-card.test.tsx`).
 
 ## 10. Backdrops
 - **VIS-80** The page's domain glyph, 320 px, stroke 1, 6 %, top right, cropped, behind header and date,
@@ -408,8 +409,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   nothing passes it (Q-177 (a)). The 70 is one crisp light line over the fill, the 40 a faint dash; each
   criterion's icon is inside its sector. **Under it**: a side column (fan · the number · bars) as tall as
   the grid, and the criteria as VIS-114's grid, by points lost, scrolling past 5 rows. WHEN a row, a
-  wedge or a bar is tapped THEN it is ringed, the rest dims and its «Come valutiamo» tile opens in place
-  (PAT-51); the number shuts it. **Compared** (a brand with the best of its other brands, a thing with
+  wedge or a bar is tapped THEN the rest dims and the row grows, in its colour, into its «Come valutiamo»
+  (PAT-51, PAT-13); the number shuts the score. **Compared** (a brand with the best of its other brands, a thing with
   itself in a moment, MOD-43): hatched only where the other is higher, its edge alone where lower, a key
   under the chart («meglio» · «peggio», only those drawn · the other named once with its score). No time
   on a food's score (Q-168); an exercise's is VIS-115. — Today: built (kit `Score`; `score.test.tsx`).

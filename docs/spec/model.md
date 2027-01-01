@@ -170,7 +170,8 @@ intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes)
   too (MOD-23). How far two ricette differ is never imposed. WHEN a dish has one way THEN its box,
   row and log are a saved meal's. The first way is named as the dish until it is given a name of its
   own (the dish's value `way`). A voce's `item_id` names the way it came from; the dish's uses and
-  life are the sum of its ways'. A ricetta archived is offered no more; WHEN the dish is archived THEN
+  life are the sum of its ways'. WHEN a voce's ricetta is changed THEN its foods become the other's, logged afresh; hour,
+  porzioni, note and status stay; no other voce or day moves (Q-695 (a), ADR-0068). A ricetta archived is offered no more; WHEN the dish is archived THEN
   none of its ricette is offered; WHEN it is then deleted (from the archive only: a dish with ricette is in
   use) THEN they go with it, and a meal that held one keeps its foods (MOD-23). [needs n03] — Today: built (`core/food/ways.ts`, `way-verbs.ts`,
   `recipe-choices.ts`; `traits.ts` `madeOf`, `levelOf`; `ways.db.test.ts`), a new one made from the

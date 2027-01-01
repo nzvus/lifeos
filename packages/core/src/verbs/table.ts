@@ -104,6 +104,7 @@ export const ON: Readonly<Record<string, On>> = {
   removeEntryLine: { on: { entries: "lines" }, actions: ["change"] },
   setEntryLineBrand: { on: { entries: "lines" }, actions: ["change"] },
   setEntryLineQuantity: { on: { entries: "lines" }, actions: ["change"] },
+  setEntryWay: { on: { entries: "lines" }, actions: ["change"] },
   linkEntryItem: { on: { entries: "lines" }, actions: ["saveAs"] },
   setEntryNum: { on: { entries: "number" }, actions: ["change"] },
   setEntryChoice: { on: { entries: "choice" }, actions: ["change"] },
@@ -165,6 +166,7 @@ export const ON: Readonly<Record<string, On>> = {
   setRecipeParts: { on: { types: ["recipe"] }, actions: ["change"] },
   setParentK: { on: { types: ["recipe"] }, actions: ["change"] },
   addParent: { on: { types: ["recipe"] }, actions: ["change"] },
+  swapParent: { on: { types: ["recipe"] }, actions: ["change"] },
   // the other catalog things (a goal has no registry key: OBJ-58)
   createGoal: { on: { orca: "OBJ-58" }, actions: ["log"] },
   createUserKind: { on: { types: ["tracker"] }, actions: ["log"] },

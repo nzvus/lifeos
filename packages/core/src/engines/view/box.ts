@@ -10,7 +10,7 @@
  * closed, its fields as rows when open (PAT-30, PAT-13); an entry still has what every entry has.
  */
 import { INSTRUMENT_OF, type Instrument } from "./readings";
-import { kindRegistry, type Question } from "../../kinds";
+import { BUILTIN_KINDS, type Question } from "../../kinds";
 import type { Level } from "./view";
 
 type BoxSlot = {
@@ -233,7 +233,7 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
   ]),
 };
 
-const ENTRIES = new Set(kindRegistry().all.map((k) => k.key));
+const ENTRIES = new Set(BUILTIN_KINDS.map((k) => k.key));
 
 /**
  * The plan of a type, split by level; an unknown type gets the empty plan. An entry's plan ends

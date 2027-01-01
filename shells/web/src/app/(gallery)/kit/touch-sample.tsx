@@ -51,6 +51,13 @@ const WAYS = (
     ["c", "Porridge con mela e cannella", face(471, 64, "≈ 0,96 €", [27, 70, 8, 12])],
   ] as const
 ).map(([key, label, f]) => ({ key, label, slots: [], ...f }));
+const TWO = [
+  ["a", "Senza mandorle", face(421, 0, "", [21, 56, 12, 9])] as const,
+  ["b", "Con le mandorle", face(541, 0, "", [26, 58, 22, 10])] as const,
+].map(([key, label, { values = [], strip = [] }], i) => ({
+  ...{ key, label, values, strip },
+  tint: brandTint(i),
+}));
 const press = (equipment: string) => ({
   symbol: { fam: "train", pattern: "horizontal_press", equipment },
 });
@@ -76,6 +83,7 @@ export function TouchSample() {
   const [none, setNone] = useState<string | undefined>(undefined);
   const [on, setOn] = useState<string | undefined>("a");
   const [lit, setLit] = useState("a");
+  const [way, setWay] = useState("a");
   return (
     <section className="k-section g2" id="toccata" aria-label="Piccola, toccata si apre">
       <h2>Piccola, toccata si apre</h2>
@@ -89,6 +97,14 @@ export function TouchSample() {
             words={words}
           />
           <VariantRow items={BRANDS} on={on} onPick={setOn} onAdd={save} words={words} />
+          {/* a voce's two ricette, none made there: they share the row (Q-695 (a)) */}
+          <VariantRow
+            items={TWO}
+            on={way}
+            onPick={setWay}
+            words={{ row: "Ricette", add: "", name: "" }}
+            kind="meals"
+          />
         </div>
       </div>
       <LiveChips label="Gli esercizi" lit={lit} pick={setLit} chips={EXERCISES} />

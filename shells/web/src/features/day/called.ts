@@ -16,8 +16,14 @@ export function called(e: { title: string; meta?: string | undefined }): string 
 /** A day's meal as the Library's box (his §205): its dish the title, the moment goes to the band. */
 export function asMeal<
   T extends { title: string; meta?: string; value?: string; nameHref?: string },
->(e: T, kcal?: number, named = false): T {
-  const dish = e.meta?.split(" · ")[0];
+>(
+  e: T,
+  kcal?: number,
+  named = false,
+  /** Its dish's name, where its lit chip says the ricetta (Q-695 (a)). */
+  whole?: string,
+): T {
+  const dish = whole ?? e.meta?.split(" · ")[0];
   const value = kcal !== undefined ? { value: F.num(Math.round(kcal), "kcal") } : {};
   if (!dish) return { ...e, ...value };
   const { meta: _meta, nameHref: _href, ...rest } = e;

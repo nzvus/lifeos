@@ -68,6 +68,7 @@ import {
   linesStrip,
   type MealRefs,
 } from "./elenco/meal-box";
+import { waysSaid } from "./add-ways";
 
 /** The clock row as `readClock` answers it. */
 export type Known = Awaited<ReturnType<typeof readClock>>;
@@ -286,10 +287,24 @@ async function readThingsOf(
   );
   for (const r of recipes)
     if (r.ways) aliasesOf.set(itemKey(usualWay(r).recipeId), [usualWay(r).name]);
+  const ways = waysSaid(recipes, at.choices);
+  // its dish's other ricette by their short name, as its chips say them (Q-695 (a)); searched by theirs
+  const dishOf = new Map(
+    recipes.flatMap((r) => otherWays(r).map((w) => [itemKey(w.recipeId), r.name])),
+  );
+  const titled = (key: string) =>
+    dishOf.has(key) && ways.has(key)
+      ? { title: rowName({ name: dishOf.get(key)! }, { name: ways.get(key)!.label }) }
+      : {};
   const out = things.map((t) => ({
     ...t,
+    ...(ways.has(t.key) ? { way: ways.get(t.key)! } : {}),
     // a preferito's star, a disusato's dimmed row, as in the Library (Q-314 (a))
-    entry: { ...entries.get(t.key)!, ...thingMark(t, common.list.mark) },
+    entry: {
+      ...entries.get(t.key)!,
+      ...titled(t.key),
+      ...thingMark(t, common.list.mark),
+    },
     ...(entryParts.has(t.key) ? { voce: entryParts.get(t.key)! } : {}),
     // a kind's other words, searched with its name (Q-271 (a))
     ...((aliasesOf.get(t.key)?.length ?? 0) > 0
@@ -307,7 +322,7 @@ async function readThingsOf(
 /** A dish's ricette beside its usual one, each a row of its own (MOD-21). */
 const otherWays = (r: RecipeChoice) => (r.ways ?? []).slice(1);
 /** Such a row's name, never the dish's alone: that one is its usual way's. */
-const rowName = (r: RecipeChoice, w: Pick<RecipeChoice, "name">) =>
+const rowName = (r: Pick<RecipeChoice, "name">, w: Pick<RecipeChoice, "name">) =>
   r.name + " · " + w.name;
 
 /**

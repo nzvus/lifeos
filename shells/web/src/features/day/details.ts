@@ -76,6 +76,8 @@ export type Details = {
   aside?: { name: string; shown: string };
   /** A rough food's weight, all its porzioni (W-56); null: not known. */
   grams?: number | null;
+  /** The saved meal it is of, one of its dish's ricette or not (MOD-21), by id. */
+  way?: string;
   /** The name it has of its own, of no saved meal: typed in its box. */
   named?: string;
   /** Provenance and the note, in words: a meal's «Contesto» door reads it. */
@@ -391,6 +393,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
       : {}),
     ...(weighs ? { grams: weighs * (Number(storedServings(i)) || 1) } : {}),
     ...(isEaten(i.kind.key) && !i.item && own ? { named: own } : {}),
+    ...(isEaten(i.kind.key) && i.item ? { way: i.item.id } : {}),
     foot,
     voce: entry,
     inPlace: !WITH_OWN_FORM.has(i.kind.key) && !isEaten(i.kind.key),

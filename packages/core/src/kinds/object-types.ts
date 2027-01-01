@@ -6,7 +6,8 @@
  * §8), named in `specialisation`.
  */
 import { EQUIPMENT, GUIDES, SIDES } from "../engines/training";
-import { AREAS, type Verb } from "./catalog-type";
+import { AREAS } from "./areas";
+import type { Verb } from "./catalog-type";
 import type { ObjectTypeInput } from "./type";
 
 /** core/movement/routes.ts MODES (that module reads the database; catalog.test.ts keeps both equal). */

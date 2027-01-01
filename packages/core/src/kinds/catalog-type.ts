@@ -4,10 +4,10 @@
  * registry's `Type` (form «object»); `catalog.ts` reads them back in this shape.
  */
 import * as z from "zod";
+import { AREAS } from "./areas";
 import { FAMILIES, fieldSchema } from "./kind";
 
-export const AREAS = ["Corpo", "Cibo", "Oggi", "Mente", "Soldi"] as const;
-export type Area = (typeof AREAS)[number];
+export { AREAS, type Area } from "./areas";
 
 /** The verbs of patterns.md §2 as `core/verbs` names them. */
 const VERBS = [
