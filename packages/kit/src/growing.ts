@@ -88,20 +88,6 @@ function keepStill(touched: Element, above: Element) {
 /** The parts drawn now: one grown by a hand shuts the others. */
 const drawn = new Map<Element, (kept: Element) => void>();
 
-/** Where the page behaves otherwise while a part is open: the place, its word on the root. */
-const PLACES = [[".k-voto-grid", "voto"]] as const;
-
-/**
- * The words of the places with a part drawn, on the root (`html[data-grown~=…]` in `kit.css`).
- * An `html:has(…)` there has the root styled again at every change of the page (W-273).
- */
-function markPage() {
-  const root = document.documentElement;
-  const words = PLACES.filter(([at]) => [...drawn.keys()].some((p) => p.closest(at)));
-  if (words.length) root.setAttribute("data-grown", words.map(([, w]) => w).join(" "));
-  else root.removeAttribute("data-grown");
-}
-
 /** The part's element, moved and joined as long as it is drawn: a tile's part is drawn anew. */
 export function useGrowing(grown: Grown | undefined) {
   const part = useRef<HTMLDivElement | null>(null);
@@ -141,8 +127,6 @@ export function useGrowing(grown: Grown | undefined) {
     if (grown.byHand.current)
       for (const [other, shutIt] of drawn) if (!other.contains(t)) shutIt(t);
     drawn.set(p, (kept) => grown.leave.current?.(kept));
-    // before anything scrolls: the scroll reads the room the mark gives
-    markPage();
     // grown by a hand, not drawn so: it and its end come in sight by the least, and it moves
     if (grown.byHand.current) t.scrollIntoView({ block: "nearest", inline: "nearest" });
     // its row slid sideways, or drawn again at another size, too
@@ -157,8 +141,6 @@ export function useGrowing(grown: Grown | undefined) {
     }
     return () => {
       drawn.delete(p);
-      // the page is drawn without it first
-      requestAnimationFrame(() => requestAnimationFrame(markPage));
       apart();
       row.style.removeProperty("--bridge");
     };
