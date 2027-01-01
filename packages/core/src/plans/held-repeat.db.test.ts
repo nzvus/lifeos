@@ -10,6 +10,7 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { removeBrand, removePack } from "../food/remove";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { act } from "../verbs";
+import { readBlocks } from "./blocks";
 import { repeatEntry, stopRepeat } from "./repeat";
 import { createCycle } from "./test-cycles";
 import { at8, p, repeatBed, TODAY } from "./test-repeat";
@@ -183,4 +184,46 @@ it("another pasto holds it: let go, as before (Q-447 (a))", async () => {
     quantity: "1",
   });
   expect(await bin("recipe", dish)).toMatchObject({ ok: true });
+});
+
+describe("held only by what is out of the plan, or deleted", () => {
+  const set = (id: string, life: object) =>
+    db.update(s.catalogItems).set(life).where(eq(s.catalogItems.id, id));
+  const out = {
+    archived: { archivedAt: new Date() },
+    deleted: { deletedAt: new Date() },
+  };
+
+  it.each(Object.entries(out))("a blocco %s: it lets go", async (_, life) => {
+    await set(await blockOf(food), life);
+    await set(await blockOf(dish, "Ogni sera"), life);
+    expect(await bin("food", food)).toMatchObject({ ok: true });
+    expect(await bin("recipe", dish)).toMatchObject({ ok: true });
+  });
+
+  it("a blocco archived, the thing never used: deleted, its archive not asked", async () => {
+    await set(await blockOf(food), out.archived);
+    expect(await act(db, a, "delete", "food", food, {})).toMatchObject({ ok: true });
+  });
+
+  it("a repeat stopped: its food goes, and the repeat given back brings nothing", async () => {
+    const id = await put(TODAY, "done");
+    const r = await repeatEntry(db, a, { id, when: at8, amounts: false, ...p });
+    await stopRepeat(db, a, { id, ...p });
+    expect(await bin("food", food)).toMatchObject({ ok: true });
+    await set(r.ok ? r.blockId : "", { archivedAt: null });
+    expect(await readBlocks(db, a)).toEqual([]);
+  });
+
+  // given back it would come without the food, unsaid
+  it("a pasto deleted: refused, and named", async () => {
+    for (const partItemId of [food, dish]) {
+      const gone = await item("recipe", "Colazione di " + partItemId.slice(0, 4));
+      const at = { userId: a.id, itemId: gone, partItemId, position: 0, quantity: "1" };
+      await db.insert(s.catalogParts).values(at);
+      await set(gone, out.deleted);
+    }
+    expect(await bin("food", food)).toEqual(heldBy("Colazione di " + food.slice(0, 4)));
+    expect(await bin("recipe", dish)).toEqual(heldBy("Colazione di " + dish.slice(0, 4)));
+  });
 });
