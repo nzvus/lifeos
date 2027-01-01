@@ -87,7 +87,7 @@ type Moves = {
   /** Of the entries the lines that move are on, those whose lines are uses. */
   counts: string[];
   /** How many uses: of this marca, on lines of this food. */
-  uses: [marca: string, food: string, n: number][];
+  uses: [product: string, food: string, n: number][];
 };
 /** What an «Annulla» moves: the foods its lines go back to, what is read with them, the entries of these lines. */
 type Moving = { foods: string[]; items: string[]; entries: string[] };

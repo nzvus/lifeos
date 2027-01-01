@@ -321,21 +321,21 @@ describe("revert: at once and by row (W-250)", () => {
       foods.push(await item(name, null));
       for (const brand of ["Lidl", "Coop"]) {
         if (r.next() < 0.4) continue;
-        const marca = await item(brand, foods.at(-1)!);
+        const product = await item(brand, foods.at(-1)!);
         const pack = { ...own, id: strayId(r), catalog: "format", name: "500 g" };
-        await db.insert(s.catalogItems).values({ ...pack, parentId: marca });
+        await db.insert(s.catalogItems).values({ ...pack, parentId: product });
         // read by no line, whatever it says
         const says = { itemId: pack.id, field: "vitC", num: num(), source: "typed" };
         await db.insert(s.catalogValues).values({ ...own, ...says });
       }
     }
-    const marche = async () =>
+    const brands = async () =>
       (await db.select().from(s.catalogItems).orderBy(asc(s.catalogItems.id))).filter(
         (x) => x.catalog === "product",
       );
     const line = async () => {
       const itemId = r.pick(foods);
-      const its = (await marche()).filter((x) => x.parentId === itemId);
+      const its = (await brands()).filter((x) => x.parentId === itemId);
       return {
         ...{ itemId, name: "Riga", quantity: "100", unit: "g" },
         productId: its.length && r.next() < 0.6 ? r.pick(its).id : null,
@@ -368,8 +368,8 @@ describe("revert: at once and by row (W-250)", () => {
       does(verb, actVerb, { verb, type, id, payload, at: new Date() });
     const one = async (i: number) => {
       const [food, other, meal] = [r.pick(foods), r.pick(foods), r.pick(meals)];
-      const all = await marche();
-      const marca = all.length ? r.pick(all) : null;
+      const all = await brands();
+      const product = all.length ? r.pick(all) : null;
       const lines = await db.select().from(s.entryLines).orderBy(asc(s.entryLines.id));
       const n = i < 8 ? r.int(0, 2) : r.int(0, 16);
       if (n <= 1) return does("line", addEntryLineVerb, { id: meal, line: await line() });
@@ -379,7 +379,7 @@ describe("revert: at once and by row (W-250)", () => {
       }
       if (n <= 7) {
         const f = field();
-        const itemId = marca && r.next() < 0.5 ? marca.id : food;
+        const itemId = product && r.next() < 0.5 ? product.id : food;
         if (f === "group") {
           const group = r.pick(["fruit", "legumes"]);
           return act("edit", "food", food, { values: { group } });
@@ -394,8 +394,8 @@ describe("revert: at once and by row (W-250)", () => {
           ...{ foodId: food, brand: r.pick(["Lidl", "Coop", "M" + i]) },
           values: { vitC: num() },
         });
-      if (n <= 11 && marca)
-        return act(r.pick(["archive", "restore", "delete"]), "product", marca.id);
+      if (n <= 11 && product)
+        return act(r.pick(["archive", "restore", "delete"]), "product", product.id);
       if (n === 12 && food !== other)
         return does("join", mergeItemsVerb, {
           keepId: other,

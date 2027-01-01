@@ -116,9 +116,9 @@ type Command = Race["commands"][string];
 export function shelfRace(c: Core): Race {
   const its = (b: { made: unknown }) => b.made as Shelf;
   type Act = "edit" | "archive" | "delete";
-  type Voce = "one" | "two" | "saved" | "rough" | "cream" | "creamAgain";
+  type Kind = "one" | "two" | "saved" | "rough" | "cream" | "creamAgain";
   const keep =
-    (of: Voce, as?: "auto" | "way"): Command =>
+    (of: Kind, as?: "auto" | "way"): Command =>
     (db, b) =>
       c.toLibrary(db, b.a, its(b)[of], undefined, as);
   const meal =
@@ -130,7 +130,7 @@ export function shelfRace(c: Core): Race {
     (db, b) =>
       c.act(db, b.a, verb, "food", b.other, {});
   const more =
-    (of: Voce): Command =>
+    (of: Kind): Command =>
     (db, b) =>
       c.call(db, b.a, c.addEntryLineVerb, { id: its(b)[of], line: its(b).more });
   const keeps: Record<string, Command> = {

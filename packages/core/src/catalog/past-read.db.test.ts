@@ -402,14 +402,14 @@ it("a row to be written is read as it will be stored; a use is the database's to
 });
 
 it("an undo counts the lines and uses it moves, but those of an entry eaten no more beside a line that is", () => {
-  const marca = (id: string, parentId: string, uses: number) => ({
+  const product = (id: string, parentId: string, uses: number) => ({
     ...{ id, name: id, parentId, gone: false, archived: false },
     ...{ parts: 0, uses, says: [] },
   });
   const line = (id: string) => ({ id, itemId: "pear", productId: "lidl", values: {} });
   const past: Past = {
     ...{ lines: [line("a"), line("b")], drift: [], counts: false },
-    things: [marca("lidl", "pear", 3), marca("coop", "kiwi", 0)],
+    things: [product("lidl", "pear", 3), product("coop", "kiwi", 0)],
     moves: { on: { a: "1", b: "2" }, counts: ["1"], uses: [["lidl", "pear", 3]] },
   };
   const row = (id: string, entryId: string, to: object) => ({

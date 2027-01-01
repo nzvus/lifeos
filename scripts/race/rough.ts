@@ -74,7 +74,7 @@ async function make(db: Db, c: Core, { a, thing, other }: Foods, at: Date) {
   };
 }
 type Made = Awaited<ReturnType<typeof make>>;
-type Voce = "fresh" | "one" | "two" | "back" | "alone";
+type Kind = "fresh" | "one" | "two" | "back" | "alone";
 
 /** What each entry says: its values, the line set aside among them, and its lines' numbers; by name. */
 async function stands(db: Db, c: Core, userId: string) {
@@ -162,21 +162,21 @@ export function roughRace(c: Core): Race {
   const its = (b: { made: unknown }) => b.made as Made;
   type Command = Race["commands"][string];
   const add =
-    (of: Voce, food: "thing" | "other"): Command =>
+    (of: Kind, food: "thing" | "other"): Command =>
     (db, b) => {
       const line = its(b).line(b[food]);
       return c.call(db, b.a, c.addEntryLineVerb, { id: its(b)[of], line });
     };
   const off =
-    (of: Voce, line: keyof Made["lines"]): Command =>
+    (of: Kind, line: keyof Made["lines"]): Command =>
     (db, b) =>
       c.removeEntryLine(db, b.a, its(b)[of], its(b).lines[line]);
   const put =
-    (of: Voce): Command =>
+    (of: Kind): Command =>
     (db, b) =>
       c.putBackAside(db, b.a, its(b)[of]);
   const name =
-    (of: Voce): Command =>
+    (of: Kind): Command =>
     (db, b) =>
       c.setEstimateName(db, b.a, its(b)[of], "Renamed");
   const undo =
@@ -184,7 +184,7 @@ export function roughRace(c: Core): Race {
     (db, b) =>
       c.revert(db, b.a, its(b).wrote[of]);
   /** By the entry they change: those of two never meet. */
-  const of: Record<Voce, Record<string, Command>> = {
+  const of: Record<Kind, Record<string, Command>> = {
     fresh: {
       addOats: add("fresh", "thing"),
       addRye: add("fresh", "other"),
