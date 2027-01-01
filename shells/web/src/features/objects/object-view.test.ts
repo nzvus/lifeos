@@ -16,7 +16,9 @@ vi.mock("@lifeos/kit", async (orig) => ({
 }));
 
 import { draw, leave } from "../../../../../packages/kit/src/test-react";
+import { MergeSheet } from "@lifeos/kit";
 import { ObjectView } from "./ObjectView";
+import { useObjectVerbs, type VerbServer } from "./use-object-verbs";
 
 afterEach(() => {
   leave();
@@ -25,21 +27,27 @@ afterEach(() => {
 });
 
 type Answer = { ok: true; undo: string } | { ok: false; refused: string; offer?: string };
-/** The page of a food whose server answers so; its «Elimina» tapped. */
-async function bin(run: (verb: string) => Answer) {
-  const revert = vi.fn(async () => ({ ok: true as const, undo: null }));
+/** The page of a food, and a tap on one of its verbs. */
+function page(server: object = {}) {
   const view = draw(() =>
     ObjectView({
       ...{ back: { label: "Cibo", href: "/cibo/elenco" }, title: "Mela", meta: "" },
       ...{ fields: [], others: [], typeName: "cibo", verbs: ["delete"], archived: false },
       ...{ type: "food", id: "a", newHref: "/cibo/cibo/nuovo" },
-      run: async (_t: string, _id: string, verb: string) => run(verb),
-      revert,
+      ...server,
     } as unknown as Parameters<typeof ObjectView>[0]),
   );
   const { onVerb } = (view.props.actions as { props: { onVerb: (v: string) => void } })
     .props;
-  onVerb("delete");
+  return { view, onVerb };
+}
+/** Its server answers so; its «Elimina» tapped. */
+async function bin(run: (verb: string) => Answer) {
+  const revert = vi.fn(async () => ({ ok: true as const, undo: null }));
+  page({
+    run: async (_t: string, _id: string, verb: string) => run(verb),
+    revert,
+  }).onVerb("delete");
   await vi.waitFor(() => expect(said).toHaveLength(1));
   await new Promise((r) => setTimeout(r));
   leave();
@@ -63,4 +71,14 @@ it("used somewhere, so archived: its page stays", async () => {
   );
   expect(router.replace).not.toHaveBeenCalled();
   expect(router.refresh).toHaveBeenCalled();
+});
+
+it("«Unisci» opens the sheet its page brings; a box has none to load", () => {
+  const sheet = () =>
+    page().view.props.toast as { type: unknown; props: { open: boolean; keep: string } };
+  expect([sheet().type, sheet().props.open]).toEqual([MergeSheet, false]);
+  page().onVerb("merge");
+  expect(sheet().props).toMatchObject({ open: true, keep: "Mela" });
+  leave();
+  expect(draw(() => useObjectVerbs({} as VerbServer)).sheet).toBeUndefined();
 });

@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   InPlace,
+  MergeSheet,
   ObjectActions,
   ObjectPage,
   sayPage,
@@ -80,7 +81,7 @@ export function ObjectView({
   // said by the page's own toast: deleted, this view goes and «Annulla» stays (W-216 (5))
   const { act, sheet, saved } = useObjectVerbs(
     { run, revert, mergePreview, merge },
-    sayPage,
+    { say: sayPage, Merge: MergeSheet },
   );
   const target = { type, id, title, newHref, others, typeName };
   const onVerb = async (v: ObjectVerb) => {
