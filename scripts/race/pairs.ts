@@ -7,7 +7,7 @@
  * with two repeats, one moved onto the other, and one value saved twice, there already or not: the
  * «Annulla» of the later save puts the earlier one's back; a food with two marche, each made and
  * undone beside a line put on it, a value of it, its bin; a pasto undone beside a line added to it;
- * and a food eaten and planned: its values, name, marche, join and turn; and «Nell'Elenco» beside
+ * and a food eaten, planned and repeated: its values, name, marche, join, turn and repeats; and «Nell'Elenco» beside
  * its voce, its meal, its name and its foods; and a rough food's numbers set aside and back. Of two changes of the repeats, of a food, or of one
  * day of a ciclo, what is left is what one after the other leaves, in either order. Last, one save
  * that loses its row to seven others, one a try.
@@ -17,18 +17,14 @@
  *
  * It needs Postgres on this computer (`initdb`, `pg_ctl`); its folder goes when it ends.
  */
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { and, asc, desc, eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import pg from "pg";
 import type { Db } from "../../packages/core/src/db/db";
 import type { Owner } from "../../packages/core/src/identity/owner";
-import { shelfRace, standsFood } from "./foods";
+import { open, shut, type Stop } from "./database";
+import { repeatsFood, shelfRace, standsFood } from "./foods";
 import { roughRace } from "./rough";
 
 const { values: args } = parseArgs({
@@ -96,53 +92,7 @@ const files = [
 
 /** How long the first waits for the second: past it, the second is held by a row of the first. */
 const HELD_MS = 60;
-/** How soon this Postgres looks for two that wait for each other: over the time above. */
-const DEADLOCK_MS = 90;
 const AT_ONCE = 40;
-
-const home = mkdtempSync(path.join(os.tmpdir(), "race-"));
-const quiet = { stdio: "ignore" } as const;
-const data = path.join(home, "data");
-execFileSync("initdb", ["-D", data, "-U", "race", "-A", "trust", "--no-sync"], quiet);
-const set = [
-  `-k ${home} -c listen_addresses= -c fsync=off -c max_connections=200`,
-  `-c deadlock_timeout=${DEADLOCK_MS}ms`,
-].join(" ");
-execFileSync(
-  "pg_ctl",
-  ["-D", data, "-w", "-l", path.join(home, "log"), "-o", set, "start"],
-  quiet,
-);
-
-/** The first command's connection: stopped before its `at`-th statement, where `meet` runs. */
-type Stop = {
-  at: number;
-  seen: number;
-  meet: () => Promise<unknown>;
-  /** Its statements outside a transaction too. */
-  bare?: true;
-};
-function open(stop?: Stop, max = 3) {
-  class Client extends pg.Client {}
-  const ask = pg.Client.prototype.query as (...a: unknown[]) => unknown;
-  const query = function (this: pg.Client, ...q: unknown[]) {
-    const go = () => ask.apply(this, q);
-    const text = typeof q[0] === "string" ? q[0] : (q[0] as { text?: string })?.text;
-    const bare = typeof q.at(-1) === "function" && !stop?.bare;
-    if (!stop || !text || /^\s*begin/i.test(text) || bare) return go();
-    stop.seen += 1;
-    return stop.seen === stop.at ? stop.meet().then(go) : go();
-  };
-  Object.assign(Client.prototype, { query });
-  const pool = new pg.Pool({
-    host: home,
-    user: "race",
-    database: "postgres",
-    max,
-    Client,
-  });
-  return { pool, db: drizzle(pool) as unknown as Db };
-}
 
 async function main() {
   const c = Object.assign({}, ...(await Promise.all(files.map(from)))) as Core;
@@ -380,15 +330,18 @@ async function main() {
       const r = await c.run(db, a, c.setClosureVerb, { day: TODAY, state: null });
       reopened = r.ok ? r.changes : [];
     }
+    const own = { a, thing, other, brand };
+    const comes =
+      bedOf === "food"
+        ? await repeatsFood(db, c, own, meal, { ...p, when: at(1100) })
+        : { e8: "", block8: "", brandMade: [] };
     const brands = bedOf === "brands" ? await brandsOf(a, thing, e0, meal) : null;
     const made = await race?.make(db, { a, thing, other }, NOW);
     const push = pushes ? await pushOf(a, of, { e1, x1, meal }) : undefined;
     return {
       ...{ a, userId, e0, e1, e3, e9, x1, meal, wrote, into, reopened, push, cycle },
       ...{
-        thing,
-        other,
-        brand,
+        ...{ ...own, ...comes },
         brands,
         made,
         race,
@@ -460,6 +413,21 @@ async function main() {
     tick1: (db, b) => c.setEntryStatus(db, b.a, b.e1, "done", { at: NOW, today: d1 }),
     turn: (db, b) => c.turnFood(db, b.a, b.thing, "recipe"),
     undoMg: (db, b) => c.revert(db, b.a, b.typed),
+    undoBrand: (db, b) => c.revert(db, b.a, b.brandMade),
+    out2: (db, b) => c.skipDay(db, b.a, { ...p, blockId: b.block, day: d2 }),
+    opening2: shared["opening2"]!,
+    hourOf: shared["hourOf"]!,
+    stopOf: shared["stopOf"]!,
+    time2: (db, b) =>
+      c.onRepeatDay(db, b.a, {
+        ...{ ...p, blockId: b.block, day: d2 },
+        act: { do: "time", minute: 700 },
+      }),
+    outNew: (db, b) => c.skipDay(db, b.a, { ...p, blockId: b.block8, day: d2 }),
+    repeat: (db, b) =>
+      c.repeatEntry(db, b.a, { ...p, id: b.e8, when: at(900), amounts: false }),
+    put3: (db, b) =>
+      c.putAndRepeat(db, b.a, { ...p, key: "item:" + b.other, day: d3, when: at(1000) }),
   };
   /** Two that say what the days are: judged by what they leave, one after the other. */
   const inTurn = [
@@ -728,6 +696,18 @@ async function main() {
               await two(db, b);
               turns.push(await stands(b));
             }
+          // the opening writes each row by a command of its own: the other may come between two
+          if (turns.length && [x, y].includes("opening2")) {
+            const b = await bed(of);
+            const [opens, beside] = x === "opening2" ? [first, second] : [second, first];
+            const own = open({
+              ...{ at: 2, seen: 0, whole: true },
+              meet: () => beside(db, b),
+            });
+            await opens(own.db, b);
+            await own.pool.end();
+            turns.push(await stands(b));
+          }
           for (let k = 1; ; k += 1) {
             const b = await bed(of, [x, y].includes("push"));
             const said = (r: Promise<unknown>) =>
@@ -793,7 +773,6 @@ let code = 1;
 try {
   code = await main();
 } finally {
-  execFileSync("pg_ctl", ["-D", data, "-m", "immediate", "stop"], quiet);
-  rmSync(home, { recursive: true, force: true });
+  shut();
 }
 process.exit(code);

@@ -20,7 +20,6 @@ import * as z from "zod";
 import type { Db } from "../db/db";
 import { pgError, UNIQUE_VIOLATION } from "../db/pg-error";
 import { catalogItems, entries, entryValues } from "../db/schema";
-import { together } from "../db/together";
 import type { DayClock, IsoDate } from "../engines/time";
 import { checkEntry, type CheckedEntry } from "../entries";
 import { DAY_PART } from "../entries/day-part";
@@ -276,8 +275,9 @@ async function heldAs(w: Writer, blockId: string, as: string) {
     .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, blockId), live))
     .for("share");
   if (!row) return false;
-  // a statement of its own: it sees what the one that held the blocco wrote
-  const [now] = blocksFrom(await together(w.db, blockParts(w.db, w.owner, [blockId])));
+  // a statement of its own: it sees what the one that held the blocco wrote; with the owner's lock,
+  // as a food it repeats may be joined into another beside it (W-280 (6))
+  const [now] = blocksFrom(await w.underLock(blockParts(w.db, w.owner, [blockId])));
   if (JSON.stringify(now) !== as) throw new Moved(blockId);
   return true;
 }

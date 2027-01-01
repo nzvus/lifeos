@@ -166,7 +166,7 @@ async function rowOf(db: Db, owner: Owner, blockId: string, day: string) {
 /** A blocco on a day, held (`opened`): its row, what stands for it, and how rows are written there. */
 async function onDay(w: Writer, blockId: string, p: { day: string; clock: DayClock }) {
   const day = p.day as IsoDate;
-  const { held, input, known } = await readPlanDayOnce(w.db, w.owner, day, p.clock);
+  const { held, input, known } = await readPlanDayOnce(w, day, p.clock);
   if (!input.blocks.some((b) => b.id === blockId)) return null;
   const falls = blocksOn(input.blocks, day).map((d) => d.block);
   const stands = standsOn(day, held, input);
@@ -351,7 +351,7 @@ export const changeRepeatOfVerb = defineVerb({
     const tomorrow = addDays(today, 1);
     if (!done) {
       await holdBlock(w, p.blockId);
-      const { held, input, known } = await readPlanDayOnce(w.db, w.owner, today, p.clock);
+      const { held, input, known } = await readPlanDayOnce(w, today, p.clock);
       const own = input.blocks.find((b) => b.id === p.blockId);
       if (!own) return no("gone");
       if (!oneThing(own)) return no("cannot");
@@ -464,7 +464,7 @@ async function thingOf(w: Writer, key: string, today: IsoDate) {
     recurrence: { type: "daily" },
   } satisfies Partial<Block>;
   if (!z.guid().safeParse(id).success) return null;
-  const read = await readTapped(w.db, w.owner, today, id);
+  const read = await readTapped(w, today, id);
   const tap = foodTap(id, read.choices, read.recipes);
   if (typeof tap === "string") return null;
   if (tap) {
@@ -542,9 +542,7 @@ export const putAndRepeatVerb = defineVerb({
     if (p.day < p.today) return no("past");
     const thing = await thingOf(w, p.key, p.today as IsoDate);
     if (!thing) return no("cannot");
-    const { held, input } = await readPlanDayOnce(w.db, w.owner, day, p.clock, [
-      thing.block,
-    ]);
+    const { held, input } = await readPlanDayOnce(w, day, p.clock, [thing.block]);
     const [its] = repeatOf(input.blocks, thing.block);
     if (its) return { ...no("repeats"), blockId: its.id };
     if (held.some((v) => v.status !== "skipped" && covers(thing.block, v)))

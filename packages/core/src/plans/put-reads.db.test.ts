@@ -10,6 +10,7 @@ import { onUsualBrand } from "../food/usual-brand";
 import { ownerFromVerifiedSession } from "../identity/owner";
 import { foodTap } from "../things/log";
 import { seeded, strayId } from "../verbs/property";
+import { Writer } from "../verbs/writer";
 import { readTapped } from "./planned-reads";
 import { putAndRepeat } from "./repeat-day";
 import { at8, on, p, repeatBed, TODAY } from "./test-repeat";
@@ -82,7 +83,7 @@ it("one statement a thing, a run's esercizio and a stima with ricette apart: the
   const taps: Record<string, unknown> = {};
   for (const [what, id, reads] of things) {
     sent = 0;
-    const got = await readTapped(db, a, TODAY, id);
+    const got = await readTapped(new Writer(db, a, { guess: true }), TODAY, id);
     expect([what, sent]).toEqual([what, reads]);
     const tap = foodTap(id, got.choices, got.recipes);
     const choices = await readFoodChoices(db, a, TODAY);

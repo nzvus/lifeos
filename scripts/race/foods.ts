@@ -53,6 +53,38 @@ export async function standsFood(
   ]);
 }
 
+/**
+ * What repeats the food: a repeat of three foods with no row yet (`block8`), a voce of two foods that
+ * may repeat (`e8`), and the marca as made just now, for its «Annulla» (`brandMade`).
+ */
+export async function repeatsFood(
+  db: Db,
+  c: Core & typeof import("../../packages/core/src/plans/repeat"),
+  b: { a: Owner; thing: string; other: string; brand: string },
+  meal: { lines: object[] },
+  at: Omit<Parameters<typeof c.repeatEntry>[2], "id" | "amounts">,
+) {
+  const made = { userId: b.a.id, catalog: "food", name: "Rice" };
+  const [rice] = await db.insert(c.catalogItems).values(made).returning();
+  const entry = (foods: string[]) =>
+    c.call(db, b.a, c.createEntryVerb, {
+      ...{ ...meal, startAt: null },
+      lines: foods.map((itemId) => ({ ...meal.lines[0], itemId })),
+    });
+  const e8 = await entry([b.other, b.thing]);
+  const id = await entry([b.thing, b.other, rice!.id]);
+  const r = await c.repeatEntry(db, b.a, { ...at, id, amounts: false });
+  if (!r.ok) throw new Error(r.refused);
+  const { catalogItems: items, catalogValues: values } = c;
+  const [row] = await db.select().from(items).where(eq(items.id, b.brand));
+  const says = await db.select().from(values).where(eq(values.itemId, b.brand));
+  const brandMade = [
+    { table: "catalog_items", before: [], after: [row!] },
+    { table: "catalog_values", before: [], after: says },
+  ];
+  return { e8, block8: r.blockId, brandMade };
+}
+
 export type Core = typeof import("../../packages/core/src/db/schema") &
   typeof import("../../packages/core/src/verbs/door") &
   typeof import("../../packages/core/src/verbs/writer") &

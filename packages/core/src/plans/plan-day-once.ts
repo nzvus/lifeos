@@ -1,16 +1,17 @@
 /**
  * core/plans/plan-day-once.ts — `readPlanDay` (`write-day.ts`) in one statement, for a verb: it
  * reads inside its transaction, where nothing is kept, so a trip each is only a wait (W-280 (5)).
+ * With the owner's lock (`underLock`): what it writes is made of what it read, so a food joined,
+ * archived or repeated beside it comes before the read, or after the write (W-280 (6)).
  * Oggi's page asks the same parts one by one, each kept until its own rows are written.
  */
 import { and, eq, inArray } from "drizzle-orm";
 import { clockFrom, clockJson } from "../day/read";
-import type { Db } from "../db/db";
 import { catalogParts, entries, settings } from "../db/schema";
-import { together } from "../db/together";
 import type { DayClock, IsoDate } from "../engines/time";
 import { partBounds } from "../entries/day-part";
-import { ownedBy, type Owner } from "../identity/owner";
+import { ownedBy } from "../identity/owner";
+import type { Writer } from "../verbs/writer";
 import { blockParts, blocksFrom, liveBlockIds, type Block } from "./blocks";
 import {
   byFoods,
@@ -35,13 +36,13 @@ import {
 export type KnownClock = ReturnType<typeof clockFrom>;
 
 export async function readPlanDayOnce(
-  db: Db,
-  owner: Owner,
+  w: Writer,
   day: IsoDate,
   clock: DayClock,
   /** A thing that is no blocco yet, whose foods must be read too. */
   more: readonly Block[] = [],
 ): Promise<{ held: PlanEntry[]; input: DayBlocksInput; known: KnownClock }> {
+  const { db, owner } = w;
   const ids = dayEntryIds(db, owner, day);
   const holds = db
     .select({ id: catalogParts.partItemId })
@@ -52,7 +53,7 @@ export async function readPlanDayOnce(
         inArray(catalogParts.itemId, liveBlockIds(db, owner)),
       ),
     );
-  const got = await together(db, {
+  const got = await w.underLock({
     onDay: dayEntriesAsked(db, owner, day),
     categories: categoriesAsked(db, owner, ids),
     foods: foodsAsked(db, owner, ids),
