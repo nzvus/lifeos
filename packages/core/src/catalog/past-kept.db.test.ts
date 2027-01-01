@@ -14,6 +14,7 @@ import { act } from "../verbs";
 import { run } from "../verbs/door";
 import { ownerTables, seeded } from "../verbs/property";
 import { revertSealed, sealUndo } from "../verbs/undo";
+import { savePrefVerb } from "../account/prefs";
 import { revert } from "../verbs/writer";
 import { makeBrandOfVerb } from "./brand-of";
 import { mergeItemsVerb } from "./merge";
@@ -163,6 +164,38 @@ describe("a join leaves the past days as they were (MOD-11)", () => {
     expect((await readClock(db, o)).dock.pins).toEqual(["water", keep]);
     if (r.ok) expect(await revert(db, o, r.changes)).toEqual({ ok: true });
     expect((await readClock(db, o)).dock.pins).toEqual(["water", gone, keep]);
+  });
+
+  it("a join that moved a pin is undone though another setting was saved since; not if the dock was", async () => {
+    const [keep, gone] = [
+      await item("food", "Caffè", RICH),
+      await item("food", "Caffè 2", RICH),
+    ];
+    const other = await item("food", "Tè", RICH);
+    const pair = [gone, other].sort().join("|");
+    const prefs = { dock: ["water", gone], notTwins: [pair], rack: [5] };
+    await db
+      .insert(s.settings)
+      .values({ userId: o.id, prefs })
+      .onConflictDoUpdate({ target: s.settings.userId, set: { prefs } });
+    const row = async () => (await db.select().from(s.settings))[0]!;
+    for (const way of ["at once", "by row"] as const) {
+      const r = await unite(keep, gone);
+      if (!r.ok) throw new Error(r.refused);
+      // a key changed, a key new, a column: the later writes stay
+      await run(db, o, savePrefVerb, { key: "rack", value: [way] });
+      await run(db, o, savePrefVerb, { key: way, value: 1 });
+      await db.update(s.settings).set({ birthYear: 1990 });
+      expect(await revert(db, o, r.changes, undefined, way)).toEqual({ ok: true });
+      expect((await row()).prefs).toMatchObject({ ...prefs, rack: [way], [way]: 1 });
+      expect((await row()).birthYear).toBe(1990);
+    }
+    const r = await unite(keep, gone);
+    if (!r.ok) throw new Error(r.refused);
+    await run(db, o, savePrefVerb, { key: "dock", value: ["steps"] });
+    const was = await row();
+    expect(await revert(db, o, r.changes)).toEqual({ ok: false, refused: "changed" });
+    expect(await row()).toEqual(was);
   });
 });
 
