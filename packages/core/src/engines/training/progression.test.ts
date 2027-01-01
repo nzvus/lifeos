@@ -117,6 +117,21 @@ describe("nextTarget: double progression on the first set (TR-30, fixed 17 Nov)"
       loadKg: null,
     });
   });
+  it("a leg raise done with a weight keeps it, and goes up from it", () => {
+    const raise = GUIDES.leg_raise;
+    const top = [set(15, "5"), set(15, "5")];
+    expect(nextTarget(raise, top, top)).toMatchObject({
+      reason: "add_load",
+      reps: [8, 15],
+      loadKg: "6",
+    });
+    expect(nextTarget(raise, [set(10, "5"), set(9, "5")])).toMatchObject({
+      reason: "add_reps",
+      loadKg: "5",
+    });
+    // «0» typed is no weight: by reps, as without one
+    expect(nextTarget(raise, [set(15, "0")])).toMatchObject({ loadKg: null });
+  });
   it("cardio and planks move by time, about 10 %", () => {
     expect(nextTarget(GUIDES.run, [set(null, null, { durationS: 30 * 60 })])).toEqual({
       reason: "add_time",

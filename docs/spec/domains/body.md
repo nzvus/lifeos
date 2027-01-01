@@ -55,7 +55,7 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   BODY-20] — Today: built (`expenditure/training.ts`, `core/energy/day.ts`).
 - **BD-15** Runs and walks with a distance: ACSM (±10 %), running from 134 m/min; other cardio:
   MET band × minutes (moderate 4–7). [energy-day slice 3] — Today: built (`acsm.ts`, `classes.ts`).
-- **BD-16** A planned session enters only «a fine giornata»: his median length (else 60 min) ×
+- **BD-16** A planned session enters only «a fine giornata»: his median length over the last 28 days (else 60 min) ×
   3.5–5 MET, said «prevista»; it leaves when the day ends undone. [BODY-02] — Today: built.
 
 ## 3. Expenditure: learnt, calibrated, shown

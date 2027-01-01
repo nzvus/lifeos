@@ -14,15 +14,20 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8" });
 
+/** The files of a screen or a piece; `src/` is where the screens were until 13 Dec (an old rev). */
+export const piecesIn = (paths) => [
+  ...new Set(
+    paths.filter((f) => /^(shells\/web\/src|src|packages)\/.*\.(tsx?|css)$/.test(f)),
+  ),
+];
+
 /** The files touched: one commit's, or the branch's and the working tree's. */
 export function touched(rev) {
   const out = rev
     ? git("show", "--name-only", "--format=", rev)
     : git("diff", "--name-only", "origin/main...HEAD") +
       git("diff", "--name-only", "HEAD");
-  return [
-    ...new Set(out.split("\n").filter((f) => /^(src|packages)\/.*\.(tsx?|css)$/.test(f))),
-  ];
+  return piecesIn(out.split("\n"));
 }
 
 /** Live backlog items naming any of the files, as [id, its first words]. */

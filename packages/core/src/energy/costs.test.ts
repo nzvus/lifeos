@@ -67,6 +67,29 @@ describe("the week's kcal follow its sessions (BD-31)", () => {
     expect(Math.abs(fri! - mon! - 185)).toBeLessThanOrEqual(1);
   });
 
+  it("his usual length is the 28 days' before the week, however many weeks are read", async () => {
+    const long = new Date("2026-09-15T17:00:00Z"); // 120 min, far before the 28 days
+    const short = new Date("2026-12-01T17:00:00Z"); // 40 min, inside them
+    const done = (day: string, startAt: Date, min: number) =>
+      db.insert(s.entries).values({
+        userId: a.id,
+        kind: "session",
+        day,
+        status: "done",
+        startAt,
+        endAt: new Date(startAt.getTime() + min * 60_000),
+      });
+    await done("2026-09-15", long, 120);
+    await done("2026-12-01", short, 40);
+    const read = weekCostsReader(db, a, today);
+    const of = (day: string) => ({ day, payload: week });
+    const [alone] = await read([of(monday)]);
+    const many = await read([of("2026-09-21"), of(monday)]);
+    expect(many[1]).toEqual(alone);
+    // 40 min × (4.25 − 1) MET × 76 kg × 0.75, on Friday alone
+    expect(Math.abs(alone!.costs[4]! - 123.5)).toBeLessThan(1);
+  });
+
   it("without the reader every day keeps the week's kcal", async () => {
     const { targets: t } = await readRangeDecisions(db, a, monday, "2026-12-13");
     expect([...t.values()].map((x) => x!.kcal)).toEqual(Array(7).fill(2300));
