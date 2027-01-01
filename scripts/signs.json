@@ -1,5 +1,5 @@
 {
-  "most": 61,
+  "most": 60,
   "owed": 5,
   "rows": {
     "packages/kit/src/ActionRow.tsx#ActionRow/a.aria ?? a.label": "does: the verb is done on the thing",
@@ -182,7 +182,7 @@
     "packages/kit/src/Nutrients.tsx#MacroTrack/.k-seg.planned": "silent: no page in use draws it (Andamento, the old food page, the Composer)",
     "packages/kit/src/Nutrients.tsx#MacroTrack/.k-track": "decor: never drawn in this state here",
     "packages/kit/src/Nutrients.tsx#Nutrients/.k-missing .k-st": "decor: never drawn in this state here",
-    "packages/kit/src/Nutrients.tsx#Nutrients/.k-track": "silent: kcal not known; where asked for, the tap types it, else its part (MeasurePart) does not say it yet",
+    "packages/kit/src/Nutrients.tsx#Nutrients/.k-track": "says: valueSaid, in MeasurePart; where asked for, the tap types it",
     "packages/kit/src/ObjectActions.tsx#ObjectActions/WORDS.more": "does: opens the rare verbs",
     "packages/kit/src/OnRail.tsx#NowLine/.k-now": "says: rowSaid, the line grows",
     "packages/kit/src/PageHeader.tsx#PageHeader/Profilo e impostazioni": "does: opens the settings",

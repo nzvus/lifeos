@@ -398,7 +398,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 - **VIS-112** *(Z3)* **A row of tiles takes its tile's whole width** (his 1 Dec, Q-175: «prendi tutta la
   lunghezza della tile, questa deve essere una regola in generale»): a row of tiles or a key inside a
   tile is spread over the whole width, its items centred in equal parts; never packed to the left with
-  an empty right. Measured by `ui-check` (rule 09). — Today: the score's and the cube's keys.
+  an empty right. Measured by `ui-check` (rule 09).
 - **VIS-113** *(Z3; ATT-05, ATT-18, ATT-36, ATT-42, ATT-56, ATT-116)* **The score element** (his 30 Nov «se
   riformuliamo l'elemento del voto, va riformulato ovunque»; Q-166…Q-175): one element for every score —
   food, meal, exercise, session, the day. **Shut**: the bars strip (width = weight, height = score), each
@@ -442,5 +442,5 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   *the rings and the skyline* (VIS-50), a micro in order dimmed;
   *the small facts* (sleep, creatine, the goal, the cost), two by two, each one thin line: icon · number · arrow ·
   word · its chart in a chip; grown where it stands (PAT-13), its name alone on the tile, its time chart (VIS-115) in the part;
-  *the legend*, one thin tile, last: fatto · previsto · fabbisogno · limite (Q-480 (a)).
+  No legend (Q-696 (a), in place of Q-480 (a)'s): a tap says what is drawn (PAT-115).
   — Today: built (kit `DayCard`, `BalanceTile`, `EnergyBars`, `DayHours`, `SmallFacts`; `day-card.test.tsx`).

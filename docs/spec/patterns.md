@@ -181,7 +181,10 @@ A screen is only a composition of these pieces (PRD-18).
   numbers, and none that is not; what is not known is said so. WHEN the tap already does something THEN it still does it
   in the same touch, and the sentence goes in what it opens. The sentence is made in one place (`sign-says.ts`) from the
   values the drawing was given. Held by `scripts/signs.mjs`: a sign with no sentence, and a legend, can only go.
-  [Q-696, W-273, W-284] — Today: the key that takes a variant's pick off.
+  The unit is said once, in its name; the sentence goes where the tap opened something, but a planned box with its
+  hour to come holds none: its hour's clock says it. [Q-696, W-273, W-284] — Today: the key that takes a variant's
+  pick off; the day's card (balance, bars, hours, rings, micros), its rows and its whole food; the charts over time;
+  the voto's lines and a macro's kinds; the gym's cube. Left: the live session, the days and the month.
 
 ## 3. Object page and entry
 - **PAT-30** One piece per type at three levels (his «ap yc», 15 Nov; his «riusare le schede che si
@@ -308,8 +311,8 @@ A screen is only a composition of these pieces (PRD-18).
   over time): **Le serie** (each set a bar on the activity's clock — length = load × reps, the last
   time a dashed outline, the record a notch, the rest the gap, warm-up shaded, planned hatched),
   **Per esercizio** (or, by its second tap, per muscolo, against 10–20 sets a week, TR-25), **Nel tempo**.
-  Its rows (Q-175): the bars in their tile, the run in its own, the key «fatto · previsto · l'ultima volta» as
-  three tiles over the whole width (VIS-112). «Nel tempo» is not drawn where the time chart is (VIS-115;
+  Its rows (Q-175): the bars in their tile, the run in its own; no key (PAT-115): a run touched is lit in every chart
+  and says itself against the other two. «Nel tempo» is not drawn where the time chart is (VIS-115;
   rule 03); one cut left, no chips. A tap on a set, an exercise or a muscle lights it in every cut (A4);
   the chip opens on the cut that says most today. Replaces §283's columns. [Q-45 (a)] Kit ✓ `Cube`.
   **A session not done with no working set yet** (put ahead, or begun and left) shows every set still to do
