@@ -11,7 +11,8 @@
  */
 import { useState } from "react";
 import { Glyph, ListHead, Group, Key, Say, WORDS } from "@lifeos/kit";
-import { addOnce } from "@/features/add/one-add";
+import { typedIntake } from "@lifeos/core/food/intake";
+import { makeOnce } from "@/features/add/one-add";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
@@ -19,10 +20,16 @@ import { training } from "@/i18n/training";
 import { CodeBand } from "./code-band";
 
 const W = food.make;
-/** What is made from one typed line: the word of its «+», and what to type. */
+/** What is made from one typed line: the word of its «+», what to type, and the name in it. */
 const BY_NAME = {
-  exercise: { add: training.exercise.make.add, name: training.exercise.make.add },
-  intake: { add: W.assunzione, name: W.intakeName },
+  exercise: {
+    words: { add: training.exercise.make.add, name: training.exercise.make.add },
+    named: (typed: string) => typed,
+  },
+  intake: {
+    words: { add: W.assunzione, name: W.intakeName },
+    named: (typed: string) => typedIntake(typed)?.name ?? typed,
+  },
 };
 const DIGITS = /^\d{8,14}$/;
 
@@ -74,7 +81,7 @@ export function MakeInPlace({
                   read={readFoods}
                   search={W.first}
                   onPick={(c) =>
-                    void addOnce(["pasto", mealName], (id) =>
+                    void makeOnce(["pasto", mealName], (id) =>
                       make.pasto(mealName, c.id, id),
                     )
                       .catch(() => ({ refused: WORDS.form.unanswered }))
@@ -103,9 +110,13 @@ export function MakeInPlace({
       <ListHead
         query={query}
         onQuery={onQuery}
-        words={{ search, ...BY_NAME[kind] }}
+        words={{ search, ...BY_NAME[kind].words }}
         onMake={async (name) => {
-          const r = await addOnce([kind, name], (id) => make[kind](name, id));
+          const r = await makeOnce(
+            [kind, BY_NAME[kind].named(name)],
+            (id, retyped) => make[kind](name, id, retyped),
+            name,
+          );
           if (!("made" in r)) return r.refused;
           onMade(r.made);
           return null;
@@ -129,7 +140,7 @@ export function MakeInPlace({
         }
         // a name typed: a code's answer from before goes (the camera stays if open)
         setScan((s) => (s?.camera ? { camera: true } : null));
-        const r = await addOnce([kind, name], (id) =>
+        const r = await makeOnce([kind, name], (id) =>
           make.cibo(name, twinSaid === name, id),
         );
         if ("made" in r) {
@@ -162,7 +173,7 @@ export function MakeInPlace({
                 make={{
                   label: W.fromCode,
                   run: async (code) => {
-                    const r = await addOnce(["code", code], (id) =>
+                    const r = await makeOnce(["code", code], (id) =>
                       make.foodFromCode(code, id),
                     );
                     if (!("made" in r)) return { ok: false, say: r.refused };

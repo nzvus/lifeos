@@ -155,6 +155,9 @@ export const ON: Readonly<Record<string, On>> = {
   makeIntake: { on: { types: ["food"] }, actions: ["log"] },
   makeWithPack: { on: { types: ["food", "product", "format"] }, actions: ["log"] },
   setPackPrice: { on: { types: ["format"] }, actions: ["change"] },
+  // a form sent again after a lost answer
+  setUnit: { on: { types: ["food"] }, actions: ["change"] },
+  retypePack: { on: { types: ["format"] }, actions: ["change"] },
   setPackSize: { on: { types: ["format"] }, actions: ["change"] },
   joinPack: { on: { types: ["format"] }, actions: ["merge"] },
   removePack: { on: { types: ["format"] }, actions: ["delete"] },

@@ -12,7 +12,8 @@ import { UUID } from "../shapes";
 /**
  * `write` with the id; refused, or the id taken, `there` answers for the one it stored the first
  * time. Read only then. That one deleted since: a new thing, with no id of the screen's. Another
- * person's id: refused, their thing is not read.
+ * person's id: refused, their thing is not read. `named`: of an add that is its name alone, renamed
+ * or archived since it is no more the one asked for, and the name is judged as any new one's.
  */
 export async function thingOnce<T>(
   db: Db,
@@ -22,6 +23,7 @@ export async function thingOnce<T>(
   there: (id: string) => T | Promise<T>,
   /** Whether an answer is a refusal; one in words is. */
   no: (answer: T) => boolean = (answer) => typeof answer === "string",
+  named?: string,
 ): Promise<T> {
   if (!id || !UUID.test(id)) return write();
   const first = await write(id).then(
@@ -30,10 +32,15 @@ export async function thingOnce<T>(
   );
   if ("answer" in first && !no(first.answer)) return first.answer;
   const [row] = await db
-    .select({ deletedAt: catalogItems.deletedAt })
+    .select({
+      name: catalogItems.name,
+      archivedAt: catalogItems.archivedAt,
+      deletedAt: catalogItems.deletedAt,
+    })
     .from(catalogItems)
     .where(and(ownedBy(catalogItems, owner), eq(catalogItems.id, id)));
-  if (row) return row.deletedAt ? write() : there(id);
+  const other = named !== undefined && (row?.archivedAt || row?.name !== named);
+  if (row) return row.deletedAt || other ? write() : there(id);
   if ("answer" in first) return first.answer;
   throw first.lost;
 }
