@@ -154,10 +154,10 @@ for (let part = 0; part < PARTS; part++)
     await gallery(page);
     await sameSigns(page);
     // These photos are the pieces in place: the sticky bar and «Salva» would float over a section
-    // as it scrolls into view.
+    // as it scrolls into view. The room a grown criterion keeps for the dock is not theirs either.
     await page.addStyleTag({
       content:
-        ".k-shell > .k-nav { visibility: hidden; } .k-formfoot { position: static; }",
+        ".k-shell > .k-nav { visibility: hidden; } .k-formfoot { position: static; } html { scroll-padding: 0 !important; }",
     });
     expect(await wholePx(page, SECTIONS)).toEqual([]);
     // soft: one run shows every piece that changed, not only the first (CI's images are then

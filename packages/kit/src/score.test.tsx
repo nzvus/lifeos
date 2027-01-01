@@ -1,7 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { Box } from "./Box";
+import { loadInside } from "./inside-late";
 import { FAN_FROM, Score, ScoreBars, zoom, type CriteriaData } from "./Score";
+
+// what a criterion grows into comes late (W-237)
+beforeAll(async () => void (await loadInside()));
 
 const meal: CriteriaData = {
   value: 71,
@@ -77,7 +81,7 @@ describe("Voto — one element for every voto (VIS-113)", () => {
     expect(h).toContain("k-voto-bars");
     expect(h).not.toContain("a ventaglio");
   });
-  it("a criterion picked: ringed, the rest dimmed, its «Come valutiamo» in place (PAT-51)", () => {
+  it("a criterion picked: the rest dimmed, its row grown into its «Come valutiamo» (PAT-51)", () => {
     const h = renderToStaticMarkup(
       <Score data={meal} initialOpen initialPick="carbsQuality" />,
     );
@@ -93,7 +97,7 @@ describe("Voto — one element for every voto (VIS-113)", () => {
       <Score
         data={meal}
         initialOpen
-        filter={{ lit: null, wide: [], picked: null, part: "a", onPick: () => {} }}
+        filter={{ lit: null, wide: [], picked: [null, () => {}], part: "a" }}
       />,
     );
     const bar = h.split("q. carbo")[1]!.split("</button>")[0]!;
@@ -233,21 +237,31 @@ describe("one grid for every list of measures (VIS-114)", () => {
       /class="k-kcols" role="group" aria-label="criteri"[^]*k-kcells[^]*k-knums/,
     );
   });
-  it("PAT-13 «an open piece», Q-470 (V), W-169: a criterion asked, its «cos'è» a row of the criteria's grid, under its row", () => {
+  it("PAT-13, W-273 (5): a criterion's part is a row of the grid, right under its own, in its colour", () => {
     const html = renderToStaticMarkup(
       <Score data={meal} initialOpen initialPick="limits" />,
     );
-    // in the grid, after the names and points, placed by its order: its criterion's + 5
-    expect(html).toContain('class="k-kcols asked"');
-    const ask = html.indexOf("k-voto-ask");
-    expect(ask).toBeGreaterThan(html.indexOf("k-knums"));
-    expect(html.slice(ask, ask + 80)).toMatch(/order:\d*5/);
-    // the body ends with the grid: nothing of the score is drawn after the panel
-    expect(html.indexOf("k-infotile")).toBeGreaterThan(html.indexOf("k-voto-body"));
-    expect(html.slice(html.lastIndexOf("k-infotile"))).not.toContain("k-voto-side");
-    // none asked: two columns as before
-    const shut = renderToStaticMarkup(<Score data={meal} initialOpen />);
-    expect(shut).not.toContain("k-voto-ask");
-    expect(shut).toContain('class="k-kcols"');
+    const rows = html.split(/(?=<div class="k-(?:krow|grownpart))/).slice(1);
+    const at = rows.findIndex((r) => r.startsWith('<div class="k-krow k-grown"'));
+    expect(rows[at]).toContain("limiti");
+    expect(rows[at]).toContain("--kin:var(--crit-2)");
+    expect(rows[at + 1]).toMatch(
+      /^<div class="k-grownpart tinted" style="--kin:var\(--crit-2\)/,
+    );
+    expect(rows[at + 1]).toContain("23 su 23");
+    expect(html.match(/k-grownpart/g)).toHaveLength(1);
+    expect(renderToStaticMarkup(<Score data={meal} initialOpen />)).not.toContain(
+      "k-grown",
+    );
+  });
+  it("W-169: the panel is as tall as five rows and what one grows into, by layout alone", () => {
+    const h = renderToStaticMarkup(
+      <Score data={meal} initialOpen initialPick="limits" />,
+    );
+    // seven rows: two of 28 px and their gaps kept out of its height
+    expect(h).toContain('aria-label="criteri" style="margin-bottom:-62px"');
+    expect(h).toContain('<div class="k-voto-body">');
+    const few = renderToStaticMarkup(<Score data={sleep} initialOpen />);
+    expect(few).toContain('aria-label="criteri">');
   });
 });
