@@ -113,21 +113,6 @@ export function keyTone(phase: Phase, elapsedS: number): "wait" | "work" | undef
   return phase.kind === "rest" && elapsedS <= phase.seconds ? "wait" : undefined;
 }
 
-/** The last time beside the lit set's numbers (his §20: «quanto avevo fatto prima»): that
- * set of his last time, as he types it — one dumbbell's load when so. */
-export function withLast(
-  steps: readonly DockStepTile[],
-  last: { reps: number | null; loadKg: string | null } | undefined,
-  perDb: boolean,
-): DockStepTile[] {
-  if (!last) return [...steps];
-  const was: Record<string, string | null> = {
-    reps: last.reps === null ? null : String(last.reps),
-    kg: last.loadKg === null ? null : F.n(Number(last.loadKg) / (perDb ? 2 : 1), 1),
-  };
-  return steps.map((s) => (was[s.key] ? { ...s, was: was[s.key]! } : s));
-}
-
 /**
  * TR-62 (his W-105, 5 Dec: «quando finisce la pausa premo parti e c'è qualche secondo iniziale
  * per settarmi… che in realtà mi conta anche alla fine della serie»): the setup over, the set
@@ -220,40 +205,8 @@ export function restTile(restS: number, put: (restS: number) => void): DockStepT
 }
 
 /**
- * The seconds left in the session (his §20, the strip «con il tempo»): each working set
- * still to do — its reps at his own seconds a rep (or its seconds) and the pausa after it —
- * and the change of exercise between the ones with work left. Warm-ups are not counted.
- */
-export function secondsLeft<
-  E extends {
-    skipped: boolean;
-    proposed: readonly { reps: number | null; durationS: number | null }[];
-    done: readonly { warmup: boolean }[];
-    restS: number;
-  },
->(
-  exercises: readonly E[],
-  t: { secPerRep: number; transitionS: number },
-  restOf: (e: E) => number = (e) => e.restS,
-): number {
-  let total = 0;
-  let open = 0;
-  for (const e of exercises) {
-    if (e.skipped) continue;
-    const todo = e.proposed.slice(workDone(e));
-    if (todo.length === 0) continue;
-    open++;
-    todo.forEach((s, i) => {
-      total += s.durationS ?? (s.reps ?? 0) * t.secPerRep;
-      if (i < todo.length - 1) total += restOf(e);
-    });
-  }
-  return Math.round(total + Math.max(0, open - 1) * t.transitionS);
-}
-
-/**
- * The session's cube with what is to do on the exercise of now (PAT-106: proposed dashed): the
- * warm-ups still to do, each a dashed column before the working sets. The other parts are
+ * The session's cube with what is to do on the exercise of now (PAT-106: proposed hatched): the
+ * warm-ups still to do, each a hatched column before the working sets. The other parts are
  * untouched.
  */
 export function liveCube(
@@ -550,8 +503,3 @@ export function lastEndedOf(exercises: readonly GymExercise[]) {
       null,
     );
 }
-
-/** The next working set's place among his last time's (§20); −1: a warm-up, or none. */
-export const lastIndex = (
-  next: { warmup: boolean; n: number } | null | undefined,
-): number => (next && !next.warmup ? next.n - 1 : -1);

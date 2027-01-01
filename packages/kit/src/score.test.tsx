@@ -122,7 +122,7 @@ describe("Voto — one element for every voto (VIS-113)", () => {
     expect(widths).toEqual([36, 12, 12]);
     expect(bar).toMatch(/opacity:1[^]*opacity:0\.8[^]*opacity:0\.64/);
   });
-  it("a comparison: hatched only where higher, its edge alone where lower", () => {
+  it("a comparison: a paler stretch only where higher, its edge alone where lower", () => {
     const h = renderToStaticMarkup(
       <ScoreBars
         parts={meal.parts}
@@ -201,7 +201,7 @@ describe("a voto not known in a list (VIS-43, PAT-55, Q-636 (a))", () => {
       density="row"
     />,
   );
-  it("its small bars in the usual tile: the unknown dashed, no number, no word", () => {
+  it("its small bars in the usual tile: the unknown turned off, no number, no word", () => {
     expect(row).toMatch(/k-trail[^]*k-sky mini[^]*k-voto-bars small unscored/);
     expect(row.match(/k-voto-unknown/g)).toHaveLength(1);
     expect(row).not.toContain("k-vn");

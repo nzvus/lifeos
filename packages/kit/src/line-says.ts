@@ -42,7 +42,7 @@ export function scoreSaid(
     v: l,
     gap: r2(v - l),
   }));
-  // as the drawing: a hatch or an edge only where the two differ
+  // as the drawing: a paler stretch or an edge only where the two differ
   if (other && there !== undefined && Math.abs(there - q.score) > 0.005)
     against.push({
       by: "other",

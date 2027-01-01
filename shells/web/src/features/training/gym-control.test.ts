@@ -5,11 +5,9 @@ import {
   keyClock,
   keyTone,
   restTile,
-  secondsLeft,
   setEnd,
   setupEnd,
   setupTile,
-  withLast,
   withShown,
   liveCube,
   liveAdvice,
@@ -18,6 +16,7 @@ import {
   rampStep,
   stepTiles,
 } from "./gym-control";
+import { secondsLeft, timeLeft } from "./gym-left";
 import { chipVerbs, gymVerbs, headVerbs } from "./gym-keys";
 import { askedSteps, countStep, withSets } from "./gym-tiles";
 import type { DoneSet, GymExercise } from "./gym-types";
@@ -298,7 +297,7 @@ describe("the cube with what is to do on it (PAT-106, PAT-63)", () => {
     expect(d.sets[1]).toMatchObject({ warmup: true, planned: true, reps: 6, load: "20" });
   });
 
-  it("a warm-up to do is a dashed column before the working sets, its height from its load; the plan keeps step", () => {
+  it("a warm-up to do is a hatched column before the working sets, its height from its load; the plan keeps step", () => {
     const d = liveCube(cube, 0, ex(), [{ reps: 8, loadKg: "15" }]).parts[0]!;
     expect(d.sets).toHaveLength(2);
     expect(d.sets[1]).toMatchObject({ warmup: true, planned: true, reps: 8, load: "15" });
@@ -471,29 +470,6 @@ describe("the look of the control (PAT-63, TR-07; his §20, Q-123 (a), Q-125 (1)
     ]);
   });
 
-  it("the last time beside each number of the lit serie, one dumbbell's load when so; nothing without one", () => {
-    const steps = stepTiles({
-      timed: false,
-      reps: 11,
-      dur: null,
-      kg: 15,
-      perDb: true,
-      stepKg: 1,
-      put: () => {},
-    });
-    expect(withLast(steps, { reps: 10, loadKg: "28" }, true).map((s) => s.was)).toEqual([
-      "10",
-      "14",
-    ]);
-    expect(withLast(steps, { reps: 10, loadKg: null }, false).map((s) => s.was)).toEqual([
-      "10",
-      undefined,
-    ]);
-    expect(withLast(steps, undefined, false).every((s) => s.was === undefined)).toBe(
-      true,
-    );
-  });
-
   it("the pausa's length: 15 s a tap onto the next quarter of a minute, from 15 s to 10 min", () => {
     const put: number[] = [];
     const t = restTile(79, (s) => put.push(s));
@@ -539,6 +515,14 @@ describe("the look of the control (PAT-63, TR-07; his §20, Q-123 (a), Q-125 (1)
     // the pausa he stepped on an exercise
     expect(secondsLeft([begun], t, () => 130)).toBe(51 + 130);
     expect(secondsLeft([], t)).toBe(0);
+    // in its parts, for the strip's tap (PAT-115)
+    expect(timeLeft([begun, ex({ entryId: "f" })], t)).toEqual({
+      sets: 5,
+      workS: 132,
+      restS: 300,
+      changeS: 60,
+      pace: 3,
+    });
   });
 });
 

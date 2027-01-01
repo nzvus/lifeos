@@ -1,10 +1,12 @@
 /**
  * What a live activity's card says of the sign touched on it (PAT-115; W-211): a set's bar with the
- * wait before it, today's column, a muscle's week, an exercise's tonnes, one left out today. Its
+ * wait before it, today's column, a muscle's week, an exercise's tonnes, one left out today; and the head's strip, how
+ * far all of it is and the time left. Its
  * numbers are the drawing's own (`LiveRun.tsx`, `LiveCard.tsx`). Late, with what only a tap draws. Pure.
  */
 import { bandSaid, said, setOf } from "./cube-says";
 import { F } from "./format";
+import type { LiveLeft, LivePart, LiveStripData } from "./Live";
 import type { BandRow, PairTile, StackCol } from "./LiveCard";
 import type { LiveBar, LiveMark } from "./LiveRun";
 import { valueSaid, type SignSaid } from "./sign-says";
@@ -115,3 +117,48 @@ export function pairSaid(t: PairTile): SignSaid {
 /** An exercise left out today, over its verbs. */
 export const offSaid = (marks: readonly LiveMark[]): SignSaid =>
   said(L.leftOut, [L.offSets(marks.filter((m) => !m.warmup).length)]);
+
+/** The time left in its parts, whole minutes: the longest takes what rounding leaves, so they sum up. */
+function leftParts(of: LiveLeft): number[] {
+  const s = [of.workS, of.restS, of.changeS];
+  const all = Math.round((s[0]! + s[1]! + s[2]!) / 60);
+  const min = s.map((v) => Math.round(v / 60));
+  const top = s.indexOf(Math.max(...s));
+  min[top] = all - min.reduce((a, v, i) => (i === top ? a : a + v), 0);
+  return min;
+}
+
+/** The head's strip: the time left and what it is made of, the sets done, the part of now. */
+export function stripSaid({ parts, note }: LiveStripData): SignSaid {
+  const live = parts.filter((p) => !p.off);
+  const sum = (of: readonly LivePart[], v: (p: LivePart) => number) =>
+    Math.round(of.reduce((n, p) => n + v(p), 0));
+  const made = sum(live, (p) => p.size * p.done);
+  const now = live.find((p) => p.now);
+  const left = note?.of;
+  const [work, rest, change] = left ? leftParts(left) : [];
+  const off = parts.length - live.length;
+  return said(left?.sets ? L.left(F.num(work! + rest! + change!, "min")) : L.noLeft, [
+    !!left?.sets &&
+      [
+        L.work(work!, left.sets, left.pace === undefined ? null : F.n(left.pace, 1)),
+        rest! > 0 && L.waits(rest!),
+        change! > 0 && L.changes(change!),
+      ]
+        .filter(Boolean)
+        .join(", "),
+    L.made(
+      made,
+      sum(live, (p) => p.size),
+    ),
+    now &&
+      note &&
+      L.nowOn(
+        note.name,
+        sum([now], (p) => p.size * p.done),
+        now.size,
+      ),
+    off > 0 && L.outOf(off),
+    !!left?.sets && L.noWarmups,
+  ]);
+}

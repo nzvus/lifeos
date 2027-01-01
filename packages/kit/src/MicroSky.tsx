@@ -55,7 +55,7 @@ export function MicroSky({
   open?: boolean;
   /**
    * The box's foods with their micros: the one lit with its preps on is shown alone, each bar's
-   * dashed top what its preps took off, its factor beside its amount (Q-334 A).
+   * thin edge over it what its preps took off, its factor beside its amount (Q-334 A).
    */
   foods?: NutrientsData["foods"];
   /** Still read: every column that comes, at rest under the shimmer, so nothing moves when the
@@ -234,7 +234,7 @@ export function MicroSky({
               >
                 <span className="k-msky-bar">
                   {factorOf(b.key) && (
-                    // what its preps took off: the height as bought, dashed (Q-334 A)
+                    // what its preps took off: the height as bought, a thin edge (Q-334 A)
                     <i
                       className="was"
                       style={
@@ -261,7 +261,7 @@ export function MicroSky({
                       style={{ "--h": b.plan, "--c": b.color } as CSSProperties}
                     />
                   )}
-                  {/* not stored: dashed, no fill at all, so it never reads as a 0 (W-171, PAT-103) */}
+                  {/* not stored: a faint edge, no fill at all, so it never reads as a 0 (W-171, PAT-103) */}
                   {!b.unknown && (
                     <i
                       className={"fill" + (b.limit ? " limit" : "")}

@@ -97,7 +97,7 @@ describe("Cube (PAT-106)", () => {
     expect(levelOf({ value: "81 kg", record: false, delta: null })).toBeNull();
   });
 
-  it("draws its three cuts as chips; each set with its plan dashed and the last time faint, in its muscle's colour (§287)", () => {
+  it("draws its three cuts as chips; each set with its plan hatched and the last time faint, in its muscle's colour (§287)", () => {
     const html = renderToStaticMarkup(
       <Cube d={{ parts: [part("a"), part("b")], groups: [], sessions: [], words }} />,
     );
@@ -111,7 +111,7 @@ describe("Cube (PAT-106)", () => {
     expect(html).toContain("bar warm");
     expect(html).toContain('aria-pressed="true"');
   });
-  it("a live activity (PAT-63): the sets still to do are dashed columns; zoomed, each column is a button", () => {
+  it("a live activity (PAT-63): the sets still to do are hatched columns; zoomed, each column is a button", () => {
     const live = {
       ...part("a"),
       plan: [
@@ -140,7 +140,7 @@ describe("Cube (PAT-106)", () => {
       html.match(/class="m"><span class="plan" style="height:83\.2%"/g),
     ).toHaveLength(2);
   });
-  it("PAT-63: the set a live activity's keys act on is ringed on its column, done or to do; a set of its own still to do is dashed", () => {
+  it("PAT-63: the set a live activity's keys act on is ringed on its column, done or to do; a set of its own still to do is hatched", () => {
     const live = {
       ...part("a"),
       plan: [
@@ -163,7 +163,7 @@ describe("Cube (PAT-106)", () => {
     expect(
       renderToStaticMarkup(<Cube d={d} start="a" mark={{ part: "b", index: 0 }} />),
     ).not.toContain("lit");
-    // a done set put back «to do»: the dashed frame in its place, not a solid bar
+    // a done set put back «to do»: the hatch in its place, not a solid bar
     const back = {
       ...live,
       sets: live.sets.map((s, i) => (i === 1 ? { ...s, planned: true } : s)),
@@ -199,7 +199,7 @@ describe("Cube (PAT-106)", () => {
       days: ["2026-11-20", "2026-11-25", "2026-11-30"],
       lines: [
         { key: "forza", name: "Forza", values: [66, 68, 70] },
-        { key: "volume", name: "Volume", values: [3, 7, 7], dashed: true },
+        { key: "volume", name: "Volume", values: [3, 7, 7], thin: true },
         { key: "voto", name: "Voto", values: [80, null, 100] },
       ],
       windows: [7, 30, 90],

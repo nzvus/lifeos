@@ -67,7 +67,7 @@ export const SIGNS = {
   charts: {
     band: "la fascia",
     line: "la linea",
-    dashed: "linea tratteggiata",
+    thin: "linea sottile",
     before: (v: string) => `la volta prima ${v}`,
     hollow: "punto vuoto, quel giorno la linea non ha un valore",
     last: (day: string) => `ultimo punto il ${day}`,
@@ -205,6 +205,18 @@ export const LIVE_SIGNS = {
   then: (plan: string, to: string, how: string) =>
     `Con ${plan === "1" ? "la serie" : `le ${plan} serie`} ancora da fare oggi arrivi a ${to}, ${how}.`,
   toDo: (plan: string) => `a serie finite ${plan}`,
+  /** The head's strip: the time left, how far all of it is. */
+  left: (min: string) => `Mancano circa ${min}`,
+  noLeft: "Niente da fare",
+  work: (min: number, sets: number, pace: string | null) =>
+    `${min} di lavoro (${sets} serie` + (pace ? `, ${pace}\u00a0s a ripetizione)` : ")"),
+  waits: (min: number) => `${min} di pause`,
+  changes: (min: number) => `${min} per cambiare esercizio`,
+  made: (n: number, of: number) => `fatte ${n} serie su ${of}`,
+  nowOn: (name: string, n: number, of: number) => `adesso ${name}, ${n} su ${of}`,
+  outOf: (n: number) =>
+    n === 1 ? "un esercizio saltato non conta" : `${n} esercizi saltati non contano`,
+  noWarmups: "riscaldamento escluso",
   leftOut: "Saltato",
   off: "saltato, oggi non conta",
   offSets: (n: number) =>

@@ -167,6 +167,10 @@ describe("The energy element (PRD-23, MOD-63, MOD-65; W-47 round 6)", () => {
     expect(h).toContain("±110");
     expect(h).toContain("k-ebar-notch");
     expect(h).toContain("k-ebar-sofar");
+    // the use still expected to the day's end, in its own edge; on a day over there is none
+    expect(h).toContain("k-ebar-ahead");
+    const over = { ...E, spend: { ...E.spend!, sofar: null } };
+    expect(renderToStaticMarkup(<EnergyBars d={over} />)).not.toContain("k-ebar-ahead");
     // training has no kcal: no icon on a part of no width
     expect(h.match(/k-ebar-ic/g)!.length).toBe(4);
   });
@@ -269,6 +273,22 @@ describe("The day's hours (VIS-64, VIS-103, MOD-65; W-47 round 6, fault 3 and 4)
     const h = renderToStaticMarkup(<DayHours d={{ ...H, meals }} e={E} />);
     expect(h.match(/url\(#k-hours-hatch\)/g)).toHaveLength(1);
     expect(h).toContain(">stima<");
+  });
+  it("a level is an area up to now and a dash after it (PAT-115)", () => {
+    const pts: [number, number][] = [
+      [600, 0],
+      [620, 80],
+      [1380, 20],
+    ];
+    const lanes = [
+      { key: "caffè", glyph: { fam: "habit" }, level: { pts, mark: 50, fam: "habit" } },
+    ];
+    const at = (now: number | null) =>
+      renderToStaticMarkup(<DayHours d={{ ...H, now, lanes }} e={E} />);
+    expect(at(960)).toContain('class="level fam-habit"');
+    expect(at(960)).toContain('class="ahead fam-habit"');
+    expect(at(null)).not.toContain('class="ahead fam-habit"');
+    expect(at(540)).not.toContain('class="level fam-habit"');
   });
 });
 
@@ -435,7 +455,7 @@ describe("A fact shut with its chart (his §8; VIS-43's chip)", () => {
     expect(f).not.toContain("k-sfact-liquid");
     expect(f).not.toContain("fill fam-habit");
   });
-  it("its chart in the chip: the line broken where a day has none, the band dashed", () => {
+  it("its chart in the chip: the line broken where a day has none, the band a thin line", () => {
     const spark = h.split('class="k-sfact-spark warn"')[1]!;
     expect(spark).toContain('class="bd"');
     expect(spark.match(/d="([^"]+)"/)![1]!.match(/M/g)).toHaveLength(2);
@@ -672,5 +692,42 @@ describe("DayCard: the day's card without levels (VIS-116, VIS-70, VIS-75, PRD-2
   it("a fact with nothing to grow into is a plain tile, not a button", () => {
     const h = card();
     expect(h).toContain('<span class="k-sfact"><b>≈ 4,60 €</b>');
+  });
+});
+
+describe("a shut fact's chart, held against the same signs as the grown one (PAT-115)", () => {
+  const of = (by?: "goal" | "worked" | "norm" | "mean") => {
+    const sign = { unit: "kg", ...(by ? { band: { by } } : {}) };
+    const line = { key: "l", name: "l", values: [66, 65], sign };
+    const h = renderToStaticMarkup(
+      <SmallFacts
+        facts={[
+          {
+            key: "goal",
+            draw: { kind: "none" },
+            v: "65 kg",
+            w: "",
+            trend: {
+              days: ["2026-11-29", "2026-11-30"],
+              lines: [{ ...line, band: by === "norm" ? [60, 64] : [64, 64] }],
+              windows: [7],
+              words: { window: "", chart: "" },
+              glyph: { fam: "body" },
+            },
+          },
+        ]}
+      />,
+    );
+    return [
+      /class="(norm|dots|bd)"/.exec(h)?.[1],
+      /class="(k-flag[^"]*)"/.exec(h)?.[1] ?? null,
+    ];
+  };
+  it("a norm a band, the usual dots, a target its line and flag, full when typed", () => {
+    expect(of("norm")).toEqual(["norm", null]);
+    expect(of("mean")).toEqual(["dots", null]);
+    expect(of("goal")).toEqual(["bd", "k-flag own"]);
+    expect(of("worked")).toEqual(["bd", "k-flag"]);
+    expect(of()).toEqual(["bd", null]);
   });
 });

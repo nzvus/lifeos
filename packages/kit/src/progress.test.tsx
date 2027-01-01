@@ -71,7 +71,7 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
     expect(h).not.toContain("k-at ");
   });
 
-  it("the week's glasses: today marked by its day, what is due by now dashed, the usual a dotted line (§290)", () => {
+  it("the week's glasses: today marked by its day, what is due by now a line, the usual a dotted line (§290)", () => {
     const h = renderToStaticMarkup(
       <Progress
         d={{
@@ -114,5 +114,31 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
     expect(h.match(/class="k-chead-val"/g)).toHaveLength(3);
     expect(h).toContain("<b>≥\u00a01</b></span>");
     expect(h).toMatch(/aria-label="[^"]*bevuti 2 L, 1 cibo senza dato/);
+  });
+
+  it("what its ground is held against: a norm a band, the usual dots, a goal a line and its flag (PAT-115)", () => {
+    const of = (by?: "goal" | "worked" | "norm" | "mean") => {
+      const says = { unit: "mg", name: "caffeina", ...(by ? { goal: { by } } : {}) };
+      const ground = {
+        p: "ground" as const,
+        smooth: [1, 2],
+        lo: 0,
+        hi: 10,
+        goal: 4,
+        says,
+      };
+      const h = renderToStaticMarkup(
+        <Progress d={{ ...d, levels: [{ name: "oggi", panels: [ground] }] }} />,
+      );
+      return [
+        /class="(norm|dots|goal)"/.exec(h)?.[1],
+        /class="(k-flag[^"]*)"/.exec(h)?.[1] ?? null,
+      ];
+    };
+    expect(of("norm")).toEqual(["norm", null]);
+    expect(of("mean")).toEqual(["dots", null]);
+    expect(of("goal")).toEqual(["goal", "k-flag own"]);
+    expect(of("worked")).toEqual(["goal", "k-flag"]);
+    expect(of()).toEqual(["goal", null]);
   });
 });

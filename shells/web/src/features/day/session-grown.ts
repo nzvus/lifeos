@@ -2,7 +2,7 @@
  * A session as its instrument (his §272–§285; target §8.4 (5), PAT-106, MOD-62): shut, the
  * minutes' tile filled to the exercises done of those it holds; open, the fill grown below as the
  * session's cube (`features/training/session-cube.ts`), its sets and reps drawn in its cuts. A
- * session not done with no set yet draws the same cube, every proposed set dashed, and says
+ * session not done with no set yet draws the same cube, every proposed set hatched, and says
  * its expected minutes in the head (Q-407 (a)). Null for a done one with no working set.
  */
 import {
@@ -56,7 +56,7 @@ export function sessionGrown(
   };
 }
 
-/** Volume (dashed, as the exercise's) · Score, 7 · 30 · 90 (VIS-115). */
+/** Volume (thin, as the exercise's) · Score, 7 · 30 · 90 (VIS-115). */
 function trendOf(t: SessionTrend, glyph: TrendData["glyph"]): TrendData {
   const w = training.routine.chart;
   return {
@@ -66,7 +66,7 @@ function trendOf(t: SessionTrend, glyph: TrendData["glyph"]): TrendData {
         key: "volume",
         name: w.volume,
         values: t.volume,
-        dashed: true,
+        thin: true,
         sign: { unit: training.gym.weekUnit },
       },
       { key: "voto", name: w.voto, values: t.voto },

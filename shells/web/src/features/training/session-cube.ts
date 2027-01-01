@@ -124,7 +124,7 @@ export function weekGroups(
 
 /**
  * `proposed`: what the gym proposed for each exercise today (its working sets, `adviseExercise`),
- * by the child's index — drawn dashed behind what was done (his §287). `last`: the last time's
+ * by the child's index — drawn hatched behind what was done (his §287). `last`: the last time's
  * sets each proposal started from (TR-20, `ExerciseAdvice.last`), by the same index.
  */
 export function sessionCube(

@@ -87,7 +87,7 @@ describe("a tile with no tap of its own grows, once, and shuts", () => {
     p.tap("k-now");
     expect([p.said(), p.open("k-now")]).toEqual([[], false]);
   });
-  it("hours with nothing: the dashed bar says them, the key beside it only adds", async () => {
+  it("hours with nothing: the faint bar says them, the key beside it only adds", async () => {
     const { EmptyTime } = await import("./DayPart");
     const onOpen = vi.fn();
     const p = await onPage((h) =>

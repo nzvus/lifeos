@@ -2,7 +2,7 @@
 /**
  * ListHead (VIS-110, PAT-100, PAT-105; his §231–§233): a list's actions at its head, never at its
  * end — one row of the box's tiles: the search first (what is there is found before it is made
- * twice), then the dashed «+» square, then the caller's tiles (a camera). «+» makes what the
+ * twice), then the «+» square, then the caller's tiles (a camera). «+» makes what the
  * search holds; with nothing typed it turns the field into the name to type (Enter makes it,
  * Esc goes back to searching). A refusal is written under the row, the caller's band (a barcode, a
  * first pick) under it. A type not yet made in place gives `addHref`: the same «+» tile, a link

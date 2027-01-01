@@ -301,7 +301,7 @@ export function VariantRow({
   const open = items.find((v) => v.key === grown.key);
   // the pick just taken off by its key: what is seen now is said, till a tap elsewhere (PAT-115)
   const [told, setTold] = useState(false);
-  // a tile not written yet, touched: its dashed edge is said, where it is only shown too
+  // a tile not written yet, touched: its hatch is said, where it is only shown too
   const [fresh, setFresh] = useState<string | null>(null);
   const New = grown.inside && items.find((v) => v.planned && v.key === fresh);
   const Sign = told && on === undefined && !open && grown.inside?.InfoTile;

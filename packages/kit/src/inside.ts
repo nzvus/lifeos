@@ -24,5 +24,5 @@ export { rowSaid } from "./row-says";
 export { kindSaid, scoreSaid } from "./line-says";
 export { balanceSaid, eatenSaid, hoursSaid, levelSaid, spentSaid } from "./energy-says";
 export { cubeSaid } from "./cube-says";
-export { barSaid, colsSaid, offSaid, pairSaid, weekSaid } from "./live-says";
+export { barSaid, colsSaid, offSaid, pairSaid, stripSaid, weekSaid } from "./live-says";
 export { countSaid, factSaid } from "./time-says";

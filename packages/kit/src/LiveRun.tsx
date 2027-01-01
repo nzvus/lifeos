@@ -2,12 +2,10 @@
 /**
  * A live activity's screen, round K (PAT-63; his W-107…W-113, 5 Dec, «mi piace»; photos
  * `LIFEOS/review/2026-12-05/study/FK1-360.png`, `FK2-360.png`, `FK4-360.png`). One level, no box:
- * - `LiveHead`: the row's score tile (the shut-row score of every box, his §234) beside the
- *   `LiveStrip`, all 44 high; a tap on the score grows it into its chart and criteria (PAT-13);
- *   the name held shows the whole thing's verbs in their place (Q-581 (a)).
+ * - `LiveHead` over it all, in its own file.
  * - `LiveChips`: the parts in one sideways row that fades at its edge, the add at its head; each
  *   chip its name over a mark per step — a warm-up small, a done one filled in its judged colour,
- *   one to do a ring; a part left out faint and hatched. Held, or tapped when it is the one on,
+ *   one to do a ring; a part left out faint, struck by a diagonal. Held, or tapped when it is the one on,
  *   it grows into its verbs under the row (PAT-13), the others in view.
  * - `LiveViews`: the card under them, its views one tap apart, two dots in its corner (VIS-70).
  * - `LiveSet`: the lit part's steps as bars — done solid in its judged colour, to do outline +
@@ -29,11 +27,9 @@ import {
   type ReactNode,
 } from "react";
 import { AboutTile } from "./About";
-import { RowScore } from "./Box";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { useGrown, type Grown, type GrownKept } from "./grown";
-import { useHold } from "./hold";
 import { useHoldAway } from "./hold-away";
 import { useRowSlide } from "./row-slide";
 import { loneSymbols, VariantChip } from "./VariantRow";
@@ -41,7 +37,6 @@ import { InfoTile } from "./InfoTile";
 import { StepEnds } from "./Stepper";
 import type { DockStepTile } from "./Dock";
 import type { CubeSet } from "./Cube";
-import { Score, type CriteriaData } from "./Score";
 
 /** How a done thing went against what it was meant to be (heat good · fair · bad). */
 export type Judged = "good" | "fair" | "bad";
@@ -53,9 +48,9 @@ export const judged = (j?: Judged) => (j ? " j-" + j : "");
 
 /** Said on the document as a thing of the live screen opens: whatever else is open there shuts. */
 const OPENS = "live-opens";
-const opensAlone = () => document.dispatchEvent(new Event(OPENS));
+export const opensAlone = () => document.dispatchEvent(new Event(OPENS));
 /** The foot's tiles: − and + there act, and leave open what is (a shut would move them). */
-const onStep = (t: Element) => !!t.closest(".k-livestep");
+export const onStep = (t: Element) => !!t.closest(".k-livestep");
 
 /**
  * A tile that grows on the live screen, where one thing is open at a time (W-273 (4)): the screen
@@ -111,89 +106,6 @@ export function WordsPart({
  * explained tile, in the foot above the key. */
 export type LiveAdviceData = { title: string; text: string };
 
-/** The head's one tile that grows. */
-const SCORE = "score";
-
-export function LiveHead({
-  name,
-  score,
-  scoreLabel: scoreLabel,
-  held,
-  children,
-}: {
-  /** The thing's name alone, a tile at the far left, the score after it (W-116: «Pull»). */
-  name?: string | undefined;
-  /** The score so far; none: the strip alone. */
-  score?: CriteriaData | undefined;
-  /** «Il voto: aprilo». */
-  scoreLabel: string;
-  /** The whole thing's verbs: the name held shows them in place of the score and the strip, a
-   * tap on it (its aria `shut`) puts those back. None now: the name is only read. */
-  held?: { label: string; shut: string; verbs: readonly LiveVerb[] } | undefined;
-  /** The `LiveStrip`. */
-  children: ReactNode;
-}) {
-  const [on, setOn] = useState(false);
-  const grown = useLiveGrown(undefined, onStep);
-  // the verbs take the head's place: no voto there to hang from
-  const hold = useHold(held && (() => (opensAlone(), setOn(true))));
-  const none = !held;
-  // the verbs gone (a set starts): the head is back, and stays so when they return
-  useEffect(() => {
-    if (none) setOn(false);
-  }, [none]);
-  const Part = score && grown.key === SCORE && grown.inside?.GrownPart;
-  const row = on && held && (
-    <div className="k-livehead held" role="group" aria-label={held.label}>
-      <button
-        type="button"
-        className="k-livename"
-        data-press="open"
-        aria-label={name + ": " + held.shut}
-        aria-expanded="true"
-        onClick={() => setOn(false)}
-      >
-        <span>{name}</span>
-      </button>
-      <VerbTiles verbs={held.verbs} />
-    </div>
-  );
-  const title = held ? (
-    <button type="button" className="k-livename" aria-expanded="false" {...hold}>
-      {name}
-    </button>
-  ) : (
-    <span className="k-livename">{name}</span>
-  );
-  return (
-    <>
-      {row || (
-        <div className="k-livehead">
-          {name && title}
-          {score && (
-            <button
-              type="button"
-              className={"k-livevoto" + (Part ? " k-grown" : "")}
-              aria-label={scoreLabel}
-              aria-expanded={!!Part}
-              onClick={() => grown.toggle(SCORE)}
-              {...grown.tile(SCORE)}
-            >
-              <RowScore score={score} />
-            </button>
-          )}
-          {children}
-        </div>
-      )}
-      {Part && (
-        <Part grown={grown} label={scoreLabel}>
-          <Score data={score} initialOpen />
-        </Part>
-      )}
-    </>
-  );
-}
-
 /* ---------- the parts' row ---------- */
 
 export type LiveMark = { warmup?: boolean; done?: Judged | true };
@@ -205,7 +117,7 @@ export type LiveChip = {
   marks: readonly LiveMark[];
   /** Its movement with its tool's mark: small it stands for the name (W-214, `VariantTile`). */
   symbol?: GlyphOf;
-  /** Left out today: faint and hatched, its marks dashes. */
+  /** Left out today: faint, struck by a diagonal. */
   off?: boolean;
 };
 
@@ -221,7 +133,7 @@ export type LiveVerb = {
 };
 
 /** The verbs of what is held, a tile each: a chip's part and the head draw the same ones. */
-const VerbTiles = ({ verbs }: { verbs: readonly LiveVerb[] }) =>
+export const verbTiles = (verbs: readonly LiveVerb[]) =>
   verbs.map((v) => (
     <button
       key={v.key}
@@ -365,7 +277,7 @@ export function LiveChips({
           {open.off && grown.inside && (
             <InfoTile {...grown.inside.offSaid(open.marks)} explain={{ open: true }} />
           )}
-          <VerbTiles verbs={held.verbs} />
+          {verbTiles(held.verbs)}
         </Part>
       )}
     </>

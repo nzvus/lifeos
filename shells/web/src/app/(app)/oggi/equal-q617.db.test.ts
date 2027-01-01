@@ -58,7 +58,7 @@ import type { WeightBook } from "@lifeos/core/account/weights";
 import { seeded, type Seeded } from "@lifeos/core/verbs/property";
 import { doneSetsOf, pausesOf, type SetPart } from "@/features/training/done-set";
 import { exerciseTrend } from "@/features/training/exercise-trend";
-import { secondsLeft } from "@/features/training/gym-control";
+import { secondsLeft } from "@/features/training/gym-left";
 import { rackOf, sessionBox, stepOf } from "@/features/training/present";
 import { sessionCube } from "@/features/training/session-cube";
 import {
