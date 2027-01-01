@@ -25,7 +25,7 @@ import { BUILTIN_KINDS } from "../kinds/builtins";
 import { dayPartOf, type DayPart } from "../entries/day-part";
 import { keptLines, type RepeatLine, type RepeatPart } from "./repeat-lines";
 import { AREAS, BLOCK_WHEN, type Area } from "../kinds/catalog";
-import { heldThing, nothingLeft, waysOf, type HeldThing } from "./things-held";
+import { heldThing, nothingLeft, partOn, waysOf, type HeldThing } from "./things-held";
 
 export { parseRecurrence };
 
@@ -148,7 +148,11 @@ export function blockParts(
         quantity: catalogParts.quantity,
         unit: catalogParts.unit,
         defaults: catalogParts.defaults,
-        is: heldThing(owner, sql`${catalogParts.partItemId}`),
+        is: heldThing(
+          owner,
+          sql`${catalogParts.partItemId}`,
+          partOn(sql`${catalogParts.defaults}`),
+        ),
       })
       .from(catalogParts)
       .where(and(ownedBy(catalogParts, owner), among(catalogParts.itemId, ids)))
@@ -198,7 +202,11 @@ export function blocksFrom(
 
 /** Whether archiving this thing stops a repeat, as the toast then says (PA-15): one statement. */
 export async function stopsRepeat(db: Db, owner: Owner, id: string): Promise<boolean> {
-  const read = await together(db, blockParts(db, owner));
+  return stopsIn(await together(db, blockParts(db, owner)), id);
+}
+
+/** The same from what `blockParts` read, with other things in one statement. */
+export function stopsIn(read: BlockRows, id: string): boolean {
   const left = new Set(blocksFrom(read, id).map((b) => b.id));
   return blocksFrom(read).some((b) => b.recurrence.type !== "inCycle" && !left.has(b.id));
 }
@@ -225,7 +233,11 @@ function heldIn({ values: v, ofIs, parts }: BlockRow) {
   const lines = v["kind"] ? keptLines(parts, defaults) : null;
   const repeats = {
     of: v[OF] ? { id: v[OF], is: ofIs } : null,
-    things: parts.map((p) => ({ id: p.partItemId, is: p.is })),
+    things: parts.map((p) => ({
+      id: p.partItemId,
+      is: p.is,
+      on: [p.defaults["preferredProduct"], p.defaults["preferredFormat"]],
+    })),
     loose: !!lines?.some((l) => !l.itemId),
   };
   return { defaults, lines, repeats };

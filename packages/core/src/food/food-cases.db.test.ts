@@ -383,3 +383,123 @@ describe("IN-06 what his receipts and «Sono diversi» say of the one joined", (
     );
   });
 });
+
+describe("MA-06 a marca never eaten that a pasto names, binned", () => {
+  const bed = async () => {
+    const brand = await hands.item("product", "Lidl", { kcal: 72, vitC: 3 }, milk);
+    const dish = await makeDish("Gelato", []);
+    const way = await makeDish("Alle noci", [], dish);
+    const on = { userId: o.id, position: 0, partItemId: milk, quantity: "200" };
+    const defaults = { preferredProduct: brand };
+    await db.insert(s.catalogParts).values([
+      { ...on, itemId: way, defaults },
+      { ...on, itemId: dish },
+    ]);
+    // one that holds it changes with it; one archived, and one on no marca, do not
+    const cup = await makeDish("Coppa", [[way, "1"]]);
+    const old = await makeDish("Vecchio", []);
+    await db.insert(s.catalogParts).values({ ...on, itemId: old, defaults });
+    expect((await act(db, o, "archive", "recipe", old, {})).ok).toBe(true);
+    await ate(way);
+    return { brand, way, cup, dish };
+  };
+  const bin = (productId: string) =>
+    run<unknown, unknown>(db, o, removeBrandVerb as never, { productId, at: AT });
+
+  it("the pasto is of the plain ingrediente, and each that changes is told", async () => {
+    const { brand, way, cup } = await bed();
+    const was = await kcalOf(way);
+    expect(was).toBe(144);
+    await keeps(
+      () => bin(brand),
+      async (did) => {
+        expect(did).toEqual({
+          how: "deleted",
+          ids: [brand],
+          meals: [
+            { id: way, name: "Alle noci", dish: "Gelato" },
+            { id: cup, name: "Coppa", dish: null },
+          ],
+        });
+        expect(await kcalOf(way)).toBe(100);
+      },
+    );
+    expect(await kcalOf(way)).toBe(was);
+  });
+
+  it("archived, as one eaten is: the same; one no pasto names says nothing", async () => {
+    const { brand } = await bed();
+    await hands.eaten(DAYS[1]!, [{ food: milk, brand }]);
+    await keeps(
+      () => bin(brand),
+      (did) =>
+        expect(did).toMatchObject({
+          how: "archived",
+          meals: [{ name: "Alle noci" }, { name: "Coppa" }],
+        }),
+    );
+    const other = await hands.item("product", "Coop", {}, nuts);
+    const r = await bin(other);
+    expect(r.ok && r.value).toEqual({ how: "deleted", ids: [other] });
+  });
+});
+
+describe("MA-14 a marca or a confezione repeated, then binned (PL-70)", () => {
+  const bed = async () => {
+    const brand = await hands.item("product", "Lidl", { kcal: 72 }, milk);
+    const pack = await hands.item("format", "1 l", { size: 1000 }, brand);
+    await repeat(await hands.eaten(DAYS[0]!, [{ food: milk, brand, pack }]));
+    return { brand, pack };
+  };
+  const live = async () => (await readBlocks(db, o)).length;
+
+  it.each(["brand", "pack"] as const)(
+    "its %s: the repeat stops, said; «Annulla» and «Ripristina» start it again",
+    async (which) => {
+      const ids = await bed();
+      expect(await live()).toBe(1);
+      const bin = () =>
+        which === "brand"
+          ? run<unknown, unknown>(db, o, removeBrandVerb as never, {
+              ...{ productId: ids.brand, at: AT },
+            })
+          : run<unknown, unknown>(db, o, removePackVerb as never, {
+              ...{ formatId: ids.pack, at: AT },
+            });
+      await keeps(bin, async (did) => {
+        expect(did).toMatchObject({ how: "archived", stops: true });
+        expect(await live()).toBe(0);
+      });
+      expect(await live()).toBe(1);
+      await bin();
+      expect(await live()).toBe(0);
+      const type = which === "brand" ? "product" : "format";
+      expect(await act(db, o, "restore", type, ids[which], {})).toMatchObject({
+        ok: true,
+      });
+      expect(await live()).toBe(1);
+      // the same by «Archivia», as for every kind
+      const r = await act(db, o, "archive", type, ids[which], {});
+      expect(r).toMatchObject({ ok: true, stops: true });
+    },
+  );
+
+  it("one of two foods, or a saved pasto's: it goes on, nothing said", async () => {
+    const brand = await hands.item("product", "Lidl", { kcal: 72 }, milk);
+    const on = { food: milk, brand };
+    await repeat(await hands.eaten(DAYS[0]!, [on, { food: nuts }]));
+    const dish = await makeDish("Gelato", [[milk, "200"]]);
+    await repeat(await hands.eaten(DAYS[1]!, [on], dish));
+    const was = await live();
+    await keeps(
+      () =>
+        run<unknown, unknown>(db, o, removeBrandVerb as never, {
+          ...{ productId: brand, at: AT },
+        }),
+      async (did) => {
+        expect(did).toEqual({ how: "archived", ids: [brand] });
+        expect(await live()).toBe(was);
+      },
+    );
+  });
+});

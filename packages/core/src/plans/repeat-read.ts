@@ -29,7 +29,11 @@ import { coveredBy, covers, inItsPart, runningOn, type PlanEntry } from "./day-b
 import { thingId } from "./entry-thing";
 import { standsWhen } from "./repeat-kind";
 import type { repeatLine, RepeatPart } from "./repeat-lines";
-import { heldThing, nothingLeft, type HeldThing } from "./things-held";
+import { heldThing, nothingLeft, partOn, type HeldThing } from "./things-held";
+
+/** The marca and the confezione of an entry's line, and of a blocco's part. */
+const ON_LINE = ["product_id", "format_id"].map((c) => sql.raw("entry_lines." + c));
+const ON_PART = partOn(sql.raw("catalog_parts.defaults"));
 
 type Values = Record<string, string | undefined>;
 type Ends = { startAt: string | null; endAt: string | null };
@@ -121,7 +125,7 @@ export async function readThing(
       'lines', (select coalesce(json_agg(json_build_object(
           'itemId', item_id, 'productId', product_id, 'formatId', format_id,
           'name', name, 'quantity', quantity::text, 'unit', unit,
-          'is', ${heldThing(owner, sql.raw("entry_lines.item_id"))},
+          'is', ${heldThing(owner, sql.raw("entry_lines.item_id"), ON_LINE)},
           'values', coalesce(v.nums, '{}'), 'sources', v.sources) order by position), '[]')
         from ${entryLines} left join lateral (
           select json_object_agg(field, num::text) as nums,
@@ -140,7 +144,7 @@ export async function readThing(
           'parts', (select coalesce(json_agg(json_build_object(
               'position', position, 'partItemId', part_item_id,
               'quantity', quantity::text, 'unit', unit, 'defaults', defaults,
-              'is', ${heldThing(owner, sql.raw("catalog_parts.part_item_id"))})
+              'is', ${heldThing(owner, sql.raw("catalog_parts.part_item_id"), ON_PART)})
               order by position), '[]')
             from ${catalogParts}
             where ${ownedBy(catalogParts, owner)} and item_id = blocks.id))

@@ -97,3 +97,17 @@ it("PA-07: a name taken is said with the name", async () => {
   await settled();
   expect(say).toHaveBeenCalledWith("Alle noci · Esiste già con questo nome");
 });
+
+it("MA-14: a marca binned, its repeat said to stop", async () => {
+  const bin = {
+    brand: async () => ({ how: "archived", ids: ["b"], stops: true, undo: "t" }),
+    pack: async () => ({ how: "deleted", ids: ["p"], undo: "t" }),
+    back: async () => true,
+  };
+  const now = () => draw(() => useObjectVerbs({ brand: { bin } } as never));
+  const text = () => JSON.stringify(now().toast);
+  await now().bin!("brand", "b", "Lidl");
+  expect(text()).toContain("Lidl · Archiviato · «Lidl» non si ripete più");
+  await now().bin!("pack", "p", "500 g");
+  expect(text()).toContain("500 g · Eliminato");
+});

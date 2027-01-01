@@ -424,7 +424,7 @@ export function useObjectVerbs(server: VerbServer) {
         say(
           name +
             " · " +
-            (r.how === "deleted" ? common.states.deleted : common.states.archived),
+            saidOf(r.how === "deleted" ? "delete" : "archive", name, r.stops),
           r.undo ? undoing(() => bins.back(r.undo!)) : undefined,
         );
         router.refresh();

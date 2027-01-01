@@ -10,15 +10,27 @@ import { and, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import type { Db } from "../db/db";
-import { catalogItems, entryLines, priceObservations } from "../db/schema";
+import { catalogItems, catalogParts, entryLines, priceObservations } from "../db/schema";
+import { together } from "../db/together";
 import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
 import { keepLater } from "../catalog/keep-past";
 import { foodOf, pastOf } from "../catalog/past-read";
+import { madeOf } from "../kinds/traits";
+import { blockParts, stopsIn } from "../plans/blocks";
 import { lockOwner } from "../sync/list";
 import { call, defineVerb } from "../verbs/door";
 
-export type Removed = { how: "deleted" | "archived"; ids: string[] };
+/** A pasto or a ricetta whose food is now the plain one; `dish`, the pasto a ricetta is of. */
+export type Changed = { id: string; name: string; dish: string | null };
+export type Removed = {
+  how: "deleted" | "archived";
+  ids: string[];
+  /** The pasti that named the marca, and those holding one: each changes with it (W-252); none, left out. */
+  meals?: Changed[];
+  /** A repeat of it stops too (PL-70). */
+  stops?: true;
+};
 
 const pack = alias(catalogItems, "pack");
 
@@ -34,6 +46,26 @@ const used = (owner: Owner, packs: SQL, productId: string | null) =>
       and (${entryLines.formatId} in (${packs}) or ${entryLines.productId} = ${productId}::uuid))
     or exists (select 1 from ${priceObservations} where ${ownedBy(priceObservations, owner)}
       and ${priceObservations.formatId} in (${packs})))`;
+
+/** The live pasti and ricette naming this brand on its own food, or holding one that does, by name. */
+const mealsOn = (owner: Owner, productId: string) =>
+  sql<Changed[]>`(with recursive held(id) as (
+      select p.item_id from ${catalogParts} p
+        join ${catalogItems} b on b.id = ${productId} and b.user_id = p.user_id
+      where p.user_id = ${owner.id} and p.part_item_id = b.parent_id
+        and p.defaults->>'preferredProduct' = ${productId}
+      union select p.item_id from ${catalogParts} p join held on p.part_item_id = held.id
+      where p.user_id = ${owner.id})
+    select coalesce(json_agg(json_build_object('id', m.id, 'name', m.name, 'dish', d.name)
+      order by lower(m.name), m.id), '[]')
+    from held join ${catalogItems} m on m.id = held.id and m.user_id = ${owner.id}
+      left join ${catalogItems} d on d.id = m.parent_id and d.user_id = m.user_id
+    where m.catalog in (${sql.join(
+      madeOf("food").map((c) => sql`${c}`),
+      sql`, `,
+    )})
+      and m.archived_at is null and m.deleted_at is null
+      and d.archived_at is null and d.deleted_at is null)`;
 
 /** One live thing of this catalog, still in the lists. */
 const live = (owner: Owner, catalog: "product" | "format", id: string) =>
@@ -57,23 +89,32 @@ export const removeBrandVerb = defineVerb({
     // its ingrediente reads one marca less: what was eaten of it does not (MOD-11, Q-691 (a))
     await lockOwner(w.db, w.owner);
     const packs = packsOf(w.owner, productId);
-    const [it] = await w.db
+    const asked = w.db
       .select({
         packs: sql<
           string[]
         >`${sql`(select coalesce(json_agg("id"), '[]') from (${packs}) as "x"("id"))`}`,
         used: sql<boolean>`${used(w.owner, packs, productId)}`,
+        meals: mealsOn(w.owner, productId),
         past: pastOf(w, foodOf(w.owner, productId)),
       })
       .from(catalogItems)
       .where(live(w.owner, "product", productId));
+    // his repeats too, in one statement: one of it stops with it (MA-14 of W-286)
+    const read = await together(w.db, { asked, ...blockParts(w.db, w.owner) });
+    const [it] = read.asked;
     if (!it) return "gone";
     const how = howOf(it.used);
     const ids = [productId, ...it.packs];
+    const stops = stopsIn(read, productId);
     await w.changeLater(catalogItems, inArray(catalogItems.id, ids), stamp(how, at));
     const after = [{ id: productId, ...stamp(how, at) }];
     await keepLater(w, it.past, [{ table: "catalog_items", before: after, after }]);
-    return { how, ids };
+    return {
+      ...{ how, ids },
+      ...(it.meals.length ? { meals: it.meals } : {}),
+      ...(stops ? { stops } : {}),
+    };
   },
 });
 
@@ -90,16 +131,19 @@ export const removePackVerb = defineVerb({
   name: "removePack",
   input: z.object({ formatId: z.string(), at: time }),
   write: async (w, { formatId, at }): Promise<Removed | "gone"> => {
-    const [f] = await w.db
+    const asked = w.db
       .select({
         used: sql<boolean>`${used(w.owner, sql`${formatId}::uuid`, null)}`,
       })
       .from(catalogItems)
       .where(live(w.owner, "format", formatId));
+    const read = await together(w.db, { asked, ...blockParts(w.db, w.owner) });
+    const [f] = read.asked;
     if (!f) return "gone";
     const how = howOf(f.used);
+    const stops = stopsIn(read, formatId);
     await w.changeLater(catalogItems, eq(catalogItems.id, formatId), stamp(how, at));
-    return { how, ids: [formatId] };
+    return { how, ids: [formatId], ...(stops ? { stops } : {}) };
   },
 });
 

@@ -11,7 +11,7 @@ import { levelOf, madeOf } from "../kinds/traits";
 
 /** What is said of a thing; null, the common one: it is there, with no ricetta and none itself. */
 export type HeldThing = {
-  /** Archived or deleted, itself or the pasto it is a ricetta of. */
+  /** Archived or deleted: itself, the pasto it is a ricetta of, the marca or confezione it is on. */
   gone: boolean;
   /** The pasto it is a ricetta of. */
   dish: string | null;
@@ -26,11 +26,31 @@ const isWay = (row: string) =>
     sql`, `,
   )})`;
 
-/** `HeldThing` of the item of this id: a column no `catalog_items` has, or named with its table. */
-export const heldThing = (owner: Owner, id: SQL) => sql<HeldThing>`(
+/** The marca and the confezione a part names, in its `defaults`; what is no id, none. */
+export const partOn = (defaults: SQL): SQL[] =>
+  ["preferredProduct", "preferredFormat"].map(
+    (key) => sql`case when ${defaults}->>${sql.raw(`'${key}'`)} ~ '^[0-9a-f-]{36}$'
+      then (${defaults}->>${sql.raw(`'${key}'`)})::uuid end`,
+  );
+
+/**
+ * `HeldThing` of the item of this id: a column no `catalog_items` has, or named with its table. `on`:
+ * the marca and the confezione it is on, gone with either (MA-14 of W-286).
+ */
+export const heldThing = (
+  owner: Owner,
+  id: SQL,
+  on: readonly SQL[] = [],
+) => sql<HeldThing>`(
   select json_build_object('gone', x.gone, 'dish', x.dish, 'ways', x.ways) from (
     select i.archived_at is not null or i.deleted_at is not null
-        or d.archived_at is not null or d.deleted_at is not null as gone, d.id as dish,
+        or d.archived_at is not null or d.deleted_at is not null ${
+          on.length
+            ? sql`or exists (select 1 from ${catalogItems} b
+                where b.user_id = ${owner.id} and b.id in (${sql.join([...on], sql`, `)})
+                  and (b.archived_at is not null or b.deleted_at is not null))`
+            : sql``
+        } as gone, d.id as dish,
       (select json_agg(k.id) from ${catalogItems} k
         where k.parent_id = i.id and k.user_id = i.user_id and ${isWay("k")}) as ways
     from ${catalogItems} i left join ${catalogItems} d
@@ -39,7 +59,12 @@ export const heldThing = (owner: Owner, id: SQL) => sql<HeldThing>`(
   where x.gone or x.dish is not null or x.ways is not null)`;
 
 /** One thing repeated, with what is known of it. */
-type Repeated = { id: string; is?: HeldThing | undefined };
+type Repeated = {
+  id: string;
+  is?: HeldThing | undefined;
+  /** The marca and the confezione it is on, when it names them. */
+  on?: readonly unknown[];
+};
 /** What is repeated: the saved thing (`of`), else what it holds; `loose`: a line of no food too. */
 export type Repeats = {
   of: Repeated | null;
@@ -50,11 +75,11 @@ export type Repeats = {
 /**
  * Whether nothing is left to repeat: the saved thing is gone, whatever its foods; with none, all it
  * holds is: one of several leaves the rest going on. `less`: as if this one were gone too, a pasto
- * with its ricette.
+ * with its ricette, a marca or a confezione with what is on it.
  */
 export function nothingLeft({ of, things, loose }: Repeats, less?: string): boolean {
-  const gone = ({ id, is }: Repeated) =>
-    !!is?.gone || (!!less && (id === less || is?.dish === less));
+  const gone = ({ id, is, on }: Repeated) =>
+    !!is?.gone || (!!less && (id === less || is?.dish === less || !!on?.includes(less)));
   return of ? gone(of) : things.length > 0 && !loose && things.every(gone);
 }
 
