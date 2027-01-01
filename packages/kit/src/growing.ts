@@ -45,7 +45,13 @@ function join(tile: Element, part: HTMLElement) {
  * is scrolled by as much (W-273 (9)). By its place on the page, so the finger's own scroll stays;
  * the browser's own answer to the same pull is off meanwhile, or the two would add up.
  */
-function keepStill(kept: Element, above: Element) {
+function keepStill(touched: Element, above: Element) {
+  // the key, not the drawing or the word in it: those move inside a tile that takes its name
+  const kept = touched.closest("button, a, [role=button]") ?? touched;
+  // what stands on the screen, not on the page (a toast, the dock, a stuck band), is never pulled:
+  // its place on the page is the scroll itself, and following it would scroll without end
+  for (let e: Element | null = kept; e; e = e.parentElement)
+    if (/fixed|sticky/.test(getComputedStyle(e).position)) return;
   if (!(above.compareDocumentPosition(kept) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
   const at = () => kept.getBoundingClientRect().top + window.scrollY;
   const page = document.documentElement.style;

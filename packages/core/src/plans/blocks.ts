@@ -29,6 +29,7 @@ import {
   heldThing,
   heldTracker,
   nothingLeft,
+  partOn,
   waysOf,
   type HeldThing,
   type HeldTracker,
@@ -171,7 +172,11 @@ export function blockParts(
         quantity: catalogParts.quantity,
         unit: catalogParts.unit,
         defaults: catalogParts.defaults,
-        is: heldThing(owner, sql`${catalogParts.partItemId}`),
+        is: heldThing(
+          owner,
+          sql`${catalogParts.partItemId}`,
+          partOn(sql`${catalogParts.defaults}`),
+        ),
       })
       .from(catalogParts)
       .where(and(ownedBy(catalogParts, owner), among(catalogParts.itemId, ids)))
@@ -254,7 +259,11 @@ function heldIn({ values: v, ofIs, tracker, parts }: BlockRow) {
   const repeats = {
     tracker,
     of: v[OF] ? { id: v[OF], is: ofIs } : null,
-    things: parts.map((p) => ({ id: p.partItemId, is: p.is })),
+    things: parts.map((p) => ({
+      id: p.partItemId,
+      is: p.is,
+      on: [p.defaults["preferredProduct"], p.defaults["preferredFormat"]],
+    })),
     loose: !!lines?.some((l) => !l.itemId),
   };
   return { defaults, lines, repeats };
