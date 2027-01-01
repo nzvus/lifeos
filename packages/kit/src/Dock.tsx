@@ -53,9 +53,6 @@ export type DockStepTile = {
   key: string;
   label: string;
   shown: string;
-  /** What it was the last time, as written: faint beside the name, after the dotted
-   * stroke of «the last time» (PAT-63, his §20). */
-  was?: string;
   less?: { aria: string; onClick: () => void };
   more?: { aria: string; onClick: () => void };
   /** Typed in place (W-48): the number as typed («500», «1:30»), its unit, and what it sets. */
@@ -196,10 +193,7 @@ export function StepTiles({
     <div className="k-dockrow" role="group" aria-label={label}>
       {steps.map((s) => (
         <span key={s.key} className="k-docktile">
-          <span className="k-factlabel">
-            {s.label}
-            {s.was && <i className="was">{s.was}</i>}
-          </span>
+          <span className="k-factlabel">{s.label}</span>
           <StepEnds
             label={s.label}
             shown={s.shown}

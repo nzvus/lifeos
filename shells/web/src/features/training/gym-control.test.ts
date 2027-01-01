@@ -9,7 +9,6 @@ import {
   setEnd,
   setupEnd,
   setupTile,
-  withLast,
   withShown,
   liveCube,
   liveAdvice,
@@ -298,7 +297,7 @@ describe("the cube with what is to do on it (PAT-106, PAT-63)", () => {
     expect(d.sets[1]).toMatchObject({ warmup: true, planned: true, reps: 6, load: "20" });
   });
 
-  it("a warm-up to do is a dashed column before the working sets, its height from its load; the plan keeps step", () => {
+  it("a warm-up to do is a hatched column before the working sets, its height from its load; the plan keeps step", () => {
     const d = liveCube(cube, 0, ex(), [{ reps: 8, loadKg: "15" }]).parts[0]!;
     expect(d.sets).toHaveLength(2);
     expect(d.sets[1]).toMatchObject({ warmup: true, planned: true, reps: 8, load: "15" });
@@ -469,29 +468,6 @@ describe("the look of the control (PAT-63, TR-07; his §20, Q-123 (a), Q-125 (1)
       ["kg", 0],
       ["reps", 8],
     ]);
-  });
-
-  it("the last time beside each number of the lit serie, one dumbbell's load when so; nothing without one", () => {
-    const steps = stepTiles({
-      timed: false,
-      reps: 11,
-      dur: null,
-      kg: 15,
-      perDb: true,
-      stepKg: 1,
-      put: () => {},
-    });
-    expect(withLast(steps, { reps: 10, loadKg: "28" }, true).map((s) => s.was)).toEqual([
-      "10",
-      "14",
-    ]);
-    expect(withLast(steps, { reps: 10, loadKg: null }, false).map((s) => s.was)).toEqual([
-      "10",
-      undefined,
-    ]);
-    expect(withLast(steps, undefined, false).every((s) => s.was === undefined)).toBe(
-      true,
-    );
   });
 
   it("the pausa's length: 15 s a tap onto the next quarter of a minute, from 15 s to 10 min", () => {

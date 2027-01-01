@@ -127,6 +127,7 @@ export function dayEnergy(a: {
     ...(whose ? { whose } : {}),
     ...(a.said ? { said: a.said } : {}),
     ...(a.ahead ? { ahead: true } : {}),
+    ...(a.now ? { now: a.now.minute } : {}),
     tone: a.tone,
     spend,
     parts: pieces.map((p) => ({

@@ -62,7 +62,7 @@ export function MeasureNumber({
     still,
     onOpen,
     onDone,
-    // the number alone: its button keeps its marks (a corner, a dashed line)
+    // the number alone: its button keeps its marks (a corner, a thin line)
     of: typeof shown === "string" ? undefined : ":scope > *",
   });
   return (

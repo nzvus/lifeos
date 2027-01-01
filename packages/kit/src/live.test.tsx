@@ -83,7 +83,6 @@ describe("A live activity's control (PAT-63: over the ground what informs, under
             key: "reps",
             label: "ripetizioni",
             shown: "12",
-            was: "10",
             less: { aria: "ripetizioni meno", onClick: tap },
             more: { aria: "ripetizioni più", onClick: tap },
           },
@@ -94,8 +93,6 @@ describe("A live activity's control (PAT-63: over the ground what informs, under
       </LiveFoot>,
     );
     expect(html).toContain('class="k-livefoot fam-train"');
-    // the last time beside the number's name, only where there is one
-    expect(html.match(/<i class="was">10<\/i>/g)).toHaveLength(1);
     expect(html.match(/k-docktile/g)).toHaveLength(2);
     expect(html.indexOf("k-docktile")).toBeLessThan(html.indexOf("k-clockkey"));
     expect(html).toContain('aria-label="ripetizioni meno"');

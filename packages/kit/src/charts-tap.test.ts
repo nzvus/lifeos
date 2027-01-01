@@ -124,14 +124,14 @@ describe("Trend touched (PAT-115, W-154)", () => {
     expect(t.label()).toContain("Forza 68 kg");
     expect(t.open()).toBe(true);
     expect(t.said()).toEqual([
-      "Forza 68 kg: la volta prima 64. Volume 7 serie, linea tratteggiata.",
+      "Forza 68 kg: la volta prima 64. Volume 7 serie, linea sottile.",
     ]);
   });
   it("another day changes the sentence; the same day again lets both go", async () => {
     const t = await onPage("Trend", LIFT);
     t.tap(1000);
     t.tap(0);
-    expect(t.said()).toEqual(["Forza 60 kg: Volume 3 serie, linea tratteggiata."]);
+    expect(t.said()).toEqual(["Forza 60 kg: Volume 3 serie, linea sottile."]);
     t.tap(0);
     expect([t.said(), t.open()]).toEqual([[], false]);
     expect(t.label()).not.toContain("Forza 60 kg");

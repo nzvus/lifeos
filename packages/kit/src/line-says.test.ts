@@ -36,7 +36,7 @@ describe("a criterion of an open voto (VIS-113)", () => {
       /^Voto 69,9:.* 0,1 sotto «raggiunto», 70\.$/,
     );
   });
-  it("the other voto: higher where hatched, lower where edged, with its whole", () => {
+  it("the other voto: higher where paler, lower where edged, with its whole", () => {
     expect(said({ score: 0.26, k: "density" }, { other: lidl })).toBe(
       "Voto 26: 14 sotto «in parte», 40. 44 sotto «raggiunto», 70. 24 sotto «Lidl» (60 in tutto), qui 50.",
     );

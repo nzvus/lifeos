@@ -40,7 +40,6 @@ function useSteps() {
       key: "reps",
       label: "ripetizioni",
       shown: String(reps),
-      was: "10",
       ...(reps > 1
         ? { less: { aria: "ripetizioni: una meno", onClick: () => setReps(reps - 1) } }
         : {}),
@@ -50,7 +49,6 @@ function useSteps() {
       key: "kg",
       label: "carico",
       shown: F.num(kg, "kg"),
-      was: "30",
       ...(kg > 0
         ? { less: { aria: "carico: 2,5 kg meno", onClick: () => setKg(kg - 2.5) } }
         : {}),

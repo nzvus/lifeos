@@ -591,7 +591,7 @@ const CHART: Record<string, About> = {
     judged: "session.volume",
     what: "Le serie di questo esercizio nei 7 giorni fino a quella sessione.",
     touches:
-      "Solo la linea tratteggiata: il voto conta le serie della sessione, non della settimana.",
+      "Solo la linea sottile: il voto conta le serie della sessione, non della settimana.",
     source: "Schoenfeld 2017",
   },
   voto: {

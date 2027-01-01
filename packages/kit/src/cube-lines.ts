@@ -55,7 +55,7 @@ export function topSet(p: CubePart): number | null {
   return top;
 }
 
-// ---- the runs: done solid, planned dashed, the last time faint
+// ---- the runs: done solid, planned thin, the last time dotted
 
 export type RunKind = "done" | "plan" | "last";
 export type CubeRun = {

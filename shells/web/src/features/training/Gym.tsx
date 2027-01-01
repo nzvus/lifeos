@@ -40,9 +40,7 @@ import {
   setupTile,
   sideStage,
   lastEndedOf,
-  lastIndex,
   stepTiles,
-  withLast,
 } from "./gym-control";
 import { chipVerbs, gymVerbs, headVerbs } from "./gym-keys";
 import { liveChips, restPlan } from "./gym-k";
@@ -432,20 +430,14 @@ export function Gym({
         : W.set(next.n, next.of)
       : "";
   const after = exercises.find((e, i) => i > at && open(e));
-  // the last time beside each number: that working set of his last time (§20)
-  const li = past ? (past.d.warmup ? -1 : nth(past) - 1) : lastIndex(next);
   // a done pair lit: its reps as two tiles, sx · dx (TR-13)
-  const shownSteps = withLast(
-    usePairSteps({
-      steps,
-      fixed,
-      save: actions.side,
-      waiting: unsent.change,
-      failed: setError,
-    }),
-    li >= 0 ? (past?.e ?? x)?.lastSets[li] : undefined,
-    perDb,
-  );
+  const shownSteps = usePairSteps({
+    steps,
+    fixed,
+    save: actions.side,
+    waiting: unsent.change,
+    failed: setError,
+  });
   const nowPart = session.cube.parts[at];
   // after a reload: the last set that ended, as the rest is rebuilt from it
   const lastEnded = lastEndedOf(exercises);
