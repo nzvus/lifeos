@@ -294,7 +294,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
           : {}),
         edit: {
           id: l.id,
-          amount: +(Number(l.quantity) * Number(servings ?? "1")).toFixed(1),
+          amount: +(Number(l.quantity) * Number(servings ?? "1")).toFixed(2),
           unit: l.unit,
           servings: Number(servings ?? "1"),
           item: l.itemId,

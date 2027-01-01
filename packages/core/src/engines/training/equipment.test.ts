@@ -53,6 +53,8 @@ describe("an esercizio's facts (target.md §7.4, TR-02)", () => {
       expect(parseRack("2, 4, 6")).toEqual([2, 4, 6]);
       expect(parseRack("tanti")).toBeNull();
       expect(parseRack("10")).toBeNull();
+      expect(parseRack("10 12 250")).toBeNull();
+      expect(parseRack("0 5 10")).toBeNull();
       // «10,12» alone is ten and twelve hundredths: a list with commas only is refused (W-279)
       expect(parseRack("10,12,14")).toBeNull();
     });
