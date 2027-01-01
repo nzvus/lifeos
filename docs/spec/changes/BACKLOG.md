@@ -10,11 +10,6 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
-- **Q-697** *(1 Jan, W-273 (5), row 8 of `grown.tsv`. **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/linea-pasto/index.html`, 10 open lines measured at 320, 360 and 390 for each look;
-  `IngredientTable.tsx` `Row`; the edge is the user's own pick of 5 Dec, one of six)* **In a meal, how does a food's line show that the choices under it are its own?**
-  (a) **recommended:** the food's own tile grows down and holds its choices, as brands, states and rings already do; no edge · (b) the name turns light, no ground, no edge · (c) today's bright edge stays.
-  **Answer:** a, b or c.
-
 ## Ready, in order
 
 **Version one** (Q-681 (a)): seven things, all built, then a week of the user's use. Till then only its mends, and faults that lose data. Still open:
@@ -1016,6 +1011,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **1 Jan, two rough pasti are one only on the same numbers and weight (W-286, RP-01), undone by reverting e46011817:** nothing typed, or a number only one has, keeps two ricette.
 
 ## Done
+
+- **Q-697** (to Done 1 Jan) *(1 Jan, W-273 (5), row 8 of `grown.tsv`. **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/linea-pasto/index.html`, 10 open lines measured at 320, 360 and 390 for each look;
+  `IngredientTable.tsx` `Row`; the edge is the user's own pick of 5 Dec, one of six)* **In a meal, how does a food's line show that the choices under it are its own?**
+  (a) **recommended:** the food's own tile grows down and holds its choices, as brands, states and rings already do; no edge · (b) the name turns light, no ground, no edge · (c) today's bright edge stays.
+  **Answer:** a, b or c.
+  **Answer, 1 Jan, about 13:15:** (a), «yc», after the picture of today, A and B side by side. It takes the place of the user's own pick of 5 Dec (Q-411 (A), the edge), which they were told.
 
 - **Q-696** *(1 Jan, W-284 (5). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/quattro-segni/index.html`, 14 places drawn and measured at 360 and 320; the 129 facts read from the code,
   `2026-12-26-front-map/four-questions.tsv`; `2026-12-26-front-map/four-signs.md`)* **With which signs does the app say when, what, how sure and against what, the same everywhere?**
