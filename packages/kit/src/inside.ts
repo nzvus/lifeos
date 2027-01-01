@@ -18,6 +18,7 @@ export { EnergyColumns, MacroColumns } from "./NutrientColumns";
 export { InfoTile } from "./InfoTile";
 export { pickOffSaid } from "./sign-says";
 export { SignPart } from "./SignPart";
+export { progressSaid, trendSaid } from "./charts-says";
 export { microSaid, ringSaid } from "./nutrient-says";
 export { eatenSaid, hoursSaid, levelSaid, spentSaid } from "./energy-says";
 export { cubeSaid } from "./cube-says";

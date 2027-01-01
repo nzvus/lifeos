@@ -216,6 +216,11 @@ export function creatineTrend(st: CreatineState, date: IsoDate): TrendData {
         name: "scorte",
         values: st.history.map((v) => v * 100),
         band: [100, 100],
+        sign: {
+          unit: "%",
+          name: "scorte stimate",
+          band: { by: "level", name: "scorte piene" },
+        },
       },
     ],
     windows: [7, n],
@@ -294,7 +299,11 @@ function caffeineDose(
               lo: 0,
               hi: Math.max(peak * 1.1, 110),
               goal: BED_OK_MG,
-              goalLabel: "a letto < 50",
+              says: {
+                unit: "mg",
+                name: "caffeina stimata quando vai a letto",
+                goal: { by: "norm", name: "il limite per dormire bene" },
+              },
             },
             {
               p: "facts",

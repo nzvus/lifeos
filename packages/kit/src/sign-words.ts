@@ -27,6 +27,7 @@ export const SIGNS = {
     norm: "la fascia consigliata",
     usual: "il tuo solito",
     mean: "la media della settimana",
+    level: "la linea",
   },
   /** The same after its name: whose number it is. */
   by: {
@@ -35,6 +36,7 @@ export const SIGNS = {
     norm: "consigliato",
     usual: "di solito",
     mean: "",
+    level: "",
   },
   noRef: (name: string) => `${name} non si sa`,
   sure: (sd: string) => `${sd} in più o in meno`,
@@ -49,6 +51,19 @@ export const SIGNS = {
     useAtEnd: "il consumo a fine giornata",
     way: "l’intervallo del tuo obiettivo",
     target: "l’obiettivo del giorno",
+  },
+  /** The charts over time (`charts-says.ts`). */
+  charts: {
+    band: "la fascia",
+    line: "la linea",
+    dashed: "linea tratteggiata",
+    before: (v: string) => `la volta prima ${v}`,
+    hollow: "punto vuoto, quel giorno la linea non ha un valore",
+    last: (day: string) => `ultimo punto il ${day}`,
+    ahead: (when: string, v: string) =>
+      `${when} atteso ${v}, e il ventaglio dice solo che non è certo.`,
+    usual: (span: string, of: string) => `Di solito ${span}, ${of}.`,
+    noUsual: "Il tuo solito non si sa.",
   },
   gap: (v: string, over: boolean) => `${v} ${over ? "sopra" : "sotto"}`,
   same: "pari a:",

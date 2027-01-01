@@ -15,6 +15,9 @@
  * The words are the caller's: its number and the one line its rule picked as notable. They sit
  * in the time charts' one head (ChartHead, his Q-250 (a)) over the instrument: the icon, the
  * number, the line in a tile of two lines at most, the level's dots.
+ *
+ * No word on a mark: the same tap explains those of the level it opens (PAT-115,
+ * `charts-says.ts`); with one level, a second tap shuts that.
  */
 import type { CSSProperties } from "react";
 import { ChartHead, type ChartHeadValue } from "./ChartHead";
@@ -22,18 +25,22 @@ import { curve } from "./curve";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
-import { useLevel } from "./levels";
+import type { ChartRef } from "./charts-says";
+import { useGrown } from "./grown";
+import { nextLevel, useLevel } from "./levels";
 import { cssShare } from "./numbers";
 
 type Tone = "good" | "warn" | "bad";
-type ProgressPanel =
+export type ProgressPanel =
   | {
       p: "ground";
       smooth: number[];
       lo: number;
       hi: number;
       goal?: number;
-      goalLabel?: string;
+      /** What a tap says (PAT-115): its unit, what its line is of, whose the goal line is, and when
+       * the fan ends («Tra una settimana»). */
+      says?: { unit: string; name: string; goal?: ChartRef; ahead?: string };
       fan?: { steps: number; to: number; spread: number };
       /** A second measure on its own scale, dashed (the waist beside the weight, his 2 Dec
        * Q-241 (a)): one value per point of `smooth`, null where not measured. */
@@ -45,9 +52,10 @@ type ProgressPanel =
       /** Each day filled to its share of the need; today marked, with what is due by now
        * (`plan`, dashed: the «previsto», his §290). */
       days: { d: string; share: number; today?: boolean; plan?: number }[];
-      /** The usual share (the mean of the days before), a faint line across, with its word. */
+      /** The usual share (the mean of the days before), a faint line across. */
       usual?: number;
-      usualWord?: string;
+      /** What a tap says (PAT-115): the marked day's name, the dashed line's, the usual's. */
+      says?: { name: string; plan: string; usual: string };
     }
   | {
       p: "threads";
@@ -59,6 +67,9 @@ type ProgressPanel =
       span?: number;
       /** A label every 3 hours from the window's start. */
       axis: string[];
+      /** What a tap says (PAT-115): the last night's name, what the usual is the mean of; null:
+       * no usual yet. */
+      says?: { name: string; usual: string | null };
     }
   | {
       p: "bars";
@@ -114,6 +125,8 @@ export function Progress({
 }) {
   const max = d.levels.length - 1;
   const [level, next] = useLevel("andamento." + d.name, Math.max(max, 0), 0);
+  // which level's signs are said
+  const grown = useGrown();
   const head = {
     value: d.value,
     ...(d.unit ? { unit: d.unit } : {}),
@@ -140,6 +153,8 @@ export function Progress({
   const ground = lv.panels.find((x) => GROUNDS.has(x.p));
   const under = lv.panels.filter((x) => !GROUNDS.has(x.p));
   const wideAt = wide || level > 0;
+  const said =
+    grown.key === String(level) ? grown.inside?.progressSaid(d, level) : undefined;
   return (
     // the time charts' one head over its tile, as Trend's (his Q-250 (a)): the icon, the number,
     // the notable line as a tile of two lines at most, the level's dots
@@ -171,9 +186,11 @@ export function Progress({
         )}
       </ChartHead>
       <div
+        {...grown.tile(String(level))}
         className={
           "k-at " +
           d.fam +
+          (said ? " k-grown" : "") +
           (ground ? " g-" + ground.p : " bare") +
           (wideAt ? " wide" : "") +
           (className ? " " + className : "")
@@ -182,7 +199,11 @@ export function Progress({
         <button
           type="button"
           className="k-at-hit"
-          onClick={next}
+          aria-expanded={!!said}
+          onClick={() => {
+            next();
+            grown.toggle(String(nextLevel(level, max)));
+          }}
           aria-label={
             d.name +
             ": " +
@@ -204,6 +225,9 @@ export function Progress({
           </span>
         )}
       </div>
+      {said && grown.inside && (
+        <grown.inside.SignPart key={grown.key} grown={grown} said={said} />
+      )}
     </div>
   );
 }
@@ -344,11 +368,6 @@ function Ground({ g }: { g: ProgressPanel }) {
           style={{ left: cssShare(lx / 100), top: cssShare(ly / 100) }}
         />
         {g.second && <span className="secondlb">{g.second.label}</span>}
-        {g.goal !== undefined && g.goalLabel && (
-          <span className="goallb" style={{ top: cssShare(y(g.goal) / 100) }}>
-            {g.goalLabel}
-          </span>
-        )}
       </span>
     );
   }
@@ -403,9 +422,7 @@ function Ground({ g }: { g: ProgressPanel }) {
             </span>
           ))}
           {g.usual !== undefined && (
-            <span className="mean" style={{ bottom: cssShare(Math.min(g.usual, 1)) }}>
-              {g.usualWord && <span>{g.usualWord}</span>}
-            </span>
+            <span className="mean" style={{ bottom: cssShare(Math.min(g.usual, 1)) }} />
           )}
         </span>
       </span>

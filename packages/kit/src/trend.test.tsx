@@ -59,11 +59,10 @@ describe("Trend — its head (Q-250 (a))", () => {
     );
     expect(row).not.toContain("k-chead-line");
   });
-  it("one line, no value (its head says it): the row still, the icon and that line's tile", () => {
+  it("one line, no value (its head says it): the row still, the icon alone, no word on a mark (PAT-115)", () => {
     const row = head(renderToStaticMarkup(<Trend d={{ ...d, lines: [d.lines[0]!] }} />));
-    expect(row).toMatch(
-      /k-chead-icon.*<span class="k-chead-line l0"><i aria-hidden="true"><\/i>Forza/,
-    );
+    expect(row).toContain("k-chead-icon");
+    expect(row).not.toContain("k-chead-line");
   });
 });
 
@@ -132,9 +131,9 @@ describe("Trend — a day with no value that says itself (W-218, Q-580 (a))", ()
     expect(h.match(/<circle class="none" cx="[\d.]+" cy="46.00"/g)).toHaveLength(3);
     expect(h).not.toContain("NaN");
   });
-  it("no words, nothing new: a voto not known stays a gap, no tap", () => {
+  it("no words for its days: a voto not known stays a gap; the tap says the signs (PAT-115)", () => {
     const h = renderToStaticMarkup(<Trend d={d} />);
     expect(h).not.toContain('class="none"');
-    expect(h).not.toContain("k-trendpick");
+    expect(h).toMatch(/k-trendpick" aria-expanded="false"/);
   });
 });
