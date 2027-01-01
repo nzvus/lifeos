@@ -250,7 +250,11 @@ export const refusal = (r: string) =>
 export const heard = <A extends Answer>(answer: Promise<A>) =>
   answer.catch((): Extract<Answer, { ok: false }> => ({ ok: false, refused: "lost" }));
 
-export function useObjectVerbs(server: VerbServer) {
+/** `sayAt`: who says what was done, where a verb may leave the page that drew it; else its own toast. */
+export function useObjectVerbs(
+  server: VerbServer,
+  sayAt?: ReturnType<typeof useToast>["say"],
+) {
   const router = useRouter();
   /** A toast's «Annulla»: run, then the page read again; its answer goes to the toast. */
   const undoing = (run: () => Promise<Answer | boolean | object>) => async () => {
@@ -260,7 +264,8 @@ export function useObjectVerbs(server: VerbServer) {
   };
   const undoOf = (token: string | null) =>
     token ? undoing(() => server.revert(token)) : undefined;
-  const { say, toast } = useToast();
+  const { say: here, toast } = useToast();
+  const say = sayAt ?? here;
   const [merging, setMerging] = useState<VerbTarget | null>(null);
   // «Unisci» on a box: open in place under its actions row, never a sheet (Q-381 (a), rule 05)
   const [joining, setJoining] = useState<string | null>(null);

@@ -6,7 +6,13 @@
  */
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { InPlace, ObjectActions, ObjectPage, type ObjectVerb } from "@lifeos/kit";
+import {
+  InPlace,
+  ObjectActions,
+  ObjectPage,
+  sayPage,
+  type ObjectVerb,
+} from "@lifeos/kit";
 import { objects } from "@/i18n/objects";
 import type { ObjectField } from "./present";
 import { useObjectVerbs, type Answer } from "./use-object-verbs";
@@ -71,16 +77,16 @@ export function ObjectView({
   newHref: string;
 }) {
   const router = useRouter();
-  const { act, sheet, toast, saved } = useObjectVerbs({
-    run,
-    revert,
-    mergePreview,
-    merge,
-  });
+  // said by the page's own toast: deleted, this view goes and «Annulla» stays (W-216 (5))
+  const { act, sheet, saved } = useObjectVerbs(
+    { run, revert, mergePreview, merge },
+    sayPage,
+  );
   const target = { type, id, title, newHref, others, typeName };
   const onVerb = async (v: ObjectVerb) => {
     const done = await act(target, v);
-    if (done === "delete" || done === "trash") router.push(back.href);
+    // its list in the place of its page: a step back never opens what is gone
+    if (done === "delete" || done === "trash") router.replace(back.href);
     else if (done) router.refresh();
   };
   return (
@@ -121,12 +127,7 @@ export function ObjectView({
           onVerb={(v) => void onVerb(v)}
         />
       }
-      toast={
-        <>
-          {sheet}
-          {toast}
-        </>
-      }
+      toast={sheet}
     />
   );
 }
