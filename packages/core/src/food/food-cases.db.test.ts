@@ -168,6 +168,35 @@ describe("PA-06 a pasto with ricette joined", () => {
     });
   });
 
+  it.each([
+    ["the dish's", "folded", true, "200"],
+    ["the dish's", "beside it", true, "150"],
+    ["the meal's", "folded", false, "200"],
+    ["the meal's", "beside it", false, "150"],
+  ])(
+    "%s archived ricetta of a name in use, the meal %s: it takes a number, and stops no join",
+    async (_whose, _how, its, amount) => {
+      const dish = await makeDish("Gelato", [[milk, "200"]]);
+      const meal = await makeDish("Gelato 2", [[milk, amount]]);
+      const old = await makeDish("ALLE noci", [[nuts, "99"]], its ? dish : meal);
+      expect((await act(db, o, "archive", "recipe_way", old, {})).ok).toBe(true);
+      const live = await makeDish("Alle noci", [[nuts, "30"]], its ? meal : dish);
+      await ate(live, nuts);
+      expect(await nameTwice(db, o, meal, dish)).toBeNull();
+      await keeps(
+        () => join(meal, dish),
+        async (did) => {
+          expect(did).not.toBe("taken");
+          const rows = await db.select().from(s.catalogItems);
+          const row = (id: string) => rows.find((r) => r.id === id);
+          expect(row(live)).toMatchObject({ name: "Alle noci", archivedAt: null });
+          expect(row(old)).toMatchObject({ name: "ALLE noci 2", parentId: dish });
+          expect(row(old)!.archivedAt).not.toBeNull();
+        },
+      );
+    },
+  );
+
   it("a ricetta archived is no twin: the one in use stays", async () => {
     const dish = await makeDish("Gelato", [[milk, "200"]]);
     const old = await makeDish("Vecchio", [[nuts, "30"]], dish);
