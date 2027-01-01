@@ -233,16 +233,12 @@ export { Composer, type ComposerLine } from "./Composer";
 export { Timer } from "./Timer";
 export { ClockKey, LiveFoot, LiveStrip, type LivePart } from "./Live";
 export {
-  BandRows,
-  BlockHead,
   LiveChips,
   LiveHead,
   LiveKeys,
   LiveSet,
   LiveSteps,
   LiveViews,
-  PairTiles,
-  StackCells,
   type Judged,
   type LiveBar,
   type LiveHalf,
@@ -252,7 +248,14 @@ export {
   type LiveStep,
   type LiveAdviceData,
 } from "./LiveRun";
-export { LiveCard, type LiveCardData } from "./LiveCard";
+export {
+  BandRows,
+  BlockHead,
+  LiveCard,
+  PairTiles,
+  StackCells,
+  type LiveCardData,
+} from "./LiveCard";
 export { timerClock, type TimerClock, type TimerPhase } from "./timer";
 export { Capture, captureIdle, type CaptureItem } from "./Capture";
 export { Band, BandBar, Judge, scoreBand, type BandRuler } from "./Band";

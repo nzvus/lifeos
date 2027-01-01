@@ -1,16 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import {
-  BandRows,
-  LiveChips,
-  LiveHead,
-  LiveKeys,
-  LiveSet,
-  LiveSteps,
-  LiveViews,
-  PairTiles,
-} from "./LiveRun";
+import { BandRows, PairTiles } from "./LiveCard";
+import { LiveChips, LiveHead, LiveKeys, LiveSet, LiveSteps, LiveViews } from "./LiveRun";
 
 const noop = () => {};
 const score = {
