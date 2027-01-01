@@ -31,17 +31,12 @@
     "art: span.k-stepv «# s» over its icon in «La palestra dal vivo (PAT-#, rou»",
     "end: «+ data» after a list in «Ogni quanto»",
     "end: «Nuova scheda» after a list in «Vuoto e avviso (PAT-#, PAT-#)»",
-    "group: b «#» on div.k-time.row in «I giorni di una cosa» ×5",
     "group: button «A piedi» on div.k-choice in «Modulo generato dai campi (PAT-#»",
     "group: button «Bus» on div.k-choice in «Modulo generato dai campi (PAT-#»",
     "group: button «Cena» on div.k-choice in «Campi»",
     "group: button «Colazione» on div.k-choice in «Campi»",
     "group: button «Spuntino» on div.k-choice in «Campi»",
-    "group: small «giorni» on div.k-time.row in «I giorni di una cosa» ×4",
-    "group: small «ven» on div.k-time.row in «I giorni di una cosa»",
     "group: span «Nutella · Ferrero» on div.k-barmsg in «Il codice a barre»",
-    "group: span «‹mese›» on div.k-time.month in «I giorni di una cosa» ×3",
-    "group: span «‹mese›» on div.k-time.row in «I giorni di una cosa» ×5",
     "group: span.k-clip «Fiocchi d'avena» on div.k-irow.go in «Gli ingredienti»",
     "group: span.k-meta.k-clip «# g · Lidl» on div.k-irow.go in «Gli ingredienti»",
     "heads: «Cracker integrali ai semi di gir»: icon, name in a tile, centred, the others no icon, name loose in «Rinominare tenendo premuto»",
@@ -322,22 +317,16 @@
     "text: span.title «Oggi · #» in «Tipografia»"
   ],
   "320 /oggi": [
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 /oggi open 1": [
     "art: button.k-btn.act «+#» over the box's drawing in «Acqua»",
     "art: span.k-num.k-nowrap «# L» over the box's drawing in «Acqua»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 /oggi open 2": [
     "art: button.k-btn.act «+#» over the box's drawing in «Acqua»",
     "art: span.k-num.k-nowrap «# L» over the box's drawing in «Acqua»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 /oggi/andamento": [
@@ -435,8 +424,6 @@
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 full /cibo open": [
@@ -444,8 +431,6 @@
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 full /cibo/andamento": [],
@@ -581,8 +566,6 @@
   ],
   "320 full /corpo": [
     "siblings: gaps # px in k-section",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 full /corpo open": [
@@ -592,8 +575,6 @@
     "siblings: column off # px in k-box «Passi»",
     "siblings: gaps # px in k-box «Passi»",
     "siblings: gaps # px in k-section",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 full /corpo/andamento": [],
@@ -759,15 +740,11 @@
     "text: span.t «Nessun figlio» in «Figli»"
   ],
   "320 full /mente": [
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 full /mente open": [
     "art: span.k-factlabel «Momento» over the box's drawing in «Come stai»",
     "art: span.k-factlabel «Stress» over the box's drawing in «Come stai»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 full /mente/andamento": [],
@@ -783,9 +760,7 @@
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 full /oggi level 0": [
@@ -793,9 +768,7 @@
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 full /oggi level 1": [
@@ -804,9 +777,7 @@
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 full /oggi level 2": [
@@ -815,9 +786,7 @@
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 full /oggi open": [
@@ -826,9 +795,7 @@
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 full /oggi/:day": [
@@ -836,9 +803,7 @@
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "siblings: gaps # px in k-section",
-    "text: a.back «↩ oggi»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»"
+    "text: a.back «↩»"
   ],
   "320 full /oggi/:day open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
@@ -850,9 +815,7 @@
     "siblings: column off # px in k-box «Diario»",
     "siblings: gaps # px in k-dh",
     "siblings: gaps # px in k-section",
-    "text: a.back «↩ oggi»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»"
+    "text: a.back «↩»"
   ],
   "320 full /oggi/andamento": [
     "art: b «#» over the box's drawing in «Acqua»",
@@ -1031,9 +994,7 @@
     "text: span.k-body «Acqua · del ‹giorno› #»"
   ],
   "320 full /soldi": [
-    "text: p.k-empty.k-meta «Niente in questa giornata.»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»"
+    "text: p.k-empty.k-meta «Niente in questa giornata.»"
   ],
   "320 full /soldi/andamento": [
     "lines: div.k-stat «Entrate #,# € nel mese»",
@@ -1161,17 +1122,12 @@
     "art: span.k-stepv «# s» over its icon in «La palestra dal vivo (PAT-#, rou»",
     "end: «+ data» after a list in «Ogni quanto»",
     "end: «Nuova scheda» after a list in «Vuoto e avviso (PAT-#, PAT-#)»",
-    "group: b «#» on div.k-time.row in «I giorni di una cosa» ×5",
     "group: button «A piedi» on div.k-choice in «Modulo generato dai campi (PAT-#»",
     "group: button «Bus» on div.k-choice in «Modulo generato dai campi (PAT-#»",
     "group: button «Cena» on div.k-choice in «Campi»",
     "group: button «Colazione» on div.k-choice in «Campi»",
     "group: button «Spuntino» on div.k-choice in «Campi»",
-    "group: small «giorni» on div.k-time.row in «I giorni di una cosa» ×4",
-    "group: small «ven» on div.k-time.row in «I giorni di una cosa»",
     "group: span «Nutella · Ferrero» on div.k-barmsg in «Il codice a barre»",
-    "group: span «‹mese›» on div.k-time.month in «I giorni di una cosa» ×3",
-    "group: span «‹mese›» on div.k-time.row in «I giorni di una cosa» ×5",
     "group: span.k-clip «Fiocchi d'avena» on div.k-irow.go in «Gli ingredienti»",
     "group: span.k-meta.k-clip «# g · Lidl» on div.k-irow.go in «Gli ingredienti»",
     "heads: «Cracker integrali ai semi di gir»: icon, name in a tile, centred, the others no icon, name loose in «Rinominare tenendo premuto»",
@@ -1447,20 +1403,14 @@
     "text: span.title «Oggi · #» in «Tipografia»"
   ],
   "360 /oggi": [
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 /oggi open 1": [
     "art: span.k-num.k-nowrap «# L» over the box's drawing in «Acqua»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 /oggi open 2": [
     "art: span.k-num.k-nowrap «# L» over the box's drawing in «Acqua»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 /oggi/andamento": [
@@ -1558,8 +1508,6 @@
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 full /cibo open": [
@@ -1567,8 +1515,6 @@
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 full /cibo/andamento": [],
@@ -1703,8 +1649,6 @@
   ],
   "360 full /corpo": [
     "siblings: gaps # px in k-section",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 full /corpo open": [
@@ -1716,8 +1660,6 @@
     "siblings: column off # px in k-box «Passi»",
     "siblings: gaps # px in k-box «Passi»",
     "siblings: gaps # px in k-section",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 full /corpo/andamento": [],
@@ -1887,14 +1829,10 @@
     "text: span.t «Nessun figlio» in «Figli»"
   ],
   "360 full /mente": [
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 full /mente open": [
     "art: span.k-factlabel «Momento» over the box's drawing in «Come stai»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 full /mente/andamento": [],
@@ -1910,9 +1848,7 @@
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 full /oggi level 0": [
@@ -1920,9 +1856,7 @@
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 full /oggi level 1": [
@@ -1931,9 +1865,7 @@
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 full /oggi level 2": [
@@ -1942,9 +1874,7 @@
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 full /oggi open": [
@@ -1953,9 +1883,7 @@
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "360 full /oggi/:day": [
@@ -1963,9 +1891,7 @@
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "siblings: gaps # px in k-section",
-    "text: a.back «↩ oggi»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»"
+    "text: a.back «↩»"
   ],
   "360 full /oggi/:day open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
@@ -1976,9 +1902,7 @@
     "siblings: column off # px in k-box «Diario»",
     "siblings: gaps # px in k-dh",
     "siblings: gaps # px in k-section",
-    "text: a.back «↩ oggi»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»"
+    "text: a.back «↩»"
   ],
   "360 full /oggi/andamento": [
     "art: b «#» over the box's drawing in «Acqua»",
@@ -2154,9 +2078,7 @@
     "text: span.k-body «Acqua · del ‹giorno› #»"
   ],
   "360 full /soldi": [
-    "text: p.k-empty.k-meta «Niente in questa giornata.»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»"
+    "text: p.k-empty.k-meta «Niente in questa giornata.»"
   ],
   "360 full /soldi/andamento": [
     "lines: div.k-stat «Entrate #,# € nel mese»",
@@ -2284,17 +2206,12 @@
     "art: span.k-stepv «# s» over its icon in «La palestra dal vivo (PAT-#, rou»",
     "end: «+ data» after a list in «Ogni quanto»",
     "end: «Nuova scheda» after a list in «Vuoto e avviso (PAT-#, PAT-#)»",
-    "group: b «#» on div.k-time.row in «I giorni di una cosa» ×5",
     "group: button «A piedi» on div.k-choice in «Modulo generato dai campi (PAT-#»",
     "group: button «Bus» on div.k-choice in «Modulo generato dai campi (PAT-#»",
     "group: button «Cena» on div.k-choice in «Campi»",
     "group: button «Colazione» on div.k-choice in «Campi»",
     "group: button «Spuntino» on div.k-choice in «Campi»",
-    "group: small «giorni» on div.k-time.row in «I giorni di una cosa» ×4",
-    "group: small «ven» on div.k-time.row in «I giorni di una cosa»",
     "group: span «Nutella · Ferrero» on div.k-barmsg in «Il codice a barre»",
-    "group: span «‹mese›» on div.k-time.month in «I giorni di una cosa» ×3",
-    "group: span «‹mese›» on div.k-time.row in «I giorni di una cosa» ×5",
     "group: span.k-clip «Fiocchi d'avena» on div.k-irow.go in «Gli ingredienti»",
     "group: span.k-meta.k-clip «# g · Lidl» on div.k-irow.go in «Gli ingredienti»",
     "heads: «Cracker integrali ai semi di gir»: icon, name in a tile, centred, the others no icon, name loose in «Rinominare tenendo premuto»",
@@ -2568,20 +2485,14 @@
     "text: span.title «Oggi · #» in «Tipografia»"
   ],
   "390 /oggi": [
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "390 /oggi open 1": [
     "art: span.k-num.k-nowrap «# L» over the box's drawing in «Acqua»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "390 /oggi open 2": [
     "art: span.k-num.k-nowrap «# L» over the box's drawing in «Acqua»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "390 /oggi/andamento": [

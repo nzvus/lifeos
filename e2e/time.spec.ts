@@ -48,17 +48,20 @@ test("it opens on today, clear of the screen's edge, and no day is cut in its ti
   });
   expect(seen).toEqual({ left: expect.any(Number), today: true, size: [42, 46] });
   expect(seen.left).toBeGreaterThanOrEqual(22);
-  const cut = await page
-    .locator("#giorni")
-    .evaluate((s) =>
-      [
-        ...s.querySelectorAll(
-          ".k-timeday:not(.opened), .k-month .c, .k-monthtile, .k-months > *, .k-timeground",
-        ),
-      ]
-        .filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight)
-        .map((e) => e.getAttribute("aria-label")),
-    );
+  const cut = await page.locator("#giorni").evaluate((s) =>
+    [
+      ...s.querySelectorAll(
+        ".k-timeday:not(.opened), .k-month .c, .k-monthtile, .k-months > *, .k-timeground",
+      ),
+    ]
+      // a month's tile keeps its finger's room over and under it: its width alone
+      .filter(
+        (e) =>
+          e.scrollWidth > e.clientWidth ||
+          (!e.closest(".k-months") && e.scrollHeight > e.clientHeight),
+      )
+      .map((e) => e.getAttribute("aria-label")),
+  );
   expect(cut).toEqual([]);
 });
 
@@ -108,9 +111,17 @@ test("the month's tile stands beside the days, says theirs, and the row comes ba
   const row = box.locator(".k-timerow");
   const tile = box.locator(".k-monthtile");
   await expect(tile).toHaveText("dic");
-  const [a, b] = [(await tile.boundingBox())!, (await row.boundingBox())!];
-  expect([a.width, a.height, a.y]).toEqual([44, 46, b.y]);
-  expect(a.x + a.width).toBeLessThanOrEqual(b.x);
+  const stands = await box.evaluate((b) => {
+    const [t, r] = [".k-monthtile", ".k-timerow"].map((s) =>
+      b.querySelector(s)!.getBoundingClientRect(),
+    );
+    return {
+      size: [t!.width, t!.height],
+      level: t!.y - r!.y,
+      before: t!.right <= r!.left,
+    };
+  });
+  expect(stands).toEqual({ size: [44, 46], level: 0, before: true });
   // across two months: the month is the first whole day's, the 1st says its own
   await row.evaluate((r) => {
     const first = r.querySelector<HTMLElement>('[data-day$="-12-01"]')!;
@@ -149,6 +160,8 @@ test("a tap on a month goes there, the lit one in the line's middle; a swipe on 
   if (await months.evaluate((l) => l.scrollWidth <= l.clientWidth)) {
     await finger(page, on, { dx: 90 });
     await expect(on).toHaveText("novembre");
+    // the browser gives no click to a tap so close to a slide begun there
+    await page.waitForTimeout(500);
   }
   await finger(page, on);
   await expect(box.locator(".k-timerow")).toBeVisible();

@@ -96,6 +96,9 @@ test("a finger moved sideways on a day is the day beside it, never the browser's
       for (let at = 60; at < innerHeight - 90; at += 12) {
         const it = document.elementFromPoint(x, at);
         if (!it?.closest("main") || it.closest(own)) continue;
+        // nor in the few px between the day's title and the week, where a finger takes the week
+        if ([-12, 12].some((by) => document.elementFromPoint(x, at + by)?.closest(own)))
+          continue;
         let free = true;
         for (let e: Element | null = it; e && e !== document.body; e = e.parentElement)
           if (
