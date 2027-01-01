@@ -18,6 +18,7 @@ import { per100Of, weighs, type Pot } from "@lifeos/core/food/cooked";
 import { planBox } from "@/features/box/plan";
 import { boxNutrients } from "@/features/food/composer";
 import { heard, type Answer } from "@/features/objects/use-object-verbs";
+import { cook as DISH } from "@/i18n/cook";
 import { food } from "@/i18n/food";
 import { objects } from "@/i18n/objects";
 import type { MealInBox } from "./library";
@@ -91,10 +92,10 @@ export default function CookedBox({
   const facts: Fact[] = [
     {
       key: "usual:cooked",
-      label: W.dish.weight,
+      label: DISH.weight,
       // while it is typed, its hidden text keeps the field one width, four figures wide
       shown: kept ? F.num(kept, "g") : "0000",
-      ...(raw === null ? {} : { note: W.dish.raw(F.num(raw, "g")) }),
+      ...(raw === null ? {} : { note: DISH.raw(F.num(raw, "g")) }),
       edit: {
         value: NaN,
         digits: 0,
@@ -140,7 +141,7 @@ export default function CookedBox({
           ...(grams
             ? [
                 {
-                  ...{ key: "do", label: W.dish.make, icon: "done" as const },
+                  ...{ key: "do", label: DISH.make, icon: "done" as const },
                   ...{ pressed: true, onClick: () => void doIt() },
                 },
               ]

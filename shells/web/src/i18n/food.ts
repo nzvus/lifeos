@@ -124,14 +124,6 @@ export const food = {
       /** Where the food comes from (FD-94), after its group. */
       origin: "Origine",
       origins: { plant: "vegetale", animal: "animale", mixed: "misto" },
-      /** A cooked dish as an ingrediente (Q-693 (a)): its ricetta, its weight, its raw foods'. */
-      dish: {
-        make: "Fanne un ingrediente",
-        from: "Ricetta",
-        weight: "Peso cotto",
-        raw: (grams: string) => "da crudo " + grams,
-        changed: "cambiata",
-      },
       /** A typed pasto or an ingrediente (W-56): its tile, and why it cannot change. */
       turn: "Tipo",
       turns: { recipe: "Pasto", food: "Ingrediente" },

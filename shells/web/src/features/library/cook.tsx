@@ -8,12 +8,11 @@ import { lazy, startTransition, useState } from "react";
 import { F, type Fact, type PlanAction } from "@lifeos/kit";
 import { askOnce, type Lost } from "@/features/day/ask-once";
 import type { useObjectVerbs, VerbServer } from "@/features/objects/use-object-verbs";
-import { food } from "@/i18n/food";
+import { cook as W } from "@/i18n/cook";
 import { objects } from "@/i18n/objects";
 import type { LibraryRow } from "./library";
 import { heldAs } from "./ways";
 
-const W = food.brands.facts.dish;
 const loadBox = () => import("./CookedBox");
 const CookedBox = lazy(loadBox);
 

@@ -13,6 +13,7 @@ import { ownerTables } from "@lifeos/core/verbs/property";
 import { revertToken } from "@/app/_server/undo";
 import { Library } from "@/features/library/Library";
 import type { LibraryRow } from "@/features/library/library";
+import { cook as W } from "@/i18n/cook";
 import { food } from "@/i18n/food";
 import { readLibrary } from "../../../oggi/elenco/library-data";
 import { objectVerb } from "./actions";
@@ -31,7 +32,6 @@ vi.mock("@/app/_server/env", () => ({
   env: () => ({ BETTER_AUTH_SECRET: "a-secret-only-for-this-test-0123456789" }),
 }));
 
-const W = food.brands.facts.dish;
 let db: Db;
 let close: () => Promise<void>;
 let a: Owner;
