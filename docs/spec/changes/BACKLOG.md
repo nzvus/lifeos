@@ -186,13 +186,14 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** a pasto, a ricetta, an ingrediente, a marca or a confezione is joined, put inside another, archived, deleted or turned into another kind, and the user knows before
   what becomes of its days, plans, numbers and prices. A ricetta is chosen as it is added, and two are told apart at a glance.
   **Why:** «hai studiato tutti i possibili casi e test cases? cosa dovrebbe succedere in ognuno di essi?» (31 Dec); the rest: words § W-286.
-  **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases, counted again 1 Jan: 88 right, 10 differ, 13 missing, 12 make no sense; the 23 wait for a look.
+  **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases, counted again 1 Jan: 90 right, 10 differ, 11 missing, 12 make no sense; the 21 wait for a look.
   (2) [half] the mends, each said in the table's own row. Done 31 Dec and 1 Jan: no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write of a food's values goes through
   it; ADR-0068), nor its «Valore per euro»; archived things stay out of new lists and come back from their box; a repeat turns with its pasto (RP-09), stops with its thing, a tracker too, and holds it
   from deletion; a food's writes, the day's lines and «Nell'Elenco» send 1 to 3 statements, their «Annulla» 2 (`food-writes.db.test.ts`);
   a join's «Annulla» holds though another setting was saved since; an archived ricetta's name stops no join; two repeats at one hour take a third with no day twice; one rule of what uses a marca.
   Left: the bound is 1; more than 2 only for an «Annulla» of a row touched twice, a name freed in the same write, over 5.000 rows.
-  (2b) [half] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)): drawn 31 Dec, `2026-12-26-front-map/cooked.md`. The user's answer, 1 Jan: in the pasto's own box (Q-693 (a)). Left: the build.
+  (2b) [done] 1 Jan: a cooked dish becomes an ingrediente in the pasto's own box (Q-693 (a), `cooked.md`). Left: a pasto's box in the Elenco shows a micro one food
+  lacks as a whole sum (142 of 332, 21 pasti).
   (3) [half] the ricetta picked while adding (Q-695 (a), `2026-12-26-front-map/ricetta-add.md`): built in the day, 1 Jan (`setEntryWay`). Left: inside a pasto (`swapHeld` is ready).
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
   **Here:** `core/catalog/merge.ts`, `joinMeal`, `toLibrary`, `way-verbs.ts`; `core/plans/thing-days.ts` («twice», «a ricetta's»); kit `VariantRow`, `Time`, `MergeInPlace`.
@@ -1001,6 +1002,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   export of 20 Dec none would move.
 - **31 Dec, archived things (W-286), undone the same way:** «Disusati», the list's own word, is the key that shows them in a box; a repeat stopped by an archive is worked out on read, nothing is
   written on it; one archived food of several leaves the repeat going on.
+- **1 Jan, a cooked dish (W-286 (2b), Q-693 (a)), undone by `git revert -m 1` of its merge, the rows made stay good foods:** of several ricette the one on, its name «Piatto · Ricetta»; NOVA the highest of
+  its foods; a value one food lacks stays missing, never a part said as whole; «cambiata» lights too when a price or a marche mean moves.
 - **1 Jan, the month's tile (W-219 (7), Q-694 (a)), undone by `git revert -m 1` of its merge, which takes back `growing.ts`'s mend too:** with the month open on Oggi the tile keeps only its dots, as drawn,
   and a tap there changes the level; a box's tile opens the month it names, though the opened day is in another: that month's tile then says «16 dic», not over two months away. At 320 a tap on a day does not
   move the row, so four whole days show, not the drawn five. `keepStill` follows what a key stood in when its own tap draws it away.

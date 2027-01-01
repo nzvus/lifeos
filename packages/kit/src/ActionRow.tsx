@@ -26,8 +26,9 @@ export type PlanAction = { key: string; label: string } & (
        */
       // «log» the meal saved's «Registra» (PAT-60); «refresh» an archived «Ripristina» (Q-465)
       // «library» the day's «Nell'Elenco», the bar's own icon of that place (W-207)
+      // «ingredient» a cooked dish made one (Q-693 (a))
       // «close» leaves what is drawn and not done yet
-      icon?: "merge" | "done" | "log" | "refresh" | "library" | "close";
+      icon?: "merge" | "done" | "log" | "refresh" | "library" | "close" | "ingredient";
       /** What it opens in place, under the row, while on (PAT-100, rule 05: no pop-up; Q-381 (a)). */
       opened?: ReactNode;
       /** It acts on the step open in the row above (a drink's 🗑, Q-511 (a)): a tap keeps it open. */
@@ -144,7 +145,13 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
               onClick={a.onClick}
             >
               <Glyph
-                of={a.icon === "library" ? { place: "libreria" } : { ui: a.icon }}
+                of={
+                  a.icon === "library"
+                    ? { place: "libreria" }
+                    : a.icon === "ingredient"
+                      ? { fam: "food", kind: "ingredient" }
+                      : { ui: a.icon }
+                }
                 decorative
               />
             </button>

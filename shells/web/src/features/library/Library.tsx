@@ -7,7 +7,7 @@
  * of every catalog any more: «Tutto» is gone (W-07).
  */
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
-import { useState, type ReactNode } from "react";
+import { lazy, useState, type ReactNode } from "react";
 import {
   Box,
   Collection,
@@ -33,10 +33,11 @@ import { typedField } from "@/features/box/typed-field";
 import { turnFact } from "@/features/box/turn-fact";
 import { weightFact } from "@/features/box/weight-fact";
 import { GRAMS_FIELD } from "@lifeos/core/food/meal-estimate";
+import { useLater } from "@/features/later";
 import { daysGiven } from "./days-place";
-import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
+import { useCook } from "./cook";
 import { MakeInPlace } from "./MakeInPlace";
 import { useGone } from "./gone";
 import { joined, likeness, toldApart, useJoin } from "./way-of";
@@ -56,6 +57,13 @@ import {
   type MealInBox,
   type SortKey,
 } from "./library";
+
+// an esercizio's box is the Corpo's alone: no list of foods waits for its script (W-237); it comes once
+// the list is drawn, so the move to the Corpo finds it, also where the network is lost on the way
+const loadExercise = () => import("./exercise-box");
+const ExercisePlanBox = lazy(() =>
+  loadExercise().then((m) => ({ default: m.ExercisePlanBox })),
+);
 
 const w = food.meal;
 const W = common.list;
@@ -168,6 +176,8 @@ function List({
 }) {
   const verbs = useObjectVerbs(server);
   const join = useJoin(server, verbs.say);
+  const cook = useCook(server, verbs);
+  useLater(loadExercise, { wanted: true });
   /** The meal drawn in this one, picked and not joined yet. */
   const pickedMeal = (r: LibraryRow) => {
     const other = r.meal && join.pickedIn(r.meal.id);
@@ -407,6 +417,10 @@ function List({
     dish = r,
   ) => {
     const meal = r.meal!;
+    // the ricetta on: the one «Registra» logs, and the one an ingrediente is made of
+    const on = log?.id ?? meal.id;
+    const cooking = cook.box(dish);
+    if (cooking) return cooking;
     return (
       // A meal opens in place (PAT-43): the one meal box; its page from the doors' row.
       <LibraryMealBox
@@ -432,15 +446,16 @@ function List({
         data={meal.data}
         {...(meal.estimate ? mealEstimateBox(r, meal) : priceOf(meal))}
         {...ways}
-        {...(joining ? { startOpen: true } : {})}
+        {...(joining || cook.reopened(dish) ? { startOpen: true } : {})}
         // «Registra» an icon beside «?» and the trash; «Cambia i cibi» and «Parti da» gone:
         // its foods change in place (his §167).
         actions={[
           // logged now in one tap, «Annulla» in the toast (PAT-60, Q-178 (a)): no form
           // — nothing to log in one with no food left (W-244)
           ...(server.log && canLog(meal) && !joining
-            ? [logAction(log?.id ?? meal.id, log?.name ?? r.name)]
+            ? [logAction(on, log?.name ?? r.name)]
             : []),
+          ...(!meal.estimate && canLog(meal) && !joining ? cook.keys(on) : []),
           ...acts(r).filter((a) => a.key !== "startFrom"),
         ]}
         words={
@@ -549,7 +564,9 @@ function List({
           ...acts(r),
         ]}
         sources={CRITERION_SOURCES}
-        {...(server.brand
+        dish={cook.facts(r)}
+        // a cooked dish is not bought: no marca, no barcode
+        {...(server.brand && !r.cooked
           ? {
               onAddBrand: server.brand.add,
               onPack: {

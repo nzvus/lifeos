@@ -43,6 +43,7 @@ import {
 } from "./choices";
 import { acrossBrands } from "./across-brands";
 import { COMPOUND_FIELDS } from "./compounds";
+import { COOKED_WEIGHT } from "./cooked-source";
 import { EDIBLE_FIELD } from "./edible";
 import { OWN_FACTOR_FIELDS } from "./states";
 import { INTAKE_FIELDS } from "./intake";
@@ -175,6 +176,8 @@ export const foodValuesAsked = (db: Db, owner: Owner, ids: Ids) =>
           EDIBLE_FIELD,
           // the portion it was as a typed pasto (W-56)
           GRAMS_FIELD,
+          // the weight of the dish it is, once cooked (W-286 (2b))
+          COOKED_WEIGHT,
           ...FOOD_DRAWING_FIELDS,
           // its own factors per prep (Q-331 (a): FD-95 folded)
           ...OWN_FACTOR_FIELDS,

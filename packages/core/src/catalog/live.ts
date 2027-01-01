@@ -9,17 +9,20 @@ import { catalogItems } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 
 /** One of his live items of this catalog, or of one of these, by id, or undefined. */
-export async function liveItem(
+export async function liveItem<M extends Record<string, SQL>>(
   db: Db,
   owner: Owner,
   id: string,
   catalog: string | readonly string[],
+  /** More to ask of it in the same read. */
+  more: M = {} as M,
 ) {
   const [row] = await db
     .select({
       id: catalogItems.id,
       name: catalogItems.name,
       parentId: catalogItems.parentId,
+      ...more,
     })
     .from(catalogItems)
     .where(

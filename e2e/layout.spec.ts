@@ -460,6 +460,22 @@ test("conformity: a loose word, a third line, a tile in a tile, words over a dra
   };
   expect(await columns(tile(94, 6)), "a still pair").toHaveLength(1);
   expect(await columns(tile(94, 6) + tile(200)), "in a row that slides").toEqual([]);
+  // a column that ends over its neighbour's foot: caught, but not one made by chance of a tile of a
+  // row that slides and the key under that row
+  const empty = async (drawn: string) => {
+    await rules(box(title(), drawn));
+    const found: string[] = await page.evaluate(siblingsInPage, 24);
+    return found.filter((c) => c.startsWith("empty space"));
+  };
+  const pile = `<div style="display: flex; flex-direction: column; gap: 4px">${tile(100)}${tile(100)}</div>`;
+  expect(await empty(row(pile + tile(100))), "a real column").toHaveLength(1);
+  expect(await empty(row(pile + tile(100) + tile(200))), "in a sliding row").toHaveLength(
+    1,
+  );
+  const rowsOf = (more: string) =>
+    empty(row(tile(100) + tile(100) + more) + row(tile(100)));
+  expect(await rowsOf(""), "two still rows").toHaveLength(1);
+  expect(await rowsOf(tile(200)), "the upper row slides").toEqual([]);
 });
 
 // The empty account above hides what a full page shows: every kind of page, a detail's too, on a

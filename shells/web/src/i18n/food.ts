@@ -387,6 +387,7 @@ export const food = {
 /** Where a food's number comes from, in his words (his §224): the source it was stored with. */
 const ORIGIN: Record<string, string> = {
   typed: "tuo",
+  cooked: "ricetta",
   off: "etichetta",
   label: "etichetta",
   table: "tabella",
