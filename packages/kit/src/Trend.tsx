@@ -20,6 +20,7 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AboutTile } from "./About";
 import { ChartHead, type ChartHeadValue } from "./ChartHead";
+import { Flag } from "./Flag";
 import { F, MONTHS } from "./format";
 import type { GlyphOf } from "./glyph";
 import type { ChartRef } from "./charts-says";
@@ -65,6 +66,17 @@ const DAY = 864e5;
 const H = 64;
 /** The key of the signs said where no day is picked. */
 const LAST = "last";
+/** A flag's box, px, and its chart's own padding. */
+const FLAG = 11;
+const PAD = { x: 6, y: 4 };
+
+/** Where a goal's flag stands on its line at `y`: over it, or under it where there is no room; at
+ * the right end, or at the left where it would cover the last point (`last`, its height). */
+export function flagAt(y: number, last: number | null, width: number) {
+  const top = y < FLAG ? y : y - FLAG;
+  const hides = last !== null && last > top - 4 && last < top + FLAG + 4;
+  return { left: PAD.x + (hides ? 0 : width - FLAG), top: PAD.y + top };
+}
 
 /** The height of a day with no value (Q-580 (a)): on the way between the values around it, or the
  * nearest one's at an end; null when the line has none. A place to stand, never a value. */
@@ -357,6 +369,18 @@ export function Trend({ d }: { d: TrendData }) {
             win <= 7 &&
             days.map((day) => label(day, x(Date.parse(day)), Number(day.slice(8)), true))}
         </svg>
+        {lines.map(({ l, vs, y, band, lastK }) => {
+          const by = l.sign?.band?.by;
+          return band &&
+            (by === "goal" || by === "worked") &&
+            (alone ?? l.key) === l.key ? (
+            <Flag
+              key={l.key}
+              own={by === "goal"}
+              style={flagAt(band.top, lastK < 0 ? null : y(vs[lastK]!), CW)}
+            />
+          ) : null;
+        })}
         <button
           type="button"
           className="k-trendpick"

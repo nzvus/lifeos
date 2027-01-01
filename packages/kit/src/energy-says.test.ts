@@ -25,6 +25,7 @@ const part = (key: string, kcal: number, planned = false) => ({
 const day = (p: Partial<EnergyData> = {}): EnergyData => ({
   pasti: [meal("a", 900.4, 480), meal("b", 719.8, 780), meal("c", 780.6, 1230, true)],
   target: 2100,
+  whose: "weight",
   tone: "",
   spend: { end: 1912, sd: 158, sofar: 1163 },
   parts: [part("base", 1700), part("session", 212, true)],
@@ -36,17 +37,35 @@ const NOW = 1100;
 describe("the day's energy says itself at a tap (PAT-115, W-284 (5), W-267)", () => {
   it("the eaten: done, planned, the use and its doubt, the goal's stretch, the target", () => {
     expect(read(eatenSaid(day(), NOW))).toBe(
-      "In tutto 2.401 kcal: mangiato 1.620 e previsto 781. 490 sopra il consumo, 1.910 ±160. L’intervallo del tuo obiettivo 1.410–1.710. L’obiettivo del giorno stimato 2.100. La giornata non è finita.",
+      "In tutto 2.401 kcal: mangiato 1.620 e previsto 781. 490 sopra il consumo, 1.910 ±160. L’intervallo del tuo obiettivo 1.410–1.710. L’obiettivo del giorno 2.100, calcolato dal tuo obiettivo di peso. La giornata non è finita.",
     );
   });
   it("the balance: how far from the use and its scale's signs; what is eaten stays the bar's to say", () => {
     expect(read(balanceSaid(day(), NOW))).toBe(
-      "490 kcal sopra il consumo: 1.910 ±160. L’intervallo del tuo obiettivo 1.410–1.710. L’obiettivo del giorno stimato 2.100. Comprende 781 da mangiare.",
+      "490 kcal sopra il consumo: 1.910 ±160. L’intervallo del tuo obiettivo 1.410–1.710. L’obiettivo del giorno 2.100, calcolato dal tuo obiettivo di peso. Comprende 781 da mangiare.",
     );
     const over = day({ pasti: [meal("a", 1912, 480)], target: null, range: null });
     expect(read(balanceSaid(over, null))).toBe("Pari al consumo: 1.910 ±160.");
     const rough = day({ said: { low: 1800, high: 2600, kcal: 2200 } });
     expect(balanceSaid(rough, NOW)).toEqual(eatenSaid(rough, NOW));
+  });
+  it("the target says whose it is, and that it is not known where it is not (W-271)", () => {
+    const of = (whose: EnergyData["whose"]) => {
+      const d = day();
+      if (whose) d.whose = whose;
+      else delete d.whose;
+      // the bar and the balance say it alike
+      const [a, b] = [eatenSaid(d, NOW), balanceSaid(d, NOW)].map(
+        (s) => /L’obiettivo del giorno [^.]*\.\d+[^.]*\./.exec(read(s)!)![0],
+      );
+      expect(a).toBe(b);
+      return a!.replace("L’obiettivo del giorno ", "");
+    };
+    expect(of("own")).toBe("scelto da te 2.100.");
+    expect(of("weight")).toBe("2.100, calcolato dal tuo obiettivo di peso.");
+    expect(of("deficit")).toBe("2.100, calcolato dal deficit che hai scelto.");
+    expect(of("use")).toBe("2.100, calcolato dal tuo consumo.");
+    expect(of(undefined)).toBe("2.100, non si sa come è stato scelto.");
   });
   it("a plan whose hour is gone is said so, on a day over too; a day to come has none", () => {
     const gone = "da segnare 781";

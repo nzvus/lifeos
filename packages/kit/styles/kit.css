@@ -1435,6 +1435,56 @@ textarea {
   stroke: var(--muted);
   stroke-dasharray: 4 4;
 }
+/* whose a line is (`Flag`; W-271, W-284 (5)): full, set by the person; empty, worked out. Its pole
+   stands on the line, or is the line; a line with a flag is solid, never dashed (that is expected) */
+.k-flag {
+  position: absolute;
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  border-left: 2px solid var(--ink);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.k-flag.left {
+  transform: scaleX(-1);
+}
+.k-flag::before,
+.k-flag:not(.own)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 9px;
+  height: 8px;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.k-flag:not(.own)::after {
+  top: 2px;
+  width: 5px;
+  height: 4px;
+  background: var(--sheet);
+}
+.k-ebar-notch > .k-flag {
+  top: 1px;
+  right: 0;
+}
+.k-bal-scale > .plan:has(> .k-flag) {
+  height: 17px;
+  border-left-style: solid;
+  opacity: 1;
+}
+.k-bal-scale > .plan > .k-flag {
+  top: 9px;
+  left: -2px;
+  height: 8px;
+}
+.k-trendbox:has(> .k-flag) .band {
+  stroke: var(--ink);
+  stroke-opacity: 1;
+  stroke-dasharray: none;
+}
 .k-chart .pt {
   fill: var(--ink);
 }

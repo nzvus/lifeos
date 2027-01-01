@@ -53,6 +53,13 @@ export const SIGNS = {
     useAtEnd: "il consumo a fine giornata",
     way: "l’intervallo del tuo obiettivo",
     target: "l’obiettivo del giorno",
+    /** Whose it is, after its number. */
+    whose: {
+      weight: "calcolato dal tuo obiettivo di peso",
+      deficit: "calcolato dal deficit che hai scelto",
+      use: "calcolato dal tuo consumo",
+      unknown: "non si sa come è stato scelto",
+    },
     even: "Pari al consumo",
     counts: (v: string) => `comprende ${v} da mangiare`,
   },
