@@ -9,6 +9,7 @@
  * `Progress` of nights, creatine, the goal and the cost their `Trend`. Shut with a chart, as A (his §8): the number and its arrow
  * coloured, the chart in its chip. One piece in the day's card and the timeline (rule 01).
  */
+import { Flag } from "./Flag";
 import { Trend, type TrendData } from "./Trend";
 import { Fragment, useEffect, useState, type MouseEvent } from "react";
 import { useGrown, type Grown } from "./grown";
@@ -66,7 +67,7 @@ export type FactEdit = {
   value: number;
   label: string;
   save: (value: number) => Promise<string | null>;
-  /** Not known yet and asked for: dashed and empty, typed where it stands. */
+  /** Not known yet and asked for: faint and empty, typed where it stands. */
   asks?: boolean;
 };
 
@@ -231,9 +232,19 @@ function Tile({
     </button>
   );
 }
+/** A target's flag over its line in the chip, both heights of 18: its drawing is 14 px under 3 of its
+ * own. At the end, or at the start where it would cover the last point. */
+function flagOver(line: number, last: number) {
+  const px = (v: number) => 3 + (v / 18) * 14;
+  const top = Math.max(0, px(line) - 11);
+  const hides = px(last) > top - 2 && px(last) < top + 9;
+  return { top, [hides ? "left" : "right"]: 3 };
+}
+
 /**
  * A time chart shut (his §8: «i piccoli grafici chiusi in tile come i voti minimizzati
- * nell'elenco», VIS-43's chip): its first line in its tone and its band, nothing else.
+ * nell'elenco», VIS-43's chip): its first line in its tone and what it is held against, drawn as
+ * everywhere (PAT-115): a norm a band, the usual dots, a target a line with its flag.
  */
 function Spark({ d }: { d: TrendData }) {
   const l = d.lines[0];
@@ -246,6 +257,8 @@ function Spark({ d }: { d: TrendData }) {
   const hi = Math.max(...real);
   const y = (v: number) => (H - ((v - lo) / (hi - lo || 1)) * H).toFixed(1);
   const x = (k: number) => ((k / Math.max(vs.length - 1, 1)) * W).toFixed(1);
+  const by = l.sign?.band?.by;
+  const flat = l.band && { x2: W, y1: y(l.band[0]), y2: y(l.band[0]) };
   let path = "";
   let pen = false;
   vs.forEach((v, k) => {
@@ -256,11 +269,23 @@ function Spark({ d }: { d: TrendData }) {
   return (
     <span className={"k-sfact-spark " + (d.head?.tone ?? "")} aria-hidden="true">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
-        {l.band && (
-          <line x1="0" x2={W} y1={y(l.band[0])} y2={y(l.band[0])} className="bd" />
+        {l.band && by === "norm" ? (
+          <rect
+            width={W}
+            y={y(l.band[1])}
+            height={+y(l.band[0]) - +y(l.band[1])}
+            className="norm"
+          />
+        ) : (
+          flat && (
+            <line {...flat} className={by === "mean" || by === "usual" ? "dots" : "bd"} />
+          )
         )}
         <path d={path} />
       </svg>
+      {flat && (by === "goal" || by === "worked") && (
+        <Flag own={by === "goal"} style={flagOver(+flat.y1, +y(vs.at(-1) ?? lo))} />
+      )}
     </span>
   );
 }

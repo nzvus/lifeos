@@ -131,7 +131,7 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   The slack is a setting, 20 minutes by default; a past planned never done follows a setting:
   «da confermare» (default: it stays planned until he ticks or deletes it) · «confermato» (done at its time); it
   never turns skipped by itself (W-139, Q-406 (a)): «skipped» is a stored state (MOD-10) nothing sets today. In a folded part of the day a planned's icon is
-  drawn dashed. [his 15 Nov «essere sicuri che quando si pianifica qualcosa in un orario futuro…
+  drawn on the hatch. [his 15 Nov «essere sicuri che quando si pianifica qualcosa in un orario futuro…
   sia sempre pianificato», his 20 Nov; reframe §11, proposal §38–§39, §108–§111] — Today: built
   (`core/entries/timing.ts`, `core/account/timing.ts`, `readDays`); the forms' state controls still
   shown until Deliver ④.

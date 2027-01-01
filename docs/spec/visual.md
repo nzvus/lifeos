@@ -60,7 +60,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   warn, «in parte» · < 40 ring, tomato, «non raggiunto» · none: no mark. `F.cap` (over max bad, > 85 %
   warn), `F.reach`; only `F.judge` compares with 70/40. [UI-47, S10] — Today: built.
 - **VIS-22** Planned · done · skipped is the box's shape, never an icon: planned a fainter light (VIS-41) +
-  hatch; done solid; skipped struck. [UI-15, UI-20, UI-59, S5] — Today: planned built; struck not built.
+  hatch; done solid; skipped a diagonal (PAT-115). [UI-15, UI-20, UI-59, S5] — Today: planned built; the diagonal in the gym alone.
 - **VIS-23** Provenance pills (12 px): «stima», «da confermare» (from a label, or an assumed value of
   MOD-12 — agent), «modificato» (the herb dot, VIS-86), the source; at most one, the strongest.
   [UI-48, UI-15] — Today: partial (3 places).
@@ -132,12 +132,12 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 - **VIS-43** Score chip (look of PAT-52). Closed: unframed skyline coloured by band + the number in its
   band's colour, **no word and no line under the head** (his 15 Nov «"è costata di piu" non mi serve,
   lo posso vedere dai voti»); the word stays in the chip's label for screen readers. Open: one ruler per criterion
-  (VIS-52), skyline small in the head (width = weight, fill = score, dashed at 70). ≤ 360 px: the
+  (VIS-52), skyline small in the head (width = weight, fill = score, a thin line at 70). ≤ 360 px: the
   skyline smaller, never gone (his 15 Nov, proposal §35); the number said once. [UI-03 «graficamente fanno schifo», UI-75 «a livello informativo
   meglio 1 e 3, una combinazione?» → agent, UI-102 «non vedo bene la miniatura delle valutazioni»,
   UI-89] Open (his pick of 19 Nov, C «punti», with the macros' grammar): one bar of 100 points,
   a stretch per criterion as wide as its weight, in the criterion's own colour (`--crit-n`, the
-  model's order), filled to its score, the rest hatched; its zones under it, the tip in its zone's
+  model's order), filled to its score, the rest faint; its zones under it, the tip in its zone's
   colour; planned hatched (VIS-22); a row only for what lost points («10 su 39 −29», costliest
   first), the full ones on one «Pieni» line; then the hint, «Non contano: criterion (why)»,
   «Come valutiamo ›». Open in the one box, the criteria as tiles (his §189): **one row that
@@ -156,7 +156,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   tool in a neutral light (`CRITERION_SOURCES`). Shut: unchanged,
   the number over its mini skyline (§185). Undo: `Criteria` in `PlanBox`.
   **A pasto's voto not known** (Q-636 (a), 22 Dec): the same tile, the known criteria at their grade, the
-  unknown ones dashed and empty, no number, no word; a thing that never gets a voto keeps no tile.
+  unknown ones faint and empty, no number, no word; a thing that never gets a voto keeps no tile.
   — Today: built (`linesUnscored`), the Elenco's and Oggi's pasti; a cibo's row draws nothing.
   *Since the score element (archive/2026-11-29-add, W-41) —* shut and open are VIS-113's: the bars strip
   with the number tile, the fan or the bars, the criteria's grid. `CriteriaTiles` and the box's own mini
@@ -177,13 +177,13 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   **The micros are one skyline** (`MicroSky`; Q-236 (a), Q-249 (a)), the same in every card: one tile of thin
   vertical bars in fixed 28 px columns, a symbol under each (A, C, B12, Ca, Fe…), scrolling sideways, its head
   the time charts' (VIS-115). In a food or a meal each bar is its share of the day's need, in its own colour, no
-  verdict; in the day the bar has its zone's colour, on a scale to 150 % with 100 % a dashed line and the good
+  verdict; in the day the bar has its zone's colour, on a scale to 150 % with 100 % a faint line and the good
   zone a faint band. WHEN it is tapped THEN its ground runs down into its label (PAT-13): symbol · amount · %. **A limit reads as a
   limit** (W-143, Q-480 (a)): sale, caffeina and taurina stand first, a gap, then the things to reach; in the
-  day a limit's line is solid and the track over it hatched red, a need's line is dashed; its week's mean is
+  day a limit's line is solid and the track over it full red, a need's line is thin; its week's mean is
   a dot (FD-36). Sugars and saturi are the rings' arcs only (rule 03).
   **Planned** (VIS-22, FD-34): hatched in the rings, the bars and the skyline, over what is done, both in the
-  colour of the day's end, its amount led by «→».
+  colour of the day's end, its hatch alone says it is planned.
   [UI-68 «tutte le barre dei macro… un unico tipo», UI-50, UI-55, UI-31, UI-02, D5; W-46, W-142] — Today:
   built (tests kit `macro-rings.test.ts`, `micro-sky.test.tsx`).
 - **VIS-51** Bars by meaning, none hand-drawn: track (`--track` 6, `--tick` 2) · segments (`--segs` 8,
@@ -207,8 +207,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   its clock under it (VIS-86), compact and «Orari» alike; the rail no longer switches the mode,
   only the «Orari» chip does (a rail without an entry's time, the water, keeps the switch).
   **A planned's key** (his 5 Dec, W-137, W-138; Q-396 (b), (c), Q-397 (a)): a ring on the rail's bar under the hour,
-  18 px, dashed, in the entry's colour, 7 px out into the page's margin; its zone is 36 px wide, never over the
-  box; with «Orari» on, the type's own dashed ring is the key. The hour opens the clock, the ring does PAT-15.
+  18 px, solid, in the entry's colour, 7 px out into the page's margin; its zone is 36 px wide, never over the
+  box; with «Orari» on, the type's own ring is the key. The hour opens the clock, the ring does PAT-15.
   Both zones are under 44 px, a named exception (PRD-12): the slide is the wide way. A bare ✓ «Sotto l'ora»:
   refused 5 Dec. — Today: built (`rail-key.test.tsx`).
   WHEN an hour is typed there THEN it is the one the rail shows: a night's waking, its bed kept (24 Dec);
@@ -217,7 +217,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   sun on the arc, moon at night, rising once; they cut the rail; drawn only when begun or holding
   something; empty passed parts merge into «niente». A band that holds something closes: WHEN he taps it THEN
   its entries hide behind it and it says how many and their kcal with their icons («6 voci · 976 kcal»;
-  ≤ 380 px the kcal only), a planned's icon dashed (MOD-15); a second tap opens it; at first only
+  ≤ 380 px the kcal only), a planned's icon on the hatch (MOD-15), one always drawn where there are more than four; a second tap opens it; at first only
   the part where now is is open (his «ap yc», 14 Nov). «Fine giornata» closes; untimed things below as
   cards. A role's meals grouped only if adjacent and ≤ 60 min apart. [UI-77 «per i separé volevo delle
   barre con disegni» → agent, UI-89, UI-42] — Today: built (`DayPart`).
@@ -227,7 +227,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   icon first. PAT-101 changes: a stepped value (portions) is a bare number that opens in place
   into − n + (as a held pasto's «× k», §163).
 - **VIS-62** Empty time ≥ 2 h passed: «una barra grigia sottile tratteggiata… se toccata può essere
-  riempita», with one thin tile, «+ <the missing meal>» or «+ Aggiungi», which opens the add in
+  riempita», drawn since 1 Jan as a faint solid line (a dash is only what is expected, PAT-115), with one thin tile, «+ <the missing meal>» or «+ Aggiungi», which opens the add in
   place under it, ranked for that hour (PAT-10, MOD-51, Q-58 (a)). [UI-77] Today has the same tile
   always right after now, however short the time: what it puts is planned halfway to the next thing or
   the part's end, on five minutes, and its hour is changed where it lands (W-283 (4), 27 Dec).
@@ -280,7 +280,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   semplice»): 24 hours in the box's own look, ink, no hue, 110 px high; behind it, as bars, the hours he did that thing (its
   own from 5 uses in 90 days, else its kind's; the middle half lit), the ruler starting 12 h from his peak; the time a
   tile riding the line: typed by a tap («7», «0730»), moved by a drag, 5 minutes a step, by − and + 15. On the bars' foot
-  **the advised hours** (MOD-60), a 4 px strip, solid where the rule is sure, hatched where it is an estimate (Q-505 (A)). Under it save ·
+  **the advised hours** (MOD-60), a 4 px strip, solid where the rule is sure, faint where it is an estimate (Q-505 (A)). Under it save ·
   no time · cancel; only save writes. — Today: built (kit `ClockPicker`; `core/day/hours.ts`).
   *24 Dec —* adds: **a finger on the clock is the clock's, or the page's, never the row's.** WHEN it goes up or down
   from anywhere on the ruler THEN the page scrolls and the time stays (it jumped as the finger
@@ -319,7 +319,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   hatch, position + shape, length + a mark), never an integral pair (width + height, two hues on one
   mark), or a new instrument. [bars-study §21.1–§21.2, Bertin, Garner]
 - **VIS-102** **One instrument per question** (MOD-58): reach → the **bar** · prediction → the **fan**
-  (done solid, plan hatched, a forecast widening) · trend → a **line over the range band** · yes/no →
+  (done solid, plan hatched, a forecast dashed, its ± a fade) · trend → a **line over the range band** · yes/no →
   **cells** · rhythm → the **rail** (VIS-60) and its lanes (VIS-64) · stock → the **tank** · comparison
   → the **ghost** on any of them · composition → **parts on the whole's scale** · source → **ordered
   rows** · spread → a **band** · verdict → the **score element** (VIS-113; shut, its strip) · name → a word. Any of them
@@ -406,12 +406,12 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   percentage in its judgement colour. **Open**: the chart on top — the **fan** from 5 criteria (angle =
   weight, reach = score), else the **bars** (Q-168) — on one zoom of the scale for every score: 0–40 the
   inner quarter, 40–70 the next 30 %, 70–100 the outer 45 % (Q-173); it reaches only to the 70 when
-  nothing passes it (Q-177 (a)). The 70 is one crisp light line over the fill, the 40 a faint dash; each
+  nothing passes it (Q-177 (a)). The 70 is one crisp light line over the fill, the 40 a faint line; each
   criterion's icon is inside its sector. **Under it**: a side column (fan · the number · bars) as tall as
   the grid, and the criteria as VIS-114's grid, by points lost, scrolling past 5 rows. WHEN a row, a
   wedge or a bar is tapped THEN the rest dims and the row grows, in its colour, into its «Come valutiamo»
   (PAT-51, PAT-13); the number shuts the score. **Compared** (a brand with the best of its other brands, a thing with
-  itself in a moment, MOD-43): hatched only where the other is higher, its edge alone where lower, a key
+  itself in a moment, MOD-43): a paler stretch only where the other is higher, its edge alone where lower, a key
   under the chart («meglio» · «peggio», only those drawn · the other named once with its score). No time
   on a food's score (Q-168); an exercise's is VIS-115. — Today: built (kit `Score`; `score.test.tsx`).
 - **VIS-114** *(Z3; ATT-05, OBJ-22)* **One grid for every list of measures** (Q-171, Q-173): nutrients,
@@ -432,7 +432,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   dell'app… non viene denotato bene né il voto né il deficit», W-142; Q-479 (b), 12 Dec): on the app's box ground, no
   sky behind, no title, no levels (VIS-70). Its first row is the verdict: the voto's number (tapped, the score element
   opens under it), the day's balance on its use as the large number over a small scale of the goal's zones with
-  the plan's target dashed, the weather small (VIS-75). Then:
+  the plan's target a line with its flag, the weather small (VIS-75). Then:
   *the energy element*, two bars in one look — «mangiato» by meal in the moments' colours, by macro when tapped or
   when a ring is picked, the kcal zones under it; «consumato» by its parts in their families' colours with their
   icons, its ± under it; the balance after «mangiato» in its goal zone's colour; a planned meal or session hatched;

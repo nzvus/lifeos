@@ -13,7 +13,6 @@ import {
   LiveChips,
   LiveHead,
   LiveSteps,
-  LiveStrip,
   type LiveCardData,
   type LiveChip,
 } from "@lifeos/kit";
@@ -217,19 +216,27 @@ export function LiveRunSample() {
   return (
     <section className="k-section g2" id="dal-vivo" aria-label="La palestra dal vivo">
       <h2>La palestra dal vivo (PAT-63, round K)</h2>
-      <LiveHead name="Pull" score={score} scoreLabel="Il voto: aprilo">
-        <LiveStrip
-          label="La sessione"
-          parts={[
+      <LiveHead
+        name="Pull"
+        score={score}
+        scoreLabel="Il voto: aprilo"
+        strip={{
+          label: "La sessione",
+          parts: [
             { key: "a", hue: "back", size: 5, done: 1 },
             { key: "b", hue: "back", size: 3, done: 2 / 3, now: true },
             { key: "c", hue: "shoulders", size: 3, done: 0 },
             { key: "d", hue: "arms", size: 3, done: 0, off: true },
-          ]}
-          note={{ hue: "back", name: "parte alta della schiena", left: "≈ 24 min" }}
-          out={{ label: "Finisci", onClick: none, icon: { ui: "save" } }}
-        />
-      </LiveHead>
+          ],
+          note: {
+            hue: "back",
+            name: "parte alta della schiena",
+            left: "≈ 24 min",
+            of: { sets: 4, workS: 260, restS: 1120, changeS: 60, pace: 3.5 },
+          },
+          out: { label: "Finisci", onClick: none, icon: { ui: "save" } },
+        }}
+      />
       <LiveChips
         label="Gli esercizi"
         lit={lit}

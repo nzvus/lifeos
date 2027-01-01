@@ -63,7 +63,7 @@ export function Nutrients({
   /** Its numbers are a portion's, not per 100 g (`AboutTile`). */
   whole?: boolean;
   /**
-   * A meal whose ingredients are not known: its kcal and macros still missing are drawn dashed and
+   * A meal whose ingredients are not known: its kcal and macros still missing are drawn faint and
    * empty, typed where they stand.
    */
   asks?: boolean;
@@ -145,7 +145,7 @@ export function Nutrients({
   // a box whose numbers are not his to type: a hold says why (W-251)
   const no = edit || partial ? null : moved ? WORDS.micros.prep : WORDS.summed;
   const energy = inline || focus === KCAL ? energyL1(data, by, lit ?? null) : null;
-  // not known, and not the macros' either: its cell stays, dashed and empty (PAT-103)
+  // not known, and not the macros' either: its cell stays, faint and empty (PAT-103)
   const kcalMissing = data.kcal === undefined && (asks || !energy);
   // The wide cells (his §191): each on its own row, first, in order; the rest share one row,
   // the kcal a little wider so its number never wraps (§187). The picked one is in its colour,

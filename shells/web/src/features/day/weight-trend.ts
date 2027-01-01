@@ -13,7 +13,7 @@ const WEEK_MEAN = "peso, media di 7 giorni,";
 /**
  * The weight's 28 days as an instrument: the line (each point the mean of the week before it),
  * the goal a band, a week ahead a fan, «Trend» and its pace; with `waist`, the waist measured on
- * those days as a dashed second line (the day card's goal grown, his Q-241 (a)). Shared by a
+ * those days as a thin second line (the day card's goal grown, his Q-241 (a)). Shared by a
  * weigh-in's box and the day card's goal (rule 01: one instrument).
  */
 export function weightTrend(
@@ -24,7 +24,7 @@ export function weightTrend(
 ): {
   gauge: NonNullable<BoxEntry["gauge"]>;
   at: ProgressData;
-  /** The same on the time charts' one base (Trend, Q-250 (a)): weight, vita dashed, the goal a
+  /** The same on the time charts' one base (Trend, Q-250 (a)): weight, vita thin, the goal a
    * band; at the head now → goal, the arrow its pace, coloured towards the goal or away. */
   trend: TrendData | null;
   /** The way from the goal's start done, null when its start is not read. */
@@ -63,7 +63,7 @@ export function weightTrend(
                     key: "vita",
                     name: "vita",
                     values: cm,
-                    dashed: true,
+                    thin: true,
                     sign: { unit: "cm" },
                   },
                 ]

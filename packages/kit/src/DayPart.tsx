@@ -4,7 +4,7 @@
  * full-width band of that part's sky that cuts the rail — the sun at its
  * height on the day's arc, the moon at night, rising once on load — and the
  * band that closes the day. `EmptyTime` is a stretch that can be filled, passed
- * with nothing or still to come: a dashed bar in the rail's place and a thin «+».
+ * with nothing or still to come: a faint line in the rail's place and a thin «+».
  */
 import { useState, type CSSProperties } from "react";
 import { Glyph } from "./Glyph";
@@ -49,6 +49,13 @@ export function PartSun({ part }: { part: keyof typeof PART }) {
   );
 }
 
+/** The four icons a shut part has room for; one is a planned's where there is any. */
+export function drawnIcons<T extends { planned?: boolean }>(icons: readonly T[]): T[] {
+  const first = icons.slice(0, 4);
+  const planned = icons.find((g) => g.planned);
+  return planned && !first.includes(planned) ? [...first.slice(0, 3), planned] : first;
+}
+
 export function DayPart({
   name,
   label,
@@ -73,7 +80,7 @@ export function DayPart({
   open?: boolean;
   onToggle?: () => void;
   summary?: string;
-  /** A planned's icon is drawn dashed (VIS-22's outline; his 20 Nov, reframe §11). */
+  /** The planned among them hatched; their number is said once the part opens (PAT-115). */
   icons?: (GlyphOf & { planned?: boolean })[];
 }) {
   const [a, b, f] = SKY[name];
@@ -85,9 +92,9 @@ export function DayPart({
   const end = name === "Fine giornata";
   const shut = onToggle !== undefined && !open;
   const Tag = onToggle ? "button" : "div";
-  // the dashed icons it was tapped with: open it draws them no more, and says them (PAT-115)
+  // the planned it was tapped with: open it draws no icon, and says them (PAT-115)
   const [told, tell] = useState<{ planned: number; of: number } | null>(null);
-  const dashed = icons.filter((g) => g.planned).length;
+  const planned = icons.filter((g) => g.planned).length;
   const band = (
     <Tag
       className={
@@ -100,7 +107,7 @@ export function DayPart({
         ? {
             type: "button" as const,
             onClick: () => {
-              tell(shut && dashed ? { planned: dashed, of: icons.length } : null);
+              tell(shut && planned ? { planned, of: icons.length } : null);
               onToggle();
             },
             "aria-expanded": !shut,
@@ -133,9 +140,9 @@ export function DayPart({
       </span>
       {shut && icons.length > 0 && (
         <span className="ics" aria-hidden="true">
-          {icons.slice(0, 4).map(({ planned, ...g }, i) =>
+          {drawnIcons(icons).map(({ planned, ...g }, i) =>
             planned ? (
-              <span key={i} className="pl">
+              <span key={i} className="planned">
                 <Glyph of={g} size="xs" />
               </span>
             ) : (
@@ -220,7 +227,7 @@ export function EmptyTime({
 }) {
   const word = what.replace(/^\+ /, "");
   const add = word[0]!.toUpperCase() + word.slice(1);
-  // the dashed hours say themselves (PAT-115); the key beside them adds, as ever
+  // the empty hours say themselves (PAT-115); the key beside them adds, as ever
   const grown = useGrown();
   const { inside } = grown;
   const on = grown.key !== null && !!inside;

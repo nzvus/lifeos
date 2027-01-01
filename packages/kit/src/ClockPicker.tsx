@@ -174,7 +174,7 @@ export function ClockPicker({
   value: string | null;
   /** His hours for this thing: 24 shares, index = the hour (how often he did it then). */
   band?: readonly number[] | undefined;
-  /** «The advised» hours (Q-505 (A)): a strip on the bars' foot, solid where sure, hatched where
+  /** «The advised» hours (Q-505 (A)): a strip on the bars' foot, solid where sure, faint where
    *  an estimate — his usual the bars, the advised the strip, one place each (rule 03). */
   advised?: readonly ClockSpan[] | undefined;
   /** It is the hour of a planned one (hatched on the rail it opened from): said here (PAT-115). */

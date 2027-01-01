@@ -3,7 +3,7 @@
  * picks the drawing, it asks the engine with its frame and level and hands the view here. Each
  * piece is a kit piece: a bar with its parts (MeasureTree), a column a day (MeasureDays), the
  * judgement chip (Judge), yes / no as cells (Done), not known, its bar
- * dashed (Unknown). The kit knows no type: the
+ * faint (Unknown). The kit knows no type: the
  * spec is plain data (names, numbers, tokens).
  */
 import { Judge } from "./Band";

@@ -6,7 +6,7 @@
  * - `LiveStrip`, over it — what informs: how far the whole activity is (a count and one
  *   segment per part in its colour, as wide as its share, full when done, the one of now
  *   ringed), under the segments the part of now named in its colour and the time left, and
- *   the way out. Nothing in it is a control but the way out.
+ *   the way out. In the live head it says itself at a tap (PAT-115, `stripSaid`).
  * - `LiveFoot`, under it, fixed at the screen's foot on the page's own ground (no band:
  *   his §20, Q-125 (1)) — the lit thing's numbers as step tiles (`StepTiles`, the dock's),
  *   then the keys; a step tile among the keys is the wait's length.
@@ -15,7 +15,7 @@
  *   a tap starts, the type's colour while he works. A fact never has a key's look.
  * The kit knows no type (PAT-81): words, numbers, hues and taps are the caller's.
  */
-import type { CSSProperties, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { StepTiles, type DockStepTile } from "./Dock";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
@@ -33,13 +33,17 @@ export type LivePart = {
   off?: boolean;
 };
 
-export function LiveStrip({
-  label,
-  count,
-  parts,
-  out,
-  note,
-}: {
+/** What the time left is made of: the steps to do, their work at `pace` seconds a rep (none: no step has reps), the waits
+ * between them, the changes from a part to the next. */
+export type LiveLeft = {
+  sets: number;
+  workS: number;
+  restS: number;
+  changeS: number;
+  pace?: number | undefined;
+};
+
+export type LiveStripData = {
   /** The strip's name for a screen reader («La sessione»). */
   label: string;
   /** How far, in words: its name above («serie»), its value («10 di 27»). */
@@ -50,8 +54,24 @@ export function LiveStrip({
   out?: { label: string; onClick: () => void; icon?: GlyphOf };
   /** Under the segments: the part of now by name, in its colour (so the colours explain
    * themselves, one at a time), and the time left as written («≈ 13 min»). */
-  note?: { hue?: string; name: string; left?: string };
+  note?: { hue?: string; name: string; left?: string; of?: LiveLeft };
+};
+
+export function LiveStrip({
+  label,
+  count,
+  parts,
+  out,
+  note,
+  tap,
+}: LiveStripData & {
+  /** What a tap on it grows, where it stands in a head (`LiveHead`). */
+  tap?: ComponentProps<"button">;
 }) {
+  const said =
+    (count ? count.label + " " + count.shown : label) +
+    (note ? ", " + note.name + (note.left ? ", " + note.left : "") : "");
+  const Tile = tap ? "button" : "span";
   return (
     <div className="k-livestrip" role="group" aria-label={label}>
       {count && (
@@ -60,13 +80,14 @@ export function LiveStrip({
           <span className="k-factv">{count.shown}</span>
         </span>
       )}
-      <span
-        className={"k-liveadv" + (note ? " noted" : "")}
-        role="img"
-        aria-label={
-          (count ? count.label + " " + count.shown : label) +
-          (note ? ", " + note.name + (note.left ? ", " + note.left : "") : "")
+      <Tile
+        className={
+          "k-liveadv" +
+          (note ? " noted" : "") +
+          (tap?.["aria-expanded"] ? " k-grown" : "")
         }
+        aria-label={said}
+        {...((tap ?? { role: "img" }) as object)}
       >
         <span className="segs">
           {parts.map((p) => (
@@ -94,7 +115,7 @@ export function LiveStrip({
             {note.left && <span>{note.left}</span>}
           </span>
         )}
-      </span>
+      </Tile>
       {out && (
         <button
           type="button"

@@ -33,7 +33,7 @@ const client = (file: string) =>
 it("what the server reads of the gym reaches no client file", () => {
   const read = ["session-score", "session-cube", "done-set", "gym-live", "present"];
   const all = new Set(read.flatMap((f) => [...reached(f + ".ts")]));
-  expect(all).toContain("gym-control.ts");
+  expect(all).toContain("gym-left.ts");
   expect([...all].filter(client)).toEqual([]);
 });
 

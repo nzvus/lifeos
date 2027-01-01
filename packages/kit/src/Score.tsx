@@ -41,7 +41,7 @@ export type CriteriaData = {
     icon?: string;
     score: number;
     weight: number;
-    /** Not known, in a thing with no voto (Q-636 (a)): a dashed empty column, never a grade. */
+    /** Not known, in a thing with no voto (Q-636 (a)): a faint empty column, never a grade. */
     unknown?: true;
     /** Each part's share of this criterion's input, by the part's key (MOD-61, VIS-107). */
     split?: Record<string, number>;
@@ -58,7 +58,7 @@ export type CriteriaData = {
   missing: string[];
   /** Its «Come valutiamo» page, the model's criteria and their sources. */
   how?: string;
-  /** Another score of the same thing to read it against (VIS-113: hatched where higher). */
+  /** Another score of the same thing to read it against (VIS-113: a paler stretch where higher). */
   compare?: { label: string; value: number; scores: Record<string, number> };
 };
 
@@ -178,15 +178,6 @@ function Grads({
           </linearGradient>
         ),
       )}
-      <pattern
-        id={`${id}h`}
-        width="5"
-        height="5"
-        patternUnits="userSpaceOnUse"
-        patternTransform="rotate(45)"
-      >
-        <rect width="1.4" height="5" className="k-voto-hatch" />
-      </pattern>
     </>
   );
 }
@@ -289,7 +280,7 @@ function Fan({
             />
             {s != null && s > q.score + 0.005 && (
               <>
-                <path d={ring(rf, reach(s), a0, a1)} fill={`url(#${id}h)`} />
+                <path d={ring(rf, reach(s), a0, a1)} className="k-voto-over" />
                 <path d={arc(reach(s), a0, a1)} className="k-voto-more" />
               </>
             )}
@@ -406,7 +397,7 @@ export function ScoreBars({
                   y={f2(y(s))}
                   width={f2(w - 2)}
                   height={f2(top - y(s))}
-                  fill={`url(#${id}h)`}
+                  className="k-voto-over"
                 />
                 <rect
                   x={f2(x0 + 1)}

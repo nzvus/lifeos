@@ -2,7 +2,7 @@
 /**
  * The day's whole food on its own bar (BD-46; the user, 24 Dec: «due range configurabili su
  * un'unica tile, di quelle con le barre», «i testi non mi piacciono»): the number over it, what is
- * logged by meal, then two handles; what lies between them is hatched. Untouched, the tick beside
+ * logged by meal, then two handles; what lies between them fades out. Untouched, the tick beside
  * it says «all logged»; pulled, it says the range. Lit on a range, a tap only opens the bar to be
  * changed, its handles where they were: the range holds till another is said, and ticked unchanged
  * it is lit again. Lit on «all logged», it opens the day. A finger drags the nearest end sideways,

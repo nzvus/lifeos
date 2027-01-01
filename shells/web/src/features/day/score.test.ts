@@ -475,7 +475,7 @@ describe("the day's water", () => {
     ]);
     expect(glasses.usual).toBeCloseTo((1.2 + 0.7) / 2);
     expect(glasses.says!.usual).toContain("media");
-    // at 14:00 part of the need is due: dashed in today's glass, between empty and full
+    // at 14:00 part of the need is due: a line in today's glass, between empty and full
     const plan = glasses.days[4]!.plan!;
     expect(plan).toBeGreaterThan(0);
     expect(plan).toBeLessThan(1);
@@ -499,7 +499,7 @@ describe("a weigh-in is its instrument (§277; ATT-28/29, VIS-111)", () => {
     expect(ground.smooth[0]).toBe(75.5);
   });
 
-  it("the waist, where measured, a dashed second line with its last value (Q-241 (a))", () => {
+  it("the waist, where measured, a thin second line with its last value (Q-241 (a))", () => {
     // the trend's own 28 days
     const days = ctx
       .weighings!.filter((w) => w.day > addDays(ctx.date, -28) && w.day <= ctx.date)
@@ -520,7 +520,7 @@ describe("a weigh-in is its instrument (§277; ATT-28/29, VIS-111)", () => {
     ).not.toHaveProperty("second");
   });
 
-  it("on Trend (Q-250 (a)): peso with the goal a band, vita dashed, now → goal at the head", () => {
+  it("on Trend (Q-250 (a)): peso with the goal a band, vita thin, now → goal at the head", () => {
     const days = ctx
       .weighings!.filter((w) => w.day > addDays(ctx.date, -28) && w.day <= ctx.date)
       .map((w) => w.day);
@@ -532,7 +532,7 @@ describe("a weigh-in is its instrument (§277; ATT-28/29, VIS-111)", () => {
     const tr = t.trend!;
     expect(tr.days).toEqual(days);
     expect(tr.lines.map((l) => l.key)).toEqual(["peso", "vita"]);
-    expect(tr.lines[1]!.dashed).toBe(true);
+    expect(tr.lines[1]!.thin).toBe(true);
     expect(tr.lines[0]!.band).toEqual([ctx.weightGoal!.value, ctx.weightGoal!.value]);
     expect(tr.head!.value).toMatch(/^\d+,\d → \d+,\d$/);
     expect(tr.head!.unit).toBe("kg");

@@ -174,7 +174,7 @@ export function MacroRings({
 }: {
   /** The one that grows where it stands (PAT-13): its part is the caller's, right under the row. */
   grown?: Grown;
-  /** The ones not known are asked for: the same ring, dashed and empty; a tap types them. */
+  /** The ones not known are asked for: the same ring, faint and empty; a tap types them. */
   asks?: boolean;
   data: NutrientsData;
   /** The parts: the macro's kinds, or the foods (a box's ingredients, the day's meals). */
@@ -368,14 +368,9 @@ export function MacroRings({
                 </svg>
               }
               num={
-                // with something planned, a small «→» over the number (FD-34, Q-242 (a))
                 <NumUnit
                   v={r.unknown ? (asks ? "+ g" : "—") : F.num(Math.round(r.v), "g")}
-                  className={
-                    "k-ring-v" +
-                    (r.ahead > 0 ? " ahead" : "") +
-                    (r.atLeast && !r.unknown ? " least" : "")
-                  }
+                  className={"k-ring-v" + (r.atLeast && !r.unknown ? " least" : "")}
                 />
               }
             />

@@ -2,8 +2,8 @@
  * BalanceTile (W-99 «non viene denotato bene… il deficit rispetto al consumo effettivo e rispetto
  * al deficit previsto dal piano»; Q-479 (b)): the day's balance on its use as the large
  * number, in the tone the goal's range gives it (FD-21), and under it one small scale — the
- * zones «Mangiato»'s ruler has, the plan's target with its flag (dashed where whose it is is not
- * known), the day's mark. The kit knows no type.
+ * zones «Mangiato»'s ruler has, the plan's target with its flag (none where whose it is is not
+ * known), the day's mark where it is now and the planned hatched after it. The kit knows no type.
  * With `tap` it is a key: touched it says its signs (PAT-115), its part drawn by the caller.
  */
 import { balanceScale, energyGeo, gapText, type EnergyData } from "./energy";
@@ -37,6 +37,12 @@ export function BalanceTile({
         {s.parts.map((z, j) => (
           <i key={j} style={{ width: z.w + "%", background: z.bg }} />
         ))}
+        {s.planned !== null && (
+          <span
+            className="planned"
+            style={{ left: s.me + "%", width: s.planned + "%" }}
+          />
+        )}
         {s.plan !== null && (
           <span className="plan" style={{ left: s.plan + "%" }}>
             {d.whose && <Flag own={d.whose === "own"} />}

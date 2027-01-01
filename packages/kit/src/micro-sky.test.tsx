@@ -167,7 +167,7 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
   it("nothing to draw: nothing", () => {
     expect(renderToStaticMarkup(<MicroSky micros={undefined} reading="day" />)).toBe("");
   });
-  it("a lit ingredient with its stati (Q-334 A): its own amounts, its factor beside them, the dashed top", () => {
+  it("a lit ingredient with its stati (Q-334 A): its own amounts, its factor beside them, the height as bought", () => {
     const foods = [
       {
         key: "l1",
