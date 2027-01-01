@@ -69,3 +69,8 @@ The calendar takes its first place, a scheda's box (W-219, W-267; `calendar.md`,
 **Need:** an answer on «Possibili doppioni» had no way back (W-286 (2), IN-05). Its file: `shells/web/src/features/library/twin-answers.tsx`, the page's own keys with their
 answer told by the shell's toast and «Annulla». **Kinds:** Key; the six stand. **Touches:** nothing new: the same tap. **Calendar:** nothing.
 **Order:** nothing moves: the file goes with its page, which goes in the thing.
+
+## Round 8, 1 Jan 2027
+**Need:** a dish cooked once, weighed in other pasti, could not be an ingrediente (W-286 (2b), Q-693 (a), `cooked.md`). Its acts: `app/(app)/[area]/[type]/[id]/cook-actions.ts#dishPot` ·
+`app/(app)/[area]/[type]/[id]/cook-actions.ts#dishCook`. Its files: `shells/web/src/features/library/CookedBox.tsx` · `shells/web/src/features/library/cook.tsx`.
+**Kinds:** Key, as «Unisci»: the box redrawn before the yes; the six stand. **Touches:** nothing new: a tap, a number typed. **Calendar:** nothing. **Order:** nothing moves.

@@ -168,6 +168,8 @@ export type LibraryRow = {
   };
   /** An ingrediente that was a typed pasto: it may be one again (W-56). */
   turns?: true;
+  /** A cooked dish (Q-693 (a)): its ricetta, a way to it while it is live, and what it all weighed. */
+  cooked?: { name: string; href?: string; grams: number; changed?: true };
   /** An «assunzione» (FD-64): no kcal shown on its row (his §240). */
   intake?: true;
   /** A food's usual quantity (MOD-51, PAT-107): his own, else learnt; each meal with 3 of its own. */
@@ -224,7 +226,7 @@ export type MealInBox = {
     held: { id: string; name: string; k: number; foods: MealFood[] }[];
     own: MealFood[];
   };
-  /** The meals that hold it, at any depth: never offered inside it (no loop). */
+  /** What holds it, at any depth, through a cooked dish too: never offered inside it (no loop). */
   heldIn?: string[];
   /** A stima's «Usato in», as a food's: each pasto whose line it is, `quantity` its × k (W-56). */
   usedIn?: NonNullable<FoodView["food"]["usedIn"]>;

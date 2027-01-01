@@ -57,6 +57,8 @@ import {
 import { disusedFood, preferredFood } from "@lifeos/core/food/disused";
 import { readArchived } from "@lifeos/core/catalog/archived";
 import { asWeighed } from "@lifeos/core/food/edible";
+import { readCooked } from "@lifeos/core/food/cook";
+import { holdCooked } from "@lifeos/core/food/cooked-circle";
 import type { MealFood } from "@/features/library/library";
 import { areaSlug, inLibrary, typeAtSlug } from "@lifeos/core/kinds/catalog";
 import { pageVerbs } from "@/features/objects/present";
@@ -468,7 +470,23 @@ export async function readLibrary(
       row: r ? listRow(r) : null,
     };
   }
-  const food = foodRows(foods).map(listRow);
+  // the foods that are a cooked dish, each with its ricetta: read only when he has one (Q-693 (a))
+  const cooked = await readCooked(db, owner, today, foods);
+  const food = foodRows(foods).map((f): LibraryRow => {
+    const c = cooked.get(f.foodId ?? "");
+    const r = listRow(f);
+    return c
+      ? {
+          ...r,
+          cooked: {
+            name: c.name,
+            grams: c.grams,
+            ...(c.live ? { href: inLibrary("pasti", c.recipeId) } : {}),
+            ...(c.changed ? { changed: true } : {}),
+          },
+        }
+      : r;
+  });
   // one way of a meal, whole: its box, its lines
   const mealOf = (
     recipe: RecipeChoice,
@@ -495,7 +513,13 @@ export async function readLibrary(
         details: box.details,
         parts: box.parts,
         ...(lines
-          ? { ingredients: lines, heldIn: [...holdersOf(recipe.recipeId, meals)] }
+          ? {
+              ingredients: lines,
+              heldIn: [
+                ...holdersOf(recipe.recipeId, meals),
+                ...holdCooked(recipe.recipeId, meals, cooked),
+              ],
+            }
           : { usedIn: holding(recipe.recipeId) }),
       },
     };
