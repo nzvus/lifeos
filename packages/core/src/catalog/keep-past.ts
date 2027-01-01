@@ -230,7 +230,9 @@ export async function keepDrift(
 ): Promise<Record<string, string>[]> {
   const ask = lines.filter((l) => l.itemId !== null && !saysAll(l.per100));
   if (ask.length === 0) return lines.map(() => ({}));
-  const past = await readPast(w, pastToBe(w, ask, on?.entry));
+  // the lock: a food archived, or a marca of it made, meanwhile would leave what neither order does
+  const read = await w.underLock({ past: pastAsked(w, pastToBe(w, ask, on?.entry)) });
+  const past = asPast(read.past[0]!.past);
   const drift = new Set(past.drift);
   if (drift.size === 0) return lines.map(() => ({}));
   const uses = (l: LineToBe | undefined, id: string, food: string | null) =>
