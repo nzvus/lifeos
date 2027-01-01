@@ -79,3 +79,7 @@ A sign says itself where it is touched (PAT-115, W-284 (5); `four-signs.md`).
 **Touches:** the law's own: the tile touched grows; a tap that already did something still does it in the same touch. It writes nothing.
 **Calendar:** nothing of it changes; its days' signs take the same part when W-219 comes.
 **Order:** the day's card first, then the owners in `four-signs.md`'s order.
+
+**Need:** a dish cooked once, weighed in other pasti, could not be an ingrediente (W-286 (2b), Q-693 (a), `cooked.md`). Its acts: `app/(app)/[area]/[type]/[id]/cook-actions.ts#dishPot` ·
+`app/(app)/[area]/[type]/[id]/cook-actions.ts#dishCook`. Its files: `shells/web/src/features/library/CookedBox.tsx` · `shells/web/src/features/library/cook.tsx`.
+**Kinds:** Key, as «Unisci»: the box redrawn before the yes; the six stand. **Touches:** nothing new: a tap, a number typed. **Calendar:** nothing. **Order:** nothing moves.
