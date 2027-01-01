@@ -207,7 +207,8 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   the heavier go up, each lighter set stays as he did it (Q-344 (a), 4 Dec; his chest press
   held at 60 kg since 23 Sep by its 55 × 9 last set); then back to the bottom: the **last** set aims at the bottom (TR-31's drop puts
   the first higher, never over the top); the same after a step down (TR-32), so no set is
-  proposed under the range. **Else the load stays** and TR-31 gives the sets. A tempo and
+  proposed under the range. A guide that moves by reps (leg raise) moves by load once he adds some.
+  **Else the load stays** and TR-31 gives the sets. A tempo and
   cardio +10 %. No pattern: last sets; nothing: 3 × 10. [TRAIN-25, TRAIN-29, E6; ACSM 2009;
   Q-103 (a): by replay the rule before (first set at the top, none under the range, twice)
   asked more load on 18 exercises and he took it on 5; this one on 8, taken on 5]

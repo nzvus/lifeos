@@ -202,7 +202,8 @@ export function nextTarget(
   const aim = (): [number, number] => [Math.min(hi, Math.max(lo, first + 1)), hi];
   const why = (): "hold" | "add_reps" =>
     first < lo || first >= hi ? "hold" : "add_reps";
-  if (guide.progression === "reps" || kg === null) {
+  // a guide that moves by reps moves by load once he adds some (TR-30): the step up starts there
+  if (kg === null || (guide.progression === "reps" && now.top === 0)) {
     if (ready) return { reason: "add_load", sets, reps: [lo, hi], loadKg: null };
     return { reason: why(), sets, reps: aim(), loadKg: null };
   }

@@ -31,7 +31,8 @@ export function weekCosts(
   if (kg === null || bmr === null) return { monday: week.day, costs: days.map(() => 0) };
   const planned = mid(
     plannedSessionCost(
-      done.filter((s) => s.day < week.day),
+      // the 28 days before this week, however many weeks the caller read: one day, one target
+      done.filter((s) => s.day < week.day && s.day >= addDays(week.day, -USUAL_DAYS)),
       kg,
     ).prior,
   );

@@ -842,6 +842,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, a day asks the same kcal wherever it is read (BD-16, BD-31), undone by reverting 0faf28af3:** a planned session's usual length is the 28 days' before its week; it was every session the page
+  had read, so Andamento could say another number than Oggi (57,9 against 55,9 minutes on the export of 20 Dec). A leg raise with a weight goes up from that weight (TR-30).
 - **1 Jan, what is typed in a box that shuts by itself is saved (W-279 (8), PAT-13), undone by reverting 26b407a3b:** not kept open, which would change what is seen; a number half typed is saved as it
   stands, as when a day ends, and «Annulla» takes it back where there is one. Not for an entry gone by its bin.
 - **1 Jan, what a repeat writes on a day is read under the owner's lock (W-280 (6), W-287), undone by reverting its commit:** in the read's own statement, so none more; a command that came between makes it
