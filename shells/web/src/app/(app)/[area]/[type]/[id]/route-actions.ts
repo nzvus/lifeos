@@ -7,12 +7,13 @@ import { revalidatePath } from "next/cache";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { checkRoute, createRoute } from "@lifeos/core/movement/routes";
+import { thingOnce } from "@lifeos/core/catalog/once";
 import { objects } from "@/i18n/objects";
 import type { MadeInPlace } from "./food-actions";
 
 const W = objects.route.make;
 
-export async function newRoute(name: string): Promise<MadeInPlace> {
+export async function newRoute(name: string, id?: string): Promise<MadeInPlace> {
   const c = checkRoute({
     name,
     mode: "walk",
@@ -22,7 +23,16 @@ export async function newRoute(name: string): Promise<MadeInPlace> {
     mapsUrl: "",
   });
   if (!c.ok) return { refused: W.noName };
-  const made = await createRoute(await getDb(), await requireOwner(), c.route);
+  const db = await getDb();
+  const owner = await requireOwner();
+  const made = await thingOnce(
+    db,
+    owner,
+    id,
+    (id) => createRoute(db, owner, c.route, id),
+    (id) => id,
+    (r) => r === "taken",
+  );
   if (made === "taken") return { refused: W.taken };
   revalidatePath("/", "layout");
   return { made: c.route.name };

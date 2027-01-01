@@ -9,6 +9,7 @@
  * time on every save, so moving the meal moves its role).
  */
 import { ungrouped } from "@lifeos/kit";
+import { thingOnce } from "@lifeos/core/catalog/once";
 import type { Db } from "@lifeos/core/db/db";
 import type { EntryInput } from "@lifeos/core/entries";
 import type { IsoDate } from "@lifeos/core/engines/time";
@@ -26,6 +27,7 @@ import {
   createRecipe,
   recipeName,
   recipeNameTaken,
+  replaceRecipe,
 } from "@lifeos/core/food/recipes";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { mealRoleAt, type RoleBounds } from "@lifeos/core/kinds";
@@ -83,6 +85,8 @@ export async function mealExtras(
   db: Db,
   owner: Owner,
   form: Record<string, string>,
+  /** The id the meal saved takes: made by this form already, its name is its own (ADR-0070). */
+  made?: string,
 ): Promise<{ errors: Record<string, string>; saveAs: string | null }> {
   const errors: Record<string, string> = {};
   const raw = (form["servings"] ?? "").trim();
@@ -91,7 +95,7 @@ export async function mealExtras(
   if (form["saveAs"] !== "yes") return { errors, saveAs: null };
   const name = recipeName(form["recipeName"] ?? "");
   if (!name.ok) errors["recipeName"] = RECIPE_WORDS[name.error];
-  else if (await recipeNameTaken(db, owner, name.name))
+  else if (await recipeNameTaken(db, owner, name.name, made))
     errors["recipeName"] = RECIPE_WORDS.taken;
   return { errors, saveAs: name.ok ? name.name : null };
 }
@@ -106,16 +110,33 @@ export function recipeOf(
   return r && (r.estimate !== undefined) === estimate ? r.recipeId : null;
 }
 
-/** «Salva anche come pasto»: the foods as a recipe, an estimate's one line as a saved estimate. */
+/**
+ * «Salva anche come pasto»: the foods as a recipe, an estimate's one line as a saved estimate.
+ * `made`: its id, its form's own; sent again after a lost answer, the one there as typed now.
+ */
 export function saveAsRecipe(
   db: Db,
   owner: Owner,
   name: string,
   checked: { lines: CheckedLine[]; estimate: boolean },
+  made: string | undefined,
+  basedOn: string | null = null,
 ): Promise<string> {
-  return checked.estimate
-    ? createEstimateRecipe(db, owner, name, checked.lines[0]!.per100)
-    : createRecipe(db, owner, name, checked.lines);
+  return thingOnce(
+    db,
+    owner,
+    made,
+    (id) =>
+      checked.estimate
+        ? createEstimateRecipe(db, owner, name, checked.lines[0]!.per100, id)
+        : createRecipe(db, owner, name, checked.lines, basedOn, id),
+    async (id) => {
+      const done = await replaceRecipe(db, owner, id, name, checked);
+      if (done !== "ok") throw new Error("saveAsRecipe: " + done);
+      return id;
+    },
+    () => false,
+  );
 }
 
 /**

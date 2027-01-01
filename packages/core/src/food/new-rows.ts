@@ -63,6 +63,16 @@ export const foodRows = (id: string, f: z.infer<typeof newFood>): NewRows => ({
   ],
 });
 
+/** What makes an ingrediente an «assunzione», or not (FOOD-44): its dose and the dose's name. */
+export const intakeRows = (
+  itemId: string,
+  i: { intake: boolean; dose: string | null; doseName: string | null },
+): Value[] => [
+  { itemId, field: "intake", bool: i.intake },
+  ...(i.dose ? [{ itemId, field: "dose", num: i.dose }] : []),
+  ...(i.doseName ? [{ itemId, field: "doseName", text: i.doseName }] : []),
+];
+
 export const brandRows = (
   id: string,
   foodId: string,

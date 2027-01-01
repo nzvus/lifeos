@@ -1,17 +1,18 @@
 // An add whose answer is lost, tapped again, is the same add (audit of 24 Dec: devices-7).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { oneAdd } from "./one-add";
+import { addOnce } from "./one-add";
 
 const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 
 /** Taps `what`, answered or not: the id it was asked with. */
 async function tap(what: (string | number)[], answered: boolean) {
   let asked = "";
-  const r = await oneAdd(what, (id) => {
+  const sent = addOnce(what, (id) => {
     asked = id;
     return answered ? Promise.resolve({ id }) : lost();
   });
-  expect(r).toEqual(answered ? { id: asked } : null);
+  if (answered) expect(await sent).toEqual({ id: asked });
+  else await expect(sent).rejects.toThrow("Failed to fetch");
   return asked;
 }
 
@@ -38,8 +39,8 @@ describe("an add tapped again", () => {
     expect(a).not.toBe(b);
     const asked: string[] = [];
     const refused = (id: string) => (asked.push(id), Promise.resolve(null));
-    await oneAdd(["y"], refused);
-    await oneAdd(["y"], refused);
+    await addOnce(["y"], refused);
+    await addOnce(["y"], refused);
     expect(new Set(asked).size).toBe(2);
   });
 

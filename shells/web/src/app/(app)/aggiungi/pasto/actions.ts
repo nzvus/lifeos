@@ -14,10 +14,9 @@ import { redirect } from "next/navigation";
 import { formOf } from "@/app/_server/form";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
-import { checkEntry, createEntry, readEntry, updateEntry } from "@lifeos/core/entries";
+import { checkEntry, createEntry, updateEntry } from "@lifeos/core/entries";
 import { onceById } from "@lifeos/core/entries/once";
 import { readFoodChoices, readRecipeChoices } from "@lifeos/core/food/catalog";
-import { recipeName } from "@lifeos/core/food/recipes";
 import { everyWay } from "@lifeos/core/food/ways";
 import { ESTIMATE_CONFIDENCE } from "@lifeos/core/food/meal";
 import { kindRegistry } from "@lifeos/core/kinds";
@@ -31,19 +30,8 @@ import { formLines, mealExtras, mealInput, recipeOf, saveAsRecipe } from "./meal
 export async function saveMeal(prev: MealState, data: FormData): Promise<MealState> {
   const owner = await requireOwner();
   const db = await getDb();
-  const typed = formOf(data);
+  const form = formOf(data);
   const made = madeOf(data);
-  // sent again after an answer that never came: the meal it was saved as then is its own, not a
-  // name taken
-  const own =
-    made && prev.n > 0 && typed["saveAs"] === "yes"
-      ? (await readEntry(db, owner, made))?.item
-      : null;
-  const name = recipeName(typed["recipeName"] ?? "");
-  const form =
-    own && name.ok && own.name === name.name
-      ? { ...typed, saveAs: "", recipe: own.id }
-      : typed;
   const lines = parseLines(form["lines"] ?? "");
   const ctx = await addContext(db, owner, form["day"]);
   const choices = await readFoodChoices(db, owner, ctx.today);
@@ -55,17 +43,17 @@ export async function saveMeal(prev: MealState, data: FormData): Promise<MealSta
     mealInput(ctx.day, form, ctx.clock.boundaryMin, ctx.roleBounds),
     ctx.clock,
   );
-  const extras = await mealExtras(db, owner, form);
+  const extras = await mealExtras(db, owner, form, made);
   if (!checkedLines.ok || !entry.ok || Object.keys(extras.errors).length > 0) {
     const errors = {
       ...mealErrors(entry.ok ? null : entry.errors, null, errorWords),
       ...(checkedLines.ok ? {} : checkedLines.errors),
       ...extras.errors,
     };
-    return { errors, values: typed, lines, n: prev.n + 1 };
+    return { errors, values: form, lines, n: prev.n + 1 };
   }
   const saved = extras.saveAs
-    ? await saveAsRecipe(db, owner, extras.saveAs, checkedLines)
+    ? await saveAsRecipe(db, owner, extras.saveAs, checkedLines, made)
     : null;
   const meal = {
     ...entry.entry,

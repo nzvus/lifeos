@@ -56,7 +56,8 @@ import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings"
 import { isLine } from "@lifeos/core/things/things";
 import { pendingRows, usePending } from "@/features/add/pending";
 import { tapPlanned, type PlanLog } from "./plan-tap";
-import { addOnce, askField, askOf, sayOf } from "./day-toast";
+import { askField, askOf, sayOf } from "./day-toast";
+import { addOnce } from "@/features/add/one-add";
 import type { Asked } from "@lifeos/core/sync/asked";
 import { askOnce } from "./ask-once";
 import { kept } from "./kept";

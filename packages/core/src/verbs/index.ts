@@ -27,7 +27,7 @@ import {
 import { isRead, keepLater, keepSaid, readFrom } from "../catalog/keep-past";
 import { mergeIn } from "../catalog/merge";
 import { nameTooLong } from "../catalog/family";
-import { liveTwin } from "../catalog/live";
+import { liveItem, liveTwin } from "../catalog/live";
 import { time } from "../entries/inputs";
 import { restoreEntryVerb, trashEntryVerb } from "../entries/trash";
 import { detachIn } from "../food/kin";
@@ -138,7 +138,7 @@ export async function act<V extends ActVerb>(
   type: string,
   id: string | null,
   payload: Payloads[V],
-  /** The id of what a «create» makes, when the caller has one (ADR-0070). */
+  /** The id of what a «create» or a «startFrom» makes, when the caller has one (ADR-0070). */
   made?: string,
 ): Promise<VerbResult> {
   try {
@@ -177,7 +177,7 @@ async function actIn(
   if (verb === "saveAs") return saveAs(w, t, id, payload as Payloads["saveAs"]);
   const its = id ? await readFor(w, t, id, verb, payload) : null;
   if (!its || (its.item.deletedAt && verb !== "restore")) return refuse("not_found");
-  return onItem(w, t, its, { verb, payload, at });
+  return onItem(w, t, its, { verb, payload, at }, given);
 }
 
 /**
@@ -193,13 +193,14 @@ async function onItem(
   t: CatalogType,
   its: Its,
   { verb, payload, at }: Pick<Ask, "verb" | "payload" | "at">,
+  given: string | null,
 ): Promise<VerbResult> {
   const { item } = its;
   switch (verb) {
     case "startFrom":
       // a copy of a marca moves its ingrediente's mean; one of an ingrediente has no past
       return keepSaid(w, item.parentId ? readFrom(item) : [], () =>
-        startFrom(w, item, payload as Payloads["startFrom"]),
+        startFrom(w, item, payload as Payloads["startFrom"], given),
       );
     case "edit":
       return edit(w, t, its, payload as Payloads["edit"]);
@@ -390,6 +391,19 @@ async function readValues(
   return values;
 }
 
+/** The item its screen made the id of, added once (`addMade`); null when the id is another person's. */
+async function addOnce(
+  w: Writer,
+  given: string | null,
+  said: Omit<typeof catalogItems.$inferInsert, "userId" | "id">,
+) {
+  const row = await w.addMade(catalogItems, given, said, isNull(catalogItems.deletedAt));
+  if (!given || row.id === given) return row;
+  const mine = and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, given));
+  const [had] = await w.db.select({ id: catalogItems.id }).from(catalogItems).where(mine);
+  return had ? row : null;
+}
+
 async function create(
   w: Writer,
   t: CatalogType,
@@ -418,8 +432,8 @@ async function create(
   // the name of the one this ask made already, its answer lost, is its own
   if (await nameTaken(w, catalog, parentId, name, given ?? undefined))
     return refuse("name_taken");
-  const said = { catalog, name, parentId };
-  const row = await w.addMade(catalogItems, given, said, isNull(catalogItems.deletedAt));
+  const row = await addOnce(w, given, { catalog, name, parentId });
+  if (!row) return refuse("invalid", "id");
   const holds = { ...(values.data as Values), ...(flag ? { [flag]: true } : {}) };
   // a new marca moves its ingrediente's mean; a new ingrediente has no past
   const moved = parentId && isRead(Object.keys(holds)) ? readFrom(row) : [];
@@ -432,20 +446,25 @@ async function startFrom(
   w: Writer,
   from: Item,
   p: Payloads["startFrom"],
+  given: string | null,
 ): Promise<VerbResult> {
   const name = cleanName(p?.name);
   if (!name) return refuse("invalid", "name");
-  if (await nameTaken(w, from.catalog, from.parentId, name)) return refuse("name_taken");
-  const [row] = await w.add(catalogItems, [
-    { catalog: from.catalog, name, parentId: from.parentId, basedOnId: from.id },
-  ]);
+  const { catalog, parentId } = from;
+  if (await nameTaken(w, catalog, parentId, name, given ?? undefined))
+    return refuse("name_taken");
+  const had = given && (await liveItem(w.db, w.owner, given, catalog));
+  const row = await addOnce(w, given, { catalog, name, parentId, basedOnId: from.id });
+  if (!row) return refuse("invalid", "id");
+  // asked again, its first answer lost: it holds its copies already
+  if (had) return done(row.id);
   const values = await w.db
     .select()
     .from(catalogValues)
     .where(and(ownedBy(catalogValues, w.owner), eq(catalogValues.itemId, from.id)));
   await w.add(
     catalogValues,
-    values.map((v) => ({ ...v, itemId: row!.id })),
+    values.map((v) => ({ ...v, itemId: row.id })),
   );
   const parts = await w.db
     .select()
@@ -453,9 +472,9 @@ async function startFrom(
     .where(and(ownedBy(catalogParts, w.owner), eq(catalogParts.itemId, from.id)));
   await w.add(
     catalogParts,
-    parts.map((v) => ({ ...v, itemId: row!.id })),
+    parts.map((v) => ({ ...v, itemId: row.id })),
   );
-  return done(row!.id);
+  return done(row.id);
 }
 
 /** «Modifica» in place (PAT-13): the name and declared values. */

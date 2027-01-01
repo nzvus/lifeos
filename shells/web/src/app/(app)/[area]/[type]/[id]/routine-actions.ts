@@ -21,6 +21,7 @@ import { recipeName } from "@lifeos/core/food/recipes";
 import { UUID } from "@lifeos/core/shapes";
 import { act, undo } from "@lifeos/core/verbs";
 import type { RoutineState } from "@/features/training/RoutineComposer";
+import { madeOf } from "@/features/typed-over";
 import { training } from "@/i18n/training";
 import type { VerbAnswer } from "./actions";
 import type { MadeInPlace } from "./food-actions";
@@ -28,13 +29,13 @@ import type { MadeInPlace } from "./food-actions";
 const E = training.routine.errors;
 
 /** «+ Nuova scheda» in the Library (W-42, VIS-110): of only its name, its box opens to fill it. */
-export async function newRoutine(typed: string): Promise<MadeInPlace> {
+export async function newRoutine(typed: string, id?: string): Promise<MadeInPlace> {
   const name = recipeName(typed);
   if (!name.ok)
     return { refused: name.error === "empty" ? E.name : training.exercise.make.long };
-  const made = await act(await getDb(), await requireOwner(), "create", "routine", null, {
-    name: name.name,
-  });
+  const said = { name: name.name };
+  const [db, owner] = [await getDb(), await requireOwner()];
+  const made = await act(db, owner, "create", "routine", null, said, id);
   if (!made.ok) return { refused: made.refused === "name_taken" ? E.taken : E.name };
   revalidatePath("/", "layout");
   return { made: name.name };
@@ -85,8 +86,8 @@ export async function saveRoutine(
   const made = mode.id
     ? await act(db, owner, "edit", "routine", mode.id, { name })
     : mode.from
-      ? await act(db, owner, "startFrom", "routine", mode.from, { name })
-      : await act(db, owner, "create", "routine", null, { name });
+      ? await act(db, owner, "startFrom", "routine", mode.from, { name }, madeOf(data))
+      : await act(db, owner, "create", "routine", null, { name }, madeOf(data));
   if (!made.ok)
     return again(
       made.refused === "name_taken"

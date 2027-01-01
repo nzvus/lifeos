@@ -30,7 +30,8 @@ import {
   type DockStep,
 } from "@lifeos/core/account/dock-row";
 import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings";
-import { addOnce, askField, askOf, sayOf } from "./day-toast";
+import { askField, askOf, sayOf } from "./day-toast";
+import { addOnce } from "@/features/add/one-add";
 import { undoOf, type Made, type StepsAsk, type Tap } from "@/features/add/things-view";
 import { common } from "@/i18n/common";
 import { add as AW } from "@/i18n/add";

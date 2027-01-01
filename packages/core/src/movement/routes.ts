@@ -139,16 +139,12 @@ export function createRoute(
   db: Db,
   owner: Owner,
   r: Omit<Route, "id" | "uses" | "life">,
+  /** Its id, when the caller has one (ADR-0070). */
+  id?: string,
 ): Promise<string | "taken"> {
   const { name, mode, distanceKm, durationMin, walkingM, mapsUrl } = r;
-  return call(db, owner, createRouteVerb, {
-    name,
-    mode,
-    distanceKm,
-    durationMin,
-    walkingM,
-    mapsUrl,
-  });
+  const route = { name, mode, distanceKm, durationMin, walkingM, mapsUrl };
+  return call(db, owner, createRouteVerb, route, undefined, id);
 }
 
 /** The owner's live routes, most used in the last 90 days first. */

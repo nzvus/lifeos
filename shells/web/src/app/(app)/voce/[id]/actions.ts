@@ -26,7 +26,7 @@ import {
   readEntryForm,
   sheetSays,
 } from "@/features/day/entry-form";
-import { OPENED, openedOf, typedOver } from "@/features/typed-over";
+import { madeOf, OPENED, openedOf, typedOver } from "@/features/typed-over";
 import type { MealState } from "@/features/food/Composer";
 import { mealErrors, parseLines } from "@/features/food/composer";
 import { errorsAt, loggedMeal, mealOver } from "@/features/food/meal-form";
@@ -123,7 +123,7 @@ export async function updateMeal(
     mealInput(item.day, form, ctx.clock.boundaryMin, ctx.roleBounds),
     ctx.clock,
   );
-  const extras = await mealExtras(db, owner, form);
+  const extras = await mealExtras(db, owner, form, madeOf(data));
   if (!checkedLines.ok || !entry.ok || Object.keys(extras.errors).length > 0)
     return again({
       ...mealErrors(entry.ok ? null : entry.errors, null, errorWords),
@@ -133,7 +133,7 @@ export async function updateMeal(
   // An estimate composed with foods becomes typed food; a converted one with foods keeps its confidence.
   const wasTyped = typedEstimate(item.values, item.lines) !== null;
   const saved = extras.saveAs
-    ? await saveAsRecipe(db, owner, extras.saveAs, checkedLines)
+    ? await saveAsRecipe(db, owner, extras.saveAs, checkedLines, madeOf(data))
     : null;
   if (
     !(await updateEntry(
