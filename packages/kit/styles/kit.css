@@ -7517,7 +7517,7 @@ button.k-kname::after {
   }
   &:not(.on) {
     flex-shrink: 1;
-    min-width: 120px;
+    min-width: 116px;
   }
 }
 .k-variant.opens > :is(.k-kinmeta, .k-vn) {
