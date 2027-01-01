@@ -22,8 +22,8 @@ export type SignState = "done" | "planned" | "late" | "expected" | "half" | "ski
 
 /** What a value is held against: what its line, its flag or its band says. */
 export type SignRef = {
-  /** `level`: nobody's number, its name says it all («scorte piene»). */
-  by: "goal" | "worked" | "norm" | "usual" | "mean" | "level";
+  /** `line`: nobody's number, its name says it all («scorte piene»); `other`: the voto beside it. */
+  by: "goal" | "worked" | "norm" | "usual" | "mean" | "line" | "other";
   /** Its own name, where it has one: «il consumo». */
   name?: string;
   /** A number, a band's two ends, or not known. */

@@ -90,7 +90,7 @@ describe("a chart over time says its signs (PAT-115, W-154)", () => {
           unit: "€",
           name: "spesa stimata",
           step: 0.1,
-          band: { by: "level", name: "la media dei giorni con un prezzo" },
+          band: { by: "line", name: "la media dei giorni con un prezzo" },
         },
       },
     ]);
@@ -146,7 +146,7 @@ describe("a followed thing's ground says its signs (PAT-115, W-154)", () => {
     const mood = ground(4, 3.24, {
       unit: "",
       name: "Umore",
-      goal: { by: "level", name: "la tua media di 28 giorni" },
+      goal: { by: "line", name: "la tua media di 28 giorni" },
     });
     expect(read(progressSaid(level(mood), 0))).toBe(
       "Umore 4: La tua media di 28 giorni 3,2.",

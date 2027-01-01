@@ -1,8 +1,12 @@
+"use client";
 /**
  * A score drawn large (VIS-43): a column for each criterion, as wide as its weight, as full as
- * its mark; the dashes stand at 70. The small ones are `RowScore`'s and `Score`'s.
+ * its mark; the dashes stand at 70. A column tapped grows and says where it stands against them
+ * (PAT-115). The small ones are `RowScore`'s and `Score`'s.
  */
 import type { CSSProperties } from "react";
+import { MET } from "./format";
+import { useGrown } from "./grown";
 
 export function Skyline({
   fam,
@@ -14,13 +18,20 @@ export function Skyline({
   sub?: string;
   parts: readonly { name: string; weight: number; score: number }[];
 }) {
+  const grown = useGrown();
+  const { inside } = grown;
+  const on = parts.find((q) => q.name === grown.key);
   return (
     <div className={"fam-" + fam + (sub ? " sub-" + sub : "")}>
-      <span className="k-sky big" aria-hidden="true">
+      <div className="k-sky big">
         {parts.map((q) => (
-          <span
+          <button
             key={q.name}
-            className="col"
+            type="button"
+            className={"col" + (on === q && inside ? " k-grown" : "")}
+            aria-expanded={on === q}
+            {...grown.tile(q.name)}
+            onClick={() => grown.toggle(q.name)}
             style={
               {
                 flexGrow: q.weight,
@@ -30,10 +41,18 @@ export function Skyline({
           >
             <span className="fill" style={{ height: Math.round(q.score * 100) + "%" }} />
             <span className="w">{q.name + " " + Math.round(q.weight * 100) + " %"}</span>
-          </span>
+          </button>
         ))}
-        <span className="line" />
-      </span>
+        <span className="line" aria-hidden="true" />
+      </div>
+      {on && inside && (
+        <inside.SignPart
+          // each column's part is drawn anew, joined to its own
+          key={on.name}
+          grown={grown}
+          said={inside.scoreSaid(on, { name: on.name, lines: [MET] })}
+        />
+      )}
     </div>
   );
 }

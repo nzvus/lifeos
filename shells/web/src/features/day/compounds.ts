@@ -219,7 +219,7 @@ export function creatineTrend(st: CreatineState, date: IsoDate): TrendData {
         sign: {
           unit: "%",
           name: "scorte stimate",
-          band: { by: "level", name: "scorte piene" },
+          band: { by: "line", name: "scorte piene" },
         },
       },
     ],

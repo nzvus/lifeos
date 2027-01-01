@@ -43,7 +43,7 @@ function lineSaid(l: Line, i: number, last: string | null): LineSaid {
     done: name,
     // rounded as its head writes it
     parts: [{ state: "done", v: v === null || !step ? v : Math.round(v / step) * step }],
-    against: held(band ?? { by: "level", name: S.band }, l.band),
+    against: held(band ?? { by: "line", name: S.band }, l.band),
   });
   return {
     // a line that says its days keeps those words: they stand on its tile too
@@ -102,7 +102,7 @@ function groundSaid(g: Panel<"ground">): SignSaid | null {
     unit,
     done: name,
     parts: [{ state: "done", v: now }],
-    against: held(goal ?? { by: "level", name: S.line }, g.goal),
+    against: held(goal ?? { by: "line", name: S.line }, g.goal),
   });
   // the fan's width is a drawing's, not a doubt that was worked out: no number of it is said
   const then = g.fan && ahead ? S.ahead(ahead, F.num(g.fan.to, unit)) : "";
@@ -117,7 +117,7 @@ function glassesSaid(g: Panel<"glasses">): SignSaid | null {
   if (!g.says || !day) return null;
   const { name, plan, usual } = g.says;
   const line = (as: string, v: number | undefined): SignRef[] =>
-    v === undefined ? [] : [{ by: "level", name: as, v: share(v) }];
+    v === undefined ? [] : [{ by: "line", name: as, v: share(v) }];
   return valueSaid({
     unit: "%",
     done: name,

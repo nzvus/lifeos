@@ -10,7 +10,8 @@
  * score (0–40 the inner quarter, 40–70 the next 30 %, 70–100 the outer 45 %); under it a side
  * column (fan · the number · bars) as tall as the criteria's grid, the grid at its right, by
  * points lost, scrolling past 5 rows. A tap on a row, a wedge or a bar dims the rest, and the
- * row grows into its «Come valutiamo» (PAT-13, `ScoreAsk`); the number shuts the score again.
+ * row grows into its «Come valutiamo» (PAT-13, `ScoreAsk`), where the lines at 40 and 70 and the
+ * other voto are said (PAT-115); the number shuts the score again.
  */
 import { Fragment, useId, useState, type CSSProperties } from "react";
 import { ICONS } from "./icons.generated";
@@ -445,35 +446,6 @@ export function ScoreBars({
 }
 
 /** The number tile, filled from the bottom by a wave to its percentage (Q-175). */
-/**
- * What the hatch and the red edge mean, and against what (VIS-113, VIS-112): the cube's key
- * tiles spread over the width — better, worse (only those drawn), then the other named once with its score (rule 03).
- */
-function CompareKey({
-  parts,
-  c,
-}: {
-  parts: Part[];
-  c: NonNullable<CriteriaData["compare"]>;
-}) {
-  const d = parts.map((q) => (c.scores[q.k] ?? q.score) - q.score);
-  const keys = [
-    ...(d.some((x) => x > 0.005) ? [{ kind: "more", word: "meglio" }] : []),
-    ...(d.some((x) => x < -0.005) ? [{ kind: "less", word: "peggio" }] : []),
-    { kind: "num", word: c.label + " " + F.n(c.value, 0) },
-  ];
-  return (
-    <div className="k-cubekeys k-voto-cmp" role="group">
-      {keys.map((x) => (
-        <span key={x.kind} className={"k-cubekeytile " + x.kind}>
-          {x.kind !== "num" && <i aria-hidden="true" />}
-          {x.word}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 export function NumberTile({ value, big = false }: { value: number; big?: boolean }) {
   const yv = 100 - value;
   const wave = `M0 ${yv} C 7 ${yv - 4}, 13 ${yv - 4}, 20 ${yv} S 33 ${yv + 4}, 40 ${yv}`;
@@ -637,7 +609,6 @@ export function Score({
           />
         </span>
       )}
-      {!list && data.compare && <CompareKey parts={parts} c={data.compare} />}
       <div className="k-voto-body">
         <div className="k-voto-side">
           {fan && (
@@ -734,7 +705,13 @@ export function Score({
                     </div>
                   </div>
                   {on && inside && (
-                    <inside.ScoreAsk grown={grown} tint={crit(q.i)} of={q} />
+                    <inside.ScoreAsk
+                      grown={grown}
+                      tint={crit(q.i)}
+                      of={q}
+                      // a list alone draws no line and no other voto: none is said
+                      said={list ? null : inside.scoreSaid(q, { other: data.compare })}
+                    />
                   )}
                 </Fragment>
               );
