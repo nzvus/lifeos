@@ -5713,6 +5713,7 @@ html {
 .k-variant.k-grown,
 .k-stato.k-grown,
 .k-grownpart.tinted,
+.k-voto .k-krow.k-grown,
 .k-statorow + .k-grownpart {
   --grown: color-mix(in oklab, var(--kin, var(--fam, var(--ink))) 34%, var(--sheet));
 }
@@ -6006,8 +6007,15 @@ html {
 :is(.k-msky-label, .k-kcols) > .k-grownpart {
   grid-column: 1 / -1;
 }
-.k-kcols > .k-grownpart {
+.k-kcols > .k-grownpart:not(.k-voto *) {
   grid-column-start: 2;
+}
+/* a criterion's always fits its panel, which grows by it: the page alone makes room for it */
+.k-voto-grid .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
+  scroll-margin-block: 0;
+}
+html:has(.k-voto-grid .k-grownpart) {
+  scroll-padding-block: 60px calc(var(--nav-h, 65px) + 96px);
 }
 /* in the day card's short scroller it comes in sight by the least */
 .k-dc .k-grownpart {
@@ -6040,6 +6048,11 @@ html {
   display: grid;
   grid-column: 2 / -1;
   grid-template-columns: subgrid;
+}
+/* the criteria have no label on their side; their columns stand as far apart as their rows */
+.k-voto .k-kcols > .k-krow {
+  grid-column-start: 1;
+  column-gap: normal;
 }
 .k-msky-cell.k-grown > .k-msky-row,
 .k-krow.k-grown > :is(.k-kcells, .k-knums) > :is(.k-box.bands .k-kcols *, *) {
@@ -11276,6 +11289,10 @@ body > .k-page {
   /* up and down only, past 5 rows (VIS-113); with no more to show the scroll is the page's */
   overflow: hidden auto;
 }
+/* five rows and what one grows into, in the day's card too (W-169) */
+.k-voto.open .k-voto-grid {
+  max-height: none;
+}
 .k-voto.open .k-kcols {
   grid-template-columns: minmax(0, 1fr) 52px;
   gap: 3px;
@@ -11284,30 +11301,6 @@ body > .k-page {
 .k-voto.open .k-knums {
   gap: 3px;
   border: 0;
-}
-/* a criterion asked (PAT-13 «an open piece», Q-470 (V)): the names and the points become one
-   grid of rows (each cell's `order`), its «cos'è» a row of it right under its criterion, framed
-   in the criterion's colour; the body grows by it and the view keys fill the height (W-169) */
-.k-voto.open .k-kcols.asked > .k-kcells,
-.k-voto.open .k-kcols.asked > .k-knums {
-  display: contents;
-}
-.k-voto-ask {
-  position: relative;
-  grid-column: 1 / -1;
-  min-width: 0;
-}
-.k-voto-ask > .k-infotile {
-  margin: 0;
-}
-/* the frame over the whole tile, its «?» key too */
-.k-voto-ask::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 var(--ring) var(--id);
-  pointer-events: none;
 }
 .k-voto.open .k-kcell,
 .k-voto.open .k-knums > * {
@@ -11422,6 +11415,19 @@ body > .k-page {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* in a grown part it is one of its tiles to read: their ground and size, no strip */
+.k-grownpart > .k-infotile.explain {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  padding: 0 10px;
+  background: color-mix(in srgb, var(--paper) 45%, transparent);
+  box-shadow: none;
+}
+.k-grownpart > .k-infotile.explain .ln {
+  color: var(--ink);
+  font-size: var(--fs-b2);
+  line-height: 20px;
+}
 /* whole: every line of it (his 3 Dec: «fino a mostrare il testo completo») */
 .k-infotile.explain.whole .ln {
   display: block;
@@ -11430,7 +11436,7 @@ body > .k-page {
 }
 /* the app's words in a «cos'è» tile (Q-473 (C), W-131): a nutrient in its colour with its icon, a
    judged number with its VIS-21 mark and colour, bold; a criterion's name in the criteria's condensed type */
-.k-infotile.explain .k-term {
+:is(.k-infotile.explain, .k-readtile) .k-term {
   color: var(--term, inherit);
   font-weight: 600;
   /* its icon never wraps away from its word (round 3's drawing, 360) */
@@ -11441,7 +11447,7 @@ body > .k-page {
   vertical-align: -1px;
   margin-right: 2px;
 }
-.k-infotile.explain .k-term > .k-st {
+:is(.k-infotile.explain, .k-readtile) .k-term > .k-st {
   vertical-align: 0;
   margin-right: 3px;
 }
