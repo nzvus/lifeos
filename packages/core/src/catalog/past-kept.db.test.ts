@@ -166,37 +166,44 @@ describe("a join leaves the past days as they were (MOD-11)", () => {
     expect((await readClock(db, o)).dock.pins).toEqual(["water", gone, keep]);
   });
 
-  it("a join that moved a pin is undone though another setting was saved since; not if the dock was", async () => {
-    const [keep, gone] = [
-      await item("food", "Caffè", RICH),
-      await item("food", "Caffè 2", RICH),
-    ];
-    const other = await item("food", "Tè", RICH);
-    const pair = [gone, other].sort().join("|");
-    const prefs = { dock: ["water", gone], notTwins: [pair], rack: [5] };
-    await db
-      .insert(s.settings)
-      .values({ userId: o.id, prefs })
-      .onConflictDoUpdate({ target: s.settings.userId, set: { prefs } });
-    const row = async () => (await db.select().from(s.settings))[0]!;
-    for (const way of ["at once", "by row"] as const) {
-      const r = await unite(keep, gone);
-      if (!r.ok) throw new Error(r.refused);
+  it.each(["at once", "by row"] as const)(
+    "a join that moved a pin is undone, %s, though another setting was saved since; not if the dock was",
+    async (way) => {
+      const [keep, gone] = [
+        await item("food", "Caffè", RICH),
+        await item("food", "Caffè 2", RICH),
+      ];
+      const other = await item("food", "Tè", RICH);
+      const pair = [gone, other].sort().join("|");
+      const prefs = { dock: ["water", gone], notTwins: [pair], rack: [5] };
+      await db
+        .insert(s.settings)
+        .values({ userId: o.id, prefs })
+        .onConflictDoUpdate({ target: s.settings.userId, set: { prefs } });
+      const row = async () => (await db.select().from(s.settings))[0]!;
+      const pref = (key: string, value: unknown) =>
+        run(db, o, savePrefVerb, { key, value });
+      const first = await unite(keep, gone);
+      if (!first.ok) throw new Error(first.refused);
       // a key changed, a key new, a column: the later writes stay
-      await run(db, o, savePrefVerb, { key: "rack", value: [way] });
-      await run(db, o, savePrefVerb, { key: way, value: 1 });
+      await pref("rack", [7]);
+      await pref("place", "Roma");
       await db.update(s.settings).set({ birthYear: 1990 });
-      expect(await revert(db, o, r.changes, undefined, way)).toEqual({ ok: true });
-      expect((await row()).prefs).toMatchObject({ ...prefs, rack: [way], [way]: 1 });
-      expect((await row()).birthYear).toBe(1990);
-    }
-    const r = await unite(keep, gone);
-    if (!r.ok) throw new Error(r.refused);
-    await run(db, o, savePrefVerb, { key: "dock", value: ["steps"] });
-    const was = await row();
-    expect(await revert(db, o, r.changes)).toEqual({ ok: false, refused: "changed" });
-    expect(await row()).toEqual(was);
-  });
+      expect(await revert(db, o, first.changes, undefined, way)).toEqual({ ok: true });
+      const back = await row();
+      expect(back.prefs).toEqual({ ...prefs, rack: [7], place: "Roma" });
+      expect(back.birthYear).toBe(1990);
+
+      const again = await unite(keep, gone);
+      if (!again.ok) throw new Error(again.refused);
+      await pref("dock", ["steps"]);
+      const was = await row();
+      expect(await revert(db, o, again.changes, undefined, way)).toEqual({
+        ...{ ok: false, refused: "changed" },
+      });
+      expect(await row()).toEqual(was);
+    },
+  );
 });
 
 it("a food eaten on 300 days: kept, sealed under what an action is sent (1 MB), undone", async () => {

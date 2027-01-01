@@ -82,12 +82,12 @@ The table's own rows say what is mended. None of the 25 left can be mended witho
 ## Found while mending, 31 Dec, still open
 
 - *(mended 1 Jan)* «Valore per euro» took its reference from today's foods, so a past voto could move: each week's targets row keeps it now (`payload.valueRef`, ADR-0068).
-- A join's undo that moved a pin is refused if the settings changed since. The gallery's Confirm sample still says «Non si può annullare».
+- *(mended 1 Jan)* A join's undo that moved a pin was refused if the settings changed since: now only if the dock, or the «Sono diversi» pairs, did (`verbs/settings-net.ts`). The gallery's Confirm sample still says «Non si può annullare».
 - *(mended 1 Jan)* A receipt's marca and the «Sono diversi» answers follow a join (IN-06). `mergeItems` on two pasti keeps a path of its own; no screen was found that offers it.
 - Before reverting the joins' commits: «Annulla» the joins made since, the old code does not know their `est…` rows.
-- 1 Jan: a food held only by a deleted pasto is refused, named, but no screen shows that pasto: a dead end till the food can come back with it. A join is refused when two ricette share a name and one
-  of them is archived. Numbers put back after a join stay on the kept pasto if only the join is undone.
+- 1 Jan: a food held only by a deleted pasto is refused, named, but no screen shows that pasto: a dead end till the food can come back with it. *(mended 1 Jan)* A join was refused when two ricette share a name and one
+  of them is archived: the archived one takes a number. Numbers put back after a join stay on the kept pasto if only the join is undone.
 
 ## Not seen
 
-The user's own data, so how many past days each fault has already touched; any screen; «Ripeti» rotating ricette from a day; two joined repeats at one hour (tried with no hour).
+The user's own data, so how many past days each fault has already touched; any screen; «Ripeti» rotating ricette from a day. Two joined repeats at one hour: tested 1 Jan, by hour and by part of the day, the kept one with one or two there.
