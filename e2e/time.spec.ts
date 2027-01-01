@@ -151,7 +151,15 @@ test("a tap on a month goes there, the lit one in the line's middle; a swipe on 
       const [x, l] = [e, e.parentElement!].map((n) => n.getBoundingClientRect());
       return Math.abs(x!.left + x!.width / 2 - l!.left - l!.width / 2);
     });
-  await finger(page, box.locator(".k-monthtile"));
+  // the tap shuts what stands open above and draws its own key away: the box stays (W-273 (9))
+  const top = () => box.evaluate((b) => b.getBoundingClientRect().top);
+  const tile = box.locator(".k-monthtile");
+  await tile.scrollIntoViewIfNeeded();
+  const stood = await top();
+  await finger(page, tile);
+  await expect(months).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(Math.abs((await top()) - stood)).toBeLessThan(6);
   await finger(page, months.getByText("feb"));
   await expect(on).toHaveText("febbraio 2027");
   expect(await off()).toBeLessThan(12);
