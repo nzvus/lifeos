@@ -5,10 +5,11 @@
  * di navigazione rompono tutto»). Links, not state: it only changes the page.
  *
  * On a computer (ledger UI-98, his 3 Nov «da pc come si scorre tra le
- * settimane, mesi?») the same move has three more ways: two small arrows on
- * the sides, shown only where there is a mouse (`hover: hover` and `pointer:
- * fine`, kit.css `.k-side`), the keys ← → (`keys`, one per page) and a
- * sideways scroll of the touchpad.
+ * settimane, mesi?») the same move has three more ways: two small arrows,
+ * shown only where there is a mouse (`hover: hover` and `pointer: fine`,
+ * kit.css `.k-side`), which the caller puts beside its title, never at the
+ * sides of a grid, whose cells paid for them (W-219 (7)); the keys ← →
+ * (`keys`, one per page) and a sideways scroll of the touchpad.
  */
 import { useEffect, useRef, type ReactNode } from "react";
 import { useGo } from "./go";
@@ -89,28 +90,23 @@ export function SideArrows({
   next,
   prevLabel,
   nextLabel,
-  onGo,
-  move,
 }: {
   prev: string | null;
   next: string | null;
   prevLabel: string;
   nextLabel: string;
-  onGo?: () => void;
-  move?: (to: string) => void;
 }) {
   return [
     { to: prev, side: "prev", label: prevLabel, sign: "‹" },
     { to: next, side: "next", label: nextLabel, sign: "›" },
-  ].map(({ to, side, label, sign }) => {
-    if (!to) return null;
-    const own = { className: "k-side " + side, "aria-label": label, children: sign };
-    return move ? (
-      <button key={side} type="button" {...own} onClick={() => move(to)} />
-    ) : (
-      <a key={side} href={to} {...own} onClick={onGo} />
-    );
-  });
+  ].map(
+    ({ to, side, label, sign }) =>
+      to && (
+        <a key={side} href={to} className={"k-side " + side} aria-label={label}>
+          {sign}
+        </a>
+      ),
+  );
 }
 
 export function Swipe({
@@ -118,8 +114,6 @@ export function Swipe({
   next,
   label,
   keys = false,
-  prevLabel = "Prima",
-  nextLabel = "Dopo",
   onGo,
   move,
   children,
@@ -129,8 +123,6 @@ export function Swipe({
   label: string;
   /** ← → move it too: only the page's main strip. */
   keys?: boolean;
-  prevLabel?: string;
-  nextLabel?: string;
   /** Before it goes (DateNav keeps its month open). */
   onGo?: () => void;
   /** It moves inside its piece, and `prev` and `next` are no pages (`Time`'s months). */
@@ -141,14 +133,6 @@ export function Swipe({
   return (
     <div className="k-swipe" aria-label={label} {...side}>
       {children}
-      <SideArrows
-        prev={prev}
-        next={next}
-        prevLabel={prevLabel}
-        nextLabel={nextLabel}
-        {...(onGo ? { onGo } : {})}
-        {...(move ? { move } : {})}
-      />
     </div>
   );
 }

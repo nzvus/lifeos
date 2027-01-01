@@ -2,25 +2,22 @@
 /**
  * DateNav (kit.md §3, flows.md §2; ledger UI-76, decided 30 Oct): no ‹ › and no
  * button in the line — the strip swipes a week, the title opens the month,
- * «↩ oggi» is a word in the title's line only when away, today keeps a ring.
+ * away from today the way back stands where the page's sign does, today keeps a ring.
  * Levels like the weather (remembered with `levelKey`): 0 the days, 1 the thin
  * bars under each number (the developer: A «è il migliore»), 2 each day a column
- * that grows into its 24 hours
- * (`rhythm`). Arrows stay only without `levelKey`. Links, not state: every
+ * that grows into its 24 hours (`rhythm`). Links, not state: every
  * day is its own page (`hrefBase` + ISO date). The week and the month are
  * computed from the date. Scores (0–100) colour the bars when given; a tag
  * (the cycle's step, the day's model) names a day under its number.
- * Week mode (Piano, the board Plan): «Settimana 42 · 12–18 ottobre», ‹ ›
- * move a week (`weekBase` + a day of it), the strip's days still open a day.
- * On a computer (ledger UI-98) the strip and the open month also move with
- * arrows on their sides (only with a mouse), ← → and the touchpad (`Swipe`);
- * the open month names itself and stays open on the month it moved to.
+ * On a computer (ledger UI-98) the strip also moves with arrows on its sides (only with a mouse),
+ * ← → and the touchpad (`Swipe`), the open month with the touchpad; over it stand the months
+ * (`Months`), and it stays open on the month it moved to.
  * As the page's header (`page`, change 2026-11-14-five-places, his O1 · O6 · O8): the day is
- * the page's title, the gear beside it; the month and the week number on the line under it with
- * «↩ oggi» and the level dots, then `context` with the page's control; `under` (the weather) sits between the title
- * and the week. The place's name is on the bar, so the page does not repeat it.
+ * the page's title; beside it the month is a tile with the week's dots (`MonthTile`, W-219 (7)) and
+ * the gear. Then `context` with the page's control; `under` (the weather) sits between the title and
+ * the week. The place's name is on the bar, so the page does not repeat it.
  */
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { SideArrows, Swipe, useSideMove } from "./Swipe";
@@ -47,9 +44,10 @@ export type DayBars = {
 };
 import { addDays, shiftMonth, weekOf } from "./calendar";
 export { shiftMonth };
-import { F } from "./format";
+import { F, monthSaid } from "./format";
 import { cssShare } from "./numbers";
 import { MonthDot, MonthGrid } from "./MonthGrid";
+import { Months, MonthTile } from "./Months";
 
 export function DateNav({
   day,
@@ -57,19 +55,17 @@ export function DateNav({
   hrefBase,
   scores = {},
   tags = {},
-  mode = "day",
-  weekBase,
   bars,
   rhythm,
   nowMinute = null,
   levelKey,
-  page,
+  page = {},
   under,
 }: {
-  /** The strip is the page's header: the day is the title (needs `levelKey`). */
+  /** What stands in the page's header with the day, its title. */
   page?: {
     of?: GlyphOf;
-    /** A line of its own under the month and the week (the cycle's step). */
+    /** A line of its own under the title (the cycle's step). */
     context?: string;
     /** A control of the page beside `context` (the day's «Giornata ▾»). */
     extra?: ReactNode;
@@ -83,14 +79,11 @@ export function DateNav({
   rhythm?: Record<string, Rhythm>;
   /** The minute now, on today's column. */
   nowMinute?: number | null;
-  /** With it the strip has levels, kept under this key, and no arrows. */
+  /** With it the strip has levels, kept under this key, and moves by the week. */
   levelKey?: string;
   /** Each day's thin bars; when given they replace the score's line. */
   bars?: Record<string, DayBars>;
   day: string;
-  mode?: "day" | "week";
-  /** Week mode: the prefix of a week's page ("/piano?settimana="). */
-  weekBase?: string;
   today: string;
   /** Prefix of a day's page: "/oggi/" → "/oggi/2026-10-15". */
   hrefBase: string;
@@ -103,24 +96,13 @@ export function DateNav({
   const level = levelKey ? stored : 1;
   const href = (d: string) => hrefBase + d;
   const bar = (d: string) => F.judge(scores[d]).tone;
-  const week = mode === "week";
   const days = weekOf(day);
-  const first = days[0]!;
-  const last = days[6]!;
-  const title = week ? "Settimana " + F.week(day).replace(/^sett\.\s/, "") : F.Day(day);
-  const sub = week
-    ? first.slice(5, 7) === last.slice(5, 7)
-      ? Number(first.slice(8)) + "–" + Number(last.slice(8)) + " " + F.month(first)
-      : F.date(first) + " – " + F.date(last)
-    : F.month(day) + " · " + F.week(day);
-  const step = (n: number, byWeek = false) =>
-    week && weekBase
-      ? weekBase + addDays(day, n * 7)
-      : href(addDays(day, byWeek ? n * 7 : n));
-  const away = week ? !days.includes(today) : day !== today;
+  const title = F.Day(day);
+  const week = (n: number) => href(addDays(day, n * 7));
+  const away = day !== today;
   const weekMove = useSideMove(
-    levelKey ? step(-1, true) : null,
-    levelKey ? step(1, true) : null,
+    levelKey ? week(-1) : null,
+    levelKey ? week(1) : null,
     Boolean(levelKey),
   );
   // The month moved to opens again: after a page load, or a move by the app's script (task 6)
@@ -142,120 +124,80 @@ export function DateNav({
       /* no storage */
     }
   };
-  const dots = (bars || rhythm) && (
-    <button
-      type="button"
-      className="lvb"
-      onClick={next}
-      aria-label={
-        "La settimana mostra " +
-        LEVELS[level] +
-        ": tocca per " +
-        LEVELS[(level + 1) % (max + 1)]
-      }
-    >
-      <span className="k-lv" aria-hidden="true">
-        {Array.from({ length: max + 1 }, (_, i) => (
-          <i key={i} className={i <= level ? "on" : ""} />
-        ))}
-      </span>
-    </button>
-  );
+  const leveled = Boolean(bars || rhythm);
+  const levelSaid =
+    "La settimana mostra " +
+    LEVELS[level] +
+    ": tocca per " +
+    LEVELS[(level + 1) % (max + 1)];
   const said = (d: string) =>
     F.day(d) +
     (tags[d] ? ", " + tags[d] : "") +
     (scores[d] !== undefined ? ", voto " + scores[d] : "");
-  // the title is the key that opens the month
-  const heading = (words: ReactNode) => (
-    <button
-      type="button"
-      className="ttl"
-      onClick={() => setMonth(!month)}
-      aria-expanded={month}
-      aria-label={title + ". Tocca per " + (month ? "chiudere" : "aprire") + " il mese"}
-    >
-      {words}
-    </button>
-  );
-  const dated = heading(
-    <>
-      {title} <small>{sub}</small>
-    </>,
-  );
+  const tile = useRef<HTMLButtonElement>(null);
+  /** The lit month shuts it: the focus it had goes to the tile. */
+  const shut = () => {
+    setMonth(false);
+    tile.current?.focus({ preventScroll: true });
+  };
   // every link in it (the days, the month, «↩ oggi», the arrows) a move by the app's script
   const follow = useGoLinks();
   return (
     <div className="k-dn" onClick={follow}>
-      {levelKey && page ? (
-        <header className="k-dnpage">
-          <div className="top lv">
-            <h1 className="k-ph-t">
-              {page.of && <Glyph of={page.of} size="l" />}
-              {heading(title)}
-            </h1>
-            {page.add}
-            <a
-              className="k-btn icon"
-              href={page.settingsHref ?? "/profilo"}
-              aria-label="Profilo e impostazioni"
-            >
-              <Glyph of={{ ui: "settings" }} size="m" />
-            </a>
-          </div>
-          <div className="top lv sub">
-            <span className="k-meta">{sub}</span>
-            {away && (
-              <a className="back" href={href(today)}>
-                ↩ oggi
-              </a>
-            )}
-            {dots}
-          </div>
-          {(page.context || page.extra) && (
-            <div className="top lv sub">
-              <span className="k-meta">{page.context}</span>
-              {page.extra}
-            </div>
-          )}
-          {under}
-        </header>
-      ) : levelKey ? (
+      <header className="k-dnpage">
         <div className="top lv">
-          {dated}
           {away && (
-            <a className="back" href={week && weekBase ? weekBase + today : href(today)}>
-              {week ? "↩ questa settimana" : "↩ oggi"}
+            <a className="back" href={href(today)} aria-label="Torna a oggi">
+              ↩
             </a>
           )}
-          {dots}
-        </div>
-      ) : (
-        <div className="top">
-          <a
-            className="nav"
-            href={step(-1)}
-            aria-label={week ? "Settimana prima" : "Giorno prima"}
-          >
-            ‹
-          </a>
-          {dated}
-          <a
-            className="nav"
-            href={step(1)}
-            aria-label={week ? "Settimana dopo" : "Giorno dopo"}
-          >
-            ›
-          </a>
-          {away && (
-            <a
-              href={week && weekBase ? weekBase + today : href(today)}
-              className="k-btn secondary"
+          <h1 className="k-ph-t">
+            {page.of && !away && <Glyph of={page.of} size="l" />}
+            <button
+              type="button"
+              className="ttl"
+              onClick={() => setMonth(!month)}
+              aria-expanded={month}
+              aria-label={
+                title + ". Tocca per " + (month ? "chiudere" : "aprire") + " il mese"
+              }
             >
-              Oggi
-            </a>
+              {title}
+            </button>
+          </h1>
+          {(leveled || !month) && (
+            <MonthTile
+              ref={tile}
+              levels={leveled ? max + 1 : 0}
+              level={level}
+              // the open month's line says the month: then its dots alone, the week's own key
+              {...(month
+                ? { day: null, "aria-label": levelSaid, onClick: next }
+                : {
+                    day,
+                    "aria-expanded": false,
+                    "aria-label": monthSaid(day, today) + ". Tocca per aprire il mese",
+                    onClick: () => setMonth(true),
+                  })}
+            />
           )}
+          {page.add}
+          <a
+            className="k-btn icon"
+            href={page.settingsHref ?? "/profilo"}
+            aria-label="Profilo e impostazioni"
+          >
+            <Glyph of={{ ui: "settings" }} size="m" />
+          </a>
         </div>
-      )}
+        {(page.context || page.extra) && (
+          <div className="top lv sub">
+            <span className="k-meta">{page.context}</span>
+            {page.extra}
+          </div>
+        )}
+        {under}
+      </header>
       <nav
         className={"k-week" + (levelKey ? " lv" + level : "")}
         aria-label={
@@ -265,8 +207,8 @@ export function DateNav({
       >
         {levelKey && (
           <SideArrows
-            prev={step(-1, true)}
-            next={step(1, true)}
+            prev={week(-1)}
+            next={week(1)}
             prevLabel="Settimana prima"
             nextLabel="Settimana dopo"
           />
@@ -308,18 +250,19 @@ export function DateNav({
         })}
       </nav>
       <div className={"k-reveal" + (month ? " on" : "")}>
-        <div>
-          <span className="k-cap k-monthname">
-            {F.month(day)} {day.slice(0, 4)}
-          </span>
+        <div inert={!month}>
           <Swipe
             prev={hrefBase + shiftMonth(day, -1)}
             next={hrefBase + shiftMonth(day, 1)}
             label="Il mese: scorri per quello prima o dopo"
-            prevLabel="Mese prima"
-            nextLabel="Mese dopo"
             onGo={keepMonth}
           >
+            <Months
+              day={day}
+              today={today}
+              to={(d) => ({ href: href(d), onClick: keepMonth })}
+              back={{ said: "Tocca per chiudere il mese", onClick: shut }}
+            />
             <MonthGrid
               day={day}
               label="Il mese"
