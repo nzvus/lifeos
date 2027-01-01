@@ -11532,7 +11532,8 @@ body > .k-page {
    the width, each its line's sample and its word (VIS-112) ---------- */
 .k-cuberunline {
   position: relative;
-  display: block;
+  /* in its key the line's own margin stays inside the tile */
+  display: flow-root;
   height: 58px;
 }
 /* round 17: the total in a band of its own between the bars' foot and the line, never on either */
