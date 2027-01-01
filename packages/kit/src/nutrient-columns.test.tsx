@@ -21,9 +21,9 @@ describe("a kind's number (PAT-13)", () => {
   it("is edited on a tap and on a hold, in its own button", () => {
     expect(html(async () => null)).toContain('class="k-misnum k-tap"');
   });
-  it("asks for every kind with no number too, after the known, never for «senza stima» (FD-06)", () => {
+  it("asks for every kind with no number too, after the known, never for «tipo non noto» (FD-06)", () => {
     const names = (h: string) =>
-      ["Zuccheri", "integrali", "raffinati", "senza stima"].map((n) => h.includes(n));
+      ["Zuccheri", "integrali", "raffinati", "tipo non noto"].map((n) => h.includes(n));
     expect(names(html(async () => null))).toEqual([true, true, true, false]);
     expect(names(html())).toEqual([true, false, false, false]);
   });
