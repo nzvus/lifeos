@@ -12574,11 +12574,6 @@ button.k-ring-sq {
   min-width: 0;
   cursor: pointer;
 }
-/* the browser kept its place by a thing centred beside the box, and slid the page by half of what
-   grew; the focus: till its part is gone too */
-html:has(.k-sfacts > :is(.k-grownpart, .k-sfact:focus)) {
-  overflow-anchor: none;
-}
 /* its tile wears the icon: once (rule 03) */
 .k-sfact-grown .k-chead-icon {
   display: none;

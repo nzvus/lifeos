@@ -104,6 +104,8 @@ export function siblingsInPage(bandPx = 24) {
       // nor a lit act or chip (`.on`): the one filled primary, chips ink when on (VIS-85) — its
       // state, not a second look (the box's «✓» lit beside «× 1» and the bin, W-120)
       if (t.el.classList.contains("on")) continue;
+      // nor an exercise skipped, its stripes (`.off`): its state too, not a second look (W-273 (5))
+      if (t.el.matches(".k-livechip.off")) continue;
       // nor a grown tile: one ground with its area below, flat as that is (PAT-13, `kinds.md` 9)
       if (t.el.classList.contains("k-grown")) continue;
       const k = Math.round(t.r.top) + "|" + Math.round(t.r.height / 4);
