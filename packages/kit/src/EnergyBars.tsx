@@ -186,10 +186,21 @@ export function EnergyBars({
           }
           over={
             sp.sofar !== null && (
-              <span
-                className="k-ebar-sofar"
-                style={{ left: P((sp.sofar / g.top) * 100) }}
-              />
+              <>
+                {sp.end > sp.sofar && (
+                  <span
+                    className="k-ebar-ahead"
+                    style={{
+                      left: P((sp.sofar / g.top) * 100),
+                      width: P(((sp.end - sp.sofar) / g.top) * 100),
+                    }}
+                  />
+                )}
+                <span
+                  className="k-ebar-sofar"
+                  style={{ left: P((sp.sofar / g.top) * 100) }}
+                />
+              </>
             )
           }
         />

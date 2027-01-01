@@ -10,7 +10,7 @@ const words = {
 const noop = () => {};
 
 describe("ListHead (VIS-110, PAT-100: a list's actions at its head, with its search)", () => {
-  it("one row: the search first, then the dashed «+», then the caller's tiles; the band under", () => {
+  it("one row: the search first, then the «+», then the caller's tiles; the band under", () => {
     const html = renderToStaticMarkup(
       <ListHead
         query=""

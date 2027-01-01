@@ -303,7 +303,7 @@ export function drawnAsCube(s: DayItem): boolean {
 
 /**
  * A session not done with no working set yet (put by the Piano, or begun and left): open, it
- * is the done box's own chart with every proposed set dashed — its routine of the day (PAT-106;
+ * is the done box's own chart with every proposed set hatched — its routine of the day (PAT-106;
  * his W-139 «la scheda vera del giorno», Q-407 (a)).
  */
 export function drawnAsRoutine(s: DayItem): boolean {

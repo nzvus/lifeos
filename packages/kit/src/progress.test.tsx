@@ -71,7 +71,7 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
     expect(h).not.toContain("k-at ");
   });
 
-  it("the week's glasses: today marked by its day, what is due by now dashed, the usual a dotted line (§290)", () => {
+  it("the week's glasses: today marked by its day, what is due by now a line, the usual a dotted line (§290)", () => {
     const h = renderToStaticMarkup(
       <Progress
         d={{

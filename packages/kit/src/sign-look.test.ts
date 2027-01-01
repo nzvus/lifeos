@@ -1,0 +1,64 @@
+// The fill (PAT-115, Q-696 (a)): a hatch says planned and a dash says expected, everywhere on the
+// pages in use, each drawn one way. A new one of either is added here with what it means.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { cutAt } from "./DayHours";
+
+const css = readFileSync(new URL("../styles/kit.css", import.meta.url), "utf8").replace(
+  /\/\*[\s\S]*?\*\//g,
+  "",
+);
+/** Every rule with its own declarations: its selector on one line. */
+const rules = [...css.matchAll(/([^{};]*)\{([^{}]*)\}/g)].map((m) => ({
+  sel: m[1]!.trim().replace(/\s+/g, " "),
+  body: m[2]!,
+}));
+const drawn = (of: RegExp) => rules.filter((r) => of.test(r.body)).map((r) => r.sel);
+
+/** Pieces no page in use draws: they keep theirs till they are redone or go. */
+const OLD = /^\.k-(seg|spendmark|tb|tt|tc|tdays|done|chart|dh-ground|dh-wx)\b/;
+
+describe("The fill's two signs", () => {
+  it("the hatch is drawn once, for what is planned", () => {
+    const own = drawn(/repeating-linear-gradient\(/).filter((s) => !OLD.test(s));
+    expect(own).toHaveLength(2);
+    expect(own[0]).toContain(".k-shape.planned .k-box::before");
+    // the lines under the cube's columns, 16 px apart: a grid
+    expect(own[1]).toBe(".k-cubeview .k-cubesets");
+    const planned =
+      /planned|\.plan\b|\.pl\b|k-timehour\.running|k-repeat-key\[aria-pressed/;
+    for (const sel of drawn(/:\s*[^;]*var\(--hatch\)/)) expect(sel).toMatch(planned);
+  });
+  it("the dash is only for what is expected, in one of its two tokens", () => {
+    expect(
+      drawn(/\bdashed\b|stroke-dasharray:\s*[\d. ]+;/).filter((s) => !OLD.test(s)),
+      // the last time's line: dots
+    ).toEqual([".k-cuberun path.last"]);
+    for (const sel of drawn(/var\(--dash(-line)?\)/)) expect(sel).toMatch(/ahead/);
+  });
+  it("a level is cut at now: what has been, and what is to come from the same point", () => {
+    const pts = [
+      [0, 0],
+      [10, 100],
+      [20, 50],
+    ] as const;
+    const at15 = [15, 75];
+    expect(cutAt(pts, 15)).toEqual([
+      [[0, 0], [10, 100], at15],
+      [at15, [20, 50]],
+    ]);
+    expect(cutAt(pts, 10)).toEqual([
+      [
+        [0, 0],
+        [10, 100],
+      ],
+      [
+        [10, 100],
+        [20, 50],
+      ],
+    ]);
+    // all of it over, all of it still to come
+    expect(cutAt(pts, 30)[1]).toEqual([]);
+    expect(cutAt(pts, -5)[0]).toEqual([]);
+  });
+});

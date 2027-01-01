@@ -314,7 +314,7 @@ export default async function GymPage({
     ...(elapsed !== null ? { value: F.num(elapsed, "min") } : {}),
     ...(scoredBox?.score ? { score: scoredBox.score } : {}),
   };
-  // The session as its cube (PAT-106): what is done solid, what is proposed dashed.
+  // The session as its cube (PAT-106): what is done solid, what is proposed hatched.
   const cubeOf = (list: readonly ReturnType<typeof readAt>[]) =>
     sessionCube(
       session,

@@ -314,7 +314,7 @@ export function ProgressSample() {
                       { d: "V", share: 0.34 },
                       { d: "S", share: 0.34 },
                       { d: "D", share: 0 },
-                      // today: what is due by now dashed, the week's mean dotted (§290)
+                      // today: what is due by now a line, the week's mean dotted (§290)
                       { d: "L", share: 0.42, today: true, plan: 0.75 },
                     ],
                     usual: 0.5,

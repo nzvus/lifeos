@@ -110,7 +110,7 @@ function quantile(xs: number[], f: number): number {
 }
 
 /** Sleep shut (his Q-251 (a)): the hours of each of the 14 nights to the day, a gap where none,
- * the need's band (7–9 h) dashed — the same chip as creatine, the goal and the cost. */
+ * the need's band (7–9 h) a thin line — the same chip as creatine, the goal and the cost. */
 function nightsSpark(
   nights: readonly { day: IsoDate; start: Date; end: Date }[],
   date: IsoDate,

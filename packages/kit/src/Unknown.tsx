@@ -1,6 +1,6 @@
 /**
  * Unknown (PAT-55, PAT-103): what is not known because its coverage is below its threshold
- * (MOD-41, PRD-23), in the drawing that would stand there, dashed and empty — a judgement's mark
+ * (MOD-41, PRD-23), in the drawing that would stand there, faint and empty — a judgement's mark
  * and number (`Judge`), or, with a `name`, a measure's name, number and bar (`MeasureTree`). What
  * is missing is said to a screen reader only. `tile`: in a tile of its own, where it stands alone
  * in a section (VIS-111).

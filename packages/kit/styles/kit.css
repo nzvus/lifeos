@@ -303,14 +303,38 @@ textarea {
   opacity: 1;
   transform: none;
 }
+/* ---------- planned has one look, this hatch, and nothing else has it (PAT-115, Q-696 (a)): each
+   place draws `var(--hatch)` in its colour `--hc`, as strong as `--hp` says. In a chart's SVG a
+   pattern draws it. Expected is the dash (`--dash`, `--dash-line`) ---------- */
+.k-row.planned .k-rail .bar,
+.k-shape.planned .k-box::before,
+.k-wbars > i.plan,
+.k-variant.planned,
+.k-repeat-key::after,
+.k-cubepart .bar.planned,
+:is(.k-cubesets, .k-cubetile) .plan,
+.k-mbar-part.plan,
+.k-liveserie .plan,
+.k-livekeys3 .m.plan,
+.k-bandrows .pl,
+.k-pairtiles .plan,
+.k-msky-bar > .pl,
+.k-time .planned::before,
+.k-timehour {
+  --hatch: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--hc, var(--ink)) var(--hp, 62%), transparent) 0 2px,
+    transparent 2px 6px
+  );
+}
+.k-hours .hatch,
+.k-ring-hatch {
+  fill: color-mix(in srgb, var(--ink) 55%, transparent);
+}
 .k-row.planned .k-rail .bar {
-  opacity: 0.35;
-}
-.k-row.planned .k-rail .ico {
-  border-style: dashed;
-}
-.k-row.planned .k-title {
-  color: var(--muted);
+  --hc: var(--fam);
+  --hp: 100%;
+  background: var(--hatch);
 }
 /* a previsto's key on its rail (PAT-15, VIS-60): a ring on the bar under the hour, its mark a
    tick or a play; out of the flow, so no tile moves; its zone reaches the free 8 px on each side
@@ -343,7 +367,7 @@ textarea {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 1.5px dashed color-mix(in srgb, var(--fam) 70%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--fam) 70%, transparent);
   background: var(--sheet);
 }
 .k-railkey .ring svg {
@@ -351,7 +375,7 @@ textarea {
   height: 12px;
   opacity: 0.75;
 }
-/* «Orari»: the type's own dashed ring is the key; the mark a small badge on its edge */
+/* «Orari»: the type's own ring is the key; the mark a small badge on its edge */
 .k-row.times > .k-railkey {
   left: 0;
   top: 22px;
@@ -404,11 +428,9 @@ textarea {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: repeating-linear-gradient(
-    135deg,
-    transparent 0 6px,
-    color-mix(in srgb, var(--fam) 9%, transparent) 6px 8px
-  );
+  --hc: var(--fam);
+  --hp: 38%;
+  background: var(--hatch);
   pointer-events: none;
 }
 .k-box.food {
@@ -671,7 +693,7 @@ textarea {
   left: 0;
   right: 0;
   bottom: 70%;
-  border-top: 1.5px dashed color-mix(in srgb, var(--fam) 70%, transparent);
+  border-top: 1.5px solid color-mix(in srgb, var(--fam) 28%, transparent);
   pointer-events: none;
 }
 .k-sky .w {
@@ -2981,12 +3003,9 @@ button.k-link {
   background: var(--hairline);
 }
 .k-wbars > i.plan {
-  background-image: repeating-linear-gradient(
-    135deg,
-    var(--muscle-chest) 0 1.5px,
-    transparent 1.5px 3px
-  ) !important;
-  background-color: transparent !important;
+  --hc: var(--muscle-chest);
+  --hp: 100%;
+  background: var(--hatch) !important;
 }
 .k-week a[aria-current] .k-wbars {
   opacity: 1;
@@ -3016,7 +3035,7 @@ button.k-link {
   border-radius: var(--r-bar) var(--r-bar) 0 0;
 }
 .k-sky.chip .line {
-  border-top: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
 }
 /* the day's weather card on Oggi (E11, 2026-10-25): closed compact, open with the hours, the air, the light */
 .k-wx {
@@ -3264,7 +3283,6 @@ button.k-link {
   fill: none;
   stroke: var(--hairline);
   stroke-width: 2;
-  stroke-dasharray: 3 3;
 }
 .k-wxarc .hz {
   stroke: var(--hairline);
@@ -3649,9 +3667,9 @@ button.k-link {
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px dashed color-mix(in srgb, var(--ink) 40%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
 }
-/* ---------- the parts of the day (UI-77, 30 Oct): a band of the part's sky, empty time dashed ---------- */
+/* ---------- the parts of the day (UI-77, 30 Oct): a band of the part's sky, empty time a faint line ---------- */
 .k-part {
   position: relative;
   display: flex;
@@ -3702,9 +3720,8 @@ button.k-link {
 }
 .k-part .arc {
   fill: none;
-  stroke: color-mix(in srgb, var(--ink) 22%, transparent);
+  stroke: color-mix(in srgb, var(--ink) 8%, transparent);
   stroke-width: 1;
-  stroke-dasharray: 2 3;
 }
 .k-part .sun {
   fill: var(--macro-carbs);
@@ -3745,7 +3762,7 @@ button.k-link {
   justify-self: start;
   width: 0;
   margin-left: 1px;
-  border-left: 2px dashed color-mix(in srgb, var(--muted) 55%, transparent);
+  border-left: 2px solid color-mix(in srgb, var(--muted) 22%, transparent);
 }
 /* one thin tile, as the opened day's keys (W-283, VIS-62): 36 px drawn, touched at 44 */
 .k-gap button {
@@ -3828,7 +3845,7 @@ button.k-link {
 .k-day24 .gd {
   left: 0;
   right: 0;
-  border-top: 1px dashed color-mix(in srgb, var(--ink) 12%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .k-day24 .sl {
   left: 25%;
@@ -4161,7 +4178,7 @@ button.k-link {
   background: transparent;
   color: inherit;
   font: inherit;
-  text-decoration: underline dotted;
+  text-decoration: underline color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 4px;
   cursor: pointer;
 }
@@ -4270,7 +4287,6 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
   flex-direction: row;
   align-items: center;
   gap: var(--space-row);
-  border-style: dashed;
 }
 .k-elencotwins {
   min-height: var(--touch);
@@ -4495,7 +4511,7 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
   margin-block: 8px;
   margin-inline-start: 16px;
   aspect-ratio: 1;
-  /* the same dashed «+» as every list's head (`.k-listhead`) */
+  /* the same «+» as every list's head (`.k-listhead`) */
   --kin: var(--hairline);
   color: var(--ink);
 }
@@ -4809,13 +4825,6 @@ button.k-part.toggle {
   position: static;
   width: 18px;
   height: 18px;
-}
-/* a previsto in a folded part: the same icon, its strokes dashed (VIS-22; his 20 Nov) */
-.k-part .ics .pl {
-  display: inline-flex;
-}
-.k-part .ics .pl svg * {
-  stroke-dasharray: 2.5 2;
 }
 /* his phone is ≤ 360 px: the icons shrink there, never go (VIS-61; his 17 Nov) */
 @media (max-width: 380px) {
@@ -5548,7 +5557,7 @@ html {
   cursor: pointer;
 }
 .k-misnum {
-  border-bottom: 1px dashed currentColor;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 45%, transparent);
 }
 /* each touched at 44 around it (PRD-12) */
 .k-misnum::after {
@@ -5633,7 +5642,7 @@ html {
    above); bottom right a tap opens a piece under it; top left a hold does more. A pick has no
    mark, an action is its icon, the box's halves are tabs. A row where every tile opens carries
    the mark once, on its first tile. Not marked: a stato's hold (W-167), a box's title, a number
-   in a line (`.k-misnum`, its dashed line), the «cos'è» pieces (W-150, W-131), the
+   in a line (`.k-misnum`, its thin line), the «cos'è» pieces (W-150, W-131), the
    views' dots (no tile to carry a corner; the dots are VIS-70's own mark), the live gym's
    steppers and the dock's chips (not counted yet: their own studies). */
 :is(
@@ -6212,7 +6221,7 @@ html:has(.k-voto-grid .k-grownpart) {
   justify-content: center;
   min-width: var(--ctl-dense);
   padding: 0;
-  border: 1px dashed var(--kin);
+  border: 1px solid color-mix(in srgb, var(--kin) 35%, transparent);
   background: transparent;
   color: var(--kin);
 }
@@ -6510,7 +6519,7 @@ html:has(.k-voto-grid .k-grownpart) {
   justify-content: flex-start;
   gap: 6px;
 }
-/* the two halves: the view shown now hatched while shut, the open one filled (his §170) */
+/* the two halves: the view shown now a tone lighter while shut, the open one filled (his §170) */
 .k-xorhalf {
   color: var(--muted);
   font-family: var(--font-display);
@@ -6520,13 +6529,7 @@ html:has(.k-voto-grid .k-grownpart) {
 }
 .k-box.bands .k-xor > .k-xorhalf.now {
   color: var(--ink);
-  background:
-    repeating-linear-gradient(
-      -45deg,
-      color-mix(in oklab, var(--ink) 14%, transparent) 0 2px,
-      transparent 2px 7px
-    ),
-    var(--tile);
+  background: color-mix(in oklab, var(--ink) 16%, transparent);
 }
 .k-box.bands .k-xor > .k-xorhalf.on {
   color: var(--paper);
@@ -7549,12 +7552,14 @@ button.k-kname::after {
   background: transparent;
 }
 /* a barcode's preview (Q-464 (P1), PAT-13; `Preview`): what is not written yet has the
-   previsto's look — its marca and confezione outlined dashed, no fill, no stripe (VIS-22); a
+   previsto's look — its marca and confezione outlined and hatched, no stripe (VIS-22); a
    tile whose value would change is yellowed (his «ingiallimento»), one he keeps a thin edge */
 .k-box.bands .k-zones .k-kinrow > .k-variant.planned {
-  outline: 1.5px dashed var(--kin, var(--ink));
+  outline: 1.5px solid var(--kin, var(--ink));
   outline-offset: -2px;
-  background: transparent;
+  --hc: var(--kin, var(--ink));
+  --hp: 38%;
+  background: var(--hatch);
   box-shadow: none;
 }
 .k-box.bands .k-zones .k-kinrow > .k-variant.planned::before {
@@ -7925,7 +7930,7 @@ a.k-head.k-namego {
   opacity: 0.1;
 }
 /* ListHead (VIS-110, his §233): a list's actions at its head — one row of tiles: the search, the
-   dashed «+» square, the caller's tiles; 36 px cells, one 4 px gap */
+   «+» square, the caller's tiles; 36 px cells, one 4 px gap */
 .k-listhead {
   --gap: 4px;
   --cell-h: 36px;
@@ -8242,8 +8247,7 @@ body > .k-page {
   opacity: 0.5;
 }
 /* «the advised» hours (Q-505 (A)): a 4 px strip on the bars' foot — solid where the science is
-   sure, the bullet's planned hatch (.k-tb .plan) where it is a stima; the bars and the line's dot
-   go up over it */
+   sure, faint where it is a stima; the bars and the line's dot go up over it */
 .k-clock-advised {
   position: absolute;
   left: 0;
@@ -8259,8 +8263,7 @@ body > .k-page {
   top: 0;
   bottom: 0;
   border-radius: 1px;
-  color: color-mix(in srgb, var(--ink) 55%, transparent);
-  background: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 4px);
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
 }
 .k-clock-advised > i.sure {
   background: color-mix(in srgb, var(--ink) 85%, transparent);
@@ -8469,12 +8472,9 @@ body > .k-page {
   padding: var(--sp-1) var(--ring);
   border-radius: calc(var(--r-control) + var(--ring)) /
     calc(var(--r-control) + var(--sp-1));
-  background: repeating-linear-gradient(
-      135deg,
-      transparent 0 var(--tile-r),
-      color-mix(in srgb, var(--fam) 30%, transparent) var(--tile-r) var(--sp-2)
-    )
-    content-box;
+  --hc: var(--fam);
+  --hp: 38%;
+  background: var(--hatch) content-box;
 }
 .k-repeat-key[aria-pressed="true"] {
   background: color-mix(in srgb, var(--fam) 30%, var(--paper));
@@ -8510,7 +8510,7 @@ body > .k-page {
   opacity: 0.75;
 }
 .k-partsun > .arc {
-  stroke-dasharray: 2 2.5;
+  stroke-opacity: 0.35;
 }
 .k-partsun > .sun {
   fill: var(--macro-carbs);
@@ -8609,10 +8609,11 @@ body > .k-page {
   bottom: 0;
   left: var(--from);
   width: calc(var(--to) - var(--from));
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--ink) 45%, transparent) 0 var(--ring),
-    transparent var(--ring) var(--sp-1)
+  /* «about»: what may be there fades out, it is no plan (PAT-115) */
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ink) 55%, transparent),
+    color-mix(in srgb, var(--ink) 8%, transparent)
   );
 }
 /* each end stands outside what it bounds: two handles from the start, never one */
@@ -8903,7 +8904,7 @@ body > .k-page {
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px dashed color-mix(in srgb, var(--ink) 55%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
 }
 .k-at-bars .zero {
   border-top-style: solid;
@@ -9013,18 +9014,12 @@ body > .k-page {
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--fam) 70%, transparent));
 }
 .k-at .goal {
-  fill: color-mix(in srgb, var(--herb) 24%, transparent);
-}
-.k-at .goal {
-  stroke: color-mix(in srgb, var(--herb) 55%, transparent);
-  stroke-width: 1;
-  stroke-dasharray: 2 3;
-  vector-effect: non-scaling-stroke;
+  fill: color-mix(in srgb, var(--herb) 30%, transparent);
 }
 .k-at .ahead {
   stroke: var(--fam);
   stroke-width: 1.5;
-  stroke-dasharray: 3 3;
+  stroke-dasharray: var(--dash-line);
   vector-effect: non-scaling-stroke;
 }
 .k-at .now {
@@ -9110,7 +9105,7 @@ body > .k-page {
   left: 0;
   right: 0;
   padding: 2px 8px 0 0;
-  border-top: 1px dashed color-mix(in srgb, var(--ink) 40%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
   font-size: var(--fs-b4);
   text-align: right;
   color: var(--muted);
@@ -9162,14 +9157,14 @@ body > .k-page {
 .k-at .glass.today .in {
   background: var(--fam);
 }
-/* §290: what is due by now, dashed across today's glass (the «previsto»); the usual, one faint
+/* §290: what is due by now, a line across today's glass; the usual, one faint
    dotted line across the week with its word at the end */
 .k-at .glass .plan {
   position: absolute;
   left: -2px;
   right: -2px;
   height: 0;
-  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 70%, transparent);
+  border-top: 1.5px solid color-mix(in srgb, var(--ink) 70%, transparent);
 }
 .k-at .glasses .mean {
   position: absolute;
@@ -10054,7 +10049,7 @@ body > .k-page {
 }
 
 /* ---------- Cube (PAT-106; his §284 «olap», §287 «stupiscimi»): an activity's tile cut by four
-   chips; what was done solid, what was planned dashed, the last time faint; the muscle is the
+   chips; what was done solid, what was planned hatched, the last time faint; the muscle is the
    colour (`--mu`); each cut a fixed height, many tiles sideways (his §178, §281, §287) ---------- */
 .mu-chest {
   --mu: var(--muscle-chest);
@@ -10107,7 +10102,7 @@ body > .k-page {
   height: 168px;
   animation: k-at-in var(--t-box, 0.5s) ease both;
 }
-/* the sets: bars against the record line, a faint tick for the last time, a dashed frame for the plan */
+/* the sets: bars against the record line, a faint tick for the last time, the plan hatched behind */
 .k-cubesets {
   position: relative;
   display: flex;
@@ -10127,7 +10122,7 @@ body > .k-page {
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px dashed color-mix(in srgb, var(--herb) 70%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--herb) 55%, transparent);
   pointer-events: none;
 }
 .k-cubepart {
@@ -10183,11 +10178,8 @@ body > .k-page {
   box-shadow: none;
 }
 .k-cubepart .bar.planned {
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--mu) 55%, transparent) 0 2px,
-    transparent 2px 5px
-  );
+  --hc: var(--mu);
+  background: var(--hatch);
   box-shadow: none;
 }
 .k-cubepart .bar.record {
@@ -10196,13 +10188,15 @@ body > .k-page {
     0 0 10px var(--herb),
     inset 0 2px 0 var(--herb);
 }
-.k-cubepart .plan {
+.k-cubesets .plan {
   bottom: 0;
   left: 0;
   right: 0;
-  border: 1px dashed color-mix(in srgb, var(--ink) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mu) 80%, transparent);
   border-bottom: 0;
   border-radius: 3px 3px 0 0;
+  --hc: var(--mu);
+  background: var(--hatch);
 }
 .k-cubepart .last {
   bottom: var(--lh);
@@ -10239,7 +10233,7 @@ body > .k-page {
 }
 .k-cuberun path.plan {
   stroke: color-mix(in srgb, var(--ink) 60%, transparent);
-  stroke-dasharray: 4 3;
+  stroke-width: 1;
 }
 .k-cuberun path.last {
   stroke: color-mix(in srgb, var(--ink) 35%, transparent);
@@ -10324,7 +10318,6 @@ body > .k-page {
 .k-cube .spark .trend {
   stroke: color-mix(in srgb, var(--ink) 45%, transparent);
   stroke-width: 1;
-  stroke-dasharray: 3 3;
   vector-effect: non-scaling-stroke;
 }
 .k-cube .dot {
@@ -10363,10 +10356,12 @@ body > .k-page {
   background: var(--mu);
 }
 .k-cubetile .mini .plan {
-  border: 1px dashed color-mix(in srgb, var(--ink) 50%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mu) 80%, transparent);
   border-bottom: 0;
+  --hc: var(--mu);
+  background: var(--hatch);
 }
-/* the sessions over time: columns, today lit, the trend dashed across */
+/* the sessions over time: columns, today lit, the trend a thin line across */
 .k-cubetime {
   display: flex;
   flex-direction: column;
@@ -10434,8 +10429,7 @@ body > .k-page {
 .k-cubetime line {
   stroke: var(--ink);
   stroke-opacity: 0.5;
-  stroke-width: 1.2;
-  stroke-dasharray: 4 3;
+  stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 /* the legend: the parts in their colours, one taps to light it everywhere */
@@ -10583,16 +10577,7 @@ body > .k-page {
 }
 .k-cubesets.wide .plan {
   bottom: 0;
-  border: 1px dashed color-mix(in srgb, var(--ink) 55%, transparent);
-  border-bottom: 0;
   border-radius: 4px 4px 0 0;
-}
-.k-cubesets.wide .plan.only {
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--mu) 35%, transparent) 0 2px,
-    transparent 2px 6px
-  );
 }
 /* a planned set alone says its reps too, as a done one does */
 .k-cubesets.wide .plan.only {
@@ -11137,19 +11122,15 @@ body > .k-page {
   fill: transparent;
 }
 /* a voto not known (Q-636 (a)): the known criteria see-through as under a number, the others
-   dashed and empty */
+   empty, turned off */
 .k-voto-unknown {
-  fill: none;
-  stroke: color-mix(in srgb, var(--ink) 55%, transparent);
-  stroke-width: 1;
-  stroke-dasharray: 3 2;
-  vector-effect: non-scaling-stroke;
+  fill: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 .k-voto-bars.unscored > :not(.k-voto-unknown) {
   opacity: 0.45;
 }
-.k-voto-hatch {
-  fill: var(--herb);
+.k-voto-over {
+  fill: color-mix(in srgb, var(--herb) 38%, transparent);
 }
 .k-voto-more {
   fill: none;
@@ -11167,13 +11148,12 @@ body > .k-page {
 .k-voto-lessfill {
   fill: var(--tomato);
 }
-/* the 40 a faint dash, the ottimo (70) one crisp light line over the fill (Q-173, Q-174) */
+/* the 40 a faint line, the ottimo (70) one crisp light line over the fill (Q-173, Q-174) */
 .k-voto-l40 {
   fill: none;
   stroke: var(--sheet);
-  stroke-opacity: 0.55;
+  stroke-opacity: 0.3;
   stroke-width: 1.2;
-  stroke-dasharray: 3 3;
   vector-effect: non-scaling-stroke;
 }
 .k-voto-l70 {
@@ -11762,7 +11742,7 @@ body > .k-page {
   border-top: 2px solid var(--lc);
 }
 .k-chead-line.dashed > i {
-  border-top-style: dashed;
+  border-top-width: 1px;
 }
 .k-chead-line[aria-pressed="true"] {
   /* a line lit in its colour; a switch with no line (the hours' ritmo · saldo) keeps its tile */
@@ -11869,7 +11849,6 @@ body > .k-page {
   fill-opacity: 0.12;
   stroke: var(--lc);
   stroke-opacity: 0.6;
-  stroke-dasharray: 4 3;
 }
 .k-trend .band.dim {
   opacity: 0.15;
@@ -11881,7 +11860,7 @@ body > .k-page {
   stroke-linejoin: round;
 }
 .k-trend .ln.dashed {
-  stroke-dasharray: 5 3;
+  stroke-width: 1;
 }
 .k-trend circle {
   fill: var(--lc);
@@ -12229,14 +12208,25 @@ button.k-ring-sq {
   background: var(--ink);
   z-index: 1;
 }
+/* now, in its one colour; after it the use expected to the day's end, a session planned over it */
 .k-ebar-sofar {
   position: absolute;
-  top: 8px;
-  width: 4px;
-  height: 4px;
-  margin-left: -2px;
-  border-radius: 50%;
-  background: var(--ink);
+  top: 0;
+  bottom: 4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--tomato);
+  z-index: 1;
+}
+.k-ebar-ahead {
+  position: absolute;
+  top: 0;
+  bottom: 4px;
+  box-sizing: border-box;
+  border: var(--dash) var(--ink);
+  background: color-mix(in srgb, var(--sheet) 78%, transparent);
+}
+.k-ebar .k-mbar-part.plan {
   z-index: 1;
 }
 .k-ringbar {
@@ -12305,7 +12295,7 @@ button.k-ring-sq {
   fill: none;
   stroke: var(--ink);
   stroke-width: 1.4;
-  stroke-dasharray: 2 2;
+  stroke-opacity: 0.5;
 }
 .k-hours-grid {
   position: relative;
@@ -12321,11 +12311,17 @@ button.k-ring-sq {
   stroke: color-mix(in srgb, var(--ink) 45%, transparent);
 }
 .k-hours-grid .ahead {
-  opacity: 0.35;
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: var(--dash-line);
+}
+.k-hours-grid .ahead[class*="fam-"] {
+  stroke: var(--fam);
+  stroke-width: 1.5;
 }
 .k-hours-grid .now {
-  stroke: var(--ink);
-  stroke-dasharray: 2 2;
+  stroke: var(--tomato);
+  stroke-width: 2;
 }
 .k-hours-grid .meal {
   stroke: var(--sheet);
@@ -12343,7 +12339,6 @@ button.k-ring-sq {
 }
 .k-hours-grid .mark {
   stroke: color-mix(in srgb, var(--ink) 50%, transparent);
-  stroke-dasharray: 2 2;
 }
 .k-hours-grid .sd {
   fill: color-mix(in srgb, var(--ink) 14%, transparent);
@@ -12352,7 +12347,6 @@ button.k-ring-sq {
   fill: none;
   stroke: var(--ink);
   stroke-width: 1.5;
-  stroke-dasharray: 4 3;
 }
 .k-hours-grid .gapl {
   stroke-width: 3;
@@ -12362,6 +12356,7 @@ button.k-ring-sq {
   position: absolute;
   top: 4px;
   transform: translateX(-50%);
+  color: var(--ink);
   font-size: var(--fs-b4);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -12521,8 +12516,7 @@ button.k-ring-sq {
 }
 .k-wxt-arc .path {
   fill: none;
-  stroke: color-mix(in srgb, var(--ink) 25%, transparent);
-  stroke-dasharray: 2 2;
+  stroke: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 .k-wxt-arc .sun {
   fill: var(--macro-carbs);
@@ -12690,8 +12684,7 @@ button.k-ring-sq {
   position: absolute;
   top: -2px;
   height: 10px;
-  border-left: 2px dashed var(--ink);
-  opacity: 0.7;
+  border-left: 2px solid var(--ink);
 }
 /* the weather grown (W-173, PAT-13): its part on a line of its own, the tiles above it unmoved */
 .k-dc-head > .k-grownpart {
@@ -12821,26 +12814,15 @@ button.k-ring-sq {
   flex-direction: column;
   gap: 8px;
 }
-/* the hours: what is still to eat hatched (VIS-22), the eating curves' «stima» word */
-.k-hours .hatch {
-  fill: color-mix(in srgb, var(--ink) 55%, transparent);
-}
 .k-hours {
   position: relative;
 }
 /* «stima» a provenance pill (VIS-23), never free text (rule 04) */
 /* a part still to eat: the previsto's hatch over its colour (VIS-22) */
 .k-mbar-part.plan {
-  background-image: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--ink) 45%, transparent) 0 2px,
-    transparent 2px 5px
-  );
+  background-image: var(--hatch);
 }
-/* the rings: a part still to eat hatched (VIS-22); zuccheri and saturi in red on their ring (Q-243) */
-.k-ring-hatch {
-  fill: color-mix(in srgb, var(--ink) 55%, transparent);
-}
+/* the rings: zuccheri and saturi in red on their ring (Q-243) */
 .k-ring-limit {
   fill: none;
   stroke: var(--heat-bad);
@@ -12871,13 +12853,12 @@ button.k-ring-sq > .k-num {
   stroke-width: 2;
   stroke-linecap: round;
 }
-/* a second measure in a ground (the waist beside the weight): dashed, its word at the top left */
+/* a second measure in a ground (the waist beside the weight): thin, its word at the top left */
 .k-at .second {
   fill: none;
   stroke: var(--ink);
   stroke-opacity: 0.6;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
+  stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 .k-at .secondlb {
@@ -12892,42 +12873,22 @@ button.k-ring-sq > .k-num {
 .k-sfacts .k-at.g-tank {
   min-height: 88px;
 }
-/* eaten + planned: a small «→» above the ring's number (FD-34) */
-.k-ring-v.ahead::before {
-  content: "→";
-  position: absolute;
-  left: 50%;
-  top: calc(50% - 26px);
-  transform: translateX(-50%);
-  font-size: var(--fs-b3);
-  font-weight: 600;
-  color: var(--ink);
-}
 /* a sum some food does not say (FD-06): «≥» before its number; where the hole is too narrow for
-   both, above it, beside the arrow (Q-690 (a): the number never on its ring) */
+   both, above it (Q-690 (a): the number never on its ring) */
 .k-ring-v.least::after {
   content: "≥\00a0";
   order: -1;
 }
 @container (max-width: 290px) {
-  .k-ring-v.least::before,
-  .k-ring-v.least::after {
-    top: calc(50% - 20px);
-    font-size: var(--fs-b4);
-    line-height: 1;
-  }
   .k-ring-v.least::after {
     content: "≥";
     position: absolute;
+    top: calc(50% - 20px);
     left: 50%;
+    font-size: var(--fs-b4);
+    line-height: 1;
     transform: translateX(-50%);
     font-weight: 600;
-  }
-  .k-ring-v.least.ahead::before {
-    margin-left: -5px;
-  }
-  .k-ring-v.least.ahead::after {
-    margin-left: 5px;
   }
 }
 /* a fact shut as A (his §8, Q-250 (a)): the number and its arrow in its quality's colour, its
@@ -12984,7 +12945,6 @@ button.k-ring-sq > .k-num {
 .k-sfact-spark .bd {
   stroke: var(--ink);
   stroke-opacity: 0.45;
-  stroke-dasharray: 2 2;
 }
 /* the word the one part that gives way, never the number, its arrow or its chip (320) */
 .k-sfact > span:not([class]) {
@@ -13144,14 +13104,14 @@ button.k-ring-sq > .k-num {
   background: color-mix(in srgb, var(--ink) 5%, transparent);
   overflow: hidden;
 }
-/* the day: 100 % of the need a dashed line at two thirds of the height */
+/* the day: 100 % of the need a line at two thirds of the height */
 .k-msky.day .k-msky-bar::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: calc(var(--goal) * 100%);
-  border-top: 1px dashed var(--muted);
+  border-top: 1px solid color-mix(in srgb, var(--muted) 50%, transparent);
 }
 .k-msky-bar > .band {
   position: absolute;
@@ -13262,14 +13222,14 @@ button.k-ring-sq > .k-num {
 .k-msky-pct[style] {
   color: var(--c);
 }
-/* Q-334 A: what the lit ingredient's stati took off, its height as bought dashed in its colour */
+/* Q-334 A: what the lit ingredient's stati took off, its height as bought a thin edge in its colour */
 .k-msky-bar > .was {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: calc(var(--w) * 100%);
-  border: 1px dashed var(--c);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
   border-radius: 2px;
 }
 /* W-93: the share and the factor in the body's size, not the display's (too big beside the amount) */
@@ -13529,9 +13489,9 @@ button.k-ring-sq > .k-num {
   width: 14px;
   height: 14px;
 }
-/* no source has a number for it (Q-416 (a)): no fill, the border dashed — the kit's «empty» */
+/* no source has a number for it (Q-416 (a)): no fill, its edge faint — a tile turned off */
 .k-statorow > .k-stato.k-hchip.nodata {
-  border-style: dashed;
+  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
 }
 /* a riga's stati on, drawn first in its second line, open or shut (Q-414, his W-148) */
 .k-metadraw {
@@ -13856,11 +13816,7 @@ button.k-livename {
 }
 .k-livechip.off {
   opacity: 0.55;
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--mu, var(--muted)) 14%, transparent) 0 3px,
-    transparent 3px 7px
-  );
+  background: color-mix(in srgb, var(--mu, var(--muted)) 7%, transparent);
   box-shadow: inset 0 0 0 1.5px
     color-mix(in srgb, var(--mu, var(--muted)) 40%, transparent);
 }
@@ -13961,12 +13917,9 @@ button.k-livename {
   background: color-mix(in srgb, var(--jc, var(--mu, var(--muted))) 30%, transparent);
 }
 .k-liveserie .gap.plan {
-  border-top: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent);
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--ink) 10%, transparent) 0 2px,
-    transparent 2px 5px
-  );
+  border-top: 0;
+  --hp: 16%;
+  background: var(--hatch);
 }
 /* the pausa's number upright, as the rail's times (VIS-60): never wider than its block
    (Q-426 (a); it was 20–23 px on a block of 15) */
@@ -14015,12 +13968,11 @@ button.k-livename {
   );
 }
 .k-liveserie .bar > i.plan,
+.k-liveserie .bar > i.halves > s.plan,
 .k-livekeys3 .m.plan {
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--mu, var(--muted)) 45%, transparent) 0 2px,
-    transparent 2px 6px
-  );
+  --hc: var(--mu, var(--muted));
+  --hp: 45%;
+  background: var(--hatch);
   box-shadow: inset 0 0 0 1.5px
     color-mix(in srgb, var(--mu, var(--muted)) 80%, transparent);
 }
@@ -14047,15 +13999,6 @@ button.k-livename {
     color-mix(in srgb, var(--jc, var(--mu, var(--muted))) 80%, white),
     var(--jc, var(--mu, var(--muted)))
   );
-}
-.k-liveserie .bar > i.halves > s.plan {
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--mu, var(--muted)) 45%, transparent) 0 2px,
-    transparent 2px 6px
-  );
-  box-shadow: inset 0 0 0 1.5px
-    color-mix(in srgb, var(--mu, var(--muted)) 80%, transparent);
 }
 .k-liveserie .bar > i.halves > s > u {
   position: absolute;
@@ -14169,15 +14112,20 @@ button.k-livename {
 .k-liveserie:has(u.was) .gap > b {
   bottom: 29px;
 }
-/* the last time's load, only where it was another: a thin line at its height */
+/* the last time's load, only where it was another: a line of dots at its height */
 .k-liveserie .bar > i.moved::after {
   position: absolute;
   right: 0;
   bottom: calc(var(--ln) / var(--hn) * 100% - 1px);
   left: 0;
-  height: 2px;
-  background: color-mix(in srgb, var(--paper) 60%, transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 55%, transparent);
+  --dot: 1.3px;
+  height: 3px;
+  background: radial-gradient(
+      circle,
+      var(--ink) var(--dot),
+      transparent calc(var(--dot) + 0.3px)
+    )
+    0 0 / 7px 3px;
   content: "";
 }
 /* the legend: three tiles, each its mark and its word */
@@ -14480,11 +14428,8 @@ button.k-livename {
   left: calc(var(--l) + 4px);
   width: var(--w);
   border-radius: 0 3px 3px 0;
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--mu, var(--muted)) 60%, transparent) 0 2px,
-    transparent 2px 5px
-  );
+  --hc: var(--mu, var(--muted));
+  background: var(--hatch);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mu, var(--muted)) 70%, transparent);
 }
 .k-bandrows .v {
@@ -14523,11 +14468,7 @@ button.k-livename {
 }
 .k-pairtiles > .tile.off {
   opacity: 0.45;
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--mu, var(--muted)) 14%, transparent) 0 3px,
-    transparent 3px 7px
-  );
+  background: color-mix(in srgb, var(--mu, var(--muted)) 7%, transparent);
 }
 .k-pairtiles .bars {
   display: flex;
@@ -14549,11 +14490,9 @@ button.k-livename {
 }
 .k-pairtiles .bars > .plan {
   width: 42%;
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--mu, var(--muted)) 45%, transparent) 0 2px,
-    transparent 2px 5px
-  );
+  --hc: var(--mu, var(--muted));
+  --hp: 45%;
+  background: var(--hatch);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mu, var(--muted)) 75%, transparent);
 }
 .k-pairtiles .bars .done {
@@ -14692,15 +14631,17 @@ button.k-blockhead {
   bottom: 0;
   height: calc(var(--h) * 100%);
   border-radius: 2px;
-  background: repeating-linear-gradient(135deg, var(--c) 0 2px, transparent 2px 4px);
+  --hc: var(--c);
+  --hp: 100%;
+  background: var(--hatch);
   opacity: 0.8;
 }
 /* the limits together and first, a gap, then the things to reach */
 .k-msky-col.gap {
   margin-right: var(--sp-2);
 }
-/* «il tetto»: in the day a limit has no good band — its line is solid, the track over it
-   hatched red */
+/* «il tetto»: in the day a limit has no good band — its line is heavy, the track over it
+   a full red */
 .k-msky.day .k-msky-col.limit .band {
   display: none;
 }
@@ -14710,12 +14651,8 @@ button.k-blockhead {
 }
 .k-msky.day .k-msky-col.limit .k-msky-bar {
   background:
-    repeating-linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--heat-bad) 55%, transparent) 0 2px,
-        transparent 2px 4px
-      )
-      top / 100% calc((1 - var(--goal)) * 100%) no-repeat,
+    linear-gradient(color-mix(in srgb, var(--heat-bad) 30%, transparent) 0 0) top / 100%
+      calc((1 - var(--goal)) * 100%) no-repeat,
     color-mix(in srgb, var(--ink) 5%, transparent);
 }
 /* Q-481 (a): the band one row — the voto, then the eaten bar */
@@ -14973,12 +14910,11 @@ button.k-blockhead {
 }
 
 /* a value not known yet and asked for (W-56): the same piece in the same place, only its line
-   dashed and its fill gone; typed, nothing moves */
+   faint and its fill gone, a tile turned off; typed, nothing moves */
 .k-missing .k-ring-track {
   stroke: var(--mc);
-  stroke-opacity: 0.6;
+  stroke-opacity: 0.35;
   stroke-width: 2;
-  stroke-dasharray: 4 4;
 }
 .k-ring-sq.k-missing > .k-num,
 .k-ring-sq.k-missing > .k-num .k-unit {
@@ -15002,7 +14938,7 @@ button.k-blockhead {
 .k-msky-col.k-missing > .k-msky-bar,
 .k-missing > :is(.k-st, .k-tb),
 .k-sfact.k-missing {
-  outline: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
   outline-offset: -1px;
 }
 /* no micros under them while they are asked for: the zones' own gap */
@@ -15113,11 +15049,6 @@ button.k-blockhead {
   /* solid: the opened cell, held at the row's edge, covers the days that slide under it */
   --day-ground: color-mix(in srgb, var(--ink) 28%, var(--paper));
   --day-plan: inset 0 0 0 1px color-mix(in oklab, var(--hue) 80%, transparent);
-  --day-hatch: repeating-linear-gradient(
-    135deg,
-    color-mix(in oklab, var(--hue) 34%, transparent) 0 var(--ring),
-    transparent var(--ring) var(--day-inset)
-  );
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -15339,7 +15270,8 @@ button.k-blockhead {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--day-hatch);
+  --hc: var(--hue);
+  background: var(--hatch);
 }
 .k-time :is(.k-timeday, .k-month .c).today {
   box-shadow: inset 0 0 0 var(--day-line) var(--ink);
@@ -15505,19 +15437,21 @@ button.k-blockhead {
 }
 /* what stands at that hour, as the day's own mark above it */
 .k-timeground .k-timehour.planned:is(.k-box.bands .k-btn.act, *) {
-  background: var(--day-hatch);
+  background: var(--hatch);
   box-shadow: var(--day-plan);
+}
+.k-timehour {
+  --hc: var(--hue);
 }
 .k-timehour.done {
   background: var(--day-used);
 }
 .k-timehour.running {
-  background:
-    linear-gradient(90deg, var(--day-used) 50%, transparent 0), var(--day-hatch);
+  background: linear-gradient(90deg, var(--day-used) 50%, transparent 0), var(--hatch);
   box-shadow: var(--day-plan);
 }
 .k-timehour.none {
-  border: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
   background: none;
 }
 /* open, as the timeline's «Ripeti»; an hour chosen and not saved, its edge and its tick */

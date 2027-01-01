@@ -55,7 +55,7 @@ const fromTo = (ys: readonly number[], num: (v: number) => string) => {
   return a === b ? S.flat(a) : S.fromTo(a, b);
 };
 
-/** An exercise over its sessions: the dashed line, and today's point against the best before. */
+/** An exercise over its sessions: the line across, and today's point against the best before. */
 function overSaid(p: CubePart, e1rm: string, plan?: string): SignSaid {
   const n = p.over.length;
   const gap = p.best?.delta;
@@ -120,7 +120,7 @@ function runSaid(kind: RunKind, parts: readonly CubePart[]): SignSaid | null {
   });
 }
 
-/** The sessions' dashed line, in the columns' own unit. */
+/** The sessions' trend line, in the columns' own unit. */
 function timeSaid(vals: readonly number[], ton: string): SignSaid | null {
   if (vals.length < 2) return null;
   return said(S.trend(vals.length), [

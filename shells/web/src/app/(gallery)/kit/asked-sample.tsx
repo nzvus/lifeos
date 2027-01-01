@@ -1,7 +1,7 @@
 "use client";
 /**
  * One state, one drawing (W-56): a meal whose numbers are not known, and the same meal with them.
- * What is asked for stands in its own shape and place, its line dashed and its fill gone;
+ * What is asked for stands in its own shape and place, its line faint and its fill gone;
  * `e2e/kit.spec.ts` compares the boxes of the two, piece by piece. Names and numbers are made up.
  */
 import { F, MealBox, type NutrientsData } from "@lifeos/kit";

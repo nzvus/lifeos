@@ -298,7 +298,7 @@ describe("the cube with what is to do on it (PAT-106, PAT-63)", () => {
     expect(d.sets[1]).toMatchObject({ warmup: true, planned: true, reps: 6, load: "20" });
   });
 
-  it("a warm-up to do is a dashed column before the working sets, its height from its load; the plan keeps step", () => {
+  it("a warm-up to do is a hatched column before the working sets, its height from its load; the plan keeps step", () => {
     const d = liveCube(cube, 0, ex(), [{ reps: 8, loadKg: "15" }]).parts[0]!;
     expect(d.sets).toHaveLength(2);
     expect(d.sets[1]).toMatchObject({ warmup: true, planned: true, reps: 8, load: "15" });

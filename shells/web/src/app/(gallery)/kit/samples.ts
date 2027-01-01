@@ -74,7 +74,7 @@ export const SCORE_SAMPLES: [string, string, BoxEntry][] = [
   ],
   [
     "previsto",
-    "Un pasto previsto (tratteggiato)",
+    "Un pasto previsto (a righe)",
     {
       fam: "food",
       of: { kind: "meal" },

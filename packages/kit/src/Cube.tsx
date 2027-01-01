@@ -3,7 +3,7 @@
  * Cube (PAT-106; his §284 «olap», §287 «stupiscimi… stili di linee diverse o opacità», §289
  * «se seleziono una cosa il grafico si zoomma su quel dettaglio»): an activity's tile whose
  * surface is the instrument, cut by three chips. Every cut draws what was done, what was planned
- * and the last time together — solid, dashed, faint — and the muscle as the colour. One pick (an
+ * and the last time together — solid, hatched, faint — and the muscle as the colour. One pick (an
  * exercise, or a muscle in «Nel tempo») zooms the cut on show onto it, with its numbers: «Le
  * serie» turns into that exercise's sets and its e1RM over time (§289: 1 and 2 joined by the
  * pick); «Nel tempo» keeps only its share of each session, scaled to it. Each cut has a fixed
@@ -70,7 +70,7 @@ export type CubePart = {
   sets: CubeSet[];
   /** The same part the last time: faint. */
   last: CubeSet[];
-  /** What was proposed for it today: dashed. */
+  /** What was proposed for it today: hatched. */
   plan: CubeSet[];
   /** His most reps at each load before this session, by the load as a set writes it («62,5»;
    * «» with no load): a set that reaches it is marked (Q-432 (a), TR-23). */
@@ -312,7 +312,7 @@ const bar = (s: CubeSet) =>
   (s.planned ? " planned" : "") +
   (s.record ? " record" : "");
 
-/** What stands behind a set on its column: the planned one dashed, and the last time — a
+/** What stands behind a set on its column: the planned one hatched, and the last time — a
  * faint tick in the overview, a faint bar with a dotted top when zoomed (his §20: «in
  * trasparenza… dietro i dati passati»). */
 function Behind({
@@ -345,7 +345,7 @@ const grows = (grown: Grown, of: string) => ({
   "aria-expanded": grown.key === of,
 });
 
-/** The three runs of work — done solid, planned dashed, the last time faint — the total at the
+/** The three runs of work — done solid, planned thin, the last time dotted — the total at the
  * line's end with today against the last time (else the plan). A tap lights the run it fell nearest
  * to and says it against the others (PAT-115); by the keyboard, one after the other. */
 function Run({
@@ -423,8 +423,8 @@ function Run({
 }
 
 /**
- * The sets: each a bar as high as its e1RM against the record (the dashed line), as wide as its
- * reps, as opaque as its effort (RIR), in its muscle's colour; the planned set a dashed frame
+ * The sets: each a bar as high as its e1RM against the record (the line across), as wide as its
+ * reps, as opaque as its effort (RIR), in its muscle's colour; the planned set hatched
  * on the same column, the last time a faint tick.
  */
 function Sets({ d, on, pick, grown }: CutProps) {
@@ -463,7 +463,7 @@ function Sets({ d, on, pick, grown }: CutProps) {
                 />
               </span>
             ))}
-            {/* the sets still to do, as planned: the dashed frame alone (a live activity) */}
+            {/* the sets still to do, as planned: the hatch alone (a live activity) */}
             {toDo(p).map((x, i) => (
               <span
                 key={"x" + i}
@@ -484,7 +484,7 @@ function Sets({ d, on, pick, grown }: CutProps) {
   );
 }
 
-/** One exercise's e1RM over time: its line, the fitted trend dashed, today a dot. Where it stands
+/** One exercise's e1RM over time: its line, the fitted trend a thin line, today a dot. Where it stands
  * alone (`tap`) it is a key that says them. */
 function Over({
   p,
@@ -537,7 +537,7 @@ function Best({ p }: { p: CubePart }) {
 /**
  * «Le serie» zoomed onto one exercise (his §289: «il grafico si zoomma su quel dettaglio e si
  * vedono anche più numeri»): its sets wide, the load over each bar and the reps in it, the RIR
- * as dots; the planned set a dashed frame on the same column; beside them its e1RM over time —
+ * as dots; the planned set hatched on the same column; beside them its e1RM over time —
  * the «Per esercizio» tile grown in place. Under them its own three runs.
  */
 function Focus({
@@ -643,7 +643,7 @@ function Focus({
 /**
  * Each exercise a small tile, sideways (two rows from six, §281): its best today and its change
  * as the score's chevrons, its e1RM over time, today's sets as micro bars against the planned
- * ones (dashed).
+ * ones (hatched).
  */
 function Parts({ d, on, pick, grown }: CutProps) {
   return (
@@ -681,7 +681,7 @@ function Parts({ d, on, pick, grown }: CutProps) {
 
 /**
  * The activity's sessions over time (his §289: «3 e 4… unirli, cumulando le barre per gruppo
- * muscolare»): each a column stacked by the muscle of its exercises, today lit, the trend dashed;
+ * muscolare»): each a column stacked by the muscle of its exercises, today lit, the trend a thin line;
  * under them each muscle a chip — its sets in 7 days against its band. A picked exercise or
  * muscle keeps only its share of each column, scaled to it, its number on every column.
  */

@@ -116,7 +116,7 @@ export function spentSaid(e: EnergyData, now: number | null): SignSaid | null {
   const total = ten(sp.end);
   const session = ten(e.parts.reduce((a, p) => a + (p.planned ? p.kcal : 0), 0));
   const rest = Math.max(0, total - session);
-  // by now as the bar's dot has it; the whole of it on a day over, none of it on one to come
+  // by now as the bar's line of now has it; the whole of it on a day over, none of it on one to come
   const done = now === null ? (e.ahead ? 0 : rest) : Math.min(rest, ten(sp.sofar ?? 0));
   return valueSaid({
     unit: "kcal",

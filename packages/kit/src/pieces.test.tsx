@@ -504,7 +504,7 @@ describe("Why (PAT-51) and Unknown (PAT-55)", () => {
     );
   });
 
-  it("not known, a judgement is its own mark and number, dashed: the words are only said (PAT-103)", () => {
+  it("not known, a judgement is its own mark and number, faint: the words are only said (PAT-103)", () => {
     expect(html(<Unknown missing={["la cena"]} />)).toBe(
       '<span class="k-judge k-missing" role="img" aria-label="non so. Manca: la cena"><span class="k-st"></span><b class="k-num b2">—</b></span>',
     );
@@ -693,7 +693,7 @@ describe("DayPart that closes (VIS-61, «Oggi a livelli» step 4)", () => {
       'role="separator"',
     );
   });
-  it("closed: a previsto's icon is the same icon, dashed (VIS-22; his 20 Nov)", () => {
+  it("closed: a previsto's icon is the same icon, no dash: that is only what is expected (PAT-115)", () => {
     const h = renderToStaticMarkup(
       <DayPart
         name="Sera"
@@ -704,7 +704,9 @@ describe("DayPart that closes (VIS-61, «Oggi a livelli» step 4)", () => {
         icons={[{ fam: "food" }, { fam: "food", planned: true }]}
       />,
     );
-    expect(h.match(/class="pl"/g)).toHaveLength(1);
+    const icons = h.match(/<span class="k-glyph.*?<\/span>/g);
+    expect(icons).toHaveLength(2);
+    expect(icons![1]).toBe(icons![0]);
   });
 });
 

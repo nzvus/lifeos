@@ -91,7 +91,7 @@ function strengthSays(t: ExerciseTrend, i: number) {
   };
 }
 
-/** Its time chart's data with its words (VIS-115): Strength · Volume (dashed) · Score; its icon the
+/** Its time chart's data with its words (VIS-115): Strength · Volume (thin) · Score; its icon the
  * exercise's own (Q-250 (a)). */
 export function trendData(t: ExerciseTrend, glyph: TrendData["glyph"]): TrendData {
   const w = training.exercise.box.chart;

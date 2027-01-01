@@ -169,7 +169,7 @@ const BOXES: [string, string, BoxEntry, "card" | "row"][] = [
   ],
   [
     "box-previsto",
-    "Box · previsto (tratteggio)",
+    "Box · previsto (a righe)",
     {
       fam: "food",
       sub: "dinner",
@@ -532,7 +532,7 @@ export default async function KitPage({
       </section>
 
       {/* The micros' skyline (W-47 task 7, Q-236 (a)) on his micros of 9 Nov: the day's reading
-          (zones, the good band, 100 % dashed), then a food's with its label open (Q-239 (a)). */}
+          (zones, the good band, 100 % a line), then a food's with its label open (Q-239 (a)). */}
       <section className="k-section g2" id="micro" aria-label="I micro">
         <h2>I micro</h2>
         <MicroSky micros={MICROS_9NOV.micros} limits={MICROS_9NOV.limits} reading="day" />

@@ -37,16 +37,16 @@ const WEIGHT = chart([
 ]);
 
 describe("a chart over time says its signs (PAT-115, W-154)", () => {
-  it("each line's last point, the goal, the dashed line and its own day", () => {
+  it("each line's last point, the goal, the thin line and its own day", () => {
     expect(read(trendSaid(WEIGHT, "2026-12-01", null))).toBe(
-      "Peso, media di 7 giorni, 76,2 kg: ultimo punto il 30 dic. Il tuo obiettivo 72,3. Vita 84,5 cm, linea tratteggiata, ultimo punto il 20 dic.",
+      "Peso, media di 7 giorni, 76,2 kg: ultimo punto il 30 dic. Il tuo obiettivo 72,3. Vita 84,5 cm, linea sottile, ultimo punto il 20 dic.",
     );
   });
   it("a line with no point in the window is not drawn, so not said", () => {
     expect(read(trendSaid(WEIGHT, "2026-12-24", null))).not.toContain("Vita");
     expect(trendSaid(WEIGHT, "2027-01-01", null)).toBeNull();
   });
-  it("the day picked: its words, the time before, the dashed line, a score not known", () => {
+  it("the day picked: its words, the time before, the thin line, a score not known", () => {
     const d = chart([
       {
         key: "forza",
@@ -69,10 +69,10 @@ describe("a chart over time says its signs (PAT-115, W-154)", () => {
       },
     ]);
     expect(read(trendSaid(d, "2026-12-01", "2026-12-30"))).toBe(
-      "Forza 68 kg: la volta prima 66. Volume 12 serie, linea tratteggiata. Voto 90.",
+      "Forza 68 kg: la volta prima 66. Volume 12 serie, linea sottile. Voto 90.",
     );
     expect(read(trendSaid(d, "2026-12-01", "2026-12-20"))).toBe(
-      "Forza 14 × 25 kg: punto vuoto, quel giorno la linea non ha un valore. Volume 6 serie, linea tratteggiata. Voto non so.",
+      "Forza 14 × 25 kg: punto vuoto, quel giorno la linea non ha un valore. Volume 6 serie, linea sottile. Voto non so.",
     );
   });
   it("a band has its two ends; its owner not given is not made up; a cost as its head rounds it", () => {

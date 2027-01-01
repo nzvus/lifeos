@@ -19,7 +19,7 @@ describe("a scheda's next sessione (Q-435, W-129 (24))", () => {
     expect(s.item).toMatchObject({ id: "r1", name: "Pull" });
     expect(s.children.map((c) => c.item?.id)).toEqual(["a", "b"]);
     expect(s.children.every((c) => c.sets.length === 0)).toBe(true);
-    // every set proposed and dashed, no score (`readSessionViews`)
+    // every set proposed and hatched, no score (`readSessionViews`)
     expect(drawnAsRoutine(s)).toBe(true);
     expect(drawnAsCube(s)).toBe(false);
   });
