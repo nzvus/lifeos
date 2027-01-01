@@ -10,6 +10,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
+- **Q-697** *(1 Jan, W-273 (5), row 8 of `grown.tsv`. **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/linea-pasto/index.html`, 10 open lines measured at 320, 360 and 390 for each look;
+  `IngredientTable.tsx` `Row`; the edge is the user's own pick of 5 Dec, one of six)* **In a meal, how does a food's line show that the choices under it are its own?**
+  (a) **recommended:** the food's own tile grows down and holds its choices, as brands, states and rings already do; no edge · (b) the name turns light, no ground, no edge · (c) today's bright edge stays.
+  **Answer:** a, b or c.
+
 - **Q-696** *(1 Jan, W-284 (5). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/quattro-segni/index.html`, 14 places drawn and measured at 360 and 320; the 129 facts read from the code,
   `2026-12-26-front-map/four-questions.tsv`; `2026-12-26-front-map/four-signs.md`)* **With which signs does the app say when, what, how sure and against what, the same everywhere?**
   (a) **recommended:** the fill: done is solid, planned hatched, expected a dashed edge, unsure fades, a flag marks a goal; nothing new to learn, nearest to today · (b) marks: a small disc, ring or dot
@@ -182,7 +187,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (4) [not begun] a pack's own name, typed in the grown part where €/kg stands. Checked: the marca says the median of its packs, not the picked one's, so it must follow the pack first; then
   «the mean of all» needs a key in the marca. A new optional field: a migration, a copy first.
   (5) [half] ×4 every other place moves to it, one pull request each, its old code deleted there (rows of `grown.tsv`): the ring, the micros' chart, a criterion,
-  the weather, the day's small facts and a pasto's costs are done.
+  the weather, the day's small facts, a pasto's costs and the gym are done. Left: NOVA (row 9), after `w286-cooked-a`; a pasto's line, Q-697.
   (6) [half] ×3 what is inside: kcal, macros, micros and cost in one way, with their source and foods, the most first; the micros keep their bars, numbers along them; the voto's bars cut by
   criteria (Q-651 (a)); every stored value typed there (an esercizio's muscles and guide cannot be); «↺» on a value the user set.
   (7) [not begun] words of two lines at most: 97 of 415 «cos'è» at 360 take more, 145 at 320. A drawing faint behind its number, «magari non ovunque è applicabile».
