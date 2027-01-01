@@ -17,7 +17,7 @@
  * - `keepUndone`, an «Annulla» (`verbs/writer.ts` `revert`): what a later change left unwritten, as this
  *   one's rows held it already, is written as they go.
  */
-import { and, eq, isNotNull, inArray, notInArray, sql } from "drizzle-orm";
+import { and, eq, isNotNull, notInArray, sql } from "drizzle-orm";
 import { entryLines, entryLineValues } from "../db/schema";
 import type { IsoDate } from "../engines/time";
 import { ESTIMATE_FIELDS } from "../food/catalog";
@@ -217,20 +217,36 @@ export async function drifting(w: Writer): Promise<string[]> {
 }
 
 type LineToBe = Pick<Line, "itemId" | "productId">;
+type Written = LineToBe & { per100: Readonly<Record<string, string>> };
+/** The entry there already some lines go on; `off`, the line of it one takes the place of; `anew`: it is
+ *  to be done that day with these lines alone. */
+export type OnEntry = { entry: string; off?: LineToBe; anew?: string };
+
+const ofFood = (lines: readonly Written[]) =>
+  lines.filter((l) => l.itemId !== null && !saysAll(l.per100));
+/**
+ * What `keepDrift` looks at, to be asked with a verb's own read under the lock: a food archived, or a
+ * marca of it made, meanwhile would leave what neither order does. None for lines of no food.
+ */
+export function driftAsked(w: Writer, lines: readonly Written[], on?: OnEntry) {
+  const ask = ofFood(lines);
+  return { ...(ask.length > 0 && { drift: pastAsked(w, pastToBe(w, ask, on)) }) };
+}
 
 /**
  * What each line about to be written keeps of its food from the start (`keepDrift`, above): the rows
- * beside its snapshot, by the line's place. One read. `on`: the entry there already they go on, `off`
- * the line of it one takes the place of: their uses count as if they were written.
+ * beside its snapshot, by the line's place. Their uses count as if they were written. `read`: what the
+ * verb read of them (`driftAsked`); else one read here.
  */
 export async function keepDrift(
   w: Writer,
-  lines: readonly (LineToBe & { per100: Readonly<Record<string, string>> })[],
-  on?: { entry: string; off?: LineToBe },
+  lines: readonly Written[],
+  on?: OnEntry,
+  read?: { drift?: { past: Past }[] },
 ): Promise<Record<string, string>[]> {
-  const ask = lines.filter((l) => l.itemId !== null && !saysAll(l.per100));
-  if (ask.length === 0) return lines.map(() => ({}));
-  const past = await readPast(w, pastToBe(w, ask, on?.entry));
+  if (ofFood(lines).length === 0) return lines.map(() => ({}));
+  const { drift: got } = read ?? (await w.underLock(driftAsked(w, lines, on)));
+  const past = asPast(got![0]!.past);
   const drift = new Set(past.drift);
   if (drift.size === 0) return lines.map(() => ({}));
   const uses = (l: LineToBe | undefined, id: string, food: string | null) =>
@@ -250,39 +266,35 @@ export async function keepDrift(
   );
 }
 
-/** What a verb read of an entry about to be ticked, or its tick taken off, in a read of its own. */
-export type Tick = { past: Past | null; kept: boolean };
-/** Its columns: the lines of a food that drifts if it is to be done; else whether one kept a row. */
-export const tickOf = (w: Writer, id: string, is: string) => ({
-  past: is === "done" ? pastTicked(w, id) : sql<Past | null>`null`,
-  kept: sql<boolean>`${is === "done" ? sql`false` : sql`exists (select 1 from ${entryLineValues} where ${ownedBy(entryLineValues, w.owner)} and ${keptOn(w, id)})`}`,
-});
+/** What `keepStatus` looks at of an entry to be done: its lines of a food that drifts; else whether one kept a row. */
+type Tick = { past: Past | null; kept: boolean };
+/** The same, to be asked with a verb's own read under the lock (`Writer.underLock`). */
+export const tickAsked = (w: Writer, id: string, is: string) =>
+  w.db
+    .select({
+      past: is === "done" ? pastTicked(w, id) : sql<Past | null>`null`,
+      kept: sql<boolean>`${is === "done" ? sql`false` : sql`exists (select 1 from ${entryLineValues} where ${ownedBy(entryLineValues, w.owner)} and ${keptOn(w, id)})`}`,
+    })
+    .from(sql`(select 1) as "one"`);
 /** Whether a status moved is a tick, or one taken off. */
 export const isTick = (was: string, is: string) => (was === "done") !== (is === "done");
 
 /** The rows the lines of this entry keep (a line of no food is its own, whatever its entry). */
 const keptOn = (w: Writer, id: string) =>
   and(
-    inArray(
-      entryLineValues.lineId,
-      w.db
-        .select({ id: entryLines.id })
-        .from(entryLines)
-        .where(
-          and(
-            ownedBy(entryLines, w.owner),
-            eq(entryLines.entryId, id),
-            isNotNull(entryLines.itemId),
-          ),
-        ),
-    ),
+    sql`${entryLineValues.lineId} in (select ${entryLines.id} from ${entryLines} where ${and(
+      ownedBy(entryLines, w.owner),
+      eq(entryLines.entryId, id),
+      isNotNull(entryLines.itemId),
+    )})`,
     keptRow(),
   )!;
 
 /**
  * An entry's status moved: done, its lines keep the mean they would drift from; no more done, they are
  * of their foods again. Before its own write or after it: its lines count as uses once it is done.
- * `read`: what the verb read of it (`tickOf`), and then the rows wait for the verb's other writes.
+ * `read`: what the verb read of it (`tickAsked`), else read here. Its rows wait for the verb's other writes;
+ * those it takes off go at once: before the others wait.
  */
 export async function keepStatus(
   w: Writer,
@@ -292,17 +304,18 @@ export async function keepStatus(
   read?: Tick,
 ) {
   if (!isTick(was, is)) return;
+  const it = read ?? (await w.underLock({ tick: tickAsked(w, id, is) })).tick[0]!;
   if (is !== "done") {
-    if (read?.kept !== false) await w.drop(entryLineValues, keptOn(w, id));
+    // sent now: the guard of what a verb deletes reads `drop` alone (`verbs/deletes.test.ts`)
+    if (it.kept) await w.drop(entryLineValues, keptOn(w, id));
     return;
   }
-  const past = read?.past ?? (await readPast(w, pastTicked(w, id)));
+  const past = asPast(it.past!);
   const by = readersOf(past);
   const rows = past.lines
     .filter((l) => !saysAll(l.values))
     .map((l) => [l.id, rowsOver(l, null, by)] as const);
-  if (read) await addRowsLater(w, rows);
-  else await addRows(w, rows);
+  await addRowsLater(w, rows);
 }
 
 /** The lines these changes put on another food or marca (`own`): what they kept there since, taken off. */

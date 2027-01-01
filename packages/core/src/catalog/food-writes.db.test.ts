@@ -7,14 +7,21 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
-import { addEntryLineVerb, setEntryLineBrandVerb } from "../entries/lines";
+import {
+  addEntryLineVerb,
+  removeEntryLineVerb,
+  setEntryLineBrandVerb,
+  setEntryLineQuantityVerb,
+} from "../entries/lines";
 import { setEntryStatusVerb } from "../entries/status";
 import { setEntryTimeVerb } from "../entries/times";
 import { createEntryVerb, updateEntryVerb } from "../entries/write";
 import { createProductVerb, setEstimateVerb } from "../food/edit";
 import { removeBrandVerb, removePackVerb } from "../food/remove";
 import { setSourceVerb } from "../food/set-source";
+import type { IsoDate } from "../engines/time";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { repeatEntry } from "../plans/repeat";
 import { actVerb } from "../verbs";
 import { run } from "../verbs/door";
 import { revert } from "../verbs/writer";
@@ -110,15 +117,18 @@ joined                  19/5   19/7  21/11`;
 const LINE = `
 logged                  3/16   3/16
 logged, planned         2/16   2/16
-ticked                   3/3    4/7
-unticked                 3/3    4/5
-line added               7/6    7/6
-line's marca             7/8    7/9
-line's marca off         7/8    7/8
-hour, planned            4/3    4/3
-hour ahead, eaten        5/3    5/3
-sheet, said done         3/3    4/7
-sheet, its foods too    8/10   8/10`;
+ticked                   2/3    3/7
+unticked                 2/3    3/5
+line added               3/6    3/6
+line's marca             3/8    3/9
+line's marca off         3/8    3/8
+line's quantity          2/3    2/3
+line removed             3/5    3/5
+hour, planned            2/3    2/3
+hour ahead, eaten        2/3    2/3
+sheet, said done         2/3    3/7
+sheet, its foods too    3/10   3/10
+by hand over a repeat    7/8    7/8`;
 const act = (verb: string, type: string, id: string | null, payload: unknown = {}) =>
   ({ verb, type, id, payload, at: AT }) as const;
 
@@ -207,6 +217,8 @@ it.each([false, true])("a line of a food whose marche differ: %s", async (differ
   await run(db, o, setEntryLineBrandVerb, { ...which, to } as never);
   const none = { ...to, productId: null };
   await both("line's marca off", setEntryLineBrandVerb, { ...which, to: none });
+  await both("line's quantity", setEntryLineQuantityVerb, { ...which, quantity: 50 });
+  await both("line removed", removeEntryLineVerb, which);
   const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
   const hour = { minute: 300, clock, now: AT };
   await both("hour, planned", setEntryTimeVerb, { ...hour, id: later });
@@ -219,6 +231,26 @@ it.each([false, true])("a line of a food whose marche differ: %s", async (differ
     id: later,
     e: foods,
     managed: [],
+  });
+  // put by hand where its repeat falls, a line more: it takes the repeat's name first
+  const [today, next] = [
+    new Date("2026-12-20T07:00:00Z"),
+    new Date("2026-12-21T07:00:00Z"),
+  ];
+  const again = { days: [1, 2, 3, 4, 5, 6, 7], at: { minute: 480 } };
+  const one = { ...meal("done", line(food)), startAt: today };
+  const made = await run(db, o, createEntryVerb, one);
+  if (!made.ok) throw new Error(made.detail);
+  await repeatEntry(db, o, {
+    ...{ id: made.value, when: again, amounts: false },
+    ...{ today: DAY as IsoDate, clock, at: new Date(AT) },
+  });
+  const over = { ...one, status: "planned", day: "2026-12-21", startAt: next };
+  const hand = await run(db, o, createEntryVerb, over);
+  if (!hand.ok) throw new Error(hand.detail);
+  await both("by hand over a repeat", addEntryLineVerb, {
+    id: hand.value,
+    line: line(food),
   });
   expect(sends).toEqual(held(LINE, Number(differ)));
 });

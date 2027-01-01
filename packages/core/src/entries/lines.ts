@@ -4,34 +4,45 @@
  * with its snapshot per 100 (ADR-0007), only this entry changing. Each a verb through the door
  * (PAT-24), its writes through the Writer.
  */
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, ne, sql, type SQL } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { entryLines, entryLineValues } from "../db/schema";
-import { keepDrift } from "../catalog/keep-past";
+import { driftAsked, keepDrift, type OnEntry } from "../catalog/keep-past";
 import { isKept } from "../food/kept-line";
 import { ownedBy, type Owner } from "../identity/owner";
 import { isEaten } from "../kinds";
-import { keepRepeat } from "../plans/stands-for";
+import { keepRepeat, repeatAsked } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { nextPosition, setAside, takeBack } from "./aside";
+import {
+  ASIDE_FIELD,
+  lastAsked,
+  nextPosition,
+  roughAsked,
+  setAside,
+  takeBack,
+} from "./aside";
 import type { CheckedLine } from "./check";
 import { checkedLine, type Line } from "./inputs";
 import { numberRows } from "./line-sources";
-import { lockedRow } from "./values";
+import { entryAsked } from "./values";
 
 const LINE_MAX = 5000;
 
-/** An entry's lines gone, their snapshot first, by name: the cascade would take it unrecorded (no undo). */
-export async function dropLines(w: Writer, id: string) {
-  const lines = w.db
-    .select({ id: entryLines.id })
-    .from(entryLines)
-    .where(and(ownedBy(entryLines, w.owner), eq(entryLines.entryId, id)));
-  await w.drop(entryLineValues, inArray(entryLineValues.lineId, lines));
-  await w.drop(entryLines, eq(entryLines.entryId, id));
+/** These lines gone, their snapshot by name: the cascade would take it unrecorded (no undo). */
+async function goneLater(w: Writer, which: SQL) {
+  const its = and(ownedBy(entryLines, w.owner), which);
+  await w.dropLater(
+    entryLineValues,
+    sql`${entryLineValues.lineId} in (select ${entryLines.id} from ${entryLines} where ${its})`,
+  );
+  await w.dropLater(entryLines, which);
 }
+
+/** An entry's lines gone, with the verb's other writes. */
+export const dropLines = (w: Writer, id: string) =>
+  goneLater(w, eq(entryLines.entryId, id));
 
 /** A line's numbers to write: one planned is of its food, whatever it kept once eaten. */
 const ownRows = (
@@ -44,16 +55,16 @@ const ownRows = (
 
 /**
  * Lines with the numbers to write: what each keeps of its food whose marche differ, once eaten
- * (`keep-past.ts`). Reads: before a verb's writes wait.
+ * (`keep-past.ts`). `read`: what the verb read of them (`driftAsked`), else read here, before its writes wait.
  */
 export async function ownLines<L extends Line>(
   w: Writer,
   lines: readonly L[],
   eaten: boolean,
-  /** The entry they go on, when it is there already. */
-  entry?: string,
+  on?: OnEntry,
+  read?: Parameters<typeof keepDrift>[3],
 ): Promise<L[]> {
-  const kept = eaten ? await keepDrift(w, lines, entry ? { entry } : undefined) : [];
+  const kept = eaten ? await keepDrift(w, lines, on, read) : [];
   return lines.map((l, i) => ({ ...l, per100: { ...ownRows(l, eaten), ...kept[i] } }));
 }
 
@@ -72,7 +83,8 @@ const lineRows = (id: string, lines: readonly Line[], from: number) =>
 
 /**
  * An entry's lines (`ownLines`) and their snapshot, sent with the verb's other writes (`addLater`);
- * their ids. `from`, `given`: as `writeLines` has them.
+ * their ids. `from`: where the first goes, 0 for a whole set, after the last for one more (his §261);
+ * `given`: the one line's id, when the screen made it (ADR-0070).
  */
 export async function linesLater(
   w: Writer,
@@ -93,25 +105,6 @@ export async function linesLater(
   return rows.map((r) => r.id);
 }
 
-/** A composite's lines and their snapshot, through the verb's Writer; their ids. */
-export async function writeLines(
-  w: Writer,
-  id: string,
-  lines: readonly Line[],
-  /** Its entry is done: only then a line keeps what it reads of its food (`keep-past.ts`). */
-  eaten: boolean,
-  /** Where the first goes: 0 for a whole set, after the last for one more (his §261). */
-  from = 0,
-  /** The one line's id, when the screen made it (ADR-0070). */
-  given: string | null = null,
-): Promise<string[]> {
-  if (lines.length === 0) return [];
-  const own = await ownLines(w, lines, eaten, id);
-  const made = await linesLater(w, id, own, from, given);
-  await w.send();
-  return made;
-}
-
 /**
  * One more line on a live eaten entry, where it shows (his §261: «come nell'elenco»), with the
  * values its food has now (a new line's snapshot, ADR-0007); only this entry changes. Answers the
@@ -125,31 +118,37 @@ export const addEntryLineVerb = defineVerb({
   write: async (w, { id, line }, given) => {
     if (!(Number(line.quantity) > 0) || Number(line.quantity) > LINE_MAX)
       return undefined;
-    const row = await lockedRow(w.db, w.owner, id);
+    const on = { entry: id };
+    const read = await w.underLock({
+      entry: entryAsked(w.db, w.owner, id),
+      ...(given && { there: lineAsked(w, id, given) }),
+      repeat: repeatAsked(w, id),
+      rough: roughAsked(w, id),
+      last: lastAsked(w, id),
+      ...driftAsked(w, [line], on),
+    });
+    const [row] = read.entry;
     if (!row || !isEaten(row.kind)) return undefined;
-    if (given && (await lineOn(w, id, given))) return given;
-    await keepRepeat(w, id);
-    if (line.itemId !== null) await setAside(w, id);
-    const at = await nextPosition(w, id);
-    const [made] = await writeLines(w, id, [line], row.status === "done", at, given);
+    if (given && read.there?.length) return given;
+    await keepRepeat(w, id, undefined, read.repeat);
+    const own = await ownLines(w, [line], row.status === "done", on, read);
+    // the line set aside leaves its place
+    const aside = line.itemId !== null && read.rough.some((r) => r.field !== ASIDE_FIELD);
+    if (aside) await setAside(w, id);
+    const at = await nextPosition(w, id, aside ? undefined : read.last);
+    const [made] = await linesLater(w, id, own, at, given);
     return made;
   },
 });
 
-/** Whether an entry has this line. */
-async function lineOn(w: Writer, id: string, lineId: string): Promise<boolean> {
-  const rows = await w.db
-    .select({ id: entryLines.id })
+/** A line of an entry. */
+const thisLine = (id: string, lineId: string) =>
+  and(eq(entryLines.entryId, id), eq(entryLines.id, lineId))!;
+const lineAsked = (w: Writer, id: string, lineId: string) =>
+  w.db
+    .select()
     .from(entryLines)
-    .where(
-      and(
-        ownedBy(entryLines, w.owner),
-        eq(entryLines.entryId, id),
-        eq(entryLines.id, lineId),
-      ),
-    );
-  return rows.length > 0;
-}
+    .where(and(ownedBy(entryLines, w.owner), thisLine(id, lineId)));
 
 export function addEntryLine(
   db: Db,
@@ -162,40 +161,26 @@ export function addEntryLine(
   return call(db, owner, addEntryLineVerb, { id, line }, undefined, given);
 }
 
-/** One line of a live eaten entry, its entry locked: the line's filter and the status, or undefined. */
-async function lockedLine(db: Db, owner: Owner, id: string, lineId: string) {
-  const row = await lockedRow(db, owner, id);
-  if (!row || !isEaten(row.kind)) return undefined;
-  const where = and(
-    ownedBy(entryLines, owner),
-    eq(entryLines.entryId, id),
-    eq(entryLines.id, lineId),
-  )!;
-  return { where, eaten: row.status === "done" };
-}
-
-/**
- * A line of a live eaten entry, its entry locked, with its snapshot per 100 (ADR-0007), and the
- * filters to take both away; undefined when not his or not eaten. Reads only.
- */
-async function lineAndSnapshot(db: Db, owner: Owner, id: string, lineId: string) {
-  const at = await lockedLine(db, owner, id, lineId);
-  if (!at) return undefined;
-  const { where } = at;
-  const [l] = await db.select().from(entryLines).where(where);
-  if (!l) return undefined;
-  const values = and(
-    ownedBy(entryLineValues, owner),
-    eq(entryLineValues.lineId, lineId),
-  )!;
-  const rows = await db
+/** A line of an entry, its entry locked, with its snapshot per 100 (ADR-0007): asked. */
+const snapshotAsked = (w: Writer, id: string, lineId: string) => ({
+  entry: entryAsked(w.db, w.owner, id),
+  line: lineAsked(w, id, lineId),
+  values: w.db
     .select({ field: entryLineValues.field, num: entryLineValues.num })
     .from(entryLineValues)
-    .where(values);
+    .where(and(ownedBy(entryLineValues, w.owner), eq(entryLineValues.lineId, lineId))),
+});
+type Found<F extends (...of: never[]) => Record<string, PromiseLike<unknown>>> = {
+  [K in keyof ReturnType<F>]: Awaited<ReturnType<F>[K]>;
+};
+
+/** What `snapshotAsked` found; undefined when not his or not eaten. Pure. */
+function snapshotOf({ entry: [row], line: [l], values }: Found<typeof snapshotAsked>) {
+  if (!row || !isEaten(row.kind) || !l) return undefined;
   const per100 = Object.fromEntries(
-    rows.flatMap((v) => (v.num === null ? [] : [[v.field, String(Number(v.num))]])),
+    values.map((v) => [v.field, String(Number(v.num))] as const),
   );
-  return { l, ...at, values, per100 };
+  return { l, eaten: row.status === "done", per100 };
 }
 
 /**
@@ -207,18 +192,31 @@ export const removeEntryLineVerb = defineVerb({
   name: "removeEntryLine",
   input: z.object({ id: z.string(), lineId: z.string() }),
   write: async (w, { id, lineId }): Promise<CheckedLine | undefined> => {
-    const got = await lineAndSnapshot(w.db, w.owner, id, lineId);
+    const read = await w.underLock({
+      ...snapshotAsked(w, id, lineId),
+      repeat: repeatAsked(w, id),
+      others: w.db
+        .select({ id: entryLines.id })
+        .from(entryLines)
+        .where(
+          and(
+            ownedBy(entryLines, w.owner),
+            eq(entryLines.entryId, id),
+            ne(entryLines.id, lineId),
+          ),
+        )
+        .limit(1),
+      rough: roughAsked(w, id),
+    });
+    const got = snapshotOf(read);
     if (!got) return undefined;
     const { l, per100 } = got;
-    await keepRepeat(w, id);
-    await w.drop(entryLineValues, got.values);
-    await w.drop(entryLines, got.where);
-    const [left] = await w.db
-      .select({ id: entryLines.id })
-      .from(entryLines)
-      .where(and(ownedBy(entryLines, w.owner), eq(entryLines.entryId, id)))
-      .limit(1);
-    if (!left) await takeBack(w, id);
+    await keepRepeat(w, id, undefined, read.repeat);
+    await goneLater(w, thisLine(id, lineId));
+    if (!read.others.length && read.rough.some((r) => r.field === ASIDE_FIELD)) {
+      await w.send();
+      await takeBack(w, id);
+    }
     return {
       itemId: l.itemId,
       productId: l.productId,
@@ -271,13 +269,19 @@ export const setEntryLineBrandVerb = defineVerb({
     }),
   }),
   write: async (w, { id, lineId, to }): Promise<LineBrand | undefined> => {
-    const got = await lineAndSnapshot(w.db, w.owner, id, lineId);
+    const read = await w.underLock({
+      ...snapshotAsked(w, id, lineId),
+      ...driftAsked(w, [to], { entry: id }),
+    });
+    const got = snapshotOf(read);
     if (!got || got.l.itemId !== to.itemId) return undefined;
     const { l, per100 } = got;
     const { productId, formatId, name, unit } = to;
-    const [kept] = got.eaten ? await keepDrift(w, [to], { entry: id, off: l }) : [];
-    await w.drop(entryLineValues, got.values);
-    await w.changeLater(entryLines, got.where, { productId, formatId, name, unit });
+    const on = { entry: id, off: l };
+    const [kept] = got.eaten ? await keepDrift(w, [to], on, read) : [];
+    await w.dropLater(entryLineValues, eq(entryLineValues.lineId, lineId));
+    const set = { productId, formatId, name, unit };
+    await w.changeLater(entryLines, thisLine(id, lineId), set);
     await w.addLater(
       entryLineValues,
       Object.entries({ ...ownRows(to, got.eaten), ...kept }).map(([field, num]) => ({
@@ -318,15 +322,17 @@ export const setEntryLineQuantityVerb = defineVerb({
   input: z.object({ id: z.string(), lineId: z.string(), quantity: z.number() }),
   write: async (w, { id, lineId, quantity }) => {
     if (!(quantity > 0) || quantity > LINE_MAX) return undefined;
-    const where = (await lockedLine(w.db, w.owner, id, lineId))?.where;
-    if (!where) return undefined;
-    const [was] = await w.db
-      .select({ q: entryLines.quantity })
-      .from(entryLines)
-      .where(where);
-    if (!was) return undefined;
-    await w.change(entryLines, where, { quantity: String(+quantity.toFixed(2)) });
-    return String(Number(was.q));
+    const {
+      entry: [row],
+      line: [was],
+    } = await w.underLock({
+      entry: entryAsked(w.db, w.owner, id),
+      line: lineAsked(w, id, lineId),
+    });
+    if (!row || !isEaten(row.kind) || !was) return undefined;
+    const to = { quantity: String(+quantity.toFixed(2)) };
+    await w.changeLater(entryLines, thisLine(id, lineId), to);
+    return String(Number(was.quantity));
   },
 });
 
