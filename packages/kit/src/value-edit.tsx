@@ -28,7 +28,7 @@ import { useFieldSave } from "./field-save";
 import { useHold } from "./hold";
 import { markPress, tileOf, unmark } from "./press-mark";
 import { F } from "./format";
-import { useToast } from "./Toast";
+import { useSaveToast } from "./Toast";
 import { typedNumber } from "./typed-number";
 import { WORDS } from "./words";
 import { placeField, writeSaid } from "./value-place";
@@ -156,7 +156,7 @@ export function useValueEdit<T>(
   const [state, setState] = useState<State<T>>(
     o.open && editor ? { at: "open" } : { at: "rest" },
   );
-  const { say, toast } = useToast();
+  const { say, toast } = useSaveToast();
   const seq = useRef(0);
   // typed over this value, and no answer came
   const lost = useRef<{ raw: string; over: T } | null>(null);

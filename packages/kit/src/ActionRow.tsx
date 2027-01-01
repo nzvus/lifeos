@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { StepTile, type StepAction } from "./Stepper";
 import { useFieldSave } from "./field-save";
-import { useToast } from "./Toast";
+import { useSaveToast } from "./Toast";
 import { WORDS } from "./words";
 
 /**
@@ -77,7 +77,7 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
   const [noting, setNoting] = useState(false);
   const note = actions.find((a) => "note" in a);
   // the note just written shows at once, until the caller's comes; not stored, the old one is back
-  const { say, toast } = useToast();
+  const { say, toast } = useSaveToast();
   const [wrote, setWrote] = useState<{ text: string; from: string } | null>(null);
   const there = note && "note" in note ? note.note.text : "";
   if (wrote && there !== wrote.from) setWrote(null);
