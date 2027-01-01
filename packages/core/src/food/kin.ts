@@ -15,6 +15,7 @@ import { asked, type Asked } from "../sync/asked";
 import { lockOwner, wroteBy } from "../sync/list";
 import { call, defineVerb, run, within } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
+import { circles } from "./cooked-circle";
 import { mealCatalogs, readRecipeFamily, setRecipePartsVerb } from "./recipes";
 
 async function liveMeals(db: Db, owner: Owner): Promise<Map<string, string>> {
@@ -111,9 +112,13 @@ export const addParentVerb = defineVerb({
     const heldBy = await readHeld(db, owner, meals);
     if (heldBy(parentId).has(childId) || heldBy(childId).has(parentId)) return null;
     const [last] = await db
-      .select({ n: max(catalogParts.position) })
+      .select({
+        n: max(catalogParts.position),
+        circles: circles(owner, childId, [parentId]),
+      })
       .from(catalogParts)
       .where(and(ownedBy(catalogParts, owner), eq(catalogParts.itemId, childId)));
+    if (last?.circles) return null;
     await w.add(catalogParts, [
       {
         itemId: childId,
