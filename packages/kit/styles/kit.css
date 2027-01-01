@@ -6167,23 +6167,6 @@ html {
 .k-kinerr {
   color: var(--tomato);
 }
-/* where a line comes from: a small «?» at the tile's end (Q-121 (a)), touched at 44 */
-.k-infotile > .k-infowhy {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  margin-inline-start: auto;
-  padding-inline-start: 8px;
-  color: var(--macro-fat);
-}
-.k-infotile > .k-infowhy::before {
-  content: "";
-  position: absolute;
-  inset: 50% -10px auto auto;
-  width: var(--touch);
-  height: var(--touch);
-  translate: 0 -50%;
-}
 .k-kinname {
   position: relative;
   min-height: var(--ctl-dense);

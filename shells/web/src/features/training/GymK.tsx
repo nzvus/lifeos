@@ -48,11 +48,10 @@ export function GymHead({
   verbs: readonly LiveVerb[];
   onFinish: () => void;
 }) {
-  const { how: _how, ...score } = entry.score ?? {};
   return (
     <LiveHead
       name={entry.title}
-      score={entry.score ? (score as typeof entry.score) : undefined}
+      score={entry.score}
       scoreLabel={W.scoreOpen}
       held={verbs.length > 0 ? { label: W.heldHead, shut: W.close, verbs } : undefined}
     >
@@ -217,8 +216,7 @@ export function footSteps(
     .concat(asked);
 }
 
-/** The foot with the one advice of now above its key (Q-433 (b), W-129 (30)): `liveAdvice`, with
- * its «?» to «Come valutiamo». */
+/** The foot with the one advice of now above its key (Q-433 (b), W-129 (30)): `liveAdvice`. */
 export function GymFoot({
   now,
   ...foot
@@ -238,13 +236,7 @@ export function GymFoot({
     parts: score?.parts ?? null,
     toAdd: now.session.toAdd,
   });
-  const how = score?.how;
-  return (
-    <LiveSteps
-      {...foot}
-      advice={told && { ...told, ...(how ? { why: { href: how, label: W.how } } : {}) }}
-    />
-  );
+  return <LiveSteps {...foot} advice={told} />;
 }
 
 /** The «+» and «Cambia» (W-117): the app's one add (`AddTile`, PAT-109) — as Today's and the
