@@ -33,7 +33,6 @@ import {
   rampChoices,
   hourOf,
   restTile,
-  leftNote,
   setEnd,
   setupEnd,
   setupTile,
@@ -41,6 +40,7 @@ import {
   lastEndedOf,
   stepTiles,
 } from "./gym-control";
+import { leftNote } from "./gym-left";
 import { chipVerbs, gymVerbs, headVerbs } from "./gym-keys";
 import { liveChips, restPlan } from "./gym-k";
 import { footSteps, GymCard, GymFoot, GymHead } from "./GymK";

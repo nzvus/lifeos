@@ -190,7 +190,8 @@ export function LiveHead({
             <LiveStrip
               {...strip}
               tap={{
-                on: !!says,
+                type: "button",
+                "aria-expanded": !!says,
                 onClick: () => grown.toggle(STRIP),
                 ...grown.tile(STRIP),
               }}

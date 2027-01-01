@@ -5,8 +5,6 @@ import {
   keyClock,
   keyTone,
   restTile,
-  secondsLeft,
-  timeLeft,
   setEnd,
   setupEnd,
   setupTile,
@@ -18,6 +16,7 @@ import {
   rampStep,
   stepTiles,
 } from "./gym-control";
+import { secondsLeft, timeLeft } from "./gym-left";
 import { chipVerbs, gymVerbs, headVerbs } from "./gym-keys";
 import { askedSteps, countStep, withSets } from "./gym-tiles";
 import type { DoneSet, GymExercise } from "./gym-types";

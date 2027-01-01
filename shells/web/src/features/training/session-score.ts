@@ -22,7 +22,7 @@ import {
 import type { Owner } from "@lifeos/core/identity/owner";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import { sizeSets } from "@lifeos/core/training/plan";
-import { secondsLeft } from "./gym-control";
+import { secondsLeft } from "./gym-left";
 import type {
   HistoryRows,
   HistorySession,

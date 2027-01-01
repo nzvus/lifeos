@@ -15,7 +15,7 @@
  *   a tap starts, the type's colour while he works. A fact never has a key's look.
  * The kit knows no type (PAT-81): words, numbers, hues and taps are the caller's.
  */
-import type { CSSProperties, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { StepTiles, type DockStepTile } from "./Dock";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
@@ -66,12 +66,11 @@ export function LiveStrip({
   tap,
 }: LiveStripData & {
   /** What a tap on it grows, where it stands in a head (`LiveHead`). */
-  tap?: { on: boolean; onClick: () => void } & Record<string, unknown>;
+  tap?: ComponentProps<"button">;
 }) {
   const said =
     (count ? count.label + " " + count.shown : label) +
     (note ? ", " + note.name + (note.left ? ", " + note.left : "") : "");
-  const { on, ...key } = tap ?? { on: false };
   const Tile = tap ? "button" : "span";
   return (
     <div className="k-livestrip" role="group" aria-label={label}>
@@ -82,11 +81,13 @@ export function LiveStrip({
         </span>
       )}
       <Tile
-        className={"k-liveadv" + (note ? " noted" : "") + (on ? " k-grown" : "")}
+        className={
+          "k-liveadv" +
+          (note ? " noted" : "") +
+          (tap?.["aria-expanded"] ? " k-grown" : "")
+        }
         aria-label={said}
-        {...(tap
-          ? { type: "button" as const, "aria-expanded": on, ...key }
-          : { role: "img" })}
+        {...((tap ?? { role: "img" }) as object)}
       >
         <span className="segs">
           {parts.map((p) => (
