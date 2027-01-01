@@ -61,6 +61,7 @@ import { asWeighed } from "@lifeos/core/food/edible";
 import { readCooked } from "@lifeos/core/food/cook";
 import { holdCooked } from "@lifeos/core/food/cooked-circle";
 import type { MealFood } from "@/features/library/library";
+import { withDish } from "./cooked-row";
 import { areaSlug, inLibrary, typeAtSlug } from "@lifeos/core/kinds/catalog";
 import { pageVerbs } from "@/features/objects/present";
 import { NEW_FORMS } from "../../[area]/[type]/[id]/new-forms";
@@ -494,21 +495,9 @@ export async function readLibrary(
   }
   // the foods that are a cooked dish, each with its ricetta: read only when he has one (Q-693 (a))
   const cooked = await readCooked(db, owner, today, foods);
-  const food = foodRows(foods).map((f): LibraryRow => {
-    const c = cooked.get(f.foodId ?? "");
-    const r = listRow(f);
-    return c
-      ? {
-          ...r,
-          cooked: {
-            name: c.name,
-            grams: c.grams,
-            ...(c.live ? { href: inLibrary("pasti", c.recipeId) } : {}),
-            ...(c.changed ? { changed: true } : {}),
-          },
-        }
-      : r;
-  });
+  const food = foodRows(foods).map((f) =>
+    withDish(listRow(f), cooked.get(f.foodId ?? "")),
+  );
   // one way of a meal, whole: its box, its lines
   const mealOf = (
     recipe: RecipeChoice,
