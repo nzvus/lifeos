@@ -40,6 +40,7 @@ beforeEach(() => {
   save.mockClear();
   vi.stubGlobal("window", page);
   vi.stubGlobal("document", page);
+  vi.stubGlobal("sessionStorage", { removeItem: () => {} }); // CI's node has none
 });
 afterEach(() => void vi.unstubAllGlobals());
 
