@@ -48,7 +48,7 @@ export const numberRows = (
   }));
 
 /** What the saved pasto `itemId`, and those it holds, say of their numbers; typed ones say none. */
-const ofSaved = (w: Writer, itemId: string): Promise<Known[]> =>
+const ofSaved = (w: Writer, itemId: string) =>
   w.db
     .select({
       name: catalogItems.name,
@@ -79,7 +79,7 @@ const ofSaved = (w: Writer, itemId: string): Promise<Known[]> =>
     );
 
 /** What the lines of the entry `id` say now, before they are written again. */
-const ofEntry = (w: Writer, id: string): Promise<Known[]> =>
+const ofEntry = (w: Writer, id: string) =>
   w.db
     .select({
       name: entryLines.name,
@@ -97,18 +97,24 @@ const ofEntry = (w: Writer, id: string): Promise<Known[]> =>
       ),
     );
 
-/** The lines with the sources their own numbers had, from the saved pasto or the entry itself. */
-export async function withSources(
+const asks = (l: Line) => l.itemId === null && !l.sources;
+
+/** What `withSources` looks at, to be asked with a verb's own read: the entry itself and the saved pasto; nothing when no line asks. */
+export const sourcesAsked = (
   w: Writer,
   lines: readonly Line[],
   from: { saved?: string | null | undefined; entry?: string },
-): Promise<Line[]> {
-  const asks = (l: Line) => l.itemId === null && !l.sources;
-  if (!lines.some(asks)) return [...lines];
-  const known = [
-    ...(from.entry ? await ofEntry(w, from.entry) : []),
-    ...(from.saved ? await ofSaved(w, from.saved) : []),
-  ];
+) => ({
+  ...(from.entry && lines.some(asks) && { inEntry: ofEntry(w, from.entry) }),
+  ...(from.saved && lines.some(asks) && { inSaved: ofSaved(w, from.saved) }),
+});
+
+/** The lines with the sources their own numbers had, as `sourcesAsked` found them. Pure. */
+export function withSources(
+  lines: readonly Line[],
+  { inEntry = [], inSaved = [] }: { inEntry?: Known[]; inSaved?: Known[] },
+): Line[] {
+  const known = [...inEntry, ...inSaved];
   return lines.map((l) => {
     const sources =
       asks(l) &&

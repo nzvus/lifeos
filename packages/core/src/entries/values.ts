@@ -17,20 +17,28 @@ import { deviceField, putBeside } from "./beside";
 import { time } from "./inputs";
 import { saidNow } from "./said";
 
-/** A live entry's type, day and hand, its row locked for the change; undefined when not his. */
-export async function lockedRow(db: Db, owner: Owner, id: string) {
-  const [row] = await db
+/**
+ * A live entry's own row, locked for the change; none when not his. Asked with other tables only through
+ * `underLock`, and first there: a command that wrote this row and not yet its line is waited for, then
+ * that line, which the read's picture of the other tables did not see, makes the verb run again (W-287).
+ */
+export const entryAsked = (db: Pick<Db, "select">, owner: Owner, id: string) =>
+  db
     .select({
       kind: entries.kind,
       day: entries.day,
       source: entries.source,
       status: entries.status,
+      startAt: entries.startAt,
+      endAt: entries.endAt,
+      blockId: entries.blockId,
     })
     .from(entries)
     .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
     .for("update");
-  return row;
-}
+/** The same by itself; undefined when not his. */
+export const lockedRow = async (db: Db, owner: Owner, id: string) =>
+  (await entryAsked(db, owner, id))[0];
 /** Its type alone. */
 export async function lockedKind(db: Db, owner: Owner, id: string) {
   return (await lockedRow(db, owner, id))?.kind;

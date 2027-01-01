@@ -24,8 +24,9 @@ import {
   type RefObject,
 } from "react";
 import { Glyph } from "./Glyph";
+import { useKeepPull } from "./keep-pull";
 import { useOwnPress } from "./own-press";
-import { lockAxis, OWN_FINGER } from "./swipe-axis";
+import { OWN_FINGER, sliderAxis } from "./swipe-axis";
 import { sayPage } from "./Toast";
 import { WORDS } from "./words";
 
@@ -149,9 +150,6 @@ export function useHourKey(box: RefObject<Element | null>, act: () => void) {
   };
 }
 
-/** Pixels sideways before the time follows: a tap's wobble stays a tap. */
-const MOVES = 4;
-
 /** One finger on the ruler: where it landed, the time it found, the way it went. */
 type Press = {
   x: number;
@@ -197,6 +195,7 @@ export function ClockPicker({
   const [refused, setRefused] = useState(false);
   const ruler = useRef<HTMLDivElement>(null);
   const press = useRef<Press | null>(null);
+  useKeepPull(ruler, press);
   const self = useRef<HTMLDivElement>(null);
   const day = clockDay(band);
   const runs = advised?.length ? advisedRuns(advised, day.from) : [];
@@ -290,9 +289,7 @@ export function ClockPicker({
           onPointerMove={(e) => {
             const p = press.current;
             if (!p || !e.isPrimary) return;
-            const [mx, my] = [e.clientX - p.x, e.clientY - p.y];
-            const aside = Math.abs(mx) >= MOVES && Math.abs(mx) > Math.abs(my);
-            p.axis ??= aside ? "h" : lockAxis(mx, my);
+            p.axis ??= sliderAxis(e.clientX - p.x, e.clientY - p.y);
             if (p.axis === "h") follow(e);
           }}
           onPointerUp={(e) => {

@@ -4,7 +4,7 @@
  */
 import type { Owner } from "../identity/owner";
 import type { OwnedTable } from "./row-json";
-import { keyOf, keyText, MOST_VALUES, TABLES, type Change } from "./tables";
+import { keyOf, keyText, MOST_VALUES, TABLES, UNDER, type Change } from "./tables";
 
 type Row = Record<string, unknown>;
 
@@ -19,6 +19,8 @@ export type Net = { was: Row | null; left: Row | null };
  * twice had a version in between, which the way by row writes again and may be refused on (its
  * parent lost by a cascade, its name taken since) — folded away here, the undo would say done
  * with that row's child still lost. With one change a row, both ways write the same versions.
+ * One dropped and then added again, where nothing lies under it (a line's values written anew), had
+ * no version in between: it is one change.
  */
 export function netOf(
   owner: Owner,
@@ -37,9 +39,11 @@ export function netOf(
     out.set(table, rows);
     for (const k of new Set([...before.keys(), ...after.keys()])) {
       const from = before.get(k) ?? null;
-      if (rows.has(k)) throw new OneByOne();
       if (from && from["userId"] !== owner.id) throw new OneByOne();
-      rows.set(k, { was: from, left: after.get(k) ?? null });
+      const had = rows.get(k);
+      const anew = had && !had.left && !from && !UNDER.get(table)?.length;
+      if (had && !anew) throw new OneByOne();
+      rows.set(k, { was: had ? had.was : from, left: after.get(k) ?? null });
     }
     // read by their keys in one statement, the owner's id with them
     if (rows.size * keys.length >= MOST_VALUES) throw new OneByOne();

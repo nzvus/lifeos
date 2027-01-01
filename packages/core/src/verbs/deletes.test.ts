@@ -65,13 +65,13 @@ const moduleOf = (file: string) => {
   return modules.get(file)!;
 };
 
-/** The table a delete is on: `w.drop(table, …)`, `db.delete(table)`; null for any other call. */
+/** The table a delete is on: `w.drop(table, …)`, `w.dropLater`, `db.delete(table)`; null for any other call. */
 function tableDeleted(n: ts.Node): string | null {
   if (!ts.isCallExpression(n) || !ts.isPropertyAccessExpression(n.expression))
     return null;
   const arg = n.arguments[0]?.getText() ?? "";
   const does = n.expression.name.text;
-  if (does === "drop") return TABLE_OF.get(arg) ?? `? ${arg}`;
+  if (does === "drop" || does === "dropLater") return TABLE_OF.get(arg) ?? `? ${arg}`;
   // a Map's own `delete` names no table
   return does === "delete" ? (TABLE_OF.get(arg) ?? null) : null;
 }

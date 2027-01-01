@@ -109,11 +109,18 @@ describe("words, keys and fields", () => {
 });
 
 describe("what no page of the made-up account shows", () => {
-  const finger = { down: () => {}, move: () => {}, up: () => {} };
+  const finger = {
+    down: () => {},
+    move: () => {},
+    up: () => {},
+    drag: { current: null },
+  };
+  const ref = { current: null };
   it("a row half swiped says what the uncovered side does", () => {
     expect(
       html(
         <SwipeRow
+          ref={ref}
           by={-60}
           under={{ right: "Fatto", left: "Elimina" }}
           part="7"
@@ -132,7 +139,12 @@ describe("what no page of the made-up account shows", () => {
   it("a proposed row at rest cannot be taken away", () => {
     expect(
       html(
-        <SwipeRow by={0} under={{ right: undefined, left: "Elimina" }} finger={finger}>
+        <SwipeRow
+          ref={ref}
+          by={0}
+          under={{ right: undefined, left: "Elimina" }}
+          finger={finger}
+        >
           a
         </SwipeRow>,
       ),

@@ -118,7 +118,7 @@ export function DateNav({
       ? weekBase + addDays(day, n * 7)
       : href(addDays(day, byWeek ? n * 7 : n));
   const away = week ? !days.includes(today) : day !== today;
-  const weekMove = useSideMove(
+  const weekMove = useSideMove<HTMLElement>(
     levelKey ? step(-1, true) : null,
     levelKey ? step(1, true) : null,
     Boolean(levelKey),

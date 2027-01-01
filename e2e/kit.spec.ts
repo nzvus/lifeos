@@ -144,21 +144,27 @@ const gallery = async (page: Page) => {
   });
 };
 
-test("each piece of the gallery (PAT-94)", async ({ page }) => {
-  await gallery(page);
-  await sameSigns(page);
-  // These photos are the pieces in place: the sticky bar and «Salva» would float over a section
-  // as it scrolls into view. The room a grown criterion keeps for the dock is not theirs either.
-  await page.addStyleTag({
-    content:
-      ".k-shell > .k-nav { visibility: hidden; } .k-formfoot { position: static; } html { scroll-padding: 0 !important; }",
+// In parts, each with its own minute: in one test the photos took 39 to 48 s at 390 in CI, and past
+// 60 on a slow runner, main's too (1 Jan).
+const PARTS = 3;
+for (let part = 0; part < PARTS; part++)
+  test(`each piece of the gallery, ${part + 1} of ${PARTS} (PAT-94)`, async ({
+    page,
+  }) => {
+    await gallery(page);
+    await sameSigns(page);
+    // These photos are the pieces in place: the sticky bar and «Salva» would float over a section
+    // as it scrolls into view. The room a grown criterion keeps for the dock is not theirs either.
+    await page.addStyleTag({
+      content:
+        ".k-shell > .k-nav { visibility: hidden; } .k-formfoot { position: static; } html { scroll-padding: 0 !important; }",
+    });
+    expect(await wholePx(page, SECTIONS)).toEqual([]);
+    // soft: one run shows every piece that changed, not only the first (CI's images are then
+    // taken from its artifact in one round, 25 Nov)
+    for (const id of SECTIONS.filter((_, i) => i % PARTS === part))
+      await expect.soft(page.locator("#" + id), id).toHaveScreenshot(`${id}.png`);
   });
-  expect(await wholePx(page, SECTIONS)).toEqual([]);
-  // soft: one run shows every piece that changed, not only the first (CI's images are then
-  // taken from its artifact in one round, 25 Nov)
-  for (const id of SECTIONS)
-    await expect.soft(page.locator("#" + id), id).toHaveScreenshot(`${id}.png`);
-});
 
 /** Each piece's place and size in its own state's box: `[data-state]` in the gallery. */
 const drawing = (page: Page, state: string, parts: Record<string, string>) =>

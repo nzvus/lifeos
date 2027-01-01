@@ -13,7 +13,8 @@
  */
 import type { z } from "zod";
 import type { Db } from "../db/db";
-import { again, whole } from "../db/whole";
+import { pgError } from "../db/pg-error";
+import { again, Stale, whole } from "../db/whole";
 import type { Owner } from "../identity/owner";
 import { sideOf } from "../sync/list";
 import { Writer, type Change } from "./writer";
@@ -73,19 +74,32 @@ export async function run<I, R>(
     };
   const id = opts.id ?? null;
   const device = sideOf(db);
-  const body = async (on: Db) => {
+  const body = async (on: Db, first = false) => {
     // a `once` verb has no transaction (Q-577 (a)): its Writer writes its line in the list in
     // its write's own statement (Q-591 (a)), so no failure leaves one without the other
     const listAs = verb.once && !verb.unlisted ? device : undefined;
-    const w = new Writer(on, owner, { once: verb.once === true, listAs });
-    const value = await verb.write(w, parsed.data, id);
-    // the writes that wait go now, then the verb's line, or with them (`Writer.send`)
-    if (!verb.once)
-      await w.send(
-        verb.unlisted
-          ? undefined
-          : { device, ...(opts.changeId ? { changeId: opts.changeId } : {}) },
-      );
+    const w = new Writer(on, owner, {
+      once: verb.once === true,
+      listAs,
+      // without its line in the list nothing says another command came between
+      guess: first && !verb.unlisted,
+    });
+    const write = async () => {
+      const value = await verb.write(w, parsed.data, id);
+      // the writes that wait go now, then the verb's line, or with them (`Writer.send`)
+      if (!verb.once)
+        await w.send(
+          verb.unlisted
+            ? undefined
+            : { device, ...(opts.changeId ? { changeId: opts.changeId } : {}) },
+        );
+      return value;
+    };
+    const value = await write().catch((e: unknown) => {
+      // a name taken, a row gone while it waited for the lock: read again, it is refused in words
+      if (w.guessed && pgError(e)?.code.startsWith("23")) throw new Stale(verb.name);
+      throw e;
+    });
     return {
       ok: true as const,
       value,

@@ -549,6 +549,7 @@ const HELPERS = {
     "W",
     "a rough food's kinds over their macro, after its save; day-acts.ts",
   ],
+  entryAsked: ["W", "a live entry, its row locked, asked; entries/values.ts, write.ts"],
   entryHead: [
     "W",
     "the entry a blocco is made from; blockSeedOf, repeatEntry (plans/repeat.ts)",
@@ -582,6 +583,7 @@ const HELPERS = {
     "W",
     "what a command asked again had written; rough.ts, kin.ts, repeat-day.ts",
   ],
+  trashedDay: ["O", "the day of an entry in the bin; a deleted page's way out (gone.ts)"],
   checkDatabase: ["N", "`select 1`; /api/health"],
   createProductFrom: ["W", "a product made from another; food-actions.ts:229"],
   entryAsk: [
@@ -620,10 +622,7 @@ const HELPERS = {
   listUserKinds: ["O", "his own kinds; area-index.tsx:41"],
   liveEntry: ["W", "a live entry, under a lock; training/session.ts, sets.ts, side.ts"],
   liveItem: ["W", "a live catalog item; food/edit.ts, recipes.ts, training/write.ts"],
-  lockedRow: [
-    "W",
-    "an entry's type, day and source, row locked (`for update`); entries/*",
-  ],
+  lockAsked: ["W", "the owner's lock with the list's last line; `Writer.underLock`"],
   lockOwner: ["W", "the owner's lock, no row read; the sync's batch (sync/batch.ts:200)"],
   openDeviceRow: ["W", "the device row opened; device.ts:107"],
   outboxBatch: ["W", "the unsent changes; device.ts:175"],

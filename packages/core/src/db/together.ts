@@ -19,7 +19,7 @@ import type { Db } from "./db";
 export type Asked<T = unknown> = PromiseLike<T[]> & SQLWrapper;
 /** Drizzle's own list of what a select answers, which its public types leave out. */
 type Fields = { config: { fields: object } };
-type Answers<Q> = {
+export type Answers<Q> = {
   [K in keyof Q]: NonNullable<Q[K]> extends PromiseLike<infer R> ? R : never;
 };
 

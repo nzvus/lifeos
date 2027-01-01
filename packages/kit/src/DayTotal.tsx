@@ -117,7 +117,7 @@ export function DayTotal({
   const last = useRef(-TWICE_MS);
   // a short pull at the bar's end lifts over the tick: the browser calls it a tap there
   const key = useOwnPress();
-  useKeepPull(bar, () => press.current?.axis === "h");
+  useKeepPull(bar, press);
   const holiday = useHoliday(party);
 
   const on = said !== null && opened !== held;

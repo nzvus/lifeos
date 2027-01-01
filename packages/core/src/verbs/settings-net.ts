@@ -34,22 +34,32 @@ export function putBackIn(before: Row, after: Row, live: Row): Row | null {
   return was;
 }
 
-/** The changes, those of the settings as one on the row as it is now; the same where nothing else moved. */
-export async function onSettingsNow(
-  db: Db,
+/** The changes, those of the settings as one on the row as it is now (`live`); the same where nothing else moved. Pure. */
+export function settingsNow(
   owner: Owner,
   changes: Change[],
-): Promise<Change[]> {
+  live: Row | undefined,
+): Change[] {
   const its = changes.filter((c) => c.table === "settings");
   const [before, after] = [its[0]?.before[0], its.at(-1)?.after[0]];
   if (!before || !after || before["userId"] !== owner.id) return changes;
   // each from where the one before it left the row, or the list is not one story
   if (its.some((c, i) => i > 0 && !same(c.before, its[i - 1]!.after))) return changes;
-  const [live] = await db.select().from(settings).where(ownedBy(settings, owner));
   if (!live || same(live, after)) return changes;
   const was = putBackIn(before, after, live);
   if (!was) return changes;
   return changes.flatMap((c) =>
     c === its[0] ? [{ ...c, before: [was], after: [live] }] : its.includes(c) ? [] : [c],
   );
+}
+
+/** `settingsNow`, the row read here. */
+export async function onSettingsNow(
+  db: Db,
+  owner: Owner,
+  changes: Change[],
+): Promise<Change[]> {
+  if (!changes.some((c) => c.table === "settings")) return changes;
+  const [live] = await db.select().from(settings).where(ownedBy(settings, owner));
+  return settingsNow(owner, changes, live);
 }
