@@ -4,7 +4,7 @@
  * `FK2`, `FK4`): the head, the card with its two views, the foot's tiles — composed from the kit,
  * read from the live cube. Gym.tsx keeps the clock and the taps; split from it.
  */
-import type { ComponentProps } from "react";
+import { useEffect, type ComponentProps } from "react";
 import {
   AddTile,
   F,
@@ -259,6 +259,11 @@ export function GymAdd({
   onPick: (id: string) => void;
   onClose: () => void;
 }) {
+  // one thing open at a time on the live screen (`useLiveGrown`): a tile that grows shuts it
+  useEffect(() => {
+    document.addEventListener("live-opens", onClose);
+    return () => document.removeEventListener("live-opens", onClose);
+  }, [onClose]);
   const results = [...catalog]
     .sort((a, b) => (b.uses ?? 0) - (a.uses ?? 0))
     .map((c) => ({
