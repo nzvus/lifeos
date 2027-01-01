@@ -629,6 +629,13 @@ describe("DayCard: the day's card without levels (VIS-116, VIS-70, VIS-75, PRD-2
       /^<div class="k-wx" aria-hidden="true" style="visibility:hidden">/,
     );
     expect(wx(false)).toMatch(/^<div class="k-wx"><button/);
+    // under its tile, which says them, the degrees now are not said again (W-273 (4))
+    expect(wx(false)).toContain("<b>10°</b>");
+    const under = renderToStaticMarkup(
+      <Weather data={day} open={false} headSays said="Il tempo" onTap={() => {}} />,
+    );
+    expect(under).not.toContain("10°");
+    expect(under).toContain("<small>Coperto");
   });
 
   it("the balance's scale (Q-479 (b)): the ruler's zones on a window around the consumo, widths adding to 100, the day's mark and the plan's", () => {
