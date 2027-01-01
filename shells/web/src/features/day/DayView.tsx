@@ -317,6 +317,7 @@ export function DayView({
         text: "«" + called(r) + "» × " + F.input(Number(servings), 2),
         ...back(done.undo),
       });
+    return !!done;
   };
   // An ingredient's amount typed in its open box (his §261): saved, «Annulla» puts it back.
   const reline = async (

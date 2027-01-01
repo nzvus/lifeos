@@ -15,6 +15,7 @@ vi.mock("next/navigation", async (orig) => ({
 import { draw, leave, page } from "../../../../packages/kit/src/test-react";
 import { AddThings } from "./add/AddThings";
 import { useDayToast } from "./day/day-toast";
+import { EntryRow } from "./day/EntryRow";
 import { WaterRow } from "./day/WaterRow";
 import { Library } from "./library/Library";
 import type { LibraryRow } from "./library/library";
@@ -219,6 +220,48 @@ describe("a tap whose save has no answer says so", () => {
     await tap();
     expect(sent()[2]).toEqual(sent()[0]);
     expect(sent()[3]![1]).not.toBe(sent()[0]![1]);
+  });
+
+  it("porzioni typed on the day: not stored, the tile goes back and they are sent again", async () => {
+    const onServings = vi.fn<(n: string) => Promise<boolean>>(async () => false);
+    const entry = { fam: "food", title: "Riso", type: "meal", servings: "1" } as const;
+    const row = { entry, status: "done", onIntent: () => {}, onServings } as const;
+    const tile = () =>
+      deep(
+        draw(() => EntryRow(row)),
+        (o) => o["key"] === "servings",
+      ) as { typed: { value: string; onSet: Fn } };
+    const type = async (n: number) => {
+      tile().typed.onSet(n);
+      const at = tile().typed.value;
+      await settled();
+      return [at, tile().typed.value];
+    };
+    expect(await type(1.5)).toEqual(["1,5", "1"]);
+    onServings.mockResolvedValue(true);
+    expect(await type(1.5)).toEqual(["1,5", "1,5"]);
+    // the last ones stored, not those the page was drawn with
+    onServings.mockResolvedValue(false);
+    expect(await type(2)).toEqual(["2", "1,5"]);
+    expect(onServings.mock.calls).toEqual([["1.5"], ["1.5"], ["2"]]);
+  });
+
+  it("porzioni: a late no never takes off what was typed after", async () => {
+    let no: (stored: boolean) => void = () => {};
+    const onServings = vi.fn<(n: string) => Promise<boolean>>(async () => true);
+    onServings.mockImplementationOnce(() => new Promise((r) => (no = r)));
+    const entry = { fam: "food", title: "Riso", type: "meal", servings: "1" } as const;
+    const row = { entry, status: "done", onIntent: () => {}, onServings } as const;
+    const tile = () =>
+      deep(
+        draw(() => EntryRow(row)),
+        (o) => o["key"] === "servings",
+      ) as { typed: { value: string; onSet: Fn } };
+    tile().typed.onSet(1.5);
+    tile().typed.onSet(2);
+    no(false);
+    await settled();
+    expect(tile().typed.value).toBe("2");
   });
 
   it("«+» in the gym: picked again, the same exercise's id; another has its own", async () => {
