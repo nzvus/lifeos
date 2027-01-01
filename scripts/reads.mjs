@@ -599,7 +599,7 @@ const HELPERS = {
   ],
   goneBrandLines: [
     "W",
-    "a meal's lines whose brand is no longer offered; catalog/offered.ts, food/to-library.ts",
+    "a meal's lines whose brand is no longer offered; catalog/offered.ts (asked in one read, food/shelf.ts)",
   ],
   hasSettings: ["N", "whether a settings row exists; no caller outside tests"],
   hasTwin: ["W", "a set's twin on the other side; training/sets.ts, side.ts"],

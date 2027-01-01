@@ -263,7 +263,11 @@ export function box(
     ...{ acts, reads, picks, gone, toasts, server, exercise, now, settle, one, opened },
     ...{ at, move, tap, named, leave: on.leave },
     cell: (x: string = c.on.day) => one((p) => p["data-day"] === x && p["onClick"]),
-    title: () => one((p) => p["className"] === "k-timehead"),
+    title: () =>
+      one(
+        (p, e) =>
+          e.type === "button" && /^(k-monthtile|on)$/.test(String(p["className"])),
+      ),
     key: (label: string) => one((p, e) => isKey(p, e) && named(p) === label),
     shown: () =>
       now().find((e) => e.props["aria-expanded"] === true && e.props["data-day"])?.props[
