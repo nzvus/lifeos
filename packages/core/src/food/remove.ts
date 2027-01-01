@@ -1,7 +1,7 @@
 /**
  * core/food/remove.ts — the bin on one brand or one confezione of a food (Q-463 (M1), PAT-13;
  * his W-163 «Non si possono eliminare singole marche o singole porzioni»). MOD-20's rule: one
- * no line and no price ever named is deleted; one the days or the prices use is archived — out
+ * no line, no price and no repeat names is deleted; one they use is archived — out
  * of every choice, its row and its name kept for them. A brand takes its packs with it.
  * Each answer says what was done to which rows; the toast's «Annulla» reverts the rows the
  * door wrote (Q-544 (a)). Each a verb through the door (PAT-24); the time it stamps is in its input.
@@ -17,7 +17,7 @@ import { time } from "../entries/inputs";
 import { keepLater } from "../catalog/keep-past";
 import { foodOf, pastOf } from "../catalog/past-read";
 import { madeOf } from "../kinds/traits";
-import { blockParts, stopsIn } from "../plans/blocks";
+import { blockParts, repeatsNaming, stopsFrom } from "../plans/blocks";
 import { lockOwner } from "../sync/list";
 import { call, defineVerb } from "../verbs/door";
 
@@ -40,12 +40,16 @@ const packsOf = (owner: Owner, productId: string) =>
     where ${ownedBy(pack, owner)} and ${pack.catalog} = 'format' and ${pack.parentId} = ${productId}
       and ${pack.deletedAt} is null and ${pack.archivedAt} is null`;
 
-/** Whether a line names this brand or one of these packs, or a price one of them. */
+/** Whether a line or a repeat names this brand or one of these packs (a select), or a price one of them. */
 const used = (owner: Owner, packs: SQL, productId: string | null) =>
   sql`(exists (select 1 from ${entryLines} where ${ownedBy(entryLines, owner)}
       and (${entryLines.formatId} in (${packs}) or ${entryLines.productId} = ${productId}::uuid))
     or exists (select 1 from ${priceObservations} where ${ownedBy(priceObservations, owner)}
-      and ${priceObservations.formatId} in (${packs})))`;
+      and ${priceObservations.formatId} in (${packs}))
+    or exists (select from ${repeatsNaming(
+      owner,
+      sql`(${packs} union all select ${productId}::uuid)`,
+    )} r))`;
 
 /** The live pasti and ricette naming this brand on its own food, or holding one that does, by name. */
 const mealsOn = (owner: Owner, productId: string) =>
@@ -106,7 +110,7 @@ export const removeBrandVerb = defineVerb({
     if (!it) return "gone";
     const how = howOf(it.used);
     const ids = [productId, ...it.packs];
-    const stops = stopsIn(read, productId);
+    const stops = stopsFrom(read, productId);
     await w.changeLater(catalogItems, inArray(catalogItems.id, ids), stamp(how, at));
     const after = [{ id: productId, ...stamp(how, at) }];
     await keepLater(w, it.past, [{ table: "catalog_items", before: after, after }]);
@@ -133,7 +137,7 @@ export const removePackVerb = defineVerb({
   write: async (w, { formatId, at }): Promise<Removed | "gone"> => {
     const asked = w.db
       .select({
-        used: sql<boolean>`${used(w.owner, sql`${formatId}::uuid`, null)}`,
+        used: sql<boolean>`${used(w.owner, sql`select ${formatId}::uuid`, null)}`,
       })
       .from(catalogItems)
       .where(live(w.owner, "format", formatId));
@@ -141,7 +145,7 @@ export const removePackVerb = defineVerb({
     const [f] = read.asked;
     if (!f) return "gone";
     const how = howOf(f.used);
-    const stops = stopsIn(read, formatId);
+    const stops = stopsFrom(read, formatId);
     await w.changeLater(catalogItems, eq(catalogItems.id, formatId), stamp(how, at));
     return { how, ids: [formatId], ...(stops ? { stops } : {}) };
   },
