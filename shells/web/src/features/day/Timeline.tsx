@@ -95,7 +95,7 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
       <>
         {chip}
         {rows.map((r, i) => (
-          <OnRail as="entry" key={i}>
+          <OnRail as="entry" key={r.id ?? i}>
             {i === nowAt && line}
             {row(r, mode, toggle)}
           </OnRail>

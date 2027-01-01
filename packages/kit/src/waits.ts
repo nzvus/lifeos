@@ -18,6 +18,14 @@ export type Waits<T> = {
   has: (key?: string) => boolean;
 };
 
+/** Everything that waits now, wherever it is. */
+const waiting = new Set<() => void>();
+/**
+ * All that is being typed or stepped, saved: what the page shows is over, its address the same (the
+ * day ends while it is open). A layout effect's end says it, before the fields that go.
+ */
+export const saveTyped = () => [...waiting].forEach((left) => left());
+
 /** `ms`: how long a value waits for a newer one; none: until the piece or the page is left. */
 export function waits<T>(save: (value: T, key: string) => void, ms?: number): Waits<T> {
   type Held = { value: T; clock?: ReturnType<typeof setTimeout> | undefined };
@@ -42,6 +50,7 @@ export function waits<T>(save: (value: T, key: string) => void, ms?: number): Wa
     window[how]("beforeunload", left);
     window[how]("pagehide", left);
     document[how]("visibilitychange", hidden);
+    waiting[on ? "add" : "delete"](left);
   };
   return {
     keep: (value, key = "") => {

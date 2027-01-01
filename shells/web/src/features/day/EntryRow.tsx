@@ -290,10 +290,7 @@ export function EntryRow({
   // Shown at once, the server's value when it comes back (optimistic, UI-59).
   const [served, setServed] = useState(entry.servings ?? null);
   const kept = useRef(served);
-  useEffect(() => {
-    kept.current = entry.servings ?? null;
-    setServed(kept.current);
-  }, [entry.servings]);
+  useEffect(() => setServed((kept.current = entry.servings ?? null)), [entry.servings]);
   const serve = async (next: string) => {
     if (!onServings || next === served) return;
     setServed(next);
