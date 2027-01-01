@@ -237,7 +237,8 @@ shells/web/src/features/library/ShelfList.tsx	thing	joins	43	current	1
 shells/web/src/features/library/ways.tsx	thing	joins	147	current	1
 shells/web/src/features/training/Gym.tsx	thing	joins	717	current	1
 shells/web/src/features/training/GymDone.tsx	thing	joins	97	current	1
-shells/web/src/features/training/GymK.tsx	thing	joins	239	current	1
+shells/web/src/features/training/GymAdd.tsx	add	joins	61	current	1
+shells/web/src/features/training/GymK.tsx	thing	joins	231	current	1
 shells/web/src/features/training/HeldGym.tsx	thing	joins	26	current	1
 packages/kit/src/RangeNav.tsx	time	goes	93	old	1
 packages/kit/src/Recurrence.tsx	time	goes	160	old	1
@@ -276,3 +277,4 @@ packages/kit/src/SignPart.tsx	fact	stays	18	current	8
 packages/kit/src/SaidTile.tsx	fact	stays	14	current	8
 shells/web/src/features/library/CookedBox.tsx	key	joins	158	current	8
 shells/web/src/features/library/cook.tsx	key	joins	103	current	8
+packages/kit/src/Flag.tsx	fact	drawing	25	current	8

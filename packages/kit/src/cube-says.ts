@@ -11,13 +11,17 @@ import { capital, valueSaid, type SignSaid } from "./sign-says";
 import { SIGNS } from "./sign-words";
 
 const S = SIGNS.cube;
-const said = (title: string, facts: readonly (string | null | undefined)[]): SignSaid => {
-  const text = facts.filter((x) => !!x).map((x, i) => (i ? capital(x!) : x!));
+/** A name and its facts, each a sentence; the ones that are not there are left out. */
+export const said = (
+  title: string,
+  facts: readonly (string | false | null | undefined)[],
+): SignSaid => {
+  const text = facts.filter((x) => !!x).map((x, i) => (i ? capital(x as string) : x));
   return { title, text: text.length ? text.join(". ") + "." : "" };
 };
 
 /** A set in words, as it is drawn: «8 × 60 kg»; reps alone say what they count. */
-const setOf = (s: CubeSet) =>
+export const setOf = (s: CubeSet) =>
   s.reps != null && s.label === String(s.reps) ? S.reps(s.reps) : s.label;
 
 /** How a set stands to the record's line, which is the best before today. */
@@ -131,7 +135,7 @@ function timeSaid(vals: readonly number[], ton: string): SignSaid | null {
 }
 
 /** A muscle's sets of the week, against the range marked under them. */
-const bandSaid = (g: CubeGroup): SignSaid =>
+export const bandSaid = (g: CubeGroup): SignSaid =>
   valueSaid({
     unit: S.sets,
     done: S.week(g.name),

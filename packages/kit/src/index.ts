@@ -70,6 +70,7 @@ export { MacroRings } from "./MacroRings";
 export { EnergyBars, BarPiece } from "./EnergyBars";
 export { RingBar } from "./RingBar";
 export { DayHours, type DayHoursData, type DayLane } from "./DayHours";
+export { SaidTile } from "./SaidTile";
 export { SmallFacts, SleepDial, type SmallFactData, type FactDraw } from "./SmallFact";
 export { DayCard, type DayCardData } from "./DayCard";
 export { WeatherTile } from "./WeatherTile";
@@ -236,7 +237,6 @@ export { ClockKey, LiveFoot, LiveStrip, type LivePart } from "./Live";
 export {
   LiveChips,
   LiveHead,
-  LiveKeys,
   LiveSet,
   LiveSteps,
   LiveViews,

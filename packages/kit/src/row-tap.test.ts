@@ -100,17 +100,6 @@ describe("a tile with no tap of its own grows, once, and shuts", () => {
     p.tap("k-gapsay");
     expect([p.said(), onOpen.mock.calls.length]).toEqual([[], 1]);
   });
-  it("an hour only read", async () => {
-    const { HourTile } = await import("./HourTile");
-    const p = await onPage((h) =>
-      h(HourTile, { state: "planned", label: "x", children: "08:00" }),
-    );
-    p.tap("k-timehour");
-    expect(p.said()).toEqual(["Previsto: alle 08:00, non ancora segnato."]);
-    expect(p.open("k-timehour")).toBe(true);
-    p.tap("k-timehour");
-    expect(p.said()).toEqual([]);
-  });
 });
 
 describe("a tap that opens something says it there", () => {
@@ -173,20 +162,6 @@ describe("a tap that opens something says it there", () => {
     expect([day.open, p.said()]).toEqual([false, []]);
     day.open = true;
     expect(p.said()).toEqual([]);
-  });
-  it("an hour that is a key: said while its clock is open", async () => {
-    const { HourTile } = await import("./HourTile");
-    const at = { open: false };
-    const p = await onPage((h) =>
-      h(HourTile, {
-        ...{ state: "running", label: "x", children: "18:05", open: at.open },
-        onPress: () => void (at.open = !at.open),
-      }),
-    );
-    p.tap("k-timehour");
-    expect([at.open, p.said()]).toEqual([true, ["In corso: dalle 18:05, non è finito."]]);
-    p.tap("k-timehour");
-    expect([at.open, p.said()]).toEqual([false, []]);
   });
   it("a variant not written: picked and said, said too where it is only shown", async () => {
     const { VariantRow } = await import("./VariantRow");

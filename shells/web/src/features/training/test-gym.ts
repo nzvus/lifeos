@@ -163,8 +163,10 @@ export function open(
       (verb?.onClick ?? onShut)();
       return !!verb;
     },
-    /** An exercise picked in the finder, when it is open. */
+    /** An exercise picked in the finder, when it is open: its script comes late (`GymAdd`). */
     pick: async (id: string) => {
+      tree();
+      await vi.dynamicImportSettled();
       const p = props(tree(), (q) => "catalog" in q && "onPick" in q);
       await (p?.["onPick"] as ((i: string) => Promise<void>) | undefined)?.(id);
     },

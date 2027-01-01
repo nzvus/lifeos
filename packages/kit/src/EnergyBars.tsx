@@ -8,6 +8,7 @@
  * `BarPiece` is the one bar both draw with, and `RingBar` too.
  */
 import type { CSSProperties, ReactNode } from "react";
+import { Flag } from "./Flag";
 import { Glyph } from "./Glyph";
 import { F } from "./format";
 import { useWidth } from "./width";
@@ -163,7 +164,12 @@ export function EnergyBars({
                 }
               />
             )}
-            {g.t !== null && <span className="k-ebar-notch" style={{ left: P(g.t) }} />}
+            {g.t !== null && (
+              <span className="k-ebar-notch" style={{ left: P(g.t) }}>
+                {/* to the left: the bar's numbers are at its right */}
+                {d.whose && <Flag own={d.whose === "own"} left />}
+              </span>
+            )}
           </>
         }
       />

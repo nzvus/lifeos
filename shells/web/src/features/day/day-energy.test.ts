@@ -114,6 +114,16 @@ describe("dayEnergy — the day card's energy (PRD-23, MOD-63, MOD-65; W-47 task
     expect(of(null)).toBeNull();
   });
 
+  it("W-271: whose the target is, as the targets say it; not known, nothing", () => {
+    const of = (targets: FoodTargets | null) =>
+      dayEnergy({ ...base, targets, now: null, frameNow: clock(720) }).e;
+    const t = { from: "week", since: "2026-10-26", kcal: 2400 } as FoodTargets;
+    expect(of({ ...t, basis: { deficitFrom: "pace" } }).whose).toBe("weight");
+    expect(of({ ...t, from: "day" }).whose).toBe("own");
+    expect(of(t)).not.toHaveProperty("whose");
+    expect(of(null)).not.toHaveProperty("whose");
+  });
+
   it("without a priced day: the eaten alone, no hours", () => {
     const { e, hours } = dayEnergy({
       ...base,

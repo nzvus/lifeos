@@ -17,9 +17,10 @@
  * The same tap explains the marks (PAT-115, `charts-says.ts`): those of the day picked, or of each
  * line's last point where the lines do not say their days.
  */
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AboutTile } from "./About";
 import { ChartHead, type ChartHeadValue } from "./ChartHead";
+import { Flag } from "./Flag";
 import { F, MONTHS } from "./format";
 import type { GlyphOf } from "./glyph";
 import type { ChartRef } from "./charts-says";
@@ -65,6 +66,17 @@ const DAY = 864e5;
 const H = 64;
 /** The key of the signs said where no day is picked. */
 const LAST = "last";
+/** A flag's box, px, and its chart's own padding. */
+const FLAG = 11;
+const PAD = { x: 6, y: 4 };
+
+/** Where a goal's flag stands on its line at `y`: over it, or under it where there is no room; at
+ * the right end, or at the left where it would cover the last point (`last`, its height). */
+export function flagAt(y: number, last: number | null, width: number) {
+  const top = y < FLAG ? y : y - FLAG;
+  const hides = last !== null && last > top - 4 && last < top + FLAG + 4;
+  return { left: PAD.x + (hides ? 0 : width - FLAG), top: PAD.y + top };
+}
 
 /** The height of a day with no value (Q-580 (a)): on the way between the values around it, or the
  * nearest one's at an end; null when the line has none. A place to stand, never a value. */
@@ -87,7 +99,14 @@ export function gapValue(
   return tb > ta ? va + ((vb - va) * (t - ta)) / (tb - ta) : va;
 }
 
-export function Trend({ d }: { d: TrendData }) {
+export function Trend({
+  d,
+  explained = false,
+}: {
+  d: TrendData;
+  /** Its signs said from the start: the tap that opened it was on one (PAT-115). */
+  explained?: boolean;
+}) {
   const [win, setWin] = useState(d.windows.at(-1) ?? 90);
   const [alone, setAlone] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -101,7 +120,7 @@ export function Trend({ d }: { d: TrendData }) {
   const says = d.lines.some((l) => l.says);
   const at = picked === null ? -1 : days.indexOf(picked);
   // which day's signs are said; LAST: each line's last point
-  const grown = useGrown();
+  const grown = useGrown(explained ? LAST : null);
   const said =
     grown.key !== null && days[0]
       ? grown.inside?.trendSaid(d, days[0], grown.key === LAST ? null : grown.key)
@@ -216,11 +235,17 @@ export function Trend({ d }: { d: TrendData }) {
     // its signs follow the day where they are said
     if (said && day !== grown.key) grow(day);
   };
-  /** The chart grows, its box the tile: that element has its width's `ref` already. */
-  const grow = (key: string) => {
-    grown.at.current = ref.current;
-    grown.toggle(key);
-  };
+  /** The chart grows, its box the tile: that element has its width's `ref` too. Set as it is drawn:
+   * one said from the start has its part at once. */
+  const grow = grown.toggle;
+  const { at: tile } = grown;
+  const box = useCallback(
+    (e: HTMLDivElement | null) => {
+      ref.current = e;
+      tile.current = e;
+    },
+    [ref, tile],
+  );
   /** A day tapped: picked, and its signs said. */
   const tap = (day: string) => {
     // a second tap on the day lets it go with its signs; where only the day stands (its part shut
@@ -283,7 +308,7 @@ export function Trend({ d }: { d: TrendData }) {
         ))}
       </div>
       <div
-        ref={ref}
+        ref={box}
         className={"k-trendbox" + (said ? " k-grown" : "")}
         {...(said ? { onKeyDown: grown.onKeyDown } : {})}
       >
@@ -357,6 +382,18 @@ export function Trend({ d }: { d: TrendData }) {
             win <= 7 &&
             days.map((day) => label(day, x(Date.parse(day)), Number(day.slice(8)), true))}
         </svg>
+        {lines.map(({ l, vs, y, band, lastK }) => {
+          const by = l.sign?.band?.by;
+          return band &&
+            (by === "goal" || by === "worked") &&
+            (alone ?? l.key) === l.key ? (
+            <Flag
+              key={l.key}
+              own={by === "goal"}
+              style={flagAt(band.top, lastK < 0 ? null : y(vs[lastK]!), CW)}
+            />
+          ) : null;
+        })}
         <button
           type="button"
           className="k-trendpick"

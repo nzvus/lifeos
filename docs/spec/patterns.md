@@ -183,9 +183,12 @@ A screen is only a composition of these pieces (PRD-18).
   values the drawing was given. Held by `scripts/signs.mjs`: a sign with no sentence, and a legend, can only go.
   The unit is said once, in its name; the sentence goes where the tap opened something. A box opened holds it only WHEN the tap was on
   its icon tile, where the star, the bin or the hatch is; opened elsewhere it holds none (the user's «se lo tocchi»),
-  and a planned with its hour to come never: its hour's clock says it. [Q-696, W-273, W-284] — Today: the key that takes a variant's
+  and a planned with its hour to come never: its hour's clock says it. A target's line has a flag: full WHEN the user set it,
+  empty WHEN the app worked it out, none WHEN that is not known, and the tap says which (W-271). [Q-696, W-273, W-284] — Today: the key that takes a variant's
   pick off; the day's card (balance, bars, hours, rings, micros), its rows and its whole food; the charts over time;
-  the voto's lines and a macro's kinds; the gym's cube. Left: the live session, the days and the month.
+  the voto's lines and a macro's kinds; the gym's cube; the live session, where a bar's tap picks its set and says it in
+  the same touch, and a block of small marks is one key: the mark nearest the finger speaks; a day's
+  hours and its count in the day a tap opens; the small facts, in what their tile opens.
 
 ## 3. Object page and entry
 - **PAT-30** One piece per type at three levels (his «ap yc», 15 Nov; his «riusare le schede che si

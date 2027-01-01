@@ -8,9 +8,8 @@
  * serie» turns into that exercise's sets and its e1RM over time (§289: 1 and 2 joined by the
  * pick); «Nel tempo» keeps only its share of each session, scaled to it. Each cut has a fixed
  * height: nothing grows into a list (his §178, §287); many tiles scroll sideways (his §281).
- * No legend and no word on a line (PAT-115): what is touched does what it did and says itself in one
- * tile under the cut on show (`cube-says.ts`).
- * The kit knows no type (PAT-81): parts, groups, words and numbers come from the caller.
+ * No legend, no word on a line (PAT-115): what is touched says itself in one tile under the cut on
+ * show (`cube-says.ts`). The kit knows no type (PAT-81): parts, words and numbers come from the caller.
  */
 import {
   useState,
@@ -19,6 +18,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { useKeptHeight } from "./kept-height";
 import { CubeKeys } from "./CubeKeys";
 import {
   drawnRuns,
@@ -68,12 +68,12 @@ export type CubePart = {
   /** Its main muscle's family (chest · back · shoulders · arms · core · legs): its colour. */
   hue?: string;
   sets: CubeSet[];
-  /** The same part the last time: faint. */
+  /** The same part the last time: faint; and its day, where it is known. */
   last: CubeSet[];
+  lastDay?: string;
   /** What was proposed for it today: dashed. */
   plan: CubeSet[];
-  /** His most reps at each load before this session, by the load as a set writes it («62,5»;
-   * «» with no load): a set that reaches it is marked (Q-432 (a), TR-23). */
+  /** His most reps at each load before today, by the load as written («62,5», «» none; Q-432 (a)). */
   records?: Readonly<Record<string, number>>;
   /** The record's line in words, the best before today («76,7 kg di e1RM»); null: none before. */
   before?: string | null;
@@ -241,6 +241,7 @@ export function Cube({
     <CubeKeys parts={d.parts} lit={lit} pick={pick} {...(live ? { live } : {})} />
   );
   const said = sign && inside ? inside.cubeSaid(sign, d, picked, grp) : null;
+  const view = useKeptHeight(!!said);
   const cube = (
     <div
       className={
@@ -270,7 +271,7 @@ export function Cube({
         </div>
       )}
       {/* the view is keyed by what it shows: a pick zooms it in again */}
-      <div className="k-cubeview" key={cut + ":" + (lit ?? grp ?? "")}>
+      <div ref={view} className="k-cubeview" key={cut + ":" + (lit ?? grp ?? "")}>
         {cut === "sets" &&
           (picked ? (
             <Focus
@@ -289,9 +290,8 @@ export function Cube({
         )}
       </div>
       {said && inside && <inside.SignPart key={sign} grown={grown} said={said} />}
-      {/* the legend is the parts themselves, in their colours: a tap zooms onto one; with one
-          part (an exercise's box) it is the box's own title, so none; a live activity has it
-          first */}
+      {/* the parts themselves, in their colours: a tap zooms onto one; one part (an exercise's
+          box) is the box's own title, so none; a live activity has it first */}
       {!live && keys}
     </div>
   );

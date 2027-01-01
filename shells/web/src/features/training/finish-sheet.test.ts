@@ -46,7 +46,7 @@ it("the week's muscles under 10 sets are the card's rows, the rest behind the he
   expect(html).not.toContain("muscolo 2<");
   // beside the head, never a bar under the rows; ten and more are not under the band
   expect(html).toMatch(
-    /k-blockrow.*Muscoli.*>\+4<\/button><\/div><div class="k-bandrows"/s,
+    /k-blockrow.*Muscoli.*>\+4<\/button><\/div><button[^>]* k-bandrows"/s,
   );
   // the head says what the rows are, their numbers and the band they are held against
   expect(html).toMatch(/>Muscoli<\/span><span class="u">serie 10–20\nin 7 giorni</);

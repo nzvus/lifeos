@@ -10,10 +10,10 @@
  *   one to do a ring; a part left out faint and hatched. Held, or tapped when it is the one on,
  *   it grows into its verbs under the row (PAT-13), the others in view.
  * - `LiveViews`: the card under them, its views one tap apart, two dots in its corner (VIS-70).
- * - `LiveSerie` + `LiveKeys`: the lit part's steps as bars — done solid in its judged colour,
- *   to do outline + hatch (VIS-22), the last time a section at its foot with its number
- *   (Q-426 (a)) — and the wait before each as a block between them, judged too, with its own
- *   section; the legend in three tiles.
+ * - `LiveSet`: the lit part's steps as bars — done solid in its judged colour, to do outline +
+ *   hatch (VIS-22), the last time a section at its foot with its number (Q-426 (a)) — and the
+ *   wait before each as a block between them, judged too, with its own section. No legend: a bar
+ *   tapped is picked as before and says itself under the row (PAT-115, `live-says.ts`).
  * - `LiveSteps`: the foot, every tile one line — − at one end, + at the other, the icon, the
  *   number and its word in the middle; the part's numbers on its colour; the key under them.
  * The second view is `LiveCard.tsx`'s.
@@ -40,6 +40,7 @@ import { loneSymbols, VariantChip } from "./VariantRow";
 import { InfoTile } from "./InfoTile";
 import { StepEnds } from "./Stepper";
 import type { DockStepTile } from "./Dock";
+import type { CubeSet } from "./Cube";
 import { Score, type CriteriaData } from "./Score";
 
 /** How a done thing went against what it was meant to be (heat good · fair · bad). */
@@ -361,6 +362,9 @@ export function LiveChips({
           label={held.label}
           tint={open.hue ? `var(--muscle-${open.hue})` : "var(--muted)"}
         >
+          {open.off && grown.inside && (
+            <InfoTile {...grown.inside.offSaid(open.marks)} explain={{ open: true }} />
+          )}
           <VerbTiles verbs={held.verbs} />
         </Part>
       )}
@@ -410,6 +414,15 @@ export function LiveViews({
 export type LiveHalf = { foot?: string; done: boolean; judged?: Judged };
 
 export type LiveBar = {
+  /** What its marks are of, for its tap (PAT-115, `live-says.ts`): the set, what was asked of it,
+   * the last time's and its day, the most reps at that load before today. None: it says nothing. */
+  of?: {
+    s: CubeSet;
+    plan?: CubeSet | undefined;
+    last?: CubeSet | undefined;
+    day?: string | undefined;
+    best?: number | undefined;
+  };
   /** Written over the bar (the load) and at its foot (the reps). */
   top?: string;
   foot?: string;
@@ -441,6 +454,8 @@ export type LiveBar = {
     /** The last time's wait: its height (0–1) and as written. */
     last?: number;
     was?: string;
+    /** The one planned, as written, where it is done. */
+    plan?: string;
   };
   /** Said whole for a screen reader («serie 2: 11 × 40 kg, fatta»). */
   aria: string;
@@ -463,7 +478,12 @@ export function LiveSet({
 }) {
   // held (a right click too), a set is the one the keys change; the one that is stays (W-258)
   const hold = useHoldAway(onPick && ((k) => Number(k) !== lit && onPick(Number(k))));
-  return (
+  // the bar touched, grown under the row; − and + leave it open, its numbers go with them
+  const grown = useLiveGrown(undefined, onStep);
+  const { inside, key } = grown;
+  const open = key === null ? undefined : bars[Number(key)];
+  const said = open && inside?.barSaid(open);
+  const row = (
     <div className="k-liveserie" role="group" aria-label={label}>
       {icon && (
         <span className="k-liveseriebg" aria-hidden="true">
@@ -483,6 +503,8 @@ export function LiveSet({
                 } as CSSProperties
               }
               aria-hidden="true"
+              // too narrow for a key of its own: its bar says it, and is not picked
+              onClick={() => b.of && grown.toggle(String(i))}
             >
               {b.gap.was && <u className="was">{b.gap.was}</u>}
               <b>{b.gap.shown}</b>
@@ -490,11 +512,17 @@ export function LiveSet({
           )}
           <button
             type="button"
-            className={"bar" + (i === lit ? " lit" : "")}
+            className={
+              "bar" + (i === lit ? " lit" : "") + (said && open === b ? " k-grown" : "")
+            }
             aria-label={b.aria}
             aria-pressed={i === lit}
             {...hold.on(String(i))}
-            onClick={() => onPick?.(i)}
+            {...(b.of ? { "aria-expanded": open === b, ...grown.tile(String(i)) } : {})}
+            onClick={() => {
+              onPick?.(i);
+              if (b.of) grown.toggle(String(i));
+            }}
           >
             <i
               className={
@@ -533,63 +561,10 @@ export function LiveSet({
       ))}
     </div>
   );
-}
-
-/** The marks' legend: done (in the three judged colours) · to do · the last time. */
-export function LiveKeys({
-  done,
-  plan,
-  last,
-  about,
-}: {
-  done: string;
-  plan: string;
-  last: string;
-  /** Each mark's «cos'è» (`AboutWords`' keys): a tap grows the tile into it (PAT-112, PAT-13). */
-  about?: { done: string; plan: string; last: string };
-}) {
-  const grown = useLiveGrown();
-  const words = { done, plan, last };
-  const marks = {
-    done: (
-      <>
-        <i className="m done j-good" />
-        <i className="m done j-fair" />
-        <i className="m done j-bad" />
-      </>
-    ),
-    plan: <i className="m plan" />,
-    last: <i className="m last" />,
-  };
-  const keys = ["done", "plan", "last"] as const;
-  const open = keys.find((k) => k === grown.key);
   return (
     <>
-      <div className="k-livekeys3">
-        {keys.map((k) =>
-          about ? (
-            <button
-              key={k}
-              type="button"
-              {...(open === k ? { className: "k-grown" } : {})}
-              aria-expanded={open === k}
-              onClick={() => grown.toggle(k)}
-              {...grown.tile(k)}
-            >
-              {marks[k]}
-              <span className="w">{words[k]}</span>
-            </button>
-          ) : (
-            <span key={k}>
-              {marks[k]}
-              <span className="w">{words[k]}</span>
-            </span>
-          ),
-        )}
-      </div>
-      {about && open && (
-        <WordsPart key={open} grown={grown} of={about[open]} title={words[open]} />
-      )}
+      {row}
+      {said && inside && <inside.SignPart key={key} grown={grown} said={said} />}
     </>
   );
 }

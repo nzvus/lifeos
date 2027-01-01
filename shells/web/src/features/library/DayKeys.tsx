@@ -16,6 +16,7 @@ import {
   Key,
   recurrenceText,
   Repeat,
+  SaidTile,
   useGo,
   WeekDots,
   type RepeatDraft,
@@ -87,6 +88,7 @@ export function DayKeys({
   more = false,
   put,
   puts,
+  late,
   usual,
   planned,
   repeats,
@@ -109,6 +111,8 @@ export function DayKeys({
   put: number | null;
   /** What it is once put. */
   puts: "done" | "planned";
+  /** Its hour, or its day, is gone. */
+  late: boolean;
   usual: number | null;
   planned: boolean;
   repeats: readonly ThingRepeat[];
@@ -175,8 +179,23 @@ export function DayKeys({
   };
   const r = repeats.find((y) => y.blockId === block);
   const slot = at("repeat", block ?? "");
+  const written = hour ?? x?.minute ?? null;
+  const time = written === null ? null : F.time(written);
   const under = (
     <>
+      {/* its hatch, said in the day the tap opened (PAT-115); «Ripeti» open has its own hour */}
+      {x && x.state !== "done" && panel !== "repeat" && (
+        <SaidTile
+          of={
+            x.state === "running"
+              ? { sign: "running", time }
+              : {
+                  ...{ sign: "planned", time, part: time ? null : x.part },
+                  ...{ moved: hour !== undefined, late },
+                }
+          }
+        />
+      )}
       {panel === "hour" && (
         <ClockPicker
           value={

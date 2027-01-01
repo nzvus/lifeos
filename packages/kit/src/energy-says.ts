@@ -61,7 +61,14 @@ function againstOf(e: EnergyData): [use: SignRef[], goal: SignRef[]] {
       v: [ten(e.spend.end + e.range[0]), ten(e.spend.end + e.range[1])],
     });
   if (e.target !== null)
-    goal.push({ by: "worked", name: S.target, v: Math.round(e.target) });
+    goal.push({
+      name: S.target,
+      v: Math.round(e.target),
+      // the person's own: «scelto da te»; else what it was worked out from, or that it is not known
+      ...(e.whose === "own"
+        ? { by: "goal" }
+        : { by: "worked", from: S.whose[e.whose ?? "unknown"] }),
+    });
   return [use, goal];
 }
 

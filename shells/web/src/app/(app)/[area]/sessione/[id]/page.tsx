@@ -247,7 +247,7 @@ export default async function GymPage({
       // each by its row's id: the gym knows a set by it, never by its place (ADR-0070)
       done: doneOf[ci]!.map((d, k) => ({ ...d, id: c.sets[k]!.id })),
     };
-    return { exercise, proposed, last: a.last, scored: one };
+    return { exercise, proposed, last: a.last, lastDay: a.lastDay, scored: one };
   };
   const planned = session.children.map((c, ci) => readAt(c, ci, places.get(c.id) ?? 0));
   // one opened before another planned earlier (W-221): what it is when it is the next begun
@@ -324,6 +324,7 @@ export default async function GymPage({
       session.day,
       list.map((x) => x.proposed),
       list.map((x) => x.last),
+      list.map((x) => x.lastDay),
     );
   const cube = cubeOf(planned);
   const openParts = opened.some(Boolean)

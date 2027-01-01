@@ -4,15 +4,13 @@
  * `FK2`, `FK4`): the head, the card with its two views, the foot's tiles — composed from the kit,
  * read from the live cube. Gym.tsx keeps the clock and the taps; split from it.
  */
-import { useEffect, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import {
-  AddTile,
   F,
   LiveCard,
   LiveHead,
   LiveSteps,
   LiveStrip,
-  ShutBox,
   type BoxEntry,
   type CubeData,
   type DockStepTile,
@@ -21,9 +19,7 @@ import {
   type LivePart,
   type LiveStep,
   type LiveVerb,
-  Group,
 } from "@lifeos/kit";
-import { add } from "@/i18n/add";
 import { training } from "@/i18n/training";
 import { trendData } from "./exercise-trend";
 import { liveAdvice } from "./gym-control";
@@ -68,7 +64,7 @@ export function GymHead({
 /** What the card reads of an exercise: its drawing, its sides, today skipped, its time chart. */
 export type CardExercise = Pick<GymExercise, "of" | "unilateral" | "skipped" | "trend">;
 
-/** The card's data (W-111…W-113): the lit exercise's set, the legend and its time chart; then
+/** The card's data (W-111…W-113): the lit exercise's set and its time chart; then
  * the session's blocks. The gym and a finished session's box on the day draw it alike (W-129 (23)). */
 export function gymCard({
   cube,
@@ -109,12 +105,6 @@ export function gymCard({
           },
         }
       : {}),
-    keys: {
-      done: cube.words.done,
-      plan: cube.words.plan,
-      last: cube.words.last,
-      about: { done: "chart:done", plan: "chart:plan", last: "chart:last" },
-    },
     trend: trend && {
       ...trend,
       // a line with no value draws nothing: no key for it (rule 03)
@@ -146,6 +136,7 @@ export function gymCard({
       rows: view.rows,
       tiles: view.tiles.map((t, i) => ({
         key: t.key,
+        name: t.part.name,
         icon: { fam: "train", ...(exercises[i]?.of ?? {}) },
         ...(t.part.hue ? { hue: t.part.hue } : {}),
         was: t.was,
@@ -237,56 +228,4 @@ export function GymFoot({
     toAdd: now.session.toAdd,
   });
   return <LiveSteps {...foot} advice={told} />;
-}
-
-/** The «+» and «Cambia» (W-117): the app's one add (`AddTile`, PAT-109) — as Today's and the
- * Library's: the search in place, each result the exercise's own closed box (`ShutBox`), his
- * most used first; only exercises. The chip «+» opens it and shuts it (`onClose`). */
-export function GymAdd({
-  catalog,
-  label,
-  onPick,
-  onClose,
-}: {
-  catalog: readonly {
-    id: string;
-    name: string;
-    aliases?: string[];
-    uses?: number;
-    entry: BoxEntry;
-  }[];
-  label: string;
-  onPick: (id: string) => void;
-  onClose: () => void;
-}) {
-  // one thing open at a time on the live screen (`useLiveGrown`): a tile that grows shuts it
-  useEffect(() => {
-    document.addEventListener("live-opens", onClose);
-    return () => document.removeEventListener("live-opens", onClose);
-  }, [onClose]);
-  const results = [...catalog]
-    .sort((a, b) => (b.uses ?? 0) - (a.uses ?? 0))
-    .map((c) => ({
-      id: c.id,
-      name: c.name,
-      ...(c.aliases ? { aliases: c.aliases } : {}),
-      type: "exercise",
-      node: <ShutBox entry={c.entry} />,
-    }));
-  return (
-    <Group flow="live">
-      <AddTile
-        results={results}
-        onPick={(r) => onPick(r.id)}
-        onClose={onClose}
-        words={{
-          add: add.inPlace.title,
-          search: label,
-          name: add.inPlace.name,
-          close: add.inPlace.close,
-          none: add.inPlace.none,
-        }}
-      />
-    </Group>
-  );
 }

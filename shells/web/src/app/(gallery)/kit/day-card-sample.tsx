@@ -43,6 +43,7 @@ export const ENERGY: EnergyData = {
     },
   ],
   target: 2100,
+  whose: "weight",
   tone: "var(--heat-good)",
   spend: { end: 2630, sd: 110, sofar: 1520 },
   parts: [
@@ -185,6 +186,7 @@ const FACTS: SmallFactData[] = [
           name: "ore",
           values: [6.8, 7.4, null, 6.2, 7.9, 7.6],
           band: [7, 9],
+          sign: { unit: "h", name: "Sonno", band: { by: "norm" } },
         },
       ],
       windows: [14],

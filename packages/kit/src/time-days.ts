@@ -25,14 +25,16 @@ export const TIME_WORDS = {
   },
 };
 
+export type TimeCount = { v: number; goal: number; unit: string };
+
 /** What stands on a day; a day with nothing has none. */
 export type TimeDay = {
   /** How many times it was done; more than one, its mark is fuller. */
   times?: number;
   /** Planned, by hand or by what repeats. With `times` the done one is drawn. */
   planned?: boolean;
-  /** A count's share of its goal, 1 the goal reached: a bar in place of a mark (the steps). */
-  share?: number;
+  /** A count against its goal: a bar in place of a mark (the steps), said in the day opened. */
+  count?: TimeCount;
   /** What it was, in the caller's words («7.400 passi»), said in place of «fatto». */
   said?: string;
 };
@@ -50,8 +52,7 @@ export type RowTile = {
   month: boolean;
 };
 
-const empty = (d: TimeDay | undefined) =>
-  !d || (!d.times && !d.planned && d.share === undefined);
+const empty = (d: TimeDay | undefined) => !d || (!d.times && !d.planned && !d.count);
 
 /**
  * The row's tiles, `from` to `to`: more than three empty past days in a row are one tile. The day
@@ -62,7 +63,7 @@ export function rowTiles(
   span: { from: string; to: string; today: string; open: string | null },
 ): RowTile[] {
   const out: RowTile[] = [];
-  const counts = Object.values(days).some((d) => d.share !== undefined);
+  const counts = Object.values(days).some((d) => d.count);
   let run: string[] = [];
   const one = (day: string) => {
     const use = !empty(days[day]) && day !== span.today;

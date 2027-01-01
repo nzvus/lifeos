@@ -84,27 +84,78 @@ describe("the foot's numbers", () => {
   });
 });
 
-it("the legend: a part under the three, one at a time", async () => {
-  const { LiveKeys } = await import("./LiveRun");
-  const draw = () =>
-    small.it!.draw(() =>
-      LiveKeys({
-        done: "fatto",
-        plan: "previsto",
-        last: "l'ultima volta",
-        about: { done: "chart:done", plan: "chart:plan", last: "chart:last" },
-      }),
-    );
-  const tap = async (k: string) => {
-    const t = small.it!.find(draw(), (p) => p["data-grow"] === k);
-    (t["onClick"] as () => void)();
-    await settle();
-    return order(draw()).join(" ");
-  };
-  draw();
+/** The card's pieces drawn whole, a small thing of the page to say what is open and to press. */
+const onCard = async (root: () => unknown) => {
+  const page = small.it!.onPage(root);
+  page.draw();
   await settle();
-  expect(await tap("done")).toBe("done plan last part of chart:done");
-  expect(await tap("last")).toBe("done plan last part of chart:last");
+  const parts = () =>
+    page
+      .draw()
+      .filter((e) => "said" in e.props)
+      .map((e) => (e.props["said"] as { title: string }).title);
+  return { page, parts };
+};
+const dorsali = {
+  name: "dorsali",
+  value: 6,
+  plan: 4,
+  band: [10, 20] as [number, number],
+};
+
+it("a bar touched is picked in the same touch and says itself; its pausa says it and picks nothing (PAT-115)", async () => {
+  const { LiveSet } = await import("./LiveRun");
+  const { createElement: h } = await import("react");
+  const picked: number[] = [];
+  const s = { work: 440, label: "11 × 40 kg", load: "40", reps: 11 };
+  const gap = { size: 0.5, shown: "1,5′", done: false };
+  const { page, parts } = await onCard(() => [
+    h(LiveSet, {
+      label: "Le serie",
+      lit: 1,
+      onPick: (i: number) => void picked.push(i),
+      bars: [
+        { size: 1, done: true, of: { s }, aria: "serie 1" },
+        { size: 1, done: false, gap, of: { s }, aria: "serie 2" },
+      ],
+    }),
+  ]);
+  const press = async (is: (p: Props) => boolean) => {
+    (page.draw().find((e) => is(e.props))!.props["onClick"] as () => void)();
+    await settle();
+  };
+  await press((p) => p["aria-label"] === "serie 1");
+  expect([picked, parts()]).toEqual([[0], ["Fatto 11 × 40 kg"]]);
+  await press((p) => String(p["className"]).startsWith("gap"));
+  expect([picked, parts()]).toEqual([[0], ["Da fare 11 × 40 kg"]]);
+  page.leave();
+});
+
+it("a block of thin marks is one key: the one nearest the finger says itself; by the keyboard one after the other (PAT-115)", async () => {
+  const { BandRows } = await import("./LiveCard");
+  const { createElement: h } = await import("react");
+  const rows = [
+    { key: "a", ...dorsali },
+    { key: "b", ...dorsali, name: "petto" },
+  ];
+  const { page, parts } = await onCard(() => [h(BandRows, { rows })]);
+  const box = (top: number) => ({
+    getBoundingClientRect: () => ({ left: 0, right: 300, top, bottom: top + 24 }),
+  });
+  const press = async (e: object) => {
+    const key = page.draw().find((x) => x.type === "button")!;
+    (key.props["onClick"] as (e: unknown) => void)({
+      currentTarget: { children: [box(0), box(30)] },
+      ...e,
+    });
+    await settle();
+    return parts().join();
+  };
+  // between the two, nearer the second
+  expect(await press({ detail: 1, clientX: 9, clientY: 28 })).toMatch(/^Petto /);
+  expect(await press({ detail: 1, clientX: 9, clientY: 3 })).toMatch(/^Dorsali /);
+  expect(await press({ detail: 0 })).toMatch(/^Petto /);
+  page.leave();
 });
 
 it("a block's head: its part right under it, after its «+N»", async () => {
@@ -141,12 +192,13 @@ const drawn = (all: { props: Props }[]) =>
         : [],
   );
 
-it("one thing open at a time: the voto grows in the head, and a number, the legend, the add shut it", async () => {
-  const { LiveChips, LiveHead, LiveKeys, LiveSteps } = await import("./LiveRun");
+it("one thing open at a time: the voto grows in the head, and a number, a bar, the add shut it", async () => {
+  const { LiveChips, LiveHead, LiveSet, LiveSteps } = await import("./LiveRun");
   const { createElement: h } = await import("react");
   let added = 0;
   const step = { key: "kg", label: "kg", shown: "40", icon: "barbell", about: "load" };
-  const keys = { done: "a", plan: "b", last: "c" };
+  const s = { work: 440, label: "11 × 40 kg", reps: 11 };
+  const bars = [{ size: 1, done: true, of: { s }, aria: "serie 1" }];
   const page = small.it!.onPage(() => [
     h(LiveHead, { name: "Pull", score, scoreLabel: "Il voto", children: null }),
     h(LiveChips, {
@@ -156,7 +208,7 @@ it("one thing open at a time: the voto grows in the head, and a number, the lege
       pick: () => {},
       add: { label: "Aggiungi", onClick: () => (added += 1) },
     }),
-    h(LiveKeys, { ...keys, about: keys }),
+    h(LiveSet, { label: "serie", lit: 0, bars }),
     h(LiveSteps, { label: "serie", steps: [step], children: null }),
   ]);
   const now = () => drawn(page.draw() as never).filter((x) => /\*|part/.test(x));
@@ -170,10 +222,10 @@ it("one thing open at a time: the voto grows in the head, and a number, the lege
   await settle();
   const head = () => press((p) => p["data-grow"] === "score");
   const number = () => press((p) => p["label"] === "kg" && "tap" in p, "tap");
-  const legend = () => press((p) => p["data-grow"] === "done");
+  const bar = () => press((p) => p["data-grow"] === "0");
   expect(await head()).toBe("score* part of Il voto");
   expect(await number()).toBe("kg* part of kg");
-  expect(await legend()).toBe("done* part of a");
+  expect(await bar()).toMatch(/^0\* part of Fatto 11 × 40 kg/);
   expect(await head()).toBe("score* part of Il voto");
   expect(await press((p) => p["aria-label"] === "Aggiungi")).toBe("");
   expect(added).toBe(1);

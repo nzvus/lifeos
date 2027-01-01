@@ -72,6 +72,18 @@ export type FoodTargets = {
   };
 };
 
+/** Whose the day's kcal are (W-271, W-284 (5)): `own`, the numbers the person gave that day; else
+ * worked out from their weight goal, from the deficit they chose, or from the use alone. */
+export type Whose = "own" | "weight" | "deficit" | "use";
+
+const WORKED_FROM = { pace: "weight", goal: "deficit", none: "use" } as const;
+
+/** Pure, from what the targets already say; null: not known (a week no engine of ours made). */
+export function whoseKcal(t: FoodTargets): Whose | null {
+  if (t.from === "day") return "own";
+  return t.basis?.deficitFrom ? WORKED_FROM[t.basis.deficitFrom] : null;
+}
+
 /** A week's days and their counted session costs, Monday first (BD-31; `core/energy` reads them). */
 export type WeekCosts = { monday: IsoDate; costs: readonly number[] };
 /** Reads the costs of the automatic weeks given (`core/energy` `weekCostsReader`; `core/day` cannot import it). */

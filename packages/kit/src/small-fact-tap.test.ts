@@ -1,6 +1,6 @@
 // A small fact tapped (PAT-13, W-273 (4)): it grows where it stands, one at a time, and the same
 // tap shuts it. No DOM in node: the small React.
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Grown } from "./grown";
 import type { SmallFactData } from "./SmallFact";
 import type { El } from "./test-react";
@@ -84,6 +84,110 @@ it("its tile stays in its place and says its name alone; another's takes over, t
   again();
   expect(part()).toBeUndefined();
   page.leave();
+});
+
+describe("the tap that grows it says its sign too (PAT-115)", () => {
+  const days = trend.days;
+  const at = {
+    ...{ fam: "fam-sleep", name: "Sonno", value: "7 h 35", say: "" },
+    levels: [
+      {
+        name: "notti",
+        panels: [
+          {
+            ...{ p: "threads" as const, nights: [{ bed: 3, wake: 10 }], axis: ["21"] },
+            usual: { bed: 3, wake: 10, spread: 0.5 },
+            says: { name: "Notte", usual: "la media delle 5 notti prima" },
+          },
+        ],
+      },
+    ],
+  };
+  const night: SmallFactData = {
+    ...{ key: "sonno", name: "Sonno", v: "7 h 35", w: "", at },
+    draw: {
+      ...{ kind: "dial", bed: 1395, wake: 410, ok: true },
+      ...{ usualBed: [1350, 1380], usualWake: [390, 430] },
+    },
+  };
+  const said = (all: El[]) =>
+    all
+      .filter((e) => (e.type as { name?: string }).name === "InfoTile")
+      .map((e) =>
+        (e.props["title"] + ": " + e.props["text"])
+          .replace(/\u00a0/g, " ")
+          .replace(/\u2060/g, ""),
+      );
+  const hours = (v: number): SmallFactData => ({
+    ...night,
+    spark: {
+      ...trend,
+      lines: [
+        {
+          ...{ key: "ore", name: "ore", values: [6, v], band: [7, 9] },
+          sign: { unit: "h", name: "Sonno", band: { by: "norm" } },
+        },
+      ],
+    },
+  });
+  it.each([
+    [7.58, "Sonno 7 h 35: dentro la fascia consigliata, 7–9 h."],
+    [6.25, "Sonno 6 h 15: 45 min sotto la fascia consigliata, 7–9 h."],
+    [10.5, "Sonno 10 h 30: 1 h 30 sopra la fascia consigliata, 7–9 h."],
+  ])("a night of %s hours against its band", async (v, text) => {
+    const { page, tapOf } = await onPage(() => [hours(v)]);
+    expect(said(page.draw())).toEqual([]);
+    tapOf("sonno")();
+    expect(said(page.draw())).toEqual([text]);
+    page.leave();
+  });
+  it("with no chart its dial's bands; a tap on what opened says that in its place", async () => {
+    const { page, tapOf } = await onPage(() => [night]);
+    tapOf("sonno")();
+    expect(said(page.draw())).toEqual([
+      "Notte 23:15–06:50: a letto 15 min più tardi del solito (22:30–23:00), " +
+        "sveglia come al solito (06:30–07:10).",
+    ]);
+    const all = page.draw();
+    const hit = {
+      closest: (s: string) => (s === ".k-at-hit" || s.startsWith("button") ? {} : null),
+    };
+    const key = all.find((e) => e.props["className"] === "k-at-hit")!;
+    (key.props["onClick"] as () => void)();
+    const box = all.find((e) => e.props["className"] === "k-sfact-grown")!;
+    (box.props["onClick"] as (e: unknown) => void)({ target: hit });
+    expect(said(page.draw())).toEqual([
+      "Notte 00:00–07:00: di solito 00:00–07:00, la media delle 5 notti prima.",
+    ]);
+    page.leave();
+  });
+  it("a chart over time says its own, and with no band none", async () => {
+    const cost = (band?: [number, number]): SmallFactData => ({
+      ...day[1]!,
+      trend: {
+        ...{ ...trend, days },
+        lines: [
+          {
+            ...{ key: "€", name: "€", values: [4, 5], ...(band ? { band } : {}) },
+            sign: { unit: "€", name: "spesa", band: { by: "mean" } },
+          },
+        ],
+      },
+    });
+    for (const [band, text] of [
+      // euros keep their cents, as every price of the app
+      [
+        [4.5, 4.5],
+        ["Spesa 5,00 €: ultimo punto il 30 nov. La media della settimana 4,50."],
+      ],
+      [undefined, []],
+    ] as [[number, number] | undefined, string[]][]) {
+      const { page, tapOf } = await onPage(() => [cost(band)]);
+      tapOf("cost")();
+      expect(said(page.draw())).toEqual(text);
+      page.leave();
+    }
+  });
 });
 
 it("in a row of two lines its part stands after the last tile of its own line (W-273 (9))", async () => {

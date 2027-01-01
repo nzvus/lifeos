@@ -47,6 +47,8 @@ export type ExerciseAdvice = {
   proposed: ProposedSet[];
   /** «L'ultima volta» (TR-20): the sets of the session the proposal starts from. */
   last: readonly HistorySet[];
+  /** Its day; null: never done. */
+  lastDay: string | null;
   role: Role;
   /** The guide's working reps, for the effort mark (Q-553 (a)); null when unknown. */
   range: readonly [number, number] | null;
@@ -238,6 +240,7 @@ export function adviseExercise(p: {
   return {
     proposed,
     last: like.at(-1)?.sets ?? [],
+    lastDay: like.at(-1)?.day ?? null,
     role,
     range: range ?? null,
     restS,

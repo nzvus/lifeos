@@ -29,6 +29,8 @@ export type SignRef = {
   by: "goal" | "worked" | "norm" | "usual" | "mean" | "line" | "other";
   /** Its own name, where it has one: «il consumo». */
   name?: string;
+  /** What it was worked out from, said after its number in place of `by`'s word. */
+  from?: string;
   /** A number, a band's two ends, or not known. */
   v: number | readonly [number, number] | null;
   /** How sure the number is, as much above as below. */
@@ -80,9 +82,10 @@ export function refSaid(r: SignRef, number: Num): string {
   const v =
     typeof r.v === "number" ? number(r.v) : bare(r.v[0], number) + "–" + number(r.v[1]);
   // a band or a ± already says it was worked out: not said again
-  const clear = r.by === "worked" && (band || r.sd !== undefined);
+  const clear = r.from || (r.by === "worked" && (band || r.sd !== undefined));
   const own = r.name && S.by[r.by] && !clear ? S.by[r.by] + " " : "";
-  const sure = r.sd === undefined ? "" : " ±" + bare(r.sd, number);
+  const sure =
+    (r.sd === undefined ? "" : " ±" + bare(r.sd, number)) + (r.from ? ", " + r.from : "");
   if (r.gap === undefined) return name + " " + own + v + sure;
   if (r.gap === 0 && !band) return name + " " + own + v + sure + ", " + S.same;
   const gap = r.gap === 0 ? S.inside : S.gap(bare(Math.abs(r.gap), number), r.gap > 0);

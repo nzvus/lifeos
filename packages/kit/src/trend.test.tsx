@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { gapValue, Trend, type TrendData } from "./Trend";
+import { flagAt, gapValue, Trend, type TrendData } from "./Trend";
 
 const d: TrendData = {
   days: ["2026-09-10", "2026-10-20", "2026-11-25", "2026-11-30"],
@@ -20,6 +20,29 @@ describe("Trend — an esercizio's time chart (VIS-115)", () => {
     expect(h.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(h).toMatch(/aria-pressed="true" aria-label="ultimi 90 giorni"/);
     for (const n of ["Forza", "Volume", "Voto"]) expect(h).toContain(n);
+  });
+  it("a goal's line has its flag, full when typed; a norm, a mean and a plain band none (W-271)", () => {
+    const of = (by?: "goal" | "worked" | "norm" | "mean") => {
+      const sign = { unit: "kg", ...(by ? { band: { by } } : {}) };
+      const line = { ...d.lines[0]!, band: [62, 62] as [number, number], sign };
+      const h = renderToStaticMarkup(<Trend d={{ ...d, lines: [line] }} />);
+      return /class="(k-flag[^"]*)"/.exec(h)?.[1] ?? null;
+    };
+    expect([of("goal"), of("worked")]).toEqual(["k-flag own", "k-flag"]);
+    expect([of("norm"), of("mean"), of()]).toEqual([null, null, null]);
+  });
+  it("the flag stays in the chart's box and off the last point, at any height", () => {
+    for (let y = 6; y <= 46; y++)
+      for (let last = 6; last <= 46; last++) {
+        const f = flagAt(y, last, 238);
+        expect(f.top).toBeGreaterThanOrEqual(0);
+        // the dates are written from 49 px down, the chart's padding 4 above
+        expect(f.top + 11).toBeLessThanOrEqual(53);
+        expect(f.left).toBeGreaterThanOrEqual(6);
+        expect(f.left + 11).toBeLessThanOrEqual(244);
+        const onPoint = f.left > 6 && last + 4 > f.top - 3.5 && last + 4 < f.top + 14.5;
+        expect(onPoint).toBe(false);
+      }
   });
   it("every line on one time axis; a time with no value breaks the line, never bridged", () => {
     const h = renderToStaticMarkup(<Trend d={d} />);

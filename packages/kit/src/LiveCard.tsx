@@ -1,17 +1,23 @@
 "use client";
 /**
  * A live activity's card (PAT-63, round K; his W-111…W-113): two views on the lit part's ground —
- * its set as bars with the legend and its time chart; the session's blocks (the sessions'
- * cells, the week's bands, today's pairs). One piece for the gym and for a finished session's
+ * its set as bars and its time chart; the session's blocks (the sessions' cells, the week's
+ * bands, today's pairs), each saying itself at a tap (PAT-115, `live-says.ts`). One piece for the gym and for a finished session's
  * box on the day (W-129 (23), his 6 Dec «riutilizzare gli stessi elementi grafici… identici»).
  */
-import { Fragment, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import {
+  Fragment,
+  type ComponentProps,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
+import type { Inside } from "./inside-late";
 import {
   judged,
-  LiveKeys,
   LiveSet,
   LiveSteps,
   LiveViews,
@@ -23,6 +29,7 @@ import {
 } from "./LiveRun";
 import { LIST_STEP } from "./list";
 import { useNext } from "./List";
+import type { SignSaid } from "./sign-says";
 import { Trend, type TrendData } from "./Trend";
 
 /** What fits his phone's card, 360 × 649 (W-113): four muscles, one row of eight esercizi. */
@@ -35,7 +42,6 @@ export type LiveCardData = {
   /** «Vista successiva». */
   label: string;
   serie?: ComponentProps<typeof LiveSet>;
-  keys: ComponentProps<typeof LiveKeys>;
   trend?: TrendData | null;
   session: {
     heads: readonly [
@@ -53,7 +59,6 @@ export function LiveCard({
   hue,
   label,
   serie: set,
-  keys,
   trend,
   session,
   start,
@@ -77,7 +82,6 @@ export function LiveCard({
         <Fragment key="serie">
           {set && <LiveSet {...set} />}
           {steps && <LiveSteps {...steps}>{null}</LiveSteps>}
-          <LiveKeys {...keys} />
           {trend && <Trend d={trend} />}
         </Fragment>,
         <Fragment key="sessione">
@@ -153,20 +157,81 @@ export function BlockHead({
   );
 }
 
+/**
+ * A block of small marks, one key (too thin for a key each): the one nearest the finger says itself
+ * in a part under them (PAT-115); by the keyboard, one after the other, as the cube's runs.
+ */
+function SignBlock({
+  className,
+  label,
+  keys,
+  says,
+  children,
+}: {
+  className: string;
+  label?: string;
+  /** Its marks, in order, each drawn as a child; one alone: all of it is one sign. */
+  keys: readonly string[];
+  says: (inside: Inside, key: string) => SignSaid | null;
+  children: ReactNode;
+}) {
+  const grown = useLiveGrown();
+  const { inside, key } = grown;
+  const on = key !== null && keys.includes(key) ? key : null;
+  const said = on !== null && inside ? says(inside, on) : null;
+  const tap = (e: MouseEvent<HTMLElement>) => {
+    const far = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      const out = (at: number, a: number, b: number) => Math.max(a - at, 0, at - b);
+      return out(e.clientX, r.left, r.right) + out(e.clientY, r.top, r.bottom);
+    };
+    const gaps = keys.length > 1 ? [...e.currentTarget.children].map(far) : [0];
+    const at = e.detail
+      ? gaps.indexOf(Math.min(...gaps))
+      : // past the last one the same key shuts it
+        Math.min(on === null ? 0 : keys.indexOf(on) + 1, keys.length - 1);
+    grown.toggle(keys[at]!);
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className={"k-dc-hit " + className}
+        aria-label={label}
+        aria-expanded={said !== null}
+        onClick={tap}
+        {...grown.tile(on ?? keys[0] ?? "")}
+      >
+        {children}
+      </button>
+      {said && inside && <inside.SignPart key={on} grown={grown} said={said} />}
+    </>
+  );
+}
+
+export type StackCol = {
+  size: number;
+  /** Its work in tonnes, for its words. */
+  tons?: number;
+  now?: boolean;
+  parts: { hue?: string; share: number }[];
+};
+
 /** Columns in cells, each stacked by its parts' colours; the one of now ringed. */
 export function StackCells({
   label,
   cols,
 }: {
   label: string;
-  cols: readonly {
-    size: number;
-    now?: boolean;
-    parts: { hue?: string; share: number }[];
-  }[];
+  cols: readonly StackCol[];
 }) {
   return (
-    <div className="k-stackcells" role="img" aria-label={label}>
+    <SignBlock
+      className="k-stackcells"
+      label={label}
+      keys={["now"]}
+      says={(inside) => inside.colsSaid(cols)}
+    >
       {cols.map((c, i) => (
         <span key={i} className={"cell" + (c.now ? " now" : "")}>
           <span className="col" style={{ "--h": pct(c.size) } as CSSProperties}>
@@ -180,32 +245,34 @@ export function StackCells({
           </span>
         </span>
       ))}
-    </div>
+    </SignBlock>
   );
 }
 
+export type BandRow = {
+  key: string;
+  name: string;
+  hue?: string;
+  value: number;
+  plan: number;
+  band: [number, number];
+  judged?: Judged;
+};
+
 /** Each thing three tiles: its name on its colour · its bar against a range, what is still
  * planned hatched after it · its number, the planned «+n» small. Judged only when `judged`. */
-export function BandRows({
-  rows,
-}: {
-  rows: readonly {
-    key: string;
-    name: string;
-    hue?: string;
-    value: number;
-    plan: number;
-    band: [number, number];
-    judged?: Judged;
-  }[];
-}) {
+export function BandRows({ rows }: { rows: readonly BandRow[] }) {
   // one scale for the rows drawn, as the pair tiles
   const top =
     Math.max(...rows.map((r) => Math.max(r.value + r.plan, r.band[1])), 1) * 1.05;
   return (
-    <div className="k-bandrows">
+    <SignBlock
+      className="k-bandrows"
+      keys={rows.map((r) => r.key)}
+      says={(inside, key) => inside.weekSaid(rows.find((r) => r.key === key)!)}
+    >
       {rows.map((r) => (
-        <div key={r.key} className={"row" + mu(r.hue)}>
+        <span key={r.key} className={"row" + mu(r.hue)}>
           <span className="n">{r.name}</span>
           <span className="t" aria-hidden="true">
             <i
@@ -237,33 +304,37 @@ export function BandRows({
             <b>{F.n(r.value)}</b>
             {r.plan > 0 && <small>+{F.n(r.plan)}</small>}
           </span>
-        </div>
+        </span>
       ))}
-    </div>
+    </SignBlock>
   );
 }
 
+export type PairTile = {
+  key: string;
+  /** Whose it is, for its words: the tile has its icon alone. */
+  name: string;
+  icon: GlyphOf;
+  hue?: string;
+  was: number;
+  plan: number;
+  done: number;
+  judged?: Judged;
+  shown: string;
+  off?: boolean;
+  aria: string;
+};
+
 /** A tile per thing: its icon, the last time (grey) beside today (planned hatched, filled as
  * far as done, in its judged colour), today's number under. */
-export function PairTiles({
-  tiles,
-}: {
-  tiles: readonly {
-    key: string;
-    icon: GlyphOf;
-    hue?: string;
-    was: number;
-    plan: number;
-    done: number;
-    judged?: Judged;
-    shown: string;
-    off?: boolean;
-    aria: string;
-  }[];
-}) {
+export function PairTiles({ tiles }: { tiles: readonly PairTile[] }) {
   const top = Math.max(...tiles.map((t) => Math.max(t.was, t.plan, t.done)), 1e-9);
   return (
-    <div className="k-pairtiles">
+    <SignBlock
+      className="k-pairtiles"
+      keys={tiles.map((t) => t.key)}
+      says={(inside, key) => inside.pairSaid(tiles.find((t) => t.key === key)!)}
+    >
       {tiles.map((t) => (
         <span
           key={t.key}
@@ -291,6 +362,6 @@ export function PairTiles({
           <b className={judged(t.judged).trim()}>{t.shown}</b>
         </span>
       ))}
-    </div>
+    </SignBlock>
   );
 }

@@ -26,6 +26,7 @@ import type { SetInput } from "@lifeos/core/training/write";
 import { training } from "@/i18n/training";
 import { useLater } from "@/features/later";
 import { orPlain } from "./finish-plain";
+import type { Findable } from "./GymAdd";
 import {
   advance,
   keyClock,
@@ -45,7 +46,7 @@ import {
 } from "./gym-control";
 import { chipVerbs, gymVerbs, headVerbs } from "./gym-keys";
 import { liveChips, restPlan } from "./gym-k";
-import { footSteps, GymAdd, GymCard, GymFoot, GymHead } from "./GymK";
+import { footSteps, GymCard, GymFoot, GymHead } from "./GymK";
 import {
   changed,
   forecastReps,
@@ -74,6 +75,7 @@ import type { DoneSet, GymActions, GymExercise, Phase, Sides } from "./gym-types
 
 const W = training.gym;
 // The end's sheet and the box of a session over: scripts asked for once a live one is drawn (W-237).
+const find = () => import("./GymAdd").then((m) => m.GymAdd);
 const end = () => import("./FinishSheet").then((m) => m.FinishSheet);
 const over = () => import("./GymDone").then((m) => ({ default: m.GymDone }));
 const GymDone = lazy(over);
@@ -109,14 +111,8 @@ export function Gym({
     routine: { name: string } | null;
   };
   exercises: GymExercise[];
-  /** His exercises, each with its closed box (the «+»'s rows, W-117); `aliases`: found too. */
-  catalog: {
-    id: string;
-    name: string;
-    aliases?: string[];
-    uses?: number;
-    entry: BoxEntry;
-  }[];
+  /** His exercises, each with its closed box (the «+»'s rows, W-117). */
+  catalog: Findable[];
   actions: GymActions;
   onOpen?: (entryId: string | null) => void;
 }) {
@@ -179,6 +175,7 @@ export function Gym({
   const draft = useTyped(session.id);
   const { typed, setTyped, warmN } = draft;
   const [finding, setFinding] = useState<"add" | "swap" | null>(null);
+  const GymAdd = useLater(find, { wanted: live, now: !!finding });
   // An exercise's chip held (Q-364 (a)): its verbs grow out of it.
   const [held, setHeld] = useState(false);
   const setStart = useRef<number | null>(null);
@@ -686,7 +683,7 @@ export function Gym({
                 }
               : {})}
           />
-          {finding && (
+          {finding && GymAdd && (
             <GymAdd
               catalog={catalog}
               onClose={() => setFinding(null)}

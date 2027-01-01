@@ -25,6 +25,9 @@ export type EnergyData = {
   /** The meals, eaten and planned, in time order. */
   pasti: EnergyMeal[];
   target: number | null;
+  /** Whose the target is (W-271): `own`, set by the person for that day; else what it was worked
+   * out from. None: not known. */
+  whose?: "own" | "weight" | "deficit" | "use";
   /** The whole day said roughly (BD-46): what was eaten is this range, counted by its middle; the
    * meals are only its logged part. */
   said?: { low: number; high: number; kcal: number };
