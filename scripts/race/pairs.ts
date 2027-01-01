@@ -3,10 +3,12 @@
  * Postgres of its own and two connections. The first stops before each of its statements in turn,
  * the second runs there, and what is left is judged: nothing logged in the Cestino, no planned row
  * under a stopped repeat, no refusal of the database's, and a list of changes that says what is stored.
- * Four beds: a pasto repeated, a scheda repeated (a phone's push beside the commands of both), a food
+ * Five beds: a pasto repeated, a scheda repeated (a phone's push beside the commands of both), a food
  * with two repeats, one moved onto the other, and one value saved twice, there already or not: the
- * «Annulla» of the later save puts the earlier one's back. A fifth, a food eaten and planned: its
- * values, name, marche and join. Of two changes of the repeats, of a food, or of one
+ * «Annulla» of the later save puts the earlier one's back; a food with two marche, each made and
+ * undone beside a line put on it, a value of it, its bin; a pasto undone beside a line added to it;
+ * and a food eaten and planned: its values, name, marche, join and turn. Of two changes of the
+ * repeats, of a food, or of one
  * day of a ciclo, what is left is what one after the other leaves, in either order. Last, one save
  * that loses its row to seven others, one a try.
  * The tests have one connection, so none of them can see this. By hand, about a minute:
@@ -60,6 +62,7 @@ type Core = typeof import("../../packages/core/src/db/schema") &
   typeof import("../../packages/core/src/food/turn") &
   typeof import("../../packages/core/src/catalog/merge") &
   typeof import("../../packages/core/src/verbs/index") &
+  typeof import("../../packages/core/src/entries/lines") &
   typeof import("../../packages/core/src/identity/owner");
 const files = [
   ...[
@@ -72,7 +75,14 @@ const files = [
   ...["plans/write-day", "entries/write", "entries/trash", "entries/status"],
   ...["training/session", "training/sets", "engines/time", "identity/owner"],
   ...["db/whole", "sync/batch", "day/closure", "account/settings", "plans/day-changes"],
-  ...["food/edit", "food/remove", "food/turn", "catalog/merge", "verbs/index"],
+  ...[
+    "food/edit",
+    "food/remove",
+    "food/turn",
+    "catalog/merge",
+    "verbs/index",
+    "entries/lines",
+  ],
 ];
 
 /** How long the first waits for the second: past it, the second is held by a row of the first. */
@@ -142,7 +152,7 @@ async function main() {
   const noFriday = days.filter((d) => d !== 5);
   const at = (minute: number, on = days) => ({ days: on, at: { minute } });
 
-  type Of = "meal" | "session" | "two" | "new value" | "value" | "food";
+  type Of = "meal" | "session" | "two" | "marca" | "new value" | "value" | "food";
   const set = (reps: number) => ({
     ...{ reps, loadKg: "60", loadEntry: "total" as const, rir: null },
     ...{ durationS: null, warmup: false },
@@ -202,9 +212,53 @@ async function main() {
     ) as unknown;
   }
 
+  /** Two marche of the food, made now: the line of `id` was on the second, and was taken off it. */
+  async function marche(a: Owner, foodId: string, id: string, meal: { lines: object[] }) {
+    const [line] = meal.lines;
+    const wrote = async <I, R>(
+      verb: Parameters<typeof c.run<I, R>>[2],
+      input: unknown,
+    ) => {
+      const r = await c.run(db, a, verb, input);
+      if (!r.ok) throw new Error(r.detail);
+      return r.changes;
+    };
+    const made = (brand: string) =>
+      wrote(c.createProductVerb, { foodId, brand, values: { kcal: "90", vitC: "9" } });
+    const [one, two] = [await made("Lidl"), await made("Coop")];
+    const brandOf = (of: typeof one) =>
+      of.find((x) => x.table === "catalog_items")!.after[0]!["id"] as string;
+    const its = eq(c.entryLines.entryId, id);
+    const [{ id: lineId } = { id: "" }] = await db.select().from(c.entryLines).where(its);
+    const to = (productId: string | null) => ({
+      ...{ id, lineId },
+      to: {
+        ...line,
+        productId,
+        formatId: null,
+        quantity: undefined,
+        per100: { kcal: "90" },
+      },
+    });
+    await wrote(c.setEntryLineBrandVerb, to(brandOf(two)));
+    const off = await wrote(c.setEntryLineBrandVerb, to(null));
+    const pasto = await wrote(c.createEntryVerb, meal);
+    const more = { id: pasto[0]!.after[0]!["id"] as string, line };
+    return {
+      foodId,
+      one,
+      two,
+      off,
+      pasto,
+      more,
+      brand: brandOf(one),
+      on: to(brandOf(one)),
+    };
+  }
+
   /** A user whose oats, or whose scheda, repeats every day, tomorrow's row written. */
   async function bed(bedOf: Of, pushes = false) {
-    const of = ["meal", "two", "food"].includes(bedOf) ? "meal" : "session";
+    const of = ["meal", "two", "marca", "food"].includes(bedOf) ? "meal" : "session";
     const userId = crypto.randomUUID();
     await db
       .insert(c.user)
@@ -306,10 +360,11 @@ async function main() {
       const r = await c.run(db, a, c.setClosureVerb, { day: TODAY, state: null });
       reopened = r.ok ? r.changes : [];
     }
+    const marca = bedOf === "marca" ? await marche(a, thing, e0, meal) : null;
     const push = pushes ? await pushOf(a, of, { e1, x1, meal }) : undefined;
     return {
       ...{ a, userId, e0, e1, e3, e9, x1, meal, wrote, into, reopened, push, cycle },
-      ...{ thing, other, brand, typed: typed?.ok ? typed.changes : [] },
+      ...{ thing, other, brand, marca, typed: typed?.ok ? typed.changes : [] },
       block: r.blockId,
       ask: crypto.randomUUID(),
     };
@@ -332,6 +387,7 @@ async function main() {
     opening2: (db, b) => c.writeDayPlan(db, b.a, d2, clock),
     push: (db, b) => c.sync(db, b.a, b.push),
   };
+  const vitC = (itemId: string) => ({ itemId, field: "vitC", num: "12" });
   /** A verb of one statement stops nowhere inside it: in a transaction, its row is held a while. */
   const held =
     (run: Command): Command =>
@@ -438,6 +494,23 @@ async function main() {
       undo3: (db, b) => c.revert(db, b.a, b.wrote),
       trash1: (db, b) => c.trashEntry(db, b.a, b.e1),
       put: (db, b) => c.call(db, b.a, c.createEntryVerb, b.meal),
+    },
+    marca: {
+      undoOne: (db, b) => c.revert(db, b.a, b.marca!.one),
+      undoTwo: (db, b) => c.revert(db, b.a, b.marca!.two),
+      /** The line back on the second marca. */
+      undoOff: (db, b) => c.revert(db, b.a, b.marca!.off),
+      /** With that marca's making undone it is refused so, one after the other too. */
+      onOne: (db, b) =>
+        c.call(db, b.a, c.setEntryLineBrandVerb, b.marca!.on).catch((e: unknown) => {
+          if ((e as { cause?: { code?: string } }).cause?.code !== "23503") throw e;
+        }),
+      undoPasto: (db, b) => c.revert(db, b.a, b.marca!.pasto),
+      lineMore: (db, b) => c.call(db, b.a, c.addEntryLineVerb, b.marca!.more),
+      sayOne: (db, b) => c.call(db, b.a, c.setEstimateVerb, vitC(b.marca!.brand)),
+      sayFood: (db, b) => c.call(db, b.a, c.setEstimateVerb, vitC(b.marca!.foodId)),
+      binOne: (db, b) =>
+        c.call(db, b.a, c.removeBrandVerb, { productId: b.marca!.brand, at: NOW }),
     },
     session: {
       ...shared,
@@ -647,7 +720,8 @@ async function main() {
   const only = args.only?.split(",");
   const jobs: (() => Promise<void>)[] = [];
   let [pairs, runs] = [0, 0];
-  for (const of of ["food", "meal", "session", "two", "new value", "value"] as const)
+  const beds = ["food", "meal", "session", "two", "marca", "new value", "value"] as const;
+  for (const of of beds)
     for (const [x, first] of Object.entries(commands[of]))
       for (const [y, second] of Object.entries(commands[of])) {
         if (only && !only.includes(x) && !only.includes(y)) continue;

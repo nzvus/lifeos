@@ -95,46 +95,46 @@ const held = (table: string, column: number) =>
 // never eaten, on a day planned, on a day eaten
 // («deleted» with a day on it is refused: what is asked before it is known, and no write)
 const FOOD = `
-value                    3/3    3/3    4/6
-value filled in          4/3    4/3    4/3
-value taken away         4/3    4/3    5/6
-kcal                    3/3    3/3    3/3
-source of a kind         3/3    3/3    3/3
-source of a vitamin      2/3    2/3    2/3
-group                   3/3    3/3    4/6
-share eaten             4/3    4/3    4/6
-name                    3/3    3/3    3/3
-archived                3/3    3/3    3/3
-deleted                 3/3    2/0    2/0
-merged                  4/5    4/7   4/11
-given back              3/3    3/3    3/3
-deleted, archived       3/3    3/3    3/3
-given back, deleted     3/3    3/3    3/3
-marca made              3/24   3/24   3/27
-marca made, no value    3/22   3/22   3/22
-pack binned              2/3    2/3    2/3
-marca binned             3/3    3/3    4/6
-marca archived          3/3    3/3    4/6
-marca deleted           3/3    3/3    4/6
-marca given back        3/3    3/3    3/3
-joined                   3/5    3/7   3/11
-made a marca            3/25   3/27   3/27`;
+value                   2/2    2/2    3/4
+value filled in         3/2    3/2    3/2
+value taken away        2/2    2/2    3/4
+kcal                    2/2    2/2    2/2
+source of a kind        2/2    2/2    2/2
+source of a vitamin     2/2    2/2    2/2
+group                   2/2    2/2    3/4
+share eaten             3/2    3/2    3/4
+name                    2/2    2/2    2/2
+archived                2/2    2/2    2/2
+deleted                 2/2    1/0    1/0
+merged                  4/2    4/2    4/5
+given back              2/2    2/2    2/2
+deleted, archived       2/2    2/2    2/2
+given back, deleted     2/2    2/2    2/2
+marca made              3/2    3/2    3/4
+marca made, no value    3/2    3/2    3/2
+pack binned             2/2    2/2    2/2
+marca binned            2/2    2/2    3/4
+marca archived          2/2    2/2    3/4
+marca deleted           2/2    2/2    3/4
+marca given back        2/2    2/2    2/2
+joined                  3/2    3/2    3/5
+made a marca            3/2    3/3    3/3`;
 // the marche of the line's food say the same, or not
 const LINE = `
-logged                  3/16   3/16
-logged, planned         2/16   2/16
-ticked                   2/3    3/7
-unticked                 2/3    3/5
-line added               3/6    3/6
-line's marca             3/8    3/9
-line's marca off         3/8    3/8
-line's quantity          2/3    2/3
-line removed             3/5    3/5
-hour, planned            2/3    2/3
-hour ahead, eaten        2/3    2/3
-sheet, said done         2/3    3/7
-sheet, its foods too    3/10   3/10
-by hand over a repeat    7/8    7/8`;
+logged                  3/2    3/2
+logged, planned         2/2    2/2
+ticked                  2/2    3/5
+unticked                2/2    2/2
+line added              3/2    3/2
+line's marca            3/3    3/3
+line's marca off        3/3    3/3
+line's quantity         2/2    2/2
+line removed            3/2    3/2
+hour, planned           2/2    2/2
+hour ahead, eaten       2/2    2/2
+sheet, said done        2/2    3/5
+sheet, its foods too    3/2    3/2
+by hand over a repeat   7/2    7/2`;
 const act = (verb: string, type: string, id: string | null, payload: unknown = {}) =>
   ({ verb, type, id, payload, at: AT }) as const;
 
@@ -267,14 +267,14 @@ it.each([false, true])("a line of a food whose marche differ: %s", async (differ
 
 // the whole of it on one that was there: a read, the rows, the line in the list
 const WHOLE = `
-food alone              3/24
-food, marca, pack       3/24
-marca and pack on it    3/24
-a code on a pack         3/3
-pasto to food            4/7
-food to pasto            3/6
-eaten, to food          4/24
-pasto kept             10/26`;
+food alone              3/2
+food, marca, pack       3/2
+marca and pack on it    3/2
+a code on a pack        3/2
+pasto to food           4/2
+food to pasto           3/2
+eaten, to food          4/3
+pasto kept             10/2`;
 it("a food with its marca and pack in one command, and «Tipo»", async () => {
   const values = { kcal: "100" };
   const food = { name: "Farro", unit: "g", values, barcode: null, extra: {} };
