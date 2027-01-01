@@ -11,15 +11,9 @@ import { heldLift } from "./hold";
 
 export type Shut = {
   run: () => void;
-  /** The row its key stands in, found from the tile (its sibling before, or an ancestor). */
+  /** The row its key stands in, found from the tile. */
   keep?: (tile: Element) => Element | null | undefined;
 };
-
-/** The row drawn just before the tile (or before its wrapper `up`). */
-export const rowBefore =
-  (up?: string) =>
-  (tile: Element): Element | null =>
-    (up ? tile.closest(up) : tile)?.previousElementSibling ?? null;
 
 /** Whether a tap on `t` shuts the tile: outside it and its key's row, and no hold's lift. */
 export function shutsAt(own: Element | null, s: Shut, t: Node): boolean {

@@ -20,11 +20,11 @@
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AboutTile } from "./About";
-import { rowBefore } from "./shut-outside";
 import { RowScore } from "./Box";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
+import { useGrown, type Grown } from "./grown";
 import { useHold } from "./hold";
 import { useHoldAway } from "./hold-away";
 import { useRowSlide } from "./row-slide";
@@ -40,6 +40,27 @@ export type Judged = "good" | "fair" | "bad";
 const mu = (h?: string) => (h ? " mu-" + h : "");
 const pct = (v: number) => Math.round(Math.min(Math.max(v, 0), 1) * 1000) / 10 + "%";
 const judged = (j?: Judged) => (j ? " j-" + j : "");
+
+/** A tile's «cos'è», grown out of it (PAT-13, W-273): nothing till its pieces are here. */
+function WordsPart({
+  grown,
+  of,
+  title,
+  tint,
+}: {
+  grown: Grown;
+  of: string;
+  title: string;
+  tint?: string | undefined;
+}) {
+  if (!grown.inside) return null;
+  const { AboutTiles, GrownPart } = grown.inside;
+  return (
+    <GrownPart grown={grown} label={title} {...(tint ? { tint } : {})}>
+      <AboutTiles of={of} title={title} />
+    </GrownPart>
+  );
+}
 
 /* ---------- the head ---------- */
 
@@ -463,11 +484,10 @@ export function LiveKeys({
   done: string;
   plan: string;
   last: string;
-  /** Each mark's «cos'è» (`AboutWords`' keys): a tap shows it under the legend, a tap again
-   * folds it (PAT-112, Q-375 (a)). */
+  /** Each mark's «cos'è» (`AboutWords`' keys): a tap grows the tile into it (PAT-112, PAT-13). */
   about?: { done: string; plan: string; last: string };
 }) {
-  const [open, setOpen] = useState<"done" | "plan" | "last" | null>(null);
+  const grown = useGrown();
   const words = { done, plan, last };
   const marks = {
     done: (
@@ -481,6 +501,7 @@ export function LiveKeys({
     last: <i className="m last" />,
   };
   const keys = ["done", "plan", "last"] as const;
+  const open = keys.find((k) => k === grown.key);
   return (
     <>
       <div className="k-livekeys3">
@@ -489,8 +510,10 @@ export function LiveKeys({
             <button
               key={k}
               type="button"
-              aria-pressed={open === k}
-              onClick={() => setOpen((o) => (o === k ? null : k))}
+              {...(open === k ? { className: "k-grown" } : {})}
+              aria-expanded={open === k}
+              onClick={() => grown.toggle(k)}
+              {...grown.tile(k)}
             >
               {marks[k]}
               <span className="w">{words[k]}</span>
@@ -504,13 +527,7 @@ export function LiveKeys({
         )}
       </div>
       {about && open && (
-        <div className="k-liveabout">
-          <AboutTile
-            of={about[open]}
-            title={words[open]}
-            shut={{ run: () => setOpen(null), keep: rowBefore(".k-liveabout") }}
-          />
-        </div>
+        <WordsPart key={open} grown={grown} of={about[open]} title={words[open]} />
       )}
     </>
   );
