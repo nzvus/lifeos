@@ -77,12 +77,15 @@ export type Thing = {
   set: ClockJson | null;
   /** With `names`: every blocco's, an archived one's too. */
   names: string[];
+  /** With `hold`: what it and its lines are of, locked to the command's end (`Writer.holds`). */
+  held: string[];
 };
 
 /**
  * The user's live entry of the day, not a part of another, with all a command or the panel asks
  * of it. `all`: every live blocco and the day's entries, though its own blocco is live: a save
- * looks for another at the hour asked.
+ * looks for another at the hour asked. `hold`: the things a blocco of it would name are locked as
+ * its foreign keys lock them, in the statement that says which they are.
  */
 export async function readThing(
   db: Db,
@@ -92,8 +95,14 @@ export async function readThing(
     all?: boolean;
     lost?: readonly string[];
     names?: boolean;
+    hold?: boolean;
   } = {},
 ): Promise<Thing | undefined> {
+  const named = sql`(select coalesce(json_agg(id), '[]') from (
+    select id from ${catalogItems} where ${ownedBy(catalogItems, owner)} and id in (
+      select item_id from it union select item_id from ${entryLines}
+      where ${ownedBy(entryLines, owner)} and entry_id in (select id from it))
+    for key share) as named)`;
   const said = sql`trim_scale(num)::text, text, bool::text`;
   const [row] = await db.select({ e: sql<Read>`e` }).from(sql`(
     with recursive it as (
@@ -152,6 +161,7 @@ export async function readThing(
         from blocks
         where id in (select id from own) or live and exists (select from look)),
       'names', (select coalesce(json_agg(name), '[]') from blocks where ${p.names === true}),
+      'held', ${p.hold ? named : sql`'[]'::json`},
       'set', (select ${clockJson} from ${settings} where ${ownedBy(settings, owner)}),
       'onDay', (select coalesce(json_agg(json_build_object(
           'id', id, 'kind', kind, 'itemId', thing_id, 'startAt', start_at, 'endAt', end_at,

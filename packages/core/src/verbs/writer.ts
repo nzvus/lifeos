@@ -74,6 +74,8 @@ export class Writer {
   private waiting: Waiting[] = [];
   /** The owner's lock is held, since a read that saw this last line of the list (`underLock`). */
   private locked: { seen: string | null } | null = null;
+  /** The rows this command holds to its end, by id (`holds`); null: the verb said of none. */
+  private held: Set<string> | null = null;
   constructor(
     private readonly on: Db,
     readonly owner: Owner,
@@ -120,6 +122,29 @@ export class Writer {
     if (!this.locked) await lockOwner(this.db, this.owner);
     this.locked ??= { seen: null };
     return together(this.db, parts);
+  }
+
+  /**
+   * These rows are locked by this command, at least as a foreign key locks them (`key share`), so no
+   * other can be writing their key: from here a write that waits and names only these, or rows it
+   * adds itself, waits for nobody when its statement ends, and the verb's line may go with it
+   * (`send`). Never said of a row only read: the line's lock would be held while that one is waited
+   * for, by a command that may be waiting for the lock (W-287).
+   */
+  holds(ids: readonly string[]) {
+    this.held = new Set([...(this.held ?? []), ...ids]);
+  }
+
+  /** Whether the database may wait for a row these name; the owner's own row nobody takes. */
+  private waitsFor(table: OwnedTable, rows: Row[]): boolean {
+    const { held } = this;
+    if (!held) return true;
+    const own = Object.entries(getTableColumns(table)) as [string, PgColumn][];
+    const keys = getTableConfig(table)
+      .foreignKeys.flatMap((fk) => fk.reference().columns)
+      .map((c) => own.find(([, x]) => x.name === c.name)![0]);
+    const names = keys.filter((k) => k !== "userId");
+    return rows.some((r) => names.some((k) => r[k] != null && !held.has(String(r[k]))));
   }
 
   /** Whether what it read under the lock may be older than the lock. */
@@ -180,7 +205,8 @@ export class Writer {
     }));
     const insert = this.on.insert(table).values(own as T["$inferInsert"][]);
     const write = insert.returning(json(table, null));
-    this.wait({ table, write, adds: true, checked: true });
+    for (const r of rows as Row[]) if (r["id"]) this.held?.add(String(r["id"]));
+    this.wait({ table, write, adds: true, checked: this.waitsFor(table, rows) });
   }
 
   /**
@@ -213,7 +239,8 @@ export class Writer {
       .from(was)
       .where(and(ownedBy(table, this.owner), ...keys.map((k) => eq(own[k]!, old[k]!))));
     const write = q.returning(json(table, sql`${old["row"]}`));
-    this.wait({ table, write, adds: false, checked: names(table, set) });
+    const checked = names(table, set) && this.waitsFor(table, [set]);
+    this.wait({ table, write, adds: false, checked });
   }
 
   /**
