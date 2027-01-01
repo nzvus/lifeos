@@ -8,19 +8,17 @@
  * serie» turns into that exercise's sets and its e1RM over time (§289: 1 and 2 joined by the
  * pick); «Nel tempo» keeps only its share of each session, scaled to it. Each cut has a fixed
  * height: nothing grows into a list (his §178, §287); many tiles scroll sideways (his §281).
- * No legend and no word on a line (PAT-115): what is touched does what it did and says itself in one
- * tile under the cut on show (`cube-says.ts`).
- * The kit knows no type (PAT-81): parts, groups, words and numbers come from the caller.
+ * No legend, no word on a line (PAT-115): what is touched says itself in one tile under the cut on
+ * show (`cube-says.ts`). The kit knows no type (PAT-81): parts, words and numbers come from the caller.
  */
 import {
-  useLayoutEffect,
-  useRef,
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { useKeptHeight } from "./kept-height";
 import { CubeKeys } from "./CubeKeys";
 import {
   drawnRuns,
@@ -243,16 +241,7 @@ export function Cube({
     <CubeKeys parts={d.parts} lit={lit} pick={pick} {...(live ? { live } : {})} />
   );
   const said = sign && inside ? inside.cubeSaid(sign, d, picked, grp) : null;
-  // On a session's page the view takes the screen's room that is left: a sentence under it would
-  // squeeze it and the key just tapped would jump. It keeps the height it had.
-  const view = useRef<HTMLDivElement>(null);
-  const rest = useRef(0);
-  useLayoutEffect(() => {
-    const v = view.current;
-    if (!v) return;
-    v.style.flex = said ? "0 0 " + rest.current + "px" : "";
-    if (!said) rest.current = v.offsetHeight;
-  });
+  const view = useKeptHeight(!!said);
   const cube = (
     <div
       className={
@@ -301,9 +290,8 @@ export function Cube({
         )}
       </div>
       {said && inside && <inside.SignPart key={sign} grown={grown} said={said} />}
-      {/* the legend is the parts themselves, in their colours: a tap zooms onto one; with one
-          part (an exercise's box) it is the box's own title, so none; a live activity has it
-          first */}
+      {/* the parts themselves, in their colours: a tap zooms onto one; one part (an exercise's
+          box) is the box's own title, so none; a live activity has it first */}
       {!live && keys}
     </div>
   );

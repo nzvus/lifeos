@@ -98,6 +98,8 @@
     "packages/kit/src/Done.tsx#DoneDay/.cell.planned": "silent",
     "packages/kit/src/EnergyBars.tsx#BarPiece/.k-mbar-part.plan": "says: eatenSaid, in DayCard.tsx",
     "packages/kit/src/EnergyBars.tsx#EnergyBars/.k-ebar-notch": "says: eatenSaid, in DayCard.tsx",
+    "packages/kit/src/Flag.tsx#Flag/.k-flag": "says: eatenSaid, in DayCard.tsx",
+    "packages/kit/src/Flag.tsx#Flag/.k-flag.left": "says: eatenSaid, in DayCard.tsx",
     "packages/kit/src/EnergyBars.tsx#EnergyBars/.k-ebar-sofar": "says: spentSaid, in DayCard.tsx",
     "packages/kit/src/EnergyBars.tsx#EnergyBars/.k-ebar-span": "says: eatenSaid, in DayCard.tsx",
     "packages/kit/src/EntryHeader.tsx#EntryHeader/WORDS.less": "does: one less",

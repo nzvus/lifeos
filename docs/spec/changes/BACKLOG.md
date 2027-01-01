@@ -238,7 +238,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   chance, so no advice on when and no such term in what is expected. Left: what each planned session expects. Measured again at about 150 sessions.
   (5) [half] the mixes drawn on real screens beside today's, 1 Jan: `2026-12-26-front-map/four-signs.md`. The user took (a), the fill, 1 Jan, with no legend (Q-696). Built: every sign of the day's card, its rows,
   the charts, the voto and the cube says itself at a tap, their legends out (PAT-115, #853).
-  Left: the fill's look in the kit (hatch only planned, dash only expected, the flags); then the owners' signs: W-271, W-211 (the live session), W-219 (the days, the month).
+  Built too: whose a target's line is (a flag) on the day's bars, balance and charts.
+  Left: the fill's look (hatch only planned, dash only expected); the shut small fact's flag; then W-211 (the live session), W-219 (the days, the month).
   **Here:** MOD-12, MOD-41, MOD-42, MOD-52 · `2026-12-24-one-app/proposal.md` §2 · `nextTarget` (only the next target), `sessionCuts` (`score.ts`), PAT-63, TR-50 · the old studies, as leads:
   each conclusion checked again on the app of now.
   **Decided:** by the master, till the study: the user's goal decides the colour, the healthy range stays in view, a warning when unsafe (27 Dec; undo: a word). Looking never writes.
@@ -842,6 +843,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **1 Jan, whose a target's line is (W-271, W-284 (5)), undone by reverting 73e1cc875 and 5bd7e341d:** grams or kcal worked out from a goal are the app's (an empty flag), and the sentence names the
+  goal they follow from; a goal row moved over from the old day model counts as the user's, as the user had chosen its number; an origin not stored has no flag and the tap says it is not known.
+- **1 Jan, a cube keeps its height while a sign says itself (PAT-115), undone by reverting 96abb5e80:** the session's page gives the cube the room left, so a sentence squeezed it and a muscle's key jumped 70 px.
 - **1 Jan, a sign's sentence (PAT-115), undone by reverting its commit:** the unit is said once and a doubt as «±», as the bars write it (six lines became four); a planned box with its hour to come holds no
   sentence, as the hour beside it has one at its tap and words that always stand were refused; one whose hour is gone says so. «level» and «line» were one idea: `line`.
 - **1 Jan, the three choices accepted by the user after a look at the app (Q-693, Q-694, Q-695), nothing to undo:** «the things you built in lifeos are ok. yc». It covers these three alone, not the signs (#853), a pasto's line nor NOVA.
