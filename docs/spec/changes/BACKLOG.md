@@ -203,9 +203,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases, counted again 1 Jan: 86 right, 12 differ, 13 missing, 12 make no sense; the 25 wait for a look.
   (2) [half] the mends, each said in the table's own row. Done 31 Dec and 1 Jan: no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write of a food's values goes through
   it; ADR-0068), nor its «Valore per euro»; archived things stay out of new lists and come back from their box; a repeat turns with its pasto (RP-09), stops with its thing, a tracker too, and holds it
-  from deletion; a food's writes send 3 or 4 statements (`item-reads.ts`, `food-writes.db.test.ts`).
-  1 Jan: a join's «Annulla» holds though another setting was saved since; an archived ricetta's name stops no join; two repeats at one hour take a third with no day twice; one rule of what uses a marca.
-  Left: every write's bound is 1 (next: the owner's lock in the read, the read in the write; a pasti's join asks its names twice, 16 → 21 statements since #834).
+  from deletion; a food's writes send 3 or 4 statements (`item-reads.ts`, `food-writes.db.test.ts`);
+  a join's «Annulla» holds though another setting was saved since; an archived ricetta's name stops no join; two repeats at one hour take a third with no day twice; one rule of what uses a marca.
+  Left: every write's bound is 1 (next: the owner's lock in the read, the read in the write; a join of two pasti asks its names twice, 16 → 21 statements since #834).
   (2b) [half] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)): drawn 31 Dec, `2026-12-26-front-map/cooked.md`. Left: Q-693, then the build.
   (3) [half] the ricetta picked while adding, in a pasto and in the day: drawn 31 Dec, `2026-12-26-front-map/ricetta-add.md`. Left: Q-695, then the build.
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
