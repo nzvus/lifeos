@@ -135,12 +135,15 @@ export function sessionCube(
   day: string,
   proposed: readonly (readonly ProposedSet[])[] = [],
   last: readonly (readonly HistorySet[])[] = [],
+  /** The day of each of those (`lastDay`). */
+  lastDays: readonly (string | null)[] = [],
 ): CubeData {
   const since = (d: string) => inWeeks(d, day);
   const parts = s.children.map((c, k) => {
     const id = c.item?.id ?? "";
     const past = history.byExercise.get(id) ?? [];
     const lastSets = last[k] ?? past.at(-1)?.sets ?? [];
+    const lastDay = last[k] ? lastDays[k] : past.at(-1)?.day;
     // an exercise never done with a load is measured by its reps (or seconds), never by kg
     const bare = ![...c.sets, ...past.flatMap((h) => h.sets)].some(loaded);
     const top = bare ? bareBest : best;
@@ -230,6 +233,7 @@ export function sessionCube(
       plan,
       records,
       before: line,
+      ...(lastDay ? { lastDay } : {}),
       // with its load: the gym's bars stand by their kilos, and the last time's mark beside
       // them was drawn by its reps on that scale (W-129 (6), (26))
       last: lastSets.map((x, i) => ({

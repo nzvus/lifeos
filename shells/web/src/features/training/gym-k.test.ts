@@ -128,6 +128,29 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     expect(none.some((b) => b.reached || b.reach)).toBe(false);
   });
 
+  it("a bar hands its tap what its marks are of: the set, its plan, the last time and its day, the planned pausa (PAT-115, W-211)", () => {
+    const mine = { ...part, records: { "40": 11 }, lastDay: "2026-12-14" };
+    const bars = setBars(mine, { work: 90, warm: 60 }, false, {
+      aim: { reps: 12, load: "40" },
+    });
+    expect(bars[1]!.of).toMatchObject({
+      s: { label: "11 × 40 kg" },
+      plan: { label: "12 × 40 kg" },
+      last: { label: "10 × 40 kg" },
+      day: "2026-12-14",
+      best: 11,
+    });
+    expect(bars[2]!.gap).toMatchObject({ shown: "2,5′", plan: "1,5′", done: true });
+    // to do: the keys' number in the bar, the plan they left beside it; its pausa is the planned one
+    expect(bars[3]!.of!.plan).toMatchObject({ reps: 12 });
+    expect(bars[3]!.of!.plan!.label.replace(/\u00a0/g, " ")).toBe("12 × 40 kg");
+    expect(bars[3]!.gap!.plan).toBeUndefined();
+    // today's column and each tile carry their own tonnes and name
+    const cube = { parts: [mine], groups: [], sessions: [{ work: 400, today: true }] };
+    const view = sessionView(cube as unknown as CubeData);
+    expect(view.cols[0]!.tons).toBe(0.8);
+  });
+
   it("the columns are the cube's: its sets, then the planned serie past them (PAT-106)", () => {
     const cols = columns(part);
     expect(cols).toHaveLength(4);

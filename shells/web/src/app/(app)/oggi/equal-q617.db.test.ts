@@ -21,7 +21,7 @@ import type { Db } from "@lifeos/core/db/db";
 import * as sc from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { loadDays, readClock, type DayItem } from "@lifeos/core/day";
-import { score, SESSION, usualBand, type Score } from "@lifeos/core/engines/judgements";
+import { score, SESSION, usualBand } from "@lifeos/core/engines/judgements";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import {
   constancy,
@@ -341,8 +341,7 @@ async function oldSessionViewsOf(
       };
     });
     const cuts = sessionCuts(scored);
-    const w = weights["session"];
-    const sc: Score = score(SESSION, sessionParts(scored), w, undefined, cuts);
+    const sc = score(SESSION, sessionParts(scored), weights["session"], undefined, cuts);
     const plain = sessionBox(sc, null, [], true).score;
     const band = usualBand(pastProgressions(history.byExercise, advise));
     const box =
@@ -354,11 +353,13 @@ async function oldSessionViewsOf(
             ),
           }
         : plain;
-    const [plan, last] = [advices.map((a) => a.proposed), advices.map((a) => a.last)];
+    const of = <K extends keyof (typeof advices)[number]>(k: K) =>
+      advices.map((a) => a[k]);
+    const asked = [of("proposed"), of("last"), of("lastDay")] as const;
     if (!weeks.has(s.day)) weeks.set(s.day, await readWeekWork(db, owner, s.day));
     out.set(s.id, {
       score: drawnAsRoutine(s) ? null : (box ?? null),
-      cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, plan, last),
+      cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, ...asked),
       serie: oldSetOf(
         s,
         history,

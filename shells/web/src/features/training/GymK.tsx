@@ -68,7 +68,7 @@ export function GymHead({
 /** What the card reads of an exercise: its drawing, its sides, today skipped, its time chart. */
 export type CardExercise = Pick<GymExercise, "of" | "unilateral" | "skipped" | "trend">;
 
-/** The card's data (W-111…W-113): the lit exercise's set, the legend and its time chart; then
+/** The card's data (W-111…W-113): the lit exercise's set and its time chart; then
  * the session's blocks. The gym and a finished session's box on the day draw it alike (W-129 (23)). */
 export function gymCard({
   cube,
@@ -109,12 +109,6 @@ export function gymCard({
           },
         }
       : {}),
-    keys: {
-      done: cube.words.done,
-      plan: cube.words.plan,
-      last: cube.words.last,
-      about: { done: "chart:done", plan: "chart:plan", last: "chart:last" },
-    },
     trend: trend && {
       ...trend,
       // a line with no value draws nothing: no key for it (rule 03)
@@ -146,6 +140,7 @@ export function gymCard({
       rows: view.rows,
       tiles: view.tiles.map((t, i) => ({
         key: t.key,
+        name: t.part.name,
         icon: { fam: "train", ...(exercises[i]?.of ?? {}) },
         ...(t.part.hue ? { hue: t.part.hue } : {}),
         was: t.was,

@@ -14,7 +14,6 @@ const card: LiveCardData = {
       { size: 0.8, done: true, judged: "good", top: "40", foot: "11", aria: "serie 1" },
     ],
   },
-  keys: { done: "fatto", plan: "previsto", last: "l'ultima volta" },
   session: {
     heads: [
       { icon: { icon: "chart-donut" }, name: "Pull nel tempo", unit: "t" },
@@ -28,15 +27,15 @@ const card: LiveCardData = {
 };
 
 describe("LiveCard (PAT-63, W-129 (23))", () => {
-  it("opens on the serie: the bars, the legend, the dots to the sessione", () => {
+  it("opens on the serie: the bars, no legend (PAT-115), the dots to the sessione", () => {
     const html = renderToStaticMarkup(<LiveCard {...card} />);
     expect(html).toContain("k-liveviews mu-back");
     expect(html).toContain("k-livedots");
     expect(html).toContain('aria-label="serie 1"');
-    expect(html).toContain("l&#x27;ultima volta");
+    expect(html).not.toContain("previsto");
     expect(html).not.toContain("Settimana");
   });
-  it("PAT-13 «an open piece», Q-468 (U): a serie's steppers right under its bars, before the legend", () => {
+  it("PAT-13 «an open piece», Q-468 (U): a serie's steppers right under its bars", () => {
     const steps = {
       label: "La serie",
       steps: [{ key: "reps", label: "Ripetizioni", icon: "repeat", shown: "11" }],
@@ -45,7 +44,6 @@ describe("LiveCard (PAT-63, W-129 (23))", () => {
     const at = (s: string) => html.indexOf(s);
     expect(at("k-liveserie")).toBeGreaterThan(-1);
     expect(at("k-livesteps")).toBeGreaterThan(at("k-liveserie"));
-    expect(at("k-livekeys3")).toBeGreaterThan(at("k-livesteps"));
     expect(renderToStaticMarkup(<LiveCard {...card} />)).not.toContain("k-livesteps");
   });
   it("opens on the sessione's blocks when asked (the gallery's second photo)", () => {
@@ -70,6 +68,7 @@ describe("LiveCard (PAT-63, W-129 (23))", () => {
             })),
             tiles: Array.from({ length: exercises }, (_, i) => ({
               key: "e" + i,
+              name: "esercizio " + i,
               icon: { fam: "train" },
               was: 1,
               plan: 1,

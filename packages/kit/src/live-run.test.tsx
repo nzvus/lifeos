@@ -6,15 +6,7 @@ import { BandRows, PairTiles } from "./LiveCard";
 import { AboutWords } from "./About";
 import type { Grown } from "./grown";
 import * as inside from "./inside";
-import {
-  LiveChips,
-  LiveHead,
-  LiveKeys,
-  LiveSet,
-  LiveSteps,
-  LiveViews,
-  WordsPart,
-} from "./LiveRun";
+import { LiveChips, LiveHead, LiveSet, LiveSteps, LiveViews, WordsPart } from "./LiveRun";
 
 const noop = () => {};
 const score = {
@@ -252,15 +244,6 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html.match(/<u>/g)).toHaveLength(3);
   });
 
-  it("the legend says fatto · previsto · l'ultima volta, each with its mark (W-54 (4))", () => {
-    const html = renderToStaticMarkup(
-      <LiveKeys done="fatto" plan="previsto" last="l'ultima volta" />,
-    );
-    expect(html).toContain("m plan");
-    expect(html).toContain("m last");
-    expect(html.match(/m done/g)).toHaveLength(3);
-  });
-
   it("the views: two dots, a tap goes to the next (VIS-70)", () => {
     const html = renderToStaticMarkup(
       <LiveViews
@@ -351,6 +334,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
         tiles={[
           {
             key: "a",
+            name: "Pulley row",
             icon: { fam: "train" },
             was: 1.4,
             plan: 1.2,
@@ -386,8 +370,11 @@ it("a number's words: the explained tile alone in the part, two lines till a tap
   expect(html).not.toContain("k-readtile");
 });
 
-it("words of the card read whole take the advice's room: between two sets their end was cut (W-273)", () => {
+it("a block's words read whole take the advice's room, between two sets their end was cut (W-273); a sign's sentence leaves it, so no key of the foot moves (PAT-115)", () => {
   const css = readFileSync(new URL("../styles/kit.css", import.meta.url), "utf8");
   const gone = /([^{}]*)\.k-liveadvice \{\s*display: none;/.exec(css)![1]!;
-  expect(gone).toContain(".k-liveviews > .k-grownpart > .k-infotile.whole");
+  expect(gone).toContain(
+    ":is(.k-blockhead, .k-blockrow) + .k-grownpart > .k-infotile.whole",
+  );
+  expect(gone).not.toContain(".k-liveviews");
 });

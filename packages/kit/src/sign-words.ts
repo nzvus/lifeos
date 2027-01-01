@@ -161,6 +161,47 @@ export const SIGNS = {
   alone: (one: string) => `Tocca ${one} per vederla sola.`,
 } as const;
 
+/** The live activity's own (`live-says.ts`, W-211); what it shares with the cube is in `SIGNS.cube`. */
+export const LIVE_SIGNS = {
+  on: (day: string) => `, il ${day}`,
+  sides: (sx: number | null | undefined, dx: number) =>
+    `lato 1 ${sx ?? "–"}, lato 2 ${dx}`,
+  sideLeft: "il lato 2 è da fare",
+  /** `by`: the reps over his most at that load. */
+  record: (kg: string | null, by: number, best: number) =>
+    by > 0
+      ? `record${kg ? " a " + kg : ""}, ${by} in più di prima (${best})`
+      : `pari al tuo record${kg ? " a " + kg : ""}`,
+  reach: (kg: string | null, by: number, best: number) =>
+    by > 0
+      ? `con queste batti di ${by} il tuo record${kg ? " a " + kg : ""} (${best})`
+      : `con queste pareggi il tuo record${kg ? " a " + kg : ""}`,
+  gap: (v: string, done: boolean, plan: string | undefined, was: string | undefined) => {
+    // in a sentence «′» is a word
+    const min = (x: string) => x.replace("′", "\u00a0min");
+    const than = [
+      plan && `prevista ${min(plan)}`,
+      was && `l’ultima volta ${min(was)}`,
+    ].filter(Boolean);
+    return (
+      (done ? "pausa prima " : "pausa prima, prevista ") +
+      min(v) +
+      (than.length ? ` (${than.join(", ")})` : "")
+    );
+  },
+  session: "questa sessione",
+  nothingYet: "Questa sessione, ancora niente",
+  before: "la volta prima",
+  noBefore: "nessuna sessione prima con cui confrontarla",
+  then: (plan: string, to: string, how: string) =>
+    `Con ${plan === "1" ? "la serie" : `le ${plan} serie`} ancora da fare oggi arrivi a ${to}, ${how}.`,
+  toDo: (plan: string) => `a serie finite ${plan}`,
+  leftOut: "Saltato",
+  off: "saltato, oggi non conta",
+  offSets: (n: number) =>
+    n === 1 ? "la sua serie oggi non conta" : `le sue ${n} serie oggi non contano`,
+} as const;
+
 /** The signs of the day's rows, of a thing's row and of the clock (`row-says.ts`, W-267). */
 export const ROW_SIGNS = {
   planned: "Previsto",
