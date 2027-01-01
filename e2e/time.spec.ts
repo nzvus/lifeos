@@ -105,7 +105,11 @@ test("the day stays open across the title and the months; Esc shuts it, then the
   page,
 }) => {
   const box = state(page, "often");
+  const stood = await middle(box.locator(".today"));
   await finger(page, box.locator(".today"));
+  // the tap shuts what stands open above: the day touched stays where it was (W-273 (9))
+  const stands = (await box.locator(".today").boundingBox())!;
+  expect(Math.abs(stands.y + stands.height / 2 - stood.y)).toBeLessThan(2);
   await finger(page, box.locator(".k-timehead"));
   await expect(box.locator(".k-month")).toBeVisible();
   await expect(ground(box)).toHaveCount(1);

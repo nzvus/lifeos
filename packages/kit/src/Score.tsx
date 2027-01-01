@@ -772,9 +772,8 @@ export function Score({
               ))}
             </div>
             {pq && (
-              // its «Come valutiamo» in place (PAT-51; Q-235 (a)): one line, a tap shows it whole,
-              // «?» opens the page at this criterion — a row of the grid, under its criterion
-              // (PAT-13 «an open piece», Q-470 (V))
+              // its «Come valutiamo» in place (PAT-51; Q-235 (a)): one line, a tap shows it whole — a
+              // row of the grid, under its criterion (PAT-13 «an open piece», Q-470 (V))
               <ScoreAsk
                 key={pq.k}
                 order={rows.indexOf(pq) * 10 + 5}
@@ -782,7 +781,6 @@ export function Score({
                 onHeight={setAskH}
                 onShut={() => pick(pq.k)}
                 of={pq}
-                how={data.how}
               />
             )}
           </div>
