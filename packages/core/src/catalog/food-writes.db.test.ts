@@ -96,44 +96,44 @@ const held = (table: string, column: number) =>
 // never eaten, on a day planned, on a day eaten
 // («deleted» with a day on it is refused: what is asked before it is known, and no write)
 const FOOD = `
-value                   2/2    2/2    3/4
+value                   2/2    2/2    3/2
 value filled in         3/2    3/2    3/2
-value taken away        2/2    2/2    3/4
+value taken away        2/2    2/2    3/2
 kcal                    2/2    2/2    2/2
 source of a kind        2/2    2/2    2/2
 source of a vitamin     2/2    2/2    2/2
-group                   2/2    2/2    3/4
-share eaten             3/2    3/2    3/4
+group                   2/2    2/2    3/2
+share eaten             3/2    3/2    3/2
 name                    2/2    2/2    2/2
 archived                2/2    2/2    2/2
 deleted                 2/2    1/0    1/0
-merged                  4/2    4/2    4/5
+merged                  4/2    4/2    4/2
 given back              2/2    2/2    2/2
 deleted, archived       2/2    2/2    2/2
 given back, deleted     2/2    2/2    2/2
-marca made              3/2    3/2    3/4
+marca made              3/2    3/2    3/2
 marca made, no value    3/2    3/2    3/2
 pack binned             2/2    2/2    2/2
-marca binned            2/2    2/2    3/4
-marca archived          2/2    2/2    3/4
-marca deleted           2/2    2/2    3/4
+marca binned            2/2    2/2    3/2
+marca archived          2/2    2/2    3/2
+marca deleted           2/2    2/2    3/2
 marca given back        2/2    2/2    2/2
-joined                  3/2    3/2    3/5
-made a marca            3/2    3/3    3/3`;
+joined                  3/2    3/2    3/2
+made a marca            3/2    3/2    3/2`;
 // the marche of the line's food say the same, or not
 const LINE = `
 logged                  3/2    3/2
 logged, planned         2/2    2/2
-ticked                  2/2    3/5
+ticked                  2/2    3/2
 unticked                2/2    2/2
 line added              3/2    3/2
-line's marca            3/3    3/3
-line's marca off        3/3    3/3
+line's marca            3/2    3/2
+line's marca off        3/2    3/2
 line's quantity         2/2    2/2
 line removed            3/2    3/2
 hour, planned           2/2    2/2
 hour ahead, eaten       2/2    2/2
-sheet, said done        2/2    3/5
+sheet, said done        2/2    3/2
 sheet, its foods too    3/2    3/2
 by hand over a repeat   7/2    7/2`;
 const act = (verb: string, type: string, id: string | null, payload: unknown = {}) =>
@@ -308,7 +308,7 @@ marca and pack on it    3/2
 a code on a pack        3/2
 pasto to food           4/2
 food to pasto           3/2
-eaten, to food          4/3
+eaten, to food          4/2
 pasto kept              3/2`;
 it("a food with its marca and pack in one command, and «Tipo»", async () => {
   const values = { kcal: "100" };

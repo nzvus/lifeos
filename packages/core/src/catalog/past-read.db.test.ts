@@ -401,6 +401,41 @@ it("a row to be written is read as it will be stored; a use is the database's to
     expect(written(past, [{ table, before: [], after: [{ id: "x" }] }])).toBeNull();
 });
 
+it("an undo counts the lines and uses it moves, but those of an entry eaten no more beside a line that is", () => {
+  const marca = (id: string, parentId: string, uses: number) => ({
+    ...{ id, name: id, parentId, gone: false, archived: false },
+    ...{ parts: 0, uses, says: [] },
+  });
+  const line = (id: string) => ({ id, itemId: "pear", productId: "lidl", values: {} });
+  const past: Past = {
+    ...{ lines: [line("a"), line("b")], drift: [], counts: false },
+    things: [marca("lidl", "pear", 3), marca("coop", "kiwi", 0)],
+    moves: { on: { a: "1", b: "2" }, counts: ["1"], uses: [["lidl", "pear", 3]] },
+  };
+  const row = (id: string, entryId: string, to: object) => ({
+    ...line(id),
+    entryId,
+    ...to,
+  });
+  const back = { itemId: "kiwi", productId: "coop" };
+  const both = (to: object) => [row("a", "1", to), row("b", "2", to)];
+  const moved = { table: "entry_lines", before: both({}), after: both(back) };
+  const is = written(past, [moved])!;
+  // the second's entry is no use: planned, or of long ago
+  expect(is.things.map((t) => t.uses)).toEqual([2, 1]);
+  expect(is.lines.map((l) => l.productId)).toEqual(["coop", "coop"]);
+  const entry = (id: string, status: string) => ({ id, kind: "meal", day: "1", status });
+  const unticked = (...ids: string[]) => ({
+    table: "entries",
+    before: ids.map((id) => entry(id, "done")),
+    after: ids.map((id) => entry(id, "planned")),
+  });
+  expect(written(past, [unticked("1")])).toBeNull();
+  expect(written(past, [unticked("1", "2")])!.lines).toEqual([]);
+  const noted = { ...unticked("1"), after: [{ ...entry("1", "done"), note: "x" }] };
+  expect(written(past, [noted])!.lines).toHaveLength(2);
+});
+
 it("a line about to be written counts as a use, one it takes the place of no more (ADR-0068)", async () => {
   const { db } = sides[0]!;
   const o = ownerFromVerifiedSession(strayId(seeded(1)));
