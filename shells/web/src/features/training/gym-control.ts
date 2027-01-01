@@ -113,21 +113,6 @@ export function keyTone(phase: Phase, elapsedS: number): "wait" | "work" | undef
   return phase.kind === "rest" && elapsedS <= phase.seconds ? "wait" : undefined;
 }
 
-/** The last time beside the lit set's numbers (his §20: «quanto avevo fatto prima»): that
- * set of his last time, as he types it — one dumbbell's load when so. */
-export function withLast(
-  steps: readonly DockStepTile[],
-  last: { reps: number | null; loadKg: string | null } | undefined,
-  perDb: boolean,
-): DockStepTile[] {
-  if (!last) return [...steps];
-  const was: Record<string, string | null> = {
-    reps: last.reps === null ? null : String(last.reps),
-    kg: last.loadKg === null ? null : F.n(Number(last.loadKg) / (perDb ? 2 : 1), 1),
-  };
-  return steps.map((s) => (was[s.key] ? { ...s, was: was[s.key]! } : s));
-}
-
 /**
  * TR-62 (his W-105, 5 Dec: «quando finisce la pausa premo parti e c'è qualche secondo iniziale
  * per settarmi… che in realtà mi conta anche alla fine della serie»): the setup over, the set
@@ -550,8 +535,3 @@ export function lastEndedOf(exercises: readonly GymExercise[]) {
       null,
     );
 }
-
-/** The next working set's place among his last time's (§20); −1: a warm-up, or none. */
-export const lastIndex = (
-  next: { warmup: boolean; n: number } | null | undefined,
-): number => (next && !next.warmup ? next.n - 1 : -1);

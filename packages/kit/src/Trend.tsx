@@ -331,7 +331,13 @@ export function Trend({
           ))}
           {ground}
           {lines.map(({ l, n, band }) =>
-            band ? (
+            band && l.sign?.band?.by === "mean" ? (
+              <path
+                key={"band" + l.key}
+                className="dots"
+                d={`M0 ${f2(band.top)}H${CW}`}
+              />
+            ) : band ? (
               <rect
                 key={"band" + l.key}
                 className={"band l" + n + (alone && alone !== l.key ? " dim" : "")}

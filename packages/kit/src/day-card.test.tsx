@@ -694,3 +694,40 @@ describe("DayCard: the day's card without levels (VIS-116, VIS-70, VIS-75, PRD-2
     expect(h).toContain('<span class="k-sfact"><b>≈ 4,60 €</b>');
   });
 });
+
+describe("a shut fact's chart, held against the same signs as the grown one (PAT-115)", () => {
+  const of = (by?: "goal" | "worked" | "norm" | "mean") => {
+    const sign = { unit: "kg", ...(by ? { band: { by } } : {}) };
+    const line = { key: "l", name: "l", values: [66, 65], sign };
+    const h = renderToStaticMarkup(
+      <SmallFacts
+        facts={[
+          {
+            key: "goal",
+            draw: { kind: "none" },
+            v: "65 kg",
+            w: "",
+            trend: {
+              days: ["2026-11-29", "2026-11-30"],
+              lines: [{ ...line, band: by === "norm" ? [60, 64] : [64, 64] }],
+              windows: [7],
+              words: { window: "", chart: "" },
+              glyph: { fam: "body" },
+            },
+          },
+        ]}
+      />,
+    );
+    return [
+      /class="(norm|dots|bd)"/.exec(h)?.[1],
+      /class="(k-flag[^"]*)"/.exec(h)?.[1] ?? null,
+    ];
+  };
+  it("a norm a band, the usual dots, a target its line and flag, full when typed", () => {
+    expect(of("norm")).toEqual(["norm", null]);
+    expect(of("mean")).toEqual(["dots", null]);
+    expect(of("goal")).toEqual(["bd", "k-flag own"]);
+    expect(of("worked")).toEqual(["bd", "k-flag"]);
+    expect(of()).toEqual(["bd", null]);
+  });
+});

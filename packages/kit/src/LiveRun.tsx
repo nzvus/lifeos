@@ -7,7 +7,7 @@
  *   the name held shows the whole thing's verbs in their place (Q-581 (a)).
  * - `LiveChips`: the parts in one sideways row that fades at its edge, the add at its head; each
  *   chip its name over a mark per step — a warm-up small, a done one filled in its judged colour,
- *   one to do a ring; a part left out faint and hatched. Held, or tapped when it is the one on,
+ *   one to do a ring; a part left out faint, struck by a diagonal. Held, or tapped when it is the one on,
  *   it grows into its verbs under the row (PAT-13), the others in view.
  * - `LiveViews`: the card under them, its views one tap apart, two dots in its corner (VIS-70).
  * - `LiveSet`: the lit part's steps as bars — done solid in its judged colour, to do outline +
@@ -205,7 +205,7 @@ export type LiveChip = {
   marks: readonly LiveMark[];
   /** Its movement with its tool's mark: small it stands for the name (W-214, `VariantTile`). */
   symbol?: GlyphOf;
-  /** Left out today: faint and hatched, its marks dashes. */
+  /** Left out today: faint, struck by a diagonal. */
   off?: boolean;
 };
 

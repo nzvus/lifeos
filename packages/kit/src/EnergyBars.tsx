@@ -4,7 +4,8 @@
  * MOD-63, MOD-65): two bars in the band's macro look (VIS-50's `MacroBar` piece). «Mangiato» by
  * meal in the moments' colours, by macro when a ring is picked, the goal's zones under it and the
  * balance after its number in its zone's colour; «consumato» by its pieces in their families'
- * colours with their icons (white, on parts ≥ 14 px), its ± under it, a dot where it is by now.
+ * colours with their icons (white, on parts ≥ 14 px), its ± under it and fading after its end. Now
+ * is one line across each.
  * `BarPiece` is the one bar both draw with, and `RingBar` too.
  */
 import type { CSSProperties, ReactNode } from "react";
@@ -13,6 +14,7 @@ import { Glyph } from "./Glyph";
 import { F } from "./format";
 import { useWidth } from "./width";
 import {
+  eatenNow,
   eatenParts,
   eatenStrip,
   energyGeo,
@@ -113,6 +115,7 @@ export function EnergyBars({
   const g = energyGeo(d);
   const sp = d.spend;
   const gap = gapText(d, g);
+  const now = macro === null ? eatenNow(d, g) : null;
   // the range, or its middle where the grey after it has no room for both numbers
   const range = d.said && "≈\u00a0" + F.range(d.said.low, d.said.high);
   const room = d.said ? W * (1 - d.said.high / g.top) : 0;
@@ -164,6 +167,7 @@ export function EnergyBars({
                 }
               />
             )}
+            {now !== null && <span className="k-ebar-sofar" style={{ left: P(now) }} />}
             {g.t !== null && (
               <span className="k-ebar-notch" style={{ left: P(g.t) }}>
                 {/* to the left: the bar's numbers are at its right */}
@@ -191,23 +195,31 @@ export function EnergyBars({
             </>
           }
           over={
-            sp.sofar !== null && (
-              <>
-                {sp.end > sp.sofar && (
-                  <span
-                    className="k-ebar-ahead"
-                    style={{
-                      left: P((sp.sofar / g.top) * 100),
-                      width: P(((sp.end - sp.sofar) / g.top) * 100),
-                    }}
-                  />
-                )}
+            <>
+              {sp.sofar !== null && sp.end > sp.sofar && (
+                <span
+                  className="k-ebar-ahead"
+                  style={{
+                    left: P((sp.sofar / g.top) * 100),
+                    width: P(((sp.end - sp.sofar) / g.top) * 100),
+                  }}
+                />
+              )}
+              {/* how sure its end is: a fade as long as its ± */}
+              <span
+                className="k-ebar-fade"
+                style={{
+                  left: P((sp.end / g.top) * 100),
+                  width: P((sp.sd / g.top) * 100),
+                }}
+              />
+              {sp.sofar !== null && (
                 <span
                   className="k-ebar-sofar"
                   style={{ left: P((sp.sofar / g.top) * 100) }}
                 />
-              </>
-            )
+              )}
+            </>
           }
         />
       )}

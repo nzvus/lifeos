@@ -315,7 +315,8 @@ textarea {
 :is(.k-cubesets, .k-cubetile) .plan,
 .k-mbar-part.plan,
 .k-liveserie .plan,
-.k-livekeys3 .m.plan,
+.k-bal-scale > .planned,
+.k-part .ics > .planned,
 .k-bandrows .pl,
 .k-pairtiles .plan,
 .k-msky-bar > .pl,
@@ -326,6 +327,32 @@ textarea {
     color-mix(in srgb, var(--hc, var(--ink)) var(--hp, 62%), transparent) 0 2px,
     transparent 2px 6px
   );
+}
+/* what was skipped: a diagonal across it, and nothing else has it */
+.k-livechip.off,
+.k-pairtiles > .tile.off {
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--mu, var(--muted)) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ),
+    color-mix(in srgb, var(--mu, var(--muted)) 7%, transparent);
+}
+/* the usual, a mean of the user's own: dots, in any chart */
+.dots:is(.k-at *, .k-trend *, .k-sfact-spark *) {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 0 6;
+  vector-effect: non-scaling-stroke;
+}
+/* a norm: a band, as wide as it goes */
+:is(.k-at, .k-sfact-spark) .norm,
+.k-hours-grid .mark {
+  fill: color-mix(in srgb, var(--ink) 18%, transparent);
 }
 .k-hours .hatch,
 .k-ring-hatch {
@@ -3830,6 +3857,12 @@ button.k-link {
   font: 600 var(--ctl-fs) / var(--ctl-lh) var(--font-display);
   cursor: pointer;
 }
+/* the empty hours: the rail's place, a faint line; its key has no tile of its own */
+.k-gap > .k-gapsay:not(.k-grown) {
+  align-items: stretch;
+  justify-content: flex-start;
+  background: none;
+}
 .k-gap button::before {
   content: "";
   position: absolute;
@@ -4870,6 +4903,14 @@ button.k-part.toggle {
 .k-part .ics .k-glyph {
   position: static;
   margin: 0;
+}
+/* a planned one: the hatch under its icon, as on its row (PAT-115) */
+.k-part .ics > .planned {
+  display: inline-flex;
+  --hp: 50%;
+  padding: 2px;
+  border-radius: 4px;
+  background: var(--hatch);
 }
 .k-part .ics svg {
   position: static;
@@ -9065,8 +9106,10 @@ body > .k-page {
   vector-effect: non-scaling-stroke;
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--fam) 70%, transparent));
 }
-.k-at .goal {
-  fill: color-mix(in srgb, var(--herb) 30%, transparent);
+.k-at line.goal {
+  stroke: var(--ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
 }
 .k-at .ahead {
   stroke: var(--fam);
@@ -10939,14 +10982,14 @@ body > .k-page {
   margin-bottom: 0;
 }
 /* the last time by a number: the dotted stroke of «the last time», then the number, faint */
-:is(.k-docktile, .k-chead-line) .was {
+.k-chead-line .was {
   margin-left: 6px;
   font-family: var(--font-display);
   font-style: normal;
   font-weight: 700;
   color: color-mix(in srgb, var(--ink) 62%, transparent);
 }
-:is(.k-docktile, .k-chead-line) .was::before {
+.k-chead-line .was::before {
   content: "";
   display: inline-block;
   width: 12px;
@@ -12281,6 +12324,17 @@ button.k-ring-sq {
 .k-ebar .k-mbar-part.plan {
   z-index: 1;
 }
+/* how sure the end is */
+.k-ebar-fade {
+  position: absolute;
+  top: 0;
+  bottom: 4px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ink) 55%, transparent),
+    transparent
+  );
+}
 .k-ringbar {
   min-width: 0;
 }
@@ -12388,9 +12442,6 @@ button.k-ring-sq {
 .k-hours-grid .level {
   fill: var(--fam);
   opacity: 0.8;
-}
-.k-hours-grid .mark {
-  stroke: color-mix(in srgb, var(--ink) 50%, transparent);
 }
 .k-hours-grid .sd {
   fill: color-mix(in srgb, var(--ink) 14%, transparent);
@@ -12732,6 +12783,14 @@ button.k-ring-sq {
   background: var(--ink);
   box-shadow: 0 0 0 2px var(--sheet);
 }
+/* from where it is now to where the planned takes it */
+.k-bal-scale > .planned {
+  position: absolute;
+  top: -2px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--hatch);
+}
 .k-bal-scale > .plan {
   position: absolute;
   top: -2px;
@@ -12958,6 +13017,7 @@ button.k-ring-sq > .k-num {
   font-weight: 700;
 }
 .k-sfact-spark {
+  position: relative;
   /* one size in every fact so the charts read alike (Q-252 (a)), 20 px less where two facts
      share a line by it */
   flex: 1 1 40px;
@@ -12996,6 +13056,9 @@ button.k-ring-sq > .k-num {
 }
 .k-sfact-spark .bd {
   stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.k-sfact-spark:not(:has(> .k-flag)) .bd {
   stroke-opacity: 0.45;
 }
 /* the word the one part that gives way, never the number, its arrow or its chip (320) */
@@ -13868,17 +13931,11 @@ button.k-livename {
 }
 .k-livechip.off {
   opacity: 0.55;
-  background: color-mix(in srgb, var(--mu, var(--muted)) 7%, transparent);
   box-shadow: inset 0 0 0 1.5px
     color-mix(in srgb, var(--mu, var(--muted)) 40%, transparent);
 }
 .k-livechip.off.k-grown {
   opacity: 1;
-}
-.k-livechip.off > .marks > i {
-  width: 7px;
-  height: 1.5px;
-  border-radius: 1px;
 }
 /* the card: the lit part's ground, its views a tap apart (VIS-70) */
 .k-liveviews {
@@ -14019,8 +14076,7 @@ button.k-livename {
   );
 }
 .k-liveserie .bar > i.plan,
-.k-liveserie .bar > i.halves > s.plan,
-.k-livekeys3 .m.plan {
+.k-liveserie .bar > i.halves > s.plan {
   --hc: var(--mu, var(--muted));
   --hp: 45%;
   background: var(--hatch);
@@ -14478,7 +14534,6 @@ button.k-livename {
 }
 .k-pairtiles > .tile.off {
   opacity: 0.45;
-  background: color-mix(in srgb, var(--mu, var(--muted)) 7%, transparent);
 }
 .k-pairtiles .bars {
   display: flex;

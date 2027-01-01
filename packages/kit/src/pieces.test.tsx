@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Banner } from "./Banner";
 import { Box } from "./Box";
-import { DayPart, EmptyTime } from "./DayPart";
+import { DayPart, drawnIcons, EmptyTime } from "./DayPart";
 import { DateNav } from "./DateNav";
 import { Nutrients } from "./Nutrients";
 import { Composer } from "./Composer";
@@ -693,7 +693,17 @@ describe("DayPart that closes (VIS-61, «Oggi a livelli» step 4)", () => {
       'role="separator"',
     );
   });
-  it("closed: a previsto's icon is the same icon, no dash: that is only what is expected (PAT-115)", () => {
+  it("closed: one planned past the four it has room for takes the last place (PAT-115)", () => {
+    const of = (n: number) => Array.from({ length: n }, (_, k) => ({ k }));
+    const planned = { k: 9, planned: true };
+    const keys = (xs: readonly { k: number; planned?: boolean }[]) =>
+      drawnIcons(xs).map((x) => x.k);
+    expect(keys([...of(6), planned])).toEqual([0, 1, 2, 9]);
+    expect(keys([planned, ...of(6)])).toEqual([9, 0, 1, 2]);
+    expect(keys([...of(2), planned])).toEqual([0, 1, 9]);
+    expect(keys(of(6))).toEqual([0, 1, 2, 3]);
+  });
+  it("closed: a previsto's icon is the same icon, on the hatch: a dash is only what is expected (PAT-115)", () => {
     const h = renderToStaticMarkup(
       <DayPart
         name="Sera"
@@ -707,6 +717,7 @@ describe("DayPart that closes (VIS-61, «Oggi a livelli» step 4)", () => {
     const icons = h.match(/<span class="k-glyph.*?<\/span>/g);
     expect(icons).toHaveLength(2);
     expect(icons![1]).toBe(icons![0]);
+    expect(h.match(/<span class="planned">/g)).toHaveLength(1);
   });
 });
 

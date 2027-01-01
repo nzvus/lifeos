@@ -34,7 +34,8 @@ export type DayLane = {
   glyph: GlyphOf;
   /** Spans on the lane, each in its family's colour (`fam-*`). */
   spans?: { from: number; to: number; fam: string }[];
-  /** A level through the day (caffeine's mg): an area up to now, then dashed; a line at `mark`. */
+  /** A level through the day (caffeine's mg): an area up to now, then dashed; to `mark` a band: the
+   * norm it is to stay in. */
   level?: {
     pts: [number, number][];
     mark: number;
@@ -395,6 +396,7 @@ function lane(
   return (
     <>
       {spans}
+      <rect x={0} y={Yc(mark)} width={W} height={y0 - Yc(mark)} className="mark" />
       {been.length > 0 && (
         <path
           d={`M0,${y0} L${line(been)} L${ends},${y0} Z`}
@@ -405,7 +407,6 @@ function lane(
       {toCome.length > 1 && (
         <path d={"M" + line(toCome)} className={"ahead fam-" + fam} />
       )}
-      <line x1={0} x2={W} y1={Yc(mark)} y2={Yc(mark)} className="mark" />
     </>
   );
 }

@@ -37,6 +37,8 @@ export type EnergyData = {
   spend: { end: number; sd: number; sofar: number | null } | null;
   /** A day still to come: nothing of it is done yet. */
   ahead?: true;
+  /** The clock's minute, on a day still going. */
+  now?: number;
   /** The use's pieces in the bar's order (`DAY_TAGS`), adding up to `spend.end`. */
   parts: {
     key: string;
@@ -190,6 +192,16 @@ export function eatenParts(
   });
 }
 
+/** Where now stands on «Mangiato» by meal, in % of the scale: before the first planned still to come
+ * (one planned before it was never ticked). Null with none to come, and where the bar has no hours. */
+export function eatenNow(d: EnergyData, g: EnergyGeo): number | null {
+  if (d.now === undefined || d.said) return null;
+  const next = laid(d.pasti, g.top).find(
+    ({ r }) => r.planned && (r.m ?? Infinity) > d.now!,
+  );
+  return next ? next.from : null;
+}
+
 /** «Consumato»'s parts: its pieces in their families' colours, each with its icon. */
 export function spentParts(d: EnergyData, g: EnergyGeo): BarPart[] {
   return laid(d.parts, g.top).map(({ r, from, to }) => ({
@@ -240,11 +252,18 @@ export function spendStrip(d: EnergyData, g: EnergyGeo): Stretch[] {
 
 /** The balance tile's small scale (W-99, Q-479 (b)): «Mangiato»'s zones on a window around the
  * use — 1.100 kcal under it to 400 over, more when the goal's range goes further — with the
- * day's own mark and the plan's target. Null with no use: there is no balance to say. */
+ * day's own mark at what is eaten, what is planned from it on, and the plan's target. Null with no
+ * use: there is no balance to say. */
 export function balanceScale(
   d: EnergyData,
   g: EnergyGeo,
-): { parts: { w: number; bg: string }[]; me: number; plan: number | null } | null {
+): {
+  parts: { w: number; bg: string }[];
+  me: number;
+  /** As wide as what is planned takes it; null: nothing is. */
+  planned: number | null;
+  plan: number | null;
+} | null {
   if (!d.spend) return null;
   const a = d.spend.end - Math.max(1100, 200 - (d.range?.[0] ?? 0));
   const b = d.spend.end + Math.max(400, 200 + (d.range?.[1] ?? 0));
@@ -255,5 +274,13 @@ export function balanceScale(
       bg: z.bg,
     }))
     .filter((z) => z.w > 0);
-  return { parts, me: X(g.eaten), plan: d.target !== null ? X(d.target) : null };
+  // a day said roughly has no planned part: its range is the whole
+  const toEat = d.said ? 0 : d.pasti.reduce((a, p) => a + (p.planned ? p.kcal : 0), 0);
+  const me = X(g.eaten - toEat);
+  return {
+    parts,
+    me,
+    planned: toEat > 0 ? X(g.eaten) - me : null,
+    plan: d.target !== null ? X(d.target) : null,
+  };
 }

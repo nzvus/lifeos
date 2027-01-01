@@ -6,7 +6,8 @@
  * next level, the dots say where, the level is remembered per piece (`useLevel`).
  *
  * A level is a list of panels, each one primitive drawn by tokens:
- * - grounds, filling the tile behind its words: `ground` (a smoothed line, the goal a band, the
+ * - grounds, filling the tile behind its words: `ground` (a smoothed line, a goal a line with its
+ *   flag, a norm a band, the usual dots, the
  *   future a fan), `tank` (filled to a level, a wave on top, the days' levels inside), `glasses`
  *   (a week of glasses filled to each day's need), `threads` (each night from bed to wake);
  * - under the words: `bars` (columns against a band or a line, or around zero), `strip` (a
@@ -26,6 +27,7 @@ import { F } from "./format";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import type { ChartRef } from "./charts-says";
+import { Flag } from "./Flag";
 import { useGrown } from "./grown";
 import { nextLevel, useLevel } from "./levels";
 import { cssShare } from "./numbers";
@@ -332,6 +334,7 @@ function Ground({ g }: { g: ProgressPanel }) {
     const path = curve(pts);
     const lx = x(n - 1);
     const ly = y(g.smooth[n - 1]!);
+    const by = g.says?.goal?.by;
     const id = "at-" + g.lo + "-" + g.hi + "-" + n;
     return (
       <span className="k-at-ground" aria-hidden="true">
@@ -346,8 +349,16 @@ function Ground({ g }: { g: ProgressPanel }) {
               <stop className="f1" offset="1" />
             </linearGradient>
           </defs>
-          {g.goal !== undefined && (
-            <rect className="goal" x="0" width="100" y={y(g.goal) - 3} height="6" />
+          {g.goal === undefined ? null : by === "norm" ? (
+            // a norm to stay under: all that is under it
+            <rect className="norm" width="100" y={y(g.goal)} height={100 - y(g.goal)} />
+          ) : (
+            <line
+              className={by === "mean" || by === "usual" ? "dots" : "goal"}
+              x2="100"
+              y1={y(g.goal)}
+              y2={y(g.goal)}
+            />
           )}
           <path className="area" d={`${path} L${lx},100 L0,100 Z`} fill={`url(#${id})`} />
           <path className="line" d={path} />
@@ -367,6 +378,12 @@ function Ground({ g }: { g: ProgressPanel }) {
           className="now"
           style={{ left: cssShare(lx / 100), top: cssShare(ly / 100) }}
         />
+        {g.goal !== undefined && (by === "goal" || by === "worked") && (
+          <Flag
+            own={by === "goal"}
+            style={{ right: 0, top: `max(0px, ${cssShare(y(g.goal) / 100)} - 11px)` }}
+          />
+        )}
         {g.second && <span className="secondlb">{g.second.label}</span>}
       </span>
     );

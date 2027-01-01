@@ -9,6 +9,7 @@
  * `Progress` of nights, creatine, the goal and the cost their `Trend`. Shut with a chart, as A (his §8): the number and its arrow
  * coloured, the chart in its chip. One piece in the day's card and the timeline (rule 01).
  */
+import { Flag } from "./Flag";
 import { Trend, type TrendData } from "./Trend";
 import { Fragment, useEffect, useState, type MouseEvent } from "react";
 import { useGrown, type Grown } from "./grown";
@@ -233,7 +234,8 @@ function Tile({
 }
 /**
  * A time chart shut (his §8: «i piccoli grafici chiusi in tile come i voti minimizzati
- * nell'elenco», VIS-43's chip): its first line in its tone and its band, nothing else.
+ * nell'elenco», VIS-43's chip): its first line in its tone and what it is held against, drawn as
+ * everywhere (PAT-115): a norm a band, the usual dots, a target a line with its flag.
  */
 function Spark({ d }: { d: TrendData }) {
   const l = d.lines[0];
@@ -246,6 +248,8 @@ function Spark({ d }: { d: TrendData }) {
   const hi = Math.max(...real);
   const y = (v: number) => (H - ((v - lo) / (hi - lo || 1)) * H).toFixed(1);
   const x = (k: number) => ((k / Math.max(vs.length - 1, 1)) * W).toFixed(1);
+  const by = l.sign?.band?.by;
+  const flat = l.band && { x2: W, y1: y(l.band[0]), y2: y(l.band[0]) };
   let path = "";
   let pen = false;
   vs.forEach((v, k) => {
@@ -256,11 +260,27 @@ function Spark({ d }: { d: TrendData }) {
   return (
     <span className={"k-sfact-spark " + (d.head?.tone ?? "")} aria-hidden="true">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
-        {l.band && (
-          <line x1="0" x2={W} y1={y(l.band[0])} y2={y(l.band[0])} className="bd" />
+        {l.band && by === "norm" ? (
+          <rect
+            width={W}
+            y={y(l.band[1])}
+            height={+y(l.band[0]) - +y(l.band[1])}
+            className="norm"
+          />
+        ) : (
+          flat && (
+            <line {...flat} className={by === "mean" || by === "usual" ? "dots" : "bd"} />
+          )
         )}
         <path d={path} />
       </svg>
+      {flat && (by === "goal" || by === "worked") && (
+        // over its line, at the chip's end: 14 px of drawing under 3 of its own
+        <Flag
+          own={by === "goal"}
+          style={{ right: 3, top: Math.max(0, 3 + (+flat.y1 / H) * 14 - 11) }}
+        />
+      )}
     </span>
   );
 }

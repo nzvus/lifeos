@@ -1,5 +1,5 @@
-// The fill (PAT-115, Q-696 (a)): a hatch says planned and a dash says expected, everywhere on the
-// pages in use, each drawn one way. A new one of either is added here with what it means.
+// The fill (PAT-115, Q-696 (a)): a hatch says planned, a dash expected, a diagonal skipped and dots
+// the usual, everywhere on the pages in use, each drawn one way. A new one of either is added here with what it means.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cutAt } from "./DayHours";
@@ -18,7 +18,7 @@ const drawn = (of: RegExp) => rules.filter((r) => of.test(r.body)).map((r) => r.
 /** Pieces no page in use draws: they keep theirs till they are redone or go. */
 const OLD = /^\.k-(seg|spendmark|tb|tt|tc|tdays|done|chart|dh-ground|dh-wx)\b/;
 
-describe("The fill's two signs", () => {
+describe("The fill's signs", () => {
   it("the hatch is drawn once, for what is planned", () => {
     const own = drawn(/repeating-linear-gradient\(/).filter((s) => !OLD.test(s));
     expect(own).toHaveLength(2);
@@ -32,9 +32,16 @@ describe("The fill's two signs", () => {
   it("the dash is only for what is expected, in one of its two tokens", () => {
     expect(
       drawn(/\bdashed\b|stroke-dasharray:\s*[\d. ]+;/).filter((s) => !OLD.test(s)),
-      // the last time's line: dots
-    ).toEqual([".k-cuberun path.last"]);
+      // dots, both round and of no length: the usual, the last time's line
+    ).toEqual([
+      ".dots:is(.k-at *, .k-trend *, .k-sfact-spark *)",
+      ".k-cuberun path.last",
+    ]);
     for (const sel of drawn(/var\(--dash(-line)?\)/)) expect(sel).toMatch(/ahead/);
+  });
+  it("the diagonal is drawn once, for what is skipped", () => {
+    const own = drawn(/linear-gradient\(\s*to top right/).filter((s) => !OLD.test(s));
+    expect(own).toEqual([".k-livechip.off, .k-pairtiles > .tile.off"]);
   });
   it("a level is cut at now: what has been, and what is to come from the same point", () => {
     const pts = [

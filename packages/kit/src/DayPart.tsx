@@ -49,6 +49,13 @@ export function PartSun({ part }: { part: keyof typeof PART }) {
   );
 }
 
+/** The four icons a shut part has room for; one is a planned's where there is any. */
+export function drawnIcons<T extends { planned?: boolean }>(icons: readonly T[]): T[] {
+  const first = icons.slice(0, 4);
+  const planned = icons.find((g) => g.planned);
+  return planned && !first.includes(planned) ? [...first.slice(0, 3), planned] : first;
+}
+
 export function DayPart({
   name,
   label,
@@ -73,7 +80,7 @@ export function DayPart({
   open?: boolean;
   onToggle?: () => void;
   summary?: string;
-  /** The planned among them: their number is said once the part opens (PAT-115). */
+  /** The planned among them hatched; their number is said once the part opens (PAT-115). */
   icons?: (GlyphOf & { planned?: boolean })[];
 }) {
   const [a, b, f] = SKY[name];
@@ -133,9 +140,15 @@ export function DayPart({
       </span>
       {shut && icons.length > 0 && (
         <span className="ics" aria-hidden="true">
-          {icons.slice(0, 4).map((g, i) => (
-            <Glyph key={i} of={g} size="xs" />
-          ))}
+          {drawnIcons(icons).map(({ planned, ...g }, i) =>
+            planned ? (
+              <span key={i} className="planned">
+                <Glyph of={g} size="xs" />
+              </span>
+            ) : (
+              <Glyph key={i} of={g} size="xs" />
+            ),
+          )}
         </span>
       )}
       <svg viewBox="0 0 120 44" aria-hidden="true">
