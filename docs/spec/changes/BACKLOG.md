@@ -339,8 +339,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   no hour: a look first; a percorso planned with no hour takes the clock's minute (`tripEnd`).
   (6) [done] `Time`, a row of days, then the month, in every box of the Elenco («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`. A percorso on a day gone
   too, with no hour (31 Dec).
-  (7) [half] the month's name takes no line of its own («crea troppo spazio», 31 Dec) and no cell is made smaller by a mouse's arrows, in every month (`DateNav`, `RangeNav`, `Time`):
-  look A, the user, 1 Jan (Q-694 (a)), `2026-12-26-front-map/month-line.md`. Left: the build.
+  (7) [half] the month's name takes no line of its own («crea troppo spazio», 31 Dec) and no cell is made smaller by a mouse's arrows, in every month:
+  look A, 1 Jan (Q-694 (a)), `2026-12-26-front-map/month-line.md`. Left: the build.
   (8) [half] where two sideways slides meet («capita già altre volte»): all 40 pairs of `slides.tsv` tried on a computer, six faults mended (31 Dec). Left: on the phone,
   the «back» from the edge begun on an entry; a micro panel in Elenco cibi holds 6 px more than it shows (`.k-xorpanel`), so a scroll begun there stays.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
