@@ -8,18 +8,22 @@
  * one row of the round-17 key tiles over the chart — the thing's icon in a small tile at the left,
  * its value · unit · arrow in its quality's colour when no other head says it, then a tile per line
  * only when there are two or more (a tap keeps that line alone, a second brings the rest). One
- * line and no value: its own tile, so the row is always there, every chart one look. 64 px high
+ * line and no value: the icon alone, a tap says the line (PAT-115). 64 px high
  * (his §8: thinner), the window numbers turned in a narrow column. The kit knows no type (PAT-81): the
  * lines, their names, the icon and the words come from the caller.
  * Where the lines say their days (`says`; W-218, Q-580 (a)), a tap on the chart picks the nearest
  * day: each line's tile says it in the place of its name, no tile or row moving; a day that says
  * something and has no value is a hollow mark in the line's gap, the line still broken there.
+ * The same tap explains the marks (PAT-115, `charts-says.ts`): those of the day picked, or of each
+ * line's last point where the lines do not say their days.
  */
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AboutTile } from "./About";
 import { ChartHead, type ChartHeadValue } from "./ChartHead";
 import { F, MONTHS } from "./format";
 import type { GlyphOf } from "./glyph";
+import type { ChartRef } from "./charts-says";
+import { useGrown } from "./grown";
 import { useShutOutside } from "./shut-outside";
 import { useWidth } from "./width";
 import { f2 } from "./numbers";
@@ -42,6 +46,9 @@ export type TrendData = {
     /** What each day says when picked, and beside it the time before, faint; null: nothing. A
      * day with words and no value is drawn hollow. */
     says?: ({ text: string; was?: string } | null)[];
+    /** What a tap says of it (PAT-115): its unit, its name in a sentence, whose its band is;
+     * `step`: what its head rounds to. */
+    sign?: { unit: string; name?: string; step?: number; band?: ChartRef };
   }[];
   /** The windows in days, the last the widest (the one shown first). */
   windows: number[];
@@ -56,6 +63,8 @@ export type TrendData = {
 
 const DAY = 864e5;
 const H = 64;
+/** The key of the signs said where no day is picked. */
+const LAST = "last";
 
 /** The height of a day with no value (Q-580 (a)): on the way between the values around it, or the
  * nearest one's at an end; null when the line has none. A place to stand, never a value. */
@@ -91,6 +100,12 @@ export function Trend({ d }: { d: TrendData }) {
   const days = keep.map((i) => d.days[i]!);
   const says = d.lines.some((l) => l.says);
   const at = picked === null ? -1 : days.indexOf(picked);
+  // which day's signs are said; LAST: each line's last point
+  const grown = useGrown();
+  const said =
+    grown.key !== null && days[0]
+      ? grown.inside?.trendSaid(d, days[0], grown.key === LAST ? null : grown.key)
+      : undefined;
   // a tap outside the chart lets the day go, as a «cos'è» (Q-472 (b))
   useShutOutside(root, at >= 0 ? { run: () => setPicked(null) } : undefined);
   const CW = Math.max(W, 60);
@@ -188,23 +203,37 @@ export function Trend({ d }: { d: TrendData }) {
     const band = l.band ? { top: y(l.band[1]), bottom: y(l.band[0]) } : null;
     return { l, n, vs, y, path, lastK, band, hollow };
   });
-  const said = (l: TrendData["lines"][number]) =>
+  const sayOf = (l: TrendData["lines"][number]) =>
     at < 0 ? null : (l.says?.[keep[at]!] ?? null);
   const step = (e: KeyboardEvent) => {
     const by = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
     if (!by) return;
     e.preventDefault();
     const to = at < 0 ? days.length - 1 : at + by;
-    setPicked(days[Math.min(Math.max(to, 0), days.length - 1)] ?? null);
+    const day = days[Math.min(Math.max(to, 0), days.length - 1)];
+    if (!day) return;
+    setPicked(day);
+    // its signs follow the day where they are said
+    if (said && day !== grown.key) grow(day);
+  };
+  /** The chart grows, its box the tile: that element has its width's `ref` already. */
+  const grow = (key: string) => {
+    grown.at.current = ref.current;
+    grown.toggle(key);
+  };
+  /** A day tapped: picked, and its signs said. */
+  const tap = (day: string) => {
+    // a second tap on the day lets it go with its signs; where only the day stands (its part shut
+    // by another key) the signs come back
+    setPicked(picked === day && (said || !grown.inside) ? null : day);
+    grow(day);
   };
   const pickAt = (px: number) => {
     const far = (day: string) => Math.abs(x(Date.parse(day)) - px);
-    const near = days.reduce((a, b) => (far(b) < far(a) ? b : a));
-    setPicked((p) => (p === near ? null : near));
+    tap(days.reduce((a, b) => (far(b) < far(a) ? b : a)));
   };
   const many = d.lines.length > 1;
   const lone = d.lines.find((l) => l.key === alone);
-  const only = d.lines[0];
   return (
     <div className="k-trend" ref={root}>
       {/* always the row, every chart one look (his 2 Dec «vanno uniformate») */}
@@ -218,28 +247,21 @@ export function Trend({ d }: { d: TrendData }) {
                 "k-chead-line l" +
                 n +
                 (l.dashed ? " dashed" : "") +
-                (said(l) ? " said" : "")
+                (sayOf(l) ? " said" : "")
               }
               aria-pressed={alone === l.key}
               onClick={() => setAlone((a) => (a === l.key ? null : l.key))}
             >
               <i aria-hidden="true" />
-              {said(l) ? <span className="nm">{l.name}</span> : l.name}
-              {said(l) && (
+              {sayOf(l) ? <span className="nm">{l.name}</span> : l.name}
+              {sayOf(l) && (
                 <span className="dy">
-                  {said(l)!.text}
-                  {said(l)!.was && <i className="was">{said(l)!.was}</i>}
+                  {sayOf(l)!.text}
+                  {sayOf(l)!.was && <i className="was">{sayOf(l)!.was}</i>}
                 </span>
               )}
             </button>
           ))}
-        {/* one line and no value: its own tile, the row never only an icon */}
-        {!many && !d.head && only && (
-          <span className={"k-chead-line l0" + (only.dashed ? " dashed" : "")}>
-            <i aria-hidden="true" />
-            {only.name}
-          </span>
-        )}
       </ChartHead>
       {lone?.about && (
         <div className="k-trendabout">
@@ -260,7 +282,11 @@ export function Trend({ d }: { d: TrendData }) {
           </button>
         ))}
       </div>
-      <div ref={ref} className="k-trendbox">
+      <div
+        ref={ref}
+        className={"k-trendbox" + (said ? " k-grown" : "")}
+        {...(said ? { onKeyDown: grown.onKeyDown } : {})}
+      >
         <svg
           width={CW}
           height={H}
@@ -331,27 +357,32 @@ export function Trend({ d }: { d: TrendData }) {
             win <= 7 &&
             days.map((day) => label(day, x(Date.parse(day)), Number(day.slice(8)), true))}
         </svg>
-        {says && (
-          <button
-            type="button"
-            className="k-trendpick"
-            aria-label={[
-              d.words.chart,
-              ...(at < 0 ? [] : [F.date(days[at]!)]),
-              ...d.lines.flatMap((l) => {
-                const s = said(l);
-                return s ? [l.name + " " + s.text] : [];
-              }),
-            ].join(", ")}
-            onKeyDown={step}
-            onClick={(e) => {
-              // a key's click has no place: the arrows walk the days
-              if (e.detail === 0) return;
-              pickAt(e.clientX - e.currentTarget.getBoundingClientRect().left - 6);
-            }}
-          />
-        )}
+        <button
+          type="button"
+          className="k-trendpick"
+          aria-expanded={!!said}
+          aria-label={[
+            d.words.chart,
+            ...(at < 0 ? [] : [F.date(days[at]!)]),
+            ...d.lines.flatMap((l) => {
+              const s = sayOf(l);
+              return s ? [l.name + " " + s.text] : [];
+            }),
+          ].join(", ")}
+          onKeyDown={says ? step : undefined}
+          onClick={(e) => {
+            if (!says) return grow(LAST);
+            // a key's click has no place: the arrows walk the days, it says the one they are at
+            if (e.detail === 0) return tap(days[at] ?? days.at(-1)!);
+            pickAt(e.clientX - e.currentTarget.getBoundingClientRect().left - 6);
+          }}
+        />
       </div>
+      {said && grown.inside && (
+        <div className="k-trendabout">
+          <grown.inside.SignPart key={grown.key} grown={grown} said={said} />
+        </div>
+      )}
     </div>
   );
 }

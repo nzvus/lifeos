@@ -26,6 +26,8 @@ describe("a voce grown by its ORCA row (PAT-108; types-left §4, his §273–§2
     expect(line?.values).toEqual([10000, 7000, 12000, 9000]);
     expect(g?.trend?.days.at(-1)).toBe(DAY);
     expect(line?.band).toEqual([10000, 10000]);
+    // whose it is, for the tap that says it (PAT-115)
+    expect(line?.sign?.band).toEqual({ by: "goal" });
     expect(g?.trend?.windows).toEqual([7, 30, 90]);
   });
 

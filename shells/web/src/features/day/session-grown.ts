@@ -62,7 +62,13 @@ function trendOf(t: SessionTrend, glyph: TrendData["glyph"]): TrendData {
   return {
     days: t.days,
     lines: [
-      { key: "volume", name: w.volume, values: t.volume, dashed: true },
+      {
+        key: "volume",
+        name: w.volume,
+        values: t.volume,
+        dashed: true,
+        sign: { unit: training.gym.weekUnit },
+      },
       { key: "voto", name: w.voto, values: t.voto },
     ],
     windows: [7, 30, 90],

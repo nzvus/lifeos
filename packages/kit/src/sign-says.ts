@@ -22,7 +22,8 @@ export type SignState = "done" | "planned" | "late" | "expected" | "half" | "ski
 
 /** What a value is held against: what its line, its flag or its band says. */
 export type SignRef = {
-  by: "goal" | "worked" | "norm" | "usual";
+  /** `level`: nobody's number, its name says it all («scorte piene»). */
+  by: "goal" | "worked" | "norm" | "usual" | "level";
   /** Its own name, where it has one: «il consumo». */
   name?: string;
   /** A number, a band's two ends, or not known. */
@@ -69,7 +70,7 @@ function refSaid(r: SignRef, unit: string): string {
   const name = r.name ?? S.against[r.by];
   if (r.v === null) return S.noRef(name);
   const v = typeof r.v === "number" ? number(r.v, unit) : F.range(r.v[0], r.v[1], unit);
-  const own = r.name ? S.by[r.by] + " " : "";
+  const own = r.name && r.by !== "level" ? S.by[r.by] + " " : "";
   const sure = r.sd === undefined ? "" : ", " + S.sure(number(r.sd, unit));
   if (r.gap === undefined) return name + " " + own + v + sure;
   const gap = r.gap === 0 ? S.same : S.gap(bare(Math.abs(r.gap), unit), r.gap > 0);

@@ -7,6 +7,9 @@ import { weightProgress } from "@lifeos/core/goals";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import type { ScoreContext } from "./score";
 
+/** What each point of the line is, where a tap says it (PAT-115). */
+const WEEK_MEAN = "peso, media di 7 giorni,";
+
 /**
  * The weight's 28 days as an instrument: the line (each point the mean of the week before it),
  * the goal a band, a week ahead a fan, «Trend» and its pace; with `waist`, the waist measured on
@@ -47,9 +50,23 @@ export function weightTrend(
       ? {
           days: series.map((x) => x.day),
           lines: [
-            { key: "peso", name: "peso", values: smooth, band: [p.target, p.target] },
+            {
+              key: "peso",
+              name: "peso",
+              values: smooth,
+              band: [p.target, p.target],
+              sign: { unit: "kg", name: WEEK_MEAN, band: { by: "goal" } },
+            },
             ...(waistRead
-              ? [{ key: "vita", name: "vita", values: cm, dashed: true }]
+              ? [
+                  {
+                    key: "vita",
+                    name: "vita",
+                    values: cm,
+                    dashed: true,
+                    sign: { unit: "cm" },
+                  },
+                ]
               : []),
           ],
           windows: [7, 28],
@@ -113,7 +130,12 @@ export function weightTrend(
                     lo: Math.min(...all) - 0.4,
                     hi: Math.max(...all) + 0.4,
                     goal: p.target,
-                    goalLabel: F.num(p.target, "kg"),
+                    says: {
+                      unit: "kg",
+                      name: WEEK_MEAN,
+                      goal: { by: "goal" },
+                      ahead: "Tra una settimana, a questo passo,",
+                    },
                     ...(cm.filter((v) => v !== null).length >= 2
                       ? {
                           second: {

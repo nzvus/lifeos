@@ -47,7 +47,19 @@ export function costTrend(
   return {
     days: rows.map((r) => r.day),
     lines: [
-      { key: "costo", name: "€", values: rows.map((r) => r.eur), band: [usual, usual] },
+      {
+        key: "costo",
+        name: "€",
+        values: rows.map((r) => r.eur),
+        band: [usual, usual],
+        // to 10 cents, as the head says it
+        sign: {
+          unit: "€",
+          name: "spesa stimata",
+          step: 0.1,
+          band: { by: "level", name: "la media dei giorni con un prezzo" },
+        },
+      },
     ],
     windows: [7, 14],
     words: { window: "ultimi {n} giorni", chart: "Costo, media " + F.n(usual, 2) + " €" },

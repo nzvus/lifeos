@@ -34,6 +34,8 @@ describe("The day's cost and its days (Q-241 (a); dossiers/costs.md §6)", () =>
     expect(v[3]).toBeCloseTo(2 * v[0]!, 6);
     // the mean of the three priced days, not of four
     expect(t.lines[0]!.band![0]).toBeCloseTo((v[0]! * 4) / 3, 6);
+    // the mean has no owner: a tap names it, never «consigliato» (PAT-115)
+    expect(t.lines[0]!.sign).toMatchObject({ unit: "€", band: { by: "level" } });
     expect(t.glyph).toEqual({ fam: "money" });
     expect(t.head).toMatchObject({ unit: "€", arrow: "up", tone: "warn" });
     expect(t.head!.value).toMatch(/^≈ \d+,\d0$/);

@@ -103,7 +103,13 @@ export function entryGrown(
         days: tdays,
         lines: [
           // an «at least» goal is a line: a day above it reached it
-          { key: g.key, name: word, values, band: [goal, goal] },
+          {
+            key: g.key,
+            name: word,
+            values,
+            band: [goal, goal],
+            sign: { unit, band: { by: "goal" } },
+          },
         ],
         windows: [7, 30, REACH_DAYS],
         words: { window: "ultimi {n} giorni", chart: word + " nel tempo" },
@@ -149,7 +155,11 @@ export function entryGrown(
               lo: bottom - 0.5,
               hi: top + 0.5,
               goal: mean,
-              goalLabel: "media " + F.n(mean, 1),
+              says: {
+                unit: scale ? "" : unit,
+                name: word,
+                goal: { by: "level", name: "la tua media in " + span },
+              },
             },
           ],
         },
