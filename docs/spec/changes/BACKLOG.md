@@ -10,6 +10,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
+- **Q-696** *(1 Jan, W-284 (5). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/quattro-segni/index.html`, 14 places drawn and measured at 360 and 320; the 129 facts read from the code,
+  `2026-12-26-front-map/four-questions.tsv`; `2026-12-26-front-map/four-signs.md`)* **With which signs does the app say when, what, how sure and against what, the same everywhere?**
+  (a) **recommended:** the fill: done is solid, planned hatched, expected a dashed edge, unsure fades, a flag marks a goal; nothing new to learn, nearest to today · (b) marks: a small disc, ring or dot
+  on each thing · (c) two lanes: what happened above, the plan below · (d) leave it as it is. **Answer:** a, b, c or d.
+
 - **Q-693** *(31 Dec, W-286 (2b), Q-692 (a). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/scelte-31-dic/index.html`; `way-of.tsx`, a change drawn before it is done; `MakeInPlace.tsx`, name and
   dose in one line; `shelves.tsx`, the list of ingredienti is sent no pasto; `2026-12-26-front-map/cooked.md`)* **Where do you turn a dish you cooked into an ingrediente?**
   (a) **recommended:** in the pasto's own box: one key, you type the cooked weight, and every value is seen before you say yes · (b) in the list of ingredienti: «Ragù 980» in one line, only its shut row
@@ -192,25 +197,6 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not in it:** the number's source (W-201). Kinds with values of their own stay two marche. Refused: a tile beside; name above, text below; bare words over boxed keys.
   **Judged by:** pieces that draw a grown part: 1, held by a check; lines before and after in each pull request; 0 facts `beside`; on a real pasto vitamina C, grassi and the cost, one tap each.
 
-- **W-284** **When, what, how sure, against what: said one way in the whole app** (a study; it joins what W-154, W-219, W-267 and W-271 each asked alone)
-  **Outcome:** on any value the user sees at a look if it is past, now or to come; done, planned, expected or advised; how sure; and what it is judged against. One sign means one thing.
-  **Why:** «Dobbiamo unificare la visualizzazione anche di questo» and «queste combinazioni sono già molto disordinate attualmente» (27 Dec); the rest: words § W-284.
-  **Left:** study since 2026-12-27, nobody, put off 2026-12-27: the week's limit; from 31 Dec. No build.
-  (1) [half] the count is done, 129 of 129 facts, ten mixes: `2026-12-26-front-map/four-questions.md`. Left: 87 rows judged from their line only, read whole before a drawing uses them.
-  (2) [done] the goals, on paper, 27 Dec: `2026-12-26-front-map/goals.md`: the row says who set it, norm, usual and what follows from the main goal are worked out on read, one order. Its build is W-271 (4).
-  (3) [done] the two cases, same file. The gap: a recomposition is judged as a loss, 10 weeks of 10. The gym: voto and live colour stay on the plan of before (Q-428, Q-429 (a)); judging later
-  sets on the advice moves the voto by 0.8 of 100 at the median. Left to W-211 (1): the loss said in two, from the first set and from the later ones.
-  (4) [half] a third: a scheda's planned sessions, each with what is expected of it. Measured 31 Dec (`2026-12-26-front-map/when-matters.md`): hour, weekday and distance do not show beyond
-  chance, so no advice on when and no such term in what is expected. Left: what each planned session expects. Measured again at about 150 sessions.
-  (5) [not begun] the mixes drawn on real screens beside today's, for the user. Then each owner builds its own: W-154, W-267, W-271, W-211, W-219.
-  **Here:** MOD-12, MOD-41, MOD-42, MOD-52 · `2026-12-24-one-app/proposal.md` §2 · `nextTarget` (only the next target), `sessionCuts` (`score.ts`), PAT-63, TR-50 · the old studies, as leads:
-  each conclusion checked again on the app of now.
-  **Decided:** by the master, till the study: the user's goal decides the colour, the healthy range stays in view, a warning when unsafe (27 Dec; undo: a word). Looking never writes.
-  **Leaning, not decided:** place says when, fill says what, sharp to wide says how sure, a line or band says against what, colour only judges; far sessions wider or silent; advice a faint
-  mark on empty days.
-  **Not in it:** what TR-60 and TR-61 dropped, unless their reason fell: read it first. It does not hold back the calendar, W-219 (6).
-  **Judged by:** every fact of `facts.tsv` has its four answers; no sign with two meanings left unnamed; the user tells the states apart on a picture with no words.
-
 - **W-286** **A food changed, joined or turned into another loses nothing** (after W-273, W-56, `2026-12-17-recipes`)
   **Outcome:** a pasto, a ricetta, an ingrediente, a marca or a confezione is joined, put inside another, archived, deleted or turned into another kind, and the user knows before
   what becomes of its days, plans, numbers and prices. A ricetta is chosen as it is added, and two are told apart at a glance.
@@ -256,6 +242,27 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Judged by:** the count of (2) by field, a wrong number worse than a missing one; a label read faster than typed.
 
 ## Later
+
+- **W-284** **When, what, how sure, against what: said one way in the whole app** (a study; it joins what W-154, W-219, W-267 and W-271 each asked alone)
+  **Outcome:** on any value the user sees at a look if it is past, now or to come; done, planned, expected or advised; how sure; and what it is judged against. One sign means one thing.
+  **Why:** «Dobbiamo unificare la visualizzazione anche di questo» and «queste combinazioni sono già molto disordinate attualmente» (27 Dec); the rest: words § W-284.
+  **Waits on:** Q-696 (the signs, a, b, c or d).
+  **Not asked:** here, for it is asked under «Needs you» and in fleet's list since 1 Jan, until 31 Jan.
+  **Left:** study since 2026-12-27. No build.
+  (1) [done] the count, 129 of 129 facts read from their code (the last 87 on 1 Jan), ten mixes: `2026-12-26-front-map/four-questions.md`; its faults wait for (5): the hours' «adesso» counts a past plan as eaten.
+  (2) [done] the goals, on paper, 27 Dec: `2026-12-26-front-map/goals.md`: the row says who set it, norm, usual and what follows from the main goal are worked out on read, one order. Its build is W-271 (4).
+  (3) [done] the two cases, same file. The gap: a recomposition is judged as a loss, 10 weeks of 10. The gym: voto and live colour stay on the plan of before (Q-428, Q-429 (a)); judging later
+  sets on the advice moves the voto by 0.8 of 100 at the median. Left to W-211 (1): the loss said in two, from the first set and from the later ones.
+  (4) [half] a third: a scheda's planned sessions, each with what is expected of it. Measured 31 Dec (`2026-12-26-front-map/when-matters.md`): hour, weekday and distance do not show beyond
+  chance, so no advice on when and no such term in what is expected. Left: what each planned session expects. Measured again at about 150 sessions.
+  (5) [half] the mixes drawn on real screens beside today's, 1 Jan: `2026-12-26-front-map/four-signs.md`. Left: Q-696, then each owner builds its own: W-154, W-267, W-271, W-211, W-219.
+  **Here:** MOD-12, MOD-41, MOD-42, MOD-52 · `2026-12-24-one-app/proposal.md` §2 · `nextTarget` (only the next target), `sessionCuts` (`score.ts`), PAT-63, TR-50 · the old studies, as leads:
+  each conclusion checked again on the app of now.
+  **Decided:** by the master, till the study: the user's goal decides the colour, the healthy range stays in view, a warning when unsafe (27 Dec; undo: a word). Looking never writes.
+  **Leaning, not decided:** place says when, fill says what, sharp to wide says how sure, a line or band says against what, colour only judges; far sessions wider or silent; advice a faint
+  mark on empty days.
+  **Not in it:** what TR-60 and TR-61 dropped, unless their reason fell: read it first. It does not hold back the calendar, W-219 (6).
+  **Judged by:** every fact of `facts.tsv` has its four answers; no sign with two meanings left unnamed; the user tells the states apart on a picture with no words.
 
 - **W-42** **Thing and Add: one box, and a new thing is that box empty**
   **Outcome:** «+» on any list opens the thing's own box, empty, to fill in place. A pasto, a scheda, a marca, a pack: small in a row, whole when touched. No old form
