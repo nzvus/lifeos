@@ -6144,23 +6144,6 @@ html {
 .k-kinerr {
   color: var(--tomato);
 }
-/* where a line comes from: a small «?» at the tile's end (Q-121 (a)), touched at 44 */
-.k-infotile > .k-infowhy {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  margin-inline-start: auto;
-  padding-inline-start: 8px;
-  color: var(--macro-fat);
-}
-.k-infotile > .k-infowhy::before {
-  content: "";
-  position: absolute;
-  inset: 50% -10px auto auto;
-  width: var(--touch);
-  height: var(--touch);
-  translate: 0 -50%;
-}
 .k-kinname {
   position: relative;
   min-height: var(--ctl-dense);
@@ -12822,24 +12805,15 @@ button.k-ring-sq {
 .k-dc .k-msky-col:has(.fill[style*="heat-good"]) {
   opacity: 0.38;
 }
-/* the facts two by two: the number and its trend, its words once open */
-.k-dc > .k-sfacts:not(.open) {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-}
+/* the facts side by side: the number and its trend, its words once open. As
+   many on a line as stand there whole, a line always full (rule 04): halves cut the price, and left
+   it alone beside an empty one (W-273 (8)) */
 .k-dc > .k-sfacts:not(.open) > .k-sfact {
+  flex: 1 1 auto;
   min-width: 0;
-  width: auto;
 }
 .k-dc > .k-sfacts:not(.open) > .k-sfact > span:not(.k-glyph):not(.k-sfact-spark) {
   display: none;
-}
-.k-dc > .k-sfacts:not(.open) > .k-sfact > .k-sfact-spark {
-  margin-left: auto;
-  flex: 0 1 60px;
-  min-width: 0;
-  overflow: hidden;
 }
 .k-dc > .k-sfacts:not(.open) > .k-sfact > b {
   white-space: nowrap;
@@ -13008,11 +12982,12 @@ button.k-ring-sq > .k-num {
   font-weight: 700;
 }
 .k-sfact-spark {
-  /* one size in every fact so the charts read alike (Q-252 (a)); the word gives way first */
-  flex: none;
+  /* one size in every fact so the charts read alike (Q-252 (a)), 20 px less where two facts
+     share a line by it */
+  flex: 1 1 40px;
   box-sizing: border-box;
-  width: 60px;
-  margin-left: auto;
+  width: 40px;
+  max-width: 60px;
   display: grid;
   padding: 3px 5px;
   height: 20px;

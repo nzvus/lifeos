@@ -4,16 +4,14 @@
  * search found — never bare text between tiles. One shape for all (PAT-51; his 26 Dec «metti in
  * grassetto all'inizio senza andare a capo»): the name in bold, its `note` quieter, a colon, then
  * the text on the same line (`Run`, the one place it is written). `doubt`: outlined in the
- * warning colour, a note on values that do not sit together (FD-08, his §227). `why`: where the
- * line comes from, a small «?» at its end (his 30 Nov on a live session's «?»: «lo estenderei…
- * il voto più basso e quindi tipo consigli», Q-121 (a); PAT-51). The kit knows no type (PAT-81):
- * the words come from the caller.
+ * warning colour, a note on values that do not sit together (FD-08, his §227). No tile has a «?»
+ * (his W-150: «completamente inutile»): one stays, by a voto (Q-649 (a)). The kit knows no type
+ * (PAT-81): the words come from the caller.
  *
  * `explain`: an explained fact (a score's criterion, a group, a nutrient, a prep; Q-235 (a),
  * Q-304 (a), W-51), with its name — its colour as a strip on the left, two lines at most;
  * a tap on it shows the whole text and its source in place (rule 05; his 3 Dec: «se lo tocco
- * ancora si estende… fino a mostrare il testo completo»), a tap again folds it. No «?» (his
- * W-150: «completamente inutile»): its `why` is not drawn. Where a tap shows more it carries the
+ * ancora si estende… fino a mostrare il testo completo»), a tap again folds it. Where a tap shows more it carries the
  * corner «a tap opens» (Q-462 (A)) in its colour; where it already shows all, none.
  * `explain.open`: whole from the start («Come valutiamo»); only there may the name be missing,
  * where the head right above says it (a slider's; rule 03).
@@ -25,7 +23,6 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { Glyph } from "./Glyph";
 import { useShutOutside, type Shut } from "./shut-outside";
 import { usePageWords, type PageWords } from "./about-words";
 import { marked } from "./terms";
@@ -44,8 +41,6 @@ type Said = {
 
 export type InfoTileData = Omit<Said, "title"> & {
   doubt?: boolean;
-  /** How it is judged: its page, and the link's name for a screen reader. */
-  why?: { href: string; label: string };
   /** Opened by a tap or a hold: a tap outside it shuts it (Q-472 (b)). */
   shut?: Shut;
 } & (
@@ -81,18 +76,13 @@ export function DrawnTile({ children, state }: { children: ReactNode; state?: st
   );
 }
 
-function Plain({ why, doubt, ...said }: InfoTileData) {
+function Plain({ doubt, ...said }: InfoTileData) {
   return (
     <p
       className={"k-infotile" + (doubt ? " doubt" : "")}
       {...(doubt ? { role: "note" } : {})}
     >
       <Run {...said} />
-      {why && (
-        <a className="k-infowhy" href={why.href} aria-label={why.label}>
-          <Glyph of={{ ui: "why" }} size="s" decorative />
-        </a>
-      )}
     </p>
   );
 }

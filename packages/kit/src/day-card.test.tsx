@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
@@ -13,7 +14,7 @@ import {
 import { arrived, eatenLayers, rates, samples, stacked, valueAt } from "./day-hours";
 import { EnergyBars } from "./EnergyBars";
 import { DayHours, type DayHoursData } from "./DayHours";
-import { SmallFacts, type SmallFactData } from "./SmallFact";
+import { actsIn, SmallFacts, type SmallFactData } from "./SmallFact";
 import { Progress, type ProgressData } from "./Progress";
 import { Weather, type WeatherData } from "./Weather";
 import { WeatherTile } from "./WeatherTile";
@@ -302,6 +303,23 @@ describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults
     expect(h).toContain("width:61%");
     expect(h).not.toContain("k-sfacts open");
     expect(renderToStaticMarkup(<SmallFacts facts={[]} />)).toBe("");
+  });
+
+  it("grown, a tap on what acts only acts: a chart with a next level steps, one with none shuts (W-273 (8))", () => {
+    expect(actsIn({})).toBe("button:not(.k-at-hit)");
+    expect(actsIn({ at: { ...at, levels: at.levels.slice(0, 1) } })).toBe(
+      "button:not(.k-at-hit)",
+    );
+    const level = { name: "ore", panels: [] };
+    expect(actsIn({ at: { ...at, levels: [level, level] } })).toBe("button");
+  });
+
+  it("on the day's card a fact takes the width of its words, never half the row (W-273 (8))", () => {
+    const css = readFileSync(new URL("../styles/kit.css", import.meta.url), "utf8");
+    expect(css).toMatch(
+      /\.k-dc > \.k-sfacts:not\(\.open\) > \.k-sfact \{\s*flex: 1 1 auto;/,
+    );
+    expect(css).not.toMatch(/\.k-dc > \.k-sfacts:not\(\.open\) \{/);
   });
 
   it("the € tile (Q-237 (a), Q-256 (b)): a switch, the number at the left, the parts' split line filling the rest", () => {

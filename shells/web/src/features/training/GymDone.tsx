@@ -59,7 +59,8 @@ export function GymDone({
   /** The confirm and the toast. */
   children: ReactNode;
 }) {
-  const { how, ...score } = entry.score ?? {};
+  // no «?»: its door is on the session's box, on its day (Q-649 (a))
+  const { how: _how, ...score } = entry.score ?? {};
   const advice = entry.score
     ? lowestAdvice(entry.score.parts, toAdd)
     : toAdd[0]
@@ -98,17 +99,7 @@ export function GymDone({
               ...(error
                 ? under("note", [{ key: "error", note: { text: error, doubt: true } }])
                 : []),
-              ...(advice
-                ? under("note", [
-                    {
-                      key: "advice",
-                      note: {
-                        ...advice,
-                        ...(how ? { why: { href: how, label: W.how } } : {}),
-                      },
-                    },
-                  ])
-                : []),
+              ...(advice ? under("note", [{ key: "advice", note: advice }]) : []),
             ],
           })}
           factsLabel={W.row}

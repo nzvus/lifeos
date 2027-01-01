@@ -422,13 +422,11 @@
   ],
   "320 full /cibo": [
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "text: span.t «#:#»"
   ],
   "320 full /cibo open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: span.t «#:#»"
@@ -757,7 +755,6 @@
   "320 full /mente/piano": [],
   "320 full /oggi": [
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
@@ -765,7 +762,6 @@
   ],
   "320 full /oggi level 0": [
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
@@ -773,7 +769,6 @@
   ],
   "320 full /oggi level 1": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
@@ -782,7 +777,6 @@
   ],
   "320 full /oggi level 2": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
@@ -791,7 +785,6 @@
   ],
   "320 full /oggi open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
@@ -800,7 +793,6 @@
   ],
   "320 full /oggi/:day": [
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "siblings: gaps # px in k-section",
     "text: a.back «↩»"
@@ -810,7 +802,6 @@
     "art: span.k-notewords «Una giornata inventata.» over the box's drawing in «Diario»",
     "art: span.k-num.k-nowrap «−#,# €» over the box's drawing in «Mercato»",
     "heads: «Riso, pollo e zucchine»: no icon, name in a tile, centred, the others icon, name in a tile, centred",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: column off # px in k-box «Diario»",
     "siblings: gaps # px in k-dh",
@@ -1506,13 +1497,11 @@
   ],
   "360 full /cibo": [
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "text: span.t «#:#»"
   ],
   "360 full /cibo open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: span.t «#:#»"
@@ -1845,7 +1834,6 @@
   "360 full /mente/piano": [],
   "360 full /oggi": [
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
@@ -1853,7 +1841,6 @@
   ],
   "360 full /oggi level 0": [
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
@@ -1861,7 +1848,6 @@
   ],
   "360 full /oggi level 1": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
@@ -1870,7 +1856,6 @@
   ],
   "360 full /oggi level 2": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
@@ -1879,7 +1864,6 @@
   ],
   "360 full /oggi open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: gaps # px in k-dh",
     "text: button.k-back.k-act-link «Giornata ▾»",
@@ -1888,7 +1872,6 @@
   ],
   "360 full /oggi/:day": [
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: gaps # px in k-dh",
     "siblings: gaps # px in k-section",
     "text: a.back «↩»"
@@ -1897,7 +1880,6 @@
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
     "art: span.k-num.k-nowrap «−#,# €» over the box's drawing in «Mercato»",
     "heads: «Riso, pollo e zucchine»: no icon, name in a tile, centred, the others icon, name in a tile, centred",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
     "siblings: column off # px in k-box «Diario»",
     "siblings: gaps # px in k-dh",

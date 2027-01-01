@@ -254,24 +254,20 @@ function OwnTiles({ f }: { f: SmallFactData }) {
   );
 }
 
+/** What acts inside a grown fact: a tap on it only acts (its chips and lines, a chart's next level),
+ * elsewhere it shuts. A chart of one level has no next, so a tap on it shuts too. */
+export const actsIn = (f: Pick<SmallFactData, "at">) =>
+  "button" + ((f.at?.levels.length ?? 0) > 1 ? "" : ":not(.k-at-hit)");
+
 function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
-  if (f.trend)
-    // its chips and line tiles are its own taps; elsewhere a tap shuts it (round 6)
-    return (
-      <div
-        className="k-sfact-grown"
-        onClick={(e) => {
-          if (!(e.target as Element).closest("button")) onTap();
-        }}
-      >
-        <Trend d={f.trend} />
-      </div>
-    );
-  if (!f.at) return null;
-  // its words in its head (Q-250 (a)), no text tile of its own: a tap anywhere shuts it
   return (
-    <div className="k-sfact-grown" onClick={onTap}>
-      <Progress d={f.at} wide />
+    <div
+      className="k-sfact-grown"
+      onClick={(e) => {
+        if (!(e.target as Element).closest(actsIn(f))) onTap();
+      }}
+    >
+      {f.trend ? <Trend d={f.trend} /> : f.at && <Progress d={f.at} wide />}
     </div>
   );
 }
