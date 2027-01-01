@@ -23,11 +23,12 @@ block, and the first opening of *today* writes it planned (PL-40, PL-44); on the
 | **Month** | the grid; a day's mark is fuller the more it was used; planned hatched; what repeats on its weekday's head | today's month, with the day's voto; a day not closed has an open mark, a rough one a wide one |
 
 **In the row each day is a target,** 44 px from one to the next. On Oggi the week is the first level and a tap on a day there opens it: only the title and the dots change level, and the title goes
-straight to the month, as today.
+straight to the month. **The title stands in the row, since 1 Jan** (Q-694 (a), [month-line.md](month-line.md)): the month is a tile with its dots before the days, on Oggi beside the day's title with
+the week's dots; over an open month its line is the months, as tiles.
 
 The date chips of a scheda and an esercizio go: the past day tapped is the chip. «La prossima» is the first planned mark, or, with none planned, the proposal as today.
 
-**Drawn 26 Dec:** it stands first under the title. The row is 84 px high at 360 and 320, today in view, five or six whole cells at 360 and four or five at 320; a day opened adds 148, all in tiles (B): what is there is dark, its keys light, 44 px high, two a row, an odd first one alone. The month 258 px at 320; a day of the month is 32 × 36 px, under the 44 of PRD-12 (VIS-05 allows 36 × 46 there): open. In a scheda the day picked is
+**Drawn 26 Dec:** it stands first under the title. The row is 84 px high at 360 and 320 (56 since 1 Jan, one whole cell fewer: Q-694 (a)), today in view, five or six whole cells at 360 and four or five at 320; a day opened adds 148, all in tiles (B): what is there is dark, its keys light, 44 px high, two a row, an odd first one alone. The month 258 px at 320; a day of the month is 32 × 36 px, under the 44 of PRD-12 (VIS-05 allows 36 × 46 there): open. In a scheda the day picked is
 drawn by the session's panel that is there already; a pasto has no such panel, and its is not drawn yet. Not drawn: a planned day tapped, a coming day held, a day only a repeat fills.
 
 ## Which touch does what (26 Dec, second study: the user, «senza annullare o confermare, cioè creare cose per sbaglio»)

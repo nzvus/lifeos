@@ -53,10 +53,12 @@ function keepStill(touched: Element, above: Element) {
   const kept = touched.closest("button, a, [role=button]") ?? touched;
   // what stands on the screen, not on the page (a toast, the dock, a stuck band), is never pulled:
   // its place on the page is the scroll itself, and following it would scroll without end
-  for (let e: Element | null = kept; e; e = e.parentElement)
+  const round: [Element, number][] = [];
+  for (let e: Element | null = kept; e; e = e.parentElement) {
     if (/fixed|sticky/.test(getComputedStyle(e).position)) return;
+    round.push([e, e.getBoundingClientRect().top]);
+  }
   if (!(above.compareDocumentPosition(kept) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
-  const at = () => kept.getBoundingClientRect().top + window.scrollY;
   const page = document.documentElement.style;
   const end = performance.now() + leaveMs() + 50;
   // followed already: a second part shut by the same tap is in the same pull, never counted twice
@@ -65,18 +67,25 @@ function keepStill(touched: Element, above: Element) {
     return;
   }
   const mine = (following = { kept, end });
-  let was = at();
-  const stood = kept.getBoundingClientRect().top;
+  const from = window.scrollY;
+  let [el, stood] = round[0]!;
+  let was = stood + from;
   page.overflowAnchor = "none";
   const step = () => {
     // another tile touched meanwhile: its own follower goes on
     if (following !== mine) return;
-    const now = at();
+    // a key its own tap draws away (the month's tile, W-219 (7)): what it stood in is followed
+    if (!el.isConnected) {
+      [el, stood] = round.find(([e]) => e.isConnected)!;
+      was = stood + from;
+    }
+    const top = el.getBoundingClientRect().top;
+    const now = top + window.scrollY;
     // never past where it stood: what opens by the same tap may have scrolled it back in sight
-    const back = Math.min(was - now, stood - kept.getBoundingClientRect().top);
+    const back = Math.min(was - now, stood - top);
     if (back > 0) window.scrollBy(0, -back);
     was = now;
-    if (kept.isConnected && performance.now() < mine.end) requestAnimationFrame(step);
+    if (performance.now() < mine.end) requestAnimationFrame(step);
     else {
       following = null;
       page.overflowAnchor = "";

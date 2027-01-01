@@ -165,7 +165,6 @@ textarea {
 .k-search,
 .k-step,
 .k-tab,
-.k-dn .nav,
 .k-dn .ttl,
 .k-month .c {
   box-sizing: border-box;
@@ -1472,19 +1471,6 @@ textarea {
   align-items: center;
   gap: 4px;
 }
-.k-dn .nav {
-  width: var(--touch);
-  height: var(--touch);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-control);
-  background: var(--sheet);
-  color: var(--ink);
-  font-size: var(--fs-d3);
-  line-height: var(--lh-d3);
-  padding: 0;
-  cursor: pointer;
-  flex-shrink: 0;
-}
 .k-dn .ttl {
   flex: 1;
   min-width: 0;
@@ -2540,14 +2526,6 @@ textarea {
 }
 
 /* ---------- the app (2026-10-17): what a page needs that a board does not ---------- */
-/* DateNav's ‹ › are links in the app (every day is a page): sized like the boards' buttons */
-.k-dn a.nav {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  box-sizing: border-box;
-}
 /* the Box head is not a toggle until the Box has something to open */
 span.k-head {
   cursor: default;
@@ -2641,28 +2619,31 @@ span.k-head {
   outline: var(--ring) solid var(--focus);
   outline-offset: 2px;
 }
-/* ledger UI-98: on a computer the strips move with arrows on their sides; never on a touch screen (UI-76) */
+/* ledger UI-98: on a computer the week moves with arrows on its sides, a period with arrows by its
+   dates (a grid's cells pay for none, W-219 (7)); never on a touch screen (UI-76) */
 .k-side,
 .k-week a.k-side {
   display: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .k-week:has(> .k-side),
-  .k-swipe:has(> .k-side) {
+  .k-week:has(> .k-side) {
     position: relative;
     padding-inline: 32px;
   }
-  .k-side,
-  .k-week[class] a.k-side {
+  .k-week[class] > a.k-side {
     position: absolute;
     top: 50%;
+    margin-top: -14px;
+  }
+  .k-side,
+  .k-week[class] a.k-side {
     display: flex;
+    flex: none;
     flex-direction: row;
     align-items: center;
     justify-content: center;
     width: 28px;
     height: 28px;
-    margin-top: -14px;
     padding: 0;
     border-radius: 50%;
     color: var(--muted);
@@ -2684,11 +2665,6 @@ span.k-head {
   .k-side.next {
     right: 0;
   }
-}
-.k-monthname {
-  display: block;
-  margin: 4px 0 6px;
-  text-transform: capitalize;
 }
 .k-swipe > .under {
   position: absolute;
@@ -3820,21 +3796,6 @@ button.k-link {
   color: var(--herb);
   text-decoration: none;
 }
-.k-dn .lvb {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--touch);
-  min-height: var(--touch);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.k-dn .back + .lvb {
-  margin-left: 0;
-}
 .k-week[class*=" lv"] {
   touch-action: pan-y;
   user-select: none;
@@ -4320,7 +4281,8 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
 }
 
 /* DateNav as the page's header (PAT-01, change five-places; his O1, O6, O8): the day is the
-   title, its month, week and cycle on the line under it, then the weather, then the week. */
+   title, its month a tile beside it (W-219 (7)), the cycle on the line under it, then the weather,
+   then the week. */
 .k-dnpage {
   display: flex;
   flex-direction: column;
@@ -4336,7 +4298,7 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
   margin: 0;
   min-width: 0;
 }
-/* a tile before the gear (the day's «+», Q-58 (a)) sits beside it at the row's end */
+/* the month's tile sits by the gear at the row's end */
 .k-dnpage .top.lv > h1 + :not(a) {
   margin-left: auto;
 }
@@ -4350,8 +4312,6 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
 .k-dnpage .sub {
   min-height: 0;
   align-items: center;
-}
-.k-dnpage .sub + .sub {
   padding-bottom: 4px;
 }
 .k-dnpage .sub > .k-meta {
@@ -4361,9 +4321,25 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
 .k-dnpage .sub > .k-meta::first-letter {
   text-transform: uppercase;
 }
-.k-dnpage .sub .back,
-.k-dnpage .sub .lvb {
+/* the unsent changes' sign takes the gear's own air: at 320 the longest day's name has its room */
+.k-dnpage .top.lv > .k-glyph {
+  margin-right: -12px;
+}
+/* the way back to today stands in the place of the page's sign, as wide */
+.k-dnpage .back {
+  position: relative;
+  justify-content: center;
+  width: 28px;
   margin-left: 0;
+  padding: 0;
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 700;
+}
+.k-dnpage .back::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
 }
 .k-block.k-top {
   padding-top: 12px;
@@ -7967,7 +7943,8 @@ a.k-head.k-namego {
   .k-livekeys,
   .k-livechips,
   .k-at-facts,
-  .k-choices
+  .k-choices,
+  .k-months
 ) {
   overflow-y: hidden;
   overscroll-behavior-x: none;
@@ -7982,6 +7959,7 @@ a.k-head.k-namego {
     .k-msky-scroll,
     .k-livechips,
     .k-choices,
+    .k-months,
     .k-box.bands .k-zones > :is(.k-actrow, .k-xor),
     .k-box.bands .k-kinrow
   ) {
@@ -7994,6 +7972,7 @@ a.k-head.k-namego {
       .k-msky-scroll,
       .k-livechips,
       .k-choices,
+      .k-months,
       .k-box.bands .k-zones > :is(.k-actrow, .k-xor),
       .k-box.bands .k-kinrow
     )
@@ -15199,13 +15178,13 @@ button.k-blockhead[aria-pressed="true"] > span {
   --day-side: 10px;
   --day-line: 1.5px;
   --day-lh: 13px;
-  --day-head: 24px;
   --day-join: 8px;
   --day-fold: 52px;
   --day-dash: 5px;
   --hue: var(--fam);
   --day-used: color-mix(in oklab, var(--hue) 58%, var(--paper));
-  --day-ground: color-mix(in srgb, var(--ink) 15%, transparent);
+  /* solid: the opened cell, held at the row's edge, covers the days that slide under it */
+  --day-ground: color-mix(in srgb, var(--ink) 28%, var(--paper));
   --day-plan: inset 0 0 0 1px color-mix(in oklab, var(--hue) 80%, transparent);
   --day-hatch: repeating-linear-gradient(
     135deg,
@@ -15227,6 +15206,13 @@ button.k-blockhead[aria-pressed="true"] > span {
 :is(.k-time, .k-box.bands .k-zones > .k-time).month {
   padding: var(--day-inset) var(--day-side);
 }
+.k-time.row:not(.k-skel) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.k-time.row > .k-timeopen {
+  grid-column: 1 / -1;
+}
 .k-time button {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -15235,46 +15221,83 @@ button.k-blockhead[aria-pressed="true"] > span {
   outline: var(--ring) solid var(--focus);
   outline-offset: calc(var(--ring) * -1);
 }
-/* the title and its two dots are one key; its finger's room is the tile's own edge above it and
-   the gap under it, never a day */
-.k-timehead {
+/* the month of the days beside it, a tile of their row with the levels' dots (`MonthTile`,
+   month-line.md, look A): as big as a day, a tone more; on Oggi beside the title */
+.k-monthtile {
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--tile-bg);
+  color: var(--ink);
+  font: 600 var(--ctl-fs) / var(--ctl-lh) var(--font-display);
+  cursor: pointer;
+}
+.k-time > .k-monthtile {
+  height: var(--day-h);
+  margin-left: var(--day-inset);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+/* the line of an open month: the months, the one in view lit. Its room above and under is the
+   fingers': 36 px drawn, 44 touched */
+.k-months {
   position: relative;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: var(--day-head);
-  margin-bottom: var(--sp-1);
-  padding: 0 var(--day-side);
-  border: 0;
-  background: none;
-  color: inherit;
-  font: 600 var(--ctl-fs) / var(--ctl-lh) var(--font-display);
+  gap: 2px;
+  box-sizing: border-box;
+  padding: 4px 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
 }
-.k-timehead::before {
+.k-dn .k-months {
+  margin: 2px 0;
+}
+.k-time .k-months {
+  margin-top: calc(var(--sp-1) * -1);
+}
+.k-months > * {
+  position: relative;
+  flex: 1 0 var(--touch);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--touch-dense);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink);
+  font: 600 var(--ctl-fs) / var(--ctl-lh) var(--font-display);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.k-months > *::before {
   content: "";
   position: absolute;
-  inset: calc(var(--sp-1) * -1) 0;
+  inset: -4px 0;
 }
-.k-timehead > :first-child::first-letter {
-  text-transform: uppercase;
-}
-/* the opened day's name, while its cell is out of sight */
-.k-timehead small {
-  margin-left: var(--sp-2);
-  color: var(--muted);
-  font: 400 var(--fs-b3) / 1 var(--font-body);
-}
-.k-time.month > .k-timehead {
-  margin-bottom: var(--day-inset);
-  padding: 0;
+.k-months > .on {
+  flex: 1.6 0 max-content;
+  padding: 0 8px;
+  background: var(--ink);
+  color: var(--sheet);
 }
 .k-timerow {
   position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--day-gap);
-  padding-inline: var(--day-inset) calc(var(--day-inset) * 2);
+  padding-inline: var(--day-gap) calc(var(--day-inset) * 2);
   overflow: auto hidden;
   touch-action: pan-x pan-y;
   overscroll-behavior-x: contain;
@@ -15282,8 +15305,7 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-time.has > div > .k-timerow {
   height: calc(var(--day-h) + var(--day-join));
   /* its window is as wide as the opened part: no cell runs down past its edge */
-  clip-path: inset(0 var(--day-inset));
-  scroll-padding-inline: var(--day-inset);
+  clip-path: inset(0 var(--day-inset) 0 0);
 }
 .k-timeday,
 .k-timerow > .k-listnext {
@@ -15366,10 +15388,6 @@ button.k-blockhead[aria-pressed="true"] > span {
   color: var(--ink);
   font-weight: 700;
 }
-.k-time .k-side {
-  border: 0;
-  background: none;
-}
 /* one mark a day, the same at both levels */
 .k-time :is(.k-timeday, .k-month .c).future {
   color: var(--muted);
@@ -15425,7 +15443,11 @@ button.k-blockhead[aria-pressed="true"] > span {
   box-shadow: none;
   color: var(--ink);
 }
+/* slid out of sight, it stands at the row's edge on its side of time */
 .k-time .k-timeday.opened {
+  position: sticky;
+  z-index: 2;
+  inset-inline: 0 var(--day-inset);
   overflow: visible;
   border-radius: var(--r-control) var(--r-control) 0 0;
 }
@@ -15459,7 +15481,7 @@ button.k-blockhead[aria-pressed="true"] > span {
   margin: var(--sp-1) 0 0;
 }
 .k-time.k-skel {
-  height: calc(var(--day-h) + var(--day-head) + var(--sp-1) * 2 + var(--day-inset));
+  height: calc(var(--day-h) + var(--sp-1) + var(--day-inset));
 }
 /* the opened day: a thin line a use, high as the timeline's row of actions, with no hole: the keys
    keep one width, the hour takes what they leave */
