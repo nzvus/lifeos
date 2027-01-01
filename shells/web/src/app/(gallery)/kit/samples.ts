@@ -6,6 +6,7 @@ import { criterionNote } from "@/i18n/judgements";
 import { mealPlan } from "@/features/box/meal";
 import { common } from "@/i18n/common";
 import {
+  KIND_UNKNOWN,
   type BoxEntry,
   type FormItem,
   type MNode,
@@ -310,7 +311,7 @@ export const TREE_PROTEIN: MNode = {
         color: shade("var(--macro-protein)", 50),
       },
       {
-        name: "senza stima",
+        name: KIND_UNKNOWN,
         short: "?",
         v: 19.1,
         color: shade("var(--macro-protein)", 35),
