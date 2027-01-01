@@ -160,8 +160,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   tap picks and grows; where a thing is only chosen the first tap picks, the next one grows it.
   (4) [not begun] a pack's own name, typed in the grown part where €/kg stands. Checked: the marca says the median of its packs, not the picked one's, so it must follow the pack first; then
   «the mean of all» needs a key in the marca. A new optional field: a migration, a copy first.
-  (5) [half] ×4 every other place moves to it (rows of `grown.tsv`): the ring, the micros' chart, a criterion,
-  the weather, the day's small facts, a pasto's costs, its lines and the gym are done. Left: NOVA (row 9), after `w286-cooked-a`.
+  (5) [done] ×4 every other place moves to it (rows of `grown.tsv`): the ring, the micros' chart, a criterion,
+  the weather, the day's small facts, a pasto's costs, its lines, the gym, NOVA: 21 rows, 1 Jan; the other ten stay, the reason there.
   (6) [half] ×3 what is inside: kcal, macros, micros and cost in one way, with their source and foods, the most first; the micros keep their bars, numbers along them; the voto's bars cut by
   criteria (Q-651 (a)); every stored value typed there (an esercizio's muscles and guide cannot be); «↺» on a value the user set.
   (7) [not begun] words of two lines at most: 97 of 415 «cos'è» at 360 take more, 145 at 320. A drawing faint behind its number, «magari non ovunque è applicabile».
@@ -848,6 +848,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **1 Jan, whose a target's line is (W-271, W-284 (5)), undone by reverting 73e1cc875 and 5bd7e341d:** grams or kcal worked out from a goal are the app's (an empty flag), and the sentence names the
   goal they follow from; a goal row moved over from the old day model counts as the user's, as the user had chosen its number; an origin not stored has no flag and the tap says it is not known.
 - **1 Jan, a cube keeps its height while a sign says itself (PAT-115), undone by reverting 96abb5e80:** the session's page gives the cube the room left, so a sentence squeezed it and a muscle's key jumped 70 px.
+- **1 Jan, NOVA is picked, not typed (W-273 (5), row 9), undone by reverting its commit:** its number stays alone on the tile; grown, each class has its number and a name («Da cucina» for the published
+  «processed culinary ingredients»), its words by Monteiro 2019. On a food whose brands hold it a pick is refused with the same words as before.
 - **1 Jan, a sign's sentence (PAT-115), undone by reverting its commit:** the unit is said once and a doubt as «±», as the bars write it (six lines became four); a planned box with its hour to come holds no
   sentence, as the hour beside it has one at its tap and words that always stand were refused; one whose hour is gone says so. «level» and «line» were one idea: `line`.
 - **1 Jan, the three choices accepted by the user after a look at the app (Q-693, Q-694, Q-695), nothing to undo:** «the things you built in lifeos are ok. yc». It covers these three alone, not the signs (#853), a pasto's line nor NOVA.

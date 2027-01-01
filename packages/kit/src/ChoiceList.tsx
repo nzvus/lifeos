@@ -206,12 +206,12 @@ export function ChoiceList({
       >
         {on && o.what ? (
           <span className="k-choicewhat">
-            <b>{o.label}</b> {afterName(o.what)}
+            <b>{o.sub ? o.label + " " + o.sub : o.label}</b> {afterName(o.what)}
           </span>
         ) : (
           o.label
         )}
-        {o.sub && <span className="k-choicesub">{o.sub}</span>}
+        {o.sub && !(on && o.what) && <span className="k-choicesub">{o.sub}</span>}
       </button>
     );
   });

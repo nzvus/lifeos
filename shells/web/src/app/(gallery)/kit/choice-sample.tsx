@@ -15,6 +15,10 @@ const groups = [
   { value: "dairy", label: "Latticini" },
 ];
 const save = async () => null;
+/** A choice whose tile says a number: its name beside it (W-273 (5)). */
+const novas = ["Non trasformato", "Da cucina", "Trasformato", "Ultra-trasformato"].map(
+  (sub, i) => ({ value: String(i + 1), label: String(i + 1), sub }),
+);
 const yesNo = [
   { value: "true", label: "sì" },
   { value: "false", label: "no" },
@@ -97,6 +101,17 @@ export function ChoiceSample() {
                 shown: "no",
                 choose: { value: "false", options: yesNo, save },
                 drawn: { glyph: { field: "afterToilet" }, fam: "water", quiet: true },
+              },
+            ]}
+          />
+          <FactRow
+            label="Trasformazione"
+            facts={[
+              {
+                key: "nova",
+                label: "NOVA",
+                shown: "3",
+                choose: { value: "3", options: novas, of: "nova", save, open: true },
               },
             ]}
           />
