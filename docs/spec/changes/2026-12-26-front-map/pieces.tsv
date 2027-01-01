@@ -276,3 +276,4 @@ packages/kit/src/SignPart.tsx	fact	stays	18	current	8
 packages/kit/src/SaidTile.tsx	fact	stays	14	current	8
 shells/web/src/features/library/CookedBox.tsx	key	joins	158	current	8
 shells/web/src/features/library/cook.tsx	key	joins	103	current	8
+packages/kit/src/Flag.tsx	fact	drawing	25	current	8
