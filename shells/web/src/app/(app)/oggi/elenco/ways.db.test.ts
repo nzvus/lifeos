@@ -203,6 +203,13 @@ describe("a dish and its ricette", () => {
       ["Budino · Budino", id["Budino"], 0, true],
       ["Budino · Budino di pere", id["Budino di pere"], 0, true],
     ]);
+    // whose each is and what its chip says; set apart, its row says the same after the dish (Q-695 (a))
+    expect(rows.map((t) => [t.way, t.entry.title])).toEqual([
+      [{ of: id["Budino"], label: "Alle noci" }, "Budino"],
+      [{ of: id["Budino"], label: "Latte 400 g" }, "Budino · Latte 400 g"],
+      [{ of: id["Budino"], label: "Di pere" }, "Budino · Di pere"],
+    ]);
+    expect(things.filter((t) => t.type !== "recipe" && t.way)).toEqual([]);
     expect(rows[0]!.entry.score!.value).toBe(dish.score!.value);
     expect(rows[0]!.entry.value).toBe(
       headValue({ ...dish, values: ways[0]!.values }, "kcal", "meals"),

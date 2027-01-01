@@ -21,7 +21,7 @@ import type {
   PlanSlot,
 } from "@lifeos/kit";
 import { boxPlan, instrumentOf, ENTRY, type Instrument } from "@lifeos/core/engines/view";
-import { kindRegistry, typeOf } from "@lifeos/core/kinds";
+import { BUILTIN_KINDS, typeOf } from "@lifeos/core/kinds";
 import { VITALS_SHOWN } from "@lifeos/core/band/shown";
 import { common } from "@/i18n/common";
 
@@ -263,7 +263,7 @@ export function slotOfField(type: string, field: string): string {
   return all.find((x) => (x.fields ?? [x.field]).includes(name))?.key ?? field;
 }
 
-const KINDS = new Map(kindRegistry().all.map((k) => [k.key, k]));
+const KINDS = new Map(BUILTIN_KINDS.map((k) => [k.key, k]));
 /** The entries with a box of their own, not the dose's grammar: the meal, and water's row. */
 const OWN_BOX = new Set(["meal", "water"]);
 

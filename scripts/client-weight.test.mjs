@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { tooHeavy, weigh } from "./client-weight.mjs";
+import { checked, tooHeavy, weigh } from "./client-weight.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -71,6 +71,12 @@ describe("the browser's part stays small (W-237)", () => {
       ["/profilo", 2, 260],
     ]);
     expect(tooHeavy(pages).map((p) => p.page)).toEqual(["/profilo"]);
+    expect(checked(pages)).toBeNull();
+    const withZod = pages.map((p) => ({ ...p, checker: p.page === "/palestra" }));
+    expect(checked(withZod)).toContain("first scripts of /palestra:");
+  });
+  it("zod itself is told by the word the check looks for", () => {
+    expect(read("node_modules/zod/v4/core/schemas.js")).toContain("invalid_type");
   });
   it("the six fonts never grow; their hints stay, CI draws with them", () => {
     const files = fs.readdirSync(path.join(ROOT, FONTS));

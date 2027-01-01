@@ -28,6 +28,8 @@ type Pool = {
   entries: { id: string; kind: string }[];
   lines: { id: string; entryId: string; itemId: string | null }[];
   foods: string[];
+  /** The ricette of his one dish, and a voce of it. */
+  ways: string[];
   stranger: string;
 };
 /** An entry id: mostly one of `kinds` (the ones the verb acts on), now and then not his. */
@@ -152,6 +154,13 @@ const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
   setEntryLineQuantity: (r, p) => ({
     ...aLine(r, p)[0],
     quantity: r.pick([50, 0, 5001, 12.345, 250]),
+  }),
+  setEntryWay: (r, p) => ({
+    id: anEntry(r, p, ["meal"]),
+    wayId: r.next() < 0.9 ? r.pick(p.ways) : r.pick([strayId(r), ...p.foods]),
+    lines: [line(r, p), line(r, p)].slice(0, r.int(1, 2)),
+    estimated: r.next() < 0.4,
+    confidence: r.pick(["1", "0.6"]),
   }),
   setEntryNum: (r, p) => {
     const [kind, field, value] = r.pick([
@@ -411,7 +420,28 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
     await entry({ kind: "journal", day: TODAY, status: "planned", startAt: t(-90) }, [
       { field: "plannedStart", text: t(-200).toISOString() },
     ]);
-    return { foods: foods.map((f) => f.id), meal };
+    // a dish of two ricette: a voce of each, one of them typed by eye with a name of its own (MOD-21)
+    const [dish] = await db
+      .insert(s.catalogItems)
+      .values({ userId: o.id, catalog: "recipe", name: "Porridge" })
+      .returning({ id: s.catalogItems.id });
+    const way = await child("recipe_way", "Ricco", dish!.id);
+    const ofDish = {
+      kind: "meal",
+      day: TODAY,
+      status: "done",
+      itemId: dish!.id,
+    } as const;
+    await lineOf(await entry(ofDish), 0, foods[0]!.id);
+    await lineOf(
+      await entry({ ...ofDish, itemId: way }, [
+        { field: "estimated", bool: true },
+        { field: "label", text: "Porridge del bar" },
+      ]),
+      0,
+      null,
+    );
+    return { foods: foods.map((f) => f.id), ways: [dish!.id, way], meal };
   }
 
   beforeAll(async () => {
@@ -422,7 +452,8 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
     b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
     const theirs = await seed(b);
     const mine = await seed(a);
-    pool = { entries: [], lines: [], foods: mine.foods, stranger: theirs.meal };
+    const { foods, ways } = mine;
+    pool = { entries: [], lines: [], foods, ways, stranger: theirs.meal };
     await refresh();
   });
   afterAll(() => close());
@@ -449,7 +480,7 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
       const again = async () => {
         await db.delete(s.entries).where(eq(s.entries.userId, a.id));
         await db.delete(s.catalogItems).where(eq(s.catalogItems.userId, a.id));
-        pool.foods = (await seed(a)).foods;
+        Object.assign(pool, await seed(a));
         await refresh();
       };
       await again();

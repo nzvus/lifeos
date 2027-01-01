@@ -70,6 +70,7 @@ import { changeGymSet, changeGymSide } from "../palestra/set-acts";
 import { setSource } from "@lifeos/core/food/set-source";
 import { SOURCES } from "@lifeos/core/food/source";
 import { REPEAT_ACTS } from "./repeat-acts";
+import { setWay } from "./way-acts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -765,6 +766,7 @@ export const DAY_ACTS = {
   addLine,
   removeLine,
   setLineBrand,
+  setWay,
   setTime,
   entryBand,
   setEnd,

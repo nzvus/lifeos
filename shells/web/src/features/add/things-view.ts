@@ -21,6 +21,8 @@ export type AddThing = Thing & {
   /** A tap starts its session and opens the gym, never logs (a routine, an exercise;
    *  Q-296 (a)); not on a day to come: there the pick saves it planned (Q-440 (a)). */
   starts?: true;
+  /** One of a dish's ricette (MOD-21): whose, and its name beside it, as its chip says it. */
+  way?: { of: string; label: string };
 };
 
 /**

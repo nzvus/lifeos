@@ -1,22 +1,20 @@
 /**
  * core/kinds/registry.ts — one lookup for built-in and user-made kinds.
  *
- * Built-ins are checked once, when the module loads: a broken definition
- * fails every test, not a page. A user kind is checked when it is read; one
+ * Built-ins are checked by `types.test.ts`: a broken definition
+ * fails there, not on a page. A user kind is checked when it is read; one
  * that fails, or that reuses a built-in key, is reported, never thrown, and
  * its entries still show under a plain fallback kind: data is never hidden
  * because its definition is wrong.
  */
-import { BUILTIN_KINDS, type MealRole } from "./builtins";
+import { BUILTIN_KINDS } from "./builtins";
 import { catalogType } from "./catalog";
 import { kindSchema, type Kind } from "./kind";
+import { DEFAULT_ROLE_BOUNDS, mealRoleAt, type RoleBounds } from "./role";
 
-const BUILTINS: ReadonlyMap<string, Kind> = new Map(
-  BUILTIN_KINDS.map((k) => {
-    const parsed = kindSchema.parse(k);
-    return [parsed.key, parsed];
-  }),
-);
+export { DEFAULT_ROLE_BOUNDS, mealRoleAt, type RoleBounds } from "./role";
+
+const BUILTINS: ReadonlyMap<string, Kind> = new Map(BUILTIN_KINDS.map((k) => [k.key, k]));
 
 /** A user kind as stored: the row's columns and its `definition`. */
 export type UserKindRow = {
@@ -86,30 +84,6 @@ export function kindRegistry(userRows: readonly UserKindRow[] = []): KindRegistr
     all: [...map.values()],
     invalid,
   };
-}
-
-/** Where lunch, the afternoon snack and dinner start, in clock minutes (v1 ADR-0011; a setting). */
-export type RoleBounds = { lunchFrom: number; snackFrom: number; dinnerFrom: number };
-export const DEFAULT_ROLE_BOUNDS: RoleBounds = {
-  lunchFrom: 11 * 60,
-  snackFrom: 15 * 60,
-  dinnerFrom: 18 * 60 + 30,
-};
-
-/**
- * The role a meal's time gives it (v1 ADR-0011): before 05:00 a late snack,
- * then breakfast, lunch, snack and dinner from the person's bounds.
- * `minute` is the local clock minute.
- */
-export function mealRoleAt(
-  minute: number,
-  bounds: RoleBounds = DEFAULT_ROLE_BOUNDS,
-): MealRole {
-  if (minute < 5 * 60) return "snack";
-  if (minute < bounds.lunchFrom) return "breakfast";
-  if (minute < bounds.snackFrom) return "lunch";
-  if (minute < bounds.dinnerFrom) return "snack";
-  return "dinner";
 }
 
 /**
