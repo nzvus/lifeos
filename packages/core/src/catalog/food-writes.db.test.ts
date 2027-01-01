@@ -18,6 +18,7 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { actVerb } from "../verbs";
 import { run } from "../verbs/door";
 import { revert } from "../verbs/writer";
+import { makeBrandOfVerb } from "./brand-of";
 import { mergeItemsVerb } from "./merge";
 
 const AT = "2026-12-20T12:00:00.000Z";
@@ -94,7 +95,7 @@ share eaten             4/3    4/3    4/6
 name                    3/3    3/3    3/3
 archived                3/3    3/3    3/3
 deleted                 3/3    2/0    2/0
-merged                 19/5   19/7  21/11
+merged                  4/5    4/7   4/11
 given back              3/3    3/3    3/3
 deleted, archived       3/3    3/3    3/3
 given back, deleted     3/3    3/3    3/3
@@ -105,7 +106,8 @@ marca binned             3/3    3/3    4/6
 marca archived          3/3    3/3    4/6
 marca deleted           3/3    3/3    4/6
 marca given back        3/3    3/3    3/3
-joined                  19/5   19/7  21/11`;
+joined                   3/5    3/7   3/11
+made a marca            3/25   3/27   3/27`;
 // the marche of the line's food say the same, or not
 const LINE = `
 logged                  3/16   3/16
@@ -180,6 +182,10 @@ it.each(Object.keys(EATEN) as (keyof typeof EATEN)[])("a food %s", async (how) =
   await both("marca given back", actVerb, act("restore", "product", brand));
   const other = await item("food", "Actinidia", { vitC: 5 });
   await both("joined", mergeItemsVerb, { keepId: other, goneId: food, at: AT });
+  const pane = await item("food", "Pane", SAYS);
+  await EATEN[how](pane);
+  const asBrand = { keepId: other, goneId: pane, brand: "Forno", at: AT };
+  await both("made a marca", makeBrandOfVerb, asBrand);
   expect(sends).toEqual(held(FOOD, Object.keys(EATEN).indexOf(how)));
 });
 
