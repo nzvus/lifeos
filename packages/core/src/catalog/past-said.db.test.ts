@@ -534,7 +534,11 @@ it("two changes of one food at once: the owner's lock before its lines are read"
   await run(heard, o, setEstimateVerb, { itemId: food, field: "vitC", num: "60" });
   const first = (what: string) => asked.findIndex((q) => q.includes(what));
   expect(first("pg_advisory_xact_lock")).toBeGreaterThan(-1);
-  expect(first("pg_advisory_xact_lock")).toBeLessThan(first('from "entry_lines"'));
+  // in the read's own statement since 1 Jan: then the write looks at the list's last line, which says
+  // whether another change came between, and the verb runs again (`under-lock.db.test.ts`)
+  expect(first("pg_advisory_xact_lock")).toBe(first('from "entry_lines"'));
+  const writes = asked.slice(first("pg_advisory_xact_lock") + 1);
+  expect(writes.filter((q) => q.includes("coalesce(max(l.seq), 0)"))).toHaveLength(1);
 });
 
 it.each([200, 330])(

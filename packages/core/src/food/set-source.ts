@@ -13,8 +13,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import { keepLater } from "../catalog/keep-past";
-import { foodOf, pastOf, type Past } from "../catalog/past-read";
-import { lockOwner } from "../sync/list";
+import { asPast, foodOf, pastOf, type Past } from "../catalog/past-read";
 import { KIND_FIELDS } from "./kinds";
 import { mealCatalogs } from "./recipes";
 import { saidAs, SOURCES, type SourceKind } from "./source";
@@ -42,8 +41,7 @@ async function ownNumber(w: Writer, of: SourceOf, id: string, field: string) {
   const at = and(eq(catalogValues.itemId, id), eq(catalogValues.field, field))!;
   // a kind said typed is grams, no more a share of its macro (Q-689 (a)): the past keeps it
   const kind = KIND_FIELDS.includes(field);
-  if (kind) await lockOwner(w.db, w.owner);
-  const [row] = await w.db
+  const asked = w.db
     .select({
       ...{ source: catalogValues.source, num: catalogValues.num },
       past: kind ? pastOf(w, foodOf(w.owner, id)) : sql<Past | null>`null`,
@@ -59,6 +57,7 @@ async function ownNumber(w: Writer, of: SourceOf, id: string, field: string) {
         isNull(catalogItems.deletedAt),
       ),
     );
+  const [row] = kind ? (await w.underLock({ asked })).asked : await asked;
   return row
     ? {
         was: row.source,
@@ -66,7 +65,7 @@ async function ownNumber(w: Writer, of: SourceOf, id: string, field: string) {
           await w.changeLater(catalogValues, at, { source });
           const is = { itemId: id, field, num: row.num, source };
           if (row.past)
-            await keepLater(w, row.past, [
+            await keepLater(w, asPast(row.past), [
               { table: "catalog_values", before: [], after: [is] },
             ]);
         },

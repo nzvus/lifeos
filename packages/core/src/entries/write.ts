@@ -13,13 +13,14 @@
 import { and, eq, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
 import * as z from "zod";
 import { DEVICE } from "../band/said";
-import { keepStatus } from "../catalog/keep-past";
+import { driftAsked, keepStatus, tickAsked } from "../catalog/keep-past";
 import type { Db } from "../db/db";
 import { catalogItems, entries, entryValues, settings } from "../db/schema";
+import { together } from "../db/together";
 import { ownedBy, type Owner } from "../identity/owner";
 import type { IsoDate } from "../engines/time";
 import { isEaten } from "../kinds";
-import { keepRepeat, manyADay } from "../plans/stands-for";
+import { keepRepeat, manyADay, repeatAsked } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import { NOTE_MAX, type CheckedEntry } from "./check";
@@ -27,10 +28,11 @@ import { saidNow } from "./said";
 import { readTiming } from "../account/timing";
 import { deviceField, putBeside, sameMinute } from "./beside";
 import { checkedEntry, time } from "./inputs";
-import { withSources } from "./line-sources";
-import { dropLines, linesLater, ownLines, writeLines } from "./lines";
+import { sourcesAsked, withSources } from "./line-sources";
+import { dropLines, linesLater, ownLines } from "./lines";
 import { PAST_PLAN, setEntryStatus, swapPlannedStart, type Status } from "./status";
 import { stateAt, stateMoved, TIMING_DEFAULTS, timingOf } from "./timing";
+import { entryAsked } from "./values";
 
 export { setEntryChoice, setEntryNum, setEntryServings } from "./values";
 export { setEntryStatus, swapPlannedStart, type Status };
@@ -56,15 +58,34 @@ export function statusAt<S extends "planned" | "done" | "skipped">(
   return stateAt(status, startAt, slackMin, now);
 }
 
-/** An entry's values as rows of `entry_values`. */
-const valueRows = (id: string, values: z.infer<typeof checkedEntry>["values"]) =>
-  values.map((v) => ({
-    entryId: id,
-    field: v.field,
-    num: v.num ?? null,
-    text: v.text ?? null,
-    bool: v.bool ?? null,
-  }));
+/** An entry's values as rows of `entry_values`; `only`: of these fields. */
+const valueRows = (
+  id: string,
+  values: z.infer<typeof checkedEntry>["values"],
+  only?: readonly string[],
+) =>
+  values
+    .filter((v) => !only || only.includes(v.field))
+    .map((v) => ({
+      entryId: id,
+      field: v.field,
+      num: v.num ?? null,
+      text: v.text ?? null,
+      bool: v.bool ?? null,
+    }));
+const valuesIn = (id: string, fields: string[]) =>
+  and(eq(entryValues.entryId, id), inArray(entryValues.field, fields))!;
+
+/** What a sheet or a composer sends of an entry there already. */
+const sheet = z.object({
+  id: z.string(),
+  e: checkedEntry,
+  managed: z.array(z.string()),
+  /** When it was typed (`beside.ts`). */
+  now: time.optional(),
+  /** Planned, it leaves the hour it stands for a repeat at (`manyADay`). */
+  leaves: z.boolean().optional(),
+});
 
 /**
  * A new entry with its values, lines and their snapshot, sent with the verb's other writes in one
@@ -77,8 +98,14 @@ export async function entryLater(
   binned?: Date,
 ) {
   // read before the writes wait
-  const said = await withSources(w, e.lines ?? [], { saved: e.itemId });
-  const lines = await ownLines(w, said, e.status === "done");
+  const [given, done] = [e.lines ?? [], e.status === "done"];
+  const asked = {
+    ...sourcesAsked(w, given, { saved: e.itemId }),
+    ...(done && driftAsked(w, given)),
+  };
+  // a pasto of typed lines alone, or of none, asks nothing
+  const read = Object.keys(asked).length ? await w.underLock(asked) : {};
+  const lines = await ownLines(w, withSources(given, read), done, undefined, read);
   await w.addLater(entries, [
     {
       id,
@@ -251,6 +278,40 @@ async function deviceRow(w: Writer, live: SQL) {
 }
 
 /**
+ * `updateEntry` of a pasto or an «assunzione»: what it looks at in one read, then its writes together
+ * (W-286 (2)). Null, nothing written: the row is a device's, or of another kind.
+ */
+async function saveEaten(
+  w: Writer,
+  { id, e, managed, leaves }: z.infer<typeof sheet>,
+  columns: Partial<typeof entries.$inferInsert>,
+): Promise<boolean | null> {
+  const done = e.status === "done";
+  const on = { entry: id, anew: e.day };
+  const read = await w.underLock({
+    entry: entryAsked(w.db, w.owner, id),
+    ...((e.lines || leaves) && { repeat: repeatAsked(w, id) }),
+    ...(e.lines && sourcesAsked(w, e.lines, { entry: id, saved: e.itemId })),
+    ...(e.lines && done && driftAsked(w, e.lines, on)),
+    ...(!e.lines && { tick: tickAsked(w, id, e.status) }),
+  });
+  const [row] = read.entry;
+  if (!row) return false;
+  if (row.source === DEVICE || !isEaten(row.kind)) return null;
+  if (read.repeat) await keepRepeat(w, id, e.day, read.repeat);
+  if (read.tick) await keepStatus(w, id, row.status, e.status, read.tick[0]);
+  await w.changeLater(entries, eq(entries.id, id), columns);
+  if (managed.length) await w.dropLater(entryValues, valuesIn(id, managed));
+  await w.addLater(entryValues, valueRows(id, e.values, managed));
+  if (e.lines) {
+    const own = await ownLines(w, withSources(e.lines, read), done, on, read);
+    await dropLines(w, id);
+    await linesLater(w, id, own);
+  }
+  return true;
+}
+
+/**
  * Changes a live entry from its sheet or its composer, its state already judged by the time
  * (`updateEntry`): the entry's own columns; the values of `managed` fields only (a field the
  * form does not show keeps its value); and, when `e.lines` is given, its lines, written again
@@ -259,16 +320,9 @@ async function deviceRow(w: Writer, live: SQL) {
  */
 export const updateEntryVerb = defineVerb({
   name: "updateEntry",
-  input: z.object({
-    id: z.string(),
-    e: checkedEntry,
-    managed: z.array(z.string()),
-    /** When it was typed (`beside.ts`). */
-    now: time.optional(),
-    /** Planned, it leaves the hour it stands for a repeat at (`manyADay`). */
-    leaves: z.boolean().optional(),
-  }),
-  write: async (w, { id, e, managed: all, now, leaves }, given) => {
+  input: sheet,
+  write: async (w, asked, given) => {
+    const { id, e, managed: all, now, leaves } = asked;
     const columns = {
       day: e.day,
       status: e.status,
@@ -279,6 +333,8 @@ export const updateEntryVerb = defineVerb({
       ...(e.confidence !== undefined ? { confidence: e.confidence } : {}),
     };
     const live = and(eq(entries.id, id), isNull(entries.deletedAt))!;
+    const saved = isEaten(e.kind) ? await saveEaten(w, asked, columns) : null;
+    if (saved !== null) return saved;
     if (e.lines !== undefined || leaves) await keepRepeat(w, id, e.day);
     let done = await w.change(entries, and(live, ne(entries.source, DEVICE))!, columns);
     let managed = all;
@@ -309,22 +365,16 @@ export const updateEntryVerb = defineVerb({
     const [had, has] = [w.changes.at(-1)!.before[0]!, done[0]!];
     if (e.lines === undefined && isEaten(has.kind))
       await keepStatus(w, id, String(had["status"]), has.status);
-    if (managed.length > 0)
-      await w.drop(
-        entryValues,
-        and(eq(entryValues.entryId, id), inArray(entryValues.field, managed))!,
-      );
-    await w.add(
-      entryValues,
-      valueRows(
-        id,
-        e.values.filter((v) => managed.includes(v.field)),
-      ),
-    );
+    if (managed.length > 0) await w.drop(entryValues, valuesIn(id, managed));
+    await w.add(entryValues, valueRows(id, e.values, managed));
     if (e.lines !== undefined) {
-      const written = await withSources(w, e.lines, { entry: id, saved: e.itemId });
+      const ask = sourcesAsked(w, e.lines, { entry: id, saved: e.itemId });
+      const read = Object.keys(ask).length ? await together(w.db, ask) : {};
+      const lines = withSources(e.lines, read);
+      const on = { entry: id, anew: e.day };
+      const own = await ownLines(w, lines, has.status === "done", on);
       await dropLines(w, id);
-      await writeLines(w, id, written, has.status === "done");
+      await linesLater(w, id, own);
     }
     return true;
   },

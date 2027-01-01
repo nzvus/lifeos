@@ -140,10 +140,16 @@ type Asks = {
   ticked?: string;
   /** The entry the lines go on, there already. */
   on?: string | undefined;
+  /** It is to be done on this day, these its only lines: those it has now are no uses. */
+  anew?: string | undefined;
 };
 
 /** `Past` of the lines `l` answers (`id`, `item_id`, `product_id`, `values`), as one value. */
-function whole(w: Writer, l: SQL, { today, drifting, ticked, on }: Asks): SQL<Past> {
+function whole(
+  w: Writer,
+  l: SQL,
+  { today, drifting, ticked, on, anew }: Asks,
+): SQL<Past> {
   const { owner } = w;
   const since = today
     ? sql`${addDays(today, -USE_DAYS)}`
@@ -167,7 +173,8 @@ function whole(w: Writer, l: SQL, { today, drifting, ticked, on }: Asks): SQL<Pa
       where ${ownedBy(p, owner)} and ${p.partItemId} = ${c.id}),
     'uses', (select count(*) from ${entryLines} join ${entries} on ${LINE_ENTRY}
       where ${ownedBy(entryLines, owner)} and ${entryLines.productId} = ${c.id}
-        and ${entryLines.itemId} = ${c.parentId} and ${used} and ${entries.day} >= ${since}),
+        and ${entryLines.itemId} = ${c.parentId} and ${used} and ${entries.day} >= ${since}
+        ${anew ? sql`and ${entries.id} <> ${on}` : sql``}),
     'says', (select coalesce(json_agg(json_build_object('field', ${v.field},
         'num', ${v.num}::text, 'text', ${v.text}, 'source', ${v.source})), '[]')
       from ${catalogValues} as "v" where ${ownedBy(v, owner)} and ${v.itemId} = ${c.id}))`;
@@ -181,10 +188,12 @@ function whole(w: Writer, l: SQL, { today, drifting, ticked, on }: Asks): SQL<Pa
         'productId', "product_id", 'values', coalesce("values", '{}'))), '[]') from "r"),
       'drift', (select coalesce(json_agg("id"), '[]') from "d"),
       'counts', ${
-        on
-          ? sql`exists (select 1 from ${entries} where ${ownedBy(entries, owner)}
+        anew
+          ? sql`${anew}::date >= ${since}`
+          : on
+            ? sql`exists (select 1 from ${entries} where ${ownedBy(entries, owner)}
         and ${entries.id} = ${on} and ${USED_IN} and ${entries.day} >= ${since})`
-          : sql`false`
+            : sql`false`
       },
       'things', (select coalesce(json_agg(${thing}), '[]') from ${catalogItems} as "c"
         where ${ownedBy(c, owner)} and ${c.id} in (select "id" from "t"))))`;
@@ -255,13 +264,13 @@ export const pastTicked = (w: Writer, id: string) =>
 export function pastToBe(
   w: Writer,
   lines: readonly Pick<Line, "itemId" | "productId">[],
-  /** The entry they go on, when it is there already. */
-  on?: string,
+  /** The entry they go on, when it is there already; `anew`: to be done that day with these alone. */
+  on?: { entry: string; anew?: string },
 ) {
   const rows = lines.map((l) => ({ item_id: l.itemId, product_id: l.productId }));
   const l = sql`select null::uuid as "id", "item_id", "product_id", null::jsonb as "values"
     from jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) as "x"("item_id" uuid, "product_id" uuid)`;
-  return whole(w, l, { drifting: true, on });
+  return whole(w, l, { drifting: true, on: on?.entry, anew: on?.anew });
 }
 
 /** One of the four above as a select of its own. */

@@ -7,17 +7,29 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
-import { addEntryLineVerb, setEntryLineBrandVerb } from "../entries/lines";
+import {
+  addEntryLineVerb,
+  removeEntryLineVerb,
+  setEntryLineBrandVerb,
+  setEntryLineQuantityVerb,
+} from "../entries/lines";
 import { setEntryStatusVerb } from "../entries/status";
 import { setEntryTimeVerb } from "../entries/times";
-import { createEntryVerb, updateEntryVerb } from "../entries/write";
+import { createEntryVerb, linkEntryItemVerb, updateEntryVerb } from "../entries/write";
 import { createProductVerb, setEstimateVerb } from "../food/edit";
+import { makeWithPackVerb } from "../food/make-with-pack";
+import { createEstimateRecipeVerb } from "../food/recipes";
 import { removeBrandVerb, removePackVerb } from "../food/remove";
 import { setSourceVerb } from "../food/set-source";
+import type { IsoDate } from "../engines/time";
+import { toLibraryVerb } from "../food/to-library";
+import { turnFoodVerb } from "../food/turn";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { repeatEntry } from "../plans/repeat";
 import { actVerb } from "../verbs";
 import { run } from "../verbs/door";
 import { revert } from "../verbs/writer";
+import { makeBrandOfVerb } from "./brand-of";
 import { mergeItemsVerb } from "./merge";
 
 const AT = "2026-12-20T12:00:00.000Z";
@@ -83,42 +95,46 @@ const held = (table: string, column: number) =>
 // never eaten, on a day planned, on a day eaten
 // («deleted» with a day on it is refused: what is asked before it is known, and no write)
 const FOOD = `
-value                    3/3    3/3    4/6
-value filled in          4/3    4/3    4/3
-value taken away         4/3    4/3    5/6
-kcal                    3/3    3/3    3/3
-source of a kind         3/3    3/3    3/3
-source of a vitamin      2/3    2/3    2/3
-group                   3/3    3/3    4/6
-share eaten             4/3    4/3    4/6
-name                    3/3    3/3    3/3
-archived                3/3    3/3    3/3
-deleted                 3/3    2/0    2/0
-merged                 19/5   19/7  21/11
-given back              3/3    3/3    3/3
-deleted, archived       3/3    3/3    3/3
-given back, deleted     3/3    3/3    3/3
-marca made              4/24   4/24   4/27
-marca made, no value    3/22   3/22   3/22
-pack binned              2/3    2/3    2/3
-marca binned             3/3    3/3    4/6
-marca archived          3/3    3/3    4/6
-marca deleted           3/3    3/3    4/6
-marca given back        3/3    3/3    3/3
-joined                  19/5   19/7  21/11`;
+value                   2/2    2/2    3/4
+value filled in         3/2    3/2    3/2
+value taken away        2/2    2/2    3/4
+kcal                    2/2    2/2    2/2
+source of a kind        2/2    2/2    2/2
+source of a vitamin     2/2    2/2    2/2
+group                   2/2    2/2    3/4
+share eaten             3/2    3/2    3/4
+name                    2/2    2/2    2/2
+archived                2/2    2/2    2/2
+deleted                 2/2    1/0    1/0
+merged                  4/2    4/2    4/5
+given back              2/2    2/2    2/2
+deleted, archived       2/2    2/2    2/2
+given back, deleted     2/2    2/2    2/2
+marca made              3/2    3/2    3/4
+marca made, no value    3/2    3/2    3/2
+pack binned             2/2    2/2    2/2
+marca binned            2/2    2/2    3/4
+marca archived          2/2    2/2    3/4
+marca deleted           2/2    2/2    3/4
+marca given back        2/2    2/2    2/2
+joined                  3/2    3/2    3/5
+made a marca            3/2    3/3    3/3`;
 // the marche of the line's food say the same, or not
 const LINE = `
-logged                  3/16   3/16
-logged, planned         2/16   2/16
-ticked                   3/3    4/7
-unticked                 3/3    4/5
-line added               7/6    7/6
-line's marca             7/8    7/9
-line's marca off         7/8    7/8
-hour, planned            4/3    4/3
-hour ahead, eaten        5/3    5/3
-sheet, said done         3/3    4/7
-sheet, its foods too    8/10   8/10`;
+logged                  3/2    3/2
+logged, planned         2/2    2/2
+ticked                  2/2    3/5
+unticked                2/2    2/2
+line added              3/2    3/2
+line's marca            3/3    3/3
+line's marca off        3/3    3/3
+line's quantity         2/2    2/2
+line removed            3/2    3/2
+hour, planned           2/2    2/2
+hour ahead, eaten       2/2    2/2
+sheet, said done        2/2    3/5
+sheet, its foods too    3/2    3/2
+by hand over a repeat   7/2    7/2`;
 const act = (verb: string, type: string, id: string | null, payload: unknown = {}) =>
   ({ verb, type, id, payload, at: AT }) as const;
 
@@ -180,6 +196,10 @@ it.each(Object.keys(EATEN) as (keyof typeof EATEN)[])("a food %s", async (how) =
   await both("marca given back", actVerb, act("restore", "product", brand));
   const other = await item("food", "Actinidia", { vitC: 5 });
   await both("joined", mergeItemsVerb, { keepId: other, goneId: food, at: AT });
+  const bread = await item("food", "Pane", SAYS);
+  await EATEN[how](bread);
+  const asBrand = { keepId: other, goneId: bread, brand: "Forno", at: AT };
+  await both("made a marca", makeBrandOfVerb, asBrand);
   expect(sends).toEqual(held(FOOD, Object.keys(EATEN).indexOf(how)));
 });
 
@@ -207,6 +227,8 @@ it.each([false, true])("a line of a food whose marche differ: %s", async (differ
   await run(db, o, setEntryLineBrandVerb, { ...which, to } as never);
   const none = { ...to, productId: null };
   await both("line's marca off", setEntryLineBrandVerb, { ...which, to: none });
+  await both("line's quantity", setEntryLineQuantityVerb, { ...which, quantity: 50 });
+  await both("line removed", removeEntryLineVerb, which);
   const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
   const hour = { minute: 300, clock, now: AT };
   await both("hour, planned", setEntryTimeVerb, { ...hour, id: later });
@@ -220,5 +242,69 @@ it.each([false, true])("a line of a food whose marche differ: %s", async (differ
     e: foods,
     managed: [],
   });
+  // put by hand where its repeat falls, a line more: it takes the repeat's name first
+  const [today, next] = [
+    new Date("2026-12-20T07:00:00Z"),
+    new Date("2026-12-21T07:00:00Z"),
+  ];
+  const again = { days: [1, 2, 3, 4, 5, 6, 7], at: { minute: 480 } };
+  const one = { ...meal("done", line(food)), startAt: today };
+  const made = await run(db, o, createEntryVerb, one);
+  if (!made.ok) throw new Error(made.detail);
+  await repeatEntry(db, o, {
+    ...{ id: made.value, when: again, amounts: false },
+    ...{ today: DAY as IsoDate, clock, at: new Date(AT) },
+  });
+  const over = { ...one, status: "planned", day: "2026-12-21", startAt: next };
+  const hand = await run(db, o, createEntryVerb, over);
+  if (!hand.ok) throw new Error(hand.detail);
+  await both("by hand over a repeat", addEntryLineVerb, {
+    id: hand.value,
+    line: line(food),
+  });
   expect(sends).toEqual(held(LINE, Number(differ)));
+});
+
+// the whole of it on one that was there: a read, the rows, the line in the list
+const WHOLE = `
+food alone              3/2
+food, marca, pack       3/2
+marca and pack on it    3/2
+a code on a pack        3/2
+pasto to food           4/2
+food to pasto           3/2
+eaten, to food          4/3
+pasto kept             10/2`;
+it("a food with its marca and pack in one command, and «Tipo»", async () => {
+  const values = { kcal: "100" };
+  const food = { name: "Farro", unit: "g", values, barcode: null, extra: {} };
+  const pack = { name: "500 g", unit: "g", size: "500", barcode: "8001" };
+  const brand = { brand: "Lidl", values: {}, pack };
+  await both("food alone", makeWithPackVerb, { food, brand: null });
+  await both("food, marca, pack", makeWithPackVerb, { food, brand });
+  const id = await item("food", "Kiwi", SAYS);
+  await both("marca and pack on it", makeWithPackVerb, { food: { id }, brand });
+  const lidl = await item("product", "Lidl", {}, id);
+  await item("format", "500 g", { size: 500 }, lidl);
+  await both("a code on a pack", makeWithPackVerb, { food: { id }, brand });
+  const totals = { kcal: "620", protein: "31", carbs: "70", fat: "24", fibre: "5" };
+  const rough = { name: "Panino", totals: { ...totals, grams: "330" } };
+  const made = await run(db, o, createEstimateRecipeVerb, rough);
+  const its = made.ok ? made.value : "";
+  await both("pasto to food", turnFoodVerb, { id: its, to: "food" });
+  const { itemId, ...bare } = { ...line(its), name: "Panino", per100: totals };
+  expect(itemId).toBe(its);
+  const eaten = meal("done", { ...bare, itemId: null } as never);
+  const e = await run(db, o, createEntryVerb, eaten);
+  const [one] = eaten.lines;
+  const unnamed = { ...eaten, lines: [{ ...one!, name: "Calzone" }] };
+  const kept = await run(db, o, createEntryVerb, unnamed);
+  await both("pasto kept", toLibraryVerb, { id: kept.ok ? kept.value : "" });
+  await run(db, o, linkEntryItemVerb, { id: e.ok ? e.value : "", itemId: its });
+  await both("eaten, to food", turnFoodVerb, { id: its, to: "food" });
+  const other = await run(db, o, createEstimateRecipeVerb, { ...rough, name: "Toast" });
+  const toast = { id: other.ok ? other.value : "" };
+  await run(db, o, turnFoodVerb, { ...toast, to: "food" });
+  await both("food to pasto", turnFoodVerb, { ...toast, to: "recipe" });
+  expect(sends).toEqual(held(WHOLE, 0));
 });

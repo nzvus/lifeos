@@ -96,6 +96,6 @@ it("a day taken out: 5 for a food on its brand, however many other repeats there
     act: { do: "time", minute: 600 },
   };
   expect(await run(db, a, onRepeatDayVerb, hour)).toMatchObject({ value: { ok: true } });
-  expect(sent).toBe(8);
+  expect(sent).toBe(7);
   await t.close();
 });

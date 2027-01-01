@@ -8,15 +8,15 @@
  * change (ADR-0007): each day's totals stay the same (PROD-21). One verb through the door
  * (PAT-24): the brand made and «Unisci» in one transaction.
  */
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
-import { catalogItems, catalogParts, catalogValues, entryLines } from "../db/schema";
-import { ownedBy, type Owner } from "../identity/owner";
+import { catalogParts } from "../db/schema";
+import type { Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
+import { levelOf } from "../kinds/traits";
 import { call, defineVerb } from "../verbs/door";
-import type { Writer } from "../verbs/writer";
-import { ALIASES, MERGED_INTO, mergeIn, moveBought } from "./merge";
+import { ALIASES, MERGED_INTO, mergeIn, type Brand, type Joining } from "./merge";
 
 /** The brand a food's name says («Passata di pomodoro (Mutti)» → «Mutti»), else null. */
 export function brandInName(name: string): string | null {
@@ -48,73 +48,37 @@ export const makeBrandOfVerb = defineVerb({
   }),
   write: async (w, { goneId, keepId, brand, at }): Promise<boolean> => {
     if (goneId === keepId) return false;
-    const first = () => toBrand(w, goneId, brand);
-    return (await mergeIn(w, keepId, goneId, at, { of: "food", first })) !== null;
+    const name = brandName(brand);
+    const as = { name, of: (its: Joining) => toBrand(its, goneId, name) };
+    return (await mergeIn(w, keepId, goneId, at, { of: "food", brand: as })) !== null;
   },
 });
 
-/** The food as a brand still under itself, its lines and the meals' on it. */
-async function toBrand(w: Writer, goneId: string, brand: string): Promise<void> {
-  const owner = w.owner;
-  const products: { id: string; archivedAt: Date | null }[] = await w.db
-    .select({ id: catalogItems.id, archivedAt: catalogItems.archivedAt })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.catalog, "product"),
-        eq(catalogItems.parentId, goneId),
-        isNull(catalogItems.deletedAt),
-      ),
-    );
-  if (products.length === 0) {
-    const [row] = await w.add(catalogItems, [
-      { catalog: "product", name: brandName(brand), parentId: goneId },
-    ]);
-    products.push({ id: row!.id, archivedAt: null });
-  }
-  const main = (products.find((p) => !p.archivedAt) ?? products[0]!).id;
+/** The food as a brand, from what the join read: which one takes its lines, and what each lacked. */
+function toBrand({ items, values }: Joining, goneId: string, name: string): Brand {
+  const products = items.filter(
+    (i) => levelOf(i.catalog) === 1 && i.parentId === goneId && !i.deleted,
+  );
+  const made = products.length === 0 ? { id: crypto.randomUUID(), name } : null;
+  const ids = made ? [made.id] : products.map((p) => p.id);
+  const live = products.filter((p) => !p.archived).map((p) => p.id);
+  const main = live[0] ?? ids[0]!;
   // Each product keeps what it had through its food: the values it lacked.
-  const values = await w.db
-    .select()
-    .from(catalogValues)
-    .where(
-      and(
-        ownedBy(catalogValues, owner),
-        inArray(catalogValues.itemId, [goneId, ...products.map((p) => p.id)]),
-      ),
-    );
   const own = values.filter((v) => v.itemId === goneId && !FOOD_ONLY.has(v.field));
   const has = new Set(values.map((v) => v.itemId + v.field));
-  await w.add(
-    catalogValues,
-    products.flatMap((p) =>
-      own.flatMap(({ userId: _u, ...v }) =>
-        has.has(p.id + v.field) ? [] : [{ ...v, itemId: p.id }],
-      ),
+  const offered = live.length > 0 ? live : ids;
+  return {
+    ...{ main, made },
+    values: ids.flatMap((itemId) =>
+      own.flatMap((v) => (has.has(itemId + v.field) ? [] : [{ ...v, itemId }])),
     ),
-  );
-  await moveBought(w, main, goneId);
-  await w.change(
-    entryLines,
-    and(eq(entryLines.itemId, goneId), isNull(entryLines.productId))!,
-    { productId: main },
-  );
-  const offered = products.filter((p) => !p.archivedAt);
-  await w.change(
-    catalogParts,
-    and(
-      eq(catalogParts.partItemId, goneId),
-      // no brand, or one no longer offered: shown as the plain food (W-252, `offered.ts`)
-      sql`coalesce(${catalogParts.defaults}->>'preferredProduct', '') not in (${sql.join(
-        (offered.length > 0 ? offered : products).map((p) => sql`${p.id}`),
-        sql`, `,
-      )})`,
-    )!,
-    {
-      defaults: sql`(${catalogParts.defaults} - 'preferredFormat') || ${JSON.stringify({ preferredProduct: main })}::jsonb`,
-    } as never,
-  );
+    // no brand, or one no longer offered: shown as the plain food (W-252, `offered.ts`)
+    plain: sql`coalesce(${catalogParts.defaults}->>'preferredProduct', '') not in (${sql.join(
+      offered.map((id) => sql`${id}`),
+      sql`, `,
+    )})`,
+    on: sql`(${catalogParts.defaults} - 'preferredFormat') || ${JSON.stringify({ preferredProduct: main })}::jsonb`,
+  };
 }
 
 export function makeBrandOf(

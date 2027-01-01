@@ -4,12 +4,12 @@
  * its writes through the Writer; the clock and «now» are in the input, so a command replays the
  * same row.
  */
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import * as z from "zod";
-import { keepStatus } from "../catalog/keep-past";
+import { keepStatus, tickAsked } from "../catalog/keep-past";
 import type { Db } from "../db/db";
-import { readClock } from "../day/read";
-import { entries, entryValues } from "../db/schema";
+import { clockFrom, clockJson } from "../day/read";
+import { entries, entryValues, settings } from "../db/schema";
 import {
   instantAt,
   localParts,
@@ -23,13 +23,14 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { isEaten, kindRegistry, mealRoleAt } from "../kinds";
 import { lengthToCome } from "../plans/own-length";
 import { spanAt } from "../plans/repeat-kind";
-import { keepRepeat, manyADay } from "../plans/stands-for";
+import { keepRepeat, manyADay, repeatAsked } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import { DEVICE } from "../band/said";
 import { deviceField } from "./beside";
 import { dayClock, time } from "./inputs";
 import { stateMoved, TIMING_DEFAULTS } from "./timing";
+import { entryAsked, lockedRow } from "./values";
 
 const thisEntry = (id: string) => eq(entries.id, id);
 
@@ -37,35 +38,51 @@ const thisEntry = (id: string) => eq(entries.id, id);
  * A pasto's ruolo follows its hour while the hour gave it (FD-10: «from the time when not chosen»,
  * `roleSource` «auto»); one the user chose, or whose source is not said, stays.
  */
-async function roleFollows(w: Writer, id: string, kind: string, at: Date) {
+async function roleFollows(
+  w: Writer,
+  id: string,
+  kind: string,
+  at: Date,
+  { source: [source], clocks: [own] }: Awaited<ReturnType<typeof readMoved>>,
+) {
   const { fields } = kindRegistry().get(kind);
-  if (!fields.some((f) => f.key === "roleSource")) return;
-  const of = (field: string) =>
-    and(eq(entryValues.entryId, id), eq(entryValues.field, field))!;
-  const [source] = await w.db
-    .select({ text: entryValues.text })
-    .from(entryValues)
-    .where(and(ownedBy(entryValues, w.owner), of("roleSource")));
-  if (source?.text !== "auto") return;
-  const { clock, roleBounds } = await readClock(w.db, w.owner);
+  if (!fields.some((f) => f.key === "roleSource") || source?.text !== "auto") return;
+  const { clock, roleBounds } = clockFrom(own?.set);
   const text = mealRoleAt(localParts(at, clock.timeZone).minute, roleBounds);
-  await w.change(entryValues, of("role"), { text });
+  await w.changeLater(entryValues, valueOf(id, "role"), { text });
 }
+const valueOf = (id: string, field: string) =>
+  and(eq(entryValues.entryId, id), eq(entryValues.field, field))!;
+
+/** An entry about to be given another hour, locked, with what follows it: its ruolo, its repeat, what its lines keep. */
+const readMoved = (w: Writer, id: string) =>
+  w.underLock({
+    entry: entryAsked(w.db, w.owner, id),
+    source: w.db
+      .select({ text: entryValues.text })
+      .from(entryValues)
+      .where(and(ownedBy(entryValues, w.owner), valueOf(id, "roleSource"))),
+    clocks: w.db
+      .select({ set: clockJson })
+      .from(settings)
+      .where(ownedBy(settings, w.owner)),
+    repeat: repeatAsked(w, id),
+    // a move takes a tick off, never gives one (`stateMoved`)
+    tick: tickAsked(w, id, "planned"),
+  });
 
 /** «Sposta»: a planned entry at another time (start and end together); false when not a live planned one. */
 export const moveEntryVerb = defineVerb({
   name: "moveEntry",
   input: z.object({ id: z.string(), startAt: time, endAt: time.nullable() }),
   write: async (w, { id, startAt, endAt }) => {
-    const row = await timesOf(w.db, w.owner, id);
-    if (row && manyADay(row.kind)) await keepRepeat(w, id);
-    const rows = await w.change(
-      entries,
-      and(thisEntry(id), eq(entries.status, "planned"), isNull(entries.deletedAt))!,
-      { startAt, endAt },
-    );
-    if (rows[0]) await roleFollows(w, id, rows[0].kind, startAt);
-    return rows.length > 0;
+    const read = await readMoved(w, id);
+    const [row] = read.entry;
+    if (row?.status !== "planned") return false;
+    if (manyADay(row.kind)) await keepRepeat(w, id, undefined, read.repeat);
+    await w.changeLater(entries, thisEntry(id), { startAt, endAt });
+    await roleFollows(w, id, row.kind, startAt, read);
+    return true;
   },
 });
 
@@ -80,24 +97,6 @@ export function moveEntry(
 }
 
 const wallMinute = (m: number) => Number.isInteger(m) && m >= 0 && m < 1440;
-
-/** A live entry's day, times and status, locked for the change (the owner's, else none). */
-async function timesOf(db: Db, owner: Owner, id: string) {
-  const [row] = await db
-    .select({
-      day: entries.day,
-      startAt: entries.startAt,
-      endAt: entries.endAt,
-      status: entries.status,
-      kind: entries.kind,
-      source: entries.source,
-      blockId: entries.blockId,
-    })
-    .from(entries)
-    .where(and(ownedBy(entries, owner), thisEntry(id), isNull(entries.deletedAt)))
-    .for("update");
-  return row;
-}
 
 /** A device's time said again at its own minute: its seconds stay, the row is still its own. */
 const unmoved = (
@@ -130,7 +129,8 @@ export const setEntryTimeVerb = defineVerb({
   }),
   write: async (w, { id, minute, clock, now }) => {
     if (minute !== null && !wallMinute(minute)) return undefined;
-    const row = await timesOf(w.db, w.owner, id);
+    const read = await readMoved(w, id);
+    const [row] = read.entry;
     // a day a device counts has no hour of its own (`beside.ts`)
     if (!row || deviceField(row)) return undefined;
     const atEnd = row.endAt !== null && kindRegistry().get(row.kind).anchor === "end";
@@ -161,10 +161,14 @@ export const setEntryTimeVerb = defineVerb({
         };
     const status = stateMoved(row.status, startAt, TIMING_DEFAULTS.slackMin, now);
     // it stands for its repeat by the hour it leaves
-    if (row.status === "planned" && manyADay(row.kind)) await keepRepeat(w, id);
-    await w.change(entries, thisEntry(id), { startAt, endAt, status });
-    if (isEaten(row.kind)) await keepStatus(w, id, row.status, status);
-    if (startAt) await roleFollows(w, id, row.kind, startAt);
+    if (row.status === "planned" && manyADay(row.kind))
+      await keepRepeat(w, id, undefined, read.repeat);
+    if (isEaten(row.kind)) {
+      await keepStatus(w, id, row.status, status, read.tick[0]);
+      await w.changeLater(entries, thisEntry(id), { startAt, endAt, status });
+      if (startAt) await roleFollows(w, id, row.kind, startAt, read);
+      // the others' count is held as it was (`statements.db.test.ts`)
+    } else await w.change(entries, thisEntry(id), { startAt, endAt, status });
     const was = atEnd ? row.endAt : row.startAt;
     return was ? localParts(was, clock.timeZone).minute : null;
   },
@@ -203,7 +207,7 @@ const nearest = (was: Date, minute: number, day: IsoDate, clock: DayClock) =>
 async function moveEnd(
   w: Writer,
   id: string,
-  row: NonNullable<Awaited<ReturnType<typeof timesOf>>>,
+  row: NonNullable<Awaited<ReturnType<typeof lockedRow>>>,
   end: "start" | "end",
   minute: number,
   clock: DayClock,
@@ -252,7 +256,7 @@ export const setEntryEndVerb = defineVerb({
   }),
   write: async (w, { id, end, minute, clock }) => {
     if (!wallMinute(minute)) return undefined;
-    const row = await timesOf(w.db, w.owner, id);
+    const row = await lockedRow(w.db, w.owner, id);
     return row && moveEnd(w, id, row, end, minute, clock);
   },
 });

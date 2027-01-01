@@ -15,7 +15,7 @@ import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   MergeInPlace,
-  MergeSheet,
+  type MergeSheet,
   useToast,
   WORDS,
   type BoxEntry,
@@ -263,7 +263,15 @@ export const refusedOf = ({ refused, detail }: { refused: string; detail?: strin
 export const heard = <A extends Answer>(answer: Promise<A>) =>
   answer.catch((): Extract<Answer, { ok: false }> => ({ ok: false, refused: "lost" }));
 
-export function useObjectVerbs(server: VerbServer) {
+/**
+ * `page`: what an object's own page brings. `say`: who says what was done, since a verb may leave that
+ * page; else the hook's own toast. `Merge`: the sheet of its «Unisci»; a box joins in place, and its
+ * page does not load the sheet.
+ */
+export function useObjectVerbs(
+  server: VerbServer,
+  page?: { say: ReturnType<typeof useToast>["say"]; Merge: typeof MergeSheet },
+) {
   const router = useRouter();
   /** A toast's «Annulla»: run, then the page read again; its answer goes to the toast. */
   const undoing = (run: () => Promise<Answer | boolean | object>) => async () => {
@@ -273,7 +281,8 @@ export function useObjectVerbs(server: VerbServer) {
   };
   const undoOf = (token: string | null) =>
     token ? undoing(() => server.revert(token)) : undefined;
-  const { say, toast } = useToast();
+  const { say: here, toast } = useToast();
+  const say = page?.say ?? here;
   const [merging, setMerging] = useState<VerbTarget | null>(null);
   // «Unisci» on a box: open in place under its actions row, never a sheet (Q-381 (a), rule 05)
   const [joining, setJoining] = useState<string | null>(null);
@@ -349,8 +358,8 @@ export function useObjectVerbs(server: VerbServer) {
       };
     });
 
-  const sheet = (
-    <MergeSheet
+  const sheet = page && (
+    <page.Merge
       open={merging !== null}
       keep={merging?.title ?? ""}
       candidates={merging?.others ?? []}

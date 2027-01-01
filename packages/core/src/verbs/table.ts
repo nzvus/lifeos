@@ -150,6 +150,8 @@ export const ON: Readonly<Record<string, On>> = {
   createProduct: { on: { types: ["product"] }, actions: ["log"] },
   removeBrand: { on: { types: ["product"] }, actions: ["delete"] },
   createFormat: { on: { types: ["format"] }, actions: ["log"] },
+  // a form or a code: all of them in one
+  makeWithPack: { on: { types: ["food", "product", "format"] }, actions: ["log"] },
   setPackPrice: { on: { types: ["format"] }, actions: ["change"] },
   setPackSize: { on: { types: ["format"] }, actions: ["change"] },
   joinPack: { on: { types: ["format"] }, actions: ["merge"] },
