@@ -130,7 +130,13 @@ export function measureHeads() {
       if (t) {
         const r = document.createRange();
         r.selectNodeContents(t);
-        q = r.getBoundingClientRect();
+        // a name cut at its second line: what shows
+        const all = r.getBoundingClientRect();
+        const box = t.getBoundingClientRect();
+        q =
+          all.bottom > box.bottom + 1 && getComputedStyle(t).overflowY === "hidden"
+            ? box
+            : all;
       }
     }
     return q.height > 0 ? q.top + q.height / 2 : null;
@@ -361,9 +367,12 @@ export function measureConformity() {
       if (signs(up).includes("−") && signs(up).includes("+")) return up;
     return p;
   };
+  // a shut row is one tile, its box (VIS-40, 1 Jan): its words stand on it
+  const ROW = ".k-row.dense .k-box.bands:not(.is-open)";
   const held = new Map<Element, boolean>();
   const group = (e: Element) => {
-    if (e.closest(PRESS)) return false;
+    // a shut row and its key («Togli») are one thing, the row's (VIS-40)
+    if (e.closest(PRESS) || e.matches(ROW)) return false;
     if (!held.has(e))
       held.set(
         e,
@@ -376,8 +385,6 @@ export function measureConformity() {
     return held.get(e)!;
   };
   // a card: a box, a section, «Il giorno» and its levels (a painted panel, not a tile)
-  // a shut row is one tile, its box (VIS-40, 1 Jan): its words stand on it
-  const ROW = ".k-row.dense .k-box.bands:not(.is-open)";
   const CARD =
     ".k-box, .k-section, .k-block, .k-elenco, .k-dh, .k-dh-level, .k-page, .k-sheet";
   // allowed without a tile, each for its reason:
@@ -448,8 +455,13 @@ export function measureConformity() {
     const range = document.createRange();
     range.selectNodeContents(n);
     // a long name, cut or rolling over its whole window: the window is what it covers
+    // one cut at its last line (`line-clamp`): the lines past it are not on the screen
+    const foot =
+      getComputedStyle(el).webkitLineClamp === "none"
+        ? Infinity
+        : el.getBoundingClientRect().bottom;
     const rects = [...(cutLine(el) ?? range).getClientRects()].filter(
-      (r) => r.width > 0 && r.height > 0,
+      (r) => r.width > 0 && r.height > 0 && r.top < foot - 1,
     );
     tiles.set(s, [...(tiles.get(s) ?? []), { el, rects }]);
   }
@@ -459,7 +471,9 @@ export function measureConformity() {
   for (const [tile, texts] of tiles) {
     if (tile.matches(CARD) && !tile.matches(ROW)) continue;
     const lines: { top: number; bottom: number }[] = [];
-    for (const r of texts.flatMap((t) => t.rects).sort((a, b) => a.top - b.top)) {
+    // a shut row's tile is its head: a field it holds below («Marca») is another thing
+    const own = tile.matches(ROW) ? texts.filter((t) => t.el.closest(".k-top")) : texts;
+    for (const r of own.flatMap((t) => t.rects).sort((a, b) => a.top - b.top)) {
       const l = lines.at(-1);
       const both = l ? Math.min(l.bottom, r.bottom) - Math.max(l.top, r.top) : 0;
       if (l && both > Math.min(l.bottom - l.top, r.height) / 2)

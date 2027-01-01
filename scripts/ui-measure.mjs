@@ -63,6 +63,11 @@ export function siblingsInPage(bandPx = 24) {
   for (const el of all) {
     const cs = getComputedStyle(el);
     if (cs.display === "none" || /absolute|fixed/.test(cs.position)) continue;
+    // a shut row is one tile (VIS-40): its icon's square and its number's round ground are marks in it
+    if (
+      el.matches(".k-counts, .k-row.dense .k-box.bands:not(.is-open) > .k-top > .k-lead")
+    )
+      continue;
     const whole = el.getBoundingClientRect();
     if (!(whole.width > 24 && whole.height > 16 && surface(cs))) continue;
     const r = shown(el, whole);

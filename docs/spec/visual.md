@@ -92,7 +92,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   drawing wins on a doubt) takes the place, in every `density="row"` box shut, of VIS-41's corners and edge light, VIS-42's
   drawing, VIS-43's columns and VIS-111's liquid. One tile, 44 high: a thin edge says «press me»; what has happened stands
   on 9 % of its own colour, what is planned on the plain ground; the icon on a square of its colour; the name on two lines
-  rather than cut, whole once open; a number that grows through the day in a round pill; at the foot a level 3 high, its
+  rather than cut, open too; on one where a second line follows, which takes one (a row with nothing to open keeps both
+  whole, the second on a tile of its own); a number that grows through the day in a round pill; at the foot a level 3 high, its
   share, or protein, carbs and fat for a meal. The voto is its number, «?» when not known; its criteria are at the tap, in
   the open box. The numbers are tokens (`--own-ground` … `--level`, `tokens.css`). — Today: built; the open box is next.
 - **VIS-40** One Box for every item (PAT-12: whole surface). Head = icon · title · value or score chip ·

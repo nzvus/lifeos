@@ -232,7 +232,8 @@ textarea {
   grid-template-columns: 64px minmax(0, 1fr);
 }
 /* the hour is a tile to press (VIS-60): on a little of the row's colour once it has happened; what
-   is planned has the edge alone. Its zone goes on into the page's margin */
+   is planned has the edge alone. Its zone goes on into the page's margin, by the hour only: beside an
+   open box a tap in the margin leaves what is typed, it opens no clock */
 .k-rail {
   position: relative;
   align-self: stretch;
@@ -251,7 +252,8 @@ textarea {
 .k-rail::before {
   content: "";
   position: absolute;
-  inset: 0 -4px 0 -24px;
+  inset: 0 -4px auto -24px;
+  height: 44px;
 }
 .k-row.planned > .k-rail {
   background: none;
@@ -14797,6 +14799,7 @@ button.k-blockhead {
   background: var(--hatch);
 }
 .k-row.dense .k-box.bands:not(.is-open) > .k-top .k-head {
+  box-sizing: border-box;
   gap: 8px;
   min-height: 44px;
   padding-block: 4px;
@@ -14847,7 +14850,7 @@ button.k-blockhead {
 /* the line at the foot, 3 high, under the words; the words stand 2 higher for it */
 .k-row.dense .k-box.bands > .k-top > :is(.k-level, .k-lvstrip) {
   position: absolute;
-  inset: auto 10px 5px var(--rowin);
+  inset: auto 10px 4px var(--rowin);
   display: flex;
   gap: 1px;
   height: var(--level);
@@ -14864,8 +14867,11 @@ button.k-blockhead {
   .k-head {
   min-height: 40px;
 }
-/* open, its name is whole */
+/* open, its name takes two lines too: what a third would say, its parts below say */
 .k-row.dense .k-box.bands.is-open .k-head > .k-hlead > .k-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow-wrap: anywhere;
   white-space: normal;
 }
@@ -14902,12 +14908,26 @@ button.k-blockhead {
 .k-level:is(.bad, .danger) > i {
   background: var(--tomato);
 }
-.k-row.dense .k-box.bands:not(.is-open) > .k-top > .k-sub {
+/* a second line: the name and it take one each, two in the tile (VIS-111); what opens says the rest */
+.k-row.dense .k-box.bands:not(.is-open, .says) > .k-top > .k-sub {
   padding: 0 0 6px calc(var(--rowin) - 6px);
   background: none;
 }
+.k-row.dense .k-box.bands:not(.is-open, .says) > .k-top > .k-sub:not(.whole) > span,
+.k-row.dense
+  .k-box.bands:not(.is-open, .says)
+  > .k-top:has(> .k-sub)
+  .k-head
+  > .k-hlead
+  > .k-title {
+  -webkit-line-clamp: 1;
+}
+/* nothing opens: both are whole here, the second line on a tile of its own */
+.k-row.dense .k-box.bands.says:not(.is-open) > .k-top > .k-sub {
+  margin: var(--gap) -4px var(--gap) 0;
+}
 .k-row.dense .k-box.says:not(.is-open) > :is(.k-more, .k-bin, .k-lvstrip) {
-  margin-inline: 10px;
+  margin-inline: 6px;
 }
 .k-row.dense .k-box.bands:not(.is-open) > .k-top > .k-favmark {
   top: 1px;
