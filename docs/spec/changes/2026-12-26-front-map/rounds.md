@@ -74,7 +74,8 @@ answer told by the shell's toast and «Annulla». **Kinds:** Key; the six stand.
 A sign says itself where it is touched (PAT-115, W-284 (5); `four-signs.md`).
 
 **Need:** «usiamo una tile informativa al tocco, magari con variabili dinamiche che prendono le cifre del contesto e spiegano tutto». Its file:
-`packages/kit/src/SignPart.tsx` (the part with the one info tile, for every sign of the app). **Kinds:** a Fact; the six stand.
+`packages/kit/src/SignPart.tsx` (the part with the one info tile, for every sign of the app);
+`packages/kit/src/SaidTile.tsx` (the same sentence in what a tap already opened). **Kinds:** a Fact; the six stand.
 **Touches:** the law's own: the tile touched grows; a tap that already did something still does it in the same touch. It writes nothing.
 **Calendar:** nothing of it changes; its days' signs take the same part when W-219 comes.
 **Order:** the day's card first, then the owners in `four-signs.md`'s order.

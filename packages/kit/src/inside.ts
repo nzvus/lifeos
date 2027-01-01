@@ -19,4 +19,5 @@ export { InfoTile } from "./InfoTile";
 export { pickOffSaid } from "./sign-says";
 export { SignPart } from "./SignPart";
 export { microSaid, ringSaid } from "./nutrient-says";
+export { rowSaid } from "./row-says";
 export { eatenSaid, hoursSaid, levelSaid, spentSaid } from "./energy-says";
