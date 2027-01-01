@@ -4077,6 +4077,10 @@ button.k-link {
   flex: 1 0 100%;
   min-width: 0;
 }
+/* the part's own 4 px a side, taken from the ricetta that gives way */
+.k-iriga.whole .k-choicelist {
+  --least: 108px;
+}
 /* a stato that is off, on a lighter ground than the box's: as readable as it was */
 .k-iriga .k-statorow:not(.lens) > .k-stato.k-hchip:not(.on, [aria-disabled="true"]) {
   opacity: 0.52;
@@ -7544,7 +7548,7 @@ button.k-kname::after {
   }
   &:not(.on) {
     flex-shrink: 1;
-    min-width: 116px;
+    min-width: var(--least, 116px);
   }
 }
 .k-variant.opens > :is(.k-kinmeta, .k-vn) {
