@@ -265,7 +265,7 @@ export function Box({
         {e.mark && e.markLabel && <span className="k-sr">, {e.markLabel}</span>}
       </span>
       <span className="k-hright">
-        {row && mini && <RowVoto score={mini} />}
+        {row && mini && <RowScoreNumber score={mini} />}
         {chip}
         {e.gauge?.trend && !face && (
           <span
@@ -688,7 +688,7 @@ export function Box({
 const SCORE_WORD = { met: "bene", part: "così così", no: "male", none: "" } as const;
 
 /** A shut row's voto: its number in its band's colour, «?» when it is not known («—» beside the kcal read as a minus) (Q-636). */
-function RowVoto({ score }: { score: CriteriaData }) {
+function RowScoreNumber({ score }: { score: CriteriaData }) {
   return (
     <b
       className={"k-rvoto" + (score.value === null ? " none" : "")}

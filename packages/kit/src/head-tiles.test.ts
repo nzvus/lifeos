@@ -3,8 +3,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { MET, PART } from "./format";
-import { zoom } from "./Score";
 
 const css = fs.readFileSync(
   path.resolve(import.meta.dirname, "../styles/kit.css"),
