@@ -21,6 +21,12 @@ export const loadInside = (): Promise<Inside> =>
         return m;
       });
 
+/** The page held before a box shuts (`hold-page.ts`, come late too): a box opened asks for it. */
+export const holdSoon = () => {
+  if (inside) inside.holdPage();
+  else loadInside().catch(() => {});
+};
+
 const listen = (f: () => void) => {
   heard.add(f);
   return () => void heard.delete(f);
