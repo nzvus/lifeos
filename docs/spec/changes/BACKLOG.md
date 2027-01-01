@@ -42,15 +42,17 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-279** **What was typed is never lost nor misread, the last cases**
   **Outcome:** a number means what the user meant in every field, and a save with no answer says so and keeps it.
   **Why:** the twins of the 44 data faults, found by Builders on 26 Dec, not the user's words. Version one stops all work «but for a fault that loses data».
-  **Left:** (1) [done] the day's plan, 26 Dec: mended with #768, the dock's ninth pin with #766, the last four with this line's commit (a session begun stays on «Togli i
-  previsti», an hour kept through a tick, a planned entry saved from its page stays planned, a covered repeat stays out).
-  (2) [done] saves with no answer: 37 of 37 places say so; the last was the day's «Annulla» (26 Dec, #757 and W-280). What is sent again after a
-  lost answer is stored once (26 Dec), a scheda begun from the add too.
+  **Left:** (1), (2), (4) [done] 26 Dec: the day's plan (#766, #768); what is sent again is stored once; the thousands' dot.
   (3) [half] a set whose save fails waits on the phone, known by its id, and is sent again with what was changed on it since; «Finisci» with one unsent does not end, and
   says so (26 Dec, tried offline in a browser). A set the phone keeps says «Tenuta sul telefono, la salvo appena c’è rete» (the user's yes, 27 Dec); one it does not
   keep says today's words. The writes land in their order: the late «Togli», «Finisci» and «Cambia» beside a save (#801), a set changed from Oggi (#802), a set landed after
   its «Finisci» (27 Dec, `countsNow`). Left: a set done in flight mode on a real phone.
-  (4) [done] «1.000» is a thousand in the gym's rest, setup and reps, never in a load (26 Dec).
+  (5) [done] read again whole, 1 Jan: 14 faults left, mended. A number read wrong: «1 l» stored as 50 ml, «12abc» as 12, «1:30» porzioni, a 0 refused in RIR and load, «Vale
+  come adesso» emptied saved 0, «1e3», 0,25 g opened as 0,3, a rack weight dropped unsaid. Stored twice after a lost answer: «Registra» in the Elenco, the gym's «+», a tracker.
+  Lost: porzioni not stored but shown, a note and a value with no answer, what was typed when the day ended or a row landed above.
+  (6) [half] an add held only by its unique name says «già c'è» of its own first save, sent again: 14 places (branch `w279-retries`).
+  (7) [not begun] about 12 whole forms (Composer, FoodForm, EntrySheet, SettingsForm …) lose what was typed on «back» with no word: old pages, each mended as it is redone (W-207).
+  (8) [not begun] an entry opened by an add shuts the box open before it, and what is typed there then goes (read in `DayView.tsx`, `id + ":open"`, not run).
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
   `useSaved`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
   `audit-2026-12/data-loss-2026-12-24.md`.
@@ -842,6 +844,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **1 Jan, a number is the tile's own unit or refused (W-279), undone by reverting bc7f11375:** «12abc» is no longer 12; an ml tile reads l and cl; «m:ss» only where it is a time; 0 only where the tile goes to 0.
+  Warm-ups typed go to the count typed, not one step. A rack with 0 or over 200 kg is refused whole with today's words (undo: f1a6dd027). «10,12 14» stays 10,12 and 14: the comma is the decimal too.
+- **1 Jan, no answer keeps what was typed (W-279, PAT-13), undone by reverting b22415914 and 9f4f3cf5c:** the field does not open by itself, as it would take the focus and, offline, send and reopen at each leaving;
+  the next tap opens it with the text. A value of the Elenco with no answer says it is not known whether it is stored, not «Non è stato salvato».
 - **1 Jan, the day's kcal never under 1 200 (FD-20), undone by reverting its commit:** the spec said it, the code held the BMR alone. Each day of a shared week is held too, the green of the gap stops
   there, and the words name the floor that held. It changes a day only where the BMR is under 1,200.
 - **1 Jan, the push guard says every fault in one go (W-282), undone by reverting its commit:** nine pushes were refused one fault at a time, up to 7 minutes each. One cheap fault now waits for the
