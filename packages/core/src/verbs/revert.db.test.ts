@@ -432,7 +432,6 @@ describe("revert: at once and by row (W-250)", () => {
         return false;
       }
     };
-    const isMade = (c: Change) => c.table === "catalog_items" && !c.before.length;
     for (let i = 0; i < 40; i++) {
       await one(i);
       if (i < 8 || !did.length || r.next() < 0.3) continue;
@@ -444,12 +443,7 @@ describe("revert: at once and by row (W-250)", () => {
       const both = at > 0 && r.next() < 0.15;
       const some = did.slice(both ? at - 1 : at, at + 1);
       const changes = some.flatMap((d) => d.changes);
-      // a row at a time follows the list: the marca made goes once the lines have left it
-      const inOrder = some.flatMap(({ changes: its }) => [
-        ...its.filter(isMade),
-        ...its.filter((c) => !isMade(c)),
-      ]);
-      const [here, there] = [await atOnce(changes), await byRow(inOrder)];
+      const [here, there] = [await atOnce(changes), await byRow(changes)];
       const said = `REVERT_FROM=${seed} REVERT_SEEDS=1, at ${i}: ${some.map((d) => d.name).join(", ")}`;
       expect({ ...here, statements: 0 }, said).toEqual({ ...there, statements: 0 });
       if (here.said !== "done") {
@@ -617,6 +611,36 @@ describe("revert: at once and by row (W-250)", () => {
     });
     expect((await byRow([...list].reverse())).said).toBe("23503");
     expect((await byRow(list)).said).toBe("done");
+  });
+
+  it("a marca made with lines moved to it: undone by row too, and «changed» once a line moved on", async () => {
+    const [keepId, goneId, entryId, lineId] = [0, 1, 2, 3].map(() =>
+      crypto.randomUUID(),
+    ) as [string, string, string, string];
+    const own = { userId: a.id };
+    await db.insert(s.catalogItems).values([
+      { ...own, id: keepId, catalog: "food", name: "Passata" },
+      { ...own, id: goneId, catalog: "food", name: "Passata (Mutti)" },
+    ]);
+    await db
+      .insert(s.entries)
+      .values({ ...own, id: entryId, kind: "meal", day: DAY, status: "done" });
+    const food = { quantity: "10", unit: "g", name: "Passata", position: 0 };
+    await db
+      .insert(s.entryLines)
+      .values({ ...own, ...food, id: lineId, entryId, itemId: goneId });
+    const input = { goneId, keepId, brand: "Mutti", at: new Date() };
+    const made = await run(db, a, makeBrandOfVerb, input, { id: crypto.randomUUID() });
+    if (!made.ok) throw new Error("not made");
+    const [one, two] = [await atOnce(made.changes), await byRow(made.changes)];
+    expect(two.said).toBe("done");
+    expect({ ...one, statements: 0 }).toEqual({ ...two, statements: 0 });
+    await db
+      .update(s.entryLines)
+      .set({ quantity: "20" })
+      .where(eq(s.entryLines.id, lineId));
+    for (const way of [atOnce, byRow])
+      expect((await way(made.changes)).said).toBe("refused");
   });
 
   it("a list that names another's row writes nothing", async () => {

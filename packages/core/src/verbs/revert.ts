@@ -306,24 +306,33 @@ async function revertAtOnce(db: Db, owner: Owner, told: Change[]): Promise<Chang
   });
 }
 
-/** Whether a row of the owner lies under `rows` of `table` that the changes do not name. */
-async function hasUnder(
+/**
+ * Those of `rows` that a row the changes name still points to, by a key that stops their delete (a
+ * marca made, the lines moved to it); null when a row the changes do not name lies under one.
+ */
+async function heldBelow(
   t: Db,
   owner: Owner,
   table: OwnedTable,
   rows: Row[],
   named: Set<string>,
-): Promise<boolean> {
-  for (const { child, cols, parent } of UNDER.get(table) ?? []) {
+): Promise<Row[] | null> {
+  const held = new Set<Row>();
+  for (const { child, cols, parent, goes } of UNDER.get(table) ?? []) {
     const at = or(...rows.map((r) => and(...cols.map((c, i) => eq(c, r[parent[i]!])))));
     const found = (await t
       .select()
       .from(child as PgTable)
       .where(and(ownedBy(child, owner), at))) as Row[];
     const name = getTableConfig(child).name;
-    if (found.some((row) => !named.has(name + keyText(keyOf(child), row)))) return true;
+    if (found.some((row) => !named.has(name + keyText(keyOf(child), row)))) return null;
+    if (goes) continue;
+    const own = Object.entries(getTableColumns(child));
+    const its = cols.map((c) => own.find(([, x]) => x.name === c.name)![0]);
+    const pointed = new Set(found.map((row) => keyText(its, row)));
+    for (const row of rows) if (pointed.has(keyText(parent, row))) held.add(row);
   }
-  return false;
+  return [...held];
 }
 
 /** Rows only added that nothing can point to, taken away together this many at a time. */
@@ -361,6 +370,8 @@ function revertByRow(db: Db, owner: Owner, changes: Change[]): Promise<Change[]>
   return whole(db, async (t) => {
     const w = new Writer(t, owner);
     const keepPast = await pastOf(w, changes);
+    // one statement's writes have no order in the list: a row others still point to goes after them
+    const last: [OwnedTable, Row][] = [];
     for (const c of [...changes].reverse()) {
       const table = TABLES.get(c.table);
       if (!table) throw new Error(`revert: ${c.table} is not an owned table`);
@@ -374,9 +385,11 @@ function revertByRow(db: Db, owner: Owner, changes: Change[]): Promise<Change[]>
       if (alone) continue;
       const was = new Map(c.before.map((r) => [keyText(keys, r), r]));
       const gone = c.after.filter((row) => !was.has(keyText(keys, row)));
-      if (gone.length && (await hasUnder(t, owner, table, gone, named)))
-        throw new Changed();
-      for (const row of gone) await w.drop(table, byKey(table, row));
+      const held = gone.length ? await heldBelow(t, owner, table, gone, named) : [];
+      if (!held) throw new Changed();
+      for (const row of gone)
+        if (held.includes(row)) last.push([table, row]);
+        else await w.drop(table, byKey(table, row));
       const added = new Set(c.after.map((r) => keyText(keys, r)));
       for (const row of c.before) {
         if (row["userId"] !== owner.id) throw new Error("revert: a row of another owner");
@@ -385,6 +398,7 @@ function revertByRow(db: Db, owner: Owner, changes: Change[]): Promise<Change[]>
         else await w.add(table, [row as never]);
       }
     }
+    for (const [table, row] of last) await w.drop(table, byKey(table, row));
     await keepPast?.();
     await addChange(t, owner, w.changes, { device });
     return w.changes;
