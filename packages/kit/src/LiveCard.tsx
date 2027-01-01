@@ -5,17 +5,11 @@
  * cells, the week's bands, today's pairs). One piece for the gym and for a finished session's
  * box on the day (W-129 (23), his 6 Dec «riutilizzare gli stessi elementi grafici… identici»).
  */
-import {
-  Fragment,
-  useState,
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import { AboutTile } from "./About";
+import { Fragment, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
+import { useGrown } from "./grown";
 import {
   judged,
   LiveKeys,
@@ -25,6 +19,7 @@ import {
   mu,
   pct,
   type Judged,
+  WordsPart,
 } from "./LiveRun";
 import { LIST_STEP } from "./list";
 import { useNext } from "./List";
@@ -100,6 +95,9 @@ export function LiveCard({
 
 /* ---------- the second view: every fact a tile (W-113) ---------- */
 
+/** The head is its row's one tile that grows. */
+const HEAD = "head";
+
 /** A block's head, a tile each: icon · name · what its numbers are, if it has any. */
 export function BlockHead({
   icon,
@@ -113,10 +111,11 @@ export function BlockHead({
   unit?: string;
   /** The block's «+N» (`useNext`), beside the head. */
   more?: ReactNode;
-  /** Its «cos'è» (`AboutWords`' key): a tap on the head shows it under it (PAT-112, Q-375 (a)). */
+  /** Its «cos'è» (`AboutWords`' key): a tap grows the head into it (PAT-112, PAT-13). */
   about?: string;
 }) {
-  const [open, setOpen] = useState(false);
+  const grown = useGrown();
+  const open = grown.key === HEAD;
   const inside = (
     <>
       <span className="i">
@@ -129,9 +128,10 @@ export function BlockHead({
   const head = about ? (
     <button
       type="button"
-      className="k-blockhead"
-      aria-pressed={open}
-      onClick={() => setOpen((o) => !o)}
+      className={"k-blockhead" + (open ? " k-grown" : "")}
+      aria-expanded={open}
+      onClick={() => grown.toggle(HEAD)}
+      {...grown.tile(HEAD)}
     >
       {inside}
     </button>
@@ -148,11 +148,7 @@ export function BlockHead({
       ) : (
         head
       )}
-      {about && open && (
-        <div className="k-liveabout">
-          <AboutTile of={about} title={name} />
-        </div>
-      )}
+      {about && open && <WordsPart grown={grown} of={about} title={name} />}
     </>
   );
 }

@@ -104,3 +104,21 @@ it("the legend: a part under the three, one at a time", async () => {
   expect(await tap("done")).toBe("done plan last part of chart:done");
   expect(await tap("last")).toBe("done plan last part of chart:last");
 });
+
+it("a block's head: its part right under it, after its «+N»", async () => {
+  const { BlockHead } = await import("./LiveCard");
+  const draw = () =>
+    small.it!.draw(() =>
+      BlockHead({
+        icon: { icon: "target" },
+        name: "Settimana",
+        about: "chart:week",
+        more: "+4",
+      }),
+    );
+  draw();
+  await settle();
+  (small.it!.find(draw(), (p) => "data-grow" in p)["onClick"] as () => void)();
+  await settle();
+  expect(order(draw())).toEqual(["head", "part of chart:week"]);
+});

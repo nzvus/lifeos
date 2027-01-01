@@ -14440,8 +14440,7 @@ button.k-livename {
 .k-livestep > .k-step:has(.k-steptap):not(:has(:focus-visible)):focus-within {
   outline: none;
 }
-.k-liveadvice,
-.k-liveabout {
+.k-liveadvice {
   grid-column: 1 / -1;
 }
 
@@ -14764,8 +14763,8 @@ button.k-blockhead {
   background: none;
   text-align: start;
 }
-button.k-blockhead[aria-pressed="true"] > span {
-  box-shadow: inset 0 0 0 1.5px var(--ink);
+:is(.k-sbody button, button).k-blockhead.k-grown > span {
+  background: none;
 }
 .k-trendabout {
   grid-column: 1 / -1;
