@@ -73,11 +73,9 @@ function declared(): string[] {
   add("serie", ["warmups", "count"]);
   // a count of one side (Q-434 (a)): the set's `side` column (TR-13)
   add("serie", ["side"]);
-  // the live gym chart's parts (Q-375 (a)): its legend, the trend's lines, the second view's blocks
+  // the live gym chart's parts (Q-375 (a)): the trend's lines, the second view's blocks (its
+  // three marks' legend went with PAT-115: a bar's own tap says them, `live-says.ts`)
   add("chart", [
-    "done",
-    "plan",
-    "last",
     "forza",
     "volume",
     "voto",
