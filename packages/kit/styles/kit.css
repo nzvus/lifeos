@@ -7651,7 +7651,7 @@ button.k-kname::after {
    tile whose value would change is yellowed (his «ingiallimento»), one he keeps a thin edge */
 .k-box.bands .k-zones .k-kinrow > .k-variant.planned {
   outline: 1.5px solid var(--kin, var(--ink));
-  outline-offset: -2px;
+  outline-offset: -1.5px;
   --hc: var(--kin, var(--ink));
   --hp: 38%;
   background: var(--hatch);
