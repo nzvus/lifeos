@@ -380,7 +380,9 @@ export function useObjectVerbs(
 
   /** A change made in place (PAT-13): «Salvato · Annulla»; a refusal in his words, or null. */
   const saved = async (answer: Promise<Answer>): Promise<string | null> => {
-    const r = await heard(answer);
+    const r = await answer.catch(() => null);
+    // it may be stored: said so, and the field keeps what was typed (`useValueEdit`)
+    if (!r) return repeat.unanswered;
     if (!r.ok) return refusal(r.refused);
     say(common.states.saved + (r.doubt ?? ""), undoOf(r.undo));
     router.refresh();
@@ -411,7 +413,7 @@ export function useObjectVerbs(
   /** An answer whose refusal is already in his words: «Salvato · Annulla», or that refusal. */
   const said = async (answer: Promise<Answer>): Promise<string | null> => {
     const r = await answer.catch(() => null);
-    if (!r) return refusal("lost");
+    if (!r) return repeat.unanswered;
     return r.ok ? saved(Promise.resolve(r)) : r.refused;
   };
   /** A kind or micro saved in place (his §224): «Salvato · Annulla»; a refusal, or null. */

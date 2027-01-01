@@ -21,6 +21,7 @@ import { Library } from "./library/Library";
 import type { LibraryRow } from "./library/library";
 import { PantryActions } from "./library/PantryActions";
 import { useJoin } from "./library/way-of";
+import { useObjectVerbs } from "./objects/use-object-verbs";
 import { ThisTime } from "./plan/ThisTime";
 import { WeightsForm } from "./progress/WeightsForm";
 import { StartButton } from "./training/StartButton";
@@ -311,6 +312,14 @@ describe("a tap whose save has no answer says so", () => {
     await settled();
     // nobody answered: said so, not «not saved» (W-280 (2))
     expect(say).toHaveBeenCalledWith(REPEAT.unanswered);
+  });
+
+  it("a value of the Elenco: nobody knows if it is stored, and its field is told so", async () => {
+    const server = { rename: lost, edit: lost, brand: { estimate: lost } } as never;
+    const verbs = draw(() => useObjectVerbs(server));
+    expect(await verbs.rename!("food", "f", "Riso")).toBe(REPEAT.unanswered);
+    expect(await verbs.editValue!("food", "f", "k", 1)).toBe(REPEAT.unanswered);
+    expect(await verbs.editEstimate!("f", "kcal", 1)).toBe(REPEAT.unanswered);
   });
 
   it("two meals joined, and its «Annulla» told to the toast", async () => {

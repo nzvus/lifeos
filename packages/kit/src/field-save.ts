@@ -50,8 +50,8 @@ export function useFieldSave<T>({
   again?: boolean | undefined;
   /** The typed text as a value, or a refusal in words. */
   parse: (raw: string) => { ok: T } | { refused: string };
-  /** Shuts the field and saves; the new value shows at once (`useValueEdit`). */
-  save: (value: T) => void;
+  /** Shuts the field and saves; the new value shows at once (`useValueEdit`). `raw`: as typed. */
+  save: (value: T, raw: string) => void;
   /** What is typed is no value: shuts the field, the old one back, and says why. */
   refuse: (why: string) => void;
   close: () => void;
@@ -81,7 +81,7 @@ export function useFieldSave<T>({
       const p = fieldCommit(raw, value, parse, opened, again);
       if ("refused" in p) refuse(p.refused);
       else if ("same" in p) close();
-      else save(p.save);
+      else save(p.save, raw);
     });
   last.current = commit;
   return {
