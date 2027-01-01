@@ -15,6 +15,9 @@ export type FamilyItem = {
   name?: string;
 };
 
+/** The value of one joined into another («Unisci»): the one kept. */
+export const MERGED_INTO = "mergedInto";
+
 /** How deep variants may go (ADR-0060 tripwire: past three, rethink). */
 export const MAX_VARIANT_DEPTH = 3;
 

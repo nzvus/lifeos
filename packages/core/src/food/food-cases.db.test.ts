@@ -207,3 +207,73 @@ describe("RP-01 two rough pasti joined", () => {
     );
   });
 });
+
+describe("PA-36 a day's numbers set aside, the pasto joined, the numbers put back", () => {
+  const PANINO = { kcal: "900", protein: "40", vitC: "12" };
+  const bed = async () => {
+    const [dish, meal] = [
+      await createEstimateRecipe(db, o, "Panino", PANINO),
+      await createEstimateRecipe(db, o, "Panino 2", PANINO),
+    ];
+    const id = await hands.eaten(DAYS[0]!, [{ food: null, values: { kcal: 900 } }], meal);
+    await db
+      .insert(s.entryValues)
+      .values({ userId: o.id, entryId: id, field: "estimated", bool: true });
+    const line = { itemId: milk, productId: null, name: "Latte", quantity: "100" };
+    const added = await addEntryLine(db, o, id, {
+      ...line,
+      ...{ unit: "g", per100: { kcal: "50" } },
+    });
+    // the food out again: what comes back is the pasto's alone
+    await db.delete(s.entryLines).where(eq(s.entryLines.id, added as string));
+    expect(await ofEntry(id)).toBeNull();
+    return { dish, meal, id };
+  };
+  const kcal = async (id: string) => {
+    const lines = await db
+      .select()
+      .from(s.entryLines)
+      .where(eq(s.entryLines.entryId, id));
+    const [v] = await db
+      .select()
+      .from(s.entryLineValues)
+      .where(eq(s.entryLineValues.lineId, lines[0]!.id));
+    const values = { kcal: v!.num! };
+    return Number(lineTotals([{ quantity: lines[0]!.quantity, values }])["kcal"]);
+  };
+
+  it("the day follows the joins to the one kept, its numbers as typed; each «Annulla»", async () => {
+    const { dish, meal, id } = await bed();
+    const last = await createEstimateRecipe(db, o, "Panino 3", PANINO);
+    const start = [await ownerTables(db, o), await hands.shown()];
+    const did = [];
+    for (const [gone, keep] of [
+      [meal, dish],
+      [dish, last],
+    ] as const) {
+      const r = await join(gone, keep);
+      expect(r).toMatchObject({ value: "same" });
+      if (r.ok) did.push(r.changes);
+      expect(await hands.shown()).toEqual(start[1]);
+    }
+    const joined = await ownerTables(db, o);
+    const back = await run(db, o, putBackAsideVerb, { id });
+    expect([await ofEntry(id), await kcal(id)]).toEqual([last, 900]);
+    if (back.ok) did.push(back.changes);
+    expect(await revert(db, o, did.pop()!)).toEqual({ ok: true });
+    expect(await ownerTables(db, o)).toEqual(joined);
+    for (const changes of did.reverse())
+      expect(await revert(db, o, changes)).toEqual({ ok: true });
+    expect([await ownerTables(db, o), await hands.shown()]).toEqual(start);
+    // no join any more: its own
+    await putBackAside(db, o, id);
+    expect(await ofEntry(id)).toBe(meal);
+  });
+
+  it("archived, never joined: it is still that day's", async () => {
+    const { meal, id } = await bed();
+    expect((await act(db, o, "archive", "recipe", meal, {})).ok).toBe(true);
+    await putBackAside(db, o, id);
+    expect(await ofEntry(id)).toBe(meal);
+  });
+});

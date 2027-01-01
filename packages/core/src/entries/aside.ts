@@ -4,11 +4,13 @@
  * nowhere. It comes back as the line it was: beside the foods, when asked; alone, when the last food
  * is taken out. The saved meal it named and its confidence go and come with it.
  */
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import * as z from "zod";
+import { MERGED_INTO } from "../catalog/family";
 import type { Db } from "../db/db";
 import {
   catalogItems,
+  catalogValues,
   entries,
   entryLines,
   entryLineValues,
@@ -131,7 +133,20 @@ export async function takeBack(w: Writer, id: string): Promise<boolean> {
   await w.drop(entryValues, valueAt(id, ASIDE_FIELD));
   await w.drop(entryValues, valueAt(id, "estimated"));
   await w.add(entryValues, [{ entryId: id, field: "estimated", bool: true }]);
-  // alone again, it is the saved meal's it came from, if that is still there
+  // alone again, it is the saved meal's it came from, if that is still there; joined into another
+  // since, the kept one's (PA-36 of W-286): a later join of that one moved the mark on with it
+  const into = w.db
+    .select({ id: catalogValues.refItemId })
+    .from(catalogValues)
+    .innerJoin(catalogItems, eq(catalogItems.id, catalogValues.itemId))
+    .where(
+      and(
+        ownedBy(catalogValues, w.owner),
+        eq(catalogValues.itemId, a.itemId ?? id),
+        eq(catalogValues.field, MERGED_INTO),
+        isNotNull(catalogItems.archivedAt),
+      ),
+    );
   const [item] =
     a.itemId && at === 0
       ? await w.db
@@ -140,7 +155,7 @@ export async function takeBack(w: Writer, id: string): Promise<boolean> {
           .where(
             and(
               ownedBy(catalogItems, w.owner),
-              eq(catalogItems.id, a.itemId),
+              eq(catalogItems.id, sql`coalesce((${into}), ${a.itemId}::uuid)`),
               // an ingrediente since (`food/turn.ts`): no pasto names it
               inArray(catalogItems.catalog, madeOf("food")),
             ),

@@ -37,12 +37,12 @@ import {
 } from "../food/recipes";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { letGo, type Part } from "./family";
+import { letGo, MERGED_INTO, type Part } from "./family";
 import { keepPast } from "./keep-past";
 
 /** The names an item answers to besides its own, one per line. */
 export const ALIASES = "aliases";
-export const MERGED_INTO = "mergedInto";
+export { MERGED_INTO };
 
 export type MergeResult = {
   moved: { entries: number; lines: number; plans: number };
