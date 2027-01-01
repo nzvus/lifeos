@@ -91,6 +91,11 @@ describe("The day card's pieces (W-47 task 4; PRD-23, MOD-65, VIS-70)", () => {
     expect(hours.at(-1)).toBeCloseTo(6.25);
     expect(hours.filter((v) => v !== null)).toHaveLength(6);
     expect(s.spark!.lines[0]!.band).toEqual([7, 9]);
+    // its band says whose it is where it is tapped (PAT-115)
+    expect(s.spark!.lines[0]!.sign).toEqual({
+      ...{ unit: "h", name: "Sonno" },
+      band: { by: "norm" },
+    });
     expect(f[1]!.w).toBe("scorte · in aumento");
     expect(f[2]!.at).toBeUndefined();
     // his §8: no «costo», the € and the wallet say it

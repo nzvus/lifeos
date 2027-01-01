@@ -288,6 +288,40 @@ function OwnTiles({ f }: { f: SmallFactData }) {
   );
 }
 
+/** What a fact grows into: its chart, and what its shut tile's sign says (PAT-115). A `Trend` says it
+ * itself; under a `Progress` it is one more tile, till a tap there says that chart's own. */
+function FactPart({
+  f,
+  grown,
+  inside,
+}: {
+  f: SmallFactData;
+  grown: Grown;
+  inside: NonNullable<Grown["inside"]>;
+}) {
+  const [first, setFirst] = useState(true);
+  const said = first && !f.trend ? inside.factSaid(f) : null;
+  return (
+    <>
+      <div
+        className="k-sfact-grown"
+        onClick={(e) => {
+          const on = e.target as Element;
+          if (on.closest(".k-at-hit")) setFirst(false);
+          if (!on.closest(ACTS_IN)) grown.shut();
+        }}
+      >
+        {f.trend ? (
+          <Trend d={f.trend} explained={!!f.trend.lines[0]?.band} />
+        ) : (
+          f.at && <Progress d={f.at} wide />
+        )}
+      </div>
+      {said && <inside.InfoTile {...said} explain={{ open: true }} />}
+    </>
+  );
+}
+
 /** What acts inside a grown fact: a tap on it only acts (its chips and lines, a chart's level or its
  * sentence, PAT-115), and the sentence is read; elsewhere it shuts. */
 export const ACTS_IN = "button, .k-sfact-grown .k-grownpart";
@@ -352,18 +386,7 @@ export function SmallFacts({ facts }: { facts: SmallFactData[] }) {
               {open === lit ? (
                 <OwnTiles f={open} />
               ) : (
-                <div
-                  className="k-sfact-grown"
-                  onClick={(e) => {
-                    if (!(e.target as Element).closest(ACTS_IN)) grown.shut();
-                  }}
-                >
-                  {open.trend ? (
-                    <Trend d={open.trend} />
-                  ) : (
-                    open.at && <Progress d={open.at} wide />
-                  )}
-                </div>
+                <FactPart f={open} grown={grown} inside={inside} />
               )}
             </inside.GrownPart>
           )}

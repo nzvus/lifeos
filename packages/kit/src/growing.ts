@@ -170,7 +170,9 @@ export function useGrowing(grown: Grown | undefined) {
     const back = grown.byHand.current ? anchorOff() : null;
     // a tap shuts what is open elsewhere (`shut-outside.ts`); a hold's lift is no tap: said here
     if (grown.byHand.current)
-      for (const [other, shutIt] of drawn) if (!other.contains(t)) shutIt(t);
+      for (const [other, shutIt] of drawn)
+        // one drawn inside this very part came with it
+        if (!other.contains(t) && !p.contains(other)) shutIt(t);
     drawn.set(p, (kept) => grown.leave.current?.(kept));
     // grown by a hand, not drawn so: it and its end come in sight by the least, and it moves
     if (grown.byHand.current) t.scrollIntoView({ block: "nearest", inline: "nearest" });

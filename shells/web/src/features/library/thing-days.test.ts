@@ -24,7 +24,9 @@ import {
   FRIDAYS,
   onAPage,
   open,
+  planned,
   STATES,
+  use,
   type Box,
   type Fn,
   type Props,
@@ -137,6 +139,55 @@ describe("days.tsv, on the box of a scheda: looking never writes", () => {
       expect([b.toasts, b.gone]).toEqual([[], []]);
     });
   }
+});
+
+describe("a day opened says its hatch, in the same tap (PAT-115)", () => {
+  const SAID: Record<string, string[]> = {
+    "past, done": [],
+    "past, planned and never ticked": [
+      "Previsto: alle 18:00, l’ora è passata e non è segnato.",
+    ],
+    "today, nothing": [],
+    "today, planned": ["Previsto: alle 18:00, non ancora segnato."],
+    "today, its session running": ["In corso: dalle 18:00, non è finito."],
+    "coming, only a repeat fills it": ["Previsto: alle 19:00, non ancora segnato."],
+    "two uses or more on one day": [
+      "Previsto: alle 10:00, non ancora segnato.",
+      "Previsto: alle 18:00, non ancora segnato.",
+    ],
+  };
+  const saidOn = (b: Box) =>
+    b
+      .now()
+      .filter((e) => (e.type as { name?: string }).name === "InfoTile")
+      .map((e) => e.props["title"] + ": " + e.props["text"]);
+  for (const [state, said] of Object.entries(SAID))
+    it(state, async () => {
+      const b = await open(at(state));
+      expect(saidOn(b)).toEqual([]);
+      b.tap(b.cell());
+      await b.settle();
+      expect(saidOn(b)).toEqual(said);
+      expect(b.acts).toEqual([]);
+      b.tap(b.cell());
+      await b.settle();
+      expect(saidOn(b)).toEqual([]);
+    });
+  it("today, its hour gone; its clock open says it once; «Ripeti» open says its own", async () => {
+    const b = await open({
+      on: day(16, { uses: [use("u1", { ...planned, minute: 480 })] }),
+    });
+    b.tap(b.cell());
+    await b.settle();
+    const late = ["Previsto: alle 08:00, l’ora è passata e non è segnato."];
+    expect(saidOn(b)).toEqual(late);
+    b.tap(b.key("Cambia ora"));
+    await b.settle();
+    expect(saidOn(b)).toEqual(late);
+    b.tap(b.key("Ripeti"));
+    await b.settle();
+    expect(saidOn(b)).toEqual([]);
+  });
 });
 
 describe("a key acts once, says the state it was drawn for, and has its «Annulla»", () => {

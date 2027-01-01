@@ -25,6 +25,7 @@ import { listenBack } from "./back";
 import { addDays, shiftMonth } from "./calendar";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
+import { useInside } from "./inside-late";
 import { useStillTap } from "./still-tap";
 import { leaveMs, useLeave } from "./leave";
 import { joinCorners, keepJoined } from "./join";
@@ -34,7 +35,13 @@ import { monthSaid, Months, MonthTile, monthShort } from "./Months";
 import { cssShare } from "./numbers";
 import { Swipe } from "./Swipe";
 import { OWN_FINGER } from "./swipe-axis";
-import { daySaid, rowTiles, TIME_WORDS, type TimeDays } from "./time-days";
+import {
+  daySaid,
+  rowTiles,
+  TIME_WORDS,
+  type TimeCount,
+  type TimeDays,
+} from "./time-days";
 
 const W = TIME_WORDS;
 /** Where today, or the day opened, stands in the row as it is drawn, px from its left. */
@@ -67,11 +74,11 @@ function placeOf(tile: HTMLElement): number {
 }
 
 /** A count's day: its bar, and the goal's line across it. */
-const Count = ({ share }: { share: number }) => (
+const Count = ({ v, goal }: TimeCount) => (
   <>
     <i
-      className={"fill" + (share >= 1 ? " met" : "")}
-      style={{ height: cssShare(Math.min(1, share * GOAL)) }}
+      className={"fill" + (v >= goal ? " met" : "")}
+      style={{ height: cssShare(Math.min(1, (v / goal) * GOAL)) }}
     />
     <i className="goal" style={{ bottom: cssShare(GOAL) }} />
   </>
@@ -138,6 +145,7 @@ export function Time({
   /** The first whole day in the row's sight, and how far in: where the month goes back to. */
   const first = useRef<{ day: string; in: number } | null>(null);
   const tap = useStillTap();
+  const inside = useInside(open);
   // the day that shuts stays while it leaves
   const { shown } = useLeave(open !== null);
   const last = useRef(open);
@@ -271,7 +279,7 @@ export function Time({
     return [
       d?.times ? "used" : d?.planned ? "planned" : "",
       (d?.times ?? 0) > 1 ? "twice" : "",
-      (d?.share ?? 0) >= 1 ? "met" : "",
+      d?.count && d.count.v >= d.count.goal ? "met" : "",
       day === today ? "today" : day > today ? "future" : "",
       day === drawn ? "opened" : "",
     ]
@@ -289,8 +297,8 @@ export function Time({
     ...tap(() => show(day === open ? null : day)),
   });
   const count = (day: string) => {
-    const share = days[day]?.share;
-    return share === undefined ? null : <Count share={share} />;
+    const of = days[day]?.count;
+    return of ? <Count {...of} /> : null;
   };
 
   const tiles = level === 0 ? rowTiles(days, { from, to, today, open: drawn }) : [];
@@ -299,6 +307,9 @@ export function Time({
     n > 0 &&
     onMore && <MoreKey n={n} label={W.more[side](n)} press={tap(() => onMore(side))} />;
   const title = monthSaid(seen, today);
+  // its bar against the goal's line, said in the day the tap opened (PAT-115)
+  const counted = drawn ? days[drawn]?.count : undefined;
+  const said = counted && inside?.countSaid(counted, drawn === today);
   return (
     <div
       ref={root}
@@ -403,6 +414,11 @@ export function Time({
               aria-label={daySaid(drawn, undefined, today)}
               inert={!open}
             >
+              {inside && said && (
+                <inside.GrownPart label={said.title}>
+                  <inside.InfoTile {...said} explain={{ open: true }} />
+                </inside.GrownPart>
+              )}
               {children(drawn)}
             </div>
           )}
