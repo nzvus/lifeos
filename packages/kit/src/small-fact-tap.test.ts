@@ -94,3 +94,38 @@ it("in a row of two lines its part stands after the last tile of its own line (W
   const ends = row.map((e) => lineEnd(e as unknown as HTMLElement));
   expect(ends).toEqual([1, 1, 2]);
 });
+
+it("a pasto's price grows into what each food costs, as long as its box lights it", async () => {
+  let on = false;
+  const set = vi.fn((to: boolean) => void (on = to));
+  const { page, part, tiles, tapOf } = await onPage(() => [
+    {
+      key: "price",
+      draw: { kind: "none" },
+      v: "≈ 1,42 €",
+      w: "",
+      parts: [15, 127],
+      own: [
+        { label: "Carote", shown: "0,15 €" },
+        { label: "Macinato", shown: "1,27 €" },
+      ],
+      press: { on, set },
+    },
+  ]);
+  expect(part()).toBeUndefined();
+  tapOf("price")();
+  expect(set).toHaveBeenLastCalledWith(true);
+  expect(tiles()[0]!.props["className"]).toBe("k-sfact on k-grown");
+  const names = () =>
+    page
+      .draw()
+      .filter((e) => e.props["className"] === "k-factlabel")
+      .map((e) => e.props["children"]);
+  expect(names()).toEqual(["Macinato", "Carote"]);
+  // a tap outside, or the same one: its light goes with its part
+  const grown = part()!["grown"] as Grown;
+  grown.set((now) => (now === "price" ? null : now));
+  expect(set).toHaveBeenLastCalledWith(false);
+  expect(part()).toBeUndefined();
+  page.leave();
+});

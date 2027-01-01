@@ -354,6 +354,9 @@ export function PlanBox({
     }
   }
   const priceOn = part === PRICE_LIT;
+  // off, only the price's own light goes: the tap that shut it may have lit a part
+  const lightPrice = (on: boolean) =>
+    setPart((p) => (on ? PRICE_LIT : p === PRICE_LIT ? null : p));
   const fed =
     pickedM && sources
       ? Object.keys(sources).filter((c) => sources[c]!.includes(pickedM))
@@ -577,11 +580,11 @@ export function PlanBox({
                   w: boxPrice.w,
                   ...(boxPrice === price && price?.edit ? { edit: price.edit } : {}),
                   ...(price?.shares ? { parts: price.shares } : {}),
-                  // its costs under it, unless the half «Ingredienti» already shows them (Q-469 (S))
+                  // it grows into its costs, unless the half «Ingredienti» already shows them (Q-469 (S))
                   ...(price?.costs && !(open && half === "parts")
                     ? { own: price.costs }
                     : {}),
-                  press: { on: priceOn, set: (on) => setPart(on ? PRICE_LIT : null) },
+                  press: { on: priceOn, set: lightPrice },
                 },
               ]}
             />
@@ -612,6 +615,8 @@ export function PlanBox({
                   className={"k-xorhalf" + (k === half ? (open ? " on" : " now") : "")}
                   aria-pressed={open && k === half}
                   onClick={() => {
+                    // the costs it had grown into go at once, not lit here till it is shut
+                    if (!(open && half === "parts")) lightPrice(false);
                     if (k === half) setOpen((o) => !o);
                     else {
                       setPickedM(k === "made" ? (halves.first ?? null) : null);

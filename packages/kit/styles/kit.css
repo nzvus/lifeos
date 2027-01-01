@@ -5714,6 +5714,7 @@ html {
 .k-stato.k-grown,
 .k-grownpart.tinted,
 .k-voto .k-krow.k-grown,
+.k-sfact.on.k-grown,
 .k-statorow + .k-grownpart {
   --grown: color-mix(in oklab, var(--kin, var(--fam, var(--ink))) 34%, var(--sheet));
 }
@@ -7558,7 +7559,7 @@ button.k-kname::after {
    confezione picked, the € tile, and the «Ingredienti» half that holds the parts — ringed as a lit
    misura is */
 .k-zones[data-lit="price"] .k-kinrows + .k-kinrows .k-variant.on,
-.k-zones[data-lit="price"] > .k-sfacts > .k-sfact,
+.k-zones[data-lit="price"] > .k-sfacts > .k-sfact:not(.k-grown),
 .k-zones[data-lit="price"] .k-xorhalf:last-child {
   outline: 1.5px solid var(--ink);
   outline-offset: -1.5px;
@@ -13383,7 +13384,10 @@ button.k-ring-sq > .k-num {
 :root {
   --price-fill: color-mix(in oklab, var(--price) 45%, transparent);
 }
-.k-sfact.on > b {
+.k-sfact.on {
+  --kin: var(--price);
+}
+.k-sfact.on:not(.k-grown) > b {
   color: var(--price);
 }
 /* in a box the € tile is a zone of its own: the zones' gap only, the box's full width */
@@ -13432,18 +13436,8 @@ button.k-ring-sq > .k-num {
 }
 /* with no split line (a cibo: no parts share its price) the number sits in the middle, never at
    the left with nothing beside it (his W-149 (5): «se non c'è la barra devono essere centrati») */
-/* the € tile on, its parts named right under it (PAT-13 «an open piece», Q-469 (S), Q-461 (A)):
-   the tile carries the edge in the price's colour, one frame around it and its tiles */
-.k-sfacts.owning {
-  border-radius: 8px;
-  outline: var(--ring) solid var(--price-fill);
-  outline-offset: 0;
-}
-.k-sfacts.owning > .k-sfact.on {
-  outline: 0;
-  box-shadow: inset 0 0 0 var(--ring) var(--price-fill);
-}
-.k-sfacts > .k-sfactown {
+/* the € tile on, grown into its parts, named (PAT-13, Q-469 (S)) */
+.k-grownpart > .k-sfactown {
   flex: 1 1 100%;
   min-width: 0;
 }
@@ -13454,7 +13448,7 @@ button.k-ring-sq > .k-num {
   min-width: 0;
 }
 /* its answer is under it: the half «Ingredienti» is not ringed as its place then */
-.k-zones[data-lit="price"]:has(> .k-sfacts.owning) .k-xorhalf:last-child {
+.k-zones[data-lit="price"]:has(> .k-sfacts > .k-grown) .k-xorhalf:last-child {
   outline: 0;
 }
 .k-sfactown > .k-fact > span {
@@ -13463,7 +13457,7 @@ button.k-ring-sq > .k-num {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.k-sfact[aria-pressed]:not(:has(.k-sfact-split)) {
+.k-sfact:is([aria-pressed], .on):not(:has(.k-sfact-split)) {
   justify-content: center;
 }
 

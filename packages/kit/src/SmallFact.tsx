@@ -50,15 +50,15 @@ export type SmallFactData = {
   trend?: TrendData;
   /** Shut only: its chip when it grows into a progress (sleep's nights, his Q-251 (a)). */
   spark?: TrendData;
-  /** No chart: a switch of its box (the € tile, Q-237 (a)): on, it lights what makes it. */
+  /** No chart: a switch of its box (the € tile, Q-237 (a)): on, it lights what makes it, and is
+   * grown where it has parts named (`own`); off, only what it lit goes. */
   press?: { on: boolean; set: (on: boolean) => void };
   /** Its number typed where it is (a stima's price; PAT-13): NaN while unknown. */
   edit?: FactEdit;
   /** Its parts' shares, a thin split line filling the rest of the tile (look B, his 2 Dec). */
   parts?: number[];
-  /** Those parts named, in `parts`' order: on, they open right under the tile as tiles, the
-   * largest first, each filled by its size against the largest, one frame with the tile
-   * (PAT-13 «an open piece», Q-469 (S)). */
+  /** Those parts named, in `parts`' order: on, the tile grows into them as tiles, the largest
+   * first, each filled by its size against the largest (`OwnTiles`; PAT-13, Q-469 (S)). */
   own?: readonly { label: string; shown: string }[];
 };
 
@@ -152,14 +152,20 @@ function Tile({
     return (
       <button
         type="button"
-        className={"k-sfact" + (f.press.on ? " on" : "")}
-        aria-pressed={f.press.on}
-        onClick={() => f.press!.set(!f.press!.on)}
+        className={"k-sfact" + (f.press.on ? " on" : "") + (on ? " k-grown" : "")}
+        {...(f.own?.length
+          ? {
+              "aria-expanded": on,
+              ...grown.tile(f.key),
+              onClick: tap,
+            }
+          : { "aria-pressed": f.press.on, onClick: () => f.press!.set(!f.press!.on) })}
       >
         {ic}
         <b>{f.v}</b>
         {f.w && <span>{f.w}</span>}
-        {f.parts && f.parts.length > 1 && (
+        {/* grown, its parts say their own shares */}
+        {!on && f.parts && f.parts.length > 1 && (
           <span className="k-sfact-split" aria-hidden="true">
             {f.parts.map((w, i) => (
               <i key={i} style={{ flexGrow: w }} />
@@ -259,7 +265,7 @@ function Spark({ d }: { d: TrendData }) {
   );
 }
 
-/** A pressed fact's parts, named, right under it (Q-469 (S)): the box's own fact tiles. */
+/** What a fact is made of, named (the € tile's parts, Q-469 (S)): the box's own fact tiles. */
 function OwnTiles({ f }: { f: SmallFactData }) {
   const sizes = f.parts ?? [];
   const top = Math.max(...sizes, 0) || 1;
@@ -295,11 +301,19 @@ export function lineEnd(tile: HTMLElement): number {
 }
 
 export function SmallFacts({ facts }: { facts: SmallFactData[] }) {
-  const grown = useGrown();
+  // the € tile is grown as long as its box lights it (`press`)
+  const lit = facts.find((f) => f.press && f.own?.length);
+  const grown = useGrown(
+    null,
+    null,
+    lit && [
+      lit.press!.on ? lit.key : null,
+      (to) => lit.press!.set(typeof to === "string"),
+    ],
+  );
   const { inside, at } = grown;
   const [end, setEnd] = useState(-1);
-  const open = facts.find((f) => f.key === grown.key && (f.at || f.trend));
-  const owner = facts.find((f) => f.press?.on && f.own?.length);
+  const open = facts.find((f) => f.key === grown.key && (f.at || f.trend || f.own));
   const key = open?.key;
   // at another width its line may break elsewhere: looked at without the part
   useEffect(() => {
@@ -321,7 +335,7 @@ export function SmallFacts({ facts }: { facts: SmallFactData[] }) {
   if (facts.length === 0) return null;
   const after = end < 0 ? facts.length - 1 : Math.min(end, facts.length - 1);
   return (
-    <div className={"k-sfacts" + (owner ? " owning" : "")}>
+    <div className="k-sfacts">
       {facts.map((f, i) => (
         <Fragment key={f.key}>
           {f.edit ? (
@@ -330,24 +344,32 @@ export function SmallFacts({ facts }: { facts: SmallFactData[] }) {
             <Tile f={f} grown={grown} onTap={(tile) => setEnd(lineEnd(tile))} />
           )}
           {i === after && open && inside && (
-            <inside.GrownPart key={open.key} grown={grown} label={open.name ?? open.v}>
-              <div
-                className="k-sfact-grown"
-                onClick={(e) => {
-                  if (!(e.target as Element).closest(actsIn(open))) grown.shut();
-                }}
-              >
-                {open.trend ? (
-                  <Trend d={open.trend} />
-                ) : (
-                  open.at && <Progress d={open.at} wide />
-                )}
-              </div>
+            <inside.GrownPart
+              key={open.key}
+              grown={grown}
+              label={open.name ?? open.v}
+              {...(open === lit ? { tint: "var(--price)" } : {})}
+            >
+              {open === lit ? (
+                <OwnTiles f={open} />
+              ) : (
+                <div
+                  className="k-sfact-grown"
+                  onClick={(e) => {
+                    if (!(e.target as Element).closest(actsIn(open))) grown.shut();
+                  }}
+                >
+                  {open.trend ? (
+                    <Trend d={open.trend} />
+                  ) : (
+                    open.at && <Progress d={open.at} wide />
+                  )}
+                </div>
+              )}
             </inside.GrownPart>
           )}
         </Fragment>
       ))}
-      {owner && <OwnTiles f={owner} />}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
 import { arrived, eatenLayers, rates, samples, stacked, valueAt } from "./day-hours";
 import { EnergyBars } from "./EnergyBars";
 import { DayHours, type DayHoursData } from "./DayHours";
+import { loadInside } from "./inside-late";
 import { actsIn, SmallFacts, type SmallFactData } from "./SmallFact";
 import { Progress, type ProgressData } from "./Progress";
 import { Weather, type WeatherData } from "./Weather";
@@ -344,7 +345,8 @@ describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults
     ).not.toContain("k-sfact-split");
   });
 
-  it("PAT-13 «an open piece», Q-469 (S): the € tile on, its parts named under it, the dearest first, one frame", () => {
+  it("PAT-13, Q-469 (S): the € tile on is grown into its parts, named, the dearest first", async () => {
+    await loadInside();
     const price = (on: boolean): SmallFactData => ({
       key: "price",
       draw: { kind: "none" },
@@ -359,8 +361,12 @@ describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults
       press: { on, set: () => {} },
     });
     const on = renderToStaticMarkup(<SmallFacts facts={[price(true)]} />);
-    expect(on).toContain('class="k-sfacts owning"');
-    expect(on.indexOf("k-sfactown")).toBeGreaterThan(on.indexOf('class="k-sfact on"'));
+    expect(on.indexOf("k-sfactown")).toBeGreaterThan(
+      on.indexOf('class="k-sfact on k-grown"'),
+    );
+    // its shares are said once, by the parts; its own number stays
+    expect(on).not.toContain("k-sfact-split");
+    expect(on).toContain("≈ 1,70 €");
     // the dearest first, filled whole; the others against it; one with no price last, unfilled
     expect(on.indexOf("Macinato")).toBeLessThan(on.indexOf("Carote"));
     expect(on.indexOf("Carote")).toBeLessThan(on.indexOf("Sale"));
@@ -370,7 +376,7 @@ describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults
     // off: the tile alone
     const off = renderToStaticMarkup(<SmallFacts facts={[price(false)]} />);
     expect(off).not.toContain("k-sfactown");
-    expect(off).not.toContain("owning");
+    expect(off).not.toContain("k-grown");
   });
 
   it("the sun lives in the weather tile, on its arc; with its levels a tile that opens", () => {

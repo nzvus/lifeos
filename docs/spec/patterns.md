@@ -146,7 +146,7 @@ A screen is only a composition of these pieces (PRD-18).
   on says its «cos'è» (over Q-507 (C)'s words on every choice; the user's 26 Dec, way B).
   **The same tile grows** (the user's 26 Dec: «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco», «ci
   devono essere pochi tipi di tile»; over Q-393 (a)'s row of choices, Q-653 (a)'s rolling line and, here only, «no piece
-  moves»). WHEN a marca, a confezione, a ricetta, a stato, a fact's tile with choices or with words, a macro's ring, the kcal's bar, a micro's line, a kind's row, a voto's criterion or a day's small fact is tapped THEN that tile stays
+  moves»). WHEN a marca, a confezione, a ricetta, a stato, a fact's tile with choices or with words, a macro's ring, the kcal's bar, a micro's line, a kind's row, a voto's criterion, a day's small fact or a meal's cost is tapped THEN that tile stays
   where it is, at its size, and its ground runs down into a part as wide as its row (`useGrown`, `GrownPart`): one area.
   Its neighbours do not move sideways nor change order; what is below makes room; in a row of several lines the part is
   under its tile's own one. A chart's tile says its name alone as long as it is grown, its part the number. **Inside, all is tiles** (`kinds.md` 9:
@@ -163,7 +163,7 @@ A screen is only a composition of these pieces (PRD-18).
   glows in that colour. It opens right under its key's row or in the key's place, whole in view inside a panel that
   scrolls, and what stands beside a container that grows fills the new room (his W-169 «deve valere sempre»). A line and
   the rows under it (Q-411 (A)): one height, one left edge, open after a pick. A set's steppers under its bar
-  (Q-468 (U)), a meal's costs under its cost tile (Q-469 (S)).
+  (Q-468 (U)). A meal's costs are in its cost tile, grown (Q-469 (S)), and light the box's prices as long as it is.
   **A brand's or a pack's bin** follows MOD-20: never on a line and never priced, deleted; else archived, out of every
   choice, its days kept: the day's own line still reads its name, a saved meal that preferred it reads its food with no
   brand; a brand takes its packs with it, one «Annulla» (Q-463 (M1)).
@@ -173,7 +173,7 @@ A screen is only a composition of these pieces (PRD-18).
   **The advised value back** (Q-394 (c), W-136): a «↺» in the tile's lower left corner where he set a value the app has an
   advice for.
   Today: all but «↺» (not built) and one toast wording for every save (more than one today) — kit `FactRow`, `ScoreAsk`,
-  `SmallFacts` `own`, `LiveCard` `steps`, `Preview`; `core/food/remove.ts`, `core/db/dry-run.ts`.
+  `SmallFacts`, `LiveCard` `steps`, `Preview`; `core/food/remove.ts`, `core/db/dry-run.ts`.
 
 ## 3. Object page and entry
 - **PAT-30** One piece per type at three levels (his «ap yc», 15 Nov; his «riusare le schede che si
