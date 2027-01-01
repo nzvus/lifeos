@@ -66,12 +66,15 @@ function keepStill(touched: Element, above: Element) {
   }
   const mine = (following = { kept, end });
   let was = at();
+  const stood = kept.getBoundingClientRect().top;
   page.overflowAnchor = "none";
   const step = () => {
     // another tile touched meanwhile: its own follower goes on
     if (following !== mine) return;
     const now = at();
-    if (now < was) window.scrollBy(0, now - was);
+    // never past where it stood: what opens by the same tap may have scrolled it back in sight
+    const back = Math.min(was - now, stood - kept.getBoundingClientRect().top);
+    if (back > 0) window.scrollBy(0, -back);
     was = now;
     if (kept.isConnected && performance.now() < mine.end) requestAnimationFrame(step);
     else {
