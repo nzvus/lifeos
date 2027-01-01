@@ -21,7 +21,9 @@ import {
   entries,
   entryLines,
   entryValues,
+  moneyLines,
   priceObservations,
+  receiptAliases,
   settings,
 } from "../db/schema";
 import { readClock } from "../day/read";
@@ -39,6 +41,7 @@ import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import { letGo, MERGED_INTO, type Part } from "./family";
 import { keepPast } from "./keep-past";
+import { pairKey } from "./twins";
 
 /** The names an item answers to besides its own, one per line. */
 export const ALIASES = "aliases";
@@ -164,27 +167,49 @@ export async function mergeIn(
   const alike = keep.catalog === gone.catalog && keep.parentId === gone.parentId;
   const ways = opts.ways && [keep, gone].every((i) => mealCatalogs().includes(i.catalog));
   if (!alike && !ways) return null;
-  const { clock, dock } = await readClock(w.db, w.owner);
+  const { clock, dock, notTwins } = await readClock(w.db, w.owner);
   const foods = READ_BY[keep.catalog]?.(keep.parentId, [keepId, goneId]) ?? [];
   const done = await keepPast(w, foods, logicalDay(at, clock), async () => {
     await opts.first?.();
     return fold(w, keep, gone, at, opts.held);
   });
-  if (dock.pins.includes(goneId)) await movePin(w, dock.pins, keepId, goneId);
+  await movePrefs(w, { dock: dock.pins, notTwins: [...notTwins] }, keepId, goneId);
   return done;
 }
 
-/** His dock's pin of the one gone is the kept one's, in its place, once (PAT-99). */
-async function movePin(
+/**
+ * What his settings say of the one gone is the kept one's: its pin in the dock, in its place, once
+ * (PAT-99); each pair he said differ, but the two's own (IN-06 of W-286).
+ */
+async function movePrefs(
   w: Writer,
-  pins: readonly string[],
+  was: { dock: readonly string[]; notTwins: readonly string[] },
   keepId: string,
   goneId: string,
 ) {
-  const row = [...new Set(pins.map((id) => (id === goneId ? keepId : id)))];
-  await w.change(settings, sql`true`, {
-    prefs: sql`jsonb_set(${settings.prefs}, '{dock}', ${JSON.stringify(row)}::jsonb)`,
-  } as never);
+  const to = (id: string) => (id === goneId ? keepId : id);
+  const pairs = was.notTwins.map((k) => k.split("|").map(to) as [string, string]);
+  const now = {
+    dock: was.dock.map(to),
+    notTwins: pairs.flatMap(([a, b]) => (a === b ? [] : [pairKey(a, b)])),
+  };
+  const moved = ([key]: [string, unknown]) =>
+    was[key as keyof typeof was].some((x) => x.split("|").includes(goneId));
+  const sets = Object.entries(now).filter(moved);
+  if (sets.length === 0) return;
+  const prefs = sets.reduce(
+    (of, [key, list]) =>
+      sql`jsonb_set(${of}, array[${key}], ${JSON.stringify([...new Set(list)])}::jsonb)`,
+    sql`${settings.prefs}`,
+  );
+  await w.change(settings, sql`true`, { prefs } as never);
+}
+
+/** What was bought as the one gone, by a receipt's word or its line, is the kept one's. */
+export async function moveBought(w: Writer, keepId: string, goneId: string) {
+  const to = { productId: keepId };
+  await w.changeLater(receiptAliases, eq(receiptAliases.productId, goneId), to);
+  await w.changeLater(moneyLines, eq(moneyLines.productId, goneId), to);
 }
 
 /**
@@ -298,7 +323,10 @@ async function fold(
   const lines = await w.change(entryLines, eq(entryLines.itemId, goneId), {
     itemId: keepId,
   });
-  await w.change(entryValues, eq(entryValues.refItemId, goneId), { refItemId: keepId });
+  await w.changeLater(entryValues, eq(entryValues.refItemId, goneId), {
+    refItemId: keepId,
+  });
+  if (READ_BY[gone.catalog]) await moveBought(w, keepId, goneId);
   const steps = await w.change(cycleStepItems, eq(cycleStepItems.itemId, goneId), {
     itemId: keepId,
   });

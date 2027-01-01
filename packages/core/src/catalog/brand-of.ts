@@ -16,7 +16,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { ALIASES, MERGED_INTO, mergeIn } from "./merge";
+import { ALIASES, MERGED_INTO, mergeIn, moveBought } from "./merge";
 
 /** The brand a food's name says («Passata di pomodoro (Mutti)» → «Mutti»), else null. */
 export function brandInName(name: string): string | null {
@@ -94,6 +94,7 @@ async function toBrand(w: Writer, goneId: string, brand: string): Promise<void> 
       ),
     ),
   );
+  await moveBought(w, main, goneId);
   await w.change(
     entryLines,
     and(eq(entryLines.itemId, goneId), isNull(entryLines.productId))!,

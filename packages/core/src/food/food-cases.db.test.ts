@@ -277,3 +277,109 @@ describe("PA-36 a day's numbers set aside, the pasto joined, the numbers put bac
     expect(await ofEntry(id)).toBe(meal);
   });
 });
+
+describe("IN-06 what his receipts and «Sono diversi» say of the one joined", () => {
+  /** A receipt's word and a line of it, for this thing. */
+  const bought = async (productId: string, key: string) => {
+    const [e] = await db
+      .insert(s.entries)
+      .values({ userId: o.id, kind: "movement", day: DAYS[0]!, status: "done" })
+      .returning({ id: s.entries.id });
+    const at = { userId: o.id, productId };
+    await db.insert(s.moneyMovements).values({
+      ...{ userId: o.id, entryId: e!.id, direction: "out", amountCents: 199 },
+    } as never);
+    await db.insert(s.moneyLines).values({
+      ...{ ...at, movementId: e!.id, position: 0, description: key, amountCents: 199 },
+    });
+    await db.insert(s.receiptAliases).values({ ...at, key });
+  };
+  /** Each word with the thing it names, as its line has it. */
+  const said = async () => {
+    const words = await db.select().from(s.receiptAliases);
+    const lines = await db.select().from(s.moneyLines);
+    const of = (xs: [string, string | null][]) => Object.fromEntries(xs);
+    const both = of(words.map((x) => [x.key, x.productId]));
+    expect(of(lines.map((x) => [x.description, x.productId]))).toEqual(both);
+    return both;
+  };
+  const differ = (a: string, b: string) => run(db, o, addNotTwinsVerb, { a, b });
+  const pair = (a: string, b: string) => [a, b].sort().join("|");
+  const unite = (keepId: string, goneId: string) =>
+    run<unknown, unknown>(db, o, mergeItemsVerb as never, { keepId, goneId, at: AT });
+
+  it("two marche: the words and the lines go to the kept one", async () => {
+    const [a, b] = [
+      await hands.item("product", "Lidl", { kcal: 60 }, milk),
+      await hands.item("product", "Lidl bio", { kcal: 50, vitC: 9 }, milk),
+    ];
+    await hands.eaten(DAYS[0]!, [{ food: milk, brand: b }, { food: milk }]);
+    await bought(a, "latte int");
+    await bought(b, "latte bio");
+    await keeps(
+      () => unite(a, b),
+      async () => expect(await said()).toEqual({ "latte int": a, "latte bio": a }),
+    );
+    expect(await said()).toEqual({ "latte int": a, "latte bio": b });
+  });
+
+  it("two ingredienti: their own, the marca both have, and the pairs he said differ", async () => {
+    const other = await hands.item("food", "Latte 2", { ...RICH, vitC: 7 });
+    const mine = await hands.item("product", "Lidl", {}, milk);
+    const its = await hands.item("product", "Lidl", {}, other);
+    await hands.eaten(DAYS[0]!, [{ food: other, brand: its }]);
+    await bought(other, "latte");
+    await bought(its, "latte lidl");
+    await differ(other, nuts);
+    await differ(milk, nuts);
+    await differ(other, milk);
+    await keeps(
+      () => unite(milk, other),
+      async () => {
+        expect(await said()).toEqual({ latte: milk, "latte lidl": mine });
+        // one answer where both had it, and none of a thing with itself
+        expect([...(await readNotTwins(db, o))]).toEqual([pair(milk, nuts)]);
+      },
+    );
+    expect(await readNotTwins(db, o)).toEqual(
+      new Set([pair(other, nuts), pair(milk, nuts), pair(other, milk)]),
+    );
+  });
+
+  it("the dock's pin and a pair, both of the one that goes", async () => {
+    const other = await hands.item("food", "Latte 2", RICH);
+    const prefs = { dock: ["water", other], notTwins: [pair(other, nuts)], more: 1 };
+    await db
+      .insert(s.settings)
+      .values({ userId: o.id, prefs })
+      .onConflictDoUpdate({ target: s.settings.userId, set: { prefs } });
+    await keeps(
+      () => unite(milk, other),
+      async () => {
+        const [row] = await db.select().from(s.settings);
+        expect(row!.prefs).toEqual({
+          dock: ["water", milk],
+          notTwins: [pair(milk, nuts)],
+          more: 1,
+        });
+      },
+    );
+  });
+
+  it("«È una marca di»: what was bought is of the marca it becomes", async () => {
+    const other = await hands.item("food", "Latte Mutti", RICH);
+    await hands.eaten(DAYS[0]!, [{ food: other }]);
+    await bought(other, "latte mu");
+    const input = { keepId: milk, goneId: other, brand: "Mutti", at: AT };
+    await keeps(
+      () => run<unknown, unknown>(db, o, makeBrandOfVerb as never, input),
+      async () => {
+        const [brand] = await db
+          .select()
+          .from(s.catalogItems)
+          .where(eq(s.catalogItems.parentId, milk));
+        expect(await said()).toEqual({ "latte mu": brand!.id });
+      },
+    );
+  });
+});
