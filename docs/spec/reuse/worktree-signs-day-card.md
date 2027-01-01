@@ -35,3 +35,9 @@
 - Asked: «make the day's hours chart a key that grows when touched»; «make the line of now a key that grows when touched»
 - Found: DayHours used; OnRail used; SignPart used; BalanceTile used as the model of a drawing that became a key; useHourKey passed over: an hour's key; DayCard used, the hours stand in it; ChartHead used, the hours' own head; SleepDial, Trend passed over: a night, a measure over days; WeekDots passed over: the days of a repeat; ReadPart, PrepPart, MeasurePart passed over: what other tiles open; Weather passed over: the sky, not the hours' chart; `.k-mrow[aria-expanded="true"]`, `.k-misnum[aria-expanded="true"]` passed over: a nutrient's row and a tare's number, their own grounds
 - Goes: nothing, both are the reset of a drawing that became a key
+
+## `Box.told`, `Box.onTouched`
+- Kind: Fact
+- Asked: «open a box with the sentence of its sign when its icon is touched»
+- Found: SaidTile used, the sentence in what a tap opened; SignPart passed over: a tile that grows where its tap opens nothing, here the box opens; DayCard passed over: it holds which drawing is grown, a box has one sign; RingBar passed over: a macro's bar; DrawnTile passed over: a drawing with no words; BalanceTile passed over: a drawing that is a key itself, a box's icon opens the box; HoldHead used, it opens the box as before; ChartHead passed over: a time chart's top; DateNav passed over: the days' strip
+- Goes: the sentence that stood in every open favourite, archived and late planned box (the user's 1 Jan: «se lo tocchi compare una tile informativa»)
