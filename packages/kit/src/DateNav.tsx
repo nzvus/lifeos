@@ -44,10 +44,10 @@ export type DayBars = {
 };
 import { addDays, shiftMonth, weekOf } from "./calendar";
 export { shiftMonth };
-import { F, monthSaid } from "./format";
+import { F } from "./format";
 import { cssShare } from "./numbers";
 import { MonthDot, MonthGrid } from "./MonthGrid";
-import { Months, MonthTile } from "./Months";
+import { monthSaid, Months, MonthTile } from "./Months";
 
 export function DateNav({
   day,

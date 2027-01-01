@@ -3,7 +3,8 @@
  * folds, how a day is said. Pure: `Time` draws it.
  */
 import { addDays } from "./calendar";
-import { F, monthSaid } from "./format";
+import { F } from "./format";
+import { monthSaid } from "./Months";
 import { WORDS } from "./words";
 
 /** The piece's own words: here, not in `WORDS`, which every page loads. */

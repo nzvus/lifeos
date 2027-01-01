@@ -9,9 +9,12 @@
  */
 import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { shiftMonth } from "./calendar";
-import { F, monthSaid } from "./format";
+import { F } from "./format";
 
 const AROUND = [-2, -1, 0, 1, 2];
+/** «dicembre», with its year when it is not today's. Here, not in `format.ts`: every page loads that. */
+export const monthSaid = (day: string, today: string) =>
+  F.month(day) + (day.slice(0, 4) === today.slice(0, 4) ? "" : " " + day.slice(0, 4));
 /** «dic» */
 export const monthShort = (day: string) => F.month(day).slice(0, 3);
 

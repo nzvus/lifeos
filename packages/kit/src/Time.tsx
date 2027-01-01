@@ -23,14 +23,14 @@ import {
 } from "react";
 import { listenBack } from "./back";
 import { addDays, shiftMonth } from "./calendar";
-import { F, monthSaid } from "./format";
+import { F } from "./format";
 import { Glyph } from "./Glyph";
 import { useStillTap } from "./still-tap";
 import { leaveMs, useLeave } from "./leave";
 import { joinCorners, keepJoined } from "./join";
 import { MoreKey } from "./List";
 import { MonthGrid } from "./MonthGrid";
-import { Months, MonthTile, monthShort } from "./Months";
+import { monthSaid, Months, MonthTile, monthShort } from "./Months";
 import { cssShare } from "./numbers";
 import { Swipe } from "./Swipe";
 import { OWN_FINGER } from "./swipe-axis";
@@ -39,7 +39,9 @@ import { daySaid, rowTiles, TIME_WORDS, type TimeDays } from "./time-days";
 const W = TIME_WORDS;
 /** Where today, or the day opened, stands in the row as it is drawn, px from its left. */
 const DAY_AT = 138;
-/** The room past a day that comes in sight at the row's end, px (kit.css `--day-inset`). */
+/** Between two days of the row and before its first, and past a day that comes in sight at its end,
+ *  px (kit.css `--day-gap`, `--day-inset`). */
+const GAP = 2;
 const END = 6;
 /** How high the goal's line stands in a day's bar. */
 const GOAL = 0.8;
@@ -54,15 +56,14 @@ export type TimeLevel = 0 | 1;
 
 const sameMonth = (a: string, b: string) => a.slice(0, 7) === b.slice(0, 7);
 
+const dayKey = (day: string) => `button[data-day="${day}"]`;
+
 /** Where a tile of the row is by itself: the opened one is held at the edge when its place is not in
  *  sight, and there `offsetLeft` says the edge. */
 function placeOf(tile: HTMLElement): number {
   if (!tile.classList.contains("opened")) return tile.offsetLeft;
   const before = tile.previousElementSibling as HTMLElement | null;
-  const row = getComputedStyle(tile.parentElement!);
-  return before
-    ? before.offsetLeft + before.offsetWidth + parseFloat(row.columnGap)
-    : parseFloat(row.paddingLeft);
+  return GAP + (before ? before.offsetLeft + before.offsetWidth : 0);
 }
 
 /** A count's day: its bar, and the goal's line across it. */
@@ -129,10 +130,9 @@ export function Time({
   const stood = useRef<ReadonlyMap<string, number> | null>(null);
   /** The day a finger just opened: its cell comes whole in sight. */
   const fresh = useRef<string | null>(null);
-  /** The day an arrow leads to, focused once drawn. */
+  /** What takes the focus once drawn: the day an arrow leads to, the key that leads back from the
+   *  level it was in. */
   const focus = useRef<string | null>(null);
-  /** The focus was in it as its level changed: it goes to the key that leads back. */
-  const refocus = useRef(false);
   /** The first whole day in the row's sight, and how far in: where the month goes back to. */
   const first = useRef<{ day: string; in: number } | null>(null);
   const tap = useStillTap();
@@ -154,12 +154,13 @@ export function Time({
   const toLevel = (n: TimeLevel) => {
     // the month its tile says; an opened day of another one is said by that one's tile
     if (n === 1) toMonth(seen);
-    refocus.current = !!root.current?.contains(document.activeElement);
+    if (root.current?.contains(document.activeElement))
+      focus.current = ".k-monthtile, .k-months > .on";
     setLevel(n);
     onLevel?.(n);
   };
-  const at = (day: string) =>
-    root.current?.querySelector<HTMLElement>(`button[data-day="${day}"]`);
+  const find = (what: string) => root.current?.querySelector<HTMLElement>(what);
+  const at = (day: string) => find(dayKey(day));
 
   const back = useRef(() => {});
   back.current = () => {
@@ -234,16 +235,9 @@ export function Time({
     });
   }, [level, drawn]);
   useLayoutEffect(() => {
-    if (focus.current) at(focus.current)?.focus();
+    if (focus.current) find(focus.current)?.focus();
     focus.current = null;
-  }, [seen]);
-  useLayoutEffect(() => {
-    if (refocus.current)
-      root.current
-        ?.querySelector<HTMLElement>(".k-monthtile, .k-months > .on")
-        ?.focus({ preventScroll: true });
-    refocus.current = false;
-  }, [level]);
+  }, [seen, level]);
 
   const arrows = (e: KeyboardEvent<HTMLElement>) => {
     const by = STEPS[e.key];
@@ -256,7 +250,7 @@ export function Time({
       e.preventDefault();
       const next = addDays(day, by[1]);
       if (sameMonth(next, seen)) return at(next)?.focus();
-      focus.current = next;
+      focus.current = dayKey(next);
       toMonth(next);
     } else if (level === 0 && by[0]) {
       e.preventDefault();

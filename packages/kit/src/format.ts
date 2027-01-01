@@ -190,8 +190,3 @@ export const F = {
   reach: (v: number, t: number): State =>
     v >= t ? "good" : v >= 0.5 * t ? "warn" : "bad",
 };
-
-/** «dicembre», with its year when it is not today's. */
-export const monthSaid = (day: string, today: string) =>
-  F.month(day) +
-  (day.slice(0, 4) === today.slice(0, 4) ? "" : " " + iso(day).getUTCFullYear());
