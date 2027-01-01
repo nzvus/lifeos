@@ -60,5 +60,5 @@ export const SIGNS = {
   mean: (n: number, many: string) => `Media di ${n} ${many}`,
   none: (none: string, each: string) => `${none} (${each})`,
   weighed: "Conta di più quella che usi di più.",
-  alone: (one: string) => `Tocca ${one} per vederla sola`,
+  alone: (one: string) => `Tocca ${one} per vederla sola.`,
 } as const;

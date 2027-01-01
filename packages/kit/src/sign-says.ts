@@ -127,11 +127,11 @@ export function pickOffSaid(
   const mean = n > 1 && of !== "packs";
   return {
     title: mean ? S.mean(n, w.many) : w.own,
+    // how to see one alone before the rest: two lines show it (PAT-51)
     text:
       (mean ? and(each) : S.none(w.none, and(each))) +
       ". " +
-      (mean ? S.weighed + " " : "") +
       S.alone(w.one) +
-      ".",
+      (mean ? " " + S.weighed : ""),
   };
 }

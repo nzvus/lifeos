@@ -112,7 +112,7 @@ describe("the key that takes a pick off says what is seen then (W-273 (10), PAT-
   it("the mean of its marche, each with its own number, the unit once", () => {
     const three = [borgo, { name: "Cascina", shown: "104\u00a0kcal" }, orto];
     expect(read(pickOffSaid("brands", three))).toBe(
-      "Media di 3 marche: Borgo 91, Cascina 104 e Orto 97 kcal. Conta di più quella che usi di più. Tocca una marca per vederla sola.",
+      "Media di 3 marche: Borgo 91, Cascina 104 e Orto 97 kcal. Tocca una marca per vederla sola. Conta di più quella che usi di più.",
     );
   });
   it("one not known is said so, and then each keeps its unit", () => {
