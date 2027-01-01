@@ -187,9 +187,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   from deletion; a food's writes, the day's lines and «Nell'Elenco» send 1 to 3 statements, their «Annulla» 2 (`food-writes.db.test.ts`);
   a join's «Annulla» holds though another setting was saved since; an archived ricetta's name stops no join; two repeats at one hour take a third with no day twice; one rule of what uses a marca.
   Left: the bound is 1; more than 2 only for an «Annulla» of a row touched twice, a name freed in the same write, over 5.000 rows.
-  (2b) [done] 1 Jan: a cooked dish becomes an ingrediente in the pasto's own box (Q-693 (a), `cooked.md`). Left: a pasto's box in the Elenco shows a micro one food
+  (2b) [done] 1 Jan: a cooked dish becomes an ingrediente in the pasto's own box (Q-693 (a), `cooked.md`). Accepted. Left: a pasto's box in the Elenco shows a micro one food
   lacks as a whole sum (142 of 332, 21 pasti).
-  (3) [done] 1 Jan: the ricetta picked while adding (Q-695 (a), `2026-12-26-front-map/ricetta-add.md`), in the day (`setEntryWay`) and inside a pasto (`swapHeld`).
+  (3) [done] 1 Jan: the ricetta picked while adding (Q-695 (a), `2026-12-26-front-map/ricetta-add.md`), in the day (`setEntryWay`) and inside a pasto (`swapHeld`). Accepted.
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
   **Here:** `core/catalog/merge.ts`, `joinMeal`, `toLibrary`, `way-verbs.ts`; `core/plans/thing-days.ts` («twice», «a ricetta's»); kit `VariantRow`, `Time`, `MergeInPlace`.
   **Decided:** 31 Dec, the user: a food corrected never changes a day already eaten, only a missing value is filled in (Q-691 (a)); a cooked dish gives a new ingrediente (Q-692 (a)).
@@ -344,7 +344,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   no hour: a look first; a percorso planned with no hour takes the clock's minute (`tripEnd`).
   (6) [done] `Time`, a row of days, then the month, in every box of the Elenco («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`. A percorso on a day gone
   too, with no hour (31 Dec).
-  (7) [done] 1 Jan: «dic» is a tile, before the days and in Oggi's title; no cell is made smaller by a mouse's arrows (Q-694 (a), `2026-12-26-front-map/month-line.md`).
+  (7) [done] 1 Jan: «dic» is a tile, before the days and in Oggi's title; no cell is made smaller by a mouse's arrows (Q-694 (a), `2026-12-26-front-map/month-line.md`). Accepted.
   (8) [half] where two sideways slides meet («capita già altre volte»): all 40 pairs of `slides.tsv` tried on a computer, six faults mended (31 Dec). Left: on the phone,
   the «back» from the edge begun on an entry; a micro panel in Elenco cibi holds 6 px more than it shows (`.k-xorpanel`), so a scroll begun there stays.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
@@ -843,6 +843,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 - **1 Jan, NOVA is picked, not typed (W-273 (5), row 9), undone by reverting its commit:** its number stays alone on the tile; grown, each class has its number and a name («Da cucina» for the published
   «processed culinary ingredients»), its words by Monteiro 2019. On a food whose brands hold it a pick is refused with the same words as before.
+- **1 Jan, the three choices accepted by the user after a look at the app (Q-693, Q-694, Q-695), nothing to undo:** «the things you built in lifeos are ok. yc». It covers these three alone, not the signs (#853), a pasto's line nor NOVA.
+- **1 Jan, CI's kit photos in five parts, 20 minutes each (W-274), undone by reverting its commit:** four parts took 390 to 904 s, and two runs of #862 were cancelled at their 15 minutes, one with 4 of 70 tests left,
+  its photos lost with it. Playwright never splits a file, so a part cannot go under its longest one: five parts take about a third off the worst. No test left the check.
 - **1 Jan, a pasto's line shuts as every grown tile (Q-697 (a), W-273 (5)), undone by reverting its commit:** a tap outside shuts it too, where it stayed open; the food stays lit, so the bars above still
   read it, and one tap opens it again. Why: one open at a time (27 Dec), no rule of its own in the shared piece. The brand under the name goes while it is open: it stands picked right below.
   A tap on an amount of the table leaves it open: an edit moves no piece of the box (PAT-13; CI's `edit.spec.ts` found the box 40 px lower).
