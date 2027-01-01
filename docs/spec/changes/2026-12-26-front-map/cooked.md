@@ -1,4 +1,4 @@
-# A cooked dish as an ingrediente: drawn, not built (W-286 (2b), Q-692 (a))
+# A cooked dish as an ingrediente: built 1 Jan 2027, look A (W-286 (2b), Q-692 (a), Q-693 (a))
 
 The pictures: `~/Projects/LIFEOS/review/2026-12-31/cooked/index.html`, on the app's real pages with a made-up ragù (5 foods, 1.410 g raw, 980 g cooked), 360 and 320 px. The drawing's code is `drawing.patch` there.
 

@@ -1,6 +1,7 @@
 /**
  * DateNav, range mode (kit.md §3; the boards' Progress): a swipe on the
- * period goes to the one before or after (no ‹ ›, ledger UI-76), «↩ fino a
+ * period goes to the one before or after (no ‹ › but with a mouse, where they
+ * stand beside the dates, ledger UI-76, W-219 (7)), «↩ fino a
  * oggi» when the period does not end today, its dates as the title, the presets (7 · 30 · 90 days
  * · Month) and the month of its last day with the period highlighted; a day
  * opens its page. Links, not state: every period is its own page, so a
@@ -8,7 +9,7 @@
  */
 import { F } from "./format";
 import { MonthDot, MonthGrid } from "./MonthGrid";
-import { Swipe } from "./Swipe";
+import { SideArrows, Swipe } from "./Swipe";
 
 export type RangePreset = { label: string; href: string; on: boolean };
 
@@ -36,14 +37,17 @@ export function RangeNav({
   dayHref: (day: string) => string;
   scores?: Record<string, number>;
 }) {
+  const sides = { prevLabel: "Periodo prima", nextLabel: "Periodo dopo" };
   const days = Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
   return (
     <div className="k-dn">
       <div className="top lv">
+        <SideArrows prev={prevHref} next={null} {...sides} />
         <span className="ttl">
           {F.date(from)} – {F.date(to)}{" "}
           <small>{F.plural(days, "giorno", "giorni")}</small>
         </span>
+        <SideArrows prev={null} next={nextHref} {...sides} />
         {nextHref && to < today && (
           <a className="back" href={todayHref}>
             ↩ fino a oggi
@@ -62,8 +66,6 @@ export function RangeNav({
         next={nextHref}
         label="Il periodo: scorri per quello prima o dopo"
         keys
-        prevLabel="Periodo prima"
-        nextLabel="Periodo dopo"
       >
         <MonthGrid
           day={to}

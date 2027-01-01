@@ -1,4 +1,4 @@
-# The month's name takes no line of its own (W-219 (7), drawn 31 Dec, not built)
+# The month's name takes no line of its own (W-219 (7), built 1 Jan 2027, look A, Q-694 (a))
 
 The user, 31 Dec: «non mi fa impazzire che la cosa della pianificazione abbia in alto la scritta dicembre che crea troppo spazio […] Oppure mettiamo la cosa superiore con i vari mesi?».
 Pictures: `LIFEOS/review/2026-12-31/month-line/index.html`, on real pages of the made-up account, by one stylesheet over the kit's own markup (`code/`).

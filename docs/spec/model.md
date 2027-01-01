@@ -145,7 +145,9 @@ exercise and routine, route, tracker, categoria di spesa, block (`block`, MOD-36
 intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes).
 - **MOD-20** Every catalog object has the same life: crea · parte da (based_on) · «variante di» is gone (his
   27 Nov §333, R-333; an older export loads an old variant meal as one holding its base, MOD-23) · modifica in place · unisci · archivia ·
-  ripristina · elimina. Archived = out of pickers, kept in history. **Elimina** (Q-466 (a), his W-163 «irraggiungibili e non
+  ripristina · elimina. Archived = out of pickers, kept in history.
+  A cooked dish is a food based on its ricetta (`based_on_id`) with `cookedGrams`: its values are stored, source `cooked`, and worked
+  out again only when the weight is typed again, for the days to come (FD-96, Q-693 (a)). **Elimina** (Q-466 (a), his W-163 «irraggiungibili e non
   posso nemmeno eliminarli»): the first bin deletes a thing never used and archives a used one (a live repeat is a use); the second, from the
   archive, hides it from every list with its row kept (`deleted_at`): its days keep its name and numbers (ADR-0007), the
   export keeps it. A food's brands and packs go and come back with it; a meal, a cycle or a repeat that holds it refuses, named (an archived blocco holds nothing); a
