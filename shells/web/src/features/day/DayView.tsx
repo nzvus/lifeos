@@ -48,7 +48,7 @@ import {
   type Status,
 } from "./filter";
 import { Timeline, type Part } from "./Timeline";
-import { mealRoleAt, type RoleBounds } from "@lifeos/core/kinds/registry";
+import { mealRoleAt, type RoleBounds } from "@lifeos/core/kinds/role";
 import { MEAL_ROLE_WORDS } from "./words";
 import { WaterRow, type Water } from "./WaterRow";
 import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings";

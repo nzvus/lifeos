@@ -4,19 +4,19 @@
  * verbs of `core/verbs` (PAT-24) read it instead of comparing type keys; kept for their callers
  * until they read `Type` (the path's step 3).
  */
-import * as z from "zod";
-import { isMapsUrl } from "../movement/maps";
-import { catalogTypeSchema, type CatalogType } from "./catalog-type";
-import { parseRecurrence } from "./recurrence";
+import type { CatalogType } from "./catalog-type";
 import { TYPES } from "./types";
 
 export * from "./catalog-type";
 export { BLOCK_WHEN, LABEL_FIELDS, ROUTE_MODES } from "./object-types";
+export { valuesSchema } from "./values-schema";
 
-/** The catalog types, checked when the module loads (`types.ts`): a broken one fails every test. */
-export const CATALOG_TYPES: readonly CatalogType[] = TYPES.flatMap((t) =>
-  t.form === "object" ? [catalogTypeSchema.parse(t)] : [],
-);
+/** The catalog types, checked by `types.test.ts`: a broken one fails there. */
+export const CATALOG_TYPES: readonly CatalogType[] = TYPES.flatMap((t) => {
+  if (t.form !== "object") return [];
+  const { form: _, ...type } = t;
+  return [type];
+});
 const BY_KEY = new Map(CATALOG_TYPES.map((t) => [t.key, t]));
 
 /** The address segment of a type (PAT-04): its word, lower case, spaces as dashes. */
@@ -58,34 +58,6 @@ export function typeOfItem(
         flags.has(t.storage.flag),
     ) ?? own.find((t) => t.storage.table === "catalog_items" && !t.storage.flag)
   );
-}
-
-/** A type's editable values as one zod object (PAT-24: every verb validates its payload). */
-export function valuesSchema(t: CatalogType) {
-  const shape: Record<string, z.ZodType> = {};
-  for (const f of t.fields) {
-    let s: z.ZodType;
-    if (
-      f.type === "number" ||
-      f.type === "integer" ||
-      f.type === "duration" ||
-      f.type === "scale"
-    ) {
-      let n = f.type === "number" ? z.number() : z.number().int();
-      if (f.min !== undefined) n = n.min(f.min);
-      if (f.max !== undefined) n = n.max(f.max);
-      if (f.scale !== undefined) n = n.min(1).max(f.scale);
-      s = n;
-    } else if (f.type === "boolean") s = z.boolean();
-    else if (f.type === "choice") s = z.enum(f.choices as [string, ...string[]]);
-    else if (f.type === "date") s = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-    else if (f.type === "recurrence")
-      s = z.string().refine((v) => parseRecurrence(v) !== null, "recurrence");
-    else if (f.link === "maps") s = z.string().max(2000).refine(isMapsUrl, "link");
-    else s = z.string().max(2000);
-    shape[f.key] = s.nullable().optional();
-  }
-  return z.object(shape).strict();
 }
 
 /**
