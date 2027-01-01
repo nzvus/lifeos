@@ -23,6 +23,7 @@ import {
   catalogValues,
   entries,
   entryLines,
+  entryLineValues,
   entryValues,
 } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -31,7 +32,6 @@ import { liveTwin } from "../catalog/live";
 import { WAY_FIELD } from "../kinds/object-types";
 import { levelOf } from "../kinds/traits";
 import { goneBrandLines, storedBrand } from "../catalog/offered";
-import { ownNumbers } from "../entries/line-sources";
 import { linkEntryItemVerb } from "../entries/write";
 import { defineVerb, run, within } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
@@ -53,6 +53,7 @@ import {
   MEAL_ESTIMATE_FIELDS,
   MEAL_ESTIMATE_GRAMS,
 } from "./meal-estimate";
+import { sourcesOf } from "./source";
 import { createWayVerb } from "./way-verbs";
 import { wayLabels, type NamedWay } from "./ways";
 
@@ -348,43 +349,69 @@ async function dishWays(
   return { dish, ids, labels };
 }
 
-/** The voce, its label and lines, its stima's totals; null when not his live one. */
+/** The voce, its label and lines, its stima's totals, in one read; null when not his live one. */
 async function readEntryRows(w: Writer, id: string) {
-  const [e] = await w.db
-    .select({ itemId: entries.itemId, day: entries.day, source: entries.source })
-    .from(entries)
-    .where(and(ownedBy(entries, w.owner), eq(entries.id, id), isNull(entries.deletedAt)))
-    .for("update");
-  if (!e) return null;
-  const lines: (Line & { id: string })[] = await w.db
-    .select({
-      id: entryLines.id,
-      itemId: entryLines.itemId,
-      productId: entryLines.productId,
-      formatId: entryLines.formatId,
-      name: entryLines.name,
-      quantity: entryLines.quantity,
-      unit: entryLines.unit,
-    })
-    .from(entryLines)
-    .where(and(ownedBy(entryLines, w.owner), eq(entryLines.entryId, id)))
-    .orderBy(asc(entryLines.position));
-  const [label] = await w.db
-    .select({ text: entryValues.text })
-    .from(entryValues)
-    .where(
-      and(
-        ownedBy(entryValues, w.owner),
-        eq(entryValues.entryId, id),
-        eq(entryValues.field, "label"),
+  const { db, owner } = w;
+  const its = and(ownedBy(entryLines, owner), eq(entryLines.entryId, id));
+  const read = await w.underLock({
+    entry: db
+      .select({ itemId: entries.itemId, day: entries.day, source: entries.source })
+      .from(entries)
+      .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
+      .for("update"),
+    lines: db
+      .select({
+        id: entryLines.id,
+        itemId: entryLines.itemId,
+        productId: entryLines.productId,
+        formatId: entryLines.formatId,
+        name: entryLines.name,
+        quantity: entryLines.quantity,
+        unit: entryLines.unit,
+      })
+      .from(entryLines)
+      .where(its)
+      .orderBy(asc(entryLines.position)),
+    label: db
+      .select({ text: entryValues.text })
+      .from(entryValues)
+      .where(
+        and(
+          ownedBy(entryValues, owner),
+          eq(entryValues.entryId, id),
+          eq(entryValues.field, "label"),
+        ),
       ),
-    );
+    // the own numbers of its lines with no food
+    numbers: db
+      .select({
+        field: entryLineValues.field,
+        num: entryLineValues.num,
+        source: entryLineValues.source,
+      })
+      .from(entryLineValues)
+      .where(
+        and(
+          ownedBy(entryLineValues, owner),
+          inArray(
+            entryLineValues.lineId,
+            db
+              .select({ id: entryLines.id })
+              .from(entryLines)
+              .where(and(its, isNull(entryLines.itemId))),
+          ),
+        ),
+      ),
+  });
+  const [e] = read.entry;
+  if (!e) return null;
+  const lines: (Line & { id: string })[] = read.lines;
+  const [label] = read.label;
   // a stima's line: the one with no food, its label numbers per 100 of its amount (FD-92)
   const bare = lines.filter((l) => l.itemId === null);
   const one = bare.length === 1 ? bare[0]! : null;
-  const own = one && (await ownNumbers(w, one.id));
   const totals: Record<string, string> = {};
-  for (const v of own?.rows ?? [])
+  for (const v of one ? read.numbers : [])
     if (isMealEstimateField(v.field))
       totals[v.field] = round((Number(v.num) * Number(one!.quantity)) / 100);
   // an imported line's real grams were its quantity: kept as its weight (W-56)
@@ -401,7 +428,7 @@ async function readEntryRows(w: Writer, id: string) {
     lines,
     estimate: one && lines.length === 1 ? totals : null,
     /** Where the stima's numbers come from, by field. */
-    sources: own?.sources,
+    sources: one ? sourcesOf(read.numbers) : undefined,
     /** The stima among its foods, if one: its name and totals. */
     beside: one && lines.length > 1 ? { line: one, totals } : null,
   };
@@ -696,7 +723,8 @@ async function shelve(
   const checked = recipeName(nameOf(label, estimate || beside ? entry.lines : foods));
   if (!checked.ok) return { ok: false, refused: "empty" };
   const { name } = checked;
-  const another = await liveTwin(w.db, w.owner, "recipe", name);
+  // asked once already, of a rough one linked to none
+  const another = called === name ? twin : await liveTwin(w.db, w.owner, "recipe", name);
   if (another && !beside) return offered(w, entry, foods, another, name, as, given);
   // offered, nothing is written before the tick: the typed numbers are a part with no id yet
   if (another && beside && as !== "way") {

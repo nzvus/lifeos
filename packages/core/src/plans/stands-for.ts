@@ -7,24 +7,30 @@
  * foods are changed takes it before (`keepRepeat`, `entries/lines.ts`), and so does an acqua, or
  * another kind the day may have many of, about to leave the hour it stands for the repeat at.
  */
-import { and, eq, isNull, sql } from "drizzle-orm";
-import { readClock } from "../day/read";
+import { and, eq, exists, isNull, sql } from "drizzle-orm";
+import { clockFrom, clockJson } from "../day/read";
 import { pgError, UNIQUE_VIOLATION } from "../db/pg-error";
-import { entries } from "../db/schema";
+import { entries, settings } from "../db/schema";
+import { together } from "../db/together";
 import type { IsoDate } from "../engines/time";
 import { ownedBy } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { partBounds } from "../entries/day-part";
 import type { Writer } from "../verbs/writer";
-import { oneThing, readBlocks } from "./blocks";
+import { blockParts, blocksFrom, liveBlockIds, oneThing } from "./blocks";
 import { oneOfMany } from "./repeat-kind";
 import {
-  categories,
-  foodsOf,
-  readDayEntries,
+  byFoods,
+  categoriesAsked,
+  categoriesFrom,
+  dayEntriesAsked,
+  foodsAsked,
+  foodsFrom,
+  planEntriesFrom,
   runningOn,
   standsOn,
-  writtenOn,
+  writtenAsked,
+  writtenFrom,
 } from "./day-blocks";
 
 type Gone = Pick<
@@ -44,20 +50,33 @@ export async function nameRepeats(w: Writer, gone: readonly Gone[]) {
   );
   if (!planned.length) return;
   const { db, owner } = w;
-  const blocks = await readBlocks(db, owner);
+  const { clocks, ...rows } = await together(db, {
+    ...blockParts(db, owner),
+    clocks: db.select({ set: clockJson }).from(settings).where(ownedBy(settings, owner)),
+  });
+  const blocks = blocksFrom(rows);
   const repeats = new Set(blocks.filter(oneThing).map((b) => b.id));
   if (!repeats.size) return;
   const byHand = planned.filter(
     (r) => !r.blockId || !runningOn(blocks, r.day as IsoDate).has(r.blockId),
   );
   if (!byHand.length) return;
-  const { clock, roleBounds } = await readClock(db, owner);
+  const { clock, roleBounds } = clockFrom(clocks[0]?.set);
   const bounds = partBounds(clock.boundaryMin, roleBounds);
   for (const day of new Set(byHand.map((r) => r.day as IsoDate))) {
     const ids = byHand.filter((r) => r.day === day).map((r) => r.id);
-    const there = await readDayEntries(db, owner, day, clock, ids);
-    const held = await foodsOf(db, owner, await categories(db, owner, there), { blocks });
-    const { written, binned } = await writtenOn(db, owner, [day, day], clock, blocks);
+    // the day's entries, what they say and hold, and what the repeats wrote there, at once
+    const on = dayEntriesAsked(db, owner, day, ids).as("on");
+    const its = db.select({ id: on.id }).from(on);
+    const read = await together(db, {
+      there: dayEntriesAsked(db, owner, day, ids),
+      said: categoriesAsked(db, owner, its),
+      foods: foodsAsked(db, owner, its),
+      wrote: writtenAsked(db, owner, eq(entries.day, day)),
+    });
+    const there = categoriesFrom(planEntriesFrom(read.there, clock, day), read.said);
+    const held = foodsFrom(there, byFoods(there, blocks), read.foods);
+    const { written, binned } = writtenFrom(read.wrote, clock, blocks);
     const has = new Set(written.map((r) => r.blockId));
     // taken out of the day: only what was on it, not the entry itself by its own repeat's name
     const running = runningOn(blocks, day);
@@ -70,18 +89,43 @@ export async function nameRepeats(w: Writer, gone: readonly Gone[]) {
   }
 }
 
+/** The entry `keepRepeat` names, to be asked with a verb's own read: none when there is no repeat to stand for. */
+export const repeatAsked = ({ db, owner }: Writer, id: string) =>
+  db
+    .select({
+      id: entries.id,
+      day: entries.day,
+      status: entries.status,
+      parentId: entries.parentId,
+      blockId: entries.blockId,
+      source: entries.source,
+    })
+    .from(entries)
+    .where(
+      and(
+        ownedBy(entries, owner),
+        eq(entries.id, id),
+        eq(entries.status, "planned"),
+        isNull(entries.blockId),
+        isNull(entries.deletedAt),
+        exists(liveBlockIds(db, owner)),
+      ),
+    );
+
 /**
  * One planned by hand, about to lose or take a food: it stays the repeat's it stands for, whose
  * foods it may have no more, so taking a food out of a day never brings the repeat's own back.
  * `day`: the one it is on after; moved to another, it stands for nothing on the one it leaves.
+ * `read`: what the verb read of it (`repeatAsked`).
  * shortcut: one repeated itself keeps its own name, and may let another's back; when it is seen.
  */
-export async function keepRepeat(w: Writer, id: string, day?: string) {
-  const unnamed = and(eq(entries.id, id), isNull(entries.blockId));
-  const [row] = await w.db
-    .select()
-    .from(entries)
-    .where(and(ownedBy(entries, w.owner), unnamed, isNull(entries.deletedAt)));
+export async function keepRepeat(
+  w: Writer,
+  id: string,
+  day?: string,
+  read?: readonly Gone[],
+) {
+  const [row] = read ?? (await repeatAsked(w, id));
   if (row && (!day || row.day === day)) await nameRepeats(w, [row]);
 }
 

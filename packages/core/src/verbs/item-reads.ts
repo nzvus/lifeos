@@ -24,7 +24,6 @@ import { mealCatalogs } from "../food/recipes";
 import { ownedBy, type Owner } from "../identity/owner";
 import type { CatalogType, Verb } from "../kinds/catalog";
 import { blockParts, repeatsNaming, stopsFrom } from "../plans/blocks";
-import { lockOwner } from "../sync/list";
 import type { Writer } from "./writer";
 
 export type Item = typeof catalogItems.$inferSelect;
@@ -226,11 +225,10 @@ export async function readFor(
   const name = edits && typeof p.name === "string" ? p.name.trim() : "";
   const gone = verb === "delete";
   const past = moves(catalog, verb, p);
-  if (past || fields.length) await lockOwner(w.db, w.owner);
   const { db, owner } = w;
   const beside = sql`${catalogItems.parentId} is not distinct from
     (select i.parent_id from ${catalogItems} i where i.id = ${id} and i.user_id = ${owner.id})`;
-  const read = await together(db, {
+  const asked = {
     item: itemAsked(db, owner, storage, id),
     ...(past && { past: pastAsked(w, pastOf(w, foodOf(owner, id))) }),
     ...(name && { twin: twinAsked(db, owner, catalog, name, beside, id) }),
@@ -259,7 +257,8 @@ export async function readFor(
       holder: holderAsked(w, { catalog }, withOwn(owner, id)),
     }),
     ...(verb === "merge" && p.into && { into: itemAsked(db, owner, storage, p.into) }),
-  });
+  };
+  const read = await (past || fields.length ? w.underLock(asked) : together(db, asked));
   const [item] = read.item;
   if (!item) return null;
   const { blocks, blockValues = [], blockHolds = [] } = read;

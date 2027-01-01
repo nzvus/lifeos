@@ -12,38 +12,24 @@
  * back waits, and goes with the next ones in one statement; the door sends the last ones, with the
  * verb's line in the list when no lock is taken out of turn (`send`). Nothing is read past a write that waits: `db` refuses.
  */
-import {
-  and,
-  eq,
-  getTableColumns,
-  not,
-  or,
-  SQL,
-  sql,
-  type SQLWrapper,
-} from "drizzle-orm";
+import { and, eq, getTableColumns, not, SQL, sql, type SQLWrapper } from "drizzle-orm";
 import { alias, getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
-import { pgError } from "../db/pg-error";
-import { Stale, whole } from "../db/whole";
+import { together, type Answers, type Asked } from "../db/together";
+import { Stale } from "../db/whole";
 import { ownedBy, type Owner } from "../identity/owner";
-import { addChange, addTogether, addWithChange, sideOf, writeName } from "../sync/list";
-import { netOf, OneByOne } from "./net";
-import { pastOf } from "./past-of";
-import { json, names, rowJson, side, sides, type OwnedTable } from "./row-json";
-import { onSettingsNow } from "./settings-net";
 import {
-  byKey,
-  byKeys,
-  keyOf,
-  keyText,
-  parts,
-  revive,
-  TABLES,
-  UNDER,
-  type Change,
-} from "./tables";
+  addChange,
+  addTogether,
+  addWithChange,
+  lockAsked,
+  lockOwner,
+  writeName,
+} from "../sync/list";
+import { json, names, rowJson, side, sides, type OwnedTable } from "./row-json";
+import { byKey, keyOf, keyText, revive, TABLES, UNDER, type Change } from "./tables";
 
+export { PARENTS_FIRST, revert, type Reverted } from "./revert";
 export { byKey, keyOf, keyText, revive, TABLES, type Change };
 
 type Row = Record<string, unknown>;
@@ -63,11 +49,25 @@ const HELD = "no key update";
 /** How often a `put` runs when another command changed its row while it waited (W-287 (6)): far more than ever meet. */
 const TRIES = 50;
 
+/**
+ * These rows, of these columns (each by its key in the row), as a table `x` of the statement: one
+ * value however many they are, where a value a cell stops at 32.767 (`tables.ts` `MOST_VALUES`).
+ */
+export function rowsIn(cols: readonly (readonly [string, PgColumn])[], rows: Row[]): SQL {
+  const of = rows.map((r) => Object.fromEntries(cols.map(([k, c]) => [c.name, r[k]])));
+  const typed = cols.map(
+    ([, c]) => sql`${sql.identifier(c.name)} ${sql.raw(c.getSQLType())}`,
+  );
+  return sql`jsonb_to_recordset(${JSON.stringify(of)}::jsonb) as "x"(${sql.join(typed, sql`, `)})`;
+}
+
 export class Writer {
   readonly changes: Change[] = [];
   private writes = 0;
   /** The writes that wait, in their order (`addLater`). */
   private waiting: Waiting[] = [];
+  /** The owner's lock is held, since a read that saw this last line of the list (`underLock`). */
+  private locked: { seen: string | null } | null = null;
   constructor(
     private readonly on: Db,
     readonly owner: Owner,
@@ -75,8 +75,13 @@ export class Writer {
      * `once`: run with no transaction, so a second write is refused before it runs (Q-577 (a));
      * `listAs`: its write and its line in the list of changes, under this name, are one
      * statement (Q-591 (a); `once` only: a line is a verb's whole change).
+     * `guess`: the whole verb may run again, so its lock may go with its read (`underLock`).
      */
-    private readonly opts: { once?: boolean; listAs?: string | undefined } = {},
+    private readonly opts: {
+      once?: boolean;
+      listAs?: string | undefined;
+      guess?: boolean;
+    } = {},
   ) {
     if (opts.listAs !== undefined && !opts.once)
       throw new Error("a Writer lists its writes only for a verb that writes once");
@@ -93,13 +98,39 @@ export class Writer {
   }
 
   /**
-   * The writes that wait, sent in one statement; `line`: the verb's line in the list too, every
-   * change it made (the door's, at the verb's end), in the same statement when it may.
+   * These selects with the owner's lock held, for what must still be so at the write: one statement
+   * with the lock in it, when the verb may run again should another command have come between
+   * (W-286 (2); `lockAsked`); else the lock first.
    */
-  async send(line?: { device: string; changeId?: string }) {
+  async underLock<Q extends Record<string, Asked>>(parts: Q): Promise<Answers<Q>> {
+    if (!this.locked && this.opts.guess) {
+      const { lock, ...read } = await together<Record<string, Asked>>(this.db, {
+        ...parts,
+        lock: lockAsked(this.db, this.owner),
+      });
+      this.locked = { seen: (lock as { seen: string }[])[0]!.seen };
+      return read as Answers<Q>;
+    }
+    if (!this.locked) await lockOwner(this.db, this.owner);
+    this.locked ??= { seen: null };
+    return together(this.db, parts);
+  }
+
+  /** Whether what it read under the lock may be older than the lock. */
+  get guessed(): boolean {
+    return this.locked?.seen != null;
+  }
+
+  /**
+   * The writes that wait, sent in one statement; `line`: the verb's line in the list too, every
+   * change it made (the door's, at the verb's end), in the same statement when it may; `held`: the
+   * verb has locked the rows it writes already, so it may with a write that is `checked` too.
+   */
+  async send(as?: { device: string; changeId?: string; held?: true }) {
+    const line = as && { ...as, seen: this.locked?.seen ?? null };
     const waiting = this.waiting.splice(0);
     // the line holds the owner's lock: it comes after every row another command may hold
-    const apart = !waiting.length || waiting.some((w) => w.checked);
+    const apart = !waiting.length || (!as?.held && waiting.some((w) => w.checked));
     if (waiting.length) {
       const writes = waiting.map(({ table, write }) => ({
         table: getTableConfig(table).name,
@@ -412,336 +443,60 @@ export class Writer {
   }
 
   /**
-   * Whole rows of the owner as they were (`revert`): set where the key is there, inserted where it
-   * is not; no statement over what one takes (`parts`). `before`: those there now, as the caller read and locked them in
-   * this transaction. Answers how many it wrote: a key held by another owner's row is not set, nor
-   * one another command added since (W-287).
+   * Whole rows of the owner as they were (`revert`), sent with the next writes: set where the key is
+   * there, inserted where it is not. `before`: those there now, as the caller read and locked them in
+   * this transaction. A key held by another owner's row is not set, nor one another command added
+   * since (W-287): its row is in no change. They go as one value, however many, once the writes that
+   * wait have run: a place one of those leaves is free.
    */
-  async putBack(table: OwnedTable, rows: Row[], before: Row[]): Promise<number> {
-    await this.write();
-    const cols = getTableColumns(table) as Record<string, PgColumn>;
+  async putBackLater(table: OwnedTable, rows: Row[], before: Row[]) {
+    const own = Object.entries(getTableColumns(table)) as [string, PgColumn][];
     const keys = keyOf(table);
-    const set = Object.entries(cols)
+    const target = own.filter(([k]) => keys.includes(k)).map(([, c]) => c);
+    const set = own
       .filter(([k]) => !keys.includes(k))
       .map(([k, c]) => [k, sql`excluded.${sql.identifier(c.name)}`]);
+    const name = sql.identifier(getTableConfig(table).name);
+    const its = target.map((c) => {
+      const col = sql.identifier(c.name);
+      return sql`"was".${col} = ${name}.${col}`;
+    });
+    const was = sql`(select ${rowJson(table, "was")} from ${name} as "was" where ${and(...its)})`;
     const held = new Set(before.map((r) => keyText(keys, r)));
-    const there = rows.filter((r) => held.has(keyText(keys, r)));
-    const gone = rows.filter((r) => !held.has(keyText(keys, r)));
-    const after: Row[] = [];
-    // the held ones first: a place one of them leaves is free for a row inserted
-    for (const some of parts(table, there))
-      after.push(
-        ...((await this.db
-          .insert(table)
-          .values(some as never)
-          .onConflictDoUpdate({
-            target: keys.map((k) => cols[k]!),
-            set: Object.fromEntries(set) as never,
-            setWhere: ownedBy(table, this.owner),
-          })
-          .returning()) as Row[]),
+    const isHeld = (r: Row) => held.has(keyText(keys, r));
+    const insert = (some: Row[]) => {
+      const ran = this.waiting.map(
+        (_, i) => sql` and (select count(*) from ${writeName(i)}) >= 0`,
       );
-    for (const some of parts(table, gone))
-      after.push(
-        ...((await this.db
-          .insert(table)
-          .values(some as never)
-          .onConflictDoNothing({ target: keys.map((k) => cols[k]!) })
-          .returning()) as Row[]),
-      );
-    this.note(table, before, after);
-    return after.length;
-  }
-}
-
-export type Reverted = { ok: true } | { ok: false; refused: "changed" };
-
-/**
- * Puts every row the changes touched back as it was, last change first, in one transaction:
- * an added row is deleted, a changed one set back, a dropped one inserted again. Refused when a
- * row is no longer as the change left it, or when an added row has a row under it (by a foreign
- * key) that the changes do not name — a later write, which the delete would take with it by the
- * cascade (Q-572 (a)).
- *
- * It writes through a Writer, so its own rows are recorded as any verb's: `into` gets them
- * once it commits — a device's «Annulla» reaches the server as any write (PAT-24, ADR-0070
- * amended 18 Dec), and reverting them puts the change back. They go to the list of changes
- * in the same transaction, as the door's (DT-66, `sync/list.ts`). What was eaten before the changes
- * still says what it said, whatever came after them (`keepUndone`). Of the settings only what the
- * changes moved goes back (`settings-net.ts`).
- *
- * Two ways to one answer (W-250): `revertAtOnce` writes a statement a table; what it does not
- * take — a refusal, an order it cannot keep — it leaves whole to `revertByRow`, which answers it.
- * `way`: the test asks for the second alone.
- */
-export async function revert(
-  db: Db,
-  owner: Owner,
-  told: Change[],
-  into?: Change[],
-  way: "at once" | "by row" = "at once",
-): Promise<Reverted> {
-  const changes = await onSettingsNow(db, owner, told);
-  try {
-    // the revert first: `into?.push(…)` would skip its argument when no list is given
-    const byRow = () => revertByRow(db, owner, changes);
-    const wrote =
-      way === "by row"
-        ? await byRow()
-        : await revertAtOnce(db, owner, changes).catch((e: unknown) => {
-            if (e instanceof OneByOne || pgError(e)?.code.startsWith("23"))
-              return byRow();
-            throw e;
-          });
-    into?.push(...wrote);
-    return { ok: true };
-  } catch (e) {
-    // a row put back finds its place taken since: changed too
-    const code = pgError(e)?.code;
-    if (e instanceof Changed || code === "23505")
-      return { ok: false, refused: "changed" };
-    // a row put back finds the one it belongs to removed since: changed too; any other is ours
-    if (code === "23503" && (await parentGone(db, owner, changes)))
-      return { ok: false, refused: "changed" };
-    throw e;
-  }
-}
-
-/**
- * Whether a row the changes put back points to one that is gone, and by another's write: these
- * changes neither dropped it by name, nor could have by the cascade of a row they dropped (a list
- * that lost a row so does not say it: our fault, thrown). Asked after a 23503, the transaction
- * undone. The one case left thrown though another's: an entry dropped under another entry, which
- * nothing but a revert does.
- */
-async function parentGone(db: Db, owner: Owner, changes: Change[]): Promise<boolean> {
-  const taken = new Set<PgTable>();
-  const take = (table: PgTable) => {
-    for (const { child, goes } of UNDER.get(table) ?? [])
-      if (goes && !taken.has(child)) {
-        taken.add(child);
-        take(child);
-      }
-  };
-  for (const c of changes) {
-    const table = TABLES.get(c.table)!;
-    const left = new Set(c.after.map((r) => keyText(keyOf(table), r)));
-    if (c.before.some((r) => !left.has(keyText(keyOf(table), r)))) take(table);
-  }
-  for (const [name, up] of TABLES) {
-    if (taken.has(up)) continue;
-    const own = getTableColumns(up) as Record<string, PgColumn>;
-    for (const { child, cols, parent } of UNDER.get(up) ?? []) {
-      const fields = Object.entries(getTableColumns(child));
-      const held = cols.map((c) => fields.find(([, x]) => x.name === c.name)![0]);
-      const back = new Set(
-        changes
-          .filter((c) => c.table === name)
-          .flatMap((c) => c.before.map((r) => keyText(parent, r))),
-      );
-      for (const c of changes) {
-        if (TABLES.get(c.table) !== child) continue;
-        for (const row of c.before) {
-          if (held.some((k) => row[k] == null) || back.has(keyText(held, row))) continue;
-          const at = and(...parent.map((k, i) => eq(own[k]!, row[held[i]!])));
-          const [there] = await db
-            .select({ one: sql`1` })
-            .from(up as PgTable)
-            .where(and(ownedBy(up, owner), at));
-          if (!there) return true;
-        }
-      }
-    }
-  }
-  return false;
-}
-
-class Changed extends Error {}
-
-const same = (a: Row | null, b: Row | null) => JSON.stringify(a) === JSON.stringify(b);
-
-/** The owned tables, each after those its rows point to. */
-export const PARENTS_FIRST: OwnedTable[] = [];
-{
-  const put = (t: OwnedTable, path: OwnedTable[]) => {
-    if (path.includes(t) || PARENTS_FIRST.includes(t)) return;
-    for (const [up, list] of UNDER)
-      if (up !== t && list.some((u) => u.child === t))
-        put(up as OwnedTable, [...path, t]);
-    PARENTS_FIRST.push(t);
-  };
-  for (const t of TABLES.values()) put(t, []);
-}
-
-/**
- * `revertByRow`'s answer in a few statements: the rows read and locked at once, then a write a
- * table of what the changes come to. The rows to delete go first, so a name or a place they
- * hold is free again; last when one of them has a row under it that moves back to its old
- * parent. Children leave before their parents and come back after them, so every row is written
- * by name here, none by a cascade.
- */
-function revertAtOnce(db: Db, owner: Owner, changes: Change[]): Promise<Change[]> {
-  const device = sideOf(db);
-  return whole(db, async (t) => {
-    const w = new Writer(t, owner);
-    const net = netOf(owner, changes);
-    const keepPast = await pastOf(w, changes);
-    const order = PARENTS_FIRST.filter((table) => net.has(table));
-    const now = new Map<OwnedTable, Map<string, Row>>();
-    for (const table of order) {
-      const rows = net.get(table)!;
-      const some = [...rows.values()]
-        .map((n) => n.left ?? n.was)
-        .filter((r): r is Row => r !== null);
-      const found = some.length
-        ? ((await t
-            .select()
-            .from(table as PgTable)
-            .where(and(ownedBy(table, owner), byKeys(table, some)))
-            .for("update")) as Row[])
-        : [];
-      const keys = keyOf(table);
-      const live = new Map(found.map((r) => [keyText(keys, r), r]));
-      for (const [k, n] of rows)
-        if (!same(live.get(k) ?? null, n.left)) throw new OneByOne();
-      now.set(table, live);
-    }
-    const goes = (table: OwnedTable) =>
-      [...net.get(table)!.values()]
-        .filter((n): n is { was: null; left: Row } => n.left !== null && n.was === null)
-        .map((n) => n.left);
-    let moved = false;
-    for (const table of order) {
-      const gone = goes(table);
-      if (!gone.length) continue;
-      for (const { child, cols, parent } of UNDER.get(table) ?? []) {
-        const at = or(
-          ...gone.map((r) => and(...cols.map((c, i) => eq(c, r[parent[i]!])))),
-        );
-        const found = (await t
-          .select()
-          .from(child as PgTable)
-          .where(and(ownedBy(child, owner), at))) as Row[];
-        const rows = net.get(child);
-        const keys = keyOf(child);
-        for (const row of found) {
-          const n = rows?.get(keyText(keys, row));
-          if (!n) throw new OneByOne();
-          moved ||= n.was !== null;
-        }
-        // a row to be put back under one that goes: no order keeps both
-        const names = Object.entries(getTableColumns(child));
-        const held = cols.map((c) => names.find(([, x]) => x.name === c.name)![0]);
-        const ids = new Set(gone.map((r) => keyText(parent, r)));
-        for (const n of rows?.values() ?? [])
-          if (n.was && ids.has(keyText(held, n.was))) throw new OneByOne();
-      }
-    }
-    const dropAll = async () => {
-      for (const table of [...order].reverse()) {
-        const gone = goes(table);
-        if (gone.length && (await w.drop(table, byKeys(table, gone))) !== gone.length)
-          throw new OneByOne();
-      }
+      return this.on
+        .insert(table)
+        .select(sql`select * from ${rowsIn(own, some)} where true${sql.join(ran)}`);
     };
-    if (!moved) await dropAll();
-    for (const table of order) {
-      const back = [...net.get(table)!].filter(([, n]) => n.was && !same(n.was, n.left));
-      if (!back.length) continue;
-      const live = back
-        .map(([k]) => now.get(table)!.get(k))
-        .filter((r): r is Row => r !== undefined);
-      const rows = back.map(([, n]) => n.was!);
-      if ((await w.putBack(table, rows, live)) !== rows.length) throw new OneByOne();
+    const wait = (write: SQLWrapper, adds: boolean) =>
+      this.wait({ table, write, adds, checked: true });
+    // the held ones first: a place one of them leaves is free for a row inserted
+    const there = rows.filter(isHeld);
+    if (there.length) {
+      const q = insert(there).onConflictDoUpdate({
+        target,
+        set: Object.fromEntries(set) as never,
+        setWhere: ownedBy(table, this.owner),
+      });
+      wait(q.returning(json(table, was)), false);
     }
-    if (moved) await dropAll();
-    await keepPast();
-    await addChange(t, owner, w.changes, { device });
-    return w.changes;
-  });
-}
-
-/** Whether a row of the owner lies under `rows` of `table` that the changes do not name. */
-async function hasUnder(
-  t: Db,
-  owner: Owner,
-  table: OwnedTable,
-  rows: Row[],
-  named: Set<string>,
-): Promise<boolean> {
-  for (const { child, cols, parent } of UNDER.get(table) ?? []) {
-    const at = or(...rows.map((r) => and(...cols.map((c, i) => eq(c, r[parent[i]!])))));
-    const found = (await t
-      .select()
-      .from(child as PgTable)
-      .where(and(ownedBy(child, owner), at))) as Row[];
-    const name = getTableConfig(child).name;
-    if (found.some((row) => !named.has(name + keyText(keyOf(child), row)))) return true;
+    const gone = rows.filter((r) => !isHeld(r));
+    if (gone.length)
+      wait(
+        insert(gone).onConflictDoNothing({ target }).returning(json(table, null)),
+        true,
+      );
   }
-  return false;
-}
 
-/** Rows only added that nothing can point to, taken away together this many at a time. */
-const TOGETHER = 5_000;
-
-/**
- * These rows held as they are read, a tick being saved waited for (W-287); refused when one is no
- * longer as the change left it.
- */
-async function holdAsLeft(t: Db, owner: Owner, table: OwnedTable, rows: Row[]) {
-  const found = (await t
-    .select()
-    .from(table as PgTable)
-    .where(and(ownedBy(table, owner), byKeys(table, rows)))
-    .for("update")) as Row[];
-  const keys = keyOf(table);
-  const live = new Map(found.map((r) => [keyText(keys, r), r]));
-  if (rows.some((r) => !same(live.get(keyText(keys, r)) ?? null, r))) throw new Changed();
-}
-
-/**
- * A statement a row, last change first; `revertAtOnce` is held to it (`revert.db.test.ts`). Rows
- * only added to a table nothing points to go together, each checked as left: no order among them
- * can matter, and a join keeps thousands (`catalog/keep-past.ts`).
- */
-function revertByRow(db: Db, owner: Owner, changes: Change[]): Promise<Change[]> {
-  // every row the changes leave: each is checked as left before the transaction ends
-  const named = new Set(
-    changes.flatMap((c) => {
-      const table = TABLES.get(c.table);
-      return table ? c.after.map((r) => c.table + keyText(keyOf(table), r)) : [];
-    }),
-  );
-  const device = sideOf(db);
-  return whole(db, async (t) => {
-    const w = new Writer(t, owner);
-    const keepPast = await pastOf(w, changes);
-    for (const c of [...changes].reverse()) {
-      const table = TABLES.get(c.table);
-      if (!table) throw new Error(`revert: ${c.table} is not an owned table`);
-      const keys = keyOf(table);
-      const alone = !c.before.length && !UNDER.get(table)?.length;
-      for (let i = 0; i < c.after.length; i += TOGETHER) {
-        const some = c.after.slice(i, i + TOGETHER);
-        await holdAsLeft(t, owner, table, some);
-        if (alone) await w.drop(table, byKeys(table, some));
-      }
-      if (alone) continue;
-      const was = new Map(c.before.map((r) => [keyText(keys, r), r]));
-      const gone = c.after.filter((row) => !was.has(keyText(keys, row)));
-      if (gone.length && (await hasUnder(t, owner, table, gone, named)))
-        throw new Changed();
-      for (const row of gone) await w.drop(table, byKey(table, row));
-      const added = new Set(c.after.map((r) => keyText(keys, r)));
-      for (const row of c.before) {
-        if (row["userId"] !== owner.id) throw new Error("revert: a row of another owner");
-        if (added.has(keyText(keys, row)))
-          await w.change(table, byKey(table, row), row as never);
-        else await w.add(table, [row as never]);
-      }
-    }
-    await keepPast();
-    await addChange(t, owner, w.changes, { device });
-    return w.changes;
-  });
+  /** `putBackLater`, sent now; answers how many it wrote. */
+  async putBack(table: OwnedTable, rows: Row[], before: Row[]): Promise<number> {
+    const from = this.changes.length;
+    await this.putBackLater(table, rows, before);
+    await this.send();
+    return this.changes.slice(from).reduce((n, c) => n + c.after.length, 0);
+  }
 }

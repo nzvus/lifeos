@@ -73,6 +73,8 @@ export async function undoLoop(
   opts: {
     /** After a verb was kept: what the inputs pick from, read again. */
     refresh?: () => Promise<unknown>;
+    /** The same start again, each `RUNS` runs not yet enough: the kept ones use it up. */
+    again?: () => Promise<unknown>;
     /** What is kept instead of a random verb of `verbs`; what it throws fails the test. */
     keep?: () => Promise<unknown>;
     /** The verb's name in `DELETES`, when it is one of several actions of `verb`. */
@@ -92,6 +94,10 @@ export async function undoLoop(
   const name = opts.as ?? verb.name;
   const proven = () => moved > WROTE && untaken(name, taken).length === 0;
   for (let i = 0; i < RUNS || (i < MOST_RUNS && !proven()); i++) {
+    if (i > 0 && i % RUNS === 0 && opts.again) {
+      await opts.again();
+      before = await ownerTables(db, a);
+    }
     if (i % 6 === 5) {
       await (opts.keep ?? keep)();
       before = await ownerTables(db, a);

@@ -13,6 +13,7 @@
  */
 import { and, inArray, sql, type SQL, type SQLWrapper } from "drizzle-orm";
 import type { Db } from "../db/db";
+import { Stale } from "../db/whole";
 import { changes } from "../db/schema/changes";
 import { ownedBy, type Owner } from "../identity/owner";
 import type { Change } from "../verbs/writer";
@@ -42,7 +43,7 @@ export async function addChange(
   db: Db,
   owner: Owner,
   rows: Change[],
-  at: { device: string; changeId?: string },
+  at: Line,
 ): Promise<boolean> {
   if (!rows.length) return false;
   const res = await db.execute(
@@ -51,10 +52,38 @@ export async function addChange(
       at,
       sql`${JSON.stringify(rows)}::jsonb`,
       lockFirst(owner),
-      sql`seq`,
+      sql`${lastLine(owner)} as "last"`,
     ),
   );
+  asSeen(res, at);
   return rowsOf(res).length > 0;
+}
+
+/** A line's device and its id there; `seen`: the list's last line as the verb read it (`lockAsked`). */
+type Line = { device: string; changeId?: string; seen?: string | null };
+
+/** The number of the owner's last line as the statement sees it: his lines are numbered as they commit. */
+const lastLine = (owner: Owner) =>
+  sql`(select coalesce(max(l.seq), 0)::text from ${changes} l where l.user_id = ${owner.id})`;
+
+/**
+ * The owner's lock in the same statement as what is read under it. A statement sees the rows as they
+ * were when it began, so one that waited for the lock has read what another command changed meanwhile:
+ * `seen`, the last line it saw, goes with the verb's own line, which finds another there (`asSeen`).
+ */
+export const lockAsked = (db: Pick<Db, "select">, owner: Owner) =>
+  db
+    .select({
+      lock: sql<boolean>`${ownerLock(owner)} is null`,
+      seen: sql<string>`${lastLine(owner)}`,
+    })
+    .from(sql`(select 1) as "one"`);
+
+/** Thrown, so the verb runs again, when a line came between its read and its write. */
+function asSeen(res: unknown, { seen }: Pick<Line, "seen">) {
+  const [got] = rowsOf(res) as { last?: string }[];
+  if (seen != null && got && got.last !== seen)
+    throw new Stale("another command wrote between this one's read and its lock");
 }
 
 /**
@@ -112,7 +141,7 @@ export async function addTogether(
   db: Db,
   owner: Owner,
   writes: readonly { table: string; write: SQLWrapper }[],
-  line?: { device: string; changeId?: string; earlier: readonly Change[] },
+  line?: Line & { earlier: readonly Change[] },
 ): Promise<Change[]> {
   const named = writes.map(({ write }, i) => sql`${writeName(i)} as (${write.getSQL()})`);
   const each = writes.map(
@@ -133,8 +162,9 @@ export async function addTogether(
     sql`with ${sql.join(named, sql`, `)},
       "c" as (select coalesce(jsonb_agg(c order by n), '[]'::jsonb) as "rows"
         from (${sql.join(each, sql` union all `)}) as each)${listed ? sql`, "line" as (${listed})` : sql``}
-      select "rows" from "c"`,
+      select "rows"${line ? sql`, ${lastLine(owner)} as "last"` : sql``} from "c"`,
   );
+  if (line) asSeen(res, line);
   return changesIn(res);
 }
 

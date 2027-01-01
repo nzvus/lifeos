@@ -51,16 +51,36 @@ export const asideNum = (a: Aside, field: string): number | null =>
 const valueAt = (id: string, field: string) =>
   and(eq(entryValues.entryId, id), eq(entryValues.field, field))!;
 
-/** Where one more line of an entry goes: after its last, 0 with none. */
-export async function nextPosition(w: Writer, id: string): Promise<number> {
-  const [last] = await w.db
+/** An entry's last line, asked. */
+export const lastAsked = (w: Writer, id: string) =>
+  w.db
     .select({ p: entryLines.position })
     .from(entryLines)
     .where(and(ownedBy(entryLines, w.owner), eq(entryLines.entryId, id)))
     .orderBy(desc(entryLines.position))
     .limit(1);
+/** Where one more line of an entry goes: after its last, 0 with none. */
+export async function nextPosition(
+  w: Writer,
+  id: string,
+  read?: Awaited<ReturnType<typeof lastAsked>>,
+): Promise<number> {
+  const [last] = read ?? (await lastAsked(w, id));
   return (last?.p ?? -1) + 1;
 }
+
+/** Whether a line may be set aside on this entry, or one is, asked: most have neither. */
+export const roughAsked = (w: Writer, id: string) =>
+  w.db
+    .select({ field: entryValues.field })
+    .from(entryValues)
+    .where(
+      and(
+        ownedBy(entryValues, w.owner),
+        eq(entryValues.entryId, id),
+        inArray(entryValues.field, ["estimated", ASIDE_FIELD]),
+      ),
+    );
 
 async function valuesOf(w: Writer, id: string) {
   const rows = await w.db
