@@ -158,6 +158,8 @@ export const ON: Readonly<Record<string, On>> = {
   createWay: { on: { types: ["recipe_way"] }, actions: ["log"] },
   makeWayOf: { on: { types: ["recipe"] }, actions: ["merge"] },
   turnFood: { on: { types: ["recipe", "food"] }, actions: ["change"] },
+  // a cooked dish made an ingrediente, or its weight typed again (Q-693 (a))
+  cookDish: { on: { types: ["food"] }, actions: ["log", "change"] },
   createEstimateRecipe: { on: { types: ["recipe"] }, actions: ["log"] },
   replaceRecipe: { on: { types: ["recipe"] }, actions: ["change"] },
   setRecipeParts: { on: { types: ["recipe"] }, actions: ["change"] },

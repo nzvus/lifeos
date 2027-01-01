@@ -183,6 +183,8 @@ export const DELETES: Record<string, readonly string[]> = {
     // its repeats turn with it: a food's part is a rough line again (W-286)
     "catalog_parts",
   ],
+  // weighed again: each number worked out anew, and one its foods say no more (Q-693 (a))
+  cookDish: ["catalog_values:cookedGrams again", "catalog_values:iron"],
   // a meal that held the one gone is written again with its foods
   mergeItems: ["catalog_parts again"],
   // the things past the foods
