@@ -9,10 +9,9 @@ export type WeatherData = {
   /** «Sereno», and where. */
   word: string;
   place: string;
-  /** Degrees: now (null: not known), the day's lowest and highest, each hour's. */
+  /** Degrees: now, the day's lowest and highest (null: not known), each hour's. */
   now: number | null;
-  low: number;
-  high: number;
+  span: { low: number; high: number } | null;
   hours: (number | null)[];
   /** The hour it is, 0–23. */
   hour: number;
@@ -42,8 +41,11 @@ export function Weather({
   said: string;
   onTap: () => void;
 }) {
+  const s = w.span;
   const pos =
-    w.now !== null && w.high > w.low ? ((w.now - w.low) / (w.high - w.low)) * 100 : null;
+    w.now !== null && s && s.high > s.low
+      ? ((w.now - s.low) / (s.high - s.low)) * 100
+      : null;
   return (
     <div
       className={"k-wx" + (open ? " open" : "")}
@@ -59,16 +61,18 @@ export function Weather({
             {w.word} · {w.place}
           </small>
         </span>
-        <span className="range" aria-hidden="true">
-          <span>{Math.round(w.low)}°</span>
-          <span className="tr">
-            <i />
-            {pos !== null && (
-              <b style={{ left: Math.max(0, Math.min(100, pos)) + "%" }} />
-            )}
+        {s && (
+          <span className="range" aria-hidden="true">
+            <span>{Math.round(s.low)}°</span>
+            <span className="tr">
+              <i />
+              {pos !== null && (
+                <b style={{ left: Math.max(0, Math.min(100, pos)) + "%" }} />
+              )}
+            </span>
+            <span>{Math.round(s.high)}°</span>
           </span>
-          <span>{Math.round(w.high)}°</span>
-        </span>
+        )}
       </button>
       <span className="k-wxline">
         {w.facts.map((f) => (

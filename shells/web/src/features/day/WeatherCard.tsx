@@ -41,8 +41,8 @@ export function WeatherCard({
   const w = known ?? ANY;
   const [more, setMore] = useState(false);
   const sky = skyOf(w.code);
-  const lo = w.minC ?? 0;
-  const hi = w.maxC ?? 0;
+  // a day whose hours are not known has no span: never 0°
+  const span = w.minC !== null && w.maxC !== null ? { low: w.minC, high: w.maxC } : null;
   const now = w.nowC ?? null;
   const said =
     "Il tempo a " +
@@ -51,8 +51,8 @@ export function WeatherCard({
     [
       sky.word,
       now !== null && !headSays ? F.num(now, "°C") : "",
-      "minima " + F.num(lo, "°C"),
-      "massima " + F.num(hi, "°C"),
+      span ? "minima " + F.num(span.low, "°C") : "",
+      span ? "massima " + F.num(span.high, "°C") : "",
     ]
       .filter(Boolean)
       .join(", ") +
@@ -69,8 +69,7 @@ export function WeatherCard({
         word: sky.word,
         place,
         now,
-        low: lo,
-        high: hi,
+        span,
         hours: w.hours,
         hour,
         facts: [
