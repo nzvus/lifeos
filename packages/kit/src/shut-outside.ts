@@ -18,6 +18,12 @@ export type Shut = {
   spare?: ((t: Element) => boolean) | undefined;
 };
 
+/** The row drawn just before the tile (or before its wrapper `up`). */
+export const rowBefore =
+  (up?: string) =>
+  (tile: Element): Element | null =>
+    (up ? tile.closest(up) : tile)?.previousElementSibling ?? null;
+
 /** Whether a tap on `t` shuts the tile: outside it and its key's row, and no hold's lift. */
 export function shutsAt(own: Element | null, s: Shut, t: Element): boolean {
   const mine = own?.contains(t) || (own && s.keep?.(own)?.contains(t));

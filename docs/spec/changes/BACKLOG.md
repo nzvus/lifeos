@@ -162,15 +162,15 @@ is now (its outcome, its parts, their order), and says which older part it chang
   § W-273, § W-214, § W-56.
   **Left:** the rows 2 to 4 of `one-tile.md` §4, after W-216.
   (1) to (3) [done] 27 Dec: `grown.md`, `grown.tsv`, way A (undo: `from-lifeos/grown-tile/index.html`); the piece, `TilePart.tsx`, with marca, confezione and stato on it. In a food's box the
-  tap picks and grows; where a thing is only chosen the first tap picks, a tap on the one that is on grows it to read.
+  tap picks and grows; where a thing is only chosen the first tap picks, the next one grows it.
   (4) [not begun] a pack's own name, typed in the grown part where €/kg stands. Checked: the marca says the median of its packs, not the picked one's, so it must follow the pack first; then
   «the mean of all» needs a key in the marca. A new optional field: a migration, a copy first.
-  (5) [half] ×4 every other place moves to it, one pull request each, its old code deleted there (rows of `grown.tsv`): the ring, the micros' chart, a criterion,
-  the weather, the day's small facts, a pasto's costs and the gym are done. Left: NOVA (row 9), after `w286-cooked-a`; a pasto's line, Q-697.
+  (5) [half] ×4 every other place moves to it (rows of `grown.tsv`): the ring, the micros' chart, a criterion,
+  the weather, the day's small facts, a pasto's costs and the gym are done. Left: NOVA (row 9), after `w286-cooked-a`; Q-697.
   (6) [half] ×3 what is inside: kcal, macros, micros and cost in one way, with their source and foods, the most first; the micros keep their bars, numbers along them; the voto's bars cut by
   criteria (Q-651 (a)); every stored value typed there (an esercizio's muscles and guide cannot be); «↺» on a value the user set.
   (7) [not begun] words of two lines at most: 97 of 415 «cos'è» at 360 take more, 145 at 320. A drawing faint behind its number, «magari non ovunque è applicabile».
-  (8) [half] faults: all seven mended, 1 Jan. Left of them: a
+  (8) [half] faults: mended, 1 Jan, and the tile touched stays still on a slow phone too. Left: a
   micro typed on a pack goes to its brand, and a day's line reads the brand's micro (read in the code; a verb's change).
   (9) [half] «tutta la tile superiore o altre a fianco lampeggiano» (31 Dec): four causes mended (`no-blink.test.tsx`), the last 1 Jan: the page no longer slides when
   what shuts is at its end (`hold-page.ts`). Left: the user's phone.

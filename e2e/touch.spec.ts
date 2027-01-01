@@ -333,7 +333,9 @@ test("a fact tapped while one above it is open stays under the finger, on a slow
   const page = await mine(browser, { width: 320, height: 649 });
   await page.goto("/oggi/2026-12-15");
   await page.waitForLoadState("networkidle");
-  const shut = page.locator('main button:is(.k-part.toggle, .k-head)[aria-expanded="false"]');
+  const shut = page.locator(
+    'main button:is(.k-part.toggle, .k-head)[aria-expanded="false"]',
+  );
   for (let i = 0; i < 20 && (await shut.count()); i++) await shut.first().click();
   const above = page.locator(".k-sfacts > button.k-sfact").first();
   await above.tap();
