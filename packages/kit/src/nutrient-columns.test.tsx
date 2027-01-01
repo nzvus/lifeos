@@ -37,6 +37,17 @@ describe("a kind's number (PAT-13)", () => {
       ).match(/—/g)!.length;
     expect(zero(["free"])).toBe(zero([]) - 1);
   });
+  // turned on its side, it has one row's height: «acidi grassi» was cut there (W-273 (8))
+  it("has on its side a word one row can hold, whatever the macro", () => {
+    const side = (key: string) =>
+      renderToStaticMarkup(
+        <MacroColumns
+          m={{ ...m, key } as unknown as Parameters<typeof MacroColumns>[0]["m"]}
+        />,
+      ).match(/k-kside"[^>]*><span>([^<]+)</)![1]!;
+    for (const key of ["protein", "carbs", "fat", "fiber"])
+      expect(side(key).length, side(key)).toBeLessThanOrEqual("qualità".length);
+  });
   it("is only read where nothing saves it", () => {
     expect(html()).not.toContain("k-misnum");
   });
