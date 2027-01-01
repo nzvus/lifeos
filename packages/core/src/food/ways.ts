@@ -91,8 +91,9 @@ export type NamedWay = {
 /**
  * What each ricetta is called beside its dish's title, which says the dish already: its own name
  * less the dish's («Insalata di riso, Mela» → «Mela»); where nothing or a number is left
- * («Insalata di riso 2»), the foods the others have not, two at most, else its first amount that
- * differs. By id. Pure; nothing is written.
+ * («Insalata di riso 2»), the foods the others have not, two at most, else the first one all the
+ * others have and it has not («Senza mandorle», Q-695 (a)), else its first amount that differs. By
+ * id. Pure; nothing is written.
  */
 export function wayLabels(dish: string, ways: readonly NamedWay[]): Map<string, string> {
   const big = (s: string) => s.charAt(0).toLocaleUpperCase("it") + s.slice(1);
@@ -118,6 +119,18 @@ export function wayLabels(dish: string, ways: readonly NamedWay[]): Map<string, 
             .slice(0, 2)
             .map((f) => f.name)
             .join(", "),
+        ];
+      const without = others[0]?.find(
+        (f) =>
+          !w.foods.some((x) => x.id === f.id) &&
+          others.every((o) => o.some((x) => x.id === f.id)),
+      );
+      // «TVP» keeps its capitals
+      if (without)
+        return [
+          w.id,
+          "Senza " +
+            without.name.replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLocaleLowerCase("it")),
         ];
       const moved = w.foods.find((f) =>
         others.some((o) => o.some((x) => x.id === f.id && x.quantity !== f.quantity)),
