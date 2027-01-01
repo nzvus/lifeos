@@ -87,6 +87,60 @@ describe("readLibrary reads only the list shown (W-10, PAT-43)", () => {
     expect(opened?.products).toEqual({});
   });
 
+  // its kinds and micros were read from the brand, whatever its own label said (W-273 (8))
+  it("a confezione's own values are drawn, each of them; the brand's elsewhere", async () => {
+    const item = async (
+      catalog: string,
+      name: string,
+      parentId: string | null,
+      values: Record<string, number>,
+      source = "typed",
+    ) => {
+      const [row] = await db
+        .insert(s.catalogItems)
+        .values({ userId: a.id, catalog, name, parentId })
+        .returning({ id: s.catalogItems.id });
+      const rows = Object.entries(values).map(([field, n]) => ({
+        ...{ userId: a.id, itemId: row!.id, field, num: String(n), source },
+      }));
+      await db.insert(s.catalogValues).values(rows);
+      return row!.id;
+    };
+    const food = await item("food", "Bevanda", null, { kcal: 60, protein: 8 });
+    const label = { kcal: 60, protein: 8, salt: 0.1, vitC: 5, ca: 100, protein_low: 8 };
+    const brand = await item("product", "Orto", food, label, "label");
+    const own = {
+      size: 500,
+      salt: 0.9,
+      vitC: 40,
+      vitD: 2,
+      protein_high: 6,
+      protein_low: 2,
+    };
+    const pack = await item("format", "500 g", brand, own);
+    await item("format", "1 kg", brand, { size: 1000 });
+
+    const { opened } = await judged(food);
+    const [orto] = Object.values(opened!.products);
+    const micro = (d: NonNullable<typeof orto>["data"], key: string) =>
+      d.micros!.groups.flatMap((g) => g.items).find((i) => i.key === key);
+    const mine = orto!.packs![pack]!.data;
+    // what is stored: 40 and 2 its own, 100 the brand's; the sodium is its salt's, ÷ 2,5
+    expect(["vitC", "vitD", "ca", "na"].map((k) => micro(mine, k)?.v)).toEqual([
+      40, 2, 100, 360,
+    ]);
+    expect(["vitC", "ca", "na"].map((k) => micro(orto!.data, k)?.v)).toEqual([
+      5, 100, 40,
+    ]);
+    expect(mine.macros.find((m) => m.key === "protein")?.parts).toEqual({
+      ...{ high: 6, low: 2 },
+    });
+    // the brand's source is not said of the pack's own number
+    expect(micro(mine, "ca")?.origin).toBe(micro(orto!.data, "ca")?.origin);
+    expect(micro(mine, "vitC")?.origin).toBeUndefined();
+    expect(Object.keys(orto!.packs!)).toEqual([pack]);
+  });
+
   it("an unknown cibo opens nothing", async () => {
     const { opened } = await judged("00000000-0000-0000-0000-000000000000");
     expect(opened).toBeNull();
