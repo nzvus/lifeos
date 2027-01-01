@@ -15,3 +15,5 @@ export { HourTile } from "./HourTile";
 export { ScoreAsk } from "./ScoreAsk";
 export { MicroLabel } from "./MicroLabel";
 export { EnergyColumns, MacroColumns } from "./NutrientColumns";
+export { InfoTile } from "./InfoTile";
+export { pickOffSaid } from "./sign-says";

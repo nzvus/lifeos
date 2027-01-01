@@ -5,6 +5,8 @@ Pictures: `~/Syncthing/.fleet-carry/from-lifeos/quattro-segni/index.html`, real 
 Originals, the stylesheet and the script that draws: `LIFEOS/review/2027-01-01/four-signs/` (`code/`, `reuse.md`, `shots/measured.jsonl`).
 The forecasts, the coming sessions' loads and a stima's ± are examples: the app does not work them all out.
 
+**Answered 1 Jan: A, the fill, and no legend:** a tap says it (PAT-115).
+
 ## The three languages
 
 | | When | What | How sure | Against what | A sum |
@@ -31,3 +33,14 @@ sessions, a new row of four tiles, 54 px more in all three.
 
 The kit's hatch, dash and lines first, once for all; then each owner its own: W-267 (the day's card, bar and rows), W-154 (charts, forecasts), W-271 (whose a target is), W-211 (the gym's advice and its
 coming sessions), W-219 (the days and the month). The sleep chart's page is an old one: its norm goes on the sleep's tile. Not seen: a phone, a finger, the light theme.
+
+## What a tap says of each sign today (1 Jan, `node scripts/signs.mjs --list`, read from the code, no tap tried)
+
+| On the current pages | Silent | Of |
+|---|---|---|
+| signs: hatch, dash, dots, fade, flags, ticks | 102 | 123 |
+| rows and words that only name marks (legends) | 13 | 13 |
+| keys with an icon alone | 3 | 44 |
+
+33 more signs mean nothing (a skeleton, a backdrop). The three keys: the day's «whole» or «roughly» tick, and in «Ripeti» the amounts and the part of the day: they only light.
+The verdicts are in `scripts/signs.json`; the check in `npm run lint` lets both counts, silent and legends, only go down. It does not see a mark drawn by inline style or SVG attributes, nor if a sentence fits its mark.

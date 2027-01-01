@@ -10,11 +10,6 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
-- **Q-696** *(1 Jan, W-284 (5). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/quattro-segni/index.html`, 14 places drawn and measured at 360 and 320; the 129 facts read from the code,
-  `2026-12-26-front-map/four-questions.tsv`; `2026-12-26-front-map/four-signs.md`)* **With which signs does the app say when, what, how sure and against what, the same everywhere?**
-  (a) **recommended:** the fill: done is solid, planned hatched, expected a dashed edge, unsure fades, a flag marks a goal; nothing new to learn, nearest to today · (b) marks: a small disc, ring or dot
-  on each thing · (c) two lanes: what happened above, the plan below · (d) leave it as it is. **Answer:** a, b, c or d.
-
 ## Ready, in order
 
 **Version one** (Q-681 (a)): seven things, all built, then a week of the user's use. Till then only its mends, and faults that lose data. Still open:
@@ -173,7 +168,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   micro typed on a pack goes to its brand, and a day's line reads the brand's micro (read in the code; a verb's change).
   (9) [half] «tutta la tile superiore o altre a fianco lampeggiano» (31 Dec): four causes mended (`no-blink.test.tsx`), the last 1 Jan: the page no longer slides when
   what shuts is at its end (`hold-page.ts`). Left: the user's phone.
-  (10) [not begun] the mean's key («non capisco a che serve il tasto con lo stack», 31 Dec) gets a clearer sign, drawn.
+  (10) [half] the mean's key («non capisco a che serve il tasto con lo stack», 31 Dec): its sign, and the same touch says what is seen
+  (PAT-115). Left: the phone. Words on the key, **Refused 1 Jan** «1 no, non mi piace il testo, facciamo che se lo tocchi compare ima tile imformativa cje te lo spiega, cosa cje dovrebbe comunqie accadere no?»: never offered again.
   **Here:** `one-tile.md`, `kinds.md`, `tiles.tsv`, `touches.tsv` · kit `VariantRow`, `PrepTiles`, `ChoiceList`, `FactRow`, `value-edit.tsx`; `PlanBox`, `LiveRun`, `Nutrients`, `Score`.
   **Decided:** 27 Dec, the user: it grows below; a shut tile with two values is not typed into, tap and hold both open it. The pack shut stays icon, weight, price; no name, no word
   «Confezione». One open at a time. One «?» stays, by a voto (Q-649 (a)).
@@ -231,8 +227,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-284** **When, what, how sure, against what: said one way in the whole app** (a study; it joins what W-154, W-219, W-267 and W-271 each asked alone)
   **Outcome:** on any value the user sees at a look if it is past, now or to come; done, planned, expected or advised; how sure; and what it is judged against. One sign means one thing.
   **Why:** «Dobbiamo unificare la visualizzazione anche di questo» and «queste combinazioni sono già molto disordinate attualmente» (27 Dec); the rest: words § W-284.
-  **Waits on:** Q-696 (the signs, a, b, c or d).
-  **Not asked:** here, for it is asked under «Needs you» and in fleet's list since 1 Jan, until 31 Jan.
+  **Waits on:** `w273-grown-rest` in main (it holds `kit.css` and the day card's tests), then (5) goes on.
   **Left:** study since 2026-12-27. No build.
   (1) [done] the count, 129 of 129 facts read from their code (the last 87 on 1 Jan), ten mixes: `2026-12-26-front-map/four-questions.md`; its faults wait for (5): the hours' «adesso» counts a past plan as eaten.
   (2) [done] the goals, on paper, 27 Dec: `2026-12-26-front-map/goals.md`: the row says who set it, norm, usual and what follows from the main goal are worked out on read, one order. Its build is W-271 (4).
@@ -240,7 +235,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   sets on the advice moves the voto by 0.8 of 100 at the median. Left to W-211 (1): the loss said in two, from the first set and from the later ones.
   (4) [half] a third: a scheda's planned sessions, each with what is expected of it. Measured 31 Dec (`2026-12-26-front-map/when-matters.md`): hour, weekday and distance do not show beyond
   chance, so no advice on when and no such term in what is expected. Left: what each planned session expects. Measured again at about 150 sessions.
-  (5) [half] the mixes drawn on real screens beside today's, 1 Jan: `2026-12-26-front-map/four-signs.md`. Left: Q-696, then each owner builds its own: W-154, W-267, W-271, W-211, W-219.
+  (5) [half] the mixes drawn on real screens beside today's, 1 Jan: `2026-12-26-front-map/four-signs.md`. The user took (a), the fill, 1 Jan, with no legend (Q-696). Built: the sentence maker (PAT-115).
+  Left: the kit's hatch, dash, fade and flags with the day's card, its legend out as its tap's tile comes; then each owner: W-267, W-154, W-271, W-211, W-219.
   **Here:** MOD-12, MOD-41, MOD-42, MOD-52 · `2026-12-24-one-app/proposal.md` §2 · `nextTarget` (only the next target), `sessionCuts` (`score.ts`), PAT-63, TR-50 · the old studies, as leads:
   each conclusion checked again on the app of now.
   **Decided:** by the master, till the study: the user's goal decides the colour, the healthy range stays in view, a warning when unsafe (27 Dec; undo: a word). Looking never writes.
@@ -844,6 +840,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **1 Jan, the key that takes a pick off (W-273 (10)), undone by reverting its commit:** the mean's sign stands only where a mean is shown; off a confezione it is the marca's own icon, off a food's only marca the
+  food's. The sentence lists the numbers as the tiles draw them, and says the mean is weighed by use (ADR-0068, Q-567 (a)): a user who adds them up finds another number.
 - **1 Jan, four small faults of a food's join (W-286), undone by reverting 2ad322d80:** an archived ricetta of a name in use takes a number («Alle noci 2») and is not folded into the other, whose foods may differ;
   a join whose pin or pair was itself changed since is still refused its «Annulla», as the later choice would be lost; a day two repeats of the kept pasto could take goes to the one that has it already.
 - **31 Dec, the three drawings mended before the user sees them (Q-693, Q-694, Q-695), undone by nothing built:** the weight asked keeps its row's one gap and its tiles still while typed; the days under an opened day
@@ -1021,6 +1019,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **1 Jan, two rough pasti are one only on the same numbers and weight (W-286, RP-01), undone by reverting e46011817:** nothing typed, or a number only one has, keeps two ricette.
 
 ## Done
+
+- **Q-696** *(1 Jan, W-284 (5). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/quattro-segni/index.html`, 14 places drawn and measured at 360 and 320; the 129 facts read from the code,
+  `2026-12-26-front-map/four-questions.tsv`; `2026-12-26-front-map/four-signs.md`)* **With which signs does the app say when, what, how sure and against what, the same everywhere?**
+  (a) **recommended:** the fill: done is solid, planned hatched, expected a dashed edge, unsure fades, a flag marks a goal; nothing new to learn, nearest to today · (b) marks: a small disc, ring or dot
+  on each thing · (c) two lanes: what happened above, the plan below · (d) leave it as it is. **Answer:** a, b, c or d.
+  **Answered 1 Jan:** Q-696 (a), the fill, «2 ok, pero vale lo stesso, dsto che non possiamo avere una legenda per non occupare lo spazio, usiamo una tile informativa al tocco, magari con variavbili dinamiche che prendono le cifre del conresto e spiegano tutto»: no legend; a tap's info tile says each sign that is there with that place's numbers (PAT-115).
 
 - **Q-693** (to Done 1 Jan) *(31 Dec, W-286 (2b), Q-692 (a). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/scelte-31-dic/index.html`; `way-of.tsx`, a change drawn before it is done; `MakeInPlace.tsx`, name and
   dose in one line; `shelves.tsx`, the list of ingredienti is sent no pasto; `2026-12-26-front-map/cooked.md`)* **Where do you turn a dish you cooked into an ingrediente?**

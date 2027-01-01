@@ -193,7 +193,7 @@ export function VariantPart({
   typing: boolean;
   onSaved: (s: Saved | null) => void;
   /** Takes the pick off: what is seen then, and how. */
-  all?: { label: string; run: () => void } | undefined;
+  all?: { label: string; of: GlyphOf; run: () => void } | undefined;
 }) {
   const edited = (label: string) => label + ": " + WORDS.verbs.edit;
   const saving = (at: Saved["at"], from: string) => (now: string | null) =>
@@ -236,7 +236,7 @@ export function VariantPart({
       ))}
       {all && (
         <EndKey
-          of={{ ui: "mean" }}
+          of={all.of}
           label={all.label}
           onClick={() => {
             grown.shut();
