@@ -178,7 +178,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   vertical bars in fixed 28 px columns, a symbol under each (A, C, B12, Ca, Fe…), scrolling sideways, its head
   the time charts' (VIS-115). In a food or a meal each bar is its share of the day's need, in its own colour, no
   verdict; in the day the bar has its zone's colour, on a scale to 150 % with 100 % a dashed line and the good
-  zone a faint band. WHEN it is tapped THEN its label grows under it: symbol · amount · %. **A limit reads as a
+  zone a faint band. WHEN it is tapped THEN its ground runs down into its label (PAT-13): symbol · amount · %. **A limit reads as a
   limit** (W-143, Q-480 (a)): sale, caffeina and taurina stand first, a gap, then the things to reach; in the
   day a limit's line is solid and the track over it hatched red, a need's line is dashed; its week's mean is
   a dot (FD-36). Sugars and saturi are the rings' arcs only (rule 03).
@@ -408,8 +408,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   nothing passes it (Q-177 (a)). The 70 is one crisp light line over the fill, the 40 a faint dash; each
   criterion's icon is inside its sector. **Under it**: a side column (fan · the number · bars) as tall as
   the grid, and the criteria as VIS-114's grid, by points lost, scrolling past 5 rows. WHEN a row, a
-  wedge or a bar is tapped THEN it is ringed, the rest dims and its «Come valutiamo» tile opens in place
-  (PAT-51); the number shuts it. **Compared** (a brand with the best of its other brands, a thing with
+  wedge or a bar is tapped THEN the rest dims and the row grows, in its colour, into its «Come valutiamo»
+  (PAT-51, PAT-13); the number shuts the score. **Compared** (a brand with the best of its other brands, a thing with
   itself in a moment, MOD-43): hatched only where the other is higher, its edge alone where lower, a key
   under the chart («meglio» · «peggio», only those drawn · the other named once with its score). No time
   on a food's score (Q-168); an exercise's is VIS-115. — Today: built (kit `Score`; `score.test.tsx`).

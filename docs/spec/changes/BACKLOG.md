@@ -10,6 +10,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
+- **Q-696** *(1 Jan, W-284 (5). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/quattro-segni/index.html`, 14 places drawn and measured at 360 and 320; the 129 facts read from the code,
+  `2026-12-26-front-map/four-questions.tsv`; `2026-12-26-front-map/four-signs.md`)* **With which signs does the app say when, what, how sure and against what, the same everywhere?**
+  (a) **recommended:** the fill: done is solid, planned hatched, expected a dashed edge, unsure fades, a flag marks a goal; nothing new to learn, nearest to today · (b) marks: a small disc, ring or dot
+  on each thing · (c) two lanes: what happened above, the plan below · (d) leave it as it is. **Answer:** a, b, c or d.
+
 - **Q-693** *(31 Dec, W-286 (2b), Q-692 (a). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/scelte-31-dic/index.html`; `way-of.tsx`, a change drawn before it is done; `MakeInPlace.tsx`, name and
   dose in one line; `shelves.tsx`, the list of ingredienti is sent no pasto; `2026-12-26-front-map/cooked.md`)* **Where do you turn a dish you cooked into an ingrediente?**
   (a) **recommended:** in the pasto's own box: one key, you type the cooked weight, and every value is seen before you say yes · (b) in the list of ingredienti: «Ragù 980» in one line, only its shut row
@@ -172,19 +177,18 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «tocchi, la stessa si estende, non è che se ne apre un'altra a fianco» (26 Dec); «mi si deve espandere quello» (14 Dec); «Pattern e non copia e incolla» (27 Dec); the rest: words
   § W-273, § W-214, § W-56.
   **Left:** the rows 2 to 4 of `one-tile.md` §4, after W-216.
-  (1), (2) [done] 27 Dec: `grown.md`, `grown.tsv`; A, one thin line (undo: `from-lifeos/grown-tile/index.html`).
-  (3) [done] the piece (`TilePart.tsx`), with marca, confezione and stato on it in one go. In a food's box the tap picks and grows: fields and bin. Where a thing is only chosen (a pasto's line, the
-  add, the gym) the first tap picks, a tap on the one that is on grows it to read, with one key to its food.
+  (1) to (3) [done] 27 Dec: `grown.md`, `grown.tsv`, way A (undo: `from-lifeos/grown-tile/index.html`); the piece, `TilePart.tsx`, with marca, confezione and stato on it. In a food's box the
+  tap picks and grows; where a thing is only chosen the first tap picks, a tap on the one that is on grows it to read.
   (4) [not begun] a pack's own name, typed in the grown part where €/kg stands. Checked: the marca says the median of its packs, not the picked one's, so it must follow the pack first; then
   «the mean of all» needs a key in the marca. A new optional field: a migration, a copy first.
-  (5) [half] ×4 every other place moves to it, one pull request each, its old code deleted there: 21 facts open beside or under (a macro's ring is done, #794).
+  (5) [half] ×4 every other place moves to it, one pull request each, its old code deleted there (rows of `grown.tsv`): the ring, the micros' chart and a criterion are done.
   (6) [half] ×3 what is inside: kcal, macros, micros and cost in one way, with their source and foods, the most first; the micros keep their bars, numbers along them; the voto's bars cut by
   criteria (Q-651 (a)); every stored value typed there (an esercizio's muscles and guide cannot be); «↺» on a value the user set.
   (7) [not begun] words of two lines at most: 97 of 415 «cos'è» at 360 take more, 145 at 320. A drawing faint behind its number, «magari non ovunque è applicabile».
-  (8) [half] faults: the gym's «?» and its dead `why`; `startRaw` says its name twice; «acidi grassi» cut, «senza stima» unclear; the day's price alone and cut; a pack's own micro not
-  drawn; a tap on sleep's chart both steps and shuts it.
-  (9) [half] «tutta la tile superiore o altre a fianco lampeggiano» (31 Dec): three causes mended (`no-blink.test.tsx`). Left: the user's phone; a part that shuts at the page's end
-  slides the whole page.
+  (8) [half] faults: all seven mended, 1 Jan. Left of them: a
+  micro typed on a pack goes to its brand, and a day's line reads the brand's micro (read in the code; a verb's change).
+  (9) [half] «tutta la tile superiore o altre a fianco lampeggiano» (31 Dec): four causes mended (`no-blink.test.tsx`), the last 1 Jan: the page no longer slides when
+  what shuts is at its end (`hold-page.ts`). Left: the user's phone.
   (10) [not begun] the mean's key («non capisco a che serve il tasto con lo stack», 31 Dec) gets a clearer sign, drawn.
   **Here:** `one-tile.md`, `kinds.md`, `tiles.tsv`, `touches.tsv` · kit `VariantRow`, `PrepTiles`, `ChoiceList`, `FactRow`, `value-edit.tsx`; `PlanBox`, `LiveRun`, `Nutrients`, `Score`.
   **Decided:** 27 Dec, the user: it grows below; a shut tile with two values is not typed into, tap and hold both open it. The pack shut stays icon, weight, price; no name, no word
@@ -192,35 +196,15 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not in it:** the number's source (W-201). Kinds with values of their own stay two marche. Refused: a tile beside; name above, text below; bare words over boxed keys.
   **Judged by:** pieces that draw a grown part: 1, held by a check; lines before and after in each pull request; 0 facts `beside`; on a real pasto vitamina C, grassi and the cost, one tap each.
 
-- **W-284** **When, what, how sure, against what: said one way in the whole app** (a study; it joins what W-154, W-219, W-267 and W-271 each asked alone)
-  **Outcome:** on any value the user sees at a look if it is past, now or to come; done, planned, expected or advised; how sure; and what it is judged against. One sign means one thing.
-  **Why:** «Dobbiamo unificare la visualizzazione anche di questo» and «queste combinazioni sono già molto disordinate attualmente» (27 Dec); the rest: words § W-284.
-  **Left:** study since 2026-12-27, nobody, put off 2026-12-27: the week's limit; from 31 Dec. No build.
-  (1) [half] the count is done, 129 of 129 facts, ten mixes: `2026-12-26-front-map/four-questions.md`. Left: 87 rows judged from their line only, read whole before a drawing uses them.
-  (2) [done] the goals, on paper, 27 Dec: `2026-12-26-front-map/goals.md`: the row says who set it, norm, usual and what follows from the main goal are worked out on read, one order. Its build is W-271 (4).
-  (3) [done] the two cases, same file. The gap: a recomposition is judged as a loss, 10 weeks of 10. The gym: voto and live colour stay on the plan of before (Q-428, Q-429 (a)); judging later
-  sets on the advice moves the voto by 0.8 of 100 at the median. Left to W-211 (1): the loss said in two, from the first set and from the later ones.
-  (4) [half] a third: a scheda's planned sessions, each with what is expected of it. Measured 31 Dec (`2026-12-26-front-map/when-matters.md`): hour, weekday and distance do not show beyond
-  chance, so no advice on when and no such term in what is expected. Left: what each planned session expects. Measured again at about 150 sessions.
-  (5) [not begun] the mixes drawn on real screens beside today's, for the user. Then each owner builds its own: W-154, W-267, W-271, W-211, W-219.
-  **Here:** MOD-12, MOD-41, MOD-42, MOD-52 · `2026-12-24-one-app/proposal.md` §2 · `nextTarget` (only the next target), `sessionCuts` (`score.ts`), PAT-63, TR-50 · the old studies, as leads:
-  each conclusion checked again on the app of now.
-  **Decided:** by the master, till the study: the user's goal decides the colour, the healthy range stays in view, a warning when unsafe (27 Dec; undo: a word). Looking never writes.
-  **Leaning, not decided:** place says when, fill says what, sharp to wide says how sure, a line or band says against what, colour only judges; far sessions wider or silent; advice a faint
-  mark on empty days.
-  **Not in it:** what TR-60 and TR-61 dropped, unless their reason fell: read it first. It does not hold back the calendar, W-219 (6).
-  **Judged by:** every fact of `facts.tsv` has its four answers; no sign with two meanings left unnamed; the user tells the states apart on a picture with no words.
-
 - **W-286** **A food changed, joined or turned into another loses nothing** (after W-273, W-56, `2026-12-17-recipes`)
   **Outcome:** a pasto, a ricetta, an ingrediente, a marca or a confezione is joined, put inside another, archived, deleted or turned into another kind, and the user knows before
   what becomes of its days, plans, numbers and prices. A ricetta is chosen as it is added, and two are told apart at a glance.
   **Why:** «hai studiato tutti i possibili casi e test cases? cosa dovrebbe succedere in ognuno di essi?» (31 Dec); the rest: words § W-286.
-  **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases: 57 right, 37 differ, 17 missing, 12 make no sense; each question of the user answered there.
-  (2) [half] the mends. Done 31 Dec: archived foods and packs (every new list of foods asks `isOffered`); no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write
-  of a food's values goes through it; ADR-0068); an archived ricetta, marca or pack given back from its box; the plans' picks, two equal repeats joined into one. Done 1 Jan: a rough pasto's repeat turns
-  with it (RP-09); «Valore per euro» judges a past day on its own week's number. A food's writes send
-  fewer statements: a value corrected 11 → 4 on a food eaten, 8 → 3 on one never eaten (6 before #834), held by `food-writes.db.test.ts`. Left: `readItem` in `verbs/index.ts` (group, share, name,
-  archive still send 2 or 3 more than before #834, on W-183's ground); every write's bound is 1; the 18 ledger rows run again; an archived tracker's repeat, not tried.
+  **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases, counted again 1 Jan: 86 right, 12 differ, 13 missing, 12 make no sense; the 25 wait for a look.
+  (2) [half] the mends, each said in the table's own row. Done 31 Dec and 1 Jan: no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write of a food's values goes through
+  it; ADR-0068), nor its «Valore per euro»; archived things stay out of new lists and come back from their box; a repeat turns with its pasto (RP-09), stops with its thing, a tracker too, and holds it
+  from deletion; a food's writes send 3 or 4 statements (`item-reads.ts`, `food-writes.db.test.ts`).
+  Left: every write's bound is 1 (next: the owner's lock in the read, the read in the write); the 18 ledger rows run again.
   (2b) [half] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)): drawn 31 Dec, `2026-12-26-front-map/cooked.md`. Left: Q-693, then the build.
   (3) [half] the ricetta picked while adding, in a pasto and in the day: drawn 31 Dec, `2026-12-26-front-map/ricetta-add.md`. Left: Q-695, then the build.
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
@@ -257,6 +241,27 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Judged by:** the count of (2) by field, a wrong number worse than a missing one; a label read faster than typed.
 
 ## Later
+
+- **W-284** **When, what, how sure, against what: said one way in the whole app** (a study; it joins what W-154, W-219, W-267 and W-271 each asked alone)
+  **Outcome:** on any value the user sees at a look if it is past, now or to come; done, planned, expected or advised; how sure; and what it is judged against. One sign means one thing.
+  **Why:** «Dobbiamo unificare la visualizzazione anche di questo» and «queste combinazioni sono già molto disordinate attualmente» (27 Dec); the rest: words § W-284.
+  **Waits on:** Q-696 (the signs, a, b, c or d).
+  **Not asked:** here, for it is asked under «Needs you» and in fleet's list since 1 Jan, until 31 Jan.
+  **Left:** study since 2026-12-27. No build.
+  (1) [done] the count, 129 of 129 facts read from their code (the last 87 on 1 Jan), ten mixes: `2026-12-26-front-map/four-questions.md`; its faults wait for (5): the hours' «adesso» counts a past plan as eaten.
+  (2) [done] the goals, on paper, 27 Dec: `2026-12-26-front-map/goals.md`: the row says who set it, norm, usual and what follows from the main goal are worked out on read, one order. Its build is W-271 (4).
+  (3) [done] the two cases, same file. The gap: a recomposition is judged as a loss, 10 weeks of 10. The gym: voto and live colour stay on the plan of before (Q-428, Q-429 (a)); judging later
+  sets on the advice moves the voto by 0.8 of 100 at the median. Left to W-211 (1): the loss said in two, from the first set and from the later ones.
+  (4) [half] a third: a scheda's planned sessions, each with what is expected of it. Measured 31 Dec (`2026-12-26-front-map/when-matters.md`): hour, weekday and distance do not show beyond
+  chance, so no advice on when and no such term in what is expected. Left: what each planned session expects. Measured again at about 150 sessions.
+  (5) [half] the mixes drawn on real screens beside today's, 1 Jan: `2026-12-26-front-map/four-signs.md`. Left: Q-696, then each owner builds its own: W-154, W-267, W-271, W-211, W-219.
+  **Here:** MOD-12, MOD-41, MOD-42, MOD-52 · `2026-12-24-one-app/proposal.md` §2 · `nextTarget` (only the next target), `sessionCuts` (`score.ts`), PAT-63, TR-50 · the old studies, as leads:
+  each conclusion checked again on the app of now.
+  **Decided:** by the master, till the study: the user's goal decides the colour, the healthy range stays in view, a warning when unsafe (27 Dec; undo: a word). Looking never writes.
+  **Leaning, not decided:** place says when, fill says what, sharp to wide says how sure, a line or band says against what, colour only judges; far sessions wider or silent; advice a faint
+  mark on empty days.
+  **Not in it:** what TR-60 and TR-61 dropped, unless their reason fell: read it first. It does not hold back the calendar, W-219 (6).
+  **Judged by:** every fact of `facts.tsv` has its four answers; no sign with two meanings left unnamed; the user tells the states apart on a picture with no words.
 
 - **W-42** **Thing and Add: one box, and a new thing is that box empty**
   **Outcome:** «+» on any list opens the thing's own box, empty, to fill in place. A pasto, a scheda, a marca, a pack: small in a row, whole when touched. No old form
@@ -1010,6 +1015,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **1 Jan, a repeat turns with its thing (W-286, RP-09), undone the same way:** a line with its own numbers keeps them, one with the food's follows the food; several things in turn are still refused, by name,
   for whose turn it is could no longer be read.
 - **1 Jan, a number over a number changes its row in place (W-286), undone by reverting 42cbad83c:** it was deleted and added; the past is read in the write's own statement (`past-read.ts`).
+- **1 Jan, a live repeat counts as a use (W-286, PA-18, PA-20), undone by reverting f3074a123:** what only a repeat names is archived, not deleted, a marca and a confezione too; from the archive it is
+  refused, the repeat named. A deleted ciclo no longer holds a thing (5e21f5dd9), nor an archived or deleted blocco (c7902b86c).
+- **1 Jan, a repeat on an archived marca or confezione stops (W-286, MA-14), undone by reverting 2c186c91f:** it wrote the plain food, unsaid. Of several foods, or of a saved pasto, it goes on. A marca
+  archived before today stops its repeat with no toast.
+- **1 Jan, two rough pasti are one only on the same numbers and weight (W-286, RP-01), undone by reverting e46011817:** nothing typed, or a number only one has, keeps two ricette.
 
 ## Done
 

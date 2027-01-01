@@ -570,7 +570,7 @@ export function LiveSteps({
 }) {
   // − and + beside it leave it open: shut, the line under the finger moved, and + twice on the
   // pausa set the serie's count
-  const grown = useGrown(null, null, (t) => !!t.closest(".k-livestep"));
+  const grown = useGrown(null, null, undefined, (t) => !!t.closest(".k-livestep"));
   const at = steps.findIndex((s) => s.about && s.key === grown.key);
   const open = steps[at];
   // two tiles a line: the part hangs under the line of its own, across both

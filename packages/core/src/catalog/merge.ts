@@ -10,7 +10,7 @@
  * showed moves (`keep-past.ts`, MOD-11). One verb through the door (PAT-24): one transaction, owned
  * by the owner, one «Annulla» (PAT-21).
  */
-import { and, eq, isNull, or, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql, type SQL } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import {
@@ -21,7 +21,9 @@ import {
   entries,
   entryLines,
   entryValues,
+  moneyLines,
   priceObservations,
+  receiptAliases,
   settings,
 } from "../db/schema";
 import { readClock } from "../day/read";
@@ -29,57 +31,50 @@ import { logicalDay } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
 import { MEAL_ESTIMATE_FIELDS } from "../food/meal-estimate";
-import { ESTIMATE_MARK, readRecipeFamily, rewriteParts } from "../food/recipes";
+import {
+  ESTIMATE_MARK,
+  mealCatalogs,
+  readRecipeFamily,
+  rewriteParts,
+} from "../food/recipes";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { letGo, type Part } from "./family";
+import { letGo, MERGED_INTO, type Part } from "./family";
+import { WAY_FIELD } from "../kinds/object-types";
 import { keepPast } from "./keep-past";
+import { pairKey } from "./twins";
 
 /** The names an item answers to besides its own, one per line. */
 export const ALIASES = "aliases";
-export const MERGED_INTO = "mergedInto";
+export { MERGED_INTO };
 
 export type MergeResult = {
   moved: { entries: number; lines: number; plans: number };
 } | null;
 
-/**
- * How much would move: the summary the person reads before «Unisci». The counts run one after
- * the other: «Elimina» calls this inside a script's transaction, one client, where pg warns on
- * queries at once (W-36's run, 30 Nov).
- */
+/** How many entries, lines and steps of a ciclo are of this thing, asked. */
+export function usesAsked(db: Pick<Db, "select">, owner: Owner, id: string) {
+  const count = (from: SQL) => sql<number>`(select count(*)::int from ${from})`;
+  return db
+    .select({
+      entries: count(sql`${entries} e
+        where e.user_id = ${owner.id} and e.item_id = ${id} and e.deleted_at is null`),
+      lines: count(
+        sql`${entryLines} l where l.user_id = ${owner.id} and l.item_id = ${id}`,
+      ),
+      plans: count(sql`${cycleStepItems} c
+        where c.user_id = ${owner.id} and c.item_id = ${id}`),
+    })
+    .from(sql`(select 1) as "one"`);
+}
+
+/** How much would move: the summary the person reads before «Unisci». */
 export async function mergePreview(
   db: Db,
   owner: Owner,
   goneId: string,
 ): Promise<{ entries: number; lines: number; plans: number }> {
-  const count = async (q: PromiseLike<{ n: number }[]>) => Number((await q)[0]?.n ?? 0);
-  const n = sql<number>`count(*)`;
-  const e = await count(
-    db
-      .select({ n })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          eq(entries.itemId, goneId),
-          isNull(entries.deletedAt),
-        ),
-      ),
-  );
-  const l = await count(
-    db
-      .select({ n })
-      .from(entryLines)
-      .where(and(ownedBy(entryLines, owner), eq(entryLines.itemId, goneId))),
-  );
-  const c = await count(
-    db
-      .select({ n })
-      .from(cycleStepItems)
-      .where(and(ownedBy(cycleStepItems, owner), eq(cycleStepItems.itemId, goneId))),
-  );
-  return { entries: e, lines: l, plans: c };
+  return (await usesAsked(db, owner, goneId))[0]!;
 }
 
 export const mergeItemsVerb = defineVerb({
@@ -136,6 +131,8 @@ export async function mergeIn(
     held?: typeof foodsStay;
     /** Only things of this catalog. */
     of?: string;
+    /** Two ricette made alike, a pasto's first too, whichever pasto each is of (`joinMeal`). */
+    ways?: true;
     /** Written just before the join, once it is not refused (`makeBrandOf`). */
     first?: () => Promise<void>;
   } = {},
@@ -153,29 +150,53 @@ export async function mergeIn(
     );
   const keep = both.find((i) => i.id === keepId);
   const gone = both.find((i) => i.id === goneId);
-  if (!keep || !gone || keep.catalog !== (opts.of ?? gone.catalog)) return null;
-  if (keep.catalog !== gone.catalog || keep.parentId !== gone.parentId) return null;
-  const { clock, dock } = await readClock(w.db, w.owner);
+  if (!keep || !gone || (opts.of && keep.catalog !== opts.of)) return null;
+  const alike = keep.catalog === gone.catalog && keep.parentId === gone.parentId;
+  const ways = opts.ways && [keep, gone].every((i) => mealCatalogs().includes(i.catalog));
+  if (!alike && !ways) return null;
+  const { clock, dock, notTwins } = await readClock(w.db, w.owner);
   const foods = READ_BY[keep.catalog]?.(keep.parentId, [keepId, goneId]) ?? [];
   const done = await keepPast(w, foods, logicalDay(at, clock), async () => {
     await opts.first?.();
     return fold(w, keep, gone, at, opts.held);
   });
-  if (dock.pins.includes(goneId)) await movePin(w, dock.pins, keepId, goneId);
+  await movePrefs(w, { dock: dock.pins, notTwins: [...notTwins] }, keepId, goneId);
   return done;
 }
 
-/** His dock's pin of the one gone is the kept one's, in its place, once (PAT-99). */
-async function movePin(
+/**
+ * What his settings say of the one gone is the kept one's: its pin in the dock, in its place, once
+ * (PAT-99); each pair he said differ, but the two's own (IN-06 of W-286).
+ */
+async function movePrefs(
   w: Writer,
-  pins: readonly string[],
+  was: { dock: readonly string[]; notTwins: readonly string[] },
   keepId: string,
   goneId: string,
 ) {
-  const row = [...new Set(pins.map((id) => (id === goneId ? keepId : id)))];
-  await w.change(settings, sql`true`, {
-    prefs: sql`jsonb_set(${settings.prefs}, '{dock}', ${JSON.stringify(row)}::jsonb)`,
-  } as never);
+  const to = (id: string) => (id === goneId ? keepId : id);
+  const pairs = was.notTwins.map((k) => k.split("|").map(to) as [string, string]);
+  const now = {
+    dock: was.dock.map(to),
+    notTwins: pairs.flatMap(([a, b]) => (a === b ? [] : [pairKey(a, b)])),
+  };
+  const moved = ([key]: [string, unknown]) =>
+    was[key as keyof typeof was].some((x) => x.split("|").includes(goneId));
+  const sets = Object.entries(now).filter(moved);
+  if (sets.length === 0) return;
+  const prefs = sets.reduce(
+    (of, [key, list]) =>
+      sql`jsonb_set(${of}, array[${key}], ${JSON.stringify([...new Set(list)])}::jsonb)`,
+    sql`${settings.prefs}`,
+  );
+  await w.change(settings, sql`true`, { prefs } as never);
+}
+
+/** What was bought as the one gone, by a receipt's word or its line, is the kept one's. */
+export async function moveBought(w: Writer, keepId: string, goneId: string) {
+  const to = { productId: keepId };
+  await w.changeLater(receiptAliases, eq(receiptAliases.productId, goneId), to);
+  await w.changeLater(moneyLines, eq(moneyLines.productId, goneId), to);
 }
 
 /**
@@ -289,7 +310,10 @@ async function fold(
   const lines = await w.change(entryLines, eq(entryLines.itemId, goneId), {
     itemId: keepId,
   });
-  await w.change(entryValues, eq(entryValues.refItemId, goneId), { refItemId: keepId });
+  await w.changeLater(entryValues, eq(entryValues.refItemId, goneId), {
+    refItemId: keepId,
+  });
+  if (READ_BY[gone.catalog]) await moveBought(w, keepId, goneId);
   const steps = await w.change(cycleStepItems, eq(cycleStepItems.itemId, goneId), {
     itemId: keepId,
   });
@@ -337,8 +361,8 @@ async function fold(
       !has.has(v.field) &&
       // a meal of foods never becomes the estimate folded into it, nor takes a number of it (W-56)
       !(composed && estimated.has(v.field)) &&
-      v.field !== ALIASES &&
-      v.field !== MERGED_INTO,
+      // its own names stay its own: a pasto's first ricetta is not called as the other's
+      ![ALIASES, MERGED_INTO, WAY_FIELD].includes(v.field),
   );
   await w.add(
     catalogValues,

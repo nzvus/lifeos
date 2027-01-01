@@ -10,21 +10,36 @@
  * Here is only which one is grown: this is in every page's first load. How it moves, joins and
  * shuts comes late with its part (`useGrowing`, `inside-late.ts`; W-237).
  */
-import { useRef, useState, type KeyboardEvent, type Ref } from "react";
+import {
+  useRef,
+  useState,
+  type Dispatch,
+  type KeyboardEvent,
+  type Ref,
+  type SetStateAction,
+} from "react";
 import { loadInside, useInside } from "./inside-late";
+
+/** Which one is grown, kept by the caller: what it lights too. */
+export type GrownKept = readonly [
+  key: string | null,
+  set: Dispatch<SetStateAction<string | null>>,
+];
 
 export function useGrown(
   start: string | null = null,
   /** What else a tap showed of the same late pieces (`useInside`). */
   tapped: string | null = null,
+  kept?: GrownKept,
   /** Where a tap outside it leaves it open: a shut would move the key under the next tap. */
   spare?: (t: Element) => boolean,
 ) {
   const inside = useInside(tapped);
-  const [key, set] = useState(start);
+  const own = useState(start);
+  const [key, set] = kept ?? own;
   /** The tile grown, and how its part goes back up into it (set by the part itself). */
   const at = useRef<HTMLElement | null>(null);
-  const leave = useRef<(() => void) | null>(null);
+  const leave = useRef<((kept?: Element) => void) | null>(null);
   /** Grown by a hand, not drawn so: it moves, and comes in sight. */
   const byHand = useRef(false);
   /** It took the place of another's part: only what is inside changes, nothing runs down. */

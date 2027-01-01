@@ -168,6 +168,11 @@ function List({
 }) {
   const verbs = useObjectVerbs(server);
   const join = useJoin(server, verbs.say);
+  /** The meal drawn in this one, picked and not joined yet. */
+  const pickedMeal = (r: LibraryRow) => {
+    const other = r.meal && join.pickedIn(r.meal.id);
+    return other && lists.meals.find((x) => x.meal?.id === other.id);
+  };
   const gone = useGone();
   const [query, setQuery] = useState(find ?? "");
   // the row he came for, open at once (his §210); the one just made in place too (K2)
@@ -255,8 +260,12 @@ function List({
         ),
   });
   // Each box's actions row (PAT-101): its object's verbs (MOD-20), «Altro» gone.
-  const waysCount = (dish: string) =>
-    lists.meals.find((x) => x.meal?.id === dish)?.meal?.ways?.length ?? 1;
+  // a dish's ricette, as it will be with the one picked to join in it (PA-06)
+  const waysCount = (id: string) => {
+    const dish = lists.meals.find((x) => x.meal?.id === id);
+    const its = dish && pickedMeal(dish);
+    return (its ? joined(dish, its).row : dish)?.meal?.ways?.length ?? 1;
+  };
   // each its closed box, as the list draws it shut (Q-381 (a), PAT-109), the most used first
   const othersOf = (r: LibraryRow) => {
     const names = lists[tab].map((x) => x.name);
@@ -270,7 +279,6 @@ function List({
                 {
                   id: x.obj.id,
                   name: x.name,
-                  ways: x.meal?.ways?.length ?? 1,
                   // a meal's: no number, and cut where two alike differ, not at the end
                   node: r.meal
                     ? shut({ ...x, name: toldApart(x.name, names) }, null)
@@ -476,8 +484,7 @@ function List({
   };
   // each row its type's own closed box (PAT-30)
   const nodeOf = (r: LibraryRow): ReactNode => {
-    const other = r.meal && join.pickedIn(r.meal.id);
-    const its = other && lists.meals.find((x) => x.meal?.id === other.id);
+    const its = pickedMeal(r);
     const coming = its ? joined(r, its) : null;
     return r.archived ? (
       // archived (Q-465 (D1)): open, only the archive's two — «Ripristina» and «Elimina»

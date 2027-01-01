@@ -10,7 +10,8 @@ import { useEffect, useRef, type RefObject } from "react";
 import { heldLift } from "./hold";
 
 export type Shut = {
-  run: () => void;
+  /** `kept`: what the tap outside fell on, to stay where it is on the screen. */
+  run: (kept?: Element) => void;
   /** The row its key stands in, found from the tile. */
   keep?: (tile: Element) => Element | null | undefined;
   /** A tap there does its own job and leaves it open. */
@@ -36,7 +37,7 @@ export function useShutOutside(tile: RefObject<Element | null>, shut: Shut | und
     const out = (e: MouseEvent) => {
       const t = e.target as Element;
       const s = now.current;
-      if (s && shutsAt(tile.current, s, t)) s.run();
+      if (s && shutsAt(tile.current, s, t)) s.run(t);
     };
     document.addEventListener("click", out, true);
     return () => document.removeEventListener("click", out, true);
