@@ -5702,7 +5702,10 @@ html {
 .k-grownpart {
   --grown: color-mix(in srgb, var(--ink) 15%, transparent);
 }
-:is(.k-facts, .k-kinrow, .k-statorow).grown:is(.k-box.bands .k-kinrows > .k-kinrow, *) {
+:is(.k-facts, .k-kinrow, .k-statorow, .k-livechips).grown:is(
+    .k-box.bands .k-kinrows > .k-kinrow,
+    *
+  ) {
   /* room for the ground to run down in: a sideways row cuts what leaves it */
   padding-bottom: var(--bridge, 4px);
   margin-bottom: calc(-1 * var(--bridge, 4px));
@@ -5714,8 +5717,10 @@ html {
 /* a brand's tile, its pack's, a stato's: the area is the tile's own colour, not grey (W-273 (3)) */
 .k-variant.k-grown,
 .k-stato.k-grown,
+:is(.k-livestep.part, .k-livechip).k-grown,
 .k-grownpart.tinted,
 .k-voto .k-krow.k-grown,
+.k-sfact.on.k-grown,
 .k-statorow + .k-grownpart {
   --grown: color-mix(in oklab, var(--kin, var(--fam, var(--ink))) 34%, var(--sheet));
 }
@@ -5727,6 +5732,8 @@ html {
 /* grown it says no more what a touch does: no corner, no lock, no edge of its own */
 .k-variant.k-hold.k-grown::after,
 .k-statorow.lens > .k-stato.k-grown::after,
+button.k-sfact.k-grown::after,
+.k-livekeys3 > .k-grown::after,
 .k-stato.k-grown > .k-statolock,
 .k-msky-tile.k-grown .k-msky-bars::after {
   display: none;
@@ -5756,7 +5763,8 @@ html {
   background: var(--grown);
 }
 /* its face stays, unseen: it keeps the tile's width, so no tile beside it moves */
-.k-variant.k-grown > :not(.k-grownname) {
+.k-variant.k-grown > :not(.k-grownname),
+.k-sfact:has(> .k-grownname) > :not(.k-grownname) {
   visibility: hidden;
 }
 .k-grownname {
@@ -5958,7 +5966,8 @@ html {
   position: absolute;
   inset: calc(var(--sp-1) * -1) 0;
 }
-.k-grownask.k-binkey {
+.k-grownask.k-binkey,
+.k-grownpart > .k-livechip.danger {
   background: color-mix(in srgb, var(--tomato) 12%, var(--sheet));
   color: var(--tomato);
 }
@@ -7579,7 +7588,7 @@ button.k-kname::after {
    confezione picked, the € tile, and the «Ingredienti» half that holds the parts — ringed as a lit
    misura is */
 .k-zones[data-lit="price"] .k-kinrows + .k-kinrows .k-variant.on,
-.k-zones[data-lit="price"] > .k-sfacts > .k-sfact,
+.k-zones[data-lit="price"] > .k-sfacts > .k-sfact:not(.k-grown),
 .k-zones[data-lit="price"] .k-xorhalf:last-child {
   outline: 1.5px solid var(--ink);
   outline-offset: -1.5px;
@@ -11446,7 +11455,12 @@ body > .k-page {
   background: color-mix(in srgb, var(--paper) 45%, transparent);
   box-shadow: none;
 }
-.k-grownpart > .k-infotile.explain .ln {
+/* on the live screen, which never scrolls, the size and the sides of its advice: bigger, the
+   longest was cut */
+:is(.k-livesteps, .k-liveviews) > .k-grownpart > .k-infotile.explain {
+  padding: 0 12px;
+}
+.k-grownpart:not(.k-livesteps > *, .k-liveviews > *) > .k-infotile.explain .ln {
   color: var(--ink);
   font-size: var(--fs-b2);
   line-height: 20px;
@@ -12461,7 +12475,7 @@ button.k-ring-sq {
     0 0 2px var(--sheet);
 }
 
-/* SmallFacts: two small tiles side by side; one grown takes the row, the other under it */
+/* SmallFacts: small tiles side by side; one grown has its part under its own line */
 /* thin lines that take their own width and fill their row (rule 04), never a word cut */
 .k-sfacts {
   display: flex;
@@ -12471,8 +12485,8 @@ button.k-ring-sq {
 .k-sfacts > * {
   flex: 1 1 auto;
 }
-.k-sfacts > .k-sfact-grown {
-  flex-basis: 100%;
+.k-sfacts > .k-grownpart {
+  flex: 1 0 100%;
 }
 /* each the card's whole width (his 2 Dec on the build: «queste si devono adattare a tutta la
    larghezza»; replaces Q-252 (a)'s «as wide as it needs»), its chart at the row's end */
@@ -12558,7 +12572,17 @@ button.k-ring-sq {
   stroke: var(--heat-good);
 }
 .k-sfact-grown {
+  flex: 1 0 100%;
+  min-width: 0;
   cursor: pointer;
+}
+/* its tile wears the icon: once (rule 03) */
+.k-sfact-grown .k-chead-icon {
+  display: none;
+}
+.k-sfact > .k-grownname {
+  color: var(--ink);
+  font-size: var(--fs-b2);
 }
 /* WeatherTile: the temperature and its word, the sun on its arc inside the tile */
 .k-wxt {
@@ -12852,14 +12876,14 @@ button.k-ring-sq {
 /* the facts side by side: the number and its trend, its words once open. As
    many on a line as stand there whole, a line always full (rule 04): halves cut the price, and left
    it alone beside an empty one (W-273 (8)) */
-.k-dc > .k-sfacts:not(.open) > .k-sfact {
+.k-dc > .k-sfacts > .k-sfact {
   flex: 1 1 auto;
   min-width: 0;
 }
-.k-dc > .k-sfacts:not(.open) > .k-sfact > span:not(.k-glyph):not(.k-sfact-spark) {
+.k-dc > .k-sfacts > .k-sfact > span:not(.k-glyph, .k-sfact-spark, .k-grownname) {
   display: none;
 }
-.k-dc > .k-sfacts:not(.open) > .k-sfact > b {
+.k-dc > .k-sfacts > .k-sfact > b {
   white-space: nowrap;
 }
 .k-dc-hit {
@@ -13383,7 +13407,10 @@ button.k-ring-sq > .k-num {
 :root {
   --price-fill: color-mix(in oklab, var(--price) 45%, transparent);
 }
-.k-sfact.on > b {
+.k-sfact.on {
+  --kin: var(--price);
+}
+.k-sfact.on:not(.k-grown) > b {
   color: var(--price);
 }
 /* in a box the € tile is a zone of its own: the zones' gap only, the box's full width */
@@ -13432,18 +13459,8 @@ button.k-ring-sq > .k-num {
 }
 /* with no split line (a cibo: no parts share its price) the number sits in the middle, never at
    the left with nothing beside it (his W-149 (5): «se non c'è la barra devono essere centrati») */
-/* the € tile on, its parts named right under it (PAT-13 «an open piece», Q-469 (S), Q-461 (A)):
-   the tile carries the edge in the price's colour, one frame around it and its tiles */
-.k-sfacts.owning {
-  border-radius: 8px;
-  outline: var(--ring) solid var(--price-fill);
-  outline-offset: 0;
-}
-.k-sfacts.owning > .k-sfact.on {
-  outline: 0;
-  box-shadow: inset 0 0 0 var(--ring) var(--price-fill);
-}
-.k-sfacts > .k-sfactown {
+/* the € tile on, grown into its parts, named (PAT-13, Q-469 (S)) */
+.k-grownpart > .k-sfactown {
   flex: 1 1 100%;
   min-width: 0;
 }
@@ -13454,7 +13471,7 @@ button.k-ring-sq > .k-num {
   min-width: 0;
 }
 /* its answer is under it: the half «Ingredienti» is not ringed as its place then */
-.k-zones[data-lit="price"]:has(> .k-sfacts.owning) .k-xorhalf:last-child {
+.k-zones[data-lit="price"]:has(> .k-sfacts > .k-grown) .k-xorhalf:last-child {
   outline: 0;
 }
 .k-sfactown > .k-fact > span {
@@ -13463,7 +13480,7 @@ button.k-ring-sq > .k-num {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.k-sfact[aria-pressed]:not(:has(.k-sfact-split)) {
+.k-sfact:is([aria-pressed], .on):not(:has(.k-sfact-split)) {
   justify-content: center;
 }
 
@@ -13769,30 +13786,67 @@ button.k-livename {
     width: 48px;
   }
 }
-/* the voto open, small: its skyline 46 high (W-111) */
-.k-livevotoopen {
-  flex: none;
-}
-.k-livevotoopen :is(.k-voto-chart, .k-voto-chart svg) {
-  height: 46px;
-}
-/* the fan lower in the gym, so the card under the open voto keeps its serie (round K: «the card
-   then keeping only the serie»; it kept 12 px — Round 18) */
-.k-livevotoopen .k-voto-fan {
-  width: 100%;
-  height: 46px;
+/* the voto grown, small: its skyline, or its fan, 42 high (W-111), so the card under it keeps its
+   serie (round K, Round 18); what one of its criteria grows into scrolls in it */
+.k-livehead + .k-grownpart {
+  flex: 0 1 auto;
+  min-height: 0;
+  /* five criteria and one's points: past it, its words would lay the card's numbers on each other */
+  max-height: 257px;
+  overflow-y: auto;
+  > .k-voto {
+    flex: 1 0 100%;
+    gap: var(--sp-1);
+  }
+  :is(.k-voto-chart, .k-voto-chart svg, .k-voto-fan) {
+    height: 42px;
+  }
+  .k-voto-fan {
+    width: 100%;
+  }
+  /* its number stands on the tile it grew from; the two views' keys alone are left beside the
+     criteria, where there are two */
+  .k-voto-numbtn,
+  .k-voto-side:not(:has(.k-voto-view)) {
+    display: none;
+  }
 }
 /* the advice of now gives its room back while the voto is open: the open voto says it, criterion
-   by criterion (Q-433 (b)) */
-.k-liverun:has(.k-livevotoopen) .k-liveadvice {
+   by criterion (Q-433 (b)); and while the card's words are read whole: between two sets the
+   longest was cut */
+.k-liverun:has(
+    :is(.k-livehead + .k-grownpart, .k-liveviews > .k-grownpart > .k-infotile.whole)
+  )
+  .k-liveadvice {
   display: none;
 }
-/* with a fourth row of tiles and the advice, the card holds the serie and the legend: the time
-   chart would be cut (seen on a sessione just started, Round 18) */
-.k-liverun:has(.k-livesteps > .k-livestep:nth-child(7)):has(.k-liveadvice)
-  .k-liveviews
-  .k-trend {
-  display: none;
+/* the card gives its room to what grows in it or under it, whole pieces at a time: first the time
+   chart, then the legend, then the bars get low; never one cut in two */
+.k-liverun .k-liveviews {
+  container: livecard / size;
+  flex-basis: 52px;
+}
+@container livecard (height < 254px) {
+  .k-liverun .k-trend {
+    display: none;
+  }
+}
+@container livecard (height < 146px) {
+  .k-liverun .k-livekeys3 {
+    display: none;
+  }
+  .k-liverun .k-liveserie {
+    min-height: 40px;
+  }
+}
+.k-liverun .k-liveviews:has(> .k-liveserie ~ .k-grownpart) {
+  > .k-trend {
+    display: none;
+  }
+  /* lower, a bar's two numbers lie on each other */
+  > .k-liveserie {
+    min-height: 56px;
+  }
 }
 /* the parts: one sideways row, faded at its edge (W-109 (1)) */
 .k-livechips {
@@ -13825,15 +13879,15 @@ button.k-livename {
 }
 /* small, its movement's symbol with its tool's mark, or its name cut; on, the name whole (W-214,
    Q-646 (a)): the height, ground and ring are the row's own (PAT-102) */
-.k-livechips:not(.held) > .k-livechip {
+.k-livechips > .k-livechip {
   align-items: center;
   min-width: var(--touch);
   max-width: 100%;
 }
-.k-livechips:not(.held) > .k-livechip > .n {
+.k-livechips > .k-livechip > .n {
   max-width: 11ch;
 }
-.k-livechips:not(.held) > .k-livechip[aria-pressed="true"] > .n {
+.k-livechips > .k-livechip[aria-pressed="true"] > .n {
   max-width: 100%;
 }
 .k-livechip[aria-pressed] > .k-glyph {
@@ -13858,26 +13912,12 @@ button.k-livename {
   padding: 0;
   background: var(--tile-bg);
 }
-.k-livechip[aria-pressed="true"],
-.k-livechip.on {
+.k-livechip[aria-pressed="true"] {
   background: color-mix(in srgb, var(--mu, var(--muted)) 52%, var(--paper));
   box-shadow: inset 0 0 0 var(--ring) var(--ink);
 }
-/* the held chip's verbs (Q-417 (a); rule 04): tiles as high as the chips, filling the row —
-   the icon over its word; a verb that deletes in the danger colour */
-.k-livechips.held:not(.over) {
-  padding-right: 0;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-/* the held chip gives way to its verbs: its name shortens before the row scrolls */
-.k-livechips.held > .k-livechip.on {
-  flex: 0 1 auto;
-  min-width: 72px;
-}
-.k-livechips.held > .k-livechip.on > .n {
-  max-width: 100%;
-}
+/* the verbs of a held chip or of the head (Q-417 (a); rule 04): tiles as high as the chips, filling
+   their row — the icon over its word; a verb that deletes in the danger colour */
 .k-livechip.verb {
   flex: 1 0 auto;
   align-items: center;
@@ -13935,6 +13975,9 @@ button.k-livename {
   );
   box-shadow: inset 0 0 0 1.5px
     color-mix(in srgb, var(--mu, var(--muted)) 40%, transparent);
+}
+.k-livechip.off.k-grown {
+  opacity: 1;
 }
 .k-livechip.off > .marks > i {
   width: 7px;
@@ -14260,6 +14303,13 @@ button.k-livename {
 .k-livekeys3 > * {
   min-width: 0;
 }
+.k-liveviews > .k-grownpart {
+  flex: none;
+}
+/* the live screen fits whole and never scrolls: nothing of it is brought in sight */
+.k-liverun .k-grownpart:is(.k-box.bands .k-bars > :not(.k-stack), *) {
+  scroll-margin-block: 0;
+}
 .k-livekeys3 .w {
   min-width: 0;
   overflow: hidden;
@@ -14396,15 +14446,21 @@ button.k-livename {
   border-radius: var(--r-control);
   background: none;
 }
-/* its «cos'è» open: the tile ringed once (the focus ring is that ring), the text under the tiles */
+/* grown, the area is one ground with its tile; a side's halves stay: its words are about them */
+:is(.k-livestep.part, .k-livechip).k-grown {
+  --kin: var(--mu, var(--muted));
+}
+.k-livestep.k-grown:not(.sx, .dx) > .k-step {
+  background: none;
+}
+.k-livesteps > .k-grownpart {
+  grid-column: 1 / -1;
+}
 /* a finger's tap; the keyboard keeps its ring (:focus-visible) */
 .k-livestep > .k-step:has(.k-steptap):not(:has(:focus-visible)):focus-within {
   outline: none;
 }
-.k-livestep:has(.k-steptap.on) > .k-step {
-  box-shadow: inset 0 0 0 1.5px var(--ink);
-}
-.k-liveabout {
+.k-liveadvice {
   grid-column: 1 / -1;
 }
 
@@ -14661,13 +14717,18 @@ button.k-livename {
   min-width: 0;
 }
 /* the voto open (FK4): the card keeps the serie only, smaller */
-.k-liverun:has(:is(.k-livevotoopen, .k-liveadd))
+.k-liverun:has(:is(.k-livehead + .k-grownpart, .k-liveadd))
   .k-liveviews
   :is(.k-trend, .k-livekeys3) {
   display: none;
 }
-.k-liverun:has(:is(.k-livevotoopen, .k-liveadd)) .k-liveserie {
+.k-liverun:has(:is(.k-livehead + .k-grownpart, .k-liveadd)) .k-liveserie {
   min-height: 40px;
+}
+/* the second view shares the room with the add by what each holds */
+.k-liverun:has(.k-liveadd) .k-liveviews:has(> .k-blockhead) {
+  container-type: normal;
+  flex-basis: auto;
 }
 .k-liveviews {
   overflow: hidden;
@@ -14692,7 +14753,7 @@ button.k-livename {
   box-shadow: 0 0 0 var(--ring) var(--fam, var(--ink));
 }
 /* a tile alone in its row (a past serie lit: RIR, no times): the whole row */
-.k-livesteps > .k-livestep:nth-child(odd):not(:has(+ .k-livestep)) {
+.k-livesteps > .k-livestep:nth-child(odd of .k-livestep):not(:has(+ .k-livestep)) {
   grid-column: 1 / 3;
 }
 
@@ -14727,9 +14788,8 @@ button.k-blockhead {
   background: none;
   text-align: start;
 }
-.k-livekeys3 > button[aria-pressed="true"],
-button.k-blockhead[aria-pressed="true"] > span {
-  box-shadow: inset 0 0 0 1.5px var(--ink);
+:is(.k-sbody button, button).k-blockhead.k-grown > span {
+  background: none;
 }
 .k-trendabout {
   grid-column: 1 / -1;

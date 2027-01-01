@@ -44,7 +44,7 @@ export function gymVerbs(c: {
 
 /**
  * An exercise's verbs, on its chip held (Q-364 (a), his W-34 «la funzionalità del cambio o
- * aggiunta esercizio… nella riga di selezione degli esercizi»): tiles in the row's place (rule
+ * aggiunta esercizio… nella riga di selezione degli esercizi»): tiles in the part it grows into, under the row (PAT-13, rule
  * 04; his 6 Dec «i chip devono essere ben tileificati») until one is tapped or the chip is
  * tapped again (no «Chiudi», his 6 Dec) — change before its first set (no «Dopo», his 9 Dec,
  * W-129 (32): another exercise's chip tapped does it), then «Togli», the exercise with its set

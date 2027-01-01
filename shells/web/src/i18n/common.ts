@@ -50,6 +50,8 @@ export const common = {
   doors: {
     cost: "Costo",
   },
+  /** The day's small facts, each named once grown. */
+  facts: { sleep: "Sonno", creatine: "Creatina", weight: "Peso", cost: "Costo" },
   /** A Box's slots by their key in the plan (`core/engines/view/box.ts`; Deliver ③, §132). */
   slots: {
     step: "Da prima",
