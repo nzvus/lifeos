@@ -251,6 +251,10 @@ export function ThingDays(p: ThingDaysProps) {
             key={draws + ":" + day + ":" + (x ? x.key + x.state : "day")}
             {...{ inside, title: p.title, day, x, own, put, puts, usual }}
             thing={id}
+            late={
+              day < got.today ||
+              (day === got.today && !!x && x.minute !== null && x.minute < got.now)
+            }
             said={saidOf(day, x)}
             saving={
               saving && saving.part === (x?.keys.includes(saving.key) ? x.key : undefined)

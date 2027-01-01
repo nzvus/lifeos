@@ -17,7 +17,7 @@
  * The same tap explains the marks (PAT-115, `charts-says.ts`): those of the day picked, or of each
  * line's last point where the lines do not say their days.
  */
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AboutTile } from "./About";
 import { ChartHead, type ChartHeadValue } from "./ChartHead";
 import { Flag } from "./Flag";
@@ -99,7 +99,14 @@ export function gapValue(
   return tb > ta ? va + ((vb - va) * (t - ta)) / (tb - ta) : va;
 }
 
-export function Trend({ d }: { d: TrendData }) {
+export function Trend({
+  d,
+  explained = false,
+}: {
+  d: TrendData;
+  /** Its signs said from the start: the tap that opened it was on one (PAT-115). */
+  explained?: boolean;
+}) {
   const [win, setWin] = useState(d.windows.at(-1) ?? 90);
   const [alone, setAlone] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -113,7 +120,7 @@ export function Trend({ d }: { d: TrendData }) {
   const says = d.lines.some((l) => l.says);
   const at = picked === null ? -1 : days.indexOf(picked);
   // which day's signs are said; LAST: each line's last point
-  const grown = useGrown();
+  const grown = useGrown(explained ? LAST : null);
   const said =
     grown.key !== null && days[0]
       ? grown.inside?.trendSaid(d, days[0], grown.key === LAST ? null : grown.key)
@@ -228,11 +235,17 @@ export function Trend({ d }: { d: TrendData }) {
     // its signs follow the day where they are said
     if (said && day !== grown.key) grow(day);
   };
-  /** The chart grows, its box the tile: that element has its width's `ref` already. */
-  const grow = (key: string) => {
-    grown.at.current = ref.current;
-    grown.toggle(key);
-  };
+  /** The chart grows, its box the tile: that element has its width's `ref` too. Set as it is drawn:
+   * one said from the start has its part at once. */
+  const grow = grown.toggle;
+  const { at: tile } = grown;
+  const box = useCallback(
+    (e: HTMLDivElement | null) => {
+      ref.current = e;
+      tile.current = e;
+    },
+    [ref, tile],
+  );
   /** A day tapped: picked, and its signs said. */
   const tap = (day: string) => {
     // a second tap on the day lets it go with its signs; where only the day stands (its part shut
@@ -295,7 +308,7 @@ export function Trend({ d }: { d: TrendData }) {
         ))}
       </div>
       <div
-        ref={ref}
+        ref={box}
         className={"k-trendbox" + (said ? " k-grown" : "")}
         {...(said ? { onKeyDown: grown.onKeyDown } : {})}
       >

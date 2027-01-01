@@ -25,7 +25,10 @@ const RARE: TimeDays = {
 };
 const STEPS: TimeDays = Object.fromEntries(
   [7400, 9100, 8300, 5200, 10400, 8800, 6100, 9700, 8200, 4300, 8900, 5600].map(
-    (n, i) => [addDays("2026-12-05", i), { share: n / 8000, said: F.n(n, 0) + " passi" }],
+    (n, i) => [
+      addDays("2026-12-05", i),
+      { count: { v: n, goal: 8000, unit: "passi" }, said: F.n(n, 0) + " passi" },
+    ],
   ),
 );
 const COMES_BACK: TimeDays = {

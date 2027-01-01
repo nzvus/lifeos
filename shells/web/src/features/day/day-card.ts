@@ -126,7 +126,12 @@ function nightsSpark(
   });
   return {
     days,
-    lines: [{ key: "ore", name: "ore", values, band: [NEED_H, NEED_H + 2] }],
+    lines: [
+      {
+        ...{ key: "ore", name: "ore", values, band: [NEED_H, NEED_H + 2] },
+        sign: { unit: "h", name: common.facts.sleep, band: { by: "norm" } },
+      },
+    ],
     windows: [14],
     words: { window: "", chart: "" },
     glyph: { fam: "sleep" },

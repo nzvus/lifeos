@@ -76,6 +76,15 @@ export const SIGNS = {
     usual: (span: string, of: string) => `di solito ${span}, ${of}.`,
     noUsual: "il tuo solito non si sa.",
   },
+  /** A night against the usual one (`time-says.ts`). */
+  night: {
+    name: "Notte",
+    bed: "a letto",
+    wake: "sveglia",
+    asUsual: (band: string) => `come al solito (${band})`,
+    fromUsual: (gap: string, late: boolean, band: string) =>
+      `${gap} più ${late ? "tardi" : "presto"} del solito (${band})`,
+  },
   gap: (v: string, over: boolean) => `${v} ${over ? "sopra" : "sotto"}`,
   same: "pari",
   inside: "dentro",

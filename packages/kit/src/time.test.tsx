@@ -42,7 +42,9 @@ describe("the row's tiles", () => {
     );
   });
   it("a count folds no day", () => {
-    expect(said({ "2026-12-01": { share: 1 } })).toHaveLength(20);
+    expect(
+      said({ "2026-12-01": { count: { v: 8000, goal: 8000, unit: "passi" } } }),
+    ).toHaveLength(20);
   });
 });
 
@@ -52,9 +54,12 @@ it("a day says its state in words", () => {
   expect(say("2026-12-09", { times: 2 })).toBe("mercoledì 9 dicembre, fatto 2 volte");
   expect(say(TODAY, { times: 1 })).toBe("mercoledì 16 dicembre, oggi, fatto");
   expect(say("2025-12-09")).toBe("martedì 9 dicembre 2025");
-  expect(say("2026-12-05", { share: 1, said: "8.100 passi" })).toBe(
-    "sabato 5 dicembre, 8.100 passi",
-  );
+  expect(
+    say("2026-12-05", {
+      count: { v: 8100, goal: 8000, unit: "passi" },
+      said: "8.100 passi",
+    }),
+  ).toBe("sabato 5 dicembre, 8.100 passi");
 });
 
 it("what comes back signs its weekday in the month's head, and says so", () => {
