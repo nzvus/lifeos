@@ -48,6 +48,7 @@ import {
   setEntryNoteVerb,
   updateEntryVerb,
 } from "../entries/write";
+import { setEntryWayVerb } from "../entries/way";
 import { createMovementVerb, updateMovementVerb } from "../money";
 import { logTripVerb } from "../movement/routes";
 import { logCountVerb, logPurchaseVerb } from "../pantry";
@@ -75,7 +76,7 @@ import {
   setPackPriceVerb,
   setPackSizeVerb,
 } from "../food/edit";
-import { addParentVerb, setParentKVerb } from "../food/kin";
+import { addParentVerb, setParentKVerb, swapParentVerb } from "../food/kin";
 import {
   createEstimateRecipeVerb,
   createRecipeVerb,
@@ -163,6 +164,7 @@ export const ENTRY_VERBS = [
   removeEntryLineVerb,
   setEntryLineBrandVerb,
   setEntryLineQuantityVerb,
+  setEntryWayVerb,
   setEntryNumVerb,
   setEntryChoiceVerb,
   setEntryServingsVerb,
@@ -205,6 +207,7 @@ export const CATALOG_VERBS = [
   setIntakeVerb,
   setParentKVerb,
   addParentVerb,
+  swapParentVerb,
   createRecipeVerb,
   createWayVerb,
   makeWayOfVerb,
