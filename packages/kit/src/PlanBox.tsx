@@ -10,7 +10,13 @@
  * `variants` are a thing's children he picks (a food's brands, §132 (b)): each has its own head
  * and slots; one is on at first (the caller's rule), a tap on another redraws the Box with it.
  */
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
 import { Progress, type ProgressData } from "./Progress";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
 import type { LiveChips, LiveStep } from "./LiveRun";
@@ -372,12 +378,15 @@ export function PlanBox({
   const scoreFilter = {
     lit: sources && pickedM ? fed : null,
     wide: crit ? [crit] : sources ? fedWide : [],
-    picked: crit,
+    picked: [
+      crit,
+      (to: SetStateAction<string | null>) => {
+        // a criterion picked puts the measure down; one shut by a tap on a measure leaves it
+        if (typeof to === "string") setPickedM(null);
+        setCrit(to);
+      },
+    ] as const,
     part,
-    onPick: (k: string) => {
-      setPickedM(null);
-      setCrit((c) => (c === k ? null : k));
-    },
   };
   const cells = (m: PlanMeasures) =>
     "waiting" in m ? (

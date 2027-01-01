@@ -120,7 +120,8 @@ test("while a value is typed no line beside it rolls (PAT-13 «nothing moves», 
   page,
 }) => {
   const line = page.locator("[data-roll]").first();
-  await expect(line).toBeAttached();
+  // only the start: past 5 s on a slow runner (1 Jan, twice)
+  await expect(line).toBeAttached({ timeout: 20_000 });
   await hold(page, page.locator("#ingredienti button.k-iamount").first());
   await expect(page.locator("input.k-misin:focus")).toHaveCount(1);
   // every line of the page, looked at for longer than its rest and its slide
