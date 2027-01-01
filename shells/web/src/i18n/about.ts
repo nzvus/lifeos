@@ -136,16 +136,10 @@ const nova = (what: string): About => ({
   judged: null,
 });
 const NOVAS: Record<string, About> = {
-  1: nova(
-    "Com'è in natura, o solo macinato o surgelato.",
-  ),
+  1: nova("Com'è in natura, o solo macinato o surgelato."),
   2: nova("Si ricava dai cibi e serve a cucinarli: olio, burro, zucchero, sale."),
-  3: nova(
-    "Un cibo con sale, olio o zucchero aggiunti: pane, formaggio, legumi in scatola.",
-  ),
-  4: nova(
-    "Ricetta industriale con aromi, emulsionanti, dolcificanti.",
-  ),
+  3: nova("Con sale, olio o zucchero aggiunti: pane, formaggio."),
+  4: nova("Ricetta industriale con aromi, emulsionanti, dolcificanti."),
 };
 
 const FAO = "FAO 2013 (DIAAS)";
