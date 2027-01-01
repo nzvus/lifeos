@@ -37,6 +37,7 @@ import { PrepTiles } from "./PrepTiles";
 import type { CriteriaData } from "./Score";
 import { WORDS } from "./words";
 import { HeadChip } from "./HeadChip";
+import type { GlyphOf } from "./glyph";
 
 /** An option as the app's tile (Q-292 (a)): its icon, its word, its price, its score. */
 export type ChoiceOption = FieldOption & {
@@ -49,8 +50,9 @@ export type ChoiceOption = FieldOption & {
   face?: VariantFace;
   /** Its «cos'è», after its word on the same line while it is the one on (`inside`). */
   what?: string | undefined;
-  /** Read when the one on is tapped (`row`, W-273 (3)): its name alone, then what it says. */
-  reads?: { name: string; facts: readonly string[] };
+  /** Read when the one on is tapped (`row`, W-273 (3)): its name alone, then what it says; `icon`,
+   *  what it is, a confezione where none is said. */
+  reads?: { name: string; facts: readonly string[]; icon?: GlyphOf };
   /** Its score, in the line's own score cell beside the tile (Q-184 (a), his «B» 4 Dec). */
   score?: CriteriaData;
   /** Its numbers for the band's keys (€/kg, score); null when it has none: last. */
@@ -174,7 +176,7 @@ export function ChoiceList({
           on={on}
           {...(row && on && o.reads
             ? {
-                icon: { of: { ui: "packs" } as const },
+                icon: { of: o.reads.icon ?? { ui: "packs" } },
                 grow: {
                   on: read === o && !!Part,
                   tile: grown.tile(o.value),

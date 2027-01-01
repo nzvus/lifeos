@@ -16,6 +16,7 @@ import type { MealRole } from "../kinds";
 import { brandMean } from "./brands";
 import { intakeOf, type IntakeOf } from "./intake";
 import { COMPOUND_FIELDS } from "./compounds";
+import { COOKED_WEIGHT } from "./cooked-source";
 import { PRICE_FIELD } from "./cost";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
 import { FIBRE_TYPES, GRAMS_FIELD, KIND_FIELDS, lineEstimates } from "./kinds";
@@ -90,6 +91,8 @@ export type FoodChoice = {
    * guess, so a voce of it is one too (MOD-12); only on the food's own choice.
    */
   portion?: { grams: number; guess: boolean };
+  /** A cooked dish (`cooked.ts`): what the whole of it weighed, in grams; only on the food's own choice. */
+  cooked?: number;
   /** Its own factors per prep (Q-331 (a), FD-95 folded): only on the food's own choice. */
   own?: OwnFactors;
   /** A food with brands, no brand chosen (ADR-0060): its values are their weighted mean. */
@@ -210,6 +213,7 @@ export function foodChoices(
   const edible = new Map<string, string>();
   const portions = new Map<string, number>();
   const guessed = new Set<string>();
+  const cooked = new Map<string, number>();
   const own = new Map<
     string,
     Record<
@@ -255,6 +259,7 @@ export function foodChoices(
     // its own price, typed (his §221): over what purchases say
     if (v.field === PRICE_FIELD && v.num !== null) typed.set(v.itemId, v.num);
     if (v.field === GRAMS_FIELD && v.num !== null) portions.set(v.itemId, Number(v.num));
+    if (v.field === COOKED_WEIGHT && v.num !== null) cooked.set(v.itemId, Number(v.num));
     if (v.source === GUESS) guessed.add(v.itemId);
     if (v.field === EDIBLE_FIELD && v.num !== null) edible.set(v.itemId, v.num);
     if (v.field === "intake" && typeof v.bool === "boolean")
@@ -300,6 +305,7 @@ export function foodChoices(
       ...(u?.recent ? { recent: u.recent } : {}),
       ...(dose(f.id) ? { set: dose(f.id)! } : {}),
       ...(own.has(f.id) ? { own: own.get(f.id)! } : {}),
+      ...(cooked.has(f.id) ? { cooked: cooked.get(f.id)! } : {}),
       ...(portions.has(f.id)
         ? { portion: { grams: portions.get(f.id)!, guess: guessed.has(f.id) } }
         : {}),

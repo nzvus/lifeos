@@ -30,6 +30,7 @@ import {
 import {
   heldAdd,
   heldSet,
+  heldSwap,
   newMeal,
   mealFood,
   mealFoodBrand,
@@ -38,6 +39,7 @@ import {
   mealTurn,
   wayAdd,
 } from "./kin-actions";
+import { dishCook, dishPot } from "./cook-actions";
 import { mealPreps } from "./meal-preps";
 import { logNow, revertChange } from "@/app/(app)/oggi/[[...day]]/actions";
 import { newExercise } from "./exercise-actions";
@@ -63,6 +65,7 @@ export const VERB_SERVER = {
   meal: {
     hold: heldAdd,
     held: heldSet,
+    swap: heldSwap,
     food: mealFood,
     brand: mealFoodBrand,
     stati: mealFoodPreps,
@@ -70,6 +73,7 @@ export const VERB_SERVER = {
     way: wayAdd,
     join: mealJoin,
     turn: mealTurn,
+    cook: { pot: dishPot, make: dishCook },
   },
   log: { now: logNow, revert: revertChange },
   make: {

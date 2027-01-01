@@ -554,6 +554,27 @@ const holding = async (c, i) => {
   await c.app.act(`${DIR}kin-actions.ts#heldAdd`, MEALS, [meal.id, held.id]);
   return { meal: meal.id, held: held.id };
 };
+/** The same, the held one's dish made in one more way. */
+const twoWaysHeld = async (c, i) => {
+  const k = await holding(c, i);
+  const add = `${DIR}kin-actions.ts#wayAdd`;
+  const { value } = await c.app.act(add, MEALS, [k.held, "Misura " + i, k.held]);
+  return { ...k, way: value.made };
+};
+/** A pasto whose name no cibo has: it can be one. */
+const DISH = MEAL.replace(
+  " order by ",
+  " and not exists (select 1 from catalog_items n where n.catalog = 'food' and lower(n.name) = lower(i.name)) order by ",
+);
+const once = () => ({ id: crypto.randomUUID(), lost: [] });
+/** A pasto made an ingrediente through the app: the cooked food's id. */
+const cooked = async (c, i) => {
+  const { id } = await c.one(DISH, i);
+  const act = `${DIR}cook-actions.ts#dishCook`;
+  await c.app.act(act, MEALS, [id, 5000, false, once()]);
+  const food = "select id from catalog_items where catalog = 'food' and based_on_id = $1";
+  return (await c.one(food, 0, [id])).id;
+};
 /** The pasti's lines whose food takes a prep: the app says which (`mealPreps`), asked once an app. */
 const takes = new WeakMap();
 async function prepped(c, i) {
@@ -599,6 +620,13 @@ const meals = [
   ),
   act(
     "kin-actions.ts",
+    "heldSwap",
+    "a held pasto on another of its ricette (/cibo/elenco?vista=pasti)",
+    (c, i, k) => from(MEALS, [k.meal, k.held, k.way, once()]),
+    { setup: twoWaysHeld, ok: said },
+  ),
+  act(
+    "kin-actions.ts",
     "wayAdd",
     "a new ricetta of a pasto (/cibo/elenco?vista=pasti)",
     async (c, i) => {
@@ -621,6 +649,27 @@ const meals = [
       },
       ok: said,
     },
+  ),
+  act(
+    "cook-actions.ts",
+    "dishPot",
+    "what a pasto of foods holds, its key tapped (/cibo/elenco?vista=pasti)",
+    async (c, i) => from(MEALS, [(await c.one(DISH, i)).id]),
+    { reads: true, ok: made },
+  ),
+  act(
+    "cook-actions.ts",
+    "dishCook",
+    "a cooked pasto made an ingrediente (/cibo/elenco?vista=pasti)",
+    async (c, i) => from(MEALS, [(await c.one(DISH, i)).id, 5000 + i, false, once()]),
+    { ok: said },
+  ),
+  act(
+    "cook-actions.ts",
+    "dishCook",
+    "a cooked ingrediente weighed again (/cibo/elenco)",
+    (c, i, k) => from(FOODS, [k, 6000 + i, true, once()]),
+    { case: "again", setup: cooked, ok: said },
   ),
   act(
     "kin-actions.ts",

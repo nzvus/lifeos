@@ -7,10 +7,18 @@
  * which has no ingredients of its own.
  */
 import { useState, type ComponentProps, type ReactNode } from "react";
-import { brandTint, energyL1, energyStrip, F, type MealBox } from "@lifeos/kit";
+import {
+  brandTint,
+  energyL1,
+  energyStrip,
+  F,
+  type ChoiceOption,
+  type MealBox,
+} from "@lifeos/kit";
 import { mealPlan } from "@/features/box/meal";
 import { food } from "@/i18n/food";
 import { wayLabels, wayTitle } from "@lifeos/core/food/ways";
+import { inLibrary } from "@lifeos/core/kinds/catalog";
 import { mealPrice } from "./MealIngredients";
 import type { LibraryRow, MealWay } from "./library";
 
@@ -64,6 +72,59 @@ export function heldAs(meals: readonly LibraryRow[], id: string): LibraryRow | u
   }
   return undefined;
 }
+
+/** A dish's ricette, each what its chip says beside the title, which says the dish. */
+function wayTiles(r: LibraryRow) {
+  const ways = r.meal?.ways ?? [];
+  const labels = wayLabels(
+    r.name,
+    ways.map((w) => ({
+      id: w.meal.id,
+      name: w.name,
+      foods: [
+        ...(w.meal.ingredients?.held.flatMap((h) => h.foods) ?? []),
+        ...(w.meal.ingredients?.own ?? []),
+      ].map((f) => ({
+        id: f.key.split(":")[0]!,
+        name: f.name,
+        quantity: f.quantity,
+        unit: f.unit,
+      })),
+    })),
+  );
+  const order = ways.map((w) => w.meal.id).sort();
+  return ways.map((w) => ({
+    w,
+    label: labels.get(w.meal.id) ?? w.name,
+    tint: brandTint(order.indexOf(w.meal.id)),
+  }));
+}
+
+/**
+ * The pasto a line holds as one of its dish's ricette (Q-695 (a)): the dish, its row's two titles,
+ * and its ricette as the line's choices. None for a pasto made one way.
+ */
+export function heldWays(meals: readonly LibraryRow[], id: string) {
+  const r = meals.find((x) => x.meal?.ways?.some((w) => w.meal.id === id));
+  if (!r || r.meal!.ways!.length < 2) return undefined;
+  const tiles = wayTiles(r);
+  const on = tiles.find(({ w }) => w.meal.id === id)!;
+  return {
+    dish: r.meal!.id,
+    name: r.name,
+    /** Shut, no chip says which one it is: its short name after the dish's. */
+    title: wayTitle(r, { name: on.w.name === r.name ? r.name : on.label }),
+    href: inLibrary("pasti", id),
+    options: tiles.map(({ w, label, tint }): ChoiceOption => {
+      const { more = [], ...face } = wayFace(w);
+      return {
+        ...{ value: w.meal.id, label, tint, face: { ...face, more } },
+        reads: { name: label, facts: more, icon: { kind: "meal", fam: "food" } },
+      };
+    }),
+  };
+}
+export type HeldWays = NonNullable<ReturnType<typeof heldWays>>;
 
 /** What he does to a dish's ricette from their chips, as to a food's brands (his §197, Q-463 (M1)). */
 export type WayVerbs = {
@@ -123,24 +184,6 @@ export function MealWays({
   const on = open ? ways.find((w) => w.meal.id === key) : undefined;
   const logged = on ?? ways[0];
   const dish = r.meal!.id;
-  const order = ways.map((w) => w.meal.id).sort();
-  // the title says the dish: each chip only what is its own
-  const labels = wayLabels(
-    r.name,
-    ways.map((w) => ({
-      id: w.meal.id,
-      name: w.name,
-      foods: [
-        ...(w.meal.ingredients?.held.flatMap((h) => h.foods) ?? []),
-        ...(w.meal.ingredients?.own ?? []),
-      ].map((f) => ({
-        id: f.key.split(":")[0]!,
-        name: f.name,
-        quantity: f.quantity,
-        unit: f.unit,
-      })),
-    })),
-  );
   const make = async (name: string) => {
     const a = await verbs!.add(dish, name, ways[0]?.meal.id ?? dish);
     if ("refused" in a) return a.refused;
@@ -152,11 +195,11 @@ export function MealWays({
     {
       ...(ways.length
         ? {
-            variants: ways.map((w) => ({
+            variants: wayTiles(r).map(({ w, label, tint }) => ({
               key: w.meal.id,
-              label: labels.get(w.meal.id) ?? w.name,
+              label,
               ...(w.planned ? { planned: true as const } : {}),
-              tint: brandTint(order.indexOf(w.meal.id)),
+              tint,
               slots: mealPlan("recipe", { details: w.meal.details }).slots,
               ...wayFace(w),
               // while it is drawn, how often each was eaten: nothing of it is lost

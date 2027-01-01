@@ -22,6 +22,12 @@ export function ActionSample() {
           onPlus: () => setN((x) => x + 0.25),
         },
         { key: "save", label: "Salva come pasto", href: "#azioni-box" },
+        {
+          key: "cook",
+          label: "Fanne un ingrediente",
+          icon: "ingredient",
+          onClick: () => setN(1),
+        },
       ]}
     />
   );

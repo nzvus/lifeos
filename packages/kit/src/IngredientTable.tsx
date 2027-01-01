@@ -4,7 +4,7 @@
  * names, and the amounts, which a tap or a hold turns into a field with its cursor over the number
  * (no − +; `MeasureNumber`, W-251); Enter or leaving saves, Esc puts it back. A row swiped left is taken
  * out. A line that is itself a whole (a pasto held by another, Q-630 (a)) is drawn by its caller —
- * the Library's own shut row — and its amount is «× k». The first row adds one. The kit knows no type (PAT-81): rows, words and callbacks.
+ * the Library's own shut row — and its amount is «× k»; where it has ricette they are its choices. The first row adds one. The kit knows no type (PAT-81): rows, words and callbacks.
  */
 import {
   useCallback,
@@ -50,7 +50,7 @@ export type IngredientRow = {
     sorts?: readonly ChoiceSort[];
     save: (value: string) => Promise<string | null>;
     label: string;
-    /** Already open (the gallery's held state). */
+    /** Open from the start (a pasto just put in; the gallery's held state). */
     open?: boolean;
     /** Its preps, under the tiles (change 2026-12-04-stato §3b). */
     stati?: Parameters<typeof ChoiceList>[0]["stati"];
@@ -62,8 +62,11 @@ export type IngredientRow = {
   /**
    * A line that is a whole of its own (a pasto in a pasto): its shut row (`ShutBox`), drawn by the
    * caller in the name's place; a tap on it goes to that thing. Its amount is typed as the others.
+   * With choices of its own (`metaChoose`: a pasto's ricette, Q-695 (a)) the tap opens and shuts
+   * them under it, and its page is behind the one on: `open`, its row while they are seen, whose
+   * chip says which; `href`, its page.
    */
-  held?: { node: ReactNode; onOpen: () => void };
+  held?: { node: ReactNode; onOpen: () => void; open?: ReactNode; href?: string };
   /** Its food's score, small, as a shut row's (Q-184 (a), VIS-43); none: no cell. */
   score?: CriteriaData;
   /** What it costs in the meal («0,48 €») and its share of the price, % — the € tile on fills
@@ -255,7 +258,9 @@ function Row({
   // on its name (Q-409 (c)); an amount typed lights it too, and opens nothing
   const [choosing, setChoosing] = useState(!!r.metaChoose?.open);
   const shut = useCallback(() => setChoosing(false), []);
-  const choices = !!r.metaChoose && choosing && (lit || !light || !!r.metaChoose.open);
+  // a held whole is no one piece of the bars: it lights none, its choices follow its own tap
+  const choices =
+    !!r.metaChoose && choosing && (!!r.held || lit || !light || !!r.metaChoose.open);
   const inside = useInside(choices);
   // opened by his hand on a line at the end of a band that scrolls inside: the row comes into view
   const swipe = useRef<HTMLDivElement>(null);
@@ -269,11 +274,16 @@ function Row({
   useKeepPull(swipe, start);
   // the € tile on: its share of the price in the price colour
   const bg = priced && r.cost ? priceBackground(r.cost.w) : undefined;
+  const door = r.held?.href ?? r.href;
+  const openName = words.open ? words.open(r.name) : "Apri " + r.name;
   const style: CSSProperties = dx ? { transform: `translateX(${dx}px)` } : {};
   return (
     // the line and the rows under it, one thing (Q-411 A, his 5 Dec night: «un'espansione…
     // tramite il bordo»): open, the line's changing edge (R3) goes around them all
-    <div className={"k-iriga" + (choices ? " choosing" : "")} role="presentation">
+    <div
+      className={"k-iriga" + (r.held ? " whole" : "") + (choices ? " choosing" : "")}
+      role="presentation"
+    >
       <div
         ref={swipe}
         className={"k-iswipe" + (lit ? " lit" : "") + (choices ? " choosing" : "")}
@@ -322,10 +332,16 @@ function Row({
               <button
                 type="button"
                 className="k-pick"
-                aria-label={words.open ? words.open(r.name) : "Apri " + r.name}
-                onClick={r.held.onOpen}
+                {...(r.metaChoose
+                  ? { "aria-expanded": choices }
+                  : { "aria-label": openName })}
+                onClick={() => {
+                  if (!r.metaChoose) return r.held!.onOpen();
+                  byHand.current = true;
+                  setChoosing(!choices);
+                }}
               >
-                {r.held.node}
+                {(choices && r.held.open) || r.held.node}
               </button>
             </span>
           ) : (
@@ -393,8 +409,7 @@ function Row({
               role="cell"
               href={r.href}
               aria-label={
-                (words.open ? words.open(r.name) : "Apri " + r.name) +
-                (score?.value != null ? ", voto " + score.value : "")
+                openName + (score?.value != null ? ", voto " + score.value : "")
               }
             >
               {/* its food's score on the tile that opens it (Q-184 (a)): three columns kept at 320 */}
@@ -420,14 +435,7 @@ function Row({
           {...(r.metaChoose.stati
             ? { stati: { ...r.metaChoose.stati, part: r.key } }
             : {})}
-          {...(r.href
-            ? {
-                door: {
-                  href: r.href,
-                  label: words.open ? words.open(r.name) : "Apri " + r.name,
-                },
-              }
-            : {})}
+          {...(door ? { door: { href: door, label: openName } } : {})}
           onPick={(to) => setPicked({ to, from: r.metaChoose!.value })}
           onShut={shut}
         />

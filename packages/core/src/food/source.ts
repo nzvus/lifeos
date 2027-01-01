@@ -21,13 +21,14 @@ export const isTyped = (source: string | null | undefined): boolean =>
 export const saidSource = (source: string): string =>
   source.startsWith(HAND) ? source.slice(HAND.length) : source;
 
-/** Which of the three a stored source is; null: none of them (typed, a mean of marche, v1's). */
+/** Which of the three a stored source is; null: none of them (typed, a mean of marche, its ricetta's, v1's). */
 export function sourceKind(source: string | null | undefined): SourceKind | null {
   if (!source || source === TYPED) return null;
   const s = saidSource(source).toLowerCase();
   // an estimate may name its tables, and is a guess or a nearest match still (Q-54)
   if (s.startsWith("estimate")) return "estimate";
-  if (s.startsWith("brands:") || s === "v1") return null;
+  // `cooked`: worked out from its ricetta (`cooked.ts`)
+  if (s.startsWith("brands:") || s === "v1" || s === "cooked") return null;
   if (s === "label" || s === "off" || s.startsWith("open food facts")) return "label";
   if (s === "table" || s === "ciqual" || s === "crea" || s.includes("usda"))
     return "table";
