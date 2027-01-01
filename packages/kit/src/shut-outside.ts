@@ -10,7 +10,8 @@ import { useEffect, useRef, type RefObject } from "react";
 import { heldLift } from "./hold";
 
 export type Shut = {
-  run: () => void;
+  /** `kept`: what the tap outside fell on, to stay where it is on the screen. */
+  run: (kept?: Element) => void;
   /** The row its key stands in, found from the tile (its sibling before, or an ancestor). */
   keep?: (tile: Element) => Element | null | undefined;
 };
@@ -37,9 +38,9 @@ export function useShutOutside(tile: RefObject<Element | null>, shut: Shut | und
     if (!on) return;
     // a click, not a pointerdown: a finger landing to scroll is no tap (memory no-active-motion)
     const out = (e: MouseEvent) => {
-      const t = e.target as Node;
+      const t = e.target as Element;
       const s = now.current;
-      if (s && shutsAt(tile.current, s, t)) s.run();
+      if (s && shutsAt(tile.current, s, t)) s.run(t);
     };
     document.addEventListener("click", out, true);
     return () => document.removeEventListener("click", out, true);
