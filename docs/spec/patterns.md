@@ -245,7 +245,8 @@ A screen is only a composition of these pieces (PRD-18).
   11 letters, its kcal, its voto, its strip; the tap that chooses it opens it — the name whole, its
   price too — so the chosen one is the open one; the hold still edits (PAT-13). An esercizio small is
   its symbol with its tool's mark, or its name where another of the row has the same. The row's height
-  never changes and the row slides to keep the chip whole and under the finger. Where: a food's marche,
+  never changes and the row slides to keep the chip whole and under the finger. A row of ricette with no «+» fills its
+  box: two share it, more slide (Q-695 (a)). Where: a food's marche,
   a line's marca · confezione, a session's and a scheda's esercizi, a pasto's ricette. Confezioni and
   sessioni have nothing more to open. Kit: `VariantChip` (`VariantRow`, `ChoiceList` `row`, `LiveChips`).
   **A pasto's ricette** (MOD-21, Q-565 (b), W-159) are that row in its box, as a food's marche: never a

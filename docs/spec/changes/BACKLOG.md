@@ -10,22 +10,6 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
-- **Q-693** *(31 Dec, W-286 (2b), Q-692 (a). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/scelte-31-dic/index.html`; `way-of.tsx`, a change drawn before it is done; `MakeInPlace.tsx`, name and
-  dose in one line; `shelves.tsx`, the list of ingredienti is sent no pasto; `2026-12-26-front-map/cooked.md`)* **Where do you turn a dish you cooked into an ingrediente?**
-  (a) **recommended:** in the pasto's own box: one key, you type the cooked weight, and every value is seen before you say yes · (b) in the list of ingredienti: «Ragù 980» in one line, only its shut row
-  seen · (c) both: (a) now, (b) later. **Answer:** a, b or c.
-
-- **Q-695** *(31 Dec, W-286 (3), Q-409 (c), Q-565 (b), Q-646 (a). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/scelte-31-dic/index.html`; `log.ts`, a tap logs the most used;
-  `ways.tsx`, the Elenco's chips, reused; `2026-12-26-front-map/ricetta-add.md`. It changes Q-630 (a)'s tap on a held pasto, only where it has more ricette)* **You add a pasto that has more ricette: is
-  this how you choose one?**
-  (a) **recommended:** yes: one tap adds the most used, as today; its ricette stand as chips in the box, and under the line just added inside a pasto; a tap on another swaps the foods · (b) the same, but
-  inside a pasto the line stays shut after the add, one tap more to choose · (c) only in the day; inside a pasto as today. **Answer:** a, b or c.
-
-- **Q-694** *(31 Dec, W-219 (7). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/scelte-31-dic/index.html`, nine states measured at 360, 320 and with a mouse; `Time`, `DateNav`, `RangeNav`, read;
-  `2026-12-26-front-map/month-line.md`)* **Where does the month's name go?** One look for the boxes, Oggi and the periods.
-  (a) **recommended:** a tile of the row, «dic», before the days: the line above goes (28 px less in a box, 44 on Oggi), one day fewer is in sight, Oggi no longer says the week's number · (b) a line with the
-  months as tiles, always there: 12 px more in a box · (c) at the row's end, and in the empty cells of the open month: the lowest, but its key moves from month to month. **Answer:** a, b or c.
-
 ## Ready, in order
 
 **Version one** (Q-681 (a)): seven things, all built, then a week of the user's use. Till then only its mends, and faults that lose data. Still open:
@@ -196,14 +180,14 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** a pasto, a ricetta, an ingrediente, a marca or a confezione is joined, put inside another, archived, deleted or turned into another kind, and the user knows before
   what becomes of its days, plans, numbers and prices. A ricetta is chosen as it is added, and two are told apart at a glance.
   **Why:** «hai studiato tutti i possibili casi e test cases? cosa dovrebbe succedere in ognuno di essi?» (31 Dec); the rest: words § W-286.
-  **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases, counted again 1 Jan: 86 right, 12 differ, 13 missing, 12 make no sense; the 25 wait for a look.
+  **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases, counted again 1 Jan: 88 right, 10 differ, 13 missing, 12 make no sense; the 23 wait for a look.
   (2) [half] the mends, each said in the table's own row. Done 31 Dec and 1 Jan: no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write of a food's values goes through
   it; ADR-0068), nor its «Valore per euro»; archived things stay out of new lists and come back from their box; a repeat turns with its pasto (RP-09), stops with its thing, a tracker too, and holds it
   from deletion; a food's writes and the day's lines send 2 or 3 statements, their «Annulla» 2 to 5 (`Writer.underLock`, `food-writes.db.test.ts`);
   a join's «Annulla» holds though another setting was saved since; an archived ricetta's name stops no join; two repeats at one hour take a third with no day twice; one rule of what uses a marca.
   Left: 2 for the rest too (an «Annulla» of kept values, a rough line set aside, «Nell'Elenco»); the bound is 1.
-  (2b) [half] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)): drawn 31 Dec, `2026-12-26-front-map/cooked.md`. Left: Q-693, then the build.
-  (3) [half] the ricetta picked while adding, in a pasto and in the day: drawn 31 Dec, `2026-12-26-front-map/ricetta-add.md`. Left: Q-695, then the build.
+  (2b) [half] a «cooked» ingrediente made from one ricetta, its cooked weight asked, the pasto left as it is (Q-692 (a)): drawn 31 Dec, `2026-12-26-front-map/cooked.md`. The user's answer, 1 Jan: in the pasto's own box (Q-693 (a)). Left: the build.
+  (3) [half] the ricetta picked while adding (Q-695 (a), `2026-12-26-front-map/ricetta-add.md`): built in the day, 1 Jan (`setEntryWay`). Left: inside a pasto (`swapHeld` is ready).
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
   **Here:** `core/catalog/merge.ts`, `joinMeal`, `toLibrary`, `way-verbs.ts`; `core/plans/thing-days.ts` («twice», «a ricetta's»); kit `VariantRow`, `Time`, `MergeInPlace`.
   **Decided:** 31 Dec, the user: a food corrected never changes a day already eaten, only a missing value is filled in (Q-691 (a)); a cooked dish gives a new ingrediente (Q-692 (a)).
@@ -358,8 +342,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   no hour: a look first; a percorso planned with no hour takes the clock's minute (`tripEnd`).
   (6) [done] `Time`, a row of days, then the month, in every box of the Elenco («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`. A percorso on a day gone
   too, with no hour (31 Dec).
-  (7) [half] the month's name takes no line of its own («crea troppo spazio», 31 Dec) and no cell is made smaller by a mouse's arrows, in every month (`DateNav`, `RangeNav`, `Time`): drawn
-  31 Dec, `2026-12-26-front-map/month-line.md`. Left: Q-694, then the build.
+  (7) [half] the month's name takes no line of its own («crea troppo spazio», 31 Dec) and no cell is made smaller by a mouse's arrows, in every month:
+  look A, 1 Jan (Q-694 (a)), `2026-12-26-front-map/month-line.md`. Left: the build.
   (8) [half] where two sideways slides meet («capita già altre volte»): all 40 pairs of `slides.tsv` tried on a computer, six faults mended (31 Dec). Left: on the phone,
   the «back» from the edge begun on an entry; a micro panel in Elenco cibi holds 6 px more than it shows (`.k-xorpanel`), so a scroll begun there stays.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
@@ -1032,6 +1016,25 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (a) **recommended:** the fill: done is solid, planned hatched, expected a dashed edge, unsure fades, a flag marks a goal; nothing new to learn, nearest to today · (b) marks: a small disc, ring or dot
   on each thing · (c) two lanes: what happened above, the plan below · (d) leave it as it is. **Answer:** a, b, c or d.
   **Answered 1 Jan:** Q-696 (a), the fill, «2 ok, pero vale lo stesso, dsto che non possiamo avere una legenda per non occupare lo spazio, usiamo una tile informativa al tocco, magari con variavbili dinamiche che prendono le cifre del conresto e spiegano tutto»: no legend; a tap's info tile says each sign that is there with that place's numbers (PAT-115).
+
+- **Q-693** (to Done 1 Jan) *(31 Dec, W-286 (2b), Q-692 (a). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/scelte-31-dic/index.html`; `way-of.tsx`, a change drawn before it is done; `MakeInPlace.tsx`, name and
+  dose in one line; `shelves.tsx`, the list of ingredienti is sent no pasto; `2026-12-26-front-map/cooked.md`)* **Where do you turn a dish you cooked into an ingrediente?**
+  (a) **recommended:** in the pasto's own box: one key, you type the cooked weight, and every value is seen before you say yes · (b) in the list of ingredienti: «Ragù 980» in one line, only its shut row
+  seen · (c) both: (a) now, (b) later.
+  **Answer, 1 Jan:** (a), in the pasto's own box. The user, after seeing the pictures: «vai con le tre scelte consigliate per lifeos».
+
+- **Q-694** (to Done 1 Jan) *(31 Dec, W-219 (7). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/scelte-31-dic/index.html`, nine states measured at 360, 320 and with a mouse; `Time`, `DateNav`, `RangeNav`, read;
+  `2026-12-26-front-map/month-line.md`)* **Where does the month's name go?** One look for the boxes, Oggi and the periods.
+  (a) **recommended:** a tile of the row, «dic», before the days: the line above goes (28 px less in a box, 44 on Oggi), one day fewer is in sight, Oggi no longer says the week's number · (b) a line with the
+  months as tiles, always there: 12 px more in a box · (c) at the row's end, and in the empty cells of the open month: the lowest, but its key moves from month to month.
+  **Answer, 1 Jan:** (a), «dic» is a tile of the row. The user, after seeing the pictures: «vai con le tre scelte consigliate per lifeos».
+
+- **Q-695** (to Done 1 Jan) *(31 Dec, W-286 (3), Q-409 (c), Q-565 (b), Q-646 (a). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/scelte-31-dic/index.html`; `log.ts`, a tap logs the most used;
+  `ways.tsx`, the Elenco's chips, reused; `2026-12-26-front-map/ricetta-add.md`. It changes Q-630 (a)'s tap on a held pasto, only where it has more ricette)* **You add a pasto that has more ricette: is
+  this how you choose one?**
+  (a) **recommended:** yes: one tap adds the most used, as today; its ricette stand as chips in the box, and under the line just added inside a pasto; a tap on another swaps the foods · (b) the same, but
+  inside a pasto the line stays shut after the add, one tap more to choose · (c) only in the day; inside a pasto as today.
+  **Answer, 1 Jan:** (a), the ricette right under what was just added, in the day and inside a pasto. The user, after seeing the pictures: «vai con le tre scelte consigliate per lifeos».
 
 - **W-287** (to Done 31 Dec) **Two commands at the same moment never undo what was logged**
   **Why:** found by a Checker on 31 Dec, not the user's words; version one stops all work «but for a fault that loses data».

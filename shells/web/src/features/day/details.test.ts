@@ -22,6 +22,12 @@ describe("a voce's status is its shape, never a word (VIS-22)", () => {
 });
 
 describe("what an open box shows", () => {
+  it("the saved meal it is of, one of its dish's ricette or not; none on a kind never eaten", () => {
+    const it$ = { id: "w1", name: "Con le noci" } as DayItem["item"];
+    expect(details(item("meal", { item: it$ })).way).toBe("w1");
+    expect(details(item("meal")).way).toBeUndefined();
+    expect(details(item("trip", { item: it$ })).way).toBeUndefined();
+  });
   it("what every voce has, each apart for its own tile (OBJ-79, VIS-111, PAT-108)", () => {
     const d = details(
       item("steps", {

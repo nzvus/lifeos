@@ -56,7 +56,7 @@ import { EstimateFields } from "./EstimateFields";
 import { BrandSelect } from "./LinePicks";
 import { FoodSearch } from "./FoodSearch";
 import { ESTIMATE_FIELDS, type EstimateField } from "@lifeos/core/food/meal";
-import { mealRoleAt, type RoleBounds } from "@lifeos/core/kinds/registry";
+import { mealRoleAt, type RoleBounds } from "@lifeos/core/kinds/role";
 import type { MealRole } from "@lifeos/core/kinds/builtins";
 import { plannedAt } from "@lifeos/core/entries/timing";
 import {

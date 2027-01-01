@@ -15,6 +15,7 @@ import type { Shelved } from "@lifeos/core/food/to-library";
 import type { Asked } from "@lifeos/core/sync/asked";
 import type { Made, Picked, StepsAsk, Tap } from "@/features/add/things-view";
 import * as acts from "../day-acts";
+import * as ways from "../way-acts";
 import type { Saved } from "../day-acts";
 
 /** «Annulla» of any write here (PAT-21, Q-544 (a)): its rows as they were; false if not. */
@@ -69,6 +70,11 @@ export async function setLineBrand(
   preps: readonly string[] | null = null,
 ): Promise<Saved | null> {
   return acts.setLineBrand(await here(), id, lineId, key, format, preps);
+}
+
+/** A voce on another ricetta of its dish (Q-695 (a)). */
+export async function setWay(id: string, wayId: string): Promise<Saved | null> {
+  return ways.setWay(await here(), id, wayId);
 }
 
 export async function setTime(id: string, minute: number | null): Promise<Saved | null> {

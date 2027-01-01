@@ -64,6 +64,16 @@ export async function furnish(db: Db, o: Owner, today: IsoDate): Promise<void> {
     per100: { kcal: "120", protein: "3" },
   });
   const meal = await createRecipe(db, o, "Colazione", [line(0, "60"), line(1, "200")]);
+  // its second ricetta: a voce of either goes on the other (MOD-21)
+  const [way] = await db
+    .insert(s.catalogItems)
+    .values({ userId: o.id, catalog: "recipe_way", name: "Con riso", parentId: meal })
+    .returning({ id: s.catalogItems.id });
+  await db.insert(s.catalogParts).values(
+    [foods[2]!, foods[1]!].map((partItemId, position) => ({
+      ...{ userId: o.id, itemId: way!.id, partItemId, position, quantity: "70" },
+    })),
+  );
   const block = await act(db, o, "create", "block", null, {
     name: "Bicchiere",
     values: { area: "Oggi", recurrence: '{"type":"daily"}', when: "time", at: "13:00" },
@@ -136,7 +146,7 @@ const HOURS = (r: Seeded) => r.pick([null, r.int(0, 1439)]);
 /** Arguments for each act, from what the database holds; null: nothing to act on. */
 type Draw = (db: Db, o: Owner, r: Seeded, today: IsoDate) => Promise<unknown[] | null>;
 
-type Some = { id: string; kind: string; status: string };
+type Some = { id: string; kind: string; status: string; item: string | null };
 async function entry(
   db: Db,
   o: Owner,
@@ -144,7 +154,12 @@ async function entry(
   fits: (e: Some) => boolean = () => true,
 ) {
   const all = await db
-    .select({ id: s.entries.id, kind: s.entries.kind, status: s.entries.status })
+    .select({
+      id: s.entries.id,
+      kind: s.entries.kind,
+      status: s.entries.status,
+      item: s.entries.itemId,
+    })
     .from(s.entries)
     .where(and(ownedBy(s.entries, o), isNull(s.entries.deletedAt)))
     .orderBy(asc(s.entries.id));
@@ -236,6 +251,13 @@ export const DRAWS: Record<ActName, Draw> = {
     const brand = r.pick(brands.sort((a, b) => a.id.localeCompare(b.id)));
     const pack = all.find((x) => is(x, "format") && x.parentId === brand.id);
     return [l.entry, l.id, `${l.item}:${brand.id}`, r.pick([null, pack?.id ?? null])];
+  },
+  setWay: async (db, o, r) => {
+    const dish = await thing(db, o, r, "recipe");
+    const way = await thing(db, o, r, "recipe_way");
+    const its = [dish?.id, way?.id];
+    const e = await entry(db, o, r, (x) => !!x.item && its.includes(x.item));
+    return e && [e.id, r.pick(its)];
   },
   setTime: async (db, o, r) => {
     const e = await entry(db, o, r);

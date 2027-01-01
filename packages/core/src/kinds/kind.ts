@@ -57,18 +57,6 @@ export const QUESTIONS = [
 ] as const;
 export type Question = (typeof QUESTIONS)[number];
 
-/** A tracker's class when it does not say one: from its family (MOD-57). */
-const FAMILY_CLASS: Record<Family, KindClass> = {
-  food: "intake",
-  drink: "intake",
-  train: "activity",
-  habit: "activity",
-  sleep: "state",
-  body: "measurement",
-  mind: "measurement",
-  money: "exchange",
-};
-
 export const DOMAINS = [
   "food",
   "training",
@@ -233,6 +221,4 @@ export type KindInput = z.input<typeof kindSchema>;
 export type Kind = z.output<typeof kindSchema>;
 export type Field = z.output<typeof fieldSchema>;
 
-/** A kind's class: its own, else its family's (MOD-57). */
-export const classOf = (k: Pick<Kind, "class" | "family">): KindClass =>
-  k.class ?? FAMILY_CLASS[k.family];
+export { classOf } from "./class";

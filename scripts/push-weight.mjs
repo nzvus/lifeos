@@ -5,7 +5,7 @@
 //
 //   npm run build && node scripts/push-weight.mjs
 import { fileURLToPath } from "node:url";
-import { MOST, tooHeavy, weigh } from "./client-weight.mjs";
+import { checked, MOST, tooHeavy, weigh } from "./client-weight.mjs";
 
 const CI = 1.0024;
 
@@ -21,5 +21,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(
       `${p.page}: about ${p.packed.toFixed(2)} KB packed in CI, at most ${MOST.find(([is]) => is.test(p.page))[1]}`,
     );
-  if (heavy.length) process.exit(1);
+  const zod = checked(pages);
+  if (zod) console.error(zod);
+  if (heavy.length || zod) process.exit(1);
 }
