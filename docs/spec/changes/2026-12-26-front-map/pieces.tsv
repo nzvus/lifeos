@@ -272,3 +272,5 @@ shells/web/src/features/library/ThingDays.tsx	time	data	287	current	6
 shells/web/src/features/library/days-place.tsx	time	data	53	current	6
 packages/kit/src/HourTile.tsx	time	joins	67	current	6
 shells/web/src/features/library/gone.tsx	thing	data	54	current	1
+shells/web/src/features/library/CookedBox.tsx	key	joins	158	current	8
+shells/web/src/features/library/cook.tsx	key	joins	103	current	8

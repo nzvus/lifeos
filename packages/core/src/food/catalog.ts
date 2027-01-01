@@ -42,8 +42,10 @@ import {
   LAST_WRITTEN,
   packsAsked,
   packsFrom,
+  type Ids,
   type Pack,
 } from "./foods-asked";
+import { among } from "../plans/items";
 
 export { readRecipeChoices, savedEstimates } from "./recipe-choices";
 export { LINE_ENTRY, USED_IN, type Pack } from "./foods-asked";
@@ -223,7 +225,18 @@ async function estimateRows(
 ) {
   if (itemIds.length === 0) return estimatesFrom([], itemIds, choices);
   const food = brandFoods(new Set(itemIds), choices);
-  const rows = await db
+  const ids = [...new Set([...itemIds, ...food.keys()])];
+  return estimatesFrom(await estimatesAsked(db, owner, ids, fields), itemIds, choices);
+}
+
+/** `estimateRows`' rows, asked: of these things, or of a select of ids. */
+export const estimatesAsked = (
+  db: Db,
+  owner: Owner,
+  ids: Ids,
+  fields: readonly string[] = ESTIMATE_FIELDS,
+) =>
+  db
     .select({
       itemId: catalogValues.itemId,
       field: catalogValues.field,
@@ -237,12 +250,10 @@ async function estimateRows(
     .where(
       and(
         ownedBy(catalogValues, owner),
-        inArray(catalogValues.itemId, [...new Set([...itemIds, ...food.keys()])]),
+        among(catalogValues.itemId, ids),
         inArray(catalogValues.field, [...fields]),
       ),
     );
-  return estimatesFrom(rows, itemIds, choices);
-}
 
 /** The asked foods' brands among the choices, each with its food. */
 const brandFoods = (asked: ReadonlySet<string>, choices: readonly BrandChoice[]) =>
@@ -345,13 +356,11 @@ export async function readFoodEstimates(
   /** The page's choices: each brand, its food and its uses (ADR-0068). */
   choices: readonly BrandChoice[],
 ): Promise<Map<string, Record<string, string>>> {
-  const { values: out, names } = await estimateRows(
-    db,
-    owner,
-    itemIds,
-    ESTIMATE_FIELDS,
-    choices,
-  );
+  return named(await estimateRows(db, owner, itemIds, ESTIMATE_FIELDS, choices));
+}
+
+/** The estimates as a line reads them, each with its food's name. */
+export function named({ values: out, names }: ReturnType<typeof estimatesFrom>) {
   // the food's name, for the factors a study measured on that very food (Q-449 (a)): no new read
   for (const [id, v] of out) {
     v[NAME_FIELD] = names.get(id)!;

@@ -29,6 +29,7 @@ import {
 import { checkedLine } from "../entries/inputs";
 import type { Sources } from "../entries/line-sources";
 import { liveItem, liveTwin } from "../catalog/live";
+import { circles } from "./cooked-circle";
 import { lineAsShown } from "../catalog/offered";
 import { madeOf } from "../kinds/traits";
 import { call, defineVerb } from "../verbs/door";
@@ -213,7 +214,8 @@ const part = z.object({
 /**
  * A live meal's own lines written again as given (MOD-23): the one write of every change to a
  * meal's lines judged before the door (`setRecipeFood`, `setRecipeFoodBrand`, the presets, a
- * held meal set, let go or put in), a ricetta's too. False when it is not his live meal.
+ * held meal set, let go or put in), a ricetta's too. False when it is not his live meal, or a cooked
+ * dish made of it would go in it (`circles`).
  */
 export const setRecipePartsVerb = defineVerb({
   name: "setRecipeParts",
@@ -224,7 +226,11 @@ export const setRecipePartsVerb = defineVerb({
     was: z.array(part).optional(),
   }),
   write: async (w, { id, parts, was }): Promise<boolean> => {
-    if (!(await liveItem(w.db, w.owner, id, mealCatalogs()))) return false;
+    const putIn = parts.map((p) => p.partItemId);
+    const it = await liveItem(w.db, w.owner, id, mealCatalogs(), {
+      circles: circles(w.owner, id, putIn),
+    });
+    if (!it || it.circles) return false;
     if (was) {
       // one change at a time on a meal: the second waits here, then sees the first's lines
       await w.db
@@ -404,6 +410,11 @@ export const replaceRecipeVerb = defineVerb({
         name: catalogItems.name,
         catalog: catalogItems.catalog,
         parentId: catalogItems.parentId,
+        circles: circles(
+          w.owner,
+          id,
+          checked.lines.flatMap((l) => l.itemId ?? []),
+        ),
       })
       .from(catalogItems)
       .where(
@@ -415,7 +426,7 @@ export const replaceRecipeVerb = defineVerb({
         ),
       )
       .for("update");
-    if (!r) return "gone";
+    if (!r || r.circles) return "gone";
     if (
       r.name.toLowerCase() !== name.toLowerCase() &&
       // among the dishes, or among its own dish's ricette

@@ -25,6 +25,7 @@ import {
 import type { GroundView } from "@/features/training/ground";
 import type { Removed } from "@lifeos/core/food/remove";
 import type { TurnTo } from "@lifeos/core/food/turn";
+import type { Pot } from "@lifeos/core/food/cooked";
 import type { Asked } from "@lifeos/core/sync/asked";
 
 /** What a bin did, and its «Annulla» token; or why not. */
@@ -113,6 +114,12 @@ export type VerbServer = {
     ) => Promise<Answer & { made?: string }>;
     /** «Tipo»: a typed pasto made an ingrediente, or back (W-56); `refused` in his words. */
     turn?: (id: string, to: TurnTo) => Promise<Answer>;
+    /** A cooked dish as an ingrediente (Q-693 (a)): what a ricetta holds; made, or weighed again. */
+    cook?: {
+      pot: (recipeId: string) => Promise<Pot | null>;
+      /** `refused` in his words. */
+      make: (id: string, grams: number, again: boolean, by: Asked) => Promise<Answer>;
+    };
     /** Two saved meals as one dish: one ricetta when made alike, else two. */
     join?: (mealId: string, dishId: string) => Promise<Answer & { did?: "same" | "way" }>;
     /** A food's grams set, added, or taken out (null) in the meal's box (§169). */
@@ -450,6 +457,7 @@ export function useObjectVerbs(
     toast,
     say,
     told,
+    said,
     saved,
     editValue,
     editEstimate,
