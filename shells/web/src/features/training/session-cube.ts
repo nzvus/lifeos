@@ -10,6 +10,7 @@ import { weekVolume } from "@lifeos/core/engines/training/session";
 import { e1rm } from "@lifeos/core/engines/training/sets";
 import type { HistorySet, TrainingHistory } from "@lifeos/core/training/history";
 import type { ProposedSet } from "@lifeos/core/training/plan";
+import { training } from "@/i18n/training";
 import { MUSCLE_FAMILY, MUSCLE_WORDS } from "./present";
 
 /** TR-25: hard sets per muscle a week. */
@@ -59,6 +60,15 @@ const bareOf = (s: AnySet) =>
       : null;
 const bareBest = (sets: readonly AnySet[]) =>
   Math.max(0, ...sets.filter((s) => !s.warmup).map((s) => bareOf(s) ?? 0));
+/** The best before today as the record's line says it (PAT-115): its e1RM, or its reps or seconds. */
+const beforeSaid = (before: number, bare: boolean, past: readonly AnySet[]) =>
+  before <= 0
+    ? null
+    : !bare
+      ? F.num(Math.round(before * 10) / 10, "kg") + " di e1RM"
+      : past.some((s) => !s.warmup && s.reps === before)
+        ? training.exercise.reps(before)
+        : F.clock(before);
 /** The volume in the sessions' columns: loaded work only (kg × reps); seconds and bodyweight
  * reps are not tonnes (decided by Claude, 25 Nov; undo: use `work`). */
 const volume = (s: Pick<AnySet, "reps" | "loadKg">) =>
@@ -205,6 +215,11 @@ export function sessionCube(
       .map((h) => best(h.sets))
       .filter((v) => v > 0);
     const record = before > 0 && today > before;
+    const line = beforeSaid(
+      before,
+      bare,
+      past.flatMap((h) => h.sets),
+    );
     const fam = familyOf(muscles.get(id)?.[0]);
     return {
       key: id + ":" + k,
@@ -214,6 +229,7 @@ export function sessionCube(
       sets,
       plan,
       records,
+      before: line,
       // with its load: the gym's bars stand by their kilos, and the last time's mark beside
       // them was drawn by its reps on that scale (W-129 (6), (26))
       last: lastSets.map((x, i) => ({

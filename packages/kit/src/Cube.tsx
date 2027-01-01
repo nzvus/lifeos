@@ -62,6 +62,8 @@ export type CubePart = {
   /** His most reps at each load before this session, by the load as a set writes it («62,5»;
    * «» with no load): a set that reaches it is marked (Q-432 (a), TR-23). */
   records?: Readonly<Record<string, number>>;
+  /** The record's line in words, the best before today («76,7 kg di e1RM»); null: none before. */
+  before?: string | null;
   /** Its best e1RM per session over time, oldest first, today last when done. */
   over: number[];
   /** Today's best e1RM as written («79 kg»), a record, and its change against the best before

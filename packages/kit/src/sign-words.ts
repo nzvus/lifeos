@@ -2,6 +2,8 @@
  * The pieces a sign's sentence is made of (PAT-115, `sign-says.ts`): apart from `words.ts`, which is in
  * every page's first load, since only a tap says them (W-237).
  */
+import { F } from "./format";
+
 export const SIGNS = {
   and: " e ",
   all: "In tutto",
@@ -61,6 +63,44 @@ export const SIGNS = {
     before: "prima della preparazione",
     week: (days: number | undefined) =>
       "la media della settimana" + (days === undefined ? "" : ` (${days} giorni)`),
+  },
+  /** A session's sets, runs and sessions over time (`cube-says.ts`). */
+  cube: {
+    done: "Fatto",
+    toDo: "Da fare",
+    warmup: "Riscaldamento",
+    notCounted: "non conta nel totale né per il record",
+    reps: (n: number) => F.plural(n, "ripetizione", "ripetizioni"),
+    sets: "serie",
+    planned: (v: string) => `previsto ${v}`,
+    asPlanned: "come previsto",
+    last: (v: string) => `l’ultima volta ${v}`,
+    asLast: "come l’ultima volta",
+    times: (n: number) => `${n} volte `,
+    record: (before: string) => `è un record, prima era ${before}`,
+    isRecord: "è un record",
+    noRecord: "prima di oggi nessun record",
+    recordUnknown: "il record di prima non si sa",
+    ofRecord: (share: number, before: string | undefined) =>
+      `${share}\u00a0% del record di prima` + (before ? `, ${before}` : ""),
+    atRecord: (before: string) => `pari al record di prima, ${before}`,
+    line: (before: string) => `il record di prima è ${before}`,
+    /** An exercise, or a session's work, over its sessions. */
+    trend: (n: number) => `Tendenza in ${n} sessioni`,
+    noTrend: "meno di due sessioni, nessuna tendenza",
+    noLoad: "nessun carico da contare",
+    fromTo: (a: string, b: string) => `da ${a} a ${b}`,
+    flat: (v: string) => `ferma a ${v}`,
+    of: (what: string) => ` di ${what}`,
+    recordBy: (gap: string) => `oggi è il record, ${gap} sopra il migliore di prima`,
+    today: (gap: string | null, over: boolean) =>
+      gap === null
+        ? "oggi pari al migliore di prima"
+        : `oggi ${gap} ${over ? "sopra" : "sotto"} il migliore di prima`,
+    /** The three runs: each one's name, and its name after «sotto». */
+    run: { done: "fatto", plan: "previsto", last: "l’ultima volta" },
+    than: { done: "quanto fatto", plan: "il previsto", last: "l’ultima volta" },
+    week: (name: string) => `${name} in 7 giorni`,
   },
   /** With no variant picked in a row (`VariantRow`). */
   pickOff: {
