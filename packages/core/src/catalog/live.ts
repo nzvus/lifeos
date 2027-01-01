@@ -3,7 +3,7 @@
  * is this id one of his live items of that catalog, and has he a live item of that name already
  * (any case). One copy for the foods, the meals and the gym's catalog (PRD-53).
  */
-import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogItems } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -48,23 +48,36 @@ export async function liveTwin(
   parentId?: string | null,
   except?: string,
 ): Promise<string | null> {
-  const [row] = await db
+  const under =
+    parentId === undefined
+      ? undefined
+      : parentId === null
+        ? isNull(catalogItems.parentId)
+        : eq(catalogItems.parentId, parentId);
+  const [row] = await twinAsked(db, owner, catalog, name, under, except);
+  return row?.id ?? null;
+}
+
+/** `liveTwin`'s rows, asked; `under`: which parent. */
+export const twinAsked = (
+  db: Pick<Db, "select">,
+  owner: Owner,
+  catalog: string,
+  name: string,
+  under: SQL | undefined,
+  except?: string,
+) =>
+  db
     .select({ id: catalogItems.id })
     .from(catalogItems)
     .where(
       and(
         ownedBy(catalogItems, owner),
         eq(catalogItems.catalog, catalog),
-        parentId === undefined
-          ? undefined
-          : parentId === null
-            ? isNull(catalogItems.parentId)
-            : eq(catalogItems.parentId, parentId),
+        under,
         isNull(catalogItems.deletedAt),
         except ? ne(catalogItems.id, except) : undefined,
         sql`lower(${catalogItems.name}) = lower(${name})`,
       ),
     )
     .limit(1);
-  return row?.id ?? null;
-}

@@ -50,6 +50,9 @@ const AT_ONCE = 5_000;
 export const isRead = (fields: readonly string[]): boolean =>
   fields.some((f) => ESTIMATE_FIELDS.includes(f));
 
+/** Whether a line may read a thing of this catalog: an ingrediente, or a marca (`readFrom`). */
+export const isReadFrom = (catalog: string) => [0, 1].includes(levelOf(catalog) ?? -1);
+
 /** The foods whose lines read this thing: an ingrediente its own, a marca its ingrediente's. */
 export const readFrom = (i: {
   id: string;

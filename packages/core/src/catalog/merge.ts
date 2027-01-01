@@ -10,7 +10,7 @@
  * showed moves (`keep-past.ts`, MOD-11). One verb through the door (PAT-24): one transaction, owned
  * by the owner, one «Annulla» (PAT-21).
  */
-import { and, eq, isNull, or, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql, type SQL } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import {
@@ -43,43 +43,29 @@ export type MergeResult = {
   moved: { entries: number; lines: number; plans: number };
 } | null;
 
-/**
- * How much would move: the summary the person reads before «Unisci». The counts run one after
- * the other: «Elimina» calls this inside a script's transaction, one client, where pg warns on
- * queries at once (W-36's run, 30 Nov).
- */
+/** How many entries, lines and steps of a ciclo are of this thing, asked. */
+export function usesAsked(db: Pick<Db, "select">, owner: Owner, id: string) {
+  const count = (from: SQL) => sql<number>`(select count(*)::int from ${from})`;
+  return db
+    .select({
+      entries: count(sql`${entries} e
+        where e.user_id = ${owner.id} and e.item_id = ${id} and e.deleted_at is null`),
+      lines: count(
+        sql`${entryLines} l where l.user_id = ${owner.id} and l.item_id = ${id}`,
+      ),
+      plans: count(sql`${cycleStepItems} c
+        where c.user_id = ${owner.id} and c.item_id = ${id}`),
+    })
+    .from(sql`(select 1) as "one"`);
+}
+
+/** How much would move: the summary the person reads before «Unisci». */
 export async function mergePreview(
   db: Db,
   owner: Owner,
   goneId: string,
 ): Promise<{ entries: number; lines: number; plans: number }> {
-  const count = async (q: PromiseLike<{ n: number }[]>) => Number((await q)[0]?.n ?? 0);
-  const n = sql<number>`count(*)`;
-  const e = await count(
-    db
-      .select({ n })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          eq(entries.itemId, goneId),
-          isNull(entries.deletedAt),
-        ),
-      ),
-  );
-  const l = await count(
-    db
-      .select({ n })
-      .from(entryLines)
-      .where(and(ownedBy(entryLines, owner), eq(entryLines.itemId, goneId))),
-  );
-  const c = await count(
-    db
-      .select({ n })
-      .from(cycleStepItems)
-      .where(and(ownedBy(cycleStepItems, owner), eq(cycleStepItems.itemId, goneId))),
-  );
-  return { entries: e, lines: l, plans: c };
+  return (await usesAsked(db, owner, goneId))[0]!;
 }
 
 export const mergeItemsVerb = defineVerb({
