@@ -1,7 +1,8 @@
 /**
  * core/plans/join-repeats.ts — two saved things made one, each with a repeat (PA-32 of W-286; PL-44):
  * at one hour or part of the day the repeats are one, on the days of both, as one moved onto another
- * is (`moveInto`); at another hour both stay.
+ * is (`moveInto`); at another hour both stay. The kept thing may have two at that hour, on other days:
+ * the one with most of its days takes it, and a day the other has stays the other's alone.
  */
 import { and, eq } from "drizzle-orm";
 import { readClock } from "../day/read";
@@ -26,13 +27,11 @@ export async function joinRepeats(
   join: () => Promise<boolean>,
 ): Promise<void> {
   const blocks = (await readBlocks(w.db, w.owner)).filter(oneThing);
-  const pairs = blocks.flatMap((own) => {
-    const into =
-      thingOf(own) === goneId &&
-      blocks.find((b) => keepIds.includes(thingOf(b) ?? "") && samePlace(own, b));
-    return into ? [{ own, into }] : [];
-  });
-  if (!(await join()) || !pairs.length) return;
+  const kept = blocks.filter((b) => keepIds.includes(thingOf(b) ?? ""));
+  const goes = blocks.filter(
+    (b) => thingOf(b) === goneId && kept.some((k) => samePlace(b, k)),
+  );
+  if (!(await join()) || !goes.length) return;
   const { clock } = await readClock(w.db, w.owner);
   const p = { today: logicalDay(at, clock), clock, at };
   const say = (b: Block, field: string, text: string) =>
@@ -42,17 +41,28 @@ export async function joinRepeats(
       { text },
     );
   // a second one into the same stands beside what the first left there
-  const now = new Map(pairs.map(({ into }) => [into.id, into]));
-  for (const { own, into: read } of pairs) {
-    const into = now.get(read.id)!;
-    await moveInto(w, null, standOf(own), standOf(into), p);
-    const both = [...daysOf(own), ...daysOf(into)];
+  const now = new Map(kept.map((b) => [b.id, b]));
+  for (const own of goes) {
+    const shared = (b: Block) => daysOf(own).filter((d) => daysOf(b).includes(d));
+    const [into, ...rest] = [...now.values()]
+      .filter((b) => samePlace(own, b))
+      .sort((a, b) => shared(b).length - shared(a).length) as [Block, ...Block[]];
+    // the first day of either, for each that has a day of it
+    const since = (b: Block) =>
+      own.from && b.from && own.from < b.from ? { ...b, from: own.from } : b;
+    const others = rest.map((b) => (shared(b).length ? since(b) : b));
+    await moveInto(w, null, standOf(own), standOf(into), {
+      ...p,
+      others: others.map(standOf),
+    });
+    const theirs = others.flatMap(daysOf);
+    const both = [...daysOf(into), ...daysOf(own).filter((d) => !theirs.includes(d))];
     const days = recurrenceOn(WEEKDAYS.filter((d) => both.includes(d)));
     await say(into, "recurrence", days);
-    // the first day of either
-    const first = own.from && into.from && own.from < into.from ? own.from : null;
-    if (first) await say(into, FROM, first);
-    const recurrence = parseRecurrence(days) ?? into.recurrence;
-    now.set(into.id, { ...into, recurrence, from: first ?? into.from ?? null });
+    const next = { ...since(into), recurrence: parseRecurrence(days) ?? into.recurrence };
+    for (const b of [next, ...others]) {
+      if (b.from && b.from !== now.get(b.id)!.from) await say(b, FROM, b.from);
+      now.set(b.id, b);
+    }
   }
 }

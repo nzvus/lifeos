@@ -16,7 +16,7 @@ id	place	file	tap	opens	where	shuts	moves	same	why	lines	rows
 15	a block's head in the gym	packages/kit/src/LiveRun.tsx BlockHead	opens its words	AboutTile	under the head	the same tap only	what is below	yes		5	1
 16	sleep, creatine, weight, the day's cost	packages/kit/src/SmallFact.tsx Grown	opens its chart	Progress or Trend	in its place, moved first and full width	a tap on it, not on what acts inside it	its neighbours, to a line below	yes	mends the fault with it	21	3
 17	what a pasto costs, by food	packages/kit/src/SmallFact.tsx OwnTiles	lights the price, opens each food's cost	fact tiles	under it, one frame	the same tap only	what is below	yes		22	1
-18	the weather's small tile	packages/kit/src/WeatherTile.tsx	opens the card	WeatherCard	in its place, the whole row	the card's second tap	the voto and the balance, to another line	yes	its head's degrees go from the card: said once	9	1
+18	the weather's small tile	packages/kit/src/WeatherTile.tsx	opens the card	WeatherCard	in its place, the whole row	the card's second tap	the balance, 80 px wider	done	W-273 (5), 1 Jan: its ground runs down, the degrees said once	9	1
 19	group, origin; movement, tool, sides; a percorso's way	packages/kit/src/FactRow.tsx	grows	its choices, each with its words	GrownPart	the same tap, outside, Esc	what is below	done		—	3
 20	a macro's ring, the kcal's bar	packages/kit/src/GrownPart.tsx MeasurePart	grows	limit, source, words behind a small key	GrownPart	as 19	what is below	done	#794; `tiles.tsv` still says «below»	—	1
 21	a micro's line; a macro's kind	packages/kit/src/MicroLabel.tsx, NutrientColumns.tsx	grows	its words, its source	GrownPart	as 19	what is below	done		—	2
