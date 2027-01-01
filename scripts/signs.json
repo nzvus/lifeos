@@ -1,5 +1,6 @@
 {
   "most": 141,
+  "owed": 13,
   "rows": {
     "packages/kit/src/ActionRow.tsx#ActionRow/a.aria ?? a.label": "does: the verb is done on the thing",
     "packages/kit/src/ActionRow.tsx#ActionRow/a.aria ?? a.label~2": "does: the thing goes",
@@ -232,7 +233,6 @@
     "packages/kit/src/Score.tsx#ScoreBars/.k-voto-l40": "silent: the line at 40; the tap says the criterion, or opens the thing",
     "packages/kit/src/Score.tsx#ScoreBars/.k-voto-l70": "silent: the line at 70; the tap says the criterion, or opens the thing",
     "packages/kit/src/Score.tsx#ScoreBars/.k-voto-unknown": "silent: a criterion not known; the tap opens the thing",
-    "packages/kit/src/ScoreAsk.tsx#ScoreAsk/.k-missing .k-st": "decor: never drawn in this state here",
     "packages/kit/src/Skyline.tsx#Skyline/.line": "silent: the line at 70",
     "packages/kit/src/Slider.tsx#Slider/.k-range": "decor: the slider's own track",
     "packages/kit/src/SmallFact.tsx#SleepDial/.tick": "decor: the dial's four hours",
@@ -241,7 +241,7 @@
     "packages/kit/src/SmallFact.tsx#Typed/.k-sfact.k-missing": "does: turns into its field",
     "packages/kit/src/Stepper.tsx#Stepper/p.label + \": meno \" + step": "does: the number goes down",
     "packages/kit/src/Stepper.tsx#Stepper/p.label + \": più \" + step": "does: the number goes up",
-    "packages/kit/src/TilePart.tsx#EndKey/label": "does: the mean is on, the thing goes, its source opens, it is off: each seen",
+    "packages/kit/src/TilePart.tsx#EndKey/label": "does: the thing goes, its source opens, it is off: each seen; the pick taken off is said by pickOffSaid",
     "packages/kit/src/TilePart.tsx#ReadPart/door.label": "does: opens the food",
     "packages/kit/src/TilePart.tsx#TypedTile/.k-misnum": "does: turns into its field",
     "packages/kit/src/Time.tsx#Count/.goal": "silent: the day's goal",

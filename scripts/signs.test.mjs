@@ -110,6 +110,16 @@ describe("signs.mjs: what a tap says on a sign", () => {
     fails("Key.tsx#Key/f: a new key");
   });
 
+  it("fails one legend more, though the whole count did not grow", () => {
+    const now = JSON.parse(has(LEDGER));
+    const legends = Object.values(now.rows).filter((v) => v.startsWith("owed")).length;
+    expect(legends).toBeGreaterThan(0);
+    put(LEDGER, JSON.stringify({ ...now, owed: legends - 1 }));
+    fails("a legend only goes");
+    put(LEDGER, JSON.stringify({ ...now, owed: legends }));
+    expect(signs().status).toBe(0);
+  });
+
   it("fails a row gone from the code, and --save takes it out", () => {
     edit(KIT + "Bar.tsx", '<i className="need" />', "");
     edit(CSS, ".k-bar .need { border-left: 1px dashed red; }", "");

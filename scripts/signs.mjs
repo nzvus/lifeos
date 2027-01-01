@@ -720,6 +720,8 @@ export function faults(tree, rows, ledger) {
   const n = Object.values(said).filter(counts).length;
   if (n > ledger.most)
     out.push(`${n} silent or owed, ${ledger.most} allowed: the number only goes down`);
+  if (owed(said) > (ledger.owed ?? Infinity))
+    out.push(`${owed(said)} legends, ${ledger.owed} allowed: a legend only goes`);
   return out;
 }
 
@@ -754,6 +756,8 @@ function list(rows, said) {
   }
 }
 
+const owed = (rows) => Object.values(rows).filter((v) => /^owed/.test(v)).length;
+
 function main(args) {
   const at = args.indexOf("--root");
   const root = at < 0 ? HERE : path.resolve(args[at + 1]);
@@ -776,6 +780,7 @@ function main(args) {
     }
     ledger.rows = Object.fromEntries(kept.sort(([a], [b]) => (a < b ? -1 : 1)));
     ledger.most = n;
+    if ("owed" in ledger) ledger.owed = Math.min(ledger.owed, owed(ledger.rows));
     fs.writeFileSync(file, JSON.stringify(ledger, null, 2) + "\n");
   }
   const bad = faults(tree, rows, ledger);
