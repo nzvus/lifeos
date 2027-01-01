@@ -114,7 +114,7 @@ packages/kit/src/IngredientTable.tsx#Row/a1	yes	key	open food page tile	icon+num
 packages/kit/src/IngredientTable.tsx#Row/button1	yes	thing	held meal line	icon+words+number	no	-	opens-page	nothing	-	left	Enter, Del	big	tap goes away where neighbour lines open in place	part	face is the caller's box; goes to it in Library
 packages/kit/src/IngredientTable.tsx#Row/div1	yes	thing	ingredient row keys	words+number	yes	food glyph	nothing	nothing	-	left	Del, Esc	small	none	seen	keyboard twin of the swipe
 packages/kit/src/IngredientTable.tsx#Row/div2	yes	thing	ingredient row swipe	words+number	yes	food glyph	nothing	nothing	-	left	Del	small	none	seen	slide left takes it out; only if editable
-packages/kit/src/IngredientTable.tsx#Row/span1	yes	thing	ingredient name cell	words	yes	food glyph	opens-below	nothing	-	left	none	small	name opens brands, amount beside it types	seen	span, not focusable; without brands only lights
+packages/kit/src/IngredientTable.tsx#Row/span1	yes	thing	ingredient name cell	words	yes	food glyph	grows	nothing	-	left	none	small	name opens brands, amount beside it types	seen	span, not focusable; without brands only lights
 packages/kit/src/List.tsx#MoreKey/button1	yes	key	show next ten	number	no	-	changes-view	nothing	-	none	Enter	small	none	seen	press comes from List or Time
 packages/kit/src/ListHead.tsx#ListHead/a1	yes	add	list's add link	icon	no	-	opens-page	nothing	-	none	Enter	small	none	seen	
 packages/kit/src/ListHead.tsx#ListHead/button1	yes	add	list's add key	icon	no	-	acts	nothing	-	none	Enter	small	same + creates typed name, or turns field into naming	seen	empty search: field becomes the name field

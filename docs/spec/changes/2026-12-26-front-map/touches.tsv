@@ -171,7 +171,7 @@ packages/kit/src/IngredientTable.tsx#Row/a1	current	tap	go	thing	key	Arrow or sc
 packages/kit/src/IngredientTable.tsx#Row/button1	current	tap	beside	thing	thing	Held pasto line tapped: opens it (caller's handler)	
 packages/kit/src/IngredientTable.tsx#Row/div1	current	key	remove	part	thing	Delete key removes the row; Escape shuts its choices	
 packages/kit/src/IngredientTable.tsx#Row/div2	current	swipe	remove	part	thing	Ingredient row slid left is taken out	
-packages/kit/src/IngredientTable.tsx#Row/span1	current	tap	beside	part	thing	Name tapped: lights its share; opens its choices under it	
+packages/kit/src/IngredientTable.tsx#Row/span1	current	tap	grow	part	thing	Name tapped: lights its share; the tile grows to hold its choices	
 packages/kit/src/Library.tsx#Library/a1	old	tap	filter	option	choice	Piano list chip shows the active plans	only
 packages/kit/src/Library.tsx#Library/a2	old	tap	filter	option	choice	Piano list chip shows the archived plans	only
 packages/kit/src/Library.tsx#Library/a3	old	tap	go	page	key	Banner of possible twins opens the twins page (Piano list never passes it)	only (leads to the old twins page)
