@@ -139,4 +139,13 @@ describe("a food's line with its marche", () => {
     t.tap("k-iname");
     expect(name(t)).toEqual({ open: true, lit: true });
   });
+
+  it("an amount typed leaves it open, or the box would move under the field", () => {
+    const t = table(oats);
+    t.tap("k-iname");
+    const at = (within: string) =>
+      ({ closest: (s: string) => (s === within ? {} : null) }) as unknown as Element;
+    expect(t.part().grown.spare!(at(".k-iqty.k-editable"))).toBe(true);
+    expect(t.part().grown.spare!(at(".k-igo"))).toBe(false);
+  });
 });

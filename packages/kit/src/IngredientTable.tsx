@@ -199,6 +199,9 @@ export function IngredientTable({
   );
 }
 
+/** An amount is typed with no piece of the box moved (PAT-13): its tap leaves a grown line open. */
+const onAmount = (t: Element) => !!t.closest(".k-iqty.k-editable");
+
 function Row({
   r,
   editing,
@@ -255,7 +258,7 @@ function Row({
   const score = now?.score ?? r.score;
   // its choices: the line's own tile grown down to hold them (Q-697 (a), W-273 (5))
   const line = lineOf(r);
-  const grown = useGrown(own?.open ? line : null);
+  const grown = useGrown(own?.open ? line : null, null, undefined, onAmount);
   const inside = own && grown.key === line ? grown.inside : null;
   const choices = !!inside;
   const grow = () => {
