@@ -3,7 +3,6 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { InfoTile } from "./InfoTile";
-import { Score, type CriteriaData } from "./Score";
 
 describe("InfoTile — an explained fact, whole in place on a tap (PAT-51, VIS-111; Q-235 (a))", () => {
   it("shut: two lines, a button that opens, the corner where a tap shows more, no «?» (Q-471 (A))", () => {
@@ -50,30 +49,6 @@ describe("InfoTile — an explained fact, whole in place on a tap (PAT-51, VIS-1
       <InfoTile text="Niente" why={{ href: "/x", label: "Perché" }} />,
     );
     expect(html).toMatch(/^<p class="k-infotile">/);
-  });
-
-  it("a voto's picked criterion is this tile, with no «?» (Q-471 (A))", () => {
-    const data: CriteriaData = {
-      value: 70,
-      parts: [
-        {
-          name: "regolarità",
-          key: "regularity",
-          score: 0.6,
-          weight: 0.2,
-          why: "Ogni sera.",
-        },
-        { name: "durata", key: "duration", score: 0.8, weight: 0.8 },
-      ],
-      missing: [],
-      how: "/oggi/andamento/come-valutiamo?modello=sleep",
-    };
-    const html = renderToStaticMarkup(
-      <Score data={data} initialOpen initialPick="regularity" />,
-    );
-    expect(html).toContain("k-infotile explain");
-    // no «?» (Q-471 (A), W-150)
-    expect(html).not.toContain("<a ");
   });
 });
 

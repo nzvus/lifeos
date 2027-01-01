@@ -11,5 +11,6 @@ export {
 } from "./GrownPart";
 export { PrepPart, ReadPart, VariantPart } from "./TilePart";
 export { HourTile } from "./HourTile";
+export { ScoreAsk } from "./ScoreAsk";
 export { MicroLabel } from "./MicroLabel";
 export { EnergyColumns, MacroColumns } from "./NutrientColumns";
