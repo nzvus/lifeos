@@ -186,7 +186,8 @@ A screen is only a composition of these pieces (PRD-18).
   and a planned with its hour to come never: its hour's clock says it. A target's line has a flag: full WHEN the user set it,
   empty WHEN the app worked it out, none WHEN that is not known, and the tap says which (W-271). [Q-696, W-273, W-284] — Today: the key that takes a variant's
   pick off; the day's card (balance, bars, hours, rings, micros), its rows and its whole food; the charts over time;
-  the voto's lines and a macro's kinds; the gym's cube. Left: the live session, the days and the month.
+  the voto's lines and a macro's kinds; the gym's cube; the live session, where a bar's tap picks its set and says it in
+  the same touch, and a block of small marks is one key: the mark nearest the finger speaks. Left: the days and the month.
 
 ## 3. Object page and entry
 - **PAT-30** One piece per type at three levels (his «ap yc», 15 Nov; his «riusare le schede che si
