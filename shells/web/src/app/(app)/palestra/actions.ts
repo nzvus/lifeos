@@ -361,12 +361,12 @@ export async function reopenGym(sessionId: string): Promise<void> {
   redirect("/corpo/sessione/" + sessionId);
 }
 
-/** «Elimina la sessione»: to the trash (30 days, Settings → Trash), back to its day. */
+/** «Elimina la sessione»: to the trash (30 days, Settings → Trash); its day in the place of its page. */
 export async function removeGym(day: string, sessionId: string): Promise<void> {
   if (!UUID.test(sessionId) || !ISO_DAY.test(day)) return;
   await trashEntry(await getDb(), await requireOwner(), sessionId);
   revalidatePath("/", "layout");
-  redirect("/oggi/" + day);
+  redirect("/oggi/" + day, "replace");
 }
 
 /** «Cambia»: an exercise not begun becomes another; the one it was, for «Annulla». */

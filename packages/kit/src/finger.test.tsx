@@ -207,8 +207,9 @@ describe("VIS-86: a finger on the clock", () => {
 describe("a row that slides, with such a piece in it", () => {
   it("a finger landing level with the piece, beside it too, never starts the row; above and below it does", () => {
     const down = vi.fn();
-    const finger = { down, move: () => {}, up: () => {} };
+    const finger = { down, move: () => {}, up: () => {}, drag: { current: null } };
     const row = SwipeRow({
+      ref: { current: null },
       ...{ by: 0, under: { right: undefined, left: "Elimina" }, finger, children: null },
     }).props as Props;
     const box = { left: 40, right: 340, top: 200, bottom: 276 };
@@ -237,8 +238,9 @@ describe("a finger on a row of tiles in an entry (W-219 (8))", () => {
     }));
     const down = vi.fn();
     const row = SwipeRow({
+      ref: { current: null },
       ...{ by: 0, under: { right: undefined, left: "Elimina" }, children: null },
-      finger: { down, move: () => {}, up: () => {} },
+      finger: { down, move: () => {}, up: () => {}, drag: { current: null } },
     }).props as Props;
     // the page round it slides as well: that is not a row in it
     const page = { ox: "auto", scrollWidth: 900, clientWidth: 360, parentElement: null };
@@ -270,6 +272,7 @@ describe("a finger taken away in the middle of its slide (W-219 (8))", () => {
     const out = vi.fn();
     let d: Drag | null = null;
     const row = SwipeRow({
+      ref: { current: null },
       ...{ by: 0, under: { right: undefined, left: "Elimina" }, children: null },
       // as an entry's
       finger: {
@@ -279,6 +282,7 @@ describe("a finger taken away in the middle of its slide (W-219 (8))", () => {
           if ((d?.dx ?? 0) < -100) out();
           d = null;
         },
+        drag: { current: d },
       },
     }).props as Props;
     const at = (on: string, clientX: number) =>

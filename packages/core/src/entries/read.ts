@@ -47,6 +47,21 @@ export async function readEntryWithDays(
   return item ? { item: { ...item, day: row.day }, days } : null;
 }
 
+/** The day an entry in the trash was on; null when it is not there: live, or another person's. */
+export async function trashedDay(
+  db: Db,
+  owner: Owner,
+  id: string,
+): Promise<IsoDate | null> {
+  const [row] = await db
+    .select({ day: entries.day })
+    .from(entries)
+    .where(
+      and(ownedBy(entries, owner), eq(entries.id, id), isNotNull(entries.deletedAt)),
+    );
+  return row?.day ?? null;
+}
+
 type TrashedEntry = { id: string; kind: string; day: IsoDate; deletedAt: Date };
 /** How long the trash keeps what was removed (V-01: «the 30-day trash»). */
 export const TRASH_DAYS = 30;

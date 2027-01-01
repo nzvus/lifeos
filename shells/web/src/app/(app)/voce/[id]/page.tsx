@@ -7,6 +7,7 @@
 import { notFound } from "next/navigation";
 import { F } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
+import { toItsDay } from "@/app/_server/gone";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { dayMinute, loadDay, readMicroTargets } from "@lifeos/core/day";
@@ -45,7 +46,7 @@ export default async function EntryEditPage({
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const item = await readEntry(db, owner, id);
-  if (!item) notFound();
+  if (!item) return toItsDay(db, owner, id);
   const ctx = await addContext(db, owner, item.day);
   const dayHref = item.day === ctx.today ? "/oggi" : "/oggi/" + item.day;
   const dayLabel = item.day === ctx.today ? "Oggi" : F.Day(item.day);
