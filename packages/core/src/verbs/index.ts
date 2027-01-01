@@ -38,6 +38,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { catalogType, valuesSchema, type CatalogType, type Verb } from "../kinds/catalog";
 import { BUILTIN_KINDS } from "../kinds/builtins";
 import { defineVerb, run, within } from "./door";
+import { holderName } from "./item-reads";
 import { stopsRepeat } from "../plans/blocks";
 import { revert, type Change, type Writer } from "./writer";
 
@@ -72,7 +73,7 @@ type Refusal =
   | "not_found"
   | "name_taken"
   | "in_use"
-  // archived, still in a meal or a ciclo: `detail` the meal's name when one holds it (Q-466)
+  // archived, still in a meal or the plan: `detail` the name of what holds it (Q-466, MOD-20)
   | "held"
   // «Annulla» of rows written again since (`revert`)
   | "changed";
@@ -622,29 +623,14 @@ async function restoreOwnParts(w: Writer, id: string, gone: Date) {
 /**
  * «Elimina» from the archive (Q-466 (a), MOD-20; his W-163 (6) «non posso nemmeno eliminarli»):
  * the days' use no longer holds it — they keep its name and numbers, its row stays (ADR-0007).
- * Its brands and packs go with it, one stamp «Ripristina» puts back. A meal holding it,
- * or one of its brands, as a part, or a ciclo naming it, still refuses: they would change. A
+ * Its brands and packs go with it, one stamp «Ripristina» puts back. What holds it, or
+ * one of its brands, still refuses, by name (`holderName`): it would change. A
  * meal only held by others is let go by them, as `remove` (W-28). Never offers «Archivia».
  */
 async function removeArchived(w: Writer, item: Item, at: Date): Promise<VerbResult> {
   const own = await ownParts(w, item.id);
-  const family = (await readRecipeFamily(w.db, w.owner)).family;
-  const [holder] = family.has(item.id)
-    ? []
-    : await w.db
-        .select({ name: catalogItems.name })
-        .from(catalogParts)
-        .innerJoin(catalogItems, eq(catalogItems.id, catalogParts.itemId))
-        .where(
-          and(
-            ownedBy(catalogParts, w.owner),
-            inArray(catalogParts.partItemId, [item.id, ...own]),
-            isNull(catalogItems.deletedAt),
-          ),
-        )
-        .limit(1);
-  if (holder) return refuse("held", holder.name);
-  if ((await mergePreview(w.db, w.owner, item.id)).plans > 0) return refuse("held");
+  const holder = await holderName(w, item.catalog, [item.id, ...own]);
+  if (holder !== undefined) return refuse("held", holder);
   // a dish's ricette go with it: a meal holding one lets it go too; those that go keep their lines
   for (const id of [item.id, ...own])
     for (const h of await holdersOf(w, id))
