@@ -29,3 +29,9 @@
 - States: empty: a sum of 0; unknown «Ferro non so»; waiting: no part yet; no network: the same; one or many: one sentence each; the longest text at 320: not seen yet; make, change, delete: none
 - Also: a food's and a pasto's rings and bars, where one of these signs is drawn
 - Behind: nothing
+
+## `.k-hours-say`, `.k-now[aria-expanded="true"]`
+- Kind: Fact
+- Asked: «make the day's hours chart a key that grows when touched»; «make the line of now a key that grows when touched»
+- Found: DayHours used; OnRail used; SignPart used; BalanceTile used as the model of a drawing that became a key; useHourKey passed over: an hour's key; DayCard used, the hours stand in it; ChartHead used, the hours' own head; SleepDial, Trend passed over: a night, a measure over days; WeekDots passed over: the days of a repeat; ReadPart, PrepPart, MeasurePart passed over: what other tiles open; Weather passed over: the sky, not the hours' chart; `.k-mrow[aria-expanded="true"]`, `.k-misnum[aria-expanded="true"]` passed over: a nutrient's row and a tare's number, their own grounds
+- Goes: nothing, both are the reset of a drawing that became a key
