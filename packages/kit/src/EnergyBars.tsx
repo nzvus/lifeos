@@ -41,6 +41,7 @@ export function BarPiece({
   width,
   over,
   label,
+  bar,
 }: {
   parts: BarPart[];
   strip: Stretch[];
@@ -49,12 +50,15 @@ export function BarPiece({
   width: number;
   over?: ReactNode;
   label?: string;
+  /** Which bar it is, for a tap that says its signs (PAT-115). */
+  bar?: "eaten" | "spent";
 }) {
   return (
     <span
       className="k-mbar-piece k-ebar"
       style={{ "--band": tone } as CSSProperties}
       aria-label={label}
+      data-bar={bar}
     >
       {parts.map((q) => (
         <i
@@ -126,6 +130,7 @@ export function EnergyBars({
           on && q.key !== lit ? { ...q, dim: true } : q,
         )}
         strip={eatenStrip(d, g)}
+        bar="eaten"
         tone={d.tone}
         width={W}
         label={
@@ -166,6 +171,7 @@ export function EnergyBars({
         <BarPiece
           parts={spentParts(d, g)}
           strip={spendStrip(d, g)}
+          bar="spent"
           tone="var(--ink)"
           width={W}
           label={

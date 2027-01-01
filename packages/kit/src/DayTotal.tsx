@@ -7,7 +7,8 @@
  * changed, its handles where they were: the range holds till another is said, and ticked unchanged
  * it is lit again. Lit on «all logged», it opens the day. A finger drags the nearest end sideways,
  * a tap brings it there, up and down is the page's. It keeps its fingers (`OWN_FINGER`) and its
- * arrows, on the tick too, which keeps the focus while it saves (W-266). Its place
+ * arrows, on the tick too, which keeps the focus while it saves (W-266). Tapped, the bar or its tick, it
+ * grows into what it says and what that changes (PAT-115); Enter on an end is that tap. Its place
  * saves, says `said` back, and keeps what was pulled and not said (`draft`, as «Ripeti»'s).
  */
 import {
@@ -19,6 +20,7 @@ import {
 } from "react";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
+import { useGrown } from "./grown";
 import { useHoliday } from "./holiday";
 import { useKeepPull } from "./keep-pull";
 import { useOwnPress } from "./own-press";
@@ -120,6 +122,16 @@ export function DayTotal({
   useKeepPull(bar, press);
   const holiday = useHoliday(party);
 
+  // one tap says it, a drag never; a tap that moved an end keeps what stands, with the new number
+  const grown = useGrown();
+  const { inside } = grown;
+  const grew = grown.key !== null && !!inside;
+  const tap = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const tapped = (moved: boolean) => {
+    if (grown.key === null) grown.toggle("day");
+    else if (!moved) grown.shut();
+  };
+
   const on = said !== null && opened !== held;
   const same = !on && said !== null && JSON.stringify(pulled) === held;
   const shown = on ? (said === "whole" ? null : said) : pulled;
@@ -155,6 +167,7 @@ export function DayTotal({
 
   const down = (e: PointerEvent) => {
     key.begun(e);
+    if (e.isPrimary) tap.current = { x: e.clientX, y: e.clientY, moved: false };
     // said: only the tick opens it again
     if (on || !e.isPrimary) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -185,12 +198,13 @@ export function DayTotal({
     if (!p || !e.isPrimary) return;
     press.current = null;
     setLive(null);
-    if (p.axis !== null) return;
+    if (p.axis !== null) return void (tap.current = null);
     // no drag needed (WCAG 2.5.7): a tap brings the nearest end there; on an end, it holds it
     const v = under(e.clientX);
     // the wider side: the scale stops at its ends
     const near = Math.max(under(p.x + HOLD_PX) - v, v - under(p.x - HOLD_PX));
     if (Math.min(Math.abs(v - p.from.low), Math.abs(v - p.from.high)) <= near) return;
+    if (tap.current) tap.current.moved = true;
     put(v > (p.from.low + p.from.high) / 2 ? "high" : "low", p.from, v);
   };
   const cancel = (e: PointerEvent) => {
@@ -198,10 +212,12 @@ export function DayTotal({
     if (!p || !e.isPrimary) return;
     press.current = null;
     setLive(null);
+    tap.current = null;
     // the page took the finger to scroll: what it moved goes back
     pull(p.was);
   };
   const keys = (end: End) => (e: KeyboardEvent) => {
+    if (e.key === "Enter") return tapped(false);
     const to = { Home: eaten, End: top }[e.key] ?? r[end] + (JUMP[e.key] ?? NaN);
     if (on || Number.isNaN(to)) return;
     e.preventDefault();
@@ -225,8 +241,9 @@ export function DayTotal({
     />
   );
   let run = 0;
-  return (
+  const row = (
     <div
+      {...grown.tile("day")}
       className={
         "k-daytotal" +
         (on ? " said" : "") +
@@ -234,7 +251,8 @@ export function DayTotal({
         // no way left to pull
         (r.high >= top ? " full" : "") +
         (whole ? "" : " rough") +
-        (party ? " k-festa-go" : "")
+        (party ? " k-festa-go" : "") +
+        (grew ? " k-grown" : "")
       }
       role="group"
       aria-label={W.name}
@@ -242,6 +260,7 @@ export function DayTotal({
       onKeyDown={(e) => {
         // the page's own ← → turn the day, whatever here has the focus
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") e.stopPropagation();
+        if (grew) grown.onKeyDown(e);
       }}
     >
       <div className="k-daytotal-tile" ref={holiday.from}>
@@ -259,7 +278,13 @@ export function DayTotal({
           onPointerUp={up}
           onPointerCancel={cancel}
           // a tap near its end is its own, never the tick's beside it (the browser asks who takes taps)
-          onClick={() => {}}
+          onClick={(e) => {
+            const t = tap.current;
+            tap.current = null;
+            // its slide is over, the browser calls it a tap
+            if (t && sliderAxis(e.clientX - t.x, e.clientY - t.y) === null)
+              tapped(t.moved);
+          }}
         >
           {meals.map((m) => {
             const left = pc(run);
@@ -292,6 +317,7 @@ export function DayTotal({
         aria-pressed={on}
         // never `disabled`: the browser would take the focus away, and give the page its arrows
         aria-disabled={saving}
+        aria-expanded={grew}
         aria-label={on ? W.open : whole ? W.whole : W.rough(size)}
         onPointerDown={key.onPointerDown}
         onClick={(e) => {
@@ -301,6 +327,8 @@ export function DayTotal({
           const twice = e.timeStamp - last.current < TWICE_MS;
           last.current = e.timeStamp;
           if (twice) return;
+          // said, its sentence stands with it; opened again, it goes
+          if (grown.key === null || on) tapped(false);
           if (on && said !== "whole") {
             // opened to be changed: what was pulled and left, else its ends where they were said
             setPulled(draft?.() ?? said);
@@ -320,6 +348,22 @@ export function DayTotal({
         <Glyph of={{ ui: "done" }} size="s" decorative />
       </button>
       {holiday.sky}
+    </div>
+  );
+  return (
+    <div>
+      {row}
+      {grew && (
+        <inside.SignPart
+          grown={grown}
+          said={inside.rowSaid({
+            sign: "day",
+            ...{ eaten, ...r },
+            rough: !whole,
+            kept: on || same,
+          })}
+        />
+      )}
     </div>
   );
 }

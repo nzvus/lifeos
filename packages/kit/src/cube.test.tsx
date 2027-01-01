@@ -101,18 +101,10 @@ describe("Cube (PAT-106)", () => {
     const html = renderToStaticMarkup(
       <Cube d={{ parts: [part("a"), part("b")], groups: [], sessions: [], words }} />,
     );
-    for (const w of [
-      "Le serie",
-      "Per esercizio",
-      "Nel tempo",
-      "previsto",
-      "ultima volta",
-    ])
-      expect(html).toContain(w);
-    // the run's key: three tiles, each its line's sample and its word (PAT-106, Q-175)
-    expect(html).toContain("k-cubekeytile done");
-    expect(html).toContain("k-cubekeytile plan");
-    expect(html).toContain("k-cubekeytile last");
+    for (const w of ["Le serie", "Per esercizio", "Nel tempo"]) expect(html).toContain(w);
+    // no legend and no word on a line: a tap says each (PAT-115, `cube-tap.test.ts`)
+    for (const w of ["k-cubekeytile", "previsto", "ultima volta", ">record<"])
+      expect(html).not.toContain(w);
     expect(html).toContain('class="plan"');
     expect(html).toContain('class="last"');
     expect(html).toContain("mu-chest");
@@ -136,13 +128,17 @@ describe("Cube (PAT-106)", () => {
     const zoom = renderToStaticMarkup(<Cube d={d} start="a" onSet={() => {}} />);
     expect(zoom.match(/<button[^>]*class="col/g)).toHaveLength(3);
     expect(zoom).toContain('<span class="rp">8</span></span></button>');
-    // without it the columns stay plain (an exercise's box in the Library)
-    expect(renderToStaticMarkup(<Cube d={d} start="a" />)).not.toContain(
-      'class="col" type',
-    );
-    expect(renderToStaticMarkup(<Cube d={d} start="a" />)).not.toMatch(
-      /<button[^>]*class="col/,
-    );
+    // without it a column is still a button: it says itself (PAT-115)
+    const read = renderToStaticMarkup(<Cube d={d} start="a" />);
+    expect(read.match(/<button[^>]*class="col/g)).toHaveLength(3);
+  });
+  it("a warm-up takes no place of the plans: each small bar has its own behind it", () => {
+    const d = { parts: [part("a", true), part("b")], groups: [], sessions: [], words };
+    const html = renderToStaticMarkup(<Cube d={d} />);
+    expect(html).toContain("k-cubetiles");
+    expect(
+      html.match(/class="m"><span class="plan" style="height:83\.2%"/g),
+    ).toHaveLength(2);
   });
   it("PAT-63: the set a live activity's keys act on is ringed on its column, done or to do; a set of its own still to do is dashed", () => {
     const live = {
@@ -177,16 +173,11 @@ describe("Cube (PAT-106)", () => {
     );
     expect(html.match(/plan only/g)).toHaveLength(2);
   });
-  it("the run's key is three switches (W-54 (3)): each a button that lights its line, none lit at first", () => {
+  it("the run's tile is one key, no line of it lit at first (W-54 (3), PAT-115)", () => {
     const html = renderToStaticMarkup(
       <Cube d={{ parts: [part("a"), part("b")], groups: [], sessions: [], words }} />,
     );
-    for (const k of ["done", "plan", "last"])
-      expect(html).toMatch(
-        new RegExp(
-          '<button type="button" class="k-cubekeytile ' + k + '" aria-pressed="false"',
-        ),
-      );
+    expect(html.match(/data-grow="run" aria-expanded="false"/g)).toHaveLength(1);
     expect(html).not.toMatch(/class="k-cube[^"]*run-/);
   });
   it("nothing done yet: no change is said against the plan or the last time", () => {

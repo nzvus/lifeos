@@ -185,6 +185,7 @@ export function VariantChip({
   lone = false,
   place,
   icon,
+  told,
   grow,
 }: {
   v: VariantTile;
@@ -196,6 +197,8 @@ export function VariantChip({
   place?: { className: string; handlers: object };
   /** What it is, on the grown tile; `shut`: on the shut one too (a pack, that has no name). */
   icon?: { of: GlyphOf; shut?: boolean };
+  /** It has a sign to say when it is touched: whether that is said now (PAT-115). */
+  told?: boolean | undefined;
   grow?:
     | { on: boolean; tile: object; hold?: (() => void) | undefined; name?: string }
     | undefined;
@@ -228,7 +231,7 @@ export function VariantChip({
         (grow?.on ? " k-grown" : "")
       }
       aria-pressed={on}
-      {...(grow ? { "aria-expanded": grow.on } : {})}
+      {...(grow || told !== undefined ? { "aria-expanded": grow?.on || !!told } : {})}
       {...named}
       {...(v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {})}
       {...grow?.tile}
@@ -298,6 +301,9 @@ export function VariantRow({
   const open = items.find((v) => v.key === grown.key);
   // the pick just taken off by its key: what is seen now is said, till a tap elsewhere (PAT-115)
   const [told, setTold] = useState(false);
+  // a tile not written yet, touched: its dashed edge is said, where it is only shown too
+  const [fresh, setFresh] = useState<string | null>(null);
+  const New = grown.inside && items.find((v) => v.planned && v.key === fresh);
   const Sign = told && on === undefined && !open && grown.inside?.InfoTile;
   const Part = grown.inside?.VariantPart;
   // typed in the part and not yet the caller's: the shut tile says it at once (PAT-13)
@@ -308,6 +314,7 @@ export function VariantRow({
       : v;
   const icon = { of: ICON[kind], ...(kind === "packs" ? { shut: true } : {}) };
   const press = (v: VariantTile, byHold: boolean) => {
+    if (!byHold) setFresh((was) => (v.planned && was !== v.key ? v.key : null));
     if (still) return;
     setTold(false);
     // a finger's hold takes no focus: what is being typed is saved before its field goes
@@ -368,6 +375,7 @@ export function VariantRow({
             icon={icon}
             // with nothing to grow a tap on the one that is on takes its pick off
             onPick={() => press(v, false)}
+            told={v.planned && fresh === v.key}
             grow={
               still || !grows(v)
                 ? undefined
@@ -408,6 +416,13 @@ export function VariantRow({
                 }
               : undefined
           }
+        />
+      )}
+      {New && grown.inside && (
+        <grown.inside.InfoTile
+          {...grown.inside.rowSaid({ sign: "new", of: kind, name: New.label })}
+          explain={{ open: true }}
+          shut={{ run: () => setFresh(null), keep: () => row.current }}
         />
       )}
       {Sign && grown.inside && (

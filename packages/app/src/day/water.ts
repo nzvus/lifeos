@@ -85,7 +85,8 @@ export type WaterSay = {
   left: string;
   past: string;
   week: string;
-  usual: string;
+  /** What a tap on the glasses says (PAT-115): the day's, the dashed line's, the usual's names. */
+  glass: { name: string; plan: string; usual: string };
   /** The week's initials, Monday first (the glasses' labels). */
   initials: readonly string[];
   /** The water model's words, for the box's score (`scoreBox`). */
@@ -338,7 +339,8 @@ export function waterGrown(
             {
               p: "glasses",
               days,
-              ...(usual !== null ? { usual, usualWord: say.usual } : {}),
+              ...(usual !== null ? { usual } : {}),
+              says: say.glass,
             },
           ],
         },

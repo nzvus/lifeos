@@ -12,10 +12,11 @@
  * the same for `acts`, the row's actions (tick, skip) in its trail.
  */
 import { NumUnit } from "./NumUnit";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { HoldHead } from "./HoldHead";
 import { Rail } from "./Rail";
+import { SaidTile } from "./SaidTile";
 import type { GlyphOf } from "./glyph";
 import { Score, ScoreBars, type CriteriaData } from "./Score";
 import { SecondLine } from "./SecondLine";
@@ -32,6 +33,8 @@ export type BoxEntry = {
   /** "08:05": written by F before it gets here. */
   time?: string;
   planned?: boolean;
+  /** Planned, its hour gone and nobody marked it: its place knows the clock, the box says it. */
+  late?: boolean;
   faded?: boolean;
   /**
    * Its mark in a list (PAT-110, his W-78, W-79; Q-314 (a)): `fav`, a star on the icon's free
@@ -107,6 +110,11 @@ export type BoxAct = {
   disabled?: boolean;
 };
 
+/** Did the tap land on its icon's side, where its sign is: the star or the bin 5 px out of the tile, a planned's hatch. */
+const onItsSign = (ev: MouseEvent) =>
+  ev.clientX <
+  (ev.currentTarget.querySelector(".k-lead")?.getBoundingClientRect().right ?? 0) + 6;
+
 export function Box({
   entry: e,
   density = "card",
@@ -119,6 +127,8 @@ export function Box({
   moving,
   settled,
   onToggle,
+  told = false,
+  onTouched,
   doors,
   verbs,
   door = null,
@@ -150,6 +160,10 @@ export function Box({
   /** Its opening is over: what comes later stands at once, no slide (`useOpenMove`, W-251). */
   settled?: boolean;
   onToggle?: () => void;
+  /** Open, its sign's sentence stands: the tap that opened it was on the sign (PAT-115). */
+  told?: boolean;
+  /** A tap on it shut, before it opens: was it on its sign? */
+  onTouched?: (onSign: boolean) => void;
   /**
    * Levels (VIS-40, «Oggi a livelli»): closed = the head and its strip, nothing else but
    * the line's actions; open = what it says, `children`, then these doors (and «Voto» for
@@ -346,6 +360,9 @@ export function Box({
             // shut row (it asks for the drawing) keeps the Library's one line
             (levels || drawing ? "" : " says")
           }
+          onClickCapture={
+            onTouched && !expanded ? (ev) => onTouched(onItsSign(ev)) : undefined
+          }
           // Closed, the whole box opens it, not only its head (his 19 Nov: «interagibili per
           // intero»); a tap on its own buttons and links stays theirs. Open, only the head
           // closes it, so a tap inside never shuts it.
@@ -505,6 +522,7 @@ export function Box({
             </div>
             {!(levels && !face) && e.meta && <SecondLine key={e.meta} text={e.meta} />}
           </div>
+          {expanded && told && <SaidTile of={{ ...e, sign: "box" }} />}
           {expanded && !scoreElsewhere && parts}
           {levels && !face && strip}
           {shut && e.pills?.some((p) => p.href) && (

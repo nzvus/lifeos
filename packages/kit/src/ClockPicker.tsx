@@ -10,7 +10,8 @@
  * one that is no time keeps the field open, edged as any refused field; left so, the old time is
  * back and the toast says why (PAT-13), and the key pressed to leave it does nothing else.
  * Under it three keys: save, no time, cancel — only save writes; with `onMove` its place saves and
- * no key is drawn. The look every box shares (`--vt`), ink, no hue (his 13 Dec
+ * no key is drawn. A tap on the ruler says the advised hours drawn on it, at its foot, so no key moves
+ * (PAT-115). The look every box shares (`--vt`), ink, no hue (his 13 Dec
  * «perché l'hai fatto verde… prendere gli stili generali»).
  */
 import {
@@ -26,6 +27,7 @@ import {
 import { Glyph } from "./Glyph";
 import { useKeepPull } from "./keep-pull";
 import { useOwnPress } from "./own-press";
+import { SaidTile } from "./SaidTile";
 import { OWN_FINGER, sliderAxis } from "./swipe-axis";
 import { sayPage } from "./Toast";
 import { WORDS } from "./words";
@@ -163,6 +165,7 @@ export function ClockPicker({
   value,
   band,
   advised,
+  planned,
   words = WORDS.clock,
   reveal = true,
   ...told
@@ -174,6 +177,8 @@ export function ClockPicker({
   /** «The advised» hours (Q-505 (A)): a strip on the bars' foot, solid where sure, hatched where
    *  an estimate — his usual the bars, the advised the strip, one place each (rule 03). */
   advised?: readonly ClockSpan[] | undefined;
+  /** It is the hour of a planned one (hatched on the rail it opened from): said here (PAT-115). */
+  planned?: { late?: boolean | undefined } | undefined;
   words?: ClockWords;
   /** Opened by a tap: scrolled into view whole. false where it is drawn open (the gallery). */
   reveal?: boolean;
@@ -193,6 +198,7 @@ export function ClockPicker({
   );
   const [typing, setTyping] = useState(false);
   const [refused, setRefused] = useState(false);
+  const [advises, advise] = useState(false);
   const ruler = useRef<HTMLDivElement>(null);
   const press = useRef<Press | null>(null);
   useKeepPull(ruler, press);
@@ -217,7 +223,9 @@ export function ClockPicker({
     const f = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width));
     // its right end is the day's last step, not its start again
     const on = Math.min(DAY - 5, Math.round((f * DAY) / 5) * 5);
-    setV((on + day.from * 60) % DAY);
+    const to = (on + day.from * 60) % DAY;
+    setV(to);
+    return to;
   };
   const keys = (e: KeyboardEvent) => {
     const d = {
@@ -299,7 +307,11 @@ export function ClockPicker({
             if (p.axis !== null) return;
             // a tap: on the time it types it, on the ruler the time jumps there
             if (p.onTime) setTyping(true);
-            else follow(e);
+            else {
+              const to = follow(e);
+              // it says the advised hours too; tapped again where it is, no more
+              if (runs.length) advise((was) => !was || (to !== undefined && to !== v));
+            }
           }}
           onPointerCancel={(e) => {
             const p = press.current;
@@ -419,6 +431,10 @@ export function ClockPicker({
             <Glyph of={{ ui: "close" }} decorative />
           </button>
         </div>
+      )}
+      {planned && <SaidTile of={{ sign: "planned", late: planned.late }} />}
+      {advises && runs.length > 0 && (
+        <SaidTile of={{ sign: "advised", at: v, from: day.from * 60, runs }} />
       )}
     </div>
   );

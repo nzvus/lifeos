@@ -8,18 +8,31 @@
  * serie» turns into that exercise's sets and its e1RM over time (§289: 1 and 2 joined by the
  * pick); «Nel tempo» keeps only its share of each session, scaled to it. Each cut has a fixed
  * height: nothing grows into a list (his §178, §287); many tiles scroll sideways (his §281).
+ * No legend and no word on a line (PAT-115): what is touched does what it did and says itself in one
+ * tile under the cut on show (`cube-says.ts`).
  * The kit knows no type (PAT-81): parts, groups, words and numbers come from the caller.
  */
 import {
-  createContext,
-  useContext,
   useState,
+  type ButtonHTMLAttributes,
   type CSSProperties,
+  type MouseEvent,
   type ReactNode,
 } from "react";
 import { CubeKeys } from "./CubeKeys";
+import {
+  drawnRuns,
+  fit,
+  nearestRun,
+  planOf,
+  runsOf,
+  timeOf,
+  toDo,
+  topSet,
+} from "./cube-lines";
 import { curve } from "./curve";
 import { F } from "./format";
+import { useGrown, type Grown } from "./grown";
 import { useHoldAway } from "./hold-away";
 import type { HeatLevel } from "./nutrient-rows";
 import { Trend, type TrendData } from "./Trend";
@@ -62,6 +75,8 @@ export type CubePart = {
   /** His most reps at each load before this session, by the load as a set writes it («62,5»;
    * «» with no load): a set that reaches it is marked (Q-432 (a), TR-23). */
   records?: Readonly<Record<string, number>>;
+  /** The record's line in words, the best before today («76,7 kg di e1RM»); null: none before. */
+  before?: string | null;
   /** Its best e1RM per session over time, oldest first, today last when done. */
   over: number[];
   /** Today's best e1RM as written («79 kg»), a record, and its change against the best before
@@ -113,9 +128,6 @@ export type CubeData = {
 type Cut = "sets" | "parts" | "time";
 const CUTS: Cut[] = ["sets", "parts", "time"];
 const TOP = 1.25;
-const work = (s: readonly CubeSet[]) =>
-  s.filter((x) => !x.warmup && !x.planned).reduce((a, x) => a + x.work, 0);
-const count = (s: readonly CubeSet[][]) => s.reduce((a, x) => a + x.length, 0);
 const hue = (h?: string) => (h ? " mu-" + h : "");
 const yOf = (v: number | null | undefined) =>
   cssShare(Math.min(Math.max(v ?? 0, 0), TOP) / TOP);
@@ -142,39 +154,6 @@ export function levelOf(b: CubePart["best"]): HeatLevel | null {
 const change = (xs: readonly number[]) =>
   xs.length > 1 && xs[0]! > 0 ? (xs.at(-1)! - xs[0]!) / xs[0]! : 0;
 const tone = (ch: number) => (ch > 0.005 ? " up" : ch < -0.005 ? " down" : "");
-
-/** Running totals, normalised to `max`, as points across 0–100. */
-function running(
-  parts: readonly CubeSet[][],
-  n: number,
-  max: number,
-): [number, number][] {
-  const out: [number, number][] = [[0, 100]];
-  let i = 0;
-  let t = 0;
-  for (const part of parts)
-    for (const s of part) {
-      i++;
-      if (!s.warmup && !s.planned) t += s.work;
-      out.push([(i / n) * 100, 100 - (t / max) * 92]);
-    }
-  return out;
-}
-
-/** The least-squares line through a series, as its first and last values. */
-function fit(ys: readonly number[]): [number, number] {
-  const n = ys.length;
-  const mx = (n - 1) / 2;
-  const my = ys.reduce((a, y) => a + y, 0) / n;
-  let num = 0;
-  let den = 0;
-  ys.forEach((y, x) => {
-    num += (x - mx) * (y - my);
-    den += (x - mx) ** 2;
-  });
-  const b = den ? num / den : 0;
-  return [my - b * mx, my + b * (n - 1 - mx)];
-}
 
 /** What a place gives a cube beside its data: where it opens, and a live activity's taps. */
 export type CubeHands = {
@@ -209,14 +188,12 @@ export type CubeHands = {
   };
 };
 
-/** The run lit from its key (W-54 (3), his 2 Dec «cliccabili per evidenziare tutto sui grafici»):
- * done, planned or the last time; the others dimmed in every chart of the cube, as the Trend's
- * keys do (VIS-115). */
-type RunKind = "done" | "plan" | "last";
-const RunLit = createContext<{ lit: RunKind | null; set: (k: RunKind) => void }>({
-  lit: null,
-  set: () => {},
-});
+/** The column a tap fell on, by its place in its part. */
+const columnAt = (e: MouseEvent, p: CubePart) => {
+  const on = (e.target as Element).closest<HTMLElement>("[data-set]");
+  const at = on?.dataset["set"] ?? topSet(p);
+  return at === null ? undefined : "set:" + at;
+};
 
 export function Cube({
   d,
@@ -226,18 +203,32 @@ export function Cube({
   mark,
   live,
 }: { d: CubeData } & CubeHands) {
-  const [run, setRun] = useState<RunKind | null>(null);
   const [cut, setCut] = useState<Cut>(() => (start ? "sets" : firstCut(d)));
   const [lit, setLit] = useState<string | null>(start ?? null);
   const [grp, setGrp] = useState<string | null>(null);
-  const pick = (k: string) => {
+  // the sign touched, grown under the cut on show; a run touched is lit in every chart of the cube as
+  // long as it says itself (W-54 (3), his 2 Dec «cliccabili per evidenziare tutto sui grafici»)
+  const grown = useGrown();
+  const { inside, key: sign } = grown;
+  const run = sign?.startsWith("run:") ? sign.slice(4) : null;
+  /** What a pick also says; put back, its sentence goes with it. */
+  const say = (off: boolean, of: string | undefined) => {
+    if (off) grown.shut();
+    else if (!of) grown.set(null);
+    else if (of !== sign) grown.toggle(of);
+  };
+  const pick = (k: string, of?: string) => {
+    const off = lit === k;
     setGrp(null);
-    onPick?.(lit === k ? null : k);
-    setLit((x) => (x === k ? null : k));
+    onPick?.(off ? null : k);
+    setLit(off ? null : k);
+    say(off && !!of, of);
   };
   const pickGroup = (g: string) => {
+    const off = grp === g;
     setLit(null);
-    setGrp((x) => (x === g ? null : g));
+    setGrp(off ? null : g);
+    say(off, "group:" + g);
   };
   const on = (p: CubePart) => lit === null || lit === p.key;
   const picked = d.parts.find((p) => p.key === lit);
@@ -249,56 +240,60 @@ export function Cube({
   const keys = d.parts.length > 1 && (
     <CubeKeys parts={d.parts} lit={lit} pick={pick} {...(live ? { live } : {})} />
   );
+  const said = sign && inside ? inside.cubeSaid(sign, d, picked, grp) : null;
   const cube = (
-    <RunLit.Provider
-      value={{ lit: run, set: (k) => setRun((x) => (x === k ? null : k)) }}
+    <div
+      className={
+        "k-cube" +
+        (picked || grp ? " zoom" : "") +
+        (run ? " run-" + run : "") +
+        (live ? " live" : "")
+      }
     >
-      <div
-        className={
-          "k-cube" +
-          (picked || grp ? " zoom" : "") +
-          (run ? " run-" + run : "") +
-          (live ? " live" : "")
-        }
-      >
-        {live && keys}
-        {cuts.length > 1 && (
-          <div className="k-hrow k-cubecuts" role="group">
-            {cuts.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className="k-chip"
-                aria-pressed={cut === c}
-                onClick={() => setCut(c)}
-              >
-                {d.words[c]}
-              </button>
-            ))}
-          </div>
-        )}
-        {/* the view is keyed by what it shows: a pick zooms it in again */}
-        <div className="k-cubeview" key={cut + ":" + (lit ?? grp ?? "")}>
-          {cut === "sets" &&
-            (picked ? (
-              <Focus
-                d={d}
-                p={picked}
-                {...(onSet ? { onSet } : {})}
-                {...(mark?.part === picked.key ? { mark: mark.index } : {})}
-              />
-            ) : (
-              <Sets d={d} on={on} pick={pick} />
-            ))}
-          {cut === "parts" && <Parts d={d} on={on} pick={pick} />}
-          {cut === "time" && <Time d={d} lit={picked} grp={grp} pickGroup={pickGroup} />}
+      {live && keys}
+      {cuts.length > 1 && (
+        <div className="k-hrow k-cubecuts" role="group">
+          {cuts.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className="k-chip"
+              aria-pressed={cut === c}
+              onClick={() => {
+                grown.set(null);
+                setCut(c);
+              }}
+            >
+              {d.words[c]}
+            </button>
+          ))}
         </div>
-        {/* the legend is the parts themselves, in their colours: a tap zooms onto one; with one
+      )}
+      {/* the view is keyed by what it shows: a pick zooms it in again */}
+      <div className="k-cubeview" key={cut + ":" + (lit ?? grp ?? "")}>
+        {cut === "sets" &&
+          (picked ? (
+            <Focus
+              d={d}
+              p={picked}
+              grown={grown}
+              {...(onSet ? { onSet } : {})}
+              {...(mark?.part === picked.key ? { mark: mark.index } : {})}
+            />
+          ) : (
+            <Sets d={d} on={on} pick={pick} grown={grown} />
+          ))}
+        {cut === "parts" && <Parts d={d} on={on} pick={pick} grown={grown} />}
+        {cut === "time" && (
+          <Time d={d} lit={picked} grp={grp} pickGroup={pickGroup} grown={grown} />
+        )}
+      </div>
+      {said && inside && <inside.SignPart key={sign} grown={grown} said={said} />}
+      {/* the legend is the parts themselves, in their colours: a tap zooms onto one; with one
           part (an exercise's box) it is the box's own title, so none; a live activity has it
           first */}
-        {!live && keys}
-      </div>
-    </RunLit.Provider>
+      {!live && keys}
+    </div>
   );
   return d.trend ? (
     <>
@@ -321,19 +316,15 @@ const bar = (s: CubeSet) =>
  * faint tick in the overview, a faint bar with a dotted top when zoomed (his §20: «in
  * trasparenza… dietro i dati passati»). */
 function Behind({
-  s,
   plan,
   last,
 }: {
-  s: CubeSet;
   plan: CubeSet | undefined;
   last: CubeSet | undefined;
 }) {
   return (
     <>
-      {plan && !s.warmup && plan.work > 0 && (
-        <span className="plan" style={{ height: yOf(plan.pct) }} />
-      )}
+      {plan && <span className="plan" style={{ height: yOf(plan.pct) }} />}
       {last?.pct != null && (
         <span className="last" style={{ "--lh": yOf(last.pct) } as CSSProperties} />
       )}
@@ -341,82 +332,92 @@ function Behind({
   );
 }
 
-/** A part's planned sets past the ones it holds: still to do. */
-const toDo = (p: CubePart) =>
-  p.plan.slice(p.sets.length).filter((x) => !x.warmup && x.work > 0);
-
-type CutProps = { d: CubeData; on: (p: CubePart) => boolean; pick: (k: string) => void };
+type CutProps = {
+  d: CubeData;
+  on: (p: CubePart) => boolean;
+  /** `of`: the sign touched, which says itself in what the pick opens. */
+  pick: (k: string, of?: string) => void;
+  grown: Grown;
+};
+/** What a key that grows carries. */
+const grows = (grown: Grown, of: string) => ({
+  ...grown.tile(of),
+  "aria-expanded": grown.key === of,
+});
 
 /** The three runs of work — done solid, planned dashed, the last time faint — the total at the
- * line's end with today against the last time (else the plan), then the key: three tiles spread
- * over the width, each its line's sample and its word (PAT-106, VIS-112; his Q-175). */
-function Run({ d, parts }: { d: CubeData; parts: readonly CubePart[] }) {
-  const sets = parts.map((p) => p.sets);
-  const plans = parts.map((p) => p.plan);
-  const lasts = parts.map((p) => p.last);
-  // each run across the whole width: today's sets against the plan's and the last time's, in order
-  const line = (x: CubeSet[][]) => curve(running(x, Math.max(count(x), 1), max));
-  const done = work(sets.flat());
-  const plan = work(plans.flat());
-  const last = work(lasts.flat());
-  const max = Math.max(done, plan, last, 1);
+ * line's end with today against the last time (else the plan). A tap lights the run it fell nearest
+ * to and says it against the others (PAT-115); by the keyboard, one after the other. */
+function Run({
+  d,
+  parts,
+  grown,
+}: {
+  d: CubeData;
+  parts: readonly CubePart[];
+  grown: Grown;
+}) {
+  const runs = runsOf(parts);
+  const done = runs.done.total;
   // nothing done yet: no «−100 %» against a plan that has only begun
-  const than = last > 0 ? last : plan;
+  const than = runs.last.total || runs.plan.total;
   const vs = than > 0 && done > 0 ? (done - than) / than : null;
-  const keys: { kind: RunKind; word: string }[] = [
-    { kind: "done", word: d.words.done },
-    ...(plan > 0 ? [{ kind: "plan" as const, word: d.words.plan }] : []),
-    ...(last > 0 ? [{ kind: "last" as const, word: d.words.last }] : []),
-  ];
-  const lit = useContext(RunLit);
+  const along = Math.max(...Object.values(runs).map((r) => r.sets.length));
+  const lit = grown.key?.startsWith("run:") ? grown.key : null;
+  const kinds = drawnRuns(runs).map((r) => "run:" + r.kind);
+  const tap = (e: MouseEvent<HTMLElement>) => {
+    const box = e.detail && e.currentTarget.querySelector("svg")?.getBoundingClientRect();
+    const near =
+      box &&
+      nearestRun(
+        runs,
+        ((e.clientX - box.left) / box.width) * 100,
+        ((e.clientY - box.top) / box.height) * 100,
+      );
+    // past the last one the same key shuts it
+    const of = near ? "run:" + near : (kinds[lit ? kinds.indexOf(lit) + 1 : 0] ?? lit);
+    if (of) grown.toggle(of);
+  };
   return (
     <div className="k-cuberun">
-      <span className="k-cuberunline">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {/* its grid (his 1 Dec «metti delle griglie sotto»): a quarter of the most work
-              across, a line at each set along */}
-          {[25, 50, 75].map((y) => (
-            <line key={"h" + y} x1="0" x2="100" y1={y} y2={y} className="grid" />
-          ))}
-          {Array.from(
-            { length: Math.max(count(sets), count(plans), count(lasts)) - 1 },
-            (_, i) => {
-              const x =
-                ((i + 1) / Math.max(count(sets), count(plans), count(lasts))) * 100;
+      <button
+        type="button"
+        className="k-dc-hit"
+        aria-label={d.words.timeCap}
+        {...grows(grown, lit ?? "run")}
+        onClick={tap}
+      >
+        <span className="k-cuberunline">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {/* its grid (his 1 Dec «metti delle griglie sotto»): a quarter of the most work
+                across, a line at each set along */}
+            {[25, 50, 75].map((y) => (
+              <line key={"h" + y} x1="0" x2="100" y1={y} y2={y} className="grid" />
+            ))}
+            {Array.from({ length: along - 1 }, (_, i) => {
+              const x = ((i + 1) / along) * 100;
               return (
                 <line key={"v" + i} x1={x} x2={x} y1="0" y2="100" className="grid" />
               );
-            },
+            })}
+            <path className="last" d={curve(runs.last.at)} />
+            <path className="plan" d={curve(runs.plan.at)} />
+            <path className="done" d={curve(runs.done.at)} />
+          </svg>
+          {done > 0 && (
+            <span className="tot">
+              {k(done)} <small>{d.words.ton}</small>
+              {vs != null && (
+                <span className={"s" + tone(vs)}>
+                  {(vs >= 0 ? "▲ " : "▼ ") +
+                    F.n(Math.abs(Math.round(vs * 100)), 0) +
+                    " %"}
+                </span>
+              )}
+            </span>
           )}
-          <path className="last" d={line(lasts)} />
-          <path className="plan" d={line(plans)} />
-          <path className="done" d={line(sets)} />
-        </svg>
-        {done > 0 && (
-          <span className="tot">
-            {k(done)} <small>{d.words.ton}</small>
-            {vs != null && (
-              <span className={"s" + tone(vs)}>
-                {(vs >= 0 ? "▲ " : "▼ ") + F.n(Math.abs(Math.round(vs * 100)), 0) + " %"}
-              </span>
-            )}
-          </span>
-        )}
-      </span>
-      <div className="k-cubekeys" role="group">
-        {keys.map((x) => (
-          <button
-            key={x.kind}
-            type="button"
-            className={"k-cubekeytile " + x.kind}
-            aria-pressed={lit.lit === x.kind}
-            onClick={() => lit.set(x.kind)}
-          >
-            <i aria-hidden="true" />
-            {x.word}
-          </button>
-        ))}
-      </div>
+        </span>
+      </button>
     </div>
   );
 }
@@ -426,25 +427,27 @@ function Run({ d, parts }: { d: CubeData; parts: readonly CubePart[] }) {
  * reps, as opaque as its effort (RIR), in its muscle's colour; the planned set a dashed frame
  * on the same column, the last time a faint tick.
  */
-function Sets({ d, on, pick }: CutProps) {
+function Sets({ d, on, pick, grown }: CutProps) {
   return (
     <>
       <div className="k-cubesets" role="img" aria-label={d.words.sets}>
-        <span className="rec" style={{ bottom: yOf(1) }}>
-          <span>{d.words.record}</span>
-        </span>
+        <span className="rec" style={{ bottom: yOf(1) }} />
         {d.parts.map((p) => (
           <button
             key={p.key}
             type="button"
             className={"k-cubepart" + hue(p.hue) + (on(p) ? "" : " dim")}
             aria-label={p.name + ": " + p.sets.map((s) => s.label).join(", ")}
-            onClick={() => pick(p.key)}
+            onClick={(e) =>
+              // the exercise opens, and its column touched says itself there
+              pick(p.key, columnAt(e, p))
+            }
           >
             {p.sets.map((s, i) => (
               <span
                 key={i}
                 className="col"
+                data-set={i}
                 style={
                   {
                     "--w": Math.min(14, 4 + (s.reps ?? 6) * 0.7) + "px",
@@ -453,7 +456,7 @@ function Sets({ d, on, pick }: CutProps) {
                   } as CSSProperties
                 }
               >
-                <Behind s={s} plan={p.plan[i]} last={p.last[i]} />
+                <Behind plan={planOf(p, i)} last={p.last[i]} />
                 <span
                   className={bar(s)}
                   style={{ height: yOf(Math.max(s.pct ?? 0, 0.04)) }}
@@ -465,6 +468,7 @@ function Sets({ d, on, pick }: CutProps) {
               <span
                 key={"x" + i}
                 className="col"
+                data-set={p.sets.length + i}
                 style={
                   { "--w": Math.min(14, 4 + (x.reps ?? 6) * 0.7) + "px" } as CSSProperties
                 }
@@ -475,21 +479,32 @@ function Sets({ d, on, pick }: CutProps) {
           </button>
         ))}
       </div>
-      <Run d={d} parts={d.parts} />
+      <Run d={d} parts={d.parts} grown={grown} />
     </>
   );
 }
 
-/** One exercise's e1RM over time: its line, the fitted trend dashed, today a dot. */
-function Over({ p }: { p: CubePart }) {
+/** One exercise's e1RM over time: its line, the fitted trend dashed, today a dot. Where it stands
+ * alone (`tap`) it is a key that says them. */
+function Over({
+  p,
+  tap,
+}: {
+  p: CubePart;
+  tap?: ButtonHTMLAttributes<HTMLButtonElement>;
+}) {
   const o = p.over;
   const lo = Math.min(...o);
   const hi = Math.max(...o);
   const yv = (v: number) => 88 - ((v - lo) / Math.max(hi - lo, 1e-9)) * 76;
   const x = (i: number) => (o.length > 1 ? (i / (o.length - 1)) * 100 : 50);
   const [a, b] = o.length > 1 ? fit(o) : [0, 0];
+  const Plot = tap ? "button" : "span";
   return (
-    <span className="plot">
+    <Plot
+      {...(tap && { type: "button", ...tap })}
+      className={(tap ? "k-dc-hit " : "") + "plot"}
+    >
       {o.length > 1 && (
         <svg className="spark" viewBox="0 0 100 100" preserveAspectRatio="none">
           <line className="trend" x1="0" y1={yv(a)} x2="100" y2={yv(b)} />
@@ -505,7 +520,7 @@ function Over({ p }: { p: CubePart }) {
           }}
         />
       )}
-    </span>
+    </Plot>
   );
 }
 
@@ -528,43 +543,41 @@ function Best({ p }: { p: CubePart }) {
 function Focus({
   d,
   p,
+  grown,
   onSet,
   mark,
 }: {
   d: CubeData;
   p: CubePart;
+  grown: Grown;
   onSet?: (part: string, index: number) => void;
   mark?: number;
 }) {
   const extra = toDo(p);
   const lit = (i: number) => (i === mark ? " lit" : "");
-  // a column he can tap (a live activity): the same column, a button
-  const Col = onSet ? "button" : "span";
   // held (a right click too), it is the one the keys act on; the one that is stays (W-258)
   const hold = useHoldAway(
     onSet && ((k) => Number(k) !== mark && onSet(p.key, Number(k))),
   );
-  const tap = (i: number, label: string) =>
-    onSet
-      ? {
-          type: "button" as const,
-          "aria-label": label,
-          ...hold.on(String(i)),
-          onClick: () => onSet(p.key, i),
-        }
-      : {};
+  // a column touched says itself (PAT-115); in a live activity the keys act on it from that touch too
+  const tap = (i: number, label: string) => ({
+    type: "button" as const,
+    "aria-label": label,
+    ...hold.on(String(i)),
+    ...grows(grown, "set:" + i),
+    onClick: () => {
+      onSet?.(p.key, i);
+      grown.toggle("set:" + i);
+    },
+  });
   return (
     <>
       <div className={"k-cubefocus" + hue(p.hue) + (d.trend ? " solo" : "")}>
-        <div className="k-cubesets wide" role="img" aria-label={p.name}>
-          <span className="rec" style={{ bottom: yOf(1) }}>
-            <span>{d.words.record}</span>
-          </span>
+        <div className="k-cubesets wide" role="group" aria-label={p.name}>
+          <span className="rec" style={{ bottom: yOf(1) }} />
           {p.sets.map((s, i) => {
-            const pl = p.plan[i];
-            const la = p.last[i];
             return (
-              <Col
+              <button
                 key={i}
                 className={"col" + (s.warmup ? " warm" : "") + lit(i)}
                 {...tap(i, s.label)}
@@ -574,7 +587,7 @@ function Focus({
                   } as CSSProperties
                 }
               >
-                <Behind s={s} plan={pl} last={la} />
+                <Behind plan={planOf(p, i)} last={p.last[i]} />
                 <span
                   className={s.planned ? "plan only" : bar(s)}
                   style={{ height: yOf(Math.max(s.pct ?? 0, 0.06)) }}
@@ -589,21 +602,21 @@ function Focus({
                     </span>
                   )}
                 </span>
-              </Col>
+              </button>
             );
           })}
           {extra.map((x, i) => (
-            <Col
+            <button
               key={"x" + i}
               className={"col" + lit(p.sets.length + i)}
               {...tap(p.sets.length + i, x.label)}
             >
-              <Behind s={x} plan={undefined} last={p.last[p.sets.length + i]} />
+              <Behind plan={undefined} last={p.last[p.sets.length + i]} />
               <span className="plan only" style={{ height: yOf(x.pct) }}>
                 <b className="ld">{x.load ?? x.label}</b>
                 {x.load && x.reps != null && <span className="rp">{x.reps}</span>}
               </span>
-            </Col>
+            </button>
           ))}
         </div>
         {/* the e1RM over time: the time chart's Strength line holds it (VIS-115, rule 03) */}
@@ -611,11 +624,18 @@ function Focus({
           <span className="k-cubeover">
             <span className="nm">{d.words.e1rm}</span>
             <Best p={p} />
-            <Over p={p} />
+            <Over
+              p={p}
+              tap={{
+                "aria-label": d.words.e1rm,
+                ...grows(grown, "over"),
+                onClick: () => grown.toggle("over"),
+              }}
+            />
           </span>
         )}
       </div>
-      <Run d={d} parts={[p]} />
+      <Run d={d} parts={[p]} grown={grown} />
     </>
   );
 }
@@ -625,7 +645,7 @@ function Focus({
  * as the score's chevrons, its e1RM over time, today's sets as micro bars against the planned
  * ones (dashed).
  */
-function Parts({ d, on, pick }: CutProps) {
+function Parts({ d, on, pick, grown }: CutProps) {
   return (
     <div className={"k-cubetiles" + (d.parts.length >= 6 ? " two" : "")}>
       {d.parts.map((p) => (
@@ -633,22 +653,25 @@ function Parts({ d, on, pick }: CutProps) {
           key={p.key}
           type="button"
           className={"k-cubetile" + hue(p.hue) + (on(p) ? "" : " dim")}
-          onClick={() => pick(p.key)}
+          {...grows(grown, "part:" + p.key)}
+          onClick={() => pick(p.key, "part:" + p.key)}
         >
           <span className="nm">{p.name}</span>
           <Best p={p} />
           <Over p={p} />
           <span className="mini">
-            {p.sets
-              .filter((s) => !s.warmup)
-              .map((s, i) => (
-                <span key={i} className="m">
-                  {p.plan[i] && (
-                    <span className="plan" style={{ height: yOf(p.plan[i]!.pct) }} />
-                  )}
-                  <i style={{ height: yOf(Math.max(s.pct ?? 0, 0.06)) }} />
-                </span>
-              ))}
+            {/* each beside its own plan: a warm-up before it takes none of the places */}
+            {p.sets.map((s, i) => {
+              const plan = planOf(p, i);
+              return (
+                !s.warmup && (
+                  <span key={i} className="m">
+                    {plan && <span className="plan" style={{ height: yOf(plan.pct) }} />}
+                    <i style={{ height: yOf(Math.max(s.pct ?? 0, 0.06)) }} />
+                  </span>
+                )
+              );
+            })}
           </span>
         </button>
       ))}
@@ -667,35 +690,29 @@ function Time({
   lit,
   grp,
   pickGroup,
+  grown,
 }: {
   d: CubeData;
   lit: CubePart | undefined;
   grp: string | null;
   pickGroup: (g: string) => void;
+  grown: Grown;
 }) {
   const fams = [...new Set(d.parts.map((p) => p.hue ?? ""))];
-  const share = (x: CubeSession, keep: (p: CubePart) => boolean) =>
-    d.parts.filter(keep).reduce((a, p) => a + (x.parts?.[p.key] ?? 0), 0);
-  const focus: ((p: CubePart) => boolean) | null = lit
-    ? (p) => p.key === lit.key
-    : grp
-      ? (p) => p.groups[0] === grp
-      : null;
+  const { s, vals, share, zoom } = timeOf(d, lit, grp);
   const fHue = lit?.hue ?? d.groups.find((g) => g.name === grp)?.hue;
-  const val = (x: CubeSession) => (focus ? share(x, focus) : x.work);
-  // zoomed: only the sessions that hold the pick, so its columns get the room (§289)
-  const s = focus ? d.sessions.filter((x) => x.today || val(x) > 0) : d.sessions;
-  const vals = s.map(val);
   const max = Math.max(...vals, 1);
   const lo = Math.min(...vals);
   // a number where it fits: every column up to 12, else today, the highest and the lowest
   const iMax = vals.indexOf(max);
   const iLo = vals.indexOf(lo);
   const says = (x: CubeSession, v: number, i: number) =>
-    v >= 50 && (x.today || (focus && (s.length <= 12 || i === iMax || i === iLo)));
+    v >= 50 && (x.today || (zoom && (s.length <= 12 || i === iMax || i === iLo)));
   const [a, b] = vals.length > 1 ? fit(vals) : [0, 0];
   const yv = (v: number) => 100 - (v / max) * 100;
   const ch = change(vals);
+  // a trend needs two sessions: then the columns are the key that says it
+  const Cols = vals.length > 1 ? "button" : "span";
   return (
     <div className="k-cubetime">
       <span className="k-line between">
@@ -704,17 +721,27 @@ function Time({
         </span>
         <b className={"v" + tone(ch)}>{F.signed(Math.round(ch * 100), "%")}</b>
       </span>
-      <span className={"cols" + (focus ? " zoom" : "")}>
+      <Cols
+        className={"cols" + (zoom ? " zoom" : "") + (vals.length > 1 ? " k-dc-hit" : "")}
+        {...(vals.length > 1
+          ? {
+              type: "button",
+              "aria-label": d.words.timeCap,
+              ...grows(grown, "time"),
+              onClick: () => grown.toggle("time"),
+            }
+          : {})}
+      >
         {s.map((x, i) => (
           <span
             key={i}
             className={"col" + (x.today ? " today" : "")}
-            style={{ "--i": i, "--h": cssShare(val(x) / max) } as CSSProperties}
+            style={{ "--i": i, "--h": cssShare(vals[i]! / max) } as CSSProperties}
           >
-            {focus || !x.parts ? (
+            {zoom || !x.parts ? (
               <i
-                className={"seg" + hue(focus ? fHue : undefined)}
-                style={{ height: cssShare(val(x) / max) }}
+                className={"seg" + hue(zoom ? fHue : undefined)}
+                style={{ height: cssShare(vals[i]! / max) }}
               />
             ) : (
               fams.map((f) => {
@@ -728,7 +755,7 @@ function Time({
                 ) : null;
               })
             )}
-            {says(x, val(x), i) && <b className="n">{k(val(x))}</b>}
+            {says(x, vals[i]!, i) && <b className="n">{k(vals[i]!)}</b>}
           </span>
         ))}
         {vals.length > 1 && (
@@ -736,7 +763,7 @@ function Time({
             <line x1="0" y1={yv(a)} x2="100" y2={yv(b)} />
           </svg>
         )}
-      </span>
+      </Cols>
       <div className="k-hrow k-cubemus" role="group" aria-label={d.words.weekCap}>
         {d.groups.map((g) => {
           const top = g.band[1] * 1.25;
@@ -748,6 +775,7 @@ function Time({
               type="button"
               className={"k-cubemu" + hue(g.hue) + state}
               aria-pressed={grp === g.name}
+              {...grows(grown, "group:" + g.name)}
               onClick={() => pickGroup(g.name)}
             >
               <span className="nm">{g.name}</span>

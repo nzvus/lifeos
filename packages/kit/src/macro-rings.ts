@@ -56,6 +56,8 @@ export type Ring = {
     v: number;
     t: number;
     mean?: number;
+    /** The days it is made of. */
+    meanDays?: number;
     /** Some lines lack it: a floor (Q-283 (a)). */
     atLeast?: boolean;
   } | null;
@@ -192,6 +194,7 @@ function limitOn(d: NutrientsData, k: MacroKey): Ring["limit"] {
         v: l.v + (l.planned ?? 0),
         t: l.t,
         ...(l.mean !== undefined ? { mean: l.mean } : {}),
+        ...(l.meanDays !== undefined ? { meanDays: l.meanDays } : {}),
         ...(l.atLeast ? { atLeast: true } : {}),
       }
     : null;

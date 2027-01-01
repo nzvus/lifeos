@@ -8,6 +8,7 @@ import { Fragment, useState } from "react";
 import { useGrown } from "./grown";
 import { sourceWord, type NumberSource, type SourceFor } from "./number-source";
 import { Glyph } from "./Glyph";
+import type { Inside } from "./inside-late";
 import { MoreKey } from "./List";
 import { listWindow } from "./list";
 import { MeasureNumber } from "./MeasureNumber";
@@ -32,10 +33,10 @@ type ColumnRow = {
   c: string;
   v: string;
   dim?: boolean;
-  /** Its need's tick on the bar (a micro's target), when it has one. */
-  mark?: string | null;
   /** A judged kind's good zone, its edges as ticks (a floor, a cap, or both). */
   marks?: string[];
+  /** The kind those ticks are of: what the tap says of them (PAT-115). */
+  kind?: Parameters<Inside["kindSaid"]>[0];
   /** Its icon (a macro's kind, W-53 (3)): `icons.json` nutrients «macro:kind». */
   icon?: string | undefined;
   /** Its «cos'è» key (`<family>:<key>`): a tap on the row grows it, the text inside (PAT-13). */
@@ -109,6 +110,7 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
         // a note held to type: the name is plain while it is (no field in a button)
         const says = r.originEdit ? undefined : r.about;
         const on = !!says && grown.key === r.key;
+        const said = on && inside && r.kind ? inside.kindSaid(r.kind) : null;
         return (
           <Fragment key={r.key}>
             <div
@@ -134,7 +136,6 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
                   )}
                   <span className="k-bar">
                     <i style={{ width: r.w, background: r.c }} />
-                    {r.mark && <span className="k-mark" style={{ left: r.mark }} />}
                     {r.marks?.map((x) => (
                       <span key={x} className="k-mark" style={{ left: x }} />
                     ))}
@@ -149,6 +150,7 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
             </div>
             {on && inside && (
               <inside.GrownPart grown={grown} label={r.name}>
+                {said && <inside.InfoTile {...said} explain={{ open: true }} />}
                 <inside.AboutTiles of={says} />
                 <inside.SourceTiles from={r.from} headSays onShut={grown.shut} />
               </inside.GrownPart>
@@ -226,6 +228,7 @@ export function MacroColumns({
           icon: k.key !== "none" ? m.key + ":" + k.key : undefined,
           about: k.key !== "none" ? "nutrient:" + m.key + "_" + k.key : undefined,
           marks: k.marks,
+          kind: k,
           edit:
             save && k.key !== "none"
               ? {

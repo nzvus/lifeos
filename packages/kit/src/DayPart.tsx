@@ -1,3 +1,4 @@
+"use client";
 /**
  * The parts of the day on Today's timeline (ledger UI-77, decided 30 Oct): a
  * full-width band of that part's sky that cuts the rail — the sun at its
@@ -5,10 +6,12 @@
  * band that closes the day. `EmptyTime` is a stretch that can be filled, passed
  * with nothing or still to come: a dashed bar in the rail's place and a thin «+».
  */
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
+import { useGrown } from "./grown";
 import { r2 } from "./numbers";
+import { SaidTile } from "./SaidTile";
 
 export type DayPartName = "Mattina" | "Pomeriggio" | "Sera" | "Notte";
 
@@ -82,7 +85,10 @@ export function DayPart({
   const end = name === "Fine giornata";
   const shut = onToggle !== undefined && !open;
   const Tag = onToggle ? "button" : "div";
-  return (
+  // the dashed icons it was tapped with: open it draws them no more, and says them (PAT-115)
+  const [told, tell] = useState<{ planned: number; of: number } | null>(null);
+  const dashed = icons.filter((g) => g.planned).length;
+  const band = (
     <Tag
       className={
         "k-part" +
@@ -93,7 +99,10 @@ export function DayPart({
       {...(onToggle
         ? {
             type: "button" as const,
-            onClick: onToggle,
+            onClick: () => {
+              tell(shut && dashed ? { planned: dashed, of: icons.length } : null);
+              onToggle();
+            },
             "aria-expanded": !shut,
             "aria-label":
               (label ?? name) +
@@ -175,6 +184,12 @@ export function DayPart({
       </svg>
     </Tag>
   );
+  return (
+    <>
+      {band}
+      {told && !shut && <SaidTile of={{ sign: "part", ...told }} />}
+    </>
+  );
 }
 
 /** «2 voci · 1.677 kcal»: on a narrow phone the count gives way to the kcal (kit.css). */
@@ -204,9 +219,23 @@ export function EmptyTime({
   what: string;
 }) {
   const word = what.replace(/^\+ /, "");
-  return (
+  const add = word[0]!.toUpperCase() + word.slice(1);
+  // the dashed hours say themselves (PAT-115); the key beside them adds, as ever
+  const grown = useGrown();
+  const { inside } = grown;
+  const on = grown.key !== null && !!inside;
+  const gap = (
     <div className="k-gap">
-      <span className="bar" />
+      <button
+        type="button"
+        className={"k-gapsay" + (on ? " k-grown" : "")}
+        aria-label={label}
+        aria-expanded={on}
+        {...grown.tile("empty")}
+        onClick={() => grown.toggle("empty")}
+      >
+        <span className="bar" />
+      </button>
       <button
         type="button"
         onClick={onOpen}
@@ -214,8 +243,19 @@ export function EmptyTime({
         aria-label={word + ": " + label}
       >
         <Glyph of={{ ui: "add" }} size="xs" decorative />
-        {word[0]!.toUpperCase() + word.slice(1)}
+        {add}
       </button>
+    </div>
+  );
+  return (
+    <div>
+      {gap}
+      {on && (
+        <inside.SignPart
+          grown={grown}
+          said={inside.rowSaid({ sign: "empty", label, add })}
+        />
+      )}
     </div>
   );
 }

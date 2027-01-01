@@ -87,7 +87,17 @@ export function lanesOf(a: {
     lanes.push({
       key: "caffe",
       glyph: { fam: "drink", kind: "coffee" },
-      level: { pts, mark: a.mark, fam: "drink" },
+      level: {
+        pts,
+        mark: a.mark,
+        fam: "drink",
+        says: {
+          unit: "mg",
+          now: "caffeina in circolo adesso",
+          end: "caffeina in circolo a fine giornata",
+          mark: "il limite per dormire bene",
+        },
+      },
     });
   }
   return lanes;
@@ -231,7 +241,7 @@ export function dayCardOf(a: {
   rough?: RoughDay | undefined;
   energy: Pick<
     Parameters<typeof dayEnergy>[0],
-    "priced" | "now" | "planned" | "tune" | "targets"
+    "priced" | "now" | "planned" | "tune" | "targets" | "ahead"
   > & {
     doses: readonly { at: Date; mg: number }[];
   };

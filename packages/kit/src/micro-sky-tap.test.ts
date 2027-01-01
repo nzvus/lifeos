@@ -45,9 +45,38 @@ it("its tile grows into one part with the label inside, and the same tap shuts i
   expect(classed("k-grown")["className"]).toContain("k-msky-tile");
   expect(small.it!.find(part()["children"], (p) => "factorOf" in p)["held"]).toBe(null);
   expect(classed("k-msky-bars")["aria-expanded"]).toBe(true);
+  // a key's press falls on no bar: none says itself first
+  expect(small.it!.find(part()["children"], (p) => "factorOf" in p)["touched"]).toBe(
+    null,
+  );
   // its part goes back up into it
   const grown = part()["grown"] as Grown;
   grown.leave.current = () => grown.set(null);
   tap();
   expect(part).toThrow();
+});
+
+it("the bar under the finger says its signs in the part the same tap opens (PAT-115)", async () => {
+  const { MicroSky } = await import("./MicroSky");
+  const draw = () => small.it!.draw(() => MicroSky({ micros, reading: "day" }));
+  const bars = () =>
+    small.it!.find(draw(), (p) =>
+      String(p["className"]).split(" ").includes("k-msky-bars"),
+    ) as Record<"onPointerDown" | "onClick", (e?: unknown) => void>;
+  const at = {
+    dataset: { k: "zn" },
+    getBoundingClientRect: () => ({ left: 0, right: 20 }),
+  };
+  const e = { currentTarget: { querySelectorAll: () => [at] }, clientX: 5 };
+  bars().onPointerDown(e);
+  bars().onClick();
+  const label = small.it!.find(draw(), (p) => "factorOf" in p);
+  expect(label["touched"]).toBe("zn");
+  const { MicroLabel } = await import("./MicroLabel");
+  const first = small.it!.find(
+    MicroLabel(label as Parameters<typeof MicroLabel>[0]),
+    (p) => "explain" in p,
+  );
+  expect(first["title"]).toBe("Zinco 1\u00a0mg");
+  expect(first["text"]).toContain("9 sotto il fabbisogno del giorno");
 });

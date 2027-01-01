@@ -42,5 +42,9 @@ coming sessions), W-219 (the days and the month). The sleep chart's page is an o
 | rows and words that only name marks (legends) | 13 | 13 |
 | keys with an icon alone | 3 | 44 |
 
+**Built 1 Jan, late:** of the 118 silent and owed above, 60 are left, and about half of those on no page in use. The day's card, rows and bar, the charts, the voto and the cube say
+themselves (`energy-says`, `nutrient-says`, `row-says`, `charts-says`, `line-says`, `cube-says`, all through `valueSaid`). The day's, the voto's and the cube's legends are gone. Left on
+pages in use: the live session (`LiveRun`, `LiveCard`, `Dock`), `Time`, `MonthGrid`, `DateNav`, the sleep's dial. The fill's own look (A) is not built: the hatch and dash are today's.
+
 33 more signs mean nothing (a skeleton, a backdrop). The three keys: the day's «whole» or «roughly» tick, and in «Ripeti» the amounts and the part of the day: they only light.
 The verdicts are in `scripts/signs.json`; the check in `npm run lint` lets both counts, silent and legends, only go down. It does not see a mark drawn by inline style or SVG attributes, nor if a sentence fits its mark.

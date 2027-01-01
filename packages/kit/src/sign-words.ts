@@ -2,13 +2,15 @@
  * The pieces a sign's sentence is made of (PAT-115, `sign-says.ts`): apart from `words.ts`, which is in
  * every page's first load, since only a tap says them (W-237).
  */
+import { F } from "./format";
+
 export const SIGNS = {
   and: " e ",
   all: "In tutto",
   state: {
     done: "fatto",
     planned: "previsto",
-    late: "previsto e non segnato, l’ora è passata,",
+    late: "da segnare",
     expected: "atteso",
     half: "fatto in parte",
     skipped: "saltato",
@@ -24,6 +26,9 @@ export const SIGNS = {
     worked: "il valore calcolato",
     norm: "la fascia consigliata",
     usual: "il tuo solito",
+    mean: "la media della settimana",
+    line: "la linea",
+    other: "l’altro voto",
   },
   /** The same after its name: whose number it is. */
   by: {
@@ -31,11 +36,97 @@ export const SIGNS = {
     worked: "stimato",
     norm: "consigliato",
     usual: "di solito",
+    mean: "",
+    line: "",
+    other: "qui",
   },
   noRef: (name: string) => `${name} non si sa`,
-  sure: (sd: string) => `, ${sd} in più o in meno`,
+  sure: (sd: string) => `${sd} in più o in meno`,
+  /** What is still to come, after a value of now. */
+  then: (each: string) => `poi ${each}`,
+  /** The day's energy (`energy-says.ts`). */
+  energy: {
+    eaten: "mangiato",
+    spent: "consumato",
+    use: "il consumo",
+    useByNow: "il consumo fin qui",
+    useAtEnd: "il consumo a fine giornata",
+    way: "l’intervallo del tuo obiettivo",
+    target: "l’obiettivo del giorno",
+    even: "Pari al consumo",
+    counts: (v: string) => `comprende ${v} da mangiare`,
+  },
+  /** The charts over time (`charts-says.ts`). */
+  charts: {
+    band: "la fascia",
+    line: "la linea",
+    dashed: "linea tratteggiata",
+    before: (v: string) => `la volta prima ${v}`,
+    hollow: "punto vuoto, quel giorno la linea non ha un valore",
+    last: (day: string) => `ultimo punto il ${day}`,
+    ahead: (when: string, v: string) =>
+      `${when} atteso ${v}, e il ventaglio dice solo che non è certo.`,
+    usual: (span: string, of: string) => `di solito ${span}, ${of}.`,
+    noUsual: "il tuo solito non si sa.",
+  },
   gap: (v: string, over: boolean) => `${v} ${over ? "sopra" : "sotto"}`,
-  same: "pari a:",
+  same: "pari",
+  inside: "dentro",
+  atLeast: "è il minimo, di qualche cibo non si sa",
+  /** A vitamin's, a mineral's, a macro's (`nutrient-says.ts`). */
+  nutrient: {
+    vitamin: (letter: string) => `vitamina ${letter}`,
+    need: "il fabbisogno del giorno",
+    limit: "il limite del giorno",
+    least: "il minimo",
+    before: "prima della preparazione",
+    week: (days: number | undefined) =>
+      "la media della settimana" + (days === undefined ? "" : ` (${days} giorni)`),
+  },
+  /** A session's sets, runs and sessions over time (`cube-says.ts`). */
+  cube: {
+    done: "Fatto",
+    toDo: "Da fare",
+    warmup: "Riscaldamento",
+    notCounted: "non conta nel totale né per il record",
+    reps: (n: number) => F.plural(n, "ripetizione", "ripetizioni"),
+    sets: "serie",
+    planned: (v: string) => `previsto ${v}`,
+    asPlanned: "come previsto",
+    last: (v: string) => `l’ultima volta ${v}`,
+    asLast: "come l’ultima volta",
+    times: (n: number) => `${n} volte `,
+    record: (before: string) => `è un record, prima era ${before}`,
+    isRecord: "è un record",
+    noRecord: "prima di oggi nessun record",
+    recordUnknown: "il record di prima non si sa",
+    ofRecord: (share: number, before: string | undefined) =>
+      `${share}\u00a0% del record di prima` + (before ? `, ${before}` : ""),
+    atRecord: (before: string) => `pari al record di prima, ${before}`,
+    line: (before: string) => `il record di prima è ${before}`,
+    /** An exercise, or a session's work, over its sessions. */
+    trend: (n: number) => `Tendenza in ${n} sessioni`,
+    noTrend: "meno di due sessioni, nessuna tendenza",
+    noLoad: "nessun carico da contare",
+    fromTo: (a: string, b: string) => `da ${a} a ${b}`,
+    flat: (v: string) => `ferma a ${v}`,
+    of: (what: string) => ` di ${what}`,
+    recordBy: (gap: string) => `oggi è il record, ${gap} sopra il migliore di prima`,
+    today: (gap: string | null, over: boolean) =>
+      gap === null
+        ? "oggi pari al migliore di prima"
+        : `oggi ${gap} ${over ? "sopra" : "sotto"} il migliore di prima`,
+    /** The three runs: each one's name, and its name after «sotto». */
+    run: { done: "fatto", plan: "previsto", last: "l’ultima volta" },
+    than: { done: "quanto fatto", plan: "il previsto", last: "l’ultima volta" },
+    week: (name: string) => `${name} in 7 giorni`,
+  },
+  /** A voto's two lines, the voto beside it (`line-says.ts`). */
+  line: {
+    score: "voto",
+    name: (word: string) => `«${word}»`,
+    other: (label: string, all: string) => `«${label}» (${all} in tutto)`,
+  },
   /** With no variant picked in a row (`VariantRow`). */
   pickOff: {
     brands: {
@@ -61,4 +152,46 @@ export const SIGNS = {
   none: (none: string, each: string) => `${none} (${each})`,
   weighed: "Conta di più quella che usi di più.",
   alone: (one: string) => `Tocca ${one} per vederla sola.`,
+} as const;
+
+/** The signs of the day's rows, of a thing's row and of the clock (`row-says.ts`, W-267). */
+export const ROW_SIGNS = {
+  planned: "Previsto",
+  hour: (time: string) => `alle ${time}`,
+  hourAt: (time: string) => `Alle ${time}`,
+  noHour: "senza orario",
+  at: { morning: "al mattino", afternoon: "nel pomeriggio", evening: "di sera" },
+  notMarked: "non ancora segnato",
+  late: "l’ora è passata e non è segnato",
+  toSave: "da salvare con la spunta",
+  running: "In corso",
+  since: (time: string) => `dalle ${time}`,
+  notOver: "non è finito",
+  fav: "Preferito",
+  favWhy: "è tra quelli che registri in più giorni. Si calcola da solo.",
+  bin: "Archiviato",
+  binWhy: "non compare più quando aggiungi. Quello che hai registrato resta.",
+  some: (planned: number, of: number) =>
+    `${planned} ${planned === 1 ? "prevista" : "previste"}` +
+    (planned < of ? ` su ${of}` : ""),
+  oneNotMarked: "non ancora segnata.",
+  someNotMarked: "non ancora segnate.",
+  now: (time: string) => `Adesso, ${time}`,
+  nowWhy: "sopra la riga quello che viene prima, sotto quello che deve venire.",
+  fill: (add: string) => `tocca «${add}» per aggiungere qui.`,
+  logged: "segnato",
+  closed: "è tutto quello che hai mangiato.",
+  middle: "I conti della giornata usano il valore a metà.",
+  toTick: "Da confermare con la spunta.",
+  orPull: "se è tutto tocca la spunta, se manca qualcosa tira la barra.",
+  repeats: "si ripete",
+  amountsHere: "Con le quantità di qui",
+  amountsBefore: "Con le quantità di prima",
+  noExact: ", senza un’ora precisa",
+  atThis: "a quest’ora",
+  advised: "Ore consigliate",
+  proven: "con prove solide",
+  chosen: (time: string, how: string | null) =>
+    how === null ? `${time} è fuori.` : `${time} è dentro, ${how}.`,
+  fresh: (one: string) => `${one} non ancora salvata, resta solo se confermi.`,
 } as const;

@@ -87,6 +87,8 @@ export function MicroSky({
   }, [waiting]);
   // the micro a hold on its bar opened the label on, its amount then typed at once
   const [held, setHeld] = useState<string | null>(null);
+  // the bar a tap fell on: the part says its signs first (PAT-115)
+  const [touched, setTouched] = useState<string | null>(null);
   // why a hold types nothing here, said in the head's own line for as long as it takes to read
   const [why, setWhy] = useState<string | null>(null);
   useEffect(() => {
@@ -127,6 +129,7 @@ export function MicroSky({
     if (!b) return;
     if (!(amount && b.edit) && !(lit?.save && factorOf(b.key))) return setWhy(no);
     setHeld(b.key);
+    setTouched(null);
     if (!open) grown.toggle(LABEL);
   }, column);
   if (waiting)
@@ -209,6 +212,9 @@ export function MicroSky({
             }}
             onClick={() => {
               setHeld(null);
+              // the tap that shuts it changes nothing in what goes; a key's press fell on no bar
+              if (!open) setTouched(under.current);
+              under.current = null;
               grown.toggle(LABEL);
             }}
             style={{ "--goal": 1 / DAY_SCALE } as CSSProperties}
@@ -277,6 +283,7 @@ export function MicroSky({
             whole={whole}
             factorOf={factorOf}
             held={held}
+            touched={touched}
             onNo={() => setWhy(no)}
             {...(amount ? { save: amount } : {})}
             {...(lit?.save ? { saveFactor: lit.save } : {})}
