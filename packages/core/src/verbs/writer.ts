@@ -25,9 +25,18 @@ import {
 import { alias, getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
 import { pgError } from "../db/pg-error";
+import { together, type Answers, type Asked } from "../db/together";
 import { Stale, whole } from "../db/whole";
 import { ownedBy, type Owner } from "../identity/owner";
-import { addChange, addTogether, addWithChange, sideOf, writeName } from "../sync/list";
+import {
+  addChange,
+  addTogether,
+  addWithChange,
+  lockAsked,
+  lockOwner,
+  sideOf,
+  writeName,
+} from "../sync/list";
 import { netOf, OneByOne } from "./net";
 import { pastOf } from "./past-of";
 import { json, names, rowJson, side, sides, type OwnedTable } from "./row-json";
@@ -68,6 +77,8 @@ export class Writer {
   private writes = 0;
   /** The writes that wait, in their order (`addLater`). */
   private waiting: Waiting[] = [];
+  /** The owner's lock is held, since a read that saw this last line of the list (`underLock`). */
+  private locked: { seen: string | null } | null = null;
   constructor(
     private readonly on: Db,
     readonly owner: Owner,
@@ -75,8 +86,13 @@ export class Writer {
      * `once`: run with no transaction, so a second write is refused before it runs (Q-577 (a));
      * `listAs`: its write and its line in the list of changes, under this name, are one
      * statement (Q-591 (a); `once` only: a line is a verb's whole change).
+     * `guess`: the whole verb may run again, so its lock may go with its read (`underLock`).
      */
-    private readonly opts: { once?: boolean; listAs?: string | undefined } = {},
+    private readonly opts: {
+      once?: boolean;
+      listAs?: string | undefined;
+      guess?: boolean;
+    } = {},
   ) {
     if (opts.listAs !== undefined && !opts.once)
       throw new Error("a Writer lists its writes only for a verb that writes once");
@@ -93,10 +109,35 @@ export class Writer {
   }
 
   /**
+   * These selects with the owner's lock held, for what must still be so at the write: one statement
+   * with the lock in it, when the verb may run again should another command have come between
+   * (W-286 (2); `lockAsked`); else the lock first.
+   */
+  async underLock<Q extends Record<string, Asked>>(parts: Q): Promise<Answers<Q>> {
+    if (!this.locked && this.opts.guess) {
+      const { lock, ...read } = await together<Record<string, Asked>>(this.db, {
+        ...parts,
+        lock: lockAsked(this.db, this.owner),
+      });
+      this.locked = { seen: (lock as { seen: string }[])[0]!.seen };
+      return read as Answers<Q>;
+    }
+    if (!this.locked) await lockOwner(this.db, this.owner);
+    this.locked ??= { seen: null };
+    return together(this.db, parts);
+  }
+
+  /** Whether what it read under the lock may be older than the lock. */
+  get guessed(): boolean {
+    return this.locked?.seen != null;
+  }
+
+  /**
    * The writes that wait, sent in one statement; `line`: the verb's line in the list too, every
    * change it made (the door's, at the verb's end), in the same statement when it may.
    */
-  async send(line?: { device: string; changeId?: string }) {
+  async send(as?: { device: string; changeId?: string }) {
+    const line = as && { ...as, seen: this.locked?.seen ?? null };
     const waiting = this.waiting.splice(0);
     // the line holds the owner's lock: it comes after every row another command may hold
     const apart = !waiting.length || waiting.some((w) => w.checked);

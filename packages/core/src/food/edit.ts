@@ -17,8 +17,7 @@ import { isoDay } from "../kinds/recurrence";
 import { time } from "../entries/inputs";
 import { isRead, keepLater } from "../catalog/keep-past";
 import { liveItem, liveTwin } from "../catalog/live";
-import { foodOf, pastOf, type Past } from "../catalog/past-read";
-import { lockOwner } from "../sync/list";
+import { asPast, foodOf, pastOf, type Past } from "../catalog/past-read";
 import { call, defineVerb } from "../verbs/door";
 import { SNAPSHOT_FIELDS } from "./choices";
 import { COMPOUND_FIELDS } from "./compounds";
@@ -185,13 +184,12 @@ export const createProductVerb = defineVerb({
   }),
   write: async (w, { foodId, brand, values, sources, barcode }, given) => {
     const moves = isRead(Object.keys(values));
-    if (moves) await lockOwner(w.db, w.owner);
     const twin = alias(catalogItems, "twin");
     const taken = sql`exists (select 1 from ${catalogItems} as "twin"
       where ${ownedBy(twin, w.owner)} and ${twin.catalog} = 'product'
         and ${twin.parentId} = ${foodId} and ${twin.deletedAt} is null
         and lower(${twin.name}) = lower(${brand}))`;
-    const [food] = await w.db
+    const asked = w.db
       .select({
         taken: sql<boolean>`${taken}`,
         past: moves ? pastOf(w, [foodId]) : sql<Past | null>`null`,
@@ -205,6 +203,7 @@ export const createProductVerb = defineVerb({
           isNull(catalogItems.deletedAt),
         ),
       );
+    const [food] = moves ? (await w.underLock({ asked })).asked : await asked;
     if (!food) return "gone" as const;
     if (food.taken) return "taken" as const;
     const id = given ?? crypto.randomUUID();
@@ -220,7 +219,7 @@ export const createProductVerb = defineVerb({
     ]);
     // a new marca moves its ingrediente's mean: what was eaten of it says what it said
     if (food.past)
-      await keepLater(w, food.past, [
+      await keepLater(w, asPast(food.past), [
         { table: "catalog_items", before: [], after: [row] },
         { table: "catalog_values", before: [], after: says },
       ]);
@@ -311,23 +310,13 @@ export const setEstimateVerb = defineVerb({
   ): Promise<EstimateBefore | "gone" | "field"> => {
     // a food's own factor per prep (Q-336 (a)): % kept, on the food only (its brands read it)
     const factor = OWN_FACTOR_FIELDS.includes(field);
-    await lockOwner(w.db, w.owner);
     const at = and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, field))!;
-    const [item] = await w.db
+    const thing = w.db
       .select({
         catalog: catalogItems.catalog,
-        old: catalogValues,
         past: pastOf(w, foodOf(w.owner, itemId)),
       })
       .from(catalogItems)
-      .leftJoin(
-        catalogValues,
-        and(
-          ownedBy(catalogValues, w.owner),
-          at,
-          eq(catalogValues.itemId, catalogItems.id),
-        ),
-      )
       .where(
         and(
           ownedBy(catalogItems, w.owner),
@@ -336,6 +325,12 @@ export const setEstimateVerb = defineVerb({
           isNull(catalogItems.deletedAt),
         ),
       );
+    const was = w.db
+      .select()
+      .from(catalogValues)
+      .where(and(ownedBy(catalogValues, w.owner), at));
+    const read = await w.underLock({ thing, was });
+    const [[item], [old]] = [read.thing, read.was];
     const meal = !!item && mealCatalogs().includes(item.catalog);
     if (meal && !(await readRecipeFamily(w.db, w.owner)).mealEstimates.has(itemId))
       return "gone";
@@ -351,7 +346,6 @@ export const setEstimateVerb = defineVerb({
     if (factor && num !== null && !(Number(num) > 0 && Number(num) <= 200))
       return "field";
     if (!item || (factor && !isLevelsRoot(item.catalog))) return "gone";
-    const { old } = item;
     const says = {
       ...{ num, source: "typed", confidence: "1" },
       ...(meal ? { confidence: ESTIMATE_CONFIDENCE } : {}),
@@ -361,11 +355,11 @@ export const setEstimateVerb = defineVerb({
     if (num !== null && old?.num != null)
       await w.changeLater(catalogValues, at, { ...says, unit: null });
     else {
-      if (old) await w.drop(catalogValues, at);
+      if (old) await w.dropLater(catalogValues, at);
       if (num !== null) await w.addLater(catalogValues, [{ itemId, field, ...says }]);
     }
     const key = { itemId, field };
-    await keepLater(w, item.past, [
+    await keepLater(w, asPast(item.past), [
       {
         table: "catalog_values",
         before: [key],

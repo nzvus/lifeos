@@ -32,6 +32,7 @@ export async function joinRepeats(
     (b) => thingOf(b) === goneId && kept.some((k) => samePlace(b, k)),
   );
   if (!(await join()) || !goes.length) return;
+  await w.send();
   const { clock } = await readClock(w.db, w.owner);
   const p = { today: logicalDay(at, clock), clock, at };
   const say = (b: Block, field: string, text: string) =>

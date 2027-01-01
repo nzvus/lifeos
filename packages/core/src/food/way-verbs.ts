@@ -103,14 +103,24 @@ async function namesClash(
   folded: readonly string[] = [],
 ): Promise<{ twice: string | null; renamed: { id: string; name: string }[] }> {
   const both = [mealId, dishId];
+  // the dish's first ricetta goes by its own name, once it has one
+  const first = sql`coalesce(case when ${catalogItems.id} = ${dishId} then nullif(${catalogValues.text}, '') end, ${catalogItems.name})`;
   const rows = await w.db
     .select({
       id: catalogItems.id,
-      name: catalogItems.name,
-      key: sql<string>`lower(${catalogItems.name})`,
+      name: sql<string>`${first}`,
+      key: sql<string>`lower(${first})`,
       archivedAt: catalogItems.archivedAt,
     })
     .from(catalogItems)
+    .leftJoin(
+      catalogValues,
+      and(
+        ownedBy(catalogValues, w.owner),
+        eq(catalogValues.itemId, catalogItems.id),
+        eq(catalogValues.field, WAY_FIELD),
+      ),
+    )
     .where(
       and(
         ownedBy(catalogItems, w.owner),
@@ -119,24 +129,7 @@ async function namesClash(
       ),
     )
     .orderBy(catalogItems.createdAt, catalogItems.id);
-  const [first] = await w.db
-    .select({
-      name: catalogValues.text,
-      key: sql<string>`lower(${catalogValues.text})`,
-    })
-    .from(catalogValues)
-    .where(
-      and(
-        ownedBy(catalogValues, w.owner),
-        eq(catalogValues.itemId, dishId),
-        eq(catalogValues.field, WAY_FIELD),
-      ),
-    );
-  const its = rows.flatMap((r) =>
-    folded.includes(r.id)
-      ? []
-      : [r.id === dishId && first?.name ? { ...r, name: first.name, key: first.key } : r],
-  );
+  const its = rows.filter((r) => !folded.includes(r.id));
   // those in use first: an archived one gives its name up to them
   its.sort((a, b) => Number(!!a.archivedAt) - Number(!!b.archivedAt));
   const again = its.filter((x, i) => its.findIndex((y) => y.key === x.key) < i);
@@ -156,6 +149,17 @@ async function rename(w: Writer, renamed: readonly { id: string; name: string }[
   for (const { id, name } of renamed)
     await w.change(catalogItems, eq(catalogItems.id, id), { name });
 }
+
+/** The meal and what is under it, under the dish: the binned ones too, so put back each is there. */
+const putUnder = (w: Writer, mealId: string, dishId: string) =>
+  w.changeLater(
+    catalogItems,
+    or(eq(catalogItems.parentId, mealId), eq(catalogItems.id, mealId))!,
+    {
+      parentId: dishId,
+      catalog: sql`case when ${catalogItems.id} = ${mealId} then 'recipe_way' else ${catalogItems.catalog} end`,
+    } as never,
+  );
 
 /**
  * «È una ricetta di…» (Q-569 (a), MOD-21): a saved meal of his becomes a ricetta of another dish. Its
@@ -186,12 +190,7 @@ export const makeWayOfVerb = defineVerb({
     const { twice, renamed } = await namesClash(w, mealId, dishId);
     if (twice !== null) return "taken";
     await rename(w, renamed);
-    // the binned ones too: put back, each is under the dish
-    await w.change(catalogItems, eq(catalogItems.parentId, mealId), { parentId: dishId });
-    await w.change(catalogItems, eq(catalogItems.id, mealId), {
-      catalog: "recipe_way",
-      parentId: dishId,
-    });
+    await putUnder(w, mealId, dishId);
     return "ok";
   },
 });
@@ -320,7 +319,11 @@ export const joinMealVerb = defineVerb({
       w,
       { goneId: mealId, keepIds: [dishId, ...(own ? [own] : [])], at },
       async () => {
-        if (!own) return (await within(w, makeWayOfVerb, { mealId, dishId })) === "ok";
+        // `joining` asked already all that `makeWayOf` would
+        if (!own) {
+          await putUnder(w, mealId, dishId);
+          return true;
+        }
         // what is under it goes to the dish, never under a ricetta (MOD-21)
         if (own !== dishId)
           await w.change(catalogItems, eq(catalogItems.parentId, mealId), {

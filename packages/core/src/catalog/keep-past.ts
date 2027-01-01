@@ -25,11 +25,12 @@ import { EDIBLE_FIELD } from "../food/edible";
 import { isKept, KEPT, READ_BY, saysAll } from "../food/kept-line";
 import { ownedBy } from "../identity/owner";
 import { levelOf } from "../kinds/traits";
-import { lockOwner } from "../sync/list";
 import type { Change, Writer } from "../verbs/writer";
 import {
+  asPast,
   driftOf,
   keptRow,
+  pastAsked,
   pastOf,
   pastOfLines,
   pastTicked,
@@ -142,8 +143,8 @@ async function keep<T>(
   { join = false, way = "worked out" }: { join?: boolean; way?: Way } = {},
 ): Promise<T> {
   if (foods.length === 0) return change();
-  await lockOwner(w.db, w.owner);
-  const past = await readPast(w, pastOf(w, foods, today));
+  const read = await w.underLock({ past: pastAsked(w, pastOf(w, foods, today)) });
+  const past = asPast(read.past[0]!.past);
   const lines = past.lines.filter((l) => !saysAll(l.values));
   if (lines.length === 0) return change();
   const from = w.changes.length;
@@ -197,7 +198,7 @@ export const keepSaid = <T>(
 ): Promise<T> => keep(w, foods, null, change, way ? { way } : {});
 
 /**
- * `keepSaid` for a verb that read what was eaten in a read of its own (`pastOf`, `lockOwner` before it),
+ * `keepSaid` for a verb that read what was eaten in a read of its own (`pastOf`, `Writer.underLock`),
  * before its writes: `rows`, what these write of the food, as a change says them. The rows the lines
  * keep go with them (`addLater`).
  */
