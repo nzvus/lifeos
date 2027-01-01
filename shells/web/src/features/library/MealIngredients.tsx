@@ -294,7 +294,7 @@ export function MealIngredients({
       ...(f.brand ? { meta: f.brand } : {}),
       ...(still ? {} : brandChoice(f)),
       amount: F.num(f.quantity, f.unit),
-      value: +f.quantity.toFixed(1),
+      value: f.quantity,
       unit: f.unit,
       editable: !still,
       ...(f.href ? { href: f.href } : {}),
@@ -311,7 +311,7 @@ export function MealIngredients({
     if (held) return saved(server.held(id, held, to));
     const f = ingredients.own[lines.indexOf(line)];
     if (!f) return food.brands.gone;
-    return kept(server.food(id, lineAt(f), to === null ? null : +to.toFixed(1)));
+    return kept(server.food(id, lineAt(f), to === null ? null : +to.toFixed(2)));
   }
   /** A line's change saved; refused, the line or its brand is no longer there. */
   const kept = async (answer: Promise<Answer>) =>
