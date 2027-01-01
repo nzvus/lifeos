@@ -5,7 +5,7 @@ Every case is judged first against one rule: **a day already eaten never changes
 How it was known: the code was opened for all 123; 52 were also run, in a throwaway test kept out of the repo. Nothing was tried on the user's
 own data (no export found on this computer) nor on a screen.
 
-The counts of this table are as first read, before any mend. **Counted again on 1 Jan 2027, all 123 from the code of then: 88 right, 10 differ, 13 missing, 12 make no sense** (31 Dec: 57, 37, 17, 12).
+The counts of this table are as first read, before any mend. **Counted again on 1 Jan 2027, all 123 from the code of then: 90 right, 10 differ, 11 missing, 12 make no sense** (31 Dec: 57, 37, 17, 12).
 The table's own rows say what is mended. None of the 25 left can be mended without a look or the user's word:
 
 - **The ricetta picked, a cooked dish** (5; Q-693, Q-695): PA-23, PA-28, PA-29, RI-11, RI-14.
