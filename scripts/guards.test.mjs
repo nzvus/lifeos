@@ -323,6 +323,32 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(push().did).toHaveLength(3);
   }, 30_000);
 
+  it("once the code passed, a note alone runs the tests that name it; code or a table runs all", () => {
+    const { root, put, push } = pushed({ fleet: GIVES });
+    const ran = () => push().did.filter((l) => l.startsWith("npx"));
+    const related = (did) => did.filter((l) => l.includes("vitest related")).length;
+    const note = "docs/spec/changes/2099-01-01-x/note-a.md";
+    put(note, "one\n");
+    expect(related(ran())).toBe(1);
+    put(note, "two\n");
+    expect(ran()).toEqual([]);
+    put("packages/core/src/b.test.mjs", 'read("note-a.md");\n'); // a file of code: all of it
+    execFileSync("git", ["-C", root, "add", "packages"]);
+    expect(related(ran())).toBe(1);
+    put(note, "three\n");
+    const named = ran();
+    expect([named.length, related(named)]).toEqual([1, 0]);
+    expect(named[0]).toMatch(/vitest run .* packages\/core\/src\/b\.test\.mjs$/);
+    put("docs/spec/orca/objects.md", "| a |\n"); // a test may make this name
+    expect(related(ran())).toBe(1);
+    // a red one is asked again, whole
+    put("packages/core/src/a.ts", "export const a = 3;\n");
+    put("home/bin/npx", "#!/bin/sh\nexit 1\n");
+    expect(push().status).toBe(2);
+    put(note, "four\n");
+    expect(push().status).toBe(2);
+  }, 30_000);
+
   it("a push whose turn does not come is refused, says the command, leaves nothing running (W-282)", () => {
     const { root, push } = pushed({ fleet: STAYS });
     const r = push({}, 5, 2);

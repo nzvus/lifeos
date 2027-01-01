@@ -878,6 +878,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **1 Jan, a sign's sentence (PAT-115), undone by reverting its commit:** the unit is said once and a doubt as «±», as the bars write it (six lines became four); a planned box with its hour to come holds no
   sentence, as the hour beside it has one at its tap and words that always stand were refused; one whose hour is gone says so. «level» and «line» were one idea: `line`.
 - **1 Jan, the three choices accepted by the user after a look at the app (Q-693, Q-694, Q-695), nothing to undo:** «the things you built in lifeos are ok. yc». It covers these three alone, not the signs (#853), a pasto's line nor NOVA.
+- **2 Jan, the waits of lifeos's jobs, undone by reverting each commit:** of 147 hours waited in a week (27 Dec to 1 Jan), 37 stood behind a push's checks, which had the whole computer since one run reached
+  10 GB. Test databases give their memory back at their close; a push that changed only a note runs the tests that name it (13 of 57 later pushes); CI's kit photos in six parts and its tests in three, cut by
+  seconds (longest part of photos 670 → 413 s of tests). Every check runs as before. Numbers and the model of fleet's line: `LIFEOS/review/2027-01-01/waits/`. Replaces «five parts» below.
 - **1 Jan, CI's kit photos in five parts, 20 minutes each (W-274), undone by reverting its commit:** four parts took 390 to 904 s, and two runs of #862 were cancelled at their 15 minutes, one with 4 of 70 tests left,
   its photos lost with it. Playwright never splits a file, so a part cannot go under its longest one: five parts take about a third off the worst. No test left the check.
 - **1 Jan, a pasto's line shuts as every grown tile (Q-697 (a), W-273 (5)), undone by reverting its commit:** a tap outside shuts it too, where it stayed open; the food stays lit, so the bars above still
