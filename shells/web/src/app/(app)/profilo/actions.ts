@@ -1,7 +1,7 @@
 "use server";
 /** Saving the settings (V-14): the session's owner, the form checked by core, then saved. */
 import { revalidatePath } from "next/cache";
-import { ungrouped } from "@lifeos/kit";
+import { typedNumber } from "@lifeos/kit";
 import { formOf } from "@/app/_server/form";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -51,9 +51,12 @@ export async function saveSettingsForm(
     new Date().getUTCFullYear(),
   );
   // The time decides the state (MOD-15 as amended): the slack and what a past planned becomes.
-  const slack = Number(ungrouped(form["slackMin"] ?? "", true));
+  const slack = typedNumber(form["slackMin"] ?? "", true);
   const slackOk =
-    Number.isInteger(slack) && slack >= SLACK_RANGE.min && slack <= SLACK_RANGE.max;
+    slack !== null &&
+    Number.isInteger(slack) &&
+    slack >= SLACK_RANGE.min &&
+    slack <= SLACK_RANGE.max;
   if (!checked.ok || !slackOk) {
     const errors: Record<string, string> = {};
     if (!checked.ok)

@@ -199,6 +199,18 @@ it("«Confezioni» and «Vale come adesso» read «1.000» as a thousand", async
     saved: false,
     errors: { slackMin: expect.any(String) },
   });
+  // emptied or not a number: refused, never kept as 0 (W-279); 0 typed is 0
+  for (const [text, ok] of [
+    ["", false],
+    [" ", false],
+    ["abc", false],
+    ["1e2", false],
+    ["0x10", false],
+    ["0", true],
+  ] as const) {
+    form.set("slackMin", text);
+    expect((await saveSettingsForm(first, form)).saved, text).toBe(ok);
+  }
 });
 
 /** What a form posts, with the id its screen made. */
