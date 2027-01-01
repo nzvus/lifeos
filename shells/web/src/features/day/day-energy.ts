@@ -7,7 +7,7 @@
  */
 import { tint, type DayHoursData, type DayLane, type EnergyData } from "@lifeos/kit";
 import { DAY_TAGS, dayHours, type DayTag, type PricedDay } from "@lifeos/core/energy";
-import type { FoodTargets } from "@lifeos/core/day";
+import { whoseKcal, type FoodTargets } from "@lifeos/core/day";
 import { daySpend, type DayNow, type Tune } from "./burn";
 
 /** kcal per gram, for each meal's macro split (Atwater; fibre ≈ 2). */
@@ -107,6 +107,7 @@ export function dayEnergy(a: {
       a.planned?.count ? Math.max(0, spend.end - plain) : 0,
     );
   }
+  const whose = a.targets && whoseKcal(a.targets);
   const e: EnergyData = {
     pasti: a.pasti.map((p) => ({
       key: p.key,
@@ -123,6 +124,7 @@ export function dayEnergy(a: {
       ...(p.planned ? { planned: true } : {}),
     })),
     target: a.kcal?.t ?? null,
+    ...(whose ? { whose } : {}),
     ...(a.said ? { said: a.said } : {}),
     ...(a.ahead ? { ahead: true } : {}),
     tone: a.tone,

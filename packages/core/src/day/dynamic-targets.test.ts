@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { foodParams, type Goal } from "../goals";
-import { dynamicTargets, targetsOn, type TargetDecision } from "./targets";
+import { dynamicTargets, targetsOn, whoseKcal, type TargetDecision } from "./targets";
 
 // «Rec»'s numbers as goals (drizzle/0008 copies them unchanged) and the automatic week of 19 Oct.
 const goal = (source: string, value: number): Goal => ({
@@ -98,5 +98,30 @@ describe("a day's targets from the food goals (FD-20, FD-21, FD-22, PL-61)", () 
     expect(targetsOn([changed, auto], "2026-10-24", rec)!.kcal).toBe(2211);
     // After its 7 days an automatic week is not in force.
     expect(targetsOn([auto], "2026-10-26", rec)).toBeNull();
+  });
+
+  it("W-271: whose the kcal are, for each origin, and the numbers as they were", () => {
+    const row = (kind: TargetDecision["kind"], payload: TargetDecision["payload"]) => ({
+      kind,
+      day: "2026-10-19",
+      payload,
+    });
+    const whose = (r: TargetDecision, params = rec) => {
+      const t = targetsOn([r], "2026-10-19", params)!;
+      return [whoseKcal(t), t.kcal];
+    };
+    const noPace = row("week_targets", { ...auto.payload, deficitKcal: null });
+    // the day's own
+    expect(whose(row("day_targets", { kcal: "1800" }))).toEqual(["own", 1800]);
+    // worked out: from the weight goal's pace, though a deficit was chosen too; from that deficit
+    expect(whose(auto)).toEqual(["weight", 2211]);
+    expect(whose(noPace)).toEqual(["deficit", 2333]);
+    // a goal to keep the weight is a goal all the same
+    const keep = row("week_targets", { ...auto.payload, deficitKcal: 0 });
+    expect(whose(keep)).toEqual(["weight", 2533]);
+    // no goal at all: the use alone
+    expect(whose(noPace, foodParams([]))).toEqual(["use", 2533]);
+    // a week stored with its numbers and no more: not known
+    expect(whose(row("week_targets", { kcal: "2100" }))).toEqual([null, 2100]);
   });
 });
