@@ -182,7 +182,7 @@ export async function plannedRows(
     routes: ids("along"),
   };
   const { kinds, choices, recipes, onBrand, exercises, along } = p.known
-    ? await readPlannedOnce(db, owner, day, due, p.known)
+    ? await readPlannedOnce(db, owner, day, due, { known: p.known })
     : await readPlanned(db, owner, day, due);
   const registry = kindRegistry(kinds);
   const byKey = new Map(choices.map((c) => [c.key, c]));

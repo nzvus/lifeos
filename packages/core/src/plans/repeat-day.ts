@@ -11,7 +11,7 @@
  * repeat yet put on an empty day and repeated from it. Each is one command: undone whole or
  * refused whole, and asked again after its answer was lost it is stored once (`asked`, ADR-0070).
  */
-import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import * as z from "zod";
 import { readClock } from "../day/read";
 import type { Db } from "../db/db";
@@ -33,8 +33,6 @@ import { setEntryStatusVerb } from "../entries/status";
 import { setEntryTimeVerb } from "../entries/times";
 import { trashPlannedVerb } from "../entries/trash";
 import { createEntryVerb, statusAt } from "../entries/write";
-import { readFoodChoices, readRecipeChoices } from "../food/catalog";
-import { onUsualBrand } from "../food/usual-brand";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { isoDay } from "../kinds/recurrence";
@@ -42,7 +40,6 @@ import { logTripVerb, type MODES } from "../movement/routes";
 import { wroteBy } from "../sync/list";
 import { foodTap } from "../things/log";
 import { logActivityVerb } from "../training/activity";
-import { readExercises, readRoutines } from "../training/read";
 import { usualMinutes } from "../training/run";
 import { startSessionVerb } from "../training/session";
 import { anySet } from "../training/sets";
@@ -71,7 +68,7 @@ import {
 } from "./repeat";
 import { readPlanDayOnce } from "./plan-day-once";
 import { blockRow, readBlockOf, standing, standsAt } from "./repeat-read";
-import { alongOf, type Along } from "./planned-reads";
+import { readTapped, type Along } from "./planned-reads";
 import { plannedRows, writePlannedSessionVerb } from "./write-day";
 
 /**
@@ -423,18 +420,6 @@ export async function readRepeatOf(
   return { days: daysOf(b), at: placeOf(blockWhen(b.values)), differs: false };
 }
 
-/** The user's live percorso, as its add takes it; null: none. */
-async function liveRoute(w: Writer, id: string) {
-  if (!z.uuid().safeParse(id).success) return null;
-  const live = and(isNull(catalogItems.archivedAt), isNull(catalogItems.deletedAt));
-  const its = and(eq(catalogItems.id, id), eq(catalogItems.catalog, "route"), live);
-  const [row] = await w.db
-    .select({ id: catalogItems.id })
-    .from(catalogItems)
-    .where(and(ownedBy(catalogItems, w.owner), its));
-  return row ? ((await alongOf(w.db, w.owner, [id])).get(id) ?? null) : null;
-}
-
 /** A percorso planned on a day (`logRoute`); for a part of the day, no hour is made up. */
 async function putAlong(
   w: Writer,
@@ -464,7 +449,7 @@ async function putAlong(
   return id;
 }
 
-/** A thing of the catalog, as one tap takes it (`logThing`); null: none that repeats. */
+/** A thing of the catalog, as one tap takes it (`logThing`), read at once; null: none that repeats. */
 async function thingOf(w: Writer, key: string, today: IsoDate) {
   const id = key.startsWith("item:") ? key.slice(5) : "";
   const blank = {
@@ -475,29 +460,27 @@ async function thingOf(w: Writer, key: string, today: IsoDate) {
     durationMin: null,
     recurrence: { type: "daily" },
   } satisfies Partial<Block>;
-  const choices = await readFoodChoices(w.db, w.owner, today);
-  const recipes = await readRecipeChoices(w.db, w.owner, today, choices);
-  const tap = foodTap(id, choices, recipes);
+  if (!z.guid().safeParse(id).success) return null;
+  const read = await readTapped(w.db, w.owner, today, id);
+  const tap = foodTap(id, read.choices, read.recipes);
   if (typeof tap === "string") return null;
   if (tap) {
-    const { db, owner } = w;
-    const lines = await onUsualBrand(db, owner, today, tap.lines, choices, tap.stati);
+    const lines = await read.onBrand(tap.lines, read.choices, tap.stati);
     const of = tap.of?.itemId ?? null;
     const block: Block = { ...blank, area: "Cibo", items: [], kind: tap.kind, lines, of };
     return { block, tap: { ...tap, lines } };
   }
-  const exercises = await readExercises(w.db, w.owner);
-  const routine = (await readRoutines(w.db, w.owner, today, exercises)).find(
-    (r) => r.id === id,
-  );
-  const alone = !routine && exercises.some((x) => x.id === id);
-  const along = routine || alone ? null : await liveRoute(w, id);
-  if (!routine && !alone && !along) return null;
   const items = [{ itemId: id, quantity: null }];
   const block: Block = { ...blank, area: "Corpo", items, kind: null };
+  const along = read.of === "route" ? read.along.get(id) : undefined;
   if (along) return { block, along };
-  const exerciseIds = routine ? routine.exercises.map((x) => x.exerciseId) : [id];
-  return { block, session: { routineId: routine?.id ?? null, exerciseIds } };
+  const its = { routine: read.exercises.get(id), exercise: [id] };
+  // a scheda with no esercizio starts nothing (W-244)
+  const exerciseIds =
+    read.of === "routine" || read.of === "exercise" ? its[read.of] : null;
+  if (!exerciseIds) return null;
+  const routineId = read.of === "routine" ? id : null;
+  return { block, session: { routineId, exerciseIds } };
 }
 
 /** An entry this command made, gone from it: by name, so its «Annulla» knows each row. */
