@@ -28,6 +28,7 @@ export function Weather({
   data: w,
   open,
   room = false,
+  headSays = false,
   said,
   onTap,
 }: {
@@ -35,6 +36,8 @@ export function Weather({
   open: boolean;
   /** Its room alone, nothing seen or said: the weather is on its way, `data` gives the size. */
   room?: boolean;
+  /** Its tile says the degrees now: not here again (rule 03). */
+  headSays?: boolean;
   /** The whole of it in words, and what a tap does. */
   said: string;
   onTap: () => void;
@@ -51,7 +54,7 @@ export function Weather({
       <button type="button" className="k-wxhead" aria-label={said} onClick={onTap}>
         <Sky icon={w.icon} />
         <span className="now">
-          <b>{w.now !== null ? Math.round(w.now) + "°" : "–"}</b>
+          {!headSays && <b>{w.now !== null ? Math.round(w.now) + "°" : "–"}</b>}
           <small>
             {w.word} · {w.place}
           </small>

@@ -3136,6 +3136,8 @@ button.k-link {
   font-size: var(--fs-b3);
   line-height: var(--lh-b3);
   color: var(--muted);
+}
+.k-wxhead .now b + small {
   margin-top: 2px;
 }
 .k-wxhead .range {
@@ -5791,7 +5793,7 @@ html {
 .k-grown:is(.k-ring, .k-nkcal) > .k-hold::after {
   display: none;
 }
-.k-grownpart > :is(.k-ringbar, .k-kcolumns, .k-msky-label) {
+.k-grownpart > :is(.k-ringbar, .k-kcolumns, .k-msky-label, .k-wx) {
   flex: 1 0 100%;
   min-width: 0;
 }
@@ -12545,13 +12547,19 @@ button.k-ring-sq {
   grid-template-columns: auto auto 1fr;
   align-items: center;
   column-gap: 8px;
+  width: fit-content;
   min-height: 44px;
   padding: 4px 8px;
   border-radius: var(--r-control);
-  background: color-mix(in srgb, var(--sky-b, var(--ink)) 14%, transparent);
+  background: var(--grown);
   box-shadow: inset 2px 0 0
     color-mix(in srgb, var(--sky-a, var(--muted)) 80%, transparent);
   cursor: pointer;
+}
+/* the sky's tint, the tile's ground and its part's (PAT-13) */
+.k-wxt,
+.k-wxt + .k-grownpart {
+  --grown: color-mix(in srgb, var(--sky-b, var(--ink)) 14%, transparent);
 }
 .k-wxt:focus-visible {
   outline: 2px solid var(--ink);
@@ -12581,12 +12589,6 @@ button.k-ring-sq {
 }
 .k-wxt-arc .moon {
   fill: color-mix(in srgb, var(--ink) 80%, var(--sheet));
-}
-.k-wxt-wrap.open {
-  grid-column: 1 / -1;
-}
-.k-wxt-panel {
-  margin-top: 8px;
 }
 /* The day's card without levels (W-47 task 4): its head, the bars' tap, the hours grown. */
 .k-dc-head {
@@ -12623,24 +12625,17 @@ button.k-ring-sq {
 .k-dc-head > .k-wxt {
   flex: 0 0 76px;
 }
-.k-dc-head > .k-wxt-wrap.open {
-  flex-basis: 100%;
-}
-.k-dc-head > .k-wxt,
-.k-dc-head > .k-wxt-wrap:not(.open) > .k-wxt {
+.k-dc-head > .k-wxt {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 2px;
-  width: 100%;
-  height: 100%;
   min-height: 64px;
   padding: 4px;
 }
 /* the weather's word once open: the small tile says sun and degrees (rule 03) */
-.k-dc-head > .k-wxt > span,
-.k-dc-head > .k-wxt-wrap:not(.open) > .k-wxt > span {
+.k-dc-head > .k-wxt > span {
   display: none;
 }
 .k-dc-voto {
@@ -12758,12 +12753,12 @@ button.k-ring-sq {
   border-left: 2px dashed var(--ink);
   opacity: 0.7;
 }
-/* the weather grown in its tile's place (W-173): its compact card on the card's tile ground */
-.k-dc-head .k-wxt-panel {
-  margin-top: 0;
+/* the weather grown (W-173, PAT-13): its part on a line of its own, the tiles above it unmoved */
+.k-dc-head > .k-grownpart {
+  flex: 1 0 100%;
 }
-/* compact, and every piece a tile (his «una via di mezzo»): the head one tile, the facts small
-   tiles filling one row, then the curve and the air | sun pair; the card's 4 px between all */
+/* its card compact, and every piece a tile (his «una via di mezzo»): the head one tile, the facts
+   small tiles filling one row, then the curve and the air | sun pair; the card's 4 px between all */
 .k-dc-head .k-wx {
   gap: 4px;
   padding: 0;
@@ -12779,7 +12774,8 @@ button.k-ring-sq {
 }
 .k-dc-head .k-wxhead {
   box-sizing: border-box;
-  padding: 6px 10px;
+  /* the part's own 4 px stand beside it: the range keeps its width */
+  padding: 6px;
 }
 .k-dc-head .k-wxline {
   gap: 4px;

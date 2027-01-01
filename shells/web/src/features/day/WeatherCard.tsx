@@ -1,15 +1,16 @@
 "use client";
 /**
- * The day's weather grown in the place of its tile on the card (W-98, W-173; his 12 Dec: «mi
+ * The day's weather, grown under its tile on the card (PAT-13; W-98, W-173; his 12 Dec: «mi
  * piaceva come era compatto prima… andava semplicemente uniformato… non mi piaceva che si
  * ripetessero più tile ridondanti»): the compact card — the sky's drawing, the temperature at
  * the hour and its word, the day's range with the hour on it; humidity, air, daylight, the
  * city — on the card's tile ground. A tap on it adds the curve of the hours, the air on its
- * scale (EEA) and the sun's arc; one more shuts it back into the tile. No dots, nothing kept.
+ * scale (EEA) and the sun's arc; one more takes them away. No dots, nothing kept. Under its tile
+ * it does not say the degrees now: the tile does (`headSays`).
  * With no `w` yet (a device asks for it, W-237): its room alone, as high as a day like any other.
  */
 import { useState } from "react";
-import { F, useWeatherShut, Weather } from "@lifeos/kit";
+import { F, Weather } from "@lifeos/kit";
 import { airWords, skyOf, type DayChips } from "@lifeos/core/engines/environment";
 
 /** A day like any other: what the room of a weather on its way is measured on. */
@@ -30,15 +31,15 @@ export function WeatherCard({
   w: known,
   place,
   hour,
+  headSays = false,
 }: {
   w: DayChips | null;
   place: string;
   hour: number;
+  headSays?: boolean;
 }) {
   const w = known ?? ANY;
-  const shut = useWeatherShut();
   const [more, setMore] = useState(false);
-  const next = () => (more ? (shut ? shut() : setMore(false)) : setMore(true));
   const sky = skyOf(w.code);
   const lo = w.minC ?? 0;
   const hi = w.maxC ?? 0;
@@ -49,7 +50,7 @@ export function WeatherCard({
     ": " +
     [
       sky.word,
-      now !== null ? F.num(now, "°C") : "",
+      now !== null && !headSays ? F.num(now, "°C") : "",
       "minima " + F.num(lo, "°C"),
       "massima " + F.num(hi, "°C"),
     ]
@@ -61,7 +62,8 @@ export function WeatherCard({
       open={more}
       room={!known}
       said={said}
-      onTap={next}
+      headSays={headSays}
+      onTap={() => setMore((x) => !x)}
       data={{
         icon: sky.icon,
         word: sky.word,
