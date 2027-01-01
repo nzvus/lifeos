@@ -210,7 +210,7 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   area's Piano and Library, «Parti da», Archivia (out of the Piano from today, past entries keep their
   link), Elimina only when no entry links to it (an empty, unused «Nuovo ciclo» can be deleted;
   «Push» used in N sessions offers Archivia). A repeat stops while all it repeats is archived, for
-  every kind of thing: a pasto with its ricette, a food alone; one food of several, or a pasto's,
+  every kind of thing, a tracker too: a pasto with its ricette, a food alone; one food of several, or a pasto's,
   leaves it going on. The toast says it, nothing is written on it, given back it goes on (W-286,
   31 Dec; `plans/things-held.ts`). No «Duplica». [PLAN-33, PLAN-14, plan.md §8.7] —
   Today: built (blocchi and cycles are catalog objects, `block` and `cycle` in the registry: page,

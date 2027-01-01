@@ -290,6 +290,11 @@ const GROUP = {
   ],
   readCatalogNames: ["O", "catalog · every thing's name · own"],
   readDayEntries: ["F", "every type · a day's live top voci, narrow · one day (plans/)"],
+  readItem: ["O", "catalog · one thing of a type, its flag true where it has one · own"],
+  readFor: [
+    "O",
+    "catalog · one thing with all its verb looks at before it writes, one statement · own",
+  ],
   readItemUses: ["F", "one type · count by thing · since a day"],
   readClosure: ["O", "decisions · the day's closure · one day"],
   readEntryBand: ["F", "one voce's type · its start or end time · 90 days to today"],
@@ -515,6 +520,11 @@ const GROUP = {
 //  M  a read of a measure: `lineValues`, which joins 3c.
 // A kind that does not hold is said in its line («!»).
 const HELPERS = {
+  twinAsked: [
+    "W",
+    "a live twin by name; `liveTwin` (the verbs, productByBrand, recipeIdByName), `readFor`",
+  ],
+  usesAsked: ["O", "what a merge moves, what a delete finds; `mergePreview`, `readFor`"],
   addChange: [
     "W",
     "the list's row of a write; door.ts:80, writer.ts:426, sync/batch.ts:154",
@@ -605,16 +615,11 @@ const HELPERS = {
   listUserKinds: ["O", "his own kinds; area-index.tsx:41"],
   liveEntry: ["W", "a live entry, under a lock; training/session.ts, sets.ts, side.ts"],
   liveItem: ["W", "a live catalog item; food/edit.ts, recipes.ts, training/write.ts"],
-  liveTwin: [
-    "W",
-    "a live twin by name; the verbs, and productByBrand, recipeIdByName (checks in forms)",
-  ],
   lockedRow: [
     "W",
     "an entry's type, day and source, row locked (`for update`); entries/*",
   ],
   lockOwner: ["W", "the owner's lock, no row read; the sync's batch (sync/batch.ts:200)"],
-  mergePreview: ["O", "what a merge moves; verbs/index.ts:491 and :570, actions.ts:89"],
   openDeviceRow: ["W", "the device row opened; device.ts:107"],
   outboxBatch: ["W", "the unsent changes; device.ts:175"],
   outboxCount: ["W", "the unsent count; device.ts:251, outbox.ts:126"],

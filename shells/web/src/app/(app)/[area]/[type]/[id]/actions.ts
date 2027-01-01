@@ -21,7 +21,7 @@ type Simple = "archive" | "restore" | "trash" | "delete";
 export type VerbAnswer =
   /** `stops`: its repeat stops too, archived with it (PL-70). */
   | { ok: true; undo: string | null; stops?: true }
-  /** `detail`: only the meal holding an archived thing (Q-466 (a)), his own word. */
+  /** `detail`: only the name of what holds an archived thing (Q-466 (a), MOD-20). */
   | { ok: false; refused: string; offer?: string; detail?: string };
 
 export async function objectVerb(
