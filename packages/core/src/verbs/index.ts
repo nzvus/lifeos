@@ -742,10 +742,12 @@ async function actOnTracker(
   if (id && verb === "edit") return renameTracker(w, id, payload as Payloads["edit"]);
   if (!id || (verb !== "archive" && verb !== "restore"))
     return refuse("verb_not_allowed", verb);
+  const stops = verb === "archive" && (await stopsRepeat(w.db, w.owner, id));
   const rows = await w.change(kinds, eq(kinds.id, id), {
     archivedAt: verb === "archive" ? at : null,
   });
-  return rows.length ? done(id) : refuse("not_found");
+  if (!rows.length) return refuse("not_found");
+  return stops ? { ...done(id), stops } : done(id);
 }
 
 /** A tracker's new name (PAT-13): 2–40 characters, not another of his trackers' names. */

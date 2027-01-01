@@ -5,7 +5,7 @@
  * nothing is written on the blocco, and with the thing given back it goes on.
  */
 import { sql, type SQL } from "drizzle-orm";
-import { catalogItems } from "../db/schema";
+import { catalogItems, kinds } from "../db/schema";
 import type { Owner } from "../identity/owner";
 import { levelOf, madeOf } from "../kinds/traits";
 
@@ -38,23 +38,38 @@ export const heldThing = (owner: Owner, id: SQL) => sql<HeldThing>`(
     where i.id = ${id} and i.user_id = ${owner.id}) x
   where x.gone or x.dish is not null or x.ways is not null)`;
 
+/** The same of a tracker of the user's own: a blocco holds it by its key, as its kind (PL-03). */
+export const heldTracker = (owner: Owner, key: SQL) => sql<HeldTracker>`(
+  select json_build_object('gone', t.archived_at is not null, 'id', t.id) from ${kinds} t
+  where t.key = ${key} and t.user_id = ${owner.id})`;
+
+export type HeldTracker = { gone: boolean; id: string } | null;
+
 /** One thing repeated, with what is known of it. */
 type Repeated = { id: string; is?: HeldThing | undefined };
-/** What is repeated: the saved thing (`of`), else what it holds; `loose`: a line of no food too. */
+/**
+ * What is repeated: the saved thing (`of`), else what it holds; `loose`: a line of no food too;
+ * `tracker`: the one each of its entries is of.
+ */
 export type Repeats = {
+  tracker?: HeldTracker | undefined;
   of: Repeated | null;
   things: readonly Repeated[];
   loose: boolean;
 };
 
 /**
- * Whether nothing is left to repeat: the saved thing is gone, whatever its foods; with none, all it
- * holds is: one of several leaves the rest going on. `less`: as if this one were gone too, a pasto
- * with its ricette.
+ * Whether nothing is left to repeat: its tracker is gone, or the saved thing, whatever its foods;
+ * with none, all it holds is: one of several leaves the rest going on. `less`: as if this one were
+ * gone too, a pasto with its ricette.
  */
-export function nothingLeft({ of, things, loose }: Repeats, less?: string): boolean {
+export function nothingLeft(
+  { tracker, of, things, loose }: Repeats,
+  less?: string,
+): boolean {
   const gone = ({ id, is }: Repeated) =>
     !!is?.gone || (!!less && (id === less || is?.dish === less));
+  if (tracker) return tracker.gone || tracker.id === less;
   return of ? gone(of) : things.length > 0 && !loose && things.every(gone);
 }
 

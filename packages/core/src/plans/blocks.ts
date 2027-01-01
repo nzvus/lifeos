@@ -25,7 +25,14 @@ import { BUILTIN_KINDS } from "../kinds/builtins";
 import { dayPartOf, type DayPart } from "../entries/day-part";
 import { keptLines, type RepeatLine, type RepeatPart } from "./repeat-lines";
 import { AREAS, BLOCK_WHEN, type Area } from "../kinds/catalog";
-import { heldThing, nothingLeft, waysOf, type HeldThing } from "./things-held";
+import {
+  heldThing,
+  heldTracker,
+  nothingLeft,
+  waysOf,
+  type HeldThing,
+  type HeldTracker,
+} from "./things-held";
 
 export { parseRecurrence };
 
@@ -135,8 +142,10 @@ export function blockParts(
         num: catalogValues.num,
         text: catalogValues.text,
         ref: catalogValues.refItemId,
-        is: sql<HeldThing>`case when ${catalogValues.field} = ${OF}
+        of: sql<HeldThing>`case when ${catalogValues.field} = ${OF}
           then ${heldThing(owner, sql`${catalogValues.refItemId}`)} end`,
+        tracker: sql<HeldTracker>`case when ${catalogValues.field} = 'kind'
+          then ${heldTracker(owner, sql`${catalogValues.text}`)} end`,
       })
       .from(catalogValues)
       .where(and(ownedBy(catalogValues, owner), among(catalogValues.itemId, ids))),
@@ -188,7 +197,8 @@ export function blocksFrom(
       {
         ...r,
         values: vals.get(r.id) ?? {},
-        ofIs: blockValues.find((v) => v.itemId === r.id && v.is)?.is,
+        ofIs: blockValues.find((v) => v.itemId === r.id && v.of)?.of,
+        tracker: blockValues.find((v) => v.itemId === r.id && v.tracker)?.tracker,
         parts: blockHolds.filter((p) => p.itemId === r.id),
       },
       less,
@@ -207,13 +217,14 @@ type BlockRow = {
   id: string;
   name: string;
   values: Readonly<Record<string, string | undefined>>;
-  /** What is known of the saved thing it is of, and of each part. */
+  /** What is known of the saved thing it is of, of its tracker, and of each part. */
   ofIs?: HeldThing | undefined;
+  tracker?: HeldTracker | undefined;
   parts: readonly (RepeatPart & { is?: HeldThing })[];
 };
 
 /** What a blocco holds: its defaults, its lines when it is of a kind, the things it repeats. */
-function heldIn({ values: v, ofIs, parts }: BlockRow) {
+function heldIn({ values: v, ofIs, tracker, parts }: BlockRow) {
   let defaults: Record<string, unknown> = {};
   try {
     const d: unknown = v["defaults"] ? JSON.parse(v["defaults"]) : {};
@@ -224,6 +235,7 @@ function heldIn({ values: v, ofIs, parts }: BlockRow) {
   }
   const lines = v["kind"] ? keptLines(parts, defaults) : null;
   const repeats = {
+    tracker,
     of: v[OF] ? { id: v[OF], is: ofIs } : null,
     things: parts.map((p) => ({ id: p.partItemId, is: p.is })),
     loose: !!lines?.some((l) => !l.itemId),
