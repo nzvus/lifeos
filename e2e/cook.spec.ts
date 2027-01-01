@@ -25,6 +25,12 @@ test("a further ricetta is drawn, made once, and taken back", async ({ mine: pag
   const box = page.locator(".k-box", { hasText: "Porridge alla mela" }).first();
   const make = page.getByRole("button", { name: "Fanne un ingrediente" });
   await box.getByText("Con le mandorle").first().tap();
+  // its script comes at the first tap: with no network the tap says so, and the next one opens it
+  await page.waitForLoadState("networkidle");
+  await page.context().setOffline(true);
+  await make.tap();
+  await expect(page.getByText("Non è stato salvato. Riprova.")).toBeVisible();
+  await page.context().setOffline(false);
   await make.tap();
   const field = page.getByRole("textbox", { name: /^Peso cotto/ });
   // a weight that cannot hold it: no tick

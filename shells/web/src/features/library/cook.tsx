@@ -9,11 +9,13 @@ import { F, type Fact, type PlanAction } from "@lifeos/kit";
 import { askOnce, type Lost } from "@/features/day/ask-once";
 import type { useObjectVerbs, VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
+import { objects } from "@/i18n/objects";
 import type { LibraryRow } from "./library";
 import { heldAs } from "./ways";
 
 const W = food.brands.facts.dish;
-const CookedBox = lazy(() => import("./CookedBox"));
+const loadBox = () => import("./CookedBox");
+const CookedBox = lazy(loadBox);
 
 /** By thing: the weights sent whose answer never came. */
 const lost = new Map<string, { lost: Lost }>();
@@ -42,7 +44,12 @@ export function useCook(server: VerbServer, verbs: ReturnType<typeof useObjectVe
               key: "cook",
               label: W.make,
               icon: "ingredient",
-              onClick: () => startTransition(() => setOn(id)),
+              // its script first: with no network it says so, and the pasto's box stays
+              onClick: () =>
+                void loadBox().then(
+                  () => startTransition(() => setOn(id)),
+                  () => verbs.say(objects.refused.lost, undefined),
+                ),
             },
           ]
         : [],

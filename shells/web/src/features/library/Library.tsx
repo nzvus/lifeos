@@ -33,6 +33,7 @@ import { typedField } from "@/features/box/typed-field";
 import { turnFact } from "@/features/box/turn-fact";
 import { weightFact } from "@/features/box/weight-fact";
 import { GRAMS_FIELD } from "@lifeos/core/food/meal-estimate";
+import { useLater } from "@/features/later";
 import { daysGiven } from "./days-place";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
@@ -57,9 +58,11 @@ import {
   type SortKey,
 } from "./library";
 
-// an esercizio's box is the Corpo's alone: no list of foods loads its script (W-237, `own-shelves.tsx`)
+// an esercizio's box is the Corpo's alone: no list of foods waits for its script (W-237); it comes once
+// the list is drawn, so the move to the Corpo finds it, also where the network is lost on the way
+const loadExercise = () => import("./exercise-box");
 const ExercisePlanBox = lazy(() =>
-  import("./exercise-box").then((m) => ({ default: m.ExercisePlanBox })),
+  loadExercise().then((m) => ({ default: m.ExercisePlanBox })),
 );
 
 const w = food.meal;
@@ -174,6 +177,7 @@ function List({
   const verbs = useObjectVerbs(server);
   const join = useJoin(server, verbs.say);
   const cook = useCook(server, verbs);
+  useLater(loadExercise, { wanted: true });
   /** The meal drawn in this one, picked and not joined yet. */
   const pickedMeal = (r: LibraryRow) => {
     const other = r.meal && join.pickedIn(r.meal.id);

@@ -641,7 +641,7 @@ const meals = [
     "dishPot",
     "what a pasto of foods holds, its key tapped (/cibo/elenco?vista=pasti)",
     async (c, i) => from(MEALS, [(await c.one(DISH, i)).id]),
-    { ok: made },
+    { reads: true, ok: made },
   ),
   act(
     "cook-actions.ts",
