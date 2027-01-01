@@ -469,6 +469,8 @@ export function nutrientsL1(
         : Math.max(t * 1.25, (m.v + planned) * 1.05, (end ?? 0) * 1.1)) || 1;
     const h = heat(m.v, m.zones, scale, planned);
     const kinds = KINDS[m.key].filter(([k]) => (m.parts?.[k] ?? 0) > 0);
+    // some foods lack it, or some of it is of no known kind: each kind is a floor
+    const atLeast = !!m.atLeast || (m.parts?.["none"] ?? 0) >= 0.05;
     const has = (foodsIn ?? []).filter((f) => total(f.macros[m.key]) > 0);
     const segs: Seg[] =
       has.length && (by === "foods" || !kinds.length)
@@ -528,7 +530,7 @@ export function nutrientsL1(
       kinds: kinds.map(([k, name, tone]) => {
         const v = m.parts![k]!;
         const zones = m.partZones?.[k];
-        const own0 = { key: k, raw: v, origin: m.origins?.[k] };
+        const own0 = { key: k, raw: v, origin: m.origins?.[k], atLeast };
         if (!zones?.length)
           return {
             ...own0,
@@ -539,6 +541,7 @@ export function nutrientsL1(
             fill: shade(m.key, tone),
             w: pct(v, scale),
             marks: [] as string[],
+            good: null,
             strip: null,
             word: null,
             state: null,
@@ -548,6 +551,12 @@ export function nutrientsL1(
         const edge = zones[i + 1]?.from ?? zones[i]?.from ?? v;
         const own = Math.max(v * 1.05, edge * 1.5) || 1;
         const h = heat(v, zones, own);
+        const start = zones[i]?.from ?? 0;
+        /** Its good zone's edges: a floor, a cap or both; none good, none. */
+        const good = [
+          start > 0 ? start : null,
+          i < 0 ? null : (zones[i + 1]?.from ?? null),
+        ] as const;
         // The swatch keeps the kind's shade (it names its part of the macro's bar); the fill its zone.
         return {
           ...own0,
@@ -560,12 +569,8 @@ export function nutrientsL1(
           // its good zone's edge as a tick (a floor: omega-3; a cap: saturi), the grid's way of
           // a target (Q-258 (a): its range in the grid; the ruler does not fit a 36 px row)
           // a band (omega-6) both its edges
-          marks:
-            i < 0
-              ? []
-              : [zones[i]!.from > 0 ? zones[i]!.from : null, zones[i + 1]?.from ?? null]
-                  .filter((x): x is number => x !== null)
-                  .map((x) => pct(x, own)),
+          marks: good.filter((x) => x !== null).map((x) => pct(x, own)),
+          good,
           ...h,
         };
       }),

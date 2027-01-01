@@ -25,6 +25,8 @@ export const SIGNS = {
     norm: "la fascia consigliata",
     usual: "il tuo solito",
     mean: "la media della settimana",
+    line: "la linea",
+    other: "l’altro voto",
   },
   /** The same after its name: whose number it is. */
   by: {
@@ -33,6 +35,8 @@ export const SIGNS = {
     norm: "consigliato",
     usual: "di solito",
     mean: "",
+    line: "",
+    other: "qui",
   },
   noRef: (name: string) => `${name} non si sa`,
   sure: (sd: string) => `${sd} in più o in meno`,
@@ -61,6 +65,12 @@ export const SIGNS = {
     before: "prima della preparazione",
     week: (days: number | undefined) =>
       "la media della settimana" + (days === undefined ? "" : ` (${days} giorni)`),
+  },
+  /** A voto's two lines, the voto beside it (`line-says.ts`). */
+  line: {
+    score: "voto",
+    name: (word: string) => `«${word}»`,
+    other: (label: string, all: string) => `«${label}» (${all} in tutto)`,
   },
   /** With no variant picked in a row (`VariantRow`). */
   pickOff: {
