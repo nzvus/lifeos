@@ -55,8 +55,8 @@ it("one statement a thing, a run's esercizio and a stima with ricette apart: the
   await db
     .insert(s.priceObservations)
     .values({ ...paid, packageQty: "500", unit: "g", source: "manual" });
-  const pasto = await item("recipe", "Porridge");
-  await hold(pasto, oats, { stati: ["lessato"] });
+  const meal = await item("recipe", "Porridge");
+  await hold(meal, oats, { stati: ["lessato"] });
   // a stima whose own ricetta has a name, with another of oats under it
   const guess = await item("recipe", "Fuori");
   await say(guess, "estimate", true);
@@ -70,7 +70,7 @@ it("one statement a thing, a run's esercizio and a stima with ricette apart: the
   const empty = await item("routine", "Vuota");
   const things: [string, string, number][] = [
     ["food", oats, 1],
-    ["pasto", pasto, 1],
+    ["pasto", meal, 1],
     ["stima with ricette", guess, 2],
     ["scheda", await routine(), 1],
     ["esercizio", await item("exercise", "Corda"), 1],
@@ -111,6 +111,6 @@ it("one statement a thing, a run's esercizio and a stima with ricette apart: the
   for (const id of [empty, "no id", strayId(seeded(2))])
     expect(await put(id)).toEqual({ ok: false, refused: "cannot" });
   // another's thing is nothing
-  expect(await put(pasto, b)).toEqual({ ok: false, refused: "cannot" });
+  expect(await put(meal, b)).toEqual({ ok: false, refused: "cannot" });
   await t.close();
 });
