@@ -503,3 +503,11 @@ describe("MA-14 a marca or a confezione repeated, then binned (PL-70)", () => {
     );
   });
 });
+
+it("IN-16: an ingrediente with a marca is refused as a pasto for it, one that never was one too", async () => {
+  expect(await turnFood(db, o, nuts, "recipe")).toEqual({ ok: false, refused: "weight" });
+  await hands.item("product", "Lidl", {}, nuts);
+  const rows = await ownerTables(db, o);
+  expect(await turnFood(db, o, nuts, "recipe")).toEqual({ ok: false, refused: "brands" });
+  expect(await ownerTables(db, o)).toEqual(rows);
+});
