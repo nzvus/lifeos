@@ -5,10 +5,11 @@
  * the sentence is made late (`row-says.ts`, W-237). Where a tap opens nothing its tile grows: `SignPart`.
  */
 import { useInside } from "./inside-late";
-import type { RowSign } from "./row-says";
+import type { BoxSign, RowSign } from "./row-says";
 
-export function SaidTile({ of }: { of: RowSign }) {
+export function SaidTile({ of }: { of: RowSign | BoxSign }) {
   const inside = useInside();
   if (!inside) return null;
-  return <inside.InfoTile {...inside.rowSaid(of)} explain={{ open: true }} />;
+  const said = inside.rowSaid(of);
+  return said && <inside.InfoTile {...said} explain={{ open: true }} />;
 }

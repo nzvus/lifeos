@@ -4,6 +4,7 @@
  * page of the server can hand it on), one sentence out. What a place was not given is not said.
  * Late, with what only a tap draws (`inside.ts`). Pure: no page, no clock.
  */
+import type { BoxEntry } from "./Box";
 import type { advisedRuns, ClockSpan } from "./ClockPicker";
 import { F } from "./format";
 import { valueSaid, type NoneOf, type SignSaid } from "./sign-says";
@@ -50,6 +51,15 @@ export type RowSign =
   | { sign: "advised"; at: number; from: number; runs: ReturnType<typeof advisedRuns> }
   /** A variant that is not written yet. */
   | { sign: "new"; of: NoneOf; name: string };
+
+/** A box and what it carries: which of its signs is there is found here (`BoxEntry`). */
+export type BoxSign = {
+  sign: "box";
+  planned: boolean | undefined;
+  late: boolean | undefined;
+  time: string | undefined;
+  mark: BoxEntry["mark"] | undefined;
+};
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const clock = (m: number) => pad(Math.floor(m / 60) % 24) + ":" + pad(m % 60);
@@ -123,8 +133,22 @@ function advisedSaid(x: Extract<RowSign, { sign: "advised" }>): SignSaid {
   };
 }
 
-export function rowSaid(x: RowSign): SignSaid {
+/**
+ * What a box's own sign says: the star, the bin, a planned whose hour is gone or that has none. One
+ * still to come has its hour beside it, whose clock says it.
+ */
+function boxSaid({ planned, late, time, mark }: BoxSign): SignSaid | null {
+  if (planned)
+    return late || !time ? rowSaid({ sign: "planned", time: time ?? null, late }) : null;
+  return mark === "fav" || mark === "bin" ? rowSaid({ sign: mark }) : null;
+}
+
+export function rowSaid(x: RowSign): SignSaid;
+export function rowSaid(x: RowSign | BoxSign): SignSaid | null;
+export function rowSaid(x: RowSign | BoxSign): SignSaid | null {
   switch (x.sign) {
+    case "box":
+      return boxSaid(x);
     case "planned":
       return {
         title: S.planned,

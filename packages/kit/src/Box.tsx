@@ -16,7 +16,6 @@ import type { MouseEvent, ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { HoldHead } from "./HoldHead";
 import { Rail } from "./Rail";
-import type { RowSign } from "./row-says";
 import { SaidTile } from "./SaidTile";
 import type { GlyphOf } from "./glyph";
 import { Score, ScoreBars, type CriteriaData } from "./Score";
@@ -110,19 +109,6 @@ export type BoxAct = {
   /** It waits (a tap being saved): in place, dimmed, not tappable — never gone (PAT-15). */
   disabled?: boolean;
 };
-
-/**
- * What its own sign says (PAT-115): the star, the bin, a planned whose hour is gone or that has
- * none. One still to come has its hour beside it, whose clock says it.
- */
-const signOf = (e: BoxEntry): RowSign | null =>
-  e.planned
-    ? e.late || !e.time
-      ? { sign: "planned", time: e.time ?? null, late: e.late }
-      : null
-    : e.mark === "fav" || e.mark === "bin"
-      ? { sign: e.mark }
-      : null;
 
 /** Did the tap land on its icon's side, where its sign is: the star or the bin 5 px out of the tile, a planned's hatch. */
 const onItsSign = (ev: MouseEvent) =>
@@ -225,7 +211,6 @@ export function Box({
   // jumped in at once when the way out was over (W-273 (8))
   const face = !!expanded && moving !== "out";
   const shut = levels && !expanded;
-  const sign = expanded && told ? signOf(e) : null;
   const dense = density === "row";
   // The score (UI-75, decided 30 Oct combining the developer's picks): the skyline
   // without a frame, each column as wide as its weight, as full as its score and in
@@ -537,7 +522,17 @@ export function Box({
             </div>
             {!(levels && !face) && e.meta && <SecondLine key={e.meta} text={e.meta} />}
           </div>
-          {sign && <SaidTile of={sign} />}
+          {expanded && told && (
+            <SaidTile
+              of={{
+                sign: "box",
+                planned: e.planned,
+                late: e.late,
+                time: e.time,
+                mark: e.mark,
+              }}
+            />
+          )}
           {expanded && !scoreElsewhere && parts}
           {levels && !face && strip}
           {shut && e.pills?.some((p) => p.href) && (
