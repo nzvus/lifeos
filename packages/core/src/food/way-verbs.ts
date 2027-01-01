@@ -13,7 +13,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
 import { WAY_FIELD } from "../kinds/object-types";
 import { levelOf } from "../kinds/traits";
-import { call, defineVerb, within } from "../verbs/door";
+import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import type { Part } from "../catalog/family";
 import { mergeIn } from "../catalog/merge";
