@@ -24,6 +24,7 @@ import {
   type RefObject,
 } from "react";
 import { Glyph } from "./Glyph";
+import { useKeepPull } from "./keep-pull";
 import { useOwnPress } from "./own-press";
 import { lockAxis, OWN_FINGER } from "./swipe-axis";
 import { sayPage } from "./Toast";
@@ -197,6 +198,7 @@ export function ClockPicker({
   const [refused, setRefused] = useState(false);
   const ruler = useRef<HTMLDivElement>(null);
   const press = useRef<Press | null>(null);
+  useKeepPull(ruler, press);
   const self = useRef<HTMLDivElement>(null);
   const day = clockDay(band);
   const runs = advised?.length ? advisedRuns(advised, day.from) : [];
