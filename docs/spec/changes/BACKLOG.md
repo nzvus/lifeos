@@ -201,7 +201,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Outcome:** a pasto, a ricetta, an ingrediente, a marca or a confezione is joined, put inside another, archived, deleted or turned into another kind, and the user knows before
   what becomes of its days, plans, numbers and prices. A ricetta is chosen as it is added, and two are told apart at a glance.
   **Why:** «hai studiato tutti i possibili casi e test cases? cosa dovrebbe succedere in ognuno di essi?» (31 Dec); the rest: words § W-286.
-  **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases: 57 right, 37 differ, 17 missing, 12 make no sense; each question of the user answered there.
+  **Left:** (1) [done] 31 Dec: `2026-12-26-front-map/food-cases.md` and its table, 123 cases, counted again 1 Jan: 86 right, 12 differ, 13 missing, 12 make no sense; the 25 wait for a look.
   (2) [half] the mends, each said in the table's own row. Done 31 Dec and 1 Jan: no join, correction, new or archived marca moves a day eaten (`keep-past.ts`: every write of a food's values goes through
   it; ADR-0068), nor its «Valore per euro»; archived things stay out of new lists and come back from their box; a repeat turns with its pasto (RP-09), stops with its thing, a tracker too, and holds it
   from deletion; a food's writes send 3 or 4 statements (`item-reads.ts`, `food-writes.db.test.ts`).
@@ -1017,7 +1017,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
   for whose turn it is could no longer be read.
 - **1 Jan, a number over a number changes its row in place (W-286), undone by reverting 42cbad83c:** it was deleted and added; the past is read in the write's own statement (`past-read.ts`).
 - **1 Jan, a live repeat counts as a use (W-286, PA-18, PA-20), undone by reverting f3074a123:** what only a repeat names is archived, not deleted, a marca and a confezione too; from the archive it is
-  refused, the repeat named. A deleted ciclo no longer holds a thing (5e21f5dd9).
+  refused, the repeat named. A deleted ciclo no longer holds a thing (5e21f5dd9), nor an archived or deleted blocco (c7902b86c).
+- **1 Jan, a repeat on an archived marca or confezione stops (W-286, MA-14), undone by reverting 2c186c91f:** it wrote the plain food, unsaid. Of several foods, or of a saved pasto, it goes on. A marca
+  archived before today stops its repeat with no toast.
+- **1 Jan, two rough pasti are one only on the same numbers and weight (W-286, RP-01), undone by reverting e46011817:** nothing typed, or a number only one has, keeps two ricette.
 
 ## Done
 
