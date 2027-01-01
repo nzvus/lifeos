@@ -105,3 +105,14 @@ export function waysOf({ of, things }: Repeats): { ways?: Record<string, string[
   );
   return ways.length ? { ways: Object.fromEntries(ways) } : {};
 }
+
+/**
+ * The things gone of a repeat that goes on by the others; nothing when all are there. A day read
+ * before one went is not written as it was read (`write-day.ts` `heldAs`).
+ */
+export function goneOf({ of, things }: Repeats): { gone?: string[] } {
+  const gone = [...(of ? [of] : []), ...things].flatMap((x) =>
+    x.is?.gone ? [x.id] : [],
+  );
+  return gone.length ? { gone } : {};
+}

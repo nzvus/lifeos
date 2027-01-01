@@ -8,7 +8,7 @@ import { useState, type ReactNode } from "react";
 import type { BoxEntry, PlanAction } from "@lifeos/kit";
 import { markedBy, thingMark, type Marked } from "@lifeos/core/catalog/disused";
 import type { CatalogType } from "@lifeos/core/kinds/catalog";
-import { addOnce } from "@/features/add/one-add";
+import { makeOnce } from "@/features/add/one-add";
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
 import { common } from "@/i18n/common";
 
@@ -61,7 +61,7 @@ export function useShelf({
         label: words.add,
         name: words.name,
         make: async (name: string) => {
-          const r = await addOnce([type.key, name], (id) => make!(name, id));
+          const r = await makeOnce([type.key, name], (id) => make!(name, id));
           if (!("made" in r)) return r.refused;
           setMade(r.made);
           setQuery(r.made);

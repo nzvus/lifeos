@@ -32,6 +32,7 @@ export async function newRoute(name: string, id?: string): Promise<MadeInPlace> 
     (id) => createRoute(db, owner, c.route, id),
     (id) => id,
     (r) => r === "taken",
+    c.route.name,
   );
   if (made === "taken") return { refused: W.taken };
   revalidatePath("/", "layout");

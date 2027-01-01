@@ -14,7 +14,7 @@ import type { SetActions } from "./set-fix";
 import { food } from "@/i18n/food";
 import { dayWays, waysOf } from "./day-ways";
 import { called } from "./called";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   F,
   ICONS,
@@ -587,6 +587,24 @@ export function DayView({
     });
   const starts = (id: string) =>
     id === opens ? ("link" as const) : pending?.opened === id;
+  // a box drawn anew (another entry opens, its hour is taken off) or out of the filter loses its field:
+  // what was typed there is saved as by leaving it (W-279). Not where an entry is gone, by its bin;
+  // a field still on the page is still being typed in
+  const stay = [...have].filter((id) => !gone.has(id));
+  const boxes = [
+    ...shown.map((r) => r.id + starts(r.id)),
+    ...shownUntimed.map((r) => "untimed " + r.id + starts(r.id)),
+  ];
+  const on = useRef({ stay, boxes });
+  on.current = { stay, boxes };
+  useLayoutEffect(
+    () => () => {
+      const all = (was: string[], now: string[]) => was.every((x) => now.includes(x));
+      if (all(boxes, on.current.boxes) || !all(stay, on.current.stay)) return;
+      if (!document.activeElement?.matches("input, textarea")) saveTyped();
+    },
+    [boxes.join()],
+  );
   const chips = offered.fam.length + offered.status.length > 0;
   // A day to come shows its parts even empty, each offering what to plan (PAT-97, his O7).
   const ahead = !!clock && !clock.gone && !now;

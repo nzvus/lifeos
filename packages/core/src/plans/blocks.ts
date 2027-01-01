@@ -27,6 +27,7 @@ import { keptLines, type RepeatLine, type RepeatPart } from "./repeat-lines";
 import { AREAS, BLOCK_WHEN, type Area } from "../kinds/catalog";
 import {
   heldThing,
+  goneOf,
   heldTracker,
   nothingLeft,
   partOn,
@@ -70,6 +71,8 @@ export type Block = {
   of?: string | null;
   /** Of a pasto it repeats, its other ricette: any of them does it (PA-31). */
   ways?: Record<string, string[]>;
+  /** What it repeats that is archived or deleted, while the rest goes on. */
+  gone?: string[];
   /** The first day it plans (PL-44: the day after «Ripeti»); none: every day. */
   from?: IsoDate | null;
   defaults: Record<string, unknown>;
@@ -296,6 +299,7 @@ export function blockOf(r: BlockRow, less?: string): Block[] {
       lines,
       of: v[OF] ?? null,
       ...waysOf(repeats),
+      ...goneOf(repeats),
       from: v[FROM] ?? null,
       defaults,
       when: blockWhen(v),

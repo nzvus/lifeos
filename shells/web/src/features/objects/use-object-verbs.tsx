@@ -152,7 +152,7 @@ export type VerbServer = {
     revert: (token: string) => Promise<boolean>;
   };
   /** A food, a meal or an exercise made in place in the Library (his §226–§228, K2; W-42): its
-   *  name, or why not. `id`, here and in `brand`: its own, made at the tap (ADR-0070, `addOnce`). */
+   *  name, or why not. `id`, here and in `brand`: its own, made at the tap (ADR-0070, `makeOnce`). */
   make?: {
     cibo: (
       name: string,
@@ -172,10 +172,11 @@ export type VerbServer = {
       name: string,
       id: string,
     ) => Promise<{ made: string } | { refused: string }>;
-    /** Its name and its dose, as typed («Magnesio 3 g»). */
+    /** Its name and its dose, as typed («Magnesio 3 g»); `retyped`: not as the first time. */
     intake: (
       typed: string,
       id: string,
+      retyped: boolean,
     ) => Promise<{ made: string } | { refused: string }>;
     route: (name: string, id: string) => Promise<{ made: string } | { refused: string }>;
     /** Empty: its exercises are added in its box (W-42). */

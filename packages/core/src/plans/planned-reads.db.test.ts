@@ -9,6 +9,7 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession } from "../identity/owner";
 import { run } from "../verbs/door";
+import { Writer } from "../verbs/writer";
 import { readPlanDayOnce } from "./plan-day-once";
 import { skipDayVerb } from "./repeat-day";
 import { clock, on, p, repeatBed } from "./test-repeat";
@@ -101,7 +102,11 @@ it("one statement for each thing, a run's esercizio apart: the rows as read one 
   }
 
   const day = on(1);
-  const { held, input, known } = await readPlanDayOnce(db, a, day, clock);
+  const { held, input, known } = await readPlanDayOnce(
+    new Writer(db, a, { guess: true }),
+    day,
+    clock,
+  );
   const rows = async (how: Parameters<typeof plannedRows>[6]) => {
     sent = 0;
     const got = await plannedRows(db, a, day, clock, held, input, how);

@@ -47,13 +47,13 @@ is now (its outcome, its parts, their order), and says which older part it chang
   says so (26 Dec, tried offline in a browser). A set the phone keeps says «Tenuta sul telefono, la salvo appena c’è rete» (the user's yes, 27 Dec); one it does not
   keep says today's words. The writes land in their order: the late «Togli», «Finisci» and «Cambia» beside a save (#801), a set changed from Oggi (#802), a set landed after
   its «Finisci» (27 Dec, `countsNow`). Left: a set done in flight mode on a real phone.
-  (5) [done] read again whole, 1 Jan: 14 faults left, mended. A number read wrong: «1 l» stored as 50 ml, «12abc» as 12, «1:30» porzioni, a 0 refused in RIR and load, «Vale
-  come adesso» emptied saved 0, «1e3», 0,25 g opened as 0,3, a rack weight dropped unsaid. Stored twice after a lost answer: «Registra» in the Elenco, the gym's «+», a tracker.
-  Lost: porzioni not stored but shown, a note and a value with no answer, what was typed when the day ended or a row landed above.
-  (6) [half] an add sent again is the one stored, never «già c'è»: 16 adds, `catalog/once.ts`. Left, after a lost answer only: g changed to ml, a marca or a pack size changed before sending
-  again makes a second one; after 5 minutes an add in place says «già c'è»; the Elenco's ids for marca, confezione, ricetta and barcode have no screen test.
+  (5) [done] read again whole, 1 Jan: 14 faults left, mended (#867, its commits say each): numbers read wrong, things stored twice after a lost answer, text lost with no word.
+  (6) [done] an add sent again is the one stored, never «già c'è»: 16 adds, `catalog/once.ts`. 1 Jan: a form sent again with another unit, marca or pack size leaves one, as typed last; an add in place
+  waits for its answer with no limit; the Elenco's five ids have their screen test. Known, left so: in place, another marca typed after a lost answer makes two (decision of 1 Jan); a page loaded
+  again forgets the id, and «già c'è» may come.
   (7) [not begun] about 12 whole forms (Composer, FoodForm, EntrySheet, SettingsForm …) lose what was typed on «back» with no word: old pages, each mended as it is redone (W-207).
-  (8) [not begun] an entry opened by an add shuts the box open before it, and what is typed there then goes (read in `DayView.tsx`, `id + ":open"`, not run).
+  (8) [done] 1 Jan: an add's answer drew anew the box opened by the add before it, and 8 of 10 kinds of field lost what was typed (run in a browser). It is saved as by leaving the field, also where an
+  hour is taken off or a filter hides the entry; a save lost after its box shut says so. By its own rule the clock's hour is saved by ✓ alone.
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
   `useSaved`) · `features/add/one-add.ts` (the tap makes the id, ADR-0070) · `checkAmount` (`core/money/index.ts`) · the list:
   `audit-2026-12/data-loss-2026-12-24.md`.
@@ -70,12 +70,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
   look on the user's phone.
   (3), (7), (8) done: the toast follows to the day on screen; a kit photo fails at 10 pixels (#790); the late toast.
   (4) done: the ruler 114 → 134 px at 320. More needs − and + under it, a new look: not worth a question (undo: draw it, `LIFEOS/review/2026-12-26/w266/clock-*option*`).
-  (5) [half] statements, 31 Dec, main and branch by one script: read 2 → 1, at its bound; save 20 → 16, stop 13 → 11, skip 41 → 19, every new entry 2 fewer; the same rows and undo in random
-  worlds. Skip again, 31 Dec: 19 → 11 (computed): its food reads are one statement, equal in 11.114 random calls.
-  1 Jan: the list's line goes with the rows (new repeat 4 → 3, a day taken out 5 → 4), what they name locked first; `putAndRepeat` reads its thing in one (a food 21 → 9); save and stop ask no
-  clock (1 each). Equal to main in 1.620 random commands. Next: the three rows measured by `run.mjs`. The gain on production: not measured.
-  (6) [not begun] a fault on main too, 1 Jan: a day taken out at the same moment as its food is joined or archived leaves what neither order would (5 pairs of 165, `race/pairs.ts` with a new repeat
-  beside the food changes, which it lacks); the same `putAndRepeat` twice at once with no id fails with 23505, not in words.
+  (5) [half] statements, from 20, 13 and 41 on 31 Dec, measured 1 Jan by `run.mjs`: save 12 (to 15), stop 9, skip 11 (from 10), read 1, at its bound. Equal to main in random worlds and
+  commands. Next: skip's line in the list goes apart (1); the rest is in the rows. The gain on production: not measured.
+  (6) [done] 1 Jan: a day taken out, its hour changed or Oggi opened at the same moment as a food is joined or archived leaves what one after the other would; the same thing put twice at once is one
+  repeat, the second told so. `race/pairs.ts` meets every command of a repeat with the food changes: 11 pairs wrong on the old code, 0 after.
   **Here:** `kit.css` (the shared rule and the exception «a scroll begun on a day is the page's») · `DayView.tsx` (`FAILED`, the day's toast) · kit `Toast`, `Repeat`
   · `features/day/repeat.tsx` (`W.unanswered`, the honest words already written) · `core/plans/repeat.ts` · `scripts/floors.json`, the three `repeat-actions.ts` rows,
   each with its next cut.
@@ -844,6 +842,14 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **1 Jan, what is typed in a box that shuts by itself is saved (W-279 (8), PAT-13), undone by reverting 26b407a3b:** not kept open, which would change what is seen; a number half typed is saved as it
+  stands, as when a day ends, and «Annulla» takes it back where there is one. Not for an entry gone by its bin.
+- **1 Jan, what a repeat writes on a day is read under the owner's lock (W-280 (6), W-287), undone by reverting its commit:** in the read's own statement, so none more; a command that came between makes it
+  read again. Oggi's opening writes a row a command: a food archived between two of them is a right order, and the race script counts it as one.
+- **1 Jan, a name of the Elenco waits for its answer with no limit (W-279 (6), ADR-0070), undone by reverting ee714f04a:** there is one of a name, so however late it is the same one. Renamed or archived
+  since, it stays as it is and the name is judged as a new one's. The day's adds keep their 5 minutes: the same glass is drunk twice.
+- **1 Jan, a form sent again holds its unit, marca and confezione as typed last (W-279 (6), ADR-0070), undone by reverting 8e4468014, then 42e2805f1:** what is made under a thing takes the next id after
+  its own (`nextId`). A marca or size emptied goes by today's bin rule. An add in place by code leaves later edits alone.
 - **1 Jan, a new thing sent again is the one stored (ADR-0070, W-279), undone by reverting 779d0411c:** in place the id goes with the name typed, for 5 minutes, as one id for the whole list would rename
   the first thing; a form sent again writes what is typed now. Any save with no answer says it is not known whether it is stored (undo: 7021a07bf).
 - **1 Jan, «Ripeti» in fewer statements (W-280 (5)), undone by reverting c4082c8c3 (the line), c7c60d384 (the reads), d3c887923 (the clock):** a verb tells its Writer which rows it holds; a write that names

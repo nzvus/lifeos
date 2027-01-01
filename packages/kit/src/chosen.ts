@@ -6,7 +6,7 @@
  * holds many: `now` is the value to draw.
  */
 import { useRef, useState } from "react";
-import { useToast } from "./Toast";
+import { useSaveToast } from "./Toast";
 import { WORDS } from "./words";
 
 /** Once saved, how long a pick waits for the caller's value (a page drawn again) before it goes. */
@@ -20,7 +20,7 @@ export function useChosen() {
   const seq = useRef(0);
   /** The picks the caller's value has followed: taken back, the old value is his, not a wait. */
   const followed = useRef(new Set<number>());
-  const { say, toast } = useToast();
+  const { say, toast } = useSaveToast();
   const drop = (key: string, n: number) =>
     setPicks((all) => {
       if (all[key]?.n !== n) return all;
