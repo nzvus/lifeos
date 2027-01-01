@@ -647,34 +647,56 @@ export async function counted(foodId: string, data: FormData): Promise<void> {
 /** What a food made in place answers (his §228, K2): its name, or why not in his words. */
 export type MadeInPlace = { made: string } | { refused: string; twin?: true };
 
+/** A food made in place of its name alone, once; `near`: why not, before it is made. */
+async function madeByName(
+  typed: string,
+  id: string | undefined,
+  make: (
+    db: Db,
+    owner: Owner,
+    name: string,
+    id?: string,
+  ) => ReturnType<typeof createFood>,
+  near?: (db: Db, owner: Owner, name: string) => Promise<string | null>,
+): Promise<MadeInPlace> {
+  const checked = checkFood(typed, {});
+  if (!checked.ok)
+    return {
+      refused: RECIPE_WORDS[checked.name ?? "empty"].replace("pasto", "cibo"),
+    };
+  const { name } = checked;
+  const db = await getDb();
+  const owner = await requireOwner();
+  const twin = await near?.(db, owner, name);
+  if (twin) return { refused: foodWords.make.twin(twin), twin: true };
+  const made = await thingOnce(
+    db,
+    owner,
+    id,
+    (id) => make(db, owner, name, id),
+    (id) => ({ id }),
+  );
+  if (made === "taken") return { refused: foodWords.make.taken };
+  revalidatePath("/", "layout");
+  return { made: name };
+}
+
 /**
  * «+ Nuovo cibo» in the Library (his §226–§228, K2): a food of only its name, every value then
  * typed in its box. A likely duplicate is said once (`twinOk` false); Enter again makes it.
  */
 export async function newFood(
-  name: string,
+  typed: string,
   twinOk: boolean,
   id?: string,
 ): Promise<MadeInPlace> {
-  const checked = checkFood(name, {});
-  if (!checked.ok)
-    return {
-      refused: RECIPE_WORDS[checked.name ?? "empty"].replace("pasto", "cibo"),
-    };
-  const db = await getDb();
-  const owner = await requireOwner();
-  const near = twinOk ? null : await nearFood(db, owner, checked.name, id);
-  if (near) return { refused: foodWords.make.twin(near), twin: true };
-  const made = await thingOnce(
-    db,
-    owner,
+  return madeByName(
+    typed,
     id,
-    (id) => createFood(db, owner, checked.name, "g", {}, null, {}, undefined, id),
-    (id) => ({ id }),
+    (db, owner, name, id) =>
+      createFood(db, owner, name, "g", {}, null, {}, undefined, id),
+    twinOk ? undefined : (db, owner, name) => nearFood(db, owner, name, id),
   );
-  if (made === "taken") return { refused: foodWords.make.taken };
-  revalidatePath("/", "layout");
-  return { made: checked.name };
 }
 
 /**
@@ -684,26 +706,11 @@ export async function newFood(
 export async function newIntake(typed: string, id?: string): Promise<MadeInPlace> {
   const t = typedIntake(typed);
   if (!t) return { refused: foodWords.make.noDose };
-  const checked = checkFood(t.name, {});
-  if (!checked.ok)
-    return {
-      refused: RECIPE_WORDS[checked.name ?? "empty"].replace("pasto", "cibo"),
-    };
-  const db = await getDb();
-  const owner = await requireOwner();
   // no kcal, as the old form's empty field: energy-free until typed (FD-64)
-  const values = { kcal: "0" };
-  const food = { name: checked.name, unit: t.unit, values, barcode: null, extra: {} };
-  const made = await thingOnce(
-    db,
-    owner,
-    id,
-    (id) => makeIntake(db, owner, { food, dose: t.dose }, id),
-    (id) => ({ id }),
+  const its = { unit: t.unit, values: { kcal: "0" }, barcode: null, extra: {} };
+  return madeByName(t.name, id, (db, owner, name, id) =>
+    makeIntake(db, owner, { food: { name, ...its }, dose: t.dose }, id),
   );
-  if (made === "taken") return { refused: foodWords.make.taken };
-  revalidatePath("/", "layout");
-  return { made: checked.name };
 }
 
 /**
