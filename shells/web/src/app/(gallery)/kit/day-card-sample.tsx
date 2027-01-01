@@ -43,6 +43,7 @@ export const ENERGY: EnergyData = {
     },
   ],
   target: 2100,
+  whose: "weight",
   tone: "var(--heat-good)",
   spend: { end: 2630, sd: 110, sofar: 1520 },
   parts: [
