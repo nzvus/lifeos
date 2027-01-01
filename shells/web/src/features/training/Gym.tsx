@@ -179,7 +179,7 @@ export function Gym({
   const draft = useTyped(session.id);
   const { typed, setTyped, warmN } = draft;
   const [finding, setFinding] = useState<"add" | "swap" | null>(null);
-  // An exercise's chip held (Q-364 (a)): its verbs in the row's place.
+  // An exercise's chip held (Q-364 (a)): its verbs grow out of it.
   const [held, setHeld] = useState(false);
   const setStart = useRef<number | null>(null);
   // the pausa's and the setup's length as stepped, by exercise

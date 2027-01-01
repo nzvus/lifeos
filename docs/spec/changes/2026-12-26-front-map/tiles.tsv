@@ -175,7 +175,7 @@ packages/kit/src/Press.tsx#Choices/button1	yes	choice	choice chip or tab	words	y
 packages/kit/src/Press.tsx#Key/a1	yes	key	link key	words	yes	per caller	opens-page	nothing	-	none	Enter	small	none	seen	children are the caller's
 packages/kit/src/Press.tsx#Key/button1	yes	key	generic button	words	yes	per caller (ui glyphs)	acts	nothing	-	none	Enter	small	none	seen	children and undo are the caller's
 packages/kit/src/Press.tsx#Key/input1	yes	key	photo file key	words	yes	ui:photo	picks	nothing	-	none	none	small	hidden input: keyboard cannot reach it	seen	label wraps a hidden file input
-packages/kit/src/Progress.tsx#Progress/button1	yes	fact	progress chart tile	icon+number+words+drawing	no	-	steps	nothing	-	none	Enter	big	inside grown SmallFact a tap also shuts it	seen	no button when no levels
+packages/kit/src/Progress.tsx#Progress/button1	yes	fact	progress chart tile	icon+number+words+drawing	no	-	steps	nothing	-	none	Enter	big	none	seen	no button when no levels
 packages/kit/src/Rail.tsx#Rail/button1	yes	time	entry's time rail	icon+number+drawing	no	-	opens-below	types	nothing	none	Enter	big	tap: clock, compact or show, by mode	seen	no onTime: tap changes view; compact hold = tap; Enter types
 packages/kit/src/Rail.tsx#Rail/useHold()1	pass														hold opens clock when time not typeable
 packages/kit/src/Rail.tsx#Rail/useValueEdit()1	pass														engine handed to the rail button
@@ -194,10 +194,8 @@ packages/kit/src/Score.tsx#Score/button5	yes	fact	score criterion row	icon+words
 packages/kit/src/ScreenAsk.tsx#ScreenAsk/button1	frame	frame	dimmed ground behind sheet	drawing	no	-	changes-view	nothing	-	none	Enter	big	none	seen	face is only the dim
 packages/kit/src/SecondLine.tsx#SecondLine/button1	yes	fact	cut second line	words	yes	none	grows	nothing	-	none	Enter	small	none	seen	corner mark 'opens'
 packages/kit/src/Slider.tsx#Slider/input1	yes	fact	criterion weight slider	drawing	no	-	picks	nothing	-	both	arrows	small	none	seen	name, icon and % stand above it
-packages/kit/src/SmallFact.tsx#Grown/div1	yes	fact	grown trend tile	icon+number+words+drawing	no	-	grows	nothing	-	none	none	big	none	seen	tap off its buttons shuts; div, no keyboard
-packages/kit/src/SmallFact.tsx#Grown/div2	yes	fact	grown progress tile	icon+number+words+drawing	no	-	grows	nothing	-	none	none	big	chart tap steps level and shuts tile at once	seen	no button filter, unlike div1; click bubbles
-packages/kit/src/SmallFact.tsx#Shut/button1	yes	fact	price switch tile	icon+number+words+drawing	no	-	opens-below	nothing	-	none	Enter	small	same look as grow and type facts; corner says 'opens'	seen	lights parts; tap again off
-packages/kit/src/SmallFact.tsx#Shut/button2	yes	fact	small fact tile	icon+number+words+drawing	no	-	grows	nothing	-	none	Enter	small	none	seen	words and drawing vary per fact
+packages/kit/src/SmallFact.tsx#Tile/button1	yes	fact	price switch tile	icon+number+words+drawing	no	-	grows	nothing	-	none	Enter	small	same look as grow and type facts; corner says 'opens'	seen	lights parts; tap again off
+packages/kit/src/SmallFact.tsx#Tile/button2	yes	fact	small fact tile	icon+number+words+drawing	no	-	grows	nothing	-	none	Enter	small	none	seen	words and drawing vary per fact
 packages/kit/src/SmallFact.tsx#Typed/button1	yes	fact	typed price fact	icon+number+words	no	-	types	types	nothing	none	Enter	small	corner says 'opens'; tap types, siblings grow	seen	no k-hold, no .holding rule
 packages/kit/src/SmallFact.tsx#Typed/useValueEdit()1	pass														engine handed to Typed button
 packages/kit/src/Stepper.tsx#StepEnds/button1	yes	key	minus or plus end	icon	no	-	steps	nothing	-	none	Enter	small	none	seen	signs − and +; disabled at the bound

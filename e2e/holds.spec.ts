@@ -101,7 +101,7 @@ const KINDS: Kind[] = [
   {
     kind: "a gym's exercise: its verbs",
     at: at('#dal-vivo .k-livechip:has-text("Lat pulldown")'),
-    held: at('#dal-vivo .k-livechips.held:has-text("Lat pulldown")'),
+    held: at('#dal-vivo .k-livechip.k-grown:has-text("Lat pulldown")'),
     tap: at('#dal-vivo .k-livechip[aria-pressed=true]:has-text("Lat pulldown")'),
   },
   {
