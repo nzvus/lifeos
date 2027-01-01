@@ -5,11 +5,20 @@
  * the one with most of its days takes it, and a day the other has stays the other's alone.
  */
 import { and, eq } from "drizzle-orm";
-import { readClock } from "../day/read";
-import { catalogValues } from "../db/schema";
+import { clockFrom, clockJson } from "../day/read";
+import { catalogValues, settings } from "../db/schema";
+import { together } from "../db/together";
 import { logicalDay } from "../engines/time";
+import { ownedBy } from "../identity/owner";
 import type { Writer } from "../verbs/writer";
-import { FROM, oneThing, parseRecurrence, readBlocks, type Block } from "./blocks";
+import {
+  blockParts,
+  blocksFrom,
+  FROM,
+  oneThing,
+  parseRecurrence,
+  type Block,
+} from "./blocks";
 import { daysOf, moveInto, recurrenceOn, standOf, WEEKDAYS } from "./repeat";
 
 /** The saved thing a repeat is of; null: of foods, or of a kind alone. */
@@ -26,17 +35,24 @@ export async function joinRepeats(
   { goneId, keepIds, at }: { goneId: string; keepIds: readonly string[]; at: Date },
   join: () => Promise<boolean>,
 ): Promise<void> {
-  const blocks = (await readBlocks(w.db, w.owner)).filter(oneThing);
+  await w.send();
+  const { set, ...rows } = await together(w.db, {
+    ...blockParts(w.db, w.owner),
+    set: w.db
+      .select({ clock: clockJson })
+      .from(settings)
+      .where(ownedBy(settings, w.owner)),
+  });
+  const blocks = blocksFrom(rows).filter(oneThing);
   const kept = blocks.filter((b) => keepIds.includes(thingOf(b) ?? ""));
   const goes = blocks.filter(
     (b) => thingOf(b) === goneId && kept.some((k) => samePlace(b, k)),
   );
   if (!(await join()) || !goes.length) return;
-  await w.send();
-  const { clock } = await readClock(w.db, w.owner);
+  const { clock } = clockFrom(set[0]?.clock);
   const p = { today: logicalDay(at, clock), clock, at };
   const say = (b: Block, field: string, text: string) =>
-    w.change(
+    w.changeLater(
       catalogValues,
       and(eq(catalogValues.itemId, b.id), eq(catalogValues.field, field))!,
       { text },
@@ -52,6 +68,7 @@ export async function joinRepeats(
     const since = (b: Block) =>
       own.from && b.from && own.from < b.from ? { ...b, from: own.from } : b;
     const others = rest.map((b) => (shared(b).length ? since(b) : b));
+    await w.send();
     await moveInto(w, null, standOf(own), standOf(into), {
       ...p,
       others: others.map(standOf),

@@ -7,7 +7,7 @@
  * «Annulla» takes it off again. Only a line eaten keeps anything: one planned is of its food as it is,
  * until its tick. Its doors:
  * - `keepPast`, a join: a line that would say something else says all of it itself from then on, so
- *   nothing of the other food is ever filled in;
+ *   nothing of the other food is ever filled in; `keepJoined`, the same for one that read them itself;
  * - `keepSaid`, a food or a marca changed, made, archived, given back, deleted: a line keeps the
  *   values that move, and still reads the others there: one that was missing is filled in;
  *   `keepLater`, the same for a verb that read them in its own read (`past-read.ts`);
@@ -43,6 +43,10 @@ import {
   type Readers,
   type Said,
 } from "./past-read";
+
+// for a join's own read (`merge.ts`): taken from `past-read.ts` there, that one would run before the
+// fields it is made of (`food/catalog.ts`, which comes back to it) and hold none of them
+export { asPast, pastAsked, pastOf };
 
 /** Rows a statement adds at once: five values a row, and PGlite takes 32.767 in one (Postgres 65.535). */
 const AT_ONCE = 5_000;
@@ -158,9 +162,15 @@ async function keep<T>(
     await addRows(w, held(past, then));
     return done;
   }
+  await addRows(w, joined(lines, past, then));
+  return done;
+}
+
+/** What each of these lines writes once its food or marca is another's: nothing, what moves, or all. */
+function joined(lines: readonly Line[], past: Past, then: Past): LineRows {
   const [was, is] = [readersOf(past).now, readersOf(then)];
   const now = new Map(then.lines.map((l) => [l.id, l]));
-  const rows = lines.map((l) => {
+  return lines.map((l) => {
     const to = now.get(l.id)!;
     // what the other food says, whatever the line keeps itself already
     const [said, other] = [was(l), is.now({ ...to, values: withoutKept(to.values) })];
@@ -177,9 +187,21 @@ async function keep<T>(
       Object.fromEntries(put.filter(([f]) => l.values[f] === undefined)),
     ] as const;
   });
-  await addRows(w, rows);
-  return done;
 }
+
+/**
+ * `keepPast` for a join that read all it asks in one read (`merge.ts`), and worked out what its lines
+ * read after it: the rows they keep go with its writes (`addLater`).
+ */
+export const keepJoined = (w: Writer, past: Past, then: Past) =>
+  addRowsLater(
+    w,
+    joined(
+      past.lines.filter((l) => !saysAll(l.values)),
+      past,
+      then,
+    ),
+  );
 
 /** `join`, which moves the lines of `foods` to another food or marca, or changes what these say. */
 export const keepPast = <T>(
