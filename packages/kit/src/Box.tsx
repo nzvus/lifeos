@@ -124,18 +124,10 @@ const signOf = (e: BoxEntry): RowSign | null =>
       ? { sign: e.mark }
       : null;
 
-/** Did the tap land on its icon tile, where its sign is: the star or the bin on its corner, a planned's hatch. */
-const onItsSign = (ev: MouseEvent) => {
-  const r = ev.currentTarget.querySelector(".k-lead")?.getBoundingClientRect();
-  const out = 6; // the mark stands 5 px out of its tile
-  return (
-    !!r &&
-    ev.clientX >= r.left - out &&
-    ev.clientX <= r.right + out &&
-    ev.clientY >= r.top - out &&
-    ev.clientY <= r.bottom + out
-  );
-};
+/** Did the tap land on its icon's side, where its sign is: the star or the bin 5 px out of the tile, a planned's hatch. */
+const onItsSign = (ev: MouseEvent) =>
+  ev.clientX <
+  (ev.currentTarget.querySelector(".k-lead")?.getBoundingClientRect().right ?? 0) + 6;
 
 export function Box({
   entry: e,
