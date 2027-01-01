@@ -108,5 +108,5 @@ export async function removeMovement(id: string, day: string): Promise<void> {
   if (!UUID.test(id) || !ISO_DAY.test(day)) return;
   await trashEntry(await getDb(), await requireOwner(), id);
   revalidatePath("/", "layout");
-  redirect("/oggi/" + day);
+  redirect("/oggi/" + day, "replace");
 }

@@ -582,6 +582,7 @@ const HELPERS = {
     "W",
     "what a command asked again had written; rough.ts, kin.ts, repeat-day.ts",
   ],
+  trashedDay: ["O", "the day of an entry in the bin; a deleted page's way out (gone.ts)"],
   checkDatabase: ["N", "`select 1`; /api/health"],
   createProductFrom: ["W", "a product made from another; food-actions.ts:229"],
   entryAsk: [
