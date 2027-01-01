@@ -10,11 +10,6 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
-- **Q-697** *(1 Jan, W-273 (5), row 8 of `grown.tsv`. **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/linea-pasto/index.html`, 10 open lines measured at 320, 360 and 390 for each look;
-  `IngredientTable.tsx` `Row`; the edge is the user's own pick of 5 Dec, one of six)* **In a meal, how does a food's line show that the choices under it are its own?**
-  (a) **recommended:** the food's own tile grows down and holds its choices, as brands, states and rings already do; no edge · (b) the name turns light, no ground, no edge · (c) today's bright edge stays.
-  **Answer:** a, b or c.
-
 ## Ready, in order
 
 **Version one** (Q-681 (a)): seven things, all built, then a week of the user's use. Till then only its mends, and faults that lose data. Still open:
@@ -166,7 +161,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (4) [not begun] a pack's own name, typed in the grown part where €/kg stands. Checked: the marca says the median of its packs, not the picked one's, so it must follow the pack first; then
   «the mean of all» needs a key in the marca. A new optional field: a migration, a copy first.
   (5) [half] ×4 every other place moves to it (rows of `grown.tsv`): the ring, the micros' chart, a criterion,
-  the weather, the day's small facts, a pasto's costs and the gym are done. Left: NOVA (row 9), after `w286-cooked-a`; Q-697.
+  the weather, the day's small facts, a pasto's costs, its lines and the gym are done. Left: NOVA (row 9), after `w286-cooked-a`.
   (6) [half] ×3 what is inside: kcal, macros, micros and cost in one way, with their source and foods, the most first; the micros keep their bars, numbers along them; the voto's bars cut by
   criteria (Q-651 (a)); every stored value typed there (an esercizio's muscles and guide cannot be); «↺» on a value the user set.
   (7) [not begun] words of two lines at most: 97 of 415 «cos'è» at 360 take more, 145 at 320. A drawing faint behind its number, «magari non ovunque è applicabile».
@@ -192,9 +187,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   from deletion; a food's writes, the day's lines and «Nell'Elenco» send 1 to 3 statements, their «Annulla» 2 (`food-writes.db.test.ts`);
   a join's «Annulla» holds though another setting was saved since; an archived ricetta's name stops no join; two repeats at one hour take a third with no day twice; one rule of what uses a marca.
   Left: the bound is 1; more than 2 only for an «Annulla» of a row touched twice, a name freed in the same write, over 5.000 rows.
-  (2b) [done] 1 Jan: a cooked dish becomes an ingrediente in the pasto's own box (Q-693 (a), `cooked.md`). Left: a pasto's box in the Elenco shows a micro one food
+  (2b) [done] 1 Jan: a cooked dish becomes an ingrediente in the pasto's own box (Q-693 (a), `cooked.md`). Accepted. Left: a pasto's box in the Elenco shows a micro one food
   lacks as a whole sum (142 of 332, 21 pasti).
-  (3) [done] 1 Jan: the ricetta picked while adding (Q-695 (a), `2026-12-26-front-map/ricetta-add.md`), in the day (`setEntryWay`) and inside a pasto (`swapHeld`).
+  (3) [done] 1 Jan: the ricetta picked while adding (Q-695 (a), `2026-12-26-front-map/ricetta-add.md`), in the day (`setEntryWay`) and inside a pasto (`swapHeld`). Accepted.
   (4) [not begun] drawings: a second view of the search that shows what differs or is common (voto first); history and plans apart by ricetta, marca, confezione; two uses in one day; use as a line.
   **Here:** `core/catalog/merge.ts`, `joinMeal`, `toLibrary`, `way-verbs.ts`; `core/plans/thing-days.ts` («twice», «a ricetta's»); kit `VariantRow`, `Time`, `MergeInPlace`.
   **Decided:** 31 Dec, the user: a food corrected never changes a day already eaten, only a missing value is filled in (Q-691 (a)); a cooked dish gives a new ingrediente (Q-692 (a)).
@@ -350,7 +345,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   no hour: a look first; a percorso planned with no hour takes the clock's minute (`tripEnd`).
   (6) [done] `Time`, a row of days, then the month, in every box of the Elenco («Anche i cibi, i percorsi, tutto quanto»), one row each in `PLANS`. A percorso on a day gone
   too, with no hour (31 Dec).
-  (7) [done] 1 Jan: «dic» is a tile, before the days and in Oggi's title; no cell is made smaller by a mouse's arrows (Q-694 (a), `2026-12-26-front-map/month-line.md`).
+  (7) [done] 1 Jan: «dic» is a tile, before the days and in Oggi's title; no cell is made smaller by a mouse's arrows (Q-694 (a), `2026-12-26-front-map/month-line.md`). Accepted.
   (8) [half] where two sideways slides meet («capita già altre volte»): all 40 pairs of `slides.tsv` tried on a computer, six faults mended (31 Dec). Left: on the phone,
   the «back» from the edge begun on an entry; a micro panel in Elenco cibi holds 6 px more than it shows (`.k-xorpanel`), so a scroll begun there stays.
   **Here:** `archive/2026-12-24-w219-timeline.md` (rules, files); `calendar.md` of the map; kit `Rail`, `ClockPicker`, `EmptyTime`, `DateNav`, `Repeat`;
@@ -849,6 +844,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 - **1 Jan, a sign's sentence (PAT-115), undone by reverting its commit:** the unit is said once and a doubt as «±», as the bars write it (six lines became four); a planned box with its hour to come holds no
   sentence, as the hour beside it has one at its tap and words that always stand were refused; one whose hour is gone says so. «level» and «line» were one idea: `line`.
+- **1 Jan, the three choices accepted by the user after a look at the app (Q-693, Q-694, Q-695), nothing to undo:** «the things you built in lifeos are ok. yc». It covers these three alone, not the signs (#853), a pasto's line nor NOVA.
+- **1 Jan, CI's kit photos in five parts, 20 minutes each (W-274), undone by reverting its commit:** four parts took 390 to 904 s, and two runs of #862 were cancelled at their 15 minutes, one with 4 of 70 tests left,
+  its photos lost with it. Playwright never splits a file, so a part cannot go under its longest one: five parts take about a third off the worst. No test left the check.
+- **1 Jan, a pasto's line shuts as every grown tile (Q-697 (a), W-273 (5)), undone by reverting its commit:** a tap outside shuts it too, where it stayed open; the food stays lit, so the bars above still
+  read it, and one tap opens it again. Why: one open at a time (27 Dec), no rule of its own in the shared piece. The brand under the name goes while it is open: it stands picked right below.
+  A tap on an amount of the table leaves it open: an edit moves no piece of the box (PAT-13; CI's `edit.spec.ts` found the box 40 px lower).
 - **1 Jan, the key that takes a pick off (W-273 (10)), undone by reverting its commit:** the mean's sign stands only where a mean is shown; off a confezione it is the marca's own icon, off a food's only marca the
   food's. The sentence lists the numbers as the tiles draw them, and says the mean is weighed by use (ADR-0068, Q-567 (a)): a user who adds them up finds another number.
 - **1 Jan, four small faults of a food's join (W-286), undone by reverting 2ad322d80:** an archived ricetta of a name in use takes a number («Alle noci 2») and is not folded into the other, whose foods may differ;
@@ -1031,6 +1032,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **1 Jan, two rough pasti are one only on the same numbers and weight (W-286, RP-01), undone by reverting e46011817:** nothing typed, or a number only one has, keeps two ricette.
 
 ## Done
+
+- **Q-697** (to Done 1 Jan) *(1 Jan, W-273 (5), row 8 of `grown.tsv`. **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/linea-pasto/index.html`, 10 open lines measured at 320, 360 and 390 for each look;
+  `IngredientTable.tsx` `Row`; the edge is the user's own pick of 5 Dec, one of six)* **In a meal, how does a food's line show that the choices under it are its own?**
+  (a) **recommended:** the food's own tile grows down and holds its choices, as brands, states and rings already do; no edge · (b) the name turns light, no ground, no edge · (c) today's bright edge stays.
+  **Answer:** a, b or c.
+  **Answer, 1 Jan, about 13:15:** (a), «yc», after the picture of today, A and B side by side. It takes the place of the user's own pick of 5 Dec (Q-411 (A), the edge), which they were told.
 
 - **Q-696** *(1 Jan, W-284 (5). **Rests on:** the pictures, `~/Syncthing/.fleet-carry/from-lifeos/quattro-segni/index.html`, 14 places drawn and measured at 360 and 320; the 129 facts read from the code,
   `2026-12-26-front-map/four-questions.tsv`; `2026-12-26-front-map/four-signs.md`)* **With which signs does the app say when, what, how sure and against what, the same everywhere?**

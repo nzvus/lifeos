@@ -24,10 +24,6 @@ export async function measureEdits() {
   // `.k-tap`: a fact's tile, changed on its tap (R6)
   const TAP =
     "button.k-btn.act.icon.note, button.k-iamount, button.k-misnum.k-tap, .k-iname.k-editable";
-  // a line's brand · confezione opens one row under it — his pick (Q-409 (c), W-145 «preferisco
-  // sotto»): the one edit that may move what is below, by one row of the Library's tiles at most
-  const UNDER = ".k-iname.k-editable";
-  const ROW = 36;
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const shown = (e: Element) => {
     const r = e.getBoundingClientRect();
@@ -154,7 +150,8 @@ export async function measureEdits() {
       e.closest(".k-box, .k-dock, .k-livefoot, .k-card") ??
       e.closest("section") ??
       document.body;
-    const tile = e.closest(".k-fact, .k-step, .k-irow, .k-chead") ?? e;
+    const tile =
+      e.closest(".k-fact, .k-step, .k-iname.k-editable, .k-irow, .k-chead") ?? e;
     const row = tile.parentElement ?? box;
     const place = e.closest("section[id], [id]")?.id ?? "?";
     const name =
@@ -196,7 +193,7 @@ export async function measureEdits() {
     await wait(250);
     const d = (a: number, b: number) => Math.round(b - a);
     const grew = tile.isConnected && tile.matches(".k-grown");
-    const free = grew ? Infinity : e.matches(UNDER) ? ROW : 1;
+    const free = grew ? Infinity : 1;
     const said: string[] = [];
     if (
       box.isConnected &&
@@ -260,7 +257,9 @@ export async function measureEdits() {
       if (tile.matches(".k-grown")) said.push("stays grown after Esc");
       // the row slid to bring it in sight and stays there: slid back, every piece is where it was
       row.scrollLeft = before.left;
-      const back = apart(rest, places(box), still)[0];
+      // what the tile itself draws anew (the marca under a line's name) is gone from the page
+      const anew = [...own].filter((x) => !x.isConnected);
+      const back = apart(rest, places(box), new Set([...still, ...anew]))[0];
       if (back) said.push(`shut, a piece is not where it was (${back[0].className})`);
     }
     const f = field(box);
