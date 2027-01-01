@@ -13,6 +13,8 @@
  * The kit knows no type (PAT-81): parts, groups, words and numbers come from the caller.
  */
 import {
+  useLayoutEffect,
+  useRef,
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
@@ -241,6 +243,16 @@ export function Cube({
     <CubeKeys parts={d.parts} lit={lit} pick={pick} {...(live ? { live } : {})} />
   );
   const said = sign && inside ? inside.cubeSaid(sign, d, picked, grp) : null;
+  // On a session's page the view takes the screen's room that is left: a sentence under it would
+  // squeeze it and the key just tapped would jump. It keeps the height it had.
+  const view = useRef<HTMLDivElement>(null);
+  const rest = useRef(0);
+  useLayoutEffect(() => {
+    const v = view.current;
+    if (!v) return;
+    v.style.flex = said ? "0 0 " + rest.current + "px" : "";
+    if (!said) rest.current = v.offsetHeight;
+  });
   const cube = (
     <div
       className={
@@ -270,7 +282,7 @@ export function Cube({
         </div>
       )}
       {/* the view is keyed by what it shows: a pick zooms it in again */}
-      <div className="k-cubeview" key={cut + ":" + (lit ?? grp ?? "")}>
+      <div ref={view} className="k-cubeview" key={cut + ":" + (lit ?? grp ?? "")}>
         {cut === "sets" &&
           (picked ? (
             <Focus

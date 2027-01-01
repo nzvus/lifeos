@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { devices, expect, test, type Browser, type Page } from "@playwright/test";
 import { TOAST_MS } from "../packages/kit/src/toast";
 import { galleryWhole } from "./gallery";
-import { MADE_UP, NOW } from "./places";
+import { MADE_UP, NOW, PAGES } from "./places";
 
 // each test sets its own widths: once is enough
 test.skip(({ viewport }) => viewport?.width !== 390, "run at one width");
@@ -353,6 +353,22 @@ test("a fact tapped while one above it is open stays under the finger, on a slow
   await expect(page.locator(".k-sfacts > .k-grownpart")).toHaveCount(1);
   await page.waitForTimeout(500);
   expect(Math.abs((await top()) - was)).toBeLessThan(2);
+  await page.context().close();
+});
+
+test("a muscle tapped in a session's cube stays under the finger as it says itself (PAT-115)", async ({
+  browser,
+}) => {
+  const page = await mine(browser, { width: 360, height: 705 });
+  await page.goto(PAGES["/corpo/sessione/:id (fatta)"]!);
+  await page.waitForLoadState("networkidle");
+  await page.locator(".k-cubecuts .k-chip").last().tap();
+  const muscle = page.locator(".k-cubemu").first();
+  const was = (await muscle.boundingBox())!.y;
+  await muscle.tap();
+  await expect(page.locator(".k-cube .k-infotile.explain")).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(Math.abs((await muscle.boundingBox())!.y - was)).toBeLessThan(2);
   await page.context().close();
 });
 
