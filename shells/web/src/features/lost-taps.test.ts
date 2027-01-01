@@ -17,6 +17,7 @@ import { AddThings } from "./add/AddThings";
 import { useDayToast } from "./day/day-toast";
 import { EntryRow } from "./day/EntryRow";
 import { WaterRow } from "./day/WaterRow";
+import { FoodPlanBox } from "./library/boxes";
 import { Library } from "./library/Library";
 import type { LibraryRow } from "./library/library";
 import { MakeInPlace } from "./library/MakeInPlace";
@@ -351,10 +352,123 @@ describe("a tap whose save has no answer says so", () => {
     const make = vi.fn<Fn>(lost);
     const send = (name: string) => by(make)(name).catch(() => {});
     for (const name of ["Farro", "Farro", "Orzo"]) await send(name);
-    const [first, again, other] = make.mock.calls.map((c) => c.at(-1));
+    const [first, again, other] = make.mock.calls.map((c) =>
+      c.find((x) => /^[0-9a-f-]{36}$/.test(String(x))),
+    );
     expect(first).toMatch(/^[0-9a-f-]{36}$/);
     expect(again).toBe(first);
     expect(other).not.toBe(first);
+  });
+
+  /** The Elenco of one ingrediente and one pasto, as its boxes are given their server. */
+  const libraryOf = (view: "foods" | "meals", server: Bag) => {
+    const r = { key: "r", sub: "", uses: 0, values: {} };
+    const food = { ...r, name: "Riso", foodId: "f", food: { strip: [] } };
+    const meal = { ...r, name: "Cena", meal: { id: "m", data: {} } };
+    const list = draw(() => {
+      const drawn = Library({
+        ...{ server: server as never, exercises: [], view },
+        foods: [food as unknown as LibraryRow],
+        meals: [meal as unknown as LibraryRow],
+      });
+      return (drawn.type as Fn)(drawn.props);
+    });
+    return list;
+  };
+  const brand = (send: Bag) =>
+    deep(libraryOf("foods", { brand: send }), (o) => !!o["onAddBrand"]);
+  /** A code asked in a band, then its «add» tapped: the band drawn by `of`. */
+  const byCode = async (of: () => { band: Bag }) => {
+    (of().band["onSubmit"] as Fn)("20849054");
+    await settled();
+    ((of().band["action"] as Bag)["onClick"] as Fn)();
+    await settled();
+  };
+  const lookup = async () => ({ status: "found", name: "Zuppa", brand: "Lidl" });
+  const NEW = { ok: true, say: "" };
+  it.each<[string, unknown, (send: Fn) => unknown]>([
+    ["a marca", null, (add) => (brand({ add })["onAddBrand"] as Fn)("f", "Lidl", null)],
+    [
+      "a confezione",
+      null,
+      (addPack) =>
+        ((brand({ addPack })["onPack"] as Bag)["addPack"] as Fn)("b", 500, "g"),
+    ],
+    [
+      "a marca by its code",
+      NEW,
+      (fromCode) => {
+        const box = brand({ fromCode, lookup });
+        leave();
+        return byCode(() => {
+          const drawn = draw(() => FoodPlanBox(box as never));
+          return { band: deep(drawn, (o) => !!o["onPhoto"]) };
+        });
+      },
+    ],
+    [
+      "an ingrediente by its code",
+      { made: "Zuppa" },
+      (foodFromCode) => {
+        const head = {
+          kind: "cibo",
+          make: { foodFromCode },
+          lookup,
+          query: "",
+          search: "",
+        };
+        const on = { onQuery: () => {}, onMade: () => {} };
+        const now = () => draw(() => MakeInPlace({ ...head, ...on } as never));
+        (deep(now(), (o) => o["rank"] === "scan")["onPress"] as Fn)();
+        const made = deep(now(), (o) => !!(o["make"] as Bag)?.["run"]);
+        return ((made["make"] as Bag)["run"] as Fn)("20849054");
+      },
+    ],
+    [
+      "a ricetta",
+      { ok: true, undo: null, made: "w" },
+      (way) => {
+        const server = { meal: { way }, rename: lost, edit: lost };
+        const verbs = deep(libraryOf("meals", server), (o) => !!o["add"] && !!o["bin"]);
+        return (verbs["add"] as Fn)("m", "Al forno", "m");
+      },
+    ],
+  ])(
+    "%s: its id until it is answered, hours after too; then another",
+    async (_, landed, by) => {
+      const send = vi.fn<Fn>(lost);
+      const now = vi.spyOn(Date, "now");
+      const tap = async (hour: number) => {
+        now.mockReturnValue(hour * 3_600_000);
+        // each box opened anew
+        leave();
+        await (async () => by(send))().catch((e) => expect(e).toBeInstanceOf(TypeError));
+        return send.mock.calls.at(-1)!.at(-1) as string;
+      };
+      const first = await tap(1);
+      expect(first).toMatch(/^[0-9a-f-]{36}$/);
+      expect(await tap(5)).toBe(first);
+      send.mockImplementation(async () => landed);
+      expect(await tap(9)).toBe(first);
+      expect(await tap(9)).not.toBe(first);
+      expect(send).toHaveBeenCalledTimes(4);
+      now.mockRestore();
+    },
+  );
+
+  it("an assunzione in place, its dose typed anew: its id, and told so", async () => {
+    const make = vi.fn<Fn>(lost);
+    const send = (typed: string) => inPlace("intake")(make)(typed).catch(() => {});
+    for (const typed of ["Zinco 3 g", "Zinco 3 g", "Zinco 4 ml", "Zinco 4 ml"])
+      await send(typed);
+    const [first] = make.mock.calls.map((c) => c[1]);
+    expect(make.mock.calls.map((c) => [c[1], c[2]])).toEqual([
+      [first, false],
+      [first, false],
+      [first, true],
+      // that one's answer may be the lost one: still not the first typed
+      [first, true],
+    ]);
   });
 
   it("two meals joined, and its «Annulla» told to the toast", async () => {

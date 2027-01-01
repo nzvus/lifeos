@@ -7,7 +7,12 @@ import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
 import { F } from "@lifeos/kit";
 import { createTestDb, createTestUser, type TestDb } from "@lifeos/core/db/test-db";
-import { createFood, createProduct } from "@lifeos/core/food/edit";
+import {
+  createFood,
+  createFormat,
+  createProduct,
+  setPackSize,
+} from "@lifeos/core/food/edit";
 import { createRecipe } from "@lifeos/core/food/recipes";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
 import { createExercise } from "@lifeos/core/training";
@@ -269,6 +274,37 @@ describe.each(IN_PLACE)("%s, changed in its box since", (_, name, add) => {
   });
 });
 
+describe.each(IN_PLACE)("%s, its name not its own any more", (_, name, add) => {
+  const since = async (
+    made: string,
+    set: Partial<typeof s.catalogItems.$inferInsert>,
+  ) => {
+    await done(add(made, a.has));
+    await db.update(s.catalogItems).set(set).where(eq(s.catalogItems.id, made));
+    return (await all(a.o)).find((i) => i.id === made);
+  };
+
+  it("renamed since, its first name typed again: a new one, the first as it is", async () => {
+    const made = crypto.randomUUID();
+    const first = await since(made, { name: F.num(751, "g") });
+    expect(await done(add(made, a.has))).toBe(true);
+    expect((await all(a.o)).find((i) => i.id === made)).toEqual(first);
+    const now = await named(a.o, name);
+    expect([now.length, now.includes(made)]).toEqual([1, false]);
+  });
+
+  it("archived since: it is there already, and stays archived", async () => {
+    const made = crypto.randomUUID();
+    await since(made, { archivedAt: new Date() });
+    const first = await all(a.o);
+    expect(await done(add(made, a.has))).not.toBe(true);
+    expect(await all(a.o)).toEqual(first);
+    const of = eq(s.catalogItems.id, made);
+    const [row] = await db.select().from(s.catalogItems).where(of);
+    expect(row!.archivedAt).not.toBeNull();
+  });
+});
+
 describe.each(FORMS)("%s, typed on since", (_, name, add) => {
   it("sent again, it is the same one with its new name; one taken is refused", async () => {
     const made = crypto.randomUUID();
@@ -281,6 +317,149 @@ describe.each(FORMS)("%s, typed on since", (_, name, add) => {
     expect(await done(add(made, a.has, name))).not.toBe(true);
     expect(await named(a.o, "Altro")).toEqual([made]);
   });
+});
+
+describe("a form sent again, its unit, marca or confezione typed anew: one of each, as typed last", () => {
+  const GTIN = "20849054";
+  type Typed = Record<string, string>;
+  const food = (made: string, typed: Typed) =>
+    done(saveFood(null, FIRST, posted(made, { name: "Latte", kcal: "64", ...typed })));
+  const brand = (made: string, typed: Typed) =>
+    done(saveProduct(a.has.rice, FIRST, posted(made, { kcal: "340", ...typed })));
+  /** What stands under a thing: each marca, its confezioni in brackets. */
+  const under = async (id: string) => {
+    const now = await all(a.o);
+    const of = (parent: string) => now.filter((i) => i.under === parent);
+    return of(id)
+      .map((b) => `${b.name}[${of(b.id).map((p) => [p.name, ...p.values].join(" "))}]`)
+      .sort();
+  };
+  const pack = (n: number, u: "g" | "ml", ...more: string[]) =>
+    [F.num(n, u), ...[...more, `size=${n}.0000`, `unit=${u}`].sort()].join(" ");
+
+  it("an ingrediente: g to ml, its marca and its confezione", async () => {
+    const made = crypto.randomUUID();
+    const first = { unit: "g", brand: "Lidl", packageSize: "500" };
+    expect(await food(made, first)).toBe(true);
+    const ids = (await all(a.o)).map((i) => i.id);
+    for (const [typed, b, p] of [
+      [{ unit: "ml" }, "Lidl", pack(500, "ml")],
+      [{ unit: "ml", brand: "Coop" }, "Coop", pack(500, "ml")],
+      [{ unit: "ml", brand: "Coop", packageSize: "1000" }, "Coop", pack(1000, "ml")],
+      [{ brand: "", packageSize: "750" }, "marca non indicata", pack(750, "g")],
+    ] as [Typed, string, string][]) {
+      expect(await food(made, { ...first, ...typed })).toBe(true);
+      expect(await under(made)).toEqual([`${b}[${p}]`]);
+      const its = (await all(a.o)).find((i) => i.id === made)!;
+      expect(its.values).toContain("unit=" + (typed["unit"] ?? "g"));
+    }
+    // the same rows all along: a price put on one since stays on it
+    expect((await all(a.o)).map((i) => i.id)).toEqual(ids);
+    expect(await food(made, { unit: "g", brand: "Lidl" })).toBe(true);
+    expect(await under(made)).toEqual(["Lidl[]"]);
+    expect(await food(made, { unit: "g" })).toBe(true);
+    expect(await under(made)).toEqual([]);
+    expect(await food(made, first)).toBe(true);
+    expect(await under(made)).toEqual([`Lidl[${pack(500, "g")}]`]);
+  });
+
+  it("an ingrediente: a marca there since of the name typed now is refused, both stay", async () => {
+    const made = crypto.randomUUID();
+    await food(made, { brand: "Lidl", packageSize: "500" });
+    await createProduct(db, a.o, made, "Coop", {});
+    const was = await under(made);
+    expect(await food(made, { brand: "Coop", packageSize: "500" })).toMatchObject({
+      errors: { brand: expect.any(String) },
+    });
+    expect(await under(made)).toEqual(was);
+  });
+
+  it("what its marca was given in its box since stays", async () => {
+    const made = crypto.randomUUID();
+    await food(made, { brand: "Lidl" });
+    const [its] = await named(a.o, "Lidl");
+    await act(db, a.o, "edit", "product", its!, { values: { salt: 9 } });
+    await food(made, { brand: "Lidl Bio" });
+    const now = (await all(a.o)).find((i) => i.id === its)!;
+    expect([now.name, now.values]).toEqual(["Lidl Bio", ["salt=9.0000"]]);
+  });
+
+  it("a marca: its name and its confezione", async () => {
+    const made = crypto.randomUUID();
+    const others = await under(a.has.rice);
+    for (const [name, packageSize, p] of [
+      ["Lidl", "500", pack(500, "g")],
+      ["Lidl", "750", pack(750, "g")],
+      ["Esselunga", "1000", pack(1000, "g")],
+      ["Esselunga", "", ""],
+    ] as const) {
+      expect(await brand(made, { name, packageSize })).toBe(true);
+      expect(await under(a.has.rice)).toEqual([...others, `${name}[${p}]`].sort());
+    }
+  });
+
+  it("a marca: a size there since is refused, both stay", async () => {
+    const made = crypto.randomUUID();
+    await brand(made, { name: "Lidl", packageSize: "500" });
+    const other = {
+      name: F.num(750, "g"),
+      unit: "g",
+      size: "750",
+      barcode: null,
+    } as const;
+    await createFormat(db, a.o, made, other);
+    const was = await under(a.has.rice);
+    expect(await brand(made, { name: "Lidl", packageSize: "750" })).toMatchObject({
+      errors: { packageSize: expect.any(String) },
+    });
+    expect(await under(a.has.rice)).toEqual(was);
+  });
+
+  it("a code that went on a marca there already: one confezione, moved with it", async () => {
+    const made = crypto.randomUUID();
+    const send = (name: string, packageSize: string) =>
+      brand(made, { name, packageSize, barcode: GTIN });
+    const held = (n: number) => pack(n, "g", "barcode=" + GTIN);
+    expect(await send("Coop", "500")).toBe(true);
+    expect(await under(a.has.rice)).toEqual([`Coop[${held(500)}]`]);
+    expect(await send("Coop", "750")).toBe(true);
+    expect(await under(a.has.rice)).toEqual([`Coop[${held(750)}]`]);
+    expect(await send("Lidl", "750")).toBe(true);
+    expect(await under(a.has.rice)).toEqual(["Coop[]", `Lidl[${held(750)}]`]);
+    // the marca is its own now: back to one that was there is refused, nothing moves
+    expect(await send("Coop", "750")).toMatchObject({
+      errors: { name: expect.any(String) },
+    });
+    expect(await under(a.has.rice)).toEqual(["Coop[]", `Lidl[${held(750)}]`]);
+  });
+});
+
+it("a code added in place on a marca there, its confezione changed in the box since: it stays", async () => {
+  const made = crypto.randomUUID();
+  await createProduct(db, a.o, a.has.rice, "Lidl", {});
+  LABEL.packageSize = "500";
+  const send = () => done(addBrandFromCode(a.has.rice, "20849054", [], made));
+  expect(await send()).toBe(true);
+  const [pack] = await named(a.o, F.num(500, "g"));
+  await setPackSize(db, a.o, pack!, "750", F.num(750, "g"));
+  const first = await all(a.o);
+  expect(await send()).toBe(true);
+  expect(await all(a.o)).toEqual(first);
+  LABEL.packageSize = "";
+});
+
+it("an assunzione sent again with another dose holds it, the same text leaves its own", async () => {
+  const made = crypto.randomUUID();
+  await newIntake("Magnesio 3 g", made);
+  await act(db, a.o, "edit", "food", made, { values: { dose: 5, doseName: "capsula" } });
+  const its = async () => (await all(a.o)).find((i) => i.id === made)!.values;
+  await newIntake("Magnesio 3 g", made, false);
+  expect(await its()).toEqual(expect.arrayContaining(["dose=5.0000", "unit=g"]));
+  expect(await newIntake("Magnesio 4 ml", made, true)).toEqual({ made: "Magnesio" });
+  expect(await its()).toEqual(
+    expect.arrayContaining(["dose=4.0000", "unit=ml", "doseName=capsula"]),
+  );
+  expect(await named(a.o, "Magnesio")).toEqual([made]);
 });
 
 it("a form sent again with other numbers holds the last ones typed", async () => {

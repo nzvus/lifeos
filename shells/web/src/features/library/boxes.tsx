@@ -31,7 +31,7 @@ import {
 } from "@lifeos/kit";
 import type { TurnTo } from "@lifeos/core/food/turn";
 import { boughtText, OFF_OWN, PREP_PREFIX } from "@lifeos/core/food/states";
-import { addOnce } from "@/features/add/one-add";
+import { makeOnce } from "@/features/add/one-add";
 import { brandFace, packPerKg } from "@/features/box/brand-choice";
 import { turnFact } from "@/features/box/turn-fact";
 import { planBox, type At } from "@/features/box/plan";
@@ -294,7 +294,7 @@ export function FoodPlanBox({
       label: cp.preview ? foodWords.brands.code.confirm : foodWords.brands.code.add,
       run: (c) =>
         onCode && r.foodId
-          ? addOnce(["code", r.foodId, c], (id) =>
+          ? makeOnce(["code", r.foodId, c], (id) =>
               onCode.fromCode(r.foodId!, c, cp.keep, id),
             ).then((x) => (x.ok && cp.leave(), x))
           : Promise.resolve({ ok: false, say: "" }),

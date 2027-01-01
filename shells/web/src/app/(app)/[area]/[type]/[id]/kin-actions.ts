@@ -131,6 +131,8 @@ export async function wayAdd(
       made,
       (id) => createWay(db, owner, dishId, n.name, fromId, id),
       (id) => ({ id }),
+      undefined,
+      n.name,
     ),
   );
   if (typeof value === "string")
@@ -284,14 +286,20 @@ export async function newMeal(
   const foods = await readFoodChoices(db, owner, logicalDay(new Date(), clock));
   if (!foods.some((f) => f.key === firstKey && isOffered(f)))
     return { refused: food.make.foodGone };
-  const id = await thingOnce(
+  const id = await thingOnce<string | null>(
     db,
     owner,
     made,
-    (id) => createRecipe(db, owner, n.name, [], null, id),
+    // with no id of its own, the one it made before is not its own either
+    async (id) =>
+      !id && (await recipeNameTaken(db, owner, n.name))
+        ? null
+        : createRecipe(db, owner, n.name, [], null, id),
     (id) => id,
-    () => false,
+    (r) => r === null,
+    n.name,
   );
+  if (!id) return { refused: RECIPE_WORDS.taken };
   // made the first time with its food, then changed in its box: that stays
   if (id === made && (await readRecipe(db, owner, id))?.parts.length)
     return { made: n.name };

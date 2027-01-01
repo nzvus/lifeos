@@ -38,18 +38,15 @@ function useOutliving<T>(
   onSaved: ((now: T | null) => void) | undefined,
 ): ValueEditor<T> {
   const said = useRef<{ why: string; at: number } | null>(null);
-  const gone = useRef(false);
-  useEffect(() => {
-    gone.current = false;
-    return () => {
-      gone.current = true;
+  useEffect(
+    () => () => {
       if (said.current && Date.now() - said.current.at < SAID_MS)
         sayPage(said.current.why);
-    };
-  }, []);
+    },
+    [],
+  );
   const refuse = (why: string) => {
     said.current = { why, at: Date.now() };
-    if (gone.current) sayPage(why);
   };
   return {
     ...e,

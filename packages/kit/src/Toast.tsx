@@ -6,7 +6,14 @@
  * undo is still Ctrl+Z's (`keys.ts`, W-258); one not done says why, and is offered again when it
  * did not reach the server.
  */
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { useUndos } from "./keys";
 import { useLeave } from "./leave";
 import { TOAST_MS, TOAST_START, toastReducer, type ToastData } from "./toast";
@@ -100,6 +107,19 @@ export function PageSaid() {
     return () => void (page = null);
   }, [say]);
   return toast;
+}
+
+/** `useToast` of a piece that saves: gone before its save answered (its box shut), the page says why. */
+export function useSaveToast() {
+  const { say: here, toast } = useToast();
+  const gone = useRef(false);
+  // a layout effect: its end comes before the day saves what was typed in a box drawn anew
+  useLayoutEffect(() => {
+    gone.current = false;
+    return () => void (gone.current = true);
+  }, []);
+  const say = useCallback((why: string) => (gone.current ? sayPage : here)(why), [here]);
+  return { say, toast };
 }
 
 /** A page's toast: `say` shows one (replacing the last); its undo works at most once. */

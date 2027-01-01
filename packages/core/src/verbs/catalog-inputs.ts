@@ -107,6 +107,15 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
     cents: r.pick([0, 199, 250.6, -5]),
     day: r.pick(DAYS),
   }),
+  setUnit: (r, p) => ({ foodId: anItem(r, p, "food"), unit: r.pick(["g", "ml"]) }),
+  retypePack: (r, p) => ({
+    formatId: anItem(r, p, "format"),
+    productId: anItem(r, p, "product"),
+    name: r.pick(["1.000 g", "500 g", `${r.int(1, 999)} ml`]),
+    unit: r.pick(["g", "ml"]),
+    size: r.pick(["250", "1000"]),
+    barcode: r.pick([null, "8009"]),
+  }),
   setPackSize: (r, p) => ({
     formatId: anItem(r, p, "format"),
     size: r.pick(["750", "1000"]),

@@ -16,7 +16,7 @@ vi.mock("./ToastSlot", () => ({
 import { ActionRow } from "./ActionRow";
 import { MeasureNumber } from "./MeasureNumber";
 import { onPage, page, type El } from "./test-react";
-import { KeyToast } from "./Toast";
+import { KeyToast, PageSaid } from "./Toast";
 import { WORDS } from "./words";
 
 beforeEach(() => {
@@ -149,4 +149,25 @@ it("no answer, and the value changed since: its own is in the field", async () =
   now = 60;
   expect(p.open()).toBe("60");
   p.leave();
+});
+
+it("its box shut before the answer: the page says why, for a number and a note", async () => {
+  const says = onPage(() => <PageSaid />);
+  says.draw();
+  for (const piece of [number, note]) {
+    for (const [, save, why] of LOST) {
+      let answer = () => {};
+      const p = piece(async () => {
+        await new Promise<void>((r) => (answer = r));
+        return save();
+      });
+      p.open();
+      await p.send("45");
+      p.leave();
+      answer();
+      await settled();
+      expect(says.draw().find((e) => e.type === KeyToast)?.props["text"]).toBe(why);
+    }
+  }
+  says.leave();
 });

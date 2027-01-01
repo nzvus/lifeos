@@ -23,6 +23,7 @@ import { everyWay } from "../food/ways";
 import { ownedBy, type Owner } from "../identity/owner";
 import type { UserKindRow } from "../kinds";
 import { runExercise } from "../training/run";
+import type { Writer } from "../verbs/writer";
 import { among } from "./items";
 import type { KnownClock } from "./plan-day-once";
 import type { OnBrand } from "./repeat-lines";
@@ -83,13 +84,14 @@ export async function readPlannedOnce(
   owner: Owner,
   day: IsoDate,
   due: Due,
-  p: { known: KnownClock; hold?: boolean } | { tapped: string },
+  p: { known: KnownClock; hold?: boolean } | { tapped: string; by: Writer },
 ): Promise<Once> {
   const tapped = "tapped" in p ? p.tapped : null;
   const eaten = [...due.foods, ...due.meals];
   const food = eaten.length ? foodParts(db, owner, day, eaten) : null;
-  const got = await together(
-    db,
+  const ask: Pick<Writer, "underLock"> =
+    "by" in p ? p.by : { underLock: (parts, names) => together(db, parts, names) };
+  const got = await ask.underLock(
     {
       kinds: readUserKinds(db, owner),
       ...food?.parts,
@@ -134,12 +136,13 @@ export async function readPlannedOnce(
 /**
  * All that one tap on a thing of the catalog writes from (`putAndRepeat`), whatever the thing is: in
  * one statement. A stima with ricette under it asks again with their foods: its line is called by its
- * own ricetta's name while another has a food (`withWays`).
+ * own ricetta's name while another has a food (`withWays`). With the owner's lock, as
+ * `readPlanDayOnce` after it: the same thing put twice at once is one repeat (W-280 (6)).
  */
-export async function readTapped(db: Db, owner: Owner, today: IsoDate, id: string) {
+export async function readTapped(w: Writer, today: IsoDate, id: string) {
   const read = (meals: string[]) => {
     const due = { foods: [], meals, routines: [id], routes: [id] };
-    return readPlannedOnce(db, owner, today, due, { tapped: id });
+    return readPlannedOnce(w.db, w.owner, today, due, { tapped: id, by: w });
   };
   const got = await read([id]);
   const guess = got.recipes.some((r) => r.recipeId === id && r.estimate);

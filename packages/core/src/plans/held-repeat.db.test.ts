@@ -87,23 +87,20 @@ const blocco = async () => {
   return (await db.select().from(s.catalogItems).where(its))[0]!.name;
 };
 
-describe.each(Object.entries(KINDS))(
-  "PA-18, PA-20 %s in a repeat alone",
-  (_, made) => {
-    it("in the lists: not deleted, its archive offered, and its repeat said", async () => {
-      const [type, id] = await made();
-      expect(await act(db, a, "delete", type, id, {})).toEqual({
-        ...{ ok: false, refused: "in_use", offer: "archive" },
-      });
-      const gone = await act(db, a, "archive", type, id, {});
-      expect(gone.ok && gone.stops).toBe(true);
+describe.each(Object.entries(KINDS))("PA-18, PA-20 %s in a repeat alone", (_, made) => {
+  it("in the lists: not deleted, its archive offered, and its repeat said", async () => {
+    const [type, id] = await made();
+    expect(await act(db, a, "delete", type, id, {})).toEqual({
+      ...{ ok: false, refused: "in_use", offer: "archive" },
     });
-    it("from the archive: refused, the repeat named", async () => {
-      const [type, id] = await made();
-      expect(await bin(type, id)).toEqual(heldBy(await blocco()));
-    });
-  },
-);
+    const gone = await act(db, a, "archive", type, id, {});
+    expect(gone.ok && gone.stops).toBe(true);
+  });
+  it("from the archive: refused, the repeat named", async () => {
+    const [type, id] = await made();
+    expect(await bin(type, id)).toEqual(heldBy(await blocco()));
+  });
+});
 
 it("PA-18 the bin of a marca and of a confezione in a repeat alone: archived, not deleted", async () => {
   const [, pack] = await KINDS["a confezione"]!();

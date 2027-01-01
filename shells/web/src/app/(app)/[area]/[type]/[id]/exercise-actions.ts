@@ -26,6 +26,8 @@ export async function newExercise(name: string, id?: string): Promise<MadeInPlac
     id,
     (id) => createExercise(db, owner, n.name, none, id),
     (id) => ({ id }),
+    undefined,
+    n.name,
   );
   if (made === "taken") return { refused: W.taken };
   revalidatePath("/", "layout");

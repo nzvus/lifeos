@@ -110,18 +110,26 @@ export class Writer {
    * with the lock in it, when the verb may run again should another command have come between
    * (W-286 (2); `lockAsked`); else the lock first.
    */
-  async underLock<Q extends Record<string, Asked>>(parts: Q): Promise<Answers<Q>> {
+  async underLock<Q extends Record<string, Asked>>(
+    parts: Q,
+    /** As `together`'s. */
+    names?: readonly SQL[],
+  ): Promise<Answers<Q>> {
     if (!this.locked && this.opts.guess) {
-      const { lock, ...read } = await together<Record<string, Asked>>(this.db, {
-        ...parts,
-        lock: lockAsked(this.db, this.owner),
-      });
+      const { lock, ...read } = await together<Record<string, Asked>>(
+        this.db,
+        {
+          ...parts,
+          lock: lockAsked(this.db, this.owner),
+        },
+        names,
+      );
       this.locked = { seen: (lock as { seen: string }[])[0]!.seen };
       return read as Answers<Q>;
     }
     if (!this.locked) await lockOwner(this.db, this.owner);
     this.locked ??= { seen: null };
-    return together(this.db, parts);
+    return together(this.db, parts, names);
   }
 
   /**

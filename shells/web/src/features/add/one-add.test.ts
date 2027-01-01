@@ -1,13 +1,13 @@
 // An add whose answer is lost, tapped again, is the same add (audit of 24 Dec: devices-7).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addOnce } from "./one-add";
+import { addOnce, makeOnce } from "./one-add";
 
 const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 
 /** Taps `what`, answered or not: the id it was asked with. */
-async function tap(what: (string | number)[], answered: boolean) {
+async function tap(what: (string | number)[], answered: boolean, by = addOnce) {
   let asked = "";
-  const sent = addOnce(what, (id) => {
+  const sent = by(what, (id) => {
     asked = id;
     return answered ? Promise.resolve({ id }) : lost();
   });
@@ -49,5 +49,14 @@ describe("an add tapped again", () => {
     const first = await tap(["z"], false);
     vi.advanceTimersByTime(6 * 60_000);
     expect(await tap(["z"], true)).not.toBe(first);
+  });
+
+  it("a thing of the Elenco, long after, is the same one until it is answered", async () => {
+    vi.useFakeTimers();
+    const first = await tap(["brand", "Coop"], false, makeOnce);
+    vi.advanceTimersByTime(3 * 60 * 60_000);
+    expect(await tap(["brand", "Lidl"], true, makeOnce)).not.toBe(first);
+    expect(await tap(["brand", "Coop"], true, makeOnce)).toBe(first);
+    expect(await tap(["brand", "Coop"], true, makeOnce)).not.toBe(first);
   });
 });
