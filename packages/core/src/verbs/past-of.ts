@@ -5,7 +5,22 @@
  */
 import type { Change, Writer } from "./writer";
 
-export const pastOf = async (w: Writer, changes: Change[]) =>
-  changes.some((c) => c.table === "entry_line_values")
-    ? (await import("../catalog/keep-past")).keepUndone(w, changes)
-    : async () => {};
+/** What is left to do once the changes are undone; null: nothing. */
+export async function pastOf(
+  w: Writer,
+  changes: Change[],
+): Promise<(() => Promise<void>) | null> {
+  const of = changes.filter((c) => c.table === "entry_line_values");
+  if (!of.length) return null;
+  const [{ keepUndone }, { isKept }] = await Promise.all([
+    import("../catalog/keep-past"),
+    import("../food/kept-line"),
+  ]);
+  const after = await keepUndone(w, changes);
+  const rows = (c: Change) => [...c.before, ...c.after] as Value[];
+  const own = new Set(of.flatMap(rows).flatMap((r) => (isKept(r.field) ? [] : r.lineId)));
+  // a line that keeps nothing of them, or whose own numbers they wrote, is no past one (`keepUndone`)
+  const past = (of.flatMap((c) => c.after) as Value[]).some((r) => !own.has(r.lineId));
+  return past ? after : null;
+}
+type Value = { lineId: string; field: string };
