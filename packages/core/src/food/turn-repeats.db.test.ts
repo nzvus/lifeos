@@ -429,4 +429,5 @@ it("one «Annulla» puts back every row, on random runs with things repeated (PA
   expect(await ownerTables(db, a)).not.toEqual(before);
   await revert(db, a, done.changes);
   expect(await ownerTables(db, a)).toEqual(before);
-});
+  // 60 runs over a full bed: past 30 s on CI, as the other undo loops
+}, 120_000);
