@@ -130,7 +130,8 @@ export const writeName = (i: number) => sql.raw(`"w${i}"`);
  * Several writes in one statement (W-280 (5)), each answering `a` and `b` as `addWithChange`'s;
  * with `line`, the verb's line in the list too, `earlier` (what it wrote before this) first: the
  * verb's last trip to the database. Answers these writes' changes in their order, those that
- * touched no row left out; no line when nothing was written at all, as `addChange`.
+ * touched no row left out; no line when nothing was written at all, as `addChange`. Those marked
+ * `last` come after the others there: another device writes the line's rows one change at a time.
  * Every write sees the rows as they were when the statement began (the Writer keeps apart those
  * that must not). The owner's lock comes after every write, as when the line is a statement of its
  * own: a verb that waited for a row with the lock held would stop one that has the row and waits
@@ -140,13 +141,13 @@ export const writeName = (i: number) => sql.raw(`"w${i}"`);
 export async function addTogether(
   db: Db,
   owner: Owner,
-  writes: readonly { table: string; write: SQLWrapper }[],
+  writes: readonly { table: string; write: SQLWrapper; last?: boolean }[],
   line?: Line & { earlier: readonly Change[] },
 ): Promise<Change[]> {
   const named = writes.map(({ write }, i) => sql`${writeName(i)} as (${write.getSQL()})`);
   const each = writes.map(
-    ({ table }, i) =>
-      sql`select ${sql.raw(String(i))} as n, ${changeOf(table)} as c from ${writeName(i)} having count(*) > 0`,
+    ({ table, last }, i) =>
+      sql`select ${sql.raw(String(last ? writes.length + i : i))} as n, ${changeOf(table)} as c from ${writeName(i)} having count(*) > 0`,
   );
   const listed =
     line &&

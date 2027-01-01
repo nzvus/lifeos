@@ -38,7 +38,13 @@ type Row = Record<string, unknown>;
  * A write that waits; `adds`: it frees no key; `checked`: the database looks at another table's rows
  * when its statement ends, and waits for one another command holds.
  */
-type Waiting = { table: OwnedTable; write: SQLWrapper; adds: boolean; checked: boolean };
+type Waiting = {
+  table: OwnedTable;
+  write: SQLWrapper;
+  adds: boolean;
+  checked: boolean;
+  last?: boolean;
+};
 
 /**
  * A changed row is held as it is read: when another command had it, `where` is judged again on the
@@ -132,9 +138,10 @@ export class Writer {
     // the line holds the owner's lock: it comes after every row another command may hold
     const apart = !waiting.length || (!as?.held && waiting.some((w) => w.checked));
     if (waiting.length) {
-      const writes = waiting.map(({ table, write }) => ({
+      const writes = waiting.map(({ table, write, last = false }) => ({
         table: getTableConfig(table).name,
         write,
+        last,
       }));
       const all = line && !apart ? { ...line, earlier: this.changes } : undefined;
       const got = await addTogether(this.on, this.owner, writes, all);
@@ -209,12 +216,15 @@ export class Writer {
     this.wait({ table, write, adds: false, checked: names(table, set) });
   }
 
-  /** `drop`, sent with the next writes; a table with a write that waits is sent first. */
-  async dropLater(table: OwnedTable, where: SQL) {
+  /**
+   * `drop`, sent with the next writes; a table with a write that waits is sent first. `last`: in the
+   * list it comes after them all, where one of them moves a row from under these.
+   */
+  async dropLater(table: OwnedTable, where: SQL, last = false) {
     await this.apart(table);
     const q = this.on.delete(table).where(this.where(table, where));
     const write = q.returning(json(null, table));
-    this.wait({ table, write, adds: false, checked: UNDER.has(table) });
+    this.wait({ table, write, adds: false, checked: UNDER.has(table), last });
   }
 
   private async apart(table: OwnedTable) {
