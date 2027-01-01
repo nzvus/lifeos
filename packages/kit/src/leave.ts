@@ -7,6 +7,7 @@
  * leaves at once.
  */
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { holdSoon } from "./inside-late";
 
 /** «180ms», «0.5s», «» → milliseconds. */
 export function msOf(text: string): number {
@@ -63,6 +64,8 @@ export function useOpenMove(start = false): {
   const [state, setState] = useState({ open: start, out: 0, moved: false });
   const toggle = useCallback(() => {
     const ms = leaveMs();
+    // opened, the page only gets longer: the room is given back at the next scroll
+    holdSoon();
     setState((s) => {
       // a second tap while it leaves turns it back (table C: every move can be turned back)
       if (!s.open || s.out > 0) return { open: true, out: 0, moved: true };

@@ -13,13 +13,11 @@ describe("InfoTile — an explained fact, whole in place on a tap (PAT-51, VIS-1
         note="· 12 su 20"
         text="Quanto l'ora in cui ti addormenti somiglia a quella delle sere prima."
         explain={{ tone: "var(--crit-1)", source: "Phillips 2017" }}
-        why={{ href: "/come?modello=sleep#c-regularity", label: "Come valutiamo" }}
       />,
     );
     // a source to show: a tap shows more, so the corner «a tap opens» (Q-462 (A))
     expect(html).toContain('class="k-infotile explain k-opens"');
     expect(html).toContain('aria-expanded="false"');
-    expect(html).not.toContain("href=");
     // the source only once it is whole
     expect(html).not.toContain("Phillips 2017");
   });
@@ -45,11 +43,11 @@ describe("InfoTile — an explained fact, whole in place on a tap (PAT-51, VIS-1
     expect(html).not.toContain("k-opens");
   });
 
-  it("the plain tile is unchanged: a line with its «?»", () => {
-    const html = renderToStaticMarkup(
-      <InfoTile text="Niente" why={{ href: "/x", label: "Perché" }} />,
-    );
-    expect(html).toMatch(/^<p class="k-infotile">/);
+  it("the plain tile is a line, and no tile takes a «?»: one stays, by a voto (Q-649 (a))", () => {
+    const why = { href: "/x", label: "Perché" };
+    // @ts-expect-error a `why` given was data nobody saw on an explained tile (W-273 (8))
+    const html = renderToStaticMarkup(<InfoTile text="Niente" why={why} />);
+    expect(html).toBe('<p class="k-infotile"><span class="ln">Niente</span></p>');
   });
 
   it("a voto's picked criterion is this tile, with no «?» (Q-471 (A))", () => {
@@ -82,7 +80,6 @@ describe("one shape for every information tile (PAT-51, VIS-111; the user's 26 D
   const all = {
     plain: <InfoTile {...T} />,
     doubt: <InfoTile {...T} doubt />,
-    why: <InfoTile {...T} why={{ href: "/x", label: "Perché" }} />,
     explain: <InfoTile {...T} explain={{ source: "Phillips 2017" }} />,
     open: (
       <InfoTile {...T} explain={{ open: true, tone: "red", source: "Phillips 2017" }} />
