@@ -12,12 +12,20 @@ import { readClock } from "@lifeos/core/day";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
 import { ownerTables } from "@lifeos/core/verbs/property";
 import { brandPick } from "@/features/box/brand-choice";
-import { holdOnce, MealIngredients } from "@/features/library/MealIngredients";
+import { holdOnce, MealIngredients, swapOnce } from "@/features/library/MealIngredients";
+import { heldWays } from "@/features/library/ways";
 import { usePrepsRows } from "@/features/box/preps-row";
 import type { Answer } from "@/features/objects/use-object-verbs";
 import { revertToken } from "@/app/_server/undo";
 import { readLibrary } from "../../../oggi/elenco/library-data";
-import { heldAdd, heldSet, mealFood, mealFoodBrand, mealFoodPreps } from "./kin-actions";
+import {
+  heldAdd,
+  heldSet,
+  heldSwap,
+  mealFood,
+  mealFoodBrand,
+  mealFoodPreps,
+} from "./kin-actions";
 import { mealPreps } from "./meal-preps";
 
 type Table = ComponentProps<typeof IngredientTable>;
@@ -114,6 +122,7 @@ async function box() {
       server: {
         hold: heldAdd,
         held: heldSet,
+        swap: kept(heldSwap),
         food: kept(mealFood),
         brand: kept(mealFoodBrand),
         stati: kept(mealFoodPreps),
@@ -129,9 +138,10 @@ async function box() {
         return null;
       },
       refused: () => {},
-      heldRow: () => null,
+      heldRow: (_: string, name?: string) => name ?? null,
+      heldWays: (x: string) => heldWays(all.lists.meals, x),
       onHeld: () => {},
-      not: new Set<string>(),
+      not: new Set<string>([meal, ...own.held.map((h) => h.id)]),
     } as ComponentProps<typeof MealIngredients>);
   renderToStaticMarkup(createElement(Drawn));
   const table = state.table as Table;
@@ -299,6 +309,101 @@ describe("a pasto put inside another, its answer lost (ADR-0070)", () => {
     ]);
     // a new command for what is in already is still refused
     expect(await holdOnce(hold, meal, inside)).toEqual({ ok: false, refused: "invalid" });
+    await revertToken((again as { undo: string }).undo);
+    expect(await ownerTables(db, a)).toEqual(before);
+  });
+});
+
+describe("a pasto held, made in more ways: another ricetta from its line (Q-695 (a), W-286 (3))", () => {
+  let dish: string;
+  let rich: string;
+  let plain: string;
+  beforeAll(async () => {
+    dish = await item("recipe", "Budino di prova");
+    rich = await item("recipe_way", "Budino di prova 2", dish);
+    plain = await item("recipe", "Crema di prova");
+    await db.insert(s.catalogParts).values(
+      (
+        [
+          [dish, milk, 200],
+          [rich, milk, 200],
+          [rich, rice, 30],
+          [plain, milk, 90],
+        ] as const
+      ).map(([itemId, partItemId, q], position) => ({
+        ...{ userId: a.id, itemId, partItemId, position, quantity: String(q) },
+      })),
+    );
+  });
+  const held = (b: Box, i: number) => b.rows[i]!;
+
+  it("its choices are the dish's ricette by their short names; shut, its row says which, open, the dish alone", async () => {
+    await lines([rich, 1.5, {}], [milk, 50, {}]);
+    const row = held(await box(), 0);
+    expect(row.metaChoose!.options.map((o) => [o.value, o.label]).toSorted()).toEqual(
+      [
+        [dish, "Senza riso di prova"],
+        [rich, "Riso di prova"],
+      ].toSorted(),
+    );
+    expect(row.metaChoose).toMatchObject({ value: rich, open: false });
+    expect(row.held).toMatchObject({
+      node: "Budino di prova · Riso di prova",
+      open: "Budino di prova",
+      href: "/cibo/elenco?vista=pasti&apri=" + rich,
+    });
+  });
+
+  it("another one tapped: its place and × k kept, the line the same; one «Annulla»", async () => {
+    await lines([milk, 50, {}], [dish, 1.5, {}], [rice, 10, {}]);
+    const was = (await box()).name(0);
+    const after = await back((b) => held(b, 0).metaChoose!.save(rich));
+    expect(after).toEqual([
+      [milk, 50, {}],
+      [rich, 1.5, {}],
+      [rice, 10, {}],
+    ]);
+    await lines([milk, 50, {}], [rich, 1.5, {}], [rice, 10, {}]);
+    expect((await box()).name(0)).toBe(was);
+  });
+
+  it("its × k typed and its way out go to the one on", async () => {
+    await lines([rich, 1, {}], [milk, 50, {}]);
+    expect(await back((b) => Promise.resolve(b.amount(0, 2)))).toEqual([
+      [rich, 2, {}],
+      [milk, 50, {}],
+    ]);
+    expect(await back((b) => b.out(0))).toEqual([[milk, 50, {}]]);
+  });
+
+  it("two ricette of one pasto held: two lines, each only what the other is not", async () => {
+    await lines([dish, 1, {}], [rich, 2, {}]);
+    const b = await box();
+    expect(b.name(0)).not.toBe(b.name(1));
+    // no other ricetta is left to either: a tap goes to the pasto, as with one
+    expect(b.rows.map((r) => r.metaChoose)).toEqual([undefined, undefined]);
+  });
+
+  it("a pasto made one way: no choice, a tap goes to it", async () => {
+    await lines([plain, 1, {}], [milk, 50, {}]);
+    const row = held(await box(), 0);
+    expect(row.metaChoose).toBeUndefined();
+    expect(row.held!.href).toBeUndefined();
+  });
+
+  it("its answer lost, tapped again: written once, one «Annulla» puts the first back", async () => {
+    await lines([dish, 1.5, {}]);
+    const before = await ownerTables(db, a);
+    let lose = true;
+    const swap: typeof heldSwap = async (...p) => {
+      const r = await heldSwap(...p);
+      if (!lose) return r;
+      lose = false;
+      throw new Error("no answer");
+    };
+    await expect(swapOnce(swap, meal, dish, rich)).rejects.toThrow("no answer");
+    const again = await swapOnce(swap, meal, dish, rich);
+    expect(await stored()).toEqual([[rich, 1.5, {}]]);
     await revertToken((again as { undo: string }).undo);
     expect(await ownerTables(db, a)).toEqual(before);
   });

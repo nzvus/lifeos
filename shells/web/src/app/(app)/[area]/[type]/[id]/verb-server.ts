@@ -30,6 +30,7 @@ import {
 import {
   heldAdd,
   heldSet,
+  heldSwap,
   newMeal,
   mealFood,
   mealFoodBrand,
@@ -64,6 +65,7 @@ export const VERB_SERVER = {
   meal: {
     hold: heldAdd,
     held: heldSet,
+    swap: heldSwap,
     food: mealFood,
     brand: mealFoodBrand,
     stati: mealFoodPreps,

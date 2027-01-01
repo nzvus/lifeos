@@ -106,6 +106,8 @@ export type VerbServer = {
     hold: (mealId: string, heldId: string, by?: Asked) => Promise<Answer>;
     /** A held meal's × k typed; null takes its line out, its foods with it. */
     held: (mealId: string, heldId: string, k: number | null) => Promise<Answer>;
+    /** A held meal on another ricetta of its dish, its place and × k kept (Q-695 (a)). */
+    swap?: (mealId: string, heldId: string, toId: string, by?: Asked) => Promise<Answer>;
     /** «+» on a dish's ricette (MOD-21): one named, copied from another; `made` its id. */
     way?: (
       dishId: string,
