@@ -236,7 +236,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   sets on the advice moves the voto by 0.8 of 100 at the median. Left to W-211 (1): the loss said in two, from the first set and from the later ones.
   (4) [half] a third: a scheda's planned sessions, each with what is expected of it. Measured 31 Dec (`2026-12-26-front-map/when-matters.md`): hour, weekday and distance do not show beyond
   chance, so no advice on when and no such term in what is expected. Left: what each planned session expects. Measured again at about 150 sessions.
-  (5) [half] the mixes drawn on real screens beside today's, 1 Jan: `2026-12-26-front-map/four-signs.md`. The user took (a), the fill, 1 Jan, with no legend (Q-696). Built: every sign of the day's card, its rows,
+  (5) [half] the mixes drawn: `2026-12-26-front-map/four-signs.md`. The user took (a), the fill, no legend (Q-696). Built: every sign of the day's card, its rows,
   the charts, the voto and the cube says itself at a tap, their legends out (PAT-115, #853).
   Built too: whose a target's line is (a flag) on the day's bars, balance and charts.
   Left: the fill's look (hatch only planned, dash only expected); the shut small fact's flag; then W-211 (the live session), W-219 (the days, the month).
