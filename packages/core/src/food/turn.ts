@@ -212,8 +212,10 @@ async function rewrite(w: Writer, id: string, catalog: string, all: readonly Rew
     };
   });
   // the rows that go first: a table they leave and change is written in two
-  for (const { table, gone } of plan)
-    if (gone.length) await w.dropLater(table, byKeys(table, gone));
+  // each table by its name: the guard of the deletes reads it (`verbs/deletes.test.ts`)
+  const [values, parts] = plan.map((p) => p.gone);
+  if (values!.length) await w.dropLater(catalogValues, byKeys(catalogValues, values!));
+  if (parts!.length) await w.dropLater(catalogParts, byKeys(catalogParts, parts!));
   for (const { table, which, rows, stay, its } of plan) {
     if (stay.size) {
       const to = JSON.stringify(
