@@ -67,6 +67,6 @@ it.each(CASES)("%s: a number, an hour, its sheet", async (kind, field, value) =>
     number: await cost(() => setEntryNum(db, a, row!.id, field, value)),
     hour: await cost(() => setEntryTime(db, a, row!.id, 600, clock, start)),
     sheet: await cost(() => updateEntry(db, a, row!.id, e, [field])),
-  }).toEqual({ number: 5, hour: 3, sheet: 5 });
+  }).toEqual({ number: 5, hour: 2, sheet: 5 });
   await db.delete(entries).where(eq(entries.id, row!.id));
 });
