@@ -16,7 +16,7 @@ import { keepRepeat, repeatAsked } from "../plans/stands-for";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import {
-  ASIDE_FIELD,
+  asideAsked,
   lastAsked,
   nextPosition,
   roughAsked,
@@ -123,7 +123,7 @@ export const addEntryLineVerb = defineVerb({
       entry: entryAsked(w.db, w.owner, id),
       ...(given && { there: lineAsked(w, id, given) }),
       repeat: repeatAsked(w, id),
-      rough: roughAsked(w, id),
+      ...(line.itemId !== null && roughAsked(w, id)),
       last: lastAsked(w, id),
       ...driftAsked(w, [line], on),
     });
@@ -133,9 +133,8 @@ export const addEntryLineVerb = defineVerb({
     await keepRepeat(w, id, undefined, read.repeat);
     const own = await ownLines(w, [line], row.status === "done", on, read);
     // the line set aside leaves its place
-    const aside = line.itemId !== null && read.rough.some((r) => r.field !== ASIDE_FIELD);
-    if (aside) await setAside(w, id);
-    const at = await nextPosition(w, id, aside ? undefined : read.last);
+    const aside = await setAside(w, id, read);
+    const at = aside ? 0 : await nextPosition(w, id, read.last);
     const [made] = await linesLater(w, id, own, at, given);
     return made;
   },
@@ -206,17 +205,14 @@ export const removeEntryLineVerb = defineVerb({
           ),
         )
         .limit(1),
-      rough: roughAsked(w, id),
+      aside: asideAsked(w, id),
     });
     const got = snapshotOf(read);
     if (!got) return undefined;
     const { l, per100 } = got;
     await keepRepeat(w, id, undefined, read.repeat);
     await goneLater(w, thisLine(id, lineId));
-    if (!read.others.length && read.rough.some((r) => r.field === ASIDE_FIELD)) {
-      await w.send();
-      await takeBack(w, id);
-    }
+    if (!read.others.length) await takeBack(w, id, 0, read.aside);
     return {
       itemId: l.itemId,
       productId: l.productId,
