@@ -61,6 +61,7 @@
     "packages/kit/src/DayHours.tsx#DayHours/.hatch": "says: hoursSaid",
     "packages/kit/src/DayHours.tsx#DayHours/.now": "says: hoursSaid",
     "packages/kit/src/DayHours.tsx#DayHours/Le ore: tocca per leggerle": "says: hoursSaid",
+    "packages/kit/src/DayHours.tsx#LaneKey/open ? WORDS.lane.shut(l.name) : WORDS.lane.open(l.name)": "does: shuts its row, or opens it again",
     "packages/kit/src/DayHours.tsx#lane/.ahead": "says: levelSaid",
     "packages/kit/src/DayHours.tsx#lane/.mark": "says: levelSaid",
     "packages/kit/src/DayPart.tsx#DayPart/.planned": "does: opens the part, where each planned row says itself",

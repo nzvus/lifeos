@@ -15,6 +15,7 @@ import { arrived, eatenLayers, rates, samples, stacked, valueAt } from "./day-ho
 import { EnergyBars } from "./EnergyBars";
 import { DayHours, type DayHoursData } from "./DayHours";
 import { waterSaid } from "./energy-says";
+import { waterGap, waterRow } from "./water-row";
 import { loadInside } from "./inside-late";
 import { ACTS_IN, SmallFacts, type SmallFactData } from "./SmallFact";
 import { Progress, type ProgressData } from "./Progress";
@@ -325,16 +326,17 @@ describe("The water's row (W-269 (1), Q-698)", () => {
     { key: "acqua", name: "Acqua", glyph: { fam: "drink", sub: "water" }, water },
   ];
   it("done in full, the plan hatched: food's green, drinks' blue; how far from due at now", () => {
-    const h = renderToStaticMarkup(<DayHours d={{ ...H, lanes }} e={E} />);
+    const h = renderToStaticMarkup(<svg>{waterRow(water, 0, 48, (m) => m, H.now)}</svg>);
     expect(h).toContain('class="wet fam-food"');
     expect(h).toContain('class="wet fam-drink"');
     expect(h).toContain('class="wet plan fam-food"');
     expect(h).toContain('class="wet plan fam-drink"');
     expect(h.match(/url\(#k-hours-hatch\)/g)).toHaveLength(2);
-    expect(h).toContain("−0,1");
+    expect(waterGap(water, H.now!)).toBe("−0,1\u00a0L");
+    const whole = renderToStaticMarkup(<DayHours d={{ ...H, lanes }} e={E} />);
     // every row has its key, and none is shut: no line of shut ones
-    expect(h.match(/nascondi la riga/g)).toHaveLength(2);
-    expect(h).not.toContain("k-hours-away");
+    expect(whole.match(/nascondi la riga/g)).toHaveLength(2);
+    expect(whole).not.toContain("k-hours-away");
   });
   it("says what was had by now, what is due, and then the plan", () => {
     const said = waterSaid(water, H);
