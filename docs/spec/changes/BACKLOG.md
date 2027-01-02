@@ -868,6 +868,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, a changed `sw.js` waits till no page is open (W-237 (8), ADR-0070), undone by reverting the commit «a changed service worker waits»:** taken at once, as till now, Chrome stopped the one
+  before in the middle of a page load, and that page lost scripts: 20 of 3,912 page loads in plain Chrome, over 1,363 changes; now 0 of 7,340 over 1,237. The cost: a mend in `sw.js` itself is in use only once
+  the app's pages were all closed (seen: left and opened again, Chrome shut and started); the app's own new build comes as before. On and off of the switch still change it at once.
 - **2 Jan, a service worker that waits is sent again at another address (W-237 (8), ADR-0070), undone by reverting the commit «a service worker that waits»:** after «?locale=no» the old worker
   could stand for 31 s, started again by a file the page asked for as Chrome stopped it; asked again each 250 ms it did not move (5 of 21 times in plain Chrome; at a new address 0 of 47).
   So `/sw.js?1` or `/sw.js?oggi&1` may stand in a browser: the same file. The app's files are emptied once more after the swap: a build being kept meanwhile stayed behind.

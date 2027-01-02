@@ -87,6 +87,10 @@ describe("the switch's service worker (Q-585 (a), W-237 A2)", () => {
     const on = await tended("oggi", "", "/sw.js?oggi&1");
     expect(on.registered).toEqual(["https://app.test/sw.js?oggi&1"]);
     vi.resetModules();
+    // a deploy's changed file waits for the pages to close: nothing more is sent
+    const changed = await tended("oggi", "", "/sw.js?oggi&1", 2);
+    expect(changed.registered).toEqual(["https://app.test/sw.js?oggi&1"]);
+    vi.resetModules();
     const off = await tended("oggi", "?locale=no", "/sw.js?oggi&1");
     expect(off).toEqual({ registered: ["/sw.js"], caches: ["pausa"] });
   });

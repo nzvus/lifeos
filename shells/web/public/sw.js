@@ -16,7 +16,16 @@ async function current() {
   }
 }
 
-self.addEventListener("install", () => self.skipWaiting());
+/*
+ * A worker takes the place at once, but for a changed file where Oggi is kept already (a deploy):
+ * it waits till no page is open. Taken at once, Chrome stops the one before in the middle of a
+ * page load, and a script asked for in that moment is lost (W-237 (8)).
+ */
+const keeps = (address) => /[?&]oggi(?:[=&]|$)/.test(address ?? "");
+self.addEventListener("install", () => {
+  if (keeps(self.location?.href) && keeps(self.registration?.active?.scriptURL)) return;
+  return self.skipWaiting();
+});
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (e) => {
@@ -84,7 +93,7 @@ self.addEventListener("notificationclick", (e) => {
  * build before stays one more look, for a page still open on it: then it goes.
  */
 // read as a text: the push above must work whatever stands here
-if (/[?&]oggi(?:[=&]|$)/.test(self.location?.href ?? "")) {
+if (keeps(self.location?.href)) {
   const SHELL = "/locale";
   const KEPT = "oggi-";
   /** Which build is whole and in use: a cache's name, in a cache of its own. */
