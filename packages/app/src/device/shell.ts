@@ -12,7 +12,7 @@
 export const KEEPER = "/sw.js?oggi";
 /** With a number too: the same file, sent again when its place was not free (`tend.ts`). */
 export const isKeeper = (w: ServiceWorker | null | undefined) =>
-  /\/sw\.js\?oggi(&\d+)?$/.test(w?.scriptURL ?? "");
+  !!w?.scriptURL.includes(KEEPER);
 
 /** Whether this page's files and Oggi's address are answered from the device. */
 export const shellHere = () =>

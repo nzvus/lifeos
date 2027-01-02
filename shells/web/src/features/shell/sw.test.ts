@@ -132,14 +132,13 @@ describe("the service worker (W-237 A2)", () => {
     expect(Object.keys(w.heard).sort()).toEqual([
       "activate",
       "install",
-      "message",
       "notificationclick",
       "push",
     ]);
-    // `message` is its place asked for once more (`device/tend.ts`), and nothing else
-    w.heard["message"]!.forEach((f) => f({ data: "renew" }));
-    expect([w.skipped(), w.asked, w.caches.all.size]).toEqual([0, [], 0]);
-    w.heard["message"]!.forEach((f) => f({ data: "now" }));
+    // no `message` either: «renew» is not heard
+    expect([w.asked, w.caches.all.size]).toEqual([[], 0]);
+    // its place is asked for as it installs: each new address asks once (`device/tend.ts`)
+    w.heard["install"]!.forEach((f) => f({}));
     expect(w.skipped()).toBe(1);
   });
 
