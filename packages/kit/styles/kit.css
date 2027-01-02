@@ -28,7 +28,7 @@
   /* one look for every small tile — a chart's head, a day's fact (his 2 Dec «tutte le tile lo
      stesso kit… padding, ombre») */
   --tile-r: 6px;
-  --tile-bg: color-mix(in srgb, var(--ink) 7%, transparent);
+  --tile-bg: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
   --r-control: 8px;
   --r-row: 12px;
   --r-card: 16px;
@@ -4445,7 +4445,7 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
 /* the rows the edit adds above the strip: 44 from one to the next, so no touch covers another */
 .k-dock.editing {
   /* its tiles' shade, the one of every tile (§281) */
-  --vtile: color-mix(in srgb, var(--ink) 7%, transparent);
+  --vtile: var(--tile-bg);
 }
 .k-dock.editing > .k-dockrow {
   padding-block: 6px;
@@ -9888,30 +9888,21 @@ body > .k-page {
 .k-cubepart .bar {
   bottom: 0;
   border-radius: 3px 3px 1px 1px;
-  background: linear-gradient(
-    180deg,
-    var(--mu),
-    color-mix(in srgb, var(--mu) 55%, transparent)
-  );
+  background: var(--mu);
   opacity: var(--o, 0.85);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--mu) 45%, transparent);
   transform-origin: bottom;
   animation: k-cube-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .k-cubepart .bar.warm {
   background: color-mix(in srgb, var(--mu) 30%, var(--sheet));
-  box-shadow: none;
 }
 .k-cubepart .bar.planned {
   --hc: var(--mu);
   background: var(--hatch);
-  box-shadow: none;
 }
 .k-cubepart .bar.record {
   opacity: 1;
-  box-shadow:
-    0 0 10px var(--herb),
-    inset 0 2px 0 var(--herb);
+  box-shadow: inset 0 2px 0 var(--herb);
 }
 .k-cubesets .plan {
   bottom: 0;
@@ -10279,25 +10270,17 @@ body > .k-page {
   gap: 2px;
   padding-bottom: 3px;
   border-radius: 4px 4px 1px 1px;
-  background: linear-gradient(
-    180deg,
-    var(--mu),
-    color-mix(in srgb, var(--mu) 50%, transparent)
-  );
+  background: var(--mu);
   opacity: var(--o, 0.9);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--mu) 40%, transparent);
   transform-origin: bottom;
   animation: k-cube-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .k-cubesets.wide .col.warm .bar {
   background: color-mix(in srgb, var(--mu) 30%, var(--sheet));
-  box-shadow: none;
 }
 .k-cubesets.wide .bar.record {
   opacity: 1;
-  box-shadow:
-    0 0 12px var(--herb),
-    inset 0 2px 0 var(--herb);
+  box-shadow: inset 0 2px 0 var(--herb);
 }
 .k-cubesets.wide .plan {
   bottom: 0;
@@ -10478,7 +10461,7 @@ body > .k-page {
   align-items: stretch;
   gap: 4px;
   min-height: var(--ctl-dense);
-  --vtile: color-mix(in srgb, var(--ink) 7%, transparent);
+  --vtile: var(--tile-bg);
 }
 .k-livecount,
 .k-liveadv {
@@ -10595,7 +10578,7 @@ body > .k-page {
   gap: 6px;
   padding: 8px var(--sp-4) 14px;
   background: var(--paper);
-  --vtile: color-mix(in srgb, var(--ink) 7%, transparent);
+  --vtile: var(--tile-bg);
 }
 .k-page > .k-livefoot {
   position: sticky;
@@ -10682,8 +10665,7 @@ body > .k-page {
   padding: 0;
 }
 /* the key that is the clock (VIS-85: the screen's one primary): its word left, the time
-   right, filled from the left as the wait passes (--share). The part still to fill is the
-   herb at 66 %: its dark digits read at 4,52 : 1 (50 % gave 3,18) */
+   right; how much of the wait has passed is the line at its foot (fleet P-120) */
 .k-btn.primary.k-clockkey {
   flex: 1 0 auto;
   justify-content: space-between;
@@ -10692,11 +10674,14 @@ body > .k-page {
   height: var(--touch);
   padding-inline: 14px;
   white-space: nowrap;
-  background: linear-gradient(
-    90deg,
-    var(--herb) var(--share),
-    color-mix(in srgb, var(--herb) 66%, var(--sheet)) var(--share)
-  );
+}
+.k-clockkey > .k-level {
+  position: absolute;
+  inset: auto 14px 5px;
+  display: flex;
+  height: var(--level);
+  overflow: hidden;
+  border-radius: 2px;
 }
 .k-clockkey > b {
   font-family: var(--font-display);
@@ -10705,18 +10690,14 @@ body > .k-page {
 }
 
 /* the key's colour is the state (his §20: «un cambio di colori»): green — a tap starts;
-   dim, filling in the type's colour — he waits; the type's colour — he works */
+   a little of the type's colour, its line filling — he waits; the type's colour — he works */
 .k-btn.primary.k-clockkey.work {
   border-color: var(--fam, var(--herb));
   background: var(--fam, var(--herb));
 }
 .k-btn.primary.k-clockkey.wait {
-  border-color: color-mix(in srgb, var(--fam, var(--herb)) 70%, transparent);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--fam, var(--herb)) 46%, var(--sheet)) var(--share),
-    color-mix(in srgb, var(--fam, var(--herb)) 13%, var(--sheet)) var(--share)
-  );
+  border-color: color-mix(in srgb, var(--fam, var(--herb)) var(--own-edge), transparent);
+  background: color-mix(in srgb, var(--fam, var(--herb)) var(--own-ground), var(--paper));
   color: var(--ink);
 }
 /* the wait's length among the keys: a step tile as high as the key (Q-123 (a)) */
@@ -13233,8 +13214,9 @@ button.k-ring-sq > .k-num {
   padding: 0 12px;
   border-radius: var(--r-control);
   color: var(--heat-good);
-  background: color-mix(in srgb, var(--heat-good) 18%, var(--paper));
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--heat-good) 55%, transparent);
+  background: color-mix(in srgb, var(--heat-good) var(--own-ground), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--heat-good) var(--own-edge), transparent);
   font-family: var(--font-display);
   font-size: var(--fs-d3);
   font-weight: 600;
@@ -13278,6 +13260,10 @@ button.k-livename {
   font: inherit;
   text-align: inherit;
 }
+.k-livehead button.k-liveadv:not(.k-grown) {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
+}
 .k-livehead .k-liveadv.k-grown {
   background: var(--grown);
 }
@@ -13293,10 +13279,12 @@ button.k-livename {
 /* the way out as a save icon, set apart in the «done» green, the key's own (W-115) */
 .k-livehead .k-livestrip > .k-btn.k-liveout {
   width: var(--touch);
+  border: 0;
   padding: 0;
   color: var(--heat-good);
-  background: color-mix(in srgb, var(--heat-good) 18%, var(--paper));
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--heat-good) 55%, transparent);
+  background: color-mix(in srgb, var(--heat-good) var(--own-ground), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--heat-good) var(--own-edge), transparent);
 }
 .k-livevoto {
   position: relative;
@@ -13311,26 +13299,17 @@ button.k-livename {
   overflow: hidden;
   background: transparent;
 }
-.k-livevoto > .k-sky.mini {
-  display: flex;
+.k-livevoto > .k-voto-num {
   width: 100%;
-  height: auto;
-  border-radius: var(--r-control);
-  opacity: 0.45;
-}
-.k-livevoto > .k-sky.mini svg {
-  width: 100%;
-  height: 100%;
-}
-.k-livevoto > .k-vn {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
+  border-radius: inherit;
   font-size: var(--fs-d3);
-  font-weight: 700;
+}
+.k-livevoto:not(.k-grown) > .k-voto-num {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
+}
+.k-livevoto.k-grown > .k-voto-num {
+  background: none;
 }
 @media (max-width: 360px) {
   .k-livevoto {
@@ -13423,10 +13402,18 @@ button.k-livename {
   border: 0;
   border-radius: var(--r-control);
   color: var(--ink);
-  background: color-mix(in srgb, var(--mu, var(--muted)) 26%, var(--paper));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 10%, transparent);
+  /* plain while nothing of it is done, then a little of its own colour; opaque, as its tool's mark
+     is cut out of it */
+  --chip: color-mix(in srgb, var(--ink) var(--tile-ground), var(--paper));
+  --chip-edge: color-mix(in srgb, var(--ink) var(--press-edge), transparent);
+  background: var(--chip);
+  box-shadow: inset 0 0 0 1px var(--chip-edge);
   user-select: none;
   -webkit-user-select: none;
+}
+.k-livechip:not([aria-pressed="true"]):has(> .marks > i.d) {
+  --chip: color-mix(in srgb, var(--mu, var(--muted)) var(--own-ground), var(--paper));
+  --chip-edge: color-mix(in srgb, var(--mu, var(--muted)) var(--own-edge), transparent);
 }
 /* small, its movement's symbol with its tool's mark, or its name cut; on, the name whole (W-214,
    Q-646 (a)): the height, ground and ring are the row's own (PAT-102) */
@@ -13445,7 +13432,7 @@ button.k-livename {
   --symbol: 20px;
   height: var(--symbol);
   margin-right: 6px;
-  color: var(--ink);
+  color: var(--mu, var(--ink));
 }
 .k-livechip[aria-pressed] > .k-glyph > svg {
   width: var(--symbol);
@@ -13454,18 +13441,17 @@ button.k-livename {
 .k-livechip[aria-pressed] > .k-glyph > .k-tool {
   right: -10px;
   bottom: -3px;
-  background: color-mix(in srgb, var(--mu, var(--muted)) 26%, var(--paper));
+  background: var(--chip);
   box-shadow: none;
 }
 .k-livechip.add {
   align-items: center;
   width: var(--touch);
   padding: 0;
-  background: var(--tile-bg);
 }
 .k-livechip[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--mu, var(--muted)) 52%, var(--paper));
-  box-shadow: inset 0 0 0 var(--ring) var(--ink);
+  --chip: color-mix(in srgb, var(--herb) var(--chosen-ground), var(--paper));
+  --chip-edge: color-mix(in srgb, var(--herb) var(--chosen-edge), transparent);
 }
 /* the verbs of a held chip or of the head (Q-417 (a); rule 04): tiles as high as the chips, filling
    their row — the icon over its word; a verb that deletes in the danger colour */
@@ -13475,7 +13461,6 @@ button.k-livename {
   gap: 3px;
   min-width: var(--touch);
   padding: 0 8px;
-  background: var(--tile-bg);
 }
 .k-livechip.verb > .n {
   max-width: none;
@@ -13485,7 +13470,7 @@ button.k-livename {
 }
 .k-livechip.verb.danger {
   color: var(--tomato);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tomato) 55%, transparent);
+  --chip-edge: color-mix(in srgb, var(--tomato) 55%, transparent);
 }
 .k-livechip > .n {
   max-width: 120px;
@@ -13507,7 +13492,7 @@ button.k-livename {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 55%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--mu, var(--muted));
 }
 .k-livechip > .marks > i.w {
   width: 5px;
@@ -13519,13 +13504,11 @@ button.k-livename {
 }
 .k-livechip.off {
   opacity: 0.55;
-  box-shadow: inset 0 0 0 1.5px
-    color-mix(in srgb, var(--mu, var(--muted)) 40%, transparent);
 }
 .k-livechip.off.k-grown {
   opacity: 1;
 }
-/* the card: the lit part's ground, its views a tap apart (VIS-70) */
+/* the card: a group of tiles, its views a tap apart (VIS-70) */
 .k-liveviews {
   position: relative;
   display: flex;
@@ -13535,11 +13518,7 @@ button.k-livename {
   min-height: 0;
   padding: 6px;
   border-radius: var(--r-control);
-  background: linear-gradient(
-    color-mix(in srgb, var(--mu, var(--muted)) 14%, var(--paper)),
-    var(--tile-bg)
-  );
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+  background: color-mix(in srgb, var(--ink) var(--group-ground), transparent);
 }
 .k-livedots {
   position: absolute;
@@ -13658,10 +13637,7 @@ button.k-livename {
   border-radius: 5px;
 }
 .k-liveserie .bar > i.done {
-  background: linear-gradient(
-    color-mix(in srgb, var(--jc, var(--mu, var(--muted))) 80%, white),
-    var(--jc, var(--mu, var(--muted)))
-  );
+  background: var(--jc, var(--mu, var(--muted)));
 }
 .k-liveserie .bar > i.plan,
 .k-liveserie .bar > i.halves > s.plan {
@@ -13690,10 +13666,7 @@ button.k-livename {
   border-radius: 2px 5px 5px 2px;
 }
 .k-liveserie .bar > i.halves > s.done {
-  background: linear-gradient(
-    color-mix(in srgb, var(--jc, var(--mu, var(--muted))) 80%, white),
-    var(--jc, var(--mu, var(--muted)))
-  );
+  background: var(--jc, var(--mu, var(--muted)));
 }
 .k-liveserie .bar > i.halves > s > u {
   position: absolute;
@@ -13726,6 +13699,12 @@ button.k-livename {
 .k-liveserie .bar > i > u {
   bottom: 3px;
   font-style: italic;
+}
+/* on a done bar's own colour: the paper's, or it is not read */
+.k-liveserie .bar > i.done > u:not(.was),
+.k-liveserie .bar > i.halves > s.done > u {
+  color: var(--paper);
+  font-weight: 600;
 }
 /* the last time, a section at the foot of each bar and each pausa with its own number, today's
    above it (Q-426 (a), his W-129 (29): «una sezione dentro quella attuale… sia per le singole
@@ -13849,32 +13828,36 @@ button.k-livename {
   background: var(--tile-bg);
 }
 .k-livestep.part > .k-step {
-  background: color-mix(in srgb, var(--mu, var(--muted)) 22%, var(--paper));
+  background: color-mix(in srgb, var(--mu, var(--muted)) var(--own-ground), var(--paper));
 }
 /* one side at a time (TR-13, Q-434 (a)): a count's tile is lit on its side's half, as the bar's
    two halves — the first side left, the second right */
 .k-livestep.sx > .k-step {
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--mu, var(--muted)) 50%, var(--paper)) 0 calc(50% - 1px),
+    color-mix(in srgb, var(--mu, var(--muted)) var(--own-edge), var(--paper)) 0
+      calc(50% - 1px),
     var(--paper) calc(50% - 1px) calc(50% + 1px),
-    color-mix(in srgb, var(--mu, var(--muted)) 12%, var(--paper)) calc(50% + 1px)
+    color-mix(in srgb, var(--mu, var(--muted)) var(--own-ground), var(--paper))
+      calc(50% + 1px)
   );
 }
 .k-livestep.dx > .k-step {
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--mu, var(--muted)) 12%, var(--paper)) 0 calc(50% - 1px),
+    color-mix(in srgb, var(--mu, var(--muted)) var(--own-ground), var(--paper)) 0
+      calc(50% - 1px),
     var(--paper) calc(50% - 1px) calc(50% + 1px),
-    color-mix(in srgb, var(--mu, var(--muted)) 50%, var(--paper)) calc(50% + 1px)
+    color-mix(in srgb, var(--mu, var(--muted)) var(--own-edge), var(--paper))
+      calc(50% + 1px)
   );
 }
 /* − and + one colour on both halves, so the lit half never reads as a pressed key */
 .k-livestep:is(.sx, .dx) > .k-step > .k-stepend {
   background: color-mix(
     in srgb,
-    var(--ink) 9%,
-    color-mix(in srgb, var(--mu, var(--muted)) 22%, var(--paper))
+    var(--ink) var(--pill),
+    color-mix(in srgb, var(--mu, var(--muted)) var(--own-ground), var(--paper))
   );
 }
 .k-livestep > .k-step > .k-stepend {
@@ -13883,7 +13866,9 @@ button.k-livename {
   border-radius: 50%;
   font-size: var(--fs-d3);
   color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  background: color-mix(in srgb, var(--ink) var(--pill), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
 }
 /* the number big, its icon faint behind it, centred; no word (W-115) */
 .k-livestep .k-stepface {
@@ -14049,7 +14034,7 @@ button.k-livename {
   line-height: 24px;
   white-space: nowrap;
   text-overflow: ellipsis;
-  background: color-mix(in srgb, var(--mu, var(--muted)) 30%, var(--paper));
+  background: color-mix(in srgb, var(--mu, var(--muted)) var(--own-icon), transparent);
 }
 .k-bandrows .t {
   position: relative;
@@ -14117,7 +14102,7 @@ button.k-livename {
   padding: 4px;
   border-radius: var(--r-control);
   color: var(--mu, var(--ink));
-  background: color-mix(in srgb, var(--mu, var(--muted)) 18%, var(--paper));
+  background: color-mix(in srgb, var(--mu, var(--muted)) var(--own-ground), transparent);
   box-sizing: border-box;
 }
 .k-pairtiles > .tile.off {

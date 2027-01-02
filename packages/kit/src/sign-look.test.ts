@@ -47,6 +47,25 @@ describe("A box's tiles and its score (VIS-113, fleet P-120)", () => {
   });
 });
 
+describe("The live screen and a session's sets (PAT-63, fleet P-120)", () => {
+  it("stand on plain grounds, every fill a plain colour: no light, no glow", () => {
+    const lit = /gradient|text-shadow|filter:|inset 0 1px 0|0 0 (8|10|12)px/;
+    const own =
+      /\.k-(live(head|name|voto|adv|strip|chip|views|serie|step|foot|keys)|clockkey|blockhead|stackcells|bandrows|pairtiles|cubepart|cubesets)(?![-\w])/;
+    // the diagonal of what is skipped, the last load's dots, a side's half lit, the cube's grid
+    const other =
+      /\.planned|\.off|\.moved::after|livestep\.[sd]x|^\.k-cubeview \.k-cubesets$/;
+    expect(drawn(lit).filter((s) => own.test(s) && !other.test(s))).toEqual([]);
+  });
+});
+
+it("the exercise he is on looks chosen, a set of it done or not (PAT-63)", () => {
+  // said for every chip with a set done, its own colour won over the chosen one (2 Jan)
+  expect(drawn(/--chip: color-mix\(in srgb, var\(--mu/)).toEqual([
+    '.k-livechip:not([aria-pressed="true"]):has(> .marks > i.d)',
+  ]);
+});
+
 describe("The fill's signs", () => {
   it("the hatch is drawn once, for what is planned", () => {
     const own = drawn(/repeating-linear-gradient\(/).filter((s) => !OLD.test(s));

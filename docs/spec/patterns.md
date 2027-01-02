@@ -635,13 +635,14 @@ A screen is only a composition of these pieces (PRD-18).
   activity takes the whole screen, in its type's own look** (his 29 Nov; his «mi piace» of 5 Dec on round K; W-107…W-117,
   Q-363…Q-365, Q-370, Q-373): fixed, the nav hidden, no page header, no box, four parts 6 px apart; every text in a tile
   (VIS-111), its controls the kit's size (VIS-05). For a session:
-  **the head**, 44 high: the name in a tile at the far left; the score's row tile (a tap grows it under the head,
+  **the head**, 44 high: the name in a tile at the far left, the save's own look; the score's number, its level 3 high at the tile's foot (a tap grows it under the head,
   small, PAT-13: its chart and its criteria, the number on the tile alone); the strip — a segment an exercise in its
   muscle's colour, as wide as its sets, the muscle of now and the time left; the save, an icon in the key's
   green. WHEN the name is held THEN its verb takes the head's place: «Elimina la sessione», asked first, 30 days in the
   bin, none while a set runs (Q-581 (a));
   **the exercises' row**: the add first (`AddTile`, PAT-109: only exercises), then a chip each, a mark a set: a warm-up small,
-  a done set in its judged colour, one to do a ring. A tap goes there. WHEN a chip is held, or the one on is tapped,
+  a done set in its judged colour, one to do a ring in the muscle's. A chip stands on the plain ground till a set of it is done, then on
+  9 % of its muscle's colour; the one on is the chosen look (fleet P-120). A tap goes there. WHEN a chip is held, or the one on is tapped,
   THEN it grows into its verbs under the row, the others in view (PAT-13): Cambia (not begun), Togli (its sets with it,
   «Annulla»; Q-417 (a)); nothing on a row takes more than the row;
   **the card**, two views a tap apart: the lit exercise's sets as bars (height the load, reps at the foot, solid in the
@@ -651,11 +652,11 @@ A screen is only a composition of these pieces (PRD-18).
   stacked cells, the week's muscles against their range, each exercise's tonnage beside the last time's;
   **the foot**: one-line step tiles, − at one end, + at the other, the number large over its faint icon, no word (a tap
   on the number: its «cos'è», PAT-112, grown under its own line of tiles, PAT-13, two lines, whole at a tap, and it
-  stays while − and + are pressed; a hold types it): reps and kg on the muscle's colour, the pausa and the setup
+  stays while − and + are pressed; a hold types it): reps and kg on 9 % of the muscle's colour, the pausa and the setup
   (TR-62) on the tile's, while no set runs how many sets and warm-ups (Q-376 (a); the sets kept on the entry,
   Q-379 (a), and the score counts against them), and what is asked — RIR, «come ti senti» — as a step tile that says «—» until
   said. Under them **one primary that is the clock**: its word is what a tap does, its number the rest left (the set's
-  seconds while it runs, «+m:ss» past the rest), filling as the rest passes; its colour is the state: dim while he waits,
+  seconds while it runs, «+m:ss» past the rest), a line 3 high at its foot filling as the rest passes; its colour is the state: 9 % of the type's while he waits,
   green when a tap starts, the type's colour while he works. «Togli» or «Annulla» beside it only while they apply.
   **The advice of now** (Q-433 (b), MOD-52, TR-26): WHEN no set runs and there is something to say THEN one explained tile
   stands above the key: before the first set what was logged before it, the low ones first; then the criterion that lost

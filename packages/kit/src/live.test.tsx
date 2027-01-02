@@ -49,16 +49,17 @@ describe("A live activity's control (PAT-63: over the ground what informs, under
     expect(html).not.toContain("<button");
   });
 
-  it("the primary is the clock: its word what a tap does, its number the time, filled by the share", () => {
+  it("the primary is the clock: its word what a tap does, its number the time, a line at its foot the share of the wait", () => {
     const html = renderToStaticMarkup(
-      <ClockKey label="Serie 2" clock="1:21" share={0.4} onClick={tap} />,
+      <ClockKey label="Serie 2" clock="1:21" share={0.4} tone="wait" onClick={tap} />,
     );
-    expect(html).toContain('class="k-btn primary k-clockkey"');
-    expect(html).toContain("--share:40%");
+    expect(html).toContain('class="k-btn primary k-clockkey wait"');
+    expect(html).toMatch(/class="k-level"[^]*width:40%/);
     expect(html).toContain("<span>Serie 2</span><b>1:21</b>");
-    // nothing running: the word alone, the key full
+    // nothing running: the word alone, no line
     const idle = renderToStaticMarkup(<ClockKey label="Serie 1" onClick={tap} />);
-    expect(idle).toContain("--share:100%");
+    expect(idle).toContain('class="k-btn primary k-clockkey"');
+    expect(idle).not.toContain("k-level");
     expect(idle).not.toContain("<b>");
     expect(renderToStaticMarkup(<ClockKey label="x" busy onClick={tap} />)).toContain(
       "disabled",

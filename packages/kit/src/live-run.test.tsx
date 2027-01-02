@@ -35,6 +35,13 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html.indexOf("k-livevoto")).toBeLessThan(html.indexOf("k-livestrip"));
     expect(html).toContain('aria-label="Il voto: aprilo"');
     expect(html).toContain(">87<");
+    // the number with its level at the foot, no columns behind it; «?» while it is not known
+    expect(html).toMatch(/k-livevoto[^]*k-voto-num[^]*class="k-level"[^]*width:87%/);
+    expect(html).not.toContain("k-sky");
+    const unknown = renderToStaticMarkup(
+      <LiveHead score={{ ...score, value: null }} scoreLabel="x" strip={strip} />,
+    );
+    expect(unknown).toMatch(/k-rvoto none">\?</);
     const bare = renderToStaticMarkup(<LiveHead scoreLabel="x" strip={strip} />);
     expect(bare).not.toContain("k-livevoto");
   });
