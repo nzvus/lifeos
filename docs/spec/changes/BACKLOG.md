@@ -51,7 +51,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (6) [done] an add sent again is the one stored, never «già c'è»: 16 adds, `catalog/once.ts`. 1 Jan: a form sent again with another unit, marca or pack size leaves one, as typed last; an add in place
   waits for its answer with no limit; the Elenco's five ids have their screen test. Known, left so: in place, another marca typed after a lost answer makes two (decision of 1 Jan); a page loaded
   again forgets the id, and «già c'è» may come.
-  (7) [not begun] about 12 whole forms (Composer, FoodForm, EntrySheet, SettingsForm …) lose what was typed on «back» with no word: old pages, each mended as it is redone (W-207).
+  (7) [not begun] 19 whole forms lose what was typed on «back» with no word (`LIFEOS/review/2027-01-02/w279-forms/MAP.md`, read, not run): 2 on current pages, WeightsForm
+  (Come valutiamo) and MakeInPlace (Elenco); the rest are old pages, each mended as it is redone (W-207, PRD-55).
   (8) [done] 1 Jan: an add's answer drew anew the box opened by the add before it, and 8 of 10 kinds of field lost what was typed (run in a browser). It is saved as by leaving the field, also where an
   hour is taken off or a filter hides the entry; a save lost after its box shut says so. By its own rule the clock's hour is saved by ✓ alone.
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
@@ -698,8 +699,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
   Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
-  (8) [half] the offline suite, in CI since 2 Jan (`offline`); two faults of the app mended (`data-minutes`, `tapsOnNext`; see «Decided by Claude»). Left: no network AND the store held, a tap
-  before the live day is not done; `HeldLost` at a start (`held.ts` 159).
+  (8) [half] the offline suite, in CI since 2 Jan (`offline`); two faults of the app mended (`data-minutes`, `tapsOnNext`; see «Decided by Claude»). A tap made as
+  Oggi opens is done once or said not saved, whatever closes the page (2 Jan, `kept-writes.ts`, `looks.ts`, `e2e/offline-taps.spec.ts`). Left: a look on the real phone.
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
   **Decided:** the phone's own app before the rest of the list (the user's «yc», 26 Dec; it changes Q-681 (a) for (6) only); Capacitor on the phone, Chrome's installed
@@ -847,6 +848,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, a tap made as Oggi opens is done once or said not saved (W-237 (8), W-279, ADR-0070), undone by reverting the commit «a tap made as Oggi opens»:** taps and writes not answered yet stand in this
+  browser's storage till they are (`lifeos.taps`, `lifeos.writes`), as the gym's sets do. A tap on the drawing is done by itself within 5 minutes, as later its glass would have the wrong hour; then it is
+  said with the words of a failed save, no new ones. With no day to come it is said at once and only «Riprova» makes it, so nobody drinks it twice. A write keeps its own clock, so it has no limit. At «Esci»,
+  a sign-in or the switch turned off, what was not answered is said, not asked again: who comes in may be another.
+- **2 Jan, a page load the service worker lets through is answered whole (W-237 (8), DT-62), undone in `_server/held.ts`:** such a load says `Sec-Fetch-Dest: empty` (read in Chrome), so it was taken for a script's,
+  brought marks alone, and the page loaded twice: `HeldLost` at a start. `Sec-Fetch-Mode: navigate` tells them apart. Nothing typed was lost there; a tap made before was.
 - **2 Jan, a tap on the day drawn ahead is done on the server's page when the device gives no day (W-237 (8), ADR-0070), undone by taking `tapsOnNext` out of `day-here.tsx`:** the same rule as on the live
   day (same name, same place, same count, else dropped), within 30 s; not kept across a page load, where it could be done twice. Dropped till now, nothing said, since #725 (25 Dec). The day drawn ahead also read the kit's `data-grow` as its own and threw: the bars after it had no height till the live day, nothing lost. CI's `offline` job runs with the kit photos, three machines, so no run is longer.
 - **2 Jan, an exercise added to a session goes after every other, one taken off too, undone by reverting its commit «an exercise added»:** it took the number of those left, so it could stand on

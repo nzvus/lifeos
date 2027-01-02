@@ -16,7 +16,7 @@ process.env.E2E_PORT ??= String(await freePort());
 
 export default defineConfig({
   testDir: "e2e",
-  testMatch: /offline(-writes|-whole|-start|-early|-leave|-held)?\.spec\.ts/,
+  testMatch: /offline(-writes|-whole|-start|-early|-leave|-held|-taps)?\.spec\.ts/,
   timeout: 180_000,
   workers: 1,
   reporter: "list",

@@ -743,3 +743,58 @@ describe("the switch turned off with changes to send (`leave.ts`, ADR-0070)", ()
     expect(FakeWorker.made).toHaveLength(0);
   });
 });
+
+describe("a write asked and the page closed before its answer (W-279)", () => {
+  const act = (name: string) => ({ name, args: ["x"], now: "2026-12-18T12:00:00Z" });
+  const noted = () => JSON.parse(store.get("lifeos.writes") ?? "[]") as unknown[];
+  const asked = (w: FakeWorker) =>
+    w.sent.filter((m) => typeof m === "object") as {
+      ask: number;
+      act?: { name: string };
+    }[];
+  /** A page that starts its worker; the one before it is gone. */
+  const opened = async () => {
+    vi.resetModules();
+    const it = await import("./start");
+    it.startDevice();
+    return { ...it, w: FakeWorker.made.at(-1)! };
+  };
+
+  it("is asked again at the next start, with its own clock, and the day drawn again", async () => {
+    void (await opened()).askAct(act("addWater"));
+    expect(noted()).toHaveLength(1);
+    const { heard, w } = await opened();
+    const words: unknown[] = [];
+    heard((m) => words.push(m));
+    expect(asked(w)).toMatchObject([{ act: act("addWater") }]);
+    w.say({ actAnswer: asked(w)[0]!.ask, value: { value: {}, wrote: true, ms: 1 } });
+    await vi.waitFor(() => expect(words).toContainEqual({ again: true }));
+    expect(noted()).toEqual([]);
+    expect(asked((await opened()).w)).toEqual([]);
+  });
+  it("answered, whatever the answer, it is noted no more; a read never is", async () => {
+    const { askAct, w } = await opened();
+    void askAct(act("addWater"));
+    void askAct(act("entryBand"));
+    expect(noted()).toHaveLength(1);
+    w.say({ actAnswer: asked(w)[0]!.ask, value: { failed: true } });
+    expect(noted()).toEqual([]);
+    expect(store.has("lifeos.undone")).toBe(false);
+  });
+  it("the store not opening: noted still; not written at last, or the diary shut: said", async () => {
+    void (await opened()).askAct(act("addWater"));
+    const failed = await opened();
+    failed.w.say({ failed: "held" });
+    await Promise.resolve();
+    expect(noted()).toHaveLength(1);
+    const { w } = await opened();
+    w.say({ actAnswer: asked(w)[0]!.ask, value: { value: null, wrote: false, ms: 1 } });
+    await vi.waitFor(() => expect(store.has("lifeos.undone")).toBe(true));
+    expect(noted()).toEqual([]);
+    store.delete("lifeos.undone");
+    const last = await opened();
+    void last.askAct(act("addWater"));
+    last.shut();
+    expect([noted(), store.has("lifeos.undone")]).toEqual([[], true]);
+  });
+});

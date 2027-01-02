@@ -5,8 +5,10 @@
  * off, what became of the changes still to send, which are sent from here (`app/device/leave.ts`).
  */
 import { onLeft, startLeaving, takeLeft } from "@lifeos/app/device/leave";
-import { heard } from "@lifeos/app/device/start";
+import { onUndone, takeUndone, tapsOnNext } from "@lifeos/app/device/looks";
+import { heard, localLevel } from "@lifeos/app/device/start";
 import { asideToSay, takeUnsent } from "@lifeos/app/device/unsent";
+import { common } from "@/i18n/common";
 import { device } from "@/i18n/device";
 
 /**
@@ -20,13 +22,15 @@ function wordRead() {
   history.replaceState(null, "", url.pathname + url.search + url.hash);
 }
 
+const keptPage = () => !!document.querySelector("meta[name=lifeos-files]");
+
 /**
  * Whether this is Oggi as the device keeps it, about to give its place to the server's page
  * (`via`): a word said on it would go with it.
  */
 const giving = () =>
   navigator.onLine &&
-  !!document.querySelector("meta[name=lifeos-files]") &&
+  keptPage() &&
   /^\/oggi(\/\d[\d-]*)?$/.test(location.pathname) &&
   !new URLSearchParams(location.search).has("via");
 
@@ -34,6 +38,8 @@ const giving = () =>
 export function saying(say: (text: string) => void, again: () => void): () => void {
   /** What was not sent, and what became of it once off: on a page that stays. */
   const told = () => {
+    // a tap or a write that was not done (W-279): the words of a save that failed
+    if (takeUndone()) say(common.dock.failed);
     const unsent = takeUnsent();
     if (unsent) say(device.unsent[unsent.at](unsent.n));
     const left = takeLeft();
@@ -51,7 +57,10 @@ export function saying(say: (text: string) => void, again: () => void): () => vo
     if (n) say(device.aside(n));
     settled();
   };
-  const ends = [heard(look), onLeft(look), startLeaving()];
+  const ends = [heard(look), onLeft(look), onUndone(look), startLeaving()];
+  // today as the server draws it, in the place of the device's: what was tapped is done here
+  if (localLevel() === "oggi" && location.pathname === "/oggi" && !keptPage())
+    ends.push(tapsOnNext());
   look();
   wordRead();
   document.addEventListener("visibilitychange", look);

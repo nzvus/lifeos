@@ -3,7 +3,7 @@
 # so nothing reaches production without it (docs/runbooks/setup.md step 6).
 #
 # Five jobs side by side (2026-10-04: one job in a row took 5 minutes):
-# static checks, tests (in three parts, W-215), build, kit photos (in six, W-274), Oggi offline (in three). `check` waits for them and holds the migration
+# static checks, tests (in three parts, W-215), build, kit photos (in six, W-274), Oggi offline (in four). `check` waits for them and holds the migration
 # gate; it is the status branch protection requires, so its name stays.
 # No secrets are used: tests run on PGlite (in-process Postgres), and the build
 # doesn't need DATABASE_URL because every page is rendered per request.
@@ -147,7 +147,9 @@ jobs:
       matrix:
         include:
           - part: writes
-            run: offline.spec offline-early offline-start offline-held offline-whole offline-writes
+            run: offline.spec offline-early offline-whole offline-writes
+          - part: taps
+            run: offline-taps offline-held offline-start
           - part: leave-1
             run: offline-leave --shard=1/2
           - part: leave-2
