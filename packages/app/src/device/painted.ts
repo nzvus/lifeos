@@ -38,7 +38,6 @@ let load: (() => Promise<Draw>) | null = null;
 export function setDraw(from: (() => Promise<Draw>) | null): void {
   load = from;
 }
-export const drawing = () => load;
 
 const HEAD = 8;
 const encoder = new TextEncoder();
