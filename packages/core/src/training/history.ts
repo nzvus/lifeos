@@ -309,13 +309,7 @@ export function historyOf(
       c.parentId && c.itemId ? [{ ...c, parentId: c.parentId, itemId: c.itemId }] : [],
     ),
     (c) => pos.get(c.id),
-  ).map((c) => ({
-    id: c.id,
-    parentId: c.parentId,
-    itemId: c.itemId,
-    day: c.day,
-    position: c.position,
-  }));
+  );
   // a pair sx · dx is one set, from sx's start to dx's end (TR-13)
   const rowsOf = new Map<string, typeof sets>();
   for (const s of sets) rowsOf.set(s.entryId, [...(rowsOf.get(s.entryId) ?? []), s]);

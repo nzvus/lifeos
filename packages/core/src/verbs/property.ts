@@ -4,7 +4,7 @@
  * the loop «do, then undo = as before» (W-225). Only tests import it: it needs vitest.
  */
 import { eq, getTableColumns } from "drizzle-orm";
-import { expect } from "vitest";
+import { afterAll, expect, it } from "vitest";
 import { OWNED_TABLES } from "../account/export";
 import type { Db } from "../db/db";
 import type { Owner } from "../identity/owner";
@@ -124,4 +124,43 @@ export async function undoLoop(
   expectTaken(name, taken);
   expect(await ownerTables(db, b)).toEqual(others);
   return moved;
+}
+
+/**
+ * Two tests of each verb of `verbs`: a bad input is refused and writes nothing; do then undo leaves
+ * every table as it was (`undoLoop`, its seed from the verb's name). How many runs wrote is printed
+ * once, under `label`: the floor's «enough runs really wrote».
+ */
+export function eachVerb(
+  label: string,
+  verbs: readonly AnyVerb[],
+  /** Asked in each test: the database is made in the file's `beforeAll`. */
+  people: () => { db: Db; a: Owner; b: Owner },
+  input: (name: string, r: Seeded) => unknown,
+  opts: {
+    /** What the loop keeps on its way, when `verbs` are only some. */
+    among?: readonly AnyVerb[];
+    /** The rows from the start again, before each loop. */
+    reseed?: () => Promise<unknown>;
+    /** The loop's own (`undoLoop`). */
+    loop?: (verb: AnyVerb, r: Seeded) => Parameters<typeof undoLoop>[5];
+  } = {},
+): void {
+  const named = verbs.map((v) => [v.name, v] as const);
+  it.each(named)("%s: a bad input is refused and writes nothing", async (_name, verb) => {
+    const { db, a } = people();
+    const before = await ownerTables(db, a);
+    expect((await run(db, a, verb, 42)).ok).toBe(false);
+    expect(await ownerTables(db, a)).toEqual(before);
+  });
+
+  const wrote: Record<string, number> = {};
+  afterAll(() => console.log(`${label}, runs that wrote of 60:`, JSON.stringify(wrote)));
+  it.each(named)("%s: do then undo leaves every table as it was", async (name, verb) => {
+    await opts.reseed?.();
+    const r = seeded(name.length * 7919 + name.charCodeAt(2));
+    const its = (of: string) => input(of, r);
+    const loop = opts.loop?.(verb, r);
+    wrote[name] = await undoLoop(people(), opts.among ?? verbs, verb, r, its, loop);
+  });
 }

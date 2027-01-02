@@ -13,6 +13,7 @@ import { DAY_PART } from "../entries/day-part";
 import type { CheckedLine } from "../entries/check";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { ask } from "../read/door";
+import type { Asked } from "../sync/asked";
 import type { Verb } from "../verbs/door";
 import { seeded, strayId, undoLoop } from "../verbs/property";
 import { recorded } from "../verbs/undo";
@@ -25,7 +26,6 @@ import {
   repeatEntryVerb,
   stopRepeat,
   stopRepeatVerb,
-  type Asked,
   type RepeatWhen,
 } from "./repeat";
 import { revive, type Change } from "../verbs/writer";
