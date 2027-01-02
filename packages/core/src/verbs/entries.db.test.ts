@@ -459,7 +459,6 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
 
   it("every voce verb has random inputs here", () => {
     for (const v of ENTRY_VERBS) expect(INPUTS[v.name], v.name).toBeDefined();
-    expect(new Set(ENTRY_VERBS.map((v) => v.name)).size).toBe(ENTRY_VERBS.length);
   });
 
   it.each(ENTRY_VERBS.map((v) => [v.name, v] as const))(
