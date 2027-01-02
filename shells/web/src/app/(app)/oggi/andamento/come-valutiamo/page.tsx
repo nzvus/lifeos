@@ -116,6 +116,7 @@ export default async function ScoresPage({
       <Section title="I criteri e il loro peso" label="I criteri">
         <WeightsForm
           key={model.id + (mine?.since ?? "")}
+          model={model.id}
           of={of}
           since={mine?.since ?? null}
           parts={page.parts.map((p) => ({
