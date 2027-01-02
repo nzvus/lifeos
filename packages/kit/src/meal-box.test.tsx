@@ -62,10 +62,7 @@ describe("MealBox (PAT-102; his §146: the meal's level only; W-46 the rings)", 
     // each square's own tag, whatever the attributes' order
     const sq = html.match(/<button[^>]*class="k-ring-sq[^>]*>/g) ?? [];
     expect(sq).toHaveLength(2);
-    expect(sq[0]).toMatch(
-      /class="k-ring-sq ok"[^>]*--band:var\(--heat-good\)|--band:var\(--heat-good\)[^>]*class="k-ring-sq ok"/,
-    );
-    expect(sq[1]).toMatch(/class="k-ring-sq"/);
+    expect(sq[0]).toContain("--band:var(--heat-good)");
     expect(sq[1]).toContain("--band:var(--ink)");
     expect(html).toContain('class="k-verdict none"');
   });

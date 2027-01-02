@@ -34,7 +34,7 @@ const ICON_MIN_PX = 14;
 const CHAR_PX = 5.6;
 const BESIDE_PX = 26;
 
-/** One bar in the macro bar's piece look: parts lit from the top, the rest grey, icon and number
+/** One bar in the macro bar's piece look: parts in their plain colour, the rest grey, icon and number
  * at its end, the zones ruler its bottom 4 px. `width` is the bar's px, for the icons' room. */
 export function BarPiece({
   parts,

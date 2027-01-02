@@ -25,15 +25,21 @@ describe("A row's line", () => {
   });
 });
 
+describe("The meal's bars and rings (VIS-50, fleet P-120)", () => {
+  it("stand on a plain ground: no light, no glow", () => {
+    const lit = /gradient|text-shadow: 0 0 (8|12)px|filter:/;
+    const own = /\.k-(ring-(sq|rg|part)|mcell|mbar-(piece|part))\b(?!.*(ringbar|plan))/;
+    expect(drawn(lit).filter((s) => own.test(s))).toEqual([]);
+  });
+});
+
 describe("The fill's signs", () => {
   it("the hatch is drawn once, for what is planned", () => {
     const own = drawn(/repeating-linear-gradient\(/).filter((s) => !OLD.test(s));
     expect(own).toHaveLength(2);
     expect(own[0]).toContain(".k-shape.planned .k-box::before");
     // shut, a planned row hatches its icon alone
-    expect(own[0]).toContain(
-      ".k-row.dense.planned .k-box > .k-top > .k-lead",
-    );
+    expect(own[0]).toContain(".k-row.dense.planned .k-box > .k-top > .k-lead");
     // the lines under the cube's columns, 16 px apart: a grid
     expect(own[1]).toBe(".k-cubeview .k-cubesets");
     const planned =
