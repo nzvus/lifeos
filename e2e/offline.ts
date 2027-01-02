@@ -148,6 +148,14 @@ export const glasses = async (at: BrowserContext) =>
   (await loaded(at)).tables["entries"]!.filter(
     (e) => e["kind"] === "water" && !e["deletedAt"],
   ).length;
+/**
+ * What the water's box says was drunk, of how much; nothing while its part of the day is shut.
+ * To see a glass come: the whole page (`says`) may change for another thing, a moment before.
+ */
+export const drunk = (at: Page) =>
+  at
+    .locator('main [role=img][aria-label^="acqua "]')
+    .evaluateAll((all) => all.map((e) => e.getAttribute("aria-label")));
 /** 250 ml drunk on the page, said so. */
 export const drink = async (page: Page) => {
   await page.getByRole("button", { name: "Aggiungi 250 ml di acqua" }).click();
