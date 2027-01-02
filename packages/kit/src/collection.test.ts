@@ -54,7 +54,9 @@ describe("collection: one engine for every list of his things (MOD-66)", () => {
     expect(ids(collect(rows, { sort: "kcal" }))).toBe("beacd");
     expect(ids(collect(rows, { sort: "kcal", way: "up" }))).toBe("aebcd");
     expect(ids(collect(rows, { sort: "use" }))).toBe("cbade");
+    expect(ids(collect(rows, { sort: "use", way: "up" }))).toBe("edacb");
     expect(ids(collect(rows, { sort: "name" }))).toBe("cadeb");
+    expect(ids(collect(rows, { sort: "name", way: "down" }))).toBe("bedac");
     expect(firstWay("name")).toBe("up");
     expect(firstWay("kcal")).toBe("down");
   });
