@@ -103,7 +103,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   on stands on the accent. VIS-115: 7 · 30 · 90 a row of pills under the chart, a lone line in its thing's colour with no row of
   its own over it, a day's count from zero, never a weight. Every other tile of a box, the Elenco's too, stands on the same plain ground,
   never its family's tint; a key has the edge; a brand keeps its stripe, the one on in the chosen strength of its colour; what a
-  stato keeps is the level at its foot, not a fill, the one on stands on the accent. — Today: built.
+  stato keeps is the level at its foot, not a fill, the one on stands on the accent. What asks to be looked at («da controllare»,
+  FD-08; a file not read, BD-44) stands on 14 % of the warning colour, its edge at 55 %; a fact that leads elsewhere has the edge. — Today: built.
 - **VIS-40** One Box for every item (PAT-12: whole surface). Head = icon · title · value or score chip ·
   at most one short action; more, or a long one, on their own line bottom right. One line per row,
   details on open; `card` (L3) or `row` (L4). Taps (his 19 Nov «interagibili per intero… l'effetto

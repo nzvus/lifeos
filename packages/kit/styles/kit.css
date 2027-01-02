@@ -8470,14 +8470,14 @@ body > .k-page {
   transform: none;
 }
 
-/* FD-08: a value that does not sit with the others — outlined in the warning colour, never refused;
+/* FD-08: a value that does not sit with the others — on a little of the warning colour, never refused;
    the reason in an info tile beside it («Da controllare: …») */
-.k-fact.doubt {
-  box-shadow: inset 0 0 0 1.5px var(--warn);
-}
-.k-infotile.doubt {
+:is(.k-fact, .k-infotile).doubt {
+  --fact: color-mix(in srgb, var(--warn) var(--care-ground), transparent);
+  background: var(--fact);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--warn) var(--care-edge), transparent);
   color: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--warn);
 }
 
 /* ---------- Andamento (proposals of 24 Nov, §258–§259): the tile is the instrument, with levels
@@ -14808,7 +14808,7 @@ button.k-blockhead {
   min-height: 28px;
   padding: 0 6px;
   animation: none;
-  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
+  background: var(--fact, var(--tile-bg));
 }
 .k-box.bands .k-kinrow.k-facts:not(.k-sfactown) > .k-fact.drawn {
   background: color-mix(in srgb, var(--fam) var(--own-ground), transparent);
@@ -14818,6 +14818,11 @@ button.k-blockhead {
 }
 .k-box.bands .k-kinrow.k-facts > .k-fact.k-editable > .k-misnum::after {
   inset: -8px 0;
+}
+/* one that leads elsewhere is pressed: its edge says so */
+a.k-fact {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
 }
 /* half a line has no room for its drawing beside the pill: its colour says the family */
 .k-box.bands .k-kinrow.k-facts > .k-fact > .k-factart {
