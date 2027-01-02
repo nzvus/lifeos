@@ -31,6 +31,7 @@ describe("the «assunzioni» by the day (PAT-99: the dock's guesses and Q-96's u
       day: string,
       itemId: string,
       over: { kind?: string; status?: "done" | "planned"; gone?: boolean } = {},
+      also: (string | null)[] = [],
     ) => {
       const [{ id }] = (await db
         .insert(s.entries)
@@ -42,15 +43,12 @@ describe("the «assunzioni» by the day (PAT-99: the dock's guesses and Q-96's u
           ...(over.gone ? { deletedAt: new Date() } : {}),
         })
         .returning({ id: s.entries.id })) as [{ id: string }];
-      await db.insert(s.entryLines).values({
-        userId: owner.id,
-        entryId: id,
-        position: 0,
-        itemId,
-        name: "x",
-        quantity: "1",
-        unit: "g",
-      });
+      await db.insert(s.entryLines).values(
+        [itemId, ...also].map((itemId, position) => ({
+          ...{ userId: owner.id, entryId: id, position, itemId },
+          ...{ name: "x", quantity: "1", unit: "g" },
+        })),
+      );
     };
     coffee = await food(a, "Caffè");
     creatine = await food(a, "Creatina");
@@ -58,6 +56,8 @@ describe("the «assunzioni» by the day (PAT-99: the dock's guesses and Q-96's u
     await take(a, "2026-11-01", coffee);
     await take(a, "2026-11-02", coffee);
     await take(a, "2026-11-02", creatine);
+    // one voce with two lines of a thing: two times; its line of no thing: none
+    await take(a, "2026-11-03", creatine, {}, [creatine, null]);
     // none of these count: a planned, a deleted one, a meal, a day before `since`, another user's
     await take(a, "2026-11-02", creatine, { status: "planned" });
     await take(a, "2026-11-02", creatine, { gone: true });
@@ -77,6 +77,7 @@ describe("the «assunzioni» by the day (PAT-99: the dock's guesses and Q-96's u
         ["2026-11-01", coffee, 2],
         ["2026-11-02", coffee, 1],
         ["2026-11-02", creatine, 1],
+        ["2026-11-03", creatine, 2],
       ].sort((x, y) => (String(x[0]) + x[1]).localeCompare(String(y[0]) + y[1])),
     );
     expect(await readIntakeDays(db, b, "2026-11-01")).toHaveLength(1);
