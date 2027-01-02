@@ -23,11 +23,11 @@
     }
   },
   "hands": {
-    "compares with a kind's name": 21,
+    "compares with a kind's name": 17,
     "writes in core outside the door": 43,
     "set… functions in core": 35,
     "server actions": 127,
-    "comment lines of history": 1116,
+    "comment lines of history": 1115,
     "css rules styling a piece by its place": 1000
   },
   "size": {

@@ -798,8 +798,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [half] `2026-12-19-read-door`: task 4 (the week's water through the door, decided, Q-603 (a)) and 7 (the whole export replayed once) done, then archived.
   (3) [half] branches merged into main: 137 on x1yoga, 587 on archlinux, with 61 and 107 worktrees (27 Dec); deleted by a list, on the user's word. The 58 not merged: each keeps its
   item, or goes to `archive/`. `w233-left`, `gym-why`, `w216-*` hold work an item names.
-  (4) [half] dead code, wrappers, doubles and tests that cannot fail: 21 of 21 parts read, each find tried by a second agent, nothing cut yet; the list and the five pull requests in
-  order: `LIFEOS/review/2027-01-01/slop/NOTES.md`. Code written for a screen still to come stays.
+  (4) [half] the slop audit: all code read, 165 cuts each tried by a second agent (`LIFEOS/review/2027-01-01/slop/NOTES.md`). [done] 2 Jan: the scripts run once, long ago, and the
+  renamer's tools. Left: code nobody calls, code written twice, tests that cannot fail, the pasted old reads. Code written for a screen still to come stays. Ledger `.claude/converge/slop.jsonl`. Undo: `git revert` of a kind's merge.
   (5) [not begun] `autopilot` step 3 cut to what fleet's `features/lead.md` does not say, after its reread of 17 Jan 2027, which needs it whole.
   **Here:** `git branch --merged origin/main` · `git worktree list` · `LIFEOS/review/2026-12-23/branches-24-dec.md` (57 looked at one by one) ·
   `.claude/skills/autopilot/SKILL.md`.
@@ -818,7 +818,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:** (1) [half] on the next export: 12 twin exercises archived with `mergedInto`, 9 places in the schede moved, no entry changed, the old names found by the
   search.
   (2) [not begun] then the tool goes: `scripts/merge-exercises.ts`, `merge-exercises-pairs.ts`, `merge-exercises.test.mjs`, `.github/workflows/merge-exercises.yml`,
-  and what names it in `scripts/reads.mjs`, `store-dump.test.mjs`, `criteria.json`. With it goes the one-line undo of a merge.
+  and what names it in `scripts/reads.mjs`, `store-dump.test.mjs`. With it goes the one-line undo of a merge.
   (3) [half] from 2 Feb 2027: the replay of 22 Dec run again on six weeks of new sessions.
   **Here:** `comparable`, `placesOf` (`packages/core/src/training/place.ts`) · the study and how to replay: `archive/2026-12-22-studies/order.md`, `gym.md`; its data
   on x1yoga, `~/Projects/LIFEOS/review/2026-12-22/w221/`.

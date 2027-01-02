@@ -1,6 +1,6 @@
 // The Italian names left in code (change 2026-12-13-names-folders, task 3): every identifier in
 // every tracked .ts/.tsx/.mjs/.js file (TypeScript's parser: JSX text and strings are not names),
-// whose English (words.json, the renamer's rule) differs — by kind: a name, or a key (a property,
+// whose English (words.json) differs — by kind: a name, or a key (a property,
 // a JSX attribute, an object's member), which pass B may have held as a word of data.
 //   tsx scripts/rename/left.ts [--all] [--check]
 import { execFileSync } from "node:child_process";

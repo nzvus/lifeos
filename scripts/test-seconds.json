@@ -44,7 +44,6 @@
   "packages/core/src/verbs/rows.db.test.ts": 15,
   "packages/core/src/verbs/things.db.test.ts": 28,
   "packages/core/src/verbs/to-library.db.test.ts": 134,
-  "scripts/band/open.test.mjs": 9,
   "scripts/fill-foods.test.mjs": 96,
   "scripts/guards.test.mjs": 35,
   "scripts/merge-exercises.test.mjs": 14,
