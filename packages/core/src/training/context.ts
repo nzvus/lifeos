@@ -49,17 +49,16 @@ const servingsOf = (m: DayItem) =>
 
 export type CreatineLine = { day: IsoDate; quantity: string; unit: string };
 
-/** Days with ≥ 3 g of creatine among these lines; null when none is creatine at all. */
+/** Days with ≥ 3 g of creatine, a day's lines summed; null when none is creatine at all. */
 export function creatineDays(lines: readonly CreatineLine[]): number | null {
   if (lines.length === 0) return null;
-  return new Set(
-    lines
-      .filter((l) => l.unit === "g" && Number(l.quantity) >= CREATINE_MIN_G)
-      .map((l) => l.day),
-  ).size;
+  const grams = new Map<IsoDate, number>();
+  for (const l of lines)
+    if (l.unit === "g") grams.set(l.day, (grams.get(l.day) ?? 0) + Number(l.quantity));
+  return [...grams.values()].filter((g) => g >= CREATINE_MIN_G).length;
 }
 
-/** The done meals' lines named creatine in the 28 days up to `day`. */
+/** The done meals' lines named creatine in the 28 days up to `day`, as eaten: × the porzioni. */
 export async function readCreatineLines(
   db: Db,
   owner: Owner,
@@ -68,9 +67,9 @@ export async function readCreatineLines(
   const { entries: eaten } = await entryRows(db, owner, {
     types: EATEN_KINDS,
     frame: { from: addDays(day, -(CREATINE_DAYS - 1)), to: day },
-    fields: [],
+    fields: ["servings"],
     only: { status: ["done"] },
-    columns: ["day", "lines"],
+    columns: ["day", "values", "lines"],
     // the name as the database compares it (`ILIKE`), as this read always did
     lines: {
       fields: [],
@@ -80,7 +79,11 @@ export async function readCreatineLines(
     },
   });
   return eaten.flatMap((e) =>
-    e.lines.map((l) => ({ day: e.day, quantity: l.quantity, unit: l.unit })),
+    e.lines.map((l) => ({
+      day: e.day,
+      quantity: String(Number(l.quantity) * Number(e.values["servings"] ?? 1)),
+      unit: l.unit,
+    })),
   );
 }
 

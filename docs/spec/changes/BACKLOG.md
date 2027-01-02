@@ -798,7 +798,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [half] `2026-12-19-read-door`: task 4 (the week's water through the door, decided, Q-603 (a)) and 7 (the whole export replayed once) done, then archived.
   (3) [half] branches merged into main: 137 on x1yoga, 587 on archlinux, with 61 and 107 worktrees (27 Dec); deleted by a list, on the user's word. The 58 not merged: each keeps its
   item, or goes to `archive/`. `w233-left`, `gym-why`, `w216-*` hold work an item names.
-  (4) [not begun] dead code: `readUsualMeals`, `usualAt` (`core/food/usual.ts`) and `listRows` (`features/library/library.ts`) are called by tests alone.
+  (4) [half] dead code, wrappers, doubles and tests that cannot fail: 21 of 21 parts read, each find tried by a second agent, nothing cut yet; the list and the five pull requests in
+  order: `LIFEOS/review/2027-01-01/slop/NOTES.md`. Code written for a screen still to come stays.
   (5) [not begun] `autopilot` step 3 cut to what fleet's `features/lead.md` does not say, after its reread of 17 Jan 2027, which needs it whole.
   **Here:** `git branch --merged origin/main` · `git worktree list` · `LIFEOS/review/2026-12-23/branches-24-dec.md` (57 looked at one by one) ·
   `.claude/skills/autopilot/SKILL.md`.
@@ -842,6 +843,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, an exercise added to a session goes after every other, one taken off too, undone by reverting its commit «an exercise added»:** it took the number of those left, so it could stand on
+  the last one's place and «Salva nella routine» keep the two in either order. A day's creatine is its doses together, × the porzioni (TR-26).
 - **2 Jan, a day asks the same kcal wherever it is read (BD-16, BD-31), undone by reverting 0faf28af3:** a planned session's usual length is the 28 days' before its week; it was every session the page
   had read, so Andamento could say another number than Oggi (57,9 against 55,9 minutes on the export of 20 Dec). A leg raise with a weight goes up from that weight (TR-30).
 - **1 Jan, what is typed in a box that shuts by itself is saved (W-279 (8), PAT-13), undone by reverting 26b407a3b:** not kept open, which would change what is seen; a number half typed is saved as it
