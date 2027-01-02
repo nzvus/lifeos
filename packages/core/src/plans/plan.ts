@@ -13,7 +13,7 @@ export type CycleStepDue = {
   /** The step's label, «Riposo» for a rest without one. */
   label: string;
   rest: boolean;
-  /** Its place in the ciclo: «Salva come giornata tipo» writes into that step (proposal §28). */
+  /** Its place in the ciclo: the ciclo's page marks that step. */
   position: number;
   /** Its first object (the step's routine), for the Piano of the day (PL-30, PL-40). */
   itemId: string | null;
@@ -88,23 +88,6 @@ export function dayPlans(input: PlanInput): Map<IsoDate, DayPlan> {
     });
   }
   return out;
-}
-
-/** «PLPRR: oggi Push, poi Riposo» — the words of a day's plan. */
-export function planWords(plan: DayPlan | undefined, isToday: boolean): string {
-  if (!plan) return "";
-  const parts: string[] = [];
-  for (const c of plan.cycles)
-    parts.push(
-      c.cycle +
-        ": " +
-        (isToday ? "oggi " : "") +
-        c.label +
-        (c.skipped ? " (saltato)" : c.late ? " (in ritardo)" : "") +
-        (c.next ? ", poi " + c.next : ""),
-    );
-  const s = parts.join(" · ");
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 /** The day's cycles only, as Today's header context: «ciclo PLPRR: oggi Push, poi Riposo». */
