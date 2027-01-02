@@ -79,8 +79,12 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
           unit: "l",
           say: "bevuti 2 L, 1 cibo senza dato",
           marks: [
-            { glyph: { fam: "drink", sub: "water" }, value: "2" },
-            { glyph: { fam: "food" }, value: "≥\u00a01" },
+            {
+              glyph: { fam: "drink", sub: "water" },
+              fam: "k-wetof fam-drink",
+              value: "2",
+            },
+            { glyph: { fam: "food" }, fam: "k-wetof fam-food", value: "≥\u00a01" },
           ],
           levels: [
             {

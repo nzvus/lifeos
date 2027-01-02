@@ -302,7 +302,7 @@ function marksOf(w: ReturnType<typeof waterOf>): NonNullable<ProgressData["marks
     ...(tenth(ahead) > 0
       ? [
           {
-            glyph: { kind: "water" },
+            glyph: { fam: "drink", sub: "water" },
             fam: "k-wetof fam-drink planned",
             value: F.num(ahead),
           },

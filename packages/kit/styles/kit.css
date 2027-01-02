@@ -14736,6 +14736,12 @@ button.k-blockhead {
 .k-wetof.planned > b {
   color: var(--muted);
 }
+@media (max-width: 340px) {
+  .k-chead:has(> .k-wetof) > .k-chead-val {
+    gap: 3px;
+    padding: 0 4px;
+  }
+}
 /* a second line: the name and it take one each, two in the tile (VIS-111); what opens says the rest */
 .k-row.dense .k-box.bands:not(.is-open, .says) > .k-top > .k-sub {
   padding: 0 0 6px calc(var(--rowin) - 6px);

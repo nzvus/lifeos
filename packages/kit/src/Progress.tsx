@@ -101,8 +101,8 @@ export type ProgressData = {
   /** The one notable line (its rule's pick). */
   say: string;
   /** Drawn in place of the line: what its value is made of, a number each with its icon, in its
-   * unit (said once, by the value); the line is then what the chart's label says to a screen reader. */
-  marks?: { glyph: GlyphOf; value: string; fam?: string }[];
+   * unit (said once, by the value), its classes in `fam`; the line is then what the chart's label says to a screen reader. */
+  marks?: { glyph: GlyphOf; value: string; fam: string }[];
   tone?: Tone;
   /** The level its value is of (0–1): the value's tile is its bar (W-120). */
   fill?: number;
@@ -168,7 +168,7 @@ export function Progress({
       >
         {d.marks
           ? d.marks.map((m, i) => (
-              <span key={"m" + i} className={"k-chead-val " + (m.fam ?? "")}>
+              <span key={i} className={"k-chead-val " + m.fam}>
                 <Glyph of={m.glyph} size="xs" />
                 <b>{m.value}</b>
               </span>
