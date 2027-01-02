@@ -13,11 +13,6 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **Q-701** *(2 Jan, W-269 (1). **Rests on:** the row drawn by the built app on 16 Dec held at 13:10 and on 11 Dec; equal to the water box at four hours in a test; `LIFEOS/review/2027-01-02/water-2/index.html`, on Syncthing `.fleet-carry/from-lifeos/water/`)* **The water's row, done and planned as the food's, a tap on its icon hides it: does it go in the app?** Built: draft #897.
   (a) **recommended:** yes · (b) no, with what to change.
   **Answer:** a letter.
-- **Q-702** *(2 Jan, W-159 (2). **Rests on:** the built app on made-up foods, at 360 and 320, same page, part 2)* **«Peso cotto» on the ricetta, the grams on the plate on the day: does it go in the app?** Built: draft #898.
-  **Said 2 Jan, of the ricetta alone:** «il peso cotto possiamo metterlo a destra della tile del nome, sulla stessa riga. Ovviamente solo quando la scheda del cibo è aperta». Drawn so, the row
-  under «+» gone; of the grams on the day nothing was said. Asked again on both, the same page:
-  (a) **recommended:** yes · (b) no, with what to change.
-  **Answer:** a letter.
 
 ## Ready, in order
 
@@ -43,7 +38,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 **Version one's mends go on beside:** W-279 · W-280 · W-201 · W-266.
 **Beside them**, a lead a line; a new look waits for its kind:
 * gym: W-34 · W-211 · W-272 · W-33 · W-271 · W-247
-* food: W-288 · W-56 · W-268 · W-269 · W-159 · W-276 · W-25
+* food: W-288 · W-56 · W-268 · W-269 · W-276 · W-25
 * house: W-282 · W-237 · W-233 · W-183 · W-275 · W-243
 
 **By date or the user's word:** W-243 (5) 17 Jan · W-221 2 Feb · W-278 when they are back in the gym.
@@ -269,24 +264,6 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not in it:** a curve of dehydration or of thirst: the error is as big as the signal (§2). A factor of water absorbed per food: none measured was found, it counts
   whole. Never «disidratato», nor two weigh-ins for one session.
   **Judged by:** a day with a session and two coffees: the lane equals the water box at three hours, on server and device; a weighed session moves no trend.
-
-- **W-159** **A dish weighed on the plate**
-  **Outcome:** the user types what a cooked dish weighs in all, then the grams on the plate, and the app knows the share eaten and the water left in it.
-  **Why:** «la possibilità di scrivere i grammi dei pasti» and «il contenuto di acqua rimanente per poi fare quelle cose di idratazione» (8 Dec); the rest: words §
-  W-159 and `archive/2026-12-11-stati-2/proposal.md` «M8».
-  **Left:**
-  (1) [done] 2 Jan, Q-699 (a): the cooked weight is a value of the ricetta, optional; grams on the plate ÷ that weight =
-  the «× n».
-  (2) [half] built, draft #898 (branch `w159-cooked-weight`), waits for Q-702; then ready, kit-shots seen, merge: both typed: the weight on a tile at the right of the ricetta's name, open only, the grams where the «× n» is.
-  (3) [half] built with it: water left = the lines' raw water less the weight lost, in the day's water; with no weight typed, the cotture's yields as today.
-  (4) [half] the last code comments that say parents and children.
-  **Here:** `grams` on a rough food (a weight that moves no total: the precedent), `food/turn.ts` (portions to grams and back), `food/states.ts` `yieldG` (CREA's
-  yields; «In umido» has none, so this is its only measure), `core/food/water.ts` (`foodWater`).
-  **Decided:** a portion is the «× n», never a named thing; other amounts are a ricetta (Q-629 (a)). Ricette need no table of their own (`2026-12-17-recipes`).
-  **Not in it:** the light edge of an open entry: live (#727, 25 Dec). Joining the user's own pasti as ricette: theirs to do, with the join key. Refused: «È una
-  ricetta di…», «aggiungi genitore», «aggiungi figlio».
-  **Judged by:** a dish of known lines, half of it on the plate: half its kcal, and the day's water moves by the water left, by hand and in the app. No past day
-  moves. To confirm on the same page (Claude's guesses): in the add the other ricette show only in the search; the day's title is the ricetta's name.
 
 - **W-268** **How filling a meal is**
   **Outcome:** a meal says when it keeps the user full longer than their usual one, and why: «ti tiene di più: più acqua e fibre». Its voto does not count it (Q-700 (a)).
@@ -1208,6 +1185,30 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (a) **recommended:** tall, 48 px: each drink and the band are seen · (b) 22 px, as the other rows · (c) none.
   **Answered 2 Jan, the user, told by the master:** «in realtà dovrebbe esserci anche tipo pianificata verde per i cibi pianificati e tutte le altre cose come pe i cibi, o no? e magari facciamo che si puo nascondere». Read as: (a),
   the tall row (a guess: they did not refuse it), doing all the food's hours do, planned food in green and planned drinks in blue; and the row can be hidden. Goes on in W-269 (1). Undo: a word, before the build.
+
+- **W-159** (to Done 2 Jan) **A dish weighed on the plate**
+  **Outcome:** the user types what a cooked dish weighs in all, then the grams on the plate, and the app knows the share eaten and the water left in it.
+  **Why:** «la possibilità di scrivere i grammi dei pasti» and «il contenuto di acqua rimanente per poi fare quelle cose di idratazione» (8 Dec); the rest: words §
+  W-159 and `archive/2026-12-11-stati-2/proposal.md` «M8».
+  **Done:**
+  (1) [done] 2 Jan, Q-699 (a): the cooked weight is a value of the ricetta, optional; grams on the plate ÷ that weight =
+  the «× n».
+  (2) [done] 2 Jan, #898, Q-702 (a): both typed: the weight on a tile at the right of the ricetta's name, open only, the grams where the «× n» is.
+  (3) [done] 2 Jan, #898: water left = the lines' raw water less the weight lost, in the day's water; with no weight typed, the cotture's yields as today.
+  (4) [done] 2 Jan, #898: the last comments that named «+ genitore» (`MakeInPlace.tsx`); «parent» in the catalog is a level (ingredient, brand, format), and stays.
+  **Here:** `grams` on a rough food (a weight that moves no total: the precedent), `food/turn.ts` (portions to grams and back), `food/states.ts` `yieldG` (CREA's
+  yields; «In umido» has none, so this is its only measure), `core/food/water.ts` (`foodWater`).
+  **Decided:** a portion is the «× n», never a named thing; other amounts are a ricetta (Q-629 (a)). Ricette need no table of their own (`2026-12-17-recipes`).
+  **Not in it:** the light edge of an open entry: live (#727, 25 Dec). Joining the user's own pasti as ricette: theirs to do, with the join key. Refused: «È una
+  ricetta di…», «aggiungi genitore», «aggiungi figlio».
+  **Judged by:** a dish of known lines, half of it on the plate: half its kcal, and the day's water moves by the water left, by hand and in the app. No past day
+  moves. To confirm on the same page (Claude's guesses): in the add the other ricette show only in the search; the day's title is the ricetta's name.
+
+- **Q-702** (to Done 2 Jan) *(2 Jan, W-159 (2). **Rests on:** the built app on made-up foods, at 360 and 320, same page, part 2)* **«Peso cotto» on the ricetta, the grams on the plate on the day: does it go in the app?** Built: draft #898.
+  **Said 2 Jan, of the ricetta alone:** «il peso cotto possiamo metterlo a destra della tile del nome, sulla stessa riga. Ovviamente solo quando la scheda del cibo è aperta». Drawn so, the row
+  under «+» gone; of the grams on the day nothing was said. Asked again on both, the same page:
+  (a) **recommended:** yes · (b) no, with what to change.
+  **Answered 2 Jan, the user, told by the master:** Q-702 (a), both parts: «Yc», on the pictures of «Peso cotto»: the tile right of the name, and the grams on the plate in the day. Undo: `git revert` of #898's merge.
 
 - **Q-699** (to Done 2 Jan) *(2 Jan, W-159 (1). **Rests on:** the real lines of «Ragù di soia», 338 g raw, 249 g of them water; the cooked weights drawn are examples; Q-693 (a) built the other road. Same page)* **A dish weighed cooked: where are its weights typed?**
   (a) **recommended:** the cooked weight on the ricetta, the grams on the plate where the «× n» is · (b) what is built is enough: the dish becomes a new ingrediente.
