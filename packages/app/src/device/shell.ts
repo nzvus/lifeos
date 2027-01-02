@@ -10,8 +10,9 @@
  * place, the page hears the change and puts `?oggi` back (`tend.ts`, loaded only where needed).
  */
 export const KEEPER = "/sw.js?oggi";
+/** With a number too: the same file, sent again when its place was not free (`tend.ts`). */
 export const isKeeper = (w: ServiceWorker | null | undefined) =>
-  !!w?.scriptURL.endsWith(KEEPER);
+  /\/sw\.js\?oggi(&\d+)?$/.test(w?.scriptURL ?? "");
 
 /** Whether this page's files and Oggi's address are answered from the device. */
 export const shellHere = () =>
