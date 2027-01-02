@@ -250,8 +250,8 @@ describe("every path that writes a targets row keeps it", () => {
   it("a file loaded: with the numbers it keeps them; an old one is given that day's", async () => {
     const file = (tables: unknown) =>
       ({
-        ...{ format: V2_FORMAT, version: V2_VERSION, exportedAt: "", account: null },
-        ...{ tables, report: {} },
+        ...{ format: V2_FORMAT, version: V2_VERSION, exportedAt: "" },
+        tables,
       }) as unknown as V2File;
     const old = file(await ownerRows(db, a));
     await fill(a, 1, "2026-12-14");

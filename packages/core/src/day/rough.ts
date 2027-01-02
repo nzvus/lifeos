@@ -14,7 +14,7 @@ import type { Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
 import { asked, type Asked } from "../sync/asked";
 import { lockOwner, wroteBy } from "../sync/list";
-import { call, defineVerb, run, within } from "../verbs/door";
+import { defineVerb, run, within } from "../verbs/door";
 import type { Change } from "../verbs/writer";
 import { isPartial, readClosure, setClosureVerb } from "./closure";
 
@@ -60,15 +60,6 @@ export const setRoughVerb = defineVerb({
       );
   },
 });
-
-export async function setRough(
-  db: Db,
-  owner: Owner,
-  day: IsoDate,
-  rough: RoughDay | null,
-): Promise<void> {
-  await call(db, owner, setRoughVerb, { day, rough });
-}
 
 /** What is said of a day's whole food: all of it is logged, a range, or nothing (opened again). */
 export type SaidDay = "whole" | RoughDay | null;

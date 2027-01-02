@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
+import { readClock } from "../day/read";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import {
   cleanPins,
@@ -11,7 +12,6 @@ import {
   dockLeft,
   dockRow,
   DOCK_STEP,
-  readDock,
   saveDock,
   stepBy,
   usualADay,
@@ -140,10 +140,11 @@ describe("the dock he edits (PAT-99)", () => {
       b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
     });
     afterAll(() => close());
+    const dockIn = async (o: Owner) => (await readClock(db, o)).dock;
 
     it("saved with no settings row yet, next to what prefs hold, and his alone", async () => {
       const none = { pins: [], off: [], step: DOCK_STEP };
-      expect(await readDock(db, a)).toEqual(none);
+      expect(await dockIn(a)).toEqual(none);
       expect((await saveDock(db, a, { pins: [id(2), id(1)] })).pins).toEqual([
         id(2),
         id(1),
@@ -153,7 +154,7 @@ describe("the dock he edits (PAT-99)", () => {
         .update(s.settings)
         .set({ prefs: { lunchFrom: 690, dock: [id(2), id(1)] } })
         .where(eq(s.settings.userId, a.id));
-      expect(await readDock(db, a)).toEqual({ ...none, pins: [id(2), id(1)] });
+      expect(await dockIn(a)).toEqual({ ...none, pins: [id(2), id(1)] });
       const kept = {
         pins: [id(1), "steps"],
         off: ["water"],
@@ -161,7 +162,7 @@ describe("the dock he edits (PAT-99)", () => {
       };
       // what he put back in is no longer out
       expect(await saveDock(db, a, { ...kept, off: ["water", "steps"] })).toEqual(kept);
-      expect(await readDock(db, a)).toEqual(kept);
+      expect(await dockIn(a)).toEqual(kept);
       const [row] = await db
         .select({ p: s.settings.prefs })
         .from(s.settings)
@@ -172,7 +173,7 @@ describe("the dock he edits (PAT-99)", () => {
         dockOff: kept.off,
         dockStep: kept.step,
       });
-      expect(await readDock(db, b)).toEqual(none);
+      expect(await dockIn(b)).toEqual(none);
       // a ninth put in, a ninth taken out: both kept, and read back whole
       const many = {
         ...kept,
@@ -180,9 +181,9 @@ describe("the dock he edits (PAT-99)", () => {
         off: Array.from({ length: 9 }, (_, i) => id(20 + i)),
       };
       expect(await saveDock(db, a, many)).toEqual(many);
-      expect(await readDock(db, a)).toEqual(many);
+      expect(await dockIn(a)).toEqual(many);
       await saveDock(db, a, {});
-      expect(await readDock(db, a)).toEqual(none);
+      expect(await dockIn(a)).toEqual(none);
     });
   });
 });

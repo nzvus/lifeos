@@ -4,7 +4,6 @@
  * and E4's priors read them), the time zone and when the day starts (E1:
  * what "today" means). One row per person, made on the first save.
  */
-import { eq } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { settings } from "../db/schema";
@@ -123,13 +122,4 @@ export const saveSettingsVerb = defineVerb({
 
 export async function saveSettings(db: Db, owner: Owner, p: Profile): Promise<void> {
   await call(db, owner, saveSettingsVerb, p);
-}
-
-/** The person's settings row, for tests and scripts: whether it exists. */
-export async function hasSettings(db: Db, owner: Owner): Promise<boolean> {
-  const rows = await db
-    .select({ u: settings.userId })
-    .from(settings)
-    .where(eq(settings.userId, owner.id));
-  return rows.length > 0;
 }

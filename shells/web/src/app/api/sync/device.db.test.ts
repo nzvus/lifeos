@@ -531,9 +531,7 @@ describe("the send loop (DT-66)", () => {
       format: V2_FORMAT,
       version: V2_VERSION,
       exportedAt: now.toISOString(),
-      account: null,
       tables: Object.fromEntries(Object.keys(V2_TABLES).map((k) => [k, []])) as never,
-      report: null as never,
     } as V2File;
     await replaceFile(server as never, file, o.id);
     await water(p.db, o, 500);
@@ -591,9 +589,7 @@ describe("the send loop (DT-66)", () => {
       format: V2_FORMAT,
       version: V2_VERSION,
       exportedAt: now.toISOString(),
-      account: null,
       tables: Object.fromEntries(Object.keys(V2_TABLES).map((k) => [k, []])) as never,
-      report: null as never,
     };
     await replaceFile(server as never, file, o.id);
     await water(server, o, 750);
