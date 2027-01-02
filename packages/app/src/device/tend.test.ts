@@ -22,8 +22,10 @@ describe("the switch's service worker (Q-585 (a), W-237 A2)", () => {
     level: string | null,
     search: string,
     now: string | null,
-    /** How many times the new worker is asked before it takes its place. */
-    waits = 0,
+    /** How many workers sent find their place not free. */
+    stuck = 0,
+    /** A build the old worker keeps while the new one comes. */
+    late = false,
   ) => {
     if (level) store.set("lifeos.locale", level);
     else store.delete("lifeos.locale");
@@ -31,10 +33,7 @@ describe("the switch's service worker (Q-585 (a), W-237 A2)", () => {
     const caches = new Set(["pausa", "oggi-now", "oggi-1"]);
     const active = now === null ? null : { scriptURL: "https://app.test" + now };
     const registered: string[] = [];
-    let left = waits;
-    const waiting = {
-      postMessage: (m: unknown) => void (m === "now" && (left -= 1)),
-    };
+    const waiting = {};
     vi.stubGlobal("caches", {
       keys: async () => [...caches],
       delete: async (n: string) => caches.delete(n),
@@ -45,15 +44,21 @@ describe("the switch's service worker (Q-585 (a), W-237 A2)", () => {
         ready: Promise.resolve({ active: { scriptURL: "", postMessage: () => {} } }),
         getRegistration: async () =>
           active
-            ? { active, waiting: registered.length && left ? waiting : null }
+            ? {
+                active,
+                waiting: registered.length && registered.length <= stuck ? waiting : null,
+              }
             : undefined,
-        register: async (to: string) => void registered.push(to),
+        register: async (to: string) => {
+          registered.push(to);
+          if (late) caches.add("oggi-2");
+        },
         addEventListener: () => {},
       },
     });
     const { tendShell } = await import("./tend");
     await tendShell();
-    return { registered, caches: [...caches], ...(waits && { left }) };
+    return { registered, caches: [...caches] };
   };
   const all = ["pausa", "oggi-now", "oggi-1"];
   it("off and «on»: no service worker is registered, the push's stays as it is", async () => {
@@ -71,8 +76,22 @@ describe("the switch's service worker (Q-585 (a), W-237 A2)", () => {
     const got = await tended("oggi", "?locale=no", "/sw.js?oggi");
     expect(got).toEqual({ registered: ["/sw.js"], caches: ["pausa"] });
   });
-  it("a worker kept waiting for its place is asked again until it has it", async () => {
-    const got = await tended("oggi", "?locale=no", "/sw.js?oggi", 3);
-    expect(got).toEqual({ registered: ["/sw.js"], caches: ["pausa"], left: 0 });
+  it("a worker whose place is not free is sent again, each time at a new address", async () => {
+    const off = await tended("oggi", "?locale=no", "/sw.js?oggi", 2);
+    expect(off.registered).toEqual(["/sw.js", "/sw.js?1", "/sw.js?2"]);
+    vi.resetModules();
+    const on = await tended("oggi", "", "/sw.js", 2);
+    expect(on.registered).toEqual(["/sw.js?oggi", "/sw.js?oggi&1", "/sw.js?oggi&2"]);
+  });
+  it("one that stands at a numbered address is the app's keeper, and keeps it", async () => {
+    const on = await tended("oggi", "", "/sw.js?oggi&1");
+    expect(on.registered).toEqual(["https://app.test/sw.js?oggi&1"]);
+    vi.resetModules();
+    const off = await tended("oggi", "?locale=no", "/sw.js?oggi&1");
+    expect(off).toEqual({ registered: ["/sw.js"], caches: ["pausa"] });
+  });
+  it("a build kept while the switch goes off does not stay", async () => {
+    const got = await tended("oggi", "?locale=no", "/sw.js?oggi", 0, true);
+    expect(got.caches).toEqual(["pausa"]);
   });
 });

@@ -13,6 +13,7 @@ import {
   context,
   drink,
   drunk,
+  glassDrawn,
   finish,
   kept,
   open,
@@ -92,7 +93,7 @@ test("what needs the network says so and the page stays; water is written here",
   await expect(page).toHaveURL(URL0 + TODAY);
   const before = await drunk(page);
   await drink(page);
-  await expect.poll(() => drunk(page)).not.toEqual(before);
+  await glassDrawn(page, before);
 });
 
 test("from another page the tab opens the day on the device, by a move and not a page load", async () => {
@@ -268,10 +269,12 @@ test("«?locale=no»: the server's page again, the push's worker stays, nothing 
       page.evaluate(async () => {
         const reg = await navigator.serviceWorker.getRegistration("/");
         const files = (await caches.keys()).filter((n) => n.startsWith("oggi-"));
-        return [new URL(reg?.active?.scriptURL ?? "about:blank").search, files.length];
+        // the push's own, at a number where its place was not free at once (`device/tend.ts`)
+        const plain = /\/sw\.js(\?\d+)?$/.test(reg?.active?.scriptURL ?? "");
+        return [plain, !!reg?.waiting, files.length];
       }),
     )
-    .toEqual(["", 0]);
+    .toEqual([true, false, 0]);
   await page.goto(URL0 + TODAY);
   expect(await kept(page)).toBe(false);
 });

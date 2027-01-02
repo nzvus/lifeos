@@ -720,7 +720,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
   (8) [half] the offline suite, in CI since 2 Jan (`offline`); the app's faults it found are mended, a tap as Oggi opens and the page load never answered among them,
-  and the store left half made (2 Jan, «Decided by Claude»). Left: a look on the real phone; PGlite empties its state file, then writes it, once a minute
+  the store left half made, and the service worker's swap that stood still (2 Jan, «Decided by Claude»). Left: a look on the real phone; PGlite empties its state file, then writes it, once a minute
   (`checkpointState`): a worker gone between the two loses what was not sent; read, not seen.
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
@@ -868,6 +868,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, a service worker that waits is sent again at another address (W-237 (8), ADR-0070), undone by reverting the commit «a service worker that waits»:** after «?locale=no» the old worker
+  could stand for 31 s, started again by a file the page asked for as Chrome stopped it; asked again each 250 ms it did not move (5 of 21 times in plain Chrome; at a new address 0 of 47).
+  So `/sw.js?1` or `/sw.js?oggi&1` may stand in a browser: the same file. The app's files are emptied once more after the swap: a build being kept meanwhile stayed behind.
 - **2 Jan, a store left half made is made to its end (W-237 (8), ADR-0070), undone by reverting the commit «a store left half made»:** the switch just turned on, a page gone in the store's first
   seconds left it with too few empty files, and each page load after failed («No more file handles») and added 200: the server drew the day meanwhile, nothing was lost. Left at 34 moments of its
   making, the old code did not open at 30, the new one opens at all. What is half there is emptied only where the state file names no file yet, which is before the database's first query.
