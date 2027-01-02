@@ -111,6 +111,7 @@ const FIBRE_KIND_FIELDS = [
   "fibre_betaglucan",
   "fibre_pectin",
   "fibre_inulin",
+  "fibre_fos",
   "fibre_gos",
 ];
 

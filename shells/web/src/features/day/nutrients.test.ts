@@ -20,6 +20,26 @@ const week: FoodTargets = {
 };
 
 describe("the day as a Box with Nutrients L1", () => {
+  it("FD-65: a glass says its alcohol and its units in its own pasto, a fish its EPA+DHA", () => {
+    const of = (itemId: string, quantity: string) =>
+      line(itemId, quantity, { kcal: "80", carbs: "3" }, { itemId });
+    const est = new Map<string, Record<string, string>>([
+      ["wine", { alcohol: "9.6" }],
+      ["salmon", { epa_dha: "1200" }],
+      ["bread", {}],
+    ]);
+    const own = (...lines: ReturnType<typeof of>[]) =>
+      mealL0(item("meal", { lines }), week, est, null, null, null, 24)!
+        .micros?.groups.flatMap((g) => g.items)
+        .filter((i) => i.key === "alcohol" || i.key === "epa_dha");
+    expect(own(of("wine", "125"), of("salmon", "100"))).toMatchObject([
+      { key: "alcohol", v: 12, t: 24, limit: true, says: "1 unità." },
+      { key: "epa_dha", v: 1200, t: 250, atLeast: true },
+    ]);
+    expect(own(of("wine", "125"), of("bread", "100"))![0]).not.toHaveProperty("atLeast");
+    expect(own(of("bread", "100")) ?? []).toEqual([]);
+  });
+
   it("FD-20: the words name the floor that held the kcal: 1 200 when it is not the BMR", () => {
     const held = (basis: object) =>
       targetWords({

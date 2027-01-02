@@ -31,6 +31,7 @@ import { MOMENT_USES, type Moment } from "@lifeos/core/food/moment";
 import { MOMENT_WORDS } from "@/i18n/judgements";
 import { whyOf } from "@/i18n/judgements";
 import { originWord } from "@/i18n/food";
+import { COMPOUNDS_GROUP, ownCompounds } from "@/features/day/compound-items";
 import { LIMIT_FIELD, mealLimits, microsOf } from "@/features/day/nutrients";
 import { dayMicros } from "@lifeos/core/food/micros";
 import type { LibraryRow } from "@/features/library/library";
@@ -38,6 +39,8 @@ import type { LibraryRow } from "@/features/library/library";
 export type MealRefs = {
   targets: Awaited<ReturnType<typeof readTargetsFor>>;
   micros: Awaited<ReturnType<typeof readMicroTargets>>;
+  /** The person's line of low risk for alcohol, g a day (FD-65). */
+  alcoholLine?: number;
   /** Every estimate of each food, by food id (`readFoodEstimates`). */
   estimates: ReadonlyMap<string, Record<string, string>>;
   /** Each pack's price in cents per 100 (his Q-53 (a)): a line naming its pack costs that. */
@@ -372,28 +375,45 @@ export function linesData(
       return limits.length ? { limits } : {};
     })(),
     // its vitamins and minerals, for the «Micro» cell (his §174), against the day's need
-    micros: withFloor(
-      microsOf(
-        dayMicros([
-          {
-            servings: null,
-            lines: used.map((u) => ({
-              quantity: u.line.quantity,
-              values: weighed(u.food),
-              ...(estimatesOf(u.food, refs, eaten)
-                ? { estimates: estimatesOf(u.food, refs, eaten)! }
-                : {}),
-            })),
-          },
-        ]),
-        refs.micros,
-        origins,
-        eaten || none,
+    micros: withOwn(
+      withFloor(
+        microsOf(
+          dayMicros([
+            {
+              servings: null,
+              lines: used.map((u) => ({
+                quantity: u.line.quantity,
+                values: weighed(u.food),
+                ...(estimatesOf(u.food, refs, eaten)
+                  ? { estimates: estimatesOf(u.food, refs, eaten)! }
+                  : {}),
+              })),
+            },
+          ]),
+          refs.micros,
+          origins,
+          eaten || none,
+        ),
+        (m) => floor(m === "na" ? "salt" : m),
       ),
-      (m) => floor(m === "na" ? "salt" : m),
+      eaten && used.length === 1 && used[0]!.food.foodId
+        ? ownCompounds(
+            estimatesOf(used[0]!.food, refs, true),
+            used[0]!.food.drawing?.["group"],
+            refs.alcoholLine,
+            origins,
+          )
+        : [],
     ),
   };
 }
+
+/** A food's own alcohol and EPA+DHA after its micros (FD-65). */
+const withOwn = (
+  m: NonNullable<NutrientsData["micros"]>,
+  items: ReturnType<typeof ownCompounds>,
+): typeof m =>
+  items.length ? { ...m, groups: [...m.groups, { name: COMPOUNDS_GROUP, items }] } : m;
 
 /** Each micro some line has no number for, said as a floor. */
 const withFloor = (

@@ -22,7 +22,7 @@ import {
   readPacks,
   type Pack,
 } from "@lifeos/core/food/catalog";
-import { readMicroTargets, type Body, type readClock } from "@lifeos/core/day";
+import { readPersonTargets, type Body, type readClock } from "@lifeos/core/day";
 import { readTargetsFor } from "@lifeos/core/energy";
 import { foodScore } from "@/features/day/score";
 import { foodPerEuro, valueRefOn } from "@lifeos/core/food/value-ref";
@@ -766,15 +766,16 @@ export async function readJudgeRefs(
   const ids = foods.flatMap((f) =>
     f.productId ? [f.productId] : f.foodId ? [f.foodId] : [],
   );
-  const [targets, micros, estimates, from] = await Promise.all([
+  const [targets, { micros, alcoholLine }, estimates, from] = await Promise.all([
     readTargetsFor(db, owner, today, today, clock, body),
-    readMicroTargets(db, owner, today, body),
+    readPersonTargets(db, owner, today, body),
     readFoodEstimates(db, owner, ids, foods),
     sources ? readEstimateSources(db, owner, ids, foods) : Promise.resolve(new Map()),
   ]);
   return {
     targets,
     micros,
+    alcoholLine,
     estimates,
     sources: from as Map<string, Record<string, string>>,
     // «Valore per euro» full at the 80th percentile of his own priced foods (his Q-55 (a)), the

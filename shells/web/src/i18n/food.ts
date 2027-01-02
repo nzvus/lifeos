@@ -159,6 +159,7 @@ export const food = {
       title: "Da controllare",
       sugars: "più zuccheri che carboidrati",
       saturated: "più grassi saturi che grassi",
+      fish: (whole: string) => `più EPA + DHA che ${whole}`,
       over100: (total: string) => `${total} in 100 g`,
       kcal: (expected: string) => `le kcal non tornano con i macro (≈ ${expected})`,
       micro: (name: string, times: number) => `${name} ${times} volte il limite massimo`,

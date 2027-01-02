@@ -32,7 +32,7 @@ import { getDb } from "@/app/_server/runtime";
 import {
   dayMinute,
   loadDays,
-  readMicroTargets,
+  readPersonTargets,
   readRangeDecisions,
 } from "@lifeos/core/day";
 import {
@@ -147,7 +147,7 @@ export default async function ProgressPage({
   const [
     { targets, rough, lacking },
     estimates,
-    micros,
+    { micros, alcoholLine },
     weighings,
     goals,
     nights,
@@ -168,7 +168,7 @@ export default async function ProgressPage({
       [...new Set([...loaded.flatMap(foodIds), ...choiceIds(choices)])],
       choices,
     ),
-    readMicroTargets(db, owner, end),
+    readPersonTargets(db, owner, end),
     readNumbers(db, owner, "weigh_in", "weightKg", addDays(days[0]!, -27), end),
     readGoals(db, owner, end),
     readSpans(db, owner, SLEEP_KINDS, addDays(days[0]!, -8), addDays(end, 1)),
@@ -182,6 +182,7 @@ export default async function ProgressPage({
     targets,
     estimates,
     micros,
+    alcoholLine,
     weighings: series,
     rough,
   });

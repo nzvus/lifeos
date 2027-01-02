@@ -70,6 +70,8 @@ type SkyRaw = {
   zone: readonly [number, number] | null;
   mean?: number;
   meanDays?: number;
+  byMean?: boolean;
+  says?: string;
 };
 
 /** An amount as its line writes it: under 10 a tenth («0,3 mg», never «0 mg» beside «3%»). */
@@ -93,6 +95,8 @@ const SYM: Record<string, string> = {
   Caffeina: "Caf",
   Creatina: "Cr",
   Taurina: "Tau",
+  Alcol: "Alc",
+  "EPA + DHA": "EPA",
 };
 const LEVEL_WORD: Record<HeatLevel, string> = {
   good: "bene",
@@ -199,12 +203,14 @@ export function microSky(
       const all = i.v + planned;
       const share = i.t && !i.unknown ? all / i.t : null;
       const zones = i.zones ?? [];
+      // what is judged: the week's mean where the line is a week's (EPA+DHA, FD-65)
+      const held = i.byMean && i.mean !== undefined && i.t ? i.mean / i.t : share;
       // the day's verdict: its zones, else the state the page judged (creatine, FD-65)
       const level =
-        reading !== "day" || (i.atLeast && (share ?? 0) < 1)
+        reading !== "day" || (i.atLeast && (held ?? 0) < 1)
           ? null
           : zones.length
-            ? heatLevel(all, zones)
+            ? heatLevel(i.byMean && i.mean !== undefined ? i.mean : all, zones)
             : i.state
               ? (STATE_LEVEL[i.state] ?? null)
               : null;
@@ -236,7 +242,8 @@ export function microSky(
         // «≥» once, on its amount: the share follows it (rule 03)
         share: share === null ? null : pct(share),
         limit: i.limit === true,
-        mean: null,
+        mean:
+          reading === "day" && i.mean !== undefined && i.t ? fill(i.mean / i.t) : null,
         origin: i.origin ?? null,
         // not stored: the field opens empty (`MeasureNumber` writes no number for NaN), never «0»
         edit: i.key
@@ -264,6 +271,10 @@ export function microSky(
             band && zones[good]!.from > 0 && zones[good + 1]
               ? [zones[good]!.from, zones[good + 1]!.from]
               : null,
+          ...(reading === "day" && i.mean !== undefined ? { mean: i.mean } : {}),
+          ...(i.meanDays !== undefined ? { meanDays: i.meanDays } : {}),
+          ...(i.byMean ? { byMean: true } : {}),
+          ...(i.says ? { says: i.says } : {}),
         },
       });
     }),
