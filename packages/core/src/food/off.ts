@@ -48,6 +48,8 @@ export const OFF_EXTRAS = {
   se: ["selenium_100g", 1e6, "µg", "Selenio"],
   caffeine: ["caffeine_100g", 1e3, "mg", "Caffeina"],
   taurine: ["taurine_100g", 1e3, "mg", "Taurina"],
+  // OFF keeps it in % vol: 0,789 g a ml
+  alcohol: ["alcohol_100g", 0.789, "g", "Alcol"],
 } as const;
 export type OffExtra = keyof typeof OFF_EXTRAS;
 

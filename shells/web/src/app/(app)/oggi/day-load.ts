@@ -26,6 +26,7 @@ import {
   dayMinute,
   readClosure,
   readRangeDecisions,
+  alcoholLineOn,
   readMicroTargets,
   readUserKinds,
 } from "@lifeos/core/day";
@@ -318,6 +319,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     targets: dayTargets,
     estimates: kinds,
     micros,
+    alcoholLine: alcoholLineOn(known.body, date),
     weighings: series,
     rough,
   };

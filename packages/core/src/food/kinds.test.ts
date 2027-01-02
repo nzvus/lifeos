@@ -55,7 +55,7 @@ describe("a macro split into its kinds", () => {
   it("names its catalog fields the way the converter writes them", () => {
     expect(KIND_FIELDS).toContain("fibre_insoluble");
     expect(KIND_FIELDS).toContain("carbs_intrinsic");
-    expect(KIND_FIELDS).toHaveLength(18);
+    expect(KIND_FIELDS).toHaveLength(19);
   });
 });
 

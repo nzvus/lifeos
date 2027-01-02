@@ -1,11 +1,13 @@
 /**
  * core/food/intake.ts — what makes an ingredient an «assunzione» (FD-64; his «yc» on
  * Q-132 (a) and Q-145 (a), 29–30 Nov): one mark, «presa a dosi», stored as `intake`
- * when he sets it; else proposed when it carries a compound of FD-65 (caffeine,
- * creatine, taurine). The kcal guess (≤ 4/100) is gone: it named Sale, Gran Brodo and
+ * when he sets it; else proposed when it carries a compound taken by doses (caffeine,
+ * creatine, taurine: `DOSED`; alcohol and EPA+DHA are not). The kcal guess (≤ 4/100) is gone: it named Sale, Gran Brodo and
  * Coca-Cola Zero (proposal §3). Its dose is what one tap logs: his «Di solito» (the
  * stored `dose`, PAT-107), else his usual quantity (MOD-51) — one number, not two. Pure.
  */
+import { DOSED } from "./compounds";
+
 export const INTAKE_FIELDS = ["intake", "dose", "doseName"] as const;
 
 export type IntakeOf = {
@@ -25,7 +27,7 @@ export function intakeOf(f: {
   lastQty: string | null;
 }): IntakeOf | null {
   const set = f.stored["intake"];
-  const proposed = Object.values(f.compounds ?? {}).some((v) => Number(v) > 0);
+  const proposed = DOSED.some((k) => Number(f.compounds?.[k]) > 0);
   if (set === false || (set !== true && !proposed)) return null;
   const dose =
     typeof f.stored["dose"] === "string" && Number(f.stored["dose"]) > 0

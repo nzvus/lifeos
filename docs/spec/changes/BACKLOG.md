@@ -85,17 +85,14 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 - **W-288** **Alcohol, EPA+DHA and FOS: three numbers a food does not hold yet** (R-61; the user's «yc» of 2 Jan 2027)
   **Outcome:** a glass shows its grams of alcohol and its units; fish counts for what walnuts cannot give; too much FOS is told from too much inulin.
-  **Why:** the user said «Yc» to the nutritionist's fixes, the low carbs and the alcohol line. The bands are done; these wait for a field. Study: `~/Projects/research/studies/2027-01-02-vendrame-food-science/report.md`, 1.
-  **Left:** (1) [half] `alcohol`, g per 100, on a food and a marca: the energy sum already counts it (`plausible.ts`, 63 drinks, 16 marked wrongly, 0 with it); typed and filled nowhere yet, so a sweet
-  drink is marked till then. Units of 12 g, the day and the week; line of low risk 2 a day for men, 1 for women and after 65 (CREA 2018), said «rischio basso, non nullo».
-  (2) [not begun] EPA+DHA, mg: 250 a day judged on the week's mean (1,75 g a week, EFSA 2010), beside ALA's 0,5 % of energy, which stays on `fat_n3`.
-  (3) [not begun] FOS apart from inulin: 5 g against 10 (Bonnema 2010). Today one kind, `fibre_inulin`, holds both; what is stored there stays as it is.
-  **Here:** `core/food/compounds.ts` `COMPOUND_FIELDS` (from it: `catalog.ts`, `past-read.ts`, `cooked.ts`, `turn.ts`, `foods-asked.ts`) · `features/day/compound-items.ts`, `compounds.ts`, `nutrients.ts` `withOthers` ·
-  `library/dose-facts.ts` · `i18n/about.ts` · `off.ts` `OFF_EXTRAS` · kit `micro-sky.ts` `SYM` · the week's mean: `day-score.ts` `withMeans` (limits only today) · points: `targetsCut` counts every row of «Composti».
-  **Decided:** a food's values are rows, so no migration and no row of the user's changes. Alcohol never earns points: under its line it has no grade, over it it can only lower; 0 is best. `intakeOf` takes any compound as a
-  sign of a dose: alcohol and EPA+DHA must not (a beer, a salmon is no assunzione). A food with no value is «non si sa», never 0.
-  **Not in it:** a fill of the user's foods (with the next one, W-201); a weekly line for red meat; energy density.
-  **Judged by:** a test red before for each; the day, the week and the food's box seen at 360 in the new look (P-120), pieces that exist only.
+  **Why:** the user said «Yc» to the nutritionist's fixes, the low carbs and the alcohol line. Study: `~/Projects/research/studies/2027-01-02-vendrame-food-science/report.md`, 1.
+  **Left:** (1) [half] the three fields are built (2 Jan: typed in a food's box, drawn and judged on the day, FD-65, FD-36); seen by tests, not on a screen yet: the day, the week and the food's
+  box at 360. (2) [not begun] no food of the user's holds one: they come with the next fill (W-201); till then a sweet drink is still marked «da controllare».
+  (3) [not begun] a stima of a drink has no place for its alcohol.
+  **Here:** `core/food/compounds.ts` · `engines/targets/ranges.ts` (`alcoholLine`, `epaDhaRange`, `fosRange`) · `features/day/compound-items.ts` · `day-score.ts` `targetsCut`, `withMeans`.
+  **Decided:** a food's values are rows, so no migration and no row of the user's changes. A food with no value is «non si sa», never 0.
+  **Not in it:** a weekly line for red meat; energy density.
+  **Judged by:** the three places seen at 360 in the new look (P-120), pieces that exist only.
 
 - **W-201** **Every food number has a named source** (with W-248, W-241)
   **Outcome:** open any food that is eaten and each number comes from a label, a barcode or a row of a food table. None is a guess.
@@ -863,6 +860,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, alcohol, EPA+DHA and FOS (FD-65, FD-36; R-61, the user's «yc» of 2 Jan), undone by reverting its commit:** the line follows sex and age, the lower of an adult's when they are not
+  known, 0 under 18 (CREA); from 60 g a day it is «da evitare» (WHO's heavy drinking). A dish's alcohol is not known, for it boils off. Open Food Facts gives % vol: 0,789 g a ml. What was stored
+  as inulin stays there, its name now «Inulina».
 - **2 Jan, the food bands never call bad what the app plans (FD-31, FD-08, FD-21; R-61, the user's «yc» of 2 Jan), undone by reverting the commit «the bands never call bad»:** the «ok» under 3 g/kg of carbs is scored as
   every ok, from 1 at its good edge to 0,5 at 130 g; a number the user gave a day by hand is theirs, so only the app's own plan lowers the 130. Protein's score stops falling at 3 g/kg, where it stood before. The
   rounding fault was wider than 70 and 80 kg: 408 of 801 weights between 50 and 130 kg read «ok» at the grams planned; the same fault sat on caffeine, salt, taurine and inulin at their own line. Scores are worked out on read: old days' voti may go up, no row changes.

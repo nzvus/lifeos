@@ -22,7 +22,12 @@ import {
   readPacks,
   type Pack,
 } from "@lifeos/core/food/catalog";
-import { readMicroTargets, type Body, type readClock } from "@lifeos/core/day";
+import {
+  alcoholLineOn,
+  readMicroTargets,
+  type Body,
+  type readClock,
+} from "@lifeos/core/day";
 import { readTargetsFor } from "@lifeos/core/energy";
 import { foodScore } from "@/features/day/score";
 import { foodPerEuro, valueRefOn } from "@lifeos/core/food/value-ref";
@@ -775,6 +780,7 @@ export async function readJudgeRefs(
   return {
     targets,
     micros,
+    ...(body ? { alcoholLine: alcoholLineOn(body, today) } : {}),
     estimates,
     sources: from as Map<string, Record<string, string>>,
     // «Valore per euro» full at the 80th percentile of his own priced foods (his Q-55 (a)), the
