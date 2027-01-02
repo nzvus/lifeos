@@ -10,6 +10,16 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
+- **Q-698** *(2 Jan, W-269 (1). **Rests on:** `waterOf` asked every five minutes on the export of 20 Dec with the fills of 26 Dec: the lane ends at the water box's number; photos at 360, `LIFEOS/review/2027-01-02/water/index.html`)* **The water in the day's hours: how high is its row?**
+  (a) **recommended:** tall, 48 px: each drink and the band are seen · (b) 22 px, as the other rows · (c) none.
+  **Answer:** a letter.
+- **Q-699** *(2 Jan, W-159 (1). **Rests on:** the real lines of «Ragù di soia», 338 g raw, 249 g of them water; the cooked weights drawn are examples; Q-693 (a) built the other road. Same page)* **A dish weighed cooked: where are its weights typed?**
+  (a) **recommended:** the cooked weight on the ricetta, the grams on the plate where the «× n» is · (b) what is built is enough: the dish becomes a new ingrediente.
+  **Answer:** a letter.
+- **Q-700** *(2 Jan, W-268 (2). **Rests on:** `linesScore` on 146 pasti of 30 days, before and after: 28 up, 89 down, 29 equal, never over 2 points; the hint on 19 of 176. Changes W-268's «its voto counts it» when (a). Same page)* **Weight in how filling a pasto is: what do you want?**
+  (a) **recommended:** the hint «ti tiene di più» alone, the voto as it is · (b) the hint and the voto · (c) neither.
+  **Answer:** a letter.
+
 ## Ready, in order
 
 **Version one** (Q-681 (a)): seven things, all built, then a week of the user's use. Till then only its mends, and faults that lose data. Still open:
@@ -594,9 +604,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** the user asked for «sazietà generale, che è un segnale che varia nel tempo» (4 Dec, ×3); the study found no such line holds, and offered this hint: «yc per
   tutto» (25 Dec); the rest: words § W-72.
   **Left:**
-  (1) [not begun] count on the newest export: grams per 100 kcal of each pasto as logged (what was eaten, not the kept one). A food logged raw needs its cottura's
+  (1) [done] 2 Jan: the edges are 26,5 and 212,8 g per 100 kcal (179 pasti); 95 of 809 lines have a cottura with no yield and count as logged. Was: count on the newest export: grams per 100 kcal of each pasto as logged (what was eaten, not the kept one). A food logged raw needs its cottura's
   yield (`yieldG`), or pasta reads light: say how many lines have none. The two edges: the 10th and 90th percentile of the pasti (Claude's pick, shown with (2)).
-  (2) [not begun] a page for the user: each pasto's voto before and after. Their word before any code goes live.
+  (2) [half] the page is made, `LIFEOS/review/2027-01-02/water/index.html`; waits for Q-700: each pasto's voto before and after. Their word before any code goes live.
   (3) [not begun] the part: satiety = the mean of protein, fibre and weight per kcal; before a session weight does not count against.
   (4) [not begun] the hint, a line in the open voto, never a new tile: against the median of the user's pasti of the same ruolo within 15 % of its kcal, said only
   when it is over a fifth heavier (both numbers Claude's pick, shown with (2)).
@@ -612,10 +622,16 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 - **W-269** **Signals through the day, each as sure as it is** (with W-270, W-72)
   **Outcome:** under the day's hours the user sees water drunk against water due, and caffeine left as a band; the need follows their own sweat and the heat.
-  **Why:** «anche quello è un segnale, cioè perché si muove anche con l'esercizio o anche il meteo» (4 Dec, ×5), asked again 25 Dec; the rest: words § W-72.
+  **Why:** «anche quello è un segnale, cioè perché si muove anche con l'esercizio o anche il meteo» (4 Dec, ×5), asked again 25 Dec and 2 Jan: «senti ma invece tutta la roba
+  dell odratazione in lifeos? E l acqua nei cibi?»; the rest: words § W-72.
+  **Counted, 2 Jan:** 39 of the 43 foods eaten in 30 days have a water value; food gives 1,43 l a day (29 whole days), of which 1 l at most counts. None: Curly Fries, Soia
+  Granulare, Teriyaki omáčka, Capsula Caffè Lavazza Miscela Nera; and three rough pasti.
   **Left:**
-  (1) [half] water's lane: a line for drunk and food, a band for what is due; caffeine as a band, with one half-life range everywhere (the repo has three). Shown to
+  (1) [half] water's lane, drawn 2 Jan on two real days, waits for Q-698: a line for drunk and food, a band for what is due; caffeine as a band, with one half-life range everywhere (the repo has three). Shown to
   the user with one line on thirst: it cannot be read from logs.
+  (1b) [not begun] found with it, in main: opened after being shut, the hours' drawing stays 276 px wide, 4 px past its card at 360 and 44 at 320 (the last hours cut):
+  `useWidth` (kit `width.ts`) looks for its element once, when `DayHours` has not drawn it yet.
+  (1c) [not begun] the water of a coffee is not counted: a capsule's line is the grams of its powder.
   (2) [not begun] sonno and creatina on the timeline drawn as on the day's card.
   (3) [not begun] on a session: weight before, after, drunk, urine. No weight reader takes them. After 3 to 5 sessions their own rate replaces 0.7 l/h.
   (4) [half] the day's heat in the need: `maxApparentC` is null today. Before the warm months, the device's day too.
@@ -635,7 +651,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «la possibilità di scrivere i grammi dei pasti» and «il contenuto di acqua rimanente per poi fare quelle cose di idratazione» (8 Dec); the rest: words §
   W-159 and `archive/2026-12-11-stati-2/proposal.md` «M8».
   **Left:**
-  (1) [not begun] the model, as a question with a picture on one real dish: the cooked weight is a value of the ricetta, optional; grams on the plate ÷ that weight =
+  (1) [half] drawn 2 Jan, waits for Q-699: the model, as a question with a picture on one real dish: the cooked weight is a value of the ricetta, optional; grams on the plate ÷ that weight =
   the «× n».
   (2) [not begun] both typed: the weight on the ricetta's box, the grams where the «× n» is.
   (3) [not begun] water left = the lines' raw water less the weight lost, in the day's water; with no weight typed, the cotture's yields as today.
@@ -848,6 +864,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not asked:** they said they will tell the day themselves, 24 Dec, until 20 Jan 2027.
 
 ## Decided by Claude
+
+- **2 Jan, the three water drawings (W-269, W-159, W-268), nothing built, undone by dropping them:** the need's band is ± 1,1 l at the day's end (`signals.md` §1, a rough
+  figure); a drink with no energy weighs nothing in satiety (water beside food does not fill, §4); before a session nothing changes.
 
 - **2 Jan, what is typed in a form and not saved is kept by the tab (W-279 (7), PAT-13), undone by reverting the commit «what is typed in a form stands again»:** in the tab's own storage, so it
   goes with the tab, and at a sign-in, as the next one may be another's. The weights moved are dropped when the stored ones changed since; a meal's name is given up
