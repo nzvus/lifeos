@@ -5,7 +5,7 @@
  * give a message to the band: a browser and an older app see nothing.
  */
 import { useState } from "react";
-import { F, Field } from "@lifeos/kit";
+import { ActionRow, F, Group, InfoTile, ThingBox } from "@lifeos/kit";
 import type { BandHand } from "@lifeos/app/device/band";
 import { localLevel } from "@lifeos/app/device/start";
 import { wrist as W } from "@/i18n/band";
@@ -15,19 +15,15 @@ export function WristSwitch({ hand, owner }: { hand: BandHand; owner: string }) 
   const [kept] = useState(() => wristKept(owner, window.localStorage));
   const [now, setNow] = useState(kept.get);
   const [no, setNo] = useState<NoBand | "day" | null>(null);
-  // a refused «Acceso» draws the keys again, on what is true
-  const [turn, setTurn] = useState(0);
   if (!hand.show) return null;
   const on = now.to !== null;
   const put = (to: string | null, why: typeof no = null) => {
     if (!why) turnWrist(kept, to);
     setNo(why);
     setNow(kept.get());
-    setTurn((n) => n + 1);
   };
-  const pick = async (to: string) => {
-    if (to === "no") return put(null);
-    if (on) return;
+  const turn = async () => {
+    if (on) return put(null);
     if (localLevel() !== "oggi") return put(null, "day");
     const band = await bandIn(hand);
     if ("no" in band) put(null, band.no);
@@ -37,19 +33,30 @@ export function WristSwitch({ hand, owner }: { hand: BandHand; owner: string }) 
   const last =
     sent && W.sent(F.time(sent.getHours() * 60 + sent.getMinutes()), sent.getDate());
   return (
-    <Field
-      key={turn}
-      name="wrist"
-      label={W.label}
-      type="choice"
-      required
-      defaultValue={on ? "yes" : "no"}
-      help={no ? W.no[no] : on && last ? last : W.help}
-      onChange={(to) => void pick(to)}
-      options={[
-        { value: "no", label: W.off },
-        { value: "yes", label: W.on },
-      ]}
-    />
+    <ThingBox
+      startOpen
+      density="row"
+      doors={[]}
+      entry={{
+        fam: "settings",
+        sub: "data",
+        title: W.label,
+        value: on ? W.on : W.off,
+      }}
+    >
+      <Group flow="tiles">
+        <InfoTile text={no ? W.no[no] : on && last ? last : W.help} doubt={!!no} />
+        <ActionRow
+          actions={[
+            {
+              key: "turn",
+              label: on ? W.turnOff : W.turnOn,
+              aria: (on ? W.turnOff : W.turnOn) + " " + W.label,
+              onClick: () => void turn(),
+            },
+          ]}
+        />
+      </Group>
+    </ThingBox>
   );
 }

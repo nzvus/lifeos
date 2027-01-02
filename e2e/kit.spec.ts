@@ -256,7 +256,8 @@ test("each sheet and the toast open (PAT-23, PAT-73, PAT-51, PAT-74, PAT-18)", a
     await sameSigns(page);
     const shown = o === "toast" ? page.locator(".k-toastbar") : page.locator(".k-sheet");
     await expect(shown, o).toBeVisible();
-    await expect(page, o).toHaveScreenshot(`open-${o}.png`);
+    // soft: a look that changes them all says every one in one run
+    await expect.soft(page, o).toHaveScreenshot(`open-${o}.png`);
     if (o === "toast") {
       // on <body>, fixed: a scroll never moves it (PAT-74; his W-130, kit ToastSlot)
       await expect(page.locator("body > .k-toasts .k-toastbar")).toBeVisible();
