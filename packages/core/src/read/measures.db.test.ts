@@ -1,7 +1,7 @@
 /**
- * Slice 6 of change 2026-12-19-read-door (PAT-114, MOD-56, DT-30; floors.md 5): the backlog's
- * reads as requests to the door, drawn nowhere (step 8 draws them). On random voci of two people
- * on PGlite each is held to what the app reads today, or to its rule where nothing reads it yet:
+ * The measures read as requests to the door (`measures.ts`; PAT-114, MOD-56, DT-30), drawn nowhere
+ * yet: this is their only test. On random voci of two people each is held to what the app reads
+ * today, or to its rule where nothing reads it yet:
  * - the goals' five measure words (W-154, Decided 5) against what the Obiettivi page's
  *   `progressOf` reads (`obiettivi/page.tsx`: `readNumbers` for weight and steps, `readMinutes`
  *   for study; `read` and `save` nothing, so «non so»; the three parameters no read);
@@ -10,8 +10,9 @@
  *   Decided 3) against the app's own formulas on the days as `loadDays` reads them, and summing
  *   to the whole exactly (DT-10, MOD-61);
  * - the micros' mean (W-181, FD-41) in `micros.db.test.ts`.
- * Statements counted on the client, never more than the old; his rows only. A difference is
- * reported, never tolerated; the two the door gives on purpose are named where they are met.
+ * Statements counted on the client, never more than the app's own read; his rows only. A
+ * difference is reported, never tolerated; the two the door gives on purpose are named where they
+ * are met.
  */
 import Big from "big.js";
 import { and, eq } from "drizzle-orm";
@@ -80,7 +81,7 @@ async function seedActivities(db: Db, who: Owner, r: Seeded, count: number) {
   }
 }
 
-describe("slice 6: the backlog's reads through the door (PAT-114, DT-30)", () => {
+describe("the measures through the door (PAT-114, DT-30)", () => {
   let db: Db;
   let sent: ReturnType<typeof counting>;
   let close: () => Promise<void>;
