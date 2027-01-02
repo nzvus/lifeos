@@ -22,9 +22,11 @@ import { gzipSync } from "node:zlib";
  *  1 Jan, 28 to 38 KB less where a box or a day is drawn: zod is the server's (`checked`, W-286);
  *  about 4.5 KB over the build. And 2 KB less on the live session: its list of exercises to add comes
  *  after the drawing (`GymAdd`, W-284).
+ *  2 Jan, 1 KB on the days: the alcohol and EPA+DHA of that day (W-288), then the water's row and the
+ *  keys of the rows under the hours (W-269 (1)).
  *  The numbers are CI's: the same files pack about 0.3 % smaller on the desktop. */
 export const MOST = [
-  [/\/\[\[\.\.\.day\]\]$/, 346],
+  [/\/\[\[\.\.\.day\]\]$/, 347],
   [/\]\/elenco$/, 350.5],
   // Oggi drawn on the device: with its weather, the sign of what waits and its start (25 Dec)
   [/^\/locale$/, 352],
