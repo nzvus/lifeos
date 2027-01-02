@@ -13,7 +13,7 @@ import {
   context,
   drink,
   drunk,
-  drunkBefore,
+  glassDrawn,
   finish,
   kept,
   open,
@@ -91,9 +91,9 @@ test("what needs the network says so and the page stays; water is written here",
   await page.locator(".k-nav a").filter({ hasText: "Elenco" }).click();
   await expect(page.getByText("La rete non risponde.")).toBeVisible();
   await expect(page).toHaveURL(URL0 + TODAY);
-  const before = await drunkBefore(page);
+  const before = await drunk(page);
   await drink(page);
-  await expect.poll(() => drunk(page)).not.toEqual(before);
+  await glassDrawn(page, before);
 });
 
 test("from another page the tab opens the day on the device, by a move and not a page load", async () => {
