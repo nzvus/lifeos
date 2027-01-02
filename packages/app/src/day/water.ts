@@ -293,10 +293,20 @@ function marksOf(w: ReturnType<typeof waterOf>): NonNullable<ProgressData["marks
   const sign = missing.length > 0 ? "≥\u00a0" : guessed ? "≈\u00a0" : "";
   const ahead = w.plan!.food + w.plan!.drink;
   return [
-    { glyph: { fam: "drink", sub: "water" }, fam: "drink", value: F.num(w.drunk) },
-    { glyph: { fam: "food" }, fam: "food", value: sign + F.num(counted) },
+    {
+      glyph: { fam: "drink", sub: "water" },
+      fam: "k-wetof fam-drink",
+      value: F.num(w.drunk),
+    },
+    { glyph: { fam: "food" }, fam: "k-wetof fam-food", value: sign + F.num(counted) },
     ...(tenth(ahead) > 0
-      ? [{ glyph: { kind: "water" }, fam: "drink", planned: true, value: F.num(ahead) }]
+      ? [
+          {
+            glyph: { kind: "water" },
+            fam: "k-wetof fam-drink planned",
+            value: F.num(ahead),
+          },
+        ]
       : []),
   ];
 }
@@ -342,14 +352,12 @@ export function waterGrown(
   const need = w.need;
   const parts = (
     [
-      ["food", w.food!.counted],
-      ["drink", w.drunk],
-      ["food", w.plan!.food, true],
-      ["drink", w.plan!.drink, true],
+      ["fam-food", w.food!.counted],
+      ["fam-drink", w.drunk],
+      ["fam-food plan", w.plan!.food],
+      ["fam-drink plan", w.plan!.drink],
     ] as const
-  ).flatMap(([fam, l, plan]) =>
-    l > 0 ? [{ fam, share: l / need, ...(plan ? { plan } : {}) }] : [],
-  );
+  ).flatMap(([fam, l]) => (l > 0 ? [{ fam, share: l / need }] : []));
   const monday = addDays(
     ctx.date,
     -((new Date(ctx.date + "T12:00:00Z").getUTCDay() + 6) % 7),

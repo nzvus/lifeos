@@ -304,7 +304,7 @@ textarea {
 .k-msky-bar > .pl,
 .k-time .planned::before,
 .k-level > .plan,
-.k-mark.planned > .k-glyph,
+.k-wetof.planned > .k-glyph,
 .k-timehour {
   --hatch: repeating-linear-gradient(
     135deg,
@@ -14723,17 +14723,17 @@ button.k-blockhead {
   background: var(--hatch);
 }
 /* the numbers it is made of, each icon in its part's colour; the planned one hatched (PAT-115) */
-.k-mark > .k-glyph {
+.k-wetof > .k-glyph {
   color: var(--fam);
 }
-.k-mark.planned > .k-glyph {
+.k-wetof.planned > .k-glyph {
   --hc: var(--fam);
   --hp: 45%;
   padding: 2px;
   border-radius: 4px;
   background: var(--hatch);
 }
-.k-mark.planned > b {
+.k-wetof.planned > b {
   color: var(--muted);
 }
 /* a second line: the name and it take one each, two in the tile (VIS-111); what opens says the rest */
