@@ -867,7 +867,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 - **2 Jan, the three water drawings (W-269, W-159, W-268), nothing built, undone by dropping them:** the need's band is ± 1,1 l at the day's end (`signals.md` §1, a rough
   figure); a drink with no energy weighs nothing in satiety (water beside food does not fill, §4); before a session nothing changes.
-
+- **2 Jan, the day goes to the band's own app (W-233 (7), DT-67, R-62; the user: «Lo facciamo su questa band»), undone by the switch, or by reverting the commit «the day sent to the band's own app»:** sent as
+  lifeos is left, once, whole, only when something the user did changed it (the use and the gap move by themselves and are no reason); at least 10 minutes apart, 12 a day at most, never from 23:00 to 07:00 (each
+  message opens the app on the wrist; one owner's band stopped answering at night after some 230). Only with Oggi on the phone, and the one MIBAND10 of Gadgetbridge's file: with two it stays off and says so.
+  Steps, sleep, money and habits are not sent. A goal that is not to lose has no red: its third cut is 9999. Over 2.000 bytes the oldest done things go first.
 - **2 Jan, what is typed in a form and not saved is kept by the tab (W-279 (7), PAT-13), undone by reverting the commit «what is typed in a form stands again»:** in the tab's own storage, so it
   goes with the tab, and at a sign-in, as the next one may be another's. The weights moved are dropped when the stored ones changed since; a meal's name is given up
   when it is changed or emptied in the search: its window has no key to shut it, and another name typed there made the meal under the first one.

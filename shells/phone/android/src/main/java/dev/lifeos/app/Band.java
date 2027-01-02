@@ -223,6 +223,23 @@ public class Band extends Plugin {
     }
 
     /**
+     * {device, appId, payload} → {ok}: a message for an app on the band, given to Gadgetbridge. It
+     * answers nothing to this command, so «ok» is only that it was sent there.
+     */
+    @PluginMethod
+    public void show(PluginCall call) {
+        String app = gadgetbridge();
+        if (app == null) {
+            no(call, "absent");
+            return;
+        }
+        Intent message = new Intent(GB + ".command.SEND_WATCH_APP_MESSAGE").setPackage(app);
+        for (String part : new String[] { "device", "appId", "payload" }) message.putExtra(part, call.getString(part));
+        getContext().sendBroadcast(message);
+        call.resolve(new JSObject().put("ok", true));
+    }
+
+    /**
      * One command, and its answer: "yes", "failed", or "silent" after the limit. Silence has many
      * causes that Gadgetbridge does not tell apart: its switch is off, it is not running (it
      * listens only while its service runs), the band is far.
