@@ -618,6 +618,7 @@ const HELPERS = {
     "N",
     "a side's live entries and lines, for the sync's random runs; test-cross.ts",
   ],
+  outbox: ["N", "a made-up phone's outbox, for the sync's tests; test-phone.ts"],
   userKindId: ["W", "a kind's id after one is made; tracker-actions.ts:65"],
 };
 
