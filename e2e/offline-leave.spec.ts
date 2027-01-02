@@ -145,6 +145,7 @@ test("the tab closed between the off link and the send: sent by the next one", a
   await said(page, WAITS);
   await context.close();
   expect(await drinks(other)).toBe(had);
+  freeSync();
   page = await open(false);
   await page.goto(URL0 + "/oggi/andamento/come-valutiamo");
   await said(page, SENT);
