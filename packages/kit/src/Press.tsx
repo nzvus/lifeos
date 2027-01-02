@@ -125,7 +125,6 @@ export function Choices({
   options: readonly Option[];
   onPick?: (key: string) => void;
 }) {
-  const row = look === "row";
   const keys = options.map((o) =>
     o.href !== undefined ? (
       <a
