@@ -175,7 +175,7 @@ export function Progress({
       >
         {d.marks
           ? d.marks.map((m, i) => (
-              <span key={i} className={"k-chead-val " + m.fam}>
+              <span key={i} className={m.fam}>
                 <Glyph of={m.glyph} size="xs" />
                 <b>{m.value}</b>
               </span>
@@ -189,7 +189,7 @@ export function Progress({
           <span className="k-chead-lv k-lv">
             {level > 0 && <span className="lvname">{lv.name}</span>}
             {d.levels.map((_, i) => (
-              <i key={"lv" + i} className={i <= level ? "on" : ""} />
+              <i key={i} className={i <= level ? "on" : ""} />
             ))}
           </span>
         )}

@@ -81,10 +81,14 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
           marks: [
             {
               glyph: { fam: "drink", sub: "water" },
-              fam: "k-wetof fam-drink",
+              fam: "k-chead-val k-wetof fam-drink",
               value: "2",
             },
-            { glyph: { fam: "food" }, fam: "k-wetof fam-food", value: "≥\u00a01" },
+            {
+              glyph: { fam: "food" },
+              fam: "k-chead-val k-wetof fam-food",
+              value: "≥\u00a01",
+            },
           ],
           levels: [
             {

@@ -295,15 +295,19 @@ function marksOf(w: ReturnType<typeof waterOf>): NonNullable<ProgressData["marks
   return [
     {
       glyph: { fam: "drink", sub: "water" },
-      fam: "k-wetof fam-drink",
+      fam: "k-chead-val k-wetof fam-drink",
       value: F.num(w.drunk),
     },
-    { glyph: { fam: "food" }, fam: "k-wetof fam-food", value: sign + F.num(counted) },
+    {
+      glyph: { fam: "food" },
+      fam: "k-chead-val k-wetof fam-food",
+      value: sign + F.num(counted),
+    },
     ...(tenth(ahead) > 0
       ? [
           {
             glyph: { fam: "drink", sub: "water" },
-            fam: "k-wetof fam-drink planned",
+            fam: "k-chead-val k-wetof fam-drink planned",
             value: F.num(ahead),
           },
         ]
