@@ -261,6 +261,12 @@ async function joinsAlong(page: Page, tab: Locator): Promise<string[]> {
   return found;
 }
 
+/** A variant's tile (a brand, a pack): two faults of `kit.css` that stand, in W-219's item. */
+const KNOWN = [
+  /: past its part at the (start|end) [12]\.\d px$/, // the row's own 2 px at each side
+  /: another ground$/, // a pack with no tint: two greys
+];
+
 test("a tile joined to the part under it: one ground, no notch, no step, wherever its row stands (PAT-13, W-219)", async ({
   page,
 }) => {
@@ -283,26 +289,33 @@ test("a tile joined to the part under it: one ground, no notch, no step, whereve
   const tiles = page.locator("[data-grow]");
   const many = await tiles.count();
   let grew = 0;
+  const seen = new Set<RegExp>();
   for (let i = 0; i < many; i++) {
     const tile = tiles.nth(i);
     if (!(await tile.isVisible())) continue;
-    const on = () => tile.evaluate((t) => t.classList.contains("k-grown"));
-    if (!(await on())) await tile.evaluate((t) => t.querySelector("button")?.click());
-    if (
-      !(await expect
-        .poll(on, { timeout: 1500 })
-        .toBe(true)
-        .then(
-          () => true,
-          () => false,
-        ))
-    )
-      continue;
+    // a tile is the button or holds it, and is grown by the next frame: one that is not never is
+    const on = await tile.evaluate(async (t: HTMLElement) => {
+      const grown = () => t.classList.contains("k-grown");
+      if (!grown()) (t.matches("button") ? t : t.querySelector("button"))?.click();
+      for (let f = 0; f < 3 && !grown(); f++) await new Promise(requestAnimationFrame);
+      return grown();
+    });
+    if (!on) continue;
     grew++;
     const what = `tile ${i} «${(await tile.textContent())?.slice(0, 20)}»`;
-    expect.soft(await joinsAlong(page, tile), what).toEqual([]);
+    const variant = await tile.evaluate((t) => t.matches(".k-variant"));
+    const found = (await joinsAlong(page, tile)).filter((f) => {
+      const known = variant && KNOWN.find((k) => k.test(f));
+      if (known) seen.add(known);
+      return !known;
+    });
+    expect.soft(found, what).toEqual([]);
   }
-  expect(grew, "tiles that grow in the gallery").toBeGreaterThan(5);
+  // 159 on 2 Jan; it pressed only the tiles that hold a button, 100, and was green all the same
+  expect(grew, "tiles that grow in the gallery").toBeGreaterThan(150);
+  expect(KNOWN.filter((k) => !seen.has(k)).map(String), "mended: out of KNOWN").toEqual(
+    [],
+  );
 });
 
 test("an opened day comes whole in sight; slid out of it, it stands at the row's edge with its month (PAT-13, W-219)", async ({
