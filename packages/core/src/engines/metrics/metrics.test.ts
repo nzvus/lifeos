@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { circularTime, exactSum, regularity, streak } from "./metrics";
-
-describe("exactSum", () => {
-  it("adds decimals exactly: totals equal their parts", () => {
-    expect(exactSum(["0.1", "0.2"])).toBe("0.3"); // 0.1 + 0.2 in floats is 0.30000000000000004
-    expect(exactSum(["18.59", 0.01])).toBe("18.6");
-    expect(exactSum([])).toBe("0");
-  });
-});
+import { circularTime, regularity, streak } from "./metrics";
 
 describe("streak", () => {
   const o = { excusedKeeps: true, lastIsOpen: false };

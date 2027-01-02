@@ -13,7 +13,7 @@
  *   of the outbox, which is set aside (`account/load-file.ts` `replaceTables`; Q-590 (a)).
  * Node-free: a device runs it.
  */
-import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, count, eq, sql } from "drizzle-orm";
 import { replaceTables } from "../account/load-file";
 import type { Db } from "../db/db";
 import { user } from "../db/schema/auth";
@@ -94,19 +94,6 @@ export async function outboxBatch(
 export async function outboxCount(db: Db, owner: Owner, device: string): Promise<number> {
   const [n] = await db.select({ n: count() }).from(changes).where(mine(owner, device));
   return n?.n ?? 0;
-}
-
-/** A batch the server stored, out of the outbox. */
-export async function dropSent(
-  db: Db,
-  owner: Owner,
-  device: string,
-  changeIds: string[],
-): Promise<void> {
-  if (!changeIds.length) return;
-  await db
-    .delete(changes)
-    .where(and(mine(owner, device), inArray(changes.changeId, changeIds)));
 }
 
 /** Changes of the outbox out of it and set aside, each with why, in the caller's transaction. */

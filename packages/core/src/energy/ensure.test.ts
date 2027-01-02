@@ -7,7 +7,8 @@ import { addDays } from "../engines/time";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { createGoal } from "../goals/write";
 import { setClosure } from "../day/closure";
-import { setRough } from "../day/rough";
+import { setRoughVerb } from "../day/rough";
+import { call } from "../verbs/door";
 import { ensureWeekTargets, recomputeWeekTargets } from "./ensure";
 import { readEnergyRows } from "./read";
 
@@ -168,13 +169,13 @@ describe("this week's automatic targets", () => {
     const before = await eaten(today);
     const day = "2026-10-15";
     await setClosure(db, a, day, null);
-    await setRough(db, a, day, { low: 5000, high: 9000 });
+    await call(db, a, setRoughVerb, { day, rough: { low: 5000, high: 9000 } });
     expect(await eaten(today)).toBe(before);
     const next = await eaten("2026-10-26");
     await db
       .delete(s.decisions)
       .where(and(eq(s.decisions.userId, a.id), eq(s.decisions.day, "2026-10-26")));
-    await setRough(db, a, day, null);
+    await call(db, a, setRoughVerb, { day, rough: null });
     await setClosure(db, a, day, "complete");
     expect(await eaten("2026-10-26")).not.toBe(next);
     await db

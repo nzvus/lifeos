@@ -1,7 +1,7 @@
 /**
  * core/food/way-verbs.ts — a new ricetta of a dish (MOD-21, OBJ-88, Q-565 (b)), as «+» on a food's
  * brands makes one (`createProductFrom`): its name, and whole lines copied from the ricetta he starts
- * from; and a saved meal of his joined to a dish as one (`makeWayOf`, «È una ricetta di…», Q-569 (a)).
+ * from; and a saved meal of his joined to a dish as one (`joinMeal`, Q-569 (a)).
  * Through the verbs' door (PAT-24), so «Annulla» takes it back.
  */
 import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
@@ -102,7 +102,7 @@ async function namesClash(
   w: On,
   mealId: string,
   dishId: string,
-  folded: readonly string[] = [],
+  folded: readonly string[],
 ): Promise<{ twice: string | null; renamed: { id: string; name: string }[] }> {
   const both = [mealId, dishId];
   // the dish's first ricetta goes by its own name, once it has one
@@ -162,48 +162,6 @@ const putUnder = (w: Writer, mealId: string, dishId: string) =>
       catalog: sql`case when ${catalogItems.id} = ${mealId} then 'recipe_way' else ${catalogItems.catalog} end`,
     } as never,
   );
-
-/**
- * «È una ricetta di…» (Q-569 (a), MOD-21): a saved meal of his becomes a ricetta of another dish. Its
- * row stays the same row, one level down, so nothing that names it moves: its voci (their name and
- * totals), the meals holding it as a line, a blocco. Its own ricette go under the dish beside it, an
- * archived one still archived. «taken»: two in use, the dish's first way too, have one name.
- * «gone»: not two different live meals out of the archive (a joined one would come back unasked, or
- * leave the lists with its dish).
- */
-export const makeWayOfVerb = defineVerb({
-  name: "makeWayOf",
-  input: z.object({ mealId: z.string(), dishId: z.string() }),
-  write: async (w, { mealId, dishId }): Promise<"ok" | "taken" | "gone"> => {
-    const both = [mealId, dishId];
-    const dishes = await w.db
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, w.owner),
-          inArray(catalogItems.id, both),
-          eq(catalogItems.catalog, "recipe"),
-          isNull(catalogItems.deletedAt),
-          isNull(catalogItems.archivedAt),
-        ),
-      );
-    if (dishes.length < 2) return "gone";
-    const { twice, renamed } = await namesClash(w, mealId, dishId);
-    if (twice !== null) return "taken";
-    await rename(w, renamed);
-    await putUnder(w, mealId, dishId);
-    return "ok";
-  },
-});
-
-/** The saved meal `mealId` a ricetta of the dish `dishId` (`makeWayOfVerb`). */
-export const makeWayOf = (
-  db: Db,
-  owner: Owner,
-  mealId: string,
-  dishId: string,
-): Promise<"ok" | "taken" | "gone"> => call(db, owner, makeWayOfVerb, { mealId, dishId });
 
 /**
  * The same foods in the same amounts, in any order, each on the same marca and confezione and with the
@@ -291,8 +249,11 @@ export const nameTwice = async (db: Db, owner: Owner, mealId: string, dishId: st
 /**
  * Two saved meals that are one dish (change 2026-12-24-recipe-rough, R1 and R2), asked of no kind:
  * each ricetta of the meal, its first too, made as one of the dish's becomes that one, its days with
- * it; made otherwise, it is a ricetta beside them (PA-06 of W-286). A repeat at the other's own hour
- * becomes the other's (PA-32, PL-44). «Annulla» puts either back.
+ * it; made otherwise, it is a ricetta beside them (PA-06 of W-286), its row the same row one level
+ * down, so nothing that names it moves (its voci, the meals holding it as a line, a blocco); its own
+ * ricette go under the dish too, an archived one still archived. «taken»: two in use, the dish's first
+ * way too, would have one name. «gone»: not two different live meals out of the archive.
+ * A repeat at the other's own hour becomes the other's (PA-32, PL-44). «Annulla» puts either back.
  */
 export const joinMealVerb = defineVerb({
   name: "joinMeal",
@@ -321,7 +282,6 @@ export const joinMealVerb = defineVerb({
       w,
       { goneId: mealId, keepIds: [dishId, ...(own ? [own] : [])], at },
       async () => {
-        // `joining` asked already all that `makeWayOf` would
         if (!own) {
           await putUnder(w, mealId, dishId);
           return true;

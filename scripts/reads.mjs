@@ -279,7 +279,6 @@ const GROUP = {
   ],
   readKindThings: ["O", "the things one type's entries are about; the CSV export's list"],
   readSetRows: ["F", "sessions · every column of their sets (the CSV export)"],
-  readDock: ["O", "settings · the dock's pins · own"],
   readNotTwins: ["O", "settings · pairs marked «not twins» · own"],
   readPlace: ["O", "settings · his city · own"],
   readSettings: ["O", "settings · sex, birth year, height, zone, boundary · own"],
@@ -288,7 +287,6 @@ const GROUP = {
     "O",
     "catalog · archived things of some catalogs, with their uses · own",
   ],
-  readCatalogNames: ["O", "catalog · every thing's name · own"],
   readDayEntries: ["F", "every type · a day's live top voci, narrow · one day (plans/)"],
   readItem: ["O", "catalog · one thing of a type, its flag true where it has one · own"],
   readFor: [
@@ -381,7 +379,6 @@ const GROUP = {
     "C",
     "readFoodChoices + readPackUses + readPacks → one food's usual brand",
   ],
-  readUsualMeals: ["F", "meal · time and role · days from…to"],
   readGoalRows: ["O", "goals · every row · own"],
   readGoals: ["C", "readGoalRows → the goals in force on a day"],
   readNumbers: ["F", "one type · one number field · days from…to"],
@@ -479,7 +476,6 @@ const GROUP = {
   readExercises: ["O", "catalog · exercises with their uses · own"],
   readRoutines: ["O", "catalog · routines with exercises and uses · own"],
   readRoutineExercises: ["O", "one id · a routine's exercise ids, in order · own"],
-  readHistory: ["F", "sets · the last two sessions by exercise · all time"],
   readObject: ["O", "catalog or kinds · one thing · own"],
   readTyped: ["N", "kit: a typed number parsed"],
   readLines: ["N", "kit: a posted form's lines parsed"],
@@ -511,7 +507,6 @@ const GROUP = {
   readPricedDay: ["C", "readEnergyRows · 15 days to a day → the day's cost"],
   readPhoto: ["N", "browser: a barcode photo read"],
   readGround: ["N", "pure: a session's ground view"],
-  readSessionScores: ["C", "readSessionViews → scores only"],
   readSessionViews: ["C", "sessions' history → each box's score and cube · one day"],
   readExerciseScores: ["C", "readExerciseJudged → scores by session (Elenco)"],
   readExerciseJudged: ["C", "readExercises + readTrainingHistory → judged exercises"],
@@ -546,7 +541,6 @@ const HELPERS = {
   addWithChange: ["W", "a list name added with its change; writer.ts:175"],
   asideCount: ["W", "how many changes are set aside; device.ts (Q-683 (a))"],
   roughNumbers: ["W", "two rough pasti's numbers, compared in a join; food/way-verbs.ts"],
-  blockSeedOf: ["W", "a blocco's seed; saveDayToStep (plans/day-type.ts:57)"],
   changesSince: [
     "W",
     "the changes after a mark; the sync answer beside storeBatch (batch.ts:293)",
@@ -556,10 +550,6 @@ const HELPERS = {
     "a rough food's kinds over their macro, after its save; day-acts.ts",
   ],
   entryAsked: ["W", "a live entry, its row locked, asked; entries/values.ts, write.ts"],
-  entryHead: [
-    "W",
-    "the entry a blocco is made from; blockSeedOf, repeatEntry (plans/repeat.ts)",
-  ],
   writtenAsked: [
     "W",
     "the blocchi written on days from…to, the binned too; readPlanInput, plansIn, nameRepeats (plans/)",
@@ -605,7 +595,6 @@ const HELPERS = {
     "W",
     "a meal's lines whose brand is no longer offered; catalog/offered.ts (asked in one read, food/shelf.ts)",
   ],
-  hasSettings: ["N", "whether a settings row exists; no caller outside tests"],
   hasTwin: ["W", "a set's twin on the other side; training/sets.ts, side.ts"],
   itemValuesAsked: ["O", "values of catalog items, asked; itemValues, foods-asked.ts"],
   estimatesAsked: ["O", "a food's estimates, asked; readFoodEstimates, cook.ts"],
@@ -678,16 +667,12 @@ const HELPERS = {
   ],
   userKindId: ["W", "a kind's id after one is made; tracker-actions.ts:65"],
 };
-const DRAFT = process.argv.includes("--draft");
-if (DRAFT) for (const r of fns.values()) GROUP[r.name] ??= ["?", ""];
 
 const rows = [...fns.values()].sort((a, b) =>
   rel(a.file) === rel(b.file) ? a.line - b.line : rel(a.file) < rel(b.file) ? -1 : 1,
 );
 const missing = rows.filter((r) => !GROUP[r.name]);
-const extra = Object.keys(GROUP).filter(
-  (n) => n !== "_about" && !rows.some((r) => r.name === n),
-);
+const extra = Object.keys(GROUP).filter((n) => !rows.some((r) => r.name === n));
 const names = rows.map((r) => r.name);
 const twice = names.filter((n, i) => names.indexOf(n) !== i);
 if (missing.length || extra.length || twice.length) {

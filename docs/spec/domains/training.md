@@ -116,7 +116,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   else the role's default: heavy compound (≤ 6 reps or ≥ 85 % e1RM) 120 s, other compound
   90 s, isolation and core 60 s. Shown with its source («tua media 78 s»). [TRAIN-03,
   TRAIN-14, TRAIN-05, tr §5.4, E6; ACSM 2009, Schoenfeld 2016, Singer 2024] — Today: built
-  (`rests.ts` `learntRest`).
+  (`rests.ts` `learntRest`), by the reps; the 85 % e1RM half is written, no caller gives it.
 - **TR-11** **Adaptive:** +30 s (up to the cap) when reps fall across sets at the top load by
   ≥ 2 **and** ≥ his usual fall + 2 (the median of his sessions) in 2 of the last 3 sessions — a
   session worse than usual, never his normal 10 · 9 · 8 (Q-48 (a1), 25 Nov: it fired every
@@ -182,7 +182,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   points → «servono 3 sessioni per un andamento» (PAT-55). Least squares; TE = residuals' SD ÷
   mean (≥ 5 points, else 7 %); «stabile» when |change| < 2 × TE / √n, else «in crescita» /
   «in calo» with %/mese. [TRAIN-04, TRAIN-11, tr §5.2, n06; Hopkins 2000] — Today: partial
-  (`trend.ts` fits all positions, with an order regressor at ≥ 8 points).
+  (`trend.ts` fits all positions; no screen gives it the order, dropped by TR-60).
 - **TR-64** **Fermo** [Q-358 (a), W-104; no study defines a stall]: WHEN an exercise's best e1RM (TR-21) and its reps at its top
   load have not risen in its last 4 sessions THEN its box shows «fermo da n», with the cause when known (a step over
   10 %, TR-30; a lighter last set, Q-344 (a)). — Today: not built.

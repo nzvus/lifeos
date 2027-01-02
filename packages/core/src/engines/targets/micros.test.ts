@@ -31,9 +31,6 @@ describe("micronutrient targets (EFSA)", () => {
   it("women's iron: 16 mg before the menopause, 11 after", () => {
     expect(of(microTargets({ sex: "female", age: 35 }), "fe").value).toBe(16);
     expect(of(microTargets({ sex: "female", age: 55 }), "fe").value).toBe(11);
-    expect(
-      of(microTargets({ sex: "female", age: 45, postmenopausal: true }), "fe").value,
-    ).toBe(11);
     expect(of(microTargets({ sex: "male", age: 31 }), "fe").value).toBe(11);
   });
   it("upper levels keep their scope: selenium 255 on the total, magnesium only for supplements", () => {

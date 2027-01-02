@@ -82,9 +82,8 @@ describe("toBuy", () => {
     ).toBe(false);
   });
 
-  it("no pace: only a minimum makes it a shopping item (§8.5)", () => {
+  it("no pace: not a shopping item (§8.5)", () => {
     const s = { left: "0", dailyUse: null, daysLeft: null };
     expect(toBuy(s, { shopEveryDays: 7 })).toBe(false);
-    expect(toBuy(s, { shopEveryDays: 7, minimum: "200" })).toBe(true);
   });
 });

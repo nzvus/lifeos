@@ -6,8 +6,7 @@
  * Built apart from the pages by esbuild (`scripts/device-worker.mjs`, Q-595 (a)). The engine's
  * files (`pglite.wasm`, `pglite.data`, `initdb.wasm`) sit in a folder named by their bytes
  * (`DEVICE_ENGINE`), kept by the browser (`immutable`), so a deploy of our code alone leaves them
- * on the phone: an open says what each cost over the wire, 0 when the phone kept it
- * (`proposal.md` «Decided by Claude» 6: slice 1's start is met only so).
+ * on the phone.
  * One worker holds the store, the newest page's (`hold.ts`): a newer one takes the lock, this one
  * then answers every ask `off`, lets its asks and its send end, closes the store and says `off`.
  * A day is answered before the database is open when what it reads was kept (`answers.ts`); a
@@ -49,13 +48,7 @@ export type FromWorker =
   /** Its script runs: said first of all (`BEGUN_MS`). */
   | { begun: true }
   | { state: DeviceState }
-  | {
-      opened: {
-        ms: number;
-        engine: { file: string; wireBytes: number }[];
-        kept: boolean;
-      };
-    }
+  | { opened: true }
   | { failed: string }
   /** A day answered before the database was open is another in it: to be asked again. */
   | { again: true }
@@ -149,8 +142,8 @@ const engineIn = () =>
     engineFile("pglite.data").then((r) => r.blob()),
   ]);
 
-/** The database opened on the store's files, and what it cost said to the page. */
-async function openStore(engineFiles: ReturnType<typeof engineIn>, t0: number) {
+/** The database opened on the store's files, and said to the page. */
+async function openStore(engineFiles: ReturnType<typeof engineIn>) {
   // his database is ≈ 1.161 files: the default pool of 1.000 handles runs out (ADR-0069, 13 Dec)
   // given to PGlite from the engine's folder: its own look-up is beside its code, renamed each build
   const [pgliteWasmModule, initdbWasmModule, fsBundle] = await engineFiles;
@@ -161,16 +154,7 @@ async function openStore(engineFiles: ReturnType<typeof engineIn>, t0: number) {
     fsBundle,
   });
   await client.waitReady;
-  const engine = (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
-    .filter((r) => /(pglite|initdb)[^/]*\.(wasm|data)/.test(r.name))
-    .map((r) => ({ file: r.name.split("/").pop()!, wireBytes: r.transferSize }));
-  tell({
-    opened: {
-      ms: Math.round(performance.now() - t0),
-      engine,
-      kept: engine.every((f) => f.wireBytes === 0),
-    },
-  });
+  tell({ opened: true });
   return client;
 }
 
@@ -183,14 +167,13 @@ const STAMP = JSON.stringify([
 ]);
 
 async function start() {
-  const t0 = performance.now();
   const held = await holdStore({ locks: navigator.locks, free: allFree, lost });
   if (!held.ok) return tell({ failed: held.why });
   const engineFiles = engineIn();
   // waited for by `openStore`, maybe later than it fails
   engineFiles.catch(() => {});
   let opening: ReturnType<typeof openStore> | null = null;
-  const opened = () => (opening ??= openStore(engineFiles, t0));
+  const opened = () => (opening ??= openStore(engineFiles));
   const client = new LaterClient(opened);
   const memory = new Memory(client);
   const db = drizzle(client as never, { schema }) as unknown as Db;

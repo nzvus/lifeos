@@ -51,16 +51,6 @@ export function everydayFactor(hoursOnFeet: number): Range {
   return { low: l0 + t * (l1 - l0), high: h0 + t * (h1 - h0) };
 }
 
-/** Hours on one's feet from the day's blocks (work, study, commute…), each seated or standing by its day type. */
-export function hoursOnFeet(
-  blocks: readonly { minutes: number; onFeet: number }[],
-): number {
-  return blocks.reduce(
-    (a, b) => a + (b.minutes * Math.min(1, Math.max(0, b.onFeet))) / 60,
-    0,
-  );
-}
-
 /**
  * Steps by cadence band (Tudor-Locke 2018), net of one MET, by body mass:
  * incidental bouts under 100 steps/min at 2.0–2.5 MET; walks of 100 or more at 3.0–3.8.

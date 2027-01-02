@@ -42,12 +42,7 @@ import {
   setEntryNumVerb,
   setEntryServingsVerb,
 } from "../entries/values";
-import {
-  createEntryVerb,
-  linkEntryItemVerb,
-  setEntryNoteVerb,
-  updateEntryVerb,
-} from "../entries/write";
+import { createEntryVerb, setEntryNoteVerb, updateEntryVerb } from "../entries/write";
 import { setEntryWayVerb } from "../entries/way";
 import { createMovementVerb, updateMovementVerb } from "../money";
 import { logTripVerb } from "../movement/routes";
@@ -94,7 +89,7 @@ import { setSourceVerb } from "../food/set-source";
 import { toLibraryVerb } from "../food/to-library";
 import { cookDishVerb } from "../food/cook";
 import { turnFoodVerb } from "../food/turn";
-import { createWayVerb, makeWayOfVerb } from "../food/way-verbs";
+import { createWayVerb } from "../food/way-verbs";
 import { createGoalVerb } from "../goals/write";
 import { recordTimingsVerb } from "../measures/timings";
 import { repeatEntryVerb, stopRepeatVerb } from "../plans/repeat";
@@ -159,7 +154,6 @@ export const ENTRY_VERBS = [
   updateEntryVerb,
   setEntryStatusVerb,
   swapPlannedStartVerb,
-  linkEntryItemVerb,
   setEntryNoteVerb,
   moveEntryVerb,
   setEntryTimeVerb,
@@ -217,7 +211,6 @@ export const CATALOG_VERBS = [
   swapParentVerb,
   createRecipeVerb,
   createWayVerb,
-  makeWayOfVerb,
   turnFoodVerb,
   cookDishVerb,
   replaceRecipeVerb,

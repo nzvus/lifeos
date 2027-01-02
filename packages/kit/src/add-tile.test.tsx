@@ -25,7 +25,7 @@ const things = [
 ];
 const noop = () => {};
 
-describe("AddTile (PAT-109: one add tile for every add)", () => {
+describe("AddTile (PAT-109, PAT-10: one add tile for every add)", () => {
   it("nothing typed: every result in the caller's «Adesso» order (PAT-42)", () => {
     expect(addResults(things, "", null).map((x) => x.id)).toEqual([
       "1",

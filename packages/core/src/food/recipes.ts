@@ -61,15 +61,6 @@ export async function recipeNameTaken(
   return (await liveTwin(db, owner, "recipe", name, null, except)) !== null;
 }
 
-/** His live meal of that name (any case), or null: «Salva come giornata tipo» reuses it. */
-export async function recipeIdByName(
-  db: Db,
-  owner: Owner,
-  name: string,
-): Promise<string | null> {
-  return liveTwin(db, owner, "recipe", name, null);
-}
-
 /** Creates the recipe with its parts in one transaction; returns its id. */
 export const createRecipeVerb = defineVerb({
   name: "createRecipe",
@@ -392,9 +383,8 @@ function keptParts(
  * A saved meal written again from the composer (ledger FOOD-42): its name,
  * then either its foods (parts, each with its preferred product) or, for an
  * estimate, its typed totals — the old ones replaced, either way; the composer types eight of
- * them, so the others stay unless all are given (`whole`). Meals
- * already logged keep their lines (ADR-0007). "taken" when another live
- * recipe has the name, "gone" when it is not a live recipe, "empty" with
+ * them, so the others stay. Meals already logged keep their lines (ADR-0007). "taken" when
+ * another live recipe has the name, "gone" when it is not a live recipe, "empty" with
  * no food that can be a part.
  */
 export const replaceRecipeVerb = defineVerb({
@@ -405,7 +395,6 @@ export const replaceRecipeVerb = defineVerb({
     checked: z.object({
       lines: z.array(checkedLine),
       estimate: z.boolean(),
-      whole: z.boolean().optional(),
     }),
   }),
   write: async (w, { id, name, checked }): Promise<"ok" | "gone" | "taken" | "empty"> => {
@@ -443,9 +432,8 @@ export const replaceRecipeVerb = defineVerb({
     await w.change(catalogItems, eq(catalogItems.id, id), { name });
     await w.drop(catalogParts, eq(catalogParts.itemId, id));
     if (checked.estimate) {
-      const fields = checked.whole ? MEAL_ESTIMATE_FIELDS : ESTIMATE_FIELDS;
       const [typed] = checked.lines;
-      await rewriteEstimate(w, id, typed!.per100, fields, typed!.sources);
+      await rewriteEstimate(w, id, typed!.per100, ESTIMATE_FIELDS, typed!.sources);
     } else {
       await w.drop(
         catalogValues,
@@ -479,16 +467,13 @@ export const createEstimateRecipeVerb = defineVerb({
   input: z.object({
     name: z.string(),
     totals: z.record(z.string(), z.string()),
-    /** Where each comes from, by field; typed by hand when not said. */
-    sources: z.record(z.string(), z.string()).optional(),
   }),
-  write: async (w, { name, totals, sources }, given): Promise<string> => {
+  write: async (w, { name, totals }, given): Promise<string> => {
     const [row] = await w.add(catalogItems, [
       { ...(given ? { id: given } : {}), catalog: "recipe", name },
     ]);
     const id = row!.id;
-    const values = totalRows(id, totals, MEAL_ESTIMATE_FIELDS, sources);
-    await w.add(catalogValues, [markRow(id), ...values]);
+    await w.add(catalogValues, [markRow(id), ...totalRows(id, totals)]);
     return id;
   },
 });

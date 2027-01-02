@@ -52,7 +52,8 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   3–5 % of BMR, halved for repeated work. Tonnage is a check.
 - **BD-14** The row shows the session's
   own cost; the day counts training × 0.75 (Careau 2021), cT learns the rest. [BODY-04, BODY-14,
-  BODY-20] — Today: built (`expenditure/training.ts`, `core/energy/day.ts`).
+  BODY-20] — Today: built (`expenditure/training.ts`, `core/energy/day.ts`), but the day gives no e1RM:
+  the load ÷ e1RM part of BD-13 is written and tested, never fed.
 - **BD-15** Runs and walks with a distance: ACSM (±10 %), running from 134 m/min; other cardio:
   MET band × minutes (moderate 4–7). [energy-day slice 3] — Today: built (`acsm.ts`, `classes.ts`).
 - **BD-16** A planned session enters only «a fine giornata»: his median length over the last 28 days (else 60 min) ×

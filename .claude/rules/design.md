@@ -147,8 +147,8 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
 - Items: `Box`, `List` (8 rows then «Mostra altri», PAT-40), `Library` (the Elenco), `ObjectPage` (one page for
   every catalog type, PAT-30), `ObjectActions` («Altro»: parti da, unisci, archivia; «variante» gone, R-333),
   `EntryHeader` + the voce sheet with two levels (PAT-31, PAT-32), `ContextLine` (PAT-33).
-- Find and add: `Find` (the one search, PAT-41), `SortChips` (PAT-42), `Capture` (⊕'s sheet:
-  ranked rows first, one tap logs, PAT-60), `MergeSheet`.
+- Find and add: `Find` (the one search, PAT-41), `SortChips` (PAT-42), `AddTile` (PAT-109),
+  `MergeSheet`.
 - Forms: `Field`, `ObjectForm` (generated from the type, PAT-61), `Stepper`, `Recurrence` («Ogni
   quanto»), `Composer` for types with lines (PAT-62), `InPlace` (tap a value to edit, leaving
   saves, toast «Salvato · Annulla», PAT-13), `Timer` (PAT-63).
@@ -156,7 +156,7 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
   PAT-52), `Why` (the «Perché?» sheet, PAT-51), `Chart` (the one trend chart, no SVG in a
   feature, PAT-53), `DateNav` / `RangeNav` / `Swipe` (PAT-54), `DayPart`, `Glyph`, `levels`.
 - **On no current page (18 Dec, `node scripts/inventory.mjs`, by imports):** in the kit and its
-  gallery only — `Capture` (replaced by `AddTile`, PAT-109), `ContextLine`, `EmptyState`,
+  gallery only — `ContextLine`, `EmptyState`,
   `EntryHeader`, `SortChips`, `Timer`, `Why`; only behind an obsolete page — `Chart`, `InPlace`,
   `ObjectActions`, `ObjectPage`, `RangeNav`; reached but replaced — `Find` (by `AddTile`),
   `ObjectForm` (by a box edited in place, PAT-13). Before one of these is reused, look at what

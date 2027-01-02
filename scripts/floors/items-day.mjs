@@ -533,11 +533,11 @@ const add = [
   ),
 ];
 
-// The band's facts (W-233): on the app opened with the switch on (app.mjs, serve.mjs). A run with
-// nothing new asks nothing, so it has no case here: `features/band/run.test.ts` counts it.
+// The band's facts (W-233). A run with nothing new asks nothing, so it has no case here:
+// `features/band/run.test.ts` counts it.
 const BAND = "band-actions.ts#putBand";
 const me = async (c) => (await c.one('select id from "user"')).id;
-const taken = { ok: (g) => g.value?.is === "ok", bandOn: true };
+const taken = { ok: (g) => g.value?.is === "ok" };
 const band = [
   act(
     BAND,

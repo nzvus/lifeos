@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  contains,
-  custom,
-  dayWindow,
-  daysOf,
-  isoWeek,
-  month,
-  over,
-  rolling,
-} from "./window";
+import { contains, custom, isoWeek, month, over } from "./window";
 
 describe("windows", () => {
   it("an ISO week starts on Monday", () => {
@@ -23,16 +14,8 @@ describe("windows", () => {
     expect(month("2026-02-10").to).toBe("2026-02-28");
   });
 
-  it("a rolling window ends on its day and counts it", () => {
-    expect(rolling(7, "2026-10-15")).toEqual({ from: "2026-10-09", to: "2026-10-15" });
-    expect(daysOf(rolling(7, "2026-10-15"))).toHaveLength(7);
-    expect(() => rolling(0, "2026-10-15")).toThrow(RangeError);
-  });
-
-  it("a custom range must not run backwards; a day is its own window", () => {
+  it("a custom range must not run backwards", () => {
     expect(() => custom("2026-10-15", "2026-10-14")).toThrow(RangeError);
-    expect(dayWindow("2026-10-15")).toEqual({ from: "2026-10-15", to: "2026-10-15" });
-    expect(() => dayWindow("2026-02-30")).toThrow(RangeError);
   });
 
   it("contains compares logical days", () => {
@@ -45,7 +28,9 @@ describe("over: an unlogged day is not zero", () => {
   const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
 
   it("is unknown when no day of the window has a value", () => {
-    expect(over(rolling(7, "2026-10-15"), new Map(), sum)).toEqual({ known: false });
+    expect(over({ from: "2026-10-09", to: "2026-10-15" }, new Map(), sum)).toEqual({
+      known: false,
+    });
   });
 
   it("folds only the days that have a value, and says how many", () => {
@@ -62,7 +47,9 @@ describe("over: an unlogged day is not zero", () => {
   });
 
   it("a day with a real zero is known", () => {
-    expect(over(dayWindow("2026-10-15"), new Map([["2026-10-15", 0]]), sum)).toEqual({
+    expect(
+      over({ from: "2026-10-15", to: "2026-10-15" }, new Map([["2026-10-15", 0]]), sum),
+    ).toEqual({
       known: true,
       value: 0,
       days: 1,

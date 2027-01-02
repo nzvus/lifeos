@@ -1,6 +1,6 @@
 /**
- * The day's sky by the hour (VIS-61's colours): shared by `DayHero` and the band at the top
- * (`PartsBand`), so both read as one piece (his §267 (c)). A plain module: a server page calls it.
+ * The day's sky by the hour (VIS-61's colours): shared by the day's card and the band at the
+ * top (`PartsBand`), so both read as one piece (his §267 (c)). A plain module: a server page calls it.
  */
 import type { CSSProperties } from "react";
 

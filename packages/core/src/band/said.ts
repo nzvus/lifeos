@@ -94,8 +94,3 @@ export const nightIn = (value: unknown): NightMinutes => {
   const s = saidIn(value);
   return s && "minutes" in s ? s.minutes : {};
 };
-/** Up to when the band knows the day of this row (its steps, its vitals); null: it does not say. */
-export const knownTo = (value: unknown): Date | null => {
-  const s = saidIn(value);
-  return s && "to" in s ? new Date(s.to * 1000) : null;
-};

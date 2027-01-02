@@ -468,9 +468,7 @@ describe("a batch stored (DT-66, DT-30)", () => {
       format: V2_FORMAT,
       version: V2_VERSION,
       exportedAt: now.toISOString(),
-      account: null,
       tables,
-      report: { from: {}, counts: {}, dropped: [], estimates: 0, notes: [] },
     } as unknown as V2File;
     await replaceFile(server as never, file, a.id);
     expect(await listed(a)).toEqual([]);

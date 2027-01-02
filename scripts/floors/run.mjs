@@ -57,7 +57,6 @@ async function start(item) {
     port: PORT,
     now: NOW,
     first: opt("--first", "page"),
-    bandOn: item?.bandOn,
     email: process.env.REPLAY_EMAIL ?? "agent-preview@example.invalid",
     password: process.env.REPLAY_PASSWORD ?? "preview-password-123",
   });

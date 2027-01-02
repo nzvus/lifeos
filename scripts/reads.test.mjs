@@ -38,7 +38,7 @@ describe("reads.mjs, the inventory of every read… (MOD-56)", () => {
     expect(total).toBe(rows.length);
   });
 
-  it("finds what was opened by hand: a composition, a caller through an index, a read no one calls", () => {
+  it("finds what was opened by hand: a composition, a caller through an index", () => {
     const by = Object.fromEntries(rows.map((r) => [r.name, r]));
     // core/day/water-read.ts calls readClock and readDaysAnd (read-door slice 4; readSpans before it)
     expect(by.readWaterWeek.composes.split(" ")).toEqual(
@@ -46,8 +46,5 @@ describe("reads.mjs, the inventory of every read… (MOD-56)", () => {
     );
     // the device's worker reaches it (packages/app/src/device/asks.ts)
     expect(by.readWaterWeek.current).toContain("worker");
-    // features/training/session-score.ts: exported, named by no file and no test
-    expect(by.readSessionScores.callers).toBe("");
-    expect(by.readSessionScores.current).toBe("");
   });
 });

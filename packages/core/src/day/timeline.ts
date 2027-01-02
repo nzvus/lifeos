@@ -82,8 +82,6 @@ export type Day = {
   clock: DayClock;
   timed: DayItem[];
   untimed: DayItem[];
-  /** User kinds that could not be read: their entries show as plain items. */
-  invalidKinds: { key: string; reason: string }[];
 };
 
 /** The minute of the logical day `day` an instant falls at, in the person's zone. */
@@ -228,6 +226,5 @@ export function composeDay(rows: DayRows, registry: KindRegistry): Day {
     clock: rows.clock,
     timed,
     untimed,
-    invalidKinds: [...registry.invalid],
   };
 }

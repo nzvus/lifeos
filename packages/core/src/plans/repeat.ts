@@ -52,7 +52,6 @@ import { hasLines } from "../kinds/traits";
 import { defineVerb, run, within, type Verb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import { blockWhen, FROM, INTO, OF, PART, TITLE, type BlockWhen } from "./blocks";
-import { clockText } from "./day-type";
 import { LASTS, ownLength } from "./own-length";
 import {
   AREA_OF,
@@ -218,6 +217,12 @@ function heldBy(what: What) {
   return { parts, values };
 }
 const WHAT_FIELDS = ["kind", "defaults", OF];
+
+/** «08:30»: how a blocco's `at` is stored (`blockWhen` reads it back). */
+const clockText = (min: number) =>
+  String(Math.floor(min / 60) % 24).padStart(2, "0") +
+  ":" +
+  String(min % 60).padStart(2, "0");
 
 /** Its days and its hour or part, from `from` on. */
 function whenValues({ days, at }: RepeatWhen, from: string): BlockValue[] {

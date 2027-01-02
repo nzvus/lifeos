@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { apply } from "./apply";
 import type { Cycle, CycleInput } from "./cycle";
 import { cyclePlan } from "./cycle";
-import type { Block } from "./model";
 
 const steps = [
   { position: 0, keys: ["push"] },
@@ -90,29 +88,5 @@ describe("cycle by date: dinner rotates four recipes", () => {
     expect(
       names({ cycle: dinners, today: "2026-10-05", done: [], days: 3, overrides }),
     ).toEqual(["05 pasta", "06 pizza", "07 legumes"]);
-  });
-});
-
-describe("a block bound to a cycle", () => {
-  const training: Block = {
-    id: "t",
-    kind: "session",
-    when: { type: "at", min: 1080 },
-    cycle: "prog",
-  };
-  const ctx = (step: { position: number; keys: string[] } | undefined) => ({
-    date: "2026-10-02",
-    entries: [],
-    history: [],
-    ...(step ? { steps: new Map([["prog", step]]) } : {}),
-  });
-  let n = 0;
-  const id = () => `e${++n}`;
-  it("takes the step due as its item; a rest or an unknown step plans nothing", () => {
-    expect(
-      apply([training], ctx({ position: 1, keys: ["pull"] }), id).map((e) => e.item),
-    ).toEqual(["pull"]);
-    expect(apply([training], ctx({ position: 2, keys: [] }), id)).toEqual([]);
-    expect(apply([training], ctx(undefined), id)).toEqual([]);
   });
 });

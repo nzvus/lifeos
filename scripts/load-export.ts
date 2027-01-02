@@ -41,20 +41,12 @@ if (!owner) {
   console.error("no account with that email: create it in the app first");
   process.exit(1);
 }
-const v2 = {
+const v2: V2File = {
   format: V2_FORMAT,
   version: V2_VERSION,
   exportedAt: raw.exportedAt,
-  account: null,
   tables: raw.tables,
-  report: {
-    from: { format: raw.format, version: 1, exportedAt: raw.exportedAt, refined: false },
-    counts: {},
-    dropped: [],
-    estimates: 0,
-    notes: [],
-  },
-} as unknown as V2File;
+};
 await replaceFile(db as never, v2, owner.id);
 const rows = Object.values(raw.tables).reduce((a, t) => a + t.length, 0);
 console.log(`loaded ${rows} rows into ${email}`);

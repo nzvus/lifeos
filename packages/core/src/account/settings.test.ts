@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
-import { checkSettings, hasSettings, readSettings, saveSettings } from "./settings";
+import { checkSettings, readSettings, saveSettings } from "./settings";
 
 const form = (over = {}) => ({
   sex: "male",
@@ -73,7 +73,6 @@ describe("saving the settings", () => {
   afterAll(() => close());
 
   it("makes the row on the first save, changes it after; another person's stays", async () => {
-    expect(await hasSettings(db, a)).toBe(false);
     expect((await readSettings(db, a)).boundaryMin).toBe(240);
     const p = checkSettings(form(), 2026);
     if (!p.ok) throw new Error("expected valid settings");
@@ -84,6 +83,6 @@ describe("saving the settings", () => {
       heightCm: "178.5",
       boundaryMin: 300,
     });
-    expect(await hasSettings(db, b)).toBe(false);
+    expect((await readSettings(db, b)).boundaryMin).toBe(240);
   });
 });

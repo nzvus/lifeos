@@ -1,4 +1,4 @@
-// «È una ricetta di…» (Q-569 (a), MOD-21, W-159): a saved meal joined to a dish as one of its
+// «Unisci» (Q-569 (a), MOD-21, W-159): a saved meal joined to a dish as one of its
 // ricette, on made-up meals. What names it — its voci, the meals holding it, a blocco — reads the
 // same before and after; one «Annulla» puts all back.
 import { and, eq } from "drizzle-orm";
@@ -21,7 +21,7 @@ import { ownerTables } from "../verbs/property";
 import { revert } from "../verbs/writer";
 import { readFoodChoices, readRecipeChoices } from "./catalog";
 import { lineTotals } from "./totals";
-import { createWay, joinMeal, joinMealVerb, makeWayOf, makeWayOfVerb } from "./way-verbs";
+import { createWay, joinMeal, joinMealVerb } from "./way-verbs";
 import { wayLabels } from "./ways";
 
 const TODAY = "2026-12-20";
@@ -127,7 +127,7 @@ beforeEach(async () => {
   await eaten(id["Gelato alle noci"]!, DAYS[2]!, "75");
 });
 const join = (meal = "Gelato alle noci", dish = "Gelato") =>
-  makeWayOf(db, o, id[meal]!, id[dish]!);
+  joinMeal(db, o, id[meal]!, id[dish]!);
 
 it("the meal is a ricetta of the dish, its lines whole; its days read the same names and totals", async () => {
   const before = await logged();
@@ -137,7 +137,7 @@ it("the meal is a ricetta of the dish, its lines whole; its days read the same n
     ["Gelato alle noci", "37.5"],
   ]);
   const lines = await foodsOf("Gelato alle noci");
-  expect(await join()).toBe("ok");
+  expect(await join()).toBe("way");
   expect(await logged()).toEqual(before);
   const recipes = await read();
   expect(recipes.map((r) => r.name)).toEqual(["Gelato"]);
@@ -166,12 +166,13 @@ it("one «Annulla» puts every table back", async () => {
     id["Gelato alle noci"]!,
   );
   const before = await ownerTables(db, o);
-  const done = await run(db, o, makeWayOfVerb, {
+  const done = await run(db, o, joinMealVerb, {
     mealId: id["Gelato alle noci"],
     dishId: id["Gelato"],
+    at: new Date(),
   });
   if (!done.ok) throw new Error(done.refused);
-  expect(done.value).toBe("ok");
+  expect(done.value).toBe("way");
   expect(await ownerTables(db, o)).not.toEqual(before);
   expect(await revert(db, o, done.changes)).toEqual({ ok: true });
   expect(await ownerTables(db, o)).toEqual(before);
@@ -189,7 +190,7 @@ it("a dish with ricette of its own: all go under the other, an archived one stil
   const binned = await more("Noci e rum");
   expect((await act(db, o, "archive", "recipe_way", old, {})).ok).toBe(true);
   expect((await act(db, o, "delete", "recipe_way", binned, {})).ok).toBe(true);
-  expect(await join()).toBe("ok");
+  expect(await join()).toBe("way");
   expect(await waysOf("Gelato")).toEqual(["Gelato alle noci", "Gelato", "Noci e miele"]);
   for (const w of [old, binned])
     expect((await act(db, o, "restore", "recipe_way", w, {})).ok).toBe(true);
@@ -219,7 +220,7 @@ it("a line inside other meals: they keep their foods, one holding the dish too, 
     },
   ]);
   const was = [await foodsOf("Coppa"), await foodsOf("Gelato")];
-  expect(await join()).toBe("ok");
+  expect(await join()).toBe("way");
   const dish = (await read()).find((r) => r.name === "Gelato")!;
   const first = dish.ways!.find((w) => w.recipeId === id["Gelato"])!;
   expect([
@@ -300,7 +301,7 @@ it("one name twice under the dish is refused, nothing written", async () => {
   expect(await join()).toBe("taken");
   expect(await ownerTables(db, o)).toEqual(before);
   await act(db, o, "delete", "recipe_way", (own as { id: string }).id, {});
-  expect(await join()).toBe("ok");
+  expect(await join()).toBe("way");
 });
 
 it("itself, an archived one, a ricetta, another person's: gone, nothing written", async () => {
@@ -322,7 +323,7 @@ it("itself, an archived one, a ricetta, another person's: gone, nothing written"
     [theirs, mine["Gelato"]],
     [mine["Gelato"], theirs],
   ] as const)
-    expect(await makeWayOf(db, o, meal!, dish!)).toBe("gone");
+    expect(await joinMeal(db, o, meal!, dish!)).toBe("gone");
   expect(await ownerTables(db, o)).toEqual(before);
 });
 
@@ -334,7 +335,7 @@ it("a blocco of the meal still writes its previsto, and is saved again with it (
   if (!made.ok) throw new Error(made.refused);
   const items = { items: [{ id: id["Gelato alle noci"]!, quantity: 1 }] };
   expect(await setBlockWhat(db, o, made.id, items)).toBe("ok");
-  expect(await join()).toBe("ok");
+  expect(await join()).toBe("way");
   expect(await setBlockWhat(db, o, made.id, items)).toBe("ok");
   expect(await writeDayPlan(db, o, TODAY, CLOCK)).toBe(1);
   const [e] = await db
@@ -350,7 +351,7 @@ it("a blocco of the meal still writes its previsto, and is saved again with it (
 });
 
 it("an export and its restore keep it a ricetta, and the days as they were", async () => {
-  expect(await join()).toBe("ok");
+  expect(await join()).toBe("way");
   const before = [await read(), await logged()];
   const file = JSON.parse(JSON.stringify(await exportAll(db, o, new Date()))) as V2File;
   await replaceFile(db as never, file, o.id);

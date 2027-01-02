@@ -6,7 +6,6 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { act } from "../verbs";
 import {
   blocksOn,
-  blockSeedOf,
   blockWhen,
   listBlocks,
   parseRecurrence,
@@ -193,47 +192,19 @@ describe("readBlocks (MOD-36)", () => {
     expect(await listBlocks(db, b, true)).toEqual([]);
   });
 
-  it("PL-44 «Ripeti»: a voce's object with its servings, or its type with its category; never another's", async () => {
-    const [meal] = await db
-      .insert(s.catalogItems)
-      .values({ userId: a.id, catalog: "recipe", name: "AVENA, Marmellata" })
-      .returning({ id: s.catalogItems.id });
-    const entry = async (o: Owner, v: Partial<typeof s.entries.$inferInsert>) =>
-      (
-        await db
-          .insert(s.entries)
-          .values({ userId: o.id, kind: "meal", day: "2026-11-10", status: "done", ...v })
-          .returning({ id: s.entries.id })
-      )[0]!.id;
-    const start = new Date("2026-11-10T06:30:00Z");
-    const breakfast = await entry(a, { itemId: meal!.id, startAt: start });
-    await db
-      .insert(s.entryValues)
-      .values({ userId: a.id, entryId: breakfast, field: "servings", num: "1.5" });
-    expect(await blockSeedOf(db, a, breakfast)).toEqual({
-      name: "AVENA, Marmellata",
-      kind: "meal",
-      day: "2026-11-10",
-      startAt: start,
-      what: { items: [{ id: meal!.id, quantity: 1.5 }] },
-    });
-    const study = await entry(a, { kind: "activity" });
-    await db
-      .insert(s.entryValues)
-      .values({ userId: a.id, entryId: study, field: "category", text: "study" });
-    const seed = (await blockSeedOf(db, a, study))!;
-    expect(seed).toMatchObject({
-      name: null,
-      what: { kind: "activity", defaults: { category: "study" } },
-    });
-    expect(await blockSeedOf(db, b, study)).toBeNull();
+  it("a type saved again keeps its category, another type drops it (PL-03)", async () => {
     // Its type and category held by a new blocco (PL-03).
     const made = await act(db, a, "create", "block", null, {
       name: "Studio",
       values: { area: "Mente", recurrence: '{"type":"weekdays","days":[2]}' },
     });
     if (!made.ok) throw new Error(made.refused);
-    expect(await setBlockWhat(db, a, made.id, seed.what)).toBe("ok");
+    expect(
+      await setBlockWhat(db, a, made.id, {
+        kind: "activity",
+        defaults: { category: "study" },
+      }),
+    ).toBe("ok");
     expect((await readBlocks(db, a)).find((x) => x.id === made.id)).toMatchObject({
       kind: "activity",
       defaults: { category: "study" },
