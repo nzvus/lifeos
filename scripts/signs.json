@@ -111,7 +111,7 @@
     "packages/kit/src/LiveRun.tsx#LiveSet/.star": "says: barSaid",
     "packages/kit/src/LiveRun.tsx#LiveSet/.was": "says: barSaid",
     "packages/kit/src/LiveRun.tsx#LiveSet/legend .was": "not: the last time's own number",
-    "packages/kit/src/MacroRings.tsx#Lights/.k-ring-hatch": "says: ringSaid, in DayCard.tsx",
+    "packages/kit/src/MacroRings.tsx#Hatch/.k-ring-hatch": "says: ringSaid, in DayCard.tsx",
     "packages/kit/src/MacroRings.tsx#MacroRings/.k-ring-mean": "says: ringSaid, in DayCard.tsx",
     "packages/kit/src/MacroRings.tsx#MacroRings/.k-ring-range": "says: ringSaid, in DayCard.tsx",
     "packages/kit/src/MeasureTree.tsx#Bullet/.band": "silent",
