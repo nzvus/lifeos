@@ -193,7 +193,9 @@ for (const [f, sf] of src) {
 
 // 4. Which pages reach a calling file (the current list of `source.mjs`, rule 12).
 const APP = path.join(ROOT, "shells/web/src/app");
-const pages = files.filter((f) => f.startsWith(APP) && /\/(page\.tsx|route\.ts)$/.test(f));
+const pages = files.filter(
+  (f) => f.startsWith(APP) && /\/(page\.tsx|route\.ts)$/.test(f),
+);
 const closure = (start) => {
   const seen = new Set([start]);
   const todo = [start];
@@ -474,10 +476,7 @@ const GROUP = {
 //  M  a read of a measure: `lineValues`, which joins 3c.
 // A kind that does not hold is said in its line («!»).
 const HELPERS = {
-  twinAsked: [
-    "W",
-    "a live twin by name; `liveTwin` (the verbs), `readFor`",
-  ],
+  twinAsked: ["W", "a live twin by name; `liveTwin` (the verbs), `readFor`"],
   onSettingsNow: [
     "W",
     "the settings as they are, for an «Annulla» that moved a part; `revert`",

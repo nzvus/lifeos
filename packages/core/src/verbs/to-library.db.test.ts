@@ -68,7 +68,7 @@ const line = (
 ) => ({ itemId, productId, name, quantity, unit: "g", per100 });
 
 /** A done voce of the day with these lines; its id. */
-const voce = (
+const doneEntry = (
   db: Db,
   o: Owner,
   lines: ReturnType<typeof line>[] | undefined,
@@ -118,8 +118,10 @@ async function seed(db: Db, o: Owner) {
     { partItemId: est, quantity: "2", unit: null, defaults: {} },
   ]);
   const estimated = [{ field: "estimated", bool: true }];
-  const entry = (lines?: Parameters<typeof voce>[2], more?: Parameters<typeof voce>[3]) =>
-    voce(db, o, lines, more);
+  const entry = (
+    lines?: Parameters<typeof doneEntry>[2],
+    more?: Parameters<typeof doneEntry>[3],
+  ) => doneEntry(db, o, lines, more);
   const ids: Record<Case, string> = {
     changed: await entry(
       [
@@ -500,7 +502,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
   it("a food only taken out: the dish's name with a number, once for the same foods", async () => {
     const { o, meal, egg } = await person();
     const day = (quantity: string) =>
-      voce(db, o, [line(egg, "Uova", quantity)], { itemId: meal });
+      doneEntry(db, o, [line(egg, "Uova", quantity)], { itemId: meal });
     const named = async (id: string) =>
       (await toLibrary(db, o, id, undefined, "auto")) as { name: string };
     expect((await named(await day("120"))).name).toBe("Riso e uova 2");
@@ -544,7 +546,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     return { value: r.value, seen };
   }
   const roughDay = (o: Owner, lines: ReturnType<typeof line>[]) =>
-    voce(db, o, lines, { values: [{ field: "estimated", bool: true }] });
+    doneEntry(db, o, lines, { values: [{ field: "estimated", bool: true }] });
 
   it("a second stima of a saved one's name: the same numbers, that one; others stay on the day (W-56)", async () => {
     const { o, est } = await person();
@@ -611,7 +613,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     expect(one).toMatchObject({ did: "same" });
     expect(one).not.toHaveProperty("way");
     // the first keeps its eggs, the new one has none
-    const plain = await voce(db, o, [line(rice, "Riso", "80")], { itemId: meal });
+    const plain = await doneEntry(db, o, [line(rice, "Riso", "80")], { itemId: meal });
     expect(await toLibrary(db, o, plain, undefined, "auto")).toMatchObject({
       did: "made",
     });
@@ -660,7 +662,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
         .where(eq(s.catalogItems.id, brand));
       // put on a day, the riga lands on the food's usual marca, another one
       const day = (itemId: string, x: number, more: ReturnType<typeof line>[] = []) =>
-        voce(
+        doneEntry(
           db,
           o,
           [
@@ -721,7 +723,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
       .set({ archivedAt: NOW })
       .where(eq(s.catalogItems.id, brand));
     const halves = [line(rice, "Riso", "50", other), line(rice, "Riso", "50", brand)];
-    const e = await voce(db, o, halves, { itemId: meal });
+    const e = await doneEntry(db, o, halves, { itemId: meal });
     expect(await toLibrary(db, o, e)).toMatchObject({ did: "same" });
   });
 });
