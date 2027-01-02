@@ -66,7 +66,7 @@ function cacheStorage() {
 
 type Heard = Record<string, ((e: unknown) => void)[]>;
 
-function worker(address: string, server: { files: Files | null }) {
+function worker(address: string, server: { files: Files | null }, stands = address) {
   const heard: Heard = {};
   const caches = cacheStorage();
   const asked: { path: string; credentials: string }[] = [];
@@ -74,7 +74,7 @@ function worker(address: string, server: { files: Files | null }) {
   let skips = 0;
   const self = {
     location: { href: url, origin: ORIGIN },
-    registration: { active: { scriptURL: url } },
+    registration: { active: { scriptURL: ORIGIN + stands } },
     skipWaiting: () => void (skips += 1),
     clients: { claim: () => {} },
     addEventListener: (type: string, f: (e: unknown) => void) =>
@@ -140,6 +140,19 @@ describe("the service worker (W-237 A2)", () => {
     // its place is asked for as it installs: each new address asks once (`device/tend.ts`)
     w.heard["install"]!.forEach((f) => f({}));
     expect(w.skipped()).toBe(1);
+  });
+
+  it("a changed file waits for the pages to close only where Oggi is kept already (W-237 (8))", () => {
+    const skips = (address: string, stands: string) => {
+      const w = worker(address, { files: null }, stands);
+      w.heard["install"]!.forEach((f) => f({}));
+      return w.skipped();
+    };
+    expect(skips("/sw.js?oggi", "/sw.js?oggi")).toBe(0);
+    expect(skips("/sw.js?oggi&1", "/sw.js?oggi&1")).toBe(0);
+    // turned on, and turned off: at once
+    expect(skips("/sw.js?oggi", "/sw.js")).toBe(1);
+    expect(skips("/sw.js?1", "/sw.js?oggi")).toBe(1);
   });
 
   it("as /sw.js?oggi: the push too, and the page with all it names, asked with no cookie", async () => {

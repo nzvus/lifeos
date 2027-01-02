@@ -77,7 +77,9 @@ export async function tendShell(
   const keep = async () => {
     // the one that stands keeps its address: another would be one more swap
     const now = (await sw.getRegistration("/"))?.active;
-    await register(isKeeper(now) ? now!.scriptURL : KEEPER);
+    // a changed file waits there till no page is open (`sw.js` «install»): its place is not asked
+    if (isKeeper(now)) await sw.register(now!.scriptURL);
+    else await register(KEEPER);
     const { active } = await sw.ready;
     if (isKeeper(active)) active!.postMessage("renew");
   };
