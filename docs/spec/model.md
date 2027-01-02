@@ -424,8 +424,8 @@ step 8 removes it; the model from then on is MOD-68.
 - **MOD-60** Relations are declared on types and computed, never typed: before/after with a gap
   (pre-workout 0–3 h, post 0–2 h, pre-sleep 0–3 h, caffeine 6 h before bed), during, since last.
   They show as labels, feed metric filters and the context line. Meal roles come from the time;
-  pre/post are labels, not roles. [n04, c03, FOOD-34, PROD-14] — Today: built
-  (`core/engines/time/relations.ts`); FOOD-19 and ADR-0044's extra moments are superseded.
+  pre/post are labels, not roles. [n04, c03, FOOD-34, PROD-14] — Today: before/after built
+  (`core/engines/time/relations.ts`), during and since last written and tested, on no screen; FOOD-19 and ADR-0044's extra moments are superseded.
   *Since the edit engine's change (archive/2026-12-05-edit-engine) —* adds (Q-503 (a), Q-504 (a), his W-133): a type's **advised
   hours**, a relation on an anchor (the day's wake, its bed, a session's start or end) with a gap, its source and its
   strength; a weak one is an estimate (PRD-22). The anchors come from the day itself, else his usual (the middle of his last

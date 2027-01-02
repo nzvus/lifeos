@@ -59,7 +59,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-12** Relation labels (MOD-60) carry their evidence hints: pre-workout carbs 0.5–1 g/kg 1–3 h before;
   post-workout protein 0.25–0.4 g/kg within 2 h; pre-sleep protein ≈ 0.4 g/kg; judged only through the
   score's «timing» part (FD-51). [FOOD-09, FOOD-34, c03, E5 «Slots»; ISSN 2017, Jäger
-  doi:10.1186/s12970-017-0177-8] — Today: built (`targets/slots.ts`).
+  doi:10.1186/s12970-017-0177-8] — Today: built (`food/moment.ts`).
 - **FD-13** Never «colazione saltata» for an empty slot. Advice (MOD-52) only when the energy of a time band
   (a metric window, MOD-40) is under his usual for that band. [FOOD-34, FOOD-36, n04] — Today: not built (no
   band metric; the threshold is set by the change that builds it).
@@ -80,10 +80,10 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-23** Estimated continuously, changed weekly: the week's targets are made on the first open of a day
   in it, from MOD-54 over the 56 days before its Monday, and kept 7 days; no «accetta»; «Ricalcola la
   settimana» remakes them. A day's own numbers are a Decision (MOD-44). The week's carry-over (±30 %, never
-  under the BMR) is advice only. [targets §9.1 §9.3, v1 ADR-0047, MacroFactor help art. 222] — Today: built.
+  under the BMR) is advice only. [targets §9.1 §9.3, v1 ADR-0047, MacroFactor help art. 222] — Today: built, the carry-over on no screen.
 - **FD-24** No fixed day models (Rest, Run, Gym): no day types (MOD-32). A meal blocco's kcal and protein
   share is derived from the goal and only judges and advises (MOD-35); slot target = share × day targets.
-  [x04, c04, E5 «Slots»] — Today: `slotTargets` built; old models in `templates` until phase 4.
+  [x04, c04, E5 «Slots»] — Today: `slotTargets` written and tested, called by nothing (FD-55 judges a meal without it); old models in `templates` until phase 4.
 
 ## 4. Bands (MOD-41)
 - **FD-30** Four levels: da evitare · pessimo · ok · ottimo. Score: 1 in ottimo; ok 1 → 0.5 to its far edge;

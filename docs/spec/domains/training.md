@@ -116,7 +116,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   else the role's default: heavy compound (≤ 6 reps or ≥ 85 % e1RM) 120 s, other compound
   90 s, isolation and core 60 s. Shown with its source («tua media 78 s»). [TRAIN-03,
   TRAIN-14, TRAIN-05, tr §5.4, E6; ACSM 2009, Schoenfeld 2016, Singer 2024] — Today: built
-  (`rests.ts` `learntRest`).
+  (`rests.ts` `learntRest`), by the reps; the 85 % e1RM half is written, no caller gives it.
 - **TR-11** **Adaptive:** +30 s (up to the cap) when reps fall across sets at the top load by
   ≥ 2 **and** ≥ his usual fall + 2 (the median of his sessions) in 2 of the last 3 sessions — a
   session worse than usual, never his normal 10 · 9 · 8 (Q-48 (a1), 25 Nov: it fired every
