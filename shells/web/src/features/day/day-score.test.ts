@@ -17,6 +17,7 @@ import {
   weightOn,
 } from "./day-score";
 import { presentDay } from "./nutrients";
+import type { ScoreContext } from "./score";
 
 // A day of the developer's size: 2 200 kcal, 146 g protein, 7.2 g salt.
 const food = item("meal", {
@@ -34,6 +35,17 @@ const food = item("meal", {
 });
 const n = (d: Day, t: FoodTargets | null = null) =>
   presentDay(d, t, new Map(), null, 75.6)?.nutrients ?? null;
+
+const ctx: ScoreContext = {
+  date: "2026-10-19",
+  clock: { timeZone: "Europe/Rome", boundaryMin: 0 },
+  weighings: null,
+  weightGoal: null,
+  nights: [],
+  sex: null,
+  foods: new Map(),
+  now: null,
+};
 
 describe("the day's score (dossiers/ranges.md §5)", () => {
   it("a day said roughly is not judged on its food, and is in no other day's mean (BD-46)", () => {
@@ -172,16 +184,7 @@ describe("the day's score (dossiers/ranges.md §5)", () => {
         micros: null,
         weighings: [{ day: "2026-10-19", kg: 75.6 }],
       }),
-      ctx: {
-        date: "2026-10-19",
-        clock: { timeZone: "Europe/Rome", boundaryMin: 0 },
-        weighings: null,
-        weightGoal: null,
-        nights: [],
-        sex: null,
-        foods: new Map(),
-        now: null,
-      },
+      ctx,
       today: "2026-10-24",
       nowMinute: 600,
     });
@@ -206,16 +209,7 @@ describe("the day's score (dossiers/ranges.md §5)", () => {
         micros: null,
         weighings: [],
       }),
-      ctx: {
-        date: "2026-10-19",
-        clock: { timeZone: "Europe/Rome", boundaryMin: 0 },
-        weighings: null,
-        weightGoal: null,
-        nights: [],
-        sex: null,
-        foods: new Map(),
-        now: null,
-      },
+      ctx,
       today: "2026-10-24",
       nowMinute: 600,
     });

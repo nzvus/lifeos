@@ -86,6 +86,12 @@ export function handOf(
   return { hand, calls };
 }
 
+/** The phone's `localStorage`, over a map the test reads. */
+export const storeOf = (held: Map<string, string>) => ({
+  getItem: (k: string) => held.get(k) ?? null,
+  setItem: (k: string, v: string) => void held.set(k, v),
+});
+
 export function keptOf(from: Kept = NOTHING_KEPT) {
   let k = from;
   return { get: () => k, set: (to: Kept) => void (k = to) };

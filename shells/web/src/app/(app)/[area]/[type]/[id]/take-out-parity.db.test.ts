@@ -5,8 +5,8 @@ import { removeEntry } from "@/app/(app)/oggi/day-acts";
 import { skipRepeat } from "@/app/(app)/oggi/repeat-acts";
 import {
   asks,
+  DAYS,
   EVENING,
-  BY_HAND,
   NIGHT,
   NOW,
   planBed,
@@ -45,7 +45,7 @@ let close: () => Promise<void>;
 let a: Owner;
 let n = 0;
 const bed = planBed(() => ({ db, a }));
-const { repeat, both, place, kept, written, filled } = bed;
+const { repeat, cases, both, place, kept, filled } = bed;
 type Thing = Awaited<ReturnType<typeof bed.thing>>;
 beforeAll(async () => {
   const t = await createTestDb({ reads: "plain" });
@@ -80,40 +80,11 @@ const rows = async () =>
     "",
   );
 
-const CASES = [
-  {
-    ...{ name: "planned by hand alone", hour: BY_HAND, after: [] },
-    set: (t: Thing, day: IsoDate) => t.put(day, BY_HAND),
-  },
-  {
-    ...{ name: "by hand over a repeat", hour: BY_HAND, after: [] },
-    set: async (t: Thing, day: IsoDate) => {
-      await repeat(t, EVENING);
-      return t.put(day, BY_HAND);
-    },
-  },
-  {
-    ...{ name: "written by the repeat", hour: EVENING, after: [] },
-    set: async (t: Thing, day: IsoDate) =>
-      written(await repeat(t, EVENING), day, EVENING),
-  },
-  {
-    ...{ name: "by hand over one of two repeats", hour: EVENING, after: [NIGHT] },
-    set: async (t: Thing, day: IsoDate) => {
-      await repeat(t, EVENING);
-      await repeat(t, NIGHT);
-      return t.put(day, EVENING);
-    },
-  },
-];
-const DAYS = [
-  ["today", TODAY],
-  ["a coming day", on(3)],
-] as const;
-
-it.each(DAYS.flatMap(([when, day]) => CASES.map((c) => ({ ...c, when, day }))))(
+it.each(
+  DAYS.flatMap(([when, day]) => cases.slice(0, 4).map((c) => ({ ...c, when, day }))),
+)(
   "$name, $when: the swipe and the key are one",
-  async ({ set, hour, after, day }) => {
+  async ({ set, before: [hour], after, day }) => {
     const t = await bed.thing("scheda");
     const id = await set(t, day);
     const before = await rows();
@@ -123,12 +94,12 @@ it.each(DAYS.flatMap(([when, day]) => CASES.map((c) => ({ ...c, when, day }))))(
     expect(await both(t, day)).toEqual(stands(...after));
     expect(await undo(db, a, kept(swiped))).toMatchObject({ ok: true });
     expect(await rows()).toBe(before);
-    const pressed = await key(t, day, hour);
+    const pressed = await key(t, day, hour!);
     expect(await rows()).toBe(left);
     await back(pressed);
     expect(await rows()).toBe(before);
     // out for good, whoever opens the day
-    await key(t, day, hour);
+    await key(t, day, hour!);
     await writeDayPlan(db, a, day, clock);
     expect(await both(t, day)).toEqual(stands(...after));
   },
