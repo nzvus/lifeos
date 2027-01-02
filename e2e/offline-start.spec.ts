@@ -9,6 +9,7 @@ import {
   begin,
   context,
   drunk,
+  glassDrawn,
   finish,
   open,
   says,
@@ -86,7 +87,7 @@ test("opened again: drawn before its database is open, with what was written; a 
   page = await open(true);
   await listening(page, true);
   await page.goto(URL0 + TODAY);
-  await expect.poll(() => drunk(page)).not.toEqual(before);
+  await glassDrawn(page, before);
   const after = await drunk(page);
   // on the day drawn ahead (`offline-early.spec.ts`), or on the live one: the database shut
   const { tapped } = await saidOn(page);

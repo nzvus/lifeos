@@ -237,13 +237,14 @@ export const looksText = (it: Looks) =>
  * What stands above the drawing in the page, run as it is read and before it is seen: with any
  * doubt it is not shown and the page waits as before (P4). A tap on it is noted, by its place
  * among the page's and its name, and done once the live day stands (`tapsMade`); after those a page
- * closed too soon left.
+ * closed too soon left. Heard at the window, the first to know: React listens on the document, and
+ * while it brings the page to life it stops a tap it cannot place yet, so none came down to the day.
  */
 export const guard = (from: number, to: number, looks: string) =>
   `<style>#lifeos-early:not([hidden])+main{display:none}#lifeos-early [data-late]{visibility:hidden}</style>` +
   `<script>(function(d){try{var s=localStorage,n=Date.now(),l=[];for(var i=0;i<s.length;i++){var k=s.key(i);if(k.indexOf("lifeos.level.")===0||k==="lifeos.oggi.filters")l.push([k,s.getItem(k)])}l.sort(function(a,b){return a[0]<b[0]?-1:1});` +
   `if(n<${from}||n>${to}||JSON.stringify(l)!==${JSON.stringify(looks).replace(/</g, "\\u003c")}||s.getItem("lifeos.locale")!=="oggi"||s.getItem("lifeos.locale.out")||(s.getItem("lifeos.locale.refused")&&navigator.onLine)||matchMedia("(display-mode: standalone)").matches)throw 0;` +
-  `var K=${JSON.stringify(KEPT_TAPS)},t=window.lifeosTaps=JSON.parse(s.getItem(K)||"[]");d.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var b=e.target.closest(${JSON.stringify(TAPS)});if(!b)return;var m=function(x){return x.getAttribute("aria-label")||x.textContent},a=[].filter.call(d.querySelectorAll(${JSON.stringify(TAPS)}),function(x){return m(x)===m(b)});t.push([m(b),a.indexOf(b),a.length,Date.now(),!b.matches(${JSON.stringify(OPENS)})]);s.setItem(K,JSON.stringify(t.filter(function(x){return x[4]})))},true);` +
+  `var K=${JSON.stringify(KEPT_TAPS)},t=window.lifeosTaps=JSON.parse(s.getItem(K)||"[]");window.addEventListener("click",function(e){if(!d.contains(e.target))return;e.preventDefault();e.stopPropagation();var b=e.target.closest(${JSON.stringify(TAPS)});if(!b)return;var m=function(x){return x.getAttribute("aria-label")||x.textContent},a=[].filter.call(d.querySelectorAll(${JSON.stringify(TAPS)}),function(x){return m(x)===m(b)});t.push([m(b),a.indexOf(b),a.length,Date.now(),!b.matches(${JSON.stringify(OPENS)})]);s.setItem(K,JSON.stringify(t.filter(function(x){return x[4]})))},true);` +
   `d.addEventListener("focusin",function(e){e.target.blur()})}catch(e){d.hidden=true}})(document.currentScript.parentNode)</script>`;
 
 /**

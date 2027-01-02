@@ -3,6 +3,7 @@
 // padding è fatto male… alcune cose hanno i contorni altre no… non esistono tool appositi?».
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
+import { edgesInPage } from "../scripts/ui-edges.mjs";
 import { joinsInPage } from "../scripts/ui-joins.mjs";
 import { siblingsInPage } from "../scripts/ui-measure.mjs";
 import { giveBand, SMARTBAND } from "./band-hand";
@@ -459,6 +460,46 @@ test("conformity: a loose word, a third line, a tile in a tile, words over a dra
     empty(row(tile(100) + tile(100) + more) + row(tile(100)));
   expect(await rowsOf(""), "two still rows").toHaveLength(1);
   expect(await rowsOf(tile(200)), "the upper row slides").toEqual([]);
+});
+
+// What a tile's look says against what it is (`ui-edges.mjs`): each rule broken once, and the same kept.
+test("edges: a press with no edge, a fact with one, a chosen one not in the accent are caught (VIS-40, VIS-85)", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "360", "the same at every width");
+  const bad = async (body: string) => {
+    await page.setContent(
+      `<style>:root { --ink: #e8eee9; --herb: #74cd9d; --warn: #eca66b; --tomato: #f69c8a }
+        button { border: 0; background: none; font: inherit } .t { background: rgb(232 238 233 / 0.06); padding: 8px }
+        .e { box-shadow: inset 0 0 0 1px rgb(232 238 233 / 0.13) } .w { background: #e8eee9; color: #111 }
+        .g { background: rgb(116 205 157 / 0.2); box-shadow: inset 0 0 0 1px rgb(116 205 157 / 0.5) }
+        .b::before { content: ""; position: absolute; inset: 0; border: 1px solid rgb(232 238 233 / 0.13) }
+        .c::after { content: ""; position: absolute; right: 0; bottom: 0; width: 9px; height: 9px; border: 1px solid #fff }
+      </style><main class="k-page" style="background: #111">${body}</main>`,
+    );
+    return (await page.evaluate(edgesInPage)).map((r) => r.bad);
+  };
+  const key = (c: string, more = "") => `<button class="${c}" ${more}>Costo</button>`;
+  expect(await bad(key("t"))).toEqual(["press, no edge"]);
+  expect(await bad(key("t e"))).toEqual([""]);
+  expect(await bad(key(""))).toEqual(["press, no tile"]);
+  // the edge drawn by a piece laid over it is one; the mark in a corner is none
+  expect(await bad(key("t b", 'style="position: relative"'))).toEqual([""]);
+  expect(await bad(key("t c", 'style="position: relative"'))).toEqual(["press, no edge"]);
+  // the shape round it is its tile, and not once it stands round two
+  expect(await bad(`<div class="t e">${key("")}</div>`)).toEqual([""]);
+  expect(await bad(`<div class="t e">${key("")}${key("")}</div>`)).toEqual(
+    Array(2).fill("press, no tile"),
+  );
+  // a value typed in its pill: the pill has the edge, its tile none
+  const pill = `<div class="t">Peso <button><span class="t e">80 g</span></button></div>`;
+  expect(await bad(pill)).toEqual([""]);
+  expect(await bad(`<p class="t">80 g</p>`)).toEqual([""]);
+  expect(await bad(`<p class="t e">80 g</p>`)).toEqual(["fact, an edge"]);
+  const on = 'aria-pressed="true"';
+  expect(await bad(key("t g", on))).toEqual([""]);
+  expect(await bad(key("t w", on))).toEqual(["chosen, ground ink, edge none"]);
+  expect(await bad(key("t g"))).toEqual(["the accent, not chosen"]);
 });
 
 // The empty account above hides what a full page shows: every kind of page, a detail's too, on a

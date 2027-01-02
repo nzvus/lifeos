@@ -215,10 +215,21 @@ describe("the painter", () => {
 });
 
 describe("the guard in the page", () => {
+  const glass = {
+    early: true,
+    closest: () => glass,
+    getAttribute: () => "glass",
+    matches: () => false,
+  };
   /** Whether the drawing stays, in a page with these globals. */
   const shown = (globals: Record<string, unknown>) => {
     const script = /<script>(.*)<\/script>/.exec(guard(0, Infinity, "[]"))![1]!;
-    const place = { hidden: false, addEventListener: () => {} };
+    const place = {
+      hidden: false,
+      addEventListener: () => {},
+      contains: (e: { early: boolean }) => e.early,
+      querySelectorAll: () => [glass],
+    };
     const page = { currentScript: { parentNode: place } };
     const kept = {
       length: 0,
@@ -229,7 +240,7 @@ describe("the guard in the page", () => {
       localStorage: kept,
       navigator: { onLine: false },
       matchMedia: () => ({ matches: false }),
-      window: {},
+      window: { addEventListener: () => {} },
       ...globals,
     };
     new Function(...Object.keys(all), script)(...Object.values(all));
@@ -238,7 +249,36 @@ describe("the guard in the page", () => {
 
   it("draws in Chrome and in the phone's app, not in Chrome's installed window (W-237 (6))", () => {
     expect(shown({})).toBe(true);
-    expect(shown({ window: { Capacitor: {} } })).toBe(true);
+    expect(shown({ window: { Capacitor: {}, addEventListener: () => {} } })).toBe(true);
     expect(shown({ matchMedia: () => ({ matches: true }) })).toBe(false);
+  });
+
+  it("notes a tap at the window, before React's own listener on the document may stop it", () => {
+    let tap = (_: unknown) => {};
+    const window = {
+      lifeosTaps: [] as unknown[],
+      addEventListener: (on: string, f: typeof tap, first: boolean) => {
+        if (on === "click" && first) tap = f;
+      },
+    };
+    const kept: string[] = [];
+    const localStorage = {
+      length: 0,
+      getItem: (k: string) => (k === "lifeos.locale" ? "oggi" : null),
+      setItem: (_: string, v: string) => void kept.push(v),
+    };
+    expect(shown({ window, localStorage })).toBe(true);
+    let stopped = 0;
+    const event = (target: unknown) => ({
+      target,
+      preventDefault: () => {},
+      stopPropagation: () => (stopped += 1),
+    });
+    tap(event(glass));
+    expect(window.lifeosTaps).toEqual([["glass", 0, 1, expect.any(Number), true]]);
+    expect(JSON.parse(kept[0]!)).toEqual(window.lifeosTaps);
+    // the live day's, and the rest of the page's: not the drawing's
+    tap(event({ ...glass, early: false }));
+    expect([window.lifeosTaps.length, kept.length, stopped]).toEqual([1, 1, 1]);
   });
 });

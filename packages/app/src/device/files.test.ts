@@ -10,7 +10,7 @@ import { sized } from "./files";
 const SizedFiles = sized(OpfsAhpFS);
 
 let asked = 0;
-/** Told at each write: a worker may be gone just after it. */
+/** Told at each write and each cut: a worker may be gone just after it. */
 let written = () => {};
 /** One file of the browser's private store, in memory: what `createSyncAccessHandle` gives. */
 class Handle {
@@ -25,6 +25,10 @@ class Handle {
     return this.size;
   }
   truncate(n: number) {
+    this.grow(n);
+    written();
+  }
+  private grow(n: number) {
     if (n > this.room.length) {
       const b = new Uint8Array(Math.max(n, 2 * this.room.length));
       b.set(this.room.subarray(0, this.size));
@@ -35,7 +39,7 @@ class Handle {
   }
   write(from: ArrayBuffer | Uint8Array, { at }: { at: number }) {
     const b = new Uint8Array(from as Uint8Array);
-    if (at + b.length > this.size) this.truncate(at + b.length);
+    if (at + b.length > this.size) this.grow(at + b.length);
     this.room.set(b, at);
     written();
     return b.length;
@@ -211,5 +215,44 @@ describe("a store its page left half made", () => {
       expect((await next.query("select n from a")).rows).toEqual([{ n: 7 }]);
       await next.close();
     }
+  }, 60_000);
+});
+
+describe("a store its page left while the state file was written anew", () => {
+  afterAll(() => {
+    written = () => {};
+    vi.unstubAllGlobals();
+  });
+  const on = async (root: Folder) => {
+    vi.stubGlobal("navigator", {
+      storage: { getDirectory: () => Promise.resolve(root) },
+    });
+    const opts = { initialPoolSize: 1200, maintainedPoolSize: 20 };
+    const fs = new SizedFiles("anew", opts);
+    const db = new PGlite({ fs });
+    await db.waitReady;
+    return { fs, db };
+  };
+
+  it("opens with every row from each of its moments, and once more", async () => {
+    const root = folder();
+    const { fs, db } = await on(root);
+    await db.exec("create table a (n int); insert into a values (1)");
+    await fs.checkpointState();
+    // the copy is now of before this table: a store opened from an old one has no such row
+    await db.exec("create table b (n int); insert into b values (7)");
+    const left: Folder[] = [];
+    written = () => void left.push(root.copy());
+    await fs.checkpointState();
+    written = () => {};
+    await db.close();
+    for (const disk of left)
+      for (let time = 0; time < 2; time += 1) {
+        const next = await on(disk);
+        expect((await next.db.query("select n from b")).rows).toEqual([{ n: 7 }]);
+        await next.db.close();
+      }
+    // the copy emptied and written, then the state file itself
+    expect(left).toHaveLength(4);
   }, 60_000);
 });
