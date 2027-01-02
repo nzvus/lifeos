@@ -359,7 +359,8 @@ export function Box({
             key={i}
             className={p.fam}
             style={{
-              width: Math.round(Math.max(0, Math.min(1, p.share)) * 100) + "%",
+              // past the whole it shrinks to the line, under nothing it is none
+              width: Math.round(p.share * 100) + "%",
             }}
           />
         ))}
