@@ -5,6 +5,7 @@
  * person's median of the 14 days before with a value, else 3 h. Never the
  * silent «seduto» the steps form left after it stopped asking the level.
  */
+import { median } from "../engines/stats";
 import { addDays, type IsoDate } from "../engines/time";
 
 const LEVEL_HOURS: Readonly<Record<string, number>> = {
@@ -38,14 +39,9 @@ export function hoursOnFeetOn(day: IsoDate, days: readonly FeetDay[]): Feet {
   const own = saidOn.get(day);
   if (own) return own;
   const from = addDays(day, -LOOKBACK_DAYS);
-  const past = [...saidOn]
-    .filter(([d]) => d >= from && d < day)
-    .map(([, f]) => f.hours)
-    .sort((a, b) => a - b);
+  const past = [...saidOn].filter(([d]) => d >= from && d < day).map(([, f]) => f.hours);
   if (past.length === 0) return { hours: FEET_DEFAULT_H, source: "default" };
-  const m = past.length >> 1;
-  const hours = past.length % 2 ? past[m]! : (past[m - 1]! + past[m]!) / 2;
-  return { hours, source: "median" };
+  return { hours: median(past), source: "median" };
 }
 
 /** The words for a number of hours, in six bands (a reading, never an input). */

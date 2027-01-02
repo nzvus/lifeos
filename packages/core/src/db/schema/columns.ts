@@ -8,16 +8,10 @@
  *   - numbers are exact `numeric`, handed to TypeScript as strings; money is
  *     integer cents.
  */
-import { sql } from "drizzle-orm";
-import { numeric, timestamp, uuid } from "drizzle-orm/pg-core";
-import { user } from "./auth";
+import { numeric, uuid } from "drizzle-orm/pg-core";
+import { idColumn, tstz, user } from "./auth";
 
-export const tstz = (name: string) => timestamp(name, { withTimezone: true });
-
-export const idColumn = () =>
-  uuid("id")
-    .default(sql`pg_catalog.gen_random_uuid()`)
-    .primaryKey();
+export { idColumn, tstz };
 
 /** `user_id`: required; the rows go when the user is deleted. */
 export const ownerColumn = () =>

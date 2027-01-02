@@ -2,7 +2,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
-import { fileOf, handOf } from "./test-hand";
+import { fileOf, handOf, storeOf } from "./test-hand";
 import { day, none, ROME } from "@lifeos/core/band/test-band";
 import type { NoRows } from "@lifeos/app/device/band";
 import { band as W } from "@/i18n/band";
@@ -13,12 +13,7 @@ const user = { owner: "a", clock: ROME, send: async () => ({ is: "ok" as const }
 const held = new Map<string, string>();
 beforeEach(() => {
   held.clear();
-  vi.stubGlobal("window", {
-    localStorage: {
-      getItem: (k: string) => held.get(k) ?? null,
-      setItem: (k: string, v: string) => void held.set(k, v),
-    },
-  });
+  vi.stubGlobal("window", { localStorage: storeOf(held) });
 });
 const good = () => fileOf({ ...none, days: [day("2026-06-11T22:00Z", null)] });
 

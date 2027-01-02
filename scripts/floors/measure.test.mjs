@@ -91,12 +91,16 @@ describe("the measure's calls (W-185)", () => {
       "/oggi/[[...day]]",
       "/oggi/[type]/[id]",
       "/[area]/[type]/[id]",
+      "/[area]/sessione/[id]",
     ];
     expect(routeFor("/", routes)).toBe("/");
     expect(routeFor("/cibo/elenco?vista=pasti", routes)).toBe("/[area]/elenco");
     expect(routeFor("/oggi/ciclo/x", routes)).toBe("/oggi/[type]/[id]");
     expect(routeFor("/oggi/2026-12-20", routes)).toBe("/oggi/[[...day]]");
     expect(routeFor("/cibo/pasto/x", routes)).toBe("/[area]/[type]/[id]");
+    expect(routeFor("/corpo/sessione/x", routes)).toBe("/[area]/sessione/[id]");
+    expect(routeFor("/a/b/c/d/e", routes)).toBe("/[area]/[[...day]]");
+    expect(routeFor("/nowhere", ["/profilo"])).toBeUndefined();
   });
 });
 

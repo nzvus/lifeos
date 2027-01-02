@@ -7,22 +7,14 @@
 import http from "node:http";
 import { createRequire } from "node:module";
 import * as esm from "@electric-sql/pglite";
+import { moveDate } from "../replay/move-date.mjs";
 import { standIn } from "./stand-in.mjs";
 
 const start = Date.parse(process.env.FLOORS_NOW ?? "");
 if (Number.isFinite(start)) {
-  const Real = Date;
-  const late = start - Real.now();
-  const now = () => Real.now() + late;
-  const props = Object.getOwnPropertyDescriptors(Real);
-  props.now = { ...props.now, value: now };
-  // a plain function owning every static of Date, as scripts/replay/clock.mjs (Next wraps Date)
-  const Moved = Object.defineProperties(function Date(...a) {
-    if (new.target === undefined) return new Real(now()).toString();
-    return Reflect.construct(Real, a.length ? a : [now()], new.target);
-  }, props);
-  Object.defineProperty(Real.prototype, "constructor", { value: Moved });
-  globalThis.Date = Moved;
+  const { now } = Date;
+  const late = start - now();
+  moveDate(() => now() + late);
 }
 
 const outside = [];

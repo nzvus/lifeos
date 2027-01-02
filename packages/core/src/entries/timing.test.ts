@@ -22,6 +22,7 @@ describe("the time decides the state (MOD-15)", () => {
 
   it("saltato is an act and stays; a voce with no time keeps what was asked", () => {
     expect(stateAt("skipped", at(-30), 20, now)).toBe("skipped");
+    expect(stateAt("skipped", at(60), 20, now)).toBe("skipped");
     expect(stateAt("planned", null, 20, now)).toBe("planned");
   });
 

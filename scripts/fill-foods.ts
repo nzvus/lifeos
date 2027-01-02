@@ -29,6 +29,7 @@ import {
   entryLines,
   priceObservations,
 } from "../packages/core/src/db/schema";
+import { liveTwin } from "../packages/core/src/catalog/live";
 import { addEntryLine, removeEntryLine } from "../packages/core/src/entries/write";
 import { SNAPSHOT_FIELDS } from "../packages/core/src/food/choices";
 import { EDIBLE_FIELD } from "../packages/core/src/food/edible";
@@ -41,7 +42,6 @@ import {
   joinPack,
   labelCopy,
   packMade,
-  productByBrand,
   setEstimate,
   setPackPrice,
   setPackSize,
@@ -54,7 +54,7 @@ import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-
 import { ownedBy } from "../packages/core/src/identity/owner";
 import type { Data } from "./fill-foods-data";
 import { unitSteps } from "./fill-foods-units";
-import { packSteps } from "./fill-foods-packs";
+import { norm, packSteps, under } from "./fill-foods-packs";
 import { namesARow, unsourced } from "./fill-sources";
 import { faults, held, lookUp, said, sources } from "./food-values";
 import { readScores, scoreLines } from "./fill-scores";
@@ -151,12 +151,6 @@ const foodOf = (name: string) => {
     };
   return undefined;
 };
-/** A name compared without case or the kind of space. */
-const norm = (s: string) =>
-  s
-    .replace(/[\s\u00a0]+/g, " ")
-    .trim()
-    .toLowerCase();
 const has = new Map<string, Map<string, string | null>>();
 const sourceOf = new Map<string, { source: string; confidence: string }>();
 for (const v of await db
@@ -296,14 +290,9 @@ for (const r of data.restore ?? []) {
 /** A live food, its live marca or that one's pack when named, and what to call it. */
 const holderOf = (r: { cibo: string; marca?: string; pack?: string }) => {
   if (r.pack && !r.marca) throw new Error(`${r.cibo} › ${r.pack}: a pack with no marca`);
-  const under = (catalog: string, parentId: string | undefined, name: string) =>
-    items.find(
-      (i) =>
-        i.catalog === catalog && i.parentId === parentId && norm(i.name) === norm(name),
-    );
   let c = knownFoods.get(r.cibo.toLowerCase());
-  if (r.marca) c = c && under("product", c.id, r.marca);
-  if (r.pack) c = c && under("format", c.id, r.pack);
+  if (r.marca) c = c && under(items, "product", c.id, r.marca);
+  if (r.pack) c = c && under(items, "format", c.id, r.pack);
   const at = [r.cibo, r.marca, r.pack].filter(Boolean).join(" › ");
   const type: Holder["type"] = r.pack ? "format" : r.marca ? "product" : "food";
   return { at, c, type };
@@ -349,24 +338,16 @@ for (const l of data.label ?? []) {
   });
 }
 
+/** The live packs of a live marca of a live food. */
+const packsOf = (food: string, brandName: string) => {
+  const c = knownFoods.get(food.toLowerCase());
+  const brand = c && under(items, "product", c.id, brandName);
+  return brand && items.filter((i) => i.catalog === "format" && i.parentId === brand.id);
+};
+const sizeOf = (id: string) => Number(has.get(id)?.get("size") ?? NaN);
+
 for (const d of data.dropPacks ?? []) {
-  const c = knownFoods.get(d.cibo.toLowerCase());
-  const brand = c
-    ? items.find(
-        (i) =>
-          i.catalog === "product" &&
-          i.parentId === c.id &&
-          i.name.toLowerCase() === d.marca.toLowerCase(),
-      )
-    : undefined;
-  const pack = brand
-    ? items.find(
-        (i) =>
-          i.catalog === "format" &&
-          i.parentId === brand.id &&
-          Number(has.get(i.id)?.get("size")) === d.size,
-      )
-    : undefined;
+  const pack = packsOf(d.cibo, d.marca)?.find((p) => sizeOf(p.id) === d.size);
   if (!pack) {
     kept.push(`${d.cibo} › ${d.marca} ${d.size}: no such pack (gone already)`);
     continue;
@@ -384,23 +365,6 @@ for (const d of data.dropPacks ?? []) {
     },
   });
 }
-
-/** A live brand of a live food, and its live packs, by name. */
-const packsOf = (food: string, brandName: string) => {
-  const c = knownFoods.get(food.toLowerCase());
-  const brand = c
-    ? items.find(
-        (i) =>
-          i.catalog === "product" &&
-          i.parentId === c.id &&
-          i.name.toLowerCase() === brandName.toLowerCase(),
-      )
-    : undefined;
-  return brand
-    ? items.filter((i) => i.catalog === "format" && i.parentId === brand.id)
-    : undefined;
-};
-const sizeOf = (id: string) => Number(has.get(id)?.get("size") ?? NaN);
 
 for (const j of data.joinPacks ?? []) {
   const packs = packsOf(j.cibo, j.marca);
@@ -601,13 +565,7 @@ for (const b of data.brands) {
     missing.add(b.cibo);
     continue;
   }
-  const twin = items.find(
-    (i) =>
-      !c.isNew &&
-      i.catalog === "product" &&
-      i.parentId === c.id() &&
-      i.name.toLowerCase() === b.name.toLowerCase(),
-  );
+  const twin = c.isNew ? undefined : under(items, "product", c.id(), b.name);
   const own = twin ? has.get(twin.id) : undefined;
   const todo = Object.entries(b.estimates).filter(
     ([field]) => own?.get(field) === undefined,
@@ -688,13 +646,7 @@ for (const p of data.prices ?? []) {
     missing.add(p.cibo);
     continue;
   }
-  const brand = items.find(
-    (i) =>
-      !c.isNew &&
-      i.catalog === "product" &&
-      i.parentId === c.id() &&
-      i.name.toLowerCase() === p.marca.toLowerCase(),
-  );
+  const brand = c.isNew ? undefined : under(items, "product", c.id(), p.marca);
   const name = packName(p.size, p.unit);
   const pack = brand
     ? items.find(
@@ -721,7 +673,7 @@ for (const p of data.prices ?? []) {
       let brandId: string | null | undefined =
         brand?.id ??
         // a brand an earlier step of this run made (its brands list)
-        (await productByBrand(tx, owner, c.id(), p.marca));
+        (await liveTwin(tx, owner, "product", p.marca, c.id()));
       if (!brandId) brandId = await makeBrand(tx, c.id(), p.marca);
       let packId = pack?.id;
       if (!packId) {

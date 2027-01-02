@@ -7,6 +7,7 @@ import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { Wire } from "./conditional";
 import { createTestDb, type TestDb } from "./test-db";
+import { seeded } from "../verbs/property";
 
 let db: TestDb;
 let close: () => Promise<void>;
@@ -47,11 +48,8 @@ it("a rename costs its md5 and the one row, not the answer read whole", async ()
 });
 
 it("random writes, rows of the same text among them: the plain answer, never read whole", async () => {
-  let seed = 20261231;
-  const rnd = (n: number) => {
-    seed = (seed * 1103515245 + 12345) % 2147483648;
-    return Math.floor((seed / 2147483648) * n);
-  };
+  const { int } = seeded(20261231);
+  const rnd = (n: number) => int(0, n - 1);
   await write(sql`delete from moved`);
   await fill(12);
   await db.execute(all);

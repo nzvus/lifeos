@@ -155,7 +155,7 @@
       "now": "4 statements · 7,2 ms · 0,2 KB back — a code one of his cibi has (/cibo/elenco); 1 statement · 4,7 ms · 0,1 KB back · 1 outside request (a local stand-in) — a code no cibo of his has: the stand-in answers (/cibo/elenco)",
       "bound": "code-asked",
       "by": "run `2026-12-31` (`runs`)",
-      "next": "his own code: 2 statements to one, the name joined to the code's row (`readFoodByBarcode`, then `readFoodName`)"
+      "next": "his own code: 2 statements to one, the name joined to the code's row (`readFoodByBarcode`, then `liveItem`)"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#binBack": {
       "state": "open",

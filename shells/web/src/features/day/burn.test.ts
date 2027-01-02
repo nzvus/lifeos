@@ -1,27 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { PricedDay } from "@lifeos/core/energy";
 import { burnText, daySpend, rowBurns, tuneOf } from "./burn";
+import { day, r } from "./test-priced";
 
-const r = (low: number, high: number) => ({ low, high });
 // F joins numbers and units with no-break spaces.
 const plain = (s: string | null) => s?.replace(/\u00a0/g, " ") ?? null;
-// A day priced like 27 Oct: base, 15 000 steps, the Push (energy-day.md §8).
-const day: PricedDay = {
-  day: "2026-10-27",
-  feet: { hours: 3.5, source: "median" },
-  sessions: [{ id: "push", burn: r(339, 503), prior: r(254, 377), tail: r(20, 40) }],
-  steps: { total: 15000, readings: [{ at: null, steps: 15000 }], spans: [], usual: null },
-  meals: [],
-  sleeps: [],
-  prior: {
-    bmr: 1800,
-    baseline: r(2115, 2313),
-    tef: r(180, 220),
-    steps: r(452, 598),
-    training: r(274, 417),
-    total: r(2841, 3328),
-  },
-};
 
 describe("burnText", () => {
   it("rounds a range to 10 kcal", () => {

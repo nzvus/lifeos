@@ -11,7 +11,8 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { run } from "../verbs/door";
 import { ownerTables, seeded } from "../verbs/property";
 import { revert } from "../verbs/writer";
-import { createFood, createFormat, createProduct, productByBrand } from "./edit";
+import { liveTwin } from "../catalog/live";
+import { createFood, createFormat, createProduct } from "./edit";
 import { makeWithPackVerb } from "./make-with-pack";
 
 let db: Db;
@@ -87,7 +88,8 @@ async function oneByOne(o: Owner, { food, brand }: Input) {
   const its = [id, brand.brand, brand.values, brand.sources, brand.barcode] as const;
   const made = await createProduct(db, o, ...its);
   if (made === "gone" || (made === "taken" && !pack?.barcode)) return made;
-  const on = made === "taken" ? await productByBrand(db, o, id, brand.brand) : made.id;
+  const on =
+    made === "taken" ? await liveTwin(db, o, "product", brand.brand, id) : made.id;
   if (pack && (await createFormat(db, o, on!, pack)) === "taken") return "pack";
   return made === "taken" ? "had" : "made";
 }

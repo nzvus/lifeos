@@ -41,6 +41,7 @@ import {
   TABLES,
   type Change,
 } from "../verbs/tables";
+import { placeOf } from "./apart";
 import { addChange, lockOwner, sideOf } from "./list";
 
 type Row = Record<string, unknown>;
@@ -89,9 +90,6 @@ export function owned(owner: Owner, list: Change[]): Change[] {
     return revive(c);
   });
 }
-
-/** A row's place: its table and key. */
-const placeOf = (table: string, r: Row) => table + keyText(keyOf(TABLES.get(table)!), r);
 
 /** Every row's place a change touches, before or after. */
 const placesOf = (list: Change[]) =>

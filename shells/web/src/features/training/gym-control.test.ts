@@ -19,48 +19,10 @@ import {
 import { secondsLeft, timeLeft } from "./gym-left";
 import { chipVerbs, gymVerbs, headVerbs } from "./gym-keys";
 import { askedSteps, countStep, footCounts, rirStep, withSets } from "./gym-tiles";
-import type { DoneSet, GymExercise } from "./gym-types";
+import { ex, set } from "./test-sets";
+import type { GymExercise } from "./gym-types";
 
 const nb = (s: string) => s.replace(/ /g, " ");
-const set = (position: number, reps: number, kg: string, warmup = false): DoneSet => ({
-  position,
-  reps,
-  loadKg: kg,
-  rir: null,
-  durationS: null,
-  warmup,
-  loadEntry: "total",
-  restBeforeS: null,
-  endedAt: null,
-});
-const ex = (over: Partial<GymExercise> = {}): GymExercise => ({
-  entryId: "e",
-  exerciseId: "x",
-  name: "Shoulder press",
-  pattern: null,
-  of: {},
-  unilateral: false,
-  dumbbells: false,
-  stepKg: 2.5,
-  proposed: [
-    { reps: 10, loadKg: "30", durationS: null },
-    { reps: 9, loadKg: "30", durationS: null },
-    { reps: 8, loadKg: "30", durationS: null },
-  ] as GymExercise["proposed"],
-  skipped: false,
-  warmups: [],
-  ramps: [],
-  lastSets: [],
-  records: {},
-  dropReps: 0,
-  restS: 100,
-  restWords: "tua media",
-  sideS: null,
-  betweenS: null,
-  setupS: 5,
-  done: [],
-  ...over,
-});
 
 describe("Palestra's control (PAT-63, TR-07: over the cube what informs, under it the keys)", () => {
   it("the session's advancement: working sets done of all, a segment per esercizio as wide as its sets", () => {

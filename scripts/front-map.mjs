@@ -6,37 +6,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import { parse, relTo, walk } from "./source.mjs";
+import { modules, READ_ONLY } from "./modules.mjs";
+import { relTo, routeOf } from "./source.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const DIRS = {
-  "@/": "shells/web/src",
-  "@lifeos/core/": "packages/core/src",
-  "@lifeos/app/": "packages/app/src",
-  "@lifeos/kit/": "packages/kit/src",
-};
 const rel = relTo(ROOT);
-const isCode = (f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$|\.d\.ts$|\/e2e\//.test(f);
-const files = Object.values(DIRS)
-  .flatMap((d) => walk(path.join(ROOT, d)))
-  .filter(isCode)
-  .sort();
-const has = new Set(files);
-
-const resolve = (from, spec) => {
-  let base = null;
-  if (spec === "@lifeos/kit") base = path.join(ROOT, DIRS["@lifeos/kit/"], "index");
-  else if (spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
-  else
-    for (const [p, d] of Object.entries(DIRS))
-      if (spec.startsWith(p)) base = path.join(ROOT, d, spec.slice(p.length));
-  if (!base) return null;
-  return (
-    [base, base + ".ts", base + ".tsx", base + "/index.ts", base + "/index.tsx"].find(
-      (c) => has.has(c),
-    ) ?? null
-  );
-};
+const { mods, origin, resolve } = modules(ROOT);
+const files = [...mods.keys()].sort();
 
 // ---- the units: every top-level name of a file, its lines, what it names, what a finger may touch
 const TOUCH =
@@ -44,102 +20,11 @@ const TOUCH =
 const GIVEN = /^(on[A-Z]\w*|href|save|act|run|edit|does)$/;
 const HOOK =
   /^(use(Hold|HoldAway|ValueEdit|DateSwipe|Swipe|Drag|SwipeRow|Slide)\w*|holdHandlers|followPress|holdAway)$/;
-const mods = new Map(); // file -> { units, exports, imports, server }
-for (const f of files) {
-  const sf = parse(f);
-  const m = {
-    sf,
-    units: new Map(),
-    exports: new Map(),
-    imports: new Map(),
-    star: [],
-    server: false,
-  };
-  const first = sf.statements[0];
-  m.server =
-    !!first &&
-    ts.isExpressionStatement(first) &&
-    ts.isStringLiteral(first.expression) &&
-    first.expression.text === "use server";
-  mods.set(f, m);
-  const exported = (s) =>
-    (ts.getCombinedModifierFlags(s) & ts.ModifierFlags.Export) !== 0 ||
-    ts.getModifiers?.(s)?.some((x) => x.kind === ts.SyntaxKind.ExportKeyword);
-  const isDef = (s) =>
-    ts.canHaveModifiers(s) &&
-    ts.getModifiers(s)?.some((x) => x.kind === ts.SyntaxKind.DefaultKeyword);
-  const add = (name, node, out, def) => {
-    m.units.set(name, node);
-    if (out) m.exports.set(def ? "default" : name, { file: f, name });
-  };
-  for (const s of sf.statements) {
-    if (ts.isImportDeclaration(s) && ts.isStringLiteral(s.moduleSpecifier)) {
-      const to = resolve(f, s.moduleSpecifier.text);
-      const c = s.importClause;
-      if (!to || !c || c.isTypeOnly) continue;
-      if (c.name) m.imports.set(c.name.text, { file: to, name: "default" });
-      const b = c.namedBindings;
-      if (b && ts.isNamespaceImport(b))
-        m.imports.set(b.name.text, { file: to, name: "*" });
-      if (b && ts.isNamedImports(b))
-        for (const e of b.elements)
-          if (!e.isTypeOnly)
-            m.imports.set(e.name.text, {
-              file: to,
-              name: (e.propertyName ?? e.name).text,
-            });
-    } else if (ts.isExportDeclaration(s) && !s.isTypeOnly) {
-      const to = s.moduleSpecifier ? resolve(f, s.moduleSpecifier.text) : f;
-      if (!to) continue;
-      if (!s.exportClause) m.star.push(to);
-      else if (ts.isNamedExports(s.exportClause))
-        for (const e of s.exportClause.elements)
-          m.exports.set(e.name.text, {
-            file: to,
-            name: (e.propertyName ?? e.name).text,
-            via: to !== f,
-          });
-    } else if (ts.isFunctionDeclaration(s) || ts.isClassDeclaration(s))
-      add(s.name?.text ?? "default", s, exported(s), isDef(s));
-    else if (ts.isVariableStatement(s)) {
-      for (const d of s.declarationList.declarations) {
-        if (ts.isIdentifier(d.name)) add(d.name.text, d, exported(s));
-        else
-          for (const e of d.name.elements)
-            if (e.name && ts.isIdentifier(e.name)) add(e.name.text, d, exported(s));
-      }
-    } else if (ts.isExportAssignment(s)) add("default", s, true, true);
-  }
-}
-/** The file and the name an export stands for, through any index. */
-const origin = (file, name, seen = new Set()) => {
-  const key = file + "#" + name;
-  if (seen.has(key)) return null;
-  seen.add(key);
-  const m = mods.get(file);
-  const e = m.exports.get(name);
-  if (e && !e.via)
-    return m.units.has(e.name)
-      ? { file, name: e.name }
-      : m.imports.has(e.name)
-        ? origin(m.imports.get(e.name).file, m.imports.get(e.name).name, seen)
-        : null;
-  if (e) return origin(e.file, e.name, seen);
-  for (const s of m.star) {
-    const o = origin(s, name, seen);
-    if (o) return o;
-  }
-  return null;
-};
-
-/** Read for one word of it, drawn by nobody there: `file -> name` (`old-forms.mjs` says the same). */
-const READ_ONLY = new Set([
-  "shells/web/src/app/(app)/oggi/elenco/library-data.ts NEW_FORMS",
-]);
 const units = new Map(); // id -> unit
 const idOf = (o) => rel(o.file) + "#" + o.name;
-for (const [f, m] of mods)
+for (const m of files.map((f) => mods.get(f)))
   for (const [name, node] of m.units) {
+    const f = m.file;
     const u = {
       id: idOf({ file: f, name }),
       file: rel(f),
@@ -272,14 +157,6 @@ for (const [f, m] of mods)
   }
 
 // ---- the pages, and what each reaches (a server action is a door: what it calls is not the page's)
-const route = (f) =>
-  "/" +
-  f
-    .replace("shells/web/src/app/", "")
-    .split("/")
-    .slice(0, -1)
-    .filter((s) => !/^\(.*\)$/.test(s))
-    .join("/");
 const STOP = /^packages\/core\/src\/verbs\/(all|table)\.ts#/;
 const reach = (start) => {
   const seen = new Set(start),
@@ -300,13 +177,13 @@ const pages = [...units.values()]
         ([k, e]) => k === "default" && e.name === u.name,
       ),
   )
-  .map((u) => ({ route: route(u.file), file: u.file, reach: reach([u.id]) }));
+  .map((u) => ({ route: routeOf(u.file), file: u.file, reach: reach([u.id]) }));
 // a page that only hands another's on
 for (const f of files.filter((f) => f.endsWith("/page.tsx")))
   if (!pages.some((p) => p.file === rel(f))) {
     const o = origin(f, "default");
     pages.push({
-      route: route(rel(f)),
+      route: routeOf(f),
       file: rel(f),
       reach: o ? reach([idOf(o)]) : new Set(),
     });

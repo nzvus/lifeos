@@ -98,8 +98,8 @@ export class Asks {
     this.week = null;
   }
 
-  /** Work of the worker's own, in its turn among the asks. */
-  alone(run: () => Promise<void>): Promise<void> {
+  /** Work in its turn among the asks: the worker's own, and each ask. */
+  alone<T>(run: () => Promise<T>): Promise<T> {
     const next = this.queue.then(run);
     this.queue = next.catch(() => {});
     return next;
@@ -112,21 +112,17 @@ export class Asks {
 
   /** One ask, after the ones before it. */
   answer(ask: Ask): Promise<Answered> {
-    const next = this.queue.then(() => this.one(ask));
-    this.queue = next.catch(() => {});
-    return next;
+    return this.alone(() => this.one(ask));
   }
 
   /** A whole day (`day.ts`), after the asks before it: never read between a write's rows. */
   answerDay(ask: DayAsk): Promise<DayAnswered> {
-    const next = this.queue.then(() => dayAsked(this.db, this.owner(), ask));
-    this.queue = next.catch(() => {});
-    return next;
+    return this.alone(() => dayAsked(this.db, this.owner(), ask));
   }
 
   /** One of Oggi's writes (`acts.ts`), after the asks before it; sent at once, as the box's. */
   answerAct(ask: ActAsk): Promise<Acted> {
-    const next = this.queue.then(async () => {
+    return this.alone(async () => {
       const got = await acted(this.db, this.owner(), this.undos, ask);
       if ("wrote" in got && got.wrote) {
         this.forget();
@@ -134,8 +130,6 @@ export class Asks {
       }
       return got;
     });
-    this.queue = next.catch(() => {});
-    return next;
   }
 
   private async one(ask: Ask): Promise<Answered> {

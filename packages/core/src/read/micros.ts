@@ -63,12 +63,14 @@ function microMeansOf(
 ): MicroMeans {
   const byDay = new Map(days.map((d) => [d.day, d]));
   const out: MicroDay[] = [];
+  let logged = 0;
   for (const date of daysOf(frame)) {
     const d = byDay.get(date);
     const eaten = d ? [...d.timed, ...d.untimed].filter((i) => isEaten(i.kind.key)) : [];
     const done = eaten
       .filter((i) => i.status === "done")
       .map((i) => foodOf(i, estimates));
+    if (done.length) logged += 1;
     const planned = eaten
       .filter((i) => i.status === "planned")
       .map((i) => foodOf(i, estimates));
@@ -94,13 +96,6 @@ function microMeansOf(
         : {},
     });
   }
-  const logged = out.filter((d) =>
-    byDay.get(d.day)
-      ? [...byDay.get(d.day)!.timed, ...byDay.get(d.day)!.untimed].some(
-          (i) => isEaten(i.kind.key) && i.status === "done",
-        )
-      : false,
-  ).length;
   const means = Object.fromEntries(
     MICROS.map((m) => {
       const judged = out.filter(

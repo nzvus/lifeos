@@ -1,6 +1,8 @@
-// The code read as files, for the scripts that measure it (inventory, map, replaced, wall): the files
-// under a folder, a path from the root, a file parsed, an import's own file. Written once (PRD-53).
+// The code read as files, for the scripts that measure it: the files under a folder, a path from the
+// root, a file parsed, an import's own file, a page's address, the copies. Written once (PRD-53).
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import ts from "typescript";
 
@@ -25,21 +27,78 @@ export const parse = (f) =>
     f.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
 
-/** The file an import names, from the file that writes it; null for a package. */
-export const resolver = (SRC, CORE) => (from, spec) => {
-  let base = null;
-  if (spec.startsWith("@/")) base = path.join(SRC, spec.slice(2));
-  else if (spec.startsWith("@lifeos/core/"))
-    base = path.join(CORE, spec.slice("@lifeos/core/".length));
-  else if (spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
-  if (!base) return null;
-  for (const c of [
-    base,
-    base + ".ts",
-    base + ".tsx",
-    path.join(base, "index.ts"),
-    path.join(base, "index.tsx"),
-  ])
-    if (fs.existsSync(c) && fs.statSync(c).isFile()) return c;
-  return null;
+/** The code's folders, by the name an import gives them. */
+const FOLDERS = {
+  "@": "shells/web/src",
+  "@lifeos/core": "packages/core/src",
+  "@lifeos/app": "packages/app/src",
+  "@lifeos/kit": "packages/kit/src",
 };
+/** The file an import names, from the file that writes it; null for a package, and for a folder not
+ *  among `names`. */
+export const resolver =
+  (root, names = Object.keys(FOLDERS)) =>
+  (from, spec) => {
+    const name = names.find((n) => spec === n || spec.startsWith(n + "/"));
+    const base = name
+      ? path.join(root, FOLDERS[name], spec.slice(name.length))
+      : spec.startsWith(".")
+        ? path.resolve(path.dirname(from), spec)
+        : null;
+    if (!base) return null;
+    return (
+      [base, base + ".ts", base + ".tsx", base + "/index.ts", base + "/index.tsx"].find(
+        (c) => fs.existsSync(c) && fs.statSync(c).isFile(),
+      ) ?? null
+    );
+  };
+
+/** The address of a page or a route, from its file. */
+export const routeOf = (f) =>
+  "/" +
+  f
+    .replace(/^(.*\/)?shells\/web\/src\/app\//, "")
+    .replace(/(page\.tsx|route\.ts)$/, "")
+    .split("/")
+    .filter((p) => p && !/^(\(.*\)|@.*)$/.test(p))
+    .join("/");
+
+/** The pages kept (rule 12; PRD-55): Today, Come judge, the Library — under /oggi and /[area] —
+ *  and the gym session since Q-551 (a), 15 Dec (its save page stays old). */
+export const CURRENT = [
+  "/oggi/[[...day]]",
+  "/[area]/[[...day]]",
+  "/oggi/elenco",
+  "/[area]/elenco",
+  "/[area]/sessione/[id]",
+  "/oggi/andamento/come-valutiamo",
+  "/",
+  "/sign-in",
+  "/sign-up",
+];
+
+/** jscpd's report on the app, the core and the kit: each copy and the totals (PRD-53). */
+export function copies(root) {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "cpd-"));
+  execFileSync(
+    path.join(root, "node_modules/.bin/jscpd"),
+    [
+      "packages/core/src",
+      "shells/web/src",
+      "packages/kit/src",
+      "--format",
+      "typescript,tsx",
+      "--ignore",
+      "**/*.test.ts,**/*.test.tsx,**/*.generated.ts",
+      "--reporters",
+      "json",
+      "--output",
+      out,
+      "--silent",
+    ],
+    { cwd: root, stdio: ["ignore", "ignore", "inherit"] },
+  );
+  const report = JSON.parse(fs.readFileSync(path.join(out, "jscpd-report.json"), "utf8"));
+  fs.rmSync(out, { recursive: true, force: true });
+  return report;
+}

@@ -27,7 +27,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { madeOf } from "../kinds/traits";
 import { entryAsk, ROUTE_FIELD } from "../read/rows";
-import { blockParts, blocksFrom, type Block } from "./blocks";
+import { blockParts, blocksFrom, daysOf, placeOf, type Block } from "./blocks";
 import {
   coveredBy,
   dayBlocks,
@@ -139,8 +139,6 @@ type Ctx = {
   input: DayBlocksInput;
   read: Awaited<ReturnType<typeof readRows>>;
 };
-
-const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
 
 /**
  * The days of the user's thing `id`; null when it is not the user's. Nothing is written.
@@ -419,17 +417,11 @@ function repeatsIn(ctx: Ctx): ThingRepeat[] {
       item && ctx.input.items.get(item)?.live ? item : null,
     );
     if (inside === undefined) return [];
-    const w = b.when;
     return [
       {
         blockId: b.id,
-        days: r.type === "daily" ? EVERY_DAY : r.days,
-        at:
-          w.kind === "time"
-            ? { minute: w.atMin % 1440 }
-            : w.kind === "part"
-              ? { part: w.part }
-              : null,
+        days: daysOf(b),
+        at: placeOf(b.when),
         from: b.from ?? null,
         inside,
       },

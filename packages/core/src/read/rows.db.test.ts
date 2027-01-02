@@ -9,7 +9,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
-import { createTestDb, createTestUser } from "../db/test-db";
+import { counting, createTestDb, createTestUser } from "../db/test-db";
 import { addDays, daysOf, type IsoDate } from "../engines/time";
 import { readNumberFields } from "../goals/read";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
@@ -275,8 +275,7 @@ const exact = (rows: EntryRow[]) =>
 
 describe("the door's rows by spec (PAT-114, DT-30)", () => {
   let db: Db;
-  let asked = "";
-  let statements = 0;
+  let sent: ReturnType<typeof counting>;
   let close: () => Promise<void>;
   const people: {
     owner: Owner;
@@ -288,12 +287,7 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
     const t = await createTestDb({ reads: "plain" });
     db = t.db as never as Db;
     close = t.close;
-    const query = t.client.query.bind(t.client);
-    t.client.query = ((...args: Parameters<typeof query>) => {
-      asked = args[0];
-      statements += 1;
-      return query(...args);
-    }) as typeof t.client.query;
+    sent = counting(t.client);
     for (const [email, n] of [
       ["a@example.invalid", 31],
       ["b@example.invalid", 7],
@@ -349,9 +343,9 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
     for (let i = 0; i < 60; i++) {
       const sp = spec(r);
       for (const [n, { owner, ids }] of people.entries()) {
-        statements = 0;
+        sent.n = 0;
         const got = await entryRows(db, owner, sp);
-        expect(statements, JSON.stringify(sp)).toBe(1);
+        expect(sent.n, JSON.stringify(sp)).toBe(1);
         expect(got.settings).toBeNull();
         expect(exact(got.entries), JSON.stringify(sp)).toEqual(
           exact(await plainRows(db, owner, sp)),
@@ -371,7 +365,7 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
     const base: RowSpec = { types: ["weigh_in"], frame: {}, fields: [], columns: ["id"] };
     const searches = async (sp: RowSpec) => {
       await entryRows(db, owner, sp);
-      return asked.includes("p.deleted_at is not null");
+      return sent.text.includes("p.deleted_at is not null");
     };
     const top = { ...base, only: { top: true } };
     expect(await searches(top)).toBe(false);
@@ -400,9 +394,9 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
         },
       };
       for (const [n, { owner, ids }] of people.entries()) {
-        statements = 0;
+        sent.n = 0;
         const got = await entryRows(db, owner, sp);
-        expect(statements, JSON.stringify(sp)).toBe(1);
+        expect(sent.n, JSON.stringify(sp)).toBe(1);
         expect(exact(got.entries), JSON.stringify(sp)).toEqual(
           exact(await plainRows(db, owner, sp)),
         );
@@ -462,9 +456,9 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
     for (let i = 0; i < 60; i++) {
       const sp = trainingSpec(r);
       for (const [n, { owner, ids }] of people.entries()) {
-        statements = 0;
+        sent.n = 0;
         const got = await entryRows(db, owner, sp);
-        expect(statements, JSON.stringify(sp)).toBe(1);
+        expect(sent.n, JSON.stringify(sp)).toBe(1);
         const want = await plainRows(db, owner, sp);
         expect(exact(got.entries as EntryRow[]), JSON.stringify(sp)).toEqual(exact(want));
         if (want.length > 0) answered += 1;
@@ -496,9 +490,9 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
         ...(r.next() < 0.3 ? { only: { status: ["done" as const] } } : {}),
       };
       for (const [n, { owner, ids }] of people.entries()) {
-        statements = 0;
+        sent.n = 0;
         const got = await entryRows(db, owner, sp);
-        expect(statements, JSON.stringify(sp)).toBe(1);
+        expect(sent.n, JSON.stringify(sp)).toBe(1);
         // key by key: the number texts and the `Date`s as drizzle gives them
         expect(got.entries, JSON.stringify(sp)).toEqual(await plainRows(db, owner, sp));
         const other = people[1 - n]!.ids;

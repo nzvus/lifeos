@@ -8,6 +8,7 @@
 import { SEAL } from "../band/seal";
 import { MEAL_SESSION } from "../engines/time";
 import { ADVISED } from "./advised";
+import { ROUTE_MODES } from "./object-types";
 import type { EntryTypeInput } from "./type";
 
 /** The four meal roles; v1's pre/post-workout and pre-sleep are relations in v2 (migration.md). */
@@ -161,7 +162,7 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
       {
         key: "mode",
         type: "choice",
-        choices: ["walk", "run", "bike", "bus", "train", "car", "mixed"],
+        choices: [...ROUTE_MODES],
       },
       { key: "distanceKm", type: "number", unit: "km", min: 0, max: 1000 },
       {

@@ -236,5 +236,6 @@ export async function lockOwner(db: Db, owner: Owner): Promise<void> {
   await db.execute(sql`select ${ownerLock(owner)}`);
 }
 
-const rowsOf = (res: unknown): unknown[] =>
-  Array.isArray(res) ? res : ((res as { rows?: unknown[] }).rows ?? []);
+/** What a statement answered: its rows, as either driver gives them. */
+export const rowsOf = (res: unknown): Record<string, unknown>[] =>
+  Array.isArray(res) ? res : ((res as { rows?: Record<string, unknown>[] }).rows ?? []);

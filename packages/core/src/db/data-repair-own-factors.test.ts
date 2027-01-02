@@ -1,18 +1,9 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as s from "./schema";
-import { createTestDb, createTestUser } from "./test-db";
+import { createTestDb, createTestUser, repair } from "./test-db";
 
-// The repair 0019, as migrate applies it: statements split on drizzle's breakpoint.
-const OWN_FACTORS = readFileSync(
-  join(__dirname, "../../../../drizzle/0019_data_repair_own_factors.sql"),
-  "utf8",
-)
-  .split("--> statement-breakpoint")
-  .map((x) => x.trim())
-  .filter(Boolean);
+const OWN_FACTORS = repair("0019_data_repair_own_factors");
 
 /** As 0014 wrote it: a table's row named in the source. */
 const TABLE = { source: "USDA R6 0001 «MADE UP,BOILED»", confidence: "0.8" };

@@ -12,17 +12,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import { parse, relTo, resolver, walk } from "./source.mjs";
+import { modules, READ_ONLY } from "./modules.mjs";
+import { CURRENT, routeOf } from "./source.mjs";
 
 const HERE = path.resolve(import.meta.dirname, "..");
 const CSS = "packages/kit/styles/kit.css";
 const LEDGER = "scripts/signs.json";
-const DIRS = [
-  "shells/web/src",
-  "packages/core/src",
-  "packages/kit/src",
-  "packages/app/src",
-];
 /** Where a mark is drawn: the kit and the screens, the gallery's samples apart. */
 const DRAWN = /^(packages\/kit\/src|shells\/web\/src\/(features|app))\/.*\.tsx$/;
 const SAMPLE = /\.(test|d|generated)\.|\/testing\/|\/\(gallery\)\//;
@@ -118,67 +113,10 @@ export function signsOf(css) {
 const isFn = (n) => n && ts.isFunctionLike(n);
 const text = (n) => n.getText().replace(/\s+/g, " ");
 
+/** The modules, each with the files it loads late among those it `reads` whole: `import("./X")`. */
 export function read(root) {
-  const rel = relTo(root);
-  const files = DIRS.flatMap((d) => walk(path.join(root, d))).filter(
-    (f) => /\.tsx?$/.test(f) && !/\.(test|d)\.tsx?$/.test(f),
-  );
-  const [web, core, kit, app] = DIRS.map((d) => path.join(root, d));
-  const APP = "@lifeos/app/";
-  const resolve = (from, spec) =>
-    spec === "@lifeos/kit"
-      ? path.join(kit, "index.ts")
-      : spec.startsWith(APP)
-        ? resolver(web, app)(from, spec.replace(APP, "@lifeos/core/"))
-        : resolver(web, core)(from, spec);
-  const mods = new Map();
-  for (const f of files) {
-    const m = {
-      file: f,
-      rel: rel(f),
-      units: new Map(),
-      imports: new Map(),
-      out: new Map(),
-      star: [],
-      reads: new Set(),
-    };
-    mods.set(f, m);
-    const sf = parse(f);
-    m.text = sf.text;
-    for (const s of sf.statements) {
-      if (ts.isImportDeclaration(s)) {
-        const to = resolve(f, s.moduleSpecifier.text);
-        if (!to) continue;
-        const c = s.importClause;
-        if (c?.isTypeOnly) continue;
-        if (c?.name) m.imports.set(c.name.text, { to, name: "default" });
-        const b = c?.namedBindings;
-        if (!b) m.reads.add(to);
-        else if (ts.isNamespaceImport(b)) m.imports.set(b.name.text, { to, name: "*" });
-        else
-          for (const e of b.elements)
-            if (!e.isTypeOnly)
-              m.imports.set(e.name.text, { to, name: (e.propertyName ?? e.name).text });
-      } else if (ts.isExportDeclaration(s)) {
-        const to = s.moduleSpecifier ? resolve(f, s.moduleSpecifier.text) : f;
-        if (!to) continue;
-        if (!s.exportClause) m.star.push(to);
-        else if (ts.isNamedExports(s.exportClause))
-          for (const e of s.exportClause.elements)
-            m.out.set(e.name.text, { to, name: (e.propertyName ?? e.name).text });
-      } else if (ts.isFunctionDeclaration(s) || ts.isClassDeclaration(s)) {
-        const def = s.modifiers?.some((x) => x.kind === ts.SyntaxKind.DefaultKeyword);
-        m.units.set(s.name?.text ?? "default", s);
-        if (def) m.out.set("default", { to: f, name: s.name?.text ?? "default" });
-      } else if (ts.isVariableStatement(s)) {
-        for (const d of s.declarationList.declarations)
-          for (const n of ts.isIdentifier(d.name)
-            ? [d.name]
-            : d.name.elements.map((e) => e.name).filter((x) => x && ts.isIdentifier(x)))
-            m.units.set(n.text, d);
-      } else if (ts.isExportAssignment(s)) m.units.set("default", s);
-    }
-    // a part loaded late: `import("./X")`
+  const { mods, origin, resolve } = modules(root);
+  for (const [f, m] of mods) {
     const late = (n) => {
       if (
         ts.isCallExpression(n) &&
@@ -190,39 +128,17 @@ export function read(root) {
       }
       ts.forEachChild(n, late);
     };
-    if (/\bimport\(/.test(sf.text)) late(sf);
+    if (/\bimport\(/.test(m.sf.text)) late(m.sf);
   }
-  /** The file and the unit a name stands for, through any index. */
-  const origin = (to, name, seen = new Set()) => {
-    const m = mods.get(to);
-    if (!m || seen.has(to + name)) return null;
-    seen.add(to + name);
-    const e = m.out.get(name);
-    if (e && !(e.to === to && e.name === name)) return origin(e.to, e.name, seen);
-    if (m.units.has(name)) return { file: to, name };
+  const find = (m, name) => {
+    if (m.units.has(name)) return { file: m.file, name };
     const i = m.imports.get(name);
-    if (i) return origin(i.to, i.name, seen);
-    for (const s of m.star) {
-      const o = origin(s, name, seen);
-      if (o) return o;
-    }
-    return null;
+    return i ? origin(i.file, i.name) : null;
   };
-  const tree = { root, mods, origin };
-  tree.find = (m, name) =>
-    m.units.has(name)
-      ? { file: m.file, name }
-      : m.imports.has(name)
-        ? origin(m.imports.get(name).to, m.imports.get(name).name)
-        : null;
-  return tree;
+  return { root, mods, origin, find };
 }
 
-/** Read for one word of it, drawn by nobody there (`front-map.mjs` says the same). */
-const READ_ONLY = new Set([
-  "shells/web/src/app/(app)/oggi/elenco/library-data.ts NEW_FORMS",
-]);
-/** The units the current pages reach, `file#name`; the pages come from inventory.mjs, its one list. */
+/** The units the current pages reach, `file#name`; the pages are `CURRENT`. */
 function reached(tree, pages) {
   const seen = new Set();
   const todo = [];
@@ -236,7 +152,7 @@ function reached(tree, pages) {
     const m = mods.get(f);
     if (!m) return;
     for (const n of m.units.keys()) put(f, n);
-    for (const n of m.out.keys()) {
+    for (const n of m.exports.keys()) {
       const o = tree.origin(f, n);
       if (o) put(o.file, o.name);
     }
@@ -245,17 +161,10 @@ function reached(tree, pages) {
   const app = path.join(tree.root, "shells/web/src/app");
   for (const f of mods.keys()) {
     if (!f.startsWith(app) || SAMPLE.test(f)) continue;
-    const route =
-      "/" +
-      path
-        .relative(app, path.dirname(f))
-        .split(path.sep)
-        .filter((p) => p && !/^\(.*\)$/.test(p))
-        .join("/");
     const name = path.basename(f);
     if (
       name === "page.tsx"
-        ? pages.includes(route)
+        ? pages.includes(routeOf(f))
         : /^(layout|loading|not-found|error|global-error)\.tsx$/.test(name)
     )
       whole(f);
@@ -272,7 +181,7 @@ function reached(tree, pages) {
       ) {
         if (READ_ONLY.has(m.rel + " " + n.text)) return;
         const i = m.imports.get(n.text);
-        if (i?.name === "*") whole(i.to);
+        if (i?.name === "*") whole(i.file);
         else {
           const o = tree.find(m, n.text);
           if (o) put(o.file, o.name);
@@ -624,13 +533,13 @@ export function scan(tree, pages) {
   for (const s of signs) {
     const { near } = s;
     const main = s.own.find((c) => c.startsWith("k-")) ?? s.own[0];
-    const said = (h, c) => gives(inFile.get(h.m), c) || h.m.text.includes(`"${c}"`);
+    const said = (h, c) => gives(inFile.get(h.m), c) || h.m.sf.text.includes(`"${c}"`);
     const fits = [
       (h) => s.own.every((c) => gives(h.classes, c)),
       (h) => gives(h.classes, main) && s.own.every((c) => said(h, c)),
       (h) => main === "k-" + h.name.toLowerCase(),
       // the word is handed on: `one("t", 1, "plan")`, a table's `["rain"]`
-      (h) => h.classes.has(near) && s.own.every((c) => h.m.text.includes(`"${c}"`)),
+      (h) => h.classes.has(near) && s.own.every((c) => h.m.sf.text.includes(`"${c}"`)),
       // its state comes as a prop: who draws the frame and the bare class
       (h) => gives(h.classes, main) && h.classes.has(near),
     ];
@@ -663,8 +572,8 @@ function reaches(tree, file) {
     if (!m) continue;
     for (const r of m.reads) seen.add(r);
     for (const r of m.star) seen.add(r);
-    for (const { to, name } of [...m.imports.values(), ...m.out.values()])
-      seen.add(tree.origin(to, name)?.file ?? to);
+    for (const { file, name } of [...m.imports.values(), ...m.exports.values()])
+      seen.add(tree.origin(file, name)?.file ?? file);
   }
   return seen;
 }
@@ -732,14 +641,6 @@ export function faults(tree, rows, ledger) {
   return out;
 }
 
-/** The current pages, from inventory.mjs: one list. */
-export const currentPages = () =>
-  [
-    .../const CURRENT = \[([\s\S]*?)\n\];/
-      .exec(fs.readFileSync(path.join(HERE, "scripts/inventory.mjs"), "utf8"))[1]
-      .matchAll(/"([^"]+)"/g),
-  ].map((m) => m[1]);
-
 function list(rows, said) {
   const NAMES = { sign: "signs", legend: "legend rows", key: "icon-only keys" };
   const of = (xs, re) => xs.filter((r) => re.test(said[r.id] ?? "silent")).length;
@@ -771,7 +672,7 @@ function main(args) {
   const file = path.join(root, LEDGER);
   const ledger = JSON.parse(fs.readFileSync(file, "utf8"));
   const tree = read(root);
-  const rows = scan(tree, currentPages());
+  const rows = scan(tree, CURRENT);
   if (args.includes("--json"))
     return void console.log(JSON.stringify(rows.map(({ file: _, ...r }) => r)));
   if (args.includes("--list")) return list(rows, ledger.rows);

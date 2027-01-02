@@ -45,6 +45,21 @@ export type Thing = {
   put: (day: IsoDate, minute: number) => Promise<string>;
 };
 
+export const DAYS = [
+  ["today", TODAY],
+  ["a coming day", on(3)],
+] as const;
+
+/** A thing put on a day one way, for what it is taken out of. */
+export type Case = {
+  name: string;
+  /** What the day holds before and after, by its hours. */
+  before: number[];
+  after: number[];
+  /** Puts it there; the entry to take out. */
+  set: (t: Thing, day: IsoDate) => Promise<string>;
+};
+
 export function planBed(of: () => { db: Db; a: Owner }) {
   const { item, routine } = repeatBed(() => ({ ...of(), food: "" }));
   /** A thing the add itself puts there (`logThing`): an esercizio, a percorso walked or run. */
@@ -207,11 +222,76 @@ export function planBed(of: () => { db: Db; a: Owner }) {
     return r.id;
   }
 
+  const cases: Case[] = [
+    {
+      ...{ name: "planned by hand alone", before: [BY_HAND], after: [] },
+      set: (t, day) => t.put(day, BY_HAND),
+    },
+    {
+      ...{ name: "by hand over a repeat", before: [BY_HAND], after: [] },
+      set: async (t, day) => {
+        await repeat(t, EVENING);
+        return t.put(day, BY_HAND);
+      },
+    },
+    {
+      ...{ name: "written by the repeat", before: [EVENING], after: [] },
+      set: async (t, day) => written(await repeat(t, EVENING), day, EVENING),
+    },
+    {
+      name: "by hand over one of two repeats",
+      ...{ before: [EVENING, NIGHT], after: [NIGHT] },
+      set: async (t, day) => {
+        await repeat(t, EVENING);
+        await repeat(t, NIGHT);
+        return t.put(day, EVENING);
+      },
+    },
+    {
+      name: "by hand at another hour over two repeats",
+      ...{ before: [BY_HAND, NIGHT], after: [NIGHT] },
+      set: async (t, day) => {
+        await repeat(t, EVENING);
+        await repeat(t, NIGHT);
+        return t.put(day, BY_HAND);
+      },
+    },
+    {
+      name: "written by one of two repeats",
+      ...{ before: [EVENING, NIGHT], after: [NIGHT] },
+      set: async (t, day) => {
+        const first = await repeat(t, EVENING);
+        await repeat(t, NIGHT);
+        return written(first, day, EVENING);
+      },
+    },
+    {
+      name: "by hand beside the repeat's own row",
+      ...{ before: [BY_HAND, EVENING], after: [EVENING] },
+      set: async (t, day) => {
+        await written(await repeat(t, EVENING), day, EVENING);
+        return t.put(day, BY_HAND);
+      },
+    },
+  ];
+
   /** Its rows of that day that Oggi has as entries: their ids by the hour. */
   async function entriesOn(day: IsoDate) {
     const d = await loadDay(of().db, of().a, day);
     return [...d.timed, ...d.untimed].map((i) => i.id);
   }
 
-  return { thing, repeat, both, inDays, others, place, kept, written, filled, entriesOn };
+  return {
+    thing,
+    repeat,
+    cases,
+    both,
+    inDays,
+    others,
+    place,
+    kept,
+    filled,
+    entriesOn,
+    written,
+  };
 }

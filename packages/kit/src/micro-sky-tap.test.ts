@@ -1,8 +1,9 @@
 // The micros' chart tapped (PAT-13, W-273 (5)): its tile grows into the one part, the label in it.
 // No DOM in node: the small React.
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import type { Grown } from "./grown";
 import type { NutrientsData } from "./nutrient-rows";
+import { onSmallPage } from "./testing/small-page";
 
 vi.mock("react", async (actual) => ({
   ...(await actual<typeof import("react")>()),
@@ -20,17 +21,7 @@ const micros = {
   ],
 } as unknown as NutrientsData["micros"];
 
-beforeEach(async () => {
-  vi.resetModules();
-  await import("react");
-  vi.stubGlobal("window", small.it!.page);
-  vi.stubGlobal("document", small.it!.page);
-  await (await import("./inside-late")).loadInside();
-});
-afterEach(() => {
-  small.it!.leave();
-  vi.unstubAllGlobals();
-});
+onSmallPage(small);
 
 it("its tile grows into one part with the label inside, and the same tap shuts it", async () => {
   const { MicroSky } = await import("./MicroSky");

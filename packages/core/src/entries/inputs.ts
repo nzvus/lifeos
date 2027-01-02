@@ -10,14 +10,16 @@ export const time = z.coerce.date();
 
 /** `CheckedLine`: a composite's line with its snapshot per 100 (ADR-0007). */
 export const checkedLine = z.object({
+  /** The food; null on a converted line whose food was never known. */
   itemId: z.string().nullable(),
   productId: z.string().nullable(),
+  /** Its pack, when one was picked (Q-238 (a)); absent on most lines. */
   formatId: z.string().nullable().optional(),
   name: z.string(),
   quantity: z.string(),
   unit: z.string(),
   per100: z.record(z.string(), z.string()),
-  /** Where its own numbers come from, by field (`line-sources.ts`). */
+  /** Where its own numbers come from, by field (`line-sources.ts`); absent on most lines. */
   sources: z.record(z.string(), z.string()).optional(),
 });
 export type Line = z.infer<typeof checkedLine>;

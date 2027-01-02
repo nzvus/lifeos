@@ -13,6 +13,7 @@
 import type { DayClock, IsoDate } from "../engines/time";
 import { instantAt, logicalDay } from "../engines/time";
 import type { Field, Kind } from "../kinds";
+import type { Line } from "./inputs";
 
 export type EntryInput = {
   day: IsoDate;
@@ -49,19 +50,7 @@ type EntryValue = {
   bool?: boolean;
 };
 /** A line of a composite entry (a meal's food) with its snapshot per 100 (ADR-0007). */
-export type CheckedLine = {
-  /** The food; null on a converted line whose food was never known. */
-  itemId: string | null;
-  productId: string | null;
-  /** Its pack, when one was picked (Q-238 (a)); absent on most lines. */
-  formatId?: string | null;
-  name: string;
-  quantity: string;
-  unit: string;
-  per100: Record<string, string>;
-  /** Where its own numbers come from, by field (`line-sources.ts`); absent on most lines. */
-  sources?: Record<string, string> | undefined;
-};
+export type CheckedLine = Line;
 
 export type CheckedEntry = {
   kind: string;
@@ -174,7 +163,7 @@ export function checkEntry(
     entry: {
       kind: kind.key,
       day: input.day,
-      // MOD-15, the day's half (the time's is `statusAt` on write): nothing on a day after
+      // MOD-15, the day's half (the time's is `stateAt` on write): nothing on a day after
       // today has happened yet, even with no time (his «non solo giorno», 15 Nov).
       status:
         input.status === "done" && input.day > logicalDay(now, clock)

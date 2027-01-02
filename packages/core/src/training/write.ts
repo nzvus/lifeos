@@ -39,6 +39,7 @@ export async function liveEntry(db: Db, owner: Owner, id: string, kind: string) 
       day: entries.day,
       parentId: entries.parentId,
       startAt: entries.startAt,
+      endAt: entries.endAt,
       status: entries.status,
       itemId: entries.itemId,
     })
@@ -175,17 +176,7 @@ export const saveRoutineFromSessionVerb = defineVerb({
   name: "saveRoutineFromSession",
   input: z.object({ sessionId: z.string() }),
   write: async (w, { sessionId }) => {
-    const [s] = await w.db
-      .select({ itemId: entries.itemId })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, w.owner),
-          eq(entries.id, sessionId),
-          eq(entries.kind, "session"),
-          isNull(entries.deletedAt),
-        ),
-      );
+    const s = await liveEntry(w.db, w.owner, sessionId, "session");
     const routine = s?.itemId;
     if (!routine) return false;
     const kids = await w.db

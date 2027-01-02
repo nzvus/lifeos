@@ -1,6 +1,7 @@
 /**
  * E1 Time — windows (engines.md E1): day, ISO week (Monday), month, a
- * custom range. A window over days with no entries is *unknown*, never zero: v1's "an unlogged day is not a fast".
+ * custom range. A window over days with no entries is *unknown*, never
+ * zero: v1's "an unlogged day is not a fast".
  */
 import type { IsoDate } from "./date";
 import { addDays, daysBetween, isoWeekday, parseDate } from "./date";

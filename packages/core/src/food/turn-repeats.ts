@@ -22,7 +22,7 @@ import {
   cycleSteps,
 } from "../db/schema";
 import { ownedBy } from "../identity/owner";
-import { OF } from "../plans/blocks";
+import { defaultsOf, OF } from "../plans/blocks";
 import { LOOSE, looseLines, type LooseLine } from "../plans/repeat-lines";
 import type { Answers } from "../db/together";
 import type { Writer } from "../verbs/writer";
@@ -80,17 +80,6 @@ export const noRewrite = (): Rewrite => ({
 /** The live blocco that holds it among others in turn, or the ciclo whose step names it. */
 export const heldInTurn = (read: Answers<ReturnType<typeof repeatsAsked>>) =>
   (read.turns[0] ?? read.cycle[0])?.name;
-
-const asObject = (text: string | null | undefined): Record<string, unknown> => {
-  try {
-    const d: unknown = text ? JSON.parse(text) : {};
-    return d && typeof d === "object" && !Array.isArray(d)
-      ? (d as Record<string, unknown>)
-      : {};
-  } catch {
-    return {};
-  }
-};
 
 /**
  * The blocchi that hold it, or repeat an entry of one of `of` (ids in SQL), held to the end of the
@@ -180,7 +169,7 @@ export const repeatsOf = ({
   blocks.map((b) => {
     const values = blockValues.filter((x) => x.itemId === b.id);
     const v = (field: string) => values.find((x) => x.field === field);
-    const defaults = asObject(v("defaults")?.text);
+    const defaults = defaultsOf(v("defaults")?.text);
     return {
       ...b,
       values,

@@ -113,36 +113,9 @@ const MOVED_FIELDS = ["steps", "level", "onFeetH", "mode", "walkingM", SEAL] as 
 const WEIGH_IN = "weigh_in";
 const WEIGH_FIELDS = ["weightKg", "fasted", "afterToilet", "afterTraining"] as const;
 
-/** A row's values, its numbers then its words and yes / no (the door's rows: `read/rows.ts`,
- * PAT-114; slice 3c), keyed by field: each part reads only its own fields from it. */
-type Valued = {
-  id: string;
-  values: Record<string, string>;
-  plain: Record<string, string | boolean>;
-};
-function withValues<R extends Valued>(rows: readonly R[]) {
-  return rows.map(({ values, plain, ...r }) => {
-    const m = new Map<string, Value>();
-    for (const [field, num] of Object.entries(values))
-      m.set(field, { entryId: r.id, field, num, text: null, bool: null });
-    for (const [field, v] of Object.entries(plain))
-      m.set(field, {
-        entryId: r.id,
-        field,
-        num: null,
-        text: typeof v === "string" ? v : null,
-        bool: typeof v === "boolean" ? v : null,
-      });
-    return { ...r, values: m };
-  });
-}
-type Value = {
-  entryId: string;
-  field: string;
-  num: string | null;
-  text: string | null;
-  bool: boolean | null;
-};
+/** A word, and a yes or no, of a row's `plain` (the door's rows: `read/rows.ts`, PAT-114). */
+const text = (v: string | boolean | undefined) => (typeof v === "string" ? v : null);
+const bool = (v: string | boolean | undefined) => (typeof v === "boolean" ? v : null);
 
 const MEAL_FIELDS = ["kcal", "protein", "carbs", "fat"] as const;
 
@@ -475,9 +448,9 @@ export async function readEnergyRows(
   const of = (types: readonly string[], last: IsoDate) =>
     others.filter((r) => types.includes(r.kind) && r.day <= last);
   const meals = mealsOf(eaten);
-  const weighIns = withValues(of([WEIGH_IN], to));
+  const weighIns = of([WEIGH_IN], to);
   // steps, tragitti and sleep (PRD-31: the page's reads have a ceiling)
-  const moved = withValues(of(MOVED, end));
+  const moved = of(MOVED, end);
   const p = profile[0];
   const closed = said.filter((c) => c.kind === "day_closed");
   const rough = roughIn(said);
@@ -490,7 +463,7 @@ export async function readEnergyRows(
     partial: closed.filter((c) => isPartial(c.payload)).map((c) => c.day),
     ...(rough.size ? { rough } : {}),
     weighIns: weighIns.flatMap((w) => {
-      const kg = n(w.values.get("weightKg")?.num);
+      const kg = n(w.values["weightKg"]);
       return kg === null
         ? []
         : [
@@ -498,20 +471,20 @@ export async function readEnergyRows(
               day: w.day,
               at: w.startAt,
               kg,
-              fasted: w.values.get("fasted")?.bool ?? null,
-              afterToilet: w.values.get("afterToilet")?.bool ?? null,
-              afterTraining: w.values.get("afterTraining")?.bool ?? null,
+              fasted: bool(w.plain["fasted"]),
+              afterToilet: bool(w.plain["afterToilet"]),
+              afterTraining: bool(w.plain["afterTraining"]),
             },
           ];
     }),
     steps: stepsRead(
       steps.map((s) => {
-        const band = s.values.get(SEAL)?.text;
+        const band = text(s.plain[SEAL]);
         return {
           day: s.day,
-          steps: n(s.values.get("steps")?.num),
-          level: s.values.get("level")?.text ?? null,
-          onFeetH: n(s.values.get("onFeetH")?.num),
+          steps: n(s.values["steps"]),
+          level: text(s.plain["level"]),
+          onFeetH: n(s.values["onFeetH"]),
           at: s.startAt,
           ...(band ? { band } : {}),
         };
@@ -524,8 +497,8 @@ export async function readEnergyRows(
       day: t.day,
       start: t.startAt,
       end: t.endAt,
-      mode: t.values.get("mode")?.text ?? null,
-      walkingM: n(t.values.get("walkingM")?.num),
+      mode: text(t.plain["mode"]),
+      walkingM: n(t.values["walkingM"]),
     })),
     sleeps: sleepPieces(sleeps),
     sessions,
@@ -542,14 +515,14 @@ function sleepPieces(
     day: IsoDate;
     startAt: Date | null;
     endAt: Date | null;
-    values: Map<string, Value>;
+    plain: Record<string, string | boolean>;
   }[],
 ): NonNullable<EnergyRows["sleeps"]> {
   const all = rows.map((s) => ({
     day: s.day,
     start: s.startAt,
     end: s.endAt,
-    band: s.values.get(SEAL)?.text,
+    band: text(s.plain[SEAL]),
   }));
   const spans = all.filter(
     (s): s is typeof s & { start: Date; end: Date } => !!s.start && !!s.end,
