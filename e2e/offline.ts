@@ -156,6 +156,11 @@ export const drunk = (at: Page) =>
   at
     .locator('main [role=img][aria-label^="acqua "]')
     .evaluateAll((all) => all.map((e) => e.getAttribute("aria-label")));
+/** The same once it is drawn: read a moment before, it is nothing, and its coming looks like a glass. */
+export async function drunkBefore(at: Page) {
+  await expect.poll(() => drunk(at)).not.toEqual([]);
+  return drunk(at);
+}
 /** 250 ml drunk on the page, said so. */
 export const drink = async (page: Page) => {
   await page.getByRole("button", { name: "Aggiungi 250 ml di acqua" }).click();

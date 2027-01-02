@@ -13,6 +13,7 @@ import {
   channel,
   context,
   drunk,
+  drunkBefore,
   finish,
   freeSync,
   glasses,
@@ -62,7 +63,7 @@ async function drinkOffline(): Promise<string[]> {
   await page.goto(URL0 + "/oggi");
   await expect(page.locator("h1")).toBeVisible({ timeout: 20_000 });
   expect(await kept(page)).toBe(true);
-  const before = await drunk(page);
+  const before = await drunkBefore(page);
   await page.getByRole("button", { name: GLASS }).click();
   await said(page, "Acqua · 250 ml");
   // said first, drawn a moment after

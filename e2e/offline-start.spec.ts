@@ -9,6 +9,7 @@ import {
   begin,
   context,
   drunk,
+  drunkBefore,
   finish,
   open,
   says,
@@ -81,7 +82,7 @@ test("opened again: drawn before its database is open, with what was written; a 
   expect((await saidOn(page)).said[0]).toBe("dayAnswer");
 
   // a tap before the database is open, and the browser closed as soon as it is written
-  const before = await drunk(page);
+  const before = await drunkBefore(page);
   await context.close();
   page = await open(true);
   await listening(page, true);
