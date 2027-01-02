@@ -226,6 +226,68 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not in it:** receipts; a photo sent to a server; the reel on OCR, not found in `~/Syncthing/Hints` (27 Dec).
   **Judged by:** the count of (2) by field, a wrong number worse than a missing one; a label read faster than typed.
 
+- **W-269** **Signals through the day, each as sure as it is** (with W-270, W-72)
+  **Outcome:** under the day's hours the user sees water drunk against water due, and caffeine left as a band; the need follows their own sweat and the heat.
+  **Why:** «anche quello è un segnale, cioè perché si muove anche con l'esercizio o anche il meteo» (4 Dec, ×5), asked again 25 Dec and 2 Jan: «senti ma invece tutta la roba
+  dell odratazione in lifeos? E l acqua nei cibi?»; the rest: words § W-72.
+  **Counted, 2 Jan:** 39 of the 43 foods eaten in 30 days have a water value; food gives 1,43 l a day (29 whole days), of which 1 l at most counts. None: Curly Fries, Soia
+  Granulare, Teriyaki omáčka, Capsula Caffè Lavazza Miscela Nera; and three rough pasti.
+  **Left:**
+  (1) [half] water's lane, tall (Q-698 (a), a guess), drawn again with what is planned (food green, drinks blue), all the food's hours do, and a way to hide it: built on branch `w269-water-row`, live only after the user's look (`LIFEOS/review/2027-01-02/water/index.html`); caffeine as a band, with one half-life range everywhere (the repo has three). Shown to
+  the user with one line on thirst: it cannot be read from logs.
+  (1b) [done] 2 Jan: the hours' drawing opened after being shut was 276 px wide, cut at 320 (`width.ts`).
+  (1c) [not begun] the water of a coffee is not counted: a capsule's line is the grams of its powder.
+  (2) [not begun] sonno and creatina on the timeline drawn as on the day's card.
+  (3) [not begun] (after W-247's save page) on a session: weight before, after, drunk, urine. No weight reader takes them. After 3 to 5 sessions their own rate replaces 0.7 l/h.
+  (4) [half] the day's heat in the need: `maxApparentC` is null today. Before the warm months, the device's day too.
+  (5) [not begun] what a day burns by season; study since 2026-12-27, by research: judged against the learnt expenditure (`burn.ts`), a coefficient only if it says more.
+  The phone's sensors are W-33 (4) now (27 Dec).
+  **Here:** `engines/signals/level.ts` (`sumAt`, `decayAt`: any signal at any hour), `caffeineLeft` in `compounds.ts` (a second copy, it goes), kit `DayHours` (the
+  lanes), `packages/app/src/day/water.ts` (need and intake), `afterTraining` in `engines/hydration` (no caller yet).
+  **Decided:** drinks and food's water are one sum, 1.5 l always left to drink (Q-687 (a), #734). Counted: a line; modelled: a band; not known: not drawn
+  (`signals.md` §6). The weighing: yes (25 Dec).
+  **Not in it:** a curve of dehydration or of thirst: the error is as big as the signal (§2). A factor of water absorbed per food: none measured was found, it counts
+  whole. Never «disidratato», nor two weigh-ins for one session.
+  **Judged by:** a day with a session and two coffees: the lane equals the water box at three hours, on server and device; a weighed session moves no trend.
+
+- **W-159** **A dish weighed on the plate**
+  **Outcome:** the user types what a cooked dish weighs in all, then the grams on the plate, and the app knows the share eaten and the water left in it.
+  **Why:** «la possibilità di scrivere i grammi dei pasti» and «il contenuto di acqua rimanente per poi fare quelle cose di idratazione» (8 Dec); the rest: words §
+  W-159 and `archive/2026-12-11-stati-2/proposal.md` «M8».
+  **Left:**
+  (1) [done] 2 Jan, Q-699 (a): the cooked weight is a value of the ricetta, optional; grams on the plate ÷ that weight =
+  the «× n».
+  (2) [not begun] both typed: the weight on the ricetta's box, the grams where the «× n» is.
+  (3) [not begun] water left = the lines' raw water less the weight lost, in the day's water; with no weight typed, the cotture's yields as today.
+  (4) [half] the last code comments that say parents and children.
+  **Here:** `grams` on a rough food (a weight that moves no total: the precedent), `food/turn.ts` (portions to grams and back), `food/states.ts` `yieldG` (CREA's
+  yields; «In umido» has none, so this is its only measure), `core/food/water.ts` (`foodWater`).
+  **Decided:** a portion is the «× n», never a named thing; other amounts are a ricetta (Q-629 (a)). Ricette need no table of their own (`2026-12-17-recipes`).
+  **Not in it:** the light edge of an open entry: live (#727, 25 Dec). Joining the user's own pasti as ricette: theirs to do, with the join key. Refused: «È una
+  ricetta di…», «aggiungi genitore», «aggiungi figlio».
+  **Judged by:** a dish of known lines, half of it on the plate: half its kcal, and the day's water moves by the water left, by hand and in the app. No past day
+  moves. To confirm on the same page (Claude's guesses): in the add the other ricette show only in the search; the day's title is the ricetta's name.
+
+- **W-268** **How filling a meal is**
+  **Outcome:** a meal says when it keeps the user full longer than their usual one, and why: «ti tiene di più: più acqua e fibre». Its voto does not count it (Q-700 (a)).
+  **Why:** the user asked for «sazietà generale, che è un segnale che varia nel tempo» (4 Dec, ×3); the study found no such line holds, and offered this hint: «yc per
+  tutto» (25 Dec); the rest: words § W-72.
+  **Left:**
+  (1) [done] 2 Jan: the edges are 26,5 and 212,8 g per 100 kcal (179 pasti); 95 of 809 lines have a cottura with no yield and count as logged. Was: count on the newest export: grams per 100 kcal of each pasto as logged (what was eaten, not the kept one). A food logged raw needs its cottura's
+  yield (`yieldG`), or pasta reads light: say how many lines have none. The two edges: the 10th and 90th percentile of the pasti (Claude's pick, shown with (2)).
+  (2) [done] 2 Jan, each pasto's voto before and after shown; Q-700 (a): the hint alone, the voto stays as it is.
+  (3) dropped, Q-700 (a): no weight part in the voto.
+  (4) [not begun] the hint, a line in the open voto, never a new tile: against the median of the user's pasti of the same ruolo within 15 % of its kcal, said only
+  when it is over a fifth heavier (both numbers Claude's pick, shown with (2)).
+  **Here:** `core/food/brought.ts` (computes satiety, 7 points of the voto, and holds the edges of protein and fibre), `core/food/score.ts` `lineShares` (each line's
+  share), `engines/judgements/registry.ts` (its weight, and the words that say why; the same in `i18n/judgements.ts`), `food/moment.ts` (before a session),
+  `food/states.ts` `yieldG` (the weight a cottura leaves). The rule's row: FD-51, changed with (3).
+  **Decided:** weight and water are one term (Holt 1995; `archive/2026-12-25-studies/signals.md` §4); the edges are the app's, marked `*` (FD-51); before a session as
+  Q-484 (a).
+  **Not in it:** a line by the hour: no model holds and one rating moves more than a meal does (#729). Training, caffeine and water drunk: no usable effect found. A
+  tap to say hunger: the user said no (25 Dec).
+  **Judged by:** the voti that move, all listed; the hint on three pasti of a real day, its reason true by the numbers.
+
 ## Later
 
 - **W-284** **When, what, how sure, against what: said one way in the whole app** (a study; it joins what W-154, W-219, W-267 and W-271 each asked alone)
@@ -589,66 +651,6 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Judged by:** each part by touch at 320 and 360 on made-up data; for (2), a week with one rough food: its mean says «≥» and no other week moves.
   **Waits on:** version one's end (Q-681 (a)); for (3), the empty Thing of W-42
 
-- **W-268** **How filling a meal is**
-  **Outcome:** a meal says when it keeps the user full longer than their usual one, and why: «ti tiene di più: più acqua e fibre». Its voto counts it.
-  **Why:** the user asked for «sazietà generale, che è un segnale che varia nel tempo» (4 Dec, ×3); the study found no such line holds, and offered this hint: «yc per
-  tutto» (25 Dec); the rest: words § W-72.
-  **Left:**
-  (1) [not begun] count on the newest export: grams per 100 kcal of each pasto as logged (what was eaten, not the kept one). A food logged raw needs its cottura's
-  yield (`yieldG`), or pasta reads light: say how many lines have none. The two edges: the 10th and 90th percentile of the pasti (Claude's pick, shown with (2)).
-  (2) [not begun] a page for the user: each pasto's voto before and after. Their word before any code goes live.
-  (3) [not begun] the part: satiety = the mean of protein, fibre and weight per kcal; before a session weight does not count against.
-  (4) [not begun] the hint, a line in the open voto, never a new tile: against the median of the user's pasti of the same ruolo within 15 % of its kcal, said only
-  when it is over a fifth heavier (both numbers Claude's pick, shown with (2)).
-  **Here:** `core/food/brought.ts` (computes satiety, 7 points of the voto, and holds the edges of protein and fibre), `core/food/score.ts` `lineShares` (each line's
-  share), `engines/judgements/registry.ts` (its weight, and the words that say why; the same in `i18n/judgements.ts`), `food/moment.ts` (before a session),
-  `food/states.ts` `yieldG` (the weight a cottura leaves). The rule's row: FD-51, changed with (3).
-  **Decided:** weight and water are one term (Holt 1995; `archive/2026-12-25-studies/signals.md` §4); the edges are the app's, marked `*` (FD-51); before a session as
-  Q-484 (a).
-  **Not in it:** a line by the hour: no model holds and one rating moves more than a meal does (#729). Training, caffeine and water drunk: no usable effect found. A
-  tap to say hunger: the user said no (25 Dec).
-  **Judged by:** the voti that move, all listed; the hint on three pasti of a real day, its reason true by the numbers.
-  **Waits on:** version one's end (Q-681 (a))
-
-- **W-269** **Signals through the day, each as sure as it is** (with W-270, W-72)
-  **Outcome:** under the day's hours the user sees water drunk against water due, and caffeine left as a band; the need follows their own sweat and the heat.
-  **Why:** «anche quello è un segnale, cioè perché si muove anche con l'esercizio o anche il meteo» (4 Dec, ×5), asked again 25 Dec; the rest: words § W-72.
-  **Left:**
-  (1) [half] water's lane: a line for drunk and food, a band for what is due; caffeine as a band, with one half-life range everywhere (the repo has three). Shown to
-  the user with one line on thirst: it cannot be read from logs.
-  (2) [not begun] sonno and creatina on the timeline drawn as on the day's card.
-  (3) [not begun] on a session: weight before, after, drunk, urine. No weight reader takes them. After 3 to 5 sessions their own rate replaces 0.7 l/h.
-  (4) [half] the day's heat in the need: `maxApparentC` is null today. Before the warm months, the device's day too.
-  (5) [not begun] what a day burns by season; study since 2026-12-27, by research: judged against the learnt expenditure (`burn.ts`), a coefficient only if it says more.
-  The phone's sensors are W-33 (4) now (27 Dec).
-  **Here:** `engines/signals/level.ts` (`sumAt`, `decayAt`: any signal at any hour), `caffeineLeft` in `compounds.ts` (a second copy, it goes), kit `DayHours` (the
-  lanes), `packages/app/src/day/water.ts` (need and intake), `afterTraining` in `engines/hydration` (no caller yet).
-  **Decided:** drinks and food's water are one sum, 1.5 l always left to drink (Q-687 (a), #734). Counted: a line; modelled: a band; not known: not drawn
-  (`signals.md` §6). The weighing: yes (25 Dec).
-  **Not in it:** a curve of dehydration or of thirst: the error is as big as the signal (§2). A factor of water absorbed per food: none measured was found, it counts
-  whole. Never «disidratato», nor two weigh-ins for one session.
-  **Judged by:** a day with a session and two coffees: the lane equals the water box at three hours, on server and device; a weighed session moves no trend.
-  **Waits on:** version one's end (Q-681 (a)); for (3), the gym's save page (W-247)
-
-- **W-159** **A dish weighed on the plate**
-  **Outcome:** the user types what a cooked dish weighs in all, then the grams on the plate, and the app knows the share eaten and the water left in it.
-  **Why:** «la possibilità di scrivere i grammi dei pasti» and «il contenuto di acqua rimanente per poi fare quelle cose di idratazione» (8 Dec); the rest: words §
-  W-159 and `archive/2026-12-11-stati-2/proposal.md` «M8».
-  **Left:**
-  (1) [not begun] the model, as a question with a picture on one real dish: the cooked weight is a value of the ricetta, optional; grams on the plate ÷ that weight =
-  the «× n».
-  (2) [not begun] both typed: the weight on the ricetta's box, the grams where the «× n» is.
-  (3) [not begun] water left = the lines' raw water less the weight lost, in the day's water; with no weight typed, the cotture's yields as today.
-  (4) [half] the last code comments that say parents and children.
-  **Here:** `grams` on a rough food (a weight that moves no total: the precedent), `food/turn.ts` (portions to grams and back), `food/states.ts` `yieldG` (CREA's
-  yields; «In umido» has none, so this is its only measure), `core/food/water.ts` (`foodWater`).
-  **Decided:** a portion is the «× n», never a named thing; other amounts are a ricetta (Q-629 (a)). Ricette need no table of their own (`2026-12-17-recipes`).
-  **Not in it:** the light edge of an open entry: live (#727, 25 Dec). Joining the user's own pasti as ricette: theirs to do, with the join key. Refused: «È una
-  ricetta di…», «aggiungi genitore», «aggiungi figlio».
-  **Judged by:** a dish of known lines, half of it on the plate: half its kcal, and the day's water moves by the water left, by hand and in the app. No past day
-  moves. To confirm on the same page (Claude's guesses): in the add the other ricette show only in the search; the day's title is the ricetta's name.
-  **Waits on:** version one's end (Q-681 (a))
-
 - **W-276** **The learnt energy use, right in a diet**
   **Outcome:** a day eaten low on purpose is read as low. In a diet the use the app learns no longer comes out too high, and it says when it is not sure yet.
   **Why:** research R-37 (24 Dec), not the user's words: days not closed under 60 % of the cost are raised to their neighbours, +46 to +191 kcal at 8 weeks in a diet
@@ -849,6 +851,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, the wait on version one is lifted for W-269, W-159 and W-268 alone** (Q-681 (a) stands for the rest): the user answered their questions with what to build. Undo: put the line back in the three items.
+- **2 Jan, the three water drawings (W-269, W-159, W-268), nothing built, undone by dropping them:** the need's band is ± 1,1 l at the day's end (`signals.md` §1, a rough
+  figure); a drink with no energy weighs nothing in satiety (water beside food does not fill, §4); before a session nothing changes.
 - **2 Jan, the day goes to the band's own app (W-233 (7), DT-67, R-62; the user: «Lo facciamo su questa band»), undone by the switch, or by reverting the commit «the day sent to the band's own app»:** sent as
   lifeos is left, once, whole, only when something the user did changed it (the use and the gap move by themselves and are no reason); at least 10 minutes apart, 12 a day at most, never from 23:00 to 07:00 (each
   message opens the app on the wrist; one owner's band stopped answering at night after some 230). Only with Oggi on the phone, and the one MIBAND10 of Gadgetbridge's file: with two it stays off and says so.
@@ -1143,3 +1148,16 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **Q-692** (to Done 31 Dec) *(31 Dec, W-286. **Rests on:** `food-cases.md`: a pasto made of foods is refused today as an ingrediente, for its foods would be lost)* **A dish you cooked (a ragù) should be used as an ingrediente. What happens?**
   (a) **recommended:** a new ingrediente is made from one ricetta, its cooked weight asked; the pasto stays · (b) nothing new: the pasto goes inside the other one, as today · (c) the pasto itself becomes the ingrediente, its foods forgotten.
   **Answered 31 Dec, the user, «yc», told by the master:** (a). Undo: the same.
+
+- **Q-698** (to Done 2 Jan) *(2 Jan, W-269 (1). **Rests on:** `waterOf` asked every five minutes on the export of 20 Dec with the fills of 26 Dec: the lane ends at the water box's number; photos at 360, `LIFEOS/review/2027-01-02/water/index.html`)* **The water in the day's hours: how high is its row?**
+  (a) **recommended:** tall, 48 px: each drink and the band are seen · (b) 22 px, as the other rows · (c) none.
+  **Answered 2 Jan, the user, told by the master:** «in realtà dovrebbe esserci anche tipo pianificata verde per i cibi pianificati e tutte le altre cose come pe i cibi, o no? e magari facciamo che si puo nascondere». Read as: (a),
+  the tall row (a guess: they did not refuse it), doing all the food's hours do, planned food in green and planned drinks in blue; and the row can be hidden. Goes on in W-269 (1). Undo: a word, before the build.
+
+- **Q-699** (to Done 2 Jan) *(2 Jan, W-159 (1). **Rests on:** the real lines of «Ragù di soia», 338 g raw, 249 g of them water; the cooked weights drawn are examples; Q-693 (a) built the other road. Same page)* **A dish weighed cooked: where are its weights typed?**
+  (a) **recommended:** the cooked weight on the ricetta, the grams on the plate where the «× n» is · (b) what is built is enough: the dish becomes a new ingrediente.
+  **Answered 2 Jan, the user, «yc», told by the master:** (a). Goes on in W-159 (2), (3). Undo: a word, before the build; after it `git revert`.
+
+- **Q-700** (to Done 2 Jan) *(2 Jan, W-268 (2). **Rests on:** `linesScore` on 146 pasti of 30 days, before and after: 28 up, 89 down, 29 equal, never over 2 points; the hint on 19 of 176. Changes W-268's «its voto counts it» when (a). Same page)* **Weight in how filling a pasto is: what do you want?**
+  (a) **recommended:** the hint «ti tiene di più» alone, the voto as it is · (b) the hint and the voto · (c) neither.
+  **Answered 2 Jan, the user, «yc», told by the master:** (a). Goes on in W-268 (4). Undo: the same.
