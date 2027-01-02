@@ -1,29 +1,16 @@
 // «Ripeti»'s key (PL-44): how it repeats is read as it opens, what is chosen is kept by the day,
-// and a save whose answer was lost is asked again by its id (ADR-0070). Drawn by a small React:
-// state by its place.
+// and a save whose answer was lost is asked again by its id (ADR-0070). Drawn by the kit's
+// small React.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 import type { RepeatNow } from "@lifeos/core/plans/repeat";
 
-const fake = vi.hoisted(() => {
-  let slots: { v: unknown }[] = [];
-  let at = 0;
-  return {
-    useState: (init: unknown) => {
-      const s = (slots[at++] ??= { v: init });
-      return [s.v, (v: unknown) => void (s.v = v)];
-    },
-    useRef: (v: unknown) => (slots[at++] ??= { v: { current: v } }).v,
-    draw: <T>(f: () => T): T => ((at = 0), f()),
-    leave: () => (slots = []),
-  };
-});
 vi.mock("react", async (orig) => ({
   ...(await orig<object>()),
-  useState: fake.useState,
-  useRef: fake.useRef,
+  ...(await import("../../../../../packages/kit/src/test-react")).react,
 }));
 
+import { draw, leave } from "../../../../../packages/kit/src/test-react";
 import { Repeat, RepeatWait } from "@lifeos/kit";
 import { repeat as W } from "@/i18n/repeat";
 import { useRepeat, type RepeatActions, type RepeatsKept } from "./repeat";
@@ -31,7 +18,7 @@ import { useRepeat, type RepeatActions, type RepeatsKept } from "./repeat";
 const landed = () => new Promise((r) => setTimeout(r, 0));
 const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 const WEEK = [1, 2, 3, 4, 5, 6, 7];
-afterEach(() => fake.leave());
+afterEach(() => leave());
 
 function panel(over: Partial<RepeatActions> = {}) {
   const said: [string, string | null][] = [];
@@ -45,7 +32,7 @@ function panel(over: Partial<RepeatActions> = {}) {
   const actions = { read: async () => null, save, stop: async () => null, ...over };
   const entry = { id: "a", title: "Mela", time: "16:30", repeat: true as const };
   const act = () =>
-    fake.draw(() =>
+    draw(() =>
       useRepeat(entry, {
         actions,
         kept,

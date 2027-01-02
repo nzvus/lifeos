@@ -16,7 +16,7 @@ vi.mock("@/features/add/pending", async (orig) => {
 });
 
 import { undoLast } from "../../../../../packages/kit/src/keys";
-import { draw, leave } from "../../../../../packages/kit/src/test-react";
+import { all, draw, leave, type El } from "../../../../../packages/kit/src/test-react";
 import { WORDS } from "../../../../../packages/kit/src/words";
 import { heldHere, KeyToast } from "@lifeos/kit";
 import { food } from "@/i18n/food";
@@ -47,14 +47,6 @@ afterEach(() => {
   vi.setSystemTime(Date.now() + 60_000);
 });
 
-type El = { type: unknown; props: Record<string, unknown> };
-/** Every element of a drawn tree. */
-function all(tree: unknown): El[] {
-  if (Array.isArray(tree)) return tree.flatMap(all);
-  if (!tree || typeof tree !== "object" || !("props" in tree)) return [];
-  const el = tree as El;
-  return [el, ...all(el.props["children"])];
-}
 type Row = Record<string, (...a: unknown[]) => unknown>;
 /** The toast on screen, as a hand finds it; never two. */
 function toastOf(els: El[]) {

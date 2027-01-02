@@ -3,15 +3,12 @@
  * DT-66, DT-30): what a device holds (`core/sync/outbox.ts` `readHeld`, the worker's hook
  * `lifeosHeld`) against the server's first load (`core/sync/load.ts` `readLoad`), compared by
  * `core/sync/digest.ts` as `scripts/phone-tables.ts` does — both sides as their JSON text. A phone
- * as in `device.db.test.ts` (`phone()`): PGlite with the worker's migrations, the device's loop,
+ * as in `test-phone.ts` (`phone()`): PGlite with the worker's migrations, the device's loop,
  * the routes' real handlers between them; no fault on the network here.
  */
-import { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { Device, overHttp } from "@lifeos/app/device/device";
-import { migrateDevice } from "@lifeos/app/device/migrate";
+import type { Device } from "@lifeos/app/device/device";
 import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
@@ -21,6 +18,7 @@ import { readLoad, ownerRows } from "@lifeos/core/sync/load";
 import { readHeld } from "@lifeos/core/sync/outbox";
 import { logThing } from "@lifeos/core/things/log";
 import { seeded } from "@lifeos/core/verbs/property";
+import { phone } from "./test-phone";
 
 const state = vi.hoisted(() => ({
   db: null as unknown,
@@ -55,21 +53,12 @@ const person = async (): Promise<Owner> =>
     await createTestUser(server as never, `held${++people}@example.test`),
   );
 
-/** A phone signed in as `o`, its sends through the routes' handlers. */
-async function phone(o: Owner) {
-  const client = new PGlite();
-  closes.push(() => client.close());
-  const db = drizzle(client, { schema: s }) as unknown as Db;
-  await migrateDevice(db);
-  const get = (async (url: string, init?: RequestInit) => {
-    state.session = { user: { id: o.id } };
-    return url === "/api/sync/load"
-      ? GET()
-      : POST(new Request("http://localhost" + url, init));
-  }) as typeof fetch;
-  const device = new Device(db, overHttp(get));
-  await device.open();
-  return { db, device };
+/** A phone signed in as `o`, no fault on its network. */
+async function phoneOf(o: Owner) {
+  const signIn = (x: Owner) => void (state.session = { user: { id: x.id } });
+  const p = await phone(o, { POST, GET, signIn });
+  closes.push(p.close);
+  return p;
 }
 
 async function water(db: Db, o: Owner, amount: number, day = TODAY) {
@@ -102,7 +91,7 @@ async function compare(p: { db: Db; device: Device }, o: Owner) {
 describe("the phone's tables against the server's (Q-600 (a), DT-66)", () => {
   it("60 random water writes on both sides, synced: no difference, the marks equal, the outbox 0", async () => {
     const o = await person();
-    const p = await phone(o);
+    const p = await phoneOf(o);
     await p.device.kick();
     const r = seeded(600);
     for (let i = 0; i < 60; i++) {
@@ -124,7 +113,7 @@ describe("the phone's tables against the server's (Q-600 (a), DT-66)", () => {
 
   it("one write not yet sent: the outbox says 1 (not comparable, not a difference)", async () => {
     const o = await person();
-    const p = await phone(o);
+    const p = await phoneOf(o);
     await p.device.kick();
     await water(p.db, o, 250);
     const c = await compare(p, o);
@@ -133,7 +122,7 @@ describe("the phone's tables against the server's (Q-600 (a), DT-66)", () => {
 
   it("a phone row changed by hand is named: its table, key, field and day", async () => {
     const o = await person();
-    const p = await phone(o);
+    const p = await phoneOf(o);
     await water(server, o, 250);
     await p.device.kick();
     expect((await compare(p, o)).diff).toEqual([]);
@@ -156,7 +145,7 @@ describe("the phone's tables against the server's (Q-600 (a), DT-66)", () => {
     const other = await person();
     await water(server, other, 500);
     await water(server, o, 250);
-    const p = await phone(o);
+    const p = await phoneOf(o);
     await p.device.kick();
     const theirs = await server
       .select()

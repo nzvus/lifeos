@@ -36,6 +36,7 @@ import { defineVerb, run } from "@lifeos/core/verbs/door";
 import { act } from "@lifeos/core/verbs/index";
 import { ownerTables, seeded, type Seeded } from "@lifeos/core/verbs/property";
 import { revert, type Change } from "@lifeos/core/verbs/writer";
+import { drawn, outbox } from "./test-phone";
 
 const state = vi.hoisted(() => ({
   db: null as unknown,
@@ -154,20 +155,9 @@ async function phone(o: Owner) {
   return { db, device, net, retries };
 }
 
-const outbox = (db: Db, device: Device, o: Owner) =>
-  db
-    .select()
-    .from(s.changes)
-    .where(and(ownedBy(s.changes, o), eq(s.changes.device, device.id)));
 const serverList = (o: Owner) =>
   server.select().from(s.changes).where(ownedBy(s.changes, o)).orderBy(s.changes.seq);
 const maxSeq = async (o: Owner) => (await serverList(o)).at(-1)?.seq ?? 0;
-
-/** His tables but `timings`, which the phone never holds (Q-592 (a)). */
-async function drawn(db: Db, o: Owner) {
-  const { timings: _t, ...rest } = await ownerTables(db, o);
-  return rest;
-}
 
 async function water(db: Db, o: Owner, amount = 250): Promise<Change[]> {
   const l = await logThing(

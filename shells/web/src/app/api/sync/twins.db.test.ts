@@ -7,21 +7,25 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
-import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
-import { logicalDay } from "@lifeos/core/engines/time";
+import { createTestDb } from "@lifeos/core/db/test-db";
 import { addEntryLine, removeEntryLine } from "@lifeos/core/entries";
-import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { createRecipe } from "@lifeos/core/food/recipes";
 import { toLibrary } from "@lifeos/core/food/to-library";
-import {
-  ownedBy,
-  ownerFromVerifiedSession,
-  type Owner,
-} from "@lifeos/core/identity/owner";
+import { ownedBy, type Owner } from "@lifeos/core/identity/owner";
 import { readAside } from "@lifeos/core/sync/outbox";
 import { logEstimate } from "@lifeos/core/things/log";
 import { furnish } from "./test-acts";
-import { drawn, ids, phone, type Phone } from "./test-phone";
+import {
+  clock,
+  ctx,
+  drawn,
+  ids,
+  now,
+  person,
+  phone,
+  TODAY,
+  type Phone,
+} from "./test-phone";
 
 const state = vi.hoisted(() => ({ db: null as unknown, session: null as unknown }));
 vi.mock("server-only", () => ({}));
@@ -30,9 +34,6 @@ vi.mock("@/app/_server/owner", () => ({ getSession: async () => state.session })
 const { POST } = await import("./route");
 const { GET } = await import("./load/route");
 
-const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
-const now = new Date("2026-12-22T09:00:00Z");
-const TODAY = logicalDay(now, clock);
 let server: Db;
 const closes: (() => Promise<unknown>)[] = [];
 beforeAll(async () => {
@@ -44,26 +45,12 @@ afterAll(async () => {
   for (const c of closes) await c();
 });
 
-let people = 0;
-async function person(): Promise<Owner> {
-  const o = ownerFromVerifiedSession(
-    await createTestUser(server as never, `twin${++people}@example.test`),
-  );
-  await server.insert(s.settings).values({ userId: o.id, timezone: "Europe/Rome" });
-  return o;
-}
 async function phoneOf(o: Owner): Promise<Phone> {
   const signIn = (x: Owner) => void (state.session = { user: { id: x.id } });
   const p = await phone(o, { POST, GET, signIn });
   closes.push(p.close);
   return p;
 }
-const ctx = async (db: Db, o: Owner) => ({
-  clock,
-  now,
-  today: TODAY,
-  choices: await readFoodChoices(db, o, TODAY),
-});
 /** A cibo of `furnish`, by its name. */
 async function foodId(o: Owner, name: string): Promise<string> {
   const [food] = await server
@@ -83,7 +70,7 @@ async function after(o: Owner, p: Phone) {
 it.each(["auto", "way"] as const)(
   "a pasto with a typed line kept on both (%s): one of the line's thing, nothing aside",
   async (as) => {
-    const o = await person();
+    const o = await person(server);
     await furnish(server, o, TODAY);
     const p = await phoneOf(o);
     // «Colazione», of the Elenco, eaten with a line typed by hand
@@ -123,7 +110,7 @@ it.each(["auto", "way"] as const)(
 );
 
 it("a dish kept on both under one name, one more ricetta of it kept here: under the one there", async () => {
-  const o = await person();
+  const o = await person(server);
   await furnish(server, o, TODAY);
   const pizza = { name: "Pizza", day: TODAY, minute: null };
   const first = await logEstimate(server, o, pizza, await ctx(server, o));
@@ -173,7 +160,7 @@ it.each([
 ])(
   "a typed line's thing whose pasto was joined, unsent, its name taken there since (%s): nothing aside",
   async (_, kcal, names) => {
-    const o = await person();
+    const o = await person(server);
     await furnish(server, o, TODAY);
     const rice = await foodId(o, "Riso");
     const meal = async (name: string, line: string) => {
@@ -206,7 +193,7 @@ it.each([
 );
 
 it("a rough pasto kept on both, then a food added to it here: the food stays, one saved", async () => {
-  const o = await person();
+  const o = await person(server);
   await furnish(server, o, TODAY);
   const ask = { name: "Panino", day: TODAY, minute: null };
   const e = await logEstimate(server, o, ask, await ctx(server, o));
@@ -231,7 +218,7 @@ it.each([
   ["the same foods", "60", ["Colazione", "Toast"]],
   ["others", "80", ["Colazione", "Toast", "Toast 2"]],
 ])("a pasto composed by hand on both under one name, of %s", async (_, grams, names) => {
-  const o = await person();
+  const o = await person(server);
   await furnish(server, o, TODAY);
   const p = await phoneOf(o);
   await p.device.kick();

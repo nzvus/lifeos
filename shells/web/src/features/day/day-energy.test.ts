@@ -1,26 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { PricedDay } from "@lifeos/core/energy";
 import type { FoodTargets } from "@lifeos/core/day";
 import { dayEnergy } from "./day-energy";
+import { day, r } from "./test-priced";
 
-const r = (low: number, high: number) => ({ low, high });
-// The 27 Oct day of burn.test.ts: base, 15 000 steps, the Push.
-const day: PricedDay = {
-  day: "2026-10-27",
-  feet: { hours: 3.5, source: "median" },
-  sessions: [{ id: "push", burn: r(339, 503), prior: r(254, 377), tail: r(20, 40) }],
-  steps: { total: 15000, readings: [{ at: null, steps: 15000 }], spans: [], usual: null },
-  meals: [],
-  sleeps: [],
-  prior: {
-    bmr: 1800,
-    baseline: r(2115, 2313),
-    tef: r(180, 220),
-    steps: r(452, 598),
-    training: r(274, 417),
-    total: r(2841, 3328),
-  },
-};
 const midnight = new Date("2026-10-27T00:00:00Z").getTime();
 const at = (h: number) => new Date(midnight + h * 3_600_000);
 const clock = (minute: number) => ({
