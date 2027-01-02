@@ -6,7 +6,7 @@
  */
 import type { Db } from "../db/db";
 import type { CostsOf, WeekCosts } from "../day/targets";
-import type { Range } from "../engines/expenditure";
+import { mid } from "../engines/expenditure";
 import { addDays, type IsoDate } from "../engines/time";
 import type { Owner } from "../identity/owner";
 import { entryRows } from "../read/rows";
@@ -16,7 +16,6 @@ import { numOf } from "../entries/stored";
 
 /** The done sessions before a week that set his usual length (BD-16). */
 const USUAL_DAYS = 28;
-const mid = (r: Range) => (r.low + r.high) / 2;
 
 /** Pure: a week's 7 costs, Monday first, from its sessions done and the planned ones' days. */
 export function weekCosts(
