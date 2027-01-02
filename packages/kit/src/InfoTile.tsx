@@ -3,7 +3,7 @@
  * InfoTile (VIS-111, his §236: «every informational line is a tile»): a hint, a refusal, what a
  * search found — never bare text between tiles. One shape for all (PAT-51; his 26 Dec «metti in
  * grassetto all'inizio senza andare a capo»): the name in bold, its `note` quieter, a colon, then
- * the text on the same line (`Run`, the one place it is written). `doubt`: outlined in the
+ * the text on the same line (`Run`, the one place it is written). `doubt`: on a little of the
  * warning colour, a note on values that do not sit together (FD-08, his §227). No tile has a «?»
  * (his W-150: «completamente inutile»): one stays, by a voto (Q-649 (a)). The kit knows no type
  * (PAT-81): the words come from the caller.
