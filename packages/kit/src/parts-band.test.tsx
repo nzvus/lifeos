@@ -47,8 +47,7 @@ describe("PartsBand (PAT-102; his §146, §150; Q-481 (a): the voto and the eate
     expect(
       renderToStaticMarkup(<PartsBand energy={energy} anchor="x" label="g" startShown />),
     ).not.toContain("k-voto");
-    expect(html).not.toContain("k-kcaltile");
-    expect(html).not.toContain("k-mbar-morph");
+    expect(html).not.toContain("k-rings");
     // one button, the whole band
     expect(html.match(/<button/g)).toHaveLength(1);
     expect(html).toContain('aria-label="Il giorno: torna alla scheda"');

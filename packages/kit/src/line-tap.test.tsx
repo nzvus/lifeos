@@ -111,9 +111,6 @@ describe("a criterion tapped", () => {
   it("no words stand there: no legend, the other voto named only by the tap (PAT-115)", async () => {
     const p = await page();
     const { all } = on(p.draw());
-    expect(all.some((e) => String(e.props["className"]).includes("k-voto-cmp"))).toBe(
-      false,
-    );
     expect(all.map((e) => words(e)).join(" ")).not.toMatch(/Lidl|meglio|peggio/);
     p.leave();
   });

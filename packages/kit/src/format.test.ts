@@ -27,8 +27,6 @@ const BOARDS: [keyof typeof F, unknown[], unknown][] = [
   ["date", ["2026-10-15"], "15 ott"],
   ["dateLong", ["2026-10-15"], "15 ottobre"],
   ["month", ["2026-10-15"], "ottobre"],
-  ["week", ["2026-10-15"], "sett. 42"],
-  ["week", ["2027-01-01"], "sett. 53"],
   ["letter", ["2026-10-18"], "D"],
   ["plural", [1, "serie", "serie"], "1 serie"],
   ["plural", [1500, "passo", "passi"], "1.500 passi"],

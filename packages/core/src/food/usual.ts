@@ -1,5 +1,5 @@
 /**
- * core/food/usual.ts — «A quest'ora, di solito» (the board Capture): what
+ * core/food/usual.ts — «A quest'ora, di solito»: what
  * the person logs around this time of day, to log again in one tap. The
  * done meals of the last weeks, each by what it is (its saved meal, else
  * its foods by name), counted by the days they came within ±90 minutes of

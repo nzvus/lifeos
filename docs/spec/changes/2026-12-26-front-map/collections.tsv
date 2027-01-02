@@ -30,7 +30,6 @@ Andamento «I giorni»	shells/web/src/app/(app)/oggi/andamento/page.tsx:482	old	
 Piano: cicli and blocchi (kit Library)	packages/kit/src/Library.tsx:71 (A piano/plan-list.tsx:28)	old	down	repeating things	List (10 then «+10»)	opens	List	-
 Composer «add ingredient/exercise» (kit Composer, Block, Cycle)	packages/kit/src/Composer.tsx:183; shells/web/src/features/plan/BlockComposer.tsx:122; CycleComposer.tsx:111	old	down	candidates	Find > List; before typing only what was used already (`find.ts` 83)	no	List	-
 MergeSheet (object page only)	packages/kit/src/MergeSheet.tsx:48	old	down	merge candidates	Find > List (second search)	opens	List	-
-Capture sheet	packages/kit/src/Capture.tsx:73,84	gallery only	down	things, types	Find / List	opens	List	-
 Meal box: ingredients	packages/kit/src/IngredientTable.tsx:168 (MealIngredients.tsx:304, EntryRow.tsx:587)	in use	down	lines of a meal	own table, all rows	no	leave: the box's own content, totals = parts	-
 Food box: «Usato in»	shells/web/src/features/library/boxes.tsx:260 (Library.tsx:353)	in use	down	meals with this food	IngredientTable, all, unbounded	no	List	S2
 Voto grid and missing criteria	packages/kit/src/Score.tsx:695,731,750,763	in use	down	criteria	all; scrolls past 5 (VIS-113)	no	leave: PAT-40 exception	-

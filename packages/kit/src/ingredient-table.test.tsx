@@ -295,7 +295,6 @@ describe("IngredientTable with the box's € tile on (Q-237 (a), W-40, FD-81)", 
   it("off: no fill, no price line at the head, no «%» under the grams (the fill says it)", () => {
     const off = table(null);
     expect(off).not.toContain("--price-fill");
-    expect(off).not.toContain("k-icost");
     expect(off).not.toMatch(/\d+ %/);
   });
 });

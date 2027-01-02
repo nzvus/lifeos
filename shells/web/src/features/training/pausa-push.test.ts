@@ -112,6 +112,11 @@ describe("the pausa's push and a move out of the gym (W-132, Q-555 (a); DT-62)",
     inPausa();
     expect(await push(END)).toBe("silent");
   });
+  it("the phone locked on the gym: rings, and a tap opens the gym", async () => {
+    view.visibilityState = "hidden";
+    inPausa();
+    expect(await push(END)).toBe("rings, opens " + GYM);
+  });
   it("left by a move with the pausa running: rings, and a tap opens the gym", async () => {
     inPausa();
     page.pathname = "/oggi";

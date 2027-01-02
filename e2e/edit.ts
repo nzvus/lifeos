@@ -147,9 +147,7 @@ export async function measureEdits() {
     if (!e) break;
     const hold = e.matches(HOLD);
     const box =
-      e.closest(".k-box, .k-dock, .k-livefoot, .k-card") ??
-      e.closest("section") ??
-      document.body;
+      e.closest(".k-box, .k-dock, .k-livefoot") ?? e.closest("section") ?? document.body;
     const tile =
       e.closest(".k-fact, .k-step, .k-iname.k-editable, .k-irow, .k-chead") ?? e;
     const row = tile.parentElement ?? box;

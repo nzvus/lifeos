@@ -74,16 +74,6 @@ function n(v: number, d: number, keep = false): string {
  * «perché c'è questo carattere strano?»). */
 const shown = (unit: string) => (unit === "l" ? "L" : unit);
 const u = (s: string, unit: string) => (unit ? s + NB + shown(unit) : s);
-function isoWeek(s: string): number {
-  const t = iso(s);
-  const day = (t.getUTCDay() + 6) % 7;
-  t.setUTCDate(t.getUTCDate() - day + 3);
-  const f = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
-  return (
-    1 +
-    Math.round(((t.getTime() - f.getTime()) / 864e5 - 3 + ((f.getUTCDay() + 6) % 7)) / 7)
-  );
-}
 
 /** Judgement: one scale for every score (engines.md E7). */
 export const MET = 70;
@@ -166,7 +156,6 @@ export const F = {
     return t.getUTCDate() + " " + MONTHS[t.getUTCMonth()];
   },
   month: (s: string) => MONTHS[iso(s).getUTCMonth()]!,
-  week: (s: string) => "sett." + NB + isoWeek(s),
   letter: (s: string) => LETTER[iso(s).getUTCDay()]!,
   plural: (k: number, one: string, many: string) =>
     n(k, 0) + " " + (k === 1 ? one : many),

@@ -83,7 +83,7 @@ const SECTIONS = [
   // the visualization engine (MOD-56): three classes, each view asked by frame and level
   "motore",
 ];
-const OPEN = ["altro", "conferma", "perche", "toast", "unisci", "aggiungi"];
+const OPEN = ["altro", "conferma", "perche", "toast", "unisci"];
 
 // Barlow has no «≈», «→», «↓»: each computer draws them with a font of its own, wider or thinner,
 // and the text beside them moves. In the photos one font draws them everywhere: Geist, which `next`
@@ -248,7 +248,7 @@ test("an actions row in a box is never cut at its edge: the trash is whole (PAT-
   expect(cut).toEqual([0, 0]);
 });
 
-test("each sheet and the toast open (PAT-23, PAT-73, PAT-51, PAT-74, PAT-18, PAT-60)", async ({
+test("each sheet and the toast open (PAT-23, PAT-73, PAT-51, PAT-74, PAT-18)", async ({
   page,
 }) => {
   for (const o of OPEN) {
