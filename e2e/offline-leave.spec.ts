@@ -325,9 +325,11 @@ test("a browser never turned on: nothing kept, no worker, no file of the device 
 
 test("the store held by a frozen tab: said that it waits, on and off; sent once it is free", async () => {
   const day = await drinkOffline();
-  await holdSync();
-  await context.setOffline(false);
+  // its worker gone before the network is back, and the store held: nothing can send. Not by
+  // `holdSync`: Playwright's interception taken off just before a page load, while Chrome changes
+  // the service worker, left that load with no answer (11 of 25; 1 of 61 without it)
   await page.goto("about:blank");
+  await context.setOffline(false);
   const tab = await hold();
   await page.goto(URL0 + "/oggi");
   await said(
@@ -337,9 +339,11 @@ test("the store held by a frozen tab: said that it waits, on and off; sent once 
   await off(page);
   await said(page, WAITS);
   expect(await mark(page)).toBe("1");
+  expect(await drinks(other)).toBe(had);
   await tab.close();
-  await freeSync();
-  await page.goto(URL0 + "/oggi");
+  // that one of 61: loaded again, as anybody would; what waits is on the device meanwhile
+  const again = () => page.goto(URL0 + "/oggi", { timeout: 15_000 });
+  await again().catch(again);
   await said(page, SENT);
   await once(day);
 });
