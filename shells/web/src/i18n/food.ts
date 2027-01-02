@@ -380,8 +380,6 @@ export const food = {
     serving: "Una porzione",
     whole: "Il pasto",
     estimate: "Una stima a mano: registrandolo conta come stima, con questi totali.",
-    foods: "Ingredienti",
-    open: "Apri",
   },
 } as const;
 

@@ -2,14 +2,8 @@
 // unit a name stands for through any index. What each script measures on them stays its own. Written once.
 import path from "node:path";
 import ts from "typescript";
-import { parse, relTo, resolver, walk } from "./source.mjs";
+import { FOLDERS, parse, relTo, resolver, walk } from "./source.mjs";
 
-const ROOTS = [
-  "shells/web/src",
-  "packages/core/src",
-  "packages/kit/src",
-  "packages/app/src",
-];
 const isCode = (f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$|\.d\.ts$|\/e2e\//.test(f);
 
 /** Read for one word of it, drawn by nobody there: `file name`. */
@@ -19,7 +13,9 @@ export const READ_ONLY = new Set([
 
 /** `mods`: file → its units and names; `origin`; `resolve`: an import's file, when it is a module. */
 export function modules(root) {
-  const files = ROOTS.flatMap((d) => walk(path.join(root, d))).filter(isCode);
+  const files = Object.values(FOLDERS)
+    .flatMap((d) => walk(path.join(root, d)))
+    .filter(isCode);
   const rel = relTo(root);
   const fileOf = resolver(root);
   const has = new Set(files);

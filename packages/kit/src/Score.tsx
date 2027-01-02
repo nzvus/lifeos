@@ -460,7 +460,6 @@ export function Score({
   filter,
   initialOpen = false,
   initialPick = null,
-  initialView = "fan",
   list = false,
   onShut,
 }: {
@@ -472,7 +471,6 @@ export function Score({
   initialOpen?: boolean;
   /** The criterion picked at first (the gallery's photo). */
   initialPick?: string | null;
-  initialView?: "fan" | "bars";
   /**
    * Its list alone, always open (an exercise, VIS-115; his Q-169 «quel grafico lo sostituisce
    * alle barre?» → yes): the thing's time chart stands where fan and bars would; here only the
@@ -484,7 +482,7 @@ export function Score({
   onShut?: () => void;
 }) {
   const [open, setOpen] = useState(initialOpen);
-  const [view, setView] = useState<"fan" | "bars">(initialView);
+  const [view, setView] = useState<"fan" | "bars">("fan");
   const grown = useGrown(initialPick, null, filter?.picked);
   const [ref, W] = useWidth(294);
   const { key: picked, toggle: pick, inside } = grown;

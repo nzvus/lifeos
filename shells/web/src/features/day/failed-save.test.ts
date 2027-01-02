@@ -108,7 +108,6 @@ const exercise = (d: DoneSet): GymExercise => ({
   skipped: false,
   warmups: [],
   ramps: [],
-  lastSets: [],
   records: {},
   dropReps: 0,
   restS: 90,

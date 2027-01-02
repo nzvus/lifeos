@@ -124,7 +124,6 @@ export default async function ScoresPage({
             why: p.why,
             min: p.min,
             max: p.max,
-            def: p.weight,
             value: mine?.values[p.key] ?? p.weight,
             locked: p.locked,
             now:

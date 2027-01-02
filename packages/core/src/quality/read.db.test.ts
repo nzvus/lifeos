@@ -62,30 +62,30 @@ describe("what E9 reads of a kind (PAT-114, PRD-31, DT-30)", () => {
     await put("2026-11-04", "weigh_in", weight);
     await put("2026-11-02", "weigh_in", weight, { userId: b });
 
-    const voce = (id: string, day: string, minute?: number, value = 1) => ({
+    const entry = (id: string, day: string, minute?: number, value = 1) => ({
       ...{ id, day, minute, value, estimated: id === guessed },
     });
-    const asked: [QualityAsk, ReturnType<typeof voce>[]][] = [
+    const asked: [QualityAsk, ReturnType<typeof entry>[]][] = [
       [
         { kind: "weigh_in", field: "weightKg" },
         [
-          voce(untimed, "2026-11-01", undefined, 81),
-          voce(guessed, "2026-11-03", 420, 80.5),
+          entry(untimed, "2026-11-01", undefined, 81),
+          entry(guessed, "2026-11-03", 420, 80.5),
         ],
       ],
       [
         { kind: "meal", field: null },
-        [voce(early, "2026-11-02", 370), voce(lunch, "2026-11-02", 750)],
+        [entry(early, "2026-11-02", 370), entry(lunch, "2026-11-02", 750)],
       ],
-      [{ kind: "steps", field: "steps" }, [voce(walked, "2026-11-01", undefined, 5000)]],
+      [{ kind: "steps", field: "steps" }, [entry(walked, "2026-11-01", undefined, 5000)]],
       [{ kind: "nap", field: null }, []],
       // a kind asked twice: by its presence too
       [
         { kind: "weigh_in", field: null },
         [
-          voce(untimed, "2026-11-01"),
-          voce(waist, "2026-11-02"),
-          voce(guessed, "2026-11-03", 420),
+          entry(untimed, "2026-11-01"),
+          entry(waist, "2026-11-02"),
+          entry(guessed, "2026-11-03", 420),
         ],
       ],
     ];

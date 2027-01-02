@@ -71,7 +71,6 @@ export function DateNav({
     extra?: ReactNode;
     /** A tile before the gear, in the title's row (the day's «+», Q-58 (a)). */
     add?: ReactNode;
-    settingsHref?: string;
   };
   /** Between the title and the week (the weather's line and its levels). */
   under?: ReactNode;
@@ -182,11 +181,7 @@ export function DateNav({
             />
           )}
           {page.add}
-          <a
-            className="k-btn icon"
-            href={page.settingsHref ?? "/profilo"}
-            aria-label="Profilo e impostazioni"
-          >
+          <a className="k-btn icon" href="/profilo" aria-label="Profilo e impostazioni">
             <Glyph of={{ ui: "settings" }} size="m" />
           </a>
         </div>

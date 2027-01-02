@@ -2,19 +2,25 @@
 import {
   devices,
   type Browser,
+  type BrowserContextOptions,
   type CDPSession,
   type ViewportSize,
 } from "@playwright/test";
 import { MADE_UP, NOW } from "./places";
 
 /** The made-up account's own page; `page.context()` is its own too, to close. */
-export async function mine(browser: Browser, viewport: ViewportSize) {
+export async function mine(
+  browser: Browser,
+  viewport: ViewportSize,
+  more: BrowserContextOptions = {},
+) {
   const context = await browser.newContext({
     ...devices["iPhone 13"],
     viewport,
     colorScheme: "dark",
     baseURL: MADE_UP.url,
     storageState: MADE_UP.state,
+    ...more,
   });
   const page = await context.newPage();
   await page.clock.setFixedTime(new Date(NOW));

@@ -11,10 +11,6 @@ const ex = (over: Partial<GymExercise> = {}) =>
       { reps: 9, loadKg: "30", durationS: null },
     ] as GymExercise["proposed"],
     warmups: [{ reps: 8, loadKg: "15" }],
-    lastSets: [
-      { reps: 9, loadKg: "30" },
-      { reps: 8, loadKg: "27.5" },
-    ],
     records: { "30": 10 },
     dropReps: 1.5,
     ...over,

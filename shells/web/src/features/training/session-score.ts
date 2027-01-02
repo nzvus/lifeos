@@ -124,11 +124,7 @@ export const placesToday = (
 
 /** Its main muscle's days with this session's, from its first working set: in corso, its
  * exercises are not done yet, so `readMuscleDays` does not hold them. */
-export function muscleNow(
-  c: DayItem,
-  day: string,
-  muscleOf: MuscleOf,
-): MuscleDays | null {
+function muscleNow(c: DayItem, day: string, muscleOf: MuscleOf): MuscleDays | null {
   const m = muscleOf(c.item?.id);
   return m && c.sets.some((t) => !t.warmup) ? { ...m, days: [...m.days, day] } : m;
 }

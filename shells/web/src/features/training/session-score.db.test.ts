@@ -138,23 +138,23 @@ describe("readSessionViews", () => {
     expect(v.cube.sessions.map((x) => x.work)).toEqual([1440, 1020]);
     // the 7 days to it: the first is the eighth day back
     expect(v.cube.groups.map((g) => g.sets)).toEqual([2]);
-    const voti = { days: ["2026-12-01", "2026-12-08"], voto: [100, 63] };
-    expect(v.trend).toEqual({ ...voti, volume: [3, 2] });
-    const [serie] = Object.values(v.serie);
-    expect(serie!.trend).toMatchObject(voti);
-    expect(serie).toMatchObject({
+    const scores = { days: ["2026-12-01", "2026-12-08"], voto: [100, 63] };
+    expect(v.trend).toEqual({ ...scores, volume: [3, 2] });
+    const [lift] = Object.values(v.serie);
+    expect(lift!.trend).toMatchObject(scores);
+    expect(lift).toMatchObject({
       unilateral: false,
       skipped: false,
       stepKg: 2.5,
       restS: 90,
     });
-    expect(serie!.sets.map((x) => x.reps)).toEqual([9, 8]);
+    expect(lift!.sets.map((x) => x.reps)).toEqual([9, 8]);
     expect(v.minutes).toBeNull();
 
     // in corso on a tired day: 2 of the 3 asked, one done: 30 + 0,2 × 25 + 15 + 0,5 × 10 of 80
     const now = await view(who, "2026-12-10", begun);
     expect([now.score?.value, now.minutes]).toEqual([69, null]);
-    expect(Object.values(now.serie)[0]!.trend!.days).toEqual(voti.days);
+    expect(Object.values(now.serie)[0]!.trend!.days).toEqual(scores.days);
 
     // a scheda of the day: 3 × 9 reps at his 6 s and two pauses of 90 s, 342 s
     const next = await view(who, "2026-12-15", planned);

@@ -15,19 +15,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import { CURRENT, parse, relTo, resolver, routeOf, walk } from "./source.mjs";
+import { CURRENT, FOLDERS, parse, relTo, resolver, routeOf, walk } from "./source.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const SRC = [
-  "shells/web/src",
-  "packages/core/src",
-  "packages/app/src",
-  "packages/kit/src",
-];
 const rel = relTo(ROOT);
 const isTs = (f) => /\.(ts|tsx|mts)$/.test(f) && !f.endsWith(".d.ts");
 const isTest = (f) => /\.test\.(ts|tsx)$|\/e2e\//.test(f);
-const files = SRC.flatMap((d) => walk(path.join(ROOT, d))).filter(isTs);
+const files = Object.values(FOLDERS)
+  .flatMap((d) => walk(path.join(ROOT, d)))
+  .filter(isTs);
 
 const resolve = resolver(ROOT);
 const src = new Map(files.map((f) => [f, parse(f)]));

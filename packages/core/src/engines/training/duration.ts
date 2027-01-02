@@ -22,14 +22,12 @@ export type TimedSet = {
 
 export type Timing = {
   secPerRep: number;
-  restS: number;
   warmupRestS: number;
   transitionS: number;
 };
 
 export const DEFAULT_TIMING = {
   secPerRep: 3.5,
-  restS: 90,
   warmupRestS: 60,
   transitionS: 90,
 } as const;
@@ -41,7 +39,6 @@ export function learnTiming(
   sessions: readonly (readonly (readonly TimedSet[])[])[],
 ): Timing {
   const spr: number[] = [];
-  const rest: number[] = [];
   const warm: number[] = [];
   const trans: number[] = [];
   const gap = (a: TimedSet, b: TimedSet) =>
@@ -55,8 +52,7 @@ export function learnTiming(
         }
       for (let j = 1; j < sets.length; j++) {
         const g = gap(sets[j - 1]!, sets[j]!);
-        if (g !== null && g >= 0 && g < MAX_GAP_S)
-          (sets[j - 1]!.warmup ? warm : rest).push(g);
+        if (sets[j - 1]!.warmup && g !== null && g >= 0 && g < MAX_GAP_S) warm.push(g);
       }
       const next = exercises[i + 1];
       if (next?.length && sets.length) {
@@ -68,7 +64,6 @@ export function learnTiming(
   const pick = (xs: number[], d: number) => (xs.length >= MIN ? median(xs) : d);
   return {
     secPerRep: pick(spr, DEFAULT_TIMING.secPerRep),
-    restS: pick(rest, DEFAULT_TIMING.restS),
     warmupRestS: pick(warm, DEFAULT_TIMING.warmupRestS),
     transitionS: pick(trans, DEFAULT_TIMING.transitionS),
   };

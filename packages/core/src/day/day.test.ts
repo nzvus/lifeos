@@ -69,11 +69,11 @@ describe("one logical day (V-01)", () => {
       { userId: a.id, itemId: carrot, field: "group", text: "veg" },
       { userId: a.id, itemId: carrot, field: "kcal", num: "41" },
     ]);
-    const spesa = await add(a, { kind: "expense", day: spent });
+    const expense = await add(a, { kind: "expense", day: spent });
     const meal = await add(a, { day: ate });
     const theirs = await add(b, { kind: "expense", day: spent });
     await db.insert(s.moneyMovements).values([
-      { userId: a.id, entryId: spesa, amountCents: 1250, categoryId: shop },
+      { userId: a.id, entryId: expense, amountCents: 1250, categoryId: shop },
       { userId: b.id, entryId: theirs, amountCents: 999 },
     ]);
     const mine = { userId: a.id, entryId: meal };
@@ -95,7 +95,7 @@ describe("one logical day (V-01)", () => {
     await db.insert(s.trainingSets).values({ ...mine, position: 0, reps: 5 });
     await db
       .insert(s.entryLinks)
-      .values({ userId: a.id, fromId: meal, toId: spesa, relation: "related" });
+      .values({ userId: a.id, fromId: meal, toId: expense, relation: "related" });
 
     const days = await readDays(db, a, spent, ate);
     const held = days.map((d) => [
@@ -108,8 +108,8 @@ describe("one logical day (V-01)", () => {
       d.links.map((l) => l.toId),
     ]);
     expect(held).toEqual([
-      [[spesa], [[spesa, 1250, shop]], [], [], [], [], []],
-      [[meal], [], ["servings"], ["Carote"], ["kcal"], [5], [spesa]],
+      [[expense], [[expense, 1250, shop]], [], [], [], [], []],
+      [[meal], [], ["servings"], ["Carote"], ["kcal"], [5], [expense]],
     ]);
     // the names and the drawings' words are the range's; a number is no drawing
     for (const d of days) {

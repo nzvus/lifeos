@@ -27,7 +27,6 @@ type WeightPart = {
   min: number;
   max: number;
   value: number;
-  def: number;
   locked: boolean;
   now?: number | null;
 };

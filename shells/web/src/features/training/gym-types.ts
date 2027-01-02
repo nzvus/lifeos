@@ -57,8 +57,6 @@ export type GymExercise = {
   warmups: { reps: number; loadKg: string }[];
   /** The ramp of n warm-ups, by n (TR-03, Q-112 (a)): what «+ / − Riscaldamento» steps through. */
   ramps: { reps: number; loadKg: string }[][];
-  /** The working sets of its last time, set by set (TR-20). */
-  lastSets: { reps: number | null; loadKg: string | null }[];
   /** The most reps he did at each load before today, by `loadKey` (TR-23). */
   records: Record<string, number>;
   /** The reps he loses from one set to the next at one load (Q-429 (a), `learntDrop`). */

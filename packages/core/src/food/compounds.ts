@@ -77,8 +77,6 @@ export const BED_OK_MG = 50;
 /** EFSA 2015: a day and one dose for healthy adults. */
 export const DAY_MAX_MG = 400;
 export const DOSE_MAX_MG = 200;
-/** Taurine a day: the observed safe level (Shao & Hathcock 2008; EFSA 2009, FD-65). */
-export const TAURINE_DAY_MAX_MG = 3000;
 /** Fewer nights than this and the usual bedtime is not known. */
 const USUAL_NIGHTS = 3;
 

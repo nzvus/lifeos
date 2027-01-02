@@ -28,7 +28,7 @@ export const parse = (f) =>
   );
 
 /** The code's folders, by the name an import gives them. */
-const FOLDERS = {
+export const FOLDERS = {
   "@": "shells/web/src",
   "@lifeos/core": "packages/core/src",
   "@lifeos/app": "packages/app/src",
