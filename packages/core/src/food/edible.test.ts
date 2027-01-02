@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asWeighed, edibleShare, pastLinesToWeigh } from "./edible";
+import { asWeighed, edibleShare } from "./edible";
 import { lineTotals } from "./totals";
 import { foodChoices, weighed } from "./choices";
 import { lineEstimates } from "./kinds";
@@ -91,54 +91,5 @@ describe("every line made from a choice is as weighed (FD-09)", () => {
     expect(lineEstimates({ itemId: "c", productId: "m" }, est)?.["vitC"]).toBe("38.5");
     // its own box: per 100 g eaten
     expect(lineEstimates({ itemId: "c" }, est, true)?.["vitC"]).toBe("48.8");
-  });
-});
-
-describe("his lines logged before the share (Q-232 (a), the data script)", () => {
-  const snap = {
-    kcal: "47.0000",
-    protein: "0.8500",
-    carbs: "12.0200",
-    fat: "0.1500",
-    cents: "13.9000",
-  };
-  const foods = new Map([
-    [
-      "c",
-      {
-        per100: { kcal: "47", carbs: "12.02", protein: "0.85", fat: "0.15" },
-        edible: "77",
-      },
-    ],
-  ]);
-
-  it("weighs a line whose snapshot is the cibo's eaten values; its price kept", () => {
-    const r = pastLinesToWeigh([{ id: "l1", itemId: "c", values: snap }], foods);
-    expect(r).toEqual([
-      {
-        id: "l1",
-        values: {
-          kcal: "36.19",
-          protein: "0.6545",
-          carbs: "9.2554",
-          fat: "0.1155",
-          cents: "13.9000",
-        },
-      },
-    ]);
-  });
-
-  it("twice changes nothing; another cibo's line or other values are left", () => {
-    const once = pastLinesToWeigh([{ id: "l1", itemId: "c", values: snap }], foods);
-    expect(pastLinesToWeigh([{ itemId: "c", ...once[0]! }], foods)).toEqual([]);
-    expect(pastLinesToWeigh([{ id: "l2", itemId: "x", values: snap }], foods)).toEqual(
-      [],
-    );
-    expect(
-      pastLinesToWeigh(
-        [{ id: "l3", itemId: "c", values: { ...snap, kcal: "50" } }],
-        foods,
-      ),
-    ).toEqual([]);
   });
 });

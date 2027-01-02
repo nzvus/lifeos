@@ -5,7 +5,7 @@
  * ADR-0065), `basedOnId` is provenance only («Parti da…»). The old *variant* — a parent in the
  * same catalog, storing only its differences (ADR-0060) — is no longer made or read by the app
  * (his 27 Nov §333, R-333): `basesOf`, `variantParts` and `resolveParts` stay only so that
- * `variantsToKin` can turn an old one into a line (the script, an old export loaded). Pure.
+ * `variantsToKin` can turn an old one into a line (an old export loaded). Pure.
  */
 
 export type FamilyItem = {

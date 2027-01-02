@@ -43,32 +43,3 @@ export function asWeighed<T extends Record<string, string>>(
   }
   return out as T;
 }
-
-/** A logged line's snapshot (ADR-0007): its id, its food, its values per 100. */
-export type PastLine = {
-  id: string;
-  itemId: string | null;
-  values: Record<string, string>;
-};
-
-/**
- * His lines logged before a food had its share (Q-232 (a)): those whose snapshot still equals the
- * food's values per 100 g eaten, each with its values as weighed. A line already weighed (or
- * logged with other values) differs, so running it twice changes nothing. Pure.
- */
-export function pastLinesToWeigh(
-  lines: readonly PastLine[],
-  /** By food: its values per 100 g eaten and its share in %. */
-  foods: ReadonlyMap<string, { per100: Record<string, string>; edible: string }>,
-): { id: string; values: Record<string, string> }[] {
-  return lines.flatMap((l) => {
-    const f = l.itemId ? foods.get(l.itemId) : undefined;
-    if (!f || !edibleShare(f.edible)) return [];
-    const same = ["kcal", "carbs", "protein", "fat"].every(
-      (k) => f.per100[k] === undefined || Number(l.values[k]) === Number(f.per100[k]),
-    );
-    return same && l.values["kcal"] !== undefined
-      ? [{ id: l.id, values: asWeighed(l.values, f.edible) }]
-      : [];
-  });
-}

@@ -128,7 +128,7 @@ Follow [restore-drill.md](restore-drill.md) with the newest `daily/…` dump of 
   fill (`was`); a value he typed is kept (§322, `foods-fill-2026-11-27-r322.json`).
   The same script makes a cibo none has (`foods`), archives cibi (`archive`, never a delete)
   and gives a new pack its barcode; a pack is found by its size, named as the app does
-  (Q-118, W-35: `foods-fill-2026-11-30-q118.json` from `make-q118.py`). It can also restore a
+  (Q-118, W-35: `foods-fill-2026-11-30-q118.json`). It can also restore a
   cibo, set its label on his word, delete a misplaced pack and move a day's righe to another
   cibo (W-36: `foods-fill-2026-11-30-w36.json`). The micros of 12 Dec (Q-486, Q-487):
   `foods-fill-2026-12-12-micros.json`, from the tool's modes «micros» (the four new ones, and each
@@ -137,11 +137,6 @@ Follow [restore-drill.md](restore-drill.md) with the newest `daily/…` dump of 
   A new fill is checked before it runs, and in CI: `npx tsx scripts/food-values.ts` computes each
   number again from the row it cites and fails on one with no row, another number or a broken sum
   (W-201). A row not cited before: `scripts/data/make-food-sources.py` first (its head says how).
-- **His assunzioni into one shape (FD-64, Q-145 (a)):** `npm run intake:dose -- --export
-  <lifeos-….json>` (a dry run on an export, no database), then `DATABASE_URL='<direct URL>'
-  npm run intake:dose -- --email <email>` (dry run) and `--write` (one transaction; a second
-  run writes nothing). An assunzione forgets its pasto salvato; a pasto of only ingredienti
-  presa a dosi, with the app's ruolo, becomes an assunzione.
 
 ## 11. v1 retired (6 Nov 2026, DT-42)
 
