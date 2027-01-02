@@ -737,17 +737,16 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «Inserire automaticamente i dati di sonno e tutti gli altri, i passi e tutte le altre attività» (23 Dec); «Se tocchi le chip si espandono nei grafici […]?»
   (23 Dec); the rest: words § W-233, § W-264.
   **Left:** (1) [half] ×4 seven mornings, last night there: «sisi ottimo» (26 Dec); `week.py` on 29 Dec still counts them. Today's data, ×2, seen on a simulated phone only.
-  (2) [half] branch `w233-left` (archlinux): a send in 2 statements for 7 to 9 (two files conflict); a mark on a night that differs, for the user's look. Small: the server names
-  every refused fact at once; the file picker starts in Syncthing › Band.
+  (2) [half] branch `w233-left` (archlinux): a send in 2 statements for 7 to 9 (two files conflict); a mark on a night that differs, for the user's look. Small: every refused fact named
+  at once; the file picker starts in Syncthing › Band.
   (3) [not begun] ×3 one table of what the band gives: N of M taken, N shown, how sure. From the study's table and R-36.
   (4) [half] ×4 the drawing, one picture for the three: Passi by the hour above 7 · 30 · 90 days, Sonno in its parts, «Parametri vitali» after it. Data built, drawn
   nowhere. The night drawn with its phases, said to be a guess, and without: the user picks. One switch a number, not one `VITALS_SHOWN`. In today's look, compact tiles.
   (5) [not begun] the hours say «a letto»: `band/read.ts` counts them from into bed to awake.
   (6) [not begun] a workout measured by the band fills W-33's entry.
-  (7) [half] the wrist: lifeos's name and icon on a notification, a pausa's end. Then the band's screens in lifeos's look, all, with adding and confirming (research
-  R-50). Nothing on the band before the user's yes and a proven way back. Built: a planned thing says its key; a second
-  «done» or late undo counts once. Left: the plan's message, ids and revs, a set an act: words, 27 Dec. Picks: a quick add ticks the same thing planned; ½ of
-  a planned meal last.
+  (7) [half] the wrist. Built, off as it comes: the day sent to the band's app as lifeos is left (#888), seen on a simulated phone, on no band yet; a late
+  undo counts once. Left: what the first day and night on the band say; lifeos's name and icon on a notification, a pausa's end; adding and confirming from
+  the wrist (R-50; no way back in Gadgetbridge yet). Picks: a quick add ticks the same planned thing; ½ of a meal last.
   (8) [not begun] calories spent, by our own sum («proprio alla nostra», 26 Dec; research R-49): the band's daily steps take the place of the typed ones, priced by the
   day's total; its steps inside a workout leave the day's, in place of the take-out by distance, never beside it; a learnt day's ± never under 15 % (`burn.ts`).
   **Here:** `core/band/` (`opened.ts` hours and phases, `shown.ts`, `which.ts`, `quick.ts`) · `features/day/band-row.ts`, `features/band/BandBox.tsx` · `deviceHead`
@@ -756,7 +755,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (a)); the past is in (Q-684 (a)); notifications first (Q-625 (a)).
   **Not in it:** the band's own calories and its pulse in the sum; its minutes awake in the sleep score; an order of phases. Refused: look 8, with Q-662's pictures.
   **Judged by:** 7 mornings of 7; parts that add up to the number shown; the picture on a real day.
-  **Waits on:** the seven mornings; W-273 for (4); W-237 (6) and the user's look for (7); version one's end for the rest
+  **Waits on:** the seven mornings; W-273 for (4); the first day on the band for (7); version one's end for the rest
   **Not asked:** the app's file is with the user since 23 Dec, until 9 Jan 2027.
 
 - **W-183** **The least the app can ask of the database and the network, and a change that stays small** (with W-250, W-257)
