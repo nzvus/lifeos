@@ -14863,7 +14863,7 @@ button.k-blockhead {
 .k-row.dense .k-box.bands.is-open > .k-moment > .k-mtile.icon {
   color: var(--fam);
 }
-.k-row.dense .k-box.bands.is-open > .k-moment > .k-tick.on {
+.k-row.dense .k-box.bands.is-open > .k-moment > .k-mtile.k-tick.on {
   background: color-mix(in srgb, var(--herb) var(--chosen-ground), transparent);
   box-shadow: inset 0 0 0 1px
     color-mix(in srgb, var(--herb) var(--chosen-edge), transparent);
