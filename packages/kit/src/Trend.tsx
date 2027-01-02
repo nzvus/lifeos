@@ -246,9 +246,13 @@ export function Trend({
   const grow = grown.toggle;
   const { at: tile } = grown;
   const box = useCallback(
-    (e: HTMLDivElement | null) => {
-      ref.current = e;
+    (e: HTMLDivElement) => {
+      const end = ref(e);
       tile.current = e;
+      return () => {
+        end();
+        tile.current = null;
+      };
     },
     [ref, tile],
   );

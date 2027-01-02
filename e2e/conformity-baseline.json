@@ -709,7 +709,7 @@
   "320 full /oggi/andamento": [
     "group: a «# giorni» on nav.k-choice ×2",
     "group: a «Mese» on nav.k-choice",
-    "lines: div.k-nrow «Carboidrati #,# / # g # # tipo n» in «Il periodo»",
+    "lines: div.k-nrow «Carboidrati #,# / # g # # # tipo» in «Il periodo»",
     "lines: div.k-nrow «Fibre #,# / #,# g # # tipo non n» in «Il periodo»",
     "lines: div.k-nrow «Grassi #,# / # g # # # tipo non » in «Il periodo»",
     "lines: div.k-nrow «Proteine # / # g # # # tipo non » in «Il periodo»",
@@ -733,7 +733,7 @@
   "320 full /oggi/andamento open": [
     "group: a «# giorni» on nav.k-choice ×2",
     "group: a «Mese» on nav.k-choice",
-    "lines: div.k-nrow «Carboidrati #,# / # g # # tipo n» in «Il periodo»",
+    "lines: div.k-nrow «Carboidrati #,# / # g # # # tipo» in «Il periodo»",
     "lines: div.k-nrow «Fibre #,# / #,# g # # tipo non n» in «Il periodo»",
     "lines: div.k-nrow «Grassi #,# / # g # # # tipo non » in «Il periodo»",
     "lines: div.k-nrow «Proteine # / # g # # # tipo non » in «Il periodo»",
@@ -1659,7 +1659,7 @@
   "360 full /oggi/andamento": [
     "group: a «# giorni» on nav.k-choice ×2",
     "group: a «Mese» on nav.k-choice",
-    "lines: div.k-nrow «Carboidrati #,# / # g # # tipo n» in «Il periodo»",
+    "lines: div.k-nrow «Carboidrati #,# / # g # # # tipo» in «Il periodo»",
     "lines: div.k-nrow «Fibre #,# / #,# g # # tipo non n» in «Il periodo»",
     "lines: div.k-nrow «Grassi #,# / # g # # # tipo non » in «Il periodo»",
     "lines: div.k-nrow «Proteine # / # g # # # tipo non » in «Il periodo»",
@@ -1683,7 +1683,7 @@
   "360 full /oggi/andamento open": [
     "group: a «# giorni» on nav.k-choice ×2",
     "group: a «Mese» on nav.k-choice",
-    "lines: div.k-nrow «Carboidrati #,# / # g # # tipo n» in «Il periodo»",
+    "lines: div.k-nrow «Carboidrati #,# / # g # # # tipo» in «Il periodo»",
     "lines: div.k-nrow «Fibre #,# / #,# g # # tipo non n» in «Il periodo»",
     "lines: div.k-nrow «Grassi #,# / # g # # # tipo non » in «Il periodo»",
     "lines: div.k-nrow «Proteine # / # g # # # tipo non » in «Il periodo»",

@@ -91,7 +91,7 @@ describe("dynamicTargets shared by the day (BD-31)", () => {
 
 describe("the words add up to the day's number (BD-31)", async () => {
   const { targetWords } =
-    await import("../../../../shells/web/src/features/day/nutrients");
+    await import("../../../../shells/web/src/features/day/target-words");
   const auto: TargetDecision = {
     kind: "week_targets",
     day: "2026-12-07",

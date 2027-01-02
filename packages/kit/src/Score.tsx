@@ -56,6 +56,8 @@ export type CriteriaData = {
   }[];
   /** Criteria that do not count here, each with why: «valore (manca il prezzo)». */
   missing: string[];
+  /** One line under the criteria while it is open, in the caller's words: what the voto does not count. */
+  says?: string;
   /** Its «Come valutiamo» page, the model's criteria and their sources. */
   how?: string;
   /** Another score of the same thing to read it against (VIS-113: a paler stretch where higher). */
@@ -694,6 +696,7 @@ export function Score({
           </div>
         </div>
       </div>
+      {data.says && <span className="k-meta">{data.says}</span>}
     </div>
   );
 }

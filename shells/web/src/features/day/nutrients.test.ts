@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { FoodTargets } from "@lifeos/core/day";
 import { day, item, line } from "@lifeos/core/day/test-day";
 import { carbsRange, microTargets } from "@lifeos/core/engines/targets";
-import { mealL0, mealLimits, microsOf, presentDay, targetWords } from "./nutrients";
+import { mealL0, mealLimits, microsOf, presentDay } from "./nutrients";
+import { targetWords } from "./target-words";
 
 const week: FoodTargets = {
   from: "week",
@@ -28,6 +29,16 @@ describe("the day as a Box with Nutrients L1", () => {
       });
     expect(held({ least: 1200 })).toMatch(/ · non sotto 1\.200\skcal · dal /);
     expect(held({})).toContain(" · non sotto il metabolismo basale · dal ");
+  });
+
+  it("FD-21: over 500 kcal a day of real deficit, muscle is kept, not built", () => {
+    const words = (expenditureKcal: number) =>
+      targetWords({ ...week, kcal: 2000, basis: { expenditureKcal, deficitKcal: 600 } });
+    expect(words(2501)).toMatch(
+      / · con oltre 500\skcal di deficit al giorno aspettati di tenere il muscolo, non di costruirne · dal /,
+    );
+    // at the line, or where the floor leaves less than was asked
+    expect(words(2500)).not.toContain("muscolo");
   });
 
   it("adds the meals, eaten and planned, against the week's targets", () => {
@@ -78,7 +89,9 @@ describe("the day as a Box with Nutrients L1", () => {
     ]);
     // Total sugars, not free ones: no zones; the others have theirs.
     expect(d.nutrients.limits![0]!.zones).toBeUndefined();
-    expect(d.nutrients.limits![2]!.zones!.map((z) => z.from)).toEqual([0, 5, 7.5, 12.5]);
+    expect(d.nutrients.limits![2]!.zones!.map((z) => +z.from.toFixed(3))).toEqual([
+      0, 5, 7.5, 12.5,
+    ]);
   });
 
   it("zones every bar (dossiers/ranges.md): protein per kg of the reference weight", () => {
@@ -93,7 +106,6 @@ describe("the day as a Box with Nutrients L1", () => {
       ["fair", 63],
       ["good", 121],
       ["fair", 166],
-      ["bad", 227],
     ]);
   });
 
@@ -424,7 +436,7 @@ describe("a meal's thin bars (L0)", () => {
       ["Creatina", 3, 3],
       ["Taurina", 1000, 3000],
     ]);
-    expect(other.items[2]!.zones!.map((z) => [z.from, z.level])).toEqual([
+    expect(other.items[2]!.zones!.map((z) => [Math.round(z.from), z.level])).toEqual([
       [0, "good"],
       [3000, "bad"],
     ]);

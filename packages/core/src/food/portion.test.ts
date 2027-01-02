@@ -107,7 +107,7 @@ describe("portionOf (FD-55): the macros' ranges and their context", () => {
   });
   it("a sessione 1–3 h after it: at least 0,5 g/kg of carbs, good to 1 g/kg (FD-12)", () => {
     const p = of({ usual: 0.1, others: 1800, main: false, beforeSession: true });
-    expect(levelAt(39, p.ranges.carbs)).toBe("bad");
+    expect(levelAt(39, p.ranges.carbs)).toBe("fair");
     expect(levelAt(40, p.ranges.carbs)).toBe("good");
     expect(levelAt(79, p.ranges.carbs)).toBe("good");
     expect(p.moved).toEqual(["beforeSession"]);
@@ -118,7 +118,7 @@ describe("portionOf (FD-55): the macros' ranges and their context", () => {
     const big = { kcal: 4000, others: 2800 };
     // 3 × 80 = 240 g on a plain day, 5 × 80 = 400 g on a hard one, × 0,3
     expect(levelAt(100, of(big).ranges.carbs)).toBe("good");
-    expect(levelAt(100, of({ ...big, hardDay: true }).ranges.carbs)).toBe("bad");
+    expect(levelAt(100, of({ ...big, hardDay: true }).ranges.carbs)).toBe("fair");
   });
 });
 
