@@ -483,6 +483,8 @@ describe("a set saved or changed from two screens", () => {
     });
 
     it("between two phones the last to arrive wins, as before", async () => {
+      // between the two others, never one of them: drawn, it was one 2 times in 256
+      phone = "7" + phone.slice(1);
       const mine = await one();
       await say({ reps: "10" }, mine, nth(9));
       for (const [k, of] of ["0a", "ff"].entries()) {
