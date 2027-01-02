@@ -87,5 +87,5 @@ A sign says itself where it is touched (PAT-115, W-284 (5); `four-signs.md`).
 
 ## Round 9, 2 Jan 2027
 **Need:** the day sent to lifeos's app on the band, off until the user turns it on, with one switch that stops it all («Lo facciamo su questa band», W-233 (7)):
-`shells/web/src/features/band/WristSwitch.tsx`. **Kinds:** none of the six changes: a setting of this phone, the kit's `Field` as `OwnDay.tsx`, which stands beside
-it. **Touches:** nothing new: a tap on a key picks it. **Calendar:** nothing. **Order:** nothing moves.
+`shells/web/src/features/band/WristSwitch.tsx`. **Kinds:** none of the six changes: a setting of this phone, a row with one tile and one key, as «Smartband» under it (not the kit's `Field`: its words
+stand in no tile, VIS-111). **Touches:** nothing new: a tap on the key turns it. **Calendar:** nothing. **Order:** nothing moves.
