@@ -27,8 +27,8 @@ export type Doubt =
 
 /** Label rounding allowed on each comparison, in g. */
 const ROUND = 0.5;
-/** kcal from 4·P + 4·C + 9·G + 2·F (Atwater; fibre 2 kcal/g, Reg. 1169/2011 Annex XIV). */
-const ATWATER = { protein: 4, carbs: 4, fat: 9, fibre: 2 } as const;
+/** kcal from 4·P + 4·C + 9·G + 2·F + 7·alcohol (Atwater; Reg. 1169/2011 Annex XIV). */
+const ATWATER = { protein: 4, carbs: 4, fat: 9, fibre: 2, alcohol: 7 } as const;
 const KCAL_OFF = 0.15;
 const KCAL_MIN = 20;
 /** And at least this far: a small food's label rounds, its acids and fibre count apart (his data, 24 Nov). */
@@ -74,7 +74,7 @@ export function doubts(v: Values, typed: readonly string[] = []): Doubt[] {
   if (sat !== undefined && fat !== undefined && sat > fat + ROUND)
     out.push({ why: "saturated", fields: ["saturatedFat", "fat"] });
 
-  const mass = ["protein", "carbs", "fat", "fibre", "salt"].filter(
+  const mass = ["protein", "carbs", "fat", "fibre", "salt", "alcohol"].filter(
     (k) => n(k) !== undefined,
   );
   const total = mass.reduce((t, k) => t + n(k)!, 0);

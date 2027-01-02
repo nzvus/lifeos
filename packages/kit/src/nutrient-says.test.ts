@@ -47,6 +47,20 @@ const zones = [
   { from: 45, level: "danger" as const },
 ];
 
+describe("protein past 3 g/kg (FD-31, R-61)", () => {
+  it("says more shows little use, only past that line", () => {
+    const z = [
+      { from: 0, level: "bad" as const },
+      { from: 128, level: "good" as const },
+      { from: 176, level: "fair" as const, far: 240 },
+    ];
+    expect(ring({ v: 250, zones: z })).toMatch(
+      / Oltre 240 g l’utilità è poco dimostrata\.$/,
+    );
+    expect(ring({ v: 240, zones: z })).not.toContain("utilità");
+  });
+});
+
 describe("a micro's bar says its signs (PAT-115, W-284 (5))", () => {
   it("done and planned against the need, its advised range", () => {
     expect(iron({ planned: 4.2, zones })).toBe(

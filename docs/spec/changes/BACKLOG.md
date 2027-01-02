@@ -41,7 +41,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
 **Version one's mends go on beside:** W-279 · W-280 · W-201 · W-266.
 **Beside them**, a lead a line; a new look waits for its kind:
 * gym: W-34 · W-211 · W-272 · W-33 · W-271 · W-247
-* food: W-56 · W-268 · W-269 · W-159 · W-276 · W-25
+* food: W-288 · W-56 · W-268 · W-269 · W-159 · W-276 · W-25
 * house: W-282 · W-237 · W-233 · W-183 · W-275 · W-243
 
 **By date or the user's word:** W-243 (5) 17 Jan · W-221 2 Feb · W-278 when they are back in the gym.
@@ -89,6 +89,20 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Not in it:** «Ripeti» on the Oggi the device draws (W-237); the calendar (W-219, W-267).
   **Judged by:** (1) on the user's phone, a scroll begun on each kind of row; (2) and (3) a test with the answer dropped and the day turned; (5) the floors' rows
   measured again.
+
+- **W-288** **Alcohol, EPA+DHA and FOS: three numbers a food does not hold yet** (R-61; the user's «yc» of 2 Jan 2027)
+  **Outcome:** a glass shows its grams of alcohol and its units; fish counts for what walnuts cannot give; too much FOS is told from too much inulin.
+  **Why:** the user said «Yc» to the nutritionist's fixes, the low carbs and the alcohol line. The bands are done; these wait for a field. Study: `~/Projects/research/studies/2027-01-02-vendrame-food-science/report.md`, 1.
+  **Left:** (1) [half] `alcohol`, g per 100, on a food and a marca: the energy sum already counts it (`plausible.ts`, 63 drinks, 16 marked wrongly, 0 with it); typed and filled nowhere yet, so a sweet
+  drink is marked till then. Units of 12 g, the day and the week; line of low risk 2 a day for men, 1 for women and after 65 (CREA 2018), said «rischio basso, non nullo».
+  (2) [not begun] EPA+DHA, mg: 250 a day judged on the week's mean (1,75 g a week, EFSA 2010), beside ALA's 0,5 % of energy, which stays on `fat_n3`.
+  (3) [not begun] FOS apart from inulin: 5 g against 10 (Bonnema 2010). Today one kind, `fibre_inulin`, holds both; what is stored there stays as it is.
+  **Here:** `core/food/compounds.ts` `COMPOUND_FIELDS` (from it: `catalog.ts`, `past-read.ts`, `cooked.ts`, `turn.ts`, `foods-asked.ts`) · `features/day/compound-items.ts`, `compounds.ts`, `nutrients.ts` `withOthers` ·
+  `library/dose-facts.ts` · `i18n/about.ts` · `off.ts` `OFF_EXTRAS` · kit `micro-sky.ts` `SYM` · the week's mean: `day-score.ts` `withMeans` (limits only today) · points: `targetsCut` counts every row of «Composti».
+  **Decided:** a food's values are rows, so no migration and no row of the user's changes. Alcohol never earns points: under its line it has no grade, over it it can only lower; 0 is best. `intakeOf` takes any compound as a
+  sign of a dose: alcohol and EPA+DHA must not (a beer, a salmon is no assunzione). A food with no value is «non si sa», never 0.
+  **Not in it:** a fill of the user's foods (with the next one, W-201); a weekly line for red meat; energy density.
+  **Judged by:** a test red before for each; the day, the week and the food's box seen at 360 in the new look (P-120), pieces that exist only.
 
 - **W-201** **Every food number has a named source** (with W-248, W-241)
   **Outcome:** open any food that is eaten and each number comes from a label, a barcode or a row of a food table. None is a guess.
@@ -873,6 +887,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **2 Jan, what is typed in a form and not saved is kept by the tab (W-279 (7), PAT-13), undone by reverting the commit «what is typed in a form stands again»:** in the tab's own storage, so it
   goes with the tab, and at a sign-in, as the next one may be another's. The weights moved are dropped when the stored ones changed since; a meal's name is given up
   when it is changed or emptied in the search: its window has no key to shut it, and another name typed there made the meal under the first one.
+- **2 Jan, the food bands never call bad what the app plans (FD-31, FD-08, FD-21; R-61, the user's «yc» of 2 Jan), undone by reverting the commit «the bands never call bad»:** the «ok» under 3 g/kg of carbs is scored as
+  every ok, from 1 at its good edge to 0,5 at 130 g; a number the user gave a day by hand is theirs, so only the app's own plan lowers the 130. Protein's score stops falling at 3 g/kg, where it stood before. The
+  rounding fault was wider than 70 and 80 kg: 408 of 801 weights between 50 and 130 kg read «ok» at the grams planned; the same fault sat on caffeine, salt, taurine and inulin at their own line. Scores are worked out on read: old days' voti may go up, no row changes.
 - **2 Jan, a tap made as Oggi opens is done once or said not saved (W-237 (8), W-279, ADR-0070), undone by reverting the commit «a tap made as Oggi opens»:** taps and writes not answered yet stand in this
   browser's storage till they are (`lifeos.taps`, `lifeos.writes`), as the gym's sets do. A tap on the drawing is done by itself within 5 minutes, as later its glass would have the wrong hour; then it is
   said with the words of a failed save, no new ones. With no day to come it is said at once and only «Riprova» makes it, so nobody drinks it twice. A write keeps its own clock, so it has no limit. At «Esci»,
