@@ -67,7 +67,7 @@ type RowsIn = {
   kinds: ReadonlyMap<string, Record<string, string>>;
   micros: Awaited<ReturnType<typeof readMicroTargets>>;
   sctx: ScoreContext;
-  /** The compounds' context with its zone, never `timeOf` (a function is not kept). */
+  /** The compounds' context with its zone. */
   ctx: CompoundContext;
   burns: ReturnType<typeof rowBurns> | null;
   tune: ReturnType<typeof tuneOf>;

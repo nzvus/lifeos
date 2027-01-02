@@ -3,7 +3,6 @@ import { common } from "./common";
 /** The words of adding (PAT-10, PAT-81): the old «Aggiungi» page and the add in place (Q-58 (a)). */
 export const add = {
   search: {
-    section: "Cerca",
     label: (n: number) => `Cerca tra ${n} cose`,
   },
   /** The add's sort keys on its band (PAT-110): «Adesso» first. */
@@ -15,10 +14,6 @@ export const add = {
   inPlace: {
     title: "Aggiungi",
     close: "Chiudi l’aggiunta",
-    loading: "Carico cosa aggiungere",
-    all: "Tutti i tipi",
-    trip: "tragitto",
-    failed: "Non è stato salvato. Riprova.",
     /** A routine or an exercise tapped that is gone (Q-296 (a)). */
     startGone: "Questa scheda o questo esercizio non c’è più.",
     logged: "aggiunto",

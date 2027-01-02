@@ -472,6 +472,56 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
     expect(answered).toBeGreaterThan(60);
   });
 
+  // a column read only for some types is the same for those, empty for the others, its type kept
+  it("`for`: each part's columns on its own rows only, in one statement, his rows only (Q-602 (a))", async () => {
+    const r = seeded(52);
+    const spec = {
+      types: ["meal", "intake", "weigh_in", "steps", "sleep", "session"],
+      children: ["session_exercise"],
+      fields: ["servings", "weightKg", "steps", "durationMin"],
+      plain: ["fasted", "level"],
+      lines: { fields: ["kcal"] },
+      sets: ["reps", "loadKg"],
+      things: ["pattern"],
+      columns: ["id", "kind", "values", "plain", "lines", "sets", "things"],
+    } as const;
+    const empty = { values: {}, plain: {}, lines: [], sets: [], things: {} };
+    const parts = Object.keys(empty) as (keyof typeof empty)[];
+    /** The rows that held something in a part, kept and left out: none would prove nothing. */
+    const met = Object.fromEntries(
+      parts.flatMap((p) => [
+        [p, 0],
+        [`no ${p}`, 0],
+      ]),
+    );
+    for (let i = 0; i < 30; i++) {
+      const from = addDays(FIRST, r.int(-5, SPAN));
+      const frame = { from, to: addDays(from, r.int(0, 30)) };
+      const of = Object.fromEntries(
+        parts.map((p) => [p, some(r, [...spec.types, ...spec.children])]),
+      ) as Record<keyof typeof empty, string[]>;
+      for (const [n, { owner, ids }] of people.entries()) {
+        const { entries: whole } = await entryRows(db, owner, { ...spec, frame });
+        sent.n = 0;
+        const { entries: got } = await entryRows(db, owner, { ...spec, frame, for: of });
+        expect(sent.n).toBe(1);
+        const want = whole.map((row) => {
+          const own = { ...row };
+          for (const p of parts) {
+            const his = of[p].includes(row.kind);
+            if (Object.keys(row[p]).length > 0) met[his ? p : `no ${p}`]! += 1;
+            if (!his) Object.assign(own, { [p]: empty[p] });
+          }
+          return own;
+        });
+        expect(got).toEqual(want);
+        const other = people[1 - n]!.ids;
+        expect(got.every((row) => ids.has(row.id) && !other.has(row.id))).toBe(true);
+      }
+    }
+    for (const [part, n] of Object.entries(met)) expect(n, part).toBeGreaterThan(10);
+  });
+
   it("an entry whole answers every column of the plain selects, in one statement, his rows only", async () => {
     const r = seeded(13);
     let answered = 0;

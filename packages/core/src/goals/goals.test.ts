@@ -1,15 +1,18 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
-import { createTestDb, createTestUser } from "../db/test-db";
+import { counting, createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { addDays } from "../engines/time";
 import { weightProgress } from "./progress";
 import {
   inForce,
+  numbersFrom,
   readGoals,
   readMinutes,
+  readNumberFields,
   readNumbers,
+  readNumbersByKind,
   readSpans,
   type GoalRow,
 } from "./read";
@@ -80,30 +83,34 @@ describe("the numbers a goal reads", () => {
   let close: () => Promise<void>;
   let a: Owner;
   let b: Owner;
+  let sent: ReturnType<typeof counting>;
+  const entry = async (
+    owner: Owner,
+    kind: string,
+    day: string,
+    values: Record<string, number>,
+    over: { status?: "planned"; startAt?: Date } = {},
+  ) => {
+    const [e] = await db
+      .insert(s.entries)
+      .values({ userId: owner.id, kind, day, status: "done", ...over })
+      .returning({ id: s.entries.id });
+    for (const [field, n] of Object.entries(values))
+      await db
+        .insert(s.entryValues)
+        .values({ userId: owner.id, entryId: e!.id, field, num: String(n) });
+  };
   beforeAll(async () => {
     const t = await createTestDb();
     db = t.db as unknown as Db;
     close = t.close;
     a = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
     b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
-    const add = async (
-      owner: Owner,
-      day: string,
-      status: "done" | "planned",
-      kg: string,
-    ) => {
-      const [e] = await db
-        .insert(s.entries)
-        .values({ userId: owner.id, kind: "weigh_in", day, status })
-        .returning({ id: s.entries.id });
-      await db
-        .insert(s.entryValues)
-        .values({ userId: owner.id, entryId: e!.id, field: "weightKg", num: kg });
-    };
-    await add(a, "2026-10-15", "done", "78.4");
-    await add(a, "2026-10-16", "planned", "70");
-    await add(a, "2026-09-01", "done", "80");
-    await add(b, "2026-10-15", "done", "60");
+    sent = counting(t.client);
+    await entry(a, "weigh_in", "2026-10-15", { weightKg: 78.4 });
+    await entry(a, "weigh_in", "2026-10-16", { weightKg: 70 }, { status: "planned" });
+    await entry(a, "weigh_in", "2026-09-01", { weightKg: 80 });
+    await entry(b, "weigh_in", "2026-10-15", { weightKg: 60 });
     for (const [cat, h] of [
       ["study", 2],
       ["work", 3],
@@ -144,6 +151,110 @@ describe("the numbers a goal reads", () => {
     expect(
       await readNumbers(db, a, "weigh_in", "weightKg", "2026-10-01", "2026-10-17"),
     ).toEqual([{ day: "2026-10-15", n: 78.4 }]);
+  });
+
+  it("several readings of passi in a day are one number, the largest; another kind keeps every row (BD-40)", async () => {
+    await entry(b, "steps", "2026-11-23", { steps: 4200 });
+    await entry(b, "steps", "2026-11-23", { steps: 11000 });
+    await entry(b, "steps", "2026-11-24", { steps: 9000 });
+    await entry(b, "water", "2026-11-23", { ml: 250 });
+    await entry(b, "water", "2026-11-23", { ml: 500 });
+    const by = (rows: { day: string; n: number }[]) =>
+      rows.map((r) => r.day + " " + r.n).sort();
+    expect(
+      by(await readNumbers(db, b, "steps", "steps", "2026-11-20", "2026-11-27")),
+    ).toEqual(["2026-11-23 11000", "2026-11-24 9000"]);
+    expect(
+      by(await readNumbers(db, b, "water", "ml", "2026-11-20", "2026-11-27")),
+    ).toEqual(["2026-11-23 250", "2026-11-23 500"]);
+  });
+
+  it("two fields in one read, each its own list, both ends of the days in (PRD-31)", async () => {
+    for (const [day, values] of [
+      ["2026-06-05", { weightKg: 77, waistCm: 87 }],
+      ["2026-06-04", { weightKg: 78 }],
+      ["2026-06-03", { waistCm: 89 }],
+      ["2026-06-02", { weightKg: 80, waistCm: 90 }],
+      ["2026-06-01", { weightKg: 81, waistCm: 91 }],
+    ] as const)
+      await entry(a, "weigh_in", day, values);
+    sent.n = 0;
+    const fields = ["weightKg", "waistCm", "servings"];
+    expect(
+      await readNumberFields(db, a, "weigh_in", fields, "2026-06-02", "2026-06-04"),
+    ).toEqual({
+      weightKg: [
+        { day: "2026-06-02", n: 80 },
+        { day: "2026-06-04", n: 78 },
+      ],
+      waistCm: [
+        { day: "2026-06-02", n: 90 },
+        { day: "2026-06-03", n: 89 },
+      ],
+      servings: [],
+    });
+    expect(sent.n).toBe(1);
+  });
+
+  it("a field of each kind in one read: a field two kinds share, one reading of passi a day, by the hour (read-door 5c)", async () => {
+    const at = (h: string) => ({ startAt: new Date(`2026-07-02T${h}:00:00Z`) });
+    for (const day of ["2026-07-01", "2026-07-02", "2026-07-03", "2026-07-04"]) {
+      await entry(a, "meal", day, { servings: 2 });
+      await entry(a, "intake", day, { servings: 3 });
+    }
+    await entry(a, "meal", "2026-07-02", { servings: 9 }, { status: "planned" });
+    await entry(a, "steps", "2026-07-02", { steps: 4200, onFeetH: 5 });
+    await entry(a, "steps", "2026-07-02", { steps: 11000 });
+    await entry(a, "water", "2026-07-02", { ml: 500 }, at("12"));
+    await entry(a, "water", "2026-07-02", { ml: 250 }, at("08"));
+    const read = (fieldOf: [string, string][]) =>
+      readNumbersByKind(db, a, new Map(fieldOf), "2026-07-02", "2026-07-03");
+    sent.n = 0;
+    expect([
+      ...(await read([
+        ["water", "ml"],
+        ["meal", "servings"],
+        ["steps", "steps"],
+        ["intake", "servings"],
+        ["trip", "distanceKm"],
+      ])),
+    ]).toEqual([
+      [
+        "water",
+        [
+          { day: "2026-07-02", n: 250 },
+          { day: "2026-07-02", n: 500 },
+        ],
+      ],
+      [
+        "meal",
+        [
+          { day: "2026-07-02", n: 2 },
+          { day: "2026-07-03", n: 2 },
+        ],
+      ],
+      ["steps", [{ day: "2026-07-02", n: 11000 }]],
+      [
+        "intake",
+        [
+          { day: "2026-07-02", n: 3 },
+          { day: "2026-07-03", n: 3 },
+        ],
+      ],
+      ["trip", []],
+    ]);
+    expect(sent.n).toBe(1);
+    expect(await read([])).toEqual(new Map());
+    expect(sent.n).toBe(1);
+  });
+
+  it("a wider read handed on from a day keeps that day, each list in its order (read-door 5b)", () => {
+    const [before, first, after] = ["2026-10-01", "2026-10-02", "2026-10-03"].map(
+      (day) => ({ day }),
+    ) as [{ day: string }, { day: string }, { day: string }];
+    expect(
+      numbersFrom({ weightKg: [after, before, first], waistCm: [before] }, "2026-10-02"),
+    ).toEqual({ weightKg: [after, first], waistCm: [] });
   });
 
   it("starts a new goal today, in force over the old one of its metric", async () => {
@@ -248,36 +359,5 @@ describe("a new goal", () => {
         "2026-10-17",
       ),
     ).toEqual({ ok: false, at: { kind: true } });
-  });
-});
-
-describe("readNumbers on a running total (BD-40)", () => {
-  it("several readings of passi in a day are one number, the largest; another kind keeps every row", async () => {
-    const t = await createTestDb();
-    const db2 = t.db as unknown as Db;
-    const u = ownerFromVerifiedSession(await createTestUser(t.db, "steps@example.test"));
-    const entry = async (kind: string, field: string, day: string, n: number) => {
-      const [e] = await t.db
-        .insert(s.entries)
-        .values({ userId: u.id, kind, day, status: "done" })
-        .returning({ id: s.entries.id });
-      await t.db
-        .insert(s.entryValues)
-        .values({ userId: u.id, entryId: e!.id, field, num: String(n) });
-    };
-    await entry("steps", "steps", "2026-11-23", 4200);
-    await entry("steps", "steps", "2026-11-23", 11000);
-    await entry("steps", "steps", "2026-11-24", 9000);
-    await entry("water", "ml", "2026-11-23", 250);
-    await entry("water", "ml", "2026-11-23", 500);
-    const by = (rows: { day: string; n: number }[]) =>
-      rows.map((r) => r.day + " " + r.n).sort();
-    expect(
-      by(await readNumbers(db2, u, "steps", "steps", "2026-11-20", "2026-11-27")),
-    ).toEqual(["2026-11-23 11000", "2026-11-24 9000"]);
-    expect(
-      by(await readNumbers(db2, u, "water", "ml", "2026-11-20", "2026-11-27")),
-    ).toEqual(["2026-11-23 250", "2026-11-23 500"]);
-    await t.close();
   });
 });

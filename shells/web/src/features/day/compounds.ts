@@ -38,19 +38,15 @@ export type CompoundContext = {
   doses: readonly { at: Date; mg: number }[];
   /** Tonight's bed: logged (`known`), his usual (`usual`), else 23:30. */
   bed: { at: Date; known: boolean; usual?: boolean } | null;
-  /** An instant as his clock says it («00:28»); the zone's, given by the page. */
-  timeOf?: (d: Date) => string;
-  /** His clock's zone: the same words as `timeOf`, given as data so a piece reading the
-   *  context can be kept by it (DT-63, task 5e). */
+  /** His clock's zone, given as data so a piece reading the context can be kept by it (DT-63). */
   timeZone?: string;
   /** The creatine stores on the day (core/food/creatine); null when none in the window. */
   creatine: CreatineState | null;
 };
 
-/** How an instant is said: the page's `timeOf`, else his zone's, else Rome's. */
-const clockOf = (ctx: CompoundContext) =>
-  ctx.timeOf ??
-  ((d: Date) => F.time(localParts(d, ctx.timeZone ?? "Europe/Rome").minute));
+/** How an instant is said: by his zone's clock, else Rome's. */
+const clockOf = (ctx: CompoundContext) => (d: Date) =>
+  F.time(localParts(d, ctx.timeZone ?? "Europe/Rome").minute);
 
 export function compoundsOf(i: DayItem, compounds: CompoundContext["compounds"]) {
   return isEaten(i.kind.key)

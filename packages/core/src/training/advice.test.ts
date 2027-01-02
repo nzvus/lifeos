@@ -7,7 +7,6 @@ import { type HistorySession, type HistorySet } from "./history";
 const timing: Timing = {
   ...DEFAULT_TIMING,
   secPerRep: 4.2,
-  restS: 78,
   warmupRestS: 57,
   transitionS: 86,
 };

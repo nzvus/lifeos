@@ -801,7 +801,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   item, or goes to `archive/`. `w233-left`, `gym-why`, `w216-*` hold work an item names.
   (4) [half] the slop audit: all code read, 165 cuts each tried by a second agent (`LIFEOS/review/2027-01-01/slop/NOTES.md`). [done] 2 Jan: the scripts run once, long ago (#873);
   the code nobody calls (#874), with `linkEntryItem`, kept on 15 Dec and now done by `toLibraryVerb`; code written twice (#876); tests that could not fail, each seen red on broken code
-  (`slop-d`). Left: the pasted old reads (`equal-*`), small tests first. For who next opens `kit.css`: no user left of `.k-dh-` facts, ground, level, now, plot, sky, tap, top, words, wx;
+  (#877); the 14 pasted old reads (`equal-*`), each claim in a small test on the live read, red on a broken one, and the last reader's small finds (`slop-e`). For who next opens `kit.css`: no user left of `.k-dh-` facts, ground, level, now, plot, sky, tap, top, words, wx;
   with `wx` goes its test in `day-card.test.tsx`, and with all the `kit.css#nobody` rows of `signs.json`. Code written for a screen still to come stays. Ledger `.claude/converge/slop.jsonl`. Undo: `git revert` of a kind's merge.
   (5) [not begun] `autopilot` step 3 cut to what fleet's `features/lead.md` does not say, after its reread of 17 Jan 2027, which needs it whole.
   **Here:** `git branch --merged origin/main` · `git worktree list` · `LIFEOS/review/2026-12-23/branches-24-dec.md` (57 looked at one by one) ·

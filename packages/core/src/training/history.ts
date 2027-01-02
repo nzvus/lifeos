@@ -478,7 +478,7 @@ export async function readMuscleDays(
 }
 
 /**
- * The working sets of the last `days` days up to `day` included, per
+ * The working sets of the last 7 days up to `day` included, per
  * exercise (the session in progress counts what is already done): what
  * E6's weekly volume reads (session.md §5.4). Exercises used in the last 28
  * days come with it, with no sets when none this week, so the volume can
@@ -488,7 +488,6 @@ export async function readWeekWork(
   db: Db,
   owner: Owner,
   day: IsoDate,
-  days = 7,
 ): Promise<{ exerciseId: string; sets: number }[]> {
   // the door's rows (PAT-114; slice 3c): the 28 days' exercises with their sets
   const { entries: kids } = await entryRows(db, owner, {
@@ -498,7 +497,7 @@ export async function readWeekWork(
     sets: ["position", "side", "warmup", "done"],
     columns: ["id", "itemId", "day", "sets"],
   });
-  const from = addDays(day, -(days - 1));
+  const from = addDays(day, -6);
   const out = new Map<string, number>();
   for (const k of kids) {
     if (!k.itemId) continue;

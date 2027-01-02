@@ -1,15 +1,7 @@
 // VIS-04, PAT-01: every place keeps one gap between its cards, no frames, and nothing stuck to
 // the bottom covers anything else, at 390, 320 and 360 px (one project each). His 14 Nov: «il
 // padding è fatto male… alcune cose hanno i contorni altre no… non esistono tool appositi?».
-import {
-  devices,
-  expect,
-  test,
-  type Browser,
-  type Locator,
-  type Page,
-  type TestInfo,
-} from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { joinsInPage } from "../scripts/ui-joins.mjs";
 import { siblingsInPage } from "../scripts/ui-measure.mjs";
@@ -20,7 +12,8 @@ import {
   measureHeads,
   measureLayout,
 } from "./layout";
-import { MADE_UP, NOW, PAGES } from "./places";
+import { mine } from "./phone";
+import { PAGES } from "./places";
 import { REACT_KEY } from "../packages/kit/src/RollText";
 
 const PLACES = [
@@ -340,25 +333,6 @@ test("an opened day comes whole in sight; slid out of it, it stands at the row's
   await expect(over).toHaveText("mer");
 });
 
-/** The made-up account's own browser page, its clock at the instant its server stands at. */
-async function madeUp(
-  browser: Browser,
-  info: TestInfo,
-  more: { userAgent?: string } = {},
-) {
-  const context = await browser.newContext({
-    ...devices["iPhone 13"],
-    viewport: info.project.use.viewport!,
-    colorScheme: "dark",
-    baseURL: MADE_UP.url,
-    storageState: MADE_UP.state,
-    ...more,
-  });
-  const page = await context.newPage();
-  await page.clock.setFixedTime(new Date(NOW));
-  return page;
-}
-
 test("conformity: every fact in a tile, two lines at most, nothing over a drawing, one head a section, tiles in line (VIS-111, VIS-110, VIS-06, VIS-63; W-12)", async ({
   page,
 }, info) => {
@@ -480,7 +454,7 @@ test("conformity: every page, full (VIS-111)", async ({ browser }, info) => {
   test.skip(info.project.name === "390", "measured at 320 and 360");
   test.setTimeout(600_000);
   const base = baseline();
-  const page = await madeUp(browser, info);
+  const page = await mine(browser, info.project.use.viewport!);
   for (const [kind, url] of Object.entries(PAGES)) {
     const key = `${info.project.name} full ${kind}`;
     const answer = await page.goto(url);
@@ -509,7 +483,9 @@ test("conformity: Impostazioni with the smartband read (VIS-111, W-233)", async 
 }, info) => {
   test.skip(info.project.name === "390", "measured at 320 and 360");
   const base = baseline();
-  const page = await madeUp(browser, info, { userAgent: SMARTBAND.userAgent });
+  const page = await mine(browser, info.project.use.viewport!, {
+    userAgent: SMARTBAND.userAgent,
+  });
   await giveBand(page.context());
   // what the row sends is not written: the account is every page's, measured as it was made
   await page.route("**/*", (r) =>
@@ -540,7 +516,9 @@ test("conformity: Oggi with the smartband's file never chosen (VIS-111, W-233)",
 }, info) => {
   test.skip(info.project.name === "390", "measured at 320 and 360");
   const base = baseline();
-  const page = await madeUp(browser, info, { userAgent: SMARTBAND.userAgent });
+  const page = await mine(browser, info.project.use.viewport!, {
+    userAgent: SMARTBAND.userAgent,
+  });
   await giveBand(page.context(), "none");
   await page.goto("/oggi");
   const day = page.locator("[aria-label='La giornata']");
