@@ -75,7 +75,7 @@ export type Fact = {
   };
   /** Under the value, quieter: where it comes from («0,25–0,75 · 7 cibi», «tuo · fonte ×0,75»; Q-330 (a)). */
   note?: string;
-  /** It does not sit with the others: outlined «da controllare» (FD-08); the reason is the caller's tile. */
+  /** It does not sit with the others: in the warning colour, «da controllare» (FD-08); the reason is the caller's tile. */
   doubt?: boolean;
   /**
    * Its value's «cos'è» (`AboutWords`' key, «group:meat»; Q-304 (a)): on a tile shown only, a tap

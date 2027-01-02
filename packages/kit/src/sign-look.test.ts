@@ -66,6 +66,20 @@ it("the exercise he is on looks chosen, a set of it done or not (PAT-63)", () =>
   ]);
 });
 
+describe("What asks to be looked at, and a fact that leads elsewhere (FD-08, BD-44, fleet P-120)", () => {
+  it("stands on a little of the warning colour with a thin edge, in a box too; a door has the edge", () => {
+    const care = rules.filter((r) => /--care-ground/.test(r.body));
+    expect(care).toHaveLength(1);
+    expect(care[0]!.sel).toBe(":is(.k-fact, .k-infotile).doubt");
+    expect(care[0]!.body).toContain("var(--care-edge)");
+    // a box's facts have a ground of their own, more specific: it gives way
+    expect(rules.some((r) => /k-fact$/.test(r.sel) && /var\(--fact, /.test(r.body))).toBe(
+      true,
+    );
+    expect(rules.find((r) => r.sel === "a.k-fact")?.body).toContain("var(--press-edge)");
+  });
+});
+
 describe("The fill's signs", () => {
   it("the hatch is drawn once, for what is planned", () => {
     const own = drawn(/repeating-linear-gradient\(/).filter((s) => !OLD.test(s));

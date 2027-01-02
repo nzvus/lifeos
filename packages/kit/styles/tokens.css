@@ -90,7 +90,8 @@
   --rule-medium: 1px;
   /* the one language of bar, app and band (fleet features/design.md, P-120): how much of a colour.
      An entry's own colour: its ground, its edge, its icon's square. Of the ink: a tile, the group it
-     stands in, an edge («press me»), a level's track, a pill. Of the accent: what is chosen, its edge */
+     stands in, an edge («press me»), a level's track, a pill. Of the accent: what is chosen, its edge.
+     Of the warning colour: what asks to be looked at, its edge */
   --own-ground: 9%;
   --own-edge: 26%;
   --own-icon: 18%;
@@ -101,6 +102,8 @@
   --pill: 8%;
   --chosen-ground: 20%;
   --chosen-edge: 50%;
+  --care-ground: 14%;
+  --care-edge: 55%;
   --level: 3px;
   /* expected, and nothing else (PAT-115, Q-696 (a)): an edge, a line in a chart */
   --dash: 1.5px dashed;
