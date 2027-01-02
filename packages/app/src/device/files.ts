@@ -4,10 +4,25 @@
  * time (`getSize`, a call to another process: more than half of a day's time). The worker holds
  * every file alone (OPFS's exclusive handles), so a size changes only by a call made here: a
  * write or a truncate forgets that file, whatever moves names or marks forgets all.
+ *
+ * And a store left half made is made to its end (W-237). PGlite makes its many empty files
+ * (`initialPoolSize`) only where there is no state file, and writes that file first: a page gone
+ * in the store's first seconds left a few, and each later open added `maintainedPoolSize` more and
+ * failed («No more file handles»), load after load, till they were enough. So:
+ * a state file whose first line names no file is of a store never finished. That line is written
+ * again, with every file, as soon as the database is made and before its first query, so no row
+ * was ever in such a store; what is half there goes back to the empty files, and the rest of them
+ * are made.
  */
+type Node = { type: string; children?: Record<string, Node> };
 type Stats = { size: number; mode: number };
 /** What is used of PGlite's file system: the worker gives its class (only it opens a database). */
 type Files = {
+  readonly dataDir?: string | undefined;
+  readonly initialPoolSize: number;
+  state: { root: Node };
+  init(pg: never, opts: never): Promise<{ emscriptenOpts: object }>;
+  maintainPool(size?: number): Promise<void>;
   lstat(path: string): Stats;
   open(path: string, flags?: string, mode?: number): number;
   close(fd: number): void;
@@ -20,16 +35,62 @@ type Files = {
   unlink(path: string): void;
   rmdir(path: string): void;
 };
-type Args<K extends keyof Files> = Parameters<Files[K]>;
+type Calls = Omit<Files, "dataDir" | "initialPoolSize" | "state">;
+type Args<K extends keyof Calls> = Parameters<Calls[K]>;
 // a class to extend: TypeScript asks for exactly this shape of constructor
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Class = new (...a: any[]) => Files;
+
+/** Whether the store in this folder was begun and never finished, by its state file. */
+async function halfMade(folder: string): Promise<boolean> {
+  const root = await navigator.storage.getDirectory();
+  const file = await root
+    .getDirectoryHandle(folder)
+    .then((d) => d.getFileHandle("state.txt"))
+    .then((f) => f.getFile())
+    .catch(() => null);
+  if (!file) return false;
+  // that line is some 100 bytes; a finished store's is long, and cut here is no state at all
+  const [first] = (await file.slice(0, 1000).text()).split("\n", 1);
+  try {
+    const { root } = JSON.parse(first!) as { root: Node };
+    return Object.keys(root.children!).length === 0;
+  } catch {
+    // a finished store's, or none: then PGlite begins anew by itself
+    return false;
+  }
+}
 
 export const sized = <C extends Class>(Base: C) =>
   class SizedFiles extends Base {
     known = new Map<string, Stats>();
     /** The path an open file's number stands for, to forget it on a write. */
     paths = new Map<number, string>();
+
+    /** Begun before and never finished: seen as it opens, mended in the first `maintainPool`. */
+    half = false;
+
+    override async init(...a: Args<"init">): Promise<{ emscriptenOpts: object }> {
+      this.half = await halfMade(this.dataDir!);
+      return super.init(...a);
+    }
+    override maintainPool(size?: number): Promise<void> {
+      if (!this.half) return super.maintainPool(size);
+      this.half = false;
+      this.empty(this.state.root, "");
+      return super.maintainPool(this.initialPoolSize);
+    }
+    /** Every file under a folder back among the empty ones, the folders gone. */
+    empty(at: Node, path: string): void {
+      for (const [name, node] of Object.entries(at.children ?? {})) {
+        const to = `${path}/${name}`;
+        if (node.type === "file") this.unlink(to);
+        else {
+          this.empty(node, to);
+          this.rmdir(to);
+        }
+      }
+    }
 
     override lstat(path: string): Stats {
       let s = this.known.get(path);
