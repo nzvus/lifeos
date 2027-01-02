@@ -10,10 +10,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
-- **Q-701** *(2 Jan, W-269 (1). **Rests on:** the row drawn by the built app on 16 Dec held at 13:10 and on 11 Dec; equal to the water box at four hours in a test; `LIFEOS/review/2027-01-02/water-2/index.html`, on Syncthing `.fleet-carry/from-lifeos/water/`)* **The water's row, done and planned as the food's, a tap on its icon hides it: does it go in the app?**
+- **Q-701** *(2 Jan, W-269 (1). **Rests on:** the row drawn by the built app on 16 Dec held at 13:10 and on 11 Dec; equal to the water box at four hours in a test; `LIFEOS/review/2027-01-02/water-2/index.html`, on Syncthing `.fleet-carry/from-lifeos/water/`)* **The water's row, done and planned as the food's, a tap on its icon hides it: does it go in the app?** Built: draft #897.
   (a) **recommended:** yes · (b) no, with what to change.
   **Answer:** a letter.
-- **Q-702** *(2 Jan, W-159 (2). **Rests on:** the built app on made-up foods, at 360 and 320, same page, part 2)* **«Peso cotto» on the ricetta, the grams on the plate on the day: does it go in the app?**
+- **Q-702** *(2 Jan, W-159 (2). **Rests on:** the built app on made-up foods, at 360 and 320, same page, part 2)* **«Peso cotto» on the ricetta, the grams on the plate on the day: does it go in the app?** Built: draft #898.
   (a) **recommended:** yes · (b) no, with what to change.
   **Answer:** a letter.
 
@@ -251,7 +251,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Counted, 2 Jan:** 39 of the 43 foods eaten in 30 days have a water value; food gives 1,43 l a day (29 whole days), of which 1 l at most counts. None: Curly Fries, Soia
   Granulare, Teriyaki omáčka, Capsula Caffè Lavazza Miscela Nera; and three rough pasti.
   **Left:**
-  (1) [half] water's lane, tall (Q-698 (a), a guess), drawn again with what is planned (food green, drinks blue), all the food's hours do, and a way to hide it: built on branch `w269-water-row`, live only after the user's look (`LIFEOS/review/2027-01-02/water/index.html`); caffeine as a band, with one half-life range everywhere (the repo has three). Shown to
+  (1) [half] water's lane, tall (Q-698 (a), a guess), drawn again with what is planned (food green, drinks blue), all the food's hours do, and a way to hide it: built, draft #897 (branch `w269-water-row`), live only after the user's look (Q-701); then ready, the gallery's photos from CI, merge (`LIFEOS/review/2027-01-02/water/index.html`); caffeine as a band, with one half-life range everywhere (the repo has three). Shown to
   the user with one line on thirst: it cannot be read from logs.
   (1b) [done] 2 Jan: the hours' drawing opened after being shut was 276 px wide, cut at 320 (`width.ts`).
   (1c) [not begun] the water of a coffee is not counted: a capsule's line is the grams of its powder.
@@ -275,7 +275,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:**
   (1) [done] 2 Jan, Q-699 (a): the cooked weight is a value of the ricetta, optional; grams on the plate ÷ that weight =
   the «× n».
-  (2) [half] built on branch `w159-cooked-weight`, waits for Q-702: both typed: the weight on the ricetta's box, the grams where the «× n» is.
+  (2) [half] built, draft #898 (branch `w159-cooked-weight`), waits for Q-702; then ready, kit-shots seen, merge: both typed: the weight on the ricetta's box, the grams where the «× n» is.
   (3) [half] built with it: water left = the lines' raw water less the weight lost, in the day's water; with no weight typed, the cotture's yields as today.
   (4) [half] the last code comments that say parents and children.
   **Here:** `grams` on a rough food (a weight that moves no total: the precedent), `food/turn.ts` (portions to grams and back), `food/states.ts` `yieldG` (CREA's
@@ -874,6 +874,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   making, the old code did not open at 30, the new one opens at all. What is half there is emptied only where the state file names no file yet, which is before the database's first query.
 - **2 Jan, the wait on version one is lifted for W-269, W-159 and W-268 alone** (Q-681 (a) stands for the rest): the user answered their questions with what to build. Undo: put the line back in the three items.
 - **2 Jan, a row of the hours is shut by its own icon (W-269 (1)), undone with the branch:** «hide» is in the language of gestures only inside Edit; Oggi has none, so this is open and shut, the same tap twice, the icon in sight; the same for sleep, training and caffeine.
+- **2 Jan, a dish weighed on the plate (W-159 (2), (3), FD-74), undone with #898:** the grams step by 10; a cooked weight outside 46 to 247 % of the raw one is marked, never refused;
+  lines changed after the weighing lose the same share of water; a pasto of today already logged keeps its «× n»; a weight is changed or undone, never cleared later.
+- **2 Jan, «Registra di nuovo» opened the composer with the porzioni at two decimals** (123 g on the plate came back as 120): four now, as in the edit form; mended in #898, undone with it.
 - **2 Jan, «ti tiene di più» (W-268 (4)), undone by reverting #895:** against the last 14 days, which Oggi reads already; three pasti alike at least; no line before a session; with no more water or fibre, «pesa di più a parità di calorie».
 - **2 Jan, the three water drawings (W-269, W-159, W-268), nothing built, undone by dropping them:** the need's band is ± 1,1 l at the day's end (`signals.md` §1, a rough
   figure); a drink with no energy weighs nothing in satiety (water beside food does not fill, §4); before a session nothing changes.
