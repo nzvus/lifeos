@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { parse, relTo, resolver, walk } from "./source.mjs";
+import { parse, relTo, resolver, routeOf, walk } from "./source.mjs";
 
 const ROOT = path.resolve(
   process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), ".."),
@@ -48,7 +48,7 @@ for (const m of kitIndex.matchAll(/export\s*\{([^}]*)\}\s*from\s*"\.\/([^"]+)"/g
   }
 }
 
-const resolve = resolver(SRC, CORE);
+const resolve = resolver(ROOT, ["@", "@lifeos/core"]);
 
 const RAW = ["input", "select", "textarea", "button", "form"];
 const info = new Map();
@@ -131,14 +131,6 @@ const reach = (start) => {
   return seen;
 };
 
-const routeOf = (page) => {
-  const parts = rel(page)
-    .replace(/^shells\/web\/src\/app\//, "")
-    .replace(/\/?page\.tsx$/, "")
-    .split("/");
-  const out = parts.filter((p) => p && !/^\(.*\)$/.test(p) && !p.startsWith("@"));
-  return "/" + out.join("/");
-};
 const entry = (f) =>
   /\/(page|layout|default)\.tsx$/.test(f) && f.startsWith(path.join(SRC, "app"));
 const pages = files

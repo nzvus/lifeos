@@ -10,12 +10,10 @@
 //  plus `scripts/replaced.json`'s pieces. (b), the DOM crawl, is `inventory-crawl.mjs` in the
 //  round's folder: it needs the dev server.
 // usage: node scripts/inventory.mjs [out.json]   (prints the totals; writes every row to out.json)
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import ts from "typescript";
-import { parse, relTo, resolver, walk } from "./source.mjs";
+import { copies, CURRENT, parse, relTo, resolver, routeOf, walk } from "./source.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const SRC = path.join(ROOT, "shells/web/src");
@@ -29,7 +27,7 @@ const code = all.filter((f) => !isTest(f) && !f.endsWith(".generated.ts"));
 const tests = [...all.filter(isTest), ...walk(path.join(ROOT, "e2e")).filter(isTs)];
 const scripts = walk(path.join(ROOT, "scripts")).filter(isTs);
 
-const resolve = resolver(SRC, CORE);
+const resolve = resolver(ROOT, ["@", "@lifeos/core"]);
 
 // The kit's index: each exported name → the file that holds it.
 const kitName = new Map();
@@ -125,15 +123,7 @@ for (const f of [...code, ...tests, ...scripts]) {
 // The kit's index re-exports everything: it keeps nothing alive by itself.
 info.get(path.join(KIT, "index.ts")).imports.clear();
 
-// Routes: page.tsx and route.ts under app/, each with its address pattern.
-const routeOf = (f) =>
-  "/" +
-  rel(f)
-    .replace(/^shells\/web\/src\/app\//, "")
-    .replace(/\/?(page\.tsx|route\.ts)$/, "")
-    .split("/")
-    .filter((p) => p && !/^\(.*\)$/.test(p))
-    .join("/");
+// Routes: page.tsx and route.ts under app/.
 const pages = code.filter((f) =>
   /\/app\/.*\/(page\.tsx|route\.ts)$|^.*\/app\/page\.tsx$/.test(f),
 );
@@ -161,19 +151,6 @@ const linkMatches = (link, route) => {
   return go(0, 0);
 };
 
-// The allowlist (rule 12; PRD-55): Today, Come judge, the Library — under /oggi and /[area] —
-// and the gym session since Q-551 (a), 15 Dec (its save page stays old).
-const CURRENT = [
-  "/oggi/[[...day]]",
-  "/[area]/[[...day]]",
-  "/oggi/elenco",
-  "/[area]/elenco",
-  "/[area]/sessione/[id]",
-  "/oggi/andamento/come-valutiamo",
-  "/",
-  "/sign-in",
-  "/sign-up",
-];
 // Always alive: layouts, loading, the root's files Next reads by name, route handlers.
 const alwaysOn = code.filter((f) =>
   /\/(layout|loading|not-found|error|global-error)\.tsx$|\/manifest\.ts$|\/route\.ts$|\/(middleware|instrumentation)\.ts$/.test(
@@ -272,27 +249,7 @@ for (const [f, i] of info)
   }
 
 // jscpd: each file's duplicated lines.
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "inv-"));
-execFileSync(
-  path.join(ROOT, "node_modules/.bin/jscpd"),
-  [
-    "packages/core/src",
-    "shells/web/src",
-    "packages/kit/src",
-    "--format",
-    "typescript,tsx",
-    "--ignore",
-    "**/*.test.ts,**/*.test.tsx,**/*.generated.ts",
-    "--reporters",
-    "json",
-    "--output",
-    tmp,
-    "--silent",
-  ],
-  { cwd: ROOT, stdio: ["ignore", "ignore", "inherit"] },
-);
-const cpd = JSON.parse(fs.readFileSync(path.join(tmp, "jscpd-report.json"), "utf8"));
-fs.rmSync(tmp, { recursive: true, force: true });
+const cpd = copies(ROOT);
 const twins = new Map();
 for (const d of cpd.duplicates)
   for (const [a, b] of [
