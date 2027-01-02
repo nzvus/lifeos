@@ -6,6 +6,9 @@ import {
   omega6Range,
   transRange,
   caffeineBedRange,
+  caffeineDayRange,
+  carbsRange,
+  plannedCarbs,
   fibreRange,
   inulinRange,
   levelAt,
@@ -31,7 +34,6 @@ describe("ranges (dossiers/ranges.md §8)", () => {
       ["fair", 63],
       ["good", 121],
       ["fair", 166],
-      ["bad", 227],
     ]);
     expect(at(140.7, r)).toEqual(["good", 1]);
     // Under it, fair falls from 1 to 0.5 toward the PRI.
@@ -102,6 +104,99 @@ describe("ranges (dossiers/ranges.md §8)", () => {
     expect(levelAt(2, omega3Range(day))).toBe("good");
     expect(levelAt(10, omega6Range(day))).toBe("fair"); // under 12.3 g
     expect(levelAt(20, omega6Range(day))).toBe("good");
+  });
+});
+
+describe("what the app plans is never called bad by it (FD-22, FD-31; R-61)", () => {
+  /** A day's plan as FD-22 makes it: protein 2.2 g/kg, fat 0.8 and a fifth of the kcal, carbs the rest. */
+  const plans = [60, 70, 80, 90, 100].flatMap((W) =>
+    [28, 32, 36].flatMap((use) =>
+      [0, 250, 500, 750].map((cut) => {
+        const kcal = Math.max(1200, use * W - cut);
+        const protein = Math.round(2.2 * W);
+        const fat = Math.round(Math.max(0.8 * W, (0.2 * kcal) / 9));
+        return {
+          W,
+          kcal,
+          protein,
+          carbs: Math.round((kcal - 4 * protein - 9 * fat) / 4),
+        };
+      }),
+    ),
+  );
+
+  it("carbs: the plan's own amount is never «pessimo», rest day or session", () => {
+    const bad = plans.filter((p) =>
+      [false, true].some(
+        (hardDay) =>
+          levelAt(
+            p.carbs,
+            carbsRange({
+              weightKg: p.W,
+              kcal: p.kcal,
+              hardDay,
+              plannedCarbs: plannedCarbs({ from: "week", carbs: p.carbs }),
+            }),
+          ) === "bad",
+      ),
+    );
+    expect(plans).toHaveLength(60);
+    expect(bad).toEqual([]);
+  });
+
+  it("carbs: «ok» from 130 g to 3 g/kg (5 with a session), «pessimo» under 130", () => {
+    const at80 = { weightKg: 80, kcal: 2400 };
+    const level = (g: number, b = {}) => levelAt(g, carbsRange({ ...at80, ...b }));
+    expect([129, 130, 239, 240].map((g) => level(g))).toEqual([
+      "bad",
+      "fair",
+      "fair",
+      "good",
+    ]);
+    // 5 g/kg, never past 45 % of the kcal (Q-71 (a)): 270 g here
+    expect([200, 269, 270].map((g) => level(g, { hardDay: true }))).toEqual([
+      "fair",
+      "fair",
+      "good",
+    ]);
+    // a plan over 130 moves nothing; one under it lowers the line to itself, no further
+    expect(level(129, { plannedCarbs: 200 })).toBe("bad");
+    expect([99, 100].map((g) => level(g, { plannedCarbs: 100 }))).toEqual([
+      "bad",
+      "fair",
+    ]);
+  });
+
+  it("carbs: a number the person gave the day is no plan of the app", () => {
+    expect(plannedCarbs({ from: "day", carbs: 60 })).toBeNull();
+    expect(plannedCarbs(null)).toBeNull();
+  });
+
+  it("protein: 2.2 g/kg, in the whole grams it is planned in, is «ottimo» at every weight", () => {
+    const off = Array.from({ length: 801 }, (_, i) => 50 + i / 10).filter(
+      (W) =>
+        levelAt(Math.round(2.2 * W), proteinRange({ weightKg: W, kcal: 2400 })) !==
+        "good",
+    );
+    expect(off).toEqual([]);
+    expect(levelAt(155, proteinRange({ weightKg: 70, kcal: 2400 }))).toBe("fair");
+  });
+
+  it("protein: over 3 g/kg is «ok», its score as far as it goes, never «pessimo»", () => {
+    const r = proteinRange({ weightKg: 80, kcal: 2400 });
+    expect([240, 241, 400].map((g) => levelAt(g, r))).toEqual(["fair", "fair", "fair"]);
+    // from 2.2 to 3.0 as before, then still
+    expect(rangeScore(208, r)).toBeCloseTo(0.75, 2);
+    expect([240, 320].map((g) => rangeScore(g, r))).toEqual([0.5, 0.5]);
+  });
+
+  it("a limit's own line is still inside it: 400 mg, 5 g, 10 g (EFSA, WHO, Bonnema: «up to»)", () => {
+    expect([400, 401].map((v) => levelAt(v, caffeineDayRange()))).toEqual([
+      "good",
+      "bad",
+    ]);
+    expect([5, 5.1].map((v) => levelAt(v, saltRange()))).toEqual(["good", "fair"]);
+    expect([10, 10.1].map((v) => levelAt(v, inulinRange()))).toEqual(["good", "fair"]);
   });
 });
 

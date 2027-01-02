@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { doubts } from "./plausible";
 
@@ -40,6 +41,26 @@ describe("combinations that cannot be (FD-08, his §227 (2)): saved, marked «da
     expect(why({ kcal: 0, protein: 0, carbs: 3, fat: 0 })).toEqual([]);
     // a small food's label: 22 kcal against 32 is rounding and acids, not a doubt
     expect(why({ kcal: 22, protein: 0.4, carbs: 6.9, fat: 0.2, fibre: 0.3 })).toEqual([]);
+  });
+
+  it("alcohol counts 7 kcal/g (Reg. 1169/2011 Annex XIV): no sweet drink is marked for it", () => {
+    // USDA SR Legacy, per 100 g (R-61): name, kcal, P, C, F, alcohol
+    const drinks = readFileSync(new URL("./drinks.test.tsv", import.meta.url), "utf8")
+      .trim()
+      .split("\n")
+      .map((l) => l.split("\t"));
+    const marked = (alcohol: boolean) =>
+      drinks.filter(([, kcal, p, c, f, a]) =>
+        why({
+          kcal: +kcal!,
+          protein: +p!,
+          carbs: +c!,
+          fat: +f!,
+          fibre: 0,
+          ...(alcohol ? { alcohol: +a! } : {}),
+        }).includes("kcal"),
+      ).length;
+    expect([drinks.length, marked(false), marked(true)]).toEqual([63, 16, 0]);
   });
 
   it("kinds typed by hand over their macro, alone or summed; a source's never (W-56, W-179)", () => {

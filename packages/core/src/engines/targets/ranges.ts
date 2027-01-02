@@ -5,10 +5,12 @@
  *   danger «da evitare» · bad «pessimo» · fair «ok» · good «ottimo».
  * Edges scale with the reference weight W (kg) and the day's energy E (kcal):
  *   protein   bad < 0.83 W (EFSA PRI) · fair · good 1.6–2.2 W (Morton 2018)
- *             · fair to 3.0 W · bad; without W, 10–35 % of E (EFSA/IOM)
+ *             · fair past it, its score down to 3.0 W: more shows little use, no harm
+ *             (Devries 2018; ISSN 2026); without W, 10–35 % of E (EFSA/IOM)
  *   fat       bad < 15 % E · fair · good 20–35 % E (EFSA) · fair to 40 % · bad
- *   carbs     bad < 3 W (ACSM 2016; 5 W on a hard day), at most 45 % E · good
- *             to 60 % E (EFSA)
+ *   carbs     bad < 130 g (EFSA's figure for the brain; its use as a line is this
+ *             engine's), never for what the app itself planned · fair · good from
+ *             3 W (ACSM 2016; 5 W on a hard day), at most 45 % E, to 60 % E (EFSA)
  *             · fair to 65 % · bad
  *   fibre     bad < 10 g/1 000 E · fair · good from 14 g/1 000 E and 25 g
  *             (EFSA, IOM) · fair past 60 g (GI symptoms)
@@ -34,7 +36,8 @@
 import { ZINC_BY_PHYTATE, type MicroTarget } from "./micros";
 
 type Level = "danger" | "bad" | "fair" | "good";
-export type Zone = { from: number; level: Level };
+/** `far`: where the score of an open zone is at its lowest; none: as wide as the zone before it. */
+export type Zone = { from: number; level: Level; far?: number };
 export type Range = { unit: string; zones: Zone[]; source: string };
 
 export const LEVEL_WORDS: Record<Level, string> = {
@@ -58,6 +61,9 @@ function zones(unit: string, source: string, list: [Level, number][]): Range {
   return { unit, zones: out, source };
 }
 
+/** A line that is itself still inside («up to 400 mg»): the zone past it starts a hair later. */
+const past = (line: number) => line * (1 + 1e-9);
+
 export function levelAt(v: number, r: Range): Level {
   let level = r.zones[0]!.level;
   for (const z of r.zones) if (v >= z.from) level = z.level;
@@ -79,7 +85,7 @@ export function rangeScore(v: number, r: Range, soFar = false): number {
   if (z.level === "good") return 1;
   if (z.level === "danger") return 0;
   const lo = z.from;
-  const hi = zs[i + 1]?.from ?? lo + (lo - (zs[i - 1]?.from ?? 0));
+  const hi = zs[i + 1]?.from ?? z.far ?? lo + (lo - (zs[i - 1]?.from ?? 0));
   // Which side the good zone is on: below (the zone climbs away from it) or above.
   const goodBelow = zs.slice(0, i).some((x) => x.level === "good");
   const span = hi - lo || 1;
@@ -106,7 +112,14 @@ export type DayBasis = {
   /** The day's energy, kcal: its target, else what it holds. */
   kcal: number;
   hardDay?: boolean | undefined;
+  /** The carbs the app itself planned for the day (`plannedCarbs`): never «pessimo». */
+  plannedCarbs?: number | null;
 };
+
+/** The day's carbs worked out by the app; a number the person gave the day is theirs. */
+export const plannedCarbs = (
+  t: { from: "day" | "week"; carbs: number | null } | null,
+): number | null => (t?.from === "week" ? t.carbs : null);
 
 const pctE = (b: DayBasis, pct: number, kcalPerG: number) =>
   (b.kcal * pct) / 100 / kcalPerG;
@@ -137,13 +150,17 @@ export function proteinRange(b: DayBasis): Range {
       ["good", pctE(b, 10, 4)],
       ["fair", pctE(b, 35, 4)],
     ]);
-  return zones("g", "Morton 2018: 1,6–2,2 g/kg", [
+  const r = zones("g", "Morton 2018: 1,6–2,2 g/kg", [
     ["bad", 0],
     ["fair", 0.83 * W],
     ["good", 1.6 * W],
-    ["fair", 2.2 * W],
-    ["bad", 3.0 * W],
+    // in whole grams, as the plan asks them (FD-22): what it asks is inside
+    ["fair", past(Math.round(2.2 * W))],
   ]);
+  return {
+    ...r,
+    zones: r.zones.map((z, i) => (i === r.zones.length - 1 ? { ...z, far: 3 * W } : z)),
+  };
 }
 
 export function fatRange(b: DayBasis): Range {
@@ -156,6 +173,9 @@ export function fatRange(b: DayBasis): Range {
   ]);
 }
 
+/** EFSA 2010: what the brain is estimated to need, g a day; as a line under which to warn, the app's own. */
+const LEAST_CARBS = 130;
+
 export function carbsRange(b: DayBasis): Range {
   // Per kg, but never past 45 % of the day's energy: a short day cannot ask 3 g/kg.
   const low = Math.min(
@@ -164,6 +184,7 @@ export function carbsRange(b: DayBasis): Range {
   );
   return zones("g", "ACSM 2016: 3–5 g/kg; EFSA 2010: ≤ 60 % kcal", [
     ["bad", 0],
+    ["fair", Math.min(LEAST_CARBS, low, b.plannedCarbs ?? Infinity)],
     ["good", low],
     ["fair", pctE(b, 60, 4)],
     ["bad", pctE(b, 65, 4)],
@@ -200,7 +221,7 @@ export function saturatedRange(b: DayBasis): Range {
 function limit(unit: string, source: string, max: number): Range {
   return zones(unit, source, [
     ["good", 0],
-    ["fair", max],
+    ["fair", past(max)],
     ["bad", 1.5 * max],
     ["danger", 2.5 * max],
   ]);
@@ -243,7 +264,7 @@ export function microRange(t: MicroTarget): Range {
 export const caffeineDayRange = (): Range =>
   zones("mg", "EFSA 2015: fino a 400 mg", [
     ["good", 0],
-    ["bad", 400],
+    ["bad", past(400)],
     ["danger", 600],
   ]);
 
@@ -258,13 +279,13 @@ export const caffeineBedRange = (): Range =>
 export const taurineDayRange = (): Range =>
   zones("mg", "Shao & Hathcock 2008: fino a 3 g", [
     ["good", 0],
-    ["bad", 3000],
+    ["bad", past(3000)],
   ]);
 
 export const inulinRange = (): Range =>
   zones("g", "Bonnema 2010", [
     ["good", 0],
-    ["fair", 10],
+    ["fair", past(10)],
     ["bad", 20],
   ]);
 

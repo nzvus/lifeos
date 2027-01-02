@@ -63,6 +63,8 @@ export type Ring = {
     /** Some lines lack it: a floor (Q-283 (a)). */
     atLeast?: boolean;
   } | null;
+  /** Past these grams more shows little use (protein over 3 g/kg, FD-31). */
+  far?: number;
   /** No line carries it: «—», an empty ring, no verdict (FOOD-41, Q-280 (a)). */
   unknown: boolean;
   /** Some lines lack it: «≥ v» (Q-282 (a)). */
@@ -180,6 +182,7 @@ export function macroRings(
       ahead: planned,
       limit: limitOn(d, m.key),
       unknown: false,
+      ...(z.at(-1)?.far === undefined ? {} : { far: z.at(-1)!.far! }),
       atLeast: !!m.atLeast,
     };
   });

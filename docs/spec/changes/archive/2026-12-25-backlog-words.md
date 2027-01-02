@@ -485,3 +485,8 @@ Each open item of `BACKLOG.md` as it stood before it was cut to one line an ask:
 ## W-286
 
 - The words are whole under § W-273, the inbox of 31 Dec, from «inoltre le ricette hanno dei problemi».
+
+## W-288
+
+- *(the master's brief, 2 Jan 2027, the user's words)* «Yc (the nutritionist's fixes, low carbs, the alcohol line)».
+- The two inbox notes of 2 Jan stay on the user's computer, not here: `~/Projects/LIFEOS/review/2027-01-02/w288-inbox-notes.md`. The study they name: R-61, the path in W-288.

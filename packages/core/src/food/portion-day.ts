@@ -6,6 +6,7 @@
  */
 import { withoutKept } from "../band/items";
 import type { DayItem, FoodTargets } from "../day";
+import { plannedCarbs } from "../engines/targets/ranges";
 import { lineTotals } from "./totals";
 import { portionOf, portionScore, type Amounts, type Portion } from "./portion";
 import { partOf } from "../kinds/signals";
@@ -75,6 +76,7 @@ export function mealPortion(
     kcal: targets.kcal,
     weightKg,
     hardDay: hardDay(items),
+    plannedCarbs: plannedCarbs(targets),
     usual: usual[key] ?? null,
     roles: here.size,
     others: mealAmounts(meals.filter((m) => partKey(m) !== key)).kcal,

@@ -38,7 +38,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-08** A value of an ingredient or a brand is never refused for how it sits with the others; a combination that
   cannot be is saved and marked **«da controllare»** with its reason, on the values it involves: sugars > carbs;
   saturi > fat; protein + carbs + fat + fibre + sale > 100 g per 100 g; kcal more than 15 % and 15 kcal off
-  4·P + 4·C + 9·G + 2·F (when that is ≥ 20 kcal; his data, 24 Nov: basil, lemon juice, capers were 6–10 kcal off);
+  4·P + 4·C + 9·G + 2·F + 7·alcohol (Reg. 1169/2011 Annex XIV; certain; when that is ≥ 20 kcal; his data, 24 Nov: basil, lemon juice, capers were 6–10 kcal off);
   a vitamin or mineral above 10× its upper level (FD-40's UL) per 100 g. 0,5 g of
   label rounding is allowed on each sum. A macro's kinds from a source are no doubt: read as its shares (`macroKinds`; W-179). A kind typed by hand is grams, never a share: 2 g of pectine on 3 of fibre stay 2, the rest «tipo non noto», or shared among the kinds from a source (Q-689 (a), W-56); kinds typed that alone or summed are more than their macro are marked, naming both («pectine 9 g su 6 g di fibre»). A typed pasto and a rough food have no mark in their box: the save's toast says that one. NOVA and each value's own maximum stay hard limits (`checkFood`). | his §227
   (2), his pick §228 «Save, mark it», 21 Nov; Atwater factors (FAO 2003, fibre 2 kcal/g, Reg. 1169/2011 Annex XIV)
@@ -70,7 +70,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   built (three goals, `core/goals/food.ts`, read by `core/day/targets.ts` `dynamicTargets`; the 1 200 since 1 Jan 2027, a day's share too;
   «Rec»'s values copied by `drizzle/0008`, his numbers unchanged: 2211/167/61 on 19 Oct).
 - **FD-21** Deficit from the weight goal's pace (% BW/week): lose 0.5–1.0, gain 0.10–0.25, recomposition 0.05–0.5 (never over
-  500 kcal, Murphy & Koehler 2022), keep ±0.25; deficit = pace × W × ρ / 7; with no weight goal, the goal's own (Rec: 200 kcal).
+  500 kcal, Murphy & Koehler 2022), keep ±0.25; over 500 kcal a day, whatever the kind, Obiettivi says to expect to keep muscle, not to build it (same source, read as abstract; weak to fair; R-61); deficit = pace × W × ρ / 7; with no weight goal, the goal's own (Rec: 200 kcal).
   The day's gap is judged by that kind's range, the plan inside, never under the BMR; a goal changed in the week judges from its day,
   its kcal come on Monday (FD-23). [E5, v1 ADR-0045, targets §9.2, W-271; Helms 2014, Garthe 2011] — Today: built (`gapRange`).
 - **FD-22** Protein = g/kg × W (Rec 2.2; band FD-31); fat = g/kg × W (Rec 0.8) and ≥ 20 % kcal and ≥ 0.6
@@ -88,15 +88,15 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 ## 4. Bands (MOD-41)
 - **FD-30** Four levels: da evitare · pessimo · ok · ottimo. Score: 1 in ottimo; ok 1 → 0.5 to its far edge;
   pessimo 0.5 → 0; da evitare 0. Edges marked \* in FD-31 are the app's (1.5× and 2.5× the limit), said so
-  in the «Perché?». [FOOD-02, ranges §5 §9.1] — Today: built (`engines/targets/ranges.ts`).
+  in the «Perché?». A «≤» line is itself inside (400 mg of caffeine is ottimo); the day's own plan is never pessimo (R-61). [FOOD-02, ranges §5 §9.1] — Today: built (`engines/targets/ranges.ts`).
 - **FD-31** Day bands (E = the day's kcal, W = FD-22). Today: built.
 
 | Number | pessimo | ok | **ottimo** | ok | pessimo | da evitare | Source |
 |---|---|---|---|---|---|---|---|
 | kcal (T = the day's target) | < 0.9 T | 0.9–0.95 T | **0.95–1.05 T** | 1.05–1.1 T | > 1.1 T | > 1.25 T* | the app's edges (FD-30 «*»); his 15 Nov «la barra delle calorie dovrebbe colorarsi anche lei in base ai range»; `kcalRange` |
-| protein g | < 0.83 W | 0.83–1.6 W | **1.6–2.2 W** (2.3–3.1 × lean mass) | 2.2–3.0 W | > 3.0 W | — | EFSA 2012; Morton 2018 doi:10.1136/bjsports-2017-097608; Helms 2014 doi:10.1186/1550-2783-11-20 |
+| protein g | < 0.83 W | 0.83–1.6 W | **1.6–2.2 W** (2.3–3.1 × lean mass), in whole grams as FD-22 plans them | > 2.2 W, its score lowest at 3.0 W; past it a tap says «l’utilità è poco dimostrata» | — | — | no harm seen in healthy adults (Devries 2018; against: Jhee 2020, observation; fair; not with kidney disease); EFSA 2012; Morton 2018 doi:10.1136/bjsports-2017-097608; Helms 2014 doi:10.1186/1550-2783-11-20 |
 | fat g | < 15 % E | 15–20 % E | **20–35 % E** | 35–40 % E | > 40 % E | — | EFSA 2010 doi:10.2903/j.efsa.2010.1461 |
-| carbs g | < 3 W | — | **3 W – 60 % E** (5 W, never past 45 % E, on a day with a sessione fatta or prevista: «yc» on Q-71 (a)) | 60–65 % E | > 65 % E | — | EFSA 2010; Thomas 2016 doi:10.1249/MSS.0000000000000852 |
+| carbs g | < 130 g*, never for what the app itself planned for the day | 130 g – 3 W (5 W with a session) | **3 W – 60 % E** (5 W, never past 45 % E, on a day with a sessione fatta or prevista: «yc» on Q-71 (a)) | 60–65 % E | > 65 % E | — | EFSA 2010 (130 g: the brain's need; as a line it is the app's); Thomas 2016 doi:10.1249/MSS.0000000000000852 (3–5 W is for performance); no less muscle under it at equal protein (Henselmans 2026, low certainty); «yc» 2 Jan 2027 |
 | fibre g | < 10/1 000 E | 10–14/1 000 E | **≥ 14/1 000 E and ≥ 25** | > 60 g | — | — | EFSA 2010; IOM 2005; Reynolds 2019 |
 | free sugars g | — | — | **< 5 % E** | 5–10 % E | > 10 % E | > 20 % E* | WHO 2015 |
 | saturated g | — | — | **< 10 % E** | 10–12 % E | > 12 % E | — | WHO 2023 |

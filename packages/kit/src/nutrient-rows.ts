@@ -26,7 +26,8 @@ export type LimitKey = "sugars" | "sat" | "salt";
  * is in gives the word.
  */
 export type HeatLevel = "danger" | "bad" | "fair" | "good";
-export type HeatZone = { from: number; level: HeatLevel };
+/** `far`: past it, in an open last zone, more shows little use (protein, FD-31). */
+export type HeatZone = { from: number; level: HeatLevel; far?: number };
 
 export type NutrientsData = {
   /**

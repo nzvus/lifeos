@@ -1,0 +1,63 @@
+Alcoholic Beverage, wine, table, red, Barbera [173191]	85.0	0.07	2.79	0.0	10.6
+Alcoholic Beverage, wine, table, red, Burgundy [173208]	86.0	0.07	3.69	0.0	10.3
+Alcoholic Beverage, wine, table, red, Cabernet Franc [174834]	83.0	0.07	2.45	0.0	10.6
+Alcoholic Beverage, wine, table, red, Cabernet Sauvignon [174833]	83.0	0.07	2.6	0.0	10.5
+Alcoholic Beverage, wine, table, red, Carignane [174840]	74.0	0.07	2.4	0.0	9.3
+Alcoholic Beverage, wine, table, red, Claret [173194]	83.0	0.07	3.01	0.0	10.2
+Alcoholic Beverage, wine, table, red, Gamay [171872]	78.0	0.07	2.38	0.0	9.8
+Alcoholic Beverage, wine, table, red, Lemberger [174838]	80.0	0.07	2.46	0.0	10.2
+Alcoholic Beverage, wine, table, red, Merlot [171925]	83.0	0.07	2.51	0.0	10.6
+Alcoholic Beverage, wine, table, red, Mouvedre [174109]	88.0	0.07	2.64	0.0	11.2
+Alcoholic Beverage, wine, table, red, Petite Sirah [173193]	85.0	0.07	2.68	0.0	10.7
+Alcoholic Beverage, wine, table, red, Pinot Noir [174835]	82.0	0.07	2.31	0.0	10.4
+Alcoholic Beverage, wine, table, red, Sangiovese [174839]	86.0	0.07	2.62	0.0	10.9
+Alcoholic Beverage, wine, table, red, Syrah [174836]	83.0	0.07	2.58	0.0	10.5
+Alcoholic Beverage, wine, table, red, Zinfandel [173192]	88.0	0.07	2.86	0.0	11.1
+Alcoholic beverage, beer, light [168749]	29.0	0.24	1.64	0.0	3.1
+Alcoholic beverage, beer, light, BUD LIGHT [169572]	29.0	0.25	1.3	0.0	3.3
+Alcoholic beverage, beer, light, BUDWEISER SELECT [168748]	28.0	0.2	0.87	0.0	3.4
+Alcoholic beverage, beer, light, higher alcohol [174145]	46.0	0.25	0.77	0.0	6.0
+Alcoholic beverage, beer, light, low carb [169575]	27.0	0.17	0.73	0.0	3.3
+Alcoholic beverage, beer, regular, BUDWEISER [168747]	41.0	0.36	2.97	0.0	3.9
+Alcoholic beverage, beer, regular, all [168746]	43.0	0.46	3.55	0.0	3.9
+Alcoholic beverage, daiquiri, canned [169573]	125	0.0	15.7	0.0	9.6
+Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 100 proof [173664]	295	0.0	0.0	0.0	42.5
+Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof [174815]	231	0.0	0.0	0.0	33.4
+Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 86 proof [171919]	250	0.0	0.1	0.0	36.0
+Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 90 proof [171920]	263	0.0	0.0	0.0	37.9
+Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 94 proof [173663]	275	0.0	0.0	0.0	39.7
+Alcoholic beverage, distilled, rum, 80 proof [174817]	231	0.0	0.0	0.0	33.4
+Alcoholic beverage, distilled, vodka, 80 proof [174818]	231	0.0	0.0	0.0	33.4
+Alcoholic beverage, distilled, whiskey, 86 proof [174819]	250	0.0	0.1	0.0	36.0
+Alcoholic beverage, liqueur, coffee with cream, 34 proof [175098]	327	2.8	20.9	15.7	13.8
+Alcoholic beverage, liqueur, coffee, 53 proof [175097]	336	0.1	46.8	0.3	21.7
+Alcoholic beverage, liqueur, coffee, 63 proof [173665]	308	0.1	32.2	0.3	26.0
+Alcoholic beverage, malt beer, hard lemonade [174141]	68.0	0.0	10.1	0.0	4.0
+Alcoholic beverage, pina colada, canned [168750]	237	0.6	27.6	7.6	9.0
+Alcoholic beverage, rice (sake) [167723]	134	0.5	5.0	0.0	16.1
+Alcoholic beverage, tequila sunrise, canned [168753]	110	0.3	11.3	0.1	9.4
+Alcoholic beverage, whiskey sour [173662]	149	0.0	13.2	0.03	14.1
+Alcoholic beverage, whiskey sour, canned [174810]	119	0.0	13.4	0.0	9.5
+Alcoholic beverage, wine, cooking [169070]	50.0	0.5	6.3	0.0	3.3
+Alcoholic beverage, wine, dessert, dry [175112]	152	0.2	11.7	0.0	15.3
+Alcoholic beverage, wine, dessert, sweet [173176]	160	0.2	13.7	0.0	15.3
+Alcoholic beverage, wine, light [169071]	49.0	0.07	1.17	0.0	6.4
+Alcoholic beverage, wine, table, all [173185]	83.0	0.07	2.72	0.0	10.4
+Alcoholic beverage, wine, table, red [173190]	85.0	0.07	2.61	0.0	10.6
+Alcoholic beverage, wine, table, white [174837]	82.0	0.07	2.6	0.0	10.3
+Alcoholic beverage, wine, table, white, Chardonnay [174110]	84.0	0.07	2.16	0.0	10.7
+Alcoholic beverage, wine, table, white, Chenin Blanc [173195]	80.0	0.07	3.31	0.0	9.6
+Alcoholic beverage, wine, table, white, Fume Blanc [173196]	82.0	0.07	2.27	0.0	10.5
+Alcoholic beverage, wine, table, white, Gewurztraminer [174843]	81.0	0.07	2.6	0.0	10.1
+Alcoholic beverage, wine, table, white, Muller Thurgau [173198]	76.0	0.07	3.48	0.0	9.0
+Alcoholic beverage, wine, table, white, Muscat [174849]	82.0	0.07	5.23	0.0	8.8
+Alcoholic beverage, wine, table, white, Pinot Blanc [174848]	81.0	0.07	1.94	0.0	10.6
+Alcoholic beverage, wine, table, white, Pinot Gris (Grigio) [174841]	83.0	0.07	2.06	0.0	10.7
+Alcoholic beverage, wine, table, white, Riesling [173200]	80.0	0.07	3.74	0.0	9.5
+Alcoholic beverage, wine, table, white, Sauvignon Blanc [173201]	81.0	0.07	2.05	0.0	10.5
+Alcoholic beverage, wine, table, white, Semillon [174845]	82.0	0.07	3.12	0.0	10.1
+Alcoholic beverage, wine, table, white, late harvest [173202]	112	0.07	13.4	0.0	8.5
+Alcoholic beverage, wine, table, white, late harvest, Gewurztraminer [174844]	108	0.07	11.4	0.0	8.9
+Alcoholic beverages, beer, higher alcohol [171906]	58.0	0.9	0.27	0.0	7.7
+Alcoholic beverages, wine, rose [171908]	83.0	0.36	3.8	0.0	9.6
+Malt beverage, includes non-alcoholic beer [174863]	37.0	0.21	8.05	0.12	0.3
