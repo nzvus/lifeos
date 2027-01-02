@@ -10,7 +10,7 @@
  * day still going the use stops at «now», its ± fans on to the day's end, and the balance by
  * now is written there.
  */
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { ChartHead } from "./ChartHead";
 import { Glyph } from "./Glyph";
 import { useGrown } from "./grown";
@@ -84,7 +84,6 @@ const LANE = 22;
 const GAP = 4;
 /** The water's row: two and the gap between them. */
 const TALL = 2 * LANE + GAP;
-const BH = 12;
 const HOURS = [6, 9, 12, 15, 18, 21, 24].map((h) => h * 60);
 
 export function DayHours({
@@ -366,9 +365,16 @@ export function DayHours({
                 )}
                 {lanes.map((l, j) => (
                   <g key={l.key}>
-                    {l.water
-                      ? inside?.waterRow(l.water, laneY(j), TALL, X, d.now)
-                      : lane(l, laneY(j), X, W, d.now)}
+                    {inside && (
+                      <inside.LaneRow
+                        l={l}
+                        y={laneY(j)}
+                        height={laneH(l)}
+                        X={X}
+                        W={W}
+                        now={d.now}
+                      />
+                    )}
                   </g>
                 ))}
               </svg>
@@ -424,67 +430,5 @@ function LaneKey({
     >
       <Glyph of={l.glyph} size="xs" />
     </button>
-  );
-}
-
-/** A line's points up to a minute and from it on, the point at that minute in both. */
-export function cutAt(
-  pts: readonly (readonly [number, number])[],
-  at: number,
-): [[number, number][], [number, number][]] {
-  const been = pts.filter(([m]) => m <= at).map(([m, v]) => [m, v] as [number, number]);
-  const toCome = pts.filter(([m]) => m > at).map(([m, v]) => [m, v] as [number, number]);
-  const a = been.at(-1);
-  const b = toCome[0];
-  if (a && b) {
-    const v = a[1] + ((b[1] - a[1]) * (at - a[0])) / (b[0] - a[0]);
-    if (a[0] < at) been.push([at, v]);
-    toCome.unshift([at, v]);
-  }
-  return [been, toCome];
-}
-
-function lane(
-  l: DayLane,
-  y: number,
-  X: (m: number) => number,
-  W: number,
-  now: number | null,
-): ReactNode {
-  const spans = (l.spans ?? []).map((s, j) => (
-    <rect
-      key={j}
-      x={X(s.from)}
-      y={y + (LANE - BH) / 2}
-      width={Math.max(3, X(s.to) - X(s.from))}
-      height={BH}
-      rx="4"
-      className={"span fam-" + s.fam}
-    />
-  ));
-  if (!l.level) return spans;
-  const { pts, mark, fam } = l.level;
-  const hi = Math.max(mark * 2.2, Math.max(0, ...pts.map(([, v]) => v)) * 1.1);
-  const y0 = y + LANE - 3;
-  const Yc = (v: number) => y0 - (Math.min(v, hi) / hi) * (LANE - 6);
-  const line = (of: readonly (readonly [number, number])[]) =>
-    of.map(([m, v]) => X(m).toFixed(1) + "," + Yc(v).toFixed(1)).join(" L");
-  const [been, toCome] = now === null ? [pts, []] : cutAt(pts, now);
-  const ends = now === null ? W : X(now);
-  return (
-    <>
-      {spans}
-      <rect x={0} y={Yc(mark)} width={W} height={y0 - Yc(mark)} className="mark" />
-      {been.length > 0 && (
-        <path
-          d={`M0,${y0} L${line(been)} L${ends},${y0} Z`}
-          className={"level fam-" + fam}
-        />
-      )}
-      {/* after now it is what is expected, dashed as the use above it (PAT-115) */}
-      {toCome.length > 1 && (
-        <path d={"M" + line(toCome)} className={"ahead fam-" + fam} />
-      )}
-    </>
   );
 }

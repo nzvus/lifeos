@@ -1,18 +1,21 @@
 /**
- * The water's row under the day's hours, drawn (W-269 (1), Q-698): late with what only a tap draws, since
+ * The rows under the day's hours, drawn (VIS-64; the water's, W-269 (1), Q-698): late with what only a tap draws, since
  * the hours are shut at rest (`inside.ts`; W-237's weights).
  */
 import type { ReactNode } from "react";
-import type { WaterLane } from "./DayHours";
+import type { DayLane, WaterLane } from "./DayHours";
 import { valueAt, waterAt } from "./day-hours";
 import { F } from "./format";
+
+/** A span's own height in its row. */
+const BH = 12;
 
 /** How far the water had by now is from what is due by now, as the balance above it. */
 export const waterGap = (w: WaterLane, now: number) =>
   F.signed(waterAt(w, now).had - valueAt(w.due, now), "l");
 
 /** The water's row: had from food and drunk, the planned hatched over them, on the band of what is due. */
-export function waterRow(
+function waterRow(
   w: WaterLane,
   y: number,
   height: number,
@@ -70,6 +73,78 @@ export function waterRow(
       />
       {now !== null && (
         <line x1={X(now)} x2={X(now)} y1={y} y2={y + height} className="now" />
+      )}
+    </>
+  );
+}
+
+/** A line's points up to a minute and from it on, the point at that minute in both. */
+export function cutAt(
+  pts: readonly (readonly [number, number])[],
+  at: number,
+): [[number, number][], [number, number][]] {
+  const been = pts.filter(([m]) => m <= at).map(([m, v]) => [m, v] as [number, number]);
+  const toCome = pts.filter(([m]) => m > at).map(([m, v]) => [m, v] as [number, number]);
+  const a = been.at(-1);
+  const b = toCome[0];
+  if (a && b) {
+    const v = a[1] + ((b[1] - a[1]) * (at - a[0])) / (b[0] - a[0]);
+    if (a[0] < at) been.push([at, v]);
+    toCome.unshift([at, v]);
+  }
+  return [been, toCome];
+}
+
+/** One row: its spans, its level through the day, or the water. */
+export function LaneRow({
+  l,
+  y,
+  height,
+  X,
+  W,
+  now,
+}: {
+  l: DayLane;
+  y: number;
+  height: number;
+  X: (m: number) => number;
+  W: number;
+  now: number | null;
+}) {
+  const spans = (l.spans ?? []).map((s, j) => (
+    <rect
+      key={j}
+      x={X(s.from)}
+      y={y + (height - BH) / 2}
+      width={Math.max(3, X(s.to) - X(s.from))}
+      height={BH}
+      rx="4"
+      className={"span fam-" + s.fam}
+    />
+  ));
+  if (l.water) return waterRow(l.water, y, height, X, now);
+  if (!l.level) return spans;
+  const { pts, mark, fam } = l.level;
+  const hi = Math.max(mark * 2.2, Math.max(0, ...pts.map(([, v]) => v)) * 1.1);
+  const y0 = y + height - 3;
+  const Yc = (v: number) => y0 - (Math.min(v, hi) / hi) * (height - 6);
+  const line = (of: readonly (readonly [number, number])[]) =>
+    of.map(([m, v]) => X(m).toFixed(1) + "," + Yc(v).toFixed(1)).join(" L");
+  const [been, toCome] = now === null ? [pts, []] : cutAt(pts, now);
+  const ends = now === null ? W : X(now);
+  return (
+    <>
+      {spans}
+      <rect x={0} y={Yc(mark)} width={W} height={y0 - Yc(mark)} className="mark" />
+      {been.length > 0 && (
+        <path
+          d={`M0,${y0} L${line(been)} L${ends},${y0} Z`}
+          className={"level fam-" + fam}
+        />
+      )}
+      {/* after now it is what is expected, dashed as the use above it (PAT-115) */}
+      {toCome.length > 1 && (
+        <path d={"M" + line(toCome)} className={"ahead fam-" + fam} />
       )}
     </>
   );

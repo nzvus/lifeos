@@ -15,7 +15,7 @@ import { arrived, eatenLayers, rates, samples, stacked, valueAt } from "./day-ho
 import { EnergyBars } from "./EnergyBars";
 import { DayHours, type DayHoursData } from "./DayHours";
 import { waterSaid } from "./energy-says";
-import { waterGap, waterRow } from "./water-row";
+import { LaneRow, waterGap } from "./day-rows";
 import { loadInside } from "./inside-late";
 import { ACTS_IN, SmallFacts, type SmallFactData } from "./SmallFact";
 import { Progress, type ProgressData } from "./Progress";
@@ -263,7 +263,13 @@ describe("The day's hours (VIS-64, VIS-103, MOD-65; W-47 round 6, fault 3 and 4)
     expect(h).toContain('aria-label="Ritmo: tocca per il saldo"');
     // its reading a tile in the one head, with its word (Q-250 (a))
     expect(h).toMatch(/class="k-chead"[^]*k-hours-mode[^>]*>[^]*ritmo<\/button>/);
-    expect(h).toContain("span fam-sleep");
+    expect(
+      renderToStaticMarkup(
+        <svg>
+          <LaneRow l={H.lanes[0]!} y={0} height={22} X={(m) => m} W={9} now={780} />
+        </svg>,
+      ),
+    ).toContain("span fam-sleep");
     expect(
       renderToStaticMarkup(<DayHours d={{ ...H, now: null }} e={E} />),
     ).not.toContain("adesso");
@@ -292,7 +298,11 @@ describe("The day's hours (VIS-64, VIS-103, MOD-65; W-47 round 6, fault 3 and 4)
       },
     ];
     const at = (now: number | null) =>
-      renderToStaticMarkup(<DayHours d={{ ...H, now, lanes }} e={E} />);
+      renderToStaticMarkup(
+        <svg>
+          <LaneRow l={lanes[0]!} y={0} height={22} X={(m) => m} W={1440} now={now} />
+        </svg>,
+      );
     expect(at(960)).toContain('class="level fam-habit"');
     expect(at(960)).toContain('class="ahead fam-habit"');
     expect(at(null)).not.toContain('class="ahead fam-habit"');
@@ -326,7 +336,11 @@ describe("The water's row (W-269 (1), Q-698)", () => {
     { key: "acqua", name: "Acqua", glyph: { fam: "drink", sub: "water" }, water },
   ];
   it("done in full, the plan hatched: food's green, drinks' blue; how far from due at now", () => {
-    const h = renderToStaticMarkup(<svg>{waterRow(water, 0, 48, (m) => m, H.now)}</svg>);
+    const h = renderToStaticMarkup(
+      <svg>
+        <LaneRow l={lanes[1]!} y={0} height={48} X={(m) => m} W={1440} now={H.now} />
+      </svg>,
+    );
     expect(h).toContain('class="wet fam-food"');
     expect(h).toContain('class="wet fam-drink"');
     expect(h).toContain('class="wet plan fam-food"');
