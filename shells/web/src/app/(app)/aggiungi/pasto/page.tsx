@@ -150,7 +150,8 @@ export default async function MealPage({
             ? { role }
             : {}),
         ...(typeof again?.values["servings"] === "string"
-          ? { servings: F.input(Number(again.values["servings"]), 2) }
+          ? // every decimal it has (`loggedMeal`): grams on the plate over the dish's (W-159)
+            { servings: F.input(Number(again.values["servings"]), 4) }
           : {}),
         ...(from?.estimate
           ? {

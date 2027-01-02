@@ -31,7 +31,7 @@ describe("typedServings — servings typed by hand (W-48)", () => {
 describe("the grams on the plate of a dish weighed cooked (W-159, Q-699 (a))", () => {
   const step = (served: string, plate?: number) => {
     const said: string[] = [];
-    return { a: servedStep(served, plate, "Ragù", (x) => void said.push(x)), said };
+    return { a: servedStep(served, plate, "Spezzatino", (x) => void said.push(x)), said };
   };
   it("in the place of «× n»: typed, they are the porzioni", () => {
     const { a, said } = step("1", 980);
