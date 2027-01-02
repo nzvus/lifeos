@@ -5,7 +5,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
-import { createTestDb, createTestUser } from "../db/test-db";
+import { counting, createTestDb, createTestUser } from "../db/test-db";
 import { daySteps, readEnergyRows } from "../energy";
 import { instantAt, type IsoDate } from "../engines/time";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
@@ -31,7 +31,7 @@ let db: Db;
 let close: () => Promise<void>;
 let a: Owner;
 let n = 0;
-let statements = 0;
+let sent: ReturnType<typeof counting>;
 const user = async () =>
   ownerFromVerifiedSession(
     await createTestUser(db as never, `gone${(n += 1)}@example.test`),
@@ -40,11 +40,7 @@ beforeAll(async () => {
   const t = await createTestDb({ reads: "plain" });
   db = t.db as unknown as Db;
   close = t.close;
-  const query = t.client.query.bind(t.client);
-  t.client.query = ((...args: Parameters<typeof query>) => {
-    statements += 1;
-    return query(...args);
-  }) as typeof t.client.query;
+  sent = counting(t.client);
 });
 afterAll(() => close());
 beforeEach(async () => {
@@ -80,9 +76,9 @@ const route = async (mode: "walk" | "run") => {
   });
 };
 const took = async (what: () => Promise<unknown>) => {
-  const was = statements;
+  const was = sent.n;
   await what();
-  return statements - was;
+  return sent.n - was;
 };
 
 describe.each(["walk", "run"] as const)(

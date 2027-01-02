@@ -10,7 +10,8 @@ import { NAME_MAX } from "../catalog/family";
 import { typeOfItem } from "../kinds";
 import { parseRecurrence } from "../kinds/recurrence";
 import { FROM, OF, PART, TITLE } from "../plans/blocks";
-import { namesIn, recurrenceOn, WEEKDAYS } from "../plans/repeat";
+import { WEEKDAYS } from "../plans/blocks";
+import { namesIn, recurrenceOn } from "../plans/repeat";
 import { keptLines, type RepeatPart } from "../plans/repeat-lines";
 
 type Row = Record<string, unknown>;

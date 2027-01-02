@@ -155,6 +155,18 @@ export async function createTestDb({
   };
 }
 
+/** The statements sent to this client from now on: how many, and the last one's text. */
+export function counting(client: PGlite) {
+  const sent = { n: 0, text: "" };
+  const query = client.query.bind(client);
+  client.query = ((...args: Parameters<typeof query>) => {
+    sent.n += 1;
+    sent.text = args[0];
+    return query(...args);
+  }) as typeof query;
+  return sent;
+}
+
 /** A user row, inserted directly (no login in data tests); returns its id. */
 export async function createTestUser(db: TestDb, email: string): Promise<string> {
   const [row] = await db

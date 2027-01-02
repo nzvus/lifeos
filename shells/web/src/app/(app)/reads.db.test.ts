@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Db } from "@lifeos/core/db/db";
 import { keptCounts } from "@lifeos/core/db/kept";
-import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
+import { counting, createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
 
 const state = vi.hoisted(() => ({
@@ -61,7 +61,7 @@ const CEILINGS = JSON.parse(readFileSync("reads-baseline.json", "utf8")) as Reco
 
 describe("a page's reads stay under its ceiling (PRD-31; reads-baseline.json)", () => {
   let close: () => Promise<void>;
-  let reads = 0;
+  let sent: ReturnType<typeof counting>;
   /** The statements whose answer carried rows, not only an md5. */
   const carried: string[] = [];
 
@@ -84,11 +84,7 @@ describe("a page's reads stay under its ceiling (PRD-31; reads-baseline.json)", 
     const owner: Owner = ownerFromVerifiedSession(
       await createTestUser(t.db, "a@example.test"),
     );
-    const query = t.client.query.bind(t.client);
-    t.client.query = ((...a: Parameters<typeof query>) => {
-      reads += 1;
-      return query(...a);
-    }) as typeof t.client.query;
+    sent = counting(t.client);
     state.db = t.db as unknown as Db;
     state.owner = owner;
   });
@@ -135,7 +131,7 @@ describe("a page's reads stay under its ceiling (PRD-31; reads-baseline.json)", 
         state.memo.clear();
         await settle(await run());
         state.memo.clear();
-        reads = 0;
+        sent.n = 0;
         carried.length = 0;
         keptCounts.computed = 0;
         keptCounts.kept = 0;
@@ -153,9 +149,9 @@ describe("a page's reads stay under its ceiling (PRD-31; reads-baseline.json)", 
         // (conditional.ts, W-183): each read is answered by its md5 alone
         expect(carried, `${route} read rows again on a repeat visit`).toEqual([]);
         const ceiling = CEILINGS[route] as number;
-        expect(reads, `${route} now makes ${reads} reads`).toBeLessThanOrEqual(ceiling);
+        expect(sent.n, `${route} now makes ${sent.n} reads`).toBeLessThanOrEqual(ceiling);
         // a ceiling above the count hides the next read added: lower it in reads-baseline.json
-        expect(ceiling, `${route} makes ${reads} reads: lower its ceiling`).toBe(reads);
+        expect(ceiling, `${route} makes ${sent.n} reads: lower its ceiling`).toBe(sent.n);
       },
     );
 });

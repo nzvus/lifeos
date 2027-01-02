@@ -45,6 +45,18 @@ const titleOf = (name: string, title: string | undefined) => {
   return n && title?.startsWith(first!) ? { title } : {};
 };
 
+/** A blocco's hour or part; null: it is placed by another. */
+export function placeOf(when: BlockWhen): { minute: number } | { part: DayPart } | null {
+  if (when.kind === "time") return { minute: when.atMin % 1440 };
+  return when.kind === "part" ? { part: when.part } : null;
+}
+
+/** Every ISO weekday, Monday first. */
+export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
+/** The weekdays a repeat comes back on. */
+export const daysOf = (b: { recurrence: ReturnType<typeof parseRecurrence> }) =>
+  b.recurrence?.type === "weekdays" ? b.recurrence.days : WEEKDAYS;
+
 export type BlockItem = { itemId: string; quantity: string | null };
 
 export type Block = {
@@ -241,16 +253,21 @@ type BlockRow = {
   parts: readonly (RepeatPart & { is?: HeldThing })[];
 };
 
+/** A blocco's `defaults` JSON as an object; anything else is an empty one. */
+export const defaultsOf = (text: string | null | undefined): Record<string, unknown> => {
+  try {
+    const d: unknown = text ? JSON.parse(text) : {};
+    return d && typeof d === "object" && !Array.isArray(d)
+      ? (d as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
+};
+
 /** What a blocco holds: its defaults, its lines when it is of a kind, the things it repeats. */
 function heldIn({ values: v, ofIs, tracker, parts }: BlockRow) {
-  let defaults: Record<string, unknown> = {};
-  try {
-    const d: unknown = v["defaults"] ? JSON.parse(v["defaults"]) : {};
-    if (d && typeof d === "object" && !Array.isArray(d))
-      defaults = d as Record<string, unknown>;
-  } catch {
-    defaults = {};
-  }
+  const defaults = defaultsOf(v["defaults"]);
   const lines = v["kind"] ? keptLines(parts, defaults) : null;
   const repeats = {
     tracker,
@@ -346,21 +363,13 @@ export type BlockWhat = {
   repeats?: true;
 };
 
-/** A blocco's `defaults` JSON as text values; anything else is none. */
-const parseDefaults = (text: string | null | undefined): Record<string, string> => {
-  try {
-    const d: unknown = text ? JSON.parse(text) : {};
-    return d && typeof d === "object" && !Array.isArray(d)
-      ? Object.fromEntries(
-          Object.entries(d).filter(
-            (e): e is [string, string] => typeof e[1] === "string",
-          ),
-        )
-      : {};
-  } catch {
-    return {};
-  }
-};
+/** A blocco's `defaults` that are text. */
+const parseDefaults = (text: string | null | undefined): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(defaultsOf(text)).filter(
+      (e): e is [string, string] => typeof e[1] === "string",
+    ),
+  );
 
 /** What one blocco of his holds, for its page and its Composer; null when it is not his. */
 export async function readBlockWhat(
