@@ -19,7 +19,7 @@
  */
 import { useChosen } from "./chosen";
 import { useGrown, type Grown } from "./grown";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
 import { MeasureNumber } from "./MeasureNumber";
@@ -228,15 +228,10 @@ function FactTile({
           onGrow={() => grown.toggle(f.key)}
         />
       ) : f.edit ? (
-        <MeasureNumber
-          value={f.edit.value}
+        <FactNumber
+          f={f}
+          edit={f.edit}
           shown={<span className="k-factv">{f.shown}</span>}
-          label={f.label}
-          save={f.edit.save}
-          grouped={f.edit.grouped}
-          tap
-          {...(f.edit.open ? { open: true } : {})}
-          {...(f.edit.digits !== undefined ? { digits: f.edit.digits } : {})}
         />
       ) : f.text ? (
         <TypedText label={f.label} shown={f.shown} text={f.text} />
@@ -255,6 +250,28 @@ function FactTile({
       )}
       {f.note && <span className="k-factnote">{f.note}</span>}
     </span>
+  );
+}
+
+/** A fact's number typed where it stands: on its tile, or in the head of its box (`PlanBox`). */
+export function FactNumber({
+  f,
+  edit: { open, digits, ...edit },
+  shown,
+}: {
+  f: Fact;
+  edit: NonNullable<Fact["edit"]>;
+  shown: ReactNode;
+}) {
+  return (
+    <MeasureNumber
+      {...edit}
+      label={f.label}
+      shown={shown}
+      tap
+      {...(open ? { open } : {})}
+      {...(digits !== undefined ? { digits } : {})}
+    />
   );
 }
 

@@ -6418,9 +6418,6 @@ html:has(.k-voto-grid .k-grownpart) {
   border: 0;
   animation: none;
 }
-.k-box.bands .k-actrow .k-btn.act.danger {
-  color: var(--tomato);
-}
 /* parents and children: one band, two rows of cells, a line between */
 .k-box.bands .k-zones > .k-kinrows {
   padding: 0;
@@ -7180,10 +7177,6 @@ button.k-kname::after {
   overflow: hidden;
   isolation: isolate;
   background: color-mix(in srgb, var(--fam) 22%, var(--vtile));
-}
-/* its words end before its drawing (VIS-111) */
-.k-box.bands .k-kinrow.k-facts > .k-fact.drawn {
-  padding-right: 36px;
 }
 .k-factart {
   position: absolute;
@@ -9739,14 +9732,6 @@ body > .k-page {
   }
 }
 /* the tick in the actions row (§273): quiet when previsto, the family's fill when fatto */
-.k-btn.act.icon.done {
-  color: var(--muted);
-}
-.k-btn.act.icon.done.on {
-  background: var(--fam);
-  border-color: var(--fam);
-  color: var(--paper);
-}
 /* the dose grown (§273): words on top, the curve in its own strip under them, the facts last —
    nothing drawn under a word; the fill strong enough to read on the phone */
 .k-at.k-dose.g-ground {
@@ -11613,10 +11598,6 @@ body > .k-page {
 }
 .k-trend .l2 {
   --lc: var(--herb);
-}
-.k-trend .gr {
-  stroke: var(--ink);
-  stroke-opacity: 0.06;
 }
 .k-trend .wk {
   stroke: var(--ink);
@@ -14926,7 +14907,6 @@ button.k-blockhead {
   background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
 }
 .k-box.bands .k-kinrow.k-facts:not(.k-sfactown) > .k-fact.drawn {
-  padding-right: 6px;
   background: color-mix(in srgb, var(--fam) var(--own-ground), transparent);
 }
 .k-box.bands .k-kinrow.k-facts > .k-fact:not(.k-editable) > .k-factv {

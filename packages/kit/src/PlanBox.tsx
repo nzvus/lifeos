@@ -42,8 +42,7 @@ import {
   type VariantFace,
   type VariantTile,
 } from "./VariantRow";
-import { FactRow, type Fact } from "./FactRow";
-import { MeasureNumber } from "./MeasureNumber";
+import { FactNumber, FactRow, type Fact } from "./FactRow";
 import { NumUnit } from "./NumUnit";
 import { BarcodeBand } from "./BarcodeBand";
 import { InfoTile, type InfoTileData } from "./InfoTile";
@@ -232,24 +231,6 @@ export type PlanHalves = {
   /** The band's content for the measure picked; null: the parts. */
   panel: (picked: string | null) => ReactNode;
 };
-
-/** Its own number in the head, typed where it stands. */
-const HeadNumber = ({
-  label,
-  shown,
-  edit,
-}: Pick<Fact, "label" | "shown"> & Required<Pick<Fact, "edit">>) => (
-  <MeasureNumber
-    value={edit.value}
-    shown={<NumUnit v={shown} className="d4" />}
-    label={label}
-    save={edit.save}
-    grouped={edit.grouped}
-    tap
-    {...(edit.open ? { open: true } : {})}
-    {...(edit.digits !== undefined ? { digits: edit.digits } : {})}
-  />
-);
 
 /** The days on their way: their row's own tile, as high. */
 const TIME_WAITS = <div className="k-time row k-skel" aria-busy="true" />;
@@ -533,7 +514,15 @@ export function PlanBox({
         doors={doors}
         scoreElsewhere
         {...(headed?.edit
-          ? { typed: <HeadNumber {...headed} edit={headed.edit} /> }
+          ? {
+              typed: (
+                <FactNumber
+                  f={headed}
+                  edit={headed.edit}
+                  shown={<NumUnit v={headed.shown} className="d4" />}
+                />
+              ),
+            }
           : {})}
       >
         {onOpened && <Opened on={onOpened} />}

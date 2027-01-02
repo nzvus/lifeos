@@ -214,9 +214,8 @@ export function Trend({
     const drawn = runs.filter((r) => r.length > 0);
     const path = drawn.map((r) => "M" + r.join(" L") + " ").join("");
     // what is under a count, down to its zero
-    const foot = (p: string) => p.split(" ")[0] + " " + bottom;
     const under = l.zero
-      ? drawn.map((r) => `M${foot(r[0]!)} L${r.join(" L")} L${foot(r.at(-1)!)}Z`).join("")
+      ? drawn.map((r) => `M${r.join(" L")}V${bottom}H${parseFloat(r[0]!)}Z`).join("")
       : "";
     const lastK = vs.findLastIndex((v) => v !== null);
     // a day that says something and has no value: hollow, on the line's way through the gap,
@@ -313,16 +312,6 @@ export function Trend({
           role="img"
           aria-label={d.words.chart}
         >
-          {[0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875].map((g) => (
-            <line
-              key={g}
-              x1="0"
-              x2={CW}
-              y1={f2(top + (bottom - top) * g)}
-              y2={f2(top + (bottom - top) * g)}
-              className="gr"
-            />
-          ))}
           {ground}
           {lines.map(({ l, n, band }) =>
             band && l.sign?.band?.by === "mean" ? (
