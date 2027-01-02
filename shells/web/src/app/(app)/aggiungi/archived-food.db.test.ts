@@ -217,14 +217,16 @@ describe("an archived ingrediente in a pasto", () => {
   });
 
   it("no search, no list of doubles, no pick takes it; its price moves no other's mark", async () => {
-    await item("food", "Ricotta di Ada");
+    await item("food", "La ricotta");
+    const offered = await readFoodChoices(db, a, TODAY);
+    expect(twinPairs(offered, new Set())).toHaveLength(1);
     await archive();
     const choices = await readFoodChoices(db, a, TODAY);
     const [dish] = await readRecipeChoices(db, a, TODAY, choices);
     expect(dish!.parts.map((x) => x.key)).toEqual([oats, ricotta]);
     const own = choices.filter((c) => c.foodId !== ricotta);
     expect(own.length).toBeLessThan(choices.length);
-    expect(twinPairs(choices, new Set())).toEqual(twinPairs(own, new Set()));
+    expect(twinPairs(choices, new Set())).toEqual([]);
     const near = (of: typeof choices) => likelyFoods("Ricotta fresca", of);
     expect(near(choices)).toEqual(near(own));
     expect(valueInputs(choices)).toEqual(valueInputs(own));
