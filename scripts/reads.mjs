@@ -193,7 +193,7 @@ for (const [f, sf] of src) {
 
 // 4. Which pages reach a calling file (the current list of `source.mjs`, rule 12).
 const APP = path.join(ROOT, "shells/web/src/app");
-const pages = files.filter((f) => f.startsWith(APP) && /(page\.tsx|route\.ts)$/.test(f));
+const pages = files.filter((f) => f.startsWith(APP) && /\/(page\.tsx|route\.ts)$/.test(f));
 const closure = (start) => {
   const seen = new Set([start]);
   const todo = [start];
@@ -320,7 +320,6 @@ const GROUP = {
     "C",
     "readCreatineDoses + readNumbers (weigh-in) · creatine stores · one day",
   ],
-  readFoodName: ["O", "catalog · one food's name · own"],
   readFoodByBarcode: ["O", "catalog · the food of a barcode · own"],
   readRecipeName: ["O", "catalog · one meal's name · own"],
   readPreSessionUses: ["F", "meals before a session · count by thing · all time"],
@@ -477,7 +476,7 @@ const GROUP = {
 const HELPERS = {
   twinAsked: [
     "W",
-    "a live twin by name; `liveTwin` (the verbs, productByBrand, recipeIdByName), `readFor`",
+    "a live twin by name; `liveTwin` (the verbs), `readFor`",
   ],
   onSettingsNow: [
     "W",
