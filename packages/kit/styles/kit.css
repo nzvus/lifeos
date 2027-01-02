@@ -1013,7 +1013,6 @@ textarea {
 .k-sheet {
   background: var(--paper);
   border-radius: var(--r-sheet) var(--r-sheet) 0 0;
-  box-shadow: var(--shadow-1);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1025,7 +1024,7 @@ textarea {
   width: 40px;
   height: 4px;
   border-radius: var(--r-bar);
-  background: var(--hairline);
+  background: color-mix(in srgb, var(--ink) var(--track-ground), transparent);
   align-self: center;
 }
 .k-sheet .foot {
@@ -1035,7 +1034,7 @@ textarea {
   gap: 8px;
   padding: 12px 16px 16px;
   background: var(--paper);
-  border-top: 1px solid var(--hairline);
+  border-top: 1px solid color-mix(in srgb, var(--ink) var(--track-ground), transparent);
 }
 .k-primary {
   flex: 1 0 auto;
@@ -1817,9 +1816,11 @@ textarea {
   font-size: var(--fs-d3);
   line-height: var(--lh-d3);
 }
-.k-btn.secondary {
-  border-color: var(--ink);
-  background: var(--sheet);
+/* beside it, or round: the plain ground, a thin edge says «press me» (fleet P-120) */
+.k-btn:is(.secondary, .act),
+.k-listnext {
+  border-color: color-mix(in srgb, var(--ink) var(--press-edge), transparent);
+  background: var(--tile-bg);
 }
 .k-btn.link {
   height: auto;
@@ -1831,9 +1832,7 @@ textarea {
   min-width: var(--touch);
   height: var(--ctl-dense);
   padding: 0 12px;
-  border-color: var(--hairline);
   border-radius: var(--r-pill);
-  background: var(--sheet);
 }
 .k-btn.act.danger {
   border-color: var(--tomato);
@@ -9112,9 +9111,9 @@ body > .k-page {
     transparent 32px
   );
 }
-/* a banded box's keys: a thin edge says «press me» (fleet P-120); what is read has its ground alone */
-.k-box.bands :where(button, a, label).k-chip,
-.k-box.bands .k-btn.act {
+/* a banded box's chips: a thin edge says «press me» (fleet P-120); a round key and «+N» have it as
+   their border everywhere; what is read has its ground alone */
+.k-box.bands :where(button:not(.k-listnext), a, label).k-chip {
   box-shadow: inset 0 0 0 1px
     color-mix(in srgb, var(--ink) var(--press-edge), transparent);
 }
@@ -15502,7 +15501,7 @@ a.k-fact {
   justify-content: start;
   padding: 0;
   /* its tile's own ground, laid whole: the two are one */
-  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), var(--paper));
   box-shadow: none;
   font-size: var(--fs-b4);
   line-height: 14px;
@@ -15566,7 +15565,7 @@ a.k-fact {
   height: var(--ctl-dense);
   padding: 0 var(--sp-2);
   border-radius: var(--r-control);
-  background: color-mix(in srgb, var(--fam) 22%, var(--paper));
+  background: color-mix(in srgb, var(--fam) var(--own-ground), transparent);
 }
 .k-sbody .k-facts .k-factart {
   inset-block: 0;
