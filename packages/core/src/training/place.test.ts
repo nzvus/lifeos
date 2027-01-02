@@ -102,7 +102,7 @@ const advise = (history: HistorySession[], now?: { place: number; day: IsoDate }
     unilateral: false,
     history,
     now,
-    timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+    timing: DEFAULT_TIMING,
   });
 const repsOf = (a: ReturnType<typeof advise>) => a.last.map((s) => s.reps);
 

@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dayPrior, filterInputs } from "./day";
-import {
-  bmr,
-  cadenceBands,
-  everydayFactor,
-  hoursOnFeet,
-  mid,
-  stepsKcal,
-} from "./everyday";
+import { bmr, cadenceBands, everydayFactor, mid, stepsKcal } from "./everyday";
 import type { SetDone } from "./training";
 import {
   activityCost,
@@ -36,13 +29,6 @@ describe("everyday factor by hours on one's feet", () => {
     expect(f.high).toBeCloseTo(1.37, 3);
     expect(everydayFactor(0)).toEqual(everydayFactor(2));
     expect(everydayFactor(12)).toEqual(everydayFactor(8));
-  });
-  it("hours on one's feet come from the day's blocks", () => {
-    const blocks = [
-      { minutes: 480, onFeet: 0.25 }, // desk work
-      { minutes: 60, onFeet: 1 }, // commute on foot and standing
-    ];
-    expect(hoursOnFeet(blocks)).toBe(3);
   });
 });
 

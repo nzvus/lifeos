@@ -52,8 +52,6 @@ export type WeighIn = { day: IsoDate; kg: number; reliability: number };
 type BodyPrior = {
   /** Measured, or estimated (density.ts `estimatedBodyFatPct`). */
   bodyFatPct: number;
-  /** A leaner fat share for a gain, when E6 knows the gain is trained. */
-  gainFatShare?: number | undefined;
 };
 
 type Estimate = { value: number; sigma: number };
@@ -226,7 +224,7 @@ export function bodyState(
     });
     // The day: linear in (c, cT, k) with the day's numbers as coefficients.
     const balance = i.weighed + x[3]! * i.estimated - expenditure;
-    const density = bodyDensity(x[0]!, prior.bodyFatPct, prior.gainFatShare);
+    const density = bodyDensity(x[0]!, prior.bodyFatPct);
     const rho = balance < 0 ? density.loss : density.gain;
     x[0] = x[0]! + balance / rho;
     const F = eye();
@@ -238,9 +236,4 @@ export function bodyState(
     P[1]![1]! += DRIFT_PER_DAY;
   }
   return result(x, P, out);
-}
-
-/** The trend weight by day, for E2's "per kg" and E5's targets. */
-export function trendWeight(state: BodyState): Map<IsoDate, number> {
-  return new Map(state.days.map((d) => [d.day, d.weight.value]));
 }

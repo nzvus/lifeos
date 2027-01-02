@@ -1,18 +1,12 @@
 /**
- * E1 Time — windows (engines.md E1): day, ISO week (Monday), month,
- * rolling N days, a custom range. A window over days with no entries is
- * *unknown*, never zero: v1's "an unlogged day is not a fast".
+ * E1 Time — windows (engines.md E1): day, ISO week (Monday), month, a
+ * custom range. A window over days with no entries is *unknown*, never zero: v1's "an unlogged day is not a fast".
  */
 import type { IsoDate } from "./date";
 import { addDays, daysBetween, isoWeekday, parseDate } from "./date";
 
 /** Inclusive range of logical days. */
 export type Window = { from: IsoDate; to: IsoDate };
-
-export function dayWindow(d: IsoDate): Window {
-  parseDate(d);
-  return { from: d, to: d };
-}
 
 /** The ISO week (Monday to Sunday) that holds `d`. */
 export function isoWeek(d: IsoDate): Window {
@@ -27,13 +21,6 @@ export function month(d: IsoDate): Window {
     Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0),
   ).getUTCDate();
   return { from, to: `${d.slice(0, 7)}-${String(last).padStart(2, "0")}` };
-}
-
-/** The `n` days that end on `end`, `end` included. */
-export function rolling(n: number, end: IsoDate): Window {
-  if (!Number.isInteger(n) || n < 1)
-    throw new RangeError(`a rolling window needs n ≥ 1, got ${n}`);
-  return { from: addDays(end, -(n - 1)), to: end };
 }
 
 export function custom(from: IsoDate, to: IsoDate): Window {

@@ -95,15 +95,11 @@ export const ZINC_BY_PHYTATE: Record<
   1200: { male: [12.7, 16.3], female: [10.2, 12.7] },
 };
 
-export function microTargets(p: {
-  sex: "male" | "female";
-  age: number;
-  /** Women's iron: 16 mg before the menopause, 11 after. Default: from 50 years. */
-  postmenopausal?: boolean | undefined;
-}): MicroTarget[] {
+export function microTargets(p: { sex: "male" | "female"; age: number }): MicroTarget[] {
   if (!(p.age >= 18)) throw new RangeError(`adult values only (18+), got age ${p.age}`);
   const male = p.sex === "male";
-  const post = p.postmenopausal ?? p.age >= 50;
+  // women's iron: 16 mg before the menopause, 11 after, taken as from 50 years
+  const post = p.age >= 50;
   const t = (
     micro: Micro,
     unit: MicroTarget["unit"],
