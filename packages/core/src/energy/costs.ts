@@ -18,7 +18,7 @@ import { numOf } from "../entries/stored";
 const USUAL_DAYS = 28;
 
 /** Pure: a week's 7 costs, Monday first, from its sessions done and the planned ones' days. */
-export function weekCosts(
+function weekCosts(
   week: { day: IsoDate; payload: Record<string, unknown> },
   done: EnergyRows["sessions"],
   plannedDays: readonly IsoDate[],

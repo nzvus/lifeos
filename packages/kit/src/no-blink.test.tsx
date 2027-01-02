@@ -44,7 +44,7 @@ describe("a tap never blinks a box (W-273, VIS-90)", () => {
   it("the parts of a ring and of the kcal's bar change colour by a move, not in one frame", () => {
     const css = readFileSync(new URL("../styles/kit.css", import.meta.url), "utf8");
     expect(css).toMatch(/\.k-seg \{[^}]*background-color var\(--t-move\)/);
-    expect(css).toMatch(/\.k-ring-svg stop \{[^}]*stop-color var\(--t-move\)/);
+    expect(css).toMatch(/\.k-ring-part \{[^}]*stroke var\(--t-move\)/);
   });
 });
 

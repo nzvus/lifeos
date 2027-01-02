@@ -207,12 +207,6 @@ describe("caffeine and creatine as the boards draw them", () => {
   };
 
   // His clock: Rome, UTC+2 on 15 Oct.
-  const timeOf = (d: Date) =>
-    d.toLocaleTimeString("it-IT", {
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: "Europe/Rome",
-    });
   const capsule = (iso: string, id = "x") =>
     item("meal", {
       id,
@@ -221,7 +215,7 @@ describe("caffeine and creatine as the boards draw them", () => {
     });
 
   it("a morning coffee says only its mg: nothing to decide at bedtime (FOOD-40, test 8.3)", () => {
-    const e = withCompounds(present(coffee), coffee, { ...ctx, timeOf });
+    const e = withCompounds(present(coffee), coffee, ctx);
     expect(e.title).toBe("Caffè");
     expect(plain(e.value)).toBe("≈ 100 mg");
     expect(e.pills).toEqual([]);
@@ -234,7 +228,6 @@ describe("caffeine and creatine as the boards draw them", () => {
     const four = capsule("2026-10-15T14:00:00Z");
     const usual = {
       ...ctx,
-      timeOf,
       doses: caffeineDoses([four], compounds),
       bed: { at: new Date("2026-10-15T22:28:00Z"), known: false, usual: true },
     };
@@ -247,7 +240,6 @@ describe("caffeine and creatine as the boards draw them", () => {
     const late = capsule("2026-10-15T19:00:00Z");
     const two = {
       ...ctx,
-      timeOf,
       doses: caffeineDoses([late, { ...late, id: "l2" }], compounds),
     };
     const e = withCompounds(present(late), late, two);
@@ -259,7 +251,7 @@ describe("caffeine and creatine as the boards draw them", () => {
     const five = [0, 1, 2, 3, 4].map((n) =>
       capsule("2026-10-15T0" + (5 + n) + ":00:00Z", "c" + n),
     );
-    const many = { ...ctx, timeOf, doses: caffeineDoses(five, compounds) };
+    const many = { ...ctx, doses: caffeineDoses(five, compounds) };
     expect(plain(withCompounds(present(five[0]!), five[0]!, many).pills)).toContainEqual({
       t: "oggi ≈ 500 mg: oltre 400",
       state: "bad",

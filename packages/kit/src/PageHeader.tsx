@@ -17,7 +17,6 @@ export function PageHeader({
   action,
   extra,
   of,
-  settingsHref = "/profilo",
 }: {
   title: string;
   context?: string;
@@ -26,7 +25,6 @@ export function PageHeader({
   /** A control on the right, before the gear (a client component of the page). */
   extra?: ReactNode;
   of?: GlyphOf;
-  settingsHref?: string;
 }) {
   const heading = (
     <h1 className="k-ph-t">
@@ -53,11 +51,7 @@ export function PageHeader({
             </a>
           )}
           {!back && (
-            <a
-              className="k-btn icon"
-              href={settingsHref}
-              aria-label="Profilo e impostazioni"
-            >
+            <a className="k-btn icon" href="/profilo" aria-label="Profilo e impostazioni">
               <Glyph of={{ ui: "settings" }} size="m" />
             </a>
           )}

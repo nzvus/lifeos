@@ -1,20 +1,13 @@
 // W-261, PAT-71: nothing on Oggi changes height when Barlow arrives: its stand-in (tokens.css) is as
 // wide and as high. On the made-up account, the fonts held back, then let in. Up to 2 px pass: a time
 // written upwards is as high as its words are wide (1,8 px, and nothing under it moves).
-import { devices, expect, test } from "@playwright/test";
-import { MADE_UP, NOW } from "./places";
+import { expect, test } from "@playwright/test";
+import { mine } from "./phone";
 
 test("no box of Oggi changes height when the font arrives", async ({ browser }, info) => {
-  const context = await browser.newContext({
-    ...devices["iPhone 13"],
-    viewport: info.project.use.viewport!,
-    colorScheme: "dark",
+  const page = await mine(browser, info.project.use.viewport!, {
     reducedMotion: "reduce",
-    baseURL: MADE_UP.url,
-    storageState: MADE_UP.state,
   });
-  const page = await context.newPage();
-  await page.clock.setFixedTime(new Date(NOW));
   let letIn = () => {};
   const held = new Promise<void>((go) => (letIn = go));
   await page.route(/\.woff2/, async (route) => {
@@ -44,5 +37,5 @@ test("no box of Oggi changes height when the font arrives", async ({ browser }, 
       Math.abs(high - before[i]!.high) > 2 ? [`${box} ${before[i]!.high} > ${high}`] : [],
     ),
   ).toEqual([]);
-  await context.close();
+  await page.context().close();
 });

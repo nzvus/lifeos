@@ -182,8 +182,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   **The four macros are four ring tiles** (`MacroRings`; Q-208 E, Q-209 (a), Q-213 (a)): a square tile each,
   the ring its parts (kinds, or foods, or meals, 2,5 px apart), its range the good zone as a thin green arc
   outside, sugars and saturi their limit as a red arc on carbs and fat (Q-243 (a)), the macro's icon large
-  and see-through behind, the number in its zone's colour, the tile lit from the top in it, brighter when
-  reached; under each a thin tile with its range. WHEN a ring is tapped THEN its kinds open under it, with where they
+  and see-through behind, the number in its zone's colour, the ground plain (fleet P-120: no light, no glow; an edge where a
+  tap picks it, the accent once picked); under each a thin tile with its range. WHEN a ring is tapped THEN its kinds open under it, with where they
   come from; WHEN it is held THEN its number is typed, from the red arc its limit (PAT-13).
   **The kcal** in a food box is one thin line right under the title; in the day's card it is VIS-116's bars.
   Where it has zones its fill is a ramp through the zones' colours, ending in its own (his 17 Nov «può cambiare

@@ -100,13 +100,12 @@ describe("timing", () => {
     endedAt: t0 + (startS + durS) * 1000,
   });
 
-  it("learns seconds per rep, rests, warm-up rests and transitions from timed sets", () => {
+  it("learns seconds per rep, warm-up rests and transitions from timed sets", () => {
     // Two exercises: a warm-up, then sets of 10 reps in 40 s with 80 s rests; 90 s to change.
     const a = [set(0, 30, 10, true), set(85, 40, 10), set(205, 40, 10), set(325, 40, 10)];
     const b = [set(455, 40, 10), set(575, 40, 10), set(695, 40, 10), set(815, 40, 10)];
     const t = learnTiming([[a, b]]);
     expect(t.secPerRep).toBe(4);
-    expect(t.restS).toBe(80);
     expect(t.warmupRestS).toBe(DEFAULT_TIMING.warmupRestS); // one measured
   });
 });

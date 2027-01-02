@@ -2,9 +2,8 @@
 /**
  * MacroRings — the four macros as four square tiles, a ring in each (W-46, his 2 Dec: Q-208 E with
  * his changes, round 5b approved by his «yc» on Q-209 (a); VIS-50, VIS-52). In each: the ring its
- * parts (kinds, or foods / meals, each lit as the score's bars, 2,5 px apart), the range a thin green
- * arc outside, the macro's icon large and translucent behind, the number on it in its zone's
- * colour, the tile lit from the top in that colour (brighter, the number glowing, when reached);
+ * parts (kinds, or foods / meals, 2,5 px apart), the range a thin green arc outside, the macro's
+ * icon large and translucent behind, the number on it in its zone's colour, on a plain ground;
  * under each a thin tile with its range. `lit`: one part picked, the rest dimmed. In a box
  * (Q-213 (a)): a tile tapped picks its macro (`onPick`, its kinds open under), held edits its
  * number where it is (`editor`, PAT-13); a hold that starts on the red arc edits that limit
@@ -30,7 +29,6 @@ import {
   partClass,
   range,
   ringSide,
-  type Ring,
 } from "./macro-rings";
 import { r2 } from "./numbers";
 
@@ -65,35 +63,20 @@ function Ico({
   );
 }
 
-/** Each part's light: deeper inside, brighter outside (the score's bars, `Score.tsx` Grads). */
-function Lights({ r, id, c, R }: { r: Ring; id: string; c: number; R: number }) {
-  return (
-    <defs>
-      {r.parts.map((q, j) => (
-        <radialGradient
-          key={j}
-          id={`${id}${j}`}
-          gradientUnits="userSpaceOnUse"
-          cx={c}
-          cy={c}
-          r={R + SW / 2}
-        >
-          <stop offset={(R - SW / 2) / (R + SW / 2)} stopColor={q.c} stopOpacity=".7" />
-          <stop offset="1" stopColor={`color-mix(in srgb,${q.c} 80%,white)`} />
-        </radialGradient>
-      ))}
-      <pattern
-        id={`${id}h`}
-        width="4"
-        height="4"
-        patternUnits="userSpaceOnUse"
-        patternTransform="rotate(135)"
-      >
-        <rect width="2" height="4" className="k-ring-hatch" />
-      </pattern>
-    </defs>
-  );
-}
+/** What is still to eat, hatched (VIS-22). */
+const Hatch = ({ id }: { id: string }) => (
+  <defs>
+    <pattern
+      id={id}
+      width="4"
+      height="4"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(135)"
+    >
+      <rect width="2" height="4" className="k-ring-hatch" />
+    </pattern>
+  </defs>
+);
 
 /**
  * A ring's square: drawn alone, or in a box a button that picks its macro and, held, turns its
@@ -237,9 +220,7 @@ export function MacroRings({
             {...(live ? {} : { "aria-label": aria })}
           >
             <Square
-              className={
-                "k-ring-sq" + (r.reached ? " ok" : "") + (r.unknown ? " k-missing" : "")
-              }
+              className={"k-ring-sq" + (r.unknown ? " k-missing" : "")}
               asks={asks && !!r.unknown}
               field={r.key}
               style={{ "--band": r.tone, "--mc": r.color } as CSSProperties}
@@ -256,7 +237,7 @@ export function MacroRings({
                   className="k-ring-svg"
                   aria-hidden="true"
                 >
-                  <Lights r={r} id={gid} c={c} R={R} />
+                  {r.ahead > 0 && <Hatch id={gid} />}
                   <Ico
                     k={r.key}
                     x={c}
@@ -350,7 +331,7 @@ export function MacroRings({
                         <path
                           className={partClass(q)}
                           d={d}
-                          stroke={`url(#${gid}${j})`}
+                          stroke={q.c}
                           strokeWidth={SW}
                         />
                         {/* still to eat: the planned's hatch over it (VIS-22, Q-242 (a)) */}
@@ -358,7 +339,7 @@ export function MacroRings({
                           <path
                             className="k-ring-part hatch"
                             d={d}
-                            stroke={`url(#${gid}h)`}
+                            stroke={`url(#${gid})`}
                             strokeWidth={SW}
                           />
                         )}

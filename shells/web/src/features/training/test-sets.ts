@@ -34,7 +34,6 @@ export const ex = (over: Partial<GymExercise> = {}): GymExercise => ({
   skipped: false,
   warmups: [],
   ramps: [],
-  lastSets: [],
   records: {},
   dropReps: 0,
   restS: 100,

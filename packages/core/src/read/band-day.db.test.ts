@@ -1,6 +1,6 @@
 // BD-40, BD-44, Q-657 (a): on random days where the band wrote and the user typed too, every
 // reader of steps and of nights in core says the same count and the same nights (`band/which.ts`).
-// The days the band never wrote are the other `equal-*` tests', unedited. Made-up rows.
+// The days the band never wrote are each read's own test's. Made-up rows.
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { bandFacts } from "../band";

@@ -21,7 +21,7 @@ describe("an assunzione's dose is its instrument (§273; Q-33, ATT-64, FD-65, FO
       ...ctx({ espresso: { caffeine: "212" } }),
       doses: [{ at, mg: 85 }],
       bed: { at: new Date("2026-10-15T21:30:00Z"), known: true },
-      timeOf: (d) => d.toISOString().slice(11, 16),
+      timeZone: "UTC",
     };
     const d = intakeDose(item("intake", [line("espresso", "40")]), c)!;
     expect(d.gauge.share).toBeCloseTo(85 / 400);
@@ -48,7 +48,7 @@ describe("an assunzione's dose is its instrument (§273; Q-33, ATT-64, FD-65, FO
       ...ctx({ espresso: { caffeine: "212" } }),
       doses: [{ at, mg: 85 }],
       bed: { at: new Date("2026-10-15T21:30:00Z"), known: true },
-      timeOf: (d) => d.toISOString().slice(11, 16),
+      timeZone: "UTC",
     };
     const late = { ...item("intake", [line("espresso", "40")]), start: at };
     const facts = intakeDose(late, c)!.at.levels[0]!.panels[1];

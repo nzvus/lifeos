@@ -161,10 +161,7 @@ export default async function GymPage({
       settings: { restS: e?.restS ?? undefined, setupS: e?.setupS ?? undefined },
     });
     const { proposed, scored: one } = scoredExercise(c, a, tired);
-    // TR-20, TR-23: the last time at this place set by set, the most reps at each load before today
-    const lastSets = a.last
-      .filter((t) => !t.warmup)
-      .map((t) => ({ reps: t.reps, loadKg: t.loadKg }));
+    // TR-23: the most reps at each load before today
     const records: Record<string, number> = {};
     for (const past of h)
       for (const t of past.sets)
@@ -221,7 +218,6 @@ export default async function GymPage({
           : rampsByLength(workKg, kgStep, pastSets, pairs).map((r) =>
               r.map((w) => ({ reps: w.reps, loadKg: String(w.loadKg) })),
             ),
-      lastSets,
       records,
       dropReps: a.drop,
       restS: a.afterPairS ?? a.restS,

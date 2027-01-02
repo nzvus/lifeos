@@ -421,6 +421,47 @@ describe("a session in gym mode", () => {
     expect(await readWeekWork(db, b, "2026-10-19")).toEqual([]);
   });
 
+  it("the week's sets: done ones with no warm-up, 7 days; an exercise of 28 days stays at 0 (session.md §5.4)", async () => {
+    const [now, old, never] = (
+      await db
+        .insert(s.catalogItems)
+        .values(
+          ["Now", "Old", "Never"].map((name) => ({
+            ...{ userId: b.id, catalog: "exercise", name },
+          })),
+        )
+        .returning({ id: s.catalogItems.id })
+    ).map((x) => x.id);
+    const [done, undone, warmup] = [{ done: true }, {}, { done: true, warmup: true }];
+    for (const [itemId, day, sets, deletedAt] of [
+      [now, "2027-03-28", [done, warmup, undone, done]],
+      [now, "2027-03-22", [done]], // the first of the 7 days
+      [now, "2027-03-21", [done]],
+      [old, "2027-03-01", [done]], // the first of the 28
+      [never, "2027-02-28", [done]],
+      [never, "2027-03-29", [done]],
+      [never, "2027-03-28", [warmup, undone]],
+      [never, "2027-03-28", [done], new Date()],
+    ] as const) {
+      const [e] = await db
+        .insert(s.entries)
+        .values({
+          ...{ userId: b.id, kind: "session_exercise", status: "done" },
+          ...{ itemId: itemId!, day, deletedAt: deletedAt ?? null },
+        })
+        .returning({ id: s.entries.id });
+      await db
+        .insert(s.trainingSets)
+        .values(
+          sets.map((x, position) => ({ userId: b.id, entryId: e!.id, position, ...x })),
+        );
+    }
+    expect(await readWeekWork(db, b, "2027-03-28")).toEqual([
+      { exerciseId: old, sets: 0 },
+      { exerciseId: now, sets: 3 },
+    ]);
+  });
+
   it("«Salva nella routine»: today's exercises, in today's order, become the routine's", async () => {
     const order = async () =>
       (await readRoutines(db, a, "2026-10-20", await readExercises(db, a)))

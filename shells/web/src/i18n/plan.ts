@@ -65,24 +65,17 @@ export const plan = {
   /** The Piano's rows on a day (PL-40). */
   day: {
     fromPlan: "dal piano",
-    fromCycle: "dal ciclo",
     /** A planned he added by hand: no blocco or ciclo puts it there again (PAT-97). */
     open: (what: string) => "Segna " + what.toLowerCase(),
   },
   /** Today · Library's two sections (PL-70). */
   elenco: {
-    blocks: "Giornate tipo",
-    dayTypes: "Giornate tipo",
     loose: "Fuori dai cicli",
     rest: "Riposo",
-    lines: (n: number) => F.plural(n, "riga", "righe"),
     cycles: "Cicli",
     addCycle: "Nuovo ciclo",
-    emptyDayTypes:
-      "Nessuna giornata tipo: su un giorno del Piano tocca «Salva come giornata», e le sue voci tornano ogni volta che torna quel passo.",
     emptyCycles: "Nessun ciclo: passi che si danno il turno, come la palestra.",
     emptyArchived: "Niente di archiviato.",
-    steps: (n: number) => F.plural(n, "passo", "passi"),
   },
   block: {
     when: {

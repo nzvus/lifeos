@@ -1,29 +1,28 @@
 /**
- * Slice 5f of change 2026-12-19-read-door (PAT-114, MOD-56, PRD-31; Q-616 (a); floors.md 5): Oggi
- * reads the Piano's input of today once. `writeDayPlanAnd` hands back the input it read, as a read
- * after its writes would answer it: the writes touch only today's entries, and of the input that
- * is `written` (the blocchi on the day, a trashed entry included), so the blocchi it wrote join it,
- * and those another tab wrote first. `planRows` takes it (`planInputWith` reads only the ciclo
- * steps' objects it lacks); a day not today reads its own, as before.
+ * Oggi reads the Piano's input of today once (PAT-114, MOD-56, PRD-31; Q-616 (a)).
+ * `writeDayPlanAnd` hands back the input it read, as a read after its writes would answer it: the
+ * writes touch only today's entries, and of the input that is `written` (the blocchi on the day, a
+ * trashed entry included), so the blocchi it wrote join it, and those another tab wrote first.
+ * `planRows` takes it (`planInputWith` reads only the ciclo steps' objects it lacks); a day not
+ * today reads its own. Were the input handed on stale, Oggi would show wrong planned rows, and
+ * only this test would see it.
  *
- * The old path is the code itself, line for line: `writeDayPlan` (now `writeDayPlanAnd`'s count)
- * then `planRows` with no input (`readPlanInput` after the writes). On random Piani of two people
- * (blocchi of every when and recurrence, rotations with an archived object, types with and
- * without the defaults to write, blocchi «nel ciclo»; `seedEntries` for the days before; random
- * ciclo steps whose object is a blocco's, his routine held by no blocco, the other person's, or
- * no row; voci of the day trashed or logged by hand before), 60 argument sets — each day met
- * more than once, so a later set finds the day written — give: the handed input equal to the one
- * read after the writes (blocks and history in their order; items and written as sets, looked up
- * only by id), `planRows`' rows equal **unsorted**, the statements exact (the cut: 0, or 1 when a
- * step's object is not in the input), his rows only (counted from the tables). On some sets two
- * tabs write at once: each one's input equal to the read after both. A difference is reported,
- * never tolerated. This copy lives for this step only.
+ * Two live ways are compared: the handed input, and a fresh read after the writes. On random Piani
+ * of two people (blocchi of every when and recurrence, rotations with an archived object, types
+ * with and without the defaults to write, blocchi «nel ciclo»; `seedEntries` for the days before;
+ * random ciclo steps whose object is a blocco's, his routine held by no blocco, the other person's,
+ * or no row; voci of the day trashed or logged by hand before), 60 argument sets — each day met
+ * more than once, so a later set finds the day written — give: the inputs equal (blocks and history
+ * in their order; items and written as sets, looked up only by id), `planRows`' rows equal
+ * **unsorted**, the statements exact (0, or 1 when a step's object is not in the input), his rows
+ * only (counted from the tables). On some sets two tabs write at once: each one's input equal to
+ * the read after both. A difference is reported, never tolerated.
  */
 import { and, eq, isNotNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
-import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
+import { counting, createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { loadDays, readClock } from "@lifeos/core/day";
 import { addDays, type DayClock, type IsoDate } from "@lifeos/core/engines/time";
 import { createRecipe } from "@lifeos/core/food/recipes";
@@ -50,9 +49,9 @@ type Person = {
   heldByBlocks: string[];
 };
 
-describe("slice 5f: the Piano's input of today read once, the rows as before (PAT-114, PRD-31)", () => {
+describe("the Piano's input of today read once (PAT-114, PRD-31)", () => {
   let db: Db;
-  let statements = 0;
+  let sent: ReturnType<typeof counting>;
   let close: () => Promise<void>;
   const people: Person[] = [];
 
@@ -60,11 +59,7 @@ describe("slice 5f: the Piano's input of today read once, the rows as before (PA
     const t = await createTestDb({ reads: "plain" });
     db = t.db as never as Db;
     close = t.close;
-    const query = t.client.query.bind(t.client);
-    t.client.query = ((...args: Parameters<typeof query>) => {
-      statements += 1;
-      return query(...args);
-    }) as typeof t.client.query;
+    sent = counting(t.client);
     for (const [email, n] of [
       ["a@example.invalid", 71],
       ["b@example.invalid", 72],
@@ -168,21 +163,21 @@ describe("slice 5f: the Piano's input of today read once, the rows as before (PA
       const [theDay] = await loadDays(db, who.owner, day, day);
       const items = [...theDay!.timed, ...theDay!.untimed];
       const args = { day, clock: who.clock, entries: items, cycles, nowMinute };
-      let n0 = statements;
+      let n0 = sent.n;
       const self = await planRows(db, who.owner, args);
-      const selfStatements = statements - n0;
+      const selfStatements = sent.n - n0;
 
       for (const h of handed) {
         const missing = stepItems.some((id) => !h.input.items.has(id));
         if (missing) met.missingRead++;
         else if (stepItems.length > 0) met.stepsHeld++;
-        n0 = statements;
+        n0 = sent.n;
         const given = await planInputWith(db, who.owner, h.input, stepItems);
-        expect(statements - n0, `set ${set}: the steps' read`).toBe(missing ? 1 : 0);
+        expect(sent.n - n0, `set ${set}: the steps' read`).toBe(missing ? 1 : 0);
         expectSameInput(given, read, `set ${set} (${tabs} tab)`);
-        n0 = statements;
+        n0 = sent.n;
         const cut = await planRows(db, who.owner, { ...args, input: h.input });
-        const cutStatements = statements - n0;
+        const cutStatements = sent.n - n0;
         expect(cut, `set ${set}: the rows`).toEqual(self);
         expect(cutStatements, `set ${set}: statements`).toBe(missing ? 1 : 0);
         expect(selfStatements, `set ${set}: the old path reads`).toBeGreaterThanOrEqual(
@@ -200,9 +195,9 @@ describe("slice 5f: the Piano's input of today read once, the rows as before (PA
     const who = people[0]!;
     const day = addDays(FIRST, SPAN + 3);
     const args = { day, clock: who.clock, entries: [], cycles: [], nowMinute: null };
-    const n0 = statements;
+    const n0 = sent.n;
     const rows = await planRows(db, who.owner, args);
-    expect(statements - n0).toBeGreaterThanOrEqual(3);
+    expect(sent.n - n0).toBeGreaterThanOrEqual(3);
     const read = await readPlanInput(db, who.owner, day, who.clock);
     expect(await planRows(db, who.owner, { ...args, input: read })).toEqual(rows);
   });

@@ -147,7 +147,7 @@ const runs = (kind: string) =>
 
 /** `readNumberFields`' answer from one kind's rows, in their order (the door's day · start · id).
  * Pure: a read of several kinds hands each its own rows (read-door 5c). */
-export function numberFieldsOf(
+function numberFieldsOf(
   kind: string,
   fields: readonly string[],
   rows: readonly {
