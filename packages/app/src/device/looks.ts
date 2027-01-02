@@ -29,3 +29,35 @@ export function tapsMade(main: ParentNode): void {
     if (all.length === of) all[nth]?.click();
   }
 }
+
+/** How long the server's page is waited for; a tap done later than this would surprise. */
+const LATER_MS = 30_000;
+
+/**
+ * The live day does not come from the device (its store held by another tab, or not opening) and
+ * the server's page takes its place by a move in this same document: the taps are done there, as
+ * soon as that day stands. Until W-237 (8) they were dropped, and nothing said so.
+ */
+export function tapsOnNext(): void {
+  const page = globalThis as { lifeosTaps?: Tap[] | undefined };
+  if (!page.lifeosTaps?.length) return;
+  const look = () => {
+    const main = [...document.querySelectorAll("main:not([aria-busy])")].find(
+      (m) => !m.closest("#lifeos-early"),
+    );
+    if (!main) return;
+    stop();
+    // its pieces' own effects first, as on the live day
+    setTimeout(() => tapsMade(main));
+  };
+  const eye = new MutationObserver(look);
+  const late = setTimeout(() => {
+    stop();
+    page.lifeosTaps = undefined;
+  }, LATER_MS);
+  const stop = () => {
+    eye.disconnect();
+    clearTimeout(late);
+  };
+  eye.observe(document.body, { childList: true, subtree: true });
+}

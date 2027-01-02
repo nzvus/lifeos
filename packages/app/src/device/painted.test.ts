@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AHEAD,
+  GROWN,
   guard,
   looksText,
   PaintedFile,
@@ -96,7 +97,8 @@ describe("a stretch of minutes", () => {
     expect(looks).toBeLessThan(12);
     for (const s of got)
       for (let ms = s.from; ms <= s.to; ms += MIN) {
-        const strip = (h: string) => treeOf(h.replace(/ data-(late|grow="[^"]*")/g, ""));
+        const strip = (h: string) =>
+          treeOf(h.replace(/ data-(late|minutes="[^"]*")/g, ""));
         expect(strip(s.html)).toBe(strip(day(ms)));
         // what is seen: what is not marked says the same
         const seen = s.html.replace(/<(\w+) data-late[^>]*>[^<]*/g, "");
@@ -106,7 +108,7 @@ describe("a stretch of minutes", () => {
     expect(got[0]!.html).toContain('<b data-late class="t">');
     expect(got[0]!.html).toContain("<i data-late");
     expect(got[0]!.html).toContain("<u data-late>");
-    expect(got[0]!.html).toMatch(/<span data-grow="36000000 150,[^"]*" class="bar"/);
+    expect(got[0]!.html).toMatch(/<span data-minutes="36000000 150,[^"]*" class="bar"/);
     expect(got[0]!.html).toContain("<p>fermo<!-- --> qui</p>");
   });
 
@@ -119,6 +121,44 @@ describe("a stretch of minutes", () => {
     expect(all("")).toBe("<p data-late><b>1</b> kcal</p>");
     const long = "<i>x</i>".repeat(9);
     expect(all(long)).toBe(`<p>${long}<b data-late>1</b> kcal</p>`);
+  });
+});
+
+describe("the heights set in the page", () => {
+  /** The heights after the script ran at this minute, by each tag's id. */
+  const heights = (html: string, now: number) => {
+    const all = [...html.matchAll(/<\w+([^>]*)>/g)].map(([, tag]) => {
+      const attrs = new Map(
+        [...tag!.matchAll(/ ([\w-]+)="([^"]*)"/g)].map((m) => [m[1]!, m[2]!]),
+      );
+      const dataset = Object.fromEntries(
+        [...attrs].map(([k, v]) => [k.replace(/^data-/, ""), v]),
+      );
+      return { attrs, dataset, style: {} as { height?: string } };
+    });
+    const place = {
+      querySelectorAll: (q: string) => all.filter((e) => e.attrs.has(q.slice(1, -1))),
+    };
+    const script = /<script>(.*)<\/script>/.exec(GROWN)![1]!;
+    new Function("document", "Date", script)(
+      { currentScript: { parentNode: place } },
+      { now: () => now },
+    );
+    return Object.fromEntries(
+      all.flatMap((e) => (e.style.height ? [[e.attrs.get("id"), e.style.height]] : [])),
+    );
+  };
+
+  it("each grows with the minute, beside the kit's own tiles that grow at a tap", () => {
+    // `tile()` of the kit's `useGrown`: a tile's name, before and after a bar
+    const day = (tall: number) =>
+      `<button data-grow="score">97</button><i id="a" style="height:${tall}px"></i>` +
+      `<button data-grow="0">1</button><i id="b" style="height:${tall * 2}px"></i>`;
+    const html = steady([
+      { ms: 0, html: day(10) },
+      { ms: 100, html: day(20) },
+    ]);
+    expect(heights(html, 50)).toEqual({ a: "15px", b: "30px" });
   });
 });
 

@@ -60,10 +60,10 @@ const saidOn = (at: Page) =>
     const own = window as unknown as { __said: string[]; __tapped?: string[] };
     return { said: own.__said, tapped: own.__tapped };
   });
-/** What the water's box says was drunk; nothing while its part of the day is shut. */
+/** What the water's box says was drunk, of how much; nothing while its part of the day is shut. */
 const drunk = (at: Page) =>
   at
-    .locator('main [aria-label^="bevuti "]')
+    .locator('main [role=img][aria-label^="acqua "]')
     .evaluateAll((all) => all.map((e) => e.getAttribute("aria-label")));
 
 test("opened again: drawn before its database is open, with what was written; a tap then is done", async () => {

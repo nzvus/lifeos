@@ -2,8 +2,8 @@
 # (ADR-0004). Branch protection on `main` requires this workflow to be green,
 # so nothing reaches production without it (docs/runbooks/setup.md step 6).
 #
-# Four jobs side by side (2026-10-04: one job in a row took 5 minutes):
-# static checks, tests (in three parts, W-215), build, kit photos (in six, W-274). `check` waits for them and holds the migration
+# Five jobs side by side (2026-10-04: one job in a row took 5 minutes):
+# static checks, tests (in three parts, W-215), build, kit photos (in six, W-274), Oggi offline (in three). `check` waits for them and holds the migration
 # gate; it is the status branch protection requires, so its name stays.
 # No secrets are used: tests run on PGlite (in-process Postgres), and the build
 # doesn't need DATABASE_URL because every page is rendered per request.
@@ -134,15 +134,57 @@ jobs:
           name: kit-shots-${{ matrix.part }} # a name can be used once a run
           path: test-results/
 
+  # Oggi on the device with no network (W-237, ADR-0070; `playwright.offline.config.ts`): the built
+  # app, its server stopped and started by the tests, a made-up account. Red on main for a week with
+  # nobody told (W-237 (8)), so here on every merge: when the kit photos run, beside them, and each
+  # part shorter than theirs. `offline-leave` makes its account anew for every test: two machines.
+  offline:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.63.0-noble # keep in step with @playwright/test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: writes
+            run: offline.spec offline-early offline-start offline-held offline-whole offline-writes
+          - part: leave-1
+            run: offline-leave --shard=1/2
+          - part: leave-2
+            run: offline-leave --shard=2/2
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: The app built, with the device's worker
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Oggi with no network
+        run: npx playwright test -c playwright.offline.config.ts ${{ matrix.run }}
+        env:
+          CI: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: offline-${{ matrix.part }}
+          path: |
+            test-results/
+            node_modules/.cache/offline-server.log
+
   check:
-    needs: [static, test, build, kit-shots]
-    # always: a draft skips kit-shots, and a skipped need would skip this required check, which
+    needs: [static, test, build, kit-shots, offline]
+    # always: a draft skips kit-shots and offline, and a skipped need would skip this required check, which
     # GitHub then counts as passed whatever the others did; so it runs, and fails on any failure
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Every job passed (kit-shots may be skipped on a draft)
+      - name: Every job passed (kit-shots and offline may be skipped on a draft)
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
           SHOTS: ${{ needs.kit-shots.result }}

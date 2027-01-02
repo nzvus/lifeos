@@ -14,6 +14,7 @@ import {
   context,
   finish,
   glasses,
+  hold,
   kept,
   open,
   says,
@@ -28,6 +29,8 @@ const A_MEAL = /Riso, pollo e zucchine/;
 const GLASS = "Aggiungi 250 ml di acqua";
 const SECOND = { email: "second@example.invalid", password: "made-up-password-456" };
 
+// each test has its own account, profile and server, so CI may cut the file between two machines
+test.describe.configure({ mode: "parallel" });
 let page: Page;
 let browser: Browser;
 let other: Page;
@@ -320,26 +323,14 @@ test("a browser never turned on: nothing kept, no worker, no file of the device 
   expect([begun, ofDevice()]).toEqual([0, []]);
 });
 
-/** Another tab holds the store's file and does not let go, as one the phone froze. */
-async function held(): Promise<Page> {
-  await page.goto("about:blank");
-  const tab = await context.newPage();
-  await tab.goto(URL0 + "/robots.txt");
-  const got = await tab.evaluate(async () => {
-    const src = `(async()=>{const r=await navigator.storage.getDirectory();const f=await(await r.getDirectoryHandle("lifeos")).getFileHandle("state.txt");for(let n=0;n<100;n++){try{self.f=await f.createSyncAccessHandle();return postMessage(true)}catch{await new Promise(d=>setTimeout(d,100))}}postMessage(false)})()`;
-    const w = new Worker(URL.createObjectURL(new Blob([src])));
-    (window as Window & { held?: Worker }).held = w;
-    return new Promise((done) => (w.onmessage = (e) => done(e.data)));
-  });
-  expect(got).toBe(true);
-  return tab;
-}
-
 test("the store held by a frozen tab: said that it waits, on and off; sent once it is free", async () => {
   const day = await drinkOffline();
-  await holdSync();
+  // its worker gone before the network is back, and the store held: nothing can send. Not by
+  // `holdSync`: Playwright's interception taken off just before a page load, while Chrome changes
+  // the service worker, left that load with no answer (11 of 25; 1 of 61 without it)
+  await page.goto("about:blank");
   await context.setOffline(false);
-  const tab = await held();
+  const tab = await hold();
   await page.goto(URL0 + "/oggi");
   await said(
     page,
@@ -348,9 +339,11 @@ test("the store held by a frozen tab: said that it waits, on and off; sent once 
   await off(page);
   await said(page, WAITS);
   expect(await mark(page)).toBe("1");
+  expect(await drinks(other)).toBe(had);
   await tab.close();
-  await freeSync();
-  await page.goto(URL0 + "/oggi");
+  // that one of 61: loaded again, as anybody would; what waits is on the device meanwhile
+  const again = () => page.goto(URL0 + "/oggi", { timeout: 15_000 });
+  await again().catch(again);
   await said(page, SENT);
   await once(day);
 });

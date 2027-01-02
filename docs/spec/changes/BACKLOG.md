@@ -698,9 +698,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
   Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
-  (8) [not begun] two faults of Oggi on the device, 1 Jan, in main since 26 Dec: the day drawn ahead reads the kit's `data-grow` as its own (`painted.ts` 251, `grown.ts` 64), throws, and
-  the bars after it have no height till the live day comes; `HeldLost` at a start (`held.ts` 159). Not in CI, the offline suite is red on main: `offline-whole`, `offline-writes`: «Cannot read properties of undefined
-  (reading '1')», 9 tests skipped; `offline-start` line 93, an early tap never counted; `offline-leave` «frozen tab», red 3 of 5.
+  (8) [half] the offline suite, in CI since 2 Jan (`offline`); two faults of the app mended (`data-minutes`, `tapsOnNext`; see «Decided by Claude»). Left: no network AND the store held, a tap
+  before the live day is not done; `HeldLost` at a start (`held.ts` 159).
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
   **Decided:** the phone's own app before the rest of the list (the user's «yc», 26 Dec; it changes Q-681 (a) for (6) only); Capacitor on the phone, Chrome's installed
@@ -848,6 +847,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, a tap on the day drawn ahead is done on the server's page when the device gives no day (W-237 (8), ADR-0070), undone by taking `tapsOnNext` out of `day-here.tsx`:** the same rule as on the live
+  day (same name, same place, same count, else dropped), within 30 s; not kept across a page load, where it could be done twice. Dropped till now, nothing said, since #725 (25 Dec). The day drawn ahead also read the kit's `data-grow` as its own and threw: the bars after it had no height till the live day, nothing lost. CI's `offline` job runs with the kit photos, three machines, so no run is longer.
 - **2 Jan, an exercise added to a session goes after every other, one taken off too, undone by reverting its commit «an exercise added»:** it took the number of those left, so it could stand on
   the last one's place and «Salva nella routine» keep the two in either order. A day's creatine is its doses together, × the porzioni (TR-26).
 - **2 Jan, a day asks the same kcal wherever it is read (BD-16, BD-31), undone by reverting 0faf28af3:** a planned session's usual length is the 28 days' before its week; it was every session the page

@@ -129,7 +129,7 @@ Export/import: Profilo → Esporta (DT-40); `scripts/load-export.ts` for a whole
 
 Vercel Hobby, project `lifeos` (root directory = the repository root; named `lifeos-v2` until 6 Nov); production only
 from protected `main` with green CI (`ci.yml`: static = check.py + typecheck + lint, test,
-build with no secret, kit-shots; `check` holds the migration gate). `scripts/vercel-ignore.sh`
+build with no secret, kit-shots, offline; `check` holds the migration gate). `scripts/vercel-ignore.sh`
 builds production only when the app changed, previews only for schema changes or
 `*-preview` branches (100 deployments a day). healthchecks.io gets a ping after each dump
 and from the `app-health` job (`/api/health`, a real query): silence is the alarm.
