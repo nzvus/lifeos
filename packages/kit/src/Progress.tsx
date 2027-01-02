@@ -102,7 +102,7 @@ export type ProgressData = {
   say: string;
   /** Drawn in place of the line: what its value is made of, a number each with its icon, in its
    * unit (said once, by the value); the line is then what the chart's label says to a screen reader. */
-  marks?: { glyph: GlyphOf; value: string }[];
+  marks?: { glyph: GlyphOf; value: string; fam?: string; planned?: boolean }[];
   tone?: Tone;
   /** The level its value is of (0–1): the value's tile is its bar (W-120). */
   fill?: number;
@@ -168,7 +168,14 @@ export function Progress({
       >
         {d.marks
           ? d.marks.map((m, i) => (
-              <span key={"m" + i} className="k-chead-val">
+              <span
+                key={"m" + i}
+                className={
+                  "k-chead-val" +
+                  (m.fam ? " k-mark fam-" + m.fam : "") +
+                  (m.planned ? " planned" : "")
+                }
+              >
                 <Glyph of={m.glyph} size="xs" />
                 <b>{m.value}</b>
               </span>

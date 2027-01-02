@@ -410,6 +410,7 @@ export const WATER_SAY: WaterSay = {
   drunk: "bevuti ",
   food: "nel cibo ",
   guessed: "nel cibo circa ",
+  ahead: "previsti ",
   counted: " di ",
   sweat: "allenamento ",
   missing: { one: " cibo senza dato", many: " cibi senza dato" },

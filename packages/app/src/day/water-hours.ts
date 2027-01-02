@@ -11,7 +11,9 @@ import type { WaterLane } from "@lifeos/kit";
 import {
   done,
   eatenPart,
+  needAtEnd,
   num,
+  planned,
   sessionsOf,
   wakingHours,
   waterPart,
@@ -48,13 +50,13 @@ export function waterHours(
 ): WaterLane | null {
   const { sex } = ctx;
   if (sex === null) return null;
-  // as the eaten's (`core/food/day.ts`): a plan left out of the day is none
-  const planned = (i: DayItem) => i.status === "planned" && i.values["leftOut"] !== true;
   const hours = wakingHours(items, ctx);
-  const needOf = (which: (i: DayItem) => boolean) =>
-    dailyNeed({ sex, sessions: sessionsOf(items, which), maxApparentC: null }).total;
-  const need = needOf(done);
-  const needAtEnd = needOf((i) => done(i) || planned(i));
+  const need = dailyNeed({
+    sex,
+    sessions: sessionsOf(items, done),
+    maxApparentC: null,
+  }).total;
+  const needEnd = needAtEnd(items, { sex, now: ctx.now }).total;
   // what has no hour stands from the day's start once it is done; a plan with none is nowhere yet
   const thing = (i: DayItem, litres: number) => ({
     m: i.minute ?? -Infinity,
@@ -115,8 +117,8 @@ export function waterHours(
     ...(hours.now > hours.wake && hours.now < hours.bed
       ? [[hours.now, ml(dueNow)] as [number, number]]
       : []),
-    [Math.min(hours.bed, frame.end), ml(needAtEnd)],
-    [frame.end, ml(needAtEnd)],
+    [Math.min(hours.bed, frame.end), ml(needEnd)],
+    [frame.end, ml(needEnd)],
   ];
   return { pts: thin(pts), due, sd: NEED_SD };
 }
