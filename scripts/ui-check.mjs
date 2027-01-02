@@ -12,6 +12,8 @@
 //   --list     names each target under 44 px and each siblings finding (tile gaps, looks and
 //              heights per row, a column's edges, an empty hole in a tile)
 //   --band     the empty band, px tall, that names a tile (24 by default)
+//   --edges    what each tile's look says against what it is (`ui-edges.mjs`): how many of each
+//              kind are right, page by page; with --list each one that is not. No baseline yet
 //   --save     writes scripts/ui-baseline.json
 //   --compare  exits 1 when a page or task is worse than the baseline
 //   --tap      a CSS selector tapped first: the state it opens is measured, a sheet alone (no
@@ -25,6 +27,7 @@
 import { chromium, devices } from "playwright";
 import fs from "node:fs";
 import { joinsInPage } from "./ui-joins.mjs";
+import { edgesInPage } from "./ui-edges.mjs";
 import { MADE_UP, NOW, PAGES as MADE_UP_PAGES } from "../e2e/places.ts";
 import { measureConformity } from "../e2e/layout.ts";
 import { siblingsInPage } from "./ui-measure.mjs";
@@ -309,6 +312,17 @@ for (const entry of pages) {
   r.siblings = r.siblingList.length;
   const joins = await p.evaluate(joinsInPage);
   r.joins = joins.length;
+  if (arg("--edges")) {
+    const things = await p.evaluate(edgesInPage);
+    const said = [...new Set(things.map((t) => t.is))].map((is) => {
+      const of = things.filter((t) => t.is === is);
+      return `${is} ${of.filter((t) => !t.bad).length} of ${of.length}`;
+    });
+    console.log(`${name}  edges: ${said.join(" · ")}`);
+    if (arg("--list"))
+      for (const t of things.filter((t) => t.bad))
+        console.log(`${name}  ${t.bad}: ${t.what} «${t.words}» in «${t.where}»`);
+  }
   const { text } = await p.evaluate(onSheet(measureConformity));
   r.loose = text.length;
   r.bands = r.siblingList.filter((s) => s.startsWith("empty band")).length;
