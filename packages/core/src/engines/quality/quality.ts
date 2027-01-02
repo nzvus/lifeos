@@ -35,7 +35,7 @@ type Issue =
  * The factors a slip of unit makes (g for kg, ml for l). ×2 is a slip only for fields typed per
  * side or per dumbbell (loads): steps or kcal doubling is a real day, so a field opts in.
  */
-export const UNIT_FACTORS = [10, 1000] as const;
+const UNIT_FACTORS = [10, 1000] as const;
 export const PER_SIDE_FACTORS = [2, 10, 1000] as const;
 /** How close a ratio must be to a factor to count. */
 const CLOSE = 0.12;

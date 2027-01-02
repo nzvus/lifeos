@@ -21,7 +21,6 @@ import {
   adaptRest,
   backOff,
   exerciseTrend,
-  expectedSetS,
   learntDrop,
   learntRest,
   median,
@@ -207,14 +206,7 @@ export function adviseExercise(p: {
   const setupS = p.settings?.setupS ?? SETUP_DEFAULT_S;
   const oneSide =
     proposed[0]?.durationS ??
-    (proposed[0]?.reps
-      ? expectedSetS({
-          reps: proposed[0].reps,
-          role,
-          timed: [{ reps: 1, seconds: secPerRep }],
-          setupS: 0,
-        }).seconds
-      : null);
+    (proposed[0]?.reps ? Math.round(proposed[0].reps * secPerRep) : null);
 
   const points: TrendPoint[] = h.flatMap((s) => {
     const work = s.sets.filter((x) => !x.warmup);

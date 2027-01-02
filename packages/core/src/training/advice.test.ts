@@ -10,7 +10,6 @@ const timing: Timing = {
   restS: 78,
   warmupRestS: 57,
   transitionS: 86,
-  learnt: { secPerRep: true, restS: true, warmupRestS: true, transitionS: true },
 };
 const t0 = Date.parse("2026-10-01T07:00:00Z");
 /** Working sets of `reps` at `kg`, 4 s a rep, `rest` s apart. */

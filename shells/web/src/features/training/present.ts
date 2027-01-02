@@ -1,7 +1,7 @@
 /**
  * features/training/present.ts — gym mode's words and numbers (V-05), pure:
  * a set as written ("8 × 60 kg", "45 s"), the last time as one line, the
- * suggested rest of an exercise (E6 `restAfter` on its guide's role), and
+ * suggested rest of an exercise (E6 `learntRest`), and
  * the step of its load stepper. Numbers through `F` (content.md).
  */
 import { criterionPart } from "@/i18n/judgements";

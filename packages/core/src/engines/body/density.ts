@@ -4,9 +4,6 @@
  * tissue with its water (≈ 1,820 kcal/kg) (Hall 2008). The fat share follows
  * Forbes's curve: the more fat a body has, the more of a change is fat
  * (dLean/dFat = 10.4 / FM, Forbes 1987, as used by Hall 2008).
- * The density is asymmetric: losing and gaining each take their own fat
- * share. Both default to Forbes's; E6 may pass a leaner share for a gain
- * under resistance training.
  */
 
 const FAT_KCAL_PER_KG = 9440;
@@ -41,12 +38,8 @@ export function estimatedBodyFatPct(
 
 type Density = { loss: number; gain: number };
 
-/** The density of loss and gain for a body: Forbes's share for both unless given. */
-export function bodyDensity(
-  kg: number,
-  bodyFatPct: number,
-  gainFatShare?: number,
-): Density {
-  const share = forbesFatShare((kg * bodyFatPct) / 100);
-  return { loss: densityOf(share), gain: densityOf(gainFatShare ?? share) };
+/** The density of loss and gain for a body: Forbes's share for both. */
+export function bodyDensity(kg: number, bodyFatPct: number): Density {
+  const both = densityOf(forbesFatShare((kg * bodyFatPct) / 100));
+  return { loss: both, gain: both };
 }

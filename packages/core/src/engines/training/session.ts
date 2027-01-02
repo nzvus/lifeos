@@ -1,16 +1,8 @@
 /**
- * E6 Training — the next session as a whole (engines.md E6): each exercise's
- * double progression, then
- *   volume     weekly sets per muscle (direct 1, indirect ½; concepts §6), in
- *              a band of 10–20: below it a set is added where the session
- *              trains the muscle directly; above it no more sets, since each
- *              further set adds less (Pelland 2024: diminishing returns)
- *   readiness  a short night, low energy or high stress lowers the whole
- *              session: keep the load, one set fewer (v1 ADR-0049)
+ * E6 Training — the week's volume (engines.md E6): weekly sets per muscle (direct 1, indirect ½;
+ * concepts §6), in a band of 10–20, since each further set adds less (Pelland 2024: diminishing
+ * returns).
  */
-import type { ReadinessReason } from "./rests";
-import type { Guide, LastSet, Target } from "./progression";
-import { nextTarget } from "./progression";
 
 /** At least 10 a week (ACSM 2026); 20 is where more gives little, not a proven top. */
 export const VOLUME_BAND = { low: 10, high: 20 } as const;
@@ -77,80 +69,3 @@ export function missingVolume(
     .filter((x) => x.sets < VOLUME_BAND.low)
     .sort((a, b) => a.sets - b.sets || a.muscle.localeCompare(b.muscle));
 }
-
-export type VolumeState = "under" | "in" | "over";
-export function volumeState(sets: number): VolumeState {
-  return sets < VOLUME_BAND.low ? "under" : sets > VOLUME_BAND.high ? "over" : "in";
-}
-
-export type PlannedExercise = {
-  exercise: string;
-  guide: Guide;
-  muscles: ExerciseMuscles;
-  last?: readonly LastSet[] | undefined;
-  before?: readonly LastSet[] | undefined;
-};
-
-export type SessionTarget = {
-  exercise: string;
-  target: Target;
-  /** Why the session changed this exercise's target, if it did. */
-  adjusted: ("readiness" | "volume_add")[];
-};
-
-export function nextSession(p: {
-  exercises: readonly PlannedExercise[];
-  /** Weekly sets per muscle so far this week, before this session. */
-  weekSoFar: ReadonlyMap<string, number>;
-  readiness: readonly ReadinessReason[];
-}): SessionTarget[] {
-  const out: SessionTarget[] = p.exercises.map((e) => ({
-    exercise: e.exercise,
-    target: nextTarget(e.guide, e.last, e.before),
-    adjusted: [],
-  }));
-  // Volume: what this session adds to each muscle, then one set more where a muscle stays under the band.
-  const after = new Map(p.weekSoFar);
-  for (const [i, e] of p.exercises.entries()) {
-    const n = setsOf(out[i]!.target);
-    for (const d of e.muscles.direct) after.set(d, (after.get(d) ?? 0) + n);
-    for (const m of e.muscles.indirect) after.set(m, (after.get(m) ?? 0) + n * INDIRECT);
-  }
-  if (p.readiness.length === 0) {
-    const added = new Set<string>();
-    for (const [i, e] of p.exercises.entries()) {
-      const t = out[i]!.target;
-      const muscle = e.muscles.direct.find(
-        (m) => volumeState(after.get(m) ?? 0) === "under" && !added.has(m),
-      );
-      if (!muscle || t.sets >= e.guide.sets[1] || "minutes" in t) continue;
-      out[i] = {
-        ...out[i]!,
-        target: { ...t, sets: t.sets + 1 },
-        adjusted: ["volume_add"],
-      };
-      added.add(muscle);
-    }
-    return out;
-  }
-  // A poor day: keep the load, one set fewer, on every exercise.
-  return out.map((s, i) => {
-    const e = p.exercises[i]!;
-    const t = s.target;
-    const sets = Math.max(1, t.sets - 1);
-    if (t.reason === "add_load" && t.loadKg !== null) {
-      const work = (e.last ?? []).filter((x) => !x.warmup && x.loadKg !== null);
-      const top = work.length
-        ? String(Math.max(...work.map((x) => Number(x.loadKg))))
-        : t.loadKg;
-      return {
-        ...s,
-        target: { ...t, reason: "hold", sets, loadKg: top },
-        adjusted: ["readiness"],
-      };
-    }
-    return { ...s, target: { ...t, sets }, adjusted: ["readiness"] };
-  });
-}
-
-const setsOf = (t: Target) => t.sets;

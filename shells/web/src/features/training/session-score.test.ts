@@ -41,7 +41,7 @@ describe("pastProgressions (MOD-43, TR-30)", () => {
       pattern: "horizontal_press",
       unilateral: false,
       history: h,
-      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+      timing: DEFAULT_TIMING,
     });
   it("one share per past session, oldest first, the last six", () => {
     const days = ["01", "03", "05", "07", "09", "11", "13", "15"];
@@ -62,7 +62,7 @@ describe("exerciseVoti (A5; Q-57 (a))", () => {
       pattern: "horizontal_press",
       unilateral: false,
       history: h,
-      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+      timing: DEFAULT_TIMING,
     });
   it("one voto per session with work sets, newest first, each 0–100", () => {
     const h = ["01", "04", "08"].map((d) => session("2026-11-" + d, [10, 9, 8]));
@@ -98,7 +98,7 @@ describe("sessionTrend (VIS-115; Q-182 (a))", () => {
       pattern: "horizontal_press",
       unilateral: false,
       history: h,
-      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+      timing: DEFAULT_TIMING,
     });
   const h = ["01", "04", "08"].map((d) => session("2026-11-" + d, [10, 9, 8]));
   const past = new Map(
@@ -260,7 +260,7 @@ describe("like with like (TR-20, Q-638 (a))", () => {
         unilateral: false,
         history: before,
         now,
-        timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+        timing: DEFAULT_TIMING,
       });
       seen.push([now.day, a.last[0]?.reps ?? 0]);
       return a;

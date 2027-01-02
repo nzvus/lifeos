@@ -37,16 +37,11 @@ describe("the standard of a number (MOD-51, Q-50 (a))", () => {
     expect(standardOf({ uses })?.value).toBe(50);
   });
 
-  it("under 3 uses: the last one; none: the default as «stima»; nothing: null (PRD-22)", () => {
+  it("under 3 uses: the last one; none: null (PRD-22)", () => {
     expect(standardOf({ uses: [u(30), u(60)] })).toEqual({
       value: 30,
       source: "last",
       n: 1,
-    });
-    expect(standardOf({ uses: [], fallback: 100 })).toEqual({
-      value: 100,
-      source: "default",
-      n: 0,
     });
     expect(standardOf({ uses: [u(0)] })).toBeNull();
   });

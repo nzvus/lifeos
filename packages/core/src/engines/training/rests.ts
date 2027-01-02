@@ -4,15 +4,13 @@
  *   heavy compounds (≤ 6 reps or ≥ 85 % of 1RM)  2–3 min
  *   other compounds                               90–120 s
  *   isolation and core                            60–90 s
- *   between sides                                 0–15 s
  *   after a warm-up                               60–120 s (TR-12, Q-353 (a): the
  *                                                 studies used 60–120 s; he rests 57 s)
  * Sources: Schoenfeld 2016; Singer 2024.
  *
  * Learnt and adaptive (dossiers/training.md §5.4): the person's own median
- * rest for an exercise (≥ 5 measured), within evidence floors (60 s
- * working, 30 s warm-up); +30 s when reps fall ≥ 2 across sets at one load
- * in 2 of the last 3 sessions (up to ACSM's 3 min for compounds, 2 min
+ * rest for an exercise (≥ 5 measured), never under 60 s; +30 s when reps
+ * fall ≥ 2 across sets at one load in 2 of the last 3 sessions (up to ACSM's 3 min for compounds, 2 min
  * otherwise), −15 s when they never fall and the last set left ≥ 2 reps.
  * Unilateral: each side rests while the other works.
  */
@@ -22,7 +20,6 @@ import { median } from "../stats";
 import { slope } from "./stats";
 
 export type Role = "compound" | "isolation" | "core" | "cardio";
-export type RestS = { low: number; high: number };
 
 /** The pausa after a warm-up set (TR-12, Q-353 (a)): his median held in this band, its floor
  * when he has fewer than 5 of his own. */
@@ -76,53 +73,15 @@ export function paceVerdict(p: {
   return ok.length >= PACE.learnMin && spr < PACE.fastShare * median(ok) ? "fast" : null;
 }
 
+/** The seconds to rest with no habit of his: the low end of the role's range. */
 export function restAfter(p: {
   role: Role;
   reps: number;
   /** Load ÷ e1RM, when known. */
   intensity?: number | null | undefined;
-  /** A warm-up set: its place in the ramp (0 first) and the ramp's length. */
-  warmup?: { index: number; of: number } | undefined;
-  /** The next set is the other side of a unilateral exercise. */
-  otherSide?: boolean | undefined;
-}): RestS {
-  if (p.otherSide) return { low: 0, high: 15 };
-  if (p.warmup) return { low: WARMUP_REST.low, high: WARMUP_REST.high };
-  if (p.role === "compound") {
-    const heavy = p.reps <= 6 || (p.intensity ?? 0) >= 0.85;
-    return heavy ? { low: 120, high: 180 } : { low: 90, high: 120 };
-  }
-  if (p.role === "cardio") return { low: 0, high: 0 };
-  return { low: 60, high: 90 };
-}
-
-/** Seconds per rep when this exercise has no timed history (tempo by role). */
-const DEFAULT_S_PER_REP: Record<Role, number> = {
-  compound: 3.5,
-  isolation: 2.75,
-  core: 2.75,
-  cardio: 0,
-};
-const SETUP_S = 10;
-
-/**
- * A set's expected duration = reps × this exercise's learnt seconds per
- * rep (the median of its timed sets), plus the setup delay.
- */
-export function expectedSetS(p: {
-  reps: number;
-  role: Role;
-  timed: readonly { reps: number; seconds: number }[];
-  setupS?: number | undefined;
-}): { seconds: number; learnt: boolean } {
-  const perRep = p.timed
-    .filter((t) => t.reps > 0 && t.seconds > 0)
-    .map((t) => t.seconds / t.reps);
-  const spr = perRep.length ? median(perRep) : DEFAULT_S_PER_REP[p.role];
-  return {
-    seconds: Math.round(p.reps * spr + (p.setupS ?? SETUP_S)),
-    learnt: perRep.length > 0,
-  };
+}): number {
+  if (p.role === "compound") return p.reps <= 6 || (p.intensity ?? 0) >= 0.85 ? 120 : 90;
+  return p.role === "cardio" ? 0 : 60;
 }
 
 /**
@@ -192,7 +151,7 @@ export function deloadSuggestion(p: {
   return rising >= n ? { type: "volume", weeks: rising } : null;
 }
 
-export const REST_FLOOR = { working: 60, warmup: WARMUP_REST.low } as const;
+const REST_FLOOR = 60;
 const REST_CAP: Record<Role, number> = {
   compound: 180,
   isolation: 120,
@@ -208,23 +167,16 @@ export function learntRest(p: {
   role: Role;
   reps: number;
   measured: readonly number[];
-  warmup?: boolean | undefined;
 }): { seconds: number; source: RestSource } {
-  const floor = p.warmup ? REST_FLOOR.warmup : REST_FLOOR.working;
   const ok = p.measured.filter((s) => s > 0 && s < 1200);
   if (ok.length >= LEARN_MIN)
     return {
       seconds: Math.round(
-        Math.max(floor, Math.min(REST_CAP[p.role] || floor, median(ok))),
+        Math.max(REST_FLOOR, Math.min(REST_CAP[p.role] || REST_FLOOR, median(ok))),
       ),
       source: "learnt",
     };
-  const d = restAfter({
-    role: p.role,
-    reps: p.reps,
-    ...(p.warmup ? { warmup: { index: 0, of: 1 } } : {}),
-  });
-  return { seconds: d.low, source: "default" };
+  return { seconds: restAfter(p), source: "default" };
 }
 
 /**
@@ -252,7 +204,7 @@ export function adaptRest(p: {
     return { seconds: s, change: s - p.seconds };
   }
   if (recent.length >= 3 && recent.every((d) => d <= 0) && (p.lastRir ?? 0) >= 2) {
-    const s = Math.max(REST_FLOOR.working, p.seconds - 15);
+    const s = Math.max(REST_FLOOR, p.seconds - 15);
     return { seconds: s, change: s - p.seconds };
   }
   return { seconds: p.seconds, change: 0 };

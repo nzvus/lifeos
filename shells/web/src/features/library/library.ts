@@ -300,7 +300,7 @@ const nums = (v: Record<string, string>) =>
 /** A food's «Di solito» (PAT-107): his own value hides the learnt meals (it wins in every one). */
 function usualOf(f: FoodChoice): Pick<LibraryRow, "usual"> {
   const u = usualQty(f);
-  if (!u || u.source === "default") return {};
+  if (!u) return {};
   const set = u.source === "set";
   const roles = set
     ? []
