@@ -8,11 +8,10 @@ vi.mock("react", async (orig) => ({
 }));
 
 import { checkChange, checkSet, type SetInput } from "@lifeos/core/training/set-input";
-import { exercise, online, T0, wait } from "./test-gym";
+import { exercise, lost, online, T0, wait } from "./test-gym";
 import { make } from "./test-tabs";
 import { inTurn, useSent } from "./use-sent";
 
-const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 const set = {
   id: "id1",
   entryId: "e",

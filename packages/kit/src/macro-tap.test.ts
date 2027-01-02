@@ -1,7 +1,8 @@
 // The tap on a macro's ring (W-273, PAT-13): its area opens right under its own row; another ring
 // moves it; the same one shuts it; looking writes nothing. No DOM in node: the small React.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { NutrientsData } from "./nutrient-rows";
+import { onSmallPage } from "./testing/small-page";
 
 vi.mock("react", async (actual) => ({
   ...(await actual<typeof import("react")>()),
@@ -18,18 +19,7 @@ const data: NutrientsData = {
     { key: "fat", v: 50 },
   ],
 };
-beforeEach(async () => {
-  vi.resetModules();
-  await import("react");
-  vi.stubGlobal("window", small.it!.page);
-  vi.stubGlobal("document", small.it!.page);
-  // the pieces a tap draws, here before it, as on a page at rest
-  await (await import("./inside-late")).loadInside();
-});
-afterEach(() => {
-  small.it!.leave();
-  vi.unstubAllGlobals();
-});
+onSmallPage(small);
 
 /** The drawn pieces of the column, in order: what each is, and whose. */
 const column = (tree: unknown) =>

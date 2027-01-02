@@ -7,6 +7,7 @@ import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { mkdtempSync, openSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
 import { chromium, expect, type BrowserContext, type Page } from "@playwright/test";
 import { MADE_UP, NOW } from "./places";
 
@@ -119,6 +120,28 @@ export async function signIn(page: Page) {
   await page.click("button[type=submit]");
   await page.waitForURL((u) => u.pathname === "/oggi");
 }
+
+type Row = Record<string, unknown>;
+/** The rows the server holds of whoever is signed in there, as a device's first load asks. */
+export async function loaded(
+  at: BrowserContext,
+): Promise<{ owner: { id: string }; tables: Record<string, Row[]> }> {
+  const r = await at.request.get(URL0 + "/api/sync/load");
+  expect(r.status()).toBe(200);
+  return JSON.parse(gunzipSync(await r.body()).toString()) as never;
+}
+/** The glasses the server holds. */
+export const glasses = async (at: BrowserContext) =>
+  (await loaded(at)).tables["entries"]!.filter(
+    (e) => e["kind"] === "water" && !e["deletedAt"],
+  ).length;
+/** 250 ml drunk on the page, said so. */
+export const drink = async (page: Page) => {
+  await page.getByRole("button", { name: "Aggiungi 250 ml di acqua" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Acqua · 250 ml" }),
+  ).toBeVisible();
+};
 
 /** The level «oggi» turned on: the files kept, then his rows loaded and the day drawn here. */
 export async function turnOn(page: Page) {

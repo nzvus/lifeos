@@ -1,8 +1,9 @@
 // A criterion tapped (PAT-13, W-273 (5)): its own row grows; another takes its place; the same one
 // shuts it; what its box lights is the one picked, kept by the box. No DOM in node: the small React.
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import type { CriteriaData } from "./Score";
 import type { Grown } from "./grown";
+import { onSmallPage } from "./testing/small-page";
 
 vi.mock("react", async (actual) => ({
   ...(await actual<typeof import("react")>()),
@@ -18,17 +19,7 @@ const data: CriteriaData = {
   ],
   missing: [],
 };
-beforeEach(async () => {
-  vi.resetModules();
-  await import("react");
-  vi.stubGlobal("window", small.it!.page);
-  vi.stubGlobal("document", small.it!.page);
-  await (await import("./inside-late")).loadInside();
-});
-afterEach(() => {
-  small.it!.leave();
-  vi.unstubAllGlobals();
-});
+onSmallPage(small);
 
 it.each(["its own pick", "its box's pick"])(
   "%s: one row grown, moved, shut",

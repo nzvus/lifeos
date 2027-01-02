@@ -1,49 +1,30 @@
 // The gym's real screen on a phone that can be reloaded, for its tests: drawn by `test-tabs.ts`.
 import { afterEach, beforeEach, vi } from "vitest";
+import type { SetInput } from "@lifeos/core/training/set-input";
 import type { CubeData } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 import { find } from "../../../../../packages/kit/src/test-react";
 import { Gym } from "./Gym";
+import { ex, set } from "./test-sets";
 import { fake } from "./test-tabs";
 import type { DoneSet, GymActions, GymExercise } from "./gym-types";
 
 export const T0 = 1_800_000_000_000;
 export const done = (position: number): DoneSet => ({
-  position,
-  reps: 8,
-  loadKg: "40",
+  ...set(position, 8, "40"),
   rir: 3,
-  durationS: null,
-  warmup: false,
-  loadEntry: "total",
-  restBeforeS: null,
   endedAt: T0 - 30_000,
 });
 export const planned = { reps: 8, loadKg: "40", durationS: null };
-export const exercise = (over: Partial<GymExercise> = {}): GymExercise => ({
-  entryId: "e",
-  exerciseId: "x",
-  name: "Rematore",
-  pattern: null,
-  of: {},
-  unilateral: false,
-  dumbbells: false,
-  stepKg: 2.5,
-  proposed: [planned, planned, planned] as GymExercise["proposed"],
-  skipped: false,
-  warmups: [],
-  ramps: [],
-  lastSets: [],
-  records: {},
-  dropReps: 0,
-  restS: 90,
-  restWords: "",
-  sideS: null,
-  betweenS: null,
-  setupS: 5,
-  done: [done(0)],
-  ...over,
-});
+export const exercise = (over: Partial<GymExercise> = {}) =>
+  ex({
+    name: "Rematore",
+    proposed: [planned, planned, planned] as GymExercise["proposed"],
+    restS: 90,
+    restWords: "",
+    done: [done(0)],
+    ...over,
+  });
 export const part = (e: GymExercise) => ({
   key: e.exerciseId + ":0",
   name: e.name,
@@ -203,6 +184,21 @@ export function open(
   };
 }
 export const wait = (s: number) => vi.advanceTimersByTimeAsync(s * 1000);
+/** «Parti», 20 s of set after its setup, «Serie fatta»; a pair: both sides. */
+export const doSet = async (see: ReturnType<typeof open>, pair = false) => {
+  see.tap();
+  await wait(25);
+  see.shown("reps");
+  see.tap();
+  if (pair) {
+    await wait(30);
+    see.shown("reps");
+    see.tap();
+  }
+  await wait(0);
+};
+/** A request the network lost. */
+export const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 
 /** The browser's Web Locks, one name: each asks its turn, the first asked first. */
 const locks = () => {
@@ -219,6 +215,12 @@ const freeLocks = () => vi.stubGlobal("navigator", { locks: locks() });
 
 /** The phone's store. */
 export const phone = new Map<string, string>();
+type Waits = { id: string; input: SetInput; endedAt: number };
+/** What the phone keeps, the oldest first. */
+export const waiting = () =>
+  ((JSON.parse(phone.get("lifeos:gym:s") ?? "{}") as { sent?: Waits[] }).sent ?? []).sort(
+    (a, b) => a.endedAt - b.endedAt,
+  );
 /** What hears the network come back. */
 const net: { hear: (() => void)[] } = { hear: [] };
 /** The network is back. */

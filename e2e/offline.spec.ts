@@ -11,6 +11,7 @@ import {
   begin,
   channel,
   context,
+  drink,
   finish,
   kept,
   open,
@@ -24,12 +25,6 @@ import {
 
 const TODAY = "/oggi";
 const BEFORE = "/oggi/2026-12-15";
-
-/** 250 ml drunk on the page, saved. */
-const drink = async (page: Page) => {
-  await page.getByRole("button", { name: "Aggiungi 250 ml di acqua" }).click();
-  await expect(page.getByText("Acqua · 250 ml")).toBeVisible();
-};
 
 test.describe.configure({ mode: "serial" });
 let page: Page;
