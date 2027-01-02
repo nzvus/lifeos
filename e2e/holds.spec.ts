@@ -3,9 +3,10 @@
 // row a kind, from the code: each use of `useHold` and `useHoldAway`, and each piece on the engine
 // of a value typed in place (`useValueEdit`). One is not here, since no page reaches it: a
 // choice opened by a hold alone (`FactRow` `ChoiceHold` without `tap`).
-import { expect, test, type CDPSession, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { HOLD_MS, LOCK_PX, SIGN_MS } from "../packages/kit/src/hold";
 import { galleryWhole } from "./gallery";
+import { touch } from "./phone";
 
 // his phone's: 360 wide, what Chrome leaves of its height
 test.use({ viewport: { width: 360, height: 649 } });
@@ -247,7 +248,8 @@ async function still(page: Page, piece: Locator) {
 
 /** A finger on the piece: what it does, and what the browser made of it. */
 async function finger(page: Page, k: Kind) {
-  const cdp: CDPSession = await page.context().newCDPSession(page);
+  const cdp = await page.context().newCDPSession(page);
+  const send = touch(cdp);
   // a slow computer, to try the trial itself: SLOW=6
   if (process.env.SLOW)
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.SLOW) });
@@ -255,13 +257,8 @@ async function finger(page: Page, k: Kind) {
   await page.waitForLoadState("networkidle");
   await galleryWhole(page);
   let { x, y } = await still(page, k.first ? k.first(page) : k.at(page));
-  const send = (type: "touchStart" | "touchMove" | "touchEnd", dx = 0, dy = 0) =>
-    cdp.send("Input.dispatchTouchEvent", {
-      type,
-      touchPoints: type === "touchEnd" ? [] : [{ x: x + dx, y: y + dy }],
-    });
   /** Lifted at once, not when the page has answered: a slow one would make it a hold. */
-  const tap = () => Promise.all([send("touchStart"), send("touchEnd")]);
+  const tap = () => Promise.all([send("touchStart", [x, y]), send("touchEnd")]);
   if (k.first) {
     await tap();
     ({ x, y } = await still(page, k.at(page)));
@@ -272,11 +269,11 @@ async function finger(page: Page, k: Kind) {
     document.addEventListener("pointercancel", () => (w.cancels += 1), true);
   });
   return {
-    down: () => send("touchStart"),
+    down: () => send("touchStart", [x, y]),
     /** In steps, as a finger goes: at once, so before the hold's time on any machine. */
     slide: async (dx: number, dy: number, steps = 4) => {
       for (let i = 1; i <= steps; i++)
-        await send("touchMove", (dx * i) / steps, (dy * i) / steps);
+        await send("touchMove", [x + (dx * i) / steps, y + (dy * i) / steps]);
     },
     up: () => send("touchEnd"),
     tap,

@@ -56,6 +56,9 @@ from typing import NamedTuple
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".claude/hooks"))
 from checklog import alarm, fleet_home, followed, ran  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from refused import refused  # noqa: E402
+
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
 WORKSPACES = (".", "packages/kit")  # the app at the root (v1 retired 6 Nov), the kit
 CODE = (".ts", ".tsx")
@@ -425,22 +428,20 @@ def light(tests: list[str]) -> bool:
     if any(".db.test." in t or "pglite" in (ROOT / t).read_text(encoding="utf-8").lower()
            for t in tests):
         return False
+    return (mem_kb() or 0) >= 6_000_000
+
+
+def mem_kb() -> int | None:
+    """The memory free now; None when it cannot be read."""
     try:
-        kb = int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text()).group(1))
+        return int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text()).group(1))
     except (OSError, AttributeError):
-        return False
-    return kb >= 6_000_000
+        return None
 
 
 def changed_files() -> list[str]:
     """Files changed on this branch (committed or not) plus untracked ones."""
-    base = branch_base()
-    names = set()
-    for cmd in (["git", "diff", "--name-only", base],
-                ["git", "ls-files", "--others", "--exclude-standard"]):
-        names.update(subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-                     .stdout.split())
-    return sorted(n for n in names if n.endswith(CODE) and workspace(n) and (ROOT / n).exists())
+    return [n for n in changed_paths() if n.endswith(CODE) and workspace(n) and (ROOT / n).exists()]
 
 
 # No guard on a reply's words about CI or a merge (his «yc» on tune-rules 1 (a), 19 Dec): 57
@@ -551,9 +552,7 @@ def workers() -> list[str]:
     """Vitest's workers by the memory that is free, never one per core: on the database tests each
     took up to 1.9 GB, and with four sessions the laptop fell under 2 GB (22 Dec). 2 GB a worker,
     4 GB left to the rest; one at least, so no check is dropped."""
-    try:
-        kb = int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text()).group(1))
-    except (OSError, AttributeError):
+    if (kb := mem_kb()) is None:
         return []
     # in a turn, 3: four pass the 10 GB of its box (27 Dec)
     most = 3 if os.environ.get("FLEET_SLOT") else (os.cpu_count() or 2) - 1
@@ -671,25 +670,12 @@ def weight_check() -> list[str]:
 
 
 def refusals(today) -> dict[str, int]:
-    """Items of BACKLOG refused today, with their count of `**Refused D Mon**` marks (any day)."""
+    """Items of BACKLOG refused today that have two marks or more (any day), with their count."""
     backlog = ROOT / "docs/spec/changes/BACKLOG.md"
     if not backlog.exists():
         return {}
-    mark_today = f"**Refused {today.day} {today.strftime('%b')}**"
-    counts: dict[str, int] = {}
-    hit: set[str] = set()
-    item = None
-    for line in backlog.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"^- \*\*(W-\d+)\*\*", line)
-        if m:
-            item = m.group(1)
-        elif not line.startswith(" "):
-            item = None
-        if item:
-            counts[item] = counts.get(item, 0) + len(re.findall(r"\*\*Refused \d+ \w+\*\*", line))
-            if mark_today in line:
-                hit.add(item)
-    return {i: counts[i] for i in sorted(hit) if counts[i] >= 2}
+    lines = backlog.read_text(encoding="utf-8").splitlines()
+    return {i: n for i, n in refused(lines, today).items() if n >= 2}
 
 
 def prompt(data: dict) -> int:

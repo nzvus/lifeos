@@ -21,12 +21,33 @@ const logged = () =>
     .trim()
     .split("\n")
     .map((line) => JSON.parse(line));
+const GUARD = path.join(ROOT, "scripts/hooks/guard.py");
 const hook = (sub, input, env = {}) =>
-  spawnSync("python3", [path.join(ROOT, "scripts/hooks/guard.py"), sub], {
+  spawnSync("python3", [GUARD, sub], {
     input: JSON.stringify(input),
     encoding: "utf8",
     env: { ...process.env, ...env },
   });
+
+/** Python with the guard loaded as `g`, `args` from `sys.argv[2]` on. */
+const guardPy = (code, args = [], env = process.env) =>
+  spawnSync(
+    "python3",
+    [
+      "-c",
+      "import importlib.util,json,sys;s=importlib.util.spec_from_file_location('g',sys.argv[1]);" +
+        "g=importlib.util.module_from_spec(s);s.loader.exec_module(g)\n" +
+        code,
+      GUARD,
+      ...args,
+    ],
+    { encoding: "utf8", env },
+  );
+/** A file of a made-up checkout, its folders too. */
+const putIn = (root, file, text, mode = 0o666) => {
+  fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+  fs.writeFileSync(path.join(root, file), text, { mode });
+};
 
 describe("Claude Code hooks (PAT-91)", () => {
   it("blocks a spec edit when no change is open, allows it inside changes/", () => {
@@ -236,10 +257,7 @@ describe("Claude Code hooks (PAT-91)", () => {
   // fleet: a turn at once, or one that never comes. Never the computer's real line.
   const pushed = ({ fleet, npx = "exit 0" }) => {
     const root = tmp();
-    const put = (file, text) => {
-      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-      fs.writeFileSync(path.join(root, file), text, { mode: 0o755 });
-    };
+    const put = (file, text) => putIn(root, file, text, 0o755);
     const log = path.join(root, "home/log");
     put(".gitignore", "home/\n.claude/\n");
     put("scripts/check.py", "");
@@ -280,21 +298,11 @@ describe("Claude Code hooks (PAT-91)", () => {
       command = "git push",
     ) => {
       fs.writeFileSync(log, "");
-      const r = spawnSync(
-        "python3",
-        [
-          "-c",
-          "import importlib.util,sys;s=importlib.util.spec_from_file_location('g',sys.argv[1]);" +
-            "g=importlib.util.module_from_spec(s);s.loader.exec_module(g);" +
-            "g.ENDS_BY,g.NEEDS=map(int,sys.argv[2:4]);" +
-            "sys.exit(getattr(g,sys.argv[4])({'tool_input':{'command':sys.argv[5]}}))",
-          path.join(ROOT, "scripts/hooks/guard.py"),
-          String(endsBy),
-          String(needs),
-          event,
-          command,
-        ],
-        { encoding: "utf8", env: { ...env, ...more } },
+      const r = guardPy(
+        "g.ENDS_BY,g.NEEDS=map(int,sys.argv[2:4]);" +
+          "sys.exit(getattr(g,sys.argv[4])({'tool_input':{'command':sys.argv[5]}}))",
+        [String(endsBy), String(needs), event, command],
+        { ...env, ...more },
       );
       const did = fs.readFileSync(log, "utf8").trim().split("\n").filter(Boolean);
       return { ...r, did };
@@ -445,18 +453,9 @@ describe("Claude Code hooks (PAT-91)", () => {
   it("runs the tests that name a changed file in their text, deleted ones too (RULES_LOG 14 Dec)", () => {
     const named = (paths) =>
       JSON.parse(
-        execFileSync(
-          "python3",
-          [
-            "-c",
-            "import importlib.util,json,sys;s=importlib.util.spec_from_file_location('g',sys.argv[1]);" +
-              "g=importlib.util.module_from_spec(s);s.loader.exec_module(g);" +
-              "print(json.dumps(g.text_tests(json.loads(sys.argv[2]))))",
-            path.join(ROOT, "scripts/hooks/guard.py"),
-            JSON.stringify(paths),
-          ],
-          { encoding: "utf8" },
-        ),
+        guardPy("print(json.dumps(g.text_tests(json.loads(sys.argv[2]))))", [
+          JSON.stringify(paths),
+        ]).stdout,
       );
     // the logged case: a workflow renamed; this file reads it by its name
     expect(named([".github/workflows/migrate.yml"])).toContain("scripts/guards.test.mjs");
@@ -521,17 +520,10 @@ describe("Claude Code hooks (PAT-91)", () => {
   // the list the guard runs, read as it reads it
   const wholeRepo = (root) =>
     JSON.parse(
-      execFileSync(
-        "python3",
-        [
-          "-c",
-          "import importlib.util,json,sys;s=importlib.util.spec_from_file_location('g',sys.argv[1]);" +
-            "g=importlib.util.module_from_spec(s);s.loader.exec_module(g);" +
-            "print(json.dumps([' '.join(c) for c in g.whole_repo()]))",
-          path.join(ROOT, "scripts/hooks/guard.py"),
-        ],
-        { encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: root } },
-      ),
+      guardPy("print(json.dumps([' '.join(c) for c in g.whole_repo()]))", [], {
+        ...process.env,
+        CLAUDE_PROJECT_DIR: root,
+      }).stdout,
     ).map((c) => c.replace("npx --no-install ", ""));
 
   it("runs every part of `npm run lint` before a push (RULES_LOG 15 Dec)", () => {
@@ -599,10 +591,8 @@ describe("Claude Code hooks (PAT-91)", () => {
 
   it("weighs the pages before a push that changed what the browser gets, and no other (26 Dec)", () => {
     const code = `
-import importlib.util, sys, tempfile
+import tempfile
 from pathlib import Path
-s = importlib.util.spec_from_file_location("g", sys.argv[1])
-g = importlib.util.module_from_spec(s); s.loader.exec_module(g)
 g.ROOT = Path(tempfile.mkdtemp()); g.STATE = g.ROOT / "state"
 ran, red = [], ""
 def run(cmd, cwd, timeout=300):
@@ -631,11 +621,7 @@ print(push(page))
 print(push(page, "docs/x.md"))  # passed: only its text changed since
 put(page, "2")
 print(push(page))`;
-    const r = spawnSync(
-      "python3",
-      ["-c", code, path.join(ROOT, "scripts/hooks/guard.py")],
-      { encoding: "utf8" },
-    );
+    const r = guardPy(code);
     const both = "npm run build + node scripts/push-weight.mjs";
     const out = r.stdout.replace(/\n$/, "").split("\n");
     expect(out.slice(0, 3), r.stderr).toEqual(["", "", ""]);
@@ -667,22 +653,12 @@ print(push(page))`;
       fs.mkdirSync(path.join(dir, d));
       fs.writeFileSync(path.join(dir, d, "index.html"), "<p>");
     }
-    const out = execFileSync(
-      "python3",
-      [
-        "-c",
-        "import importlib.util,json,sys;s=importlib.util.spec_from_file_location('g',sys.argv[1]);" +
-          "g=importlib.util.module_from_spec(s);s.loader.exec_module(g);" +
-          "print(json.dumps(g.drawings({'transcript_path':sys.argv[2]})))",
-        path.join(ROOT, "scripts/hooks/guard.py"),
-        log,
-      ],
-      {
-        encoding: "utf8",
-        env: { ...process.env, CLAUDE_PROJECT_DIR: ROOT, LIFEOS_DRAWINGS: dir },
-      },
+    const out = guardPy(
+      "print(json.dumps(g.drawings({'transcript_path':sys.argv[2]})))",
+      [log],
+      { ...process.env, CLAUDE_PROJECT_DIR: ROOT, LIFEOS_DRAWINGS: dir },
     );
-    const said = JSON.parse(out);
+    const said = JSON.parse(out.stdout);
     expect(said).toHaveLength(1);
     expect(said[0]).toContain("mine/reuse.md is not there");
   });
@@ -717,16 +693,13 @@ describe("skills (PAT-92)", () => {
 });
 
 describe("the state is read, never a word near it (W-282)", () => {
-  const put = (root, file, text) => {
-    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-    fs.writeFileSync(path.join(root, file), text);
-  };
   /** The questions the start note says wait for the user, of a made-up backlog. */
   const due = (needs, done = "") => {
     const root = tmp();
     const hook = "scripts/hooks/spec_reminder.py";
-    put(root, hook, fs.readFileSync(path.join(ROOT, hook), "utf8"));
-    put(
+    for (const f of [hook, "scripts/hooks/refused.py"])
+      putIn(root, f, fs.readFileSync(path.join(ROOT, f), "utf8"));
+    putIn(
       root,
       "docs/spec/changes/BACKLOG.md",
       `## Needs you\n${needs}\n## Done\n${done}\n`,
@@ -756,12 +729,16 @@ describe("the state is read, never a word near it (W-282)", () => {
   const premises = (text, backlog = "") => {
     const root = tmp();
     const change = "docs/spec/changes/2026-12-30-x/proposal.md";
-    put(root, "docs/spec/orca/README.md", "");
-    put(root, "packages/core/src/day/read.ts", "");
-    put(root, "shells/web/src/app/(app)/oggi/[[...day]]/actions.ts", "");
-    put(root, "scripts/reads.mjs", "");
-    put(root, change, `**Premises checked:** § below.\n\n## Premises checked\n${text}\n`);
-    put(root, "docs/spec/changes/BACKLOG.md", `## Needs you\n${backlog}\n`);
+    putIn(root, "docs/spec/orca/README.md", "");
+    putIn(root, "packages/core/src/day/read.ts", "");
+    putIn(root, "shells/web/src/app/(app)/oggi/[[...day]]/actions.ts", "");
+    putIn(root, "scripts/reads.mjs", "");
+    putIn(
+      root,
+      change,
+      `**Premises checked:** § below.\n\n## Premises checked\n${text}\n`,
+    );
+    putIn(root, "docs/spec/changes/BACKLOG.md", `## Needs you\n${backlog}\n`);
     const run = `import sys; from pathlib import Path; sys.path.insert(0, "scripts"); import check
 r = Path(sys.argv[1]); print(*(f[3] for f in check.check_orca(r, {}) if "remises checked»" in f[3] or "yc" in f[3]), sep="\\n")`;
     const out = execFileSync("python3", ["-c", run, root], {
@@ -786,10 +763,10 @@ r = Path(sys.argv[1]); print(*(f[3] for f in check.check_orca(r, {}) if "remises
   });
   it("a delta row cites its cell in every change folder, not in the last alone", () => {
     const root = tmp();
-    put(root, "docs/spec/orca/README.md", "");
-    put(root, "docs/spec/changes/BACKLOG.md", "");
-    put(root, "docs/spec/changes/2026-12-29-a/delta.md", "- **PAT-1** no cell\n");
-    put(root, "docs/spec/changes/2026-12-30-b/delta.md", "- **PAT-2** Z3\n");
+    putIn(root, "docs/spec/orca/README.md", "");
+    putIn(root, "docs/spec/changes/BACKLOG.md", "");
+    putIn(root, "docs/spec/changes/2026-12-29-a/delta.md", "- **PAT-1** no cell\n");
+    putIn(root, "docs/spec/changes/2026-12-30-b/delta.md", "- **PAT-2** Z3\n");
     const run = `import sys; from pathlib import Path; sys.path.insert(0, "scripts"); import check
 print(*(f[1] for f in check.check_orca(Path(sys.argv[1]), {}) if "a delta row" in f[3]))`;
     const out = execFileSync("python3", ["-c", run, root], {
@@ -966,10 +943,7 @@ print(json.dumps([m for (_,_,_,m) in floors.check(Path(sys.argv[1]))]))`,
   /** A made-up repo with the script in it. */
   const repo = () => {
     const root = tmp();
-    const put = (file, text) => {
-      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-      fs.writeFileSync(path.join(root, file), text);
-    };
+    const put = (file, text) => putIn(root, file, text);
     const git = (...args) =>
       execFileSync(
         "git",
@@ -1088,10 +1062,7 @@ print(json.dumps([m for (_,_,_,m) in floors.check(Path(sys.argv[1]))]))`,
 describe("the refactor's ledger: a held hand only shrinks (DT-65)", () => {
   const findings = (ledger, files) => {
     const root = tmp();
-    for (const [file, text] of Object.entries(files)) {
-      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-      fs.writeFileSync(path.join(root, file), text);
-    }
+    for (const [file, text] of Object.entries(files)) putIn(root, file, text);
     fs.mkdirSync(path.join(root, "scripts"), { recursive: true });
     fs.writeFileSync(path.join(root, "scripts/condense.json"), JSON.stringify(ledger));
     return JSON.parse(

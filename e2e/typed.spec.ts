@@ -1,22 +1,15 @@
 // A number typed or stepped is kept however its tile is left (PAT-13: «leaving or Enter saves»):
 // the audit of 24 Dec, faults door-1, undo-6 and devices-10, on the made-up account. Each trial
 // reads the number back from the server and puts the first one back.
-import { devices, expect, test as base, type Page } from "@playwright/test";
-import { idOf, MADE_UP, NOW, TODAY } from "./places";
+import { expect, test as base, type Page } from "@playwright/test";
+import { mine, touch } from "./phone";
+import { idOf, TODAY } from "./places";
 
 const test = base.extend<{ mine: Page }>({
   mine: async ({ browser }, use, info) => {
-    const context = await browser.newContext({
-      ...devices["iPhone 13"],
-      viewport: info.project.use.viewport!,
-      colorScheme: "dark",
-      baseURL: MADE_UP.url,
-      storageState: MADE_UP.state,
-    });
-    const page = await context.newPage();
-    await page.clock.setFixedTime(new Date(NOW));
+    const page = await mine(browser, info.project.use.viewport!);
     await use(page);
-    await context.close();
+    await page.context().close();
   },
 });
 /** A day nothing else measures. */
@@ -35,15 +28,10 @@ const LEAVE: Record<string, (page: Page) => Promise<unknown>> = {
   "a click outside": (page) => page.mouse.click(4, 300),
   "a touch outside": (page) => page.touchscreen.tap(4, 300),
   "a finger that lands to scroll": async (page) => {
-    const cdp = await page.context().newCDPSession(page);
-    const touch = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) =>
-      cdp.send("Input.dispatchTouchEvent", {
-        type,
-        touchPoints: y === undefined ? [] : [{ x: 4, y }],
-      });
-    await touch("touchStart", 400);
-    for (let y = 380; y >= 280; y -= 20) await touch("touchMove", y);
-    await touch("touchEnd");
+    const send = touch(await page.context().newCDPSession(page));
+    await send("touchStart", [4, 400]);
+    for (let y = 380; y >= 280; y -= 20) await send("touchMove", [4, y]);
+    await send("touchEnd");
   },
   "a reload": (page) => page.reload(),
 };
