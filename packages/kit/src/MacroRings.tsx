@@ -28,6 +28,7 @@ import {
   onRing,
   partClass,
   range,
+  ringSide,
 } from "./macro-rings";
 import { r2 } from "./numbers";
 
@@ -180,9 +181,8 @@ export function MacroRings({
 }) {
   const [ref, W] = useWidth(300);
   const rings = macroRings(data, by, lit);
-  const gap = 4;
-  // the tile's own size is kit.css's `--cell`, the same sum: the server's page has it already
-  const cell = Math.max(40, Math.floor((W - gap * (rings.length - 1)) / rings.length));
+  // the tile's own size is kit.css's `--cell`: the server's page has it already
+  const cell = ringSide(W, rings.length);
   const R = cell / 2 - 10;
   const c = cell / 2;
   const cut = GAP_PX / (2 * Math.PI * R);

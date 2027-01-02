@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { ringSide } from "./macro-rings";
 import { MacroRings } from "./MacroRings";
 
 const css = fs.readFileSync(
@@ -29,10 +30,7 @@ describe("a ring's square, its side (PAT-71)", () => {
     const sum =
       /--cell: max\(40px, round\(down, \(round\(100cqw, 1px\) - (\d+)px\) \/ (\d+), 1px\)\);/;
     const [, gaps, n] = sum.exec(css)!.map(Number);
-    // the drawing's: `MacroRings` `cell`, four rings, 4 px between them
     for (let w = 100; w <= 700; w++)
-      expect(Math.max(40, Math.floor((w - gaps!) / n!))).toBe(
-        Math.max(40, Math.floor((w - 4 * 3) / 4)),
-      );
+      expect(Math.max(40, Math.floor((w - gaps!) / n!))).toBe(ringSide(w, 4));
   });
 });

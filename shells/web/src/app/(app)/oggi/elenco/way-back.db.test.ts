@@ -189,7 +189,7 @@ it("an archived pasto or ingrediente is a row of the list, with nothing of it in
   ]);
 });
 
-it("with nothing archived the list is as it was: no field more, no statement more", async () => {
+it("with nothing archived the list is as it was: no field more", async () => {
   const l = await lists();
   expect([...l.foods, ...l.meals].some((r) => "gone" in r)).toBe(false);
   await removeBrand(db, a, brand);

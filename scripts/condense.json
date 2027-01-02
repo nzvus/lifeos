@@ -33,12 +33,12 @@
   "size": {
     "lines app": 22318,
     "lines features": 34822,
-    "lines core": 58617,
+    "lines core": 58627,
     "lines i18n": 2492,
-    "lines kit": 30893,
-    "comment bytes": 1412226,
+    "lines kit": 30874,
+    "comment bytes": 1412230,
     "lines src": 12,
-    "lines css": 15785,
-    "lines in all": 164939
+    "lines css": 15729,
+    "lines in all": 164874
   }
 }

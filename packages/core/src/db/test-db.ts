@@ -162,15 +162,25 @@ export const repair = (name: string) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-/** The statements sent to this client from now on: how many, and the last one's text. */
+/**
+ * The statements sent to this client from now on: how many, and the last one's text. A transaction's
+ * too: PGlite sends those from the transaction's own object, so a wrapped `client.query` alone never
+ * sees them.
+ */
 export function counting(client: PGlite) {
   const sent = { n: 0, text: "" };
-  const query = client.query.bind(client);
-  client.query = ((...args: Parameters<typeof query>) => {
-    sent.n += 1;
-    sent.text = args[0];
-    return query(...args);
-  }) as typeof query;
+  const told = <T extends Pick<PGlite, "query">>(of: T): T => {
+    const query = of.query.bind(of);
+    of.query = ((...args: Parameters<typeof query>) => {
+      sent.n += 1;
+      sent.text = args[0];
+      return query(...args);
+    }) as typeof of.query;
+    return of;
+  };
+  const transaction = client.transaction.bind(client);
+  client.transaction = (run) => transaction((tx) => run(told(tx)));
+  told(client);
   return sent;
 }
 

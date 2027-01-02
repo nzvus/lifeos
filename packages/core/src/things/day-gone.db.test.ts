@@ -129,13 +129,13 @@ describe.each(["walk", "run"] as const)(
       expect([after.total, after.spans.length]).toEqual([9000, 1]);
     });
 
-    it("no statement more than at an hour of that day; another user's is refused", async () => {
+    it("fewer statements than at an hour of that day; another user's is refused", async () => {
       const id = await route(mode);
       const [none, hour] = [
         await took(() => log(id, GONE, null)),
         await took(() => log(id, on(-4), 600)),
       ];
-      expect(none).toBeLessThanOrEqual(hour);
+      expect(none).toBeLessThan(hour);
       expect(await log(id, GONE, null, await user())).toEqual({
         ...{ ok: false, refused: "not_yet" },
       });
@@ -235,14 +235,14 @@ describe("a scheda put done on a day gone", () => {
     expect(await readRoutineSession(db, a, push, r.id)).toBe(r.id);
   });
 
-  it("no statement more than planned on a day to come, a percorso there too", async () => {
+  it("fewer statements than planned on a day to come, a percorso there too", async () => {
     const { push } = await trained();
     await route("walk");
     const [gone, coming] = [
       await took(() => log(push, GONE, null)),
       await took(() => log(push, on(3), 1080)),
     ];
-    expect(gone).toBeLessThanOrEqual(coming);
+    expect(gone).toBeLessThan(coming);
   });
 
   it("one in the Cestino, or with no esercizio: refused", async () => {

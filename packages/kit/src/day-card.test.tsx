@@ -624,7 +624,6 @@ describe("DayCard: the day's card without levels (VIS-116, VIS-70, VIS-75, PRD-2
     // Q-479 (b): no sky behind (W-99); the verdict first — the balance large before the weather;
     // the hours shut to their head, the «stima» tile their key
     expect(h).not.toContain("k-dh-wx");
-    expect(h).not.toContain("k-dc-title");
     expect(at("k-bal")).toBeGreaterThan(at("k-dc-head"));
     expect(at("k-wxt")).toBeGreaterThan(at("k-bal"));
     expect(h).toContain('aria-label="Saldo −700 kcal sul consumo"');

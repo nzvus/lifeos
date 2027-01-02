@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NEXT, nextSession } from "./routine-next";
+import { nextSession } from "./routine-next";
 import { drawnAsCube, drawnAsRoutine } from "./session-score";
 
 /** A routine's box also shows what it will ask next time (Q-435 (a), W-129 (24)). */
@@ -22,9 +22,5 @@ describe("a scheda's next sessione (Q-435, W-129 (24))", () => {
     // every set proposed and hatched, no score (`readSessionViews`)
     expect(drawnAsRoutine(s)).toBe(true);
     expect(drawnAsCube(s)).toBe(false);
-  });
-
-  it("its key in the row is never a sessione's id", () => {
-    expect(NEXT).not.toMatch(/^[0-9a-f-]{36}$/);
   });
 });

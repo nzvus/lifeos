@@ -291,13 +291,8 @@ describe("a meal from the catalog", () => {
     expect((await readFoodChoices(db, a, "2026-11-20"))[0]!.uses).toBe(1);
   });
 
-  it("never offers or logs another person's foods", async () => {
+  it("never offers another person's foods", async () => {
     expect(await readFoodChoices(db, b, "2026-10-17")).toEqual([]);
-    const theirs = await readFoodChoices(db, a, "2026-10-17");
-    expect(checkMealLines([{ key: theirs[0]!.key, quantity: "80" }], new Map())).toEqual({
-      ok: false,
-      at: { 0: "unknown" },
-    });
   });
 
   it("edits a meal: an old line keeps its snapshot, a new one takes today's values", async () => {

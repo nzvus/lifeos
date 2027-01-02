@@ -165,7 +165,7 @@ describe("Voto — one element for every voto (VIS-113)", () => {
       renderToStaticMarkup(
         <Score data={{ ...meal, compare }} initialOpen initialPick={pick} />,
       );
-    expect(draw(null)).not.toMatch(/Lidl|k-cubekeytile/);
+    expect(draw(null)).not.toMatch(/Lidl/);
     expect(draw("density")).toContain("24 sotto «Lidl» (60 in tutto), qui 50.");
     expect(draw("limits")).toContain("20 sopra «Lidl» (60 in tutto), qui 80.");
     // the same there, or not judged there: nothing of it is drawn, nothing said

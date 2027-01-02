@@ -19,6 +19,10 @@ import {
 } from "./nutrient-rows";
 import { cssShare, r2 } from "./numbers";
 
+/** A ring tile's side in a row `w` px wide, 4 px between two; kit.css's `--cell` is the same sum. */
+export const ringSide = (w: number, rings: number) =>
+  Math.max(40, Math.floor((w - 4 * (rings - 1)) / rings));
+
 type RingPart = {
   key: string;
   /** Grams where the part starts and ends, from zero along the macro. */

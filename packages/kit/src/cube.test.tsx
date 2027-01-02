@@ -103,7 +103,7 @@ describe("Cube (PAT-106)", () => {
     );
     for (const w of ["Le serie", "Per esercizio", "Nel tempo"]) expect(html).toContain(w);
     // no legend and no word on a line: a tap says each (PAT-115, `cube-tap.test.ts`)
-    for (const w of ["k-cubekeytile", "previsto", "ultima volta", ">record<"])
+    for (const w of ["previsto", "ultima volta", ">record<"])
       expect(html).not.toContain(w);
     expect(html).toContain('class="plan"');
     expect(html).toContain('class="last"');

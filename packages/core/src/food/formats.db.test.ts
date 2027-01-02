@@ -206,7 +206,7 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
       name: "750 g",
     });
     expect(await held()).toMatchObject({ name: "750 g", size: 750 });
-    expect(await revert(db, a, named.ok ? named.changes : [])).toBeTruthy();
+    expect(await revert(db, a, named.ok ? named.changes : [])).toEqual({ ok: true });
     expect(await held()).toMatchObject({ name: "grosso", size: 900 });
   });
 
