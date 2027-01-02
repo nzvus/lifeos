@@ -156,10 +156,20 @@ test("the server's page lacks a list this phone said it holds: loaded again, the
   await page.goto("about:blank");
   const tab = await hold();
   const at = await tapping("early", false);
-  // another tab in view tells its own lists, again and again, in the cookie the two share
+  // another tab in view told its own lists last, in the cookie the two share, whenever this one
+  // tells its own, till it is on the server's page. By no timer: an interval of 1 ms put the held
+  // clock (`offline.ts`) ever further behind, till no timer of the page ran, React's neither, and
+  // the page stayed on its wait (16 of 72)
   await at.addInitScript((marks) => {
-    if (location.pathname === "/oggi" && !location.search)
-      setInterval(() => (document.cookie = marks + "; path=/; SameSite=Lax"), 1);
+    const real = Object.getOwnPropertyDescriptor(Document.prototype, "cookie")!;
+    const others = marks + "; path=/; SameSite=Lax";
+    const before = () => location.pathname === "/oggi" && !location.search;
+    Object.defineProperty(document, "cookie", {
+      get: () => real.get!.call(document) as string,
+      set: (own: string) =>
+        real.set!.call(document, before() && own.startsWith("held=") ? others : own),
+    });
+    if (before()) document.cookie = others;
   }, marks);
   let loads = 0;
   at.on("request", (r) => {
