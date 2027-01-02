@@ -2,7 +2,7 @@
 // the usual, everywhere on the pages in use, each drawn one way. A new one of either is added here with what it means.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cutAt } from "./DayHours";
+import { cutAt } from "./day-rows";
 
 const css = readFileSync(new URL("../styles/kit.css", import.meta.url), "utf8").replace(
   /\/\*[\s\S]*?\*\//g,

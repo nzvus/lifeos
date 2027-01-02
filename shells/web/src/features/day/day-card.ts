@@ -11,6 +11,7 @@ import {
   type ProgressData,
   type TrendData,
   type DayLane,
+  type WaterLane,
   type SmallFactData,
   tint,
 } from "@lifeos/kit";
@@ -53,12 +54,16 @@ export function mealsOf(
   });
 }
 
+const L = common.lanes;
+
 /** The hours' lanes: sleep and session as spans, caffè in body as a level with its mark. */
 export function lanesOf(a: {
   items: readonly DayItem[];
   minuteOf: (t: Date) => number;
   frame: { at: number; end: number };
   doses: readonly { at: Date; mg: number }[];
+  /** The day's water by the hour (`waterHours`); none: no row. */
+  water?: WaterLane | null;
   /** The caffeine line the night starts to suffer from (mg in body). */
   mark: number;
 }): DayLane[] {
@@ -75,9 +80,11 @@ export function lanesOf(a: {
       .filter((s) => s.to > s.from);
   const lanes: DayLane[] = [];
   const sleep = span("sleep", "sleep");
-  if (sleep.length) lanes.push({ key: "sonno", glyph: { fam: "sleep" }, spans: sleep });
+  if (sleep.length)
+    lanes.push({ key: "sonno", name: L.sleep, glyph: { fam: "sleep" }, spans: sleep });
   const moto = span("train", "train");
-  if (moto.length) lanes.push({ key: "moto", glyph: { fam: "train" }, spans: moto });
+  if (moto.length)
+    lanes.push({ key: "moto", name: L.train, glyph: { fam: "train" }, spans: moto });
   if (a.doses.length) {
     const first = a.doses[0]!.at;
     const m0 = a.minuteOf(first);
@@ -86,6 +93,7 @@ export function lanesOf(a: {
       pts.push([m, caffeineLeft(a.doses, new Date(first.getTime() + (m - m0) * 60_000))]);
     lanes.push({
       key: "caffe",
+      name: L.caffeine,
       glyph: { fam: "drink", kind: "coffee" },
       level: {
         pts,
@@ -100,6 +108,13 @@ export function lanesOf(a: {
       },
     });
   }
+  if (a.water)
+    lanes.push({
+      key: "acqua",
+      name: L.water,
+      glyph: { fam: "drink", sub: "water" },
+      water: a.water,
+    });
   return lanes;
 }
 
@@ -250,6 +265,8 @@ export function dayCardOf(a: {
   > & {
     doses: readonly { at: Date; mg: number }[];
   };
+  /** The day's water over its frame (`waterHours`). */
+  water?: (frame: { at: number; end: number }) => WaterLane | null;
   night: DayItem | null;
   nights: readonly { day: IsoDate; start: Date; end: Date }[];
   sleepAt: ProgressData | null;
@@ -285,6 +302,7 @@ export function dayCardOf(a: {
           minuteOf: frameNow.minuteOf,
           frame: frameNow.frame,
           doses: a.energy.doses,
+          water: a.water?.(frameNow.frame) ?? null,
           // the bedtime line: under it, sleep is left alone (EFSA, compounds dossier §4)
           mark: BED_OK_MG,
         }),

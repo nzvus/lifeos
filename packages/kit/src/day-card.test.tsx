@@ -14,6 +14,7 @@ import {
 import { arrived, eatenLayers, rates, samples, stacked, valueAt } from "./day-hours";
 import { EnergyBars } from "./EnergyBars";
 import { DayHours, type DayHoursData } from "./DayHours";
+import { LaneRow } from "./day-rows";
 import { loadInside } from "./inside-late";
 import { ACTS_IN, SmallFacts, type SmallFactData } from "./SmallFact";
 import { Progress, type ProgressData } from "./Progress";
@@ -195,6 +196,7 @@ const H: DayHoursData = {
   lanes: [
     {
       key: "sonno",
+      name: "Sonno",
       glyph: { fam: "sleep" },
       spans: [{ from: 0, to: 420, fam: "sleep" }],
     },
@@ -260,7 +262,13 @@ describe("The day's hours (VIS-64, VIS-103, MOD-65; W-47 round 6, fault 3 and 4)
     expect(h).toContain('aria-label="Ritmo: tocca per il saldo"');
     // its reading a tile in the one head, with its word (Q-250 (a))
     expect(h).toMatch(/class="k-chead"[^]*k-hours-mode[^>]*>[^]*ritmo<\/button>/);
-    expect(h).toContain("span fam-sleep");
+    expect(
+      renderToStaticMarkup(
+        <svg>
+          <LaneRow l={H.lanes[0]!} y={0} height={22} X={(m) => m} W={9} now={780} />
+        </svg>,
+      ),
+    ).toContain("span fam-sleep");
     expect(
       renderToStaticMarkup(<DayHours d={{ ...H, now: null }} e={E} />),
     ).not.toContain("adesso");
@@ -281,10 +289,19 @@ describe("The day's hours (VIS-64, VIS-103, MOD-65; W-47 round 6, fault 3 and 4)
       [1380, 20],
     ];
     const lanes = [
-      { key: "caffè", glyph: { fam: "habit" }, level: { pts, mark: 50, fam: "habit" } },
+      {
+        key: "caffè",
+        name: "Caffeina",
+        glyph: { fam: "habit" },
+        level: { pts, mark: 50, fam: "habit" },
+      },
     ];
     const at = (now: number | null) =>
-      renderToStaticMarkup(<DayHours d={{ ...H, now, lanes }} e={E} />);
+      renderToStaticMarkup(
+        <svg>
+          <LaneRow l={lanes[0]!} y={0} height={22} X={(m) => m} W={1440} now={now} />
+        </svg>,
+      );
     expect(at(960)).toContain('class="level fam-habit"');
     expect(at(960)).toContain('class="ahead fam-habit"');
     expect(at(null)).not.toContain('class="ahead fam-habit"');

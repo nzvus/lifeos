@@ -51,6 +51,8 @@ export const common = {
     cost: "Costo",
   },
   /** The day's small facts, each named once grown. */
+  /** The rows under the day's hours, as their keys say them. */
+  lanes: { sleep: "Sonno", train: "Allenamento", caffeine: "Caffeina", water: "Acqua" },
   facts: { sleep: "Sonno", creatine: "Creatina", weight: "Peso", cost: "Costo" },
   /** A Box's slots by their key in the plan (`core/engines/view/box.ts`; Deliver ③, §132). */
   slots: {
