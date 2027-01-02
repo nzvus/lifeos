@@ -105,7 +105,7 @@ function withoutVariants<
     }),
     catalog_parts: [
       ...parts.filter((r) => !by.has(String(r["itemId"]))),
-      // every row gets the owner when it goes in (insertAll)
+      // every row gets the owner when it goes in (insertTables)
       ...plans.flatMap((p) =>
         p.lines.map((l, position) => ({ itemId: p.id, position, ...l })),
       ),
@@ -117,7 +117,7 @@ type AnyDb = PgDatabase<PgQueryResultHKT, Record<string, unknown>>;
 type Tx = Parameters<Parameters<AnyDb["transaction"]>[0]>[0];
 
 export async function loadFile(db: AnyDb, file: V2File, userId: string): Promise<void> {
-  await db.transaction((tx) => insertAll(tx, file, userId));
+  await db.transaction((tx) => insertTables(tx, prepared(file), userId));
 }
 
 /** The owner's rows in the v2 tables taken out, then the file loaded: one transaction. */
@@ -189,47 +189,41 @@ function prepared(file: V2File): V2Tables {
   );
 }
 
-async function insertAll(tx: Tx, file: V2File, userId: string): Promise<void> {
-  await insertTables(tx, prepared(file), userId);
-}
-
 async function insertTables(tx: Tx, tables: V2Tables, userId: string): Promise<void> {
-  {
-    for (const key of Object.keys(V2_TABLES) as V2TableKey[]) {
-      const table = V2_TABLES[key];
-      const columns = getTableColumns(table);
-      const dates = Object.entries(columns)
-        .filter(([, c]) => c.columnType === "PgTimestamp")
-        .map(([k]) => k);
-      let rows = tables[key] as Record<string, unknown>[];
-      const self = SELF[key];
-      if (self) rows = parentsFirst(rows, self);
-      const later = LATER[key] ?? [];
-      const ready = rows.map((r) => {
-        const row: Record<string, unknown> = { ...r, userId };
-        for (const l of later) row[l] = null;
-        for (const d of dates)
-          if (typeof row[d] === "string") row[d] = new Date(row[d] as string);
-        return row;
-      });
-      for (let i = 0; i < ready.length; i += CHUNK)
-        await tx
-          .insert(table)
-          .values(ready.slice(i, i + CHUNK) as (typeof table)["$inferInsert"][]);
-      const own = table as PgTable & { id: Column; userId: Column };
-      // the row's own `updatedAt` set with it: else Drizzle's `$onUpdate` stamps it now, and the
-      // rows loaded are not the rows sent (a device's first load, DT-66; a restore)
-      const stamped = "updatedAt" in columns;
-      for (const l of later)
-        for (const [i, r] of rows.entries())
-          if (typeof r[l] === "string")
-            await tx
-              .update(table)
-              .set({
-                [l]: r[l],
-                ...(stamped && { updatedAt: ready[i]!["updatedAt"] }),
-              } as never)
-              .where(and(eq(own.id, r["id"]), eq(own.userId, userId)));
-    }
+  for (const key of Object.keys(V2_TABLES) as V2TableKey[]) {
+    const table = V2_TABLES[key];
+    const columns = getTableColumns(table);
+    const dates = Object.entries(columns)
+      .filter(([, c]) => c.columnType === "PgTimestamp")
+      .map(([k]) => k);
+    let rows = tables[key] as Record<string, unknown>[];
+    const self = SELF[key];
+    if (self) rows = parentsFirst(rows, self);
+    const later = LATER[key] ?? [];
+    const ready = rows.map((r) => {
+      const row: Record<string, unknown> = { ...r, userId };
+      for (const l of later) row[l] = null;
+      for (const d of dates)
+        if (typeof row[d] === "string") row[d] = new Date(row[d] as string);
+      return row;
+    });
+    for (let i = 0; i < ready.length; i += CHUNK)
+      await tx
+        .insert(table)
+        .values(ready.slice(i, i + CHUNK) as (typeof table)["$inferInsert"][]);
+    const own = table as PgTable & { id: Column; userId: Column };
+    // the row's own `updatedAt` set with it: else Drizzle's `$onUpdate` stamps it now, and the
+    // rows loaded are not the rows sent (a device's first load, DT-66; a restore)
+    const stamped = "updatedAt" in columns;
+    for (const l of later)
+      for (const [i, r] of rows.entries())
+        if (typeof r[l] === "string")
+          await tx
+            .update(table)
+            .set({
+              [l]: r[l],
+              ...(stamped && { updatedAt: ready[i]!["updatedAt"] }),
+            } as never)
+            .where(and(eq(own.id, r["id"]), eq(own.userId, userId)));
   }
 }

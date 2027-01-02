@@ -7,6 +7,7 @@
 import { and, eq, ne, sql, type SQL } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
+import type { Answers } from "../db/together";
 import { entryLines, entryLineValues } from "../db/schema";
 import { driftAsked, keepDrift, type OnEntry } from "../catalog/keep-past";
 import { isKept } from "../food/kept-line";
@@ -169,12 +170,13 @@ const snapshotAsked = (w: Writer, id: string, lineId: string) => ({
     .from(entryLineValues)
     .where(and(ownedBy(entryLineValues, w.owner), eq(entryLineValues.lineId, lineId))),
 });
-type Found<F extends (...of: never[]) => Record<string, PromiseLike<unknown>>> = {
-  [K in keyof ReturnType<F>]: Awaited<ReturnType<F>[K]>;
-};
 
 /** What `snapshotAsked` found; undefined when not his or not eaten. Pure. */
-function snapshotOf({ entry: [row], line: [l], values }: Found<typeof snapshotAsked>) {
+function snapshotOf({
+  entry: [row],
+  line: [l],
+  values,
+}: Answers<ReturnType<typeof snapshotAsked>>) {
   if (!row || !isEaten(row.kind) || !l) return undefined;
   const per100 = Object.fromEntries(
     values.map((v) => [v.field, String(Number(v.num))] as const),
@@ -235,14 +237,15 @@ export function removeEntryLine(
 }
 
 /** What a line is on its brand: its ids, name, unit and snapshot per 100 (ADR-0007). */
-type LineBrand = {
-  itemId: string;
-  productId: string | null;
-  formatId: string | null;
-  name: string;
-  unit: string;
-  per100: Record<string, string>;
-};
+const lineBrand = z.object({
+  itemId: z.string(),
+  productId: z.string().nullable(),
+  formatId: z.string().nullable(),
+  name: z.string(),
+  unit: z.string(),
+  per100: z.record(z.string(), z.string()),
+});
+type LineBrand = z.infer<typeof lineBrand>;
 
 /**
  * A line of a live eaten entry moved to another brand and pack of the same food (Q-238 (a)): its
@@ -255,14 +258,7 @@ export const setEntryLineBrandVerb = defineVerb({
   input: z.object({
     id: z.string(),
     lineId: z.string(),
-    to: z.object({
-      itemId: z.string(),
-      productId: z.string().nullable(),
-      formatId: z.string().nullable(),
-      name: z.string(),
-      unit: z.string(),
-      per100: z.record(z.string(), z.string()),
-    }),
+    to: lineBrand,
   }),
   write: async (w, { id, lineId, to }): Promise<LineBrand | undefined> => {
     const read = await w.underLock({

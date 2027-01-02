@@ -14,12 +14,14 @@ import type { Writer } from "../verbs/writer";
 import {
   blockParts,
   blocksFrom,
+  daysOf,
   FROM,
   oneThing,
   parseRecurrence,
+  WEEKDAYS,
   type Block,
 } from "./blocks";
-import { daysOf, moveInto, recurrenceOn, standOf, WEEKDAYS } from "./repeat";
+import { moveInto, recurrenceOn, standOf } from "./repeat";
 
 /** The saved thing a repeat is of; null: of foods, or of a kind alone. */
 const thingOf = (b: Block) => b.of ?? b.items[0]?.itemId ?? null;

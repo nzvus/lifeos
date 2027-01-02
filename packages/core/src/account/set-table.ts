@@ -12,6 +12,17 @@ import { isPair } from "../engines/training/sides";
 import { ownedBy, type Owner } from "../identity/owner";
 import { placed } from "../training/history";
 
+/** An instant as «18:05» in the person's zone, or «18:05:09» with its seconds; "" for none. */
+export const clockIn =
+  (timeZone: string, seconds = false) =>
+  (d: Date | null) => {
+    if (!d) return "";
+    const { minute } = localParts(d, timeZone);
+    return [Math.floor(minute / 60), minute % 60, ...(seconds ? [d.getUTCSeconds()] : [])]
+      .map((n) => String(n).padStart(2, "0"))
+      .join(":");
+  };
+
 /** The columns between the session's name and its own fields, in Strong's order (`csv.ts`), by
  * their key: the screen's words are the shell's (`features/account/export-words.ts`). */
 export const SET_HEADER = [
@@ -105,13 +116,7 @@ export async function readSetRows(
   const kidsOf = new Map(ids.map((id) => [id, [] as typeof kids]));
   for (const k of kids) kidsOf.get(k.parentId!)!.push(k);
   /** With its seconds: a rest is told from one set's end to the next one's start. */
-  const time = (d: Date | null) => {
-    if (!d) return "";
-    const { minute } = localParts(d, timeZone);
-    return [Math.floor(minute / 60), minute % 60, d.getUTCSeconds()]
-      .map((n) => String(n).padStart(2, "0"))
-      .join(":");
-  };
+  const time = clockIn(timeZone, true);
   const cells = (s: SetRow, n: number) => [
     String(n),
     yes(s.warmup),

@@ -1,18 +1,19 @@
 // «Ripeti» (PL-44): an entry repeated from the day after — written planned by the day's Piano
 // (PL-40), done by its tick with the usual amounts, skipped, moved, changed and stopped; one left
 // untapped on a day gone counts nothing (PL-41, PL-42, DT-03); another user's is refused.
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { readDay } from "../day";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
-import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time";
+import { addDays, instantAt, type IsoDate } from "../engines/time";
 import { createEntry, setEntryStatus, setEntryTime, trashEntry } from "../entries";
 import { DAY_PART } from "../entries/day-part";
 import type { CheckedLine } from "../entries/check";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { ask } from "../read/door";
+import type { Asked } from "../sync/asked";
 import type { Verb } from "../verbs/door";
 import { seeded, strayId, undoLoop } from "../verbs/property";
 import { recorded } from "../verbs/undo";
@@ -25,18 +26,13 @@ import {
   repeatEntryVerb,
   stopRepeat,
   stopRepeatVerb,
-  type Asked,
   type RepeatWhen,
 } from "./repeat";
 import { revive, type Change } from "../verbs/writer";
+import { at8, clock, EVERY_DAY, NOW, repeatBed, TODAY } from "./test-repeat";
 import { writeDayPlan, writePlannedSessionVerb } from "./write-day";
 
-const clock: DayClock = { timeZone: "Europe/Rome", boundaryMin: 240 };
-const TODAY = "2026-11-11" as IsoDate; // a Wednesday
 const TOMORROW = addDays(TODAY, 1);
-const NOW = instantAt(TODAY, 1200, clock);
-const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
-const at8: RepeatWhen = { days: EVERY_DAY, at: { minute: 480 } };
 
 describe("«Ripeti» on an entry (PL-44)", () => {
   let db: Db;
@@ -101,18 +97,7 @@ describe("«Ripeti» on an entry (PL-44)", () => {
     repeatEntry(db, a, { id, when, amounts, today, clock, at: NOW });
   const stop = (id: string, today: IsoDate, owner = a) =>
     stopRepeat(db, owner, { id, today, clock, at: NOW });
-  const rows = (day: IsoDate, owner = a) =>
-    db
-      .select()
-      .from(s.entries)
-      .where(
-        and(
-          eq(s.entries.userId, owner.id),
-          eq(s.entries.day, day),
-          isNull(s.entries.parentId),
-          isNull(s.entries.deletedAt),
-        ),
-      );
+  const { rows } = repeatBed(() => ({ db, a, food: "" }));
   const amounts = async (id: string) =>
     (
       await db

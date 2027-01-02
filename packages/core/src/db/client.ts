@@ -76,6 +76,9 @@ export type HandleReads = {
   home: object;
   verify: boolean;
 };
+/** `home`: the handle's own reads; `stamp`: theirs, or a one-request copy's. */
+const handleOf = (home: { verify: boolean }, { stamp }: { stamp: unknown }) =>
+  ({ stamp, home, verify: home.verify }) as HandleReads;
 const handles = onePerProcess("handles", () => new WeakMap<object, HandleReads>());
 /** A PGlite client's reads, until its handle is made (`pgliteDb`). */
 const clients = new WeakMap<object, HandleReads>();
@@ -150,12 +153,7 @@ export function createDb(
     return send(config.text, (p as unknown[]) ?? [], config.rowMode === "array", config);
   };
   const db = drizzlePg(over(pool, { query: query(reads) }), { schema }) as unknown as Db;
-  const of = (stamp: HandleReads["stamp"]): HandleReads => ({
-    stamp,
-    home: reads,
-    verify: reads.verify,
-  });
-  handles.set(db, of(reads.stamp as HandleReads["stamp"]));
+  handles.set(db, handleOf(reads, reads));
   scopes.set(db, () => {
     const mine = reads.scope();
     // A transaction's writes go by its own client: the request reads the position again
@@ -174,7 +172,7 @@ export function createDb(
     const scoped = drizzlePg(over(pool, { query: query(mine), connect }), {
       schema,
     }) as unknown as Db;
-    handles.set(scoped, of(mine.stamp as HandleReads["stamp"]));
+    handles.set(scoped, handleOf(reads, mine));
     return scoped;
   });
   return db;
@@ -233,12 +231,7 @@ export function conditionalPglite(
     (t: string, p?: unknown[], o?: PgliteOptions) =>
       send(t, p ?? [], o?.rowMode === "array", o);
   (client as unknown as { query: unknown }).query = query(reads);
-  const of = (stamp: HandleReads["stamp"]): HandleReads => ({
-    stamp,
-    home: reads,
-    verify: reads.verify,
-  });
-  clients.set(client, of(reads.stamp as HandleReads["stamp"]));
+  clients.set(client, handleOf(reads, reads));
   // a transaction reads and writes by its own client: nothing computed around one is kept
   const plainTx = client.transaction.bind(client) as (
     ...b: unknown[]
@@ -258,7 +251,7 @@ export function conditionalPglite(
       }
     };
     const scoped = over(client, { query: query(mine), transaction });
-    clients.set(scoped, of(mine.stamp as HandleReads["stamp"]));
+    clients.set(scoped, handleOf(reads, mine));
     return scoped;
   };
 }

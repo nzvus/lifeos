@@ -14,12 +14,12 @@ import {
   entryLines,
   priceObservations,
 } from "../packages/core/src/db/schema";
+import { liveTwin } from "../packages/core/src/catalog/live";
 import { isValidGtin } from "../packages/core/src/food/barcode";
 import {
   createFormat,
   createProductFrom,
   packMade,
-  productByBrand,
   setPackPrice,
   setPackSize,
 } from "../packages/core/src/food/edit";
@@ -57,6 +57,19 @@ export type Packs = {
 
 type Item = { id: string; name: string; catalog: string; parentId: string | null };
 type Step = { what: string; run: (tx: Db) => Promise<void> };
+
+/** A name compared without case or the kind of space. */
+export const norm = (s: string) =>
+  s
+    .replace(/[\s\u00a0]+/g, " ")
+    .trim()
+    .toLowerCase();
+/** The live marca of a food, or pack of a marca, of that name. */
+export const under = (items: Item[], catalog: string, parentId: string, name: string) =>
+  items.find(
+    (i) =>
+      i.catalog === catalog && i.parentId === parentId && norm(i.name) === norm(name),
+  );
 
 /** A pack under another marca of its food, with the lines and the saved meals that name it. */
 async function movePack(tx: Db, owner: Owner, packId: string, brandId: string) {
@@ -96,19 +109,10 @@ export async function packSteps(
 ) {
   const { items, cibi: foods, has } = ctx;
   const { steps, kept, missing } = out;
-  const norm = (s: string) =>
-    s
-      .replace(/[\s ]+/g, " ")
-      .trim()
-      .toLowerCase();
   const brandOf = (food: string, brand: string) => {
     const c = foods.get(food.toLowerCase());
     if (!c) return { c: undefined, b: undefined };
-    const b = items.find(
-      (i) =>
-        i.catalog === "product" && i.parentId === c.id && norm(i.name) === norm(brand),
-    );
-    return { c, b };
+    return { c, b: under(items, "product", c.id, brand) };
   };
   const packOf = (r: PackRef) => {
     const { c, b } = brandOf(r.cibo, r.marca);
@@ -175,7 +179,7 @@ export async function packSteps(
           const made = await createProductFrom(tx, owner, c.id, r.to, b.id);
           const to =
             typeof made === "string"
-              ? await productByBrand(tx, owner, c.id, r.to)
+              ? await liveTwin(tx, owner, "product", r.to, c.id)
               : made.id;
           if (!to) throw new Error(`${label(r)}: marca «${r.to}» ${String(made)}`);
           await movePack(tx, owner, pack.id, to);
@@ -231,12 +235,7 @@ export async function packSteps(
       continue;
     }
     const name = F.num(p.size, p.unit);
-    const twin = b
-      ? items.find(
-          (i) =>
-            i.catalog === "format" && i.parentId === b.id && norm(i.name) === norm(name),
-        )
-      : undefined;
+    const twin = b && under(items, "format", b.id, name);
     if (twin) {
       kept.push(`${p.cibo} › ${p.marca} › ${name}: there already`);
       continue;

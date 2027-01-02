@@ -16,14 +16,12 @@ import { isLevelsRoot } from "../kinds/traits";
 import { isoDay } from "../kinds/recurrence";
 import { time } from "../entries/inputs";
 import { isRead, keepLater } from "../catalog/keep-past";
-import { liveItem, liveTwin, twinAsked } from "../catalog/live";
+import { liveItem, twinAsked } from "../catalog/live";
 import { asPast, foodOf, pastOf, type Past } from "../catalog/past-read";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
+import { OVER_BRANDS } from "./catalog";
 import { SNAPSHOT_FIELDS } from "./choices";
-import { COMPOUND_FIELDS } from "./compounds";
-import { KIND_FIELDS } from "./kinds";
-import { MICRO_FIELDS } from "./micros";
 import {
   brandRows,
   foodRows,
@@ -38,12 +36,6 @@ import {
 import { isPackName } from "./pack-name";
 import { OWN_FACTOR_FIELDS } from "./states";
 
-/** The fields a food or a brand carries as estimates per 100: kinds and micros (his §224). */
-const ESTIMATE_FIELDS = new Set<string>([
-  ...KIND_FIELDS,
-  ...MICRO_FIELDS,
-  ...COMPOUND_FIELDS,
-]);
 import { ESTIMATE_CONFIDENCE } from "./meal";
 import {
   mealCatalogs,
@@ -332,7 +324,7 @@ export const setEstimateVerb = defineVerb({
     if (
       meal
         ? !mealEstimateFits(field, Number(num ?? 0))
-        : !ESTIMATE_FIELDS.has(field) && !factor
+        : !OVER_BRANDS.has(field) && !factor
     )
       return "field";
     // sodium is read from the label's salt (micros.ts, the EU rule): a stored copy is never
@@ -491,26 +483,6 @@ export function setPackSize(
   name: string,
 ): Promise<boolean | "name"> {
   return call(db, owner, setPackSizeVerb, { formatId, size, name });
-}
-
-/** A live food's name, or null (the barcode band says whose a code is, his §226). */
-export async function readFoodName(
-  db: Db,
-  owner: Owner,
-  id: string,
-): Promise<string | null> {
-  const [row] = await db
-    .select({ name: catalogItems.name })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.id, id),
-        eq(catalogItems.catalog, "food"),
-        isNull(catalogItems.deletedAt),
-      ),
-    );
-  return row?.name ?? null;
 }
 
 /**
@@ -728,16 +700,6 @@ export function joinPack(
   intoId: string,
 ): Promise<"joined" | "gone" | "not twins" | "in use" | "has a barcode"> {
   return call(db, owner, joinPackVerb, { sizelessId, intoId, at: new Date() });
-}
-
-/** The live product of a food with this brand (ignoring case), or null. */
-export async function productByBrand(
-  db: Db,
-  owner: Owner,
-  foodId: string,
-  brand: string,
-): Promise<string | null> {
-  return liveTwin(db, owner, "product", brand, foodId);
 }
 
 /**

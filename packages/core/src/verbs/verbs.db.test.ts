@@ -25,6 +25,21 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
         (v) => [v.field, v.num !== null ? Number(v.num) : (v.text ?? v.bool)],
       ),
     );
+  const mk = async (catalog: string, name: string) =>
+    (
+      (await db
+        .insert(s.catalogItems)
+        .values({ userId: a.id, catalog, name })
+        .returning({ id: s.catalogItems.id })) as [{ id: string }]
+    )[0].id;
+  const line = (itemId: string, position: number, partItemId: string, quantity: string) =>
+    db
+      .insert(s.catalogParts)
+      .values({ userId: a.id, itemId, position, partItemId, quantity });
+  const parts = async (id: string) =>
+    (await db.select().from(s.catalogParts).where(eq(s.catalogParts.itemId, id)))
+      .map((p) => [p.partItemId, Number(p.quantity)])
+      .sort();
 
   beforeAll(async () => {
     const t = await createTestDb();
@@ -460,22 +475,6 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
   });
 
   it("a pasto that is only another's genitore is deleted, the child keeps its foods; a cibo in a pasto is refused (W-28, Q-117 (a))", async () => {
-    const mk = async (catalog: string, name: string) =>
-      (
-        (await db
-          .insert(s.catalogItems)
-          .values({ userId: a.id, catalog, name })
-          .returning({ id: s.catalogItems.id })) as [{ id: string }]
-      )[0].id;
-    const line = (
-      itemId: string,
-      position: number,
-      partItemId: string,
-      quantity: string,
-    ) =>
-      db
-        .insert(s.catalogParts)
-        .values({ userId: a.id, itemId, position, partItemId, quantity });
     const rice = await mk("food", "Riso (W-28)");
     const oil = await mk("food", "Olio (W-28)");
     const base = await mk("recipe", "Riso in bianco (W-28)");
@@ -483,10 +482,6 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
     await line(base, 1, oil, "10");
     const child = await mk("recipe", "Riso e olio doppio (W-28)");
     await line(child, 0, base, "2");
-    const parts = async (id: string) =>
-      (await db.select().from(s.catalogParts).where(eq(s.catalogParts.itemId, id)))
-        .map((p) => [p.partItemId, Number(p.quantity)])
-        .sort();
 
     // a food held by a meal: refused, the meal untouched
     expect(await act(db, a, "delete", "food", rice, {})).toMatchObject({
@@ -511,22 +506,6 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
   });
 
   it("an archived pasto lets go of its figli, as a deleted one does; restored, it comes back without the link; an archived cibo stays in its pasti (Q-447 (a), MOD-23)", async () => {
-    const mk = async (catalog: string, name: string) =>
-      (
-        (await db
-          .insert(s.catalogItems)
-          .values({ userId: a.id, catalog, name })
-          .returning({ id: s.catalogItems.id })) as [{ id: string }]
-      )[0].id;
-    const line = (
-      itemId: string,
-      position: number,
-      partItemId: string,
-      quantity: string,
-    ) =>
-      db
-        .insert(s.catalogParts)
-        .values({ userId: a.id, itemId, position, partItemId, quantity });
     const oat = await mk("food", "Avena (Q-447)");
     const milk = await mk("food", "Latte (Q-447)");
     const base = await mk("recipe", "Porridge (Q-447)");
@@ -534,10 +513,6 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
     await line(base, 1, milk, "200");
     const child = await mk("recipe", "Porridge doppio (Q-447)");
     await line(child, 0, base, "2");
-    const parts = async (id: string) =>
-      (await db.select().from(s.catalogParts).where(eq(s.catalogParts.itemId, id)))
-        .map((p) => [p.partItemId, Number(p.quantity)])
-        .sort();
 
     // a food archived: its meals hold it as before
     ok(await act(db, a, "archive", "food", milk, {}));

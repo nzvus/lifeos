@@ -8,84 +8,58 @@
 //    is the helper's;
 //  - the other `read…` it calls (a read that composes reads), and its callers: the files that
 //    name it outside tests, the tests that do, and whether a current page (rule 12, the list of
-//    `inventory.mjs`) reaches a calling file through the imports;
+//    `source.mjs`) reaches a calling file through the imports;
 //  - its group, by hand (`GROUP` below; the script fails on a function with no row there, or a
 //    row with no function), so the counts are the code's and only the reading is Claude's.
 // usage: node scripts/reads.mjs [out.tsv]   (prints the counts; writes every row to out.tsv)
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import { CURRENT, parse, relTo, resolver, routeOf, walk } from "./source.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const DIRS = {
-  "@/": "shells/web/src",
-  "@lifeos/core/": "packages/core/src",
-  "@lifeos/app/": "packages/app/src",
-  "@lifeos/kit/": "packages/kit/src",
-};
-const SRC = Object.values(DIRS).map((d) => path.join(ROOT, d));
-const rel = (f) => path.relative(ROOT, f).replaceAll(path.sep, "/");
-const walk = (dir) =>
-  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    const f = path.join(dir, e.name);
-    return e.isDirectory() ? (e.name === "node_modules" ? [] : walk(f)) : [f];
-  });
+const SRC = [
+  "shells/web/src",
+  "packages/core/src",
+  "packages/app/src",
+  "packages/kit/src",
+];
+const rel = relTo(ROOT);
 const isTs = (f) => /\.(ts|tsx|mts)$/.test(f) && !f.endsWith(".d.ts");
 const isTest = (f) => /\.test\.(ts|tsx)$|\/e2e\//.test(f);
-const files = SRC.flatMap(walk).filter(isTs);
+const files = SRC.flatMap((d) => walk(path.join(ROOT, d))).filter(isTs);
 
-const resolve = (from, spec) => {
-  let base = null;
-  if (spec === "@lifeos/kit") base = path.join(ROOT, DIRS["@lifeos/kit/"], "index");
-  for (const [p, d] of Object.entries(DIRS))
-    if (!base && spec.startsWith(p)) base = path.join(ROOT, d, spec.slice(p.length));
-  if (!base && spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
-  if (!base) return null;
-  for (const c of [
-    base,
-    base + ".ts",
-    base + ".tsx",
-    base + "/index.ts",
-    base + "/index.tsx",
-  ])
-    if (fs.existsSync(c) && fs.statSync(c).isFile()) return c;
-  return null;
-};
-const parse = (f) =>
-  ts.createSourceFile(
-    f,
-    fs.readFileSync(f, "utf8"),
-    ts.ScriptTarget.Latest,
-    true,
-    f.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-  );
+const resolve = resolver(ROOT);
 const src = new Map(files.map((f) => [f, parse(f)]));
 const isExported = (n) =>
   (ts.getCombinedModifierFlags(n) & ts.ModifierFlags.Export) !== 0;
 const READ = /^read[A-Z]/;
+/** The functions a file exports: each one's name, the function, its statement. */
+const functionsOf = (sf) =>
+  sf.statements
+    .filter(isExported)
+    .flatMap((s) =>
+      ts.isFunctionDeclaration(s) && s.name && s.body
+        ? [[s.name.text, s, s]]
+        : ts.isVariableStatement(s)
+          ? s.declarationList.declarations
+              .filter(
+                ({ name, initializer: fn }) =>
+                  ts.isIdentifier(name) &&
+                  fn &&
+                  (ts.isArrowFunction(fn) || ts.isFunctionExpression(fn)),
+              )
+              .map((d) => [d.name.text, d.initializer, s])
+          : [],
+    );
 
 // 1. The functions: `export (async) function readX` and `export const readX = (…) =>`.
 const fns = new Map(); // key file#name → row
 const key = (f, n) => `${rel(f)}#${n}`;
 for (const [f, sf] of src) {
   if (isTest(f)) continue;
-  for (const s of sf.statements) {
-    let name = null,
-      node = null;
-    if (ts.isFunctionDeclaration(s) && s.name && isExported(s) && s.body) {
-      name = s.name.text;
-      node = s;
-    } else if (ts.isVariableStatement(s) && isExported(s))
-      for (const d of s.declarationList.declarations)
-        if (
-          ts.isIdentifier(d.name) &&
-          d.initializer &&
-          (ts.isArrowFunction(d.initializer) || ts.isFunctionExpression(d.initializer))
-        ) {
-          name = d.name.text;
-          node = d.initializer;
-        }
-    if (!name || !READ.test(name)) continue;
+  for (const [name, node, s] of functionsOf(sf)) {
+    if (!READ.test(name)) continue;
     const params = node.parameters.map((p) => p.name.getText(sf)).join(", ");
     fns.set(key(f, name), {
       name,
@@ -217,29 +191,11 @@ for (const [f, sf] of src) {
   visit(sf);
 }
 
-// 4. Which pages reach a calling file (the current list of `inventory.mjs`, rule 12).
-const CURRENT = [
-  "/oggi/[[...day]]",
-  "/[area]/[[...day]]",
-  "/oggi/elenco",
-  "/[area]/elenco",
-  "/[area]/sessione/[id]",
-  "/oggi/andamento/come-valutiamo",
-  "/",
-  "/sign-in",
-  "/sign-up",
-];
+// 4. Which pages reach a calling file (the current list of `source.mjs`, rule 12).
 const APP = path.join(ROOT, "shells/web/src/app");
-const routeOf = (f) =>
-  "/" +
-  path
-    .relative(APP, f)
-    .replaceAll(path.sep, "/")
-    .replace(/\/?(page\.tsx|route\.ts)$/, "")
-    .split("/")
-    .filter((s) => !/^\(.*\)$/.test(s))
-    .join("/");
-const pages = files.filter((f) => f.startsWith(APP) && /(page\.tsx|route\.ts)$/.test(f));
+const pages = files.filter(
+  (f) => f.startsWith(APP) && /\/(page\.tsx|route\.ts)$/.test(f),
+);
 const closure = (start) => {
   const seen = new Set([start]);
   const todo = [start];
@@ -366,7 +322,6 @@ const GROUP = {
     "C",
     "readCreatineDoses + readNumbers (weigh-in) · creatine stores · one day",
   ],
-  readFoodName: ["O", "catalog · one food's name · own"],
   readFoodByBarcode: ["O", "catalog · the food of a barcode · own"],
   readRecipeName: ["O", "catalog · one meal's name · own"],
   readPreSessionUses: ["F", "meals before a session · count by thing · all time"],
@@ -521,10 +476,7 @@ const GROUP = {
 //  M  a read of a measure: `lineValues`, which joins 3c.
 // A kind that does not hold is said in its line («!»).
 const HELPERS = {
-  twinAsked: [
-    "W",
-    "a live twin by name; `liveTwin` (the verbs, productByBrand, recipeIdByName), `readFor`",
-  ],
+  twinAsked: ["W", "a live twin by name; `liveTwin` (the verbs), `readFor`"],
   onSettingsNow: [
     "W",
     "the settings as they are, for an «Annulla» that moved a part; `revert`",
@@ -665,6 +617,7 @@ const HELPERS = {
     "N",
     "a side's live entries and lines, for the sync's random runs; test-cross.ts",
   ],
+  outbox: ["N", "a made-up phone's outbox, for the sync's tests; test-phone.ts"],
   userKindId: ["W", "a kind's id after one is made; tracker-actions.ts:65"],
 };
 
@@ -750,27 +703,8 @@ const WRITE = new Set(["insert", "update", "delete"]);
 const others = [];
 for (const [f, sf] of src) {
   if (isTest(f)) continue;
-  for (const s of sf.statements) {
-    let name = null,
-      node = null;
-    if (ts.isFunctionDeclaration(s) && s.name && isExported(s) && s.body) {
-      name = s.name.text;
-      node = s;
-    } else if (ts.isVariableStatement(s) && isExported(s))
-      for (const d of s.declarationList.declarations)
-        if (
-          ts.isIdentifier(d.name) &&
-          d.initializer &&
-          ts.isArrowFunction(d.initializer)
-        ) {
-          name = d.name.text;
-          node = d.initializer;
-        }
-    if (
-      !name ||
-      READ.test(name) ||
-      !node.parameters.some((p) => p.name.getText(sf) === "db")
-    )
+  for (const [name, node] of functionsOf(sf)) {
+    if (READ.test(name) || !node.parameters.some((p) => p.name.getText(sf) === "db"))
       continue;
     let selects = 0,
       writes = 0;

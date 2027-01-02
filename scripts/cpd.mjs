@@ -3,35 +3,13 @@
 // it, so CI fails a PR that copies a shape instead of making it a kit piece (rule of three).
 //
 // usage: node scripts/cpd.mjs [--save]   (--save writes the baseline: only after a drop)
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
+import { copies } from "./source.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const BASELINE = process.env.CPD_BASELINE ?? path.join(ROOT, "scripts/cpd-baseline.json");
-const out = fs.mkdtempSync(path.join(os.tmpdir(), "cpd-"));
-
-execFileSync(
-  path.join(ROOT, "node_modules/.bin/jscpd"),
-  [
-    "packages/core/src",
-    "shells/web/src",
-    "packages/kit/src",
-    "--format",
-    "typescript,tsx",
-    "--ignore",
-    "**/*.test.ts,**/*.test.tsx,**/*.generated.ts",
-    "--reporters",
-    "json",
-    "--output",
-    out,
-    "--silent",
-  ],
-  { cwd: ROOT, stdio: ["ignore", "ignore", "inherit"] },
-);
-const report = JSON.parse(fs.readFileSync(path.join(out, "jscpd-report.json"), "utf8"));
-fs.rmSync(out, { recursive: true, force: true });
+const report = copies(ROOT);
 const now = {
   duplicatedLines: report.statistics.total.duplicatedLines,
   clones: report.statistics.total.clones,

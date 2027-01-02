@@ -127,6 +127,13 @@ export function onPage(root: () => unknown) {
     },
   };
 }
+/** Every element of a drawn tree, in order; the pieces in it not drawn. */
+export function all(tree: unknown): El[] {
+  if (Array.isArray(tree)) return tree.flatMap(all);
+  if (!tree || typeof tree !== "object" || !("props" in tree)) return [];
+  const el = tree as El;
+  return [el, ...all(el.props["children"])];
+}
 /** The first props of a drawn tree that `is` picks. */
 export function find(tree: unknown, is: (p: Props) => boolean): Props {
   const seen: unknown[] = [tree];

@@ -1,9 +1,10 @@
 // A small fact tapped (PAT-13, W-273 (4)): it grows where it stands, one at a time, and the same
 // tap shuts it. No DOM in node: the small React.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Grown } from "./grown";
 import type { SmallFactData } from "./SmallFact";
 import type { El } from "./test-react";
+import { onSmallPage } from "./testing/small-page";
 
 vi.mock("react", async (actual) => ({
   ...(await actual<typeof import("react")>()),
@@ -24,17 +25,7 @@ const day: SmallFactData[] = [
   { key: "cost", name: "Costo", draw: { kind: "none" }, v: "5 €", w: "", trend },
 ];
 
-beforeEach(async () => {
-  vi.resetModules();
-  await import("react");
-  vi.stubGlobal("window", small.it!.page);
-  vi.stubGlobal("document", small.it!.page);
-  await (await import("./inside-late")).loadInside();
-});
-afterEach(() => {
-  small.it!.leave();
-  vi.unstubAllGlobals();
-});
+onSmallPage(small);
 
 /** The facts on a page: its tiles as they stand, its part. */
 async function onPage(facts: () => SmallFactData[]) {

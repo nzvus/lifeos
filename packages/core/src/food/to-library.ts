@@ -24,7 +24,7 @@ import { expandParts, NAME_MAX, type Part } from "../catalog/family";
 import { storedBrand } from "../catalog/offered";
 import { defineVerb, run } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { recipeName } from "./recipes";
+import { estimateRows, recipeName } from "./recipes";
 import {
   GRAMS_FIELD,
   isMealEstimateField,
@@ -36,7 +36,6 @@ import {
   addWay,
   dishOver,
   dishWays,
-  estimateRows,
   mealNamed,
   mealsAsked,
   nameOn,

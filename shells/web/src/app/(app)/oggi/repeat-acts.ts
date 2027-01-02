@@ -8,15 +8,14 @@
 import { logicalDay } from "@lifeos/core/engines/time";
 import { skipDay } from "@lifeos/core/plans/repeat-day";
 import {
-  asked as askedShape,
   readRepeat,
   repeatEntry,
   repeatWhen,
   stopRepeat,
-  type Asked,
   type RepeatNow,
   type RepeatWhen,
 } from "@lifeos/core/plans/repeat";
+import { asked as askedShape, type Asked } from "@lifeos/core/sync/asked";
 import { NAMES } from "@/features/day/words";
 import type { Place } from "./day-acts";
 

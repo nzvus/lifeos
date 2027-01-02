@@ -18,7 +18,7 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
-import { createTestDb, createTestUser } from "../db/test-db";
+import { counting, createTestDb, createTestUser } from "../db/test-db";
 import { loadDays, readClock, type DayItem } from "../day";
 import { readEntryBand } from "../day/hours";
 import { addDays, type IsoDate } from "../engines/time";
@@ -82,24 +82,20 @@ async function seedActivities(db: Db, who: Owner, r: Seeded, count: number) {
 
 describe("slice 6: the backlog's reads through the door (PAT-114, DT-30)", () => {
   let db: Db;
-  let statements = 0;
+  let sent: ReturnType<typeof counting>;
   let close: () => Promise<void>;
   const people: Owner[] = [];
   const counted = async <T>(f: () => Promise<T>): Promise<[T, number]> => {
-    const before = statements;
+    const before = sent.n;
     const out = await f();
-    return [out, statements - before];
+    return [out, sent.n - before];
   };
 
   beforeAll(async () => {
     const t = await createTestDb({ reads: "plain" });
     db = t.db as never as Db;
     close = t.close;
-    const query = t.client.query.bind(t.client);
-    t.client.query = ((...args: Parameters<typeof query>) => {
-      statements += 1;
-      return query(...args);
-    }) as typeof t.client.query;
+    sent = counting(t.client);
     for (const [email, n] of [
       ["a@example.invalid", 61],
       ["b@example.invalid", 62],

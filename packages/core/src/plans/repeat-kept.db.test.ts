@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
-import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time";
+import { addDays, instantAt, type IsoDate } from "../engines/time";
 import {
   createEntry,
   restoreEntry,
@@ -18,14 +18,11 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { saveSet, setReadiness } from "../training/write";
 import { readBlocks } from "./blocks";
 import { repeatEntry, stopRepeat, type RepeatWhen } from "./repeat";
+import { at8, clock, EVERY_DAY, repeatBed, TODAY } from "./test-repeat";
 import { readThingDays } from "./thing-days";
 import { writeDayPlan } from "./write-day";
 
-const clock: DayClock = { timeZone: "Europe/Rome", boundaryMin: 240 };
-const TODAY = "2026-11-11" as IsoDate; // a Wednesday
 const TOMORROW = addDays(TODAY, 1);
-const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
-const at8: RepeatWhen = { days: EVERY_DAY, at: { minute: 480 } };
 const at = (day: IsoDate, minute: number) => instantAt(day, minute, clock);
 
 describe("what a repeat keeps (PL-44)", () => {
@@ -44,13 +41,7 @@ describe("what a repeat keeps (PL-44)", () => {
     a = ownerFromVerifiedSession(u);
   });
 
-  const item = async (catalog: string, name: string) => {
-    const [r] = await db
-      .insert(s.catalogItems)
-      .values({ userId: a.id, catalog, name })
-      .returning({ id: s.catalogItems.id });
-    return r!.id;
-  };
+  const { item } = repeatBed(() => ({ db, a, food: "" }));
   /** One food put by hand on a day; planned, as every one after `now` is. */
   const byHand = (food: string, day: IsoDate, minute: number, now = at(TODAY, 0)) =>
     createEntry(

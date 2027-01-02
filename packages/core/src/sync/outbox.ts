@@ -20,13 +20,11 @@ import { user } from "../db/schema/auth";
 import { changes } from "../db/schema/changes";
 import { ownedBy, ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import type { Change } from "../verbs/writer";
+import { rowsOf } from "./list";
 import { ownerRows, type Load } from "./load";
 
 /** The device's row: its id, whose rows it holds (null before the first load), its mark. */
 export type DeviceRow = { device: string; owner: string | null; mark: number | null };
-
-const rowsOf = (res: unknown): Record<string, unknown>[] =>
-  Array.isArray(res) ? res : ((res as { rows?: Record<string, unknown>[] }).rows ?? []);
 
 /** The device's own tables, made at its first open: no migration holds them. */
 export const DEVICE_TABLES = [
@@ -186,10 +184,9 @@ export type Held = {
 export async function readHeld(db: Db, owner: Owner, device: string): Promise<Held> {
   return db.transaction(async (tx) => {
     const t = tx as unknown as Db;
-    const [row] = rowsOf(await t.execute(sql`select mark from device.state`));
     return {
       device,
-      mark: row?.["mark"] == null ? null : Number(row["mark"]),
+      mark: (await readDeviceRow(t)).mark,
       outbox: await outboxCount(t, owner, device),
       tables: await ownerRows(t, owner),
     };

@@ -31,7 +31,7 @@ import { checkedEntry, time } from "./inputs";
 import { sourcesAsked, withSources } from "./line-sources";
 import { dropLines, linesLater, ownLines } from "./lines";
 import { PAST_PLAN, setEntryStatus, swapPlannedStart, type Status } from "./status";
-import { stateAt, stateMoved, TIMING_DEFAULTS, timingOf } from "./timing";
+import { stateAt, stateMoved, timingOf } from "./timing";
 import { entryAsked } from "./values";
 
 export { setEntryChoice, setEntryNum, setEntryServings } from "./values";
@@ -44,19 +44,6 @@ export {
   setEntryLineBrand,
   setEntryLineQuantity,
 } from "./lines";
-
-/**
- * The time decides the state (MOD-15 as amended, reframe §11; his 15 and 20 Nov): after now + the
- * slack an entry is planned, at now or before it is done, whatever the form said. Skipped is kept.
- */
-export function statusAt<S extends "planned" | "done" | "skipped">(
-  status: S,
-  startAt: Date | null | undefined,
-  now: Date = new Date(),
-  slackMin: number = TIMING_DEFAULTS.slackMin,
-): "planned" | "done" | "skipped" {
-  return stateAt(status, startAt, slackMin, now);
-}
 
 /** An entry's values as rows of `entry_values`; `only`: of these fields. */
 const valueRows = (
@@ -155,7 +142,7 @@ export async function createEntry(
   // the time.
   const status = e.blockId
     ? e.status
-    : statusAt(e.status, e.startAt, now, (await readTiming(db, owner)).slackMin);
+    : stateAt(e.status, e.startAt, (await readTiming(db, owner)).slackMin, now);
   return call(db, owner, createEntryVerb, { ...e, status }, into, id);
 }
 

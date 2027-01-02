@@ -14,8 +14,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { setClosure } from "@lifeos/core/day/closure";
 import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
-import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
-import { addDays, logicalDay } from "@lifeos/core/engines/time";
+import { createTestDb } from "@lifeos/core/db/test-db";
+import { addDays } from "@lifeos/core/engines/time";
 import {
   addEntryLine,
   createEntry,
@@ -29,13 +29,8 @@ import {
   trashEntry,
 } from "@lifeos/core/entries";
 import { saveDock } from "@lifeos/core/account/dock";
-import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { toLibrary } from "@lifeos/core/food/to-library";
-import {
-  ownedBy,
-  ownerFromVerifiedSession,
-  type Owner,
-} from "@lifeos/core/identity/owner";
+import { ownedBy, type Owner } from "@lifeos/core/identity/owner";
 import { readAside } from "@lifeos/core/sync/outbox";
 import { logEstimate, logThing } from "@lifeos/core/things/log";
 import { act } from "@lifeos/core/verbs/index";
@@ -46,7 +41,19 @@ import { readRepeat, repeatEntry } from "@lifeos/core/plans/repeat";
 import type { Place } from "../../(app)/oggi/day-acts";
 import { crossDrink, heldThenJoined, there } from "./test-cross";
 import { seededServer } from "./test-ids";
-import { drawn, ids, phone, type Fault, type Phone, type Routes } from "./test-phone";
+import {
+  clock,
+  ctx,
+  drawn,
+  ids,
+  now,
+  person,
+  phone,
+  TODAY,
+  type Fault,
+  type Phone,
+  type Routes,
+} from "./test-phone";
 
 const state = vi.hoisted(() => ({ db: null as unknown, session: null as unknown }));
 vi.mock("server-only", () => ({}));
@@ -60,10 +67,6 @@ const routes: Routes = {
   signIn: (o) => void (state.session = { user: { id: o.id } }),
 };
 
-const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
-const now = new Date("2026-12-22T09:00:00Z");
-const TODAY = logicalDay(now, clock);
-
 let server: Db;
 const closes: (() => Promise<unknown>)[] = [];
 beforeAll(async () => {
@@ -75,14 +78,6 @@ afterAll(async () => {
   for (const c of closes) await c();
 });
 
-let people = 0;
-async function person(): Promise<Owner> {
-  const o = ownerFromVerifiedSession(
-    await createTestUser(server as never, `o${++people}@example.test`),
-  );
-  await server.insert(s.settings).values({ userId: o.id, timezone: "Europe/Rome" });
-  return o;
-}
 async function phoneOf(o: Owner): Promise<Phone> {
   const p = await phone(o, routes);
   closes.push(p.close);
@@ -120,12 +115,6 @@ const lineOf = async (db: Db, o: Owner, r: Seeded) => {
     .where(ownedBy(s.entryLines, o));
   return rows.length ? r.pick(rows.sort((a, b) => a.id.localeCompare(b.id))) : null;
 };
-const ctx = async (db: Db, o: Owner) => ({
-  clock,
-  now,
-  today: TODAY,
-  choices: await readFoodChoices(db, o, TODAY),
-});
 const EATEN = ["meal", "intake"];
 const WRITES: Record<string, Write> = {
   water: async (db, o, r) =>
@@ -280,7 +269,7 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
     "random run %i",
     async (seed) => {
       await seededServer(seed, server, (db) => void (state.db = server = db));
-      const o = await person();
+      const o = await person(server);
       await furnish(server, o, TODAY);
       const r = seeded(2_237 + seed);
       const phones = [await phone(o, routes), await phone(o, routes)];
@@ -422,7 +411,7 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
 
 /** One phone in step with the server, a pasto of one line on both; its id. */
 async function withMeal() {
-  const o = await person();
+  const o = await person(server);
   const p = await phoneOf(o);
   const made = await logEstimate(
     server,
@@ -484,7 +473,7 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
   });
 
   it("the Piano of today written on both: one entry of its blocco, nothing aside (PL-40)", async () => {
-    const o = await person();
+    const o = await person(server);
     const [block] = await server
       .insert(s.catalogItems)
       .values({ userId: o.id, catalog: "block", name: "Blocco" })
@@ -523,7 +512,7 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
   });
 
   it("a day taken out here, that repeat's row written there: the entry goes, nothing aside (PL-44)", async () => {
-    const o = await person();
+    const o = await person(server);
     const [food] = await server
       .insert(s.catalogItems)
       .values({ userId: o.id, catalog: "food", name: "Avena" })
@@ -690,7 +679,7 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
   });
 
   it("a saved pasto taken away here, joined and not heard, then its entry changed there: it stays with its ingredients", async () => {
-    const o = await person();
+    const o = await person(server);
     await furnish(server, o, TODAY);
     const p = await phoneOf(o);
     await p.device.kick();
@@ -749,7 +738,7 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
   });
 
   it("a planned blocco ticked offline and on the server too: the sync goes on", async () => {
-    const o = await person();
+    const o = await person(server);
     await furnish(server, o, TODAY);
     const p = await phoneOf(o);
     await p.device.kick();

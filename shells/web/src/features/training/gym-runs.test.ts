@@ -13,13 +13,12 @@ vi.mock("./pausa-push", () => ({ usePausaPush: () => {} }));
 import type { SetInput } from "@lifeos/core/training/set-input";
 import { training } from "@/i18n/training";
 import { make } from "./test-tabs";
-import { done, exercise, online, open, phone, T0, wait } from "./test-gym";
+import { done, exercise, lost, online, open, phone, T0, wait } from "./test-gym";
 import type { Sent } from "./gym-sent";
 import type { DoneSet, GymExercise } from "./gym-types";
 import { useSent } from "./use-sent";
 
 const GONE = training.gym.gone;
-const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 const record = () =>
   JSON.parse(phone.get("lifeos:gym:s") ?? "{}") as {
     sent?: Sent[];

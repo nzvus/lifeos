@@ -1,18 +1,9 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as s from "./schema";
-import { createTestDb, createTestUser } from "./test-db";
+import { createTestDb, createTestUser, repair } from "./test-db";
 
-// The food data repairs (0012, 0013), as migrate applies them: statements split on drizzle's
-// breakpoint. The older repairs are in data-repair.test.ts.
-const repair = (name: string) =>
-  readFileSync(join(__dirname, "../../../../drizzle/" + name + ".sql"), "utf8")
-    .split("--> statement-breakpoint")
-    .map((x) => x.trim())
-    .filter(Boolean);
-
+// The food data repairs (0012, 0013). The older repairs are in data-repair.test.ts.
 const PACKS = repair("0012_data_repair_packs");
 
 describe("data repair FD-95, PAT-111: cooked onto its cibo, a riga's confezione when nothing is guessed (Q-293, Q-297, Q-298 (a))", () => {

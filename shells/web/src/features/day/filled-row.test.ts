@@ -10,7 +10,7 @@ vi.mock("react", async (orig) => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("./water-here", () => ({ useWaterHere: () => null }));
 
-import { draw, leave } from "../../../../../packages/kit/src/test-react";
+import { all, draw, leave, type El } from "../../../../../packages/kit/src/test-react";
 import type { PlannedBlock } from "@lifeos/core/plans";
 import { heldHere, KeyToast, PlanBox, SwipeRow } from "@lifeos/kit";
 import { repeat as W } from "@/i18n/repeat";
@@ -27,13 +27,6 @@ vi.stubGlobal("sessionStorage", { removeItem: () => {} });
 afterEach(() => leave());
 
 const landed = () => new Promise((r) => setTimeout(r, 0));
-type El = { type: unknown; props: Record<string, never> };
-function all(tree: unknown): El[] {
-  if (Array.isArray(tree)) return tree.flatMap(all);
-  if (!tree || typeof tree !== "object" || !("props" in tree)) return [];
-  const el = tree as El;
-  return [el, ...all(el.props["children"])];
-}
 
 /** The rows of a day a repeat, a ciclo's turn, a turn's own blocco and a percorso's fill. */
 const base = { itemId: null, kind: "meal", minute: 1200, part: null, durationMin: null };

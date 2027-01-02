@@ -1,8 +1,9 @@
 // The live gym's words grow out of their own tile (PAT-13, W-273 (4)): under its line, one at a
 // time, the same tap shuts; the advice gives its room meanwhile. The voto and a chip's verbs too
 // (W-273 (4), rows 12 and 7). No DOM in node: the small React.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Grown } from "./grown";
+import { onSmallPage } from "./testing/small-page";
 
 vi.mock("react", async (actual) => ({
   ...(await actual<typeof import("react")>()),
@@ -13,17 +14,7 @@ const small = vi.hoisted(() => ({ it: null as typeof import("./test-react") | nu
 const settle = () => new Promise((r) => setTimeout(r, 20));
 type Props = Record<string, unknown>;
 
-beforeEach(async () => {
-  vi.resetModules();
-  await import("react");
-  vi.stubGlobal("window", small.it!.page);
-  vi.stubGlobal("document", small.it!.page);
-  await (await import("./inside-late")).loadInside();
-});
-afterEach(() => {
-  small.it!.leave();
-  vi.unstubAllGlobals();
-});
+onSmallPage(small);
 
 /** What is drawn, in order: a growing tile by its key, a part by what it says, the advice, the key. */
 function order(tree: unknown): string[] {

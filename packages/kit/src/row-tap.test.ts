@@ -1,7 +1,8 @@
 // The day's rows, the clock and «Ripeti» say their signs where they are touched (PAT-115, W-267):
 // the tap still does what it did. No DOM in node: the small React.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { El } from "./test-react";
+import { onSmallPage } from "./testing/small-page";
 
 vi.mock("react", async (actual) => ({
   ...(await actual<typeof import("react")>()),
@@ -9,22 +10,7 @@ vi.mock("react", async (actual) => ({
 }));
 const small = vi.hoisted(() => ({ it: null as typeof import("./test-react") | null }));
 
-beforeEach(async () => {
-  vi.resetModules();
-  await import("react");
-  vi.stubGlobal("window", small.it!.page);
-  const page = { querySelector: () => null, documentElement: { style: {} } };
-  vi.stubGlobal("document", Object.assign(new EventTarget(), page));
-  // no stylesheet: what shuts shuts at once (`leaveMs`)
-  // what follows a tile as it shuts turns at the browser’s pace: nothing turns here
-  vi.stubGlobal("requestAnimationFrame", () => 0);
-  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
-  await (await import("./inside-late")).loadInside();
-});
-afterEach(() => {
-  small.it!.leave();
-  vi.unstubAllGlobals();
-});
+onSmallPage(small);
 
 /** What a ref is given: a bar 1440 px wide, at the page's left. */
 const element = () => ({
