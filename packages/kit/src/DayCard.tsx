@@ -16,7 +16,7 @@
  * facts (sleep, creatine, the goal, the cost), with the micros' skyline before them (task 7). The sky and the weather's clouds stay
  * behind the whole card (VIS-61, VIS-75). Each tap grows in place; nothing opens a page.
  */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { BalanceTile } from "./BalanceTile";
 import { DayHours, type DayHoursData } from "./DayHours";
 import { EnergyBars } from "./EnergyBars";
@@ -27,7 +27,6 @@ import { useGrown } from "./grown";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
 import { WeatherTile } from "./WeatherTile";
 import { NumberTile, Score, type CriteriaData } from "./Score";
-import type { DayHeroData } from "./DayHero";
 import { skyStyle } from "./sky";
 import { WORDS } from "./words";
 import type { NutrientsData } from "./nutrient-rows";
@@ -37,7 +36,16 @@ export type DayCardData = {
   /** The clock's minute, null on another day (the sky at noon). */
   now: number | null;
   /** «awaited»: asked for and not here yet, so its room alone is kept. */
-  weather?: NonNullable<DayHeroData["weather"]> | "awaited" | undefined;
+  weather?:
+    | {
+        sky: "sun" | "partly" | "cloud" | "fog" | "rain" | "snow" | "storm";
+        temp: string;
+        word: string;
+        /** The weather's own card with its levels (hours, air, sun arc). */
+        panel?: ReactNode;
+      }
+    | "awaited"
+    | undefined;
   score: CriteriaData | null;
   energy: EnergyData | null;
   hours: DayHoursData | null;

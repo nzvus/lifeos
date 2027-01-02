@@ -42,7 +42,6 @@
       "by": "AddTile (PAT-109)",
       "where": "every «+» and search of Oggi, the Elenco and the gym",
       "importers": [
-        "packages/kit/src/Capture.tsx",
         "packages/kit/src/Composer.tsx",
         "packages/kit/src/MergeSheet.tsx",
         "shells/web/src/features/food/FoodSearch.tsx",
@@ -64,13 +63,6 @@
       "by": "the sessione's box, round K (PAT-106; W-129)",
       "where": "everywhere; with it go the gym's PlanBox and ActionRow, which stay current elsewhere",
       "importers": ["shells/web/src/features/training/Gym.tsx"]
-    },
-    {
-      "piece": "Capture",
-      "file": "packages/kit/src/Capture.tsx",
-      "by": "AddTile (PAT-109)",
-      "where": "everywhere",
-      "importers": ["shells/web/src/features/gallery/Pieces.tsx"]
     }
   ],
   "classes": [
@@ -81,7 +73,6 @@
       "where": "everywhere; a current screen's use is redrawn as a round first (rule 3)",
       "users": [
         "packages/kit/src/Banner.tsx",
-        "packages/kit/src/Capture.tsx",
         "packages/kit/src/Composer.tsx",
         "packages/kit/src/Confirm.tsx",
         "packages/kit/src/Library.tsx",

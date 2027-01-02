@@ -160,7 +160,6 @@ const EDIT = [
   "Recurrence",
   "Timer",
   "Find",
-  "Capture",
 ];
 const SHOW = ["Box", "List", "ObjectPage", "EntryHeader"];
 const NUM = ["Nutrients", "Judge", "Why", "Chart"];

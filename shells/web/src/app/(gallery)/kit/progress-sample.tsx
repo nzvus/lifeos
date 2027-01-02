@@ -7,8 +7,6 @@ import {
   Trend,
   Progress,
   Cube,
-  DayHero,
-  MacroRings,
   PlanBox,
   type CubeData,
   type CubeSet,
@@ -48,42 +46,6 @@ export function ProgressSample() {
     <section className="k-section g2" id="andamento" aria-label="Andamento, le proposte">
       <h2>Andamento · la tile è lo strumento, a livelli</h2>
       <p className="k-help">Tocca una tile: lo stesso dato tagliato in un altro modo.</p>
-      <DayHero
-        d={{
-          title: "Il giorno",
-          score: { value: 86, word: "ottimo", tone: "var(--herb)" },
-          eaten: "1.940",
-          target: "2.105",
-          done: [
-            [474, 520],
-            [780, 1290],
-            [1020, 1460],
-            [1160, 1940],
-          ],
-          planned: [
-            [1160, 1940],
-            [1290, 2300],
-          ],
-          targetKcal: 2105,
-          now: 1200,
-          macros: (
-            <MacroRings
-              data={{
-                macros: [
-                  { key: "protein", v: 140, t: 168 },
-                  { key: "carbs", v: 220, t: 250 },
-                  { key: "fat", v: 60, t: 70 },
-                  { key: "fiber", v: 24, t: 30 },
-                ],
-              }}
-            />
-          ),
-          facts: [
-            { v: "6 h 48", w: "sonno stanotte", tone: "warn" },
-            { v: "61 %", w: "scorte di creatina", tone: "good" },
-          ],
-        }}
-      />
       <div className="k-atgrid">
         <Progress
           wide

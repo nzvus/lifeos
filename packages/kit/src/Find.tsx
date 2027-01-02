@@ -18,7 +18,6 @@ export function Find<T extends FindItem>({
   hour,
   filters = [],
   onPick,
-  autoFocus = false,
   all = false,
   idle,
   onQuery,
@@ -31,7 +30,6 @@ export function Find<T extends FindItem>({
   hour: number;
   filters?: readonly { key: string; label: string }[];
   onPick: (item: T) => void;
-  autoFocus?: boolean;
   /** With nothing typed, every item, not only the habitual ones (a short choice: «Unisci»). */
   all?: boolean;
   /** With nothing typed, these rows instead (⊕'s types, PAT-60); typing searches `items`. */
@@ -58,7 +56,6 @@ export function Find<T extends FindItem>({
           aria-label={label}
           placeholder={label}
           value={q}
-          autoFocus={autoFocus}
           onChange={(e) => {
             setQ(e.target.value);
             onQuery?.(e.target.value);
