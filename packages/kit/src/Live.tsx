@@ -144,13 +144,14 @@ export function ClockKey({
   label: string;
   /** The time as written («1:21», «+0:12»); none before anything runs. */
   clock?: string;
-  /** How much of the wait has passed (0–1): the key fills with it. Nothing to wait: full. */
+  /** How much of the wait has passed (0–1): the line at the key's foot,
+   * while he waits. */
   share?: number;
   /** Said whole for a screen reader, when the word alone is not enough. */
   aria?: string;
   busy?: boolean;
   onClick: () => void;
-  /** The state, as the key's colour: «wait» dim, filling by `share` in the type's colour;
+  /** The state, as the key's colour: «wait» a little of the type's colour, its line filling by `share`;
    * «work» the type's colour; none: green, a tap starts. */
   tone?: "wait" | "work";
 }) {
@@ -158,17 +159,17 @@ export function ClockKey({
     <button
       type="button"
       className={"k-btn primary k-clockkey" + (tone ? " " + tone : "")}
-      style={
-        {
-          "--share": Math.round(Math.min(Math.max(share, 0), 1) * 100) + "%",
-        } as CSSProperties
-      }
       {...(aria ? { "aria-label": aria } : {})}
       {...(busy ? { "aria-busy": true, disabled: true } : {})}
       onClick={onClick}
     >
       <span>{label}</span>
       {clock && <b>{clock}</b>}
+      {tone === "wait" && (
+        <i className="k-level" aria-hidden="true">
+          <i style={{ width: Math.round(Math.min(Math.max(share, 0), 1) * 100) + "%" }} />
+        </i>
+      )}
     </button>
   );
 }

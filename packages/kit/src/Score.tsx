@@ -388,8 +388,20 @@ export function ScoreBars({
   );
 }
 
-/** The number tile, its percentage the level at its foot (Q-175; fleet P-120). */
-export function NumberTile({ value, big = false }: { value: number; big?: boolean }) {
+/** The number tile, its percentage the level at its foot (Q-175; fleet P-120); «?» while it is not known. */
+export function NumberTile({
+  value,
+  big = false,
+}: {
+  value: number | null;
+  big?: boolean;
+}) {
+  if (value === null)
+    return (
+      <span className="k-voto-num">
+        <b className="k-num k-rvoto none">?</b>
+      </span>
+    );
   return (
     <span
       className={"k-voto-num" + (big ? " big" : "")}

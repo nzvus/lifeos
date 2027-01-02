@@ -2,17 +2,16 @@
 /**
  * The live screen's head (PAT-63; `LiveRun.tsx` has the rest). Apart from it: Oggi draws a session's
  * card with that file, and never a head.
- * - `LiveHead`: the row's score tile (the shut-row score of every box, his §234) beside the
+ * - `LiveHead`: the score's number tile, its level at its foot (VIS-113) beside the
  *   `LiveStrip`, all 44 high; a tap on the score grows it into its chart and criteria (PAT-13), one
  *   on the strip into what it shows, how far and the time left (PAT-115, `live-says.ts`);
  *   the name held shows the whole thing's verbs in their place (Q-581 (a)).
  */
 import { useEffect, useState } from "react";
-import { RowScore } from "./Box";
 import { useHold } from "./hold";
 import { LiveStrip, type LiveStripData } from "./Live";
 import { onStep, opensAlone, useLiveGrown, verbTiles, type LiveVerb } from "./LiveRun";
-import { Score, type CriteriaData } from "./Score";
+import { NumberTile, Score, type CriteriaData } from "./Score";
 
 /** The head's two tiles that grow. */
 const SCORE = "score";
@@ -84,7 +83,7 @@ export function LiveHead({
               onClick={() => grown.toggle(SCORE)}
               {...grown.tile(SCORE)}
             >
-              <RowScore score={score} />
+              <NumberTile value={score.value} />
             </button>
           )}
           {strip && (
