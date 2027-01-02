@@ -1,49 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { readyStep } from "./gym-tiles";
-import type { DoneSet, GymExercise } from "./Gym";
+import type { GymExercise } from "./Gym";
 import { changed, forecastReps, nextSet, partIndex } from "./gym-live";
+import { ex as base, set } from "./test-sets";
 
-const set = (position: number, reps: number, kg: string, warmup = false): DoneSet => ({
-  position,
-  reps,
-  loadKg: kg,
-  rir: null,
-  durationS: null,
-  warmup,
-  loadEntry: "total",
-  restBeforeS: null,
-  endedAt: null,
-});
-const ex = (over: Partial<GymExercise> = {}): GymExercise => ({
-  entryId: "e",
-  exerciseId: "x",
-  name: "Shoulder press",
-  pattern: null,
-  of: {},
-  unilateral: false,
-  dumbbells: false,
-  stepKg: 2.5,
-  ramps: [],
-  proposed: [
-    { reps: 10, loadKg: "30", durationS: null },
-    { reps: 9, loadKg: "30", durationS: null },
-  ] as GymExercise["proposed"],
-  skipped: false,
-  warmups: [{ reps: 8, loadKg: "15" }],
-  lastSets: [
-    { reps: 9, loadKg: "30" },
-    { reps: 8, loadKg: "27.5" },
-  ],
-  records: { "30": 10 },
-  dropReps: 1.5,
-  restS: 100,
-  restWords: "tua media",
-  sideS: null,
-  betweenS: null,
-  setupS: 5,
-  done: [],
-  ...over,
-});
+const ex = (over: Partial<GymExercise> = {}) =>
+  base({
+    proposed: [
+      { reps: 10, loadKg: "30", durationS: null },
+      { reps: 9, loadKg: "30", durationS: null },
+    ] as GymExercise["proposed"],
+    warmups: [{ reps: 8, loadKg: "15" }],
+    lastSets: [
+      { reps: 9, loadKg: "30" },
+      { reps: 8, loadKg: "27.5" },
+    ],
+    records: { "30": 10 },
+    dropReps: 1.5,
+    ...over,
+  });
 
 describe("Palestra's row of tiles (PAT-63, TR-07)", () => {
   it("the set of now: the proposed warm-up first, then each proposed work set, then his last again", () => {

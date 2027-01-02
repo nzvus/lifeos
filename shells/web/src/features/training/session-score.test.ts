@@ -33,16 +33,17 @@ const session = (day: string, reps: number[]): HistorySession => ({
   sets: reps.map((r) => set(r, "60")),
 });
 
+const advise = (_: string, h: readonly HistorySession[]) =>
+  adviseExercise({
+    pattern: "horizontal_press",
+    unilateral: false,
+    history: h,
+    timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+  });
+
 // R-298 (3): his usual progressione, each past session against what was proposed from the ones
 // before it (MOD-43 history reference, TR-30).
 describe("pastProgressions (MOD-43, TR-30)", () => {
-  const advise = (_: string, h: readonly HistorySession[]) =>
-    adviseExercise({
-      pattern: "horizontal_press",
-      unilateral: false,
-      history: h,
-      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
-    });
   it("one share per past session, oldest first, the last six", () => {
     const days = ["01", "03", "05", "07", "09", "11", "13", "15"];
     const h = days.map((d, i) => session("2026-11-" + d, [8 + (i % 2), 7, 6]));
@@ -57,13 +58,6 @@ describe("pastProgressions (MOD-43, TR-30)", () => {
 
 // A5, his §141 and 27 Nov: an exercise's own score in each session, the session's criteria on it
 describe("exerciseVoti (A5; Q-57 (a))", () => {
-  const advise = (_: string, h: readonly HistorySession[]) =>
-    adviseExercise({
-      pattern: "horizontal_press",
-      unilateral: false,
-      history: h,
-      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
-    });
   it("one voto per session with work sets, newest first, each 0–100", () => {
     const h = ["01", "04", "08"].map((d) => session("2026-11-" + d, [10, 9, 8]));
     const out = exerciseScores(
@@ -93,13 +87,6 @@ describe("exerciseVoti (A5; Q-57 (a))", () => {
 
 // VIS-115, Q-182 (a): a session's time chart, its routine's sessions, this one last
 describe("sessionTrend (VIS-115; Q-182 (a))", () => {
-  const advise = (_: string, h: readonly HistorySession[]) =>
-    adviseExercise({
-      pattern: "horizontal_press",
-      unilateral: false,
-      history: h,
-      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
-    });
   const h = ["01", "04", "08"].map((d) => session("2026-11-" + d, [10, 9, 8]));
   const past = new Map(
     h.map((x, i) => [

@@ -6,7 +6,6 @@
  * another browser, at the level off. Made-up data (`made-up.ts`), a new database, profile and
  * server for each test; the clock at `NOW`.
  */
-import { gunzipSync } from "node:zlib";
 import { chromium, expect, test, type Browser, type Page } from "@playwright/test";
 import { NOW } from "./places";
 import {
@@ -14,6 +13,7 @@ import {
   channel,
   context,
   finish,
+  glasses,
   kept,
   open,
   says,
@@ -33,16 +33,8 @@ let browser: Browser;
 let other: Page;
 let had: number;
 
-type Entry = { kind: string; deletedAt: string | null };
 /** The glasses the server holds, of whoever is signed in there. */
-async function drinks(at: Page): Promise<number> {
-  const r = await at.context().request.get(URL0 + "/api/sync/load");
-  expect(r.status()).toBe(200);
-  const { tables } = JSON.parse(gunzipSync(await r.body()).toString()) as {
-    tables: { entries: Entry[] };
-  };
-  return tables.entries.filter((e) => e.kind === "water" && !e.deletedAt).length;
-}
+const drinks = (at: Page) => glasses(at.context());
 /** What the server's own page of today says, in the other browser. */
 async function serverDay(): Promise<string[]> {
   await other.goto(URL0 + "/oggi");

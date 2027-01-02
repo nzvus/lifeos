@@ -1,8 +1,9 @@
 // The tap on a sign of a voto, of its large drawing, of a macro's kind (PAT-115, W-154): what it did
 // it still does, and its sentence stands once in what it opens. No DOM in node: the small React.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { CriteriaData } from "./Score";
 import type { El } from "./test-react";
+import { onSmallPage } from "./testing/small-page";
 
 vi.mock("react", async (actual) => ({
   ...(await actual<typeof import("react")>()),
@@ -17,20 +18,7 @@ vi.mock("./growing", () => ({
   },
 }));
 const small = vi.hoisted(() => ({ it: null as typeof import("./test-react") | null }));
-beforeEach(async () => {
-  vi.resetModules();
-  await import("react");
-  vi.stubGlobal("window", small.it!.page);
-  vi.stubGlobal(
-    "document",
-    Object.assign(small.it!.page, { documentElement: { style: {} } }),
-  );
-  await (await import("./inside-late")).loadInside();
-});
-afterEach(() => {
-  small.it!.leave();
-  vi.unstubAllGlobals();
-});
+onSmallPage(small);
 
 type Props = Record<string, unknown>;
 const words = (n: unknown): string =>

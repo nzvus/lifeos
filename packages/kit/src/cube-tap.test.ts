@@ -1,8 +1,9 @@
 // A sign touched on the cube does what it did and says itself in one tile (PAT-115, W-211).
 // No DOM in node: the small React.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { CubeData, CubeHands, CubePart, CubeSet } from "./Cube";
 import type { El } from "./test-react";
+import { onSmallPage, said } from "./testing/small-page";
 
 vi.mock("react", async (actual) => ({
   ...(await actual<typeof import("react")>()),
@@ -56,27 +57,7 @@ const D: CubeData = {
   },
 };
 
-beforeEach(async () => {
-  vi.resetModules();
-  await import("react");
-  vi.stubGlobal("window", small.it!.page);
-  // no sheet: nothing takes time to leave
-  // what follows a tile as it shuts turns at the browser’s pace: nothing turns here
-  vi.stubGlobal("requestAnimationFrame", () => 0);
-  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
-  vi.stubGlobal(
-    "document",
-    Object.assign(small.it!.page, {
-      querySelector: () => null,
-      documentElement: { style: {} },
-    }),
-  );
-  await (await import("./inside-late")).loadInside();
-});
-afterEach(() => {
-  small.it!.leave();
-  vi.unstubAllGlobals();
-});
+onSmallPage(small);
 
 async function onPage(hands: CubeHands = {}) {
   const { createElement } = await import("react");
@@ -109,10 +90,7 @@ async function onPage(hands: CubeHands = {}) {
     root: () => cls(all((e) => cls(e).startsWith("k-cube"))[0]!),
     /** Every word that stands on the cube. */
     written: () => all(() => true).flatMap((e) => e.props["children"]),
-    said: () =>
-      all((e) => "said" in e.props)
-        .map((e) => e.props["said"] as { title: string; text: string })
-        .map((x) => (x.title + ": " + x.text).replace(/\u00a0/g, " ")),
+    said: () => said(all(() => true)),
   };
 }
 const open = (e: El | undefined) => e?.props["aria-expanded"];

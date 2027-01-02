@@ -11,9 +11,19 @@ vi.mock("react", async (orig) => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("./pausa-push", () => ({ usePausaPush: () => {} }));
 
-import type { SetInput } from "@lifeos/core/training/set-input";
 import { training } from "@/i18n/training";
-import { done, exercise, online, open, phone, T0, wait } from "./test-gym";
+import {
+  done,
+  doSet,
+  exercise,
+  lost,
+  online,
+  open,
+  phone,
+  T0,
+  wait,
+  waiting,
+} from "./test-gym";
 import type { GymExercise } from "./gym-types";
 
 describe("numbers typed for the next set, then a reload", () => {
@@ -241,7 +251,6 @@ describe("the session over: nothing is kept on the phone", () => {
   });
 
   it("not finished (no network, signed out): kept", async () => {
-    const lost = () => Promise.reject(new TypeError("Failed to fetch"));
     for (const finish of [lost, to("/sign-in")]) {
       phone.clear();
       await typed({ finish })
@@ -259,24 +268,7 @@ describe("the session over: nothing is kept on the phone", () => {
 });
 
 type Act = (...a: unknown[]) => Promise<unknown>;
-const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 const KEY = "lifeos:gym:s";
-/** What the phone keeps, the oldest first. */
-const waiting = () =>
-  (
-    (
-      JSON.parse(phone.get(KEY) ?? "{}") as {
-        sent?: { input: SetInput; endedAt: number }[];
-      }
-    ).sent ?? []
-  ).sort((a, b) => a.endedAt - b.endedAt);
-const doSet = async (see: ReturnType<typeof open>) => {
-  see.tap();
-  await wait(25);
-  see.shown("reps");
-  see.tap();
-  await wait(0);
-};
 
 describe("a load typed on a ramp", () => {
   it("each warm-up and the first working set keep their own load", async () => {

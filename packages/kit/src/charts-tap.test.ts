@@ -1,8 +1,9 @@
 // A chart touched says its signs, and still does what the touch did (PAT-115). No DOM in node: the small React.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ProgressData } from "./Progress";
 import type { El } from "./test-react";
 import type { TrendData } from "./Trend";
+import { onSmallPage, said } from "./testing/small-page";
 
 vi.mock("react", async (actual) => ({
   ...(await actual<typeof import("react")>()),
@@ -10,27 +11,7 @@ vi.mock("react", async (actual) => ({
 }));
 const small = vi.hoisted(() => ({ it: null as typeof import("./test-react") | null }));
 
-beforeEach(async () => {
-  vi.resetModules();
-  await import("react");
-  vi.stubGlobal("window", small.it!.page);
-  vi.stubGlobal(
-    "document",
-    Object.assign(small.it!.page, {
-      querySelector: () => null,
-      documentElement: { style: {} },
-    }),
-  );
-  // no stylesheet, so no move to wait for: a part shut is gone at once
-  // what follows a tile as it shuts turns at the browser’s pace: nothing turns here
-  vi.stubGlobal("requestAnimationFrame", () => 0);
-  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
-  await (await import("./inside-late")).loadInside();
-});
-afterEach(() => {
-  small.it!.leave();
-  vi.unstubAllGlobals();
-});
+onSmallPage(small);
 
 const has = (e: El, cls: string) =>
   String(e.props["className"] ?? "")
@@ -57,12 +38,7 @@ async function onPage(piece: "Trend" | "Progress", d: unknown) {
     draw,
     open: () => key().props["aria-expanded"],
     label: () => String(key().props["aria-label"]),
-    /** The sentences that stand on the page. */
-    said: () =>
-      draw()
-        .filter((e) => "said" in e.props)
-        .map((e) => e.props["said"] as { title: string; text: string })
-        .map((x) => (x.title + ": " + x.text).replace(/\u00a0/g, " ")),
+    said: () => said(draw()),
     /** A tap at `x`; none: the keyboard's. */
     tap: (x?: number) =>
       (key().props["onClick"] as (e: unknown) => void)({
