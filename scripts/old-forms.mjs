@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { relTo, resolver } from "./source.mjs";
 
 const WEB = "shells/web/src";
 const APP = WEB + "/app/(app)";
@@ -57,27 +58,10 @@ export const ALLOWED = {
 };
 
 const ADDRESS = /^\/(aggiungi|voce)(?=$|[/?#])|\/(nuovo|componi)(?=$|[/?#])/;
-const isFile = (f) => fs.existsSync(f) && fs.statSync(f).isFile();
 
 /** Every old address and old form the current pages reach: `{ file, what }`, and the files read. */
 export function oldForms(root, { pages = PAGES, forms = FORMS } = {}) {
-  const resolve = (from, spec) => {
-    const to = spec.startsWith("@/")
-      ? path.join(WEB, spec.slice(2))
-      : spec.startsWith("@lifeos/core")
-        ? path.join("packages/core/src", spec.slice("@lifeos/core".length))
-        : spec.startsWith("@lifeos/app")
-          ? path.join("packages/app/src", spec.slice("@lifeos/app".length))
-          : spec.startsWith(".")
-            ? path.join(path.dirname(from), spec)
-            : null;
-    if (to === null) return null;
-    return (
-      [to, to + ".ts", to + ".tsx", to + "/index.ts", to + "/index.tsx"].find((f) =>
-        isFile(path.join(root, f)),
-      ) ?? null
-    );
-  };
+  const resolve = resolver(root, ["@", "@lifeos/core", "@lifeos/app"]);
   const found = [];
   const seen = new Set();
   const queue = [...pages];
@@ -93,8 +77,9 @@ export function oldForms(root, { pages = PAGES, forms = FORMS } = {}) {
       file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
     );
     const follow = (spec) => {
-      const to = resolve(file, spec);
-      if (!to) return;
+      const at = resolve(path.join(root, file), spec);
+      if (!at) return;
+      const to = relTo(root)(at);
       if (forms.includes(to)) found.push({ file, what: to });
       else queue.push(to);
     };

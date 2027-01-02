@@ -1,6 +1,7 @@
 // The days of one thing (W-219, PAT-13) under a real finger, on the `/kit` gallery: what a test
 // without a page cannot see — where the row stands, what a scroll does, one ground, nothing cut.
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { touch } from "./phone";
 
 test.use({ reducedMotion: "reduce" });
 test.beforeEach(async ({ page }) => {
@@ -19,14 +20,9 @@ const middle = async (piece: Locator) => {
 /** A finger down on a piece, moved by `dx` in small steps, up after `ms`. */
 async function finger(page: Page, piece: Locator, { dx = 0, ms = 60 } = {}) {
   const at = await middle(piece);
-  const cdp = await page.context().newCDPSession(page);
-  const send = (type: string, x?: number) =>
-    cdp.send("Input.dispatchTouchEvent", {
-      type: type as "touchStart",
-      touchPoints: x === undefined ? [] : [{ x, y: at.y }],
-    });
-  await send("touchStart", at.x);
-  for (let i = 1; dx && i <= 8; i++) await send("touchMove", at.x + (dx * i) / 8);
+  const send = touch(await page.context().newCDPSession(page));
+  await send("touchStart", [at.x, at.y]);
+  for (let i = 1; dx && i <= 8; i++) await send("touchMove", [at.x + (dx * i) / 8, at.y]);
   await page.waitForTimeout(ms);
   await send("touchEnd");
   await page.waitForTimeout(80);
