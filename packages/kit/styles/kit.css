@@ -9115,7 +9115,6 @@ body > .k-page {
 .k-box.bands .k-head > .k-hlead,
 .k-box.bands .k-head > .k-hright,
 .k-box.bands .k-top > .k-line > .k-trail,
-.k-box.bands .k-mcell,
 .k-box.bands .k-btn.act,
 .k-box.bands .k-chip {
   background-image: linear-gradient(
@@ -9130,25 +9129,9 @@ body > .k-page {
 .k-vh .n b {
   text-shadow: 0 0 12px currentColor;
 }
-/* every bar: a soft track, its segments lit from above, sweeping in once */
+/* every bar: a plain track, its segments plain too (fleet P-120), sweeping in once */
 .k-track {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent);
   animation: k-sweep 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.k-track .k-seg {
-  position: relative;
-}
-.k-track .k-seg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--ink) 26%, transparent),
-    transparent 70%
-  );
-  opacity: 0.5;
-  pointer-events: none;
 }
 /* ends clipping nothing: a target tick or a ruler that stands out of the bar stays whole */
 @keyframes k-sweep {
@@ -9178,15 +9161,6 @@ body > .k-page {
 .k-sky .col:nth-child(3n) .fill,
 .k-vsky .col:nth-child(3n) .fill {
   animation-delay: 120ms;
-}
-/* the criteria tiles and the macro cells: the same light as their box */
-
-.k-mcell {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--ink) 4%, transparent),
-    transparent 50%
-  );
 }
 /* every chart line: smooth (curve.ts) and glowing; its points soft */
 .k-chart .line {
@@ -11698,8 +11672,8 @@ body > .k-page {
   grid-template-rows: 58px auto;
 }
 
-/* MacroRings (W-46, his 2 Dec, round 5b approved): four square tiles in the voto's tile look,
-   a ring in each, the kit's number on it in its zone's colour (--band); a thin range tile under */
+/* MacroRings (W-46, his 2 Dec, round 5b approved; its ground plain since fleet P-120): four square
+   tiles, a ring in each, the kit's number on it in its zone's colour (--band); a thin range tile under */
 .k-rings {
   /* a square's side, from the row's own width: right in the server's page, before any script */
   container-type: inline-size;
@@ -11718,30 +11692,11 @@ body > .k-page {
 .k-ring-sq,
 .k-ring-rg {
   border-radius: 8px;
-  background:
-    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
-    color-mix(in srgb, var(--ink) 7%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
 }
 .k-ring-sq {
   position: relative;
   height: var(--cell);
-  background:
-    radial-gradient(
-      120% 90% at 50% 0%,
-      color-mix(in srgb, var(--band) 18%, transparent),
-      transparent 70%
-    ),
-    color-mix(in srgb, var(--ink) 7%, transparent);
-}
-.k-ring-sq.ok {
-  background:
-    radial-gradient(
-      120% 90% at 50% 0%,
-      color-mix(in srgb, var(--band) 30%, transparent),
-      transparent 75%
-    ),
-    color-mix(in srgb, var(--ink) 7%, transparent);
 }
 .k-ring-svg {
   display: block;
@@ -11751,8 +11706,7 @@ body > .k-page {
 }
 .k-ring-track {
   fill: none;
-  stroke: var(--ink);
-  stroke-opacity: 0.07;
+  stroke: color-mix(in srgb, var(--ink) var(--track-ground), transparent);
 }
 .k-ring-range {
   fill: none;
@@ -11764,12 +11718,11 @@ body > .k-page {
 .k-ring-part {
   fill: none;
   stroke-linecap: butt;
-  transition: opacity var(--t-box) var(--ease);
-}
-/* a tap that cuts them by kinds and not by foods recolours them all: with the part that grows,
-   never in one frame, which read as a blink of the whole box (W-273 (8)) */
-.k-ring-svg stop {
-  transition: stop-color var(--t-move) var(--ease);
+  /* a tap that cuts them by kinds and not by foods recolours them all: with the part that grows,
+     never in one frame, which read as a blink of the whole box (W-273 (8)) */
+  transition:
+    opacity var(--t-box) var(--ease),
+    stroke var(--t-move) var(--ease);
 }
 .k-ring-part.plan {
   opacity: 0.55;
@@ -11790,9 +11743,6 @@ body > .k-page {
 .k-ring-sq > .k-num .k-unit {
   font-size: 0.6em;
   color: color-mix(in srgb, var(--band) 70%, var(--muted));
-}
-.k-ring-sq.ok > .k-num {
-  text-shadow: 0 0 8px color-mix(in srgb, var(--band) 65%, transparent);
 }
 .k-ring-rg {
   height: 20px;
@@ -11821,34 +11771,17 @@ body > .k-page {
   justify-content: flex-end;
   overflow: hidden;
   border-radius: 5px;
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+  background: color-mix(in srgb, var(--ink) var(--track-ground), transparent);
 }
-.k-mbar-piece.ok {
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
-    0 0 8px color-mix(in srgb, var(--band) 45%, transparent);
-}
-/* each part lit from the top as the voto's bars, 1 px apart */
+/* each part in its plain colour, 1 px apart */
 .k-mbar-part {
   position: absolute;
   top: 0;
   bottom: 4px;
-  filter: saturate(1.3) brightness(1.12);
   transition: background var(--t-box) var(--ease);
 }
 .k-mbar-part:first-child {
   border-radius: 5px 0 0 0;
-}
-.k-mbar-part::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    color-mix(in srgb, white 28%, transparent),
-    transparent 55%,
-    color-mix(in srgb, black 18%, transparent)
-  );
 }
 .k-mbar-in {
   position: relative;
@@ -11882,7 +11815,6 @@ body > .k-page {
 }
 .k-mbar-strip > i.on {
   opacity: 1;
-  filter: brightness(1.15);
 }
 /* a ring in a box (W-46 round 7b, Q-213 (a)): a button that picks its macro, held edits it */
 button.k-ring-sq {
@@ -11894,16 +11826,24 @@ button.k-ring-sq {
   font: inherit;
   cursor: pointer;
 }
-.k-ring-sq[aria-pressed="true"] {
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
-    inset 0 0 0 1.5px var(--mc);
+/* a tap picks it: an edge; picked, the accent (fleet P-120) */
+button.k-ring-sq,
+.k-box.bands .k-nkcal > button.k-mcell {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
+}
+button.k-ring-sq[aria-pressed="true"],
+.k-box.bands .k-nkcal > button.k-mcell.picked {
+  background: color-mix(in srgb, var(--herb) var(--chosen-ground), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--herb) var(--chosen-edge), transparent);
 }
 .k-ring.dim {
   opacity: 0.45;
 }
 /* the box's kcal first, right under the title: one thin line, icon · number · its track */
-.k-box.bands .k-nkcal > .k-mcell {
+.k-box.bands .k-nkcal > .k-mcell:is(.wide, *) {
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
   flex-direction: row;
   align-items: center;
   gap: 10px;
@@ -11916,9 +11856,13 @@ button.k-ring-sq {
 .k-nkcal > .k-mcell > .k-line {
   flex: 0 0 auto;
 }
-.k-nkcal > .k-mcell > .k-track {
+.k-box.bands .k-nkcal > .k-mcell > .k-track {
   flex: 1;
-  height: 6px;
+  height: var(--level);
+  margin-top: 0;
+}
+.k-nkcal > .k-mcell > .k-track {
+  background: color-mix(in srgb, var(--ink) var(--track-ground), transparent);
 }
 .k-nkcal > .k-mcell .k-more,
 .k-nkcal > .k-mcell .k-help {
@@ -11929,8 +11873,7 @@ button.k-ring-sq {
   margin-bottom: 4px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .k-ring-part,
-  .k-ring-svg stop {
+  .k-ring-part {
     transition: none;
   }
 }

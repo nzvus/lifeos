@@ -41,8 +41,6 @@ export type Ring = {
   scale: number;
   parts: RingPart[];
   level: HeatLevel | null;
-  /** In its good zone: the tile lit brighter, the number glowing. */
-  reached: boolean;
   /** The colour of its state: the zone's, else ink. */
   tone: string;
   color: string;
@@ -101,7 +99,6 @@ export function macroRings(
         scale: r2((hi ?? m.t ?? 1) * 1.15) || 1,
         parts: [],
         level: null,
-        reached: false,
         tone: "var(--ink)",
         color: MACRO_COLOR[m.key],
         ahead: 0,
@@ -174,7 +171,6 @@ export function macroRings(
       scale: r2(scale),
       parts,
       level,
-      reached: level === "good",
       tone: level ? `var(--heat-${level})` : "var(--ink)",
       color: MACRO_COLOR[m.key],
       ahead: planned,

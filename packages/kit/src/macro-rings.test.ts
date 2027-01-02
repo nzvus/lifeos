@@ -39,11 +39,9 @@ describe("MacroRings (VIS-50, VIS-52; W-46 Q-209 (a))", () => {
     expect([p!.lo, p!.hi]).toEqual([123, 169]);
     expect(p!.v).toBe(130);
     expect(p!.level).toBe("good");
-    expect(p!.reached).toBe(true);
     expect(p!.tone).toBe("var(--heat-good)");
     expect(c!.level).toBe("fair");
-    expect(c!.reached).toBe(false);
-    expect(f!.reached).toBe(true);
+    expect(f!.level).toBe("good");
     // nothing judges it: no range, ink
     expect([fi!.lo, fi!.tone, fi!.parts]).toEqual([null, "var(--ink)", []]);
   });
@@ -150,7 +148,6 @@ describe("MacroRings: a misura nobody typed (FOOD-41, Q-280 (a))", () => {
       v: 0,
       parts: [],
       level: null,
-      reached: false,
       lo: 6,
       hi: 12,
     });
@@ -164,7 +161,7 @@ describe("MacroRings: a floor, some righe lack it (Q-282 (a))", () => {
       macroRings({
         macros: [{ key: "fiber", v, zones: zones(6, 12), atLeast: true }],
       })[0]!;
-    expect(ring(3)).toMatchObject({ atLeast: true, level: null, reached: false });
-    expect(ring(7)).toMatchObject({ atLeast: true, level: "good", reached: true });
+    expect(ring(3)).toMatchObject({ atLeast: true, level: null });
+    expect(ring(7)).toMatchObject({ atLeast: true, level: "good" });
   });
 });
