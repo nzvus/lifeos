@@ -54,9 +54,14 @@ it("a row put back is not set over one its caller did not find there", async () 
   const w = new Writer(db, a);
   const [row] = await db.select().from(settings).where(eq(settings.userId, a.id));
   const was = { ...row!, birthYear: 1970 };
-  expect(await w.putBack(settings, [was], [])).toBe(0);
+  const putBack = async (before: NonNullable<typeof row>[]) => {
+    await w.putBackLater(settings, [was], before);
+    await w.send();
+    return w.changes.flatMap((c) => c.after).length;
+  };
+  expect(await putBack([])).toBe(0);
   expect(await born()).toEqual([1980]);
-  expect(await w.putBack(settings, [was], [row!])).toBe(1);
+  expect(await putBack([row!])).toBe(1);
   expect(await born()).toEqual([1970]);
 });
 

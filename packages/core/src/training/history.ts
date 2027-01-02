@@ -2,8 +2,7 @@
  * core/training/history.ts — what E6's trend, drop, rests and timing read
  * (dossiers/training.md §5): per exercise, its done sessions of the last
  * 120 days, oldest first, each with its sets (times and sides included),
- * its place in the session and the hard sets done before it for the same
- * muscles; and those sessions' exercises in order, for the person's timing.
+ * and its place in the session; and those sessions' exercises in order, for the person's timing.
  * Only days before `day` (the session's): a session opened later is judged
  * on what came before it. Owned by the owner.
  */
@@ -34,8 +33,6 @@ export type HistorySet = {
 export type HistorySession = {
   day: IsoDate;
   sessionId: string;
-  /** Hard (working) sets done before it in the session for the same muscles. */
-  before: number;
   /** Its place among that session's exercises for its main muscle, 0 = first (TR-20). */
   place: number;
   sets: HistorySet[];
@@ -58,28 +55,6 @@ type Row = {
   day: IsoDate;
   position: number;
 };
-
-/** Pure: the hard sets before each exercise entry, for muscles it shares with the earlier ones. */
-export function hardSetsBefore(
-  rows: readonly Row[],
-  workSets: ReadonlyMap<string, number>,
-  muscles: ReadonlyMap<string, readonly string[]>,
-): Map<string, number> {
-  const out = new Map<string, number>();
-  for (const r of rows) {
-    const mine = muscles.get(r.itemId) ?? [];
-    let n = 0;
-    for (const o of rows)
-      if (
-        o.parentId === r.parentId &&
-        o.position < r.position &&
-        (muscles.get(o.itemId) ?? []).some((m) => mine.includes(m))
-      )
-        n += workSets.get(o.id) ?? 0;
-    out.set(r.id, n);
-  }
-  return out;
-}
 
 /**
  * Pure: a session's exercises in its own order (Q-609 (a)): by their stored place, else the
@@ -371,7 +346,6 @@ export function historyOf(
         .filter(Boolean),
     ]),
   );
-  const before = hardSetsBefore(rows, work, muscles);
   // Each exercise's place among those for its main muscle in its session (TR-20).
   const cardio = new Set(groups.flatMap((g) => (g.cardio ? [g.itemId] : [])));
   const inSession = new Map<string, Row[]>();
@@ -402,7 +376,6 @@ export function historyOf(
       {
         day: r.day,
         sessionId: r.parentId,
-        before: before.get(r.id) ?? 0,
         place: place.get(r.id) ?? 0,
         sets: own,
       },

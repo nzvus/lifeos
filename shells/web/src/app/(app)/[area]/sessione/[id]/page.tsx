@@ -266,7 +266,7 @@ export default async function GymPage({
       ])
     : [[], null];
   const context = session.start
-    ? sessionContext(days, session.start, session.day, readiness, creatine, stores)
+    ? sessionContext(days, session.start, readiness, creatine, stores)
     : null;
   // The session so far (the board): its score on what is done — the exercise
   // in progress counts only the sets reached — and where its sets went.

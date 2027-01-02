@@ -3,8 +3,7 @@
  * after the fact — when it ended, how long, how far, how hard. It is a
  * finished `session` of one cardio exercise with one set holding the
  * duration, the distance and the speed, so E3 counts it as cardio and the
- * trend reads it like any session. The check is pure; the write is a verb
- * through the door (PAT-24).
+ * trend reads it like any session. The write is a verb through the door (PAT-24).
  */
 import * as z from "zod";
 import type { Db } from "../db/db";
@@ -18,37 +17,7 @@ import type { Change } from "../verbs/writer";
 import { RUN_OF } from "../plans/repeat-thing";
 import { runSet } from "./run";
 
-export type ActivityInput = { minutes: string; km: string; rpe: string };
-export type ActivityError = "minutes" | "km" | "rpe";
 export type CheckedActivity = { minutes: number; km: number | null; rpe: number | null };
-
-const decimal = (s: string) => {
-  const t = s.trim().replace(",", ".");
-  return t === "" ? null : /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
-};
-
-/** Minutes 1–600 (whole), km 0–300 (optional, comma or point), effort 0–10 (optional). */
-export function checkActivity(
-  i: ActivityInput,
-): { ok: true; activity: CheckedActivity } | { ok: false; errors: ActivityError[] } {
-  const errors: ActivityError[] = [];
-  const minutes = Number(i.minutes.trim());
-  if (!/^\d+$/.test(i.minutes.trim()) || minutes < 1 || minutes > 600)
-    errors.push("minutes");
-  const km = decimal(i.km);
-  if (km !== null && !(km >= 0 && km <= 300)) errors.push("km");
-  const rpe = decimal(i.rpe);
-  if (rpe !== null && !(Number.isInteger(rpe) && rpe >= 0 && rpe <= 10))
-    errors.push("rpe");
-  return errors.length
-    ? { ok: false, errors }
-    : { ok: true, activity: { minutes, km: km || null, rpe } };
-}
-
-/** Pace in seconds per km, or null without a distance. */
-export function paceSPerKm(a: CheckedActivity): number | null {
-  return a.km ? Math.round((a.minutes * 60) / a.km) : null;
-}
 
 /** Writes the activity as a finished session ending at `end` (null: with no hour); returns its id. A
  * verb through the door (PAT-24): its start is worked out from `end`, so a command replays the same

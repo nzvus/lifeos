@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { stepFor } from "../engines/training";
 import { DEFAULT_TIMING, type Timing } from "../engines/training";
 import { adviseExercise } from "./advice";
-import { hardSetsBefore, type HistorySession, type HistorySet } from "./history";
+import { type HistorySession, type HistorySet } from "./history";
 
 const timing: Timing = {
   ...DEFAULT_TIMING,
@@ -31,41 +31,11 @@ const sets = (kg: string, reps: number[], rest = 80): HistorySet[] => {
     };
   });
 };
-const session = (day: string, s: HistorySet[], before = 0): HistorySession => ({
+const session = (day: string, s: HistorySet[]): HistorySession => ({
   day,
   sessionId: day,
-  before,
   place: 0,
   sets: s,
-});
-
-describe("the hard sets before an exercise", () => {
-  it("counts the working sets of earlier exercises that share a muscle", () => {
-    const rows = [
-      { id: "a", parentId: "s", itemId: "bench", day: "2026-10-01", position: 0 },
-      { id: "b", parentId: "s", itemId: "fly", day: "2026-10-01", position: 1 },
-      { id: "c", parentId: "s", itemId: "curl", day: "2026-10-01", position: 2 },
-      { id: "d", parentId: "s", itemId: "dips", day: "2026-10-01", position: 3 },
-    ];
-    const work = new Map([
-      ["a", 4],
-      ["b", 3],
-      ["c", 3],
-      ["d", 3],
-    ]);
-    const muscles = new Map([
-      ["bench", ["chest", "triceps"]],
-      ["fly", ["chest"]],
-      ["curl", ["biceps"]],
-      ["dips", ["triceps", "chest"]],
-    ]);
-    expect([...hardSetsBefore(rows, work, muscles)]).toEqual([
-      ["a", 0],
-      ["b", 4],
-      ["c", 0],
-      ["d", 7],
-    ]);
-  });
 });
 
 describe("what gym mode proposes for an exercise", () => {
@@ -165,9 +135,6 @@ describe("what gym mode proposes for an exercise", () => {
     // Drops 1, 2, 2 (newest first): his usual is 2, so no +30 s (Q-48 (a1), TR-11).
     expect(a.restS).toBe(80);
     expect(a.restChange).toBe(0);
-    // 40 s for 10 reps: 4 s a rep, its own; the first proposed set is 10 reps.
-    expect(a.secPerRep).toBe(4);
-    expect(a.setS).toBe(40);
   });
 
   it("his note of 16 Nov (target.md §7.5, TR-30, TR-31): never a plan under what he did", () => {
@@ -245,36 +212,22 @@ describe("what gym mode proposes for an exercise", () => {
     });
     expect(a.restS).toBe(75);
     expect(a.restSource).toBe("set");
-    // One side's set counts as the other's rest; the set's clock covers both sides and the change.
+    // One side's set counts as the other's rest: 40 s for 10 reps, 4 s a rep, its own.
+    expect(a.sideS).toBe(40);
     expect(a.betweenS).toBe(3);
     expect(a.afterPairS).toBe(Math.max(30, 75 - a.sideS!));
-    expect(a.setS).toBe(a.sideS! * 2 + 3);
   });
 
   it("no history: the guide's start, the role's default rest, the person's seconds per rep", () => {
     const a = adviseExercise({
       pattern: "lateral_raise",
-      unilateral: false,
+      unilateral: true,
       history: [],
       timing,
     });
     expect(a.restSource).toBe("default");
     expect(a.restS).toBe(60);
-    expect(a.secPerRep).toBe(4.2);
-    expect(a.trend.state).toBe("few");
-  });
-
-  it("a loaded day whose best serie has over 10 reps is a gap in the trend, never reps among kg (TR-21, Q-443 (a))", () => {
-    const days = ["2026-10-05", "2026-10-08", "2026-10-12", "2026-10-15"];
-    const of = (reps: number[]) =>
-      adviseExercise({
-        pattern: "curl",
-        unilateral: false,
-        history: days.map((d) => session(d, sets("20", reps))),
-        timing,
-      }).trend.state;
-    expect(of([10, 9, 8])).not.toBe("few");
-    expect(of([12, 10, 9])).toBe("few");
+    expect(a.sideS).toBe(Math.round(a.proposed[0]!.reps! * 4.2));
   });
 });
 

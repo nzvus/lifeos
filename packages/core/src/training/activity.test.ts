@@ -3,31 +3,12 @@ import type { Db } from "../db/db";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { readEntry } from "../entries";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
-import { checkActivity, logActivity, paceSPerKm } from "./activity";
+import { logActivity } from "./activity";
 import * as schema from "../db/schema";
 import { finishSession } from "./session";
 import { readExerciseLog } from "./log";
 
 describe("an activity done (activity.md)", () => {
-  it("checks minutes, km with a comma, effort 0–10", () => {
-    expect(checkActivity({ minutes: "30", km: "4,5", rpe: "4" })).toEqual({
-      ok: true,
-      activity: { minutes: 30, km: 4.5, rpe: 4 },
-    });
-    expect(checkActivity({ minutes: "30", km: "", rpe: "" })).toEqual({
-      ok: true,
-      activity: { minutes: 30, km: null, rpe: null },
-    });
-    expect(checkActivity({ minutes: "0", km: "x", rpe: "11" })).toEqual({
-      ok: false,
-      errors: ["minutes", "km", "rpe"],
-    });
-  });
-
-  it("30 min for 4,5 km → 6:40 per km", () => {
-    expect(paceSPerKm({ minutes: 30, km: 4.5, rpe: null })).toBe(400);
-  });
-
   let db: Db;
   let close: () => Promise<void>;
   let a: Owner;

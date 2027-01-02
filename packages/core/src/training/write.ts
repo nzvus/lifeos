@@ -31,10 +31,8 @@ import type { Writer } from "../verbs/writer";
 
 export * from "./set-input";
 
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
-
 /** A live entry of this owner and kind; its row, or null. */
-export async function liveEntry(db: Db | Tx, owner: Owner, id: string, kind: string) {
+export async function liveEntry(db: Db, owner: Owner, id: string, kind: string) {
   const [row] = await db
     .select({
       id: entries.id,
@@ -121,8 +119,6 @@ export function saveExerciseSettings(
   }
   return call(db, owner, saveExerciseSettingsVerb, { exerciseId, ...settings });
 }
-
-export { EQUIPMENT };
 
 /**
  * A new exercise (V-07): its name, unique among the owner's live exercises,
