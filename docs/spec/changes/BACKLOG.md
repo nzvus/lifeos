@@ -719,9 +719,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
   Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
-  (8) [half] the offline suite, in CI since 2 Jan (`offline`); the app's faults it found are mended, a tap as Oggi opens and the page load never answered among them,
-  the store left half made, and the service worker's swap that stood still (2 Jan, «Decided by Claude»). Left: a look on the real phone; PGlite empties its state file, then writes it, once a minute
-  (`checkpointState`): a worker gone between the two loses what was not sent; read, not seen.
+  (8) [half] the offline suite, in CI since 2 Jan (`offline`); the app's faults it found are mended (2 Jan, «Decided by Claude»). Left: a look on the real phone; a tap made as Oggi opens
+  is lost when the browser is killed in that second or two: its note (`localStorage`) reaches the disk late (lost 23 of 24; closed cleanly 0 of 1,231).
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
   **Decided:** the phone's own app before the rest of the list (the user's «yc», 26 Dec; it changes Q-681 (a) for (6) only); Capacitor on the phone, Chrome's installed
@@ -868,6 +867,12 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, a tap on the day drawn ahead is heard at the window (W-237 (8), ADR-0070), undone by reverting the commit «a tap is noted before React»:** while React brings the page to life it stops, at the
+  document, a tap it cannot place yet; the drawing listened below that, so the tap was neither done nor said (7 of 172 rounds on four cores; the red of #892, `offline-taps.spec.ts:139`, a fault of the app).
+- **2 Jan, the store's state file has a copy beside it (W-237 (8), ADR-0070), undone by reverting the commit «the store's state file is never the only one»:** PGlite empties the one file that says
+  which of its files is which, then writes it anew, at the first query and each minute. A page killed between the two lost the whole store, with every row not sent yet: 10 of 10 such kills in Chrome,
+  made-up rows; with the copy, written and flushed first, 0 of 124. Rare: the file stands empty about 0.1 ms here. A store emptied so before this change is not brought back. Undone on a phone that holds
+  a copy, and done again later, an old copy could be read: then delete `state.copy.txt` with the change. Bench: `LIFEOS/review/2027-01-02/offline/state-kill/`.
 - **2 Jan, a changed `sw.js` waits till no page is open (W-237 (8), ADR-0070), undone by reverting the commit «a changed service worker waits»:** taken at once, as till now, Chrome stopped the one
   before in the middle of a page load, and that page lost scripts: 20 of 3,912 page loads in plain Chrome, over 1,363 changes; now 0 of 7,340 over 1,237. The cost: a mend in `sw.js` itself is in use only once
   the app's pages were all closed (seen: left and opened again, Chrome shut and started); the app's own new build comes as before. On and off of the switch still change it at once.

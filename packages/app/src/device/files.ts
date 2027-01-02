@@ -13,7 +13,17 @@
  * again, with every file, as soon as the database is made and before its first query, so no row
  * was ever in such a store; what is half there goes back to the empty files, and the rest of them
  * are made.
+ *
+ * And the state file is never the only one (W-237 (8)). It alone says which file is which, and
+ * PGlite empties it, then writes it anew, at the first query and each minute: a page killed between
+ * the two left it empty, and the next open began a new store, every row not sent yet gone (10 of 10
+ * such kills in Chrome). So what it is to hold is written beside it first (`COPY`), and a state file
+ * empty or cut is put back from there. The copy is the right one — argued from: (P1) only that
+ * rewrite empties the state file; (P2) the copy was written whole, and flushed, just before, in the
+ * same step; a state file that reads is never touched.
  */
+import type { FileHandle } from "./answers";
+
 type Node = { type: string; children?: Record<string, Node> };
 type Stats = { size: number; mode: number };
 /** What is used of PGlite's file system: the worker gives its class (only it opens a database). */
@@ -23,6 +33,8 @@ type Files = {
   state: { root: Node };
   init(pg: never, opts: never): Promise<{ emscriptenOpts: object }>;
   maintainPool(size?: number): Promise<void>;
+  checkpointState(): Promise<void>;
+  closeFs(): Promise<void>;
   lstat(path: string): Stats;
   open(path: string, flags?: string, mode?: number): number;
   close(fd: number): void;
@@ -41,14 +53,48 @@ type Args<K extends keyof Calls> = Parameters<Calls[K]>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Class = new (...a: any[]) => Files;
 
-/** Whether the store in this folder was begun and never finished, by its state file. */
-async function halfMade(folder: string): Promise<boolean> {
-  const root = await navigator.storage.getDirectory();
-  const file = await root
-    .getDirectoryHandle(folder)
-    .then((d) => d.getFileHandle("state.txt"))
+const STATE = "state.txt";
+/** What the state file is to hold, written whole before it is emptied. */
+const COPY = "state.copy.txt";
+
+const folderOf = async (folder: string) =>
+  (await navigator.storage.getDirectory()).getDirectoryHandle(folder, { create: true });
+const textOf = (at: FileSystemDirectoryHandle, name: string) =>
+  at
+    .getFileHandle(name)
     .then((f) => f.getFile())
     .catch(() => null);
+/** A file's handle, exclusive: a worker's own call (lib «webworker»; the app's types are the DOM's). */
+export const handleOf = (file: FileSystemFileHandle) =>
+  (
+    file as unknown as { createSyncAccessHandle(): Promise<FileHandle> }
+  ).createSyncAccessHandle();
+
+const reads = (json: string) => {
+  try {
+    return !!JSON.parse(json);
+  } catch {
+    return false;
+  }
+};
+
+/** A state file left empty or cut by a page killed as it was written: put back from its copy. */
+async function putBack(at: FileSystemDirectoryHandle): Promise<void> {
+  const copy = await (await textOf(at, COPY))?.text();
+  const state = await (await textOf(at, STATE))?.text();
+  if (!copy || state === undefined || reads(state.split("\n", 1)[0]!) || !reads(copy))
+    return;
+  const file = await handleOf(await at.getFileHandle(STATE));
+  // killed here too: the copy stands, and the next open does it again
+  file.truncate(0);
+  file.write(new TextEncoder().encode(copy), { at: 0 });
+  file.flush();
+  file.close();
+}
+
+/** Whether the store in this folder was begun and never finished, by its state file. */
+async function halfMade(at: FileSystemDirectoryHandle): Promise<boolean> {
+  const file = await textOf(at, STATE);
   if (!file) return false;
   // that line is some 100 bytes; a finished store's is long, and cut here is no state at all
   const [first] = (await file.slice(0, 1000).text()).split("\n", 1);
@@ -70,9 +116,36 @@ export const sized = <C extends Class>(Base: C) =>
     /** Begun before and never finished: seen as it opens, mended in the first `maintainPool`. */
     half = false;
 
+    /** The state file's copy, held while the store is. */
+    copy: FileHandle | null = null;
+
     override async init(...a: Args<"init">): Promise<{ emscriptenOpts: object }> {
-      this.half = await halfMade(this.dataDir!);
-      return super.init(...a);
+      const at = await folderOf(this.dataDir!);
+      await putBack(at);
+      this.half = await halfMade(at);
+      const made = await super.init(...a);
+      // after the state file's: who holds that one holds the store
+      this.copy = await handleOf(await at.getFileHandle(COPY, { create: true }));
+      return made;
+    }
+    override async checkpointState(): Promise<void> {
+      try {
+        // the first is asked once PGlite has opened its files
+        this.copy!.truncate(0);
+        this.copy!.write(new TextEncoder().encode(JSON.stringify(this.state)), { at: 0 });
+        this.copy!.flush();
+      } catch {
+        // no room left, or no copy: the state file stays, whole with its later lines; asked again
+        return;
+      }
+      // in the same step: nothing changes the state between the two
+      return super.checkpointState();
+    }
+    override closeFs(): Promise<void> {
+      // PGlite's own are closed after it, the state file's last (`worker.ts` `storeFree`)
+      this.copy?.close();
+      this.copy = null;
+      return super.closeFs();
     }
     override maintainPool(size?: number): Promise<void> {
       if (!this.half) return super.maintainPool(size);
