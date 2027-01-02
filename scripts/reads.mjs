@@ -266,6 +266,10 @@ const GROUP = {
     "O",
     "settings (or the body the page's clock row read, 5e) · sex, birth year → EFSA's micro targets · one day",
   ],
+  readPersonTargets: [
+    "O",
+    "settings (or the body the page's clock row read) · sex, birth year → the micro targets and alcohol's line · one day",
+  ],
   readLackingRefs: [
     "C",
     "decisions + goals · the targets rows with no «valore» reference · every row of the person's",
@@ -448,7 +452,7 @@ const GROUP = {
   readLibrary: ["C", "the Elenco's whole data (11 reads)"],
   readJudgeRefs: [
     "C",
-    "readTargetsFor + readMicroTargets + estimates · what a food is judged with",
+    "readTargetsFor + readPersonTargets + estimates · what a food is judged with",
   ],
   readEntryForm: ["N", "pure: a posted voce form parsed"],
   readEntryGrown: [
