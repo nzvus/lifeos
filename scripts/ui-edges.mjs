@@ -213,6 +213,9 @@ export function edgesInPage() {
       if (c) return c;
       if (!tile || s === tile || !tile.contains(s)) break;
     }
+    // a tile drawn inside the thing: its own line, before what it holds
+    const inner = tile && !tile.contains(e) ? ring(tile) : null;
+    if (inner) return inner;
     for (const x of (tile ?? e).querySelectorAll("*")) {
       if (x.closest("svg") || !shown(x)) continue;
       const q = x.getBoundingClientRect();

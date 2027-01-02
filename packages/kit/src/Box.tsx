@@ -591,7 +591,6 @@ export function Box({
                     {e.pills.map((p, i) => {
                       const style = {
                         color: p.state ? F.tone(p.state) : "var(--ink)",
-                        borderColor: p.state ? F.tone(p.state) : "var(--hairline)",
                       };
                       const inner = (
                         <>

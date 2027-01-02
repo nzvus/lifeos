@@ -674,7 +674,7 @@ function MacroKinds({
       {m.extras.length > 0 && (
         <div className="k-chips">
           {m.extras.map((x) => (
-            <span key={x.t} className="k-pill" style={{ color: x.c, borderColor: x.c }}>
+            <span key={x.t} className="k-pill" style={{ color: x.c }}>
               {x.t}
             </span>
           ))}

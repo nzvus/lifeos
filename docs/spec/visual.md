@@ -285,11 +285,11 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   CONTRA-03] — Today: built.
 
 ## 11. Controls (look only; what they do: `patterns.md` §2, §6)
-- **VIS-85** Primary filled herb (one per screen, PRD-14; ⊕ counts) · secondary, a round key and «+N» on the
+- **VIS-85** Primary, the one yes key: 20 % of the accent, its edge at 50 %, its word bold in ink (one per screen, PRD-14; ⊕ counts; a key that deletes the same in the alert's red) · secondary, a round key and «+N» on the
   tiles' plain ground with the thin edge (fleet P-120), no ink outline · link herb
   «›» in a section title, 44 px · act round 36 in a row · icon 44 with aria label; pressed 1 px down +
   10 % ink, focus ring, disabled 40 %, busy spinner. Segmented ≤ 4 short options; a
-  choice of more, on a tile, grows that same tile, the choices inside it (the user's 26 Dec, PAT-13), or opens as the kit's list (PAT-111), never the system's `<select>`; chips ink when on; tabs text with a 2 px tick; ⊕ the only filled circle. [UI-21, UI-22, UI-33, UI-89, UI-90,
+  choice of more, on a tile, grows that same tile, the choices inside it (the user's 26 Dec, PAT-13), or opens as the kit's list (PAT-111), never the system's `<select>`; what is chosen (a chip, a half, a segment, the day in the week) stands on the accent at 20 % with its edge at 50 %, never on ink, its words ink (W-289); what is pressed has the thin edge, a fact its ground alone, held by `scripts/ui-edges.mjs` in `e2e/layout.spec.ts`, its baseline only shrinks; tabs text with a 2 px tick; ⊕ the only filled circle. [UI-21, UI-22, UI-33, UI-89, UI-90,
   S8] — Today: built as classes (no `Button`).
 - **VIS-86** Fields: label 4 above, help 4 below; 44 high; error turns frame and help tomato; edited by
   him = herb dot + base value with «↺». [UI-24] — Today: built (`Field`).

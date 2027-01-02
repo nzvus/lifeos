@@ -130,12 +130,9 @@ export function Choices({
     o.href !== undefined ? (
       <a
         key={o.key}
-        className={"k-chip" + (o.on && !row ? " on" : "")}
+        className={"k-chip" + (o.on ? " on" : "")}
         href={o.href}
         aria-current={o.on ? "page" : undefined}
-        style={
-          row && o.on ? { background: "var(--ink)", color: "var(--sheet)" } : undefined
-        }
       >
         {o.label}
       </a>

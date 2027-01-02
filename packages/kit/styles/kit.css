@@ -2963,9 +2963,6 @@ button.k-link {
 .k-week a[aria-current] .k-wbars {
   opacity: 1;
 }
-.k-week a[aria-current] .k-wbars > i.none {
-  background: color-mix(in srgb, var(--sheet) 40%, transparent);
-}
 /* the score as a small framed chart in a box's head (2026-10-25): number + a column per part */
 .k-hright {
   display: inline-flex;
@@ -14563,7 +14560,7 @@ button.k-blockhead {
     color-mix(in srgb, var(--ink) var(--press-edge), transparent);
 }
 /* nothing to press: no edge */
-.k-row.dense .k-box.bands.says:not(.is-open, :has(.k-cover)) {
+.k-row.dense .k-box.bands.says:not(.is-open, .k-pick *, :has(.k-cover, button.k-head)) {
   box-shadow: none;
 }
 .k-row.dense .k-box.bands::before {
@@ -15795,7 +15792,8 @@ button.k-now::before {
     .k-choicelist.inside .k-listnext,
     .k-xorhalf,
     .k-months > *,
-    .k-gap button,
+    .k-gap button:not(.k-gapsay),
+    button.k-monthtile,
     button.k-kcell,
     button.k-sfact,
     button.k-bal,
@@ -15817,7 +15815,7 @@ button.k-now::before {
   ) {
   box-shadow: var(--press-line);
 }
-/* beside the stripe of its colour, and round the light of a box shut */
+/* beside the stripe of its colour */
 .k-infotile.explain:has(> button.txt:not([aria-expanded="true"])) {
   box-shadow:
     inset 3px 0 0 var(--id, var(--muted)),
@@ -15827,13 +15825,6 @@ button.k-wxt:not(.k-grown, [aria-expanded="true"]) {
   box-shadow:
     inset 2px 0 0 color-mix(in srgb, var(--sky-a, var(--muted)) 80%, transparent),
     var(--press-line);
-}
-.k-pick .k-box,
-.k-box:not(.is-open, .k-row.dense *):has(> .k-top button.k-head) {
-  box-shadow:
-    inset 0 0 0 1px
-      color-mix(in srgb, var(--fam, var(--ink)) var(--own-edge), transparent),
-    inset 0 0 12px 1px var(--l2);
 }
 /* where what it holds covers its ground, or its tile is round it: the line lies over */
 .k-facthead::before,

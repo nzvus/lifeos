@@ -219,11 +219,7 @@ export function DateNav({
               draggable={levelKey ? false : undefined}
               aria-label={said(d)}
               style={{
-                color: current
-                  ? "var(--sheet)"
-                  : scores[d] === undefined
-                    ? "var(--muted)"
-                    : "var(--ink)",
+                color: current || scores[d] !== undefined ? "var(--ink)" : "var(--muted)",
               }}
             >
               <span className="k-help k-inh">{F.letter(d)}</span>
@@ -232,10 +228,7 @@ export function DateNav({
               {bars ? (
                 level >= 1 && <DayBarsMark b={bars[d]} />
               ) : (
-                <span
-                  className="sc"
-                  style={{ background: current ? "var(--sheet)" : bar(d) }}
-                />
+                <span className="sc" style={{ background: bar(d) }} />
               )}
               {levelKey && level === 2 && rhythm && (
                 <DayColumn r={rhythm[d]} now={d === today ? nowMinute : null} />

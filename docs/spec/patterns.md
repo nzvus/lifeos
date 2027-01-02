@@ -141,8 +141,8 @@ A screen is only a composition of these pieces (PRD-18).
 - PAT-13, *since the edit engine's change (archive/2026-12-05-edit-engine):*
   **At rest a tile says what a touch does** (Q-462 (A) «Angoli», his W-149 «va capito al volo cosa fanno se le tocco»): a
   small corner in the tile's colour — top right, this value is changed here; bottom right, a tap opens a piece under
-  it; top left, a hold does more. A row where every tile opens has the mark once, on its first tile. No mark on a pick
-  (it fills when on), an action (its icon), the box's halves (tabs), a box's title, a prep's hold, the views' dots, the live
+  it; top left, a hold does more. A row where every tile opens has the mark once, on its first tile. The corner says what the tap does, the thin edge that there is one: every tile that opens has both (W-289). No corner on a pick
+  (the accent when on), an action (its icon), the box's halves (an edge each), a box's title, a prep's hold, the views' dots, the live
   gym's steppers, the dock's chips that add. No dashed line under a number (W-126): a micro's row, the dock's count, a night's two
   ends are each a cell with the corner (Q-490 (A), Q-491 (B), Q-494 (B)).
   **A hold means one thing**: it changes the thing itself — its name, its number, its bin — never a second pick, never its
@@ -155,7 +155,7 @@ A screen is only a composition of these pieces (PRD-18).
   Its neighbours do not move sideways nor change order; what is below makes room; in a row of several lines the part is
   under its tile's own one. A chart's tile says its name alone as long as it is grown, its part the number. **Inside, all is tiles** (`kinds.md` 9:
   «mi sta bene che venga unito tutta l'area», «non mi piace nemmeno il testo libero»): a dark one is read, its name in bold
-  and what it says on the same line («**serve a** vista, pelle, difese»); a light one is touched; the chosen one is ink.
+  and what it says on the same line («**serve a** vista, pelle, difese»); a light one is touched and has the thin edge; the chosen one stands on the accent (VIS-85, W-289).
   Two short ones share a line, a line is always full. WHEN a choice inside is on THEN the head does not say it too
   (rule 03); a word none of them says («tuo», «CIQUAL») stays on the head. One tap picks, saves and shuts it; a tap on the
   tile or outside, or Esc, shuts it unchanged; a refusal leaves the tile red at its edge, why in its title and in the toast.
