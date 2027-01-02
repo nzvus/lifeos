@@ -798,8 +798,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (2) [half] `2026-12-19-read-door`: task 4 (the week's water through the door, decided, Q-603 (a)) and 7 (the whole export replayed once) done, then archived.
   (3) [half] branches merged into main: 137 on x1yoga, 587 on archlinux, with 61 and 107 worktrees (27 Dec); deleted by a list, on the user's word. The 58 not merged: each keeps its
   item, or goes to `archive/`. `w233-left`, `gym-why`, `w216-*` hold work an item names.
-  (4) [half] the slop audit: all code read, 165 cuts each tried by a second agent (`LIFEOS/review/2027-01-01/slop/NOTES.md`). [done] 2 Jan: the scripts run once, long ago, and the
-  renamer's tools. Left: code nobody calls, code written twice, tests that cannot fail, the pasted old reads. Code written for a screen still to come stays. Ledger `.claude/converge/slop.jsonl`. Undo: `git revert` of a kind's merge.
+  (4) [half] the slop audit: all code read, 165 cuts each tried by a second agent (`LIFEOS/review/2027-01-01/slop/NOTES.md`). [done] 2 Jan: the scripts run once, long ago (#873);
+  the code nobody calls (`slop-b`), with `linkEntryItem`, kept on 15 Dec and now done by `toLibraryVerb`. Left, built on branches, `MERGE.md` there says how: code written twice, tests that cannot fail, the pasted old reads. Code written for a screen still to come stays. Ledger `.claude/converge/slop.jsonl`. Undo: `git revert` of a kind's merge.
   (5) [not begun] `autopilot` step 3 cut to what fleet's `features/lead.md` does not say, after its reread of 17 Jan 2027, which needs it whole.
   **Here:** `git branch --merged origin/main` · `git worktree list` · `LIFEOS/review/2026-12-23/branches-24-dec.md` (57 looked at one by one) ·
   `.claude/skills/autopilot/SKILL.md`.
