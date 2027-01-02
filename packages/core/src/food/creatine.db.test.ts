@@ -4,7 +4,7 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { creatineDays, readCreatineLines } from "../training/context";
-import { readCreatineDoses } from "./creatine-read";
+import { readCreatine, readCreatineDoses } from "./creatine-read";
 
 describe("the creatine eaten, by its compound (dossiers/compounds.md §4)", () => {
   let db: Db;
@@ -15,7 +15,7 @@ describe("the creatine eaten, by its compound (dossiers/compounds.md §4)", () =
   const meal = async (
     owner: Owner,
     day: string,
-    itemId: string,
+    itemId: string | null,
     name: string,
     quantity: string,
     over: { servings?: string; status?: "done" | "planned" } = {},
@@ -78,5 +78,46 @@ describe("the creatine eaten, by its compound (dossiers/compounds.md §4)", () =
       ["2026-11-01", 3.41],
       ["2026-11-02", 6.4],
     ]);
+  });
+
+  it("the lines named creatine: the 28 days to the session's, as eaten, done only, the owner's", async () => {
+    const line = (day: string, quantity: string) => ({ day, quantity, unit: "g" });
+    const put = (day: string, over?: Parameters<typeof meal>[5]) =>
+      meal(a, day, null, "La CREATINA", "4", over);
+    await put("2027-01-29");
+    await put("2027-01-28", { servings: "1.5" });
+    await put("2027-01-20", { status: "planned" });
+    await put("2027-01-01"); // the 28th day, the session's the first
+    await put("2026-12-31");
+    await meal(a, "2027-01-20", null, "Avena", "80");
+    expect(await readCreatineLines(db, a, "2027-01-28")).toEqual([
+      line("2027-01-01", "4"),
+      line("2027-01-28", "6"),
+    ]);
+    expect(await readCreatineLines(db, b, "2026-11-02")).toEqual([
+      line("2026-11-01", "5"),
+    ]);
+  });
+
+  it("a session's stores: its doses, sized by the last weigh-in of the 28 days before (FD-63)", async () => {
+    for (const [day, kg] of [
+      ["2026-10-03", "50"],
+      ["2026-10-04", "80"],
+      ["2026-11-02", "100"],
+    ] as const) {
+      const [e] = await db
+        .insert(s.entries)
+        .values({ userId: b.id, kind: "weigh_in", day, status: "done" })
+        .returning({ id: s.entries.id });
+      await db
+        .insert(s.entryValues)
+        .values({ userId: b.id, entryId: e!.id, field: "weightKg", num: kg });
+    }
+    // 5 g on 1 Nov: 0.5 × 5 ÷ (0.35 × 80 kg); the day after, 0.94 of it on 100 kg
+    const stores = async (owner: Owner, day: string) =>
+      (await readCreatine(db, owner, day))?.stores;
+    expect(await stores(b, "2026-11-01")).toBeCloseTo(0.08929, 5);
+    expect(await stores(b, "2026-11-02")).toBeCloseTo(0.06714, 5);
+    expect(await readCreatine(db, b, "2026-10-31")).toBeNull();
   });
 });
