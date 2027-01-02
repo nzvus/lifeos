@@ -867,6 +867,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, a tap on the day drawn ahead is heard at the window (W-237 (8), ADR-0070), undone by reverting the commit «a tap is noted before React»:** while React brings the page to life it stops, at the
+  document, a tap it cannot place yet; the drawing listened below that, so the tap was neither done nor said (7 of 172 rounds on four cores; the red of #892, `offline-taps.spec.ts:139`, a fault of the app).
 - **2 Jan, the store's state file has a copy beside it (W-237 (8), ADR-0070), undone by reverting the commit «the store's state file is never the only one»:** PGlite empties the one file that says
   which of its files is which, then writes it anew, at the first query and each minute. A page killed between the two lost the whole store, with every row not sent yet: 10 of 10 such kills in Chrome,
   made-up rows; with the copy, written and flushed first, 0 of 124. Rare: the file stands empty about 0.1 ms here. A store emptied so before this change is not brought back. Undone on a phone that holds
