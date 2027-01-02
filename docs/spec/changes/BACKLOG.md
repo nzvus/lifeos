@@ -701,7 +701,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
   (8) [half] the offline suite, in CI since 2 Jan (`offline`); two faults of the app mended (`data-minutes`, `tapsOnNext`; see «Decided by Claude»). A tap made as
   Oggi opens is done once or said not saved, whatever closes the page (2 Jan, `kept-writes.ts`, `looks.ts`, `e2e/offline-taps.spec.ts`). Left: a look on the real
-  phone; the page load never answered after `?locale=no`, red now and then in `offline-leave`, cause half known: `LIFEOS/review/2027-01-02/offline/NOTES.md`.
+  phone. The page load never answered is mended (2 Jan, `device/shell.ts` `register`: «Decided by Claude»). Turned on, the store's first load began only
+  after 16 to 43 s and several page loads (`turnOn`, `offline-leave` red at 60 s on main, run 53272468337): cause not known, `LIFEOS/review/2027-01-02/offline/NOTES.md`.
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
   **Decided:** the phone's own app before the rest of the list (the user's «yc», 26 Dec; it changes Q-681 (a) for (6) only); Capacitor on the phone, Chrome's installed
@@ -849,6 +850,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, a change of service worker is seen to its end (W-237 (8)), undone by reverting the commit «a page load after the switch»:** Chrome could start the old worker again as it stopped it,
+  the new one waited, and the next page load was given to the worker being stopped: never answered. The page asks the new one again until it has the place; the gym no longer changes a worker
+  that already rings (`sw.js?oggi` holds the push too). Seen in Playwright's Chromium, not on a phone. Of the offline suite's other reds: a 1 ms interval stopped the held clock (the test's own).
 - **2 Jan, what is typed in a form and not saved is kept by the tab (W-279 (7), PAT-13), undone by reverting the commit «what is typed in a form stands again»:** in the tab's own storage, so it
   goes with the tab, and at a sign-in, as the next one may be another's. The weights moved are dropped when the stored ones changed since; a meal's name is given up
   when it is changed or emptied in the search: its window has no key to shut it, and another name typed there made the meal under the first one.
