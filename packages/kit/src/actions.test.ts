@@ -24,9 +24,10 @@ describe("ObjectActions (PAT-16, PAT-17, PAT-18, PAT-19, PAT-20, PAT-22, PAT-23)
   });
 
   it("only the verbs the type declares (an old «variant» is ignored, R-333)", () => {
-    expect(
-      splitActions(["startFrom", "variant", "archive", "restore", "delete"]).row,
-    ).toEqual(["startFrom", "archive"]);
+    expect(splitActions(["variant", "archive", "delete"])).toEqual({
+      row: ["archive"],
+      more: ["delete"],
+    });
   });
 
   it("an archived object offers Ripristina instead (PAT-19)", () => {

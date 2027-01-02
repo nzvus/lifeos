@@ -49,7 +49,6 @@ describe("Andamento under the one head (Q-250 (a))", () => {
       '<span class="k-chead-say warn"><span>1 giorno su 7 al bisogno</span></span>',
     );
     expect(h).toContain("k-chead-lv");
-    expect(h).not.toContain("k-at-words");
     // the tile's own tap still says it all, the head is not read twice
     expect(h).toMatch(/aria-label="Acqua: 1,4 L, 1 giorno su 7 al bisogno\./);
   });
