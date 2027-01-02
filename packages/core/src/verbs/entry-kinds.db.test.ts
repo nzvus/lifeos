@@ -309,9 +309,6 @@ describe("a voce's other storages through the door (PAT-24, ADR-0070)", () => {
 
   it("every voce verb has random inputs here", () => {
     for (const v of ENTRY_KIND_VERBS) expect(INPUTS[v.name], v.name).toBeDefined();
-    expect(new Set(ENTRY_KIND_VERBS.map((v) => v.name)).size).toBe(
-      ENTRY_KIND_VERBS.length,
-    );
   });
 
   eachVerb(

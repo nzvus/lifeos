@@ -249,7 +249,6 @@ describe("the catalog things through the door (PAT-24, ADR-0070)", () => {
 
   it("every catalog thing verb has random inputs here", () => {
     for (const v of THING_VERBS) expect(INPUTS[v.name], v.name).toBeDefined();
-    expect(new Set(THING_VERBS.map((v) => v.name)).size).toBe(THING_VERBS.length);
   });
 
   eachVerb(

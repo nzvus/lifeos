@@ -5,7 +5,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
-import { createTestDb, createTestUser } from "../db/test-db";
+import { createTestDb, createTestUser, hear } from "../db/test-db";
 import { daySteps, readEnergyRows } from "../energy";
 import { instantAt, type IsoDate } from "../engines/time";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
@@ -39,11 +39,7 @@ beforeAll(async () => {
   const t = await createTestDb({ reads: "plain" });
   db = t.db as unknown as Db;
   close = t.close;
-  const query = t.client.query.bind(t.client);
-  t.client.query = ((...args: Parameters<typeof query>) => {
-    statements += 1;
-    return query(...args);
-  }) as typeof t.client.query;
+  hear(t.client, () => void (statements += 1));
 });
 afterAll(() => close());
 beforeEach(async () => {
@@ -133,13 +129,13 @@ describe.each(["walk", "run"] as const)(
       expect([after.total, after.spans.length]).toEqual([9000, 1]);
     });
 
-    it("no statement more than at an hour of that day; another user's is refused", async () => {
+    it("fewer statements than at an hour of that day; another user's is refused", async () => {
       const id = await route(mode);
       const [none, hour] = [
         await took(() => log(id, GONE, null)),
         await took(() => log(id, on(-4), 600)),
       ];
-      expect(none).toBeLessThanOrEqual(hour);
+      expect(none).toBeLessThan(hour);
       expect(await log(id, GONE, null, await user())).toEqual({
         ...{ ok: false, refused: "not_yet" },
       });
@@ -239,14 +235,14 @@ describe("a scheda put done on a day gone", () => {
     expect(await readRoutineSession(db, a, push, r.id)).toBe(r.id);
   });
 
-  it("no statement more than planned on a day to come, a percorso there too", async () => {
+  it("fewer statements than planned on a day to come, a percorso there too", async () => {
     const { push } = await trained();
     await route("walk");
     const [gone, coming] = [
       await took(() => log(push, GONE, null)),
       await took(() => log(push, on(3), 1080)),
     ];
-    expect(gone).toBeLessThanOrEqual(coming);
+    expect(gone).toBeLessThan(coming);
   });
 
   it("one in the Cestino, or with no esercizio: refused", async () => {

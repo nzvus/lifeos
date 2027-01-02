@@ -155,6 +155,24 @@ export async function createTestDb({
   };
 }
 
+/**
+ * `tell` hears each statement sent to `client` from here on, a transaction's too: PGlite sends
+ * those from the transaction's own object, so a wrapped `client.query` alone never sees them.
+ */
+export function hear(client: PGlite, tell: (text: string) => void): void {
+  const told = <T extends Pick<PGlite, "query">>(of: T): T => {
+    const query = of.query.bind(of);
+    of.query = ((...a: Parameters<typeof query>) => (
+      tell(a[0]),
+      query(...a)
+    )) as typeof of.query;
+    return of;
+  };
+  const transaction = client.transaction.bind(client);
+  client.transaction = (run) => transaction((tx) => run(told(tx)));
+  told(client);
+}
+
 /** A user row, inserted directly (no login in data tests); returns its id. */
 export async function createTestUser(db: TestDb, email: string): Promise<string> {
   const [row] = await db
