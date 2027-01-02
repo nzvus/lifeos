@@ -67,6 +67,8 @@ export { FitLine } from "./FitLine";
 export { fitScale, FIT_FLOOR } from "./fit";
 export { PartsBand } from "./PartsBand";
 export { MacroRings } from "./MacroRings";
+export { macroRings } from "./macro-rings";
+export { ten } from "./numbers";
 export { EnergyBars, BarPiece } from "./EnergyBars";
 export { RingBar } from "./RingBar";
 export { DayHours, type DayHoursData, type DayLane } from "./DayHours";

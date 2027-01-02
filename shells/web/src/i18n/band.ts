@@ -44,3 +44,18 @@ export const band = {
     absent: "Gadgetbridge non installato",
   },
 };
+
+/** The switch of the day sent to the band's app, in Impostazioni (W-233 (7)). */
+export const wrist = {
+  label: "Giornata sulla smartband",
+  on: "Acceso",
+  off: "Spento",
+  help: "Acceso: quando esci da lifeos la giornata va sulla smartband, se è cambiata. Mai dalle 23 alle 7.",
+  sent: (time: string, day: number) => `Ultimo invio: giorno ${day} alle ${time}.`,
+  no: {
+    day: "Prima accendi «Oggi su questo telefono», qui sopra.",
+    file: "Prima scegli il file di Gadgetbridge, in «Smartband» qui sotto.",
+    none: "Nel file di Gadgetbridge non c'è una Band 10.",
+    many: "Nel file di Gadgetbridge c'è più di una Band 10: scrivilo a Claude.",
+  },
+};
