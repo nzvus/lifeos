@@ -76,6 +76,15 @@ describe("Voto — one element for every voto (VIS-113)", () => {
     expect(h).toContain("−26");
     expect(h).toContain("/35");
   });
+  it("its caller's line: once, under the criteria, only open", () => {
+    const says = { ...meal, says: "ti tiene di più: più acqua" };
+    const open = renderToStaticMarkup(<Score data={says} initialOpen />);
+    expect(open).toMatch(/<p class="k-meta">ti tiene di più: più acqua<\/p><\/div>$/);
+    expect(renderToStaticMarkup(<Score data={says} />)).not.toContain("ti tiene");
+    expect(renderToStaticMarkup(<Score data={meal} initialOpen />)).not.toContain(
+      "<p class",
+    );
+  });
   it("under five criteria: the bars, no view buttons, the number alone in the side", () => {
     const h = renderToStaticMarkup(<Score data={sleep} initialOpen />);
     expect(h).not.toContain("k-voto-fan");
