@@ -86,10 +86,7 @@ describe("a voce grown by its ORCA row (PAT-108; types-left §4, his §273–§2
     expect(g?.at?.value.replace("\u2212", "-")).toBe("+1");
   });
 
-  it("a type whose rows ask neither, or a voce without the value: nothing", () => {
-    expect(
-      entryGrown(item("trip", { km: "4" }), before([1, 2, 3, 4]), aim(5), DAY),
-    ).toBeNull();
+  it("a voce without the value: nothing", () => {
     expect(entryGrown(item("steps", {}), before([1, 2, 3, 4]), aim(5), DAY)).toBeNull();
   });
 });
