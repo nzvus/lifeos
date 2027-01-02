@@ -303,6 +303,8 @@ textarea {
 .k-pairtiles .plan,
 .k-msky-bar > .pl,
 .k-time .planned::before,
+.k-level > .plan,
+.k-wetof.planned > .k-glyph,
 .k-timehour {
   --hatch: repeating-linear-gradient(
     135deg,
@@ -14709,6 +14711,36 @@ button.k-blockhead {
 }
 .k-level:is(.bad, .danger) > i {
   background: var(--tomato);
+}
+/* a level in parts (the water's, W-269 (1d)): what was had solid, the planned hatched after it, as in
+   the row under the hours; past the need it stays full */
+.k-level > i[class] {
+  flex: none;
+  border-radius: 0;
+}
+.k-level > .plan {
+  --hc: var(--fam);
+  background: var(--hatch);
+}
+/* the numbers it is made of, each icon in its part's colour; the planned one hatched (PAT-115) */
+.k-wetof > .k-glyph {
+  color: var(--fam);
+}
+.k-wetof.planned > .k-glyph {
+  --hc: var(--fam);
+  --hp: 45%;
+  padding: 2px;
+  border-radius: 4px;
+  background: var(--hatch);
+}
+.k-wetof.planned > b {
+  color: var(--muted);
+}
+@media (max-width: 340px) {
+  .k-chead:has(> .k-wetof) > .k-chead-val {
+    gap: 3px;
+    padding: 0 4px;
+  }
 }
 /* a second line: the name and it take one each, two in the tile (VIS-111); what opens says the rest */
 .k-row.dense .k-box.bands:not(.is-open, .says) > .k-top > .k-sub {

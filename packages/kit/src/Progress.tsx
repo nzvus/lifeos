@@ -53,7 +53,14 @@ export type ProgressPanel =
       p: "glasses";
       /** Each day filled to its share of the need; today marked, with what is due by now
        * (`plan`, a line: what is due by now, his §290). */
-      days: { d: string; share: number; today?: boolean; plan?: number }[];
+      days: {
+        d: string;
+        share: number;
+        today?: boolean;
+        plan?: number;
+        /** Planned over it: said by a tap, drawn as a number and on the box's level. */
+        ahead?: number;
+      }[];
       /** The usual share (the mean of the days before), a faint line across. */
       usual?: number;
       /** What a tap says (PAT-115): the marked day's name, the line's, the usual's. */
@@ -101,8 +108,8 @@ export type ProgressData = {
   /** The one notable line (its rule's pick). */
   say: string;
   /** Drawn in place of the line: what its value is made of, a number each with its icon, in its
-   * unit (said once, by the value); the line is then what the chart's label says to a screen reader. */
-  marks?: { glyph: GlyphOf; value: string }[];
+   * unit (said once, by the value), its classes in `fam`; the line is then what the chart's label says to a screen reader. */
+  marks?: { glyph: GlyphOf; value: string; fam: string }[];
   tone?: Tone;
   /** The level its value is of (0–1): the value's tile is its bar (W-120). */
   fill?: number;
@@ -168,7 +175,7 @@ export function Progress({
       >
         {d.marks
           ? d.marks.map((m, i) => (
-              <span key={"m" + i} className="k-chead-val">
+              <span key={i} className={m.fam}>
                 <Glyph of={m.glyph} size="xs" />
                 <b>{m.value}</b>
               </span>
@@ -182,7 +189,7 @@ export function Progress({
           <span className="k-chead-lv k-lv">
             {level > 0 && <span className="lvname">{lv.name}</span>}
             {d.levels.map((_, i) => (
-              <i key={"lv" + i} className={i <= level ? "on" : ""} />
+              <i key={i} className={i <= level ? "on" : ""} />
             ))}
           </span>
         )}

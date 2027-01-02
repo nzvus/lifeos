@@ -79,8 +79,16 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
           unit: "l",
           say: "bevuti 2 L, 1 cibo senza dato",
           marks: [
-            { glyph: { fam: "drink", sub: "water" }, value: "2" },
-            { glyph: { fam: "food" }, value: "≥\u00a01" },
+            {
+              glyph: { fam: "drink", sub: "water" },
+              fam: "k-chead-val k-wetof fam-drink",
+              value: "2",
+            },
+            {
+              glyph: { fam: "food" },
+              fam: "k-chead-val k-wetof fam-food",
+              value: "≥\u00a01",
+            },
           ],
           levels: [
             {
@@ -109,7 +117,7 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
     expect(h).not.toContain("media");
     // its parts as numbers with their icons in place of the line, which the label still says
     expect(h).not.toContain("k-chead-say");
-    expect(h.match(/class="k-chead-val"/g)).toHaveLength(3);
+    expect(h.match(/class="k-chead-val/g)).toHaveLength(3);
     expect(h).toContain("<b>≥\u00a01</b></span>");
     expect(h).toMatch(/aria-label="[^"]*bevuti 2 L, 1 cibo senza dato/);
   });

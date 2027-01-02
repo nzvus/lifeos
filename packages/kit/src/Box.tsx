@@ -69,6 +69,8 @@ export type BoxEntry = {
    */
   gauge?: {
     share: number;
+    /** What the share is made of, each of its family's class («fam-food», «fam-food plan» hatched). */
+    parts?: { fam?: string; share: number }[];
     label: string;
     counts?: true;
     tone?: State;
@@ -352,11 +354,16 @@ export function Box({
         role="img"
         aria-label={e.gauge.label}
       >
-        <i
-          style={{
-            width: Math.round(Math.max(0, Math.min(1, e.gauge.share)) * 100) + "%",
-          }}
-        />
+        {(e.gauge.parts ?? [e.gauge]).map((p: { fam?: string; share: number }, i) => (
+          <i
+            key={i}
+            className={p.fam}
+            style={{
+              // past the whole it shrinks to the line, under nothing it is none
+              width: Math.round(p.share * 100) + "%",
+            }}
+          />
+        ))}
       </span>
     ) : (
       row && levels && strip

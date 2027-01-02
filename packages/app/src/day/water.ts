@@ -76,6 +76,8 @@ export type WaterSay = {
   drunk: string;
   food: string;
   guessed: string;
+  /** Before the litres planned. */
+  ahead: string;
   /** Between the food's litres that count and those it holds, when it holds more (`foodCount`). */
   counted: string;
   /** Before the litres added for training, among what the need is made of. */
@@ -97,7 +99,12 @@ const trainedLine = (say: WaterSay, litres: number, minutes: number) =>
   F.signed(litres, "l") + say.trained.per + F.hm(minutes) + say.trained.of;
 
 export const num = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : null);
+/** A litre as it is written. */
+const tenth = (l: number) => Math.round(l * 10) / 10;
 export const done = (i: DayItem) => i.status === "done";
+/** Still to come, as the eaten's (`core/food/day.ts`): a plan left out of the day is none. */
+export const planned = (i: DayItem) =>
+  i.status === "planned" && i.values["leftOut"] !== true;
 
 export const isSleep = (i: DayItem) => isState(i.kind) && done(i) && !!i.start && !!i.end;
 
@@ -145,6 +152,17 @@ export function sessionsOf(
     .filter((s) => s.minutes > 0);
 }
 
+/** The need at the day's end: a session still to do is in it while the day goes on. */
+export const needAtEnd = (
+  items: readonly DayItem[],
+  ctx: { sex: Sex; now: number | null },
+) =>
+  dailyNeed({
+    sex: ctx.sex,
+    sessions: sessionsOf(items, (i) => done(i) || (ctx.now !== null && planned(i))),
+    maxApparentC: null,
+  });
+
 /** The day's waking hours, logged or usual, and the minute its water is read at. */
 export function wakingHours(items: readonly DayItem[], ctx: WaterContext) {
   const night = sleepOfDay(items, ctx).night;
@@ -163,7 +181,10 @@ export function waterOf(
   drunk: number;
   /** Litres that count against the need: drunk, and the food's (`foodCount`). */
   had: number;
+  /** The need at the day's end (`needAtEnd`), as the row under the hours has it. */
   need: number | null;
+  /** What is planned over what was had, litres: food's that counts, to drink (as the row's). */
+  plan?: { food: number; drink: number };
   box: BoxEntry;
   /** The water in the food: its litres, those counted, whether guessed, the foods with no value. */
   food?: ReturnType<typeof foodCount> & { missing: readonly string[] };
@@ -178,7 +199,6 @@ export function waterOf(
   const drunk = items
     .filter((i) => waterPart(i) && done(i))
     .reduce((l, i) => l + (num(i.values["ml"]) ?? 0) / 1000, 0);
-  const sessions = sessionsOf(items, done);
   const base: BoxEntry = {
     fam: "drink",
     sub: "water",
@@ -188,11 +208,13 @@ export function waterOf(
   };
   if (ctx.sex === null) return { drunk, had: drunk, need: null, box: base };
   const sex = ctx.sex;
-  const need = dailyNeed({
+  // the voto and what is due by now: the sessions done alone
+  const byNow = dailyNeed({
     sex,
-    sessions,
+    sessions: sessionsOf(items, done),
     maxApparentC: null,
-  });
+  }).total;
+  const need = needAtEnd(items, { sex, now: ctx.now });
   const hours = wakingHours(items, ctx);
   // the food's water of the whole day for the box, up to now for the voto: as the drinks
   const eaten = items.filter((i) => eatenPart(i) && done(i));
@@ -205,10 +227,21 @@ export function waterOf(
   const parts = waterParts({
     drinks,
     foodL: waterIn(eaten.filter((i) => (i.minute ?? 0) <= hours.now)).counted,
-    needL: need.total,
+    needL: byNow,
     ...hours,
   });
   const had = drunk + food.counted;
+  const toCome = items.filter((i) => planned(i) && i.minute !== null);
+  const plan = {
+    food:
+      waterIn([
+        ...eaten,
+        ...toCome.filter(eatenPart).map((i) => ({ ...i, status: "done" as const })),
+      ]).counted - food.counted,
+    drink: toCome
+      .filter(waterPart)
+      .reduce((l, i) => l + (num(i.values["ml"]) ?? 0) / 1000, 0),
+  };
   const trained = need.reasons.filter((r) => r.type === "training");
   const extra = trained.reduce((l, r) => l + r.litres, 0);
   const minutes = trained.reduce(
@@ -243,10 +276,11 @@ export function waterOf(
     drunk,
     had,
     need: need.total,
+    plan,
     box,
     food,
     extra: { litres: extra, minutes },
-    due: dueByNow({ needL: need.total, ...hours }),
+    due: dueByNow({ needL: byNow, ...hours }),
   };
 }
 
@@ -257,9 +291,27 @@ export function waterOf(
 function marksOf(w: ReturnType<typeof waterOf>): NonNullable<ProgressData["marks"]> {
   const { counted, guessed, missing } = w.food!;
   const sign = missing.length > 0 ? "≥\u00a0" : guessed ? "≈\u00a0" : "";
+  const ahead = w.plan!.food + w.plan!.drink;
   return [
-    { glyph: { fam: "drink", sub: "water" }, value: F.num(w.drunk) },
-    { glyph: { fam: "food" }, value: sign + F.num(counted) },
+    {
+      glyph: { fam: "drink", sub: "water" },
+      fam: "k-chead-val k-wetof fam-drink",
+      value: F.num(w.drunk),
+    },
+    {
+      glyph: { fam: "food" },
+      fam: "k-chead-val k-wetof fam-food",
+      value: sign + F.num(counted),
+    },
+    ...(tenth(ahead) > 0
+      ? [
+          {
+            glyph: { fam: "drink", sub: "water" },
+            fam: "k-chead-val k-wetof fam-drink planned",
+            value: F.num(ahead),
+          },
+        ]
+      : []),
   ];
 }
 
@@ -273,6 +325,9 @@ export function madeOf(w: ReturnType<typeof waterOf>, say: WaterSay): string[] {
     (guessed ? say.guessed : say.food) +
       (F.num(litres) === F.num(counted) ? "" : F.num(counted) + say.counted) +
       F.num(litres, "l"),
+    ...(w.plan && tenth(w.plan.food + w.plan.drink) > 0
+      ? [say.ahead + F.num(w.plan.food + w.plan.drink, "l")]
+      : []),
     ...(n > 0 ? [n + (n === 1 ? say.missing.one : say.missing.many)] : []),
   ];
 }
@@ -296,7 +351,17 @@ export function waterGrown(
   const w = waterOf(today?.items ?? [], ctx, say);
   if (w.need === null) return null;
   const share = w.had / w.need;
-  const left = Math.max(0, w.need - w.had);
+  // by the two numbers the head writes: 3,3 less 0,8 is 2,5, never the 2,6 of what they round
+  const left = Math.max(0, tenth(w.need) - tenth(w.had));
+  const need = w.need;
+  const parts = (
+    [
+      ["fam-food", w.food!.counted],
+      ["fam-drink", w.drunk],
+      ["fam-food plan", w.plan!.food],
+      ["fam-drink plan", w.plan!.drink],
+    ] as const
+  ).flatMap(([fam, l]) => (l > 0 ? [{ fam, share: l / need }] : []));
   const monday = addDays(
     ctx.date,
     -((new Date(ctx.date + "T12:00:00Z").getUTCDay() + 6) % 7),
@@ -320,6 +385,9 @@ export function waterGrown(
       ...(day === ctx.date && x.need && x.due !== undefined && x.due < x.need
         ? { plan: x.due / x.need }
         : {}),
+      ...(day === ctx.date && x.need && x.plan && x.plan.food + x.plan.drink > 0
+        ? { ahead: (x.plan.food + x.plan.drink) / x.need }
+        : {}),
     };
   });
   // the usual: the mean of the week's days before today that hold a drink (a faint line)
@@ -329,7 +397,7 @@ export function waterGrown(
     : null;
   const extra = w.extra && w.extra.litres > 0 ? w.extra : null;
   return {
-    gauge: { share, counts: true, label: say.had + F.of(w.had, w.need, "l") },
+    gauge: { share, parts, counts: true, label: say.had + F.of(w.had, w.need, "l") },
     at: {
       fam: "fam-drink",
       // what is left, or how far past the need: never the litres the head already says

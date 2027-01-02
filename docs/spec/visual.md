@@ -461,6 +461,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   *the water's row* (W-269 (1), Q-698 (a), Q-701): twice as high; what was had, food's water in green and drinks in blue,
   the planned hatched over it, on the band of what is due by each hour; at «now» how far it is from due, the water
   box's own numbers (`water-hours.ts`); a day to come, or no sex known: no row;
+  *the water box's level* (W-269 (1d)) is that row at the day's end: food's water green, drunk blue, the planned hatched,
+  on the need a session still to do is in; open, the icons of its numbers are the level's colours;
   *a row's icon is its key*: a tap shuts the row and its icon goes in one line under the rows, a tap there opens it;
   kept on this browser, for every day;
   *the rings and the skyline* (VIS-50), a micro in order dimmed;

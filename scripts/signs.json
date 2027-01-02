@@ -88,6 +88,7 @@
     "packages/kit/src/Forms.tsx#Rings/.tickdot": "silent",
     "packages/kit/src/Forms.tsx#Rings/legend .nm": "not: the measure's own name",
     "packages/kit/src/Forms.tsx#Thin/.tick": "silent",
+    "packages/kit/src/Glyph.tsx#Glyph/.planned .k-glyph": "says: progressSaid, in Progress.tsx",
     "packages/kit/src/GrownPart.tsx#MeasurePart/WORDS.whatIs(title)": "says: AboutTiles",
     "packages/kit/src/HourTile.tsx#HourTile/.k-timehour.planned": "says: rowSaid, in DayKeys.tsx",
     "packages/kit/src/HourTile.tsx#HourTile/.k-timehour.running": "says: rowSaid, in DayKeys.tsx",
