@@ -10,6 +10,7 @@ import {
   type PartDef,
   type Reference,
 } from "@lifeos/core/engines/judgements";
+import type { KeepsLonger } from "@lifeos/core/food/keeps-longer";
 
 /**
  * What a criterion is judged against, in his words (MOD-43, his Q-49 (a) and §298: every score's
@@ -50,6 +51,20 @@ export const MOMENT_WORDS: Record<
     },
   },
 };
+
+/**
+ * A pasto heavier for its kcal than the person's own like it (FD-51, W-268): one line of its open
+ * voto, naming only what it has more of. With neither more water nor more fibre, its weight alone.
+ */
+export const keepsLongerSaid = ({ water, fibre }: KeepsLonger): string =>
+  "ti tiene di più: " +
+  (water && fibre
+    ? "più acqua e fibre"
+    : water
+      ? "più acqua"
+      : fibre
+        ? "più fibre"
+        : "pesa di più a parità di calorie");
 
 type ModelWords = {
   name: string;
