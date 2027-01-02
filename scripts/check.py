@@ -20,8 +20,8 @@ Usage:
     python scripts/check.py --strict   # warnings also fail the run
 Exit code: 0 = clean (or warnings only), 1 = errors found.
 
-Extend it: add a function that yields Finding tuples and register it in
-CHECKS at the bottom. Keep every check dumb, fast, and dependency-free.
+Extend it: add a function that yields (level, path, line or None, message)
+and register it in CHECKS at the bottom. Keep every check dumb, fast, and dependency-free.
 """
 import os
 import re
@@ -64,7 +64,6 @@ CFG = {
 }
 # -----------------------------------------------------------------------------
 
-Finding = tuple  # (level, path, line_or_None, message)
 ERR, WARN, INFO = "ERROR", "WARN", "INFO"
 
 
@@ -158,8 +157,6 @@ def check_placeholders(root, files):
         if p.suffix != ".md" or rel in CFG["placeholder_exempt"]:
             continue
         if p.parent != root and CFG["adr_dir"] not in rel:
-            continue
-        if rel == f"{CFG['adr_dir']}/0000-template.md":
             continue
         for i, line in enumerate(lines, 1):
             for rx in CFG["placeholder_res"]:
@@ -604,7 +601,6 @@ def check_studies(root, files, today=None):
     if not path.exists():
         return
     import datetime
-    import os
     today = today or datetime.date.today()
     rel, on = str(path.relative_to(root)), False
     for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

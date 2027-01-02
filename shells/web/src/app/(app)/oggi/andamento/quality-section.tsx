@@ -7,7 +7,7 @@ import { Box, F, Group, Key, Say, Section } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
-import { PER_SIDE_FACTORS, quality, UNIT_FACTORS } from "@lifeos/core/engines/quality";
+import { quality } from "@lifeos/core/engines/quality";
 import { addDays, logicalDay } from "@lifeos/core/engines/time";
 import { readQualityKinds } from "@lifeos/core/quality/read";
 import { MissingDays } from "@/features/progress/MissingDays";
@@ -51,7 +51,6 @@ export async function QualitySection() {
         window,
         expected: daily,
         range: { min: 30, max: 250 },
-        factors: UNIT_FACTORS,
       }),
       show: (v) => F.num(v, "kg"),
       dayOf: dayOf(weigh),
@@ -65,7 +64,6 @@ export async function QualitySection() {
         window,
         expected: daily,
         range: { min: 0, max: 60000 },
-        factors: PER_SIDE_FACTORS.filter((f) => f !== 2),
       }),
       show: (v) => F.n(v, 0),
       dayOf: dayOf(steps),

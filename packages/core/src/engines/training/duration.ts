@@ -1,6 +1,6 @@
 /**
- * E6 Training — how long a session takes (dossiers/training.md §5.3), and
- * the person's own timing it is built from:
+ * E6 Training — the person's own timing, which a session's length is built
+ * from (dossiers/training.md §5.3):
  *   seconds per rep    median of timed sets (the developer: 4.2 s)
  *   rest               median gap between working sets (78 s)
  *   after a warm-up    median gap after a warm-up set (57 s)
@@ -25,13 +25,6 @@ export type Timing = {
   restS: number;
   warmupRestS: number;
   transitionS: number;
-  /** Which of them are the person's own. */
-  learnt: {
-    secPerRep: boolean;
-    restS: boolean;
-    warmupRestS: boolean;
-    transitionS: boolean;
-  };
 };
 
 export const DEFAULT_TIMING = {
@@ -78,33 +71,5 @@ export function learnTiming(
     restS: pick(rest, DEFAULT_TIMING.restS),
     warmupRestS: pick(warm, DEFAULT_TIMING.warmupRestS),
     transitionS: pick(trans, DEFAULT_TIMING.transitionS),
-    learnt: {
-      secPerRep: spr.length >= MIN,
-      restS: rest.length >= MIN,
-      warmupRestS: warm.length >= MIN,
-      transitionS: trans.length >= MIN,
-    },
   };
-}
-
-export type TimedExercise = {
-  sets: readonly { reps: number | null; durationS: number | null; warmup: boolean }[];
-  /** This exercise's own values, when it has them; else the person's. */
-  secPerRep?: number | undefined;
-  restS?: number | undefined;
-  setupS?: number | undefined;
-};
-
-/** A session's expected seconds: sets, rests, warm-up rests and the changes between exercises. */
-export function sessionSeconds(exercises: readonly TimedExercise[], t: Timing): number {
-  let total = 0;
-  const active = exercises.filter((e) => e.sets.length > 0);
-  for (const e of active) {
-    e.sets.forEach((s, j) => {
-      total += s.durationS ?? (s.reps ?? 0) * (e.secPerRep ?? t.secPerRep);
-      total += e.setupS ?? 0;
-      if (j < e.sets.length - 1) total += s.warmup ? t.warmupRestS : (e.restS ?? t.restS);
-    });
-  }
-  return Math.round(total + Math.max(0, active.length - 1) * t.transitionS);
 }

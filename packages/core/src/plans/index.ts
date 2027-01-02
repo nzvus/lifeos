@@ -5,6 +5,5 @@ export * from "./day-changes";
 export * from "./blocks";
 export * from "./day-blocks";
 export * from "./write-day";
-export * from "./day-type";
 export * from "./repeat";
 export * from "./thing-days";

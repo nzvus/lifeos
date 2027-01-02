@@ -44,26 +44,11 @@ type RowOf<K extends V2TableKey> = Json<
 >;
 export type V2Tables = { [K in V2TableKey]: RowOf<K>[] };
 
-type Dropped = { table: string; rows: number; why: string };
-
-type Report = {
-  from: { format: string; version: number; exportedAt: string; refined: boolean };
-  /** Rows per v2 table. */
-  counts: Record<V2TableKey, number>;
-  /** v1 rows that have no v2 row, and why (migration.md: "the report listing every row dropped"). */
-  dropped: Dropped[];
-  /** Values filled by the refined copy's estimate layer (marked by their source and confidence). */
-  estimates: number;
-  notes: string[];
-};
-
 export type V2File = {
   format: typeof V2_FORMAT;
   version: typeof V2_VERSION;
   exportedAt: string;
-  account: { name: string; email: string; createdAt: string } | null;
   tables: V2Tables;
-  report: Report;
 };
 
 /**
@@ -79,8 +64,6 @@ export type Legacy = {
     active?: boolean;
     deletedAt?: string | null;
     createdAt?: string;
-    /** v1 kept a program's notes here; no catalog value takes them (as repair 0006). */
-    targets?: unknown;
   }[];
   cycles_state?: { cycleId: string; advance?: string; onSkip?: string }[];
 };

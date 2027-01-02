@@ -1,7 +1,7 @@
 /**
  * core/food/turn.ts — «Tipo» (W-56, FD-92): a typed pasto that weighs something becomes an ingrediente,
  * and goes back. Its row stays the same row under the other catalog, as a pasto joined to a dish
- * (`makeWayOf`), so its links, its aliases and its blocchi stay. Its numbers are of the portion as a
+ * (`joinMeal`), so its links, its aliases and its blocchi stay. Its numbers are of the portion as a
  * pasto and per 100 g as an ingrediente; the portion's weight stays on it as `grams`, and that mark is
  * what lets it go back. What was logged keeps its totals (ADR-0007): its line is weighed, its own
  * numbers per 100 g, and its `grams` (100 of each 100) says they are its own, never read from the food

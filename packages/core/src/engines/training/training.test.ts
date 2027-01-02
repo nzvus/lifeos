@@ -2,14 +2,13 @@ import { describe, expect, it } from "vitest";
 import { addDays } from "../time/date";
 import {
   deloadSuggestion,
-  expectedSetS,
   paceVerdict,
   readiness,
   restAfter,
   restVerdict,
 } from "./rests";
 import type { SetForFlags } from "./sets";
-import { dayBest, dayE1rm, duplicateSessions, e1rm, setFlags, totalLoad } from "./sets";
+import { dayBest, dayE1rm, duplicateSessions, e1rm, setFlags } from "./sets";
 
 describe("e1RM (TR-21)", () => {
   it("Epley on the reps, RIR never added; 1–12 reps only", () => {
@@ -56,11 +55,6 @@ describe("e1RM (TR-21)", () => {
       ]),
     ).toBeCloseTo(120, 5);
     expect(dayBest([{ reps: 10, kg: 0 }])).toBeNull();
-  });
-  it("a load is stored as the total: per dumbbell and per side count twice", () => {
-    expect(totalLoad({ kg: 22.5, as: "perDumbbell" })).toBe(45);
-    expect(totalLoad({ kg: 30, as: "perSide" })).toBe(60);
-    expect(totalLoad({ kg: 100, as: "total" })).toBe(100);
   });
 });
 
@@ -121,24 +115,11 @@ describe("flags asked before saving", () => {
 });
 
 describe("rests", () => {
-  it("heavy compounds 2–3 min, other compounds 90–120 s, isolation 60–90 s", () => {
-    expect(restAfter({ role: "compound", reps: 5 })).toEqual({ low: 120, high: 180 });
-    expect(restAfter({ role: "compound", reps: 8, intensity: 0.86 })).toEqual({
-      low: 120,
-      high: 180,
-    });
-    expect(restAfter({ role: "compound", reps: 10 })).toEqual({ low: 90, high: 120 });
-    expect(restAfter({ role: "isolation", reps: 12 })).toEqual({ low: 60, high: 90 });
-  });
-  it("between sides 0–15 s; after a warm-up 60–120 s (TR-12, Q-353 (a))", () => {
-    expect(restAfter({ role: "isolation", reps: 12, otherSide: true })).toEqual({
-      low: 0,
-      high: 15,
-    });
-    const ramp = [0, 1, 2].map((index) =>
-      restAfter({ role: "compound", reps: 5, warmup: { index, of: 3 } }),
-    );
-    expect(ramp).toEqual([0, 1, 2].map(() => ({ low: 60, high: 120 })));
+  it("with no habit: heavy compounds 120 s, other compounds 90 s, isolation 60 s", () => {
+    expect(restAfter({ role: "compound", reps: 5 })).toBe(120);
+    expect(restAfter({ role: "compound", reps: 8, intensity: 0.86 })).toBe(120);
+    expect(restAfter({ role: "compound", reps: 10 })).toBe(90);
+    expect(restAfter({ role: "isolation", reps: 12 })).toBe(60);
   });
 });
 
@@ -174,25 +155,6 @@ describe("gym mode's timing", () => {
     expect(paceVerdict({ seconds: 27, reps: 10, usual: [...usual, 0.2, 0.2, 12] })).toBe(
       "fast",
     );
-  });
-
-  it("reps × the exercise's learnt seconds per rep, plus the setup", () => {
-    const timed = [
-      { reps: 10, seconds: 30 },
-      { reps: 8, seconds: 28 },
-      { reps: 6, seconds: 24 },
-    ];
-    expect(expectedSetS({ reps: 10, role: "compound", timed })).toEqual({
-      seconds: 45,
-      learnt: true,
-    });
-    expect(expectedSetS({ reps: 10, role: "compound", timed: [] })).toEqual({
-      seconds: 45,
-      learnt: false,
-    });
-    expect(
-      expectedSetS({ reps: 12, role: "isolation", timed: [], setupS: 5 }).seconds,
-    ).toBe(38);
   });
 });
 

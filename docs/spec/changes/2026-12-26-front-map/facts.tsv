@@ -1,5 +1,5 @@
 id	fact	kind	drawing (one-app §2)	pages	drawn by today	note
-F001	voto of a day (0-100)	fact	Voto	/oggi/[[...day]] /oggi/andamento	Box DateNav DayCard>DayHero+Score PartsBand RangeNav	
+F001	voto of a day (0-100)	fact	Voto	/oggi/[[...day]] /oggi/andamento	Box DateNav DayCard>Score PartsBand RangeNav	
 F002	average voto of a period	fact	Voto	/oggi/andamento	OpenBox>PlanBox	
 F003	kcal eaten in a day	fact	Energy	/oggi/[[...day]] /oggi/andamento	Box DayCard>EnergyBars PartsBand>EnergyBars	
 F004	kcal target / range of a day	fact	Energy	/oggi/[[...day]] /oggi/andamento /profilo /voce/[id], /aggiungi/pasto	Box Box (SettingsRow) DayCard>EnergyBars PageHeader	

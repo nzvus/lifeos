@@ -203,10 +203,6 @@ describe("a food changed leaves the days eaten as they were (Q-691 (a), MOD-11)"
   it("one only planned follows its food until it is eaten", async () => {
     const food = await my.item("food", "Uva", { vitC: 50 });
     await log("2026-12-04", [{ food }], "planned");
-    await db
-      .update(s.entries)
-      .set({ status: "planned" })
-      .where(eq(s.entries.userId, o.id));
     await says(food, "vitC", "60");
     expect([...(await lines()).values()].map((e) => Number(e["vitC"]))).toEqual([60]);
   });

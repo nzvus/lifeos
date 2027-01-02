@@ -15,7 +15,6 @@ import { clock, NOW, on, repeatBed, TODAY } from "../plans/test-repeat";
 import {
   finishSession,
   readExercises,
-  readHistory,
   readRoutines,
   readRoutineSession,
   saveSet,
@@ -221,7 +220,6 @@ describe("a scheda put done on a day gone", () => {
         exercises,
         history,
         ...{ logged, records: recordsOf(logged) },
-        lastTime: await readHistory(db, a, [lift], crypto.randomUUID()),
         muscle: (await readMuscleDays(db, a, TODAY, exercises))(lift),
       };
     };

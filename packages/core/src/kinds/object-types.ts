@@ -3,7 +3,7 @@
  * meal, exercise…), declared once as the registry's `Type` (`type.ts`); `catalog.ts` reads them
  * back as `CatalogType`s. `fields` lists only the generic values `core/verbs` may edit; the values a
  * specialisation owns (a food's ~40 nutrients, an exercise's sets) stay in its folder (model.md
- * §8), named in `specialisation`.
+ * §8).
  */
 import { EQUIPMENT, GUIDES, SIDES } from "../engines/training";
 import { AREAS } from "./areas";
@@ -116,7 +116,6 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     // «Parti da» is absorbed by «+» on its brands (his §217): a new brand from the most used
     verbs: ALL.filter((v) => v !== "startFrom"),
     list: EATEN,
-    specialisation: "core/food",
   },
   {
     key: "product",
@@ -130,7 +129,6 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     capture: "form",
     verbs: ALL,
     list: { sort: ["use", "name"], search: ["name", "brand", "barcode"] },
-    specialisation: "core/food",
   },
   {
     key: "format",
@@ -146,7 +144,6 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     capture: "form",
     verbs: ["create", "edit", "archive", "restore", "delete", "undo"],
     list: { sort: ["name"], search: ["name", "barcode"] },
-    specialisation: "core/food",
   },
   {
     key: "recipe",
@@ -165,7 +162,6 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     verbs: [...ALL, "saveAs"],
     list: EATEN,
     savedFrom: { kind: "meal", parts: "lines" },
-    specialisation: "core/food",
   },
   {
     // one way of making a dish (OBJ-88, Q-565 (b), Q-566 (a)): its own name and whole lines. Its
@@ -181,7 +177,6 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     capture: "composer",
     verbs: ["create", "startFrom", "edit", "archive", "restore", "delete", "undo"],
     list: { sort: ["use", "name"], search: ["name"] },
-    specialisation: "core/food",
   },
   {
     key: "intake_item",
@@ -194,7 +189,6 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     capture: "quick",
     verbs: ALL,
     list: NAME,
-    specialisation: "core/food",
   },
   {
     key: "exercise",
@@ -220,7 +214,6 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     capture: "form",
     verbs: ALL,
     list: { sort: ["use", "score", "name"], search: ["name", "aliases"] },
-    specialisation: "core/training",
   },
   {
     key: "routine",
@@ -235,7 +228,6 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     verbs: [...ALL, "saveAs"],
     list: { sort: ["use", "name"], search: ["name"] },
     savedFrom: { kind: "session", parts: "children" },
-    specialisation: "core/training",
   },
   {
     key: "route",
@@ -268,7 +260,6 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     capture: "form",
     verbs: ["create", "startFrom", "edit", "archive", "restore", "undo"],
     list: { sort: ["use", "name"], search: ["name"] },
-    specialisation: "core/kinds/user",
     away: true, // none of his own in two months (Q-85 (a))
   },
   {
@@ -282,7 +273,6 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     capture: "form",
     verbs: ALL,
     list: { sort: ["name"], search: ["name"] },
-    specialisation: "core/money",
     away: true, // 2 outgoings in two months (Q-85 (a))
   },
 ];
@@ -290,12 +280,11 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
 /** When a blocco happens (PL-10): a clock time, relative to another blocco, after waking, before bed. */
 export const BLOCK_WHEN = ["time", "after", "before", "wake", "bed"] as const;
 
-/** What a blocco and a ciclo share: a form, the common verbs, the Piano's specialisation. */
+/** What a blocco and a ciclo share: a form and the common verbs. */
 const PLAN_TYPE = {
   capture: "form",
   verbs: ["create", "startFrom", "edit", "archive", "restore", "delete", "undo"],
   list: { sort: ["use", "name"], search: ["name"] },
-  specialisation: "core/plans",
 } as const satisfies Partial<ObjectTypeInput>;
 
 OBJECT_TYPES.push(

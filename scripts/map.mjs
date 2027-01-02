@@ -160,10 +160,9 @@ const EDIT = [
   "Recurrence",
   "Timer",
   "Find",
-  "Capture",
 ];
-const SHOW = ["Box", "List", "Elenco", "ObjectPage", "EntryHeader"];
-const NUM = ["Nutrients", "Fascia", "FasciaBar", "Judge", "Why", "Chart"];
+const SHOW = ["Box", "List", "ObjectPage", "EntryHeader"];
+const NUM = ["Nutrients", "Judge", "Why", "Chart"];
 const rawTotal = (i) => i.raw.input + i.raw.select + i.raw.textarea + i.raw.form;
 const role = (i) =>
   [

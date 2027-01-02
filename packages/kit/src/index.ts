@@ -111,7 +111,6 @@ export { useHeld, HeldKeep, heldHere, heldStore, NO_HELD, type Held } from "./he
 export { HELD_COOKIE } from "./held-name";
 export { DayPart, EmptyTime, type DayPartName } from "./DayPart";
 export { DayTotal, type DayPulled, type DaySaid } from "./DayTotal";
-export { DayHero, type DayHeroData } from "./DayHero";
 export { skyAt, skyStyle } from "./sky";
 export { RangeNav, type RangePreset } from "./RangeNav";
 export { Swipe } from "./Swipe";
@@ -259,7 +258,6 @@ export {
   type LiveCardData,
 } from "./LiveCard";
 export { timerClock, type TimerClock, type TimerPhase } from "./timer";
-export { Capture, captureIdle, type CaptureItem } from "./Capture";
 export { Band, BandBar, Judge, scoreBand, type BandRuler } from "./Band";
 export { ContextLine } from "./ContextLine";
 export {

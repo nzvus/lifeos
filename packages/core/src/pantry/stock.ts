@@ -68,14 +68,9 @@ export function stockOf(
 }
 
 /**
- * To buy (§5): what runs out before the next shop plus a 2-day margin, or
- * is under its minimum. Only what has been bought or counted is tracked,
- * so a food eaten but never bought is not a shopping item (§8.5).
+ * To buy (§5): what runs out before the next shop plus a 2-day margin. Only
+ * what has been bought or counted is tracked, so a food eaten but never bought is not a shopping item (§8.5).
  */
-export function toBuy(
-  s: Stock,
-  p: { shopEveryDays: number; minimum?: string | null },
-): boolean {
-  if (p.minimum != null && new Big(s.left).lt(p.minimum)) return true;
+export function toBuy(s: Stock, p: { shopEveryDays: number }): boolean {
   return s.daysLeft !== null && s.daysLeft < p.shopEveryDays + 2;
 }

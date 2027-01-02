@@ -18,7 +18,6 @@
 import type { ActAsk, Acted } from "./acts";
 import type { Answered, Ask } from "./asks";
 import type { DayAnswered, DayAsk } from "./day";
-import type { DeviceState } from "./device";
 import { BEGUN_MS } from "./hold";
 import type { FromWorker, ToWorker } from "./worker";
 
@@ -276,5 +275,3 @@ export function startDevice(): void {
   // a worker cannot ask it (ADR-0069): the page asks once that the browser keep the store
   void navigator.storage?.persist?.();
 }
-
-export type { DeviceState };

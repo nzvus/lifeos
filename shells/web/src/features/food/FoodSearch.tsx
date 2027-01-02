@@ -2,9 +2,8 @@
 /**
  * The food composer's search (PAT-41, PAT-62; change 2026-11-07-food-meal): the kit's `Find`.
  * Ingredients: one row per food (its brands are aliases), so a brand shows only when the words
- * typed name it («passata mutti» adds the Mutti one, as `collapseBrands` did); at rest the most
- * eaten (FD-93). Meals: his saved meals, each base with its variants. Beside it the barcode;
- * when nothing matches, «Crea «…»».
+ * typed name it («passata mutti» adds the Mutti one); at rest the most eaten (FD-93).
+ * Meals: his saved meals, each base with its variants. Beside it the barcode; when nothing matches, «Crea «…»».
  */
 import { find, Find, F, Glyph, type FindItem, Group, Key } from "@lifeos/kit";
 import {
@@ -108,9 +107,7 @@ export function FoodSearch({
   const offered = choices.filter(isOffered);
   const free = offered.filter((c) => !inMeal.has(c.key));
   const items = foodRows(free);
-  const idle = foodRows(
-    collapseBrands(searchFoods(free, "", inMeal.size === 0 ? 8 : 4), ""),
-  );
+  const idle = foodRows(collapseBrands(searchFoods(free, "", inMeal.size === 0 ? 8 : 4)));
   const none = query.trim() !== "" && find(items, query, { hour }).length === 0;
   return (
     <Group>

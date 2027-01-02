@@ -272,7 +272,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
       </LiveSteps>,
     );
     expect(html).toContain('class="k-livestep part"');
-    expect(html).not.toContain("k-stepword");
+    expect(html).not.toContain(">rip<");
     expect(html).toContain("k-steptap");
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain("k-livekeyrow");

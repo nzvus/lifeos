@@ -1,15 +1,15 @@
 /**
  * The standard of an object's number (MOD-51 as changed by Q-50 (a), PAT-107): what a new entry
  * starts from. His own value wins; else the median of his last 8 uses in the same context, from 3
- * up; else of his last 8 in any context; else his last one; else the type's default («stima»,
- * PRD-22). Never the last single value when three or more exist (`standards-study.md` §3).
+ * up; else of his last 8 in any context; else his last one; else none: who asks has the type's
+ * default («stima», PRD-22). Never the last single value when three or more exist (`standards-study.md` §3).
  */
 import { median as middle, round2 } from "../stats";
 
 export const STANDARD_LAST = 8;
 export const STANDARD_MIN = 3;
 
-type StandardSource = "set" | "context" | "all" | "last" | "default";
+type StandardSource = "set" | "context" | "all" | "last";
 export type Standard = { value: number; source: StandardSource; n: number };
 /** One use, newest first; `ctx` is the cut the type has (a meal's role, a routine), null if none. */
 export type Use<C extends string = string> = { value: number; ctx: C | null };
@@ -21,7 +21,6 @@ export function standardOf<C extends string>(p: {
   set?: number | null | undefined;
   uses: readonly Use<C>[];
   ctx?: C | null | undefined;
-  fallback?: number | null | undefined;
 }): Standard | null {
   if (p.set != null && p.set > 0) return { value: p.set, source: "set", n: 0 };
   const uses = p.uses.filter((u) => Number.isFinite(u.value) && u.value > 0);
@@ -38,8 +37,6 @@ export function standardOf<C extends string>(p: {
   if (all.length >= STANDARD_MIN)
     return { value: median(all.map((u) => u.value)), source: "all", n: all.length };
   if (uses[0]) return { value: uses[0].value, source: "last", n: 1 };
-  if (p.fallback != null && p.fallback > 0)
-    return { value: p.fallback, source: "default", n: 0 };
   return null;
 }
 

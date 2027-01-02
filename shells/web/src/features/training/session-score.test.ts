@@ -28,7 +28,6 @@ const set = (reps: number, kg: string): HistorySet => ({
 const session = (day: string, reps: number[]): HistorySession => ({
   day,
   sessionId: "s" + day,
-  before: 0,
   place: 0,
   sets: reps.map((r) => set(r, "60")),
 });
@@ -41,7 +40,7 @@ describe("pastProgressions (MOD-43, TR-30)", () => {
       pattern: "horizontal_press",
       unilateral: false,
       history: h,
-      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+      timing: DEFAULT_TIMING,
     });
   it("one share per past session, oldest first, the last six", () => {
     const days = ["01", "03", "05", "07", "09", "11", "13", "15"];
@@ -62,7 +61,7 @@ describe("exerciseVoti (A5; Q-57 (a))", () => {
       pattern: "horizontal_press",
       unilateral: false,
       history: h,
-      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+      timing: DEFAULT_TIMING,
     });
   it("one voto per session with work sets, newest first, each 0–100", () => {
     const h = ["01", "04", "08"].map((d) => session("2026-11-" + d, [10, 9, 8]));
@@ -98,7 +97,7 @@ describe("sessionTrend (VIS-115; Q-182 (a))", () => {
       pattern: "horizontal_press",
       unilateral: false,
       history: h,
-      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+      timing: DEFAULT_TIMING,
     });
   const h = ["01", "04", "08"].map((d) => session("2026-11-" + d, [10, 9, 8]));
   const past = new Map(
@@ -260,7 +259,7 @@ describe("like with like (TR-20, Q-638 (a))", () => {
         unilateral: false,
         history: before,
         now,
-        timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+        timing: DEFAULT_TIMING,
       });
       seen.push([now.day, a.last[0]?.reps ?? 0]);
       return a;
@@ -295,7 +294,6 @@ describe("adviser, remembered", () => {
         return {
           day: `2026-10-${String(1 + i * 4).padStart(2, "0")}`,
           sessionId: `s${k}-${i}`,
-          before: r.int(0, 6),
           place: r.int(0, 1),
           sets: Array.from({ length: r.int(1, 4) }, (_, j) => ({
             ...set(r.int(5, 12), r.pick(["50", "60", "62.5"])),
@@ -335,7 +333,8 @@ describe("adviser, remembered", () => {
       const now = { place: r.int(0, 1), day: "2026-11-02" };
       const timing = { ...DEFAULT_TIMING, secPerRep: r.pick([2.5, 3, 4.2]) };
       const got = adviser(byId, timing, null)(id, h, now);
-      paces.add(got.secPerRep);
+      // one side's seconds say the pace it was counted at
+      if (got.sideS) paces.add(got.sideS / (got.proposed[0]?.reps ?? 1));
       expect(got).toEqual(
         adviseExercise({
           pattern: e?.pattern ?? null,

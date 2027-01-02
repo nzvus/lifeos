@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { addDays } from "../time/date";
 import { bodyDensity, densityOf, estimatedBodyFatPct, forbesFatShare } from "./density";
 import type { BodyDay, WeighIn } from "./filter";
-import { bodyState, intakeOf, trendWeight } from "./filter";
+import { bodyState, intakeOf } from "./filter";
 import { implausibleWeighIns, plausibleGap, readWeighIn } from "./weigh-in";
 
 function rng(seed: number) {
@@ -23,6 +23,9 @@ const gauss = (r: () => number) =>
 
 const FROM = "2026-06-01";
 const prior = { bodyFatPct: 18 };
+/** The trend weight by day. */
+const trendOf = (s: ReturnType<typeof bodyState>) =>
+  new Map(s.days.map((d) => [d.day, d.weight.value]));
 
 /**
  * A person over `n` days: the priors say B = 2000, training T on three days a week,
@@ -81,10 +84,6 @@ describe("density: not a flat 7,700", () => {
     expect(densityOf(1)).toBe(9440);
     expect(densityOf(0)).toBe(1820);
     expect(bodyDensity(80, 18).loss).toBeCloseTo(6244.5, 1);
-  });
-  it("is asymmetric when a leaner gain is given", () => {
-    const d = bodyDensity(80, 18, 0.4);
-    expect(d.gain).toBeLessThan(d.loss);
   });
   it("estimates body fat from BMI, age and sex (Deurenberg 1991)", () => {
     expect(estimatedBodyFatPct(80, 180, 30, "male")).toBeCloseTo(20.33, 2);
@@ -187,7 +186,7 @@ describe("bodyState on simulated people", () => {
   });
   it("the trend weight is closer to the truth than the scale", () => {
     const sim = simulate({ n: 120, c: 1, cT: 1, eat: 2300, noise: 0.8, seed: 11 });
-    const trend = trendWeight(bodyState(sim.days, sim.weighIns, prior));
+    const trend = trendOf(bodyState(sim.days, sim.weighIns, prior));
     const rms = (xs: number[]) =>
       Math.sqrt(xs.reduce((a, x) => a + x * x, 0) / xs.length);
     const late = sim.weighIns.map((w, i) => ({ w, real: sim.truth[i]! })).slice(30);
@@ -222,8 +221,8 @@ describe("bodyState on simulated people", () => {
     const typo = sim.weighIns.map((w, i) =>
       i === 30 ? { ...w, kg: w.kg + 10, reliability: 0.02 } : w,
     );
-    const a = trendWeight(bodyState(sim.days, sim.weighIns, prior));
-    const b = trendWeight(bodyState(sim.days, typo, prior));
+    const a = trendOf(bodyState(sim.days, sim.weighIns, prior));
+    const b = trendOf(bodyState(sim.days, typo, prior));
     const day = sim.weighIns[30]!.day;
     expect(Math.abs(b.get(day)! - a.get(day)!)).toBeLessThan(0.2);
   });

@@ -7,14 +7,7 @@
  */
 import { and, eq, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import type { Db } from "../db/db";
-import {
-  catalogItems,
-  catalogParts,
-  catalogValues,
-  entries,
-  entryValues,
-  kinds,
-} from "../db/schema";
+import { catalogItems, catalogParts, catalogValues, kinds } from "../db/schema";
 import { together } from "../db/together";
 import { plannedOn, type Recurrence } from "../engines/time/recurrence";
 import { parseRecurrence } from "../kinds/recurrence";
@@ -550,73 +543,4 @@ export async function setBlockWhat(
       );
     return "ok";
   });
-}
-
-/** What «Ripeti» puts in a new blocco (PL-44): the entry's object or type, its day and time. */
-export type BlockSeed = {
-  /** Its object's name; null for an entry of a type (the page names it by its kind). */
-  name: string | null;
-  kind: string;
-  day: IsoDate;
-  startAt: Date | null;
-  what: BlockWhatInput;
-};
-
-/** A live entry with the thing it is of: what a blocco made from it starts from. */
-export async function entryHead(db: Db, owner: Owner, id: string) {
-  const [e] = await db
-    .select({
-      kind: entries.kind,
-      day: entries.day,
-      startAt: entries.startAt,
-      parentId: entries.parentId,
-      blockId: entries.blockId,
-      itemId: entries.itemId,
-      name: catalogItems.name,
-      catalog: catalogItems.catalog,
-    })
-    .from(entries)
-    .leftJoin(
-      catalogItems,
-      and(eq(catalogItems.id, entries.itemId), eq(catalogItems.userId, entries.userId)),
-    )
-    .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)));
-  return e;
-}
-
-/**
- * An entry of his as the seed of a blocco (PL-44, «Ripeti»): a meal, a routine or a route it
- * is of, with its servings — else its type, with an activity's category. Null when not his.
- */
-export async function blockSeedOf(
-  db: Db,
-  owner: Owner,
-  entryId: string,
-): Promise<BlockSeed | null> {
-  const v = await entryHead(db, owner, entryId);
-  if (!v) return null;
-  const values = await db
-    .select({ field: entryValues.field, num: entryValues.num, text: entryValues.text })
-    .from(entryValues)
-    .where(
-      and(
-        ownedBy(entryValues, owner),
-        eq(entryValues.entryId, entryId),
-        inArray(entryValues.field, ["servings", "category"]),
-      ),
-    );
-  const of = (f: string) => values.find((x) => x.field === f);
-  const object =
-    v.itemId !== null && v.catalog !== null && HELD_OBJECTS.includes(v.catalog);
-  const servings = Number(of("servings")?.num ?? of("servings")?.text ?? "") || null;
-  const category = of("category")?.text ?? null;
-  return {
-    name: object ? v.name : null,
-    kind: v.kind,
-    day: v.day,
-    startAt: v.startAt,
-    what: object
-      ? { items: [{ id: v.itemId!, quantity: servings }] }
-      : { kind: v.kind, ...(category ? { defaults: { category } } : {}) },
-  };
 }

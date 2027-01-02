@@ -42,15 +42,7 @@ const ENTRY_KEYS = [
   "plain",
   "lines",
 ] as const;
-const LINE_KEYS = [
-  "id",
-  "name",
-  "itemId",
-  "quantity",
-  "unit",
-  "values",
-  "things",
-] as const;
+const LINE_KEYS = ["id", "name", "itemId", "quantity", "unit", "values"] as const;
 
 const SET_KEYS = [
   "position",
@@ -97,9 +89,7 @@ async function plainRows(
     (!f.from || e.day >= f.from) &&
     (!f.to || e.day <= f.to) &&
     (!only.status || only.status.includes(e.status)) &&
-    (!only.top || e.parentId === null) &&
-    (!only.started || e.startAt !== null) &&
-    (!only.items || (e.itemId !== null && only.items.includes(e.itemId)));
+    (!only.top || e.parentId === null);
   const also = spec.also;
   /** A row of the spec's `also`: its types and states in its own frame (slice 4). */
   const alsoKept = (e: (typeof all)[number]) =>
@@ -126,12 +116,9 @@ async function plainRows(
     .from(s.trainingSets)
     .where(eq(s.trainingSets.userId, owner.id))
     .orderBy(asc(s.trainingSets.position));
-  const setKeys: readonly (keyof SetRow)[] =
-    spec.sets === "all"
-      ? SET_KEYS
-      : Array.isArray(spec.sets)
-        ? spec.sets
-        : SET_KEYS.slice(0, 6);
+  const setKeys: readonly (keyof SetRow)[] = Array.isArray(spec.sets)
+    ? spec.sets
+    : SET_KEYS.slice(0, 6);
   const values = await db
     .select()
     .from(s.entryValues)
@@ -213,15 +200,7 @@ async function plainRows(
       "i",
     ).test(name);
   const L = spec.lines;
-  const keepLine = (l: (typeof lines)[number]) =>
-    (!L?.named || like(l.name, L.named)) &&
-    (L?.holding !== "values" ||
-      lineValues.some((v) => v.lineId === l.id && L.fields.includes(v.field))) &&
-    (L?.holding !== "things" ||
-      things.some(
-        (t) =>
-          t.itemId === l.itemId && t.num !== null && (L.things ?? []).includes(t.field),
-      ));
+  const keepLine = (l: (typeof lines)[number]) => !L?.named || like(l.name, L.named);
   const pickKeys = <T extends object>(o: T, keys: readonly string[] | undefined) =>
     keys ? (Object.fromEntries(keys.map((k) => [k, o[k as keyof T]])) as T) : o;
   const full = kept.map((e) => {
@@ -260,11 +239,6 @@ async function plainRows(
                 lineValues.filter((v) => v.lineId === l.id),
                 spec.lines!.fields,
                 (v) => v.num,
-              ),
-              things: pick(
-                things.filter((t) => t.itemId === l.itemId),
-                spec.lines!.things ?? [],
-                (t) => t.num,
               ),
             })),
       sets: !spec.sets
@@ -307,8 +281,6 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
   const people: {
     owner: Owner;
     ids: Set<string>;
-    exercises: string[];
-    routines: string[];
   }[] = [];
 
   beforeAll(async () => {
@@ -331,12 +303,7 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
       const training = await seedTraining(db, owner, seeded(n + 1), 90);
       for (const id of training.ids) ids.add(id);
       for (const id of await seedWhole(db, owner, seeded(n + 2))) ids.add(id);
-      people.push({
-        owner,
-        ids,
-        exercises: training.exercises,
-        routines: training.routines,
-      });
+      people.push({ owner, ids });
     }
   }, 120_000);
   afterAll(async () => {
@@ -361,19 +328,14 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
           ? { status: [r.pick(["done", "planned", "skipped"] as const)] }
           : {}),
         ...(r.next() < 0.3 ? { top: true } : {}),
-        ...(r.next() < 0.3 ? { started: true } : {}),
       },
       ...(r.next() < 0.6
         ? {
             lines: {
               fields: some(r, ["kcal", "protein"]),
-              things: some(r, ["creatine", "kcal"]),
               ...(r.next() < 0.4 ? { columns: some(r, LINE_KEYS) } : {}),
               ...(r.next() < 0.3
                 ? { named: r.pick(["%creatin%", "%riga%", "CREATINA", "riso"]) }
-                : {}),
-              ...(r.next() < 0.3
-                ? { holding: r.pick(["values", "things"] as const) }
                 : {}),
               ...(r.next() < 0.3 ? { needed: true } : {}),
             },
@@ -452,12 +414,11 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
   });
 
   /** A spec of the training knobs (slice 3c): a session and its exercises, their sets, their
-   * things' words, a parent's item, a thing asked, a yes / no. */
+   * things' words, a parent's item, a yes / no. */
   function trainingSpec(r: Seeded): RowSpec<keyof AskedRow> {
     const from = addDays(FIRST, r.int(-2, SPAN));
     const to = addDays(from, r.int(0, 20));
     const top = r.next() < 0.6;
-    const items = people.flatMap((p) => [...p.exercises, ...p.routines]);
     return {
       types: top ? ["session"] : [r.pick(["session_exercise", "weigh_in", "session"])],
       ...(top && r.next() < 0.7 ? { children: ["session_exercise"] } : {}),
@@ -468,13 +429,11 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
         ...(r.next() < 0.5
           ? { status: [r.pick(["done", "planned", "skipped"] as const)] }
           : {}),
-        ...(r.next() < 0.4 ? { items: [r.pick(items), ...some(r, items)] } : {}),
       },
       ...(r.next() < 0.8
         ? {
             sets: r.pick<RowSpec["sets"]>([
               true,
-              "all",
               [r.pick(SET_KEYS), ...some(r, SET_KEYS)],
             ]),
           }

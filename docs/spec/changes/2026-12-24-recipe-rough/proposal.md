@@ -92,4 +92,4 @@ then «Sì, più che altro il fatto che sia diverso è indice del fatto che non 
 - The price tile of the day's card is cut at 360 («7 senza pre…») and stands alone in a row: main's too.
 - Values typed on the day say «salvato» with no «Annulla»; the same in main.
 
-Made-up data: `e2e/made-up-rough.ts`.
+Made-up data: a script of the round's own, deleted once it was over (git keeps it).

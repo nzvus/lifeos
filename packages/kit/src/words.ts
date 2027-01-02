@@ -108,11 +108,6 @@ export const WORDS = {
     version: "Versione della formula",
   },
   context: "Contesto",
-  capture: {
-    title: "Aggiungi",
-    search: "Cosa aggiungi?",
-    types: "Tipi",
-  },
   composer: {
     remove: "Togli",
     quantity: (name: string) => `Quantità di ${name}`,

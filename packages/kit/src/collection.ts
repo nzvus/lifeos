@@ -4,8 +4,8 @@
  * filter (the chips on), order (the type's declared keys, each both ways, PAT-42), cap (10 then
  * «+10» down a list, 6 then «+n» along a row, PAT-40 with W-58). Pure and type-blind (PAT-81):
  * `core/things` gives each row its facts (uses, days near now, preferito, numbers); the caller's
- * registry entry gives the keys. Replaces, as callers move onto it, `find`, `addResults`, the
- * Library's `listRows`, `rankNow` and the matchers of `choices.ts`, `FoodSearch`, `LinePicks`.
+ * registry entry gives the keys. Replaces, as callers move onto it, `find`, `addResults`,
+ * `rankNow` and the matchers of `choices.ts`, `FoodSearch`, `LinePicks`.
  */
 import { fold, matchScore } from "./find";
 import { listWindow } from "./list";

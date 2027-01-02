@@ -25,17 +25,14 @@ const orca = (name: string) =>
 const OBJECTS = orca("objects"); // ID · Name · What · Form · Class · Key · Status · Source
 const KEY_OF = new Map(OBJECTS.map((r) => [r[0]!, r[5]!]));
 const REGISTRY = new Map(TYPES.map((t) => [t.key, t.form]));
-const pending = new Set(Object.entries(ON).flatMap(([v, o]) => (o.pending ? [v] : [])));
 
 describe("the verbs' table (PAT-24, step 4 task 7)", () => {
   it("every verb of the door says what it acts on, and nothing else does (both ways)", () => {
     const door = [...VERBS.keys()].filter((v) => v !== "act");
-    const declared = Object.keys(ON).filter((v) => !pending.has(v));
+    const declared = Object.keys(ON);
     expect(door.filter((v) => !(v in ON))).toEqual([]);
     expect(declared.filter((v) => !VERBS.has(v))).toEqual([]);
     expect(declared.length).toBe(door.length);
-    // a pending verb is not built yet: its task turns it into a verb and drops `pending`
-    expect([...pending].filter((v) => VERBS.has(v))).toEqual([]);
   });
 
   it("every row names door verbs; every door verb is in a row", () => {
@@ -43,7 +40,6 @@ describe("the verbs' table (PAT-24, step 4 task 7)", () => {
     for (const r of TABLE)
       for (const d of r.does) {
         named.add(d.verb);
-        if (d.pending) continue;
         expect(VERBS.has(d.verb), `${r.type} × ${r.action}: ${d.verb}`).toBe(true);
         if (d.verb !== "act") continue;
         const t = CATALOG_TYPES.find((c) => c.key === d.on);
@@ -88,9 +84,7 @@ describe("the verbs' table (PAT-24, step 4 task 7)", () => {
     expect(new Set(rows.flatMap((r) => r.does.map((d) => d.verb)))).toEqual(
       new Set(["toLibrary"]),
     );
-    expect(rows.every((r) => r.does.every((d) => !d.pending && VERBS.has(d.verb)))).toBe(
-      true,
-    );
+    expect(rows.every((r) => r.does.every((d) => VERBS.has(d.verb)))).toBe(true);
   });
 
   it("each type's actions come in one order", () => {

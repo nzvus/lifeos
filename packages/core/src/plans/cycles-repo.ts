@@ -254,7 +254,7 @@ export function inCycleRows(
 }
 
 /** Which of these ids are his blocchi «nel ciclo» (Q-18 (a)), deleted ones left out. */
-export async function inCycleBlocks(
+async function inCycleBlocks(
   db: Db | Tx,
   owner: Owner,
   ids: readonly string[],
@@ -269,7 +269,7 @@ export async function inCycleBlocks(
  * blocchi have takes « (ciclo)» (*decided by the agent*: blocchi names stay unique, PAT-24).
  */
 /** His live blocchi's names, lower case: a new one stays unique (PAT-24). */
-export async function blockNames(tx: Db | Tx, owner: Owner): Promise<Set<string>> {
+async function blockNames(tx: Db | Tx, owner: Owner): Promise<Set<string>> {
   return new Set(
     (
       await tx
@@ -286,7 +286,7 @@ export async function blockNames(tx: Db | Tx, owner: Owner): Promise<Set<string>
   );
 }
 
-export async function inCycleBlockOf(
+async function inCycleBlockOf(
   tx: Tx,
   owner: Owner,
   routine: { id: string; name: string },

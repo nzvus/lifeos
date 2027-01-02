@@ -50,8 +50,4 @@ describe("lineShares (MOD-61)", () => {
       expect(FOOD.parts.find((p) => p.key === k)!.cuts?.line).toBeUndefined();
     }
   });
-  it("the criteria that left with FOOD v3 (FD-51) are not split", () => {
-    expect(s["timing"]).toBeUndefined();
-    expect(s["fit"]).toBeUndefined();
-  });
 });

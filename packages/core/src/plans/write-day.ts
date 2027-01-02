@@ -42,7 +42,7 @@ import {
   type DayBlocksInput,
   type PlannedBlock,
 } from "./day-blocks";
-import { blockParts, blocksFrom, kindAgain, type Block } from "./blocks";
+import { blockParts, blocksFrom, kindAgain } from "./blocks";
 import { spanAt } from "./repeat-kind";
 import type { KnownClock } from "./plan-day-once";
 import { readPlanned, readPlannedOnce, type Along } from "./planned-reads";
@@ -105,14 +105,13 @@ class Moved extends Error {}
 
 /**
  * The day's entries with what says which blocco each stands for (its category, its foods), and
- * the Piano's input. `more`: a thing that is no blocco yet, whose foods must be read too.
+ * the Piano's input.
  */
 export async function readPlanDay(
   db: Db,
   owner: Owner,
   day: IsoDate,
   clock: DayClock,
-  more: readonly Block[] = [],
 ): Promise<{ held: PlanEntry[]; input: DayBlocksInput }> {
   const [dayEntries, input] = await Promise.all([
     readDayEntries(db, owner, day, clock),
@@ -120,8 +119,7 @@ export async function readPlanDay(
   ]);
   // An activity entry of today with its category covers a blocco of that category: read them.
   const known = await categories(db, owner, dayEntries);
-  const blocks = [...input.blocks, ...more];
-  return { held: await foodsOf(db, owner, known, { blocks }), input };
+  return { held: await foodsOf(db, owner, known, input), input };
 }
 
 /** A blocco's entry of a day, as it is written; `exercises`: its routine's. */

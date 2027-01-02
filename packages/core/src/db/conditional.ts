@@ -88,8 +88,6 @@ export type ConditionalOptions<C = unknown> = {
   each?: boolean;
   /** Raw rows to what the driver's caller expects (values parsed, objects built). */
   finish?: (rows: Raw[], fields: unknown[] | undefined, array: boolean, ctx: C) => Wire;
-  /** An answer used within this many ms is checked by the sweep. */
-  recentMs?: number;
   /** Kept answers also live here, and are taken from here when this process has none. */
   store?: Store;
 };
@@ -195,14 +193,16 @@ type Kept = {
   own?: boolean;
 };
 
-type Scope = { lsn: Promise<string | null> | null; sweep: boolean };
+/** An answer used within this many ms is checked by the sweep. */
+const RECENT_MS = 10 * 60 * 1000;
+
+type Scope = { lsn: Promise<string | null> | null };
 
 export function conditionalReads<C>(
   send: Send<C>,
   options: ConditionalOptions<C> = {},
 ): Reads<C> {
   const maxBytes = options.maxBytes ?? 64 * 1024 * 1024;
-  const recentMs = options.recentMs ?? 10 * 60 * 1000;
   const finish =
     options.finish ??
     ((rows: Raw[], fields: unknown[] | undefined) => ({ rows, fields }));
@@ -313,7 +313,7 @@ export function conditionalReads<C>(
   async function sweep(lsn: string, ctx: C) {
     const now = Date.now();
     const list = [...kept.values()].filter((e) => {
-      if (e.at === null || e.at === lsn || now - e.used > recentMs) return false;
+      if (e.at === null || e.at === lsn || now - e.used > RECENT_MS) return false;
       if (only.has(e.text) || !/^[0-9a-f]{32}$/.test(e.stamp)) return false;
       if (!canMove.has(e.text)) canMove.set(e.text, movable(e.text));
       return canMove.get(e.text);
@@ -350,7 +350,7 @@ export function conditionalReads<C>(
         noPosition = true;
         return null;
       }
-      if (scope.sweep) await sweep(lsn, ctx);
+      await sweep(lsn, ctx);
       return lsn;
     })();
     return scope.lsn;
@@ -465,7 +465,7 @@ export function conditionalReads<C>(
   const via =
     (scope: Scope | null): Send<C> =>
     async (text, params, array, ctx) => {
-      const mine = scope ?? (options.each ? { lsn: null, sweep: true } : null);
+      const mine = scope ?? (options.each ? { lsn: null } : null);
       if (!READ.test(text) || plain.has(text)) {
         opaque();
         if (scope) scope.lsn = null;
@@ -508,7 +508,7 @@ export function conditionalReads<C>(
   const stampVia =
     (scope: Scope | null): Stamp<C> =>
     async (text, params, ctx) => {
-      const mine = scope ?? (options.each ? { lsn: null, sweep: true } : null);
+      const mine = scope ?? (options.each ? { lsn: null } : null);
       try {
         return (await read(text, params, false, ctx, mine))?.stamp ?? null;
       } catch {
@@ -520,7 +520,7 @@ export function conditionalReads<C>(
     stamp: stampVia(null),
     verify: options.verify === true,
     scope: () => {
-      const scope: Scope = { lsn: null, sweep: true };
+      const scope: Scope = { lsn: null };
       return Object.assign(via(scope), {
         stamp: stampVia(scope),
         reset: () => {

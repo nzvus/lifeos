@@ -1,11 +1,9 @@
 /**
  * core/training/read.ts — what gym mode reads (V-05): the person's routines
  * with their exercises in order (catalog `routine` and its parts), how often
- * each was trained in the last 90 days; their exercises; and, per exercise,
- * the sets of its last two sessions done before a given one, for E6's
- * progression. All owned by the owner.
+ * each was trained in the last 90 days; and their exercises. All owned by the owner.
  */
-import { and, desc, eq, exists, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, exists, inArray, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
 import {
@@ -15,14 +13,7 @@ import {
   entries,
   trainingSets,
 } from "../db/schema";
-import {
-  equipmentOf,
-  pairSides,
-  sidesOf,
-  type Equipment,
-  type LastSet,
-  type Sides,
-} from "../engines/training";
+import { equipmentOf, sidesOf, type Equipment, type Sides } from "../engines/training";
 import { addDays, type IsoDate } from "../engines/time";
 import type { Life } from "../catalog/disused";
 import { lifeFrom, readItemUses, recentDays } from "../catalog/uses";
@@ -283,69 +274,4 @@ export async function readRoutineExercises(
     .where(and(ownedBy(catalogParts, owner), eq(catalogParts.itemId, routineId)))
     .orderBy(catalogParts.position);
   return rows.map((r) => r.id);
-}
-
-export type History = { last: LastSet[]; before: LastSet[]; lastDay: IsoDate };
-
-/**
- * Per exercise, the sets of its last two done sessions, leaving out the
- * session being trained: the progression's input.
- */
-export async function readHistory(
-  db: Db,
-  owner: Owner,
-  exerciseIds: readonly string[],
-  except: string,
-): Promise<Map<string, History>> {
-  const out = new Map<string, History>();
-  if (exerciseIds.length === 0) return out;
-  const done = await db
-    .select({ id: entries.id, itemId: entries.itemId, day: entries.day })
-    .from(entries)
-    .where(
-      and(
-        ownedBy(entries, owner),
-        eq(entries.kind, "session_exercise"),
-        eq(entries.status, "done"),
-        isNull(entries.deletedAt),
-        inArray(entries.itemId, [...new Set(exerciseIds)]),
-        ne(entries.parentId, except),
-      ),
-    )
-    .orderBy(desc(entries.day), desc(entries.createdAt));
-  const pick = new Map<string, { id: string; day: IsoDate }[]>();
-  for (const d of done) {
-    if (!d.itemId) continue;
-    const got = pick.get(d.itemId) ?? [];
-    if (got.length < 2) pick.set(d.itemId, [...got, { id: d.id, day: d.day }]);
-  }
-  const ids = [...pick.values()].flat().map((x) => x.id);
-  if (ids.length === 0) return out;
-  const sets = await db
-    .select()
-    .from(trainingSets)
-    .where(
-      and(
-        ownedBy(trainingSets, owner),
-        inArray(trainingSets.entryId, ids),
-        eq(trainingSets.done, true),
-      ),
-    )
-    .orderBy(trainingSets.position);
-  // a pair sx · dx is one set of his last time (TR-13)
-  const of = (entryId: string): LastSet[] =>
-    pairSides(sets.filter((s) => s.entryId === entryId)).map((s) => ({
-      reps: s.reps,
-      loadKg: s.loadKg,
-      durationS: s.durationS,
-      warmup: s.warmup,
-      rir: s.rir,
-    }));
-  for (const [exercise, [last, before]] of pick)
-    out.set(exercise, {
-      last: of(last!.id),
-      before: before ? of(before.id) : [],
-      lastDay: last!.day,
-    });
-  return out;
 }

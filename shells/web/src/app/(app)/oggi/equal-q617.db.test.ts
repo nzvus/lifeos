@@ -40,7 +40,6 @@ import { FIRST, SPAN, seedTraining } from "@lifeos/core/read/seed";
 import {
   adviseExercise,
   HISTORY_DAYS,
-  hardSetsBefore,
   historyOf,
   placed,
   placesOf,
@@ -228,7 +227,6 @@ async function oldReadTrainingHistory(
           .filter(Boolean),
       ]),
   );
-  const before = hardSetsBefore(rows, work, muscles);
   const cardio = new Set(groups.flatMap((g) => (g.text === "cardio" ? [g.itemId] : [])));
   const muscle = (id: string) => (cardio.has(id) ? null : (muscles.get(id)?.[0] ?? null));
   const place = new Map(
@@ -252,7 +250,6 @@ async function oldReadTrainingHistory(
       {
         day: r.day,
         sessionId: r.parentId,
-        before: before.get(r.id) ?? 0,
         place: place.get(r.id) ?? 0,
         sets: own,
       },

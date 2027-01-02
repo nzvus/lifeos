@@ -1,5 +1,5 @@
 {
-  "most": 31,
+  "most": 28,
   "owed": 2,
   "rows": {
     "packages/kit/src/ActionRow.tsx#ActionRow/a.aria ?? a.label": "does: the verb is done on the thing",
@@ -57,11 +57,6 @@
     "packages/kit/src/DateNav.tsx#DateNav/Profilo e impostazioni": "does: opens the settings",
     "packages/kit/src/DateNav.tsx#DateNav/Torna a oggi": "does: goes back to today",
     "packages/kit/src/DateNav.tsx#DayBarsMark/.plan": "does: opens the day, where the planned session says itself (rowSaid)",
-    "packages/kit/src/DayHero.tsx#DayHero/.k-dh-now": "silent",
-    "packages/kit/src/DayHero.tsx#DayHero/.pace": "silent",
-    "packages/kit/src/DayHero.tsx#DayHero/.plan": "silent",
-    "packages/kit/src/DayHero.tsx#WeatherSky/.rain": "decor: the rain in the backdrop",
-    "packages/kit/src/DayHero.tsx#WeatherSky/.snow": "decor: the snow in the backdrop",
     "packages/kit/src/DayHours.tsx#DayHours/.ahead": "says: hoursSaid",
     "packages/kit/src/DayHours.tsx#DayHours/.hatch": "says: hoursSaid",
     "packages/kit/src/DayHours.tsx#DayHours/.now": "says: hoursSaid",
@@ -186,6 +181,11 @@
     "packages/kit/src/VariantRow.tsx#VariantRow/words.add": "does: turns into the new one's name field",
     "packages/kit/src/Weather.tsx#Weather/.now": "decor: the degrees of now, a number",
     "packages/kit/src/Weather.tsx#Weather/.range": "decor: the day's low and high, two numbers",
+    "packages/kit/styles/kit.css#nobody/.k-dh-now": "decor: a dead style, no piece draws it; it goes with the .k-dh- rules (W-243)",
+    "packages/kit/styles/kit.css#nobody/.pace": "decor: a dead style, no piece draws it; it goes with the .k-dh- rules (W-243)",
+    "packages/kit/styles/kit.css#nobody/.plan": "decor: a dead style, no piece draws it; it goes with the .k-dh- rules (W-243)",
+    "packages/kit/styles/kit.css#nobody/.rain": "decor: a dead style, no piece draws it; it goes with the .k-dh- rules (W-243)",
+    "packages/kit/styles/kit.css#nobody/.snow": "decor: a dead style, no piece draws it; it goes with the .k-dh- rules (W-243)",
     "shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx#TwinsPage/.planned .k-box": "decor: never drawn in this state here",
     "shells/web/src/features/library/MakeInPlace.tsx#MakeInPlace/W.scan": "does: opens the camera's band under it",
     "shells/web/src/features/plan/ThisTime.tsx#ThisTime/w.back": "does: the line's hour goes back to its own"

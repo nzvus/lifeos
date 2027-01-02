@@ -155,11 +155,7 @@ describe("a join leaves the past days as they were (MOD-11)", () => {
     ];
     await db
       .insert(s.settings)
-      .values({ userId: o.id, prefs: { dock: ["water", gone, keep], other: 1 } })
-      .onConflictDoUpdate({
-        target: s.settings.userId,
-        set: { prefs: { dock: ["water", gone, keep], other: 1 } },
-      });
+      .values({ userId: o.id, prefs: { dock: ["water", gone, keep], other: 1 } });
     const r = await unite(keep, gone);
     expect((await readClock(db, o)).dock.pins).toEqual(["water", keep]);
     if (r.ok) expect(await revert(db, o, r.changes)).toEqual({ ok: true });
@@ -176,10 +172,7 @@ describe("a join leaves the past days as they were (MOD-11)", () => {
       const other = await item("food", "Tè", RICH);
       const pair = [gone, other].sort().join("|");
       const prefs = { dock: ["water", gone], notTwins: [pair], rack: [5] };
-      await db
-        .insert(s.settings)
-        .values({ userId: o.id, prefs })
-        .onConflictDoUpdate({ target: s.settings.userId, set: { prefs } });
+      await db.insert(s.settings).values({ userId: o.id, prefs });
       const row = async () => (await db.select().from(s.settings))[0]!;
       const pref = (key: string, value: unknown) =>
         run(db, o, savePrefVerb, { key, value });

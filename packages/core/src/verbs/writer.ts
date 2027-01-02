@@ -536,12 +536,4 @@ export class Writer {
         true,
       );
   }
-
-  /** `putBackLater`, sent now; answers how many it wrote. */
-  async putBack(table: OwnedTable, rows: Row[], before: Row[]): Promise<number> {
-    const from = this.changes.length;
-    await this.putBackLater(table, rows, before);
-    await this.send();
-    return this.changes.slice(from).reduce((n, c) => n + c.after.length, 0);
-  }
 }

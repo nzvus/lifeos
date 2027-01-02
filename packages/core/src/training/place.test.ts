@@ -92,7 +92,6 @@ const D0: IsoDate = "2026-03-02";
 const session = (after: number, place: number, reps: number[]): HistorySession => ({
   day: addDays(D0, after),
   sessionId: "s" + after,
-  before: 0,
   place,
   sets: reps.map((r) => set(r, "20")),
 });
@@ -102,7 +101,7 @@ const advise = (history: HistorySession[], now?: { place: number; day: IsoDate }
     unilateral: false,
     history,
     now,
-    timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+    timing: DEFAULT_TIMING,
   });
 const repsOf = (a: ReturnType<typeof advise>) => a.last.map((s) => s.reps);
 

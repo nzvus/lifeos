@@ -1,14 +1,6 @@
 /**
- * E2 Metrics, first part (engines.md E2): exact sums, streaks, regularity.
- * Sums of nutrients and money are exact decimals (big.js), rounded once at
- * display: v1's invariant "totals = parts".
+ * E2 Metrics, first part (engines.md E2): streaks, regularity.
  */
-import Big from "big.js";
-
-/** Exact sum of decimal strings or numbers; returned as a string, never rounded here. */
-export function exactSum(values: readonly (string | number)[]): string {
-  return values.reduce<Big>((a, v) => a.plus(v), new Big(0)).toString();
-}
 
 type WindowResult = "met" | "missed" | "excused" | "unknown";
 

@@ -24,12 +24,14 @@ type PackedOptions = {
   later?: (work: Promise<unknown>) => void;
   /** The largest item, in characters; a larger answer is not stored. */
   maxItem?: number;
-  ttl?: number;
   /** A `get` slower than this is read as absent. */
   waitMs?: number;
   /** Each item taken (`hit`), absent (`miss`) or put, with its packed size. */
   note?: (what: "hit" | "miss" | "put", chars: number) => void;
 };
+
+/** How long an item is kept, in seconds. */
+const TTL = 7 * 24 * 60 * 60;
 
 const md5 = (s: string) => createHash("md5").update(s, "utf8").digest("hex");
 
@@ -56,7 +58,6 @@ export function unpack(key: string, item: unknown): Stored | null {
 
 export function packedStore(kv: Kv, options: PackedOptions = {}): Store {
   const maxItem = options.maxItem ?? 1_900_000;
-  const ttl = options.ttl ?? 7 * 24 * 60 * 60;
   const waitMs = options.waitMs ?? 1500;
   const later = options.later ?? ((work) => void work);
   return {
@@ -85,7 +86,7 @@ export function packedStore(kv: Kv, options: PackedOptions = {}): Store {
         const item = pack(key, entry);
         if (item.length > maxItem) return;
         options.note?.("put", item.length);
-        later(kv.set(md5(key), item, { ttl, name: "reads" }).catch(() => undefined));
+        later(kv.set(md5(key), item, { ttl: TTL, name: "reads" }).catch(() => undefined));
       } catch {
         // an answer that cannot be packed is only not stored
       }

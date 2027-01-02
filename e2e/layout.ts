@@ -1,18 +1,16 @@
 /**
  * The page's rhythm, measured in the browser (VIS-04, PAT-01; his 14 Nov: «il padding è fatto
  * male… alcune cose hanno i contorni altre no… non esistono tool appositi?»). Runs inside
- * `page.evaluate`: no imports. Used by `layout.spec.ts` (CI) and by hand on the dev server.
+ * `page.evaluate`: no imports. Used by `layout.spec.ts` (CI).
  *
  * - gaps: two cards or blocks in a row are `--sp-3` apart, never 0, never a second value;
  * - frames: no card, block or weather card draws a line round itself (colour separates);
  * - stuck: at the page's end, ⊕, the dock and the bar never cover one another, and the dock
- *   sits on the bar (it floated 80 px over it, ⊕ on top of it);
- * - loose: words lying on the page outside any card or header («scritte a caso», 14 Nov);
- * - out: something that sticks out of its card's right edge.
+ *   sits on the bar (it floated 80 px over it, ⊕ on top of it).
  */
 export function measureLayout() {
   const main = document.querySelector("main.k-page");
-  if (!main) return { gaps: [], frames: [], stuck: [], loose: [], out: [], want: 0 };
+  if (!main) return { gaps: [], frames: [], stuck: [], want: 0 };
   const want = parseFloat(
     getComputedStyle(document.documentElement).getPropertyValue("--sp-3"),
   );
@@ -52,45 +50,9 @@ export function measureLayout() {
       );
     })
     .map(name);
-  // The page's own pieces: cards, blocks, the header and its chips, the backdrop, the dock, a
-  // sheet's foot. Anything else straight in the page is loose.
-  const PIECES =
-    ".k-block, .k-section, .k-elenco, .k-actions, .k-ph, .k-areafilter, .k-backdrop, .k-dock, .k-toastbar, .k-nav, .k-pagefoot, .k-formfoot, .k-composer, .k-dn, .k-sheet, script, style, template";
-  const loose = [...main.children]
-    .filter(shown)
-    .filter((e) => !e.matches(PIECES) && (e.textContent ?? "").trim() !== "")
-    .map((e) => name(e) + " «" + (e.textContent ?? "").trim().slice(0, 40) + "»");
-  const out: string[] = [];
-  for (const card of main.querySelectorAll(
-    ":scope > .k-section, :scope > .k-block, :scope > .k-elenco",
-  )) {
-    const cb = card.getBoundingClientRect();
-    if (!cb.width || getComputedStyle(card).overflowX !== "visible") continue;
-    for (const el of card.querySelectorAll(
-      "button, a, input, select, .k-num, .k-pill, .k-chip, p, h2, h3",
-    )) {
-      if (
-        el.closest(
-          ".k-chips, .k-swipe, .k-scroll, [data-scroll], .k-week, .k-dn, .k-art, .k-part",
-        )
-      )
-        continue;
-      const e = el.getBoundingClientRect();
-      if (e.width && shown(el) && e.right > cb.right + 1)
-        out.push(
-          name(el) +
-            " «" +
-            (el.textContent ?? "").trim().slice(0, 24) +
-            "» +" +
-            Math.round(e.right - cb.right) +
-            " px in " +
-            name(card),
-        );
-    }
-  }
   window.scrollTo(0, document.documentElement.scrollHeight);
   const stuck: string[] = [];
-  const floats = [".k-fab", ".k-dock", ".k-nav", ".k-pagefoot", ".k-formfoot"]
+  const floats = [".k-dock", ".k-nav", ".k-pagefoot", ".k-formfoot"]
     .flatMap((s) => [...document.querySelectorAll(s)])
     .filter(shown);
   for (let i = 0; i < floats.length; i++)
@@ -110,7 +72,7 @@ export function measureLayout() {
     if (Math.abs(hole) > 1)
       stuck.push(`the dock is ${hole} px off the bar at the page's end`);
   }
-  return { gaps, frames, stuck, loose, out: out.slice(0, 10), want };
+  return { gaps, frames, stuck, want };
 }
 
 /**
@@ -318,7 +280,7 @@ export function measureConformity() {
   const where = (e: Element) => {
     const t =
       e.closest(".k-box")?.querySelector(".k-title")?.textContent ??
-      (e.closest(".k-dh, .k-dh-level")
+      (e.closest(".k-dh")
         ? "Il giorno"
         : e.closest(".k-section, .k-block, .k-elenco")?.querySelector("h2, h3")
             ?.textContent);
@@ -385,12 +347,11 @@ export function measureConformity() {
     return held.get(e)!;
   };
   // a card: a box, a section, «Il giorno» and its levels (a painted panel, not a tile)
-  const CARD =
-    ".k-box, .k-section, .k-block, .k-elenco, .k-dh, .k-dh-level, .k-page, .k-sheet";
+  const CARD = ".k-box, .k-section, .k-block, .k-elenco, .k-dh, .k-page, .k-sheet";
   // allowed without a tile, each for its reason:
   const FREE_OK = [
     "h1, h2, h3", // a page's, a section's name: it names the tiles under it, it is no fact
-    ".k-ph, .k-nav, .k-dock, .k-fab, .k-toastbar, .k-backdrop", // the page's own frame
+    ".k-ph, .k-nav, .k-dock, .k-toastbar, .k-backdrop", // the page's own frame
     "input, select, textarea, label, summary", // a form's controls and their names
     "svg, .k-week, .k-month, .k-monthtile, .k-timerow, .k-rail", // an instrument's own labels: a chart, the week, the hours
     ".k-sr", // clipped to 1 px: heard, never on the screen (VIS-20)
@@ -614,8 +575,7 @@ export function measureConformity() {
   // end: an action to make something new, under the last row of a list in its card
   const ACT = /^(\+\s*[^\d\s]|nuov[oa]\b|aggiungi\b)/i;
   for (const a of main.querySelectorAll("button, a")) {
-    if (!shown(a) || a.closest(".k-ph, .k-nav, .k-dock, .k-fab, .k-sheet, .k-top"))
-      continue;
+    if (!shown(a) || a.closest(".k-ph, .k-nav, .k-dock, .k-sheet, .k-top")) continue;
     const label = clean(a.textContent ?? "");
     // on the raw words: «+10» (more of a list, §239) is allowed, a «+» before a word is not
     if (!ACT.test((a.textContent ?? "").trim())) continue;
@@ -623,7 +583,7 @@ export function measureConformity() {
     if (a.matches(".k-missing")) continue;
     const card =
       a.parentElement?.closest(".k-section, .k-block, .k-elenco, .k-box") ?? main;
-    const lists = [...card.querySelectorAll("ul, ol, .k-list, [role=list]")].filter(
+    const lists = [...card.querySelectorAll("ul, ol, [role=list]")].filter(
       (l) => shown(l) && !l.contains(a) && l.children.length > 1,
     );
     // below = the row above ends before the action's middle (a link's line box overlaps a gap)

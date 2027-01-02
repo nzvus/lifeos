@@ -2,12 +2,11 @@
 /**
  * The composer's family picks (ADR-0060, dossiers/objects.md §6): on a
  * food's line, which brand — «media delle marche» (the mean weighted by his
- * use) or one brand; in the search, a food with brands shows once, its
- * brands only when the words name one; saved meals show their variants
- * right under their base.
+ * use) or one brand; in the search at rest, a food with brands shows
+ * once; saved meals show their variants right under their base.
  */
 import { F, BareField } from "@lifeos/kit";
-import { fold, type FoodChoice, type RecipeChoice } from "@lifeos/core/food/choices";
+import type { FoodChoice, RecipeChoice } from "@lifeos/core/food/choices";
 import { mealTotals } from "./composer";
 
 /** The brand choice under a line: the mean, or one of the food's brands. */
@@ -51,19 +50,10 @@ export function BrandSelect({
   );
 }
 
-/**
- * A food with brands shows once (its mean); a brand shows on its own only when
- * the words typed name it («passata mutti»).
- */
-export function collapseBrands(
-  found: readonly FoodChoice[],
-  query: string,
-): FoodChoice[] {
-  const words = fold(query).split(/\s+/).filter(Boolean);
-  const named = (c: FoodChoice) =>
-    !!c.brand && words.some((w) => fold(c.brand!).includes(w));
+/** A food with brands shows once: its mean. */
+export function collapseBrands(found: readonly FoodChoice[]): FoodChoice[] {
   const shown = new Set(found.filter((c) => c.productId === null).map((c) => c.foodId));
-  return found.filter((c) => c.productId === null || named(c) || !shown.has(c.foodId));
+  return found.filter((c) => c.productId === null || !shown.has(c.foodId));
 }
 
 /** A saved meal as a search row says: its foods and kcal (or «stima»). */

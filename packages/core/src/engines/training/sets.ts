@@ -1,5 +1,5 @@
 /**
- * E6 Training — sets (engines.md E6): e1RM with effort, loads as typed,
+ * E6 Training — sets (engines.md E6): e1RM with effort
  * and the flags asked before saving (listed in Review).
  */
 import { median } from "../stats";
@@ -38,13 +38,6 @@ export function dayBest<S extends { reps: number; kg: number }>(
 export function dayE1rm(sets: readonly { reps: number; kg: number }[]): number | null {
   const best = dayBest(sets);
   return best && best.reps <= E1RM_DAY_REPS ? best.kg * (1 + best.reps / 30) : null;
-}
-
-/** How a load was typed. The stored load is always the total (03 T-10). */
-export type TypedLoad = { kg: number; as: "total" | "perDumbbell" | "perSide" };
-
-export function totalLoad(l: TypedLoad): number {
-  return l.as === "total" ? l.kg : l.kg * 2;
 }
 
 export type SetForFlags = {
