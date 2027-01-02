@@ -17,7 +17,7 @@ export type ThingBoxPlace = Pick<
   | "acts"
   | "verbs"
   | "lead"
-  | "drawing"
+  | "typed"
   | "band"
   | "onRename"
   | "renameLabel"
@@ -49,7 +49,7 @@ export const SHUT_ROW = {
  * toggle: the place takes the tap (the add logs it).
  */
 export function ShutBox({ entry }: { entry: BoxEntry }) {
-  return <Box entry={entry} {...SHUT_ROW} drawing doors={[]} />;
+  return <Box entry={entry} {...SHUT_ROW} doors={[]} />;
 }
 
 export function ThingBox({
@@ -65,7 +65,7 @@ export function ThingBox({
   verbs,
   scoreElsewhere: scoreElsewhere = false,
   lead = true,
-  drawing = false,
+  typed,
   band,
   onRename,
   renameLabel,
@@ -106,7 +106,7 @@ export function ThingBox({
       onDoor={(k: string) => setDoor((d) => (d === k ? null : k))}
       scoreElsewhere={scoreElsewhere}
       lead={lead}
-      drawing={drawing}
+      typed={typed}
       {...(band ? { band } : {})}
       {...(onRename ? { onRename } : {})}
       {...(renameLabel ? { renameLabel } : {})}

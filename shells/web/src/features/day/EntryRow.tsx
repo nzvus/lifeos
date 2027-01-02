@@ -671,14 +671,9 @@ export function EntryRow({
           // has one; open, the same line, the tile grown under it, its other values and what
           // every entry has as tiles, one actions row with the tick — no sentence, no page.
           <PlanBox
-            // open, the head drops a value a tile below says and edits: said once (rule 03;
-            // his 1 Dec, the steps's «8.000» twice)
+            // open, the head drops an estimate's kcal: its tile below says it and takes it (rule 03)
             entry={
-              open &&
-              shown.value &&
-              (facts.some((f) => f.shown === shown.value && "edit" in f) ||
-                // an estimate's kcal: its tile below says it and takes it (rule 03)
-                facts.some((f) => f.slot === "label"))
+              open && shown.value && facts.some((f) => f.slot === "label")
                 ? { ...shown, value: "", ...(noteSaid ? { meta: "" } : {}) }
                 : open && noteSaid
                   ? { ...shown, meta: "" }

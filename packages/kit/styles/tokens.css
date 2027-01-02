@@ -80,11 +80,13 @@
   --rule-strong: 2px;
   --rule-medium: 1px;
   /* the one language of bar, app and band (fleet features/design.md, P-120): how much of a colour.
-     An entry's own colour: its ground, its edge, its icon's square. Of the ink: an edge («press me»),
-     a level's track, a pill. Of the accent: what is chosen, its edge */
+     An entry's own colour: its ground, its edge, its icon's square. Of the ink: a tile, the group it
+     stands in, an edge («press me»), a level's track, a pill. Of the accent: what is chosen, its edge */
   --own-ground: 9%;
   --own-edge: 26%;
   --own-icon: 18%;
+  --tile-ground: 6%;
+  --group-ground: 4.5%;
   --press-edge: 13%;
   --track-ground: 16%;
   --pill: 8%;

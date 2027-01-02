@@ -108,6 +108,7 @@ export function entryGrown(
             key: g.key,
             name: word,
             values,
+            zero: true,
             band: [goal, goal],
             sign: { unit, band: { by: "goal" } },
           },

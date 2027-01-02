@@ -71,7 +71,7 @@ export function measureLayout() {
     )) {
       if (
         el.closest(
-          ".k-chips, .k-swipe, .k-scroll, [data-scroll], .k-week, .k-dn, .k-art, .k-part",
+          ".k-chips, .k-swipe, .k-scroll, [data-scroll], .k-week, .k-dn, .k-part",
         )
       )
         continue;
@@ -496,15 +496,7 @@ export function measureConformity() {
       }
   }
 
-  // art: words over an icon or the box's drawing, as painted (its turn and its clip too)
-  const opaque = (e: Element) => {
-    const cs = getComputedStyle(e);
-    const alpha = (c: string) => {
-      const a = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c) ?? /\/\s*([\d.]+)\)$/.exec(c);
-      return c === "transparent" ? 0 : a ? Number(a[1]) : 1;
-    };
-    return alpha(cs.backgroundColor) === 1;
-  };
+  // art: words over an icon, as painted
   const seen = (e: Element) => {
     let o = 1;
     for (let s: Element | null = e; s && s !== main; s = s.parentElement)
@@ -514,26 +506,14 @@ export function measureConformity() {
   const drawings = [...main.querySelectorAll(".k-glyph svg")]
     .filter((g) => !g.closest(".k-backdrop") && seen(g))
     .map((g) => {
-      const clip = g.closest(".k-artclip")?.getBoundingClientRect();
-      const rects = [...g.querySelectorAll("path, circle, rect, line, ellipse, polyline")]
-        .map((x) => x.getBoundingClientRect())
-        .map((r) => ({
-          left: Math.max(r.left, clip?.left ?? r.left),
-          right: Math.min(r.right, clip?.right ?? r.right),
-          top: Math.max(r.top, clip?.top ?? r.top),
-          bottom: Math.min(r.bottom, clip?.bottom ?? r.bottom),
-        }));
-      return { g, rects, box: g.closest(".k-artclip")?.parentElement ?? null };
+      const rects = [
+        ...g.querySelectorAll("path, circle, rect, line, ellipse, polyline"),
+      ].map((x) => x.getBoundingClientRect());
+      return { g, rects };
     });
   for (const [tile, texts] of tiles)
-    for (const { g, rects, box } of drawings) {
-      const own = box ? box.contains(tile) : tile.contains(g);
-      if (!own) continue;
-      // a tile that is not see-through hides the drawing behind it
-      let hid = false;
-      for (let s: Element | null = tile; box && s && s !== box; s = s.parentElement)
-        if (opaque(s)) hid = true;
-      if (hid) continue;
+    for (const { g, rects } of drawings) {
+      if (!tile.contains(g)) continue;
       const over = texts.find((t) =>
         t.rects.some((a) =>
           rects.some(
@@ -545,7 +525,7 @@ export function measureConformity() {
       );
       if (over)
         res.art.push(
-          `${name(over.el)} «${clean(over.el.textContent ?? "")}» over ${box ? "the box's drawing" : "its icon"}${where(over.el)}`,
+          `${name(over.el)} «${clean(over.el.textContent ?? "")}» over its icon${where(over.el)}`,
         );
     }
 
@@ -712,7 +692,7 @@ export function measureConformity() {
       !el ||
       !n.textContent?.trim() ||
       !shown(el) ||
-      el.closest("[aria-hidden=true], .k-sr, .k-vh, .k-art, svg")
+      el.closest("[aria-hidden=true], .k-sr, .k-vh, svg")
     )
       continue;
     const range = document.createRange();

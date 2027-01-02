@@ -2,14 +2,15 @@
 /**
  * Trend (VIS-115; his Q-169, Q-171…Q-175, the look of round 17): a thing's lines over time
  * together — for an exercise Strength, Volume and Score — each in its colour on its own range, on a
- * ground of weekly lines with the months named. At its left 7 · 30 · 90 as a column spanning its
- * height; 7 days draws the week's sessions as points with their dates.
+ * ground of weekly lines with the months named. Under it 7 · 30 · 90, a row of pills (fleet P-120,
+ * the drawing of Passi); 7 days draws the week's sessions as points with their dates. A lone line
+ * is in its thing's colour; a day's count stands on zero, its foot, filled under (`zero`).
  * Its head (his Q-250 (a) and his 2 Dec «in alto a sinistra metti l'icona… in una tile piccola»):
  * one row of the round-17 key tiles over the chart — the thing's icon in a small tile at the left,
  * its value · unit · arrow in its quality's colour when no other head says it, then a tile per line
  * only when there are two or more (a tap keeps that line alone, a second brings the rest). One
- * line and no value: the icon alone, a tap says the line (PAT-115). 64 px high
- * (his §8: thinner), the window numbers turned in a narrow column. The kit knows no type (PAT-81): the
+ * line and no value: no row, its icon is the box's own; a tap says the line (PAT-115). 56 px high
+ * (his §8: thinner). The kit knows no type (PAT-81): the
  * lines, their names, the icon and the words come from the caller.
  * Where the lines say their days (`says`; W-218, Q-580 (a)), a tap on the chart picks the nearest
  * day: each line's tile says it in the place of its name, no tile or row moving; a day that says
@@ -39,6 +40,8 @@ export type TrendData = {
     values: (number | null)[];
     /** Drawn thin: beside the one that counts. */
     thin?: boolean;
+    /** A count that starts each day at nothing: its foot is 0. Never a weight. */
+    zero?: true;
     /** Its target range [lo, hi], drawn behind it and inside its scale (the steps's
      * 7.000–10.000, Q-183 (a)). */
     band?: [number, number];
@@ -64,7 +67,7 @@ export type TrendData = {
 };
 
 const DAY = 864e5;
-const H = 64;
+const H = 56;
 /** The key of the signs said where no day is picked. */
 const LAST = "last";
 /** A flag's box, px, and its chart's own padding. */
@@ -133,7 +136,7 @@ export function Trend({
   const span = Math.max(lastT - t0, DAY);
   const x = (t: number) => 4 + ((t - t0) / span) * (CW - 8);
   const top = 6;
-  const bottom = H - 18;
+  const bottom = H - 14;
   const short = win <= 45;
   // the ground: a faint line each Monday (its date when the window is short), a stronger one
   // and its name at each month's start
@@ -146,7 +149,7 @@ export function Trend({
       <text
         key={key}
         x={f2(lx)}
-        y={H - 4}
+        y={H - 2}
         className={"lb" + (end ? " end" : mid ? " mid" : "")}
       >
         {text}
@@ -194,6 +197,7 @@ export function Trend({
       ...l.values.filter((v): v is number => v !== null),
       // its band inside its scale: a target is always seen, never off the chart
       ...(l.band ?? []),
+      ...(l.zero ? [0] : []),
     ];
     const lo = Math.min(...real);
     const hi = Math.max(...real);
@@ -202,16 +206,18 @@ export function Trend({
         ? top + (bottom - top) * (0.3 + 0.2 * n) // a flat line keeps a height of its own
         : bottom - ((v - lo) / (hi - lo)) * (bottom - top);
     // a gap where a time has no value: the line breaks, never drawn through it
-    let path = "";
-    let pen = false;
+    const runs: string[][] = [[]];
     vs.forEach((v, k) => {
-      if (v === null) {
-        pen = false;
-        return;
-      }
-      path += (pen ? "L" : "M") + f2(x(Date.parse(days[k]!))) + " " + f2(y(v)) + " ";
-      pen = true;
+      if (v === null) return void runs.push([]);
+      runs.at(-1)!.push(f2(x(Date.parse(days[k]!))) + " " + f2(y(v)));
     });
+    const drawn = runs.filter((r) => r.length > 0);
+    const path = drawn.map((r) => "M" + r.join(" L") + " ").join("");
+    // what is under a count, down to its zero
+    const foot = (p: string) => p.split(" ")[0] + " " + bottom;
+    const under = l.zero
+      ? drawn.map((r) => `M${foot(r[0]!)} L${r.join(" L")} L${foot(r.at(-1)!)}Z`).join("")
+      : "";
     const lastK = vs.findLastIndex((v) => v !== null);
     // a day that says something and has no value: hollow, on the line's way through the gap,
     // else on its floor
@@ -221,7 +227,7 @@ export function Trend({
       return [{ k, cy: v === null ? bottom : y(v) }];
     });
     const band = l.band ? { top: y(l.band[1]), bottom: y(l.band[0]) } : null;
-    return { l, n, vs, y, path, lastK, band, hollow };
+    return { l, n, vs, y, path, under, lastK, band, hollow };
   });
   const sayOf = (l: TrendData["lines"][number]) =>
     at < 0 ? null : (l.says?.[keep[at]!] ?? null);
@@ -261,50 +267,40 @@ export function Trend({
   const many = d.lines.length > 1;
   const lone = d.lines.find((l) => l.key === alone);
   return (
-    <div className="k-trend" ref={root}>
-      {/* always the row, every chart one look (his 2 Dec «vanno uniformate») */}
-      <ChartHead glyph={d.glyph} head={d.head}>
-        {many &&
-          d.lines.map((l, n) => (
-            <button
-              key={l.key}
-              type="button"
-              className={
-                "k-chead-line l" + n + (l.thin ? " thin" : "") + (sayOf(l) ? " said" : "")
-              }
-              aria-pressed={alone === l.key}
-              onClick={() => setAlone((a) => (a === l.key ? null : l.key))}
-            >
-              <i aria-hidden="true" />
-              {sayOf(l) ? <span className="nm">{l.name}</span> : l.name}
-              {sayOf(l) && (
-                <span className="dy">
-                  {sayOf(l)!.text}
-                  {sayOf(l)!.was && <i className="was">{sayOf(l)!.was}</i>}
-                </span>
-              )}
-            </button>
-          ))}
-      </ChartHead>
+    <div className={"k-trend" + (many ? "" : " one")} ref={root}>
+      {(many || d.head) && (
+        <ChartHead glyph={d.glyph} head={d.head}>
+          {many &&
+            d.lines.map((l, n) => (
+              <button
+                key={l.key}
+                type="button"
+                className={
+                  "k-chead-line l" +
+                  n +
+                  (l.thin ? " thin" : "") +
+                  (sayOf(l) ? " said" : "")
+                }
+                aria-pressed={alone === l.key}
+                onClick={() => setAlone((a) => (a === l.key ? null : l.key))}
+              >
+                <i aria-hidden="true" />
+                {sayOf(l) ? <span className="nm">{l.name}</span> : l.name}
+                {sayOf(l) && (
+                  <span className="dy">
+                    {sayOf(l)!.text}
+                    {sayOf(l)!.was && <i className="was">{sayOf(l)!.was}</i>}
+                  </span>
+                )}
+              </button>
+            ))}
+        </ChartHead>
+      )}
       {lone?.about && (
         <div className="k-trendabout">
           <AboutTile of={lone.about} title={lone.name} />
         </div>
       )}
-      <div className="k-trendwins" role="group">
-        {d.windows.map((n) => (
-          <button
-            key={n}
-            type="button"
-            className="k-chip"
-            aria-pressed={win === n}
-            aria-label={d.words.window.replace("{n}", String(n))}
-            onClick={() => setWin(n)}
-          >
-            {n}
-          </button>
-        ))}
-      </div>
       <div
         ref={box}
         className={"k-trendbox" + (said ? " k-grown" : "")}
@@ -355,8 +351,9 @@ export function Trend({
               className="mo"
             />
           )}
-          {lines.map(({ l, n, vs, y, path, lastK, hollow }) => (
+          {lines.map(({ l, n, vs, y, path, under, lastK, hollow }) => (
             <g key={l.key} className={"l" + n + (alone && alone !== l.key ? " dim" : "")}>
+              {under && <path d={under} className="under" />}
               <path d={path} className={"ln" + (l.thin ? " thin" : "")} />
               {/* a short window: every session a point; else today's alone */}
               {vs.map((v, k) =>
@@ -424,6 +421,20 @@ export function Trend({
           <grown.inside.SignPart key={grown.key} grown={grown} said={said} />
         </div>
       )}
+      <div className="k-trendwins" role="group">
+        {d.windows.map((n) => (
+          <button
+            key={n}
+            type="button"
+            className="k-chip"
+            aria-pressed={win === n}
+            aria-label={d.words.window.replace("{n}", String(n))}
+            onClick={() => setWin(n)}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
