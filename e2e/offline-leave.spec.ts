@@ -13,8 +13,10 @@ import {
   channel,
   context,
   finish,
+  freeSync,
   glasses,
   hold,
+  holdSync,
   kept,
   open,
   says,
@@ -52,8 +54,6 @@ const said = (at: Page, text: string) =>
     timeout: 30_000,
   });
 const off = (at: Page) => at.goto(URL0 + "/oggi?locale=no");
-const holdSync = () => context.route("**/api/sync", (r) => r.abort());
-const freeSync = () => context.unroute("**/api/sync");
 
 /** Oggi on the device, no network, a glass drunk: what the day says then. */
 async function drinkOffline(): Promise<string[]> {
@@ -139,7 +139,7 @@ test("the network back and the off link at once: sent once; the link's word turn
 
 test("the tab closed between the off link and the send: sent by the next one", async () => {
   const day = await drinkOffline();
-  await holdSync();
+  holdSync();
   await context.setOffline(false);
   await off(page);
   await said(page, WAITS);
@@ -160,12 +160,12 @@ async function leaveAccount() {
 
 test("signed out between: nothing lost, sent once signed in again", async () => {
   const day = await drinkOffline();
-  await holdSync();
+  holdSync();
   await context.setOffline(false);
   await off(page);
   await said(page, WAITS);
   await leaveAccount();
-  await freeSync();
+  freeSync();
   await page.goto(URL0 + "/oggi");
   await page.waitForTimeout(3000);
   expect(await mark(page)).toBe("1");
@@ -217,10 +217,10 @@ async function nothingOfFirst() {
 test("another account while it is on: only the server's pages; the first's glass whole, sent when back", async () => {
   const day = await drinkOffline();
   await expect(page.getByText(A_MEAL).first()).toBeVisible();
-  await holdSync();
+  holdSync();
   await context.setOffline(false);
   await secondIn();
-  await freeSync();
+  freeSync();
   await nothingOfFirst();
   await firstBack();
   await page.goto(URL0 + "/oggi");
@@ -229,10 +229,10 @@ test("another account while it is on: only the server's pages; the first's glass
 
 test("another account turns it off, on and off: nothing of the first's shown nor lost, sent when back", async () => {
   const day = await drinkOffline();
-  await holdSync();
+  holdSync();
   await context.setOffline(false);
   await secondIn();
-  await freeSync();
+  freeSync();
   await off(page);
   await page.waitForTimeout(6000);
   expect(await mark(page)).toBe("1");
@@ -250,7 +250,7 @@ test("another account turns it off, on and off: nothing of the first's shown nor
 
 test("the app installed from Chrome: the server's pages, and Chrome's own left as it was", async () => {
   await drinkOffline();
-  await holdSync();
+  holdSync();
   await context.setOffline(false);
   const state = () =>
     page.evaluate(async () => ({
@@ -290,7 +290,7 @@ test("the app installed from Chrome: the server's pages, and Chrome's own left a
   await off(page);
   await said(page, WAITS);
   await page.close();
-  await freeSync();
+  freeSync();
   await own.goto(URL0 + "/oggi");
   await own.waitForTimeout(4000);
   expect([begun, await mark(own)]).toEqual([0, "1"]);
@@ -325,9 +325,7 @@ test("a browser never turned on: nothing kept, no worker, no file of the device 
 
 test("the store held by a frozen tab: said that it waits, on and off; sent once it is free", async () => {
   const day = await drinkOffline();
-  // its worker gone before the network is back, and the store held: nothing can send. Not by
-  // `holdSync`: Playwright's interception taken off just before a page load, while Chrome changes
-  // the service worker, left that load with no answer (11 of 25; 1 of 61 without it)
+  // its worker gone before the network is back, and the store held: nothing can send
   await page.goto("about:blank");
   await context.setOffline(false);
   const tab = await hold();
@@ -350,7 +348,7 @@ test("the store held by a frozen tab: said that it waits, on and off; sent once 
 
 test("Chrome's files cleared with a glass waiting: said lost, never «all sent»", async () => {
   await drinkOffline();
-  await holdSync();
+  holdSync();
   await context.setOffline(false);
   await page.goto(URL0 + "/robots.txt");
   await page.evaluate(async () => {
@@ -363,7 +361,7 @@ test("Chrome's files cleared with a glass waiting: said lost, never «all sent»
         await new Promise((done) => setTimeout(done, 200));
       }
   });
-  await freeSync();
+  freeSync();
   await off(page);
   await said(
     page,
