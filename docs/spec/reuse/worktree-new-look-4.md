@@ -1,6 +1,6 @@
 # The row open in the new look (VIS-40, fleet P-120, round 2027-01; the user's yes of 1 Jan)
 
-## `Box.typed`, `.k-typed`, `.k-mtile.k-tick.on`
+## `Box.typed`, `FactNumber`, `.k-typed`, `.k-mtile.k-tick.on`
 - Kind: Fact
 - Asked: «an open row's own number, typed where it stands»
 - Asked: «a meal's tick, on»
