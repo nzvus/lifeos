@@ -14635,7 +14635,6 @@ button.k-blockhead {
    its energy comes from, is a line at its foot; its name takes a second line rather than be cut; a third (a list of foods for a name) is read open
    (VIS-111: never three lines) ---------- */
 .k-row.dense .k-box.bands:not(.is-open) {
-  --rowin: 46px;
   padding: 0;
   border-radius: var(--r-row);
   background: color-mix(in srgb, var(--fam, var(--ink)) var(--own-ground), transparent);
@@ -14658,6 +14657,7 @@ button.k-blockhead {
 }
 .k-row.dense .k-box.bands > .k-top {
   position: relative;
+  --rowin: 46px;
   box-sizing: border-box;
   min-height: 44px;
   padding: 0 10px 0 6px;

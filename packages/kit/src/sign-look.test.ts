@@ -18,6 +18,13 @@ const drawn = (of: RegExp) => rules.filter((r) => of.test(r.body)).map((r) => r.
 /** Pieces no page in use draws: they keep theirs till they are redone or go. */
 const OLD = /^\.k-(seg|spendmark|tb|tt|tc|tdays|done|chart|dh-ground|dh-wx)\b/;
 
+describe("A row's line", () => {
+  it("stands shut and open: where it starts is said for both", () => {
+    // said for a shut row alone, the open one's line had no place and was not drawn (2 Jan)
+    expect(drawn(/--rowin: 46px/)).toEqual([".k-row.dense .k-box.bands > .k-top"]);
+  });
+});
+
 describe("The fill's signs", () => {
   it("the hatch is drawn once, for what is planned", () => {
     const own = drawn(/repeating-linear-gradient\(/).filter((s) => !OLD.test(s));
