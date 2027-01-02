@@ -1,18 +1,9 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as s from "./schema";
-import { createTestDb, createTestUser } from "./test-db";
+import { createTestDb, createTestUser, repair } from "./test-db";
 
-// The repair 0016, as migrate applies it: statements split on drizzle's breakpoint.
-const STEWED = readFileSync(
-  join(__dirname, "../../../../drizzle/0016_data_repair_in_umido.sql"),
-  "utf8",
-)
-  .split("--> statement-breakpoint")
-  .map((x) => x.trim())
-  .filter(Boolean);
+const STEWED = repair("0016_data_repair_in_umido");
 
 describe("data repair FD-96, Q-451 (a): «Lessato» in a ragù or a porridge becomes «In umido»", () => {
   let t: Awaited<ReturnType<typeof createTestDb>>;

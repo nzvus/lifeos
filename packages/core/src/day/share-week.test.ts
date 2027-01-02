@@ -1,18 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { foodParams } from "../goals";
+import { seeded } from "../verbs/property";
 import { dynamicTargets, shareWeek, targetsOn, type TargetDecision } from "./targets";
 
 // BD-31 (Q-525 (a)): the food follows the day — the week keeps its kcal, its days share them.
 
-/** A small seeded generator: the same random inputs on every run. */
-function rng(seed: number) {
-  let x = seed >>> 0;
-  return () => (x = (x * 1664525 + 1013904223) >>> 0) / 2 ** 32;
-}
-
 describe("shareWeek (BD-31)", () => {
   it("the days sum to the week, each day within 1 kcal of the week less the mean cost plus its own", () => {
-    const r = rng(31);
+    const r = seeded(31).next;
     for (let n = 0; n < 2000; n++) {
       const week = 1500 + Math.floor(r() * 2500);
       const costs = Array.from({ length: 7 }, () => (r() < 0.5 ? 0 : r() * 700));
