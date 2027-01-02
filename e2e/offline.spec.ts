@@ -174,14 +174,19 @@ test("what another device wrote comes by itself: nothing moves, the open box sta
   }
 });
 
-test("with the network, a device that cannot draw: the server's day, by itself, once", async () => {
-  await page.evaluate(() => localStorage.setItem("lifeos.locale.out", "1"));
-  // a page load is a document asked for; the router's own moves write only the address
+/** Each page load from here on: a document asked for; the router's own moves write only the address. */
+const loadsOf = (at: Page) => {
   const loads: string[] = [];
-  page.on("request", (r) => {
-    if (r.isNavigationRequest() && r.frame() === page.mainFrame())
+  at.on("request", (r) => {
+    if (r.isNavigationRequest() && r.frame() === at.mainFrame())
       loads.push(new URL(r.url()).search);
   });
+  return loads;
+};
+
+test("with the network, a device that cannot draw: the server's day, by itself, once", async () => {
+  await page.evaluate(() => localStorage.setItem("lifeos.locale.out", "1"));
+  const loads = loadsOf(page);
   await page.goto(URL0 + BEFORE).catch(() => {});
   await page.waitForURL((u) => u.search === "?via=server");
   // the weather is only the server's to draw
@@ -193,8 +198,11 @@ test("with the network, a device that cannot draw: the server's day, by itself, 
 test("no network and a device that cannot draw: it says so, and does not load again", async () => {
   await context.setOffline(true);
   await page.evaluate(() => localStorage.setItem("lifeos.locale.out", "1"));
+  const loads = loadsOf(page);
   await page.goto(URL0 + TODAY);
   await expect(page.getByText("La rete non risponde.")).toBeVisible();
+  await page.waitForTimeout(3000);
+  expect(loads).toEqual([""]);
   await context.setOffline(false);
 });
 

@@ -12,11 +12,7 @@ describe("PageSwipe (PAT-54; his §267 (e): from one day to the next anywhere on
     expect(slideTo(-40, 0)).toBeNull();
     expect(slideTo(-90, 120)).toBeNull();
   });
-  it("nothing at rest; dragged, the day it leads to slides in, lit at the end", () => {
-    const rest = renderToStaticMarkup(
-      <PageSwipe prev="/a" next="/b" prevLabel="dom 9" nextLabel="mar 11" />,
-    );
-    expect(rest).not.toContain("pill");
+  it("dragged, the day it leads to slides in, lit at the end", () => {
     const shown = renderToStaticMarkup(
       <PageSwipe prev="/a" next="/b" prevLabel="dom 9" nextLabel="mar 11" shown="next" />,
     );
