@@ -24,6 +24,7 @@ describe("the time decides the state (MOD-15)", () => {
     expect(stateAt("skipped", at(-30), 20, now)).toBe("skipped");
     expect(stateAt("skipped", at(60), 20, now)).toBe("skipped");
     expect(stateAt("planned", null, 20, now)).toBe("planned");
+    expect(stateAt("done", null, 20, now)).toBe("done");
   });
 
   it("one already planned, moved, is planned whatever the hour; one done is judged again", () => {
