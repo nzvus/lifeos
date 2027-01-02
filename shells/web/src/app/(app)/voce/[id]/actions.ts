@@ -15,6 +15,7 @@ import { dayMinute } from "@lifeos/core/day";
 import { checkEntry, readEntry, updateEntry } from "@lifeos/core/entries";
 import { readFoodChoices, readRecipeChoices } from "@lifeos/core/food/catalog";
 import { everyWay } from "@lifeos/core/food/ways";
+import { DISH_WEIGHT_FIELDS } from "@lifeos/core/food/dish-weight";
 import { lineChoices } from "@lifeos/core/food/choices";
 import { ESTIMATE_CONFIDENCE, typedEstimate } from "@lifeos/core/food/meal";
 import { isEaten, kindRegistry } from "@lifeos/core/kinds";
@@ -37,6 +38,7 @@ import {
   mealInput,
   recipeOf,
   saveAsRecipe,
+  weightOf,
 } from "../../aggiungi/pasto/meal-input";
 
 const GONE = "Questa voce non c’è più: forse è stata eliminata.";
@@ -109,18 +111,18 @@ export async function updateMeal(
   });
   const foods = await readFoodChoices(db, owner, ctx.today);
   const choices = [...lineChoices(item.lines), ...foods];
-  const recipe =
-    form["recipe"] === linked
-      ? linked
-      : recipeOf(
-          form,
-          everyWay(await readRecipeChoices(db, owner, ctx.today, foods)),
-          form["estimate"] === "yes",
-        );
+  const another = form["recipe"] !== linked;
+  const recipes = another
+    ? everyWay(await readRecipeChoices(db, owner, ctx.today, foods))
+    : [];
+  const recipe = another ? recipeOf(form, recipes, form["estimate"] === "yes") : linked;
   const checkedLines = formLines(form, lines, choices);
   const entry = checkEntry(
     kindRegistry().get(item.kind.key),
-    mealInput(item.day, form, ctx.clock.boundaryMin, ctx.roleBounds),
+    mealInput(
+      ...([item.day, form, ctx.clock.boundaryMin, ctx.roleBounds] as const),
+      weightOf(recipes, recipe),
+    ),
     ctx.clock,
   );
   const extras = await mealExtras(db, owner, form, madeOf(data));
@@ -152,9 +154,12 @@ export async function updateMeal(
             ? { confidence: "1" }
             : {}),
       },
-      checkedLines.estimate || wasTyped
-        ? ["role", "servings", "estimated"]
-        : ["role", "servings"],
+      [
+        ...["role", "servings"],
+        ...(checkedLines.estimate || wasTyped ? ["estimated"] : []),
+        // the same ricetta: the weight it was made with stays, whatever that one weighs now (W-159)
+        ...(another ? DISH_WEIGHT_FIELDS : []),
+      ],
     ))
   )
     return again({ form: GONE });

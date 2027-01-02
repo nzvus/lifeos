@@ -9,6 +9,7 @@ import { hasLines, hasParts } from "@lifeos/core/kinds/traits";
 import { F, groupedField } from "@lifeos/kit";
 import { common } from "@/i18n/common";
 import type { DayItem } from "@lifeos/core/day";
+import { plateOf } from "@lifeos/core/food/dish-weight";
 import { costWords, entryCost } from "@lifeos/core/food/cost";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { hasLinePreps, linePreps } from "@lifeos/core/food/states";
@@ -19,6 +20,7 @@ import { inLibrary, isEaten } from "@lifeos/core/kinds";
 import { comesAlone } from "@lifeos/core/plans/repeat-kind";
 import { HEADLINE, SHOWN_ELSEWHERE } from "@/features/box/plan";
 import { notAsked } from "./entry-form";
+import { servedWords } from "./servings";
 import { asideNum, asideOf } from "@lifeos/core/entries/aside";
 import { numOf, storedServings } from "@lifeos/core/entries/stored";
 
@@ -260,6 +262,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
 
   if (hasLines(i.kind)) {
     const servings = storedServings(i);
+    const plate = plateOf(i);
     // «senza prezzo» only in a meal where something has a price: else it would be every line.
     const anyPrice = entryCost(i.lines, servings).pricedKcal.gt(0);
     const guessed = i.values["estimated"] === true;
@@ -312,7 +315,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
       stats.push({
         key: "servings",
         label: common.slots["servings"] ?? "",
-        value: F.n(Number(servings), 2),
+        value: plate ? servedWords(servings, plate) : F.n(Number(servings), 2),
       });
   }
 

@@ -659,6 +659,13 @@ const meals = [
   ),
   act(
     "cook-actions.ts",
+    "dishWeigh",
+    "a pasto's cooked weight typed (/cibo/elenco?vista=pasti)",
+    async (c, i) => from(MEALS, [(await c.one(DISH, i)).id, 5000 + i]),
+    { ok: said },
+  ),
+  act(
+    "cook-actions.ts",
     "dishCook",
     "a cooked pasto made an ingrediente (/cibo/elenco?vista=pasti)",
     async (c, i) => from(MEALS, [(await c.one(DISH, i)).id, 5000 + i, false, once()]),

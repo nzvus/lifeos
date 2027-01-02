@@ -49,7 +49,8 @@
     "2027-01-01-foods": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code 99d8c5a98: the 25 food items #834 to #840 and W-286's last faults touch, in two halves. The 18 rows computed on 1 Jan are measured: 8 as computed; fewer, objectRename 10 (13), objectVerb 12 (16), logRecipeNow 32 (34), saveMeal 28 (31), logIntake 31, logPick 31 (33), logNow 25 (27); more, binPack 11 (9), binBrand 16 (14), saveProduct 25 (24): reads of the page after the write, not the verb's. Joining two pasti is dearer, 16 → 21: the repeats and the names of both are read before it. Raw: `LIFEOS/review/2027-01-01/floors/`.",
     "2027-01-01-one-statement": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code da7e5a59b: 46 rows of the food writes and the day's lines, 870 → 684 statements in all, fewer in 29, one more in binBack (the verb's own fell, 2 writes to 1). The ms moved little: of a call most is the page after the write. Against the numbers of 31 Dec they are 10 to 54 ms higher, also where no statement changed; against those of `2027-01-01-foods`, a night older, level: not this change's, the cause not looked for. Raw: `LIFEOS/review/2027-01-01/one-statement/`.",
     "2027-01-01-rest-of-food": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, code b21285cca: the nine rows the rest of W-286 (2) touches, 129 → 118 statements. saveToLibrary 24 → 15 (the verb's own writes 5 to 2, its reads 7 to 1), logSteps 16 → 15, setEnd 10 → 9; the other six as they were. The ms: the day's actions are slower than on 31 Dec by the code, not by the machine: setDrinkMl on the code of 31 Dec (e4f1fd7b4) and on this one, in turn, twice each in one hour: 193 and 195 against 220 and 222 ms, 12 statements in both. Raw: `LIFEOS/review/2027-01-01/one-statement/` (`e`, `day-speed`).",
-    "2027-01-01-repeat": "The four rows of `repeat-actions.ts` by `run.mjs`, 7 calls an item, alone, on the copy of `2026-12-31` settled once (#855), W-280 (6) and W-279 (6) in the build. The ms are those of the day's other runs of 1 Jan on that copy (225 to 249 ms an action), not comparable with 31 Dec's. Raw: `LIFEOS/review/2027-01-01/w280-5/`."
+    "2027-01-01-repeat": "The four rows of `repeat-actions.ts` by `run.mjs`, 7 calls an item, alone, on the copy of `2026-12-31` settled once (#855), W-280 (6) and W-279 (6) in the build. The ms are those of the day's other runs of 1 Jan on that copy (225 to 249 ms an action), not comparable with 31 Dec's. Raw: `LIFEOS/review/2027-01-01/w280-5/`.",
+    "2027-01-02-weigh": "As `2026-12-31` (the same i5-14600K, copy of the data and clock, 7 calls an item), the computer alone, branch `w159-cooked-weight` on 738cb8a29: a ricetta's cooked weight typed (W-159, Q-699 (a)). The rows it also touches are not measured again: the dishes' read asks two fields more in the same statement. Raw: `LIFEOS/review/2027-01-02/water-2/cooked/floors/`."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -1284,6 +1285,13 @@
       "bound": "tap-changed",
       "by": "run `2027-01-01-cooked-merged` (`runs`)",
       "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 5 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24,6 KB back are whole lists' pieces, not the changed row's"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/cook-actions.ts#dishWeigh": {
+      "state": "open",
+      "now": "11 statements (3 write, 2 BEGIN and COMMIT) · 205 ms · 21,7 KB back with the page's lists held, 662,6 with none — a pasto's cooked weight typed (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2027-01-02-weigh` (`runs`)",
+      "next": "3 write statements (catalog_values ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before the writes, the lock and the ricetta's foods, folded into it; the 21,7 KB back are whole lists' pieces, not the changed row's"
     }
   }
 }

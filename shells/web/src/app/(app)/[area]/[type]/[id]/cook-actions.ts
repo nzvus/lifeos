@@ -1,7 +1,8 @@
 "use server";
 /**
  * A cooked dish as an ingrediente (W-286 (2b), Q-693 (a); `core/food/cook.ts`): what a ricetta holds,
- * read when its key is tapped, and the ingrediente made, or weighed again, with its «Annulla».
+ * read when its key is tapped, and the ingrediente made, or weighed again, with its «Annulla». And the
+ * ricetta's own cooked weight (W-159, `core/food/weigh-dish.ts`).
  */
 import { revalidatePath } from "next/cache";
 import * as z from "zod";
@@ -18,6 +19,7 @@ import {
   type CookRefusal,
 } from "@lifeos/core/food/cook";
 import type { Pot } from "@lifeos/core/food/cooked";
+import { weighDish, weighDishVerb } from "@lifeos/core/food/weigh-dish";
 import type { Asked } from "@lifeos/core/sync/asked";
 import type { VerbAnswer } from "./actions";
 
@@ -60,6 +62,18 @@ export async function dishCook(
   );
   if (!r.ok)
     return { ok: false, refused: (r.name ? r.name + " · " : "") + NOT[r.refused] };
+  revalidatePath("/", "layout");
+  return { ok: true, undo };
+}
+
+/** What the whole ricetta `id` weighs once cooked (W-159): no day it was eaten on moves. */
+export async function dishWeigh(id: string, grams: number): Promise<VerbAnswer> {
+  const p = weighDishVerb.input.safeParse({ id, grams, today: await today() });
+  if (!p.success) return { ok: false, refused: W.weight };
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { value: no, undo } = await withUndo(owner, () => weighDish(db, owner, p.data));
+  if (no) return { ok: false, refused: NOT[no] };
   revalidatePath("/", "layout");
   return { ok: true, undo };
 }

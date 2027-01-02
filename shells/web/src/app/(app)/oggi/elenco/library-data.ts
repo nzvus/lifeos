@@ -41,7 +41,7 @@ import { foodPreps, hasPreps } from "../day-brands";
 import { eatenLine } from "@lifeos/core/food/choices";
 import { saidByAll, titledWays, waysMean } from "@lifeos/core/food/ways";
 import { originWord } from "@/i18n/food";
-import { foodsCents, heldAndOwn, holdersOf } from "@/features/library/held";
+import { foodsCents, heldAndOwn, holdersOf, weighsOf } from "@/features/library/held";
 import {
   hasFood,
   SNAPSHOT_FIELDS,
@@ -526,6 +526,7 @@ export async function readLibrary(
         ...(lines
           ? {
               ingredients: lines,
+              ...weighsOf(recipe),
               heldIn: [
                 ...holdersOf(recipe.recipeId, meals),
                 ...holdCooked(recipe.recipeId, meals, cooked),

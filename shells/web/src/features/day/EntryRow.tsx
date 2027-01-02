@@ -68,7 +68,7 @@ import { mealEstimateBox } from "./meal-estimate-box";
 import { asMeal, called } from "./called";
 import type { DayWays } from "./day-ways";
 import { NAMES } from "./words";
-import { stepServings, typedServings } from "./servings";
+import { servedStep } from "./servings";
 
 export type { Brands } from "./brands";
 
@@ -124,6 +124,8 @@ export function EntryRow({
       session?: boolean;
       /** A meal or intake: its multiplier ("1" when none); −/+ when open. */
       servings?: string | null;
+      /** One «× 1» of a dish weighed cooked, in grams: they are said in its place (W-159). */
+      plate?: number;
       /**
        * Its value's tile grown (an intake's dose §273, a weigh-in §277): open, its Progress
        * under the head; the head's tile is its `gauge` shut. The meal's box (Q-33, §8.4).
@@ -428,20 +430,7 @@ export function EntryRow({
           {
             key: "servings",
             label: "Porzioni",
-            step: {
-              // «× 1,5»: the sign back, the tile drawn better (his §215; was bare, §163)
-              value: F.input(Number(served), 2),
-              prefix: "×",
-              minus: "Meno porzioni di " + called(entry),
-              plus: "Più porzioni di " + called(entry),
-            },
-            onMinus: () => serve(stepServings(served, -1)),
-            onPlus: () => serve(stepServings(served, 1)),
-            // typed by hand too (W-48)
-            typed: {
-              value: F.input(Number(served), 2),
-              onSet: (n: number) => serve(typedServings(n)),
-            },
+            ...servedStep(served, entry.plate, called(entry), (n) => void serve(n)),
           },
         ]
       : []),

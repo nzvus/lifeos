@@ -122,6 +122,8 @@ export type VerbServer = {
       pot: (recipeId: string) => Promise<Pot | null>;
       /** `refused` in his words. */
       make: (id: string, grams: number, again: boolean, by: Asked) => Promise<Answer>;
+      /** What the whole ricetta weighs cooked (W-159); `refused` as above. */
+      weigh: (id: string, grams: number) => Promise<Answer>;
     };
     /** Two saved meals as one dish: one ricetta when made alike, else two. */
     join?: (mealId: string, dishId: string) => Promise<Answer & { did?: "same" | "way" }>;
