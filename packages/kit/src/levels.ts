@@ -56,6 +56,22 @@ export function levelsFrom(get: (key: string) => string | null): void {
   from = (key) => get(PREFIX + key);
 }
 
+/** What is shut in a piece of many parts, by key, kept the same way; and the tap that turns one. */
+export function useShutParts(key: string) {
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => get(key),
+    () => from(key),
+  );
+  const shut = raw ? raw.split(",") : [];
+  const turn = (part: string) =>
+    set(
+      key,
+      (shut.includes(part) ? shut.filter((p) => p !== part) : [...shut, part]).join(","),
+    );
+  return [shut, turn] as const;
+}
+
 /** [level, next]: the server draws the fallback, the browser the level kept. */
 export function useLevel(key: string, max: number, fallback = 1) {
   const raw = useSyncExternalStore(

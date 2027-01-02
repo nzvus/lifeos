@@ -6,6 +6,7 @@
  * with the meal's kcal (≈ 2,5 kcal a minute leaving the stomach, Hunt & Stubbs 1975's order), so a
  * big meal arrives later and longer. Totals = parts: each meal's curve reaches its kcal.
  */
+import type { WaterLane } from "./DayHours";
 import { MACRO_KEYS } from "./energy";
 import { ten } from "./numbers";
 
@@ -40,6 +41,17 @@ export function rates(totals: number[], M: number[]): number[] {
     const dm = M[j]! - M[j - 1]! || 1;
     return ((totals[j]! - totals[j - 1]!) / dm) * 60;
   });
+}
+
+/** The day's water by a minute, a step there taken: had, and what is planned over it, litres. */
+export function waterAt(w: WaterLane, m: number): { had: number; plan: number } {
+  const i = w.pts.findLastIndex((p) => p[0] <= m);
+  const a = w.pts[i] ?? w.pts[0];
+  if (!a) return { had: 0, plan: 0 };
+  const b = w.pts[i + 1];
+  const t = i >= 0 && b ? (m - a[0]) / (b[0] - a[0]) : 0;
+  const at = (k: 1 | 2 | 3 | 4) => a[k] + (b ? (b[k] - a[k]) * t : 0);
+  return { had: at(1) + at(2), plan: at(3) + at(4) };
 }
 
 export type Meal = {
