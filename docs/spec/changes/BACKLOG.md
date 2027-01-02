@@ -144,6 +144,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (4) [half] what shows while something opens: `(app)/loading.tsx` is one shape for every page; each page waits in its own shape, at its own height.
   (5) [done] small faults, 1 Jan, #846: a deleted thing's address gives its place to its day or its list; the tap after a flick counts, on «Annulla» too (35 of 100 lost before, 0
   after). Trials G25's way back and G27 (fleet) not seen.
+  (6) [not begun] two faults of an open tile, seen 2 Jan at 390, 360 and 320 when `e2e/layout.spec.ts` first pressed the tiles that are buttons: a brand's, slid to its
+  row's edge, stands 2 px past its part (`.k-kinrow.variants`); a pack with no tint opens on two greys (kit page only). Mended in `kit.css`, each leaves `KNOWN` there.
   **Here:** kit `hold.ts` (the one clock, `HOLD_MS`, `SIGN_MS`), `press-mark.ts` (the sign), `value-edit.tsx` (typing in place), `swipe-axis.ts` (`DRAG` 72) · `scripts/smooth.mts` on
   `mend-smooth` · `one-tile.md` §3, laws 3 to 11.
   **Decided:** 400 ms (Q-584 (a)); a hold changes, a tap opens (PAT-13); the bar in the tile's shape while held (24 Nov), one 2 px edge while typed; way A of `one-tile.md` (the user's pick,

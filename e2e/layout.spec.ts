@@ -254,7 +254,7 @@ async function joinsAlong(page: Page, tab: Locator): Promise<string[]> {
   return found;
 }
 
-/** A variant's tile (a brand, a pack): two faults of `kit.css` that stand, in W-219's item. */
+/** A variant's tile (a brand, a pack): two faults of `kit.css` that stand, BACKLOG W-216 (6). */
 const KNOWN = [
   /: past its part at the (start|end) [12]\.\d px$/, // the row's own 2 px at each side
   /: another ground$/, // a pack with no tint: two greys
