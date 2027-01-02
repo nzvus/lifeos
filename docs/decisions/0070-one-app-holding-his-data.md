@@ -220,8 +220,11 @@ was neither sent nor said, unless the level was turned on again.
   the server's.
 - No migration. Undo: `git revert` of the commits; the mark stays, unread.
 - **The change of worker is seen to its end** (2 Jan 2027): `/sw.js` asks for the place of `?oggi` as it
-  installs, and the page asks again until it has it (`device/tend.ts` `register`). Left waiting, it
-  took the place at the next page load, and that load was never answered.
+  installs, and the page looks until it has it (`device/tend.ts` `register`). Left waiting, it
+  took the place at the next page load, and that load was never answered. A file the page asks for
+  as Chrome stops the old worker starts it again, and asking again does nothing (seen in Chrome with
+  no debugger: free only after 31 s): after half a second the same file is registered at another
+  address, `/sw.js?1` or `/sw.js?oggi&1`, a new worker whose own asking counts.
 
 ## What I learned
 <!-- developer: write 1–3 sentences in your own words -->

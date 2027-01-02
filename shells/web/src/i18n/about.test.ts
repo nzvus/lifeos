@@ -77,14 +77,7 @@ function declared(): string[] {
   add("serie", ["side"]);
   // the live gym chart's parts (Q-375 (a)): the trend's lines, the second view's blocks (its
   // three marks' legend went with PAT-115: a bar's own tap says them, `live-says.ts`)
-  add("chart", [
-    "forza",
-    "volume",
-    "voto",
-    "sessions",
-    "week",
-    "today",
-  ]);
+  add("chart", ["forza", "volume", "voto", "sessions", "week", "today"]);
   // the session's own: «come ti senti», the entry value «readiness» (`core/training/write.ts`)
   add("session", ["readiness"]);
   const named = new Set(BASE);
@@ -166,7 +159,7 @@ describe("the «cos'è» texts (Q-304 (a), PAT-112)", () => {
     const asked = Object.entries(MACRO_KINDS).flatMap(([m, kinds]) =>
       kinds.filter(([k]) => k !== "none").map(([k]) => "nutrient:" + m + "_" + k),
     );
-    expect(asked.length).toBe(18);
+    expect(asked.length).toBe(19);
     expect(asked.filter((k) => !ABOUT_FOR_KIT[k])).toEqual([]);
   });
 

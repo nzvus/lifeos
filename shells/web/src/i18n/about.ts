@@ -245,11 +245,18 @@ const KINDS: Record<string, About> = {
     source: "EFSA 2010",
   },
   fibre_inulin: {
-    name: "Inulina e FOS",
-    what: "Fibra prebiotica di cicoria, carciofi, cipolla.",
+    name: "Inulina",
+    what: "Fibra prebiotica di cicoria, carciofi, cipolla. Nei valori di prima può contenere anche i FOS.",
     touches:
-      "Una parte della barra della fibra; una sua fascia nel giorno, perché troppa gonfia.",
-    source: "EFSA 2010",
+      "Una parte della barra della fibra; una sua fascia nel giorno, fino a 10 g, perché troppa gonfia.",
+    source: "Bonnema 2010 (26 persone)",
+  },
+  fibre_fos: {
+    name: "FOS",
+    what: "Frutto-oligosaccaridi: inulina a catena corta, spesso aggiunta a barrette e integratori.",
+    touches:
+      "Una parte della barra della fibra; una sua fascia nel giorno, fino a 5 g, perché gonfiano prima dell’inulina.",
+    source: "Bonnema 2010 (26 persone)",
   },
   fibre_gos: {
     name: "GOS",
@@ -364,6 +371,20 @@ const COMPOUNDS: Record<string, About> = {
     what: "Il totale, per 100 g: energy drink, carne, pesce.",
     touches: "La sua barra nel giorno: al massimo 3 g al giorno.",
     source: "Shao e Hathcock 2008; EFSA 2009",
+  },
+  alcohol: {
+    name: "Alcol",
+    what: "Grammi di alcol, per 100: un’unità ne ha 12, un bicchiere di vino.",
+    touches:
+      "La sua barra nel giorno: zero è il meglio, mai punti. Fino a 2 unità (uomo) o 1 (donna, dai 65 anni) il rischio è basso, non nullo.",
+    source: "CREA 2018; OMS Europa 2023",
+  },
+  epa_dha: {
+    name: "EPA + DHA",
+    what: "Gli omega-3 del pesce, per 100: quelli delle noci (ALA) il corpo li trasforma poco.",
+    touches:
+      "La sua barra nel giorno: 250 mg al giorno, giudicati sulla media della settimana.",
+    source: "EFSA 2010",
   },
 };
 

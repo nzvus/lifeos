@@ -19,7 +19,13 @@ import { and, desc, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { decisions, settings } from "../db/schema";
 import { addDays, type IsoDate } from "../engines/time";
-import { dayMaxima, gapRange, microTargets, type MicroTarget } from "../engines/targets";
+import {
+  alcoholLine,
+  dayMaxima,
+  gapRange,
+  microTargets,
+  type MicroTarget,
+} from "../engines/targets";
 import { ownedBy, type Owner } from "../identity/owner";
 import type { RoughDay } from "../engines/body";
 import type { Body } from "./read";
@@ -382,15 +388,41 @@ export async function readMicroTargets(
   // his body as the page's clock row read it (`readClock`): no second read (PRD-31; 5e)
   body?: Pick<Body, "sex" | "birthYear">,
 ): Promise<MicroTarget[] | null> {
+  return (await readPersonTargets(db, owner, day, body)).micros;
+}
+
+const ageOn = (day: IsoDate, birthYear: number) => Number(day.slice(0, 4)) - birthYear;
+
+/** A person's line of low risk for alcohol on a day, g (`alcoholLine`, FD-65). */
+export const alcoholLineOn = (
+  s: Pick<Body, "sex" | "birthYear"> | null | undefined,
+  day: IsoDate,
+): number =>
+  alcoholLine({
+    sex: s?.sex ?? null,
+    age: s?.birthYear ? ageOn(day, s.birthYear) : null,
+  });
+
+/** What the person's sex and age set on a day, from one read: the micros' targets, alcohol's line. */
+export async function readPersonTargets(
+  db: Db,
+  owner: Owner,
+  day: IsoDate,
+  body?: Pick<Body, "sex" | "birthYear">,
+): Promise<{ micros: MicroTarget[] | null; alcoholLine: number }> {
   const [s] = body
     ? [body]
     : await db
         .select({ sex: settings.sex, birthYear: settings.birthYear })
         .from(settings)
         .where(ownedBy(settings, owner));
-  if (!s?.sex || !s.birthYear) return null;
-  const age = Number(day.slice(0, 4)) - s.birthYear;
-  return age >= 18 ? microTargets({ sex: s.sex, age }) : null;
+  const line = alcoholLineOn(s, day);
+  if (!s?.sex || !s.birthYear) return { micros: null, alcoholLine: line };
+  const age = ageOn(day, s.birthYear);
+  return {
+    micros: age >= 18 ? microTargets({ sex: s.sex, age }) : null,
+    alcoholLine: line,
+  };
 }
 
 /** The owner's targets on each day of a range, from two queries, and in the same statement the

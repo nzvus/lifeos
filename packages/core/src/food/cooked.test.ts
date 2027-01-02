@@ -100,6 +100,13 @@ describe("potOf and cookedRows: what 100 g of a cooked dish hold (W-286 (2b))", 
     expect(rows(priced, 500)["cents"]).toBe(300);
   });
 
+  it("the alcohol of a cooked dish is not said, its EPA+DHA is (FD-65)", () => {
+    const wine = { alcohol: 10, caffeine: 1 };
+    const p = pot([beef, veg], { beef: { epa_dha: 700 }, veg: wine })!;
+    expect(rows(p, 500)).toMatchObject({ epa_dha: 700, caffeine: 1 });
+    expect(rows(p, 500)).not.toHaveProperty("alcohol");
+  });
+
   it("its group is that of most of its energy; no foods, or a rough one, is no pot", () => {
     const g = pot([veg, beef], { veg: { group: "veg" }, beef: { group: "meat" } })!;
     expect(g.group).toBe("meat");

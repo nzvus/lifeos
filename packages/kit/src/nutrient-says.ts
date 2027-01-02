@@ -33,7 +33,8 @@ const partsOf = (v: number | null, planned: number): SignValue["parts"] =>
 export function microSaid(b: SkyBar, day: boolean, kept?: number): SignSaid | null {
   const { raw } = b;
   // in a food a bar is its share of the need and no more: it has a sign only where one of these is
-  if (!day && !b.unknown && !raw.atLeast && raw.planned <= 0 && !kept) return null;
+  if (!day && !b.unknown && !raw.atLeast && raw.planned <= 0 && !kept && !raw.says)
+    return null;
   const num = b.key === "salt" ? saltNum : (v: number) => microNum(v, raw.unit);
   const salt = b.key === "salt";
   // as written, so the gap is the one the two numbers on the screen make
@@ -50,10 +51,11 @@ export function microSaid(b: SkyBar, day: boolean, kept?: number): SignSaid | nu
     ...(raw.t
       ? [
           {
-            by: "norm" as const,
+            // no amount of alcohol is advised: its line is a limit and no more (FD-65)
+            by: b.key === "alcohol" ? ("line" as const) : ("norm" as const),
             name: b.limit ? S.limit : S.need,
             v: raw.t,
-            ...(judged ? gapTo(all, as(raw.t), raw.atLeast) : {}),
+            ...(judged && !raw.byMean ? gapTo(all, as(raw.t), raw.atLeast) : {}),
           },
         ]
       : []),
@@ -62,7 +64,7 @@ export function microSaid(b: SkyBar, day: boolean, kept?: number): SignSaid | nu
       ? []
       : [{ by: "mean" as const, name: S.week(raw.meanDays), v: raw.mean }]),
   ];
-  return valueSaid({
+  const said = valueSaid({
     unit: raw.unit,
     num,
     done: /^[A-Z]\d*$/.test(b.name) ? S.vitamin(b.name) : b.name,
@@ -71,6 +73,7 @@ export function microSaid(b: SkyBar, day: boolean, kept?: number): SignSaid | nu
     against,
     atLeast: raw.atLeast && !b.unknown,
   });
+  return raw.says ? { ...said, text: said.text + " " + raw.says } : said;
 }
 
 /** A macro's ring; `others`: what the rest of its whole holds, judged with it and not drawn. */

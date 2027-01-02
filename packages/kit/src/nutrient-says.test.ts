@@ -94,6 +94,18 @@ describe("a micro's bar says its signs (PAT-115, W-284 (5))", () => {
     );
     expect(iron({ name: "B12", v: 2, unit: "µg", t: 4 })).toMatch(/^Vitamina B12 2 µg: /);
   });
+  it("judged on the week: no gap on the day, its own sentence last (EPA+DHA, FD-65)", () => {
+    const fish = { name: "EPA + DHA", v: 0, t: 250, unit: "mg", mean: 257, meanDays: 7 };
+    const said = iron({ ...fish, byMean: true, says: "Si giudica sulla media." });
+    expect(said).toMatch(
+      /media della settimana \(7 giorni\) 257\. Si giudica sulla media\.$/,
+    );
+    expect(said).not.toContain("sotto");
+  });
+  it("alcohol's limit is never «consigliato»: 0 is best (FD-65)", () => {
+    const wine = { key: "alcohol", name: "Alcol", v: 45, t: 24, unit: "g", limit: true };
+    expect(iron(wine)).toBe("Alcol 45 g: 21 sopra il limite del giorno, 24.");
+  });
   it("in a food: silent with no sign; not known, or changed by a prep, said", () => {
     expect(microSaid(bar({}, "food"), false)).toBeNull();
     expect(salt({}, "food")).toBeNull();

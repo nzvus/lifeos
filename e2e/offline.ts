@@ -148,6 +148,27 @@ export const glasses = async (at: BrowserContext) =>
   (await loaded(at)).tables["entries"]!.filter(
     (e) => e["kind"] === "water" && !e["deletedAt"],
   ).length;
+/**
+ * What the water's box says was drunk, of how much; nothing while its part of the day is shut.
+ * To see a glass come: the whole page (`says`) may change for another thing, a moment before.
+ */
+export const drunk = (at: Page) =>
+  at
+    .locator('main [role=img][aria-label^="acqua "]')
+    .evaluateAll((all) => all.map((e) => e.getAttribute("aria-label")));
+/** The made-up day's own water, before any glass of a test. */
+const OWN = ["acqua 1,1\u00a0/\u00a02\u00a0L"];
+/**
+ * A glass drawn: neither what was read `before`, nor the day's own water. That was nothing while its
+ * part was shut; the glass opens another part, where the old sum may stand for a moment.
+ */
+export const glassDrawn = (at: Page, before: unknown) =>
+  expect
+    .poll(async () => {
+      const now = JSON.stringify(await drunk(at));
+      return [[], OWN, before].every((old) => now !== JSON.stringify(old));
+    })
+    .toBe(true);
 /** 250 ml drunk on the page, said so. */
 export const drink = async (page: Page) => {
   await page.getByRole("button", { name: "Aggiungi 250 ml di acqua" }).click();

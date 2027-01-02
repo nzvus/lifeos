@@ -21,12 +21,18 @@ import { criterionPart } from "@/i18n/judgements";
 import type { BoxEntry, HeatZone, NutrientsData } from "@lifeos/kit";
 import type { Day, DayItem, FoodTargets } from "@lifeos/core/day";
 import { DAY, gradeOf, score, shareCut } from "@lifeos/core/engines/judgements";
-import { floorKnown, rangeScore, type MicroTarget } from "@lifeos/core/engines/targets";
+import {
+  floorKnown,
+  levelAt,
+  rangeScore,
+  type MicroTarget,
+} from "@lifeos/core/engines/targets";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import { lineTotals } from "@lifeos/core/food/totals";
 import type { WeightBook } from "@lifeos/core/account/weights";
 import { unsaid } from "./floors";
-import { COMPOUNDS_GROUP, presentDay } from "./nutrients";
+import { compoundMeans, COMPOUNDS_GROUP } from "./compound-items";
+import { presentDay } from "./nutrients";
 import { nightOf, sleepScore, type ScoreContext } from "./score";
 import { partOf } from "@lifeos/core/kinds/signals";
 import { mean, meanOrNull } from "@lifeos/core/engines/stats";
@@ -73,7 +79,14 @@ export function targetsCut(n: NutrientsData | null, ongoing: boolean) {
             .flatMap((g) =>
               g.items.map((i) => ({
                 key: i.key ?? i.name,
-                grades: judge(i, soFar(i), i.zones),
+                grades:
+                  i.key === "alcohol"
+                    ? []
+                    : judge(
+                        i,
+                        i.byMean && i.mean !== undefined ? i.mean : soFar(i),
+                        i.zones,
+                      ),
               })),
             ),
           ...n.macros.map((m) => ({ key: m.key, grades: judge(m, soFar(m), m.zones) })),
@@ -84,7 +97,18 @@ export function targetsCut(n: NutrientsData | null, ongoing: boolean) {
           })),
           { key: "micros", grades: micros === null ? [] : [micros] },
         ];
-  return { by: "nutrient" as const, kind: "mean" as const, parts };
+  return { by: "nutrient" as const, kind: "mean" as const, parts: withAlcohol(parts) };
+
+  /** Alcohol never earns points (FD-65): up to its line it has no grade, past it one that only lowers. */
+  function withAlcohol<T extends { key: string; grades: number[] }>(all: T[]): T[] {
+    const a = groups.flatMap((g) => g.items).find((i) => i.key === "alcohol");
+    const rest = meanOrNull(all.flatMap((p) => p.grades));
+    if (!a?.zones?.length || rest === null) return all;
+    const range = { unit: "", source: "", zones: a.zones };
+    const over = ["bad", "danger"].includes(levelAt(soFar(a), range));
+    const grade = Math.min(rest, rangeScore(soFar(a), range));
+    return over ? all.map((p) => (p.key === a.key ? { ...p, grades: [grade] } : p)) : all;
+  }
 }
 export const targetsPart = (n: NutrientsData | null, ongoing: boolean) =>
   gradeOf(targetsCut(n, ongoing));
@@ -233,6 +257,8 @@ export type WeekIn = {
   targets: ReadonlyMap<IsoDate, FoodTargets | null>;
   estimates: ReadonlyMap<string, Record<string, string>>;
   micros: readonly MicroTarget[] | null;
+  /** The person's line of low risk for alcohol, g a day (`alcoholLineOn`). */
+  alcoholLine?: number;
   weighings: readonly { day: IsoDate; kg: number }[];
   /** The days said roughly (BD-46): with food, though none is logged; in no other day's mean. */
   rough?: RoughDays;
@@ -255,6 +281,7 @@ export function presentWeek(p: WeekIn): Map<IsoDate, Present> {
       p.micros,
       weightOn(p.weighings, d.day),
       p.rough?.has(d.day),
+      p.alcoholLine,
     );
     if (x) out.set(d.day, x);
   }
@@ -275,16 +302,20 @@ export function withMeans(
     // The 7 days up to this one (dossiers/ranges.md §5), of the days loaded.
     const before = fed
       .filter(([d]) => d <= day && d > addDays(day, -7) && (d === day || !rough?.has(d)))
-      .map(([, y]) => y.nutrients.limits ?? []);
+      .map(([, y]) => y.nutrients);
     if (before.length < 2) continue;
     const limits = (x.nutrients.limits ?? []).map((l) => {
-      const vs = before.flatMap((ls) =>
+      const vs = before.flatMap(({ limits: ls = [] }) =>
         // a day that does not say it all is not a day of what it says (FD-06)
         ls.filter((o) => o.key === l.key && !o.atLeast).map((o) => o.v),
       );
       return vs.length ? { ...l, mean: mean(vs), meanDays: vs.length } : l;
     });
-    out.set(day, { ...x, nutrients: { ...x.nutrients, limits } });
+    const micros = compoundMeans(x.nutrients.micros, before);
+    out.set(day, {
+      ...x,
+      nutrients: { ...x.nutrients, limits, ...(micros ? { micros } : {}) },
+    });
   }
   return out;
 }

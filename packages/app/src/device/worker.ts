@@ -26,7 +26,7 @@ import { AnswersFile, Keeper, LaterClient, type FileHandle } from "./answers";
 import { Asks, type Answered, type Ask } from "./asks";
 import { dayAsked, type DayAnswered, type DayAsk } from "./day";
 import { Device, overHttp, type DeviceState } from "./device";
-import { sized } from "./files";
+import { handleOf, sized } from "./files";
 import { holdStore, LEAVE, STORE } from "./hold";
 import { Memory } from "./memory";
 import { migrateDevice, migrations } from "./migrate";
@@ -86,12 +86,6 @@ const early: ToWorker[] = [];
 addEventListener("message", (e: MessageEvent<ToWorker>) =>
   hear ? hear(e.data) : void early.push(e.data),
 );
-
-/** A file's handle, exclusive: a worker's own call (lib «webworker»; the app's types are the DOM's). */
-const handleOf = (file: FileSystemFileHandle) =>
-  (
-    file as unknown as { createSyncAccessHandle(): Promise<FileHandle> }
-  ).createSyncAccessHandle();
 
 let answersFile: FileHandle | null = null;
 let paintedFile: FileHandle | null = null;

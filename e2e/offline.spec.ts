@@ -12,6 +12,8 @@ import {
   channel,
   context,
   drink,
+  drunk,
+  glassDrawn,
   finish,
   kept,
   open,
@@ -89,9 +91,9 @@ test("what needs the network says so and the page stays; water is written here",
   await page.locator(".k-nav a").filter({ hasText: "Elenco" }).click();
   await expect(page.getByText("La rete non risponde.")).toBeVisible();
   await expect(page).toHaveURL(URL0 + TODAY);
-  const before = await says(page);
+  const before = await drunk(page);
   await drink(page);
-  await expect.poll(() => says(page)).not.toEqual(before);
+  await glassDrawn(page, before);
 });
 
 test("from another page the tab opens the day on the device, by a move and not a page load", async () => {
@@ -141,14 +143,14 @@ test("what another device wrote comes by itself: nothing moves, the open box sta
     await page.waitForTimeout(800);
     const top = () => box.evaluate((e) => Math.round(e.getBoundingClientRect().top));
     const [was, at, y] = [
-      await says(page),
+      await drunk(page),
       await top(),
       await page.evaluate(() => scrollY),
     ];
     expect(y).toBeGreaterThan(100);
     await drink(other);
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-    await expect.poll(() => says(page)).not.toEqual(was);
+    await expect.poll(() => drunk(page)).not.toEqual(was);
     await expect(box).toHaveAttribute("aria-expanded", "true");
     expect(Math.abs((await top()) - at)).toBeLessThan(2);
 
@@ -267,10 +269,12 @@ test("«?locale=no»: the server's page again, the push's worker stays, nothing 
       page.evaluate(async () => {
         const reg = await navigator.serviceWorker.getRegistration("/");
         const files = (await caches.keys()).filter((n) => n.startsWith("oggi-"));
-        return [new URL(reg?.active?.scriptURL ?? "about:blank").search, files.length];
+        // the push's own, at a number where its place was not free at once (`device/tend.ts`)
+        const plain = /\/sw\.js(\?\d+)?$/.test(reg?.active?.scriptURL ?? "");
+        return [plain, !!reg?.waiting, files.length];
       }),
     )
-    .toEqual(["", 0]);
+    .toEqual([true, false, 0]);
   await page.goto(URL0 + TODAY);
   expect(await kept(page)).toBe(false);
 });

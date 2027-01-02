@@ -37,7 +37,7 @@ export const KINDS: Record<Macro, readonly string[]> = {
   protein: ["high", "medium", "low"],
   carbs: ["whole", "refined", "intrinsic", "free"],
   fat: ["mufa", "pufa6", "n3", "sfa", "trans"],
-  fibre: ["insoluble", "resistant", "betaglucan", "pectin", "inulin", "gos"],
+  fibre: ["insoluble", "resistant", "betaglucan", "pectin", "inulin", "fos", "gos"],
 };
 export const MACROS = Object.keys(KINDS) as Macro[];
 
@@ -132,6 +132,7 @@ const V1_FIBRE: Record<string, string> = {
   insoluble: "insoluble",
   pectin: "pectin",
   gos: "gos",
+  // both in one there: it stays where it is, inulin (FD-36)
   inulin_fos: "inulin",
   beta_glucan: "betaglucan",
   resistant_starch: "resistant",

@@ -10,10 +10,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
-- **Q-701** *(2 Jan, W-269 (1). **Rests on:** the row drawn by the built app on 16 Dec held at 13:10 and on 11 Dec; equal to the water box at four hours in a test; `LIFEOS/review/2027-01-02/water-2/index.html`, on Syncthing `.fleet-carry/from-lifeos/water/`)* **The water's row, done and planned as the food's, a tap on its icon hides it: does it go in the app?**
+- **Q-701** *(2 Jan, W-269 (1). **Rests on:** the row drawn by the built app on 16 Dec held at 13:10 and on 11 Dec; equal to the water box at four hours in a test; `LIFEOS/review/2027-01-02/water-2/index.html`, on Syncthing `.fleet-carry/from-lifeos/water/`)* **The water's row, done and planned as the food's, a tap on its icon hides it: does it go in the app?** Built: draft #897.
   (a) **recommended:** yes · (b) no, with what to change.
   **Answer:** a letter.
-- **Q-702** *(2 Jan, W-159 (2). **Rests on:** the built app on made-up foods, at 360 and 320, same page, part 2)* **«Peso cotto» on the ricetta, the grams on the plate on the day: does it go in the app?**
+- **Q-702** *(2 Jan, W-159 (2). **Rests on:** the built app on made-up foods, at 360 and 320, same page, part 2)* **«Peso cotto» on the ricetta, the grams on the plate on the day: does it go in the app?** Built: draft #898.
   (a) **recommended:** yes · (b) no, with what to change.
   **Answer:** a letter.
 
@@ -92,17 +92,14 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 - **W-288** **Alcohol, EPA+DHA and FOS: three numbers a food does not hold yet** (R-61; the user's «yc» of 2 Jan 2027)
   **Outcome:** a glass shows its grams of alcohol and its units; fish counts for what walnuts cannot give; too much FOS is told from too much inulin.
-  **Why:** the user said «Yc» to the nutritionist's fixes, the low carbs and the alcohol line. The bands are done; these wait for a field. Study: `~/Projects/research/studies/2027-01-02-vendrame-food-science/report.md`, 1.
-  **Left:** (1) [half] `alcohol`, g per 100, on a food and a marca: the energy sum already counts it (`plausible.ts`, 63 drinks, 16 marked wrongly, 0 with it); typed and filled nowhere yet, so a sweet
-  drink is marked till then. Units of 12 g, the day and the week; line of low risk 2 a day for men, 1 for women and after 65 (CREA 2018), said «rischio basso, non nullo».
-  (2) [not begun] EPA+DHA, mg: 250 a day judged on the week's mean (1,75 g a week, EFSA 2010), beside ALA's 0,5 % of energy, which stays on `fat_n3`.
-  (3) [not begun] FOS apart from inulin: 5 g against 10 (Bonnema 2010). Today one kind, `fibre_inulin`, holds both; what is stored there stays as it is.
-  **Here:** `core/food/compounds.ts` `COMPOUND_FIELDS` (from it: `catalog.ts`, `past-read.ts`, `cooked.ts`, `turn.ts`, `foods-asked.ts`) · `features/day/compound-items.ts`, `compounds.ts`, `nutrients.ts` `withOthers` ·
-  `library/dose-facts.ts` · `i18n/about.ts` · `off.ts` `OFF_EXTRAS` · kit `micro-sky.ts` `SYM` · the week's mean: `day-score.ts` `withMeans` (limits only today) · points: `targetsCut` counts every row of «Composti».
-  **Decided:** a food's values are rows, so no migration and no row of the user's changes. Alcohol never earns points: under its line it has no grade, over it it can only lower; 0 is best. `intakeOf` takes any compound as a
-  sign of a dose: alcohol and EPA+DHA must not (a beer, a salmon is no assunzione). A food with no value is «non si sa», never 0.
-  **Not in it:** a fill of the user's foods (with the next one, W-201); a weekly line for red meat; energy density.
-  **Judged by:** a test red before for each; the day, the week and the food's box seen at 360 in the new look (P-120), pieces that exist only.
+  **Why:** the user said «Yc» to the nutritionist's fixes, the low carbs and the alcohol line. Study: `~/Projects/research/studies/2027-01-02-vendrame-food-science/report.md`, 1.
+  **Left:** (1) [not begun] no food of the user's holds one of the three: they come with the next fill (W-201); till then a sweet drink is still marked «da controllare».
+  (2) [not begun] a stima of a drink has no place for its alcohol. The fields are built and seen at 360 on a copy of the data, 2 Jan (made-up values): the day's bars with the week's tick and the
+  tap's sentence, a pasto's bars, a drink's and a fish's box; photos in `LIFEOS/review/2027-01-02/w288/shots/`.
+  **Here:** `core/food/compounds.ts` · `engines/targets/ranges.ts` (`alcoholLine`, `epaDhaRange`, `fosRange`) · `features/day/compound-items.ts` · `day-score.ts` `targetsCut`, `withMeans`.
+  **Decided:** a food's values are rows, so no migration and no row of the user's changes. A food with no value is «non si sa», never 0.
+  **Not in it:** a weekly line for red meat; energy density.
+  **Judged by:** a sweet wine filled from a table, no longer marked «da controllare».
 
 - **W-201** **Every food number has a named source** (with W-248, W-241)
   **Outcome:** open any food that is eaten and each number comes from a label, a barcode or a row of a food table. None is a guess.
@@ -254,7 +251,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Counted, 2 Jan:** 39 of the 43 foods eaten in 30 days have a water value; food gives 1,43 l a day (29 whole days), of which 1 l at most counts. None: Curly Fries, Soia
   Granulare, Teriyaki omáčka, Capsula Caffè Lavazza Miscela Nera; and three rough pasti.
   **Left:**
-  (1) [half] water's lane, tall (Q-698 (a), a guess), drawn again with what is planned (food green, drinks blue), all the food's hours do, and a way to hide it: built on branch `w269-water-row`, live only after the user's look (`LIFEOS/review/2027-01-02/water/index.html`); caffeine as a band, with one half-life range everywhere (the repo has three). Shown to
+  (1) [half] water's lane, tall (Q-698 (a), a guess), drawn again with what is planned (food green, drinks blue), all the food's hours do, and a way to hide it: built, draft #897 (branch `w269-water-row`), live only after the user's look (Q-701); then ready, the gallery's photos from CI, merge (`LIFEOS/review/2027-01-02/water/index.html`); caffeine as a band, with one half-life range everywhere (the repo has three). Shown to
   the user with one line on thirst: it cannot be read from logs.
   (1b) [done] 2 Jan: the hours' drawing opened after being shut was 276 px wide, cut at 320 (`width.ts`).
   (1c) [not begun] the water of a coffee is not counted: a capsule's line is the grams of its powder.
@@ -278,7 +275,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:**
   (1) [done] 2 Jan, Q-699 (a): the cooked weight is a value of the ricetta, optional; grams on the plate ÷ that weight =
   the «× n».
-  (2) [half] built on branch `w159-cooked-weight`, waits for Q-702: both typed: the weight on the ricetta's box, the grams where the «× n» is.
+  (2) [half] built, draft #898 (branch `w159-cooked-weight`), waits for Q-702; then ready, kit-shots seen, merge: both typed: the weight on the ricetta's box, the grams where the «× n» is.
   (3) [half] built with it: water left = the lines' raw water less the weight lost, in the day's water; with no weight typed, the cotture's yields as today.
   (4) [half] the last code comments that say parents and children.
   **Here:** `grams` on a rough food (a weight that moves no total: the precedent), `food/turn.ts` (portions to grams and back), `food/states.ts` `yieldG` (CREA's
@@ -722,9 +719,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
   Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
-  (8) [half] the offline suite, in CI since 2 Jan (`offline`); the app's faults it found are mended, a tap as Oggi opens and the page load never answered among them
-  (2 Jan, «Decided by Claude»). Left: a look on the real phone; just turned on, the store's first load begins only after 16 to 43 s and several page loads
-  (`turnOn`; `offline-leave` red on main by it, run 53272468337): cause not known, `LIFEOS/review/2027-01-02/offline/NOTES.md`, 3.
+  (8) [half] the offline suite, in CI since 2 Jan (`offline`); the app's faults it found are mended (2 Jan, «Decided by Claude»). Left: a look on the real phone; a tap made as Oggi opens
+  is lost when the browser is killed in that second or two: its note (`localStorage`) reaches the disk late (lost 23 of 24; closed cleanly 0 of 1,231).
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
   **Decided:** the phone's own app before the rest of the list (the user's «yc», 26 Dec; it changes Q-681 (a) for (6) only); Capacitor on the phone, Chrome's installed
@@ -740,17 +736,16 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Why:** «Inserire automaticamente i dati di sonno e tutti gli altri, i passi e tutte le altre attività» (23 Dec); «Se tocchi le chip si espandono nei grafici […]?»
   (23 Dec); the rest: words § W-233, § W-264.
   **Left:** (1) [half] ×4 seven mornings, last night there: «sisi ottimo» (26 Dec); `week.py` on 29 Dec still counts them. Today's data, ×2, seen on a simulated phone only.
-  (2) [half] branch `w233-left` (archlinux): a send in 2 statements for 7 to 9 (two files conflict); a mark on a night that differs, for the user's look. Small: the server names
-  every refused fact at once; the file picker starts in Syncthing › Band.
+  (2) [half] branch `w233-left` (archlinux): a send in 2 statements for 7 to 9 (two files conflict); a mark on a night that differs, for the user's look. Small: every refused fact named
+  at once; the file picker starts in Syncthing › Band.
   (3) [not begun] ×3 one table of what the band gives: N of M taken, N shown, how sure. From the study's table and R-36.
   (4) [half] ×4 the drawing, one picture for the three: Passi by the hour above 7 · 30 · 90 days, Sonno in its parts, «Parametri vitali» after it. Data built, drawn
   nowhere. The night drawn with its phases, said to be a guess, and without: the user picks. One switch a number, not one `VITALS_SHOWN`. In today's look, compact tiles.
   (5) [not begun] the hours say «a letto»: `band/read.ts` counts them from into bed to awake.
   (6) [not begun] a workout measured by the band fills W-33's entry.
-  (7) [half] the wrist: lifeos's name and icon on a notification, a pausa's end. Then the band's screens in lifeos's look, all, with adding and confirming (research
-  R-50). Nothing on the band before the user's yes and a proven way back. Built: a planned thing says its key; a second
-  «done» or late undo counts once. Left: the plan's message, ids and revs, a set an act: words, 27 Dec. Picks: a quick add ticks the same thing planned; ½ of
-  a planned meal last.
+  (7) [half] the wrist. Built, off as it comes: the day sent to the band's app as lifeos is left (#888), seen on a simulated phone, on no band yet; a late
+  undo counts once. Left: what the first day and night on the band say; lifeos's name and icon on a notification, a pausa's end; adding and confirming from
+  the wrist (R-50; no way back in Gadgetbridge yet). Picks: a quick add ticks the same planned thing; ½ of a meal last.
   (8) [not begun] calories spent, by our own sum («proprio alla nostra», 26 Dec; research R-49): the band's daily steps take the place of the typed ones, priced by the
   day's total; its steps inside a workout leave the day's, in place of the take-out by distance, never beside it; a learnt day's ± never under 15 % (`burn.ts`).
   **Here:** `core/band/` (`opened.ts` hours and phases, `shown.ts`, `which.ts`, `quick.ts`) · `features/day/band-row.ts`, `features/band/BandBox.tsx` · `deviceHead`
@@ -759,7 +754,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (a)); the past is in (Q-684 (a)); notifications first (Q-625 (a)).
   **Not in it:** the band's own calories and its pulse in the sum; its minutes awake in the sleep score; an order of phases. Refused: look 8, with Q-662's pictures.
   **Judged by:** 7 mornings of 7; parts that add up to the number shown; the picture on a real day.
-  **Waits on:** the seven mornings; W-273 for (4); W-237 (6) and the user's look for (7); version one's end for the rest
+  **Waits on:** the seven mornings; W-273 for (4); the first day on the band for (7); version one's end for the rest
   **Not asked:** the app's file is with the user since 23 Dec, until 9 Jan 2027.
 
 - **W-183** **The least the app can ask of the database and the network, and a change that stays small** (with W-250, W-257)
@@ -872,8 +867,26 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, a tap on the day drawn ahead is heard at the window (W-237 (8), ADR-0070), undone by reverting the commit «a tap is noted before React»:** while React brings the page to life it stops, at the
+  document, a tap it cannot place yet; the drawing listened below that, so the tap was neither done nor said (7 of 172 rounds on four cores; the red of #892, `offline-taps.spec.ts:139`, a fault of the app).
+- **2 Jan, the store's state file has a copy beside it (W-237 (8), ADR-0070), undone by reverting the commit «the store's state file is never the only one»:** PGlite empties the one file that says
+  which of its files is which, then writes it anew, at the first query and each minute. A page killed between the two lost the whole store, with every row not sent yet: 10 of 10 such kills in Chrome,
+  made-up rows; with the copy, written and flushed first, 0 of 124. Rare: the file stands empty about 0.1 ms here. A store emptied so before this change is not brought back. Undone on a phone that holds
+  a copy, and done again later, an old copy could be read: then delete `state.copy.txt` with the change. Bench: `LIFEOS/review/2027-01-02/offline/state-kill/`.
+- **2 Jan, a changed `sw.js` waits till no page is open (W-237 (8), ADR-0070), undone by reverting the commit «a changed service worker waits»:** taken at once, as till now, Chrome stopped the one
+  before in the middle of a page load, and that page lost scripts: 20 of 3,912 page loads in plain Chrome, over 1,363 changes; now 0 of 7,340 over 1,237. The cost: a mend in `sw.js` itself is in use only once
+  the app's pages were all closed (seen: left and opened again, Chrome shut and started); the app's own new build comes as before. On and off of the switch still change it at once.
+- **2 Jan, a service worker that waits is sent again at another address (W-237 (8), ADR-0070), undone by reverting the commit «a service worker that waits»:** after «?locale=no» the old worker
+  could stand for 31 s, started again by a file the page asked for as Chrome stopped it; asked again each 250 ms it did not move (5 of 21 times in plain Chrome; at a new address 0 of 47).
+  So `/sw.js?1` or `/sw.js?oggi&1` may stand in a browser: the same file. The app's files are emptied once more after the swap: a build being kept meanwhile stayed behind.
+- **2 Jan, a store left half made is made to its end (W-237 (8), ADR-0070), undone by reverting the commit «a store left half made»:** the switch just turned on, a page gone in the store's first
+  seconds left it with too few empty files, and each page load after failed («No more file handles») and added 200: the server drew the day meanwhile, nothing was lost. Left at 34 moments of its
+  making, the old code did not open at 30, the new one opens at all. What is half there is emptied only where the state file names no file yet, which is before the database's first query.
 - **2 Jan, the wait on version one is lifted for W-269, W-159 and W-268 alone** (Q-681 (a) stands for the rest): the user answered their questions with what to build. Undo: put the line back in the three items.
 - **2 Jan, a row of the hours is shut by its own icon (W-269 (1)), undone with the branch:** «hide» is in the language of gestures only inside Edit; Oggi has none, so this is open and shut, the same tap twice, the icon in sight; the same for sleep, training and caffeine.
+- **2 Jan, a dish weighed on the plate (W-159 (2), (3), FD-74), undone with #898:** the grams step by 10; a cooked weight outside 46 to 247 % of the raw one is marked, never refused;
+  lines changed after the weighing lose the same share of water; a pasto of today already logged keeps its «× n»; a weight is changed or undone, never cleared later.
+- **2 Jan, «Registra di nuovo» opened the composer with the porzioni at two decimals** (123 g on the plate came back as 120): four now, as in the edit form; mended in #898, undone with it.
 - **2 Jan, «ti tiene di più» (W-268 (4)), undone by reverting #895:** against the last 14 days, which Oggi reads already; three pasti alike at least; no line before a session; with no more water or fibre, «pesa di più a parità di calorie».
 - **2 Jan, the three water drawings (W-269, W-159, W-268), nothing built, undone by dropping them:** the need's band is ± 1,1 l at the day's end (`signals.md` §1, a rough
   figure); a drink with no energy weighs nothing in satiety (water beside food does not fill, §4); before a session nothing changes.
@@ -887,6 +900,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **2 Jan, what is typed in a form and not saved is kept by the tab (W-279 (7), PAT-13), undone by reverting the commit «what is typed in a form stands again»:** in the tab's own storage, so it
   goes with the tab, and at a sign-in, as the next one may be another's. The weights moved are dropped when the stored ones changed since; a meal's name is given up
   when it is changed or emptied in the search: its window has no key to shut it, and another name typed there made the meal under the first one.
+- **2 Jan, alcohol, EPA+DHA and FOS (FD-65, FD-36; R-61, the user's «yc» of 2 Jan), undone by reverting its commit:** the line follows sex and age, the lower of an adult's when they are not
+  known, 0 under 18 (CREA); from 60 g a day it is «da evitare» (WHO's heavy drinking). A dish's alcohol is not known, for it boils off. Open Food Facts gives % vol: 0,789 g a ml. What was stored
+  as inulin stays there, its name now «Inulina». A day whose foods all say 0 EPA+DHA is a known 0 and is judged; a pasto shows its alcohol and EPA+DHA among its
+  micros, as caffeine's pill is drawn in no pasto today; alcohol's line is not «consigliato»; EPA+DHA over the omega-3 typed, or over the fat, is «da controllare».
 - **2 Jan, the food bands never call bad what the app plans (FD-31, FD-08, FD-21; R-61, the user's «yc» of 2 Jan), undone by reverting the commit «the bands never call bad»:** the «ok» under 3 g/kg of carbs is scored as
   every ok, from 1 at its good edge to 0,5 at 130 g; a number the user gave a day by hand is theirs, so only the app's own plan lowers the 130. Protein's score stops falling at 3 g/kg, where it stood before. The
   rounding fault was wider than 70 and 80 kg: 408 of 801 weights between 50 and 130 kg read «ok» at the grams planned; the same fault sat on caffeine, salt, taurine and inulin at their own line. Scores are worked out on read: old days' voti may go up, no row changes.

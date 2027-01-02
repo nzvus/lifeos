@@ -23,7 +23,7 @@ import { defineVerb, run } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import { estimatesAsked, estimatesFrom, named } from "./catalog";
 import type { RecipeChoice } from "./choices";
-import { COMPOUND_FIELDS } from "./compounds";
+import { DOSED } from "./compounds";
 import { changedSince, cookedRows, potOf, weighs, type Pot } from "./cooked";
 import { COOKED, COOKED_GRAMS, COOKED_WEIGHT } from "./cooked-source";
 import { formatPrices } from "./cost";
@@ -204,7 +204,7 @@ const no = (refused: CookRefusal, name?: string): Cooked => ({
 
 /** The rows of a cooked food: its numbers, what it is, and that it is no assunzione. */
 function rowsOf(itemId: string, pot: Pot, grams: number) {
-  const carries = COMPOUND_FIELDS.some((f) => pot.sums[f] !== undefined);
+  const carries = DOSED.some((f) => pot.sums[f] !== undefined);
   return [
     { itemId, field: COOKED_WEIGHT, num: String(grams) },
     ...cookedRows(pot, grams).map((r) => ({ itemId, ...r })),

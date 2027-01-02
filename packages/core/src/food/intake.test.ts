@@ -21,6 +21,12 @@ describe("what is an «assunzione» (FD-64)", () => {
       }),
     ).toEqual({ dose: "3", doseName: "misurino", chosen: true });
   });
+  it("FD-65: alcohol and EPA+DHA never propose it: a beer, a salmon", () => {
+    const f = (compounds: Record<string, string>) =>
+      intakeOf({ compounds, stored: {}, lastQty: "330" });
+    expect(f({ alcohol: "4" })).toBeNull();
+    expect(f({ epa_dha: "1800" })).toBeNull();
+  });
   it("FD-65: a compound proposes it whatever its kcal (an energy drink: taurine)", () => {
     expect(
       intakeOf({ compounds: { taurine: "400" }, stored: {}, lastQty: "250" }),

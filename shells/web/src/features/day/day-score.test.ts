@@ -251,6 +251,50 @@ describe("the day's score (dossiers/ranges.md §5)", () => {
     expect(salt("2026-10-21")).toMatchObject({ v: 11, mean: 19 / 3, meanDays: 3 });
   });
 
+  it("a salmon and a wine through the week: the fish on its mean, the wine never a point (FD-65)", () => {
+    const food = (id: string, g: string, values = {}) =>
+      line(id, g, { kcal: "100", protein: "10", ...values }, { itemId: id });
+    const on = (iso: string, ...lines: ReturnType<typeof food>[]) => ({
+      ...day([item("meal", { lines })]),
+      day: iso,
+    });
+    const week = (wine: string, first = "salmon") =>
+      presentWeek({
+        days: [
+          on("2026-10-19", food(first, "150")),
+          on("2026-10-20", food("bread", "100", { fibre: "20" }), food("wine", wine)),
+        ],
+        targets: new Map(),
+        estimates: new Map<string, Record<string, string>>([
+          ["salmon", { epa_dha: "1200" }],
+          ["bread", { epa_dha: "0", fibre_fos: "6", fibre_insoluble: "14" }],
+          ["wine", { epa_dha: "0", alcohol: "9.6" }],
+        ]),
+        micros: [],
+        weighings: [],
+        alcoholLine: 24,
+      }).get("2026-10-20")!.nutrients;
+    const rows = (x: ReturnType<typeof week>) =>
+      x.micros!.groups.flatMap((g) => g.items.map((i) => [i.key, i] as const));
+    const glass = new Map(rows(week("125")));
+    expect(glass.get("epa_dha")).toMatchObject({ v: 0, mean: 900, meanDays: 2 });
+    expect(glass.get("epa_dha")!.atLeast).toBeUndefined();
+    expect(glass.get("alcohol")).toMatchObject({ v: 12, t: 24 });
+    const grades = (x: ReturnType<typeof week>, key: string) =>
+      targetsCut(x, false).parts.find((p) => p.key === key)!.grades;
+    expect(grades(week("125"), "epa_dha")).toEqual([1]);
+    expect(grades(week("125"), "alcohol")).toEqual([]);
+    expect(grades(week("500"), "alcohol")[0]).toBeLessThan(0.5);
+    // no fish and every food says so: 0 is known, and judged; one that does not say it: not judged
+    expect(grades(week("125", "bread"), "epa_dha")[0]).toBeLessThan(1);
+    const unsaid = week("125", "rice").micros!.groups.flatMap((g) => g.items);
+    expect(unsaid.find((i) => i.key === "epa_dha")).toMatchObject({
+      mean: 0,
+      atLeast: true,
+    });
+    expect(grades(week("125", "rice"), "epa_dha")).toEqual([]);
+  });
+
   it("a day still going is judged with what is planned for the rest of it", () => {
     const lunch = item("meal", {
       lines: [line("Pane", "100", { kcal: "900", salt: "4" })],

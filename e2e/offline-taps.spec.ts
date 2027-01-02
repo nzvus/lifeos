@@ -41,6 +41,13 @@ async function tapping(where: "early" | "live", shut: boolean): Promise<Page> {
     ({ where, shut, GLASS }) => {
       const own = window as Own;
       if (sessionStorage.getItem("tapped")) return;
+      // as React does on the document while it brings the page to life: a tap it cannot place yet
+      // goes no further (3 of 96 rounds fell in that moment, and the tap was lost)
+      document.addEventListener(
+        "click",
+        (e) => (e.target as Element).closest("#lifeos-early") && e.stopPropagation(),
+        true,
+      );
       const look = () => {
         const early = document.querySelector<HTMLElement>("#lifeos-early");
         const glass =
