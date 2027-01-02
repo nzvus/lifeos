@@ -1,24 +1,21 @@
 // «Ripeti» (PL-44): the same thing at the same hour or part of the day is one repeat, from whatever
 // day it is asked — or it would be planned twice; at another hour it is a second one.
-import { and, eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
-import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time";
+import { addDays, instantAt, type IsoDate } from "../engines/time";
 import { createEntry } from "../entries";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { undo } from "../verbs";
 import { recorded } from "../verbs/undo";
 import { readBlocks } from "./blocks";
 import { readRepeat, repeatEntry, stopRepeat, type RepeatWhen } from "./repeat";
+import { clock, EVERY_DAY, NOW, repeatBed, TODAY } from "./test-repeat";
 import { writeDayPlan } from "./write-day";
 
-const clock: DayClock = { timeZone: "Europe/Rome", boundaryMin: 240 };
-const TODAY = "2026-11-11" as IsoDate; // a Wednesday
 const [YESTERDAY, TOMORROW] = [addDays(TODAY, -1), addDays(TODAY, 1)];
-const NOW = instantAt(TODAY, 1200, clock);
-const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
 
 describe("the same thing at the same hour or part is one repeat, from any day", () => {
   let db: Db;
@@ -47,17 +44,7 @@ describe("the same thing at the same hour or part is one repeat, from any day", 
   const repeat = (id: string, when: RepeatWhen, today = TODAY) =>
     repeatEntry(db, a, { id, when, amounts: false, today, clock, at: NOW });
   const stop = (id: string) => stopRepeat(db, a, { id, today: TODAY, clock, at: NOW });
-  const rows = (day: IsoDate) =>
-    db
-      .select()
-      .from(s.entries)
-      .where(
-        and(
-          eq(s.entries.userId, a.id),
-          eq(s.entries.day, day),
-          isNull(s.entries.deletedAt),
-        ),
-      );
+  const { rows } = repeatBed(() => ({ db, a, food: "" }));
   /** The same oats at `minute` of two days gone, the later one repeated; the earlier's id. */
   const twoDays = async (when: RepeatWhen, minute = 470) => {
     const [r] = await db

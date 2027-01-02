@@ -5,7 +5,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Db } from "@lifeos/core/db/db";
 import { entries, entryValues } from "@lifeos/core/db/schema";
-import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
+import { counting, createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
 import { putBandVerb } from "@lifeos/core/band/write";
 import { bandFacts } from "@lifeos/core/band";
@@ -159,18 +159,13 @@ let on: Mode;
 let live: Mode;
 /** Its own database for each: a kept piece is remembered by its database (`kept.ts`). */
 async function mode(shown: boolean): Promise<Mode> {
-  let n = 0;
   const t = await createTestDb();
   const owner = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
   const db = t.db as unknown as Db;
   state.shown = shown;
   await seed(db, owner);
-  const query = t.client.query.bind(t.client);
-  t.client.query = ((...a: Parameters<typeof query>) => (
-    n++,
-    query(...a)
-  )) as typeof query;
-  return { db, owner, close: t.close, reads: () => n };
+  const sent = counting(t.client);
+  return { db, owner, close: t.close, reads: () => sent.n };
 }
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: NOW });

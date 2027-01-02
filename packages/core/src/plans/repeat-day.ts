@@ -46,23 +46,29 @@ import { startSessionVerb } from "../training/session";
 import { anySet } from "../training/sets";
 import { defineVerb, within } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
-import { blocksOn, blockWhen, FROM, oneThing, type Block } from "./blocks";
+import {
+  blocksOn,
+  blockWhen,
+  daysOf,
+  FROM,
+  oneThing,
+  placeOf,
+  WEEKDAYS,
+  type Block,
+} from "./blocks";
 import { covers, standsOn, type PlanEntry } from "./day-blocks";
 import {
   asked,
   command,
-  daysOf,
   end,
   firstDay,
   holdBlock,
   moveInto,
   moveRows,
-  placeOf,
   repeatEntryVerb,
   repeatWhen,
   standOf,
   writeWhen,
-  WEEKDAYS,
   type Asked,
   type RepeatNow,
   type RepeatWhen,

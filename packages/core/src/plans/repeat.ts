@@ -51,7 +51,18 @@ import { isoDay, parseRecurrence } from "../kinds/recurrence";
 import { hasLines } from "../kinds/traits";
 import { defineVerb, run, within, type Verb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
-import { blockWhen, FROM, INTO, OF, PART, TITLE, type BlockWhen } from "./blocks";
+import {
+  blockWhen,
+  daysOf,
+  FROM,
+  INTO,
+  OF,
+  PART,
+  placeOf,
+  TITLE,
+  WEEKDAYS,
+  type BlockWhen,
+} from "./blocks";
 import { LASTS, ownLength } from "./own-length";
 import {
   AREA_OF,
@@ -82,8 +93,6 @@ import {
 } from "./repeat-read";
 import { comesBackAs, entryMade } from "./repeat-thing";
 
-/** Every ISO weekday, Monday first. */
-export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 /** How a repeat on these weekdays, Monday first, is stored. */
 export const recurrenceOn = (days: number[]) =>
   JSON.stringify(days.length === 7 ? { type: "daily" } : { type: "weekdays", days });
@@ -591,9 +600,6 @@ export async function moveInto(
   return new Map(come.map((r) => [r.id, movedBy(r, own.at, p.clock)]));
 }
 
-export const daysOf = (b: { recurrence: ReturnType<typeof parseRecurrence> }) =>
-  b.recurrence?.type === "weekdays" ? b.recurrence.days : WEEKDAYS;
-
 const madeOne = (rows: readonly Change[]) =>
   rows.some((c) => c.table === "catalog_items" && !c.before.length);
 
@@ -738,12 +744,6 @@ export type RepeatNow = {
   /** This entry's foods or amounts are not the ones repeated. */
   differs: boolean;
 };
-
-/** A blocco's hour or part; null: it is placed by another. */
-export function placeOf(when: BlockWhen): RepeatNow["at"] {
-  if (when.kind === "time") return { minute: when.atMin % 1440 };
-  return when.kind === "part" ? { part: when.part } : null;
-}
 
 export async function readRepeat(
   db: Db,

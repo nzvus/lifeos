@@ -6,8 +6,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { composeDay, readDay } from "../day";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
-import { createTestDb, createTestUser } from "../db/test-db";
-import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time";
+import { counting, createTestDb, createTestUser } from "../db/test-db";
+import { instantAt, type IsoDate } from "../engines/time";
 import { createEntry, trashEntry } from "../entries";
 import { TIMING_DEFAULTS } from "../entries/timing";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
@@ -16,6 +16,7 @@ import { dayBlocks, readPlanInput, startOf } from "./day-blocks";
 import { readDayPlans } from "./read";
 import { repeatEntry, stopRepeat, type RepeatWhen } from "./repeat";
 import { addStep, createCycle } from "./test-cycles";
+import { clock, EVERY_DAY, NOW, on, TODAY } from "./test-repeat";
 import {
   DAYS_ON,
   readThingDays,
@@ -25,12 +26,6 @@ import {
 } from "./thing-days";
 import { writeDayPlan } from "./write-day";
 
-const clock: DayClock = { timeZone: "Europe/Rome", boundaryMin: 240 };
-const TODAY = "2026-11-11" as IsoDate; // a Wednesday
-const NOW = instantAt(TODAY, 1200, clock);
-const on = (n: number) => addDays(TODAY, n);
-const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
-
 type Status = "planned" | "done" | "skipped";
 
 describe("readThingDays (PAT-114, PL-40)", () => {
@@ -38,17 +33,13 @@ describe("readThingDays (PAT-114, PL-40)", () => {
   let close: () => Promise<void>;
   let a: Owner;
   let n = 0;
-  let statements = 0;
+  let sent: ReturnType<typeof counting>;
 
   beforeAll(async () => {
     const t = await createTestDb({ reads: "plain" });
     db = t.db as unknown as Db;
     close = t.close;
-    const query = t.client.query.bind(t.client);
-    t.client.query = ((...args: Parameters<typeof query>) => {
-      statements += 1;
-      return query(...args);
-    }) as typeof t.client.query;
+    sent = counting(t.client);
   });
   afterAll(() => close());
   const user = async () =>
@@ -548,9 +539,9 @@ describe("readThingDays (PAT-114, PL-40)", () => {
     });
     for (let i = 2; i < 60; i++) await entry(on(-7 * i), "done", {}, [oats]);
     const cost = async (page: ThingPage) => {
-      const was = statements;
+      const was = sent.n;
       const r = await read(oats, page);
-      return { n: statements - was, days: r.days.length };
+      return { n: sent.n - was, days: r.days.length };
     };
     const week = await cost({ from: TODAY, to: on(6) });
     const years = await cost({ from: on(-400), to: on(330) });
