@@ -32,11 +32,12 @@ import { dropLines } from "../entries/lines";
 import { setEntryStatusVerb } from "../entries/status";
 import { setEntryTimeVerb } from "../entries/times";
 import { trashPlannedVerb } from "../entries/trash";
-import { createEntryVerb, statusAt } from "../entries/write";
+import { stateAt } from "../entries/timing";
+import { createEntryVerb } from "../entries/write";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { isoDay } from "../kinds/recurrence";
-import { logTripVerb, type MODES } from "../movement/routes";
+import { logTripVerb, type Mode } from "../movement/routes";
 import { wroteBy } from "../sync/list";
 import { foodTap } from "../things/log";
 import { logActivityVerb } from "../training/activity";
@@ -444,7 +445,7 @@ async function putAlong(
         ...{ ...its, minutes },
         route: {
           ...{ id: routeId, distanceKm: km, walkingM: number(values["walkingM"]) },
-          mode: values["mode"] as (typeof MODES)[number],
+          mode: values["mode"] as Mode,
         },
       });
   if (!p.startAt)
@@ -511,7 +512,7 @@ async function toCome(
 ) {
   const { roleBounds, timing } = await readClock(w.db, w.owner);
   if (!("part" in at))
-    return statusAt("planned", startAt, p.at, timing.slackMin) === "planned";
+    return stateAt("planned", startAt, timing.slackMin, p.at) === "planned";
   const [, last] = partBounds(p.clock.boundaryMin, roleBounds)[at.part];
   return instantAt(day, last, p.clock) > p.at;
 }

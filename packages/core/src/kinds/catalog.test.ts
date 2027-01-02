@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { MODES } from "../movement/routes";
 import { SNAPSHOT_FIELDS } from "../food/choices";
 import { BUILTIN_KINDS } from "./builtins";
 import {
@@ -7,7 +6,6 @@ import {
   LABEL_FIELDS,
   catalogType,
   catalogTypeSchema,
-  ROUTE_MODES,
   areaSlug,
   typeAtSlug,
   typeSlug,
@@ -117,10 +115,6 @@ describe("catalog types in the registry (MOD-01, MOD-02)", () => {
       // the share eaten of what he weighs (FD-09)
       "edible",
     ]);
-  });
-
-  it("route modes equal core/movement's", () => {
-    expect([...ROUTE_MODES]).toEqual([...MODES]);
   });
 
   it("each type has one address word, and the address finds it back (PAT-04)", () => {

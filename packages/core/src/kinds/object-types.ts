@@ -10,7 +10,7 @@ import { AREAS } from "./areas";
 import type { Verb } from "./catalog-type";
 import type { ObjectTypeInput } from "./type";
 
-/** core/movement/routes.ts MODES (that module reads the database; catalog.test.ts keeps both equal). */
+/** How a route and a trip are made. */
 export const ROUTE_MODES = [
   "walk",
   "run",

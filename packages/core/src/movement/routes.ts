@@ -16,13 +16,13 @@ import { lifeFrom, readItemUses } from "../catalog/uses";
 import { ownedBy, type Owner } from "../identity/owner";
 import * as z from "zod";
 import { time } from "../entries/inputs";
+import { ROUTE_MODES } from "../kinds/object-types";
 import { isoDay } from "../kinds/recurrence";
 import { call, defineVerb } from "../verbs/door";
 import type { Change } from "../verbs/writer";
 import { isMapsUrl } from "./maps";
 
-export const MODES = ["walk", "run", "bike", "bus", "train", "car", "mixed"] as const;
-type Mode = (typeof MODES)[number];
+export type Mode = (typeof ROUTE_MODES)[number];
 
 type Route = {
   id: string;
@@ -64,7 +64,9 @@ export function checkRoute(
   const errors: RouteError[] = [];
   const name = i.name.trim().replace(/\s+/g, " ");
   if (name.length < 2 || name.length > 60) errors.push("name");
-  const mode = (MODES as readonly string[]).includes(i.mode) ? (i.mode as Mode) : null;
+  const mode = (ROUTE_MODES as readonly string[]).includes(i.mode)
+    ? (i.mode as Mode)
+    : null;
   if (!mode) errors.push("mode");
   const km = num(i.distanceKm);
   if (Number.isNaN(km) || (km !== null && km > 1000)) errors.push("distanceKm");
@@ -99,7 +101,7 @@ export const createRouteVerb = defineVerb({
   name: "createRoute",
   input: z.object({
     name: z.string(),
-    mode: z.enum(MODES),
+    mode: z.enum(ROUTE_MODES),
     distanceKm: z.number().nullable(),
     durationMin: z.number().nullable(),
     walkingM: z.number().nullable(),
@@ -233,7 +235,7 @@ export const logTripVerb = defineVerb({
   input: z.object({
     route: z.object({
       id: z.string(),
-      mode: z.enum(MODES),
+      mode: z.enum(ROUTE_MODES),
       distanceKm: z.number().nullable(),
       walkingM: z.number().nullable(),
     }),

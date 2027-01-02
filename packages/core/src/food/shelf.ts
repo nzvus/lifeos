@@ -14,9 +14,8 @@ import { storedBrand } from "../catalog/offered";
 import { WAY_FIELD } from "../kinds/object-types";
 import { levelOf } from "../kinds/traits";
 import type { Writer } from "../verbs/writer";
-import { ESTIMATE_CONFIDENCE } from "./meal";
 import { isMealEstimateField, MEAL_ESTIMATE_FIELDS } from "./meal-estimate";
-import { ESTIMATE_MARK, mealCatalogs } from "./recipes";
+import { ESTIMATE_MARK, estimateRows, mealCatalogs } from "./recipes";
 import { wayLabels, type NamedWay } from "./ways";
 
 /** A stima's totals, by field. */
@@ -220,34 +219,6 @@ const asStored = (q: string) => (Math.round(Number(q + "e2")) / 100).toFixed(2);
 export async function setLines(s: Shelf, id: string, parts: readonly Part[]) {
   await s.w.dropLater(catalogParts, eq(catalogParts.itemId, id));
   await addLines(s, id, parts);
-}
-
-/**
- * The stima `id` with these totals, from the rows `was` it had: those of the same number stay, with
- * their source (W-201); `add`: the others, and the mark it has not.
- */
-export function estimateRows(
-  id: string,
-  was: readonly Value[],
-  totals: Totals,
-  sources: Sources | undefined,
-) {
-  const same = ({ field, num }: Value) =>
-    field === ESTIMATE_MARK ||
-    (totals[field] !== undefined && Number(num) === Number(totals[field]));
-  const stay = was.filter(same);
-  const blank = { itemId: id, num: null, text: null, bool: null, unit: null };
-  const mark = { field: ESTIMATE_MARK, bool: true, source: "typed", confidence: "1" };
-  const add: Value[] = stay.some((v) => v.field === ESTIMATE_MARK)
-    ? []
-    : [{ ...blank, ...mark }];
-  for (const field of MEAL_ESTIMATE_FIELDS)
-    if (totals[field] !== undefined && !stay.some((v) => v.field === field))
-      add.push({
-        ...{ ...blank, field, num: totals[field] },
-        ...{ source: sources?.[field] || "typed", confidence: ESTIMATE_CONFIDENCE },
-      });
-  return { stay, add };
 }
 
 /** A saved stima takes other totals. */

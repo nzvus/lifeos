@@ -6,7 +6,7 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { readFoodChoices, readRecipeChoices, savedEstimates } from "./catalog";
 import { createEstimateRecipe, createRecipe, readRecipe, replaceRecipe } from "./recipes";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 describe("a saved meal, made and changed in the composer (FOOD-42)", () => {
   let db: Db;
@@ -172,5 +172,48 @@ describe("a saved estimate (a meal out kept in the library)", () => {
       { itemId: "y", field: "kcal", num: "700", bool: null },
     ];
     expect([...savedEstimates(rows)]).toEqual([["y", { kcal: "700" }]]);
+  });
+
+  it("written over from the composer: its eight numbers change, its price and micros stay, source and all", async () => {
+    const id = await createEstimateRecipe(db, a, "Kebab", {
+      ...{ kcal: "900", salt: "3", fat: "40", cents: "650", fe: "4", grams: "350" },
+    });
+    const values = and(
+      eq(s.catalogValues.itemId, id),
+      inArray(s.catalogValues.field, ["kcal", "salt", "cents", "fe"]),
+    );
+    await db.update(s.catalogValues).set({ source: "label" }).where(values);
+    const per100 = {
+      kcal: "900.0",
+      salt: "2",
+      protein: "35",
+      cents: "1",
+      fe: "1",
+      zn: "5",
+    };
+    const typed = { itemId: null, productId: null, name: "Kebab", quantity: "100" };
+    expect(
+      await replaceRecipe(db, a, id, "Kebab", {
+        lines: [{ ...typed, unit: "g", per100 }],
+        estimate: true,
+      }),
+    ).toBe("ok");
+    const rows = await db
+      .select()
+      .from(s.catalogValues)
+      .where(eq(s.catalogValues.itemId, id));
+    expect(
+      rows
+        .map((v) => [v.field, v.bool ?? Number(v.num), v.source, Number(v.confidence)])
+        .sort(),
+    ).toEqual([
+      ["cents", 650, "label", 0.6],
+      ["estimate", true, "typed", 1],
+      ["fe", 4, "label", 0.6],
+      ["grams", 350, "typed", 0.6],
+      ["kcal", 900, "label", 0.6],
+      ["protein", 35, "typed", 0.6],
+      ["salt", 2, "typed", 0.6],
+    ]);
   });
 });
