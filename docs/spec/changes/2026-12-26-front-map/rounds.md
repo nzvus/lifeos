@@ -84,3 +84,8 @@ A sign says itself where it is touched (PAT-115, W-284 (5); `four-signs.md`).
 **Need:** a dish cooked once, weighed in other pasti, could not be an ingrediente (W-286 (2b), Q-693 (a), `cooked.md`). Its acts: `app/(app)/[area]/[type]/[id]/cook-actions.ts#dishPot` ·
 `app/(app)/[area]/[type]/[id]/cook-actions.ts#dishCook`. Its files: `shells/web/src/features/library/CookedBox.tsx` · `shells/web/src/features/library/cook.tsx`.
 **Kinds:** Key, as «Unisci»: the box redrawn before the yes; the six stand. **Touches:** nothing new: a tap, a number typed. **Calendar:** nothing. **Order:** nothing moves.
+
+## Round 9, 2 Jan 2027
+**Need:** the day sent to lifeos's app on the band, off until the user turns it on, with one switch that stops it all («Lo facciamo su questa band», W-233 (7)):
+`shells/web/src/features/band/WristSwitch.tsx`. **Kinds:** none of the six changes: a setting of this phone, a row with one tile and one key, as «Smartband» under it (not the kit's `Field`: its words
+stand in no tile, VIS-111). **Touches:** nothing new: a tap on the key turns it. **Calendar:** nothing. **Order:** nothing moves.

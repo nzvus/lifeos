@@ -13,7 +13,7 @@ import { notDone } from "./looks";
 
 export type Write = { req: Ask } | { act: ActAsk };
 export const KEPT_WRITES = "lifeos.writes";
-const NOT = new Set(["readEntryRepeat", "entryBand", "revert", "swapTime"]);
+const NOT = new Set(["readEntryRepeat", "entryBand", "revert", "swapTime", "wristDay"]);
 
 type Kept = { id: string; what: Write };
 function read(): Kept[] {

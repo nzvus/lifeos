@@ -45,7 +45,7 @@ import { offered } from "@lifeos/core/entries";
 import { kindRegistry } from "@lifeos/core/kinds";
 import { kindRows } from "@/features/day/entry-form";
 import { BAND_FIELDS } from "@lifeos/core/band";
-import { BandRow } from "@/features/band/Band";
+import { BandRow, WristRow } from "@/features/band/Band";
 import { FIELDS, NAMES } from "@/features/day/words";
 import { bandUser } from "@/app/_server/band";
 
@@ -236,6 +236,7 @@ export default async function SettingsPage({
         {/* Oggi kept on the phone, only in the phone app (W-237 (6)) */}
         <OwnDay />
         {/* the smartband, only in the phone app (W-233, DT-67) */}
+        {band && <WristRow owner={band.owner} />}
         {band && (
           <BandRow
             {...band}

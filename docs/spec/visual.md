@@ -285,7 +285,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   CONTRA-03] — Today: built.
 
 ## 11. Controls (look only; what they do: `patterns.md` §2, §6)
-- **VIS-85** Primary filled herb (one per screen, PRD-14; ⊕ counts) · secondary ink outline · link herb
+- **VIS-85** Primary filled herb (one per screen, PRD-14; ⊕ counts) · secondary, a round key and «+N» on the
+  tiles' plain ground with the thin edge (fleet P-120), no ink outline · link herb
   «›» in a section title, 44 px · act round 36 in a row · icon 44 with aria label; pressed 1 px down +
   10 % ink, focus ring, disabled 40 %, busy spinner. Segmented ≤ 4 short options; a
   choice of more, on a tile, grows that same tile, the choices inside it (the user's 26 Dec, PAT-13), or opens as the kit's list (PAT-111), never the system's `<select>`; chips ink when on; tabs text with a 2 px tick; ⊕ the only filled circle. [UI-21, UI-22, UI-33, UI-89, UI-90,
