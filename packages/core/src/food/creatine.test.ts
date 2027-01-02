@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "../engines/time";
-import { creatineOn, creatineWords } from "./creatine";
+import { creatineOf, creatineOn, creatineWords } from "./creatine";
 
 /** His October: 3,41 g a day from 5 to 24 Oct, 17 Oct skipped (dossiers/compounds.md §8). */
 const october = new Map<string, number>();
@@ -39,6 +39,31 @@ describe("creatine stores day by day (FOOD-40)", () => {
     expect(c.history.at(-1)).toBe(c.stores);
     // in calo da 10 days: each of the last ten under the one before
     expect(c.history.slice(-10).every((v, k, a) => k === 0 || v < a[k - 1]!)).toBe(true);
+  });
+});
+
+describe("the weigh-in that sizes the stores (FD-63)", () => {
+  const DAY = "2026-10-29";
+  /** 7 g on the day itself fill 10 ÷ kg of the stores: the body they were sized for. */
+  const kg = (...weighIns: [day: string, n: number][]) => {
+    const all = weighIns.map(([day, n]) => ({ day, n }));
+    return Math.round(10 / creatineOf(new Map([[DAY, 7]]), all, DAY)!.stores);
+  };
+
+  it("is the last up to the day, in any order, the later of two on one day", () => {
+    expect(kg(["2026-10-20", 80], ["2026-10-10", 90])).toBe(80);
+    expect(kg([DAY, 82], ["2026-10-30", 60], ["2026-10-28", 90])).toBe(82);
+    expect(kg(["2026-10-20", 80], ["2026-10-20", 84])).toBe(84);
+  });
+
+  it("counts on the 28th day before, not on the 29th: then a body of 75 kg", () => {
+    expect(kg(["2026-10-01", 80])).toBe(80);
+    expect(kg(["2026-09-30", 80])).toBe(75);
+    expect(kg()).toBe(75);
+  });
+
+  it("sizes nothing when no dose was taken", () => {
+    expect(creatineOf(new Map(), [{ day: DAY, n: 80 }], DAY)).toBeNull();
   });
 });
 

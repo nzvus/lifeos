@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
@@ -9,7 +9,7 @@ import { createGoal } from "../goals/write";
 import { setClosure } from "../day/closure";
 import { setRoughVerb } from "../day/rough";
 import { call } from "../verbs/door";
-import { ensureWeekTargets, recomputeWeekTargets } from "./ensure";
+import { ensureWeekTargets, readTargetsFor, recomputeWeekTargets } from "./ensure";
 import { readEnergyRows } from "./read";
 
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
@@ -20,6 +20,7 @@ describe("this week's automatic targets", () => {
   let close: () => Promise<void>;
   let a: Owner;
   let b: Owner;
+  let client: Awaited<ReturnType<typeof createTestDb>>["client"];
   const weekRows = (owner: Owner) =>
     db
       .select({ payload: s.decisions.payload })
@@ -30,6 +31,7 @@ describe("this week's automatic targets", () => {
     const t = await createTestDb();
     db = t.db as unknown as Db;
     close = t.close;
+    client = t.client;
     a = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
     b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
     await db
@@ -191,5 +193,36 @@ describe("this week's automatic targets", () => {
       .set({ payload: { kcal: "2778" } })
       .where(and(eq(s.decisions.userId, a.id), eq(s.decisions.kind, "week_targets")));
     expect(await recomputeWeekTargets(db, a, today, clock)).toEqual({ kcal: "2778" });
+  });
+
+  it("a page's targets for a day: its missing week made, none for a day ahead, the goals read once (PRD-31)", async () => {
+    const asked = vi.spyOn(client, "query");
+    const visit = async (owner: Owner, day: string, now: string) => {
+      asked.mockClear();
+      const targets = await readTargetsFor(db, owner, day, now, clock);
+      const goalReads = asked.mock.calls.filter(([q]) => q.includes('from "goals"'));
+      expect(goalReads, day).toHaveLength(1);
+      return targets;
+    };
+    // the 19th's week is there, said by hand (the test above); the next one waits for its Monday
+    expect(await visit(a, today, today)).toMatchObject({
+      since: "2026-10-19",
+      kcal: 2778,
+    });
+    expect(await visit(a, "2026-10-28", today)).toBeNull();
+    expect(await weekRows(a)).toHaveLength(1);
+    // the week before has none yet: the visit, on the day itself, makes it and answers by it
+    const made = await visit(a, "2026-10-14", "2026-10-14");
+    const stored = (await weekRows(a)).map((r) => r.payload as Record<string, unknown>);
+    expect(stored).toHaveLength(2);
+    const week = stored.find((p) => p["source"] === "auto")!;
+    expect(week).toMatchObject({ from: "2026-08-17", to: "2026-10-11" });
+    expect(made).toMatchObject({
+      since: "2026-10-12",
+      basis: { expenditureKcal: week["expenditureKcal"] },
+    });
+    // too little to go on: no week, no targets
+    expect(await visit(b, today, today)).toBeNull();
+    expect(await weekRows(b)).toEqual([]);
   });
 });
