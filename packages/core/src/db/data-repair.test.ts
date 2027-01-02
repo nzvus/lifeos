@@ -162,16 +162,10 @@ describe("data repair R2 (data-repair.md §3)", () => {
   beforeAll(async () => {
     t = await createTestDb();
     user = await createTestUser(t.db, "c@example.test");
-    await t.db
-      .insert(s.settings)
-      .values({
-        userId: user,
-        prefs: { lunchFrom: 720, snackFrom: 900, dinnerFrom: 1110 },
-      })
-      .onConflictDoUpdate({
-        target: s.settings.userId,
-        set: { prefs: { lunchFrom: 720, snackFrom: 900, dinnerFrom: 1110 } },
-      });
+    await t.db.insert(s.settings).values({
+      userId: user,
+      prefs: { lunchFrom: 720, snackFrom: 900, dinnerFrom: 1110 },
+    });
   });
   afterAll(() => t.close());
 

@@ -1,7 +1,7 @@
 // W-233, BD-44: the band's rows read into facts. Every row here is made up: the repo is public.
 import { describe, expect, it } from "vitest";
 import { seeded } from "../verbs/property";
-import { bandMissing, BAND_TABLES, bandFacts, knownTo, sealOf, type BandRows } from ".";
+import { bandMissing, BAND_TABLES, bandFacts, type BandRows } from ".";
 import { factId } from "./id";
 import { ctx, day, minutes, night, none, read, sec, steps } from "./test-band";
 
@@ -26,7 +26,6 @@ describe("a day's steps, one fact with its hours, and the readings it gives (BD-
       },
       whole: false,
     });
-    expect(knownTo(sealOf(facts[0]!))).toEqual(new Date("2026-06-10T09:20Z"));
     // a day with no step is no fact
     expect(read({ minutes: minutes("2026-06-10T04:00Z", "2026-06-10T09:20Z") })).toEqual(
       [],

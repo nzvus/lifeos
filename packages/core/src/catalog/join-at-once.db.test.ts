@@ -214,14 +214,14 @@ async function fold(
   }
 
   const moved = await w.change(entries, eq(entries.itemId, goneId), { itemId: keepId });
-  const lines = await w.change(entryLines, eq(entryLines.itemId, goneId), {
+  await w.change(entryLines, eq(entryLines.itemId, goneId), {
     itemId: keepId,
   });
   await w.changeLater(entryValues, eq(entryValues.refItemId, goneId), {
     refItemId: keepId,
   });
   if (READ_BY[gone.catalog]) await moveBought(w, keepId, goneId);
-  const steps = await w.change(cycleStepItems, eq(cycleStepItems.itemId, goneId), {
+  await w.change(cycleStepItems, eq(cycleStepItems.itemId, goneId), {
     itemId: keepId,
   });
   await held?.(w, keepId, goneId);
@@ -286,7 +286,7 @@ async function fold(
   );
   await w.change(catalogItems, eq(catalogItems.id, goneId), { archivedAt: at });
   return {
-    moved: { entries: moved.length, lines: lines.length, plans: steps.length },
+    moved: { entries: moved.length },
   };
 }
 

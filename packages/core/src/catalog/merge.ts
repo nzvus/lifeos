@@ -58,7 +58,7 @@ export const ALIASES = "aliases";
 export { MERGED_INTO };
 
 export type MergeResult = {
-  moved: { entries: number; lines: number; plans: number };
+  moved: { entries: number };
 } | null;
 
 /** How many entries, lines and steps of a ciclo are of this thing, asked. */
@@ -178,12 +178,6 @@ function joinAsked({ db, owner }: Writer, keepId: string, goneId: string) {
       .select({
         entries: count(
           sql`${entries} e where e.user_id = ${owner.id} and e.item_id = ${goneId}`,
-        ),
-        lines: count(
-          sql`${entryLines} l where l.user_id = ${owner.id} and l.item_id = ${goneId}`,
-        ),
-        plans: count(
-          sql`${cycleStepItems} c where c.user_id = ${owner.id} and c.item_id = ${goneId}`,
         ),
         /** Whether the kept one is made of parts. */
         composed: sql<boolean>`exists (select from ${catalogParts} p
@@ -580,8 +574,7 @@ async function fold(
   }
   if (twins.length > 0 || inMeal) its = await readJoining(w, keepId, goneId);
   await foldWrites(w, keepId, goneId, its, at, { brand, child: opts.child });
-  const { composed: _, ...moved } = its.counts[0]!;
-  return { moved };
+  return { moved: { entries: its.counts[0]!.entries } };
 }
 
 /** The food as a marca still under itself, its lines and the meals' on it. */

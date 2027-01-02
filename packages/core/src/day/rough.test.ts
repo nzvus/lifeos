@@ -3,10 +3,11 @@ import type { Db } from "../db/db";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { readEnergyRows } from "../energy/read";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { call } from "../verbs/door";
 import { recorded } from "../verbs/undo";
 import { revert, revive, type Change } from "../verbs/writer";
 import { readClosure, setClosure } from "./closure";
-import { sayDay, setRough, type SaidDay } from "./rough";
+import { sayDay, setRoughVerb, type SaidDay } from "./rough";
 import { readRangeDecisions } from "./targets";
 
 const FEAST = { low: 4300, high: 6200 };
@@ -37,19 +38,19 @@ describe("a day said roughly (BD-46)", () => {
   };
 
   it("said, changed, taken away; only for its owner", async () => {
-    await setRough(db, a, "2026-12-25", FEAST);
+    await call(db, a, setRoughVerb, { day: "2026-12-25", rough: FEAST });
     expect(await said(a)).toEqual({ "2026-12-25": FEAST });
     expect(await said(b)).toEqual({});
-    await setRough(db, b, "2026-12-25", null);
+    await call(db, b, setRoughVerb, { day: "2026-12-25", rough: null });
     const typed = { low: null, high: 5000 };
-    await setRough(db, a, "2026-12-25", typed);
+    await call(db, a, setRoughVerb, { day: "2026-12-25", rough: typed });
     expect(await said(a)).toEqual({ "2026-12-25": typed });
-    await setRough(db, a, "2026-12-25", null);
+    await call(db, a, setRoughVerb, { day: "2026-12-25", rough: null });
     expect(await said(a)).toEqual({});
   });
 
   it("it does not close the day; closed whole, the mark waits, opened again it is back", async () => {
-    await setRough(db, a, "2026-12-26", FEAST);
+    await call(db, a, setRoughVerb, { day: "2026-12-26", rough: FEAST });
     expect((await readEnergyRows(db, a, from, to)).closed).toEqual([]);
     await setClosure(db, a, "2026-12-26", "complete");
     expect(await said(a)).toEqual({});
@@ -60,10 +61,10 @@ describe("a day said roughly (BD-46)", () => {
   it("a day an older version closed «in part» takes a range, and stays as it was", async () => {
     const day = "2026-12-28";
     await setClosure(db, a, day, "partial");
-    await setRough(db, a, day, FEAST);
+    await call(db, a, setRoughVerb, { day, rough: FEAST });
     expect(await said(a)).toMatchObject({ [day]: FEAST });
     expect((await readEnergyRows(db, a, from, to)).partial).toEqual([day]);
-    await setRough(db, a, day, null);
+    await call(db, a, setRoughVerb, { day, rough: null });
     expect(await said(a)).not.toHaveProperty(day);
     expect(await readClosure(db, a, day)).toBe("partial");
   });
@@ -86,7 +87,7 @@ describe("a day said roughly (BD-46)", () => {
 
     it("the same one: stored once, its «Annulla» goes back to the range before", async () => {
       const day = "2026-12-29";
-      await setRough(db, a, day, R(3000));
+      await call(db, a, setRoughVerb, { day, rough: R(3000) });
       await ask(day, R(5000), one);
       const again = await ask(day, R(5000), one);
       expect(again.changes).toEqual([]);
@@ -126,6 +127,8 @@ describe("a day said roughly (BD-46)", () => {
       { low: 0, high: 0 },
       { low: null, high: 0 },
     ])
-      await expect(setRough(db, a, "2026-12-27", bad)).rejects.toThrow();
+      await expect(
+        call(db, a, setRoughVerb, { day: "2026-12-27", rough: bad }),
+      ).rejects.toThrow();
   });
 });
