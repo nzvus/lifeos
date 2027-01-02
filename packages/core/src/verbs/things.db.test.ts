@@ -7,7 +7,7 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { GUIDES } from "../engines/training";
 import { THING_VERBS } from "./all";
 import { run, type Verb } from "./door";
-import { ownerTables, seeded, strayId, undoLoop, type Seeded } from "./property";
+import { eachVerb, strayId, type Seeded } from "./property";
 
 // PAT-24, PAT-21 on the catalog things past the foods (task 6b of change
 // 2026-12-15-write-door): a goal, a tracker of his own, a route, an exercise and its settings,
@@ -112,8 +112,6 @@ describe("the catalog things through the door (PAT-24, ADR-0070)", () => {
   let a: Owner;
   let b: Owner;
   let pool: Pool;
-
-  const tables = (o: Owner) => ownerTables(db, o);
 
   const rowsOf = async (o: Owner) => ({
     items: (
@@ -254,35 +252,14 @@ describe("the catalog things through the door (PAT-24, ADR-0070)", () => {
     expect(new Set(THING_VERBS.map((v) => v.name)).size).toBe(THING_VERBS.length);
   });
 
-  it.each(THING_VERBS.map((v) => [v.name, v] as const))(
-    "%s: a bad input is refused and writes nothing",
-    async (_name, verb) => {
-      const before = await tables(a);
-      const r = await run(db, a, asVerb(verb), 42);
-      expect(r.ok).toBe(false);
-      expect(await tables(a)).toEqual(before);
-    },
-  );
-
-  /** Runs that wrote, by verb: printed once, the floor's «enough runs really wrote». */
-  const wrote: Record<string, number> = {};
-  afterAll(() =>
-    console.log("catalog thing verbs, runs that wrote of 60:", JSON.stringify(wrote)),
-  );
-
-  it.each(THING_VERBS.map((v) => [v.name, v] as const))(
-    "%s: do then undo leaves every table as it was",
-    async (_name, verb) => {
-      await reseed();
-      const r = seeded(verb.name.length * 7919 + verb.name.charCodeAt(2));
-      wrote[verb.name] = await undoLoop(
-        { db, a, b },
-        THING_VERBS.map(asVerb),
-        asVerb(verb),
-        r,
-        (name) => INPUTS[name]!(r, pool),
-        { refresh: async () => Object.assign(pool, await rowsOf(a)) },
-      );
+  eachVerb(
+    "catalog thing verbs",
+    THING_VERBS.map(asVerb),
+    () => ({ db, a, b }),
+    (name, r) => INPUTS[name]!(r, pool),
+    {
+      reseed,
+      loop: () => ({ refresh: async () => Object.assign(pool, await rowsOf(a)) }),
     },
   );
 

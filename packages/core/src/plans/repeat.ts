@@ -49,6 +49,7 @@ import { kindRegistry } from "../kinds";
 import { typeOfItem } from "../kinds/catalog";
 import { isoDay, parseRecurrence } from "../kinds/recurrence";
 import { hasLines } from "../kinds/traits";
+import { asked, type Asked } from "../sync/asked";
 import { defineVerb, run, within, type Verb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import {
@@ -109,10 +110,6 @@ export const repeatWhen = z.object({
     z.object({ part: z.enum(DAY_PARTS) }),
   ]),
 });
-
-/** A command as the screen asks it: its id, and those before it whose answer never came. */
-export const asked = z.object({ id: z.uuid(), lost: z.array(z.uuid()).max(20) });
-export type Asked = z.infer<typeof asked>;
 
 /** `before`: what the commands with no answer wrote; the «Annulla» goes back before them too. */
 export type Repeated =

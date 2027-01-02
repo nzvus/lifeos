@@ -361,12 +361,8 @@ export const reopenSessionVerb = defineVerb({
   write: async (w, { sessionId }) => {
     const s = await liveEntry(w.db, w.owner, sessionId, "session");
     if (!s || s.status !== "done") return false;
-    const [{ endAt } = { endAt: null }] = await w.db
-      .select({ endAt: entries.endAt })
-      .from(entries)
-      .where(and(ownedBy(entries, w.owner), eq(entries.id, sessionId)));
-    if (endAt) {
-      const text = endAt.toISOString();
+    if (s.endAt) {
+      const text = s.endAt.toISOString();
       await w.put(
         entryValues,
         { entryId: sessionId, field: FINISHED_AT, text },
@@ -432,17 +428,7 @@ export const substituteExerciseVerb = defineVerb({
   write: async (w, { entryId, exerciseId }) => {
     // a set being saved is counted, or finds the other exercise and is refused
     await holdSession(w, entryId, "exercise");
-    const [x] = await w.db
-      .select({ itemId: entries.itemId, parentId: entries.parentId })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, w.owner),
-          eq(entries.id, entryId),
-          eq(entries.kind, "session_exercise"),
-          isNull(entries.deletedAt),
-        ),
-      );
+    const x = await liveEntry(w.db, w.owner, entryId, "session_exercise");
     if (!x) return null;
     const [sets] = await w.db
       .select({ n: count() })
@@ -486,16 +472,7 @@ export const dropExerciseVerb = defineVerb({
   input: z.object({ entryId: z.string(), drop: z.boolean(), at: time }),
   write: async (w, { entryId, drop, at }) => {
     if (drop) {
-      const [x] = await w.db
-        .select({ parentId: entries.parentId })
-        .from(entries)
-        .where(
-          and(
-            ownedBy(entries, w.owner),
-            eq(entries.id, entryId),
-            isNull(entries.deletedAt),
-          ),
-        );
+      const x = await liveEntry(w.db, w.owner, entryId, "session_exercise");
       await keepOne(w, x?.parentId ?? null);
     }
     const rows = await w.change(

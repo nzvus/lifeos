@@ -4,7 +4,6 @@
  * would not.
  */
 import { describe, expect, it } from "vitest";
-import type { FileHandle } from "./answers";
 import {
   AHEAD,
   guard,
@@ -16,41 +15,14 @@ import {
   stretches,
   treeOf,
 } from "./painted";
+import { MemoryFile } from "./test-file";
 
-class Disk implements FileHandle {
-  bytes = new Uint8Array(0);
-  /** Stops the disk after this many more calls that change it: a kill there. */
-  left = Infinity;
-  private go = () => (this.left -= 1) >= 0;
-  getSize = () => this.bytes.length;
-  read(to: Uint8Array, { at }: { at: number }) {
-    const part = this.bytes.subarray(at, at + to.length);
-    to.set(part);
-    return part.length;
-  }
-  write(from: Uint8Array, { at }: { at: number }) {
-    if (!this.go()) return 0;
-    if (at + from.length > this.bytes.length) this.grow(at + from.length);
-    this.bytes.set(from, at);
-    return from.length;
-  }
-  private grow(size: number) {
-    const next = new Uint8Array(size);
-    next.set(this.bytes.subarray(0, size));
-    this.bytes = next;
-  }
-  truncate(size: number) {
-    if (this.go()) this.grow(size);
-  }
-  flush() {}
-  close() {}
-}
 const parts = [
   { from: 0, to: 9, html: "<main>così</main>" },
   { from: 10, to: 20, html: "<main>poi</main>" },
 ];
 /** The part of a minute, as the service worker reads it. */
-const at = (disk: Disk, ms: number): string | null => {
+const at = (disk: MemoryFile, ms: number): string | null => {
   const [length, check] = new Uint32Array(disk.bytes.slice(0, 8).buffer);
   if (!length || check !== ~length >>> 0) return null;
   const text = (from: number, size: number) =>
@@ -64,7 +36,7 @@ const at = (disk: Disk, ms: number): string | null => {
 
 describe("the file", () => {
   it("gives each minute its own drawing, to a worker of the same build alone", () => {
-    const disk = new Disk();
+    const disk = new MemoryFile();
     new PaintedFile(disk, "a").write({ looks: "[]", ahead: 0 }, parts);
     expect([at(disk, 3), at(disk, 15), at(disk, 21)]).toEqual([
       parts[0]!.html,
@@ -78,20 +50,23 @@ describe("the file", () => {
 
   it("killed at any step of a write or of an emptying, it is whole or says nothing", () => {
     const before = parts.map((p) => ({ ...p, html: "<i>old " + p.from + "</i>" }));
-    for (let n = 0; n < 9; n += 1) {
-      const disk = new Disk();
-      const file = new PaintedFile(disk, "a");
-      file.write({ looks: "[]", ahead: 0 }, before);
-      disk.left = n;
-      file.write({ looks: "[]", ahead: 0 }, parts);
-      expect([null, before[0]!.html, parts[0]!.html]).toContain(at(disk, 3));
-      if (n > 0) expect(at(disk, 3)).not.toBe(before[0]!.html);
-    }
-    const disk = new Disk();
+    let steps: (string | null)[] = [];
+    const disk = new MemoryFile(
+      undefined,
+      (b) => void steps.push(at(new MemoryFile(b), 3)),
+    );
     const file = new PaintedFile(disk, "a");
     file.write({ looks: "[]", ahead: 0 }, before);
+    expect(steps.at(-1)).toBe(before[0]!.html);
+    steps = [];
+    file.write({ looks: "[]", ahead: 0 }, parts);
+    // empty from the first step, the new one whole at the last
+    expect(steps.pop()).toBe(parts[0]!.html);
+    expect(steps.length).toBeGreaterThan(5);
+    expect(steps.filter((x) => x !== null)).toEqual([]);
     file.drop();
-    expect(at(disk, 3)).toBeNull();
+    expect(steps.at(-1)).toBeNull();
+    expect(steps.filter((x) => x !== null)).toEqual([]);
   });
 });
 
@@ -149,7 +124,7 @@ describe("a stretch of minutes", () => {
 
 describe("the painter", () => {
   const made = () => {
-    const disk = new Disk();
+    const disk = new MemoryFile();
     const file = new PaintedFile(disk, "a");
     let reads = 0;
     let onRead = () => {};

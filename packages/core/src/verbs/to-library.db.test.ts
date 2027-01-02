@@ -67,6 +67,27 @@ const line = (
   per100: Record<string, string> = { kcal: "100" },
 ) => ({ itemId, productId, name, quantity, unit: "g", per100 });
 
+/** A done voce of the day with these lines; its id. */
+const voce = (
+  db: Db,
+  o: Owner,
+  lines: ReturnType<typeof line>[] | undefined,
+  more: {
+    kind?: string;
+    itemId?: string;
+    values?: { field: string; bool: boolean }[];
+  } = {},
+) =>
+  createEntry(
+    db,
+    o,
+    {
+      ...{ kind: "meal", day: DAY, status: "done", startAt: T, endAt: null, note: "" },
+      ...{ values: [], ...(lines ? { lines } : {}), ...more },
+    },
+    NOW,
+  );
+
 /** A person's foods, meals and day, written as rows; the voci by case. */
 async function seed(db: Db, o: Owner) {
   const food = async (n: string) =>
@@ -97,26 +118,8 @@ async function seed(db: Db, o: Owner) {
     { partItemId: est, quantity: "2", unit: null, defaults: {} },
   ]);
   const estimated = [{ field: "estimated", bool: true }];
-  const entry = (
-    lines: ReturnType<typeof line>[] | undefined,
-    more: { kind?: string; itemId?: string; values?: typeof estimated } = {},
-  ) =>
-    createEntry(
-      db,
-      o,
-      {
-        kind: more.kind ?? "meal",
-        day: DAY,
-        status: "done",
-        startAt: T,
-        endAt: null,
-        note: "",
-        values: more.values ?? [],
-        ...(lines ? { lines } : {}),
-        ...(more.itemId ? { itemId: more.itemId } : {}),
-      },
-      NOW,
-    );
+  const entry = (lines?: Parameters<typeof voce>[2], more?: Parameters<typeof voce>[3]) =>
+    voce(db, o, lines, more);
   const ids: Record<Case, string> = {
     changed: await entry(
       [
@@ -497,22 +500,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
   it("a food only taken out: the dish's name with a number, once for the same foods", async () => {
     const { o, meal, egg } = await person();
     const day = (quantity: string) =>
-      createEntry(
-        db,
-        o,
-        {
-          kind: "meal",
-          day: DAY,
-          status: "done",
-          startAt: T,
-          endAt: null,
-          note: "",
-          values: [],
-          lines: [line(egg, "Uova", quantity)],
-          itemId: meal,
-        },
-        NOW,
-      );
+      voce(db, o, [line(egg, "Uova", quantity)], { itemId: meal });
     const named = async (id: string) =>
       (await toLibrary(db, o, id, undefined, "auto")) as { name: string };
     expect((await named(await day("120"))).name).toBe("Riso e uova 2");
@@ -556,21 +544,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     return { value: r.value, seen };
   }
   const roughDay = (o: Owner, lines: ReturnType<typeof line>[]) =>
-    createEntry(
-      db,
-      o,
-      {
-        kind: "meal",
-        day: DAY,
-        status: "done",
-        startAt: T,
-        endAt: null,
-        note: "",
-        values: [{ field: "estimated", bool: true }],
-        lines,
-      },
-      NOW,
-    );
+    voce(db, o, lines, { values: [{ field: "estimated", bool: true }] });
 
   it("a second stima of a saved one's name: the same numbers, that one; others stay on the day (W-56)", async () => {
     const { o, est } = await person();
@@ -637,22 +611,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     expect(one).toMatchObject({ did: "same" });
     expect(one).not.toHaveProperty("way");
     // the first keeps its eggs, the new one has none
-    const plain = await createEntry(
-      db,
-      o,
-      {
-        kind: "meal",
-        day: DAY,
-        status: "done",
-        startAt: T,
-        endAt: null,
-        note: "",
-        values: [],
-        lines: [line(rice, "Riso", "80")],
-        itemId: meal,
-      },
-      NOW,
-    );
+    const plain = await voce(db, o, [line(rice, "Riso", "80")], { itemId: meal });
     expect(await toLibrary(db, o, plain, undefined, "auto")).toMatchObject({
       did: "made",
     });
@@ -701,25 +660,15 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
         .where(eq(s.catalogItems.id, brand));
       // put on a day, the riga lands on the food's usual marca, another one
       const day = (itemId: string, x: number, more: ReturnType<typeof line>[] = []) =>
-        createEntry(
+        voce(
           db,
           o,
-          {
-            kind: "meal",
-            day: DAY,
-            status: "done",
-            startAt: T,
-            endAt: null,
-            note: "",
-            values: [],
-            lines: [
-              line(rice, "Riso", String(x), other),
-              line(egg, "Uova", itemId === parent ? "240" : "120"),
-              ...more,
-            ],
-            itemId,
-          },
-          NOW,
+          [
+            line(rice, "Riso", String(x), other),
+            line(egg, "Uova", itemId === parent ? "240" : "120"),
+            ...more,
+          ],
+          { itemId },
         );
       const before = await ownerTables(db, o);
       const same = await day(meal, 80);
@@ -771,22 +720,8 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
       .update(s.catalogItems)
       .set({ archivedAt: NOW })
       .where(eq(s.catalogItems.id, brand));
-    const e = await createEntry(
-      db,
-      o,
-      {
-        kind: "meal",
-        day: DAY,
-        status: "done",
-        startAt: T,
-        endAt: null,
-        note: "",
-        values: [],
-        lines: [line(rice, "Riso", "50", other), line(rice, "Riso", "50", brand)],
-        itemId: meal,
-      },
-      NOW,
-    );
+    const halves = [line(rice, "Riso", "50", other), line(rice, "Riso", "50", brand)];
+    const e = await voce(db, o, halves, { itemId: meal });
     expect(await toLibrary(db, o, e)).toMatchObject({ did: "same" });
   });
 });

@@ -42,6 +42,7 @@ import { wroteBy } from "../sync/list";
 import { foodTap } from "../things/log";
 import { logActivityVerb } from "../training/activity";
 import { usualMinutes } from "../training/run";
+import { asked, type Asked } from "../sync/asked";
 import { startSessionVerb } from "../training/session";
 import { anySet } from "../training/sets";
 import { defineVerb, within } from "../verbs/door";
@@ -58,7 +59,6 @@ import {
 } from "./blocks";
 import { covers, standsOn, type PlanEntry } from "./day-blocks";
 import {
-  asked,
   command,
   end,
   firstDay,
@@ -69,7 +69,6 @@ import {
   repeatWhen,
   standOf,
   writeWhen,
-  type Asked,
   type RepeatNow,
   type RepeatWhen,
 } from "./repeat";

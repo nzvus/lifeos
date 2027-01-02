@@ -5,7 +5,8 @@
  * a device runs. A write answers its undo, sealed (`_server/undo.ts`, PAT-21).
  */
 import { here } from "@/app/_server/place";
-import type { Asked, RepeatNow, RepeatWhen } from "@lifeos/core/plans/repeat";
+import type { RepeatNow, RepeatWhen } from "@lifeos/core/plans/repeat";
+import type { Asked } from "@lifeos/core/sync/asked";
 import * as acts from "../repeat-acts";
 
 export async function readEntryRepeat(id: string): Promise<RepeatNow | null> {
