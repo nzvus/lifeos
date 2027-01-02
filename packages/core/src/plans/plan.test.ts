@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cycleWords, dayPlans, planTag, planWords, type PlanInput } from "./plan";
+import { cycleWords, dayPlans, planTag, type PlanInput } from "./plan";
 
 const base: PlanInput = {
   today: "2026-10-23",
@@ -33,7 +33,6 @@ describe("what each day is supposed to be", () => {
     expect(p.get("2026-10-22")!.cycles).toEqual([]);
     const today = p.get("2026-10-23")!;
     expect(today.cycles[0]).toMatchObject({ label: "Push", rest: false, next: "Legs" });
-    expect(planWords(today, true)).toBe("PLPRR: oggi Push, poi Legs");
     expect(today.cycles[0]!.itemId).toBe("push");
     expect(cycleWords(today, true)).toBe("ciclo PLPRR: oggi Push, poi Legs");
     expect(cycleWords(p.get("2026-10-22"), true)).toBe("");

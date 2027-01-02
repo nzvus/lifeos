@@ -226,8 +226,8 @@ step 8 removes it; the model from then on is MOD-68.
   none is rest. A **cycle** says which day plan falls on which day, advancing one step per
   occurrence or per date; on skip: shift or lose; one used every day is a cycle of one step. WHEN he
   taps «Salva come giornata tipo» on a day THEN its entries become the lines of a new one. No new type,
-  no new table. [his 14–15 Nov, proposal §29] — Today: `core/plans/day-type.ts` `saveDayToStep`, no
-  button (audit 15 Nov, 6).
+  no new table. [his 14–15 Nov, proposal §29] — Today: not built (the
+  write, which had no button, went on 2 Jan); a saved day is MOD-68's.
 - **MOD-32** What is planned for a day = the blocks and the day plan that fall on it, from every
   area, shown in time after now (the Piano is the rail's right side, PRD-16). No week types,
   extends, merges or cross-layer rules now. [x04, reframe §14, PLAN-35 deferred]

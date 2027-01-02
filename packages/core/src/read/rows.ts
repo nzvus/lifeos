@@ -10,12 +10,10 @@
  */
 import {
   and,
-  desc,
   eq,
   gte,
   ilike,
   inArray,
-  isNotNull,
   isNull,
   lte,
   ne,
@@ -68,8 +66,6 @@ export type LineRow = {
   unit: string;
   /** The snapshot per 100 (ADR-0007), the fields asked only. */
   values: Record<string, string>;
-  /** Its thing's own numbers in the catalog (`RowSpec.lines.things`), the fields asked only. */
-  things: Record<string, string>;
 };
 export type SetRow = {
   position: number;
@@ -78,7 +74,7 @@ export type SetRow = {
   done: boolean;
   reps: number | null;
   loadKg: string | null;
-  /** With `sets: "all"` or asked by key: the effort, the clock, the cardio. */
+  /** Asked by key: the effort, the clock, the cardio. */
   rir?: number | null;
   durationS?: number | null;
   distanceM?: string | null;
@@ -194,39 +190,29 @@ export type RowSpec<
     status?: readonly EntryRow["status"][];
     /** No parent: a voce of the day, never an exercise of a session. */
     top?: boolean;
-    /** With a start: placed on the clock. */
-    started?: boolean;
-    /** Of these things (`item_id`): an exercise, a routine. */
-    items?: readonly string[];
     /** Whose choice field holds this word (an activity's `category`, slice 6). */
     choice?: { field: string; is: string };
     /** The uses of these things (`plans/thing-days.ts`): the voce is of one, or holds it as a
      * line, as a child not skipped, or as the route it was done on; not one skipped, nor a
-     * planned one that a live entry fulfils. The things by id, or by a select of ids. */
-    uses?: readonly string[] | SQL;
+     * planned one that a live entry fulfils. The things by a select of ids. */
+    uses?: SQL;
     /** Of these ids: a select of them. */
     ids?: SQL;
   };
-  /** Only the first rows of the frame, or its last ones; in the same order. */
-  most?: { first: number } | { last: number };
   /** The row's columns that leave the database; all when not said (the door's). */
   columns?: readonly K[];
-  /** Its lines, their snapshot's fields and their things' catalog numbers. */
+  /** Its lines and their snapshot's fields. */
   lines?: {
     fields: readonly string[];
-    things?: readonly string[];
     /** The line's keys that leave the database; all when not said. */
     columns?: readonly L[];
     /** Only the lines whose name is like this (`ILIKE`, `%` any letters). */
     named?: string;
-    /** Only the lines holding a field asked: in their snapshot, or their thing's. */
-    holding?: "values" | "things";
     /** Only the entries with a line kept. */
     needed?: boolean;
   };
-  /** Its sets: `true` the six keys a count reads, `"all"` the effort and the clock too, or
-   * the keys asked (fewer bytes). */
-  sets?: boolean | "all" | readonly (keyof SetRow)[];
+  /** Its sets: `true` the six keys a count reads, or the keys asked (fewer bytes). */
+  sets?: boolean | readonly (keyof SetRow)[];
   /** The fields of its thing's words in the catalog (the `things` column). */
   things?: readonly string[];
   /** The item's name, and whether a live entry of the day fulfils it (`composeDay`). */
@@ -306,7 +292,7 @@ export async function entryRows<
   /** One statement, on a device that remembers too (`weeks.ts` asks its weeks so). */
   alone = false,
 ): Promise<{ entries: Narrow<K, L>[]; settings: Omit<Rows, "entries"> | null }> {
-  if (!alone && !spec.most && remembers(db)) {
+  if (!alone && remembers(db)) {
     const all = spec.columns ?? (OWN_COLUMNS as readonly K[]);
     const ask = (one: RowSpec<K, L>) => entryRows(db, owner, one, true);
     const entries = await byWeeks(db, owner, spec, all, ask);
@@ -326,7 +312,6 @@ export function entryAsk<
     sql`coalesce(jsonb_object_agg(${field}, ${num}::text), '{}'::jsonb)`;
   const none = sql`'{}'::jsonb`;
   const lines = spec.lines;
-  const things = lines?.things ?? [];
   const f = spec.frame;
   const only = spec.only ?? {};
   /** Its numbers as text; its words and yes / no as themselves. */
@@ -347,14 +332,6 @@ export function entryAsk<
     from ${entryLineValues}
     where ${entryLineValues.lineId} = ${entryLines.id} and ${ownedBy(entryLineValues, owner)}
       and ${inArray(entryLineValues.field, [...(lines?.fields ?? [])])})`;
-  const lineThings =
-    things.length === 0
-      ? none
-      : sql`(select ${numbers(catalogValues.field, catalogValues.num)}
-    from ${catalogValues}
-    where ${catalogValues.itemId} = ${entryLines.itemId}
-      and ${ownedBy(catalogValues, owner)} and ${catalogValues.num} is not null
-      and ${inArray(catalogValues.field, [...things])})`;
   const LINE: Record<keyof LineRow, SQL> = {
     id: sql`${entryLines.id}`,
     name: sql`${entryLines.name}`,
@@ -362,7 +339,6 @@ export function entryAsk<
     quantity: sql`${entryLines.quantity}::text`,
     unit: sql`${entryLines.unit}`,
     values: lineValues,
-    things: lineThings,
   };
   const lineKeys = lines?.columns ?? (Object.keys(LINE) as (keyof LineRow)[]);
   /** The lines kept of the entry the select is on. */
@@ -370,30 +346,12 @@ export function entryAsk<
     sql`${entryLines.entryId} = ${outer("id")}`,
     ownedBy(entryLines, owner),
     lines?.named ? ilike(entryLines.name, lines.named) : undefined,
-    lines?.holding === "values"
-      ? sql`exists (select 1 from ${entryLineValues}
-        where ${entryLineValues.lineId} = ${entryLines.id} and ${ownedBy(entryLineValues, owner)}
-          and ${inArray(entryLineValues.field, [...lines.fields])})`
-      : undefined,
-    lines?.holding === "things"
-      ? sql`exists (select 1 from ${catalogValues}
-        where ${catalogValues.itemId} = ${entryLines.itemId}
-          and ${ownedBy(catalogValues, owner)} and ${catalogValues.num} is not null
-          and ${inArray(catalogValues.field, [...things])})`
-      : undefined,
   );
   /** `only.uses`, of the row `e` of `t`. */
-  const usesOf = (
-    t: typeof entries | typeof parent,
-    e: string,
-    things: readonly string[] | SQL,
-  ) => {
-    const ids = "getSQL" in things ? things : [...things];
+  const usesOf = (t: typeof entries | typeof parent, e: string, ids: SQL) => {
     const its = (c: SQLWrapper) => inArray(c, ids);
     // a value holds the id as its text
-    const itsText = Array.isArray(ids)
-      ? its(entryValues.text)
-      : sql`${entryValues.text} in (select i::text from ${ids} as one(i))`;
+    const itsText = sql`${entryValues.text} in (select i::text from ${ids} as one(i))`;
     return and(
       ne(t.status, "skipped"),
       sql`not ${fulfilledIn(e)}`,
@@ -428,8 +386,6 @@ export function entryAsk<
           ),
       only.status ? inArray(t.status, [...only.status]) : undefined,
       only.top ? isNull(t.parentId) : undefined,
-      only.started ? isNotNull(t.startAt) : undefined,
-      only.items ? inArray(t.itemId, [...only.items]) : undefined,
       only.ids ? inArray(t.id, only.ids) : undefined,
       only.choice
         ? // the row named whole: inside the subquery a bare column is the inner table's
@@ -496,12 +452,7 @@ export function entryAsk<
     startedAt: trainingSets.startedAt,
     endedAt: trainingSets.endedAt,
   };
-  const setKeys =
-    spec.sets === "all"
-      ? (Object.keys(SET) as (keyof SetRow)[])
-      : spec.sets === true || !spec.sets
-        ? WORK_SET_KEYS
-        : spec.sets;
+  const setKeys = spec.sets === true || !spec.sets ? WORK_SET_KEYS : spec.sets;
   const COLUMNS: Record<keyof AskedRow, SQL | Column> = {
     id: entries.id,
     kind: entries.kind,
@@ -582,21 +533,17 @@ export function entryAsk<
         : {}),
     } as Record<string, SQL>)
     .from(entries);
-  const most = spec.most;
-  const all = (
+  const sorted = (
     spec.clock
       ? query.leftJoin(
           settings,
           and(eq(settings.userId, entries.userId), ownedBy(settings, owner)),
         )
       : query
-  ).where(and(...where));
-  const order = [entries.day, entries.startAt, entries.id];
-  const last = most && "last" in most;
-  const sorted = all.orderBy(...(last ? order.map((c) => desc(c)) : order));
-  const answer = (got: Record<string, unknown>[]) => {
-    // on a copy: the rows given may be remembered
-    const rows = last ? [...got].reverse() : got;
+  )
+    .where(and(...where))
+    .orderBy(entries.day, entries.startAt, entries.id);
+  const answer = (rows: Record<string, unknown>[]) => {
     const first = rows[0] as
       { timeZone?: string; boundaryMin?: number; timing?: unknown } | undefined;
     return {
@@ -628,7 +575,7 @@ export function entryAsk<
     };
   };
   return {
-    query: most ? sorted.limit(last ? most.last : most.first) : sorted,
+    query: sorted,
     answer: answer as (got: Record<string, unknown>[]) => {
       entries: Narrow<K, L>[];
       settings: Omit<Rows, "entries"> | null;
