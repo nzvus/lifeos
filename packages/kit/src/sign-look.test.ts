@@ -80,6 +80,21 @@ describe("What asks to be looked at, and a fact that leads elsewhere (FD-08, BD-
   });
 });
 
+describe("A sheet and the keys beside the main one (VIS-85, PAT-63, fleet P-120)", () => {
+  it("one plain ground and one thin edge, drawn once; the sheet casts no light", () => {
+    const key = rules.filter((r) => r.sel === ".k-btn:is(.secondary, .act), .k-listnext");
+    expect(key).toHaveLength(1);
+    expect(key[0]!.body).toMatch(/--press-edge[\s\S]*background: var\(--tile-bg\)/);
+    // the border is the edge: one more inside it, in a box, drew it twice
+    expect(drawn(/box-shadow:[^;]*--press-edge/)).not.toContain(
+      ".k-box.bands .k-btn.act",
+    );
+    expect(rules.find((r) => r.sel === ".k-sheet")!.body).not.toContain("box-shadow");
+    const fact = rules.filter((r) => r.sel === ".k-sbody .k-facts > .k-fact");
+    expect(fact.map((r) => /var\(--own-ground\)/.test(r.body))).toEqual([true]);
+  });
+});
+
 describe("The fill's signs", () => {
   it("the hatch is drawn once, for what is planned", () => {
     const own = drawn(/repeating-linear-gradient\(/).filter((s) => !OLD.test(s));
