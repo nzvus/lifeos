@@ -1,5 +1,5 @@
 // PAT-41 / FD-93: the composer's search is the kit's Find — one row per food, its brands as
-// aliases; a brand is added only when the words name it (what `collapseBrands` did).
+// aliases; a brand is added only when the words name it.
 import { describe, expect, it } from "vitest";
 import { find } from "@lifeos/kit";
 import type { FoodChoice } from "@lifeos/core/food/choices";

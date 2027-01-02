@@ -443,11 +443,6 @@ export function headValue(
         (s === "proteinPerKcal" || tab !== "foods" ? "" : "/100");
 }
 
-/**
- * Rows holding every word typed, in the sort's order and way (PAT-42; his W-21: «sia in modo
- * crescente che decrescente»). Whatever the way: the name typed exactly comes first, a row with
- * no value for the key last, and equal rows go by name.
- */
 /** A list's pick before he taps: its type's first key, that key's first way, no chip on. */
 export const firstPick = (keys: readonly SortKey[]) => ({
   sort: keys[0]! as string,
@@ -473,35 +468,6 @@ export function collectionRows<R extends SortRow & { key: string }, N>(
     values: Object.fromEntries(keys.map((k) => [k, sortValue(r, k)])),
     node: nodeOf(r),
   }));
-}
-
-export function listRows<R extends SortRow>(
-  rows: readonly R[],
-  query: string,
-  s: SortKey,
-  dir: SortDir = firstDir(s),
-): R[] {
-  const words = fold(query).split(/\s+/).filter(Boolean);
-  const byName = (a: R, b: R) => a.name.localeCompare(b.name, "it");
-  const way = dir === "down" ? 1 : -1;
-  return rows
-    .filter((r) =>
-      words.every((w) =>
-        fold(r.name + " " + (r.sub ?? "") + " " + (r.also ?? "")).includes(w),
-      ),
-    )
-    .sort((a, b) => {
-      // The one whose name is exactly what was typed comes first (a kin's name tapped, §160).
-      const exact = (r: R) => (fold(r.name) === fold(query.trim()) ? 0 : 1);
-      if (exact(a) !== exact(b)) return exact(a) - exact(b);
-      if (s === "name") return -way * byName(a, b);
-      if (s === "use") return way * (b.uses - a.uses) || byName(a, b);
-      const x = sortValue(a, s);
-      const y = sortValue(b, s);
-      if (x === null || y === null)
-        return (x === null ? 1 : 0) - (y === null ? 1 : 0) || byName(a, b);
-      return way * (y - x) || byName(a, b);
-    });
 }
 
 /** A food's values per 100, in the label's order: [field, words, unit]. */

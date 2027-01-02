@@ -1,14 +1,11 @@
 /**
  * One collection (MOD-66, PAT-42): before any list moves onto the kit's engine, it orders his
- * things exactly as the two it replaces — the Library's `listRows` (every key, both ways) and the
- * add's `rankNow` («Adesso», preferiti first). Random lists, a fixed seed; nothing typed (the
- * matcher changes on purpose, PAT-41, Q-287 (a)).
+ * things exactly as the add's `rankNow` («Adesso», preferiti first). Random lists, a fixed seed;
+ * nothing typed (the matcher changes on purpose, PAT-41, Q-287 (a)).
  */
 import { describe, expect, it } from "vitest";
 import { collect, type CollectionRow } from "@lifeos/kit";
-import { SORT_KEYS } from "@lifeos/core/kinds/catalog";
 import { daysOf, rankNow, type Thing } from "@lifeos/core/things/things";
-import { listRows, sortValue, type SortRow } from "./library";
 
 let seed = 7;
 const rnd = (n: number) => {
@@ -26,31 +23,6 @@ const NAMES = [
   "Uova",
   "Yogurt",
 ];
-
-const libRow = (i: number): SortRow & { id: string } => ({
-  id: String(i),
-  name: NAMES[i % NAMES.length]! + (i >= NAMES.length ? " " + i : ""),
-  uses: rnd(4) * 5,
-  values: rnd(3) === 0 ? {} : { kcal: rnd(5) * 50, protein: rnd(4) * 5, fibre: rnd(3) },
-  ...(rnd(2) ? { score: { value: rnd(4) * 20, parts: [], missing: [] } } : {}),
-});
-
-describe("the engine orders as the Elenco did (PAT-42, MOD-66)", () => {
-  const rows = Array.from({ length: 40 }, (_, i) => libRow(i));
-  for (const key of SORT_KEYS)
-    for (const way of ["down", "up"] as const)
-      it(`${key} ${way}`, () => {
-        const mine: (CollectionRow & { id: string })[] = rows.map((r) => ({
-          id: r.id,
-          name: r.name,
-          uses: r.uses,
-          values: { [key]: sortValue(r, key) },
-        }));
-        expect(collect(mine, { sort: key, way }).map((r) => r.id)).toEqual(
-          listRows(rows, "", key, way).map((r) => r.id),
-        );
-      });
-});
 
 describe("the engine's «Adesso» is the add's (MOD-51, MOD-67)", () => {
   it("random things, minutes and pins", () => {
