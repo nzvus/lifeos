@@ -696,7 +696,7 @@ export function Score({
           </div>
         </div>
       </div>
-      {data.says && <p className="k-meta">{data.says}</p>}
+      {data.says && <span className="k-meta">{data.says}</span>}
     </div>
   );
 }
