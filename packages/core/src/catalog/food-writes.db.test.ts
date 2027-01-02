@@ -16,7 +16,7 @@ import {
 } from "../entries/lines";
 import { setEntryStatusVerb } from "../entries/status";
 import { setEntryTimeVerb } from "../entries/times";
-import { createEntryVerb, linkEntryItemVerb, updateEntryVerb } from "../entries/write";
+import { createEntryVerb, updateEntryVerb } from "../entries/write";
 import { createProductVerb, setEstimateVerb } from "../food/edit";
 import { makeWithPackVerb } from "../food/make-with-pack";
 import { createEstimateRecipeVerb } from "../food/recipes";
@@ -330,12 +330,11 @@ it("a food with its marca and pack in one command, and «Tipo»", async () => {
   const { itemId, ...bare } = { ...line(its), name: "Panino", per100: totals };
   expect(itemId).toBe(its);
   const eaten = meal("done", { ...bare, itemId: null } as never);
-  const e = await run(db, o, createEntryVerb, eaten);
+  await run(db, o, createEntryVerb, { ...eaten, itemId: its });
   const [one] = eaten.lines;
   const unnamed = { ...eaten, lines: [{ ...one!, name: "Calzone" }] };
   const kept = await run(db, o, createEntryVerb, unnamed);
   await both("pasto kept", toLibraryVerb, { id: kept.ok ? kept.value : "" });
-  await run(db, o, linkEntryItemVerb, { id: e.ok ? e.value : "", itemId: its });
   await both("eaten, to food", turnFoodVerb, { id: its, to: "food" });
   const other = await run(db, o, createEstimateRecipeVerb, { ...rough, name: "Toast" });
   const toast = { id: other.ok ? other.value : "" };

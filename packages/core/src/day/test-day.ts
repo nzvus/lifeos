@@ -56,6 +56,5 @@ export const day = (timed: DayItem[], over: Partial<Day> = {}): Day => ({
   clock: { timeZone: "Europe/Rome", boundaryMin: 240 },
   timed,
   untimed: [],
-  invalidKinds: [],
   ...over,
 });

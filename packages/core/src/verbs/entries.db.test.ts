@@ -100,7 +100,6 @@ const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
     ...(r.next() < 0.6 ? { tick: { at: iso(r), today: TODAY } } : {}),
   }),
   swapPlannedStart: (r, p) => ({ id: anEntry(r, p, ["water"]) }),
-  linkEntryItem: (r, p) => ({ id: anEntry(r, p), itemId: r.pick(p.foods) }),
   setEntryNote: (r, p) => ({
     id: r.next() < 0.5 ? anEntry(r, p, ["journal"]) : anEntry(r, p),
     note: r.pick(["", " a note ", "x".repeat(2001), "Èé"]),
