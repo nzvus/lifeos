@@ -26,6 +26,15 @@
   --muscle-arms: #7a43ad;
   --muscle-core: #0b6f6f;
   --muscle-legs: #3d7620;
+  /* a stato's line, as in the dark theme below: unset here it was drawn in no colour (2 Jan) */
+  --micro-vit: #7350b5;
+  --micro-min: #0b7d85;
+  --stato-vit: var(--micro-vit);
+  --stato-min: var(--micro-min);
+  --stato-water: #1f78a8;
+  --stato-all: var(--muted);
+  --stato-fibre: var(--macro-fiber);
+  --find-edge: #7d4fb8;
 }
 [data-theme="dark"] {
   /* identity and judgement colours: one lightness (OKLCH L 0.78) and one chroma (C 0.112, the

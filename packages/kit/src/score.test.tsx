@@ -53,12 +53,12 @@ describe("Voto — one element for every voto (VIS-113)", () => {
     expect(zoom(0.7)).toBeCloseTo(0.55);
     expect(zoom(1)).toBeCloseTo(1);
   });
-  it("shut: the bars strip and the number tile with its wave, one button that opens it", () => {
+  it("shut: the bars strip and the number tile with its level, one button that opens it", () => {
     const h = renderToStaticMarkup(<Score data={meal} />);
     expect(h).toContain('class="k-voto shut"');
     expect(h).toContain("k-voto-bars small");
     expect(h).toContain('aria-expanded="false"');
-    expect(h).toMatch(/k-voto-num big[^]*class="fill"[^]*>71</);
+    expect(h).toMatch(/k-voto-num big[^]*>71<[^]*class="k-level"[^]*width:71%/);
     expect(h).not.toContain("k-kcell");
   });
   it(`open, from ${FAN_FROM} criteria: the fan, then the side column and the criteria by points lost`, () => {

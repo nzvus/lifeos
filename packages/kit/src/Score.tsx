@@ -4,8 +4,8 @@
  * score: food, meal, exercise, session, the day (his 30 Nov «se riformuliamo l'elemento del
  * voto, va riformulato ovunque»; W-41, Q-155…Q-175, the look of round 17).
  *
- * Shut: the bars strip (width = weight, height = score) and the number tile, filled from the
- * bottom by a wave to its percentage. A tap opens it: the chart on top — the fan from 5
+ * Shut: the bars strip (width = weight, height = score) and the number tile, its percentage the
+ * level at its foot. A tap opens it: the chart on top — the fan from 5
  * criteria (angle = weight, reach = score), else the bars — on one zoom of the scale for every
  * score (0–40 the inner quarter, 40–70 the next 30 %, 70–100 the outer 45 %); under it a side
  * column (fan · the number · bars) as tall as the criteria's grid, the grid at its right, by
@@ -13,7 +13,7 @@
  * row grows into its «Come valutiamo» (PAT-13, `ScoreAsk`), where the lines at 40 and 70 and the
  * other voto are said (PAT-115); the number shuts the score again.
  */
-import { Fragment, useId, useState, type CSSProperties } from "react";
+import { Fragment, useState, type CSSProperties } from "react";
 import { ICONS } from "./icons.generated";
 import { useWidth } from "./width";
 import { useGrown, type GrownKept } from "./grown";
@@ -142,46 +142,6 @@ function Icon({
   );
 }
 
-function Grads({
-  id,
-  radial,
-  cx = 0,
-  cy = 0,
-  r = 0,
-}: {
-  id: string;
-  radial: boolean;
-  cx?: number;
-  cy?: number;
-  r?: number;
-}) {
-  return (
-    <>
-      {/* all six: a criterion's colour is its place in its model, past this list's length */}
-      {Array.from({ length: 6 }, (_, i) =>
-        radial ? (
-          <radialGradient
-            key={i}
-            id={`${id}g${i}`}
-            gradientUnits="userSpaceOnUse"
-            cx={cx}
-            cy={cy}
-            r={r}
-          >
-            <stop offset="0" stopColor={crit(i)} stopOpacity=".55" />
-            <stop offset="1" stopColor={`color-mix(in srgb,${crit(i)} 80%,white)`} />
-          </radialGradient>
-        ) : (
-          <linearGradient key={i} id={`${id}g${i}`} x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0" stopColor={crit(i)} stopOpacity=".6" />
-            <stop offset="1" stopColor={`color-mix(in srgb,${crit(i)} 80%,white)`} />
-          </linearGradient>
-        ),
-      )}
-    </>
-  );
-}
-
 /** The fan (VIS-113): angle = weight, reach = score on the zoom; the bands faint behind. */
 function Fan({
   parts,
@@ -196,7 +156,6 @@ function Fan({
   W: number;
   onPick?: (k: string) => void;
 }) {
-  const id = useId().replace(/:/g, "");
   const R = Math.min(140, Math.floor(W / 2) - 6);
   const hole = 12;
   const cx = W / 2;
@@ -231,9 +190,6 @@ function Fan({
       viewBox={`0 0 ${W} ${H}`}
       aria-hidden="true"
     >
-      <defs>
-        <Grads id={id} radial cx={cx} cy={cy} r={R} />
-      </defs>
       {BANDS.map(([lo, hi, c]) => (
         <path
           key={lo}
@@ -271,7 +227,7 @@ function Fan({
           >
             {/* the whole sector answers a tap, not only its fill */}
             <path d={ring(hole, R, a0, a1)} className="k-voto-hit" />
-            <path d={ring(hole, rf, a0, a1)} fill={`url(#${id}g${q.i % 6})`} />
+            <path d={ring(hole, rf, a0, a1)} fill={crit(q.i)} />
             <path
               d={arc(rf - 1.2, a0, a1)}
               fill="none"
@@ -317,7 +273,6 @@ export function ScoreBars({
   onPick?: (k: string) => void;
   small?: boolean;
 }) {
-  const id = useId().replace(/:/g, "");
   const parts = raw.map((q, i) => ({ ...q, k: q.key ?? q.name, i: q.place ?? i }));
   const tot = parts.reduce((s, q) => s + q.weight, 0) || 1;
   // the shut strip keeps one scale for every row (a list reads across); open, the empty top cut
@@ -335,9 +290,6 @@ export function ScoreBars({
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      <defs>
-        <Grads id={id} radial={false} />
-      </defs>
       {BANDS.map(([lo, hi, c]) => (
         <rect
           key={lo}
@@ -380,7 +332,7 @@ export function ScoreBars({
               width={f2(Math.max(w - 3, 1))}
               height={f2(H - top + 6)}
               rx={small ? 2 : 6}
-              fill={`url(#${id}g${q.i % 6})`}
+              fill={crit(q.i)}
             />
             <rect
               x={f2(x0 + (small ? 1.5 : 4))}
@@ -436,20 +388,17 @@ export function ScoreBars({
   );
 }
 
-/** The number tile, filled from the bottom by a wave to its percentage (Q-175). */
+/** The number tile, its percentage the level at its foot (Q-175; fleet P-120). */
 export function NumberTile({ value, big = false }: { value: number; big?: boolean }) {
-  const yv = 100 - value;
-  const wave = `M0 ${yv} C 7 ${yv - 4}, 13 ${yv - 4}, 20 ${yv} S 33 ${yv + 4}, 40 ${yv}`;
   return (
     <span
       className={"k-voto-num" + (big ? " big" : "")}
       style={{ "--band": band(value / 100) } as CSSProperties}
     >
-      <svg viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d={wave + " V100 H0Z"} className="fill" />
-        <path d={wave} className="edge" />
-      </svg>
       <b className="k-num">{value}</b>
+      <i className="k-level" aria-hidden="true">
+        <i style={{ width: `${value}%` }} />
+      </i>
     </span>
   );
 }

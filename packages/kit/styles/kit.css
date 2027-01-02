@@ -6793,7 +6793,7 @@ button.k-kname::after {
 .k-box.bands .k-xorpanel {
   border: 0 !important;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--fam) 8%, transparent);
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
 }
 .k-box.bands .k-head > .k-hright,
 .k-box.bands .k-top > .k-lead {
@@ -6803,7 +6803,7 @@ button.k-kname::after {
 /* ---------- §176: tiles everywhere in the box — the head, the parents and children, the
    Nutrienti / Micro columns, the ingredients table; lower cells; one even gap ---------- */
 .k-box.bands {
-  --tile: color-mix(in srgb, var(--fam) 8%, transparent);
+  --tile: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
   --gap: 4px;
   --cell-h: 36px;
 }
@@ -7226,7 +7226,7 @@ button.k-kname::after {
   min-width: 0;
   min-height: var(--cell-h, 36px);
   padding: 0 var(--cell-x, 10px);
-  border: 1px solid var(--hairline);
+  border: 1px solid color-mix(in srgb, var(--ink) var(--press-edge), transparent);
   border-radius: 8px;
   background: transparent;
   color: var(--ink);
@@ -7333,7 +7333,7 @@ button.k-kname::after {
 }
 /* the marca on in the box's hue, as its head (his §197); the others the plain tile */
 .k-box.bands .k-kinrow.variants > .k-variant.on {
-  background: color-mix(in oklab, var(--kin) 45%, var(--sheet));
+  background: color-mix(in srgb, var(--kin) var(--chosen-ground), transparent);
   color: var(--ink);
 }
 /* W-40 (his 1 Dec «più sottili… con quella gestione dei colori, palette, sfumature»): the
@@ -7349,7 +7349,14 @@ button.k-kname::after {
   font-size: var(--fs-b3);
 }
 .k-box.bands .k-kinrow.variants > .k-variant {
-  box-shadow: inset 3px 0 0 var(--kin);
+  box-shadow:
+    inset 3px 0 0 var(--kin),
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) var(--press-edge), transparent);
+}
+.k-box.bands .k-kinrow.variants > .k-variant.on {
+  box-shadow:
+    inset 3px 0 0 var(--kin),
+    inset 0 0 0 1px color-mix(in srgb, var(--kin) var(--chosen-edge), transparent);
 }
 /* small, touched it opens (W-214, Q-646 (a), PAT-103): each chip as wide as what it says — the
    name cut at 11 letters, its values, its voto; on, the name whole — never wider than its row,
@@ -7518,7 +7525,7 @@ button.k-kname::after {
    picked tile in its colour, the ones wide because of it in a neutral light; more room up and
    down ---------- */
 .k-box.bands {
-  --vtile: color-mix(in srgb, var(--ink) 7%, transparent);
+  --vtile: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
 }
 /* the bars' band: the one gap between the misure and the voto (an older rule set it to 0, §193) */
 .k-box.bands .k-zones > .k-bars {
@@ -7973,15 +7980,12 @@ body > .k-page {
 /* §244: the 24-hour clock, a tile that opens under the time it changes — the time on top, the
    dial (hours on two rings, then minutes), three icon tiles under it. Tokens only. */
 /* The one clock (Q-493 C3 «Sull'ora», W-133, VIS-86): a ruler of the day in the look every box
-   shares (--vt / --vs), his hours as ink bars behind it (the middle half lit), the time a light
+   shares (--vt), his hours as ink bars behind it (the middle half lit), the time a light
    tile riding the line; drawn thin, touched at 44 (PRD-12). No transition: the time follows the
    finger at once (his «nessun ritardo»). */
 .k-clock,
 .k-daytotal {
-  --vt:
-    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
-    color-mix(in srgb, var(--ink) 7%, transparent);
-  --vs: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+  --vt: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
 }
 .k-clock {
   display: flex;
@@ -8003,7 +8007,6 @@ body > .k-page {
   min-height: 52px;
   border-radius: 8px;
   background: var(--vt);
-  box-shadow: var(--vs);
   overflow: hidden;
 }
 .k-clock-end {
@@ -8343,7 +8346,6 @@ body > .k-page {
   padding: var(--sp-1) var(--sp-2) var(--ring);
   border-radius: var(--r-control);
   background: var(--vt);
-  box-shadow: var(--vs);
 }
 .k-daytotal.said > .k-daytotal-tile {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--herb) 55%, transparent);
@@ -9110,24 +9112,11 @@ body > .k-page {
     transparent 32px
   );
 }
-/* every tile of a banded box: lit from above, a fine highlight on its top edge */
-.k-box.bands > .k-top > .k-lead,
-.k-box.bands .k-head > .k-hlead,
-.k-box.bands .k-head > .k-hright,
-.k-box.bands .k-top > .k-line > .k-trail,
-.k-box.bands .k-btn.act,
-.k-box.bands .k-chip {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--ink) 7%, transparent),
-    transparent 55%
-  );
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
-}
-/* the voto's number glows in its own colour */
-.k-vn,
-.k-vh .n b {
-  text-shadow: 0 0 12px currentColor;
+/* a banded box's keys: a thin edge says «press me» (fleet P-120); what is read has its ground alone */
+.k-box.bands :where(button, a, label).k-chip,
+.k-box.bands .k-btn.act {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
 }
 /* every bar: a plain track, its segments plain too (fleet P-120), sweeping in once */
 .k-track {
@@ -10760,10 +10749,7 @@ body > .k-page {
 /* the voto's tile ground, also an explained fact's wherever it stands (Come valutiamo) */
 .k-voto,
 .k-infotile.explain {
-  --vt:
-    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
-    color-mix(in srgb, var(--ink) 7%, transparent);
-  --vs: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+  --vt: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
 }
 .k-voto {
   display: flex;
@@ -10790,7 +10776,6 @@ body > .k-page {
   display: block;
   border-radius: 8px;
   background: var(--vt);
-  box-shadow: var(--vs);
   overflow: hidden;
 }
 /* W-40 zone 4: what sits after the slash (zuccheri, saturi) a step quieter than its macro */
@@ -10826,7 +10811,6 @@ body > .k-page {
   display: block;
   border-radius: 12px;
   overflow: hidden;
-  filter: drop-shadow(0 4px 8px color-mix(in srgb, black 35%, transparent));
 }
 /* a new reach (another marca picked) moves, never jumps (VIS-90) */
 .k-voto-fan path,
@@ -10846,7 +10830,6 @@ body > .k-page {
   display: block;
   border-radius: 12px;
   background: color-mix(in srgb, var(--ink) 6%, transparent);
-  filter: drop-shadow(0 4px 8px color-mix(in srgb, black 35%, transparent));
 }
 .k-voto-wedge {
   cursor: pointer;
@@ -10924,14 +10907,7 @@ body > .k-page {
   width: 34px;
   min-height: 28px;
   border-radius: 8px;
-  background:
-    radial-gradient(
-      120% 90% at 50% 0%,
-      color-mix(in srgb, var(--band) 26%, transparent),
-      transparent 70%
-    ),
-    color-mix(in srgb, var(--ink) 7%, transparent);
-  box-shadow: var(--vs);
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
   color: var(--band);
   font: 700 16px var(--font-display);
 }
@@ -10942,22 +10918,14 @@ body > .k-page {
   border-radius: 12px;
   font-size: 22px;
 }
-.k-voto-num > svg {
+.k-voto-num > .k-level {
+  --fam: var(--band);
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.k-voto-num .fill {
-  fill: var(--band);
-  fill-opacity: 0.28;
-}
-.k-voto-num .edge {
-  fill: none;
-  stroke: var(--band);
-  stroke-opacity: 0.8;
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
+  inset: auto 5px 4px;
+  display: flex;
+  height: var(--level);
+  overflow: hidden;
+  border-radius: 2px;
 }
 .k-voto-num > .k-num {
   position: relative;
@@ -11103,9 +11071,7 @@ body > .k-page {
   padding: 0 12px;
   border-radius: 8px;
   background: var(--vt);
-  box-shadow:
-    inset 3px 0 0 var(--id, var(--muted)),
-    var(--vs);
+  box-shadow: inset 3px 0 0 var(--id, var(--muted));
   color: var(--ink);
 }
 .k-infotile.explain > .txt {
@@ -11639,10 +11605,7 @@ body > .k-page {
 .k-cubeview .k-cubesets,
 .k-cuberunline {
   border-radius: 8px;
-  background:
-    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
-    color-mix(in srgb, var(--ink) 7%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
 }
 /* the bars on a grid every 16 px (round 14), under them */
 .k-cubeview .k-cubesets {
@@ -11653,8 +11616,7 @@ body > .k-page {
       color-mix(in srgb, var(--ink) 9%, transparent) 0 1px,
       transparent 1px 16px
     ),
-    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
-    color-mix(in srgb, var(--ink) 7%, transparent);
+    color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
 }
 .k-cuberunline {
   box-sizing: border-box;
@@ -11981,10 +11943,7 @@ button.k-ring-sq[aria-pressed="true"],
 .k-hours-clock,
 .k-hours-grid {
   border-radius: 8px;
-  background:
-    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
-    color-mix(in srgb, var(--ink) 7%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
 }
 .k-hours-ic {
   display: grid;
@@ -13110,8 +13069,8 @@ button.k-ring-sq > .k-num {
 }
 
 /* a riga's stati (change 2026-12-04-stato §3b, round 3 — his W-84 on look F): under its marca ·
-   confezione tiles; every tile alike: its drawing faint behind the word, the ground filled to what
-   is kept of the thing it changes most (--kept, in that thing's colour --tone), the border and the
+   confezione tiles; every tile alike: its drawing faint behind the word, the line at its foot what
+   is kept of the thing it changes most (--kept, in that thing's colour --tone; fleet P-120), the border and the
    voto in the voto's band (--vtone) */
 .k-statorow {
   padding-block: 2px;
@@ -13120,18 +13079,23 @@ button.k-ring-sq > .k-num {
 .k-box.bands .k-zones > .k-statorow {
   padding: 0;
 }
-/* three classes: `.k-box.bands .k-chip` (a box's own chip ground) must not cover the fill */
+/* three classes: `.k-box.bands .k-chip` (a box's key) must not put its edge inside this one's */
 .k-statorow > .k-stato.k-hchip {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   padding-inline: 10px;
   border-color: var(--vtone, var(--line));
+  background-color: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
   background-image: linear-gradient(
     to right,
-    color-mix(in oklab, var(--tone, transparent) 28%, transparent) var(--kept, 0%),
-    transparent var(--kept, 0%)
+    var(--tone, transparent) var(--kept, 0%),
+    color-mix(in srgb, var(--ink) var(--track-ground), transparent) var(--kept, 0%)
   );
+  background-position: center calc(100% - 3px);
+  background-size: calc(100% - 12px) var(--level);
+  background-repeat: no-repeat;
+  box-shadow: none;
 }
 .k-statodraw {
   position: absolute;
@@ -13151,8 +13115,8 @@ button.k-ring-sq > .k-num {
 }
 /* on: the marca tile's own «on» (outlined in ink, a faint ground), so its marks stay seen */
 .k-stato.k-hchip.on {
-  border-color: var(--ink);
-  background-color: color-mix(in oklab, var(--ink) 12%, transparent);
+  border-color: color-mix(in srgb, var(--herb) var(--chosen-edge), transparent);
+  background-color: color-mix(in srgb, var(--herb) var(--chosen-ground), transparent);
   color: var(--ink);
   box-shadow: none;
 }
@@ -13160,9 +13124,6 @@ button.k-ring-sq > .k-num {
    never in a lens (nothing is picked there), never over the kit's disabled look */
 .k-statorow:not(.lens) > .k-stato.k-hchip:not(.on, [aria-disabled="true"]) {
   opacity: 0.42;
-}
-.k-statorow:not(.lens) > .k-stato.k-hchip.on {
-  box-shadow: inset 0 0 0 1px var(--ink);
 }
 /* more than three: squares sharing the row, the drawing alone; the one last tapped open with its
    name (his W-147; Q-413 (A)) — the row never scrolls (320: six in 226 px) */
@@ -13189,6 +13150,8 @@ button.k-ring-sq > .k-num {
 }
 .k-statorow.sq > .k-stato:not(.open) > .k-statodraw {
   position: static;
+  /* clear of the line at the foot */
+  transform: translateY(-2px);
   color: var(--ink);
   opacity: 0.92;
 }
@@ -13224,6 +13187,7 @@ button.k-ring-sq > .k-num {
 /* no source has a number for it (Q-416 (a)): no fill, its edge faint — a tile turned off */
 .k-statorow > .k-stato.k-hchip.nodata {
   border-color: color-mix(in srgb, var(--ink) 18%, transparent);
+  background-image: none;
 }
 /* a riga's stati on, drawn first in its second line, open or shut (Q-414, his W-148) */
 .k-metadraw {
