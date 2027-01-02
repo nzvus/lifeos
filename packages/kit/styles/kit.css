@@ -11704,9 +11704,10 @@ body > .k-page {
   height: var(--cell);
   overflow: visible;
 }
+/* wide, so lighter than the 3 px line's track */
 .k-ring-track {
   fill: none;
-  stroke: color-mix(in srgb, var(--ink) var(--track-ground), transparent);
+  stroke: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
 }
 .k-ring-range {
   fill: none;
@@ -11771,7 +11772,7 @@ body > .k-page {
   justify-content: flex-end;
   overflow: hidden;
   border-radius: 5px;
-  background: color-mix(in srgb, var(--ink) var(--track-ground), transparent);
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
 }
 /* each part in its plain colour, 1 px apart */
 .k-mbar-part {
