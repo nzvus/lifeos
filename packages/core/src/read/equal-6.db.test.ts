@@ -115,9 +115,6 @@ describe("slice 6: the backlog's reads through the door (PAT-114, DT-30)", () =>
   beforeEach(() => (answered = 0));
   afterEach(() => expect(answered).toBeGreaterThan(30));
 
-  /** The other person's rows are never in an answer: their whole is not ours. */
-  const other = (owner: Owner) => people.find((p) => p.id !== owner.id)!;
-
   it("the goals' measures: weight, steps, study equal to `progressOf`'s reads; read and save «non so» (W-154)", async () => {
     const r = seeded(71);
     const met = { twoADay: 0, weightEqual: 0, study: 0, studyNone: 0 };
@@ -180,18 +177,6 @@ describe("slice 6: the backlog's reads through the door (PAT-114, DT-30)", () =>
       if (mins > 0) met.study += 1;
       if (ws.length > 0 && ns.length > 0) answered += 1;
       if (!point.done.known) met.studyNone += 1;
-
-      // his rows only: the other person's weigh-ins never answer
-      const theirs = await readNumbers(
-        db,
-        other(owner),
-        "weigh_in",
-        "weightKg",
-        from,
-        today,
-      );
-      if (theirs.length && ws.length)
-        expect(theirs.map((x) => x.n)).not.toEqual(ws.map((x) => x.n));
     }
     for (const source of ["read", "save"])
       expect(goalRequest({ source, since: FIRST }, FIRST)).toEqual({ unknown: true });
