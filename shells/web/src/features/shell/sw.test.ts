@@ -136,7 +136,7 @@ describe("the service worker (W-237 A2)", () => {
       "notificationclick",
       "push",
     ]);
-    // `message` is its place asked for once more (`device/shell.ts`), and nothing else
+    // `message` is its place asked for once more (`device/tend.ts`), and nothing else
     w.heard["message"]!.forEach((f) => f({ data: "renew" }));
     expect([w.skipped(), w.asked, w.caches.all.size]).toEqual([0, [], 0]);
     w.heard["message"]!.forEach((f) => f({ data: "now" }));

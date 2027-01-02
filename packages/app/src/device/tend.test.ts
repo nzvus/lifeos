@@ -1,5 +1,5 @@
 /**
- * The page's side of the service worker (`shell.ts`, W-237 A2): which of its two addresses each
+ * The page's side of the service worker (`tend.ts`, W-237 A2): which of its two addresses each
  * level of the switch registers, what it empties, and that the new worker is seen to its place.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -51,7 +51,7 @@ describe("the switch's service worker (Q-585 (a), W-237 A2)", () => {
         addEventListener: () => {},
       },
     });
-    const { tendShell } = await import("./shell");
+    const { tendShell } = await import("./tend");
     await tendShell();
     return { registered, caches: [...caches], ...(waits && { left }) };
   };

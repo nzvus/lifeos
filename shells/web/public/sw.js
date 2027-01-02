@@ -18,7 +18,7 @@ async function current() {
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
-// asked once more by the page (`device/shell.ts` `register`) while the one before still stands
+// asked once more by the page (`device/tend.ts` `register`) while the one before still stands
 self.addEventListener("message", (e) => {
   if (e.data === "now") self.skipWaiting();
 });

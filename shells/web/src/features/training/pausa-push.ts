@@ -47,7 +47,7 @@ function keyBytes(b64: string): Uint8Array<ArrayBuffer> {
 async function subscribe(): Promise<PushSubscription | null> {
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
   // where Oggi is kept on the device its own stands (`sw.js?oggi`): it rings the same, and a
-  // change of worker may cost a page load (`device/shell.ts` `register`)
+  // change of worker may cost a page load (`device/tend.ts` `register`)
   if (!shellHere()) await navigator.serviceWorker.register("/sw.js");
   if (Notification.permission === "default") await Notification.requestPermission();
   if (Notification.permission !== "granted") return null;
