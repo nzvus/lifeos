@@ -699,10 +699,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
   Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
-  (8) [half] the offline suite, in CI since 2 Jan (`offline`); two faults of the app mended (`data-minutes`, `tapsOnNext`; see «Decided by Claude»). A tap made as
-  Oggi opens is done once or said not saved, whatever closes the page (2 Jan, `kept-writes.ts`, `looks.ts`, `e2e/offline-taps.spec.ts`). Left: a look on the real
-  phone. The page load never answered is mended (2 Jan, `device/shell.ts` `register`: «Decided by Claude»). Turned on, the store's first load began only
-  after 16 to 43 s and several page loads (`turnOn`, `offline-leave` red at 60 s on main, run 53272468337): cause not known, `LIFEOS/review/2027-01-02/offline/NOTES.md`.
+  (8) [half] the offline suite, in CI since 2 Jan (`offline`); the app's faults it found are mended, a tap as Oggi opens and the page load never answered among them
+  (2 Jan, «Decided by Claude»). Left: a look on the real phone; just turned on, the store's first load begins only after 16 to 43 s and several page loads
+  (`turnOn`; `offline-leave` red on main by it, run 53272468337): cause not known, `LIFEOS/review/2027-01-02/offline/NOTES.md`, 3.
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
   **Decided:** the phone's own app before the rest of the list (the user's «yc», 26 Dec; it changes Q-681 (a) for (6) only); Capacitor on the phone, Chrome's installed
