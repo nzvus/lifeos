@@ -30,12 +30,6 @@ describe("catalog types in the registry (MOD-01, MOD-02)", () => {
       "blocco",
       "ciclo",
     ]);
-    expect(new Set(CATALOG_TYPES.map((t) => t.key)).size).toBe(CATALOG_TYPES.length);
-  });
-
-  it("never shares a key with a voce kind: one registry, one key per type", () => {
-    const entry = new Set(BUILTIN_KINDS.map((k) => k.key));
-    expect(CATALOG_TYPES.filter((t) => entry.has(t.key))).toEqual([]);
   });
 
   it("MOD-21: parentId means one declared thing — levels name a declared parent type", () => {

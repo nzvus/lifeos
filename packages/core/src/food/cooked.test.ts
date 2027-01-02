@@ -82,12 +82,15 @@ describe("potOf and cookedRows: what 100 g of a cooked dish hold (W-286 (2b))", 
   });
 
   it("a line after its preset preps, and its own pack's price", () => {
-    const rice = choice("rice", { ...LABEL, fibre: 1 }, { drawing: { group: "grains" } });
+    const spuds = choice("spuds", LABEL, { drawing: { group: "tubers" } });
     const at = (preps?: string[]) =>
-      pot([rice], {}, [
-        { key: "rice", quantity: "500", ...(preps ? { stati: preps } : {}) },
+      pot([spuds], { spuds: { vitC: 18.9, group: "tubers" } }, [
+        { key: "spuds", quantity: "500", ...(preps ? { stati: preps } : {}) },
       ])!;
-    expect(at(["cotto", "inFrigo"]).raw).toBe(500);
+    const boiled = at(["lessato"]);
+    expect(boiled.raw).toBe(500);
+    // boiled, a tuber keeps 75 % of its vitamin C (`states.test.ts`)
+    expect(boiled.sums["vitC"]! / at().sums["vitC"]!).toBeCloseTo(0.75, 9);
     const priced = potOf(
       { parts: [{ key: "beef", quantity: "500", format: "pack" }] },
       new Map([["beef", beef]]),
