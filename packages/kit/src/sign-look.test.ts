@@ -33,6 +33,20 @@ describe("The meal's bars and rings (VIS-50, fleet P-120)", () => {
   });
 });
 
+describe("A box's tiles and its score (VIS-113, fleet P-120)", () => {
+  it("stand on one plain ground: no light from the top, no glow, no shadow", () => {
+    const lit = /gradient|text-shadow|filter:|inset 0 1px 0/;
+    const own =
+      /(\.k-box\.bands [^,]*\.k-(chip|btn|hlead|hright|trail|lead|variant))|\.k-(variant|kinadd|bartile|voto|vn|clock|clock-day|daytotal|daytotal-tile|cuberunline|hours-(ic|clock|grid)|infotile\.explain)(?![-\w])/;
+    // the hatch of what is planned, drawn once; a day's hour and a live chip are their own pieces',
+    // a number laid over its columns keeps the ground's halo
+    const other = /planned|timeground|k-livechip\.off|unknown|k-itable\.voted/;
+    expect(
+      drawn(lit).filter((s) => own.test(s) && !other.test(s) && !/:active/.test(s)),
+    ).toEqual([]);
+  });
+});
+
 describe("The fill's signs", () => {
   it("the hatch is drawn once, for what is planned", () => {
     const own = drawn(/repeating-linear-gradient\(/).filter((s) => !OLD.test(s));

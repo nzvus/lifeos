@@ -101,7 +101,9 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   4,5 % of ink. What can be typed stands in a pill with an edge: the head's own number, beside the name, and a fact's value; any
   other value a tap changes has the edge on its tile, no corner (PAT-13). Facts two a line, 28 high; a key has an edge, the one
   on stands on the accent. VIS-115: 7 · 30 · 90 a row of pills under the chart, a lone line in its thing's colour with no row of
-  its own over it, a day's count from zero, never a weight. — Today: built.
+  its own over it, a day's count from zero, never a weight. Every other tile of a box, the Elenco's too, stands on the same plain ground,
+  never its family's tint; a key has the edge; a brand keeps its stripe, the one on in the chosen strength of its colour; what a
+  stato keeps is the level at its foot, not a fill, the one on stands on the accent. — Today: built.
 - **VIS-40** One Box for every item (PAT-12: whole surface). Head = icon · title · value or score chip ·
   at most one short action; more, or a long one, on their own line bottom right. One line per row,
   details on open; `card` (L3) or `row` (L4). Taps (his 19 Nov «interagibili per intero… l'effetto
@@ -417,8 +419,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 - **VIS-113** *(Z3; ATT-05, ATT-18, ATT-36, ATT-42, ATT-56, ATT-116)* **The score element** (his 30 Nov «se
   riformuliamo l'elemento del voto, va riformulato ovunque»; Q-166…Q-175): one element for every score —
   food, meal, exercise, session, the day. **Shut**: the bars strip (width = weight, height = score), each
-  criterion's icon see-through over its bar, and the number tile, filled from the bottom by a wave to its
-  percentage in its judgement colour. **Open**: the chart on top — the **fan** from 5 criteria (angle =
+  criterion's icon see-through over its bar, and the number tile on the plain ground, its percentage the level 3 high
+  at its foot in its judgement colour, every fill a plain colour (fleet P-120: no wave, light or shadow). **Open**: the chart on top — the **fan** from 5 criteria (angle =
   weight, reach = score), else the **bars** (Q-168) — on one zoom of the scale for every score: 0–40 the
   inner quarter, 40–70 the next 30 %, 70–100 the outer 45 % (Q-173); it reaches only to the 70 when
   nothing passes it (Q-177 (a)). The 70 is one crisp light line over the fill, the 40 a faint line; each

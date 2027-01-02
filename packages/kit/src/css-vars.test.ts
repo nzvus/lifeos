@@ -19,3 +19,15 @@ it("every CSS variable read with no fallback is defined", () => {
   expect(bare.length).toBeGreaterThan(1000);
   expect([...new Set(bare)].filter((v) => !set.has(v))).toEqual([]);
 });
+
+it("a colour of one theme is set in the other too", () => {
+  // a stato's line had its colour in the dark alone: in the light it was drawn in none (2 Jan)
+  const css = read("../styles", /^tokens\.css$/);
+  const names = (theme: string) =>
+    new Set(
+      css
+        .match(new RegExp(`\\[data-theme="${theme}"\\] \\{[^}]*`))![0]
+        .match(/--[\w-]+(?=:)/g),
+    );
+  expect([...names("dark")].filter((v) => !names("light").has(v))).toEqual([]);
+});
