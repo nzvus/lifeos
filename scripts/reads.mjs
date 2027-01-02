@@ -422,7 +422,7 @@ const GROUP = {
   readHistoryRows: ["F", "exercises · sets, loads, reps · their sessions in a frame"],
   readMuscleDays: ["F", "exercises · days by main muscle · the day −148 to the day"],
   readTrainingHistory: ["C", "readHistoryRows → historyOf, the day −120 to the day"],
-  readWeekWork: ["F", "sets · working sets by exercise · the last N days"],
+  readWeekWork: ["F", "sets · working sets by exercise · the last 7 days"],
   readExerciseLog: ["F", "sessions · sets by exercise · all time"],
   readRoutineSession: [
     "F",
