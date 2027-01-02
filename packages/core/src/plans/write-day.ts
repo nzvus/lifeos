@@ -25,6 +25,7 @@ import { checkEntry, type CheckedEntry } from "../entries";
 import { DAY_PART } from "../entries/day-part";
 import { checkedEntry, time } from "../entries/inputs";
 import { entryLater } from "../entries/write";
+import { dishWeight, type DishWeight } from "../food/dish-weight";
 import { ESTIMATE_CONFIDENCE, recipeLines } from "../food/meal";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind } from "../kinds";
@@ -210,6 +211,7 @@ export async function plannedRows(
       day,
       made,
       (id) => lines.get(id) ?? null,
+      recipes.find((x) => x.recipeId === p.itemId)?.cooked,
       repeated.get(p.block!.id),
       way,
     );
@@ -289,6 +291,8 @@ function entryOf(
   /** How its object's entry is made; null: it holds none, or one with no such entry. */
   made: MadeAs | null,
   linesOf: (recipeId: string) => CheckedEntry["lines"] | null,
+  /** What its ricetta weighs cooked, once weighed (W-159). */
+  weight: DishWeight | undefined,
   /** A blocco of foods' own lines (PL-44). */
   own?: NonNullable<CheckedEntry["lines"]>,
   /** Its percorso, for a blocco of one. */
@@ -324,6 +328,8 @@ function entryOf(
       startMin: minute,
       endMin: minute !== null && lasts ? minute + lasts : null,
       values,
+      // a repeat's is the one its own voce had, in its defaults
+      weight: lines ? (weight ?? dishWeight(b.defaults)) : undefined,
       note: "",
       forPart: p.part !== null,
       asks: again,

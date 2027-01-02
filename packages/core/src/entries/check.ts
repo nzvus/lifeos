@@ -10,6 +10,7 @@
  * - Times are minutes of the logical day (`DayMin`); an interval needs its
  *   start, and its end after it. `day` stays the day the person chose.
  */
+import { weightRows, type DishWeight } from "../food/dish-weight";
 import type { DayClock, IsoDate } from "../engines/time";
 import { instantAt, logicalDay } from "../engines/time";
 import type { Field, Kind } from "../kinds";
@@ -24,6 +25,8 @@ export type EntryInput = {
   /** Field key → the form's raw value ("" = not given). */
   values: Record<string, string>;
   note: string;
+  /** What the dish it is of weighs cooked (W-159): its own from now on, whatever the ricetta weighs later. */
+  weight?: DishWeight | undefined;
   /** Planned for a part of the day: an interval too then has no start, none is made up (PRD-22). */
   forPart?: boolean;
   /** A reminder (PL-44): what it must have is still to be measured, and is asked when it is done. */
@@ -172,7 +175,7 @@ export function checkEntry(
       startAt: at(input.startMin),
       endAt: interval ? at(input.endMin) : null,
       note: input.note.trim(),
-      values,
+      values: [...values, ...weightRows(input.weight)],
     },
   };
 }

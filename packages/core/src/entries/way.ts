@@ -9,6 +9,7 @@ import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, entries, entryValues } from "../db/schema";
 import { driftAsked } from "../catalog/keep-past";
+import { DISH_WEIGHT_FIELDS, weightRows } from "../food/dish-weight";
 import { ownedBy, type Owner } from "../identity/owner";
 import { isEaten } from "../kinds";
 import { levelOf, madeOf } from "../kinds/traits";
@@ -63,8 +64,13 @@ export const setEntryWayVerb = defineVerb({
     /** Its numbers are typed by eye, all or some (MOD-12). */
     estimated: z.boolean(),
     confidence: z.string(),
+    /** What the whole of it weighs cooked, once weighed (W-159). */
+    weight: z.object({ grams: z.number(), from: z.number() }).optional(),
   }),
-  write: async (w, { id, wayId, lines, estimated, confidence }): Promise<boolean> => {
+  write: async (
+    w,
+    { id, wayId, lines, estimated, confidence, weight },
+  ): Promise<boolean> => {
     const on = { entry: id };
     const read = await w.underLock({
       entry: entryAsked(w.db, w.owner, id),
@@ -91,16 +97,21 @@ export const setEntryWayVerb = defineVerb({
       itemId: wayId,
       confidence,
     });
-    // a stima's own name was the other ricetta's
+    // a stima's own name was the other ricetta's, and so the cooked weight
     await w.dropLater(
       entryValues,
       and(
         eq(entryValues.entryId, id),
-        inArray(entryValues.field, ["estimated", "label"]),
+        inArray(entryValues.field, ["estimated", "label", ...DISH_WEIGHT_FIELDS]),
       )!,
     );
     if (estimated)
       await w.addLater(entryValues, [{ entryId: id, field: "estimated", bool: true }]);
+    if (weight)
+      await w.addLater(
+        entryValues,
+        weightRows(weight).map((v) => ({ entryId: id, ...v })),
+      );
     await dropLines(w, id);
     await linesLater(w, id, own);
     return true;

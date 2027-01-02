@@ -238,13 +238,14 @@ const SERVINGS_MAX = 20;
  * The multiplier of a live meal or intake, as the day's −/+ sets it (ledger
  * FOOD-38, FOOD-47; v1's S-T10): 1 is stored as nothing. Answers the servings
  * it had before (null for 1), for Undo; undefined when there is no such live
- * meal or intake, or the number is not one (> 0, ≤ 20, 2 decimals).
+ * meal or intake, or the number is not one (> 0, ≤ 20, the column's 4 decimals: grams on the
+ * plate over the dish's, W-159).
  */
 export const setEntryServingsVerb = defineVerb({
   name: "setEntryServings",
   input: z.object({ id: z.string(), servings: z.string() }),
   write: async (w, { id, servings }) => {
-    if (!/^\d{1,2}(\.\d{1,2})?$/.test(servings)) return undefined;
+    if (!/^\d{1,2}(\.\d{1,4})?$/.test(servings)) return undefined;
     const n = Number(servings);
     if (!(n > 0) || n > SERVINGS_MAX) return undefined;
     const was = await replaceNum(

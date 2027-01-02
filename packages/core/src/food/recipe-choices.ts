@@ -15,6 +15,7 @@ import { among } from "../plans/items";
 import { recipeChoices, USE_DAYS, type FoodChoice, type RecipeChoice } from "./choices";
 import { VALUE, type Ids, type Rows } from "./foods-asked";
 import { ESTIMATE_MARK, mealCatalogs } from "./recipes";
+import { DISH_WEIGHT_FIELDS, dishWeight } from "./dish-weight";
 import { MEAL_ESTIMATE_FIELDS } from "./meal-estimate";
 import { withWays } from "./ways";
 
@@ -92,7 +93,11 @@ const dishValuesAsked = (db: Db, owner: Owner, ids: Ids) =>
       and(
         ownedBy(catalogValues, owner),
         among(catalogValues.itemId, ids),
-        inArray(catalogValues.field, [ESTIMATE_MARK, WAY_FIELD, ...MEAL_ESTIMATE_FIELDS]),
+        inArray(catalogValues.field, [
+          ...[ESTIMATE_MARK, WAY_FIELD],
+          ...DISH_WEIGHT_FIELDS,
+          ...MEAL_ESTIMATE_FIELDS,
+        ]),
       ),
     );
 
@@ -145,6 +150,7 @@ export function recipesFrom(
       defaults: x.defaults,
     })),
   );
+  const weights = weightsIn(values);
   const stored = (id: string) =>
     own(id)
       .filter((x) => family.has(x.partItemId))
@@ -168,7 +174,14 @@ export function recipesFrom(
     new Map(all.map((r) => [r.id, r.name])),
   ).map((c) => {
     const parents = stored(c.recipeId);
-    return parents.length > 0 ? { ...c, parents } : c;
+    const cooked = weights.get(c.recipeId);
+    // of its foods alone: a typed pasto among them has no weight to share out
+    const weighed = cooked && !c.estimate && !c.parts.some((p) => p.mealEstimate);
+    return {
+      ...c,
+      ...(weighed ? { cooked } : {}),
+      ...(parents.length > 0 ? { parents } : {}),
+    };
   });
   return withWays(
     choices,
@@ -180,6 +193,15 @@ export function recipesFrom(
       ),
     ),
   );
+}
+
+/** Each dish's cooked weight, by id, among its values. */
+function weightsIn(values: Rows<typeof dishValuesAsked>) {
+  const by = new Map<string, Record<string, unknown>>();
+  for (const v of values)
+    if (v.num !== null && DISH_WEIGHT_FIELDS.some((f) => f === v.field))
+      by.set(v.itemId, { ...by.get(v.itemId), [v.field]: v.num });
+  return new Map([...by].map(([id, v]) => [id, dishWeight(v)]));
 }
 
 /** Pure: the saved estimates' totals by recipe; a recipe without the mark is none. */

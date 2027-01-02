@@ -174,32 +174,27 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-61** Caffeine left(t) = Σ dose × ½^(h / 5 h). Bedtime = that evening's sleep, else the median of his
   last 14 nights, else 23:30 said «di solito». A personal half-life 3/5/7 h waits for BODY-11. [FOOD-40,
   compounds §5; EFSA 2015] — Today: built.
-- **FD-62** Caffeine judged: day ≤ 400 mg (FD-31), one dose ≤ 200 mg; at bedtime < 50 mg ottimo, 50–100 ok,
-  > 100 pessimo; last coffee = bedtime − 9 h (a dose > 150 mg: − 13 h). The pill shows only when one of
-  these is off; the coffee's mg always. [FOOD-40, compounds §5 §9; Gardiner 2023
+- **FD-62** Caffeine judged: day ≤ 400 mg (FD-31), one dose ≤ 200 mg; at bedtime < 50 mg ottimo, 50–100 ok, > 100 pessimo; last coffee = bedtime − 9 h
+  (a dose > 150 mg: − 13 h). The pill shows only when one of these is off; the coffee's mg always. [FOOD-40, compounds §5 §9; Gardiner 2023
   doi:10.1016/j.smrv.2023.101764; Drake 2013 doi:10.5664/jcsm.3170] — Today: built.
 - **FD-63** Creatine stores: S_t = min(1, S_{t−1}(1 − k) + r × dose_t ÷ E_max), E_max = 0.35 g/kg × W (else
   last weigh-in, else 75 kg), k = 0.06/day, r = 0.5, S_0 = 0; shown daily once ever logged («scorte ≈ 83 % ·
   in calo da 3 giorni»), and on a session. Supersedes «days ≥ 3 g of 28» (FOOD-02, FOOD-18, ranges §5).
   [FOOD-40, compounds §5; Hultman 1996 doi:10.1152/jappl.1996.81.1.232; Kreider 2017
   doi:10.1186/s12970-017-0173-z] — Today: built; water note on early weigh-ins not built.
-- **FD-64** *(Z5; OBJ-02, OBJ-22, ATT-13, ATT-63)* **An intake is a food taken at its dose** (Q-132 (a), Q-145 (a);
-  his W-27 «spero non siano pasti registrati… ripensato da capo»): one food at an hour, no role, no score, no energy
-  strip, no kcal on its row, judged by what it carries (FD-62, FD-63, FD-65); water keeps its type (FD-73). A food is
-  taken by doses when it bears the mark «presa a dosi»: his yes or no, else proposed on when it carries a compound of
-  FD-65 — never by its kcal, nor by a «Di solito» alone. Its dose is its «Di solito» (PAT-107), else the last amount
-  used, with the dose's name when it has one. One tap logs dose × 1; counted in nutrients, compounds and fluids;
-  inside a meal it stays a line. It has its compound's line on the day, «presa · non presa» and an optional daily goal
-  (ATT-13, ATT-14, ATT-63, ATT-64); the Library lists it, «Assunzioni», in the food's box; no saved meal stands for it
-  (over «yc» q2, 20 Nov). [FOOD-03, FOOD-05, FOOD-44] — Today: built (`core/food/intake.ts`, its test); the mark is set
-  only on the old form (`/aggiungi/assunzione`): no tile on the food's box.
-- **FD-65** **Composti**, a group beside Vitamine e Minerali, per 100 with its source, shown only where
-  present: caffeine (mg), creatine (g), taurine (mg); another (beta-alanine, L-carnitine,
-  glucuronolactone) joins only when a food of his carries it (PRD-02). Each is judged like a limit
-  (FD-33): caffeine FD-62, creatine FD-63, taurine ≤ 3 g a day (the observed safe level, Shao &
-  Hathcock 2008, Regul. Toxicol. Pharmacol. 50(3):376–399; EFSA 2009 doi:10.2903/j.efsa.2009.935).
-  Any compound proposes an intake (FD-64). [his «yc» on Q-30 (1)–(3), 24 Nov; proposal §246]
-  — Today: built (`core/food/compounds.ts`, `features/day/nutrients.ts`); the barcode fills taurine.
+- **FD-64** *(Z5; OBJ-02, OBJ-22, ATT-13, ATT-63)* **An intake is a food taken at its dose** (Q-132 (a), Q-145 (a); his W-27 «spero non siano pasti
+  registrati… ripensato da capo»): one food at an hour, no role, no score, no energy strip, no kcal on its row, judged by what it carries (FD-62,
+  FD-63, FD-65); water keeps its type (FD-73). A food is taken by doses when it bears the mark «presa a dosi»: his yes or no, else proposed on when it
+  carries a compound of FD-65 — never by its kcal, nor by a «Di solito» alone. Its dose is its «Di solito» (PAT-107), else the last amount used, with
+  the dose's name when it has one. One tap logs dose × 1; counted in nutrients, compounds and fluids; inside a meal it stays a line. It has its
+  compound's line on the day, «presa · non presa» and an optional daily goal (ATT-13, ATT-14, ATT-63, ATT-64); the Library lists it, «Assunzioni», in
+  the food's box; no saved meal stands for it (over «yc» q2, 20 Nov). [FOOD-03, FOOD-05, FOOD-44] — Today: built (`core/food/intake.ts`, its test);
+  the mark is set only on the old form (`/aggiungi/assunzione`): no tile on the food's box.
+- **FD-65** **Composti**, a group beside Vitamine e Minerali, per 100 with its source, shown only where present: caffeine (mg), creatine (g), taurine
+  (mg); another (beta-alanine, L-carnitine, glucuronolactone) joins only when a food of his carries it (PRD-02). Each is judged like a limit (FD-33):
+  caffeine FD-62, creatine FD-63, taurine ≤ 3 g a day (the observed safe level, Shao & Hathcock 2008, Regul. Toxicol. Pharmacol. 50(3):376–399; EFSA
+  2009 doi:10.2903/j.efsa.2009.935). Any compound proposes an intake (FD-64). [his «yc» on Q-30 (1)–(3), 24 Nov; proposal §246] — Today: built
+  (`core/food/compounds.ts`, `features/day/nutrients.ts`); the barcode fills taurine.
 
 ## 8. Water
 - **FD-70** Need = EFSA AI of total water, drinks and food (2.5 l men, 2.0 women) + sweat per session: 0.7 l/h with no intensity said (weights;
@@ -213,11 +208,16 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   ≤ 0,3 l in the 2 h before bed: «dell'app*», W-162); none for the sweat drunk back in 2 h (NATA 2017: that fits two sessions a day). [E7] —
   Today: built, one function for the server and the device (`packages/app`); open, two numbers, drunk and food («≥» with a value missing), the rest at its «?».
 - **FD-73** Water keeps its own type (ml), shown as an intake (same row and door, +250 / +500). [objects §9.5] — Today: built.
+- **FD-74** A dish weighed once cooked: a ricetta takes one optional «Peso cotto», the grams of all its lines make (one «× 1»), held with what they
+  weighed as they went in. Its voce copies both (ADR-0007): weighed again, no voce moves. On the day the grams on the plate stand in the place of the
+  «× n», still what is stored (grams ÷ weight). Its water = its foods' raw water less the weight lost, never under 0, in place of the cotture's
+  yields, never both. Lines changed since: the same share lost, its tile «cambiata». Refused: under its macros, over 50 kg; marked «da controllare»:
+  past what any cottura does (CREA, 46–247 %). None for a dish holding a typed pasto. [W-159, Q-699 (a)] — Today: built (`core/food/dish-weight.ts`).
 
 ## 9. Costs
-- **FD-80** Three numbers never mixed: **cost** of what is eaten (Food, always «≈»), **speso** (Money
-  movements, exact), value at home (not now, x03). The score and the cost sit side by side, never merged (Rao
-  2013 doi:10.1136/bmjopen-2013-004277). [HOME-14, costs §1 §3] — Today: built for the cost.
+- **FD-80** Three numbers never mixed: **cost** of what is eaten (Food, always «≈»), **speso** (Money movements, exact), value at home (not now, x03).
+  The score and the cost sit side by side, never merged (Rao 2013 doi:10.1136/bmjopen-2013-004277). [HOME-14, costs §1 §3] — Today: built for the
+  cost.
 - **FD-81** Price per kg: a format's = cents ÷ package size of its latest observation per shop up to the
   day (cheapest shop); a brand's = median of its formats; an ingredient line with no product = FD-02's product.
   Observations come from «Aggiorna prezzo» and purchases (the pantry survives only as this, x03); a price

@@ -158,6 +158,14 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
     const at = p.items.find((i) => i.id === id)?.catalog as TurnTo;
     return { id, to: (r.next() < 0.1 ? null : WAS[at]) ?? "food" };
   },
+  weighDish: (r, p) => ({
+    id:
+      r.next() < 0.7
+        ? named(p, "Porridge ai frutti")
+        : anItem(r, p, "recipe", "recipe_way"),
+    grams: r.pick([250, 312.5, 900, 1, 0]),
+    today: DAYS[1],
+  }),
   cookDish: (r, p) => {
     const again = r.next() < 0.5;
     const id =
