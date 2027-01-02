@@ -11,25 +11,22 @@ vi.mock("./pausa-push", () => ({ usePausaPush: () => {} }));
 
 import { checkSet, type SetInput } from "@lifeos/core/training/set-input";
 import { training } from "@/i18n/training";
-import { done, exercise, online, open, phone, T0, wait } from "./test-gym";
+import {
+  done,
+  doSet,
+  exercise,
+  lost,
+  online,
+  open,
+  phone,
+  T0,
+  wait,
+  waiting,
+} from "./test-gym";
 
 type Tick = (...a: unknown[]) => Promise<unknown>;
-const lost = () => Promise.reject(new TypeError("Failed to fetch"));
 const never = () => new Promise(() => {});
 const { notSaved: NOT_SAVED, onPhone: ON_PHONE } = training.gym;
-/** «Parti», 20 s of set after its setup, «Serie fatta»; a pair: both sides. */
-const doSet = async (see: ReturnType<typeof open>, pair = false) => {
-  see.tap();
-  await wait(25);
-  see.shown("reps");
-  see.tap();
-  if (pair) {
-    await wait(30);
-    see.shown("reps");
-    see.tap();
-  }
-  await wait(0);
-};
 /** What was sent: its exercise, its numbers, its id, its times and its sides. */
 const sentBy = (tick: { mock: { calls: unknown[][] } }, n: number) => {
   const [entry, , input, timing] = tick.mock.calls[n]!;
@@ -39,15 +36,6 @@ const sentBy = (tick: { mock: { calls: unknown[][] } }, n: number) => {
     timing: { id: string; startedAt: number; endedAt: number };
   };
 };
-/** What the phone keeps, the oldest first. */
-const waiting = () =>
-  (
-    (
-      JSON.parse(phone.get("lifeos:gym:s") ?? "{}") as {
-        sent?: { id: string; endedAt: number }[];
-      }
-    ).sent ?? []
-  ).sort((a, b) => a.endedAt - b.endedAt);
 /** The refusals of the server's own check. */
 const real: Tick = async (_e, position, input) => {
   const c = checkSet(input as SetInput);

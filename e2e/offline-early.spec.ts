@@ -4,10 +4,9 @@
  * made on it once, and is not there after a write, nor on a diary that is shut. Made-up data
  * (`made-up.ts`); run by `playwright.offline.config.ts`.
  */
-import { gunzipSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
 import { NOW } from "./places";
-import { begin, context, finish, open, signIn, turnOn, URL0 } from "./offline";
+import { begin, context, finish, glasses, open, signIn, turnOn, URL0 } from "./offline";
 
 let page: Page;
 test.describe.configure({ mode: "serial" });
@@ -182,26 +181,16 @@ test("at every hour it covers: the live day in the same places, and no other wor
   }
 });
 
-/** The glasses the server holds. */
-async function water(): Promise<number> {
-  const r = await context.request.get(URL0 + "/api/sync/load");
-  expect(r.status()).toBe(200);
-  const { tables } = JSON.parse(gunzipSync(await r.body()).toString()) as {
-    tables: { entries: { kind: string; deletedAt: string | null }[] };
-  };
-  return tables.entries.filter((e) => e.kind === "water" && !e.deletedAt).length;
-}
-
 test("a tap on it is done once, on the live day; the write leaves no old drawing", async () => {
   await openAt(Date.parse(NOW));
   await expect(page.locator(".k-week")).toBeVisible();
   await page.waitForTimeout(2500);
-  const before = await water();
+  const before = await glasses(context);
   const { hidden } = await openAt(Date.parse(NOW), true);
   expect(hidden).toBe(false);
   await expect(page.getByText("Acqua · 250 ml").first()).toBeVisible();
   await page.waitForTimeout(1500);
-  expect(await water()).toBe(before + 1);
+  expect(await glasses(context)).toBe(before + 1);
   // written: the browser closed at once, the next opening shows no day from before the glass
   await context.close();
   page = await open(true);

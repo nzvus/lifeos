@@ -5,7 +5,7 @@ import type { Db } from "@lifeos/core/db/db";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import type { IsoDate } from "@lifeos/core/engines/time";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
-import { clock, on, TODAY } from "@lifeos/core/plans/test-repeat";
+import { clock } from "@lifeos/core/plans/test-repeat";
 import { writeDayPlan } from "@lifeos/core/plans/write-day";
 import { act, undo } from "@lifeos/core/verbs";
 import { ownerTables } from "@lifeos/core/verbs/property";
@@ -16,12 +16,13 @@ import { removeEntry, removeLine, removePlanned } from "./day-acts";
 import { skipRepeat } from "./repeat-acts";
 import {
   asks,
-  BY_HAND,
+  DAYS,
   EVENING,
   NIGHT,
   planBed,
   stands,
   THINGS,
+  type Case,
   type Kind,
   type Thing,
 } from "./test-planned";
@@ -37,7 +38,7 @@ let db: Db;
 let close: () => Promise<void>;
 let a: Owner;
 let n = 0;
-const { thing, repeat, both, others, place, kept, written, filled } = planBed(() => ({
+const { thing, repeat, cases, both, others, place, kept, filled } = planBed(() => ({
   db,
   a,
 }));
@@ -83,71 +84,6 @@ const line: typeof WAYS = {
   },
 };
 
-type Case = {
-  name: string;
-  /** What the day holds before and after, by its hours. */
-  before: number[];
-  after: number[];
-  /** Puts it there; the entry to take out. */
-  set: (t: Thing, day: IsoDate) => Promise<string>;
-};
-const CASES: Case[] = [
-  {
-    ...{ name: "planned by hand alone", before: [BY_HAND], after: [] },
-    set: (t, day) => t.put(day, BY_HAND),
-  },
-  {
-    ...{ name: "by hand over a repeat", before: [BY_HAND], after: [] },
-    set: async (t, day) => {
-      await repeat(t, EVENING);
-      return t.put(day, BY_HAND);
-    },
-  },
-  {
-    ...{ name: "written by the repeat", before: [EVENING], after: [] },
-    set: async (t, day) => written(await repeat(t, EVENING), day, EVENING),
-  },
-  {
-    name: "by hand over one of two repeats",
-    ...{ before: [EVENING, NIGHT], after: [NIGHT] },
-    set: async (t, day) => {
-      await repeat(t, EVENING);
-      await repeat(t, NIGHT);
-      return t.put(day, EVENING);
-    },
-  },
-  {
-    name: "by hand at another hour over two repeats",
-    ...{ before: [BY_HAND, NIGHT], after: [NIGHT] },
-    set: async (t, day) => {
-      await repeat(t, EVENING);
-      await repeat(t, NIGHT);
-      return t.put(day, BY_HAND);
-    },
-  },
-  {
-    name: "written by one of two repeats",
-    ...{ before: [EVENING, NIGHT], after: [NIGHT] },
-    set: async (t, day) => {
-      const first = await repeat(t, EVENING);
-      await repeat(t, NIGHT);
-      return written(first, day, EVENING);
-    },
-  },
-  {
-    name: "by hand beside the repeat's own row",
-    ...{ before: [BY_HAND, EVENING], after: [EVENING] },
-    set: async (t, day) => {
-      await written(await repeat(t, EVENING), day, EVENING);
-      return t.put(day, BY_HAND);
-    },
-  },
-];
-const DAYS = [
-  ["today", TODAY],
-  ["a coming day", on(3)],
-] as const;
-
 /** Taken out: gone in both places, never written again, no other day moved, undone whole. */
 async function takenOut(
   t: Thing,
@@ -177,7 +113,7 @@ describe.each(THINGS)("a %s", (kind) => {
       ...(kind === "cibo" ? line : {}),
     };
     describe.each(Object.keys(ways))("by %s", (way) => {
-      it.each(CASES)("$name", async (c) => {
+      it.each(cases)("$name", async (c) => {
         const t = await thing(kind);
         const id = await c.set(t, day);
         await takenOut(t, day, c, () => ways[way]!(id, day, kind));

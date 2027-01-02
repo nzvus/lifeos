@@ -16,7 +16,8 @@ import {
   type PlanAction,
   type RepeatDraft,
 } from "@lifeos/kit";
-import type { Asked, RepeatNow, RepeatWhen } from "@lifeos/core/plans/repeat";
+import type { RepeatNow, RepeatWhen } from "@lifeos/core/plans/repeat";
+import type { Asked } from "@lifeos/core/sync/asked";
 import { repeat as W } from "@/i18n/repeat";
 import { askedAgain, type Lost } from "./ask-once";
 import type { RepeatRow } from "./repeat-row";

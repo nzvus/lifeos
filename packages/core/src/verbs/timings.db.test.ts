@@ -5,7 +5,7 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { MAX, recordTimings } from "../measures/timings";
 import { MEASURE_VERBS } from "./all";
 import { run, type Verb } from "./door";
-import { ownerTables, seeded, undoLoop, type Seeded } from "./property";
+import { eachVerb, ownerTables, seeded, type Seeded } from "./property";
 
 // PAT-24, Q-552 (a) (task 8 of change 2026-12-15-write-door): the waits his phone timed (OBJ-87,
 // DT-64) through the door. Each verb on 60 seeded batches over timings earlier runs kept, bad
@@ -59,34 +59,12 @@ describe("the waits timed on his phone through the door (PAT-24, Q-552 (a))", ()
     for (const v of MEASURE_VERBS) expect(INPUTS[v.name], v.name).toBeDefined();
   });
 
-  it.each(MEASURE_VERBS.map((v) => [v.name, v] as const))(
-    "%s: a bad input is refused and writes nothing",
-    async (_name, verb) => {
-      const before = await tables(a);
-      const r = await run(db, a, asVerb(verb), 42);
-      expect(r.ok).toBe(false);
-      expect(await tables(a)).toEqual(before);
-    },
-  );
-
-  const wrote: Record<string, number> = {};
-  afterAll(() =>
-    console.log("measure verbs, runs that wrote of 60:", JSON.stringify(wrote)),
-  );
-
-  it.each(MEASURE_VERBS.map((v) => [v.name, v] as const))(
-    "%s: do then undo leaves every table as it was",
-    async (_name, verb) => {
-      const r = seeded(verb.name.length * 7919 + verb.name.charCodeAt(2));
-      wrote[verb.name] = await undoLoop(
-        { db, a, b },
-        MEASURE_VERBS.map(asVerb),
-        asVerb(verb),
-        r,
-        (name) => INPUTS[name]!(r),
-        { keep: () => run(db, a, asVerb(verb), INPUTS[verb.name]!(r)) },
-      );
-    },
+  eachVerb(
+    "measure verbs",
+    MEASURE_VERBS.map(asVerb),
+    () => ({ db, a, b }),
+    (name, r) => INPUTS[name]!(r),
+    { loop: (verb, r) => ({ keep: () => run(db, a, verb, INPUTS[verb.name]!(r)) }) },
   );
 
   it("the old function writes the batch for its owner only, and an empty one opens nothing", async () => {

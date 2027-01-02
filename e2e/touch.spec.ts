@@ -1,10 +1,11 @@
 // A finger, by the browser's own touch: what it scrolls (W-280, §241 (b)); and the day's bar with
 // a toast, the arrows and its numbers (W-266).
 import { readFileSync } from "node:fs";
-import { devices, expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { TOAST_MS } from "../packages/kit/src/toast";
 import { galleryWhole } from "./gallery";
-import { MADE_UP, NOW, PAGES } from "./places";
+import { mine, touch } from "./phone";
+import { PAGES } from "./places";
 
 // each test sets its own widths: once is enough
 test.skip(({ viewport }) => viewport?.width !== 390, "run at one width");
@@ -21,15 +22,7 @@ const PHONES = [
  * «back», from the screen's edge).
  */
 async function finger(page: Page) {
-  const cdp = await page.context().newCDPSession(page);
-  const send = (
-    type: "touchStart" | "touchMove" | "touchEnd" | "touchCancel",
-    at?: [number, number],
-  ) =>
-    cdp.send("Input.dispatchTouchEvent", {
-      type,
-      touchPoints: at ? [{ x: at[0], y: at[1] }] : [],
-    });
+  const send = touch(await page.context().newCDPSession(page));
   return async <T = void>(
     x: number,
     y: number,
@@ -61,20 +54,6 @@ function kinds() {
     .split(/,(?![^(]*\))/)
     .map((s) => s.trim())
     .filter(Boolean);
-}
-
-/** The made-up account's own page, on a phone. */
-async function mine(browser: Browser, viewport: { width: number; height: number }) {
-  const context = await browser.newContext({
-    ...devices["iPhone 13"],
-    viewport,
-    colorScheme: "dark",
-    baseURL: MADE_UP.url,
-    storageState: MADE_UP.state,
-  });
-  const page = await context.newPage();
-  await page.clock.setFixedTime(new Date(NOW));
-  return page;
 }
 
 /** A finger on one row of each of `kinds`, up and then along: what went wrong, what is not there. */
@@ -165,12 +144,7 @@ test("after a piece is flicked sideways the next tap is a tap (W-216 (5))", asyn
     on: Page,
     [selector, by, wait]: [string, number, number],
   ) => {
-    const finger = await on.context().newCDPSession(on);
-    const send = (type: "touchStart" | "touchMove" | "touchEnd", at?: [number, number]) =>
-      finger.send("Input.dispatchTouchEvent", {
-        type,
-        touchPoints: at ? [{ x: at[0], y: at[1] }] : [],
-      });
+    const send = touch(await on.context().newCDPSession(on));
     const at = await on
       .locator(selector)
       .first()

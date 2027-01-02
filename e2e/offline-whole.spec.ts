@@ -4,15 +4,17 @@
  * day; the sign of what still waits to be sent; a finished session's set changed here; a session
  * started from the add, by the server. Made-up data (`made-up.ts`), the clock at `NOW`.
  */
-import { gunzipSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
 import { TODAY } from "./places";
 import {
   live,
   begin,
   context,
+  drink,
   finish,
+  glasses,
   kept,
+  loaded,
   open,
   serverDown,
   serverUp,
@@ -58,24 +60,7 @@ const places = async (page: Page) => {
   );
 };
 const sign = (page: Page) => page.getByRole("img", { name: /da inviare$/ });
-const drink = async (page: Page) => {
-  await page.getByRole("button", { name: "Aggiungi 250 ml di acqua" }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "Acqua · 250 ml" }),
-  ).toBeVisible();
-};
-const onServer = async () => {
-  const r = await context.request.get(URL0 + "/api/sync/load");
-  expect(r.status()).toBe(200);
-  return (
-    JSON.parse(gunzipSync(await r.body()).toString()) as {
-      tables: Record<string, Record<string, unknown>[]>;
-    }
-  ).tables;
-};
-const drinks = async () =>
-  (await onServer())["entries"]!.filter((e) => e["kind"] === "water" && !e["deletedAt"])
-    .length;
+const drinks = () => glasses(context);
 
 let page: Page;
 const drawn: Record<string, string[]> = {};
@@ -218,7 +203,8 @@ test("a set of a finished session changed with no network: drawn, kept, then on 
     await page.getByRole("button", { name: /^Total body .*Tocca per aprire$/ }).click();
   };
   const stored = async () =>
-    (await onServer())["training_sets"]!.filter((s) => s["reps"] === 11).length;
+    (await loaded(context)).tables["training_sets"]!.filter((s) => s["reps"] === 11)
+      .length;
   const had = await stored();
   await context.setOffline(true);
   await light();

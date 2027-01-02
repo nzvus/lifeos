@@ -11,7 +11,7 @@ import Big from "big.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
-import { createTestDb, createTestUser } from "../db/test-db";
+import { counting, createTestDb, createTestUser } from "../db/test-db";
 import { loadDays, type DayItem } from "../day";
 import { addDays, daysOf, instantAt, isoWeek, type IsoDate } from "../engines/time";
 import { lineTotals } from "../food/totals";
@@ -198,7 +198,7 @@ function answered(a: ReadAnswer) {
 describe("the read door (PAT-114, MOD-56)", () => {
   let db: Db;
   let plain: Db;
-  let statements = 0;
+  let sent: ReturnType<typeof counting>;
   const closing: (() => Promise<void>)[] = [];
   const people: { owner: Owner; made: Made }[] = [];
   let lone: { owner: Owner; made: Made };
@@ -213,11 +213,7 @@ describe("the read door (PAT-114, MOD-56)", () => {
     const p = await createTestDb({ reads: "plain" });
     plain = p.db as never as Db;
     closing.push(p.close);
-    const query = p.client.query.bind(p.client);
-    p.client.query = ((...args: Parameters<typeof query>) => {
-      statements += 1;
-      return query(...args);
-    }) as typeof p.client.query;
+    sent = counting(p.client);
 
     const person = async (
       on: Db,
@@ -622,9 +618,9 @@ describe("the read door (PAT-114, MOD-56)", () => {
     let known = 0;
     for (let run = 0; run < 40; run++) {
       const req = { ...request(r, lone.made), frame: frames[run % frames.length]! };
-      statements = 0;
+      sent.n = 0;
       const a = answered(await ask(plain, lone.owner, req));
-      expect(statements, JSON.stringify(req)).toBe(1);
+      expect(sent.n, JSON.stringify(req)).toBe(1);
       known += a.measures.flatMap((m) => m.points).filter((p) => p.done.known).length;
     }
     // the requests found his rows: the one statement is not an empty one
@@ -659,13 +655,13 @@ describe("the read door (PAT-114, MOD-56)", () => {
       { ...good, fields: [], aggregate: { type: "count" }, parts: "line" },
       { ...good, owner: "someone" },
     ];
-    statements = 0;
+    sent.n = 0;
     for (const request of bad)
       expect(
         await ask(plain, lone.owner, request),
         JSON.stringify(request),
       ).toMatchObject({ ok: false, refused: "invalid" });
-    expect(statements).toBe(0);
+    expect(sent.n).toBe(0);
     expect(await ask(plain, lone.owner, good)).toMatchObject({ ok: true });
   });
 });

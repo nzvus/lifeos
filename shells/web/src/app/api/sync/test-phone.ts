@@ -11,8 +11,36 @@ import { Device, overHttp } from "@lifeos/app/device/device";
 import { migrateDevice } from "@lifeos/app/device/migrate";
 import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
-import { ownedBy, type Owner } from "@lifeos/core/identity/owner";
+import { createTestUser } from "@lifeos/core/db/test-db";
+import { logicalDay } from "@lifeos/core/engines/time";
+import { readFoodChoices } from "@lifeos/core/food/catalog";
+import {
+  ownedBy,
+  ownerFromVerifiedSession,
+  type Owner,
+} from "@lifeos/core/identity/owner";
 import { ownerTables } from "@lifeos/core/verbs/property";
+
+/** The day of the tests of what Oggi writes. */
+export const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
+export const now = new Date("2026-12-22T09:00:00Z");
+export const TODAY = logicalDay(now, clock);
+let people = 0;
+/** A person on the server, with the settings. */
+export async function person(server: Db): Promise<Owner> {
+  const o = ownerFromVerifiedSession(
+    await createTestUser(server as never, `o${++people}@example.test`),
+  );
+  await server.insert(s.settings).values({ userId: o.id, timezone: "Europe/Rome" });
+  return o;
+}
+/** What a thing logged is given: that day, and the foods there are. */
+export const ctx = async (db: Db, o: Owner) => ({
+  clock,
+  now,
+  today: TODAY,
+  choices: await readFoodChoices(db, o, TODAY),
+});
 
 /** What happens to a send: lost before it lands, landed unheard, or landing later. */
 export type Fault = "lost" | "answer-lost" | "late" | null;
@@ -59,21 +87,24 @@ export async function phone(o: Owner, routes: Routes) {
   // the test drives the clock: a retry never runs by itself
   const device = new Device(db, overHttp(get), { later: () => () => {} });
   await device.open();
-  const outbox = () =>
-    db
-      .select()
-      .from(s.changes)
-      .where(and(ownedBy(s.changes, o), eq(s.changes.device, device.id)));
+  const waiting = () => outbox(db, device, o);
   /** Every held send lands, then syncs till the outbox is empty, then one more to pull. */
   const settle = async () => {
     net.fault = () => null;
     await net.land();
-    for (let k = 0; k < 6 && (await outbox()).length; k++) await device.kick();
+    for (let k = 0; k < 6 && (await waiting()).length; k++) await device.kick();
     await device.kick();
   };
-  return { db, device, net, outbox, settle, close: () => client.close() };
+  return { db, device, net, outbox: waiting, settle, close: () => client.close() };
 }
 export type Phone = Awaited<ReturnType<typeof phone>>;
+
+/** The device's own list: what it has not sent yet. */
+export const outbox = (db: Db, device: Device, o: Owner) =>
+  db
+    .select()
+    .from(s.changes)
+    .where(and(ownedBy(s.changes, o), eq(s.changes.device, device.id)));
 
 /** His tables but `timings`, which a device never holds (Q-592 (a)): each row as its JSON. */
 export async function drawn(db: Db, o: Owner) {

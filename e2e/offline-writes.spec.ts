@@ -5,7 +5,6 @@
  * when the browser is started again offline; with the network back the server holds each once, and
  * its own page says what the device's does. Made-up data (`made-up.ts`), the clock at `NOW`.
  */
-import { gunzipSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
 import { giveBand } from "./band-hand";
 import { idOf, TODAY } from "./places";
@@ -14,6 +13,7 @@ import {
   context,
   finish,
   kept,
+  loaded,
   open,
   says,
   serverDown,
@@ -30,16 +30,7 @@ const DINNER = idOf("meal" + TODAY + "20:15" + idOf("recipeRiso, pollo e zucchin
 const [RICE, , , OIL] = [0, 1, 2, 3].map((n) => idOf(LUNCH + n));
 
 type Row = Record<string, unknown>;
-/** His rows as the server holds them, asked as a device's first load asks. */
-async function loaded(): Promise<{
-  owner: { id: string };
-  tables: Record<string, Row[]>;
-}> {
-  const r = await context.request.get(URL0 + "/api/sync/load");
-  expect(r.status()).toBe(200);
-  return JSON.parse(gunzipSync(await r.body()).toString()) as never;
-}
-const onServer = async () => (await loaded()).tables;
+const onServer = async () => (await loaded(context)).tables;
 const ids = (rows: Row[]) => rows.map((r) => String(r["id"])).sort();
 
 const rowOf = (page: Page, id: string) => page.locator(`.k-swipe[data-part="${id}"]`);
@@ -271,7 +262,7 @@ test("a drink undone on another device and its ml changed here: said once, kept 
   await head.click();
 
   // the «Annulla» of its add on another device: its rows gone, in the list of changes
-  const { owner, tables } = await loaded();
+  const { owner, tables } = await loaded(context);
   const rows = (table: string, key: string) => ({
     table,
     before: tables[table]!.filter((r) => r[key] === drink).map((r) => ({

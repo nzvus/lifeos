@@ -7,8 +7,7 @@ vi.mock("react", async (orig) => ({
   ...(await import("../../../../../packages/kit/src/test-react")).react,
 }));
 
-import { draw, leave } from "../../../../../packages/kit/src/test-react";
-import type { ReactElement } from "react";
+import { all, draw, leave } from "../../../../../packages/kit/src/test-react";
 import { EmptyTime, OnRail } from "@lifeos/kit";
 import { Timeline, type Part } from "./Timeline";
 
@@ -19,12 +18,6 @@ const parts: Part[] = [
   { name: "Sera", from: 1110, to: 1440 },
   { name: "Notte", from: 1440, to: 1680 },
 ];
-type El = ReactElement<Record<string, unknown>>;
-function all(t: unknown): El[] {
-  if (Array.isArray(t)) return t.flatMap(all);
-  if (!t || typeof t !== "object" || !("props" in t)) return [];
-  return [t as El, ...all((t as El).props["children"])];
-}
 /** The rail in order: «now», each row's minute, each «+» with the minute it puts at. */
 function rail(nowAt: number | null, minutes: number[], gone = false) {
   const at: number[] = [];

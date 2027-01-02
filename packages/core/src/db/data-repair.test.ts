@@ -1,19 +1,11 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ownerFromVerifiedSession } from "../identity/owner";
 import { readBlocks } from "../plans/blocks";
 import * as s from "./schema";
 import * as L from "./schema/legacy-plans";
-import { createTestDb, createTestUser } from "./test-db";
+import { createTestDb, createTestUser, repair } from "./test-db";
 
-// A repair's SQL, as migrate applies it: statements split on drizzle's breakpoint.
-const repair = (name: string) =>
-  readFileSync(join(__dirname, "../../../../drizzle/" + name + ".sql"), "utf8")
-    .split("--> statement-breakpoint")
-    .map((x) => x.trim())
-    .filter(Boolean);
 const SQL = repair("0002_data_repair_orphans");
 
 describe("data repair R1, R3 (data-repair.md)", () => {

@@ -15,7 +15,7 @@ import {
   type Said,
   type Sent,
 } from "./run";
-import { ABSENT, answered, fileOf, handOf, keptOf } from "./test-hand";
+import { ABSENT, answered, fileOf, handOf, keptOf, storeOf } from "./test-hand";
 
 const NOW = Date.parse("2026-06-13T10:00Z");
 const ROWS: BandRows = {
@@ -130,10 +130,7 @@ describe("a run of the band (BD-44, DT-67, W-233)", () => {
 
   it("the app stopped while Gadgetbridge is waited for: the days are saved, and stay so", async () => {
     const held = new Map<string, string>();
-    const store = {
-      getItem: (k: string) => held.get(k) ?? null,
-      setItem: (k: string, v: string) => void held.set(k, v),
-    };
+    const store = storeOf(held);
     const file = fileOf(ROWS);
     const p = phone([file], { kept: keptFor("a", store) });
     p.deps.hand.ask = () => new Promise(() => {}); // the app is gone before any answer
@@ -344,10 +341,7 @@ describe("a run of the band (BD-44, DT-67, W-233)", () => {
 
   it("two owners on one phone never mix: their hour, their prints, their ids", async () => {
     const held = new Map<string, string>();
-    const store = {
-      getItem: (k: string) => held.get(k) ?? null,
-      setItem: (k: string, v: string) => void held.set(k, v),
-    };
+    const store = storeOf(held);
     const file = fileOf(ROWS);
     const [a, b] = ["a", "b"].map((owner) =>
       phone([file], { owner, kept: keptFor(owner, store) }),

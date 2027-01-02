@@ -7,7 +7,10 @@ Claude Code injects as context: what to read, the open change, the open lines of
 """
 import json
 import re
+from datetime import date
 from pathlib import Path
+
+from refused import refused
 
 ROOT = Path(__file__).resolve().parents[2]
 CHANGES = ROOT / "docs/spec/changes"
@@ -111,21 +114,9 @@ answers = [q for q in answers if q not in _settled]
 # Refused today (RULES_LOG 1 Dec, W-31 twice): a study first, never straight to a drawing; once
 # the study is done and he gave a direction, the next round goes on the same day (his 2 Dec;
 # design.md rule 3). The item carries the fixed mark `**Refused D Mon**`.
-from datetime import date
-_today = date.today()
-_mark = f"**Refused {_today.day} {_today.strftime('%b')}**"
-refused_today: set[str] = set()
-_item = None
-for _l in backlog:
-    _m = re.match(r"^- \*\*(W-\d+)\*\*", _l)
-    if _m:
-        _item = _m.group(1)
-    elif not _l.startswith(" "):
-        _item = None
-    if _item and _mark in _l:
-        refused_today.add(_item)
+refused_today = refused(backlog, date.today())
 due = [
-    *([f"REFUSED TODAY: {', '.join(sorted(refused_today))} — a study first; after the study and his direction, draw at once (no waiting a day)"]
+    *([f"REFUSED TODAY: {', '.join(refused_today)} — a study first; after the study and his direction, draw at once (no waiting a day)"]
       if refused_today else []),
     *([f"DUE: /triage — {len(inbox_open)} open inbox line(s)"] if inbox_open else []),
     *([f"DUE: /triage tutto — {len(to_answer)} items under «Needs you» (over {SWEEP_OVER}): "

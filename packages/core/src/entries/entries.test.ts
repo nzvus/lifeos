@@ -25,7 +25,6 @@ import {
   setEntryStatus,
   setEntryTime,
   setEntryEnd,
-  statusAt,
   swapPlannedStart,
   trashEntry,
   moveEntry,
@@ -294,20 +293,9 @@ describe("writing an entry", () => {
     expect(await note()).toBe("");
   });
 
-  it("MOD-15: the time decides — after now + 20 min previsto, at now or before fatto; saltato stays", async () => {
+  it("MOD-15, the day's half (the time's: `timing.test.ts`): a day to come is previsto", async () => {
     const now = new Date("2026-11-15T15:00:00Z");
-    const at = (min: number) => new Date(now.getTime() + min * 60_000);
-    expect(statusAt("done", at(60), now)).toBe("planned");
-    expect(statusAt("done", at(1), now)).toBe("done"); // «adesso» rounded up to the minute
-    expect(statusAt("done", at(-60), now)).toBe("done");
-    expect(statusAt("done", null, now)).toBe("done");
-    expect(statusAt("skipped", at(60), now)).toBe("skipped");
-    // His 20 Nov: at now or before it is done, whatever was tapped; the slack is 20 minutes.
-    expect(statusAt("planned", at(-60), now)).toBe("done");
-    expect(statusAt("done", at(15), now)).toBe("done");
-    expect(statusAt("done", at(25), now)).toBe("planned");
-    // The day's half, at the form's check: a day to come with no time is planned too;
-    // today and a past day keep «fatto».
+    // At the form's check, a day to come with no time is planned too; today and a past day keep «fatto».
     const rome = { timeZone: "Europe/Rome", boundaryMin: 240 };
     const on = (day: string) => {
       const r = checkEntry(

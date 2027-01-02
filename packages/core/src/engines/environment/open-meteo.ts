@@ -19,6 +19,12 @@ export const HOURLY = [
 ] as const;
 export const AIR = ["pm2_5", "pm10", "european_aqi"] as const;
 
+/** An answer's local time («…T06:12») as a minute of its day. */
+const minuteOf = (x: string | undefined) => {
+  const m = x ? /T(\d{2}):(\d{2})$/.exec(x) : null;
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+};
+
 type Place = { latitude: number; longitude: number; timeZone: string };
 
 /** What every request asks: the place, `what`, the days (times come back local to `timeZone`). */
@@ -129,12 +135,8 @@ export function dayWeather(
   const night = nightHours.flatMap((h) =>
     h.values["temperature_2m"] === undefined ? [] : [h.values["temperature_2m"]!],
   );
-  const minutesOf = (t: string) => {
-    const m = /T(\d{2}):(\d{2})$/.exec(t);
-    return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-  };
-  const rise = sun ? minutesOf(sun.sunrise) : null;
-  const set = sun ? minutesOf(sun.sunset) : null;
+  const rise = minuteOf(sun?.sunrise);
+  const set = minuteOf(sun?.sunset);
   return {
     day,
     maxApparent: apparent.length ? Math.max(...apparent) : null,
@@ -218,10 +220,6 @@ export function dayChips(
   const rh = col("relative_humidity_2m", 8, 20);
   const aqi = col("european_aqi");
   const at = today.find((h) => h.hour === hour);
-  const minuteOf = (x: string | undefined) => {
-    const m = x ? /T(\d{2}):(\d{2})$/.exec(x) : null;
-    return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-  };
   return {
     hours: Array.from(
       { length: 24 },

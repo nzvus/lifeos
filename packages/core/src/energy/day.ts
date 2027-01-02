@@ -13,6 +13,7 @@
  *                       cardio by its MET band over the session's minutes
  */
 import {
+  add,
   acsmMet,
   RUN_FROM_M_PER_MIN,
   activityCost,
@@ -133,17 +134,12 @@ export function priceSession(
       ((e.pattern && CARDIO_MET[e.pattern]) || CARDIO_MODERATE);
     return activityCost(met, kg, minutes);
   });
-  const sum = (rs: (Range | undefined)[]) =>
-    rs.reduce<Range>(
-      (a, r) => (r ? { low: a.low + r.low, high: a.high + r.high } : a),
-      ZERO,
-    );
   return {
     id: s.id,
     start: s.start ?? null,
     end: s.end ?? null,
-    burn: sum([cost?.session, ...cardioCost.map((c) => c.session)]),
-    prior: sum([cost?.prior, ...cardioCost.map((c) => c.prior)]),
+    burn: add(cost?.session ?? ZERO, ...cardioCost.map((c) => c.session)),
+    prior: add(cost?.prior ?? ZERO, ...cardioCost.map((c) => c.prior)),
     tail: cost?.tail ?? ZERO,
   };
 }
@@ -167,10 +163,7 @@ export function activitySteps(
   for (const s of sessions)
     for (const e of s.exercises) {
       if (!e.cardioM || !e.cardioMin || !(e.pattern && ON_FOOT.has(e.pattern))) continue;
-      const running = e.cardioM / e.cardioMin >= RUN_FROM_M_PER_MIN;
-      n += running
-        ? RUN_CADENCE * e.cardioMin
-        : e.cardioM / (STRIDE_OF_HEIGHT * (heightCm / 100));
+      n += stepsOnFoot(e.cardioM, e.cardioMin, heightCm);
     }
   return Math.round(n);
 }
@@ -415,14 +408,8 @@ export function plannedSessionCost(
 ): { minutes: number; burn: Range; prior: Range } {
   const mins = done
     .map((s) => s.minutes)
-    .filter((m): m is number => m !== null && m >= 10)
-    .sort((a, b) => a - b);
-  const k = mins.length >> 1;
-  const minutes = mins.length
-    ? mins.length % 2
-      ? mins[k]!
-      : (mins[k - 1]! + mins[k]!) / 2
-    : PLANNED_DEFAULT_MIN;
+    .filter((m): m is number => m !== null && m >= 10);
+  const minutes = mins.length ? median(mins) : PLANNED_DEFAULT_MIN;
   const c = activityCost(PLANNED_SESSION_MET, kg, minutes);
   return { minutes, burn: c.session, prior: c.prior };
 }

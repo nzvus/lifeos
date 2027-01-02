@@ -32,7 +32,8 @@ import { setEntryTimeVerb } from "@lifeos/core/entries/times";
 import { setEntryStatusVerb } from "@lifeos/core/entries/status";
 import { trashEntryVerb, trashPlannedVerb } from "@lifeos/core/entries/trash";
 import { emptyDay, FILL, readDayKeys } from "@lifeos/core/plans/day-keys";
-import { asked, repeatEntry, repeatWhen } from "@lifeos/core/plans/repeat";
+import { repeatEntry, repeatWhen } from "@lifeos/core/plans/repeat";
+import { asked } from "@lifeos/core/sync/asked";
 import {
   changeRepeatOf,
   onRepeatDay,

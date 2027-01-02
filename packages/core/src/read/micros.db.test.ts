@@ -13,7 +13,7 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
-import { createTestDb, createTestUser } from "../db/test-db";
+import { counting, createTestDb, createTestUser } from "../db/test-db";
 import { loadDays, type Day } from "../day";
 import { addDays, type IsoDate } from "../engines/time";
 import { MICROS } from "../engines/targets";
@@ -29,7 +29,7 @@ import { FIRST, SPAN, seedEntries, seedTraining, seedWhole } from "./seed";
 
 describe("slice 6: the micros' mean over a period, with coverage (PAT-114, W-181, FD-41)", () => {
   let db: Db;
-  let statements = 0;
+  let sent: ReturnType<typeof counting>;
   let close: () => Promise<void>;
   const people: Owner[] = [];
 
@@ -37,11 +37,7 @@ describe("slice 6: the micros' mean over a period, with coverage (PAT-114, W-181
     const t = await createTestDb({ reads: "plain" });
     db = t.db as never as Db;
     close = t.close;
-    const query = t.client.query.bind(t.client);
-    t.client.query = ((...args: Parameters<typeof query>) => {
-      statements += 1;
-      return query(...args);
-    }) as typeof t.client.query;
+    sent = counting(t.client);
     for (const [email, n] of [
       ["a@example.invalid", 81],
       ["b@example.invalid", 82],
@@ -149,12 +145,12 @@ describe("slice 6: the micros' mean over a period, with coverage (PAT-114, W-181
       const owner = r.pick(people);
       const from = addDays(FIRST, r.int(-3, SPAN - 1));
       const to = addDays(from, r.int(0, 30));
-      const before = statements;
+      const before = sent.n;
       const got = await readMicroMeans(db, owner, { from, to }, []);
-      const n = statements - before;
-      const old = statements;
+      const n = sent.n - before;
+      const old = sent.n;
       const want = await today(owner, from, to);
-      expect(n).toBeLessThanOrEqual(statements - old);
+      expect(n).toBeLessThanOrEqual(sent.n - old);
       expect(got.days).toEqual(want.map(({ logged: _l, ...d }) => d));
       for (const m of MICROS) {
         const judged = want.filter(

@@ -33,7 +33,6 @@ import {
   entries,
   entryLines,
   entryLineValues,
-  entryLinks,
   entryValues,
   settings,
   trainingSets,
@@ -502,10 +501,7 @@ export function entryAsk<
         and pa.day = ${outer("day")} and not ${fulfilledIn("pa")}))`,
     begun: sql<boolean>`${begun}`,
     fulfilled: spec.fulfilled
-      ? sql<boolean>`exists (select 1 from ${entryLinks}
-        join entries f on f.id = ${entryLinks.fromId} and f.user_id = ${entryLinks.userId}
-        where ${entryLinks.toId} = ${outer("id")} and ${ownedBy(entryLinks, owner)}
-          and ${entryLinks.relation} = 'fulfils' and ${live("f")} and f.day = ${outer("day")})`
+      ? sql<boolean>`${fulfilledIn('"entries"')}`
       : sql<boolean>`false`,
   };
   for (const [k, types] of Object.entries(spec.for ?? {}) as [

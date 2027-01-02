@@ -6,7 +6,7 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { ENTRY_KIND_VERBS } from "./all";
 import { run, type Verb } from "./door";
-import { ownerTables, seeded, strayId, undoLoop, type Seeded } from "./property";
+import { eachVerb, strayId, type Seeded } from "./property";
 import { revert } from "./writer";
 
 // PAT-24, PAT-21 on a voce's other storages (task 5b of change 2026-12-15-write-door): a
@@ -164,8 +164,6 @@ describe("a voce's other storages through the door (PAT-24, ADR-0070)", () => {
   let b: Owner;
   let pool: Pool;
 
-  const tables = (o: Owner) => ownerTables(db, o);
-
   // in a fixed order, so a seed picks the same rows on every run (`test-catalog.ts`)
   async function refresh() {
     pool.entries = (
@@ -316,36 +314,12 @@ describe("a voce's other storages through the door (PAT-24, ADR-0070)", () => {
     );
   });
 
-  it.each(ENTRY_KIND_VERBS.map((v) => [v.name, v] as const))(
-    "%s: a bad input is refused and writes nothing",
-    async (_name, verb) => {
-      const before = await tables(a);
-      const r = await run(db, a, asVerb(verb), 42);
-      expect(r.ok).toBe(false);
-      expect(await tables(a)).toEqual(before);
-    },
-  );
-
-  /** Runs that wrote, by verb: printed once, the floor's «enough runs really wrote». */
-  const wrote: Record<string, number> = {};
-  afterAll(() =>
-    console.log("voce verbs, runs that wrote of 60:", JSON.stringify(wrote)),
-  );
-
-  it.each(ENTRY_KIND_VERBS.map((v) => [v.name, v] as const))(
-    "%s: do then undo leaves every table as it was",
-    async (_name, verb) => {
-      await reseed();
-      const r = seeded(verb.name.length * 7919 + verb.name.charCodeAt(2));
-      wrote[verb.name] = await undoLoop(
-        { db, a, b },
-        ENTRY_KIND_VERBS.map(asVerb),
-        asVerb(verb),
-        r,
-        (name) => INPUTS[name]!(r, pool),
-        { refresh },
-      );
-    },
+  eachVerb(
+    "voce verbs",
+    ENTRY_KIND_VERBS.map(asVerb),
+    () => ({ db, a, b }),
+    (name, r) => INPUTS[name]!(r, pool),
+    { reseed, loop: () => ({ refresh }) },
   );
 
   it("finishSession: the exercise with a set is done, the one without skipped", async () => {

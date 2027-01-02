@@ -1,7 +1,8 @@
 // The day's card says its signs where they are touched (PAT-115). No DOM in node: the small React.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { DayCardData } from "./DayCard";
 import type { El } from "./test-react";
+import { onSmallPage, said } from "./testing/small-page";
 
 vi.mock("react", async (actual) => ({
   ...(await actual<typeof import("react")>()),
@@ -42,23 +43,7 @@ const DAY: DayCardData = {
   facts: [],
 };
 
-beforeEach(async () => {
-  vi.resetModules();
-  await import("react");
-  vi.stubGlobal("window", small.it!.page);
-  vi.stubGlobal(
-    "document",
-    Object.assign(small.it!.page, { documentElement: { style: {} } }),
-  );
-  // the hours' two readings turn at the browser's pace: nothing turns here
-  vi.stubGlobal("requestAnimationFrame", () => 0);
-  vi.stubGlobal("cancelAnimationFrame", () => {});
-  await (await import("./inside-late")).loadInside();
-});
-afterEach(() => {
-  small.it!.leave();
-  vi.unstubAllGlobals();
-});
+onSmallPage(small);
 
 async function onPage() {
   const { createElement } = await import("react");
@@ -72,13 +57,7 @@ async function onPage() {
       )!;
   return {
     button,
-    /** The sentences that stand on the page. */
-    said: () =>
-      page
-        .draw()
-        .filter((e) => "said" in e.props)
-        .map((e) => e.props["said"] as { title: string; text: string })
-        .map((x) => (x.title + ": " + x.text).replace(/\u00a0/g, " ")),
+    said: () => said(page.draw()),
     /** A tap on a key, on the bar named. */
     tap: (has: string, bar?: string) =>
       (button(has).props["onClick"] as (e: unknown) => void)({

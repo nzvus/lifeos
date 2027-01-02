@@ -1,5 +1,6 @@
 // The app's moves against a page load, in a browser (DT-62, change 2026-12-13-send-changed 6d).
 import { expect, test, type Page } from "@playwright/test";
+import { touch } from "./phone";
 
 /** A plain tap on a link of the page, wherever it stands: the layout's own handler takes it. */
 const move = async (page: Page, href: string) => {
@@ -88,7 +89,7 @@ test("a finger moved sideways on a day is the day beside it, never the browser's
   await page.goto("/profilo");
   await page.goto("/oggi/2026-12-15");
   await page.waitForLoadState("networkidle");
-  const finger = await page.context().newCDPSession(page);
+  const send = touch(await page.context().newCDPSession(page));
   const swipe = async (from: number, to: number) => {
     // a height where no piece keeps the finger for itself (`PageSwipe`)
     const y = await page.evaluate((x) => {
@@ -110,13 +111,9 @@ test("a finger moved sideways on a day is the day beside it, never the browser's
       }
       throw new Error("no free place for the finger");
     }, from);
-    const send = (type: "touchStart" | "touchMove" | "touchEnd", x?: number) =>
-      finger.send("Input.dispatchTouchEvent", {
-        type,
-        touchPoints: x === undefined ? [] : [{ x, y }],
-      });
-    await send("touchStart", from);
-    for (let i = 1; i <= 12; i++) await send("touchMove", from + ((to - from) * i) / 12);
+    await send("touchStart", [from, y]);
+    for (let i = 1; i <= 12; i++)
+      await send("touchMove", [from + ((to - from) * i) / 12, y]);
     await send("touchEnd");
   };
   await swipe(60, 290);

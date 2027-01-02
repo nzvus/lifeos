@@ -34,13 +34,13 @@ import {
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
 import { catalogItems, entries, entryLines, entryValues } from "../db/schema";
-import { localParts, parseDate, type IsoDate } from "../engines/time";
+import { parseDate, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds/registry";
 import { lineValues } from "../entries/line-values";
 import { ISO_DAY, UUID } from "../shapes";
 import { oneMoment } from "./export";
-import { readSetRows, SET_HEADER } from "./set-table";
+import { clockIn, readSetRows, SET_HEADER } from "./set-table";
 
 /** What is asked: a kind, from a day to a day (both included, null: no limit), one thing alone. */
 export type TableAsk = {
@@ -129,14 +129,6 @@ const MEAL_NUTRIENTS = [
   "salt",
 ];
 const trim = (n: number) => String(Math.round(n * 100) / 100);
-
-/** An instant as «18:05» in the person's zone; "" for none. */
-const clockIn = (timeZone: string) => (d: Date | null) => {
-  if (!d) return "";
-  const m = localParts(d, timeZone).minute;
-  const two = (n: number) => String(n).padStart(2, "0");
-  return two(Math.floor(m / 60)) + ":" + two(m % 60);
-};
 
 /** The owner's live entries of a kind that stand on their own (a session, never its exercise). */
 const live = (owner: Owner, kind: string) =>

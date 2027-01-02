@@ -13,21 +13,13 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { addDays, isoWeekday, type IsoDate } from "../engines/time";
 import { readSpans, SLEEP_KINDS } from "../goals/read";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { seeded } from "../verbs/property";
 import { loadDays } from "./index";
 import { readClock } from "./read";
 import { readWaterWeek } from "./water-read";
 
 const FIRST = "2026-11-01";
 const SPAN = 40;
-// a seeded random (mulberry32): the same voci on every run, a failure repeatable
-function random(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 describe("the water box's one read (FD-72, MOD-65)", () => {
   let db: Db;
@@ -35,8 +27,7 @@ describe("the water box's one read (FD-72, MOD-65)", () => {
   let a: Owner;
   let b: Owner;
   const theirs = new Set<string>();
-  const rnd = random(72);
-  const pick = <T>(xs: readonly T[]) => xs[Math.floor(rnd() * xs.length)]!;
+  const { next: rnd, pick } = seeded(72);
   const dayOf = () => addDays(FIRST, Math.floor(rnd() * SPAN));
 
   /** One voce at a random hour of its day, its values as given. */

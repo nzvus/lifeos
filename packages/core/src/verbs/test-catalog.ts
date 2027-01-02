@@ -11,9 +11,9 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { CATALOG_VERBS } from "./all";
-import { run, type Verb } from "./door";
+import type { Verb } from "./door";
 import { DAYS, FIELDS, INPUTS, type Item, type Pool } from "./catalog-inputs";
-import { ownerTables, seeded, undoLoop } from "./property";
+import { eachVerb } from "./property";
 
 // PAT-24, PAT-21 on the food catalog (task 6a of change 2026-12-15-write-door): a food, a
 // brand, a pack, a meal and its lines, «Unisci» and «È una marca di». Every verb on 60 seeded
@@ -48,15 +48,12 @@ export function theWholeCatalog() {
 
 /** One file's verbs, each refused on a bad input and undone on 60 random ones. */
 export function catalogSlice(n: number) {
-  const mine = slice(n).map((v) => [v.name, v] as const);
   describe(`the food catalog through the door, slice ${n} (PAT-24, ADR-0070)`, () => {
     let db: Db;
     let close: () => Promise<void>;
     let a: Owner;
     let b: Owner;
     let pool: Pool;
-
-    const tables = (o: Owner) => ownerTables(db, o);
 
     // in a fixed order: read as the heap has them, the same seed picked other rows on another
     // run, and one in six took none of the losses (`expectTaken`; W-250)
@@ -337,39 +334,19 @@ export function catalogSlice(n: number) {
     });
     afterAll(() => close());
 
-    it.each(mine)(
-      "%s: a bad input is refused and writes nothing",
-      async (_name, verb) => {
-        const before = await tables(a);
-        const r = await run(db, a, asVerb(verb), 42);
-        expect(r.ok).toBe(false);
-        expect(await tables(a)).toEqual(before);
-      },
-    );
-
-    /** Runs that wrote, by verb: printed once, the floor's «enough runs really wrote». */
-    const wrote: Record<string, number> = {};
-    afterAll(() =>
-      console.log("catalog verbs, runs that wrote of 60:", JSON.stringify(wrote)),
-    );
-
-    it.each(mine)(
-      "%s: do then undo leaves every table as it was",
-      async (_name, verb) => {
-        await reseed();
-        const r = seeded(verb.name.length * 7919 + verb.name.charCodeAt(2));
-        wrote[verb.name] = await undoLoop(
-          { db, a, b },
-          CATALOG_VERBS.map(asVerb),
-          asVerb(verb),
-          r,
-          (name) => INPUTS[name]!(r, pool),
-          {
-            refresh: async () => {
-              pool.items = await itemsOf(a);
-            },
+    eachVerb(
+      "catalog verbs",
+      slice(n).map(asVerb),
+      () => ({ db, a, b }),
+      (name, r) => INPUTS[name]!(r, pool),
+      {
+        among: CATALOG_VERBS.map(asVerb),
+        reseed,
+        loop: () => ({
+          refresh: async () => {
+            pool.items = await itemsOf(a);
           },
-        );
+        }),
       },
     );
   });

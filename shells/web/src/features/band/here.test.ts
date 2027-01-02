@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Fact } from "@lifeos/core/band";
 import { day, none, ROME } from "@lifeos/core/band/test-band";
 import { choose, looked, opened, shownNow } from "./here";
-import { answered, fileOf, handOf } from "./test-hand";
+import { answered, fileOf, handOf, storeOf } from "./test-hand";
 
 const state = vi.hoisted(() => ({ on: false }));
 vi.mock("./writes", () => ({
@@ -27,12 +27,7 @@ const user = (owner: string) => ({
 beforeEach(() => {
   held.clear();
   sent.length = 0;
-  vi.stubGlobal("window", {
-    localStorage: {
-      getItem: (k: string) => held.get(k) ?? null,
-      setItem: (k: string, v: string) => void held.set(k, v),
-    },
-  });
+  vi.stubGlobal("window", { localStorage: storeOf(held) });
 });
 
 describe("the band on this phone (BD-44, DT-67, W-233)", () => {
