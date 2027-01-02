@@ -282,11 +282,44 @@ export const taurineDayRange = (): Range =>
     ["bad", past(3000)],
   ]);
 
+/**
+ * Alcohol a day (FD-65), g: none is best and no amount is «ottimo» (no threshold for cancer, WHO
+ * Europe 2023), up to the line of low risk is «ok», past it pessimo; from 60 g, WHO's heavy drinking.
+ */
+export const alcoholDayRange = (line: number): Range =>
+  zones("g", "CREA 2018: basso rischio, non nullo", [
+    ["good", 0],
+    ["fair", 1e-6],
+    ["bad", past(line)],
+    ["danger", 60],
+  ]);
+
+/** The line of low risk: 2 units a day for men, 1 for women and from 65 years, none under 18
+ * (CREA 2018); the lower of an adult's when the sex or the age is not known. */
+export function alcoholLine(p: { sex?: string | null; age?: number | null }): number {
+  if (p.age != null && p.age < 18) return 0;
+  return p.sex === "male" && p.age != null && p.age < 65 ? 24 : 12;
+}
+
+/** EPA+DHA a day (FD-65), mg, judged on the week's mean: 250 (EFSA 2010). */
+export const epaDhaRange = (): Range =>
+  zones("mg", "EFSA 2010: 250 mg, in media nella settimana", [
+    ["fair", 0],
+    ["good", 250],
+  ]);
+
+/** Inulin and FOS each at its own line (Bonnema 2010: 10 g of inulin, 5 g of FOS). */
 export const inulinRange = (): Range =>
   zones("g", "Bonnema 2010", [
     ["good", 0],
     ["fair", past(10)],
     ["bad", 20],
+  ]);
+export const fosRange = (): Range =>
+  zones("g", "Bonnema 2010", [
+    ["good", 0],
+    ["fair", past(5)],
+    ["bad", 10],
   ]);
 
 export function transRange(b: DayBasis): Range {

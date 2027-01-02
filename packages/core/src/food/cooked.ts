@@ -85,7 +85,8 @@ export function potOf(
     );
   for (const f of MICROS) if (all(f, "estimates")) sums[f] = sum(f);
   // what a food does not carry it does not say: caffeine is that of those that have it (FD-65)
-  for (const f of COMPOUND_FIELDS) if (sum(f) > 0) sums[f] = sum(f);
+  // alcohol boils off, how much by the time and the pan: of a dish it is not known
+  for (const f of COMPOUND_FIELDS) if (f !== "alcohol" && sum(f) > 0) sums[f] = sum(f);
 
   const split = macroKinds(lines);
   const kinds: Partial<MacroKinds> = {};

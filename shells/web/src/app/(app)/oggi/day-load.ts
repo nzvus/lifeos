@@ -26,6 +26,7 @@ import {
   dayMinute,
   readClosure,
   readRangeDecisions,
+  alcoholLineOn,
   readMicroTargets,
   readUserKinds,
 } from "@lifeos/core/day";
@@ -172,6 +173,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
   // The water box's read, the device's too (FD-72, acqua-local slice 3), widened: the days from
   // 13 before, the day card's cost grown (Q-241 (a), PRD-31); the nights from 14 before, his
   // usual bedtime (FOOD-40). His body, city and dock ride on the clock's row (read-door 5e)
+  const alcoholLine = alcoholLineOn(known.body, date);
   const [wide, micros, plans] = await Promise.all([
     readWaterWeek(db, owner, date, {
       known,
@@ -319,6 +321,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     targets: dayTargets,
     estimates: kinds,
     micros,
+    alcoholLine,
     weighings: series,
     rough,
   };
@@ -413,6 +416,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     nowMinute,
     kinds,
     micros,
+    alcoholLine,
     sctx,
     ctx,
     burns,
@@ -528,7 +532,14 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
   // sempre a cena questa cosa semplicemente si ripete»); no group box any more.
   const rows = timedRows;
   // what the day judges its lines with: the add and the brands judged the same (Q-291 (a))
-  const judge = { targets, micros, estimates: kinds, valueRef, weights: known.weights };
+  const judge = {
+    targets,
+    micros,
+    alcoholLine,
+    estimates: kinds,
+    valueRef,
+    weights: known.weights,
+  };
   // the dock (PAT-99) and the add it is, shut (Q-265 (a)); what is done for the day leaves it
   const {
     dock,

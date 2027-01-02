@@ -6,12 +6,34 @@
  * every 5 h, an average (2–10 h between people; EFSA 2015) said as an
  * estimate.
  */
-/** «Composti» (FD-65; his Q-30 (2)(a), 24 Nov): caffeine mg, creatine g, taurine mg per 100. */
 import { lineEstimates } from "./kinds";
 import { lineTotals, type SnapshotLine } from "./totals";
 
-export const COMPOUND_FIELDS = ["caffeine", "creatine", "taurine"] as const;
+/**
+ * «Composti» (FD-65; his Q-30 (2)(a), 24 Nov), per 100: caffeine mg, creatine g, taurine mg,
+ * alcohol g and EPA+DHA mg (R-61).
+ */
+export const COMPOUND_FIELDS = [
+  "caffeine",
+  "creatine",
+  "taurine",
+  "alcohol",
+  "epa_dha",
+] as const;
 export type Compound = (typeof COMPOUND_FIELDS)[number];
+/** The ones taken by doses (FD-64): a glass of wine or a salmon is no «assunzione». */
+export const DOSED: readonly Compound[] = ["caffeine", "creatine", "taurine"];
+/** None of any. */
+export const noCompounds = (): Record<Compound, number> => ({
+  caffeine: 0,
+  creatine: 0,
+  taurine: 0,
+  alcohol: 0,
+  epa_dha: 0,
+});
+
+/** One «unità alcolica», in g of alcohol (CREA 2018). */
+export const ALCOHOL_UNIT_G = 12;
 
 export const CAFFEINE_HALF_LIFE_H = 5;
 
@@ -22,14 +44,14 @@ type Line = {
   values?: Readonly<Record<string, string>>;
 };
 
-/** A meal's caffeine (mg), creatine (g) and taurine (mg), from its foods' compounds; 0 when none. */
+/** A meal's compounds, each in its unit, from its foods'; 0 when none. */
 export function mealCompounds(
   lines: readonly Line[],
   servings: string | null,
   compounds: ReadonlyMap<string, Record<string, string>>,
 ): Record<Compound, number> {
   const times = Number(servings ?? "1");
-  const out: Record<Compound, number> = { caffeine: 0, creatine: 0, taurine: 0 };
+  const out = noCompounds();
   for (const l of lines) {
     const c = lineEstimates(l, compounds);
     if (!c) continue;

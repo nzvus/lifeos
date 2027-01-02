@@ -24,6 +24,7 @@ import {
   DOSE_MAX_MG,
   lastDoseAt,
   mealCompounds,
+  noCompounds,
 } from "@lifeos/core/food/compounds";
 import { creatineWords, type CreatineState } from "@lifeos/core/food/creatine";
 import { caffeineBedRange, levelAt, LEVEL_WORDS } from "@lifeos/core/engines/targets";
@@ -31,6 +32,7 @@ import { addDays, localParts, type IsoDate } from "@lifeos/core/engines/time";
 import { isEaten } from "@lifeos/core/kinds";
 import type { ProgressData, TrendData } from "@lifeos/kit";
 import { storedServings } from "@lifeos/core/entries/stored";
+import { compounds as W } from "@/i18n/compounds";
 
 export type CompoundContext = {
   compounds: ReadonlyMap<string, Record<string, string>>;
@@ -51,7 +53,7 @@ const clockOf = (ctx: CompoundContext) => (d: Date) =>
 export function compoundsOf(i: DayItem, compounds: CompoundContext["compounds"]) {
   return isEaten(i.kind.key)
     ? mealCompounds(i.lines, storedServings(i), compounds)
-    : { caffeine: 0, creatine: 0, taurine: 0 };
+    : noCompounds();
 }
 
 /** The day's caffeine doses: each timed meal carrying caffeine. */
@@ -71,7 +73,7 @@ export function withCompounds(
   ctx: CompoundContext,
 ): BoxEntry {
   const c = compoundsOf(i, ctx.compounds);
-  if (c.caffeine === 0 && c.creatine === 0 && c.taurine === 0) return entry;
+  if (!(c.caffeine > 0 || c.creatine > 0 || c.taurine > 0 || c.alcohol > 0)) return entry;
   const alone = doseAlone(i.lines, storedServings(i), ctx.compounds);
   if (alone?.of === "coffee") {
     const notes = caffeineNotes(alone.amount, i, ctx);
@@ -104,6 +106,8 @@ export function withCompounds(
         : []),
       ...(c.creatine > 0 ? [{ t: "creatina " + F.num(c.creatine, "g") }] : []),
       ...(c.taurine > 0 ? [{ t: "taurina " + F.approx(c.taurine, "mg") }] : []),
+      // a glass: its grams and its units (FD-65)
+      ...(c.alcohol > 0 ? [{ t: W.pill(c.alcohol) }] : []),
     ],
   };
 }

@@ -103,7 +103,10 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 | trans g | — | — | **< 1 % E** | — | > 1 % E | — | WHO 2023 |
 | salt g | — | — | **≤ 5** | 5–7.5* | > 7.5* | > 12.5* | WHO 2023; EFSA 2019 |
 | caffeine mg/day | — | — | **≤ 400** | — | > 400 | > 600* | EFSA 2015 doi:10.2903/j.efsa.2015.4102 |
-| inulin+FOS g | — | — | **≤ 10** | 10–20 | > 20 | — | Bonnema 2010 |
+| inulin g | — | — | **≤ 10** | 10–20 | > 20 | — | Bonnema 2010 (26 people: weak) |
+| FOS g | — | — | **≤ 5** | 5–10 | > 10 | — | Bonnema 2010 (26 people: weak) |
+| alcohol g | — | — | **0** | up to the line: 24 men, 12 women and from 65, 0 under 18 | over the line | ≥ 60 | CREA 2018; WHO Europe 2023 |
+| EPA+DHA mg, the week’s mean | — | < 250 | **≥ 250** | — | — | — | EFSA 2010 |
 
 - **FD-33** Limits (salt, free sugars, saturated) are judged on the day and on the 7-day mean; the score uses
   the mean; the bar shows the week's mean as a tick. [ranges §5 §9.4, E5 «Week»] — Today: built.
@@ -112,9 +115,8 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   E; salt without a sweat allowance (said on the bar). [ranges §7 §8b §9.3] — Today: built.
 - **FD-35** A meal gets bands only where evidence is per meal: protein from 0.25 g/kg (0.25–0.4, ISSN 2017), leucine ≈
   2.5 g; the rest shows its share of the slot or day. [FOOD-02, ranges §5] — Today: partial (leucine not judged).
-- **FD-36** Kinds judged: free sugars, SFA, trans, omega-3 ≥ 0.5 % E, omega-6 4–10 % E (EFSA 2010),
-  inulin+FOS; the other kinds are shown, unjudged. No macro is judged by origin or absorption beyond DIAAS
-  protein quality (x07). [ranges §8b, FOOD-30, n11] — Today: built.
+- **FD-36** Kinds judged: free sugars, SFA, trans, omega-3 ≥ 0.5 % E, omega-6 4–10 % E (EFSA 2010), inulin and FOS, each at its own line (a food’s inulin stored before R-61 may hold both, and stays as
+  it is); the other kinds are shown, unjudged. No macro is judged by origin or absorption beyond DIAAS protein quality (x07). [ranges §8b, FOOD-30, n11] — Today: built.
 
 ## 5. Micros
 - **FD-40** EFSA references by sex and age: pessimo < AR, ok AR–PRI (or < AI: an AI-only nutrient is never
@@ -174,32 +176,27 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-61** Caffeine left(t) = Σ dose × ½^(h / 5 h). Bedtime = that evening's sleep, else the median of his
   last 14 nights, else 23:30 said «di solito». A personal half-life 3/5/7 h waits for BODY-11. [FOOD-40,
   compounds §5; EFSA 2015] — Today: built.
-- **FD-62** Caffeine judged: day ≤ 400 mg (FD-31), one dose ≤ 200 mg; at bedtime < 50 mg ottimo, 50–100 ok,
-  > 100 pessimo; last coffee = bedtime − 9 h (a dose > 150 mg: − 13 h). The pill shows only when one of
-  these is off; the coffee's mg always. [FOOD-40, compounds §5 §9; Gardiner 2023
-  doi:10.1016/j.smrv.2023.101764; Drake 2013 doi:10.5664/jcsm.3170] — Today: built.
+- **FD-62** Caffeine judged: day ≤ 400 mg (FD-31), one dose ≤ 200 mg; at bedtime < 50 mg ottimo, 50–100 ok, > 100 pessimo; last coffee = bedtime − 9 h (a dose > 150 mg: − 13 h). The pill shows only
+  when one of these is off; the coffee's mg always. [FOOD-40, compounds §5 §9; Gardiner 2023 doi:10.1016/j.smrv.2023.101764; Drake 2013 doi:10.5664/jcsm.3170] — Today: built.
 - **FD-63** Creatine stores: S_t = min(1, S_{t−1}(1 − k) + r × dose_t ÷ E_max), E_max = 0.35 g/kg × W (else
   last weigh-in, else 75 kg), k = 0.06/day, r = 0.5, S_0 = 0; shown daily once ever logged («scorte ≈ 83 % ·
   in calo da 3 giorni»), and on a session. Supersedes «days ≥ 3 g of 28» (FOOD-02, FOOD-18, ranges §5).
   [FOOD-40, compounds §5; Hultman 1996 doi:10.1152/jappl.1996.81.1.232; Kreider 2017
   doi:10.1186/s12970-017-0173-z] — Today: built; water note on early weigh-ins not built.
-- **FD-64** *(Z5; OBJ-02, OBJ-22, ATT-13, ATT-63)* **An intake is a food taken at its dose** (Q-132 (a), Q-145 (a);
-  his W-27 «spero non siano pasti registrati… ripensato da capo»): one food at an hour, no role, no score, no energy
-  strip, no kcal on its row, judged by what it carries (FD-62, FD-63, FD-65); water keeps its type (FD-73). A food is
-  taken by doses when it bears the mark «presa a dosi»: his yes or no, else proposed on when it carries a compound of
-  FD-65 — never by its kcal, nor by a «Di solito» alone. Its dose is its «Di solito» (PAT-107), else the last amount
-  used, with the dose's name when it has one. One tap logs dose × 1; counted in nutrients, compounds and fluids;
-  inside a meal it stays a line. It has its compound's line on the day, «presa · non presa» and an optional daily goal
-  (ATT-13, ATT-14, ATT-63, ATT-64); the Library lists it, «Assunzioni», in the food's box; no saved meal stands for it
-  (over «yc» q2, 20 Nov). [FOOD-03, FOOD-05, FOOD-44] — Today: built (`core/food/intake.ts`, its test); the mark is set
-  only on the old form (`/aggiungi/assunzione`): no tile on the food's box.
-- **FD-65** **Composti**, a group beside Vitamine e Minerali, per 100 with its source, shown only where
-  present: caffeine (mg), creatine (g), taurine (mg); another (beta-alanine, L-carnitine,
-  glucuronolactone) joins only when a food of his carries it (PRD-02). Each is judged like a limit
-  (FD-33): caffeine FD-62, creatine FD-63, taurine ≤ 3 g a day (the observed safe level, Shao &
-  Hathcock 2008, Regul. Toxicol. Pharmacol. 50(3):376–399; EFSA 2009 doi:10.2903/j.efsa.2009.935).
-  Any compound proposes an intake (FD-64). [his «yc» on Q-30 (1)–(3), 24 Nov; proposal §246]
-  — Today: built (`core/food/compounds.ts`, `features/day/nutrients.ts`); the barcode fills taurine.
+- **FD-64** *(Z5; OBJ-02, OBJ-22, ATT-13, ATT-63)* **An intake is a food taken at its dose** (Q-132 (a), Q-145 (a); his W-27 «spero non siano pasti registrati… ripensato da capo»): one food at an
+  hour, no role, no score, no energy strip, no kcal on its row, judged by what it carries (FD-62, FD-63, FD-65); water keeps its type (FD-73). A food is taken by doses when it bears the mark «presa a
+  dosi»: his yes or no, else proposed on when it carries a compound of FD-65 — never by its kcal, nor by a «Di solito» alone. Its dose is its «Di solito» (PAT-107), else the last amount used, with the
+  dose's name when it has one. One tap logs dose × 1; counted in nutrients, compounds and fluids; inside a meal it stays a line. It has its compound's line on the day, «presa · non presa» and an
+  optional daily goal (ATT-13, ATT-14, ATT-63, ATT-64); the Library lists it, «Assunzioni», in the food's box; no saved meal stands for it (over «yc» q2, 20 Nov). [FOOD-03, FOOD-05, FOOD-44] — Today:
+  built (`core/food/intake.ts`, its test); the mark is set only on the old form (`/aggiungi/assunzione`): no tile on the food's box.
+- **FD-65** **Composti**, a group beside Vitamine e Minerali, per 100 with its source, shown only where present: caffeine (mg), creatine (g), taurine (mg); another (beta-alanine, L-carnitine,
+  glucuronolactone) joins only when a food of his carries it (PRD-02). Each is judged like a limit (FD-33): caffeine FD-62, creatine FD-63, taurine ≤ 3 g a day (the observed safe level, Shao &
+  Hathcock 2008, Regul. Toxicol. Pharmacol. 50(3):376–399; EFSA 2009 doi:10.2903/j.efsa.2009.935). **Alcohol** (g; R-61, the user's «yc» of 2 Jan 2027): a unit is 12 g; the line of low risk is 2 units
+  a day for men, 1 for women and from 65 years (CREA 2018), said «rischio basso, non nullo». 0 is best (no threshold for cancer, WHO Europe 2023: strong; on all deaths: disputed). It never earns
+  points, and its line is never called «consigliato»: up to the line it has no grade, past it one that only lowers the day's. In a cooked dish it is not known (it boils off). **EPA+DHA** (mg): 250 a day, judged on the week's mean (EFSA 2010),
+  beside ALA's 0.5 % of energy on `fat_n3`; where some food eaten does not say it, the mean is a floor and only «met» is judged. A food's own box asks a drink its alcohol, a fish or a food with
+  omega-3 its EPA+DHA. Any compound taken by doses (caffeine, creatine, taurine) proposes an intake (FD-64); alcohol and EPA+DHA do not. [his «yc» on Q-30 (1)–(3), 24 Nov; proposal §246] — Today:
+  built (`core/food/compounds.ts`, `features/day/nutrients.ts`); the barcode fills taurine.
 
 ## 8. Water
 - **FD-70** Need = EFSA AI of total water, drinks and food (2.5 l men, 2.0 women) + sweat per session: 0.7 l/h with no intensity said (weights;

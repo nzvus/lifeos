@@ -22,6 +22,8 @@ export function doubtWords(d: Doubt): string {
       return W.sugars;
     case "saturated":
       return W.saturated;
+    case "fish":
+      return W.fish(d.fields[1] === "fat_n3" ? "omega-3" : W.macros["fat"]!);
     case "over100":
       return W.over100(F.num(d.total, "g"));
     case "kcal":

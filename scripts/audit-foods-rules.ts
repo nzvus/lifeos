@@ -308,6 +308,7 @@ export function audit(
       const why = {
         sugars: "more sugars than carbs",
         saturated: "more saturated than fat",
+        fish: "more EPA+DHA than omega-3, or than fat",
         over100: "over 100 g in 100 g",
         kcal: `kcal off its macros (${"expected" in d ? d.expected : ""})`,
         micro: `${"times" in d ? d.times : ""} times its upper level`,
