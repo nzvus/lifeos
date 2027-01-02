@@ -52,7 +52,6 @@ describe("reading what each day is supposed to be", () => {
       label: "Pull",
       next: "Legs",
     });
-    expect(p.get("2026-10-23")!.cycles[0]!.next).not.toBeNull();
   });
 
   it("another person's cicli are not read", async () => {

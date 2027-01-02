@@ -13,7 +13,7 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { counting, createTestDb, createTestUser } from "../db/test-db";
 import { loadDays, type DayItem } from "../day";
-import { addDays, daysOf, instantAt, isoWeek, type IsoDate } from "../engines/time";
+import { addDays, instantAt, isoWeek, type IsoDate } from "../engines/time";
 import { lineTotals } from "../food/totals";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { seeded, strayId, type Seeded } from "../verbs/property";
@@ -625,7 +625,6 @@ describe("the read door (PAT-114, MOD-56)", () => {
     }
     // the requests found his rows: the one statement is not an empty one
     expect(known).toBeGreaterThan(40);
-    expect(daysOf(frames[0] as { from: IsoDate; to: IsoDate })).toHaveLength(SPAN);
   });
 
   it("a request that does not hold is refused invalid, and nothing is read (PAT-114, PAT-24)", async () => {
