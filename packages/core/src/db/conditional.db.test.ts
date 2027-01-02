@@ -10,6 +10,7 @@ import { conditionalReads, POSITION, type Wire } from "./conditional";
 import type { Db } from "./db";
 import * as schema from "./schema";
 import { createTestDb, createTestUser, type TestDb } from "./test-db";
+import { seeded } from "../verbs/property";
 
 type Sent = { text: string; rows: number; cols: number };
 
@@ -90,11 +91,8 @@ describe("conditional reads", () => {
   });
 
   it("random writes between reads: always the plain answer", async () => {
-    let seed = 20261213;
-    const rnd = (n: number) => {
-      seed = (seed * 1103515245 + 12345) % 2147483648;
-      return seed % n;
-    };
+    const { int } = seeded(20261213);
+    const rnd = (n: number) => int(0, n - 1);
     const reads = [
       sql`select "id", "email", "name" from "user" order by "email"`,
       sql`select count(*)::int as n from "user"`,

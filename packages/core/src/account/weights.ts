@@ -15,23 +15,21 @@ import { call, defineVerb } from "../verbs/door";
 
 export type WeightBook = Readonly<Record<string, Weights>>;
 
+const weightSet = z.object({
+  model: z.string(),
+  version: z.number(),
+  since: z.string(),
+  values: z.record(z.string(), z.number()),
+});
+
 /** Pure: the sets in prefs that read as weights; the rest is left out. */
 export function weightsOf(prefs: Record<string, unknown>): WeightBook {
   const raw = prefs["weights"];
   if (!raw || typeof raw !== "object") return {};
   const out: Record<string, Weights> = {};
   for (const [id, w] of Object.entries(raw as Record<string, unknown>)) {
-    const x = w as Partial<Weights>;
-    if (
-      x &&
-      x.model === id &&
-      typeof x.version === "number" &&
-      typeof x.since === "string" &&
-      x.values &&
-      typeof x.values === "object" &&
-      Object.values(x.values).every((v) => typeof v === "number" && Number.isFinite(v))
-    )
-      out[id] = x as Weights;
+    const x = weightSet.safeParse(w);
+    if (x.success && x.data.model === id) out[id] = x.data;
   }
   return out;
 }
@@ -41,14 +39,7 @@ export const saveWeightsVerb = defineVerb({
   name: "saveWeights",
   input: z.object({
     model: z.string(),
-    w: z
-      .object({
-        model: z.string(),
-        version: z.number(),
-        since: z.string(),
-        values: z.record(z.string(), z.number()),
-      })
-      .nullable(),
+    w: weightSet.nullable(),
   }),
   write: async (writer, { model, w }) => {
     const path = `{weights,${model}}`;
