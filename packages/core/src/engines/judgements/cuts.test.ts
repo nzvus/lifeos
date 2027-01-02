@@ -6,7 +6,7 @@ import { feelCut, sleepParts } from "../sleep/sleep";
 import { sessionCuts, sessionParts, type ScoredExercise } from "../training/score";
 import { roundedTo, sharesOf, shareCut, writtenScore, type Cut } from "./cuts";
 import { score, type ScoringModel, type Score } from "./model";
-import { DAY, FOOD, REGISTRY, SESSION, SLEEP, WATER, WEIGHING } from "./registry";
+import { FOOD, REGISTRY, SESSION, SLEEP, WATER, WEIGHING } from "./registry";
 
 let seed = 180;
 const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -215,13 +215,6 @@ describe("the scorers' own parts make their grades", () => {
       };
       addsUp(score(WATER, waterParts(water), undefined, undefined, waterCuts(water)));
     }
-  });
-  it("the day's own is tested where it is made (`features/day`)", () => {
-    expect(DAY.parts.filter((p) => p.cuts).map((p) => p.key)).toEqual([
-      "dayTargets",
-      "habits",
-      "proteinSpread",
-    ]);
   });
 });
 

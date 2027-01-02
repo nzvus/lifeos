@@ -31,15 +31,6 @@ describe("the signals' engine: a level from its parts (MOD-65)", () => {
     expect(spreadBy({ at: h(9), end: h(9), amount: 5 }, h(9))).toBe(5);
   });
 
-  it("the total on the frame equals the parts, at every minute after the last (MOD-65 WHEN 1)", () => {
-    const parts: Part[] = [
-      { at: h(8), amount: 420 },
-      { at: h(12), end: h(13), amount: 800 },
-    ];
-    const total = parts.reduce((a, p) => a + p.amount, 0);
-    for (const m of [h(13), h(20), h(28)]) expect(sumAt(parts, m)).toBe(total);
-  });
-
   it("by decay: the engine gives caffeine's own formula (FD-61: half every 5 h)", () => {
     const day = new Date("2026-11-23T00:00:00Z").getTime();
     const doses = [

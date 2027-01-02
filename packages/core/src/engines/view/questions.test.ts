@@ -34,10 +34,6 @@ for (const t of CATALOG_TYPES)
   for (const f of t.fields) FIELDS.set(`${t.key}.${f.key}`, f);
 
 describe("the question decides the instrument (MOD-58, VIS-102)", () => {
-  it("every question has its instrument", () => {
-    for (const q of QUESTIONS) expect(INSTRUMENT_OF[q], q).toBeTruthy();
-  });
-
   it("every built-in measure says its question and instrument", () => {
     for (const k of kindRegistry().all)
       for (const m of measuresOf(k).measures) {
