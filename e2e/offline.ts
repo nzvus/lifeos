@@ -85,12 +85,15 @@ export async function kept(page: Page): Promise<boolean> {
   );
 }
 
-/** What the day says, top to bottom; the weather (the network's) and the minute now apart. */
+/**
+ * What the day says, top to bottom; the weather (the network's) and the minute now apart: the
+ * server's clock runs on from `NOW` while the page's stands, a minute apart on a slow machine.
+ */
 export async function says(page: Page): Promise<string[]> {
   await live(page);
   return page.evaluate(() => {
     const main = document.querySelector("main")!.cloneNode(true) as HTMLElement;
-    main.querySelectorAll(".k-wxt, .k-wxt-wrap").forEach((e) => e.remove());
+    main.querySelectorAll(".k-wxt, .k-wxt-wrap, .k-now").forEach((e) => e.remove());
     const out: string[] = [];
     const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) {
