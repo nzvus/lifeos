@@ -47,7 +47,7 @@ import { dayFood, foodOf, type FoodEntry } from "@lifeos/core/food/day";
 import { lineEstimates, macroKinds } from "@lifeos/core/food/kinds";
 import { dayMicros } from "@lifeos/core/food/micros";
 import { lineTotals } from "@lifeos/core/food/totals";
-import { compoundItems, COMPOUNDS_GROUP } from "./compound-items";
+import { compoundItems, COMPOUNDS_GROUP, ownCompounds } from "./compound-items";
 import { floorOf, floors, isMealEstimate, unsaid } from "./floors";
 import { COMPOUND_FIELDS, mealCompounds, noCompounds } from "@lifeos/core/food/compounds";
 import { isEaten } from "@lifeos/core/kinds";
@@ -425,6 +425,7 @@ function mealMicros(
   meal: DayItem,
   estimates: ReadonlyMap<string, Record<string, string>>,
   targets: readonly MicroTarget[] | null,
+  alcoholLine: number | undefined,
 ): NutrientsData["micros"] | undefined {
   // a stima's are typed here: every one, «—» while unknown, as a food's own box (W-56, W-171)
   const mealEstimate = isMealEstimate(meal);
@@ -435,20 +436,34 @@ function mealMicros(
     undefined,
     mealEstimate,
   );
+  // a glass says its alcohol, a fish its EPA+DHA, as their own boxes do (FD-65)
+  const held = mealCompounds(meal.lines, storedServings(meal), estimates);
+  const carried = (["alcohol", "epa_dha"] as const).filter((k) => held[k] > 0);
+  const own = ownCompounds(
+    Object.fromEntries(carried.map((k) => [k, String(held[k])])),
+    undefined,
+    alcoholLine,
+  );
+  if (own.length > 0) m.groups.push({ name: COMPOUNDS_GROUP, items: own });
   if (m.groups.length === 0) return undefined;
+  // alcohol is asked of a drink alone: a bread that does not say it has none, as on the day
   const lacks = (k: string | undefined) =>
-    !!k && meal.lines.some((l) => lineEstimates(l, estimates)?.[k] === undefined);
+    !!k &&
+    k !== "alcohol" &&
+    meal.lines.some((l) => lineEstimates(l, estimates)?.[k] === undefined);
   return {
     // the Library's own count for the same meal (Q-192, one truth): «n su m coperti · stime»
     summary: m.summary,
     groups: m.groups.map((g) => ({
       name: g.name,
-      items: g.items.map(({ key, name, v, t, unit, unknown }) => ({
+      items: g.items.map(({ key, name, v, t, unit, unknown, limit, says }) => ({
         ...(key ? { key } : {}),
         name,
         v,
         t,
         unit,
+        ...(limit ? { limit } : {}),
+        ...(says ? { says } : {}),
         // a line whose food does not carry it (an estimate carries none): a floor (Q-283 (a))
         ...(unknown
           ? { unknown }
@@ -479,6 +494,8 @@ export function mealL0(
    * hold together — the others are judged with it (Q-73); none: the old shares.
    */
   part: { portion: Portion; got: Record<keyof Portion["ranges"], number> } | null = null,
+  /** The person's line of low risk for alcohol, g a day (FD-65). */
+  alcoholLine?: number,
 ): NutrientsData | null {
   if (!hasField(meal.kind, "role")) return null;
   const sums = lineTotals(meal.lines, storedServings(meal));
@@ -507,7 +524,7 @@ export function mealL0(
   // a stima's sugars are the label's until its free ones are typed
   const free =
     known && !(mealEstimate && meal.lines[0]!.values["carbs_free"] === undefined);
-  const micros = mealMicros(meal, estimates, microTargets);
+  const micros = mealMicros(meal, estimates, microTargets, alcoholLine);
   // Its limits, against the day's targets (his 20 Nov «dovrebbero portarli»); its macros judged
   // against the day's ranges scaled to its energy (§146, `share`).
   const portion = part?.portion ?? null;

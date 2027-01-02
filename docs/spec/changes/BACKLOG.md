@@ -86,13 +86,13 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **W-288** **Alcohol, EPA+DHA and FOS: three numbers a food does not hold yet** (R-61; the user's «yc» of 2 Jan 2027)
   **Outcome:** a glass shows its grams of alcohol and its units; fish counts for what walnuts cannot give; too much FOS is told from too much inulin.
   **Why:** the user said «Yc» to the nutritionist's fixes, the low carbs and the alcohol line. Study: `~/Projects/research/studies/2027-01-02-vendrame-food-science/report.md`, 1.
-  **Left:** (1) [half] the three fields are built (2 Jan: typed in a food's box, drawn and judged on the day, FD-65, FD-36); seen by tests, not on a screen yet: the day, the week and the food's
-  box at 360. (2) [not begun] no food of the user's holds one: they come with the next fill (W-201); till then a sweet drink is still marked «da controllare».
-  (3) [not begun] a stima of a drink has no place for its alcohol.
+  **Left:** (1) [not begun] no food of the user's holds one of the three: they come with the next fill (W-201); till then a sweet drink is still marked «da controllare».
+  (2) [not begun] a stima of a drink has no place for its alcohol. The fields are built and seen at 360 on a copy of the data, 2 Jan (made-up values): the day's bars with the week's tick and the
+  tap's sentence, a pasto's bars, a drink's and a fish's box; photos in `LIFEOS/review/2027-01-02/w288/shots/`.
   **Here:** `core/food/compounds.ts` · `engines/targets/ranges.ts` (`alcoholLine`, `epaDhaRange`, `fosRange`) · `features/day/compound-items.ts` · `day-score.ts` `targetsCut`, `withMeans`.
   **Decided:** a food's values are rows, so no migration and no row of the user's changes. A food with no value is «non si sa», never 0.
   **Not in it:** a weekly line for red meat; energy density.
-  **Judged by:** the three places seen at 360 in the new look (P-120), pieces that exist only.
+  **Judged by:** a sweet wine filled from a table, no longer marked «da controllare».
 
 - **W-201** **Every food number has a named source** (with W-248, W-241)
   **Outcome:** open any food that is eaten and each number comes from a label, a barcode or a row of a food table. None is a guess.

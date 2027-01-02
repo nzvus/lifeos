@@ -193,7 +193,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   glucuronolactone) joins only when a food of his carries it (PRD-02). Each is judged like a limit (FD-33): caffeine FD-62, creatine FD-63, taurine ≤ 3 g a day (the observed safe level, Shao &
   Hathcock 2008, Regul. Toxicol. Pharmacol. 50(3):376–399; EFSA 2009 doi:10.2903/j.efsa.2009.935). **Alcohol** (g; R-61, the user's «yc» of 2 Jan 2027): a unit is 12 g; the line of low risk is 2 units
   a day for men, 1 for women and from 65 years (CREA 2018), said «rischio basso, non nullo». 0 is best (no threshold for cancer, WHO Europe 2023: strong; on all deaths: disputed). It never earns
-  points: up to the line it has no grade, past it one that only lowers the day's. In a cooked dish it is not known (it boils off). **EPA+DHA** (mg): 250 a day, judged on the week's mean (EFSA 2010),
+  points, and its line is never called «consigliato»: up to the line it has no grade, past it one that only lowers the day's. In a cooked dish it is not known (it boils off). **EPA+DHA** (mg): 250 a day, judged on the week's mean (EFSA 2010),
   beside ALA's 0.5 % of energy on `fat_n3`; where some food eaten does not say it, the mean is a floor and only «met» is judged. A food's own box asks a drink its alcohol, a fish or a food with
   omega-3 its EPA+DHA. Any compound taken by doses (caffeine, creatine, taurine) proposes an intake (FD-64); alcohol and EPA+DHA do not. [his «yc» on Q-30 (1)–(3), 24 Nov; proposal §246] — Today:
   built (`core/food/compounds.ts`, `features/day/nutrients.ts`); the barcode fills taurine.

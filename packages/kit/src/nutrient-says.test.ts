@@ -102,6 +102,10 @@ describe("a micro's bar says its signs (PAT-115, W-284 (5))", () => {
     );
     expect(said).not.toContain("sotto");
   });
+  it("alcohol's limit is never «consigliato»: 0 is best (FD-65)", () => {
+    const wine = { key: "alcohol", name: "Alcol", v: 45, t: 24, unit: "g", limit: true };
+    expect(iron(wine)).toBe("Alcol 45 g: 21 sopra il limite del giorno, 24.");
+  });
   it("in a food: silent with no sign; not known, or changed by a prep, said", () => {
     expect(microSaid(bar({}, "food"), false)).toBeNull();
     expect(salt({}, "food")).toBeNull();

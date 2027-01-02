@@ -51,7 +51,8 @@ export function microSaid(b: SkyBar, day: boolean, kept?: number): SignSaid | nu
     ...(raw.t
       ? [
           {
-            by: "norm" as const,
+            // no amount of alcohol is advised: its line is a limit and no more (FD-65)
+            by: b.key === "alcohol" ? ("line" as const) : ("norm" as const),
             name: b.limit ? S.limit : S.need,
             v: raw.t,
             ...(judged && !raw.byMean ? gapTo(all, as(raw.t), raw.atLeast) : {}),
