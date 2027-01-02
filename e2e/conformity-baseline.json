@@ -701,7 +701,7 @@
   "320 full /oggi/:day open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
     "art: span.k-num.k-nowrap «−#,# €» over the box's drawing in «Mercato»",
-    "heads: «Riso, pollo e zucchine»: no icon, name in a tile, centred, the others icon, name in a tile, centred",
+    "heads: «Riso, pollo e zucchine»: no icon, name in a tile, the others icon, name in a tile",
     "siblings: column off # px in k-box «Diario»",
     "siblings: gaps # px in k-section",
     "text: a.back «↩»"
@@ -1651,7 +1651,7 @@
   "360 full /oggi/:day open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
     "art: span.k-num.k-nowrap «−#,# €» over the box's drawing in «Mercato»",
-    "heads: «Riso, pollo e zucchine»: no icon, name in a tile, centred, the others icon, name in a tile, centred",
+    "heads: «Riso, pollo e zucchine»: no icon, name in a tile, the others icon, name in a tile",
     "siblings: column off # px in k-box «Diario»",
     "siblings: gaps # px in k-section",
     "text: a.back «↩»"

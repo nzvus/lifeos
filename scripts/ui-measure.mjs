@@ -117,6 +117,8 @@ export function siblingsInPage(bandPx = 24) {
       if (t.el.classList.contains("on")) continue;
       // nor an exercise skipped, its stripes (`.off`): its state too, not a second look (W-273 (5))
       if (t.el.matches(".k-livechip.off")) continue;
+      // nor the live key: its gradient is how far the wait has got, the one filled primary (VIS-85)
+      if (t.el.classList.contains("k-clockkey")) continue;
       // nor a grown tile: one ground with its area below, flat as that is (PAT-13, `kinds.md` 9)
       if (t.el.classList.contains("k-grown")) continue;
       const k = Math.round(t.r.top) + "|" + Math.round(t.r.height / 4);
@@ -140,6 +142,9 @@ export function siblingsInPage(bandPx = 24) {
           a !== b &&
           !a.cut &&
           !b.cut &&
+          // a row's number in its pill, in the head's own tile: no tile beside it (VIS-40, 1 Jan)
+          !a.el.closest(".k-typed") &&
+          !b.el.closest(".k-typed") &&
           side(a, b) &&
           Math.abs(a.r.height - b.r.height) > 1
         )

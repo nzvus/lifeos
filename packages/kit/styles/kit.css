@@ -6272,7 +6272,7 @@ html:has(.k-voto-grid .k-grownpart) {
   justify-content: flex-start;
   gap: 8px;
   box-sizing: border-box;
-  min-height: var(--cell-h);
+  min-height: 40px;
   padding: 0 10px;
   border-radius: 8px;
   background: var(--vtile);
@@ -6310,7 +6310,8 @@ html:has(.k-voto-grid .k-grownpart) {
   --line: color-mix(in srgb, var(--fam) 55%, transparent);
   --cell-x: 10px;
   padding: 0;
-  overflow: hidden;
+  /* not `hidden`: that is scrolled by code still, and a fact brought in sight slid its box by 3 px */
+  overflow: clip;
 }
 .k-box.bands > .k-top {
   display: flex;
@@ -10625,6 +10626,7 @@ body > .k-page {
 /* under: the control, stuck to the screen's foot on the page's own ground — no band, the
    strip's tiles, the key the only colour (his §20, Q-125 (1)) */
 .k-livefoot {
+  --act-h: var(--touch);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -14866,6 +14868,11 @@ button.k-blockhead {
   box-shadow: inset 0 0 0 1px
     color-mix(in srgb, var(--ink) var(--press-edge), transparent);
 }
+/* while it is typed the field takes the room its tile leaves free: the pill makes way */
+.k-fact.k-editable:has(> .k-misin) > .k-misnum > .k-factv {
+  background: none;
+  box-shadow: none;
+}
 .k-box.bands > .k-top > .k-line > .k-trail.k-typed {
   align-self: center;
   min-height: 0;
@@ -14938,7 +14945,7 @@ button.k-blockhead {
 /* its keys: an edge says «press me»; the one that is on stands on the accent */
 :is(.k-box.bands .k-zones > .k-actrow, .k-actrow)
   > :is(.k-btn.act:not(.do), .k-step, .k-chip) {
-  min-height: 40px;
+  min-height: var(--act-h, 40px);
   border: 0;
   border-radius: var(--r-control);
   background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);

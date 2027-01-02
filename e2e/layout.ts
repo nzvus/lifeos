@@ -193,11 +193,14 @@ export function measureBoxLines() {
       .filter((r) => r.height > 0)
       .sort((a, b) => a.top - b.top);
     let bottom: number | null = null;
+    let past = 0;
     for (const r of lines) {
       if (bottom !== null && r.top >= bottom - 0.5) {
         const g = Math.round((r.top - bottom) * 10) / 10;
-        // a banded box is a grid of tiles (PAT-105): its bands touch, the gap is inside each band
-        const w = box.matches(".bands") ? 0 : want;
+        // a banded box is a grid of tiles (PAT-105): its bands touch, the gap is inside each band;
+        // a row open is a group, its head a tile 4 from what follows (VIS-40, 1 Jan)
+        const head = box.matches(".k-row.dense .bands.is-open") && !past++;
+        const w = head ? 4 : box.matches(".bands") ? 0 : want;
         if (Math.abs(g - w) > 1) off.push(`«${title}»: lines ${g} px apart (want ${w})`);
       }
       bottom = bottom === null ? r.bottom : Math.max(bottom, r.bottom);
@@ -341,6 +344,8 @@ export function measureConformity() {
         new Set(
           [...e.querySelectorAll(PRESS)]
             .filter((p) => shown(p) && !p.parentElement!.closest(PRESS))
+            // a row's head and its own number, typed in its pill, are one thing (VIS-40, 1 Jan)
+            .filter((p) => !p.closest(".k-row.dense .k-top > .k-line > .k-typed"))
             .map((p) => thing(p, e)),
         ).size > 1,
       );
