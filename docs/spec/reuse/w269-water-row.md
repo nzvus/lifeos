@@ -1,6 +1,6 @@
 # The water's row under the day's hours, and a key that shuts a row (W-269 (1), Q-698)
 
-## `LaneRow`
+## `LaneRow`, `LaneKeys`
 - Kind: Time
 - Asked: «water drunk and eaten through the hours of the day», «a row of the day under its hours grows when touched»
 - Found: DayHours used: its own rows, moved to a file that comes late; HourTile passed over: one use at one hour; Timeline passed over: the day's rows, no level; DayPart passed over: groups the rows of a part of the day; ClockPicker passed over: it types an hour; OnRail passed over: a thing on the timeline's rail; Time passed over: days, not hours; DayKeys passed over: the keys of one use; EnergyColumns passed over: one total, no hours; useHourKey passed over: saves an hour; WaterRow passed over: the whole day as one box, it stays

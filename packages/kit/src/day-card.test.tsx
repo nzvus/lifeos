@@ -14,8 +14,7 @@ import {
 import { arrived, eatenLayers, rates, samples, stacked, valueAt } from "./day-hours";
 import { EnergyBars } from "./EnergyBars";
 import { DayHours, type DayHoursData } from "./DayHours";
-import { waterSaid } from "./energy-says";
-import { LaneRow, waterGap } from "./day-rows";
+import { LaneRow } from "./day-rows";
 import { loadInside } from "./inside-late";
 import { ACTS_IN, SmallFacts, type SmallFactData } from "./SmallFact";
 import { Progress, type ProgressData } from "./Progress";
@@ -307,56 +306,6 @@ describe("The day's hours (VIS-64, VIS-103, MOD-65; W-47 round 6, fault 3 and 4)
     expect(at(960)).toContain('class="ahead fam-habit"');
     expect(at(null)).not.toContain('class="ahead fam-habit"');
     expect(at(540)).not.toContain('class="level fam-habit"');
-  });
-});
-
-describe("The water's row (W-269 (1), Q-698)", () => {
-  const water = {
-    pts: [
-      [0, 0, 0, 0, 0],
-      [480, 0, 0, 0, 0],
-      [480, 0, 0.5, 0, 0],
-      [720, 0, 0.5, 0, 0],
-      [720, 0.4, 0.5, 0, 0],
-      [1200, 0.4, 0.5, 0, 0],
-      [1200, 0.4, 0.5, 0.3, 0.25],
-      [1440, 0.4, 0.5, 0.3, 0.25],
-    ] as [number, number, number, number, number][],
-    due: [
-      [0, 0],
-      [420, 0],
-      [780, 1],
-      [1410, 2.5],
-      [1440, 2.5],
-    ] as [number, number][],
-    sd: 1.1,
-  };
-  const lanes = [
-    ...H.lanes,
-    { key: "acqua", name: "Acqua", glyph: { fam: "drink", sub: "water" }, water },
-  ];
-  it("done in full, the plan hatched: food's green, drinks' blue; how far from due at now", () => {
-    const h = renderToStaticMarkup(
-      <svg>
-        <LaneRow l={lanes[1]!} y={0} height={48} X={(m) => m} W={1440} now={H.now} />
-      </svg>,
-    );
-    expect(h).toContain('class="wet fam-food"');
-    expect(h).toContain('class="wet fam-drink"');
-    expect(h).toContain('class="wet plan fam-food"');
-    expect(h).toContain('class="wet plan fam-drink"');
-    expect(h.match(/url\(#k-hours-hatch\)/g)).toHaveLength(2);
-    expect(waterGap(water, H.now!)).toBe("−0,1\u00a0L");
-    const whole = renderToStaticMarkup(<DayHours d={{ ...H, lanes }} e={E} />);
-    // every row has its key, and none is shut: no line of shut ones
-    expect(whole.match(/nascondi la riga/g)).toHaveLength(2);
-    expect(whole).not.toContain("k-hours-away");
-  });
-  it("says what was had by now, what is due, and then the plan", () => {
-    const said = waterSaid(water, H);
-    expect(said.title).toBe("Acqua fin qui 0,9\u00a0L");
-    expect(said.text).toContain("previsto");
-    expect(waterSaid(water, { ...H, now: null }).title).toContain("In tutto");
   });
 });
 

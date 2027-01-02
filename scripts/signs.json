@@ -61,7 +61,7 @@
     "packages/kit/src/DayHours.tsx#DayHours/.hatch": "says: hoursSaid",
     "packages/kit/src/DayHours.tsx#DayHours/.now": "says: hoursSaid",
     "packages/kit/src/DayHours.tsx#DayHours/Le ore: tocca per leggerle": "says: hoursSaid",
-    "packages/kit/src/DayHours.tsx#LaneKey/open ? WORDS.lane.shut(l.name) : WORDS.lane.open(l.name)": "does: shuts its row, or opens it again",
+    "packages/kit/src/day-rows.tsx#LaneKeys/open ? WORDS.lane.shut(l.name) : WORDS.lane.open(l.name)": "does: shuts its row, or opens it again",
     "packages/kit/src/DayPart.tsx#DayPart/.planned": "does: opens the part, where each planned row says itself",
     "packages/kit/src/DayPart.tsx#DayPart/.star": "decor: the night's stars",
     "packages/kit/src/DayTotal.tsx#DayTotal/.k-repeat-key": "decor: never drawn in this state here",

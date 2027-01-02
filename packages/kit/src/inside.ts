@@ -33,4 +33,4 @@ export {
 export { cubeSaid } from "./cube-says";
 export { barSaid, colsSaid, offSaid, pairSaid, stripSaid, weekSaid } from "./live-says";
 export { countSaid, factSaid } from "./time-says";
-export { LaneRow, waterGap } from "./day-rows";
+export { LaneKeys, LaneRow, waterGap } from "./day-rows";

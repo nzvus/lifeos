@@ -29,7 +29,6 @@ import {
 } from "./day-hours";
 import { useShutParts } from "./levels";
 import { ten } from "./numbers";
-import { WORDS } from "./words";
 
 /** The day's water (W-269 (1)), litres: running totals by minute, a step as two points of one minute. */
 export type WaterLane = {
@@ -238,9 +237,7 @@ export function DayHours({
             >
               <Glyph of={{ nutrient: "kcal" }} size="xs" />
             </span>
-            {lanes.map((l) => (
-              <LaneKey key={l.key} l={l} height={laneH(l)} onTurn={turn} open />
-            ))}
+            {inside && <inside.LaneKeys of={lanes} heightOf={laneH} onTurn={turn} open />}
           </div>
           <div ref={ref} className="k-hours-grid" style={{ height: H }}>
             <button
@@ -391,11 +388,9 @@ export function DayHours({
               )}
             </button>
           </div>
-          {away.length > 0 && (
+          {inside && away.length > 0 && (
             <div className="k-hours-away">
-              {away.map((l) => (
-                <LaneKey key={l.key} l={l} height={LANE} onTurn={turn} />
-              ))}
+              <inside.LaneKeys of={away} heightOf={() => LANE} onTurn={turn} />
             </div>
           )}
           {said && inside && (
@@ -404,31 +399,5 @@ export function DayHours({
         </>
       )}
     </div>
-  );
-}
-
-/** A row's key: its icon, which shuts the row, or opens it again from the line of the shut ones. */
-function LaneKey({
-  l,
-  height,
-  open = false,
-  onTurn,
-}: {
-  l: DayLane;
-  height: number;
-  open?: boolean;
-  onTurn: (key: string) => void;
-}) {
-  return (
-    <button
-      type="button"
-      className="k-hours-ic"
-      style={{ height }}
-      aria-expanded={open}
-      aria-label={open ? WORDS.lane.shut(l.name) : WORDS.lane.open(l.name)}
-      onClick={() => onTurn(l.key)}
-    >
-      <Glyph of={l.glyph} size="xs" />
-    </button>
   );
 }

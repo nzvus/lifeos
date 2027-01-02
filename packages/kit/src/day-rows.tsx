@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import type { DayLane, WaterLane } from "./DayHours";
 import { valueAt, waterAt } from "./day-hours";
 import { F } from "./format";
+import { Glyph } from "./Glyph";
+import { WORDS } from "./words";
 
 /** A span's own height in its row. */
 const BH = 12;
@@ -148,4 +150,31 @@ export function LaneRow({
       )}
     </>
   );
+}
+
+/** The rows' keys, each its icon: it shuts the row, or opens it again from the line of the shut ones. */
+export function LaneKeys({
+  of,
+  heightOf,
+  open = false,
+  onTurn,
+}: {
+  of: readonly DayLane[];
+  heightOf: (l: DayLane) => number;
+  open?: boolean;
+  onTurn: (key: string) => void;
+}) {
+  return of.map((l) => (
+    <button
+      key={l.key}
+      type="button"
+      className="k-hours-ic"
+      style={{ height: heightOf(l) }}
+      aria-expanded={open}
+      aria-label={open ? WORDS.lane.shut(l.name) : WORDS.lane.open(l.name)}
+      onClick={() => onTurn(l.key)}
+    >
+      <Glyph of={l.glyph} size="xs" />
+    </button>
+  ));
 }
