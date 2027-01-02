@@ -71,10 +71,11 @@ function worker(address: string, server: { files: Files | null }) {
   const caches = cacheStorage();
   const asked: { path: string; credentials: string }[] = [];
   const url = ORIGIN + address;
+  let skips = 0;
   const self = {
     location: { href: url, origin: ORIGIN },
     registration: { active: { scriptURL: url } },
-    skipWaiting: () => {},
+    skipWaiting: () => void (skips += 1),
     clients: { claim: () => {} },
     addEventListener: (type: string, f: (e: unknown) => void) =>
       void (heard[type] ??= []).push(f),
@@ -118,6 +119,7 @@ function worker(address: string, server: { files: Files | null }) {
     heard,
     caches,
     asked,
+    skipped: () => skips,
     renew,
     ask,
     move: (p: string) => ask(p, { mode: "navigate" }),
@@ -125,14 +127,20 @@ function worker(address: string, server: { files: Files | null }) {
 }
 
 describe("the service worker (W-237 A2)", () => {
-  it("as /sw.js: the push alone, no fetch handler and nothing told to keep", () => {
-    const { heard } = worker("/sw.js", { files: build("a") });
-    expect(Object.keys(heard).sort()).toEqual([
+  it("as /sw.js: the push and its turn, no fetch handler and nothing told to keep", () => {
+    const w = worker("/sw.js", { files: build("a") });
+    expect(Object.keys(w.heard).sort()).toEqual([
       "activate",
       "install",
+      "message",
       "notificationclick",
       "push",
     ]);
+    // `message` is its place asked for once more (`device/tend.ts`), and nothing else
+    w.heard["message"]!.forEach((f) => f({ data: "renew" }));
+    expect([w.skipped(), w.asked, w.caches.all.size]).toEqual([0, [], 0]);
+    w.heard["message"]!.forEach((f) => f({ data: "now" }));
+    expect(w.skipped()).toBe(1);
   });
 
   it("as /sw.js?oggi: the push too, and the page with all it names, asked with no cookie", async () => {

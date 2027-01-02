@@ -29,6 +29,7 @@ import {
   fibreRange,
   levelAt,
   microRange,
+  plannedCarbs,
   microState,
   NOT_COUNTED,
   proteinRange,
@@ -99,7 +100,12 @@ export function presentDay(
   // FD-31's carbs floor on a day with a session (Q-71 (a))
   const basis: DayBasis | null =
     kcal > 0
-      ? { weightKg, kcal, hardDay: hardDay([...day.timed, ...day.untimed]) }
+      ? {
+          weightKg,
+          kcal,
+          hardDay: hardDay([...day.timed, ...day.untimed]),
+          plannedCarbs: plannedCarbs(targets),
+        }
       : null;
   const zones = (r: (b: DayBasis) => Range) => (basis ? { zones: r(basis).zones } : {});
   const RANGE = {
@@ -191,52 +197,6 @@ export function presentDay(
 }
 
 /**
- * Where the day's targets come from, in words (dossiers/targets.md §5: every
- * number traceable): «dispendio ≈ 2.533 ± 224 kcal − 322 per il ritmo
- * dell'obiettivo (−0,5 %/sett.)»; without a weight goal, the deficit of Goals (FD-21).
- */
-export function targetWords(t: FoodTargets | null): string {
-  if (t === null)
-    return "obiettivi da calcolare: servono pesate e sesso, anno e altezza nelle impostazioni";
-  if (t.from === "day") return "obiettivi fissati per questo giorno";
-  const b = t.basis;
-  if (!b?.expenditureKcal) return "obiettivi della settimana dal " + F.date(t.since);
-  const deficit = b.deficitKcal ?? 0;
-  const why =
-    deficit === 0
-      ? ""
-      : (deficit > 0 ? " − " : " + ") +
-        F.num(Math.abs(deficit), "kcal") +
-        (b.deficitFrom === "pace"
-          ? " per il ritmo dell'obiettivo" +
-            (b.ratePctWeek != null ? " (" + F.n(b.ratePctWeek, 2) + " %/sett.)" : "")
-          : " di deficit dai tuoi obiettivi");
-  return (
-    "dispendio " +
-    F.approx(b.expenditureKcal, "kcal") +
-    (b.sigmaKcal ? " ± " + F.num(b.sigmaKcal, "") : "") +
-    why +
-    shareWords(t.kcal, b.weekKcal) +
-    (b.least
-      ? " · non sotto " + F.num(b.least, "kcal")
-      : b.floored
-        ? " · non sotto il metabolismo basale"
-        : "") +
-    " · dal " +
-    F.date(t.since)
-  );
-}
-
-/** BD-31: the day's share of its week, so the words add up to the number shown. */
-function shareWords(kcal: number, week: number | undefined): string {
-  if (week === undefined || kcal === week) return "";
-  const d = kcal - week;
-  return d > 0
-    ? " + " + F.num(d, "kcal") + ": sessione in questo giorno"
-    : " − " + F.num(-d, "kcal") + ": vanno ai giorni con sessione";
-}
-
-/**
  * The kinds a guideline speaks of (dossiers/ranges.md): free sugars, saturated
  * and trans fat, omega-3 and omega-6, inulin/FOS. The others (protein
  * quality, whole or refined starch, MUFA, other fibres) have no line to judge
@@ -324,14 +284,17 @@ function leucineNote(parts: Record<string, number> | undefined) {
 function share(
   key: string,
   weightKg: number | null,
-  dayKcal: number | null,
+  targets: FoodTargets | null,
   mealKcal: number,
 ): { zones?: { from: number; level: "danger" | "bad" | "fair" | "good" }[] } {
   const r = { carbs: carbsRange, fat: fatRange, fiber: fibreRange }[key];
+  const dayKcal = targets?.kcal;
   if (!r || !dayKcal || !(mealKcal > 0)) return {};
   const k = mealKcal / dayKcal;
   return {
-    zones: r({ weightKg, kcal: dayKcal }).zones.map((z) => ({ ...z, from: z.from * k })),
+    zones: r({ weightKg, kcal: dayKcal, plannedCarbs: plannedCarbs(targets) }).zones.map(
+      (z) => ({ ...z, from: z.from * k }),
+    ),
   };
 }
 
@@ -540,7 +503,6 @@ export function mealL0(
   const micros = mealMicros(meal, estimates, microTargets);
   // Its limits, against the day's targets (his 20 Nov «dovrebbero portarli»); its macros judged
   // against the day's ranges scaled to its energy (§146, `share`).
-  const dayKcal = targets?.kcal ?? null;
   const portion = part?.portion ?? null;
   const rest = (f: keyof Portion["ranges"]) => {
     const others = part ? part.got[f] - v(f) : 0;
@@ -583,7 +545,7 @@ export function mealL0(
         ? { zones: portion.ranges[f].zones, ...rest(f) }
         : key === "protein"
           ? mealProteinZones(weightKg)
-          : share(key, weightKg, dayKcal, v("kcal"))),
+          : share(key, weightKg, targets, v("kcal"))),
       ...(known ? NOTE[f]() : {}),
       ...unknown(f),
     })),

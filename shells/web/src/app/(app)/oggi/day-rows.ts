@@ -9,10 +9,12 @@ import { F } from "@lifeos/kit";
 import type { WeightBook } from "@lifeos/core/account/weights";
 import type { DayItem, FoodTargets, readMicroTargets } from "@lifeos/core/day";
 import type { IsoDate } from "@lifeos/core/engines/time";
+import type { KeepsLonger } from "@lifeos/core/food/keeps-longer";
 import { momentOf } from "@lifeos/core/food/moment";
 import { mealPortion } from "@lifeos/core/food/portion-day";
 import type { readUsualShares } from "@lifeos/core/food/portion-read";
 import { common } from "@/i18n/common";
+import { keepsLongerSaid } from "@/i18n/judgements";
 import { isStepsKind } from "@lifeos/core/energy/read";
 import { hasParts } from "@lifeos/core/kinds/traits";
 import { runToCome } from "@lifeos/core/plans/repeat-thing";
@@ -76,6 +78,8 @@ type RowsIn = {
   grown: EntryGrownData;
   weights: WeightBook | undefined;
   valueRef: number | undefined;
+  /** Its pasti that keep longer than his own like them, by id, each with why (W-268). */
+  longer: Readonly<Record<string, KeepsLonger>>;
   /** The day's anchors for «the advised» hours (wake, tonight's bed, its sessions). */
   anchors: ReturnType<typeof dayAnchors>;
 };
@@ -97,6 +101,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
     sessionViews,
     weights,
     valueRef,
+    longer,
   } = p;
   const { stepOf, last: lastReading } = dayReadings(items);
   // An entry with no builder of its own grows its level-0 number by its ORCA row (PAT-108).
@@ -152,6 +157,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
         momentOf(i, items),
       ),
     );
+    const keeps = longer[i.id];
     // the band's hours or phases, for the open row (BD-40, BD-44)
     const band = openedOf(i, items, sctx);
     const unscored = meal
@@ -162,7 +168,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
       ...entryFace(shown, { own: l0 !== null, dose, head: rowValue(i) }),
       ...withScore(
         // the criteria carry «Come valutiamo»'s words, as in the Library (his §251; PAT-105)
-        meal ??
+        (meal && keeps ? { ...meal, says: keepsLongerSaid(keeps) } : meal) ??
           weighScore(i, items, sctx) ??
           sleepScore(i, items, sctx) ??
           sessionViews.get(i.id)?.score ??

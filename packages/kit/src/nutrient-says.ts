@@ -4,6 +4,7 @@
  * mean: `valueSaid` with the numbers they are drawn from, written as they write them. Where no sign
  * is drawn there is nothing to say: null. Late, with what only a tap draws. Pure.
  */
+import { F } from "./format";
 import type { Ring } from "./macro-rings";
 import { LIMIT_WORD } from "./macro-rings";
 import { microNum, saltNum, type SkyBar } from "./micro-sky";
@@ -102,7 +103,7 @@ export function ringSaid(r: Ring, others = 0): SignSaid | null {
               ...(judged ? gapIn(all, [lo, hi], r.atLeast) : {}),
             },
           ];
-  return valueSaid({
+  const said = valueSaid({
     unit: "g",
     done: NAME[r.key],
     parts: partsOf(r.unknown ? null : done, r.unknown ? 0 : all - done),
@@ -121,4 +122,7 @@ export function ringSaid(r: Ring, others = 0): SignSaid | null {
     ],
     atLeast: r.atLeast && !r.unknown,
   });
+  return judged && r.far !== undefined && r.v > r.far
+    ? { ...said, text: said.text + " " + S.littleUse(F.num(Math.round(r.far), "g")) }
+    : said;
 }

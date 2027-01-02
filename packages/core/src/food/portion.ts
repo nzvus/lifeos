@@ -73,6 +73,8 @@ export type PortionContext = {
   weightKg: number | null;
   /** A session fatta or prevista on the day: the carbs' floor of FD-31. */
   hardDay: boolean;
+  /** The carbs the app planned for the day (`plannedCarbs`), never «pessimo» (FD-31). */
+  plannedCarbs?: number | null;
   /** His usual share for this ruolo; null: 1 ÷ `roles`. */
   usual: number | null;
   /** The ruoli of this day, this one included. */
@@ -151,7 +153,12 @@ export function portionOf(c: PortionContext): Portion | null {
     moved.push("bed");
   }
   const k = centre / c.kcal;
-  const basis: DayBasis = { weightKg: c.weightKg, kcal: c.kcal, hardDay: c.hardDay };
+  const basis: DayBasis = {
+    weightKg: c.weightKg,
+    kcal: c.kcal,
+    hardDay: c.hardDay,
+    plannedCarbs: c.plannedCarbs ?? null,
+  };
   const W = c.weightKg;
   let protein = scaled(proteinRange(basis), k, "good");
   if (W !== null) {

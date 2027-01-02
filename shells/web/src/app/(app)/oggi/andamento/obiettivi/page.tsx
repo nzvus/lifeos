@@ -12,7 +12,7 @@ import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { readDayTargets } from "@lifeos/core/day";
 import { weekCostsReader } from "@lifeos/core/energy";
-import { targetWords } from "@/features/day/nutrients";
+import { targetWords } from "@/features/day/target-words";
 import { addDays, isoWeek } from "@lifeos/core/engines/time";
 import {
   readGoals,

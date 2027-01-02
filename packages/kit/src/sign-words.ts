@@ -103,6 +103,7 @@ export const SIGNS = {
     need: "il fabbisogno del giorno",
     limit: "il limite del giorno",
     least: "il minimo",
+    littleUse: (v: string) => `Oltre ${v} l’utilità è poco dimostrata.`,
     before: "prima della preparazione",
     week: (days: number | undefined) =>
       "la media della settimana" + (days === undefined ? "" : ` (${days} giorni)`),
