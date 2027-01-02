@@ -10,9 +10,6 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Needs you
 
-- **Q-701** *(2 Jan, W-269 (1). **Rests on:** the row drawn by the built app on 16 Dec held at 13:10 and on 11 Dec; equal to the water box at four hours in a test; `LIFEOS/review/2027-01-02/water-2/index.html`, on Syncthing `.fleet-carry/from-lifeos/water/`)* **The water's row, done and planned as the food's, a tap on its icon hides it: does it go in the app?** Built: draft #897.
-  (a) **recommended:** yes · (b) no, with what to change.
-  **Answer:** a letter.
 - **Q-702** *(2 Jan, W-159 (2). **Rests on:** the built app on made-up foods, at 360 and 320, same page, part 2)* **«Peso cotto» on the ricetta, the grams on the plate on the day: does it go in the app?** Built: draft #898.
   (a) **recommended:** yes · (b) no, with what to change.
   **Answer:** a letter.
@@ -251,10 +248,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Counted, 2 Jan:** 39 of the 43 foods eaten in 30 days have a water value; food gives 1,43 l a day (29 whole days), of which 1 l at most counts. None: Curly Fries, Soia
   Granulare, Teriyaki omáčka, Capsula Caffè Lavazza Miscela Nera; and three rough pasti.
   **Left:**
-  (1) [half] water's lane, tall (Q-698 (a), a guess), drawn again with what is planned (food green, drinks blue), all the food's hours do, and a way to hide it: built, draft #897 (branch `w269-water-row`), live only after the user's look (Q-701); then ready, the gallery's photos from CI, merge (`LIFEOS/review/2027-01-02/water/index.html`); caffeine as a band, with one half-life range everywhere (the repo has three). Shown to
+  (1) [half] water's row: in the app, #897 (Q-701 (a)); left: caffeine as a band, with one half-life range everywhere (the repo has three). Shown to
   the user with one line on thirst: it cannot be read from logs.
   (1b) [done] 2 Jan: the hours' drawing opened after being shut was 276 px wide, cut at 320 (`width.ts`).
   (1c) [not begun] the water of a coffee is not counted: a capsule's line is the grams of its powder.
+  (1d) [half] the drinks' card with the row's bar: «a sto punto ca cambiata anche la sceda delle bevute, no? Mettendo la stessa barra li? Non so» (2 Jan). Drawn, not in the app before the user's look.
   (2) [not begun] sonno and creatina on the timeline drawn as on the day's card.
   (3) [not begun] (after W-247's save page) on a session: weight before, after, drunk, urine. No weight reader takes them. After 3 to 5 sessions their own rate replaces 0.7 l/h.
   (4) [half] the day's heat in the need: `maxApparentC` is null today. Before the warm months, the device's day too.
@@ -1199,6 +1197,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **Q-692** (to Done 31 Dec) *(31 Dec, W-286. **Rests on:** `food-cases.md`: a pasto made of foods is refused today as an ingrediente, for its foods would be lost)* **A dish you cooked (a ragù) should be used as an ingrediente. What happens?**
   (a) **recommended:** a new ingrediente is made from one ricetta, its cooked weight asked; the pasto stays · (b) nothing new: the pasto goes inside the other one, as today · (c) the pasto itself becomes the ingrediente, its foods forgotten.
   **Answered 31 Dec, the user, «yc», told by the master:** (a). Undo: the same.
+
+- **Q-701** (to Done 2 Jan) *(2 Jan, W-269 (1). **Rests on:** the row drawn by the built app on 16 Dec held at 13:10 and on 11 Dec; equal to the water box at four hours in a test; `LIFEOS/review/2027-01-02/water-2/index.html`, on Syncthing `.fleet-carry/from-lifeos/water/`)* **The water's row, done and planned as the food's, a tap on its icon hides it: does it go in the app?** Built: draft #897.
+  (a) **recommended:** yes · (b) no, with what to change.
+  **Answered 2 Jan, the user, told by the master:** «Yc per la water row, però a sto punto ca cambiata anche la sceda delle bevute, no? Mettendo la stessa barra li? Non so». Read as: (a); and the drinks' card
+  with the same bar, open («non so»): drawn, W-269 (1d). Undo: `git revert` of #897's merge.
 
 - **Q-698** (to Done 2 Jan) *(2 Jan, W-269 (1). **Rests on:** `waterOf` asked every five minutes on the export of 20 Dec with the fills of 26 Dec: the lane ends at the water box's number; photos at 360, `LIFEOS/review/2027-01-02/water/index.html`)* **The water in the day's hours: how high is its row?**
   (a) **recommended:** tall, 48 px: each drink and the band are seen · (b) 22 px, as the other rows · (c) none.

@@ -33,8 +33,8 @@ import { scoreBox, type ScoreWords } from "./score-box";
 // The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
 export const sessionPart = partOf("sessions_done");
 const nightPart = partOf("night_sleep");
-const waterPart = partOf("water_day");
-const eatenPart = partOf("kcal_eaten");
+export const waterPart = partOf("water_day");
+export const eatenPart = partOf("kcal_eaten");
 
 /**
  * The types the box draws (Q-613 (a)): its four signals' entries and every state of his
@@ -122,6 +122,38 @@ const BED = 23 * 60 + 30;
 /** A session's intensity when it says none: weights in a gym. */
 const USUAL_INTENSITY: Session["intensity"] = "lifting";
 
+/** The day's sessions that sweat, as the need reads them. */
+export function sessionsOf(
+  items: readonly DayItem[],
+  which: (i: DayItem) => boolean,
+): Session[] {
+  return items
+    .filter((i) => sessionPart(i) && which(i))
+    .map((i): Session => {
+      const span =
+        i.start && i.end ? (i.end.getTime() - i.start.getTime()) / 60_000 : null;
+      const intensity = i.values["intensity"];
+      return {
+        minutes: num(i.values["durationMin"]) ?? span ?? 0,
+        intensity:
+          intensity === "low" || intensity === "moderate" || intensity === "high"
+            ? intensity
+            : USUAL_INTENSITY,
+        apparentC: null,
+      };
+    })
+    .filter((s) => s.minutes > 0);
+}
+
+/** The day's waking hours, logged or usual, and the minute its water is read at. */
+export function wakingHours(items: readonly DayItem[], ctx: WaterContext) {
+  const night = sleepOfDay(items, ctx).night;
+  const bedAt = withoutKept(items).find((i) => nightPart(i));
+  const wake = night ? dayMinute(night.wake, ctx.date, ctx.clock) : WAKE;
+  const bed = bedAt?.start ? dayMinute(bedAt.start, ctx.date, ctx.clock) : BED;
+  return { wake, bed, now: ctx.now ?? bed };
+}
+
 /** The day's water: litres drunk and eaten, the day's need (null without the sex), its box. */
 export function waterOf(
   items: readonly DayItem[],
@@ -146,26 +178,7 @@ export function waterOf(
   const drunk = items
     .filter((i) => waterPart(i) && done(i))
     .reduce((l, i) => l + (num(i.values["ml"]) ?? 0) / 1000, 0);
-  const sessions = items
-    .filter((i) => sessionPart(i) && done(i))
-    .map((i) => {
-      const span =
-        i.start && i.end ? (i.end.getTime() - i.start.getTime()) / 60_000 : null;
-      const minutes = num(i.values["durationMin"]) ?? span ?? 0;
-      const intensity = i.values["intensity"];
-      return {
-        item: i,
-        s: {
-          minutes,
-          intensity:
-            intensity === "low" || intensity === "moderate" || intensity === "high"
-              ? intensity
-              : USUAL_INTENSITY,
-          apparentC: null,
-        } as Session,
-      };
-    })
-    .filter((x) => x.s.minutes > 0);
+  const sessions = sessionsOf(items, done);
   const base: BoxEntry = {
     fam: "drink",
     sub: "water",
@@ -177,14 +190,10 @@ export function waterOf(
   const sex = ctx.sex;
   const need = dailyNeed({
     sex,
-    sessions: sessions.map((x) => x.s),
+    sessions,
     maxApparentC: null,
   });
-  const night = sleepOfDay(items, ctx).night;
-  const bedAt = withoutKept(items).find((i) => nightPart(i));
-  const wake = night ? dayMinute(night.wake, ctx.date, ctx.clock) : WAKE;
-  const bed = bedAt?.start ? dayMinute(bedAt.start, ctx.date, ctx.clock) : BED;
-  const hours = { wake, bed, now: ctx.now ?? bed };
+  const hours = wakingHours(items, ctx);
   // the food's water of the whole day for the box, up to now for the voto: as the drinks
   const eaten = items.filter((i) => eatenPart(i) && done(i));
   const waterIn = (rows: readonly DayItem[]) => {

@@ -259,7 +259,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   look for all — a band whose density or height is the level (caffeine rimasta fading to bedtime,
   scorte, movimento's quanta, sleep as a state, daylight). A new signal gets its lane with no new
   drawing; the rail is designed with lanes from the start. [reframe §12, §14; his 20 Nov] — Today:
-  not built (Deliver ⑤).
+  built under the day's hours (VIS-116; kit `LaneRow`): sleep, movement, caffeine, water; not on the rail (Deliver ⑤).
 
 ## 8. Levels of expansion
 - **VIS-70** A piece with levels 0…n (`useLevel`): a tap goes to the next, after the last back to 0;
@@ -456,8 +456,13 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   when a ring is picked, the kcal zones under it; «consumato» by its parts in their families' colours with their
   icons, its ± under it; the balance after «mangiato» in its goal zone's colour; a planned meal or session hatched;
   *the hours*, shut to their head until tapped: the eaten above the axis, the use's pieces below it in the bar's
-  own colours and order, then the lanes sleep, movement, coffee; the corner turns «ritmo» into «saldo» (the running
+  own colours and order, then the lanes sleep, movement, coffee, water; the corner turns «ritmo» into «saldo» (the running
   totals); each meal's eating curve is a «stima»;
+  *the water's row* (W-269 (1), Q-698 (a), Q-701): twice as high; what was had, food's water in green and drinks in blue,
+  the planned hatched over it, on the band of what is due by each hour; at «now» how far it is from due, the water
+  box's own numbers (`water-hours.ts`); a day to come, or no sex known: no row;
+  *a row's icon is its key*: a tap shuts the row and its icon goes in one line under the rows, a tap there opens it;
+  kept on this browser, for every day;
   *the rings and the skyline* (VIS-50), a micro in order dimmed;
   *the small facts* (sleep, creatine, the goal, the cost), two by two, each one thin line: icon · number · arrow ·
   word · its chart in a chip; grown where it stands (PAT-13), its name alone on the tile, its time chart (VIS-115) in the part;

@@ -106,6 +106,7 @@ const HOURS: DayHoursData = {
   lanes: [
     {
       key: "sonno",
+      name: "Sonno",
       glyph: { fam: "sleep" },
       spans: [
         { from: 0, to: 420, fam: "sleep" },
@@ -114,11 +115,13 @@ const HOURS: DayHoursData = {
     },
     {
       key: "moto",
+      name: "Allenamento",
       glyph: { fam: "train" },
       spans: [{ from: 1020, to: 1110, fam: "habit" }],
     },
     {
       key: "caffe",
+      name: "Caffeina",
       glyph: { fam: "drink", kind: "coffee" },
       level: {
         pts: [
@@ -131,6 +134,36 @@ const HOURS: DayHoursData = {
         ],
         mark: 50,
         fam: "drink",
+      },
+    },
+    {
+      key: "acqua",
+      name: "Acqua",
+      glyph: { fam: "drink", sub: "water" },
+      // had from food, drunk; planned over them: the dinner's water, a glass
+      water: {
+        pts: [
+          [0, 0, 0, 0, 0],
+          [450, 0, 0, 0, 0],
+          [450, 0, 0.4, 0, 0],
+          [470, 0, 0.4, 0, 0],
+          [470, 0.2, 0.4, 0, 0],
+          [660, 0.2, 0.4, 0, 0],
+          [660, 0.2, 0.9, 0, 0],
+          [780, 0.2, 0.9, 0, 0],
+          [790, 0.2, 0.9, 0, 0],
+          [790, 0.2, 0.9, 0.35, 0],
+          [1230, 0.2, 0.9, 0.35, 0],
+          [1230, 0.2, 0.9, 0.6, 0.5],
+          [1440, 0.2, 0.9, 0.6, 0.5],
+        ],
+        due: [
+          [0, 0],
+          [420, 0],
+          [1400, 2.5],
+          [1440, 2.5],
+        ],
+        sd: 1.1,
       },
     },
   ],

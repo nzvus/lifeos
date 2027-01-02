@@ -71,7 +71,7 @@ export { macroRings } from "./macro-rings";
 export { ten } from "./numbers";
 export { EnergyBars, BarPiece } from "./EnergyBars";
 export { RingBar } from "./RingBar";
-export { DayHours, type DayHoursData, type DayLane } from "./DayHours";
+export { DayHours, type DayHoursData, type DayLane, type WaterLane } from "./DayHours";
 export { SaidTile } from "./SaidTile";
 export { SmallFacts, SleepDial, type SmallFactData, type FactDraw } from "./SmallFact";
 export { DayCard, type DayCardData } from "./DayCard";
