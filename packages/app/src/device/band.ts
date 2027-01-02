@@ -49,6 +49,15 @@ export type BandHand = {
       }
     | No<"absent">
   >;
+  /**
+   * A message given to Gadgetbridge for an app on the band; whether the band has it nobody says.
+   * Not there in an app older than 2 Jan 2027: ask for it before calling.
+   */
+  show?(o: {
+    device: string;
+    appId: string;
+    payload: string;
+  }): Promise<{ ok: true } | No<"absent">>;
 };
 
 /** The hand, or null where there is none: a browser, or an app older than this. */

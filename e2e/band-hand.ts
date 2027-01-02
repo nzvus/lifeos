@@ -35,7 +35,7 @@ export async function giveBand(context: BrowserContext, unchosen?: "none") {
   });
   const { hand } = handOf([unchosen ?? file], answered("yes"));
   await context.exposeFunction("__band", (what: keyof typeof hand, asked: never) =>
-    hand[what](asked),
+    hand[what]!(asked),
   );
   await context.addInitScript(() => {
     const w = window as unknown as {
@@ -44,7 +44,14 @@ export async function giveBand(context: BrowserContext, unchosen?: "none") {
     };
     const ask = (what: string) => (asked: unknown) => w.__band(what, asked ?? {});
     w.Capacitor = {
-      Plugins: { Band: { rows: ask("rows"), ask: ask("ask"), choose: ask("choose") } },
+      Plugins: {
+        Band: {
+          rows: ask("rows"),
+          ask: ask("ask"),
+          choose: ask("choose"),
+          show: ask("show"),
+        },
+      },
     };
   });
 }
