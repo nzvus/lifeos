@@ -7,6 +7,7 @@
 import { shut } from "@lifeos/app/device/start";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { forgetDrafts } from "@/features/draft";
 import { authClient } from "./auth-client";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
@@ -35,6 +36,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     }
     // the device may hold another's diary: shut till the server says whose it is (W-237)
     shut();
+    forgetDrafts();
     router.push("/oggi");
     router.refresh();
   }

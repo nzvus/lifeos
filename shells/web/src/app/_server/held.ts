@@ -3,7 +3,9 @@
  * Only a request of the app's own script (a tap's answer, a move between pages) may get less
  * than the whole: a page load has no memory yet, whatever its cookie says. The browser itself
  * says which it is (`Sec-Fetch-Dest`: «document» for a page load, «empty» for a script's
- * request; Next hides its own headers from a page). No such header — an old browser, a tool —
+ * request; Next hides its own headers from a page). A page load that the service worker lets
+ * through (`sw.js`) says «empty» too, and only `Sec-Fetch-Mode` still says «navigate»: taken for a
+ * script's, it brought less than the whole and the page loaded twice (W-237 (8)). No such header — an old browser, a tool —
  * and the answer is whole: slower, never wrong.
  */
 import { cookies, headers } from "next/headers";
@@ -15,7 +17,9 @@ import { heldMarks, heldMemory, holdList, type Held } from "@lifeos/core/held";
 const memory = onePerProcess("held", heldMemory);
 
 export async function held<T>(list: readonly T[]): Promise<Held<T>> {
-  const flight = (await headers()).get("sec-fetch-dest") === "empty";
+  const from = await headers();
+  const flight =
+    from.get("sec-fetch-dest") === "empty" && from.get("sec-fetch-mode") !== "navigate";
   const has = flight
     ? heldMarks((await cookies()).get(HELD_COOKIE)?.value)
     : new Set<string>();

@@ -144,6 +144,7 @@ describe("a tap whose save has no answer says so", () => {
     const now = () =>
       draw(() =>
         WeightsForm({
+          model: "day",
           parts: [],
           of: { fam: "food" },
           since: "2026-12-01",

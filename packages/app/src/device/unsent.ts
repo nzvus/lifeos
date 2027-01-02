@@ -4,6 +4,7 @@
  * gone. Loaded by the page's words alone
  * (`aside-said.ts`), where the switch is on or was just turned off: no other page weighs it.
  */
+import { keptWrites } from "./kept-writes";
 import { deviceState, heard } from "./start";
 import type { FromWorker } from "./worker";
 
@@ -39,7 +40,7 @@ function hearUnsent(m: FromWorker, lost: number) {
     ("state" in m &&
       m.state.at === "stopped" &&
       (m.state.why === "invalid" || m.state.why === "conflict"));
-  const n = waitsKept();
+  const n = waitsKept() + keptWrites().length;
   if (none && n && !unsentSaid) {
     unsentSaid = true;
     unsent = { at: "here", n };

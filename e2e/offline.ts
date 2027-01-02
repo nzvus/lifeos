@@ -4,7 +4,7 @@
  * test, and a browser on one profile, opened anew as a cold tab.
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { mkdtempSync, openSync, rmSync } from "node:fs";
+import { mkdtempSync, openSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -17,13 +17,19 @@ export const URL0 = `http://localhost:${PORT}`;
 const DIR = `node_modules/.cache/offline-db-${PORT}`;
 export const channel = process.env.E2E_CHANNEL;
 
+const HELD = DIR + ".held";
+/** The server takes no sync from any browser, as with no network, till it is freed. */
+export const holdSync = () => writeFileSync(HELD, "");
+export const freeSync = () => rmSync(HELD, { force: true });
+
 let server: ChildProcess | null = null;
 export async function serverUp() {
   const log = openSync("node_modules/.cache/offline-server.log", "a");
   server = spawn(
     process.execPath,
     [
-      ...["--import", "./scripts/floors/serve.mjs", "node_modules/next/dist/bin/next"],
+      ...["--import", "./scripts/floors/serve.mjs", "--import", "./e2e/hold-sync.mjs"],
+      "node_modules/next/dist/bin/next",
       ...["start", "shells/web", "-p", String(PORT)],
     ],
     {
@@ -31,6 +37,7 @@ export async function serverUp() {
       env: {
         ...process.env,
         PGLITE_DIR: DIR,
+        HOLD_SYNC: HELD,
         FLOORS_NOW: NOW,
         BETTER_AUTH_URL: URL0,
         BETTER_AUTH_SECRET: "e2e-secret-only-for-the-kit-photos-0123456789",
@@ -115,6 +122,7 @@ export async function finish() {
   await context?.close();
   await serverDown();
   rmSync(profile, { recursive: true, force: true });
+  freeSync();
   rmSync(DIR, { recursive: true, force: true });
 }
 

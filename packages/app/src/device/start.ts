@@ -19,6 +19,14 @@ import type { ActAsk, Acted } from "./acts";
 import type { Answered, Ask } from "./asks";
 import type { DayAnswered, DayAsk } from "./day";
 import { BEGUN_MS } from "./hold";
+import {
+  dropWrite,
+  giveUpWrites,
+  keepWrite,
+  keptWrites,
+  type Write,
+} from "./kept-writes";
+import { notDone } from "./looks";
 import type { FromWorker, ToWorker } from "./worker";
 
 const KEY = "lifeos.locale";
@@ -61,6 +69,7 @@ function turn(q: string | null) {
     // the mark first: closed between the two, nothing is forgotten
     localStorage.setItem(LEAVING, "1");
     for (const k of [KEY, WEATHER]) localStorage.removeItem(k);
+    giveUpWrites();
   } else if (q !== null && Object.hasOwn(LEVELS, q)) {
     // while it was off nobody told it who signed in: shut till the server says whose it is
     if (!localStorage.getItem(KEY)) localStorage.setItem(OUT, "1");
@@ -124,6 +133,8 @@ export function shut(): void {
   if (!localStorage.getItem(KEY)) return;
   localStorage.setItem(OUT, "1");
   localStorage.removeItem(WEATHER);
+  // first: the page that asked may be gone before its answer is said
+  giveUpWrites();
   if (worker) end();
 }
 
@@ -163,16 +174,43 @@ const put = <T>(what: { req: Ask } | { act: ActAsk } | { day: DayAsk }): Promise
     worker!.postMessage({ ask: asked, ...what } satisfies ToWorker);
   });
 
+/** A write put to it, noted till it is answered (`kept-writes.ts`). */
+function putWrite<T>(what: Write): Promise<T> {
+  const answered = keepWrite(what);
+  const got = put<T>(what);
+  const done = waiting.get(asked)!;
+  // in the same step as the answer: a page closed just after asks nothing again
+  waiting.set(asked, (a) => (answered(), done(a)));
+  return got;
+}
+
+/** The writes of a page closed before their answer, asked again; the day is then drawn again. */
+async function askKept(): Promise<void> {
+  const all = keptWrites().map(async ({ id, what }) => {
+    const a = await put<Answered | Acted>(what);
+    // ended before it took it: noted still, for the next start
+    if ("off" in a) return false;
+    dropWrite(id);
+    const wrote =
+      "value" in a &&
+      ("wrote" in a ? a.wrote : a.value !== null && a.value !== undefined);
+    if (!wrote) notDone();
+    return wrote;
+  });
+  if ((await Promise.all(all)).includes(true))
+    ears.forEach((ear) => ear({ again: true }));
+}
+
 /** An ask to the worker; `off` when none runs. */
 export function ask(req: Ask): Promise<Answered> {
   if (!deviceOn()) return Promise.resolve({ off: true });
-  return put({ req });
+  return putWrite({ req });
 }
 
 /** One of Oggi's writes asked of the worker (`acts.ts`); `off` when none runs, or it is shut. */
 export function askAct(act: ActAsk): Promise<Acted> {
   if (!deviceOn() || isShut()) return Promise.resolve({ off: true });
-  return put({ act });
+  return putWrite({ act });
 }
 
 /** The day a kept page asked by itself (`EARLY`), for the first ask of the same one. */
@@ -268,6 +306,7 @@ export function startDevice(): void {
   const begins = setTimeout(none, BEGUN_MS);
   // a word may end it: the rest are then nobody's
   for (const e of said) worker?.onmessage?.(e);
+  if (worker && !isShut()) void askKept();
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible")
       worker?.postMessage("show" satisfies ToWorker);
