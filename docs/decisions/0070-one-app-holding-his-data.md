@@ -186,7 +186,9 @@ by hand, the day's text painted at about 204 ms against 252 to 272 of an awake s
   Chrome's own window. Any doubt: the page waits as before.
 - **The hand-over:** the live day takes its place in one step of React, so nothing moves.
 - **A tap meanwhile** is noted and done on the live day, on the piece of the same name, the
-  same in order among those, else dropped.
+  same in order among those, else dropped. Since 2 Jan its note, as a write's not answered yet, is in
+  IndexedDB beside `localStorage` (`app/device/notes.ts`): on the disk in 2 ms, done once, the whole
+  browser killed too (W-237 (8)).
 - **Measured** (25 Dec, made-up data, the page's CPU at a quarter, no network time, seven turns
   each, alone): the day's text is on screen at 216 ms (196 to 236), a server awake 256 (240 to
   284); the live day takes over at 341. Without a drawing (just after a write) about 530.
@@ -220,8 +222,11 @@ was neither sent nor said, unless the level was turned on again.
   the server's.
 - No migration. Undo: `git revert` of the commits; the mark stays, unread.
 - **The change of worker is seen to its end** (2 Jan 2027): `/sw.js` asks for the place of `?oggi` as it
-  installs, and the page asks again until it has it (`device/tend.ts` `register`). Left waiting, it
-  took the place at the next page load, and that load was never answered.
+  installs, and the page looks until it has it (`device/tend.ts` `register`). Left waiting, it
+  took the place at the next page load, and that load was never answered. A file the page asks for
+  as Chrome stops the old worker starts it again, and asking again does nothing (seen in Chrome with
+  no debugger: free only after 31 s): after half a second the same file is registered at another
+  address, `/sw.js?1` or `/sw.js?oggi&1`, a new worker whose own asking counts.
 
 ## What I learned
 <!-- developer: write 1–3 sentences in your own words -->

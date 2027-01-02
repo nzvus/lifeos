@@ -11,6 +11,7 @@ import {
   finish,
   glasses,
   hold,
+  kill,
   open,
   signIn,
   turnOn,
@@ -41,6 +42,13 @@ async function tapping(where: "early" | "live", shut: boolean): Promise<Page> {
     ({ where, shut, GLASS }) => {
       const own = window as Own;
       if (sessionStorage.getItem("tapped")) return;
+      // as React does on the document while it brings the page to life: a tap it cannot place yet
+      // goes no further (3 of 96 rounds fell in that moment, and the tap was lost)
+      document.addEventListener(
+        "click",
+        (e) => (e.target as Element).closest("#lifeos-early") && e.stopPropagation(),
+        true,
+      );
       const look = () => {
         const early = document.querySelector<HTMLElement>("#lifeos-early");
         const glass =
@@ -183,4 +191,33 @@ test("the server's page lacks a list this phone said it holds: loaded again, the
   await page.close();
   page = at;
   await sent(had + 1);
+});
+
+// 80 of 87 such taps were lost: Chrome had not put `localStorage` on the disk yet (`notes.ts`)
+test.describe("the browser killed, not closed", () => {
+  // an account of its own: at the day's 2 litres, four glasses from here, the page offers none
+  test.beforeAll(async () => {
+    await finish();
+    page = await begin();
+    await signIn(page);
+    await turnOn(page);
+    // once on the disk, the cookie and the switch: a kill would take them too
+    await context.close();
+    page = await open(false);
+  });
+  for (const where of ["early", "live"] as const)
+    test(`the browser killed just after the tap, on the day ${where === "early" ? "drawn ahead" : "alive"}: done at the next opening, once`, async () => {
+      await rested();
+      const had = await glasses(context);
+      await page.goto("about:blank");
+      const at = await tapping(where, true);
+      await at.goto(URL0 + "/oggi", { waitUntil: "commit" });
+      await tapped(at);
+      await at.waitForTimeout(50);
+      await kill();
+      page = await open(false);
+      await page.goto(URL0 + "/oggi");
+      await expect(page.locator(".k-week")).toBeVisible();
+      await sent(had + 1);
+    });
 });

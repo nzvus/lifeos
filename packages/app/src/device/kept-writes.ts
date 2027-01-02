@@ -5,28 +5,21 @@
  * made by (`start.ts`). One that had landed, its answer unheard, is asked twice: an add has its id
  * and is stored once, any other says the value it leaves. What is not so is not kept: a read,
  * «Annulla» (its token dies with the worker), the time swapped back and forth; the last two are
- * offered only by an answer, the database open.
+ * offered only by an answer, the database open. On the disk at once: `notes.ts`.
  */
 import type { ActAsk } from "./acts";
 import type { Ask } from "./asks";
-import { notDone } from "./looks";
+import { listOf, mark, setList } from "./notes";
+import { notDone } from "./undone";
 
 export type Write = { req: Ask } | { act: ActAsk };
 export const KEPT_WRITES = "lifeos.writes";
 const NOT = new Set(["readEntryRepeat", "entryBand", "revert", "swapTime", "wristDay"]);
 
 type Kept = { id: string; what: Write };
-function read(): Kept[] {
-  try {
-    return JSON.parse(localStorage.getItem(KEPT_WRITES) ?? "[]") as Kept[];
-  } catch {
-    return [];
-  }
-}
-function put(all: Kept[]) {
-  if (all.length) localStorage.setItem(KEPT_WRITES, JSON.stringify(all));
-  else localStorage.removeItem(KEPT_WRITES);
-}
+const read = () => listOf<Kept>(KEPT_WRITES);
+/** Those this page asked itself: not asked again by it. */
+export const ownWrites = new Set<string>();
 
 /** Notes a write before it is asked; answers what takes the note away, once it has its answer. */
 export function keepWrite(what: Write): () => void {
@@ -36,20 +29,29 @@ export function keepWrite(what: Write): () => void {
       : what.req.do === "read" || what.req.do === "revert";
   if (reads) return () => {};
   const id = crypto.randomUUID();
+  ownWrites.add(id);
+  mark(KEPT_WRITES, { id, what });
   try {
-    put([...read(), { id, what }]);
+    setList(KEPT_WRITES, [...read(), { id, what }]);
   } catch {
     // the browser's storage full: asked all the same, as before this file
   }
   return () => dropWrite(id);
 }
-export const dropWrite = (id: string) => put(read().filter((w) => w.id !== id));
+export function dropWrite(id: string): void {
+  mark(KEPT_WRITES, { id }, true);
+  setList(
+    KEPT_WRITES,
+    read().filter((w) => w.id !== id),
+  );
+}
 /** Those a page closed before their answer, oldest first. */
 export const keptWrites = read;
 
 /** The diary shut or turned off: what comes next may be another's, so they are said, not asked. */
 export function giveUpWrites(): void {
-  if (!read().length) return;
-  put([]);
+  const all = read();
+  if (!all.length) return;
+  all.forEach((w) => dropWrite(w.id));
   notDone();
 }

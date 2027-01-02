@@ -13,6 +13,7 @@ import {
   channel,
   context,
   drunk,
+  glassDrawn,
   finish,
   freeSync,
   glasses,
@@ -66,7 +67,7 @@ async function drinkOffline(): Promise<string[]> {
   await page.getByRole("button", { name: GLASS }).click();
   await said(page, "Acqua · 250 ml");
   // said first, drawn a moment after
-  await expect.poll(() => drunk(page)).not.toEqual(before);
+  await glassDrawn(page, before);
   return says(page);
 }
 /** The glass is on the server once, a while later too, its page as the device drew the day. */

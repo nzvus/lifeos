@@ -1,6 +1,6 @@
 # La nuova app di lifeos
 
-Per chi ha già l'app del 23 dicembre. Due minuti, solo con il telefono.
+Per chi ha già l'app. Due minuti, solo con il telefono. Per la smartband, dopo: «La giornata sulla smartband», qui sotto.
 
 1. Apri **Archivio** → **Memoria interna** → **Syncthing** → **Notes** → **phone** → tocca **lifeos.apk** →
    **Aggiorna**. **Sopra quella che c'è: non disinstallarla.** Resti dentro. Se la riga **Smartband** dice
@@ -18,6 +18,28 @@ Per chi ha già l'app del 23 dicembre. Due minuti, solo con il telefono.
 - **Solo Oggi funziona senza rete.** La palestra, l'Elenco, il Piano e le altre pagine la vogliono ancora.
 - **Gli aggiornamenti arrivano da soli:** le pagine si rinnovano quando apri lifeos con la rete. Un file nuovo da
   installare serve solo se l'app impara una cosa nuova del telefono; è raro, e te lo dico io.
+
+## La giornata sulla smartband
+
+Quando esci da lifeos, la giornata va all'app di lifeos sulla smartband. Spento finché non lo accendi tu. Provato su un
+telefono simulato; su una smartband vera non ancora.
+
+1. Installa l'app nuova (sopra) e accendi **Oggi su questo telefono**.
+2. Segui la guida **lifeos sul bracciale**, un passo alla volta: dice come salvare i dati, provare la via d'uscita e mettere
+   sulla smartband l'app **lifeos-oggi.rpk**. Finché in cima c'è **STOP**, fai solo i passi 1 e 2.
+3. Al passo 4 della guida, non prima: **Gadgetbridge** → impostazioni della smartband → **Impostazioni sviluppatore** →
+   **API Intenti** → accendi **Allow messages to watch apps** (è in inglese).
+4. **lifeos** → la **rotellina** → **Giornata sulla smartband** → **Accendi**. Deve dire **Acceso**; se resta
+   Spento, la scritta sotto dice che cosa manca.
+5. Esci da lifeos. Sulla smartband l'app si apre un momento da sola. Aprila tu: in fondo c'è l'**ora dei dati**, deve
+   essere quella di adesso. La prima sera spegnila, come dice la guida.
+
+Parte solo se hai cambiato qualcosa, a 10 minuti almeno dall'ultima volta, 12 volte al giorno al massimo, mai dalle 23
+alle 7.
+
+**Per fermare tutto:** **Giornata sulla smartband** → **Spegni**. Da quel momento non parte più niente.
+Sulla smartband resta l'ultima giornata; per togliere l'app: Gadgetbridge → i nove puntini sul riquadro della
+smartband → **lifeos** → **Cancella**.
 
 ## Tornare indietro
 
