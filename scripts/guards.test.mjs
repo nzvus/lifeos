@@ -442,15 +442,6 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(run("cat > n.md <<'E'\ngh pr create\nE\necho ok")).toBe(0);
   });
 
-  it("no longer blocks a reply on its words about CI or a merge (tune-rules 1 (a), 19 Dec)", () => {
-    const env = { CLAUDE_PROJECT_DIR: tmp() };
-    const said = (m) => hook("stop", { last_assistant_message: m }, env).stdout;
-    expect(said("Pushed. I will write the docs once CI finishes.")).toBe("");
-    expect(
-      said("New chat: no, because #438 isn't merged yet and this chat is watching it."),
-    ).toBe("");
-  });
-
   it("runs the tests that name a changed file in their text, deleted ones too (RULES_LOG 14 Dec)", () => {
     const named = (paths) =>
       JSON.parse(

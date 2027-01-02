@@ -22,9 +22,6 @@ const AREAS = [
   ["kit", "packages/kit/src"],
   ["screen", "shells/web/src/features"],
   ["core", "packages/core/src"],
-  // before 13 Dec the app was at the root: an old commit is asked too
-  ["screen", "src/features"],
-  ["core", "src/core"],
 ];
 
 /** The user's words and the code's, one idea a line; a word asked brings its line. */

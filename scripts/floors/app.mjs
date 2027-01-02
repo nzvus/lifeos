@@ -39,18 +39,8 @@ function request(port, method, url, headers, body) {
   });
 }
 
-/** Starts the built app on a copy of `db` in `out`; `now`: the instant its clock starts at;
- *  `bandOn`: the band's switch on, in this server alone (serve.mjs). */
-export async function open({
-  db,
-  out,
-  port,
-  now,
-  email,
-  password,
-  first = "page",
-  bandOn = false,
-}) {
+/** Starts the built app on a copy of `db` in `out`; `now`: the instant its clock starts at. */
+export async function open({ db, out, port, now, email, password, first = "page" }) {
   // a server left on the port would answer in this one's place, and nothing would say so
   for (const p of [port, port + 1])
     if (
@@ -71,7 +61,6 @@ export async function open({
       process.env.BETTER_AUTH_SECRET ?? "floors-measure-only-0123456789abcdef",
     FLOORS_NOW: now,
     FLOORS_PORT: String(port + 1),
-    FLOORS_BAND: bandOn ? "on" : "",
     NODE_ENV: "production",
     ALLOW_SIGNUP: "true",
     VAPID_PRIVATE_KEY: "", // no push leaves this computer (`/api/pausa`)
@@ -203,10 +192,6 @@ export async function open({
     /** A request of nobody: no cookie. */
     anon: (method, url, headers = {}, body) => request(port, method, url, headers, body),
     q: (text, params = []) => control("sql", { text, params }),
-    has: (item) => actions.has(item),
-    /** The session cookie's 5-minute copy made new: no measured call falls on its end. */
-    fresh: async () =>
-      keepCookies(await send("GET", "/api/auth/get-session?disableCookieCache=true")),
     /** A page as the browser loads it: whole, not compressed. */
     page: (url) =>
       send("GET", url, { "sec-fetch-dest": "document", accept: "text/html" }),

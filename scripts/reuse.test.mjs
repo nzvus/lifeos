@@ -73,7 +73,7 @@ describe("what counts as new", () => {
       "export function Old() { return null }\nexport function New({ x }: { x: 1 }) { return null }",
     );
     put("packages/face/src/C.tsx", "export function Face() { return null }");
-    expect(added("HEAD", null, root).map((n) => `${n.kind} ${n.name}`)).toEqual([
+    expect(added("HEAD", root).map((n) => `${n.kind} ${n.name}`)).toEqual([
       "piece Face",
       "piece New",
       "package packages/face",
