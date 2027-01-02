@@ -14748,6 +14748,84 @@ button.k-blockhead {
     color-mix(in srgb, var(--herb) var(--chosen-edge), transparent);
   color: var(--herb);
 }
+/* a fact of the whole thing beside its name (W-159): the head's tile split in two, as the moment's over
+   it are, its name small over its number; typed by a tap anywhere on it */
+.k-row.dense .k-box.bands.is-open > .k-top:has(> .k-line > .k-headfact) {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.k-box.bands.is-open > .k-top > .k-line:has(> .k-headfact) {
+  align-items: stretch;
+  gap: var(--gap);
+}
+.k-row.dense
+  .k-box.bands.is-open
+  > .k-top
+  > .k-line:has(> .k-headfact)
+  > .k-head
+  > .k-hlead,
+.k-headfact > .k-fact {
+  border-radius: var(--r-row);
+  background: color-mix(in srgb, var(--fam, var(--ink)) var(--own-ground), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--fam, var(--ink)) var(--own-edge), transparent);
+}
+/* the name's own tile: marked whole while it is held or typed */
+.k-row.dense
+  .k-box.bands.is-open
+  > .k-top
+  > .k-line:has(> .k-headfact)
+  > .k-head
+  > .k-hlead {
+  flex: 1;
+  align-self: stretch;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 4px var(--cell-x);
+}
+.k-row.dense .k-box.bands.is-open > .k-top > .k-line:has(> .k-headfact) > .k-head {
+  padding: 0;
+}
+/* a line more than alone in the head: no name is cut by what came beside it */
+.k-row.dense
+  .k-box.bands.is-open
+  > .k-top
+  > .k-line:has(> .k-headfact)
+  > .k-head
+  > .k-hlead
+  > .k-title {
+  -webkit-line-clamp: 3;
+}
+/* as wide as the last of the four tiles under it, its words whole */
+.k-headfact {
+  display: flex;
+  flex: none;
+  min-width: calc((100% - 3 * var(--gap)) / 4);
+}
+/* the four are narrower than its words: clearly wider than they are, never nearly their edge */
+@media (max-width: 340px) {
+  .k-headfact {
+    min-width: 76px;
+  }
+}
+.k-headfact > .k-fact > .k-factlabel {
+  font-size: var(--fs-b4);
+}
+.k-headfact > .k-fact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: 1;
+  padding: 3px var(--cell-x);
+}
+.k-headfact > .k-fact.doubt {
+  background: var(--fact);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--warn) var(--care-edge), transparent);
+}
 /* what can be typed stands in a pill with an edge, the same in the head and in a fact */
 .k-typed > .k-misnum,
 .k-fact.k-editable > .k-misnum > .k-factv {
@@ -14808,10 +14886,6 @@ button.k-blockhead {
   padding: 0 6px;
   animation: none;
   background: var(--fact, var(--tile-bg));
-}
-/* the only one is a whole line of the box: as far from its edge as the tiles over and under it */
-.k-box.bands .k-kinrow.k-facts:not(.k-sfactown) > .k-fact:only-child {
-  padding-inline: var(--cell-x);
 }
 .k-box.bands .k-kinrow.k-facts:not(.k-sfactown) > .k-fact.drawn {
   background: color-mix(in srgb, var(--fam) var(--own-ground), transparent);

@@ -67,6 +67,11 @@ export function roomOf(text: Box, tile: Box, others: readonly Box[], pad = 4): B
   };
 }
 
+/** Is a text narrower than its room as far from one end of it as from the other? Pure. */
+export const evenly = (text: Box, room: Box): boolean =>
+  text.left - room.left > 2 &&
+  Math.abs(text.left - room.left - (room.right - text.right)) <= 2;
+
 const TYPE = [
   "fontFamily",
   "fontSize",
@@ -90,6 +95,9 @@ export function placeField(el: HTMLElement, target: HTMLElement, host: HTMLEleme
   // a unit is smaller than its number: the line is the number's own
   const line = written ? lineOf(written) : null;
   const text = { ...seen(target), ...(line ?? {}) };
+  // a name cut at two lines: its field is no higher than what is seen of it
+  const foot = target.getBoundingClientRect().bottom;
+  if (text.bottom - foot > (text.bottom - text.top) / 4) text.bottom = foot;
   const tile =
     target.closest<HTMLElement>(NAME_TILE) ?? host.closest<HTMLElement>(TILE) ?? host;
   const others = [...tile.querySelectorAll<HTMLElement>("*")]
@@ -110,9 +118,12 @@ export function placeField(el: HTMLElement, target: HTMLElement, host: HTMLEleme
       face.textAlign === "end" ||
       room.right - text.left < ROOM) &&
     text.left - room.left > room.right - text.right;
-  const from = end ? room.left : text.left;
-  // with no digit yet («—») it ends where that did, not at the tile's edge
-  const digits = end && written ? (digitsEnd(written) ?? text.right) : null;
+  const last = written && digitsEnd(written);
+  // no digit yet («—») and as far from both ends: what is typed stays in the middle
+  const middle = !!written && last === null && evenly(text, room);
+  const from = end || middle ? room.left : text.left;
+  // no digit yet, at the end: it ends where the «—» did, not at the tile's edge
+  const digits = end && written ? (last ?? text.right) : null;
   const box = (el.offsetParent ?? document.documentElement) as HTMLElement;
   const at = box.getBoundingClientRect();
   // a line drawn smaller to fit (`FitLine`) draws its field smaller too
@@ -126,9 +137,9 @@ export function placeField(el: HTMLElement, target: HTMLElement, host: HTMLEleme
 
   for (const [k, v] of type) el.style[k] = v;
   if (faceZoom !== zoom) el.style.fontSize = size + "px";
-  el.style.textAlign = end ? "right" : "left";
+  el.style.textAlign = middle ? "center" : end ? "right" : "left";
   el.style.paddingRight =
-    end && digits !== null ? px(Math.max(0, room.right - digits)) : "0";
+    end && !middle && digits !== null ? px(Math.max(0, room.right - digits)) : "0";
   el.style.left = px(left);
   el.style.top = px(top);
   el.style.width = px(room.right - from);

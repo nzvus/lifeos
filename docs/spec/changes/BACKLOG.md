@@ -14,6 +14,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (a) **recommended:** yes · (b) no, with what to change.
   **Answer:** a letter.
 - **Q-702** *(2 Jan, W-159 (2). **Rests on:** the built app on made-up foods, at 360 and 320, same page, part 2)* **«Peso cotto» on the ricetta, the grams on the plate on the day: does it go in the app?**
+  **Said 2 Jan, of the ricetta alone:** «il peso cotto possiamo metterlo a destra della tile del nome, sulla stessa riga. Ovviamente solo quando la scheda del cibo è aperta». Drawn so, the row
+  under «+» gone; of the grams on the day nothing was said. Asked again on both, the same page:
   (a) **recommended:** yes · (b) no, with what to change.
   **Answer:** a letter.
 
@@ -275,7 +277,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:**
   (1) [done] 2 Jan, Q-699 (a): the cooked weight is a value of the ricetta, optional; grams on the plate ÷ that weight =
   the «× n».
-  (2) [half] built on branch `w159-cooked-weight`, waits for Q-702: both typed: the weight on the ricetta's box, the grams where the «× n» is.
+  (2) [half] built on branch `w159-cooked-weight`, waits for Q-702: both typed: the weight on a tile at the right of the ricetta's name, open only, the grams where the «× n» is.
   (3) [half] built with it: water left = the lines' raw water less the weight lost, in the day's water; with no weight typed, the cotture's yields as today.
   (4) [half] the last code comments that say parents and children.
   **Here:** `grams` on a rough food (a weight that moves no total: the precedent), `food/turn.ts` (portions to grams and back), `food/states.ts` `yieldG` (CREA's
@@ -869,6 +871,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, «Peso cotto» beside the name (W-159 (2), Q-702), undone by reverting its commit on #898:** the day's card open already splits its head in tiles: the same ground and edge. Its name small
+  over its number, as the gym's facts; «—» while it has none; one to check says why on a third line. The name takes up to three lines, where alone it takes two.
 - **2 Jan, a store left half made is made to its end (W-237 (8), ADR-0070), undone by reverting the commit «a store left half made»:** the switch just turned on, a page gone in the store's first
   seconds left it with too few empty files, and each page load after failed («No more file handles») and added 200: the server drew the day meanwhile, nothing was lost. Left at 34 moments of its
   making, the old code did not open at 30, the new one opens at all. What is half there is emptied only where the state file names no file yet, which is before the database's first query.
