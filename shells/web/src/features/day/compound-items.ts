@@ -43,7 +43,7 @@ export function compoundItems(
   of: {
     /** The person's line of low risk for alcohol, g; none: the lower of an adult's. */
     alcoholLine?: number;
-    /** Some food eaten does not say its EPA+DHA: what is known is the least. */
+    /** Some food eaten does not say its EPA+DHA: what is known is the least; false, all do: a 0 is 0. */
     floor?: boolean;
   } = {},
 ): MicroItem[] {
@@ -104,7 +104,7 @@ export function compoundItems(
           },
         ]
       : []),
-    ...(sum.epa_dha + plan.epa_dha > 0
+    ...(sum.epa_dha + plan.epa_dha > 0 || of.floor === false
       ? [epaDha(sum.epa_dha, plan.epa_dha, of.floor === true)]
       : []),
   ];
@@ -126,7 +126,8 @@ export function compoundMeans(
   const of = (k: Compound) => week.map((n) => itemOf(n.micros, k));
   const drunk = of("alcohol").reduce((a, i) => a + (i?.v ?? 0), 0);
   const fish = of("epa_dha");
-  if (!(drunk > 0) && !fish.some((i) => (i?.v ?? 0) > 0)) return undefined;
+  const eaten = fish.some((i) => (i?.v ?? 0) > 0) || itemOf(own, "epa_dha") !== undefined;
+  if (!(drunk > 0) && !eaten) return undefined;
   const was = own.groups.find((g) => g.name === COMPOUNDS_GROUP)?.items ?? [];
   const items = was.flatMap((i): MicroItem[] => {
     if (i.key === "epa_dha") return [];
@@ -134,7 +135,7 @@ export function compoundMeans(
     const all = i.v + (i.planned ?? 0);
     return [{ ...i, says: W.units(all, drunk, all <= (i.t ?? 0)) }];
   });
-  if (fish.some((i) => (i?.v ?? 0) > 0) || itemOf(own, "epa_dha")) {
+  if (eaten) {
     const floor = fish.some((i) => !i || i.atLeast === true);
     const today = itemOf(own, "epa_dha") ?? epaDha(0, 0, floor);
     items.push({

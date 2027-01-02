@@ -242,17 +242,12 @@ function withOthers(
     for (const k of COMPOUND_FIELDS) to[k] += c[k];
   }
   // a food with no value for EPA+DHA is «non si sa», never 0: then the day's is a floor
-  const floor = meals.some(
-    (i) =>
-      i.status === "done" &&
-      i.lines.some(
-        (l) =>
-          Number(l.values["kcal"] ?? 0) > 0 &&
-          lineEstimates(l, estimates)?.["epa_dha"] === undefined,
-      ),
+  const eaten = meals.flatMap((i) =>
+    i.status === "done" ? i.lines.filter((l) => Number(l.values["kcal"] ?? 0) > 0) : [],
   );
+  const floor = eaten.some((l) => lineEstimates(l, estimates)?.["epa_dha"] === undefined);
   const items = compoundItems(sum, plan, {
-    floor,
+    ...(eaten.length ? { floor } : {}),
     ...(alcoholLine === undefined ? {} : { alcoholLine }),
   });
   return items.length

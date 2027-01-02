@@ -21,6 +21,7 @@ export type Doubt =
   | KindDoubt
   | { why: "sugars"; fields: ["sugars", "carbs"] }
   | { why: "saturated"; fields: ["saturatedFat", "fat"] }
+  | { why: "fish"; fields: ["epa_dha", "fat_n3" | "fat"] }
   | { why: "over100"; fields: string[]; total: number }
   | { why: "kcal"; fields: ["kcal"]; expected: number }
   | { why: "micro"; fields: [string]; micro: string; times: number };
@@ -73,6 +74,11 @@ export function doubts(v: Values, typed: readonly string[] = []): Doubt[] {
   const fat = n("fat");
   if (sat !== undefined && fat !== undefined && sat > fat + ROUND)
     out.push({ why: "saturated", fields: ["saturatedFat", "fat"] });
+  // EPA+DHA is a part of the omega-3, and they of the fat: theirs only as typed, a source's are shares
+  const whole = typed.includes("fat_n3") && n("fat_n3") !== undefined ? "fat_n3" : "fat";
+  const fish = n("epa_dha");
+  if (fish !== undefined && n(whole) !== undefined && fish / 1000 > n(whole)! + ROUND)
+    out.push({ why: "fish", fields: ["epa_dha", whole] });
 
   const mass = ["protein", "carbs", "fat", "fibre", "salt", "alcohol"].filter(
     (k) => n(k) !== undefined,

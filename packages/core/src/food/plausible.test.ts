@@ -26,6 +26,21 @@ describe("combinations that cannot be (FD-08, his §227 (2)): saved, marked «da
     expect(why({ ...oats, saturatedFat: 9 })).toContain("saturated");
   });
 
+  it("EPA+DHA over the omega-3 typed, else over the fat: mg against g (FD-65)", () => {
+    const fish = (v: Record<string, number>, typed: string[] = []) =>
+      doubts(v, typed).filter((d) => d.why === "fish");
+    expect(fish({ fat: 1, epa_dha: 1500 })).toEqual([]);
+    expect(fish({ fat: 1, epa_dha: 1501 })).toEqual([
+      { why: "fish", fields: ["epa_dha", "fat"] },
+    ]);
+    const salmon = { fat: 13, fat_n3: 2, epa_dha: 2600 };
+    expect(fish(salmon)).toEqual([]);
+    expect(fish(salmon, ["fat_n3"])).toEqual([
+      { why: "fish", fields: ["epa_dha", "fat_n3"] },
+    ]);
+    expect(fish({ epa_dha: 9000 })).toEqual([]);
+  });
+
   it("more than 100 g in 100 g, with the values it adds up", () => {
     const d = doubts({ protein: 40, carbs: 50, fat: 15, fibre: 0, salt: 1 });
     const o = d.find((x) => x.why === "over100");
