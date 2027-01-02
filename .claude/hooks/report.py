@@ -142,6 +142,19 @@ def memory(home: Path) -> Path:
     return HOME / ".claude/projects" / re.sub(r"[^A-Za-z0-9]", "-", str(home.resolve())) / "memory"
 
 
+def setup_files(root: Path, pat: str) -> list[Path]:
+    """`root.glob(pat)`, but a whole tree (`x/**/*`) never goes into the folders `skipped` leaves out: in lifeos's main
+    checkout its worktrees, whole copies, took over a minute, and this hook is stopped at 10 s (2 Jan)."""
+    if not pat.endswith("/**/*"):
+        return list(root.glob(pat))
+    out = []
+    for folder, dirs, files in os.walk(root / pat.removesuffix("/**/*")):
+        at = Path(folder).relative_to(root).as_posix()
+        dirs[:] = [d for d in dirs if not skipped(f"{at}/{d}/")]
+        out += [Path(folder, f) for f in files]
+    return out
+
+
 def watched(root: Path, conf: dict, home: Path) -> dict[str, str]:
     pats = WATCH + list(conf.get("watch", []))
     for k, v in conf.get("features", {}).items():
@@ -152,7 +165,7 @@ def watched(root: Path, conf: dict, home: Path) -> dict[str, str]:
             pats += re.findall(r"\$CLAUDE_PROJECT_DIR\\?\"?/([\w./-]+)", st.read_text(encoding="utf-8"))
     out = {}
     for pat in pats:
-        for p in root.glob(pat):
+        for p in setup_files(root, pat):
             if p.is_file() and not skipped(p.relative_to(root).as_posix()):
                 out[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()[:12]
     mem = memory(home)
