@@ -29,9 +29,9 @@ describe("routes and trips", () => {
       mapsUrl: null,
     };
     const id = await createRoute(db, a, r);
-    expect(typeof id).toBe("string");
     expect(await createRoute(db, a, { ...r, name: "casa → PALESTRA" })).toBe("taken");
     const [route] = await readRoutes(db, a, "2026-07-01");
+    expect(route!.id).toBe(id);
     const trip = await logTrip(
       db,
       a,

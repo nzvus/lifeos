@@ -42,12 +42,6 @@ describe("combinations that cannot be (FD-08, his §227 (2)): saved, marked «da
     expect(why({ kcal: 22, protein: 0.4, carbs: 6.9, fat: 0.2, fibre: 0.3 })).toEqual([]);
   });
 
-  it("a macro's kinds past its total are no doubt: they are shares (W-179, FD-08)", () => {
-    expect(doubts({ ...oats, fibre_insoluble: 8, fibre_betaGlucan: 4 })).toEqual(
-      doubts(oats),
-    );
-  });
-
   it("kinds typed by hand over their macro, alone or summed; a source's never (W-56, W-179)", () => {
     const over = { ...oats, fibre_pectin: 7, fibre_inulin: 4, fibre_insoluble: 30 };
     const kinds = (typed: string[], v: Record<string, number> = over) =>

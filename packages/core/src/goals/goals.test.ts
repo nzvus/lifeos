@@ -189,8 +189,17 @@ describe("the numbers a goal reads", () => {
       ["2026-10-15", "2026-10-15T06:30:00.000Z"],
       ["2026-10-16", "2026-10-16T07:00:00.000Z"],
     ]);
+    await db.insert(s.entries).values({
+      ...{ userId: a.id, kind: "nap", day: "2026-10-15", status: "done" },
+      startAt: new Date("2026-10-15T12:00:00Z"),
+      endAt: new Date("2026-10-15T12:30:00Z"),
+    });
     const both = await readSpans(db, a, ["sleep", "nap"], "2026-10-10", "2026-10-17");
-    expect(both.length).toBeGreaterThanOrEqual(got.length);
+    expect(both.map((n) => [n.day, n.end.toISOString()])).toEqual([
+      ["2026-10-15", "2026-10-15T06:30:00.000Z"],
+      ["2026-10-15", "2026-10-15T12:30:00.000Z"],
+      ["2026-10-16", "2026-10-16T07:00:00.000Z"],
+    ]);
   });
 });
 
