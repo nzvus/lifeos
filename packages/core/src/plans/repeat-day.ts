@@ -560,11 +560,11 @@ export const putAndRepeatVerb = defineVerb({
     const part = "part" in at ? [{ field: DAY_PART, text: at.part }] : [];
     let id: string;
     if (thing.tap) {
-      const { kind, values, lines, of } = thing.tap;
+      const { kind, values, lines, of, weight } = thing.tap;
       const typed = { status: "planned", startMin, endMin: null, note: "" } as const;
       const it = checkEntry(
         kindRegistry().get(kind),
-        { day, values, ...typed },
+        { day, values, weight, ...typed },
         p.clock,
         p.at,
       );

@@ -3,7 +3,9 @@
  * Q-630 (a)): the meals it holds, each a line × k, then its own foods. Pure.
  */
 import type { RecipeChoice } from "@lifeos/core/food/choices";
+import { changedFrom, oddWeight } from "@lifeos/core/food/dish-weight";
 import { MEAL_ESTIMATE_GRAMS, mealEstimateKey } from "@lifeos/core/food/meal-estimate";
+import type { MealInBox } from "./library";
 
 export type IngredientLine = {
   key: string;
@@ -99,4 +101,21 @@ export function holdersOf(id: string, recipes: readonly RecipeChoice[]): Set<str
   };
   walk(id);
   return out;
+}
+
+/**
+ * A ricetta's cooked weight for its box (W-159): none for one with no foods, or with a typed pasto among
+ * them, whose grams are no weight.
+ */
+export function weighsOf(r: RecipeChoice): Pick<MealInBox, "weighs"> {
+  const raw = r.parts.reduce((n, p) => n + Number(p.quantity), 0);
+  if (r.estimate || !(raw > 0) || r.parts.some((p) => p.mealEstimate)) return {};
+  const w = r.cooked;
+  return {
+    weighs: {
+      ...{ grams: w?.grams ?? null, raw },
+      ...(w && changedFrom(w, raw) ? { changed: true } : {}),
+      ...(w && oddWeight(w) ? { odd: true } : {}),
+    },
+  };
 }

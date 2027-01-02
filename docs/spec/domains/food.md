@@ -202,19 +202,22 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-70** Need = EFSA AI of total water, drinks and food (2.5 l men, 2.0 women) + sweat per session: 0.7 l/h with no intensity said (weights;
   PMID 4030189), else 0.5 / 1.0 / 1.5, + 0.05 l/h per °C apparent over 20 (0.5–2 l/h) + 0.05 l per °C of the day's highest apparent over 25.
   Advice with its reason (MOD-52). [E10; EFSA 2010; ACSM 2007] — Today: partial (`engines/hydration`): both heat terms wait for the weather (W-72).
-- **FD-71** Intake = drinks + the food's water (grams × its water after its preps), one sum against the whole need; a food with no value is said,
-  never 0. Food counts at least 20 % of the base by the hours awake (EFSA: 20–30 %; «circa») and at most what leaves **1.5 l to drink** (DGE «rund
-  1,5 Liter jeden Tag», a guide value). Habitual caffeine is fluid (Killer 2014). Weighed round a session: 1.25–1.5 × the loss, only with
-  another soon (NATA 2017). [E10] — Today: partial (`core/food/water.ts`): no place for the weighing (W-72).
+- **FD-71** Intake = drinks + the food's water (grams × its water after its preps), one sum against the whole need; a food with no value is said, never 0. Food counts at least 20 % of the base by the
+  hours awake (EFSA: 20–30 %; «circa») and at most what leaves **1.5 l to drink** (DGE «rund 1,5 Liter jeden Tag», a guide value). Habitual caffeine is fluid (Killer 2014). Weighed round a session:
+  1.25–1.5 × the loss, only with another soon (NATA 2017). [E10] — Today: partial (`core/food/water.ts`): no place for the weighing (W-72).
 - **FD-72** Water score (`water` v2): vs expected now 71 (drunk and in the food, against the need over the waking hours), spread 29 (doses ≤ 0,5 l,
   ≤ 0,3 l in the 2 h before bed: «dell'app*», W-162); none for the sweat drunk back in 2 h (NATA 2017: that fits two sessions a day). [E7] —
   Today: built, one function for the server and the device (`packages/app`); open, two numbers, drunk and food («≥» with a value missing), the rest at its «?».
 - **FD-73** Water keeps its own type (ml), shown as an intake (same row and door, +250 / +500). [objects §9.5] — Today: built.
+- **FD-74** A dish weighed once cooked: a ricetta takes one optional «Peso cotto», typed on a tile at the right of its name while its box is open, the grams of all its lines make (one «× 1»), held with what they weighed as they went in. Its voce copies both
+  (ADR-0007): weighed again, no voce moves. On the day the grams on the plate stand in the place of the «× n», still what is stored (grams ÷ weight). Its water = its foods' raw water less the weight
+  lost, never under 0, in place of the cotture's yields, never both. Lines changed since: the same share lost, its tile «cambiata». Refused: under its macros, over 50 kg; marked «da controllare»: past
+  what any cottura does (CREA, 46–247 %). None for a dish holding a typed pasto. [W-159, Q-699 (a)] — Today: built (`core/food/dish-weight.ts`).
 
 ## 9. Costs
-- **FD-80** Three numbers never mixed: **cost** of what is eaten (Food, always «≈»), **speso** (Money
-  movements, exact), value at home (not now, x03). The score and the cost sit side by side, never merged (Rao
-  2013 doi:10.1136/bmjopen-2013-004277). [HOME-14, costs §1 §3] — Today: built for the cost.
+- **FD-80** Three numbers never mixed: **cost** of what is eaten (Food, always «≈»), **speso** (Money movements, exact), value at home (not now, x03).
+  The score and the cost sit side by side, never merged (Rao 2013 doi:10.1136/bmjopen-2013-004277). [HOME-14, costs §1 §3] — Today: built for the
+  cost.
 - **FD-81** Price per kg: a format's = cents ÷ package size of its latest observation per shop up to the
   day (cheapest shop); a brand's = median of its formats; an ingredient line with no product = FD-02's product.
   Observations come from «Aggiorna prezzo» and purchases (the pantry survives only as this, x03); a price

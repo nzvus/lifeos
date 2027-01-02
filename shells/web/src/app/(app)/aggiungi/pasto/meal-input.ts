@@ -15,6 +15,7 @@ import type { EntryInput } from "@lifeos/core/entries";
 import type { IsoDate } from "@lifeos/core/engines/time";
 import type { CheckedLine } from "@lifeos/core/entries";
 import type { FoodChoice } from "@lifeos/core/food/choices";
+import type { DishWeight } from "@lifeos/core/food/dish-weight";
 import {
   checkEstimate,
   checkMealLines,
@@ -44,6 +45,8 @@ export function mealInput(
   form: Record<string, string>,
   boundaryMin: number,
   bounds: RoleBounds,
+  /** Its ricetta's cooked weight (W-159, `weightOf`). */
+  weight?: DishWeight,
 ): EntryInput {
   const estimate = form["estimate"] === "yes";
   // An estimate's totals are one serving; servings multiply them too (FOOD-41: «mezza pizza»).
@@ -62,6 +65,7 @@ export function mealInput(
       estimated: estimate ? "true" : "",
     },
     note: form["note"] ?? "",
+    weight,
   };
 }
 
@@ -109,6 +113,10 @@ export function recipeOf(
   const r = recipes.find((x) => x.recipeId === form["recipe"]);
   return r && (r.estimate !== undefined) === estimate ? r.recipeId : null;
 }
+
+/** What the saved meal it is of weighs cooked, as a voce holds it; nothing when it was never weighed. */
+export const weightOf = (recipes: readonly RecipeChoice[], id: string | null) =>
+  recipes.find((r) => r.recipeId === id)?.cooked;
 
 /**
  * «Salva anche come pasto»: the foods as a recipe, an estimate's one line as a saved estimate.

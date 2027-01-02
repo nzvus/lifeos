@@ -8,11 +8,13 @@ import { F, type BoxEntry, type GlyphOf } from "@lifeos/kit";
 import type { DayItem } from "@lifeos/core/day";
 import { inLibrary } from "@lifeos/core/kinds/catalog";
 import { hasField, hasLines, hasParts } from "@lifeos/core/kinds/traits";
+import { plateOf } from "@lifeos/core/food/dish-weight";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { typedEstimate } from "@lifeos/core/food/meal";
 import { NAMES, TAGS } from "./words";
 import { OWN, minutesBetween, short } from "./boxes";
 import { numOf } from "@lifeos/core/entries/stored";
+import { servedWords } from "./servings";
 
 /**
  * Where a meal's name goes when its box is open (his §160, §210; W-50 (1)): its meal, or the one
@@ -140,7 +142,7 @@ export function present(i: DayItem): BoxEntry {
   const served = servingsOf(i);
   // The multiplier shows on the row when it is not 1 (FOOD-38, FOOD-47).
   if (served !== null && Number(served) !== 1)
-    pills.push({ t: "×" + "\u00a0" + F.input(Number(served), 2) });
+    pills.push({ t: servedWords(served, plateOf(i) ?? undefined) });
   if (isRunning(i)) pills.push({ t: "in corso", state: "good" });
   const own = OWN[i.kind.key];
   if (own?.pills) pills.push(...own.pills(i));

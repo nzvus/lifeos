@@ -9,6 +9,7 @@ import { F } from "@lifeos/kit";
 import type { WeightBook } from "@lifeos/core/account/weights";
 import type { DayItem, FoodTargets, readMicroTargets } from "@lifeos/core/day";
 import type { IsoDate } from "@lifeos/core/engines/time";
+import { plateOf } from "@lifeos/core/food/dish-weight";
 import type { KeepsLonger } from "@lifeos/core/food/keeps-longer";
 import { momentOf } from "@lifeos/core/food/moment";
 import { mealPortion } from "@lifeos/core/food/portion-day";
@@ -162,6 +163,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
     const keeps = longer[i.id];
     // the band's hours or phases, for the open row (BD-40, BD-44)
     const band = openedOf(i, items, sctx);
+    const plate = plateOf(i);
     const unscored = meal
       ? undefined
       : mealUnscored(i, targets, kinds, micros, mp?.score, weights, valueRef);
@@ -184,6 +186,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
         : {}),
       details: hasDetails(d) ? d : null,
       servings: servingsOf(i),
+      ...(plate ? { plate } : {}),
       grown: dose?.at ?? null,
       cube: dose?.cube ?? null,
       // a session done, in corso or of the day's routine: the gym's own pieces, its set

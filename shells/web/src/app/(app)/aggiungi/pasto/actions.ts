@@ -18,6 +18,7 @@ import { checkEntry, createEntry, updateEntry } from "@lifeos/core/entries";
 import { onceById } from "@lifeos/core/entries/once";
 import { readFoodChoices, readRecipeChoices } from "@lifeos/core/food/catalog";
 import { everyWay } from "@lifeos/core/food/ways";
+import { DISH_WEIGHT_FIELDS } from "@lifeos/core/food/dish-weight";
 import { ESTIMATE_CONFIDENCE } from "@lifeos/core/food/meal";
 import { kindRegistry } from "@lifeos/core/kinds";
 import { errorWords } from "@/features/day/entry-form";
@@ -25,7 +26,14 @@ import type { MealState } from "@/features/food/Composer";
 import { mealErrors, parseLines } from "@/features/food/composer";
 import { madeOf } from "@/features/typed-over";
 import { addContext } from "../kinds";
-import { formLines, mealExtras, mealInput, recipeOf, saveAsRecipe } from "./meal-input";
+import {
+  formLines,
+  mealExtras,
+  mealInput,
+  recipeOf,
+  saveAsRecipe,
+  weightOf,
+} from "./meal-input";
 
 export async function saveMeal(prev: MealState, data: FormData): Promise<MealState> {
   const owner = await requireOwner();
@@ -40,7 +48,13 @@ export async function saveMeal(prev: MealState, data: FormData): Promise<MealSta
   const recipe = recipeOf(form, recipes, form["estimate"] === "yes");
   const entry = checkEntry(
     kindRegistry().get(form["kind"] === "intake" ? "intake" : "meal"),
-    mealInput(ctx.day, form, ctx.clock.boundaryMin, ctx.roleBounds),
+    mealInput(
+      ctx.day,
+      form,
+      ctx.clock.boundaryMin,
+      ctx.roleBounds,
+      weightOf(recipes, recipe),
+    ),
     ctx.clock,
   );
   const extras = await mealExtras(db, owner, form, made);
@@ -68,7 +82,12 @@ export async function saveMeal(prev: MealState, data: FormData): Promise<MealSta
     made,
     (id) => createEntry(db, owner, meal, undefined, undefined, id),
     async (id) => {
-      await updateEntry(db, owner, id, meal, ["role", "servings", "estimated"]);
+      await updateEntry(db, owner, id, meal, [
+        "role",
+        "servings",
+        "estimated",
+        ...DISH_WEIGHT_FIELDS,
+      ]);
       return id;
     },
   );

@@ -190,6 +190,7 @@ export const DELETES: Record<string, readonly string[]> = {
     "catalog_parts",
   ],
   // weighed again: each number worked out anew, and one its foods say no more (Q-693 (a))
+  weighDish: ["catalog_values:cookedGrams again", "catalog_values:cookedFrom again"],
   cookDish: ["catalog_values:cookedGrams again", "catalog_values:iron"],
   // a meal that held the one gone is written again with its foods
   mergeItems: ["catalog_parts again"],

@@ -41,7 +41,7 @@ const ANY_CLOCK = {
 const FROM_DISH = [COOKED, COOKED_GRAMS];
 
 /** A live ricetta and all it holds today; `pot` null: no foods, or a rough one. */
-export type Cookable = Pick<RecipeChoice, "recipeId" | "name" | "estimate"> & {
+export type Cookable = Pick<RecipeChoice, "recipeId" | "name" | "estimate" | "parts"> & {
   pot: Pot | null;
 };
 

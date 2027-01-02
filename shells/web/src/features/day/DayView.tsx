@@ -61,6 +61,7 @@ import { addOnce } from "@/features/add/one-add";
 import type { Asked } from "@lifeos/core/sync/asked";
 import { askOnce } from "./ask-once";
 import { kept } from "./kept";
+import { servedWords } from "./servings";
 import type { RepeatActions } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
 import { useShelf, type ToLibrary } from "./use-shelf";
@@ -80,6 +81,7 @@ type Row = BoxEntry &
     session?: boolean;
     /** A meal or intake: its multiplier ("1" when none), set by −/+ when open. */
     servings?: string | null;
+    plate?: number;
     /** Meals of one role together: the entries inside, and where to add one more. */
     addHref?: string;
   };
@@ -318,7 +320,7 @@ export function DayView({
     const done = await ask(() => actions.setServings(r.id, servings));
     if (done)
       say({
-        text: "«" + called(r) + "» × " + F.input(Number(servings), 2),
+        text: "«" + called(r) + "» " + servedWords(servings, r.plate),
         ...back(done.undo),
       });
     return !!done;

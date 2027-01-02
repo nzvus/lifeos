@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { nameEditor, numberEditor, typedTime, timeEditor } from "./value-edit";
-import { roomOf, sayIn } from "./value-place";
+import { evenly, roomOf, sayIn } from "./value-place";
 import { FactRow } from "./FactRow";
 import { MeasureNumber } from "./MeasureNumber";
 
@@ -96,6 +96,10 @@ describe("the field's room: the free part of the value's own line, in its tile",
   });
   it("never less than the text itself", () => {
     expect(roomOf(box(2, 199), box(0, 200, -10, 30), [])).toEqual(box(2, 199));
+    // a «—» in the middle of its tile, one at its end, one with no room round it
+    expect(evenly(box(30, 42), box(4, 69))).toBe(true);
+    expect(evenly(box(50, 62), box(4, 66))).toBe(false);
+    expect(evenly(box(4, 66), box(4, 66))).toBe(false);
   });
 });
 

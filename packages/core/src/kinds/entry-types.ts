@@ -7,6 +7,7 @@
  */
 import { SEAL } from "../band/seal";
 import { MEAL_SESSION } from "../engines/time";
+import { COOKED_FROM, COOKED_WEIGHT } from "../food/cooked-source";
 import { ADVISED } from "./advised";
 import { ROUTE_MODES } from "./object-types";
 import type { EntryTypeInput } from "./type";
@@ -38,6 +39,15 @@ const BAND_TEXT = { key: SEAL, type: "text", internal: true } as const;
  */
 const ASIDE = { key: "aside", type: "text", internal: true } as const;
 
+/**
+ * What the whole dish weighed cooked, and its foods as they went in, as its ricetta said when the entry was
+ * made (W-159, `food/dish-weight.ts`): the grams on the plate and the water left read them.
+ */
+const DISH = [
+  { key: COOKED_WEIGHT, type: "number", unit: "g", min: 0, internal: true },
+  { key: COOKED_FROM, type: "number", unit: "g", min: 0, internal: true },
+] as const;
+
 /** Every built-in entry type, in the order the old `BUILTIN_KINDS` had. */
 export const ENTRY_TYPES: readonly EntryTypeInput[] = [
   // Food and drink.
@@ -60,6 +70,7 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
       { key: "estimated", type: "boolean", question: "name" },
       { key: "leftOut", type: "boolean" },
       ASIDE,
+      ...DISH,
     ],
     relations: [{ to: "session", bands: MEAL_SESSION.bands }],
     advised: ADVISED.meal,

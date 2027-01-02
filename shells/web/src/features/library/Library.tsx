@@ -450,7 +450,12 @@ function List({
         // No foods as a sentence under its name: the bar shows them (his §157, VIS-106).
         entry={row(tab, r, value(r), false)}
         data={meal.data}
-        {...(meal.estimate ? mealEstimateBox(r, meal) : priceOf(meal))}
+        {...(meal.estimate
+          ? mealEstimateBox(r, meal)
+          : {
+              ...priceOf(meal),
+              ...{ facts: joining ? [] : cook.weight(meal), factsLabel: r.name },
+            })}
         {...ways}
         {...(joining || cook.reopened(dish) ? { startOpen: true } : {})}
         // «Registra» an icon beside «?» and the trash; «Cambia i cibi» and «Parti da» gone:

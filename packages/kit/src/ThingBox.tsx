@@ -18,6 +18,7 @@ export type ThingBoxPlace = Pick<
   | "verbs"
   | "lead"
   | "typed"
+  | "beside"
   | "band"
   | "onRename"
   | "renameLabel"

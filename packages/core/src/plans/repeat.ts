@@ -44,6 +44,7 @@ import { begun, holdWithParts } from "../entries/begun";
 import { DAY_PART, DAY_PARTS, type DayPart } from "../entries/day-part";
 import { dayClock, time } from "../entries/inputs";
 import { trashPlannedVerb } from "../entries/trash";
+import { DISH_WEIGHT_FIELDS } from "../food/dish-weight";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { typeOfItem } from "../kinds/catalog";
@@ -186,7 +187,8 @@ function whatOf(e: Thing, names?: Names): What | null {
   }
   const lines = e.lines.map(repeatLine);
   if (!lines.some((l) => Number(l.quantity) > 0)) return null;
-  const known = new Set(kind.fields.map((f) => f.key));
+  // its dish's cooked weight is on no sheet, and its repeats weigh the same (W-159)
+  const known = new Set([...kind.fields.map((f) => f.key), ...DISH_WEIGHT_FIELDS]);
   const values: Record<string, string> = {};
   for (const [field, v] of Object.entries(e.values))
     if (v != null && known.has(field) && !NOT_KEPT.has(field)) values[field] = v;

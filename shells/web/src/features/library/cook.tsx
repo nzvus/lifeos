@@ -9,7 +9,7 @@ import { F, WORDS, type Fact, type PlanAction } from "@lifeos/kit";
 import { askOnce, type Lost } from "@/features/day/ask-once";
 import type { useObjectVerbs, VerbServer } from "@/features/objects/use-object-verbs";
 import { cook as W } from "@/i18n/cook";
-import type { LibraryRow } from "./library";
+import type { LibraryRow, MealInBox } from "./library";
 import { heldAs } from "./ways";
 
 const loadBox = () => import("./CookedBox");
@@ -75,6 +75,34 @@ export function useCook(server: VerbServer, verbs: ReturnType<typeof useObjectVe
         />
       );
     },
+    /**
+     * What the whole ricetta weighs cooked, typed beside its name (W-159, Q-702). One no food could
+     * come to says what went in.
+     */
+    weight: ({ id, weighs: w }: MealInBox): Fact[] =>
+      w
+        ? [
+            {
+              key: "cooked",
+              head: true,
+              label: W.weight,
+              shown: w.grams === null ? "—" : F.num(w.grams, "g"),
+              ...(w.changed || w.odd
+                ? { doubt: true, note: w.changed ? W.changed : W.raw(F.num(w.raw, "g")) }
+                : {}),
+              ...(cook
+                ? {
+                    edit: {
+                      value: w.changed ? NaN : (w.grams ?? NaN),
+                      digits: 0,
+                      grouped: true,
+                      save: (n: number) => verbs.said(cook.weigh(id, n)),
+                    },
+                  }
+                : {}),
+            },
+          ]
+        : [],
     /** What a cooked food says of its dish. */
     facts: ({ cooked: c, foodId }: LibraryRow): Fact[] =>
       c

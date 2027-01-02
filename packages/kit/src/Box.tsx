@@ -137,6 +137,7 @@ export function Box({
   onDoor,
   scoreElsewhere: scoreElsewhere = false,
   typed,
+  beside,
   lead = true,
   band: boxBand,
   onRename,
@@ -189,6 +190,8 @@ export function Box({
    * that shuts the box, never in it; `entry.value` is not said beside it (rule 03).
    */
   typed?: ReactNode;
+  /** Open, a tile of its own at the right of the name's, on its line: the name has the rest of it. */
+  beside?: ReactNode;
   /**
    * Open, a band over the head in its colours (his §205: a day's meal is the Library's box with
    * one band on top): the icon, its moment's word, a tick to mark it done or not.
@@ -535,6 +538,7 @@ export function Box({
                 <span className="k-head">{headInner}</span>
               )}
               {expanded && typed && <span className="k-trail k-typed">{typed}</span>}
+              {face && beside}
               {headActs.length > 0 && (
                 <span className="k-trail">
                   {headActs.map((a) => (

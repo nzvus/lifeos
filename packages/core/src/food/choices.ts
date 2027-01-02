@@ -17,6 +17,7 @@ import { brandMean } from "./brands";
 import { intakeOf, type IntakeOf } from "./intake";
 import { COMPOUND_FIELDS } from "./compounds";
 import { COOKED_WEIGHT } from "./cooked-source";
+import type { DishWeight } from "./dish-weight";
 import { PRICE_FIELD } from "./cost";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
 import { FIBRE_TYPES, GRAMS_FIELD, KIND_FIELDS, lineEstimates } from "./kinds";
@@ -459,6 +460,8 @@ export type RecipeChoice = {
   life?: Life;
   /** A saved estimate's typed totals, its price and micros too (`MEAL_ESTIMATE_FIELDS`); absent for a recipe of foods. */
   estimate?: Record<string, string>;
+  /** What the whole of it weighs cooked, once weighed (W-159, `dish-weight.ts`). */
+  cooked?: DishWeight;
   /** The meals it holds as lines, each × k (MOD-23, ADR-0065); its parts are expanded. */
   parents?: { id: string; k: number }[];
   /**

@@ -28,5 +28,6 @@ export async function pickWay(
     lines: await onUsualBrand(db, owner, today, tap.lines, choices, tap.stati),
     estimated: tap.values["estimated"] === "true",
     confidence: tap.of.confidence ?? "1",
+    ...(tap.weight ? { weight: tap.weight } : {}),
   });
 }

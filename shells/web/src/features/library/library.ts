@@ -226,6 +226,8 @@ export type MealInBox = {
     held: { id: string; name: string; k: number; foods: MealFood[] }[];
     own: MealFood[];
   };
+  /** A ricetta that can be weighed cooked (W-159): its grams, null before, and its foods' as they go in. */
+  weighs?: { grams: number | null; raw: number; changed?: true; odd?: true };
   /** What holds it, at any depth, through a cooked dish too: never offered inside it (no loop). */
   heldIn?: string[];
   /** A stima's «Usato in», as a food's: each pasto whose line it is, `quantity` its × k (W-56). */

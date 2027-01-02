@@ -43,6 +43,7 @@ import {
   type FoodChoice,
   type RecipeChoice,
 } from "../food/choices";
+import type { DishWeight } from "../food/dish-weight";
 import { ESTIMATE_CONFIDENCE, recipeLines, mealEstimateLine } from "../food/meal";
 import { onUsualBrand } from "../food/usual-brand";
 import { everyWay } from "../food/ways";
@@ -231,6 +232,7 @@ async function logOne(
     {
       lines: await onUsualBrand(db, owner, ctx.today, tap.lines, ctx.choices, tap.stati),
       of: tap.of,
+      weight: tap.weight,
     },
   );
 }
@@ -242,6 +244,8 @@ type FoodTap = {
   lines: CheckedLine[];
   /** A meal's lines's preset preps, by line (Q-410 (a)); the lines here are as weighed. */
   stati?: (readonly string[] | undefined)[];
+  /** What the ricetta weighs cooked, once weighed (W-159). */
+  weight?: DishWeight;
   of?: { itemId?: string; confidence?: string };
 };
 
@@ -277,7 +281,11 @@ export function foodTap(
     const mealEstimate = r.parts.some((p) => p.mealEstimate);
     return {
       kind: "meal",
-      values: { servings, ...(mealEstimate ? { estimated: "true" } : {}) },
+      values: {
+        servings,
+        ...(mealEstimate ? { estimated: "true" } : {}),
+      },
+      ...(r.cooked ? { weight: r.cooked } : {}),
       lines: recipeRows.lines,
       ...(recipeRows.stati.some((x) => x) ? { stati: recipeRows.stati } : {}),
       of: {
@@ -515,11 +523,13 @@ async function write(
   {
     lines,
     of,
+    weight,
     endMin = null,
     asks = false,
   }: {
     lines?: NonNullable<Parameters<typeof createEntry>[2]["lines"]>;
     of?: { itemId?: string; confidence?: string } | undefined;
+    weight?: DishWeight | undefined;
     endMin?: number | null;
     /** What it must have is still to be measured (`checkEntry`). */
     asks?: boolean;
@@ -536,7 +546,7 @@ async function write(
     kind,
     {
       ...{ day, status: later ? "planned" : "done", startMin, endMin, values, note: "" },
-      asks,
+      ...{ asks, weight },
     },
     ctx.clock,
     ctx.now,
