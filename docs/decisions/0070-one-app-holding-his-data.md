@@ -219,6 +219,9 @@ was neither sent nor said, unless the level was turned on again.
   window the level is off, the switch, the mark and the kept files untouched; the kept page goes to
   the server's.
 - No migration. Undo: `git revert` of the commits; the mark stays, unread.
+- **The change of worker is seen to its end** (2 Jan 2027): `/sw.js` asks for the place of `?oggi` as it
+  installs, and the page asks again until it has it (`device/tend.ts` `register`). Left waiting, it
+  took the place at the next page load, and that load was never answered.
 
 ## What I learned
 <!-- developer: write 1–3 sentences in your own words -->

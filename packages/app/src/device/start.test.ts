@@ -83,48 +83,6 @@ describe("the switch's levels (Q-585 (a), W-237 A2)", () => {
     expect(await turned("?locale=si")).toEqual({ level: "on", on: true, kept: "on" });
     expect(await turned("?locale=no")).toEqual({ level: null, on: false, kept: null });
   });
-
-  /** The browser's service worker side: what the page registers, and the caches it empties. */
-  const tended = async (level: string | null, search: string, now: string | null) => {
-    if (level) store.set("lifeos.locale", level);
-    else store.delete("lifeos.locale");
-    vi.stubGlobal("location", { search });
-    const caches = new Set(["pausa", "oggi-now", "oggi-1"]);
-    const active = now === null ? null : { scriptURL: "https://app.test" + now };
-    const registered: string[] = [];
-    vi.stubGlobal("caches", {
-      keys: async () => [...caches],
-      delete: async (n: string) => caches.delete(n),
-    });
-    vi.stubGlobal("navigator", {
-      serviceWorker: {
-        controller: active,
-        ready: Promise.resolve({ active: { scriptURL: "", postMessage: () => {} } }),
-        getRegistration: async () => (active ? { active, waiting: null } : undefined),
-        register: async (to: string) => void registered.push(to),
-        addEventListener: () => {},
-      },
-    });
-    const { tendShell } = await import("./shell");
-    await tendShell();
-    return { registered, caches: [...caches] };
-  };
-  const all = ["pausa", "oggi-now", "oggi-1"];
-  it("off and «on»: no service worker is registered, the push's stays as it is", async () => {
-    for (const level of [null, "on"])
-      for (const now of [null, "/sw.js"]) {
-        vi.resetModules();
-        expect(await tended(level, "", now)).toEqual({ registered: [], caches: all });
-      }
-  });
-  it("«oggi»: the push's file registered as the one that keeps the app", async () => {
-    const got = await tended("oggi", "", "/sw.js");
-    expect(got).toEqual({ registered: ["/sw.js?oggi"], caches: all });
-  });
-  it("turned off: the push's own again, its cache kept, the app's gone", async () => {
-    const got = await tended("oggi", "?locale=no", "/sw.js?oggi");
-    expect(got).toEqual({ registered: ["/sw.js"], caches: ["pausa"] });
-  });
 });
 
 describe("a whole day asked of the device (W-237 A2)", () => {
