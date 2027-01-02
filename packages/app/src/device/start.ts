@@ -24,9 +24,11 @@ import {
   giveUpWrites,
   keepWrite,
   keptWrites,
+  ownWrites,
   type Write,
 } from "./kept-writes";
-import { notDone } from "./looks";
+import { inTurn, landing } from "./notes";
+import { notDone } from "./undone";
 import type { FromWorker, ToWorker } from "./worker";
 
 const KEY = "lifeos.locale";
@@ -170,8 +172,13 @@ export function syncNow(older = 0): void {
 /** One ask put to the worker that runs, its answer waited for. */
 const put = <T>(what: { req: Ask } | { act: ActAsk } | { day: DayAsk }): Promise<T> =>
   new Promise((done: (a: T) => void) => {
-    waiting.set(++asked, done);
-    worker!.postMessage({ ask: asked, ...what } satisfies ToWorker);
+    const ask = ++asked;
+    waiting.set(ask, done);
+    const send = () => worker?.postMessage({ ask, ...what } satisfies ToWorker);
+    // made by a tap noted before: only once the note says so, or a kill here does it twice
+    const after = landing();
+    if (after) void after.then(send);
+    else send();
   });
 
 /** A write put to it, noted till it is answered (`kept-writes.ts`). */
@@ -186,7 +193,8 @@ function putWrite<T>(what: Write): Promise<T> {
 
 /** The writes of a page closed before their answer, asked again; the day is then drawn again. */
 async function askKept(): Promise<void> {
-  const all = keptWrites().map(async ({ id, what }) => {
+  const left = keptWrites().filter((w) => !ownWrites.has(w.id));
+  const all = left.map(async ({ id, what }) => {
     const a = await put<Answered | Acted>(what);
     // ended before it took it: noted still, for the next start
     if ("off" in a) return false;
@@ -306,7 +314,7 @@ export function startDevice(): void {
   const begins = setTimeout(none, BEGUN_MS);
   // a word may end it: the rest are then nobody's
   for (const e of said) worker?.onmessage?.(e);
-  if (worker && !isShut()) void askKept();
+  if (worker && !isShut()) inTurn(() => void (worker && askKept()));
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible")
       worker?.postMessage("show" satisfies ToWorker);

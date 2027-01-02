@@ -35,7 +35,6 @@ import {
   syncedMark,
   syncNow,
 } from "@lifeos/app/device/start";
-import { tapsAgain, tapsMade, tapsTold } from "@lifeos/app/device/looks";
 import { sayLooks } from "@lifeos/app/device/say-looks";
 import { onWaits, waitsNow } from "@lifeos/app/device/waits";
 import type { WaterSay } from "@lifeos/app/day/water";
@@ -58,6 +57,9 @@ import Loading from "../../(app)/loading";
 import { useBandHere } from "./band-here";
 import { startHere } from "./start-here";
 import { useOnline, useWeatherHere } from "./weather-here";
+
+/** The taps made before the live day: their work comes after the page, as `aside-said.ts` does. */
+const taps = () => import("@lifeos/app/device/looks");
 
 /**
  * How a day came to be asked: the page load, a move from another page, a move from a day, the
@@ -156,7 +158,7 @@ export function DayHere({ say }: { say: WaterSay }) {
       } else if (how === "move") tell(common.net.none);
       else {
         setNone(true);
-        tapsTold();
+        void taps().then((it) => it.tapsTold());
       }
     },
     [router, tell],
@@ -238,7 +240,8 @@ export function DayHere({ say }: { say: WaterSay }) {
     if (!shown || shown.how === "again") return;
     // what was tapped before the page was alive, now that it is; on today, the day tapped
     const main = document.querySelector("main");
-    if (main && shown.d.date === shown.d.today) setTimeout(() => tapsMade(main));
+    if (main && shown.d.date === shown.d.today)
+      void taps().then((it) => it.tapsMade(main));
     if (shown.how === "load") {
       setTimeout(sayLooks);
       return void window.requestAnimationFrame(loadReady);
@@ -273,8 +276,11 @@ export function DayHere({ say }: { say: WaterSay }) {
     ) as HeldLists;
   }, [shown, acts, say]);
 
-  const retry = () => {
-    tapsAgain();
+  const retry = async () => {
+    await taps().then(
+      (it) => it.tapsAgain(),
+      () => {},
+    );
     // a worker that ended starts only with the page, and with no network this one is the device's own
     // eslint-disable-next-line lifeos/no-page-load -- nothing is sent: `sw.js` answers it
     if (!deviceOn() && !navigator.onLine) window.location.reload();
@@ -286,7 +292,7 @@ export function DayHere({ say }: { say: WaterSay }) {
         <Section ground="none" first>
           <Say as="empty">{common.net.none}</Say>
           <Group flow="keys">
-            <Key rank="do" onPress={retry}>
+            <Key rank="do" onPress={() => void retry()}>
               {common.verbs.retry}
             </Key>
           </Group>

@@ -1,6 +1,10 @@
 /** The page's side of the hours drawn ahead (`painted.ts`), loaded by Oggi's page alone. */
-import { isLook, type Looks } from "./looks";
+import type { Looks } from "./looks";
 import { tellDevice } from "./start";
+
+/** The keys of the page's storage a drawing rests on. */
+const isLook = (key: string) =>
+  key.startsWith("lifeos.level.") || key === "lifeos.oggi.filters";
 
 /** The page's levels and filters, told to the worker for the hours it draws ahead. */
 export function sayLooks(): void {

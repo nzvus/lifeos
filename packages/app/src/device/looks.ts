@@ -2,20 +2,28 @@
  * What the page and the day drawn ahead of it (`painted.ts`) both know: the levels it rests on,
  * and the taps made on it before the live day stood.
  */
+import { inTurn, isGone, listOf, mark, setList } from "./notes";
+import { notDone, UNDONE } from "./undone";
+
 /** The levels left open and the day's filters: this browser's storage by its keys. */
 export type Looks = Record<string, string>;
-/** The keys of the page's storage a drawing rests on. */
-export const isLook = (key: string) =>
-  key.startsWith("lifeos.level.") || key === "lifeos.oggi.filters";
 /** What a tap may be on, before the live day and after. */
 export const TAPS = "a[href],button,[role=button]";
 
 /**
  * A tap on the day drawn ahead: which it was, of how many with its name; when (ms); whether it may
  * write (`OPENS`: it does not). Noted by the drawing's own script (`painted.ts` `guard`), in the
- * page's memory and, if it may write, in this browser's storage: the page may close before it is done.
+ * page's memory and, if it may write, in this browser's storage and on the disk (`notes.ts`, by its
+ * `id`): the page may close, or the browser be killed, before it is done.
  */
-type Tap = [name: string, nth: number, of: number, at: number, writes: boolean];
+type Tap = [
+  name: string,
+  nth: number,
+  of: number,
+  at: number,
+  writes: boolean,
+  id?: string,
+];
 export const KEPT_TAPS = "lifeos.taps";
 /** What only opens or goes: dropped, nothing is lost. */
 export const OPENS = "a[href],[aria-expanded],[aria-haspopup]";
@@ -26,43 +34,30 @@ type OfPage = { lifeosTaps?: Tap[] | undefined };
 /** The taps not done yet, this page's or those one closed too soon left; from here on taken. */
 function takeTaps(): Tap[] {
   const page = globalThis as OfPage;
-  let taps = page.lifeosTaps;
+  // the page's own began with those kept, by a `localStorage` that may have been older than the disk
+  const taps = page.lifeosTaps ?? [];
+  const more = listOf<Tap>(KEPT_TAPS);
   page.lifeosTaps = undefined;
-  try {
-    taps ??= JSON.parse(localStorage.getItem(KEPT_TAPS) ?? "[]") as Tap[];
-  } catch {
-    // not a list: nothing to do
-  }
-  localStorage.removeItem(KEPT_TAPS);
-  return taps ?? [];
+  const all = [...more.filter((m) => !taps.some((t) => t[5] === m[5])), ...taps].filter(
+    (t) => !isGone(t),
+  );
+  setList(KEPT_TAPS, []);
+  all.forEach((t) => t[4] && mark(KEPT_TAPS, t, true));
+  return all;
 }
 const late = (t: Tap) => Date.now() - t[3] > SOON_MS;
 
-/** A tap, or a write kept (`kept-writes.ts`), was not done: said once, on whatever page is seen. */
-const UNDONE = "lifeos.undone";
-const ears = new Set<() => void>();
-export function notDone(): void {
-  localStorage.setItem(UNDONE, "1");
-  ears.forEach((ear) => ear());
-}
 /** Whether something was not done and not said yet; given once, to a page somebody looks at. */
 export function takeUndone(): boolean {
   if (document.visibilityState !== "visible") return false;
-  const kept = localStorage.getItem(KEPT_TAPS);
   // left by a page closed, and nobody came to do them in time
-  if (kept && !(globalThis as OfPage).lifeosTaps) {
-    const taps = takeTaps();
-    if (taps.some(late)) localStorage.setItem(UNDONE, "1");
-    else localStorage.setItem(KEPT_TAPS, kept);
+  if (!(globalThis as OfPage).lifeosTaps && listOf<Tap>(KEPT_TAPS).some(late)) {
+    takeTaps();
+    localStorage.setItem(UNDONE, "1");
   }
   const is = !!localStorage.getItem(UNDONE);
   if (is) localStorage.removeItem(UNDONE);
   return is;
-}
-/** Told when something was not done; answers the way to stop. */
-export function onUndone(ear: () => void): () => void {
-  ears.add(ear);
-  return () => void ears.delete(ear);
 }
 
 /**
@@ -71,7 +66,8 @@ export function onUndone(ear: () => void): () => void {
  * among all says nothing); with none, or more or fewer of that name than then, or too late, not
  * done, and said if it may write. Once.
  */
-export function tapsMade(main: ParentNode): void {
+export const tapsMade = (main: ParentNode) => inTurn(() => make(main));
+function make(main: ParentNode): void {
   let lost = false;
   for (const tap of takeTaps()) {
     const [name, nth, of, , writes] = tap;
@@ -87,17 +83,26 @@ export function tapsMade(main: ParentNode): void {
 /** Those said not to be done, for the key that tries again. */
 let told: Tap[] = [];
 /** No day comes, from the device nor from the server: said, and no longer done by themselves. */
-export function tapsTold(): void {
-  const taps = takeTaps().filter((t) => t[4]);
-  if (!taps.length) return;
-  told = taps;
-  notDone();
-}
+export const tapsTold = () =>
+  inTurn(() => {
+    const taps = takeTaps().filter((t) => t[4]);
+    if (!taps.length) return;
+    told = taps;
+    notDone();
+  });
 /** «Riprova»: those are made again now, on the day that comes, a page load later too. */
 export function tapsAgain(): void {
   if (!told.length) return;
-  const now = told.map(([name, nth, of]): Tap => [name, nth, of, Date.now(), true]);
-  localStorage.setItem(KEPT_TAPS, JSON.stringify(now));
+  const now = told.map(([name, nth, of]): Tap => [
+    name,
+    nth,
+    of,
+    Date.now(),
+    true,
+    crypto.randomUUID(),
+  ]);
+  setList(KEPT_TAPS, now);
+  now.forEach((t) => mark(KEPT_TAPS, t));
   told = [];
 }
 
@@ -114,8 +119,17 @@ const LATER_MS = 30_000;
  * page loaded once more on the way (`kit/held.ts` `HeldLost`) loses none. Answers its end.
  */
 export function tapsOnNext(): () => void {
-  if (!(globalThis as OfPage).lifeosTaps?.length && !localStorage.getItem(KEPT_TAPS))
-    return () => {};
+  let end: (() => void) | null = () => {};
+  inTurn(() => {
+    if (end && ((globalThis as OfPage).lifeosTaps?.length || listOf(KEPT_TAPS).length))
+      end = onceAlive();
+  });
+  return () => {
+    end?.();
+    end = null;
+  };
+}
+function onceAlive(): () => void {
   const by = setTimeout(() => {
     stop();
     tapsTold();

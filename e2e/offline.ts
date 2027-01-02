@@ -3,7 +3,7 @@
  * W-237, ADR-0070): the built app's server on the made-up account, started and stopped by the
  * test, and a browser on one profile, opened anew as a cold tab.
  */
-import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { mkdtempSync, openSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -76,6 +76,18 @@ export async function open(offline: boolean): Promise<Page> {
   await context.clock.setFixedTime(new Date(NOW));
   await context.setOffline(offline);
   return context.pages()[0] ?? context.newPage();
+}
+
+/**
+ * The whole browser killed, not closed: what it had not yet put on the disk is gone. Its cookies and
+ * its `localStorage` go there seconds later, so close it once after a sign-in, before this.
+ */
+export async function kill() {
+  const own = ["-o", "-f", "--", "--user-data-dir=" + profile];
+  process.kill(Number(execFileSync("pgrep", own).toString()), "SIGKILL");
+  await new Promise((r) => setTimeout(r, 700));
+  await context.close().catch(() => {});
+  rmSync(join(profile, "SingletonLock"), { force: true });
 }
 
 /** The day drawn ahead (`offline-early.spec.ts`) has given its place to the live one, if it was there. */
@@ -185,12 +197,16 @@ export async function turnOn(page: Page) {
       timeout: 90_000,
     })
     .toBe(true);
-  // the store loaded too: the page kept on the device draws, by itself
+  // the store loaded too: the page kept on the device draws, by itself. Each look longer than the
+  // one before: on a slow computer a page gone after 3 s, again and again, never ends making the
+  // store (red at 60 s in 3 of 15 runs of CI, the run's first)
+  let look = 1500;
   await expect
     .poll(
       async () => {
         await page.goto(URL0 + "/oggi");
-        await page.waitForTimeout(1500);
+        await page.waitForTimeout(look);
+        look = Math.min(look * 1.5, 10_000);
         return (await kept(page)) && new URL(page.url()).search === "";
       },
       { timeout: 60_000 },
