@@ -95,7 +95,13 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   rather than cut, open too; on one where a second line follows, which takes one (a row with nothing to open keeps both
   whole, the second on a tile of its own); a number that grows through the day in a round pill; at the foot a level 3 high, its
   share, or protein, carbs and fat for a meal. The voto is its number, «?» when not known; its criteria are at the tap, in
-  the open box. The numbers are tokens (`--own-ground` … `--level`, `tokens.css`). — Today: built; the open box is next.
+  the open box. The numbers are tokens (`--own-ground` … `--level`, `tokens.css`). — Today: built.
+- **The row open** (same yes, same drawing) takes, in every `density="row"` box, the place of VIS-41's light, VIS-42's drawing
+  (gone everywhere) and VIS-22's hatch over the words. The same tile is the head, its level kept, of a group: its parts 4 apart on
+  4,5 % of ink. What can be typed stands in a pill with an edge: the head's own number, beside the name, and a fact's value; any
+  other value a tap changes has the edge on its tile, no corner (PAT-13). Facts two a line, 28 high; a key has an edge, the one
+  on stands on the accent. VIS-115: 7 · 30 · 90 a row of pills under the chart, a lone line in its thing's colour with no row of
+  its own over it, a day's count from zero, never a weight. — Today: built.
 - **VIS-40** One Box for every item (PAT-12: whole surface). Head = icon · title · value or score chip ·
   at most one short action; more, or a long one, on their own line bottom right. One line per row,
   details on open; `card` (L3) or `row` (L4). Taps (his 19 Nov «interagibili per intero… l'effetto

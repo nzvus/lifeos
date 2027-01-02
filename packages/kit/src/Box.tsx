@@ -63,8 +63,8 @@ export type BoxEntry = {
   unscored?: CriteriaData["parts"];
   /**
    * Its value is an instrument (his §272–§273; VIS-111): shut, a thin level at the row's foot,
-   * `share` (0–1) of what matters today, in its tone, its trend beside the number; open, the level
-   * leaves the row — the caller draws it grown below, so nothing is said twice. `label` is what the
+   * `share` (0–1) of what matters today, in its tone, its trend beside the number; open, a row keeps
+   * it under its name (fleet P-120), a card draws it grown below. `label` is what the
    * level means. `counts`: the number still grows through the day, so it stands in a round pill.
    */
   gauge?: {
@@ -136,8 +136,8 @@ export function Box({
   door = null,
   onDoor,
   scoreElsewhere: scoreElsewhere = false,
+  typed,
   lead = true,
-  drawing = false,
   band: boxBand,
   onRename,
   renameLabel = "Nome",
@@ -185,11 +185,10 @@ export function Box({
    */
   lead?: boolean | "shut";
   /**
-   * The drawing in the corner (VIS-42): a thing's box asks for it, on the day and in the Library
-   * (`PlanBox`, `ShutBox`). Elsewhere it would run under the tiles' words, the icon tile's own
-   * drawing again (VIS-111).
+   * Open, its value where a tap types it: a pill with an edge at the head's end, beside the button
+   * that shuts the box, never in it; `entry.value` is not said beside it (rule 03).
    */
-  drawing?: boolean;
+  typed?: ReactNode;
   /**
    * Open, a band over the head in its colours (his §205: a day's meal is the Library's box with
    * one band on top): the icon, its moment's word, a tick to mark it done or not.
@@ -279,7 +278,7 @@ export function Box({
             {e.gauge.trend === "up" ? "↑" : "↓"}
           </span>
         )}
-        <HeadValue v={e.value} counts={!!e.gauge?.counts && !face} />
+        <HeadValue v={face && typed ? undefined : e.value} counts={!!e.gauge?.counts} />
       </span>
     </>
   );
@@ -345,9 +344,9 @@ export function Box({
       ))}
     </div>
   );
-  // a shut row's line: how far its number has got, or where its energy comes from
+  // the head's line: how far its number has got, a row's open too; shut, where its energy comes from
   const level =
-    e.gauge && !face ? (
+    e.gauge && (dense || !face) ? (
       <span
         className={"k-level" + (e.gauge.tone ? " " + e.gauge.tone : "")}
         role="img"
@@ -402,9 +401,8 @@ export function Box({
                 ? " is-moved is-leaving"
                 : "") +
             " bands" +
-            // nothing more to open: its name and its second line are read here, whole; a thing's
-            // shut row (it asks for the drawing) keeps the Library's one line
-            (levels || drawing ? "" : " says")
+            // nothing more to open: its name and its second line are read here, whole
+            (levels ? "" : " says")
           }
           onClickCapture={
             onTouched && !expanded ? (ev) => onTouched(onItsSign(ev)) : undefined
@@ -421,13 +419,6 @@ export function Box({
               : undefined
           }
         >
-          {drawing && !row && (
-            <span className="k-artclip" aria-hidden="true">
-              <span className="k-art a2">
-                <Glyph of={{ fam: e.fam }} size="xl" />
-              </span>
-            </span>
-          )}
           {/* The head's parts on one centre line (his 15 Nov «i numeri rispetto alle
               intestazioni e i bottoni sono sfalsati»): title, number, score and action. */}
           {expanded && boxBand && (
@@ -543,6 +534,7 @@ export function Box({
               ) : (
                 <span className="k-head">{headInner}</span>
               )}
+              {expanded && typed && <span className="k-trail k-typed">{typed}</span>}
               {headActs.length > 0 && (
                 <span className="k-trail">
                   {headActs.map((a) => (

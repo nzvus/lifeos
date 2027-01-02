@@ -193,11 +193,14 @@ export function measureBoxLines() {
       .filter((r) => r.height > 0)
       .sort((a, b) => a.top - b.top);
     let bottom: number | null = null;
+    let past = 0;
     for (const r of lines) {
       if (bottom !== null && r.top >= bottom - 0.5) {
         const g = Math.round((r.top - bottom) * 10) / 10;
-        // a banded box is a grid of tiles (PAT-105): its bands touch, the gap is inside each band
-        const w = box.matches(".bands") ? 0 : want;
+        // a banded box is a grid of tiles (PAT-105): its bands touch, the gap is inside each band;
+        // a row open is a group, its head a tile 4 from what follows (VIS-40, 1 Jan)
+        const head = box.matches(".k-row.dense .bands.is-open") && !past++;
+        const w = head ? 4 : box.matches(".bands") ? 0 : want;
         if (Math.abs(g - w) > 1) off.push(`«${title}»: lines ${g} px apart (want ${w})`);
       }
       bottom = bottom === null ? r.bottom : Math.max(bottom, r.bottom);
@@ -341,6 +344,8 @@ export function measureConformity() {
         new Set(
           [...e.querySelectorAll(PRESS)]
             .filter((p) => shown(p) && !p.parentElement!.closest(PRESS))
+            // a row's head and its own number, typed in its pill, are one thing (VIS-40, 1 Jan)
+            .filter((p) => !p.closest(".k-row.dense .k-top > .k-line > .k-typed"))
             .map((p) => thing(p, e)),
         ).size > 1,
       );
@@ -457,15 +462,7 @@ export function measureConformity() {
       }
   }
 
-  // art: words over an icon or the box's drawing, as painted (its turn and its clip too)
-  const opaque = (e: Element) => {
-    const cs = getComputedStyle(e);
-    const alpha = (c: string) => {
-      const a = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c) ?? /\/\s*([\d.]+)\)$/.exec(c);
-      return c === "transparent" ? 0 : a ? Number(a[1]) : 1;
-    };
-    return alpha(cs.backgroundColor) === 1;
-  };
+  // art: words over an icon, as painted
   const seen = (e: Element) => {
     let o = 1;
     for (let s: Element | null = e; s && s !== main; s = s.parentElement)
@@ -475,26 +472,14 @@ export function measureConformity() {
   const drawings = [...main.querySelectorAll(".k-glyph svg")]
     .filter((g) => !g.closest(".k-backdrop") && seen(g))
     .map((g) => {
-      const clip = g.closest(".k-artclip")?.getBoundingClientRect();
-      const rects = [...g.querySelectorAll("path, circle, rect, line, ellipse, polyline")]
-        .map((x) => x.getBoundingClientRect())
-        .map((r) => ({
-          left: Math.max(r.left, clip?.left ?? r.left),
-          right: Math.min(r.right, clip?.right ?? r.right),
-          top: Math.max(r.top, clip?.top ?? r.top),
-          bottom: Math.min(r.bottom, clip?.bottom ?? r.bottom),
-        }));
-      return { g, rects, box: g.closest(".k-artclip")?.parentElement ?? null };
+      const rects = [
+        ...g.querySelectorAll("path, circle, rect, line, ellipse, polyline"),
+      ].map((x) => x.getBoundingClientRect());
+      return { g, rects };
     });
   for (const [tile, texts] of tiles)
-    for (const { g, rects, box } of drawings) {
-      const own = box ? box.contains(tile) : tile.contains(g);
-      if (!own) continue;
-      // a tile that is not see-through hides the drawing behind it
-      let hid = false;
-      for (let s: Element | null = tile; box && s && s !== box; s = s.parentElement)
-        if (opaque(s)) hid = true;
-      if (hid) continue;
+    for (const { g, rects } of drawings) {
+      if (!tile.contains(g)) continue;
       const over = texts.find((t) =>
         t.rects.some((a) =>
           rects.some(
@@ -506,7 +491,7 @@ export function measureConformity() {
       );
       if (over)
         res.art.push(
-          `${name(over.el)} «${clean(over.el.textContent ?? "")}» over ${box ? "the box's drawing" : "its icon"}${where(over.el)}`,
+          `${name(over.el)} «${clean(over.el.textContent ?? "")}» over its icon${where(over.el)}`,
         );
     }
 
@@ -672,7 +657,7 @@ export function measureConformity() {
       !el ||
       !n.textContent?.trim() ||
       !shown(el) ||
-      el.closest("[aria-hidden=true], .k-sr, .k-vh, .k-art, svg")
+      el.closest("[aria-hidden=true], .k-sr, .k-vh, svg")
     )
       continue;
     const range = document.createRange();

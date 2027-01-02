@@ -289,7 +289,7 @@ textarea {
    place draws `var(--hatch)` in its colour `--hc`, as strong as `--hp` says. In a chart's SVG a
    pattern draws it. Expected is the dash (`--dash`, `--dash-line`) ---------- */
 .k-shape.planned .k-box::before,
-.k-row.dense.planned .k-box:not(.is-open) > .k-top > .k-lead,
+.k-row.dense.planned .k-box > .k-top > .k-lead,
 .k-wbars > i.plan,
 .k-variant.planned,
 .k-repeat-key::after,
@@ -547,65 +547,8 @@ textarea {
   padding-top: 16px;
   box-shadow: inset 0 4px 0 var(--fam);
 }
-.k-box > *:not(.k-artclip):not(.k-skybg) {
+.k-box > *:not(.k-skybg) {
   position: relative;
-}
-
-/* ---------- the drawing: moves inside the box's own transition ---------- */
-.k-artclip {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.k-art {
-  position: absolute;
-  left: 6px;
-  top: 50%;
-  width: 44px;
-  height: 44px;
-  margin-top: -22px;
-  color: var(--fam);
-  transform-origin: 50% 50%;
-  --rest: rotate(-12deg);
-  --big: scale(1.9) rotate(0deg);
-  transform: var(--rest);
-  transition:
-    transform var(--t-box) var(--ease),
-    opacity var(--t-box) var(--ease);
-}
-.k-box.is-open .k-art,
-.k-box.day .k-art {
-  top: 30px;
-}
-.k-art.a2 {
-  opacity: 0;
-  transform: var(--rest) scale(0.6);
-}
-.k-box.is-open .k-art.a2 {
-  opacity: 0.09;
-  transform: var(--big);
-  transition-duration: 0.55s;
-}
-.k-box.food .k-art {
-  --big: translate(10px, 10px) scale(1.9) rotate(8deg);
-}
-.k-box.train .k-art {
-  --big: translate(12px, 6px) scale(1.9) rotate(-20deg);
-}
-.k-box.sleep .k-art {
-  --big: translate(10px, 12px) scale(1.9) rotate(12deg);
-}
-.k-box.body .k-art {
-  left: 20px;
-  --big: translate(14px, 8px) scale(1.8) rotate(-6deg);
-}
-.k-box.drink .k-art {
-  --big: translate(10px, 10px) scale(1.9) rotate(0deg);
-}
-.k-box.day .k-art {
-  --big: translate(10px, 10px) scale(1.7) rotate(0deg);
 }
 
 /* ---------- head of a box ---------- */
@@ -1489,7 +1432,6 @@ textarea {
   .k-rail .t,
   .k-rail .ico,
   .k-box,
-  .k-art,
   .k-sky .fill,
   .k-bar > i,
   .k-seg,
@@ -1824,11 +1766,6 @@ textarea {
 .k-top.badged > .k-lead > .k-glyph {
   width: 32px;
   height: 32px;
-}
-.k-art .k-glyph,
-.k-art .k-glyph svg {
-  width: 100%;
-  height: 100%;
 }
 .k-rail .ico .k-glyph {
   color: currentColor;
@@ -3462,20 +3399,6 @@ button.k-link {
 .k-top > .k-lead {
   z-index: 1;
   pointer-events: none;
-}
-/* UI-79: the drawing behind, in the free corner under the value, never under words;
-   only where the box has room (lines under the head, or open); it turns in once on load */
-.k-art,
-.k-box.is-open .k-art,
-.k-box.day .k-art,
-.k-box.body .k-art {
-  left: auto;
-  right: -12px;
-  top: auto;
-  bottom: -18px;
-  margin-top: 0;
-  width: 64px;
-  height: 64px;
 }
 /* UI-78: colour separates — a page's sections sit on a surface lightly tinted by their
    area, no frame and no rule; the day's own panel the same; air between the boxes */
@@ -5606,7 +5529,7 @@ html {
 }
 /* One way to change a value (PAT-13 R3, R4, R6; Q-391 (B) «La cella», his «yc» 5 Dec; his W-126:
    «la linea tratteggiata… rompe tutti i design», W-134: «orribile quel glow»). A tile he can
-   change carries a small corner in its own colour, top right, and nothing else; a tap on the
+   change has a thin edge («press me», fleet P-120; a fact's on its value alone); a tap on the
    whole tile changes it; while it is changed the tile's own edge is drawn 2 px inside in that
    colour and the field has no rim of its own. */
 .k-editable {
@@ -5615,14 +5538,15 @@ html {
 .k-editable::before {
   content: "";
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 9px;
-  height: 9px;
-  border-top-right-radius: inherit;
-  background: var(--fam, var(--muted));
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
   pointer-events: none;
+}
+/* a fact's is on its value (the pill) */
+.k-fact.k-editable::before {
+  content: none;
 }
 .k-editable > .k-misnum {
   position: static;
@@ -5634,8 +5558,8 @@ html {
 }
 /* A tile at rest says what a touch does (PAT-13; Q-462 (A) «Angoli», his «yc» 11 Dec; his W-149:
    «va capito al volo cosa fanno se le tocco, cioè va intuito anche solo al vederle»). The corner
-   is one language, in the tile's own colour: top right a tap changes this value (`.k-editable`,
-   above); bottom right a tap opens a piece under it; top left a hold does more. A pick has no
+   is one language, in the tile's own colour; a value a tap changes has an edge (`.k-editable`,
+   above), no corner: bottom right a tap opens a piece under it; top left a hold does more. A pick has no
    mark, an action is its icon, the box's halves are tabs. A row where every tile opens carries
    the mark once, on its first tile. Not marked: a stato's hold (W-167), a box's title, a number
    in a line (`.k-misnum`, its thin line), the «cos'è» pieces (W-150, W-131), the
@@ -6319,9 +6243,6 @@ html:has(.k-voto-grid .k-grownpart) {
 .k-btn.act.icon.note {
   color: var(--muted);
 }
-.k-btn.act.icon.note:not(.written) > svg {
-  opacity: 0.55;
-}
 .k-box.bands .k-zones > .k-actrow > .k-btn.act.icon.note.written {
   flex: 1 1 0;
   justify-content: flex-start;
@@ -6351,7 +6272,7 @@ html:has(.k-voto-grid .k-grownpart) {
   justify-content: flex-start;
   gap: 8px;
   box-sizing: border-box;
-  min-height: var(--cell-h);
+  min-height: 40px;
   padding: 0 10px;
   border-radius: 8px;
   background: var(--vtile);
@@ -6389,7 +6310,8 @@ html:has(.k-voto-grid .k-grownpart) {
   --line: color-mix(in srgb, var(--fam) 55%, transparent);
   --cell-x: 10px;
   padding: 0;
-  overflow: hidden;
+  /* not `hidden`: that is scrolled by code still, and a fact brought in sight slid its box by 3 px */
+  overflow: clip;
 }
 .k-box.bands > .k-top {
   display: flex;
@@ -6496,9 +6418,6 @@ html:has(.k-voto-grid .k-grownpart) {
   padding: 0 var(--cell-x);
   border: 0;
   animation: none;
-}
-.k-box.bands .k-actrow .k-btn.act.danger {
-  color: var(--tomato);
 }
 /* parents and children: one band, two rows of cells, a line between */
 .k-box.bands .k-zones > .k-kinrows {
@@ -7260,10 +7179,6 @@ button.k-kname::after {
   isolation: isolate;
   background: color-mix(in srgb, var(--fam) 22%, var(--vtile));
 }
-/* its words end before its drawing (VIS-111) */
-.k-box.bands .k-kinrow.k-facts > .k-fact.drawn {
-  padding-right: 36px;
-}
 .k-factart {
   position: absolute;
   right: -6px;
@@ -7829,42 +7744,12 @@ a.k-head.k-namego {
   color: inherit;
 }
 
-/* the box drawing in a box of tiles (his §207: «i disegni in trasparenza e le animazioni di
-   apertura»): over the tiles, see-through, in the lower right corner; shut it rests tilted, on
-   open it grows and turns into its richer cousin, the one timing (VIS-42, VIS-90) */
-.k-box.bands > .k-artclip {
-  z-index: 3;
-}
-/* only its keys under a box's facts: the drawing stays in that last row, clear of a value (VIS-111) */
-.k-box.bands:has(> .k-bin > .k-zones > .k-facts + .k-actrow:last-child) > .k-artclip {
-  top: calc(100% - 45px);
-  border-radius: 0 0 var(--r) var(--r);
-}
-/* a note's words run up to the last key: the drawing stays behind that one (VIS-111, W-283) */
-.k-box.bands:has(> .k-bin > .k-zones > .k-actrow:last-child > .note.written)
-  > .k-artclip {
-  left: calc(100% - var(--touch) - 4px);
-}
-.k-row .k-box.bands .k-art,
-.k-box.bands .k-art {
-  display: block;
-  left: auto;
-  right: -14px;
-  top: auto;
-  bottom: -16px;
-  width: 76px;
-  height: 76px;
-  margin-top: 0;
-}
 /* shut, the strip sits as the tiles do: one gap from the contour on every side (his §212) */
 .k-box.bands > .k-lvstrip {
   margin: 0;
 }
 .k-box.bands:not(.is-open):not(:has(> :is(.k-lvstrip, .k-bin))) > .k-top {
   padding-bottom: 0;
-}
-.k-box.bands.is-open .k-art.a2 {
-  opacity: 0.1;
 }
 /* ListHead (VIS-110, his §233): a list's actions at its head — one row of tiles: the search, the
    «+» square, the caller's tiles; 36 px cells, one 4 px gap */
@@ -8256,9 +8141,6 @@ body > .k-page {
   text-align: center;
   font-variant-numeric: tabular-nums;
   cursor: text;
-}
-.k-clock-at.k-editable::before {
-  background: var(--muted);
 }
 /* the 18 px tile is touched at 44 (PRD-12) */
 .k-clock-at:not(input)::after {
@@ -9851,14 +9733,6 @@ body > .k-page {
   }
 }
 /* the tick in the actions row (§273): quiet when previsto, the family's fill when fatto */
-.k-btn.act.icon.done {
-  color: var(--muted);
-}
-.k-btn.act.icon.done.on {
-  background: var(--fam);
-  border-color: var(--fam);
-  color: var(--paper);
-}
 /* the dose grown (§273): words on top, the curve in its own strip under them, the facts last —
    nothing drawn under a word; the fill strong enough to read on the phone */
 .k-at.k-dose.g-ground {
@@ -10387,8 +10261,7 @@ body > .k-page {
   background: none;
   box-shadow: none;
 }
-.k-page:has(> .k-livefoot) .k-box > .k-top,
-.k-page:has(> .k-livefoot) .k-box .k-artclip {
+.k-page:has(> .k-livefoot) .k-box > .k-top {
   display: none;
 }
 :is(.k-cubepart, .k-cubetile).dim {
@@ -10753,6 +10626,7 @@ body > .k-page {
 /* under: the control, stuck to the screen's foot on the page's own ground — no band, the
    strip's tiles, the key the only colour (his §20, Q-125 (1)) */
 .k-livefoot {
+  --act-h: var(--touch);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -11472,13 +11346,13 @@ body > .k-page {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* ---------- VIS-115: a thing's lines over time, 7 · 30 · 90 at its left ---------- */
-/* Trend's base (his Q-250 (a), 2 Dec): ChartHead's row over the window column and the chart;
-   the icon's tile as wide as the column under it */
+/* ---------- VIS-115: a thing's lines over time, 7 · 30 · 90 under them ---------- */
+/* Trend's base (fleet P-120, the drawing of Passi): ChartHead's row where there is one, the chart,
+   its windows a row of pills under it */
 .k-trend {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  gap: 4px 6px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
 }
 .k-chead {
   display: flex;
@@ -11545,13 +11419,10 @@ body > .k-page {
 .k-chead-val.ends .k-misnum::before {
   content: "";
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 9px;
-  height: 9px;
-  border-top-right-radius: var(--tile-r);
-  background: var(--fam, var(--muted));
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
   pointer-events: none;
 }
 .k-chead-val.ends .k-misnum[aria-expanded="true"] {
@@ -11658,34 +11529,48 @@ body > .k-page {
   font-weight: 700;
 }
 .k-trendwins {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
 }
-/* the window numbers turned, read upwards, in the column's width */
-.k-trendwins > .k-chip {
-  flex: 1 1 0;
-  width: 22px;
-  min-width: 22px;
-  height: auto;
+/* 20 high, touched at 44: 20 of the chart over it, 4 under */
+.k-trendwins > .k-chip:is(.k-box.bands .k-chip, *) {
+  position: relative;
+  min-width: 0;
+  height: 20px;
   min-height: 0;
   padding: 0;
   display: grid;
   place-items: center;
-  border-radius: 6px;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font: 600 11px var(--font-display);
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
+  color: color-mix(in srgb, var(--ink) 25%, var(--muted));
+  font: 400 11px/18px var(--font-display);
+}
+.k-trendwins > .k-chip::before {
+  content: "";
+  position: absolute;
+  inset: -20px 0 -4px;
+}
+.k-trendwins > .k-chip[aria-pressed="true"]:is(.k-box.bands .k-chip, *) {
+  background: color-mix(in srgb, var(--herb) var(--chosen-ground), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--herb) var(--chosen-edge), transparent);
+  color: var(--ink);
+  font-weight: 700;
 }
 .k-trendbox {
   position: relative;
   min-width: 0;
   padding: 4px 6px;
-  border-radius: 8px;
-  background:
-    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
-    color-mix(in srgb, var(--ink) 7%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
 }
 .k-trendbox > svg {
   display: block;
@@ -11703,15 +11588,18 @@ body > .k-page {
 .k-trend .l0 {
   --lc: var(--muscle-back);
 }
+.k-trend.one .l0 {
+  --lc: var(--fam, var(--muscle-back));
+}
+.k-trend .under {
+  fill: var(--lc);
+  fill-opacity: 0.14;
+}
 .k-trend .l1 {
   --lc: var(--macro-carbs);
 }
 .k-trend .l2 {
   --lc: var(--herb);
-}
-.k-trend .gr {
-  stroke: var(--ink);
-  stroke-opacity: 0.06;
 }
 .k-trend .wk {
   stroke: var(--ink);
@@ -11801,8 +11689,6 @@ body > .k-page {
 /* the time chart on the band's own edge, as the cube and the voto (x 5–299): no row padding,
    no rule, no ground of its own (it has its tiles) */
 .k-box.bands .k-bars > .k-trend {
-  /* round 17: 8 px from the cube above and the voto below */
-  margin-block: 4px;
   padding: 0;
   border-top: 0;
   background: transparent;
@@ -13251,7 +13137,6 @@ button.k-ring-sq > .k-num {
   /* on the icon tile's top right corner, 5 px out */
   left: calc(var(--cell-h) - 10px);
   top: -4px;
-  /* over the box's corner drawing (`.k-artclip`, 3) */
   z-index: 4;
   display: grid;
   place-items: center;
@@ -14746,13 +14631,12 @@ button.k-blockhead {
     --t-leave: 0s;
   }
 }
-/* ---------- the shut row (fleet P-120, round 2027-01; the user's yes of 1 Jan): one tile. Its thin
+/* ---------- the row (fleet P-120, round 2027-01; the user's yes of 1 Jan): shut, one tile. Its thin
    edge says «press me»; what has happened stands on a little of its own colour, what is planned on
    the plain ground, its icon hatched, its name soft (PAT-115); how far its number has got, or where
    its energy comes from, is a line at its foot; its name takes a second line rather than be cut; a third (a list of foods for a name) is read open
    (VIS-111: never three lines) ---------- */
 .k-row.dense .k-box.bands:not(.is-open) {
-  --rowin: 46px;
   padding: 0;
   border-radius: var(--r-row);
   background: color-mix(in srgb, var(--fam, var(--ink)) var(--own-ground), transparent);
@@ -14762,7 +14646,7 @@ button.k-blockhead {
   mask: none;
 }
 .k-row.dense.planned .k-box.bands:not(.is-open) {
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
   box-shadow: inset 0 0 0 1px
     color-mix(in srgb, var(--ink) var(--press-edge), transparent);
 }
@@ -14770,21 +14654,22 @@ button.k-blockhead {
 .k-row.dense .k-box.bands.says:not(.is-open, :has(.k-cover)) {
   box-shadow: none;
 }
-.k-row.dense .k-box.bands:not(.is-open)::before {
+.k-row.dense .k-box.bands::before {
   content: none;
 }
-.k-row.dense .k-box.bands:not(.is-open) > .k-top {
+.k-row.dense .k-box.bands > .k-top {
   position: relative;
+  --rowin: 46px;
   box-sizing: border-box;
   min-height: 44px;
   padding: 0 10px 0 6px;
   gap: 0 8px;
 }
-.k-row.dense .k-box.bands:not(.is-open) > .k-top:not(:has(> .k-lead)) {
+.k-row.dense .k-box.bands > .k-top:not(:has(> .k-lead)) {
   --rowin: 10px;
   padding-left: 10px;
 }
-.k-row.dense .k-box.bands:not(.is-open) > .k-top > .k-lead {
+.k-row.dense .k-box.bands > .k-top > .k-lead {
   align-self: center;
   width: 32px;
   height: 32px;
@@ -14793,28 +14678,28 @@ button.k-blockhead {
   background: color-mix(in srgb, var(--fam, var(--ink)) var(--own-icon), transparent);
   color: var(--fam, var(--ink));
 }
-.k-row.dense.planned .k-box.bands:not(.is-open) > .k-top > .k-lead {
+.k-row.dense.planned .k-box.bands > .k-top > .k-lead {
   --hc: var(--fam);
   --hp: 30%;
   background: var(--hatch);
 }
-.k-row.dense .k-box.bands:not(.is-open) > .k-top .k-head {
+.k-row.dense .k-box.bands > .k-top .k-head {
   box-sizing: border-box;
   gap: 8px;
   min-height: 44px;
   padding-block: 4px;
   margin-block: 0;
 }
-.k-row.dense .k-box.bands:not(.is-open) .k-head > :is(.k-hlead, .k-hright) {
+.k-row.dense .k-box.bands .k-head > :is(.k-hlead, .k-hright) {
   min-height: 0;
   padding: 0;
   background: none;
   box-shadow: none;
 }
-.k-row.dense .k-box.bands:not(.is-open) .k-head > .k-hlead {
+.k-row.dense .k-box.bands .k-head > .k-hlead {
   justify-content: flex-start;
 }
-.k-row.dense .k-box.bands:not(.is-open) .k-head > .k-hlead > .k-title {
+.k-row.dense .k-box.bands .k-head > .k-hlead > .k-title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -14825,15 +14710,15 @@ button.k-blockhead {
   text-align: left;
   white-space: normal;
 }
-.k-row.dense.planned .k-box.bands:not(.is-open) .k-head :is(.k-title, .k-num) {
+.k-row.dense.planned .k-box.bands .k-head :is(.k-title, .k-num) {
   color: color-mix(in srgb, var(--ink) 25%, var(--muted));
 }
-.k-row.dense .k-box.bands:not(.is-open) .k-head > .k-hright {
+.k-row.dense .k-box.bands .k-head > .k-hright {
   align-self: center;
   gap: 8px;
 }
 /* a number that still grows through the day */
-.k-row.dense .k-box.bands:not(.is-open) .k-head .k-counts {
+.k-row.dense .k-box.bands .k-head .k-counts {
   line-height: 24px;
   margin-right: -4px;
   padding: 0 8px;
@@ -14866,14 +14751,6 @@ button.k-blockhead {
   > .k-top:has(> :is(.k-level, .k-lvstrip))
   .k-head {
   min-height: 40px;
-}
-/* open, its name takes two lines too: what a third would say, its parts below say */
-.k-row.dense .k-box.bands.is-open .k-head > .k-hlead > .k-title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow-wrap: anywhere;
-  white-space: normal;
 }
 @media (max-width: 340px) {
   .k-row.dense.times .k-box.bands:not(.is-open) > .k-top {
@@ -14929,9 +14806,164 @@ button.k-blockhead {
 .k-row.dense .k-box.says:not(.is-open) > :is(.k-more, .k-bin, .k-lvstrip) {
   margin-inline: 6px;
 }
-.k-row.dense .k-box.bands:not(.is-open) > .k-top > .k-favmark {
+.k-row.dense .k-box.bands > .k-top > .k-favmark {
   top: 1px;
   left: 29px;
+}
+/* ---------- the row open (fleet P-120, the drawing of Passi): the same tile is the head of a group,
+   its parts 4 apart on one quiet ground; no light, no drawing, no hatch over the words ---------- */
+.k-row.dense .k-box.bands.is-open {
+  padding: var(--gap);
+  border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--ink) var(--group-ground), transparent);
+  box-shadow: none;
+  -webkit-mask: none;
+  mask: none;
+}
+.k-row.dense .k-box.bands.is-open > .k-top,
+.k-row.dense .k-box.bands.is-open > .k-moment > .k-mtile {
+  border-radius: var(--r-row);
+  background: color-mix(in srgb, var(--fam, var(--ink)) var(--own-ground), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--fam, var(--ink)) var(--own-edge), transparent);
+}
+.k-row.dense .k-box.bands.is-open > .k-top {
+  min-height: 40px;
+  margin-bottom: var(--gap);
+}
+.k-row.dense.planned .k-box.bands.is-open > .k-top,
+.k-row.dense.planned .k-box.bands.is-open > .k-moment > .k-mtile {
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
+}
+.k-row.dense .k-box.bands.is-open > .k-top .k-head {
+  min-height: 40px;
+}
+.k-row.dense .k-box.bands:has(> .k-moment) > .k-top {
+  padding-left: 10px;
+}
+.k-row.dense .k-box.bands.is-open > .k-moment > .k-mtile.icon {
+  color: var(--fam);
+}
+.k-row.dense .k-box.bands.is-open > .k-moment > .k-mtile.k-tick.on {
+  background: color-mix(in srgb, var(--herb) var(--chosen-ground), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--herb) var(--chosen-edge), transparent);
+  color: var(--herb);
+}
+/* what can be typed stands in a pill with an edge, the same in the head and in a fact */
+.k-typed > .k-misnum,
+.k-fact.k-editable > .k-misnum > .k-factv {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 28px;
+  height: 20px;
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) var(--pill), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
+}
+/* while it is typed the field takes the room its tile leaves free: the pill makes way */
+.k-fact.k-editable:has(> .k-misin) > .k-misnum > .k-factv {
+  background: none;
+  box-shadow: none;
+}
+.k-box.bands > .k-top > .k-line > .k-trail.k-typed {
+  align-self: center;
+  min-height: 0;
+  margin-right: -4px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.k-typed > .k-misnum {
+  position: relative;
+  height: 24px;
+  border-radius: 12px;
+  color: var(--ink);
+  font: 700 var(--fs-b1) / 24px var(--font-display);
+}
+.k-typed > .k-misnum::after {
+  inset: -10px;
+}
+/* a thing's facts: two a line, one split in the middle; one that needs more, or the odd one, has the
+   line. No edge: it is read */
+.k-box.bands .k-kinrow.k-facts:not(.k-sfactown) {
+  flex-wrap: wrap;
+  overflow: visible;
+  animation: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  isolation: isolate;
+}
+.k-box.bands .k-kinrow.k-facts:not(.k-sfactown) > .k-fact {
+  position: relative;
+  box-sizing: border-box;
+  flex: 1 0 auto;
+  justify-content: space-between;
+  min-width: calc(50% - var(--gap) / 2);
+  max-width: 100%;
+  min-height: 28px;
+  padding: 0 6px;
+  animation: none;
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
+}
+.k-box.bands .k-kinrow.k-facts:not(.k-sfactown) > .k-fact.drawn {
+  background: color-mix(in srgb, var(--fam) var(--own-ground), transparent);
+}
+.k-box.bands .k-kinrow.k-facts > .k-fact:not(.k-editable) > .k-factv {
+  color: color-mix(in srgb, var(--ink) 25%, var(--muted));
+}
+.k-box.bands .k-kinrow.k-facts > .k-fact.k-editable > .k-misnum::after {
+  inset: -8px 0;
+}
+/* half a line has no room for its drawing beside the pill: its colour says the family */
+.k-box.bands .k-kinrow.k-facts > .k-fact > .k-factart {
+  display: none;
+}
+/* grown, its ground runs down under the lines of facts below it */
+.k-box.bands .k-kinrow.k-facts:not(.k-sfactown) > .k-fact.k-grown {
+  background: var(--grown);
+  box-shadow: none;
+}
+.k-box.bands .k-kinrow.k-facts:not(.k-sfactown) > .k-fact.k-grown::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 100% 0 auto;
+  height: var(--bridge, 4px);
+  background: var(--grown);
+}
+.k-actrow > .k-btn.act.icon > .k-glyph {
+  color: inherit;
+}
+/* its keys: an edge says «press me»; the one that is on stands on the accent */
+:is(.k-box.bands .k-zones > .k-actrow, .k-actrow)
+  > :is(.k-btn.act:not(.do), .k-step, .k-chip) {
+  min-height: var(--act-h, 40px);
+  border: 0;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
+}
+:is(.k-box.bands .k-zones > .k-actrow, .k-actrow) > .k-btn.act.icon {
+  color: color-mix(in srgb, var(--ink) 25%, var(--muted));
+}
+:is(.k-box.bands .k-zones > .k-actrow, .k-actrow)
+  > :is(.k-btn.act:not(.do), .k-chip):is(.on, [aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--herb) var(--chosen-ground), transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--herb) var(--chosen-edge), transparent);
+  color: var(--ink);
+}
+:is(.k-box.bands .k-zones > .k-actrow, .k-actrow) > .k-btn.act.icon.on {
+  color: var(--herb);
 }
 
 /* VIS-90: under reduced motion nothing runs on its own clock, whatever a later, more specific
@@ -15467,9 +15499,9 @@ button.k-blockhead {
 .k-timeground .k-btn:is(.k-box.bands .k-btn, *)::before {
   inset: calc(var(--sp-1) * -1) calc(var(--sp-1) / -2);
 }
-/* the corner of a value that is changed has the first of its two marks */
+/* the edge of a value that is changed has the first of its two marks */
 .k-timeground .k-timehour.k-editable:is(.k-box.bands .k-btn, *)::before {
-  inset: 0 0 auto auto;
+  inset: 0;
 }
 .k-timeground .k-timehour.k-editable:not([aria-busy="true"])::after {
   content: "";

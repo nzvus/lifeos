@@ -17,7 +17,7 @@ export type ThingBoxPlace = Pick<
   | "acts"
   | "verbs"
   | "lead"
-  | "drawing"
+  | "typed"
   | "band"
   | "onRename"
   | "renameLabel"
@@ -49,7 +49,7 @@ export const SHUT_ROW = {
  * toggle: the place takes the tap (the add logs it).
  */
 export function ShutBox({ entry }: { entry: BoxEntry }) {
-  return <Box entry={entry} {...SHUT_ROW} drawing doors={[]} />;
+  return <Box entry={entry} {...SHUT_ROW} doors={[]} />;
 }
 
 export function ThingBox({
@@ -57,21 +57,8 @@ export function ThingBox({
   doors,
   children,
   startOpen = false,
-  density,
-  rail = false,
-  mode,
-  onRail,
-  acts,
-  verbs,
-  scoreElsewhere: scoreElsewhere = false,
-  lead = true,
-  drawing = false,
-  band,
-  onRename,
-  renameLabel,
-  onTime,
-  onTimeSave,
-  railKey,
+  // how it sits goes to the Box as it came
+  ...place
 }: ThingBoxPlace & {
   /** Open, the caller draws the score in its own zone (PlanBox). */
   scoreElsewhere?: boolean;
@@ -88,12 +75,9 @@ export function ThingBox({
   const [door, setDoor] = useState<string | null>(null);
   return (
     <Box
+      rail={false}
+      {...place}
       entry={entry}
-      rail={rail}
-      {...(density ? { density } : {})}
-      {...(mode ? { mode } : {})}
-      {...(onRail ? { onRail } : {})}
-      {...(acts ? { acts } : {})}
       expanded={open}
       moving={leaving ? "out" : moved ? "in" : undefined}
       settled={settled}
@@ -101,18 +85,8 @@ export function ThingBox({
       told={told}
       onTouched={setTold}
       doors={doors}
-      {...(verbs ? { verbs } : {})}
       door={door}
       onDoor={(k: string) => setDoor((d) => (d === k ? null : k))}
-      scoreElsewhere={scoreElsewhere}
-      lead={lead}
-      drawing={drawing}
-      {...(band ? { band } : {})}
-      {...(onRename ? { onRename } : {})}
-      {...(renameLabel ? { renameLabel } : {})}
-      {...(onTime ? { onTime } : {})}
-      {...(onTimeSave ? { onTimeSave } : {})}
-      {...(railKey ? { railKey } : {})}
     >
       {children}
     </Box>
