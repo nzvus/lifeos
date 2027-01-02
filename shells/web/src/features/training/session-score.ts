@@ -183,23 +183,6 @@ export function pastProgressions(
     });
 }
 
-/**
- * The scores of a day's finished sessions with sets, as their boxes show them
- * (the gym's «La sessione»): session id → the box's score. A session with no
- * working set has none.
- */
-export async function readSessionScores(
-  db: Db,
-  owner: Owner,
-  sessions: readonly (DayItem & { day: string })[],
-  known: { weights: WeightBook; rack: Rack | null },
-): Promise<Map<string, NonNullable<ReturnType<typeof sessionBox>["score"]>>> {
-  const views = await readSessionViews(db, owner, sessions, known);
-  return new Map(
-    [...views].flatMap(([id, v]) => (v.score ? [[id, v.score] as const] : [])),
-  );
-}
-
 type BoxScore = NonNullable<ReturnType<typeof sessionBox>["score"]>;
 
 /** Each past session's text once an object, as a small number: two that differ never share one. */

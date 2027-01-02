@@ -511,7 +511,6 @@ const GROUP = {
   readPricedDay: ["C", "readEnergyRows · 15 days to a day → the day's cost"],
   readPhoto: ["N", "browser: a barcode photo read"],
   readGround: ["N", "pure: a session's ground view"],
-  readSessionScores: ["C", "readSessionViews → scores only"],
   readSessionViews: ["C", "sessions' history → each box's score and cube · one day"],
   readExerciseScores: ["C", "readExerciseJudged → scores by session (Elenco)"],
   readExerciseJudged: ["C", "readExercises + readTrainingHistory → judged exercises"],
@@ -678,16 +677,12 @@ const HELPERS = {
   ],
   userKindId: ["W", "a kind's id after one is made; tracker-actions.ts:65"],
 };
-const DRAFT = process.argv.includes("--draft");
-if (DRAFT) for (const r of fns.values()) GROUP[r.name] ??= ["?", ""];
 
 const rows = [...fns.values()].sort((a, b) =>
   rel(a.file) === rel(b.file) ? a.line - b.line : rel(a.file) < rel(b.file) ? -1 : 1,
 );
 const missing = rows.filter((r) => !GROUP[r.name]);
-const extra = Object.keys(GROUP).filter(
-  (n) => n !== "_about" && !rows.some((r) => r.name === n),
-);
+const extra = Object.keys(GROUP).filter((n) => !rows.some((r) => r.name === n));
 const names = rows.map((r) => r.name);
 const twice = names.filter((n, i) => names.indexOf(n) !== i);
 if (missing.length || extra.length || twice.length) {

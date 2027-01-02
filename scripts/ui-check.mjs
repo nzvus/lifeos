@@ -73,7 +73,6 @@ const PAGES = [
 const FIRST_OF = [
   ["/cibo/elenco", "a[href^='/cibo/cibo/']:not([href$='/nuovo'])"],
   ["/corpo/elenco", "a[href^='/corpo/esercizio/']:not([href$='/nuovo'])"],
-  ["/oggi", "a[href^='/voce/']"],
 ];
 /** Daily tasks (the study's most frequent): the page and the control that starts each. */
 const TASKS = [
@@ -216,8 +215,7 @@ for (const entry of pages) {
       return r.width < 44 || r.height < 44;
     });
     const primary = targets.filter((el) =>
-      // Map D: ⊕ floats on every page as its primary (visual.md §5).
-      el.matches(".k-primary, .k-btn.primary, .k-fab"),
+      el.matches(".k-primary, .k-btn.primary"),
     ).length;
     const longLists = [...document.querySelectorAll("section")].filter((s) => {
       const rows = s.querySelectorAll(":scope .k-box").length;

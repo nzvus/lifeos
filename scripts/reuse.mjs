@@ -155,13 +155,13 @@ export function thingsOf(file, text) {
   return out;
 }
 
-/** What `head` (a ref, or null: the files as they are) has and `base` had nowhere; `gone`, a set, is
- *  given the names that left. */
-export function added(base, head = null, root = ROOT, gone = null) {
-  const range = head ? [base, head] : [base];
-  const names = git(root, "diff", "--name-only", "--no-renames", ...range).split("\n");
-  if (!head)
-    names.push(...git(root, "ls-files", "--others", "--exclude-standard").split("\n"));
+/** What the files as they are have and `base` had nowhere; `gone`, a set, is given the names that
+ *  left. */
+export function added(base, root = ROOT, gone = null) {
+  const names = [
+    ...git(root, "diff", "--name-only", "--no-renames", base).split("\n"),
+    ...git(root, "ls-files", "--others", "--exclude-standard").split("\n"),
+  ];
   const files = [...new Set(names)].filter(
     (f) =>
       (FRONT.test(f) || /^(packages\/kit\/styles|shells\/web\/src)\/.*\.css$/.test(f)) &&
@@ -183,7 +183,7 @@ export function added(base, head = null, root = ROOT, gone = null) {
   };
   for (const f of files) {
     read(was, f, at(base, f));
-    read(is, f, at(head, f));
+    read(is, f, at(null, f));
   }
   const pkgs = (ref) =>
     new Set(
@@ -198,7 +198,7 @@ export function added(base, head = null, root = ROOT, gone = null) {
         .filter(Boolean),
     );
   const old = pkgs(base);
-  for (const p of pkgs(head))
+  for (const p of pkgs(null))
     if (!old.has(p)) is.set(`package ${p}`, [{ kind: "package", name: p, file: p }]);
   const news = [...is].flatMap(([k, now]) => {
     const old = was.get(k) ?? [];
@@ -324,7 +324,7 @@ export function knownAt(rows, when, root = ROOT, main = "origin/main") {
     const before = `--before=@${Math.floor(when / 1000)}`;
     const then = git(root, "rev-list", "-1", "--first-parent", before, main).trim();
     if (!then) return rows;
-    const code = ["packages", "shells", "src"];
+    const code = ["packages", "shells"];
     const said = git(
       root,
       "grep",
@@ -366,7 +366,7 @@ function main() {
     ];
   }
   const gone = new Set();
-  const news = added(base, null, ROOT, gone);
+  const news = added(base, ROOT, gone);
   if (args.includes("--list")) {
     for (const n of news) console.log(`${n.kind}\t${n.name}\t${n.file}`);
     return [];
