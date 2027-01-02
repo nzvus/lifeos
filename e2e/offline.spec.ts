@@ -268,10 +268,12 @@ test("«?locale=no»: the server's page again, the push's worker stays, nothing 
       page.evaluate(async () => {
         const reg = await navigator.serviceWorker.getRegistration("/");
         const files = (await caches.keys()).filter((n) => n.startsWith("oggi-"));
-        return [new URL(reg?.active?.scriptURL ?? "about:blank").search, files.length];
+        // the push's own, at a number where its place was not free at once (`device/tend.ts`)
+        const plain = /\/sw\.js(\?\d+)?$/.test(reg?.active?.scriptURL ?? "");
+        return [plain, !!reg?.waiting, files.length];
       }),
     )
-    .toEqual(["", 0]);
+    .toEqual([true, false, 0]);
   await page.goto(URL0 + TODAY);
   expect(await kept(page)).toBe(false);
 });
