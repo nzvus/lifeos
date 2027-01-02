@@ -5,7 +5,8 @@
  * is left out, never 0 (PRD-22). Run by the device's worker: the day itself never leaves it.
  */
 import { energyGeo, macroRings, ten } from "@lifeos/kit";
-import { isStepsKind } from "@lifeos/core/energy/read";
+import { kindRegistry } from "@lifeos/core/kinds";
+import { hasLines, hasParts } from "@lifeos/core/kinds/traits";
 import { called } from "@/features/day/called";
 import type { WristDay, WristMacro, WristThing } from "@/features/band/wrist";
 import type { Place } from "./day-acts";
@@ -38,6 +39,7 @@ const cut = (s: string, n: number) =>
 
 /** The band's families; money, sleep, habits and the rest never reach the wrist. */
 const FAMILY: Record<string, string> = {
+  food: "food",
   drink: "water",
   train: "train",
   body: "body",
@@ -55,27 +57,24 @@ type Row = {
   minute?: number;
   inPart?: true;
   type?: string;
+  session?: boolean;
 };
 
 /** kcal stand with no unit on a row of food (`present.ts` `value`); a dose has its own. */
 const KCAL = /^[\d.]+$/;
 
 function thing(r: Row): WristThing | null {
-  if (r.type && isStepsKind(r.type)) return null;
-  const food = r.fam === "food";
-  const dose = food && !!r.value && !KCAL.test(r.value);
-  const fam = dose
-    ? "pill"
-    : food
-      ? r.sub && MEALS.has(r.sub)
-        ? r.sub
-        : "food"
-      : FAMILY[r.fam];
+  const kind = r.type ? kindRegistry().get(r.type) : null;
+  // of what moves, the sessions alone: the steps and a way are the band's own to count
+  if (r.fam === "train" && !(kind ? hasParts(kind) : r.session)) return null;
+  const lines = !!kind && hasLines(kind);
+  const dose = lines && !!r.value && !KCAL.test(r.value);
+  const fam = dose ? "pill" : r.sub && MEALS.has(r.sub) ? r.sub : FAMILY[r.fam];
   const name = cut(called(r).trim(), NAME);
   if (!fam || !name) return null;
   // a place in a part of the day is no hour (`repeat-row.ts`), nor the end of the day (PL-12)
   const timed = !r.inPart && /\d/.test(r.time ?? "") && r.minute !== undefined;
-  const value = (r.value ?? "") + (food && !dose && r.value ? " kcal" : "");
+  const value = (r.value ?? "") + (lines && !dose && r.value ? " kcal" : "");
   return [
     timed ? Math.round(r.minute!) % 1440 : -1,
     fam,
@@ -103,11 +102,12 @@ function energyOf(e: Of["energy"]): Pick<WristDay, "g" | "k" | "z" | "r"> {
   };
 }
 
+type Ring = ReturnType<typeof macroRings>[number];
 const ORDER = ["protein", "carbs", "fat", "fiber"];
 function macrosOf(n: NonNullable<Of["nutrients"]>): WristMacro[] {
-  const rings = macroRings(n);
+  const rings = new Map<string, Ring>(macroRings(n).map((r) => [r.key, r]));
   return ORDER.map((key): WristMacro => {
-    const r = rings.find((x) => x.key === key);
+    const r = rings.get(key);
     if (!r || r.unknown) return [null, null, null];
     const aim = r.lo !== null && r.hi !== null;
     const [from, to] = aim ? [Math.round(r.lo!), Math.round(r.hi!)] : [null, null];

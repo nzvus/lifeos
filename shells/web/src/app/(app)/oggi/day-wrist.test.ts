@@ -7,6 +7,7 @@ import { MOST_BYTES, wristOf } from "./day-wrist";
 type Of = Parameters<typeof wristOf>[0];
 const row = (more: object) => ({
   id: "x",
+  type: "meal",
   fam: "food",
   status: "done",
   title: "",
@@ -59,7 +60,14 @@ describe("Oggi's day for the band's app (DT-67)", () => {
         ],
         untimed: [row({ title: "Magnesio", value: "1 pillola", status: "planned" })],
         planned: [
-          { id: "b", fam: "train", title: "Pull", minute: 1110, time: "18:30" },
+          {
+            id: "b",
+            fam: "train",
+            title: "Pull",
+            session: true,
+            minute: 1110,
+            time: "18:30",
+          },
           { id: "c", fam: "body", title: "Peso", minute: 1439, time: "—" },
         ],
       }),
@@ -86,6 +94,10 @@ describe("Oggi's day for the band's app (DT-67)", () => {
     const steps = row({ fam: "train", type: "steps", title: "Passi", value: "7.000" });
     const d = wristOf(of({ rows: [...rows, steps] }), NOW);
     expect([d.p, d.x]).toEqual([[], []]);
+    const gym = row({ fam: "train", type: "session", title: "Pull", value: "45 min" });
+    expect(wristOf(of({ untimed: [gym] }), NOW).x).toEqual([
+      [-1, "train", "Pull", "45 min"],
+    ]);
   });
   it("the gap, the kcal and the zones are the phone's own", () => {
     const d = wristOf(of({ energy: energy() }), NOW);
