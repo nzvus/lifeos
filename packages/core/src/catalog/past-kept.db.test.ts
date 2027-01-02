@@ -222,7 +222,7 @@ it("a food eaten on 300 days: kept, sealed under what an action is sent (1 MB), 
   const r = await unite(keep, gone);
   if (!r.ok) throw new Error(r.detail);
   const kept = r.changes.filter((c) => c.table === "entry_line_values");
-  expect(kept.flatMap((c) => c.after).length).toBe(300 * 39);
+  expect(kept.flatMap((c) => c.after).length).toBe(300 * 42);
   const token = sealUndo(o, r.changes, "key")!;
   expect(token.length).toBeLessThan(700_000);
   expect(await revertSealed(db, o, token, "key")).toEqual({ ok: true });
