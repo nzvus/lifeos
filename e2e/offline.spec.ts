@@ -12,6 +12,7 @@ import {
   channel,
   context,
   drink,
+  drunk,
   finish,
   kept,
   open,
@@ -89,9 +90,9 @@ test("what needs the network says so and the page stays; water is written here",
   await page.locator(".k-nav a").filter({ hasText: "Elenco" }).click();
   await expect(page.getByText("La rete non risponde.")).toBeVisible();
   await expect(page).toHaveURL(URL0 + TODAY);
-  const before = await says(page);
+  const before = await drunk(page);
   await drink(page);
-  await expect.poll(() => says(page)).not.toEqual(before);
+  await expect.poll(() => drunk(page)).not.toEqual(before);
 });
 
 test("from another page the tab opens the day on the device, by a move and not a page load", async () => {
@@ -141,14 +142,14 @@ test("what another device wrote comes by itself: nothing moves, the open box sta
     await page.waitForTimeout(800);
     const top = () => box.evaluate((e) => Math.round(e.getBoundingClientRect().top));
     const [was, at, y] = [
-      await says(page),
+      await drunk(page),
       await top(),
       await page.evaluate(() => scrollY),
     ];
     expect(y).toBeGreaterThan(100);
     await drink(other);
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-    await expect.poll(() => says(page)).not.toEqual(was);
+    await expect.poll(() => drunk(page)).not.toEqual(was);
     await expect(box).toHaveAttribute("aria-expanded", "true");
     expect(Math.abs((await top()) - at)).toBeLessThan(2);
 
