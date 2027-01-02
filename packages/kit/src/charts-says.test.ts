@@ -166,6 +166,10 @@ describe("a followed thing's ground says its signs (PAT-115, W-154)", () => {
     expect(read(progressSaid(level({ p: "glasses", days: first, says }), 0))).toBe(
       "Acqua 30 %: ",
     );
+    const ahead = [{ d: "L", share: 0.23, today: true, ahead: 0.82 }];
+    expect(read(progressSaid(level({ p: "glasses", days: ahead, says }), 0))).toContain(
+      "previsto 82",
+    );
   });
   it("the nights: the last one and the usual by the window's own hours, past midnight too", () => {
     const g = (usual: string | null): ProgressPanel => ({

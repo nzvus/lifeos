@@ -53,7 +53,14 @@ export type ProgressPanel =
       p: "glasses";
       /** Each day filled to its share of the need; today marked, with what is due by now
        * (`plan`, a line: what is due by now, his §290). */
-      days: { d: string; share: number; today?: boolean; plan?: number }[];
+      days: {
+        d: string;
+        share: number;
+        today?: boolean;
+        plan?: number;
+        /** Planned over it: said by a tap, drawn as a number and on the box's level. */
+        ahead?: number;
+      }[];
       /** The usual share (the mean of the days before), a faint line across. */
       usual?: number;
       /** What a tap says (PAT-115): the marked day's name, the line's, the usual's. */

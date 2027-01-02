@@ -381,6 +381,9 @@ export function waterGrown(
       ...(day === ctx.date && x.need && x.due !== undefined && x.due < x.need
         ? { plan: x.due / x.need }
         : {}),
+      ...(day === ctx.date && x.need && x.plan && x.plan.food + x.plan.drink > 0
+        ? { ahead: (x.plan.food + x.plan.drink) / x.need }
+        : {}),
     };
   });
   // the usual: the mean of the week's days before today that hold a drink (a faint line)

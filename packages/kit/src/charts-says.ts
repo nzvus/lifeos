@@ -122,6 +122,7 @@ function glassesSaid(g: Panel<"glasses">): SignSaid | null {
     unit: "%",
     done: name,
     parts: [{ state: "done", v: share(day.share) }],
+    then: day.ahead ? [{ state: "planned", v: share(day.ahead) }] : [],
     against: [...line(plan, day.plan), ...line(usual, g.usual)],
   });
 }
