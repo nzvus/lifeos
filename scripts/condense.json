@@ -28,17 +28,17 @@
     "set… functions in core": 34,
     "server actions": 127,
     "comment lines of history": 1103,
-    "css rules styling a piece by its place": 1016
+    "css rules styling a piece by its place": 1017
   },
   "size": {
-    "lines app": 22315,
-    "lines features": 34810,
+    "lines app": 22329,
+    "lines features": 34911,
     "lines core": 58619,
     "lines i18n": 2471,
     "lines kit": 30822,
-    "comment bytes": 1411864,
+    "comment bytes": 1413582,
     "lines src": 12,
-    "lines css": 15687,
-    "lines in all": 164736
+    "lines css": 15686,
+    "lines in all": 164850
   }
 }
