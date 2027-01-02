@@ -9,10 +9,11 @@
  * meal, which no list shows. An exercise: its name alone; an intake: its
  * name and dose (W-42). Undo: its box's «Elimina».
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Glyph, ListHead, Group, Key, Say, WORDS } from "@lifeos/kit";
 import { typedIntake } from "@lifeos/core/food/intake";
 import { makeOnce } from "@/features/add/one-add";
+import { keepDraft, draftNow, useDraft } from "@/features/draft";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
@@ -31,6 +32,8 @@ const BY_NAME = {
     named: (typed: string) => typedIntake(typed)?.name ?? typed,
   },
 };
+/** A meal named, its first food not picked yet: kept till it is, or its window is shut (W-279 (7)). */
+const MEAL = "pasto";
 const DIGITS = /^\d{8,14}$/;
 
 export function MakeInPlace({
@@ -60,21 +63,35 @@ export function MakeInPlace({
   const [twinSaid, setTwinSaid] = useState<string | null>(null);
   // the barcode band under the row: shut, by the camera tile, or by digits typed
   const [scan, setScan] = useState<{ camera: boolean; code?: string } | null>(null);
-  const [mealName, setMealName] = useState<string | null>(null);
+  const mealName = useDraft(MEAL);
+  // back on the list with a meal named: its name in the search again, above its window
+  const came = useRef(false);
+  useEffect(() => {
+    if (came.current) return;
+    came.current = true;
+    const name = kind === "pasto" ? draftNow(MEAL) : "";
+    if (name && !query) onQuery(name);
+  }, [kind, query, onQuery]);
   const [pickError, setPickError] = useState<string | null>(null);
   if (kind === "pasto")
     return (
       <ListHead
         query={query}
-        onQuery={onQuery}
+        onQuery={(q) => {
+          // the name changed by hand: that meal is given up, its window has no other way to shut
+          if (mealName && q.trim() !== mealName) keepDraft(MEAL, "");
+          onQuery(q);
+        }}
         words={{ search, add: W.pasto, name: W.mealName }}
         // its name kept, then its first food in the search's window under the row (as «+ genitore»)
         onMake={async (name) => {
-          setMealName(name);
+          keepDraft(MEAL, name);
           return false;
         }}
         band={
-          mealName && (
+          // only under its own name: come by a link to another thing, it waits
+          mealName &&
+          query.trim() === mealName && (
             <Group flow="window">
               {readFoods && (
                 <LineAddRead
@@ -87,12 +104,12 @@ export function MakeInPlace({
                       .catch(() => ({ refused: WORDS.form.unanswered }))
                       .then((r) => {
                         if ("made" in r) {
-                          setMealName(null);
+                          keepDraft(MEAL, "");
                           onMade(r.made);
                         } else setPickError(r.refused);
                       })
                   }
-                  onClose={() => setMealName(null)}
+                  onClose={() => keepDraft(MEAL, "")}
                 />
               )}
               {pickError && (

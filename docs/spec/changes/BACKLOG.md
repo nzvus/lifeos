@@ -51,8 +51,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (6) [done] an add sent again is the one stored, never «già c'è»: 16 adds, `catalog/once.ts`. 1 Jan: a form sent again with another unit, marca or pack size leaves one, as typed last; an add in place
   waits for its answer with no limit; the Elenco's five ids have their screen test. Known, left so: in place, another marca typed after a lost answer makes two (decision of 1 Jan); a page loaded
   again forgets the id, and «già c'è» may come.
-  (7) [not begun] 19 whole forms lose what was typed on «back» with no word (`LIFEOS/review/2027-01-02/w279-forms/MAP.md`, read, not run): 2 on current pages, WeightsForm
-  (Come valutiamo) and MakeInPlace (Elenco); the rest are old pages, each mended as it is redone (W-207, PRD-55).
+  (7) [half] 2 Jan: what is typed in WeightsForm (Come valutiamo) and a meal named in MakeInPlace (Elenco), its first food not picked, stands again (`features/draft.ts`,
+  `e2e/drafts.spec.ts`). The other 17 are on old pages, each mended as it is redone (W-207, PRD-55): `LIFEOS/review/2027-01-02/w279-forms/MAP.md`.
   (8) [done] 1 Jan: an add's answer drew anew the box opened by the add before it, and 8 of 10 kinds of field lost what was typed (run in a browser). It is saved as by leaving the field, also where an
   hour is taken off or a filter hides the entry; a save lost after its box shut says so. By its own rule the clock's hour is saved by ✓ alone.
   **Here:** kit `typed-number.ts` (`grouped`: which fields take the dot of the thousands), `Stepper`, `field-save.ts`, `stored` · `features/posted.ts` (`usePosted`;
@@ -700,7 +700,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
   (8) [half] the offline suite, in CI since 2 Jan (`offline`); two faults of the app mended (`data-minutes`, `tapsOnNext`; see «Decided by Claude»). A tap made as
-  Oggi opens is done once or said not saved, whatever closes the page (2 Jan, `kept-writes.ts`, `looks.ts`, `e2e/offline-taps.spec.ts`). Left: a look on the real phone.
+  Oggi opens is done once or said not saved, whatever closes the page (2 Jan, `kept-writes.ts`, `looks.ts`, `e2e/offline-taps.spec.ts`). Left: a look on the real
+  phone; the page load never answered after `?locale=no`, red now and then in `offline-leave`, cause half known: `LIFEOS/review/2027-01-02/offline/NOTES.md`.
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
   **Decided:** the phone's own app before the rest of the list (the user's «yc», 26 Dec; it changes Q-681 (a) for (6) only); Capacitor on the phone, Chrome's installed
@@ -848,6 +849,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, what is typed in a form and not saved is kept by the tab (W-279 (7), PAT-13), undone by reverting the commit «what is typed in a form stands again»:** in the tab's own storage, so it
+  goes with the tab, and at a sign-in, as the next one may be another's. The weights moved are dropped when the stored ones changed since; a meal's name is given up
+  when it is changed or emptied in the search: its window has no key to shut it, and another name typed there made the meal under the first one.
 - **2 Jan, a tap made as Oggi opens is done once or said not saved (W-237 (8), W-279, ADR-0070), undone by reverting the commit «a tap made as Oggi opens»:** taps and writes not answered yet stand in this
   browser's storage till they are (`lifeos.taps`, `lifeos.writes`), as the gym's sets do. A tap on the drawing is done by itself within 5 minutes, as later its glass would have the wrong hour; then it is
   said with the words of a failed save, no new ones. With no day to come it is said at once and only «Riprova» makes it, so nobody drinks it twice. A write keeps its own clock, so it has no limit. At «Esci»,

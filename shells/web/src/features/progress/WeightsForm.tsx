@@ -6,7 +6,7 @@
  * «Valori consigliati» (back to the model's). A locked part cannot go under
  * its minimum.
  */
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import {
   F,
   FormError,
@@ -19,6 +19,7 @@ import {
   tint,
   useTapSave,
 } from "@lifeos/kit";
+import { keepDraft, useDraft } from "@/features/draft";
 
 type WeightPart = {
   key: string;
@@ -36,13 +37,19 @@ const onHash = (f: () => void) => {
   return () => window.removeEventListener("hashchange", f);
 };
 
+/** The sliders moved and not saved, and the weights they were moved from. */
+type Moved = { from: string; to: Record<string, number> };
+
 export function WeightsForm({
+  model,
   parts,
   of,
   since,
   save,
   reset,
 }: {
+  /** The model's id: what is moved is kept under it till it is saved (W-279 (7)). */
+  model: string;
   parts: WeightPart[];
   of: GlyphOf;
   /** The person's weights' date, null when the model's own apply. */
@@ -50,9 +57,17 @@ export function WeightsForm({
   save: (d: FormData) => Promise<void>;
   reset: () => Promise<void>;
 }) {
-  const [w, setW] = useState<Record<string, number>>(
-    Object.fromEntries(parts.map((p) => [p.key, p.value])),
-  );
+  const saved = Object.fromEntries(parts.map((p) => [p.key, p.value]));
+  const from = JSON.stringify([since, saved]);
+  const draft = "weights." + model;
+  const text = useDraft(draft);
+  const moved = text ? (JSON.parse(text) as Moved) : null;
+  // moved from other weights than today's (saved since, or put back): no longer meant
+  const old = moved !== null && moved.from !== from;
+  useEffect(() => {
+    if (old) keepDraft(draft, "");
+  }, [old, draft]);
+  const w: Record<string, number> = { ...saved, ...(old ? {} : moved?.to) };
   // the criterion the address names: the app's move sets no `:target` (DT-62)
   const asked = useSyncExternalStore(
     onHash,
@@ -80,7 +95,11 @@ export function WeightsForm({
           from={p.min}
           to={p.max}
           said={"Peso di " + p.name + ", tra " + p.min + " e " + p.max}
-          onValue={(v) => setW({ ...w, [p.key]: v })}
+          onValue={(v) => {
+            const to = { ...w, [p.key]: v };
+            const is = parts.some((o) => to[o.key] !== o.value);
+            keepDraft(draft, is ? JSON.stringify({ from, to } satisfies Moved) : "");
+          }}
         >
           {/* the same tile as in the score, shown whole here (W-51: «si vedesse tutto il testo»);
               its name is the slider's, right above */}
