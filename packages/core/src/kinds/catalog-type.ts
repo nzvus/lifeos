@@ -76,8 +76,6 @@ export const catalogObject = z.object({
   }),
   /** MOD-14: the entry kind whose «Salva come …» makes one of these, and how its parts are read. */
   savedFrom: z.object({ kind: key, parts: z.enum(["lines", "children"]) }).optional(),
-  /** The folder that owns its specialised values (model.md §8). */
-  specialisation: z.string().optional(),
   /** Put away, as a kind's (MOD-02, Q-85 (a)): no place offers it; its rows and code stay. */
   away: z.boolean().optional(),
 });

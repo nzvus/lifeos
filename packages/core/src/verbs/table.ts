@@ -105,7 +105,6 @@ export const ON: Readonly<Record<string, On>> = {
   setEntryLineBrand: { on: { entries: "lines" }, actions: ["change"] },
   setEntryLineQuantity: { on: { entries: "lines" }, actions: ["change"] },
   setEntryWay: { on: { entries: "lines" }, actions: ["change"] },
-  linkEntryItem: { on: { entries: "lines" }, actions: ["saveAs"] },
   setEntryNum: { on: { entries: "number" }, actions: ["change"] },
   setEntryChoice: { on: { entries: "choice" }, actions: ["change"] },
   setEntryServings: { on: { entries: "servings" }, actions: ["change"] },
@@ -163,7 +162,6 @@ export const ON: Readonly<Record<string, On>> = {
   removePack: { on: { types: ["format"] }, actions: ["delete"] },
   createRecipe: { on: { types: ["recipe"] }, actions: ["log"] },
   createWay: { on: { types: ["recipe_way"] }, actions: ["log"] },
-  makeWayOf: { on: { types: ["recipe"] }, actions: ["merge"] },
   turnFood: { on: { types: ["recipe", "food"] }, actions: ["change"] },
   // a cooked dish made an ingrediente, or its weight typed again (Q-693 (a))
   cookDish: { on: { types: ["food"] }, actions: ["log", "change"] },

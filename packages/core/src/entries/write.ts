@@ -160,32 +160,6 @@ export async function createEntry(
 }
 
 /**
- * An entry with no object gets one (a meal of foods saved as a meal, as «Salva anche come
- * pasto» does on the composer): only when it has none; false when not his or already held.
- */
-export const linkEntryItemVerb = defineVerb({
-  name: "linkEntryItem",
-  input: z.object({ id: z.string(), itemId: z.string() }),
-  write: async (w, { id, itemId }) => {
-    const rows = await w.change(
-      entries,
-      and(eq(entries.id, id), isNull(entries.itemId), isNull(entries.deletedAt))!,
-      { itemId },
-    );
-    return rows.length === 1;
-  },
-});
-
-export function linkEntryItem(
-  db: Db,
-  owner: Owner,
-  id: string,
-  itemId: string,
-): Promise<boolean> {
-  return call(db, owner, linkEntryItemVerb, { id, itemId });
-}
-
-/**
  * The day's reading of a running total (steps, BD-40) at `at`, if any: its live done entry at
  * that very minute, or — `at` null — the closing one, with no hour. A reading is the count at
  * its minute: a new count for the same minute replaces it (two taps in one minute would be
