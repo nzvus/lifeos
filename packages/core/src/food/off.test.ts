@@ -71,6 +71,15 @@ describe("offPrefill", () => {
     expect(p?.extras).toEqual({ vitC: "12", vitD: "2.5", ca: "120", caffeine: "212" });
   });
 
+  it("alcohol: OFF's % vol becomes g per 100 ml, × 0,789 (FD-65)", () => {
+    const of = (v: unknown) =>
+      offPrefill("1", { status: 1, product: { nutriments: { alcohol_100g: v } } })!
+        .extras;
+    expect(of(5)).toEqual({ alcohol: "3.95" });
+    expect(of("13,5")).toEqual({ alcohol: "10.65" });
+    expect(of("")).toEqual({});
+  });
+
   it("a product that isn't there gives null", () => {
     expect(offPrefill("1", { status: 0 })).toBeNull();
     expect(offPrefill("1", null)).toBeNull();

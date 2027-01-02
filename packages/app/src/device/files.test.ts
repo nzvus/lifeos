@@ -4,52 +4,83 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { OpfsAhpFS } from "@electric-sql/pglite/opfs-ahp";
+import { PGlite } from "@electric-sql/pglite";
 import { sized } from "./files";
 
 const SizedFiles = sized(OpfsAhpFS);
 
 let asked = 0;
+/** Told at each write: a worker may be gone just after it. */
+let written = () => {};
 /** One file of the browser's private store, in memory: what `createSyncAccessHandle` gives. */
 class Handle {
-  bytes = new Uint8Array(0);
+  constructor(
+    private room = new Uint8Array(0),
+    private size = 0,
+  ) {}
+  copy = () => new Handle(this.room.slice(0, this.size), this.size);
+  blob = () => new Blob([this.room.slice(0, this.size)]);
   getSize() {
     asked += 1;
-    return this.bytes.length;
+    return this.size;
   }
   truncate(n: number) {
-    const b = new Uint8Array(n);
-    b.set(this.bytes.subarray(0, n));
-    this.bytes = b;
+    if (n > this.room.length) {
+      const b = new Uint8Array(Math.max(n, 2 * this.room.length));
+      b.set(this.room.subarray(0, this.size));
+      this.room = b;
+    }
+    if (n < this.size) this.room.fill(0, n, this.size);
+    this.size = n;
   }
   write(from: ArrayBuffer | Uint8Array, { at }: { at: number }) {
     const b = new Uint8Array(from as Uint8Array);
-    if (at + b.length > this.bytes.length) this.truncate(at + b.length);
-    this.bytes.set(b, at);
+    if (at + b.length > this.size) this.truncate(at + b.length);
+    this.room.set(b, at);
+    written();
     return b.length;
   }
   read(to: ArrayBuffer | Uint8Array, { at }: { at: number }) {
-    const b = this.bytes.subarray(at, at + to.byteLength);
-    new Uint8Array(to as Uint8Array).set(b);
+    const b = this.room.subarray(at, Math.min(this.size, at + to.byteLength));
+    // the view itself: a copy of a typed array would take the bytes and lose them
+    (to instanceof Uint8Array ? to : new Uint8Array(to)).set(b);
     return b.length;
   }
   flush() {}
   close() {}
 }
-const folder = () => {
-  const dirs = new Map<string, unknown>();
-  const files = new Map<string, unknown>();
-  const of = (m: Map<string, unknown>, k: string, make: () => unknown) => {
+type Folder = {
+  getDirectoryHandle(k: string): Promise<Folder>;
+  getFileHandle(k: string): Promise<unknown>;
+  removeEntry(k: string): Promise<void>;
+  /** The disk as it is now, as a worker gone at this moment leaves it. */
+  copy(): Folder;
+};
+const folder = (
+  dirs = new Map<string, Folder>(),
+  files = new Map<string, Handle>(),
+): Folder => {
+  const of = <T>(m: Map<string, T>, k: string, make: () => T): T => {
     if (!m.has(k)) m.set(k, make());
-    return Promise.resolve(m.get(k));
+    return m.get(k)!;
   };
   return {
-    getDirectoryHandle: (k: string) => of(dirs, k, folder),
-    getFileHandle: (k: string) =>
-      of(files, k, () => {
-        const h = new Handle();
-        return { name: k, createSyncAccessHandle: () => Promise.resolve(h) };
-      }),
-    removeEntry: () => Promise.resolve(),
+    getDirectoryHandle: (k: string): Promise<Folder> =>
+      Promise.resolve(of(dirs, k, folder)),
+    getFileHandle: (k: string) => {
+      const h = of(files, k, () => new Handle());
+      return Promise.resolve({
+        name: k,
+        createSyncAccessHandle: () => Promise.resolve(h),
+        getFile: () => Promise.resolve(h.blob()),
+      });
+    },
+    removeEntry: (k: string) => Promise.resolve(void files.delete(k)),
+    copy: (): Folder =>
+      folder(
+        new Map([...dirs].map(([k, d]) => [k, d.copy()])),
+        new Map([...files].map(([k, f]) => [k, f.copy()])),
+      ),
   };
 };
 
@@ -142,4 +173,43 @@ describe("SizedFiles", () => {
     }
     expect(good).toBeGreaterThan(1000);
   });
+});
+
+describe("a store its page left half made", () => {
+  afterAll(() => {
+    written = () => {};
+    vi.unstubAllGlobals();
+  });
+  const on = async (root: Folder) => {
+    vi.stubGlobal("navigator", {
+      storage: { getDirectory: () => Promise.resolve(root) },
+    });
+    const opts = { initialPoolSize: 1500, maintainedPoolSize: 200 };
+    const db = new PGlite({ fs: new SizedFiles("half", opts) });
+    await db.waitReady;
+    return db;
+  };
+
+  // one store made, the disk copied at each of these writes: among the empty files, then as the
+  // database is copied in, from its first file to its last
+  const AT = [300, 1600, 2500, 3900];
+  it("opens from each moment it may be left at, and keeps a row", async () => {
+    const root = folder();
+    const left: Folder[] = [];
+    let n = 0;
+    written = () => void (AT.includes(++n) && left.push(root.copy()));
+    const whole = await on(root);
+    written = () => {};
+    await whole.close();
+    expect(left).toHaveLength(AT.length);
+    for (const disk of left) {
+      const db = await on(disk);
+      await db.exec("create table a (n int); insert into a values (7)");
+      await db.close();
+      // finished now: the next open keeps what is in it
+      const next = await on(disk);
+      expect((await next.query("select n from a")).rows).toEqual([{ n: 7 }]);
+      await next.close();
+    }
+  }, 60_000);
 });

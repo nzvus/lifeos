@@ -161,6 +161,14 @@ describe("cookDish: a ricetta and its cooked weight make an ingrediente (Q-693 (
     expect((await valuesOf((await made("Crema · Magra")).id))["kcal"]).toBe(50);
   });
 
+  it("a dish of a fish is no thing taken by doses: nothing says it is none (FD-65)", async () => {
+    await type(milk, "epa_dha", "900");
+    await cook(dish, 400);
+    const v = await valuesOf((await made()).id);
+    expect(v["epa_dha"]).toBeCloseTo(900, 3);
+    expect(v).not.toHaveProperty("intake");
+  });
+
   it("caffeine of one food makes no assunzione of the dish (FOOD-44)", async () => {
     await type(milk, "caffeine", "40");
     await cook(dish, 400);

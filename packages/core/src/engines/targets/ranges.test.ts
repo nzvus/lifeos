@@ -10,6 +10,7 @@ import {
   carbsRange,
   plannedCarbs,
   fibreRange,
+  fosRange,
   inulinRange,
   levelAt,
   microRange,
@@ -197,6 +198,9 @@ describe("what the app plans is never called bad by it (FD-22, FD-31; R-61)", ()
     ]);
     expect([5, 5.1].map((v) => levelAt(v, saltRange()))).toEqual(["good", "fair"]);
     expect([10, 10.1].map((v) => levelAt(v, inulinRange()))).toEqual(["good", "fair"]);
+    // FOS swells at half of it (FD-36)
+    const fos = [5, 5.1, 9.9, 10].map((v) => levelAt(v, fosRange()));
+    expect(fos).toEqual(["good", "fair", "fair", "bad"]);
   });
 });
 

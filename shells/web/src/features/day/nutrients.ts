@@ -20,6 +20,7 @@ import {
 } from "@lifeos/kit";
 import type { Day, DayItem, FoodTargets } from "@lifeos/core/day";
 import {
+  fosRange,
   inulinRange,
   omega3Range,
   omega6Range,
@@ -46,9 +47,9 @@ import { dayFood, foodOf, type FoodEntry } from "@lifeos/core/food/day";
 import { lineEstimates, macroKinds } from "@lifeos/core/food/kinds";
 import { dayMicros } from "@lifeos/core/food/micros";
 import { lineTotals } from "@lifeos/core/food/totals";
-import { compoundItems } from "./compound-items";
+import { compoundItems, COMPOUNDS_GROUP, ownCompounds } from "./compound-items";
 import { floorOf, floors, isMealEstimate, unsaid } from "./floors";
-import { mealCompounds } from "@lifeos/core/food/compounds";
+import { COMPOUND_FIELDS, mealCompounds, noCompounds } from "@lifeos/core/food/compounds";
 import { isEaten } from "@lifeos/core/kinds";
 import { foodScore } from "./score";
 import { storedServings } from "@lifeos/core/entries/stored";
@@ -78,6 +79,8 @@ export function presentDay(
   weightKg: number | null = null,
   /** Said roughly (BD-46): a day with food, with none of it logged too. */
   rough = false,
+  /** The person's line of low risk for alcohol, g (FD-65); none given: the lower of an adult's. */
+  alcoholLine?: number,
 ): { entry: BoxEntry; nutrients: NutrientsData } | null {
   const meals = [...day.timed, ...day.untimed].filter((i) => isEaten(i.kind.key));
   if (meals.length === 0 && targets === null && !rough) return null;
@@ -188,6 +191,7 @@ export function presentDay(
               ),
               meals,
               estimates,
+              alcoholLine,
             ),
           }
         : {}),
@@ -212,13 +216,9 @@ function kindZones(f: "protein" | "carbs" | "fat" | "fibre", b: DayBasis) {
       n3: z(omega3Range(b)),
       pufa6: z(omega6Range(b)),
     };
-  if (f === "fibre") return { inulin: z(inulinRange()) };
+  if (f === "fibre") return { inulin: z(inulinRange()), fos: z(fosRange()) };
   return {};
 }
-
-/** The group of the compounds beside Vitamins e Minerals (FD-65; his Q-30 (2)(a), 24 Nov). */
-export const COMPOUNDS_GROUP = "Composti";
-export { compoundItems };
 
 /**
  * «Composti» under the micros (dossiers/ranges.md §6, FD-65), each only when
@@ -230,19 +230,26 @@ function withOthers(
   m: NonNullable<NutrientsData["micros"]>,
   meals: readonly DayItem[],
   estimates: ReadonlyMap<string, Record<string, string>>,
+  alcoholLine?: number,
 ): NonNullable<NutrientsData["micros"]> {
-  const sum = { caffeine: 0, creatine: 0, taurine: 0 };
-  const plan = { caffeine: 0, creatine: 0, taurine: 0 };
+  const sum = noCompounds();
+  const plan = noCompounds();
   for (const i of meals) {
     const to = i.status === "done" ? sum : i.status === "planned" ? plan : null;
     if (!to) continue;
     const servings = storedServings(i);
     const c = mealCompounds(i.lines, servings, estimates);
-    to.caffeine += c.caffeine;
-    to.creatine += c.creatine;
-    to.taurine += c.taurine;
+    for (const k of COMPOUND_FIELDS) to[k] += c[k];
   }
-  const items = compoundItems(sum, plan);
+  // a food with no value for EPA+DHA is «non si sa», never 0: then the day's is a floor
+  const eaten = meals.flatMap((i) =>
+    i.status === "done" ? i.lines.filter((l) => Number(l.values["kcal"] ?? 0) > 0) : [],
+  );
+  const floor = eaten.some((l) => lineEstimates(l, estimates)?.["epa_dha"] === undefined);
+  const items = compoundItems(sum, plan, {
+    ...(eaten.length ? { floor } : {}),
+    ...(alcoholLine === undefined ? {} : { alcoholLine }),
+  });
   return items.length
     ? { ...m, groups: [...m.groups, { name: COMPOUNDS_GROUP, items }] }
     : m;
@@ -346,7 +353,7 @@ function fatNote(foods: NonNullable<NutrientsData["foods"]>, all: number) {
 function fibreNote(parts: Record<string, number> | undefined) {
   const p = parts ?? {};
   const all = Object.values(p).reduce((a, v) => a + v, 0);
-  const inulin = p["inulin"] ?? 0;
+  const inulin = (p["inulin"] ?? 0) + (p["fos"] ?? 0);
   return inulin >= 3 && inulin / all >= 0.5
     ? {
         extras: [
@@ -418,6 +425,7 @@ function mealMicros(
   meal: DayItem,
   estimates: ReadonlyMap<string, Record<string, string>>,
   targets: readonly MicroTarget[] | null,
+  alcoholLine: number | undefined,
 ): NutrientsData["micros"] | undefined {
   // a stima's are typed here: every one, «—» while unknown, as a food's own box (W-56, W-171)
   const mealEstimate = isMealEstimate(meal);
@@ -428,20 +436,34 @@ function mealMicros(
     undefined,
     mealEstimate,
   );
+  // a glass says its alcohol, a fish its EPA+DHA, as their own boxes do (FD-65)
+  const held = mealCompounds(meal.lines, storedServings(meal), estimates);
+  const carried = (["alcohol", "epa_dha"] as const).filter((k) => held[k] > 0);
+  const own = ownCompounds(
+    Object.fromEntries(carried.map((k) => [k, String(held[k])])),
+    undefined,
+    alcoholLine,
+  );
+  if (own.length > 0) m.groups.push({ name: COMPOUNDS_GROUP, items: own });
   if (m.groups.length === 0) return undefined;
+  // alcohol is asked of a drink alone: a bread that does not say it has none, as on the day
   const lacks = (k: string | undefined) =>
-    !!k && meal.lines.some((l) => lineEstimates(l, estimates)?.[k] === undefined);
+    !!k &&
+    k !== "alcohol" &&
+    meal.lines.some((l) => lineEstimates(l, estimates)?.[k] === undefined);
   return {
     // the Library's own count for the same meal (Q-192, one truth): «n su m coperti · stime»
     summary: m.summary,
     groups: m.groups.map((g) => ({
       name: g.name,
-      items: g.items.map(({ key, name, v, t, unit, unknown }) => ({
+      items: g.items.map(({ key, name, v, t, unit, unknown, limit, says }) => ({
         ...(key ? { key } : {}),
         name,
         v,
         t,
         unit,
+        ...(limit ? { limit } : {}),
+        ...(says ? { says } : {}),
         // a line whose food does not carry it (an estimate carries none): a floor (Q-283 (a))
         ...(unknown
           ? { unknown }
@@ -472,6 +494,8 @@ export function mealL0(
    * hold together — the others are judged with it (Q-73); none: the old shares.
    */
   part: { portion: Portion; got: Record<keyof Portion["ranges"], number> } | null = null,
+  /** The person's line of low risk for alcohol, g a day (FD-65). */
+  alcoholLine?: number,
 ): NutrientsData | null {
   if (!hasField(meal.kind, "role")) return null;
   const sums = lineTotals(meal.lines, storedServings(meal));
@@ -500,7 +524,7 @@ export function mealL0(
   // a stima's sugars are the label's until its free ones are typed
   const free =
     known && !(mealEstimate && meal.lines[0]!.values["carbs_free"] === undefined);
-  const micros = mealMicros(meal, estimates, microTargets);
+  const micros = mealMicros(meal, estimates, microTargets, alcoholLine);
   // Its limits, against the day's targets (his 20 Nov «dovrebbero portarli»); its macros judged
   // against the day's ranges scaled to its energy (§146, `share`).
   const portion = part?.portion ?? null;

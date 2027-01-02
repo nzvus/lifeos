@@ -379,6 +379,7 @@ export const ICONS: IconRegistry = {
     "fiber:betaglucan": ["Beta-glucani", "bowl-spoon"],
     "fiber:pectin": ["Pectina", "cherry"],
     "fiber:inulin": ["Inulina", "plant"],
+    "fiber:fos": ["FOS", "plant"],
     "fiber:gos": ["GOS", "seeding"],
   },
   controls: {

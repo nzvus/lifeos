@@ -69,6 +69,8 @@ type RowsIn = {
   nowMinute: number | null;
   kinds: ReadonlyMap<string, Record<string, string>>;
   micros: Awaited<ReturnType<typeof readMicroTargets>>;
+  /** The person's line of low risk for alcohol, g a day (FD-65). */
+  alcoholLine: number;
   sctx: ScoreContext;
   /** The compounds' context with its zone. */
   ctx: CompoundContext;
@@ -113,7 +115,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
     const mp = mealPortion(i, items, targets, kg, usual, nowMinute);
     // an estimate is the meal's box from its first tap: what is not known is asked for where it
     // will stand, never drawn as 0 or judged (FOOD-41; recipe-rough, S2)
-    const l0 = mealL0(i, targets, kinds, kg, micros, mp);
+    const l0 = mealL0(i, targets, kinds, kg, micros, mp, p.alcoholLine);
     // Its foods with amounts, kcal and cost: a meal shows them behind its «Cibi» door.
     const made = stepOf.get(i.id);
     // a reading's step from the one before, a tile in its box (ATT-160)

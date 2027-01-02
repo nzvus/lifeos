@@ -92,17 +92,14 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 - **W-288** **Alcohol, EPA+DHA and FOS: three numbers a food does not hold yet** (R-61; the user's «yc» of 2 Jan 2027)
   **Outcome:** a glass shows its grams of alcohol and its units; fish counts for what walnuts cannot give; too much FOS is told from too much inulin.
-  **Why:** the user said «Yc» to the nutritionist's fixes, the low carbs and the alcohol line. The bands are done; these wait for a field. Study: `~/Projects/research/studies/2027-01-02-vendrame-food-science/report.md`, 1.
-  **Left:** (1) [half] `alcohol`, g per 100, on a food and a marca: the energy sum already counts it (`plausible.ts`, 63 drinks, 16 marked wrongly, 0 with it); typed and filled nowhere yet, so a sweet
-  drink is marked till then. Units of 12 g, the day and the week; line of low risk 2 a day for men, 1 for women and after 65 (CREA 2018), said «rischio basso, non nullo».
-  (2) [not begun] EPA+DHA, mg: 250 a day judged on the week's mean (1,75 g a week, EFSA 2010), beside ALA's 0,5 % of energy, which stays on `fat_n3`.
-  (3) [not begun] FOS apart from inulin: 5 g against 10 (Bonnema 2010). Today one kind, `fibre_inulin`, holds both; what is stored there stays as it is.
-  **Here:** `core/food/compounds.ts` `COMPOUND_FIELDS` (from it: `catalog.ts`, `past-read.ts`, `cooked.ts`, `turn.ts`, `foods-asked.ts`) · `features/day/compound-items.ts`, `compounds.ts`, `nutrients.ts` `withOthers` ·
-  `library/dose-facts.ts` · `i18n/about.ts` · `off.ts` `OFF_EXTRAS` · kit `micro-sky.ts` `SYM` · the week's mean: `day-score.ts` `withMeans` (limits only today) · points: `targetsCut` counts every row of «Composti».
-  **Decided:** a food's values are rows, so no migration and no row of the user's changes. Alcohol never earns points: under its line it has no grade, over it it can only lower; 0 is best. `intakeOf` takes any compound as a
-  sign of a dose: alcohol and EPA+DHA must not (a beer, a salmon is no assunzione). A food with no value is «non si sa», never 0.
-  **Not in it:** a fill of the user's foods (with the next one, W-201); a weekly line for red meat; energy density.
-  **Judged by:** a test red before for each; the day, the week and the food's box seen at 360 in the new look (P-120), pieces that exist only.
+  **Why:** the user said «Yc» to the nutritionist's fixes, the low carbs and the alcohol line. Study: `~/Projects/research/studies/2027-01-02-vendrame-food-science/report.md`, 1.
+  **Left:** (1) [not begun] no food of the user's holds one of the three: they come with the next fill (W-201); till then a sweet drink is still marked «da controllare».
+  (2) [not begun] a stima of a drink has no place for its alcohol. The fields are built and seen at 360 on a copy of the data, 2 Jan (made-up values): the day's bars with the week's tick and the
+  tap's sentence, a pasto's bars, a drink's and a fish's box; photos in `LIFEOS/review/2027-01-02/w288/shots/`.
+  **Here:** `core/food/compounds.ts` · `engines/targets/ranges.ts` (`alcoholLine`, `epaDhaRange`, `fosRange`) · `features/day/compound-items.ts` · `day-score.ts` `targetsCut`, `withMeans`.
+  **Decided:** a food's values are rows, so no migration and no row of the user's changes. A food with no value is «non si sa», never 0.
+  **Not in it:** a weekly line for red meat; energy density.
+  **Judged by:** a sweet wine filled from a table, no longer marked «da controllare».
 
 - **W-201** **Every food number has a named source** (with W-248, W-241)
   **Outcome:** open any food that is eaten and each number comes from a label, a barcode or a row of a food table. None is a guess.
@@ -722,9 +719,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
   Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
-  (8) [half] the offline suite, in CI since 2 Jan (`offline`); the app's faults it found are mended, a tap as Oggi opens and the page load never answered among them
-  (2 Jan, «Decided by Claude»). Left: a look on the real phone; just turned on, the store's first load begins only after 16 to 43 s and several page loads
-  (`turnOn`; `offline-leave` red on main by it, run 53272468337): cause not known, `LIFEOS/review/2027-01-02/offline/NOTES.md`, 3.
+  (8) [half] the offline suite, in CI since 2 Jan (`offline`); the app's faults it found are mended, a tap as Oggi opens and the page load never answered among them,
+  and the store left half made (2 Jan, «Decided by Claude»). Left: a look on the real phone; PGlite empties its state file, then writes it, once a minute
+  (`checkpointState`): a worker gone between the two loses what was not sent; read, not seen.
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
   **Decided:** the phone's own app before the rest of the list (the user's «yc», 26 Dec; it changes Q-681 (a) for (6) only); Capacitor on the phone, Chrome's installed
@@ -872,6 +869,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, a store left half made is made to its end (W-237 (8), ADR-0070), undone by reverting the commit «a store left half made»:** the switch just turned on, a page gone in the store's first
+  seconds left it with too few empty files, and each page load after failed («No more file handles») and added 200: the server drew the day meanwhile, nothing was lost. Left at 34 moments of its
+  making, the old code did not open at 30, the new one opens at all. What is half there is emptied only where the state file names no file yet, which is before the database's first query.
 - **2 Jan, the wait on version one is lifted for W-269, W-159 and W-268 alone** (Q-681 (a) stands for the rest): the user answered their questions with what to build. Undo: put the line back in the three items.
 - **2 Jan, a row of the hours is shut by its own icon (W-269 (1)), undone with the branch:** «hide» is in the language of gestures only inside Edit; Oggi has none, so this is open and shut, the same tap twice, the icon in sight; the same for sleep, training and caffeine.
 - **2 Jan, «ti tiene di più» (W-268 (4)), undone by reverting #895:** against the last 14 days, which Oggi reads already; three pasti alike at least; no line before a session; with no more water or fibre, «pesa di più a parità di calorie».
@@ -887,6 +887,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
 - **2 Jan, what is typed in a form and not saved is kept by the tab (W-279 (7), PAT-13), undone by reverting the commit «what is typed in a form stands again»:** in the tab's own storage, so it
   goes with the tab, and at a sign-in, as the next one may be another's. The weights moved are dropped when the stored ones changed since; a meal's name is given up
   when it is changed or emptied in the search: its window has no key to shut it, and another name typed there made the meal under the first one.
+- **2 Jan, alcohol, EPA+DHA and FOS (FD-65, FD-36; R-61, the user's «yc» of 2 Jan), undone by reverting its commit:** the line follows sex and age, the lower of an adult's when they are not
+  known, 0 under 18 (CREA); from 60 g a day it is «da evitare» (WHO's heavy drinking). A dish's alcohol is not known, for it boils off. Open Food Facts gives % vol: 0,789 g a ml. What was stored
+  as inulin stays there, its name now «Inulina». A day whose foods all say 0 EPA+DHA is a known 0 and is judged; a pasto shows its alcohol and EPA+DHA among its
+  micros, as caffeine's pill is drawn in no pasto today; alcohol's line is not «consigliato»; EPA+DHA over the omega-3 typed, or over the fat, is «da controllare».
 - **2 Jan, the food bands never call bad what the app plans (FD-31, FD-08, FD-21; R-61, the user's «yc» of 2 Jan), undone by reverting the commit «the bands never call bad»:** the «ok» under 3 g/kg of carbs is scored as
   every ok, from 1 at its good edge to 0,5 at 130 g; a number the user gave a day by hand is theirs, so only the app's own plan lowers the 130. Protein's score stops falling at 3 g/kg, where it stood before. The
   rounding fault was wider than 70 and 80 kg: 408 of 801 weights between 50 and 130 kg read «ok» at the grams planned; the same fault sat on caffeine, salt, taurine and inulin at their own line. Scores are worked out on read: old days' voti may go up, no row changes.

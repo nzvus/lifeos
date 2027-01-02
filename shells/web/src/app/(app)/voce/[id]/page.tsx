@@ -10,7 +10,7 @@ import { ownerClock } from "@/app/_server/clock";
 import { toItsDay } from "@/app/_server/gone";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
-import { dayMinute, loadDay, readMicroTargets } from "@lifeos/core/day";
+import { dayMinute, loadDay, readPersonTargets } from "@lifeos/core/day";
 import { readTargetsFor } from "@lifeos/core/energy";
 import { readEntry } from "@lifeos/core/entries";
 import {
@@ -52,11 +52,11 @@ export default async function EntryEditPage({
   const dayLabel = item.day === ctx.today ? "Oggi" : F.Day(item.day);
 
   if (isEaten(item.kind.key)) {
-    const [choices, dayData, targets, micros] = await Promise.all([
+    const [choices, dayData, targets, { micros, alcoholLine }] = await Promise.all([
       readFoodChoices(db, owner, ctx.today),
       loadDay(db, owner, item.day, ctx),
       readTargetsFor(db, owner, item.day, ctx.today, ctx.clock),
-      readMicroTargets(db, owner, item.day),
+      readPersonTargets(db, owner, item.day),
     ]);
     // The day without this meal, so the preview adds it once.
     const others = {
@@ -86,7 +86,10 @@ export default async function EntryEditPage({
         backLabel={dayLabel}
         day={item.day}
         dayLabel={dayLabel}
-        dayNutrients={presentDay(others, targets, kinds, micros)?.nutrients ?? null}
+        dayNutrients={
+          presentDay(others, targets, kinds, micros, null, false, alcoholLine)
+            ?.nutrients ?? null
+        }
         refs={{ targets, micros, weights: (await ownerClock()).weights }}
         roleBounds={ctx.roleBounds}
         initial={meal.values}

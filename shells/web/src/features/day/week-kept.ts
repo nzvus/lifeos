@@ -34,9 +34,18 @@ export async function keptWeek(
         micros: p.micros,
         kg: weightOn(p.weighings, d.day),
         rough: p.rough?.has(d.day) ?? false,
+        alcoholLine: p.alcoholLine,
       };
       return kept(db, owner, "presentDay", at, async () =>
-        presentDay(at.d, at.targets, at.estimates, at.micros, at.kg, at.rough),
+        presentDay(
+          at.d,
+          at.targets,
+          at.estimates,
+          at.micros,
+          at.kg,
+          at.rough,
+          at.alcoholLine,
+        ),
       );
     }),
   );

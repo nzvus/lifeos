@@ -10,7 +10,7 @@ import { F } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
-import { loadDay, readMicroTargets } from "@lifeos/core/day";
+import { loadDay, readPersonTargets } from "@lifeos/core/day";
 import { readTargetsFor } from "@lifeos/core/energy";
 import { localParts } from "@lifeos/core/engines/time";
 import {
@@ -63,17 +63,20 @@ export default async function MealPage({
   } = await searchParams;
   const when = prep === "previsto" || prep === "prima" ? prep : null;
   const { clock, roleBounds, timing, day, today } = await addContext(db, owner, dayParam);
-  const [choices, dayData, targets, micros] = await Promise.all([
+  const [choices, dayData, targets, { micros, alcoholLine }] = await Promise.all([
     readFoodChoices(db, owner, today),
     loadDay(db, owner, day, { clock, roleBounds, timing }),
     readTargetsFor(db, owner, day, today, clock),
-    readMicroTargets(db, owner, day),
+    readPersonTargets(db, owner, day),
   ]);
   const whole = presentDay(
     dayData,
     targets,
     await readFoodEstimates(db, owner, foodIds(dayData), choices),
     micros,
+    null,
+    false,
+    alcoholLine,
   );
   const recipes = everyWay(await readRecipeChoices(db, owner, today, choices));
   // `?pasto=<recipe>` (a saved meal's «Registra»): the composer starts with its foods.
