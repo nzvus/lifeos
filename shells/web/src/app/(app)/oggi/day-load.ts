@@ -33,6 +33,7 @@ import {
 import { addDays, instantAt, localParts, logicalDay } from "@lifeos/core/engines/time";
 import { dockLeft, usualADay } from "@lifeos/core/account/dock";
 import { takenOn } from "@lifeos/core/food/taken";
+import { longerOn } from "@/features/day/longer";
 import {
   inForce,
   readGoalRows,
@@ -397,6 +398,14 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
           input: todayPlan?.input,
         })
       : [];
+  // which pasti keep longer than his own like them (W-268): the 13 days before are the day card's
+  // above, and a food no one asked the estimates of is not asked for here
+  const longer = longerOn(
+    items,
+    wide.days.filter((d) => d.day <= date),
+    kinds,
+    new Set([...his, ...days.flatMap(foodIds)]),
+  );
   // the rows, a function of data (task 5e): kept by it, nothing written in the minute
   const rowsIn = {
     date,
@@ -417,6 +426,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     grown: await readEntryGrown(db, owner, items, goals, date),
     weights: known.weights,
     valueRef,
+    longer,
     // «the advised» hours' anchors (Q-503 (a)): read from what the page holds, no read of its own
     anchors: dayAnchors(sleepOfDay(items, sctx).night?.wake ?? null, ctx.bed, items),
   };

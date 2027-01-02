@@ -146,7 +146,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 | portion | 14 | FD-55: kcal and the four macros against the meal's share of the day's ranges (model `food` v3; replaces «fit» 10 and «timing» 4, «yc» on Q-69 (a), 28 Nov) | the goal; ISSN 2017 |
 | carbs quality | 8 | mean of whole/intrinsic share (≤ 30 % → 0, ≥ 75 % → 1) and carbs per g fibre (≥ 25 → 0, ≤ 10 → 1); from 5 g carbs | Liu 2023 (10:1 marks a whole-grain food); the edges \* |
 | fat quality | 7 | unsaturated ÷ saturated (≤ 0.5 → 0, ≥ 2 → 1); from 3 g fat | AHA 2017 (the direction); the ratio \* |
-| satiety | 7 | mean of protein (1 → 0, 6 g → 1) and fibre (0.3 → 0, 2 g → 1) per 100 kcal | Holt 1995 (the direction); the edges \* |
+| satiety | 7 | mean of protein (1 → 0, 6 g → 1) and fibre (0.3 → 0, 2 g → 1) per 100 kcal. Beside it, never counted (Q-700 (a)): **«ti tiene di più»**, a line of a pasto's open voto on Oggi, when its grams eaten per 100 kcal (after peel and cottura; a drink with no energy 0; a part of unknown weight: silent) are over 1.2 × the median of the user's pasti done that day or the 13 before, same ruolo, kcal within 15 %, three at least \*; why: more water, more fibre (by 0.1 g per 100 kcal \*), else its weight; not before a session (`keeps-longer.ts`) | Holt 1995 (the direction); the edges \* |
 | variety | 4 | food groups with ≥ 10 % of kcal: 1 → 0.25, 2 → 0.6, 3 → 0.85, 4+ → 1; one-food meal: none | \* |
 
 - **FD-52** A nutrient counts in a part only when the foods carrying it make ≥ 80 % of the meal's kcal; a
