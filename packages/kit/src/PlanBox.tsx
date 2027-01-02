@@ -42,7 +42,7 @@ import {
   type VariantFace,
   type VariantTile,
 } from "./VariantRow";
-import { FactNumber, FactRow, type Fact } from "./FactRow";
+import { FactNumber, FactRow, HeadFact, type Fact } from "./FactRow";
 import { NumUnit } from "./NumUnit";
 import { BarcodeBand } from "./BarcodeBand";
 import { InfoTile, type InfoTileData } from "./InfoTile";
@@ -465,7 +465,8 @@ export function PlanBox({
   // the fact that is the head's own number is typed there, in a pill: no tile says it again
   // (rule 03; his 1 Dec, the steps's «8.000» twice; fleet P-120)
   const headed = facts?.find((f) => f.edit && !f.note && f.shown === headEntry.value);
-  const below = facts?.filter((f) => f !== headed);
+  const beside = facts?.find((f) => f.head);
+  const below = facts?.filter((f) => f !== headed && f !== beside);
   const all: PlanAction[] = [
     ...actions,
     // «Come valutiamo» as «?» in the actions row (his §167), not a link under the score
@@ -513,6 +514,7 @@ export function PlanBox({
         entry={headEntry}
         doors={doors}
         scoreElsewhere
+        {...(beside ? { beside: <HeadFact f={beside} /> } : {})}
         {...(headed?.edit
           ? {
               typed: (

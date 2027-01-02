@@ -76,14 +76,15 @@ export function useCook(server: VerbServer, verbs: ReturnType<typeof useObjectVe
       );
     },
     /**
-     * What the whole ricetta weighs cooked, typed where it is (W-159, Q-699 (a)): the same tile as its
-     * ingrediente's. One no food could come to says what went in.
+     * What the whole ricetta weighs cooked, typed beside its name (W-159, Q-702). One no food could
+     * come to says what went in.
      */
     weight: ({ id, weighs: w }: MealInBox): Fact[] =>
       w
         ? [
             {
               key: "cooked",
+              head: true,
               label: W.weight,
               shown: w.grams === null ? "—" : F.num(w.grams, "g"),
               ...(w.changed || w.odd

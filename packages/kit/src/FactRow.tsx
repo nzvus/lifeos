@@ -77,6 +77,8 @@ export type Fact = {
   note?: string;
   /** It does not sit with the others: in the warning colour, «da controllare» (FD-08); the reason is the caller's tile. */
   doubt?: boolean;
+  /** Of the whole thing, not one more value: a tile of its own beside the open head's name (`HeadFact`). */
+  head?: boolean;
   /**
    * Its value's «cos'è» (`AboutWords`' key, «group:meat»; Q-304 (a)): on a tile shown only, a tap
    * grows it with the whole text inside; on a tile he changes, its choices say it (`choose.of`,
@@ -272,6 +274,15 @@ export function FactNumber({
       {...(open ? { open } : {})}
       {...(digits !== undefined ? { digits } : {})}
     />
+  );
+}
+
+/** A fact beside its box's name (W-159): its name small over its number, the whole tile typed. */
+export function HeadFact({ f }: { f: Fact }) {
+  return (
+    <span className="k-headfact">
+      <FactTile f={f} grown={useGrown()} refused={undefined} />
+    </span>
   );
 }
 

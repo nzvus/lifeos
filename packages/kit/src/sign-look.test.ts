@@ -78,11 +78,6 @@ describe("What asks to be looked at, and a fact that leads elsewhere (FD-08, BD-
     );
     expect(rules.find((r) => r.sel === "a.k-fact")?.body).toContain("var(--press-edge)");
   });
-
-  it("the only fact of a box is a whole line: as far from its edge as the tiles round it (W-159)", () => {
-    const alone = rules.filter((r) => /> \.k-fact:only-child$/.test(r.sel));
-    expect(alone.map((r) => r.body.trim())).toEqual(["padding-inline: var(--cell-x);"]);
-  });
 });
 
 describe("A sheet and the keys beside the main one (VIS-85, PAT-63, fleet P-120)", () => {

@@ -209,7 +209,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   ≤ 0,3 l in the 2 h before bed: «dell'app*», W-162); none for the sweat drunk back in 2 h (NATA 2017: that fits two sessions a day). [E7] —
   Today: built, one function for the server and the device (`packages/app`); open, two numbers, drunk and food («≥» with a value missing), the rest at its «?».
 - **FD-73** Water keeps its own type (ml), shown as an intake (same row and door, +250 / +500). [objects §9.5] — Today: built.
-- **FD-74** A dish weighed once cooked: a ricetta takes one optional «Peso cotto», the grams of all its lines make (one «× 1»), held with what they weighed as they went in. Its voce copies both
+- **FD-74** A dish weighed once cooked: a ricetta takes one optional «Peso cotto», typed on a tile at the right of its name while its box is open, the grams of all its lines make (one «× 1»), held with what they weighed as they went in. Its voce copies both
   (ADR-0007): weighed again, no voce moves. On the day the grams on the plate stand in the place of the «× n», still what is stored (grams ÷ weight). Its water = its foods' raw water less the weight
   lost, never under 0, in place of the cotture's yields, never both. Lines changed since: the same share lost, its tile «cambiata». Refused: under its macros, over 50 kg; marked «da controllare»: past
   what any cottura does (CREA, 46–247 %). None for a dish holding a typed pasto. [W-159, Q-699 (a)] — Today: built (`core/food/dish-weight.ts`).

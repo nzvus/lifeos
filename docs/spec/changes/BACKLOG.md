@@ -14,6 +14,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (a) **recommended:** yes · (b) no, with what to change.
   **Answer:** a letter.
 - **Q-702** *(2 Jan, W-159 (2). **Rests on:** the built app on made-up foods, at 360 and 320, same page, part 2)* **«Peso cotto» on the ricetta, the grams on the plate on the day: does it go in the app?** Built: draft #898.
+  **Said 2 Jan, of the ricetta alone:** «il peso cotto possiamo metterlo a destra della tile del nome, sulla stessa riga. Ovviamente solo quando la scheda del cibo è aperta». Drawn so, the row
+  under «+» gone; of the grams on the day nothing was said. Asked again on both, the same page:
   (a) **recommended:** yes · (b) no, with what to change.
   **Answer:** a letter.
 
@@ -275,7 +277,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   **Left:**
   (1) [done] 2 Jan, Q-699 (a): the cooked weight is a value of the ricetta, optional; grams on the plate ÷ that weight =
   the «× n».
-  (2) [half] built, draft #898 (branch `w159-cooked-weight`), waits for Q-702; then ready, kit-shots seen, merge: both typed: the weight on the ricetta's box, the grams where the «× n» is.
+  (2) [half] built, draft #898 (branch `w159-cooked-weight`), waits for Q-702; then ready, kit-shots seen, merge: both typed: the weight on a tile at the right of the ricetta's name, open only, the grams where the «× n» is.
   (3) [half] built with it: water left = the lines' raw water less the weight lost, in the day's water; with no weight typed, the cotture's yields as today.
   (4) [half] the last code comments that say parents and children.
   **Here:** `grams` on a rough food (a weight that moves no total: the precedent), `food/turn.ts` (portions to grams and back), `food/states.ts` `yieldG` (CREA's
@@ -724,8 +726,8 @@ is now (its outcome, its parts, their order), and says which older part it chang
   `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
   Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
-  (8) [half] the offline suite, in CI since 2 Jan (`offline`); the app's faults it found are mended (2 Jan, «Decided by Claude»). Left: a look on the real phone; a tap made as Oggi opens
-  is lost when the browser is killed in that second or two: its note (`localStorage`) reaches the disk late (lost 23 of 24; closed cleanly 0 of 1,231).
+  (8) [half] the offline suite, in CI since 2 Jan (`offline`); the app's faults it found are mended (2 Jan, «Decided by Claude»). Left: a look on the real phone; «Esci» writes its
+  mark in `localStorage`, late on the disk: the browser killed in the seconds after may open the diary again (read in the code, not tried).
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
   **Decided:** the phone's own app before the rest of the list (the user's «yc», 26 Dec; it changes Q-681 (a) for (6) only); Capacitor on the phone, Chrome's installed
@@ -872,6 +874,13 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, «Peso cotto» beside the name (W-159 (2), Q-702), undone by reverting its commit on #898:** the day's card open already splits its head in tiles: the same ground and edge. Its name small
+  over its number, as the gym's facts; «—» while it has none; one to check says why on a third line. The name takes up to three lines, where alone it takes two.
+- **2 Jan, a tap's and a write's note is on the disk at once (W-237 (8), ADR-0070), undone by reverting the commit «a tap noted is on the disk at once»:** `localStorage` reaches the disk seconds late, so the
+  whole browser killed (SIGKILL) as Oggi opens took the note with it: 110 of 176 taps lost on the built app, made-up data. Found with it: a tap done by the next page, the browser killed then, came back from the
+  old `localStorage` and was stored **twice**, 12 of 42. Now each note is in IndexedDB too, and the write a tap makes is noted in the one transaction that takes the tap: 0 lost, 0 twice of 156 kills, 121 with the
+  write not answered yet. Not closed: a kill in the 0.4 to 1.9 ms the commit takes (the computer's; the phone's not measured); nothing is left then to say it from. Not covered: the power cut. A note left
+  by the build before, the browser closed on it as this one comes, is done as before. The tap's work is loaded late, so every page weighs the same or less. Bench: `LIFEOS/review/2027-01-02/offline/late-note/`.
 - **2 Jan, a tap on the day drawn ahead is heard at the window (W-237 (8), ADR-0070), undone by reverting the commit «a tap is noted before React»:** while React brings the page to life it stops, at the
   document, a tap it cannot place yet; the drawing listened below that, so the tap was neither done nor said (7 of 172 rounds on four cores; the red of #892, `offline-taps.spec.ts:139`, a fault of the app).
 - **2 Jan, the store's state file has a copy beside it (W-237 (8), ADR-0070), undone by reverting the commit «the store's state file is never the only one»:** PGlite empties the one file that says

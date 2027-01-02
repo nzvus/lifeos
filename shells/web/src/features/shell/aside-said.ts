@@ -5,8 +5,10 @@
  * off, what became of the changes still to send, which are sent from here (`app/device/leave.ts`).
  */
 import { onLeft, startLeaving, takeLeft } from "@lifeos/app/device/leave";
-import { onUndone, takeUndone, tapsOnNext } from "@lifeos/app/device/looks";
+import { takeUndone, tapsOnNext } from "@lifeos/app/device/looks";
+import { inTurn } from "@lifeos/app/device/notes";
 import { heard, localLevel } from "@lifeos/app/device/start";
+import { onUndone } from "@lifeos/app/device/undone";
 import { asideToSay, takeUnsent } from "@lifeos/app/device/unsent";
 import { common } from "@/i18n/common";
 import { device } from "@/i18n/device";
@@ -61,6 +63,8 @@ export function saying(say: (text: string) => void, again: () => void): () => vo
   // today as the server draws it, in the place of the device's: what was tapped is done here
   if (localLevel() === "oggi" && location.pathname === "/oggi" && !keptPage())
     ends.push(tapsOnNext());
+  // after a kill the page's storage is older than the disk: what was left is known only then
+  inTurn(look);
   look();
   wordRead();
   document.addEventListener("visibilitychange", look);

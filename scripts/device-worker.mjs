@@ -138,7 +138,10 @@ const out = await build({
   },
 });
 
-const [entry] = Object.entries(out.metafile.outputs).filter(([, o]) => o.entryPoint);
+// a piece loaded late is an entry too, by its own file
+const entry = Object.entries(out.metafile.outputs).find(([, o]) =>
+  o.entryPoint?.endsWith("/device-worker.ts"),
+);
 const worker = address(entry[0]);
 const files = [
   ...Object.keys(out.metafile.outputs).map(address),
