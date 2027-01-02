@@ -99,8 +99,8 @@ describe("MealBox (PAT-102; his §146: the meal's level only; W-46 the rings)", 
   });
 });
 
-describe("MealBox shut (VIS-43, his §185): the voto's number over its own mini skyline", () => {
-  it("the number follows the skyline in the head's voto tile, the strip carries no voto", () => {
+describe("MealBox shut (VIS-43): the voto's number alone, its criteria at the tap", () => {
+  it("the number stands before the kcal, no columns shut; opened, every criterion is there", () => {
     const score = {
       value: 71,
       parts: [{ name: "x", weight: 1, score: 0.7 }],
@@ -108,9 +108,20 @@ describe("MealBox shut (VIS-43, his §185): the voto's number over its own mini 
     const html = renderToStaticMarkup(
       <MealBox entry={{ ...entry, score }} data={data} slots={[]} density="row" />,
     );
-    const trail = html.slice(html.indexOf('class="k-trail"'));
-    expect(trail.indexOf("k-sky mini")).toBeLessThan(trail.indexOf('class="k-vn"'));
+    expect(html).toMatch(/k-rvoto"[^>]*>71<[^]*k-num/);
+    expect(html).not.toContain("k-sky");
     expect(html).not.toContain("k-onstrip");
+    const open = renderToStaticMarkup(
+      <MealBox
+        entry={{ ...entry, score }}
+        data={data}
+        slots={[]}
+        density="row"
+        startOpen
+      />,
+    );
+    expect(open).not.toContain("k-rvoto");
+    expect(open).toContain("k-voto shut");
   });
 });
 

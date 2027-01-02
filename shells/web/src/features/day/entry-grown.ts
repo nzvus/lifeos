@@ -97,6 +97,7 @@ export function entryGrown(
     return {
       gauge: {
         share: Math.min(1, now / goal),
+        counts: true,
         label: "di " + F.num(goal, unit),
       },
       trend: {

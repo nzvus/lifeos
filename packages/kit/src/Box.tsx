@@ -62,13 +62,15 @@ export type BoxEntry = {
   /** Its voto not known (Q-636 (a), VIS-43): the criteria its shut row draws, with no number. */
   unscored?: CriteriaData["parts"];
   /**
-   * Its value's tile is an instrument (his §272–§273; VIS-111): shut, filled to `share` (0–1) of
-   * what matters today, a wave on top, its tone and trend; open, the fill leaves the tile — the
-   * caller draws it grown below, so nothing is said twice. `label` is what the fill means.
+   * Its value is an instrument (his §272–§273; VIS-111): shut, a thin level at the row's foot,
+   * `share` (0–1) of what matters today, in its tone, its trend beside the number; open, the level
+   * leaves the row — the caller draws it grown below, so nothing is said twice. `label` is what the
+   * level means. `counts`: the number still grows through the day, so it stands in a round pill.
    */
   gauge?: {
     share: number;
     label: string;
+    counts?: true;
     tone?: State;
     trend?: "up" | "down";
     /** The arrow's colour when its direction is not good or bad by itself (a weight to a goal). */
@@ -212,6 +214,17 @@ export function Box({
   const face = !!expanded && moving !== "out";
   const shut = levels && !expanded;
   const dense = density === "row";
+  const row = dense && !face;
+  // a shut row's voto, its number alone: its criteria are one tap away, in the open box (VIS-43)
+  const mini = e.score ?? (e.unscored && { value: null, parts: e.unscored, missing: [] });
+  const said =
+    e.title +
+    (e.value ? " " + e.value : "") +
+    (row && mini
+      ? mini.value === null
+        ? ", voto non noto"
+        : ", voto " + mini.value
+      : "");
   // The score (UI-75, decided 30 Oct combining the developer's picks): the skyline
   // without a frame, each column as wide as its weight, as full as its score and in
   // its band's colour (the ruler's zones), beside the number and its word.
@@ -251,10 +264,22 @@ export function Box({
         <span className="k-label k-title">{e.title}</span>
         {e.mark && e.markLabel && <span className="k-sr">, {e.markLabel}</span>}
       </span>
-      <span className={"k-hright" + (e.gauge && !face ? " k-gauge" : "")}>
-        {e.gauge && !face && <Gauge g={e.gauge} />}
+      <span className="k-hright">
+        {row && mini && <RowScoreNumber score={mini} />}
         {chip}
-        <HeadValue v={e.value} />
+        {e.gauge?.trend && !face && (
+          <span
+            className={
+              "k-gtrend " +
+              e.gauge.trend +
+              (e.gauge.trendTone ? " " + e.gauge.trendTone : "")
+            }
+            aria-hidden="true"
+          >
+            {e.gauge.trend === "up" ? "↑" : "↓"}
+          </span>
+        )}
+        <HeadValue v={e.value} counts={!!e.gauge?.counts && !face} />
       </span>
     </>
   );
@@ -304,18 +329,39 @@ export function Box({
         {actButtons}
       </div>
     ) : null;
-  // The shut row's score: the mini skyline and its number over it, see-through (his §185).
-  const mini = e.score ?? (e.unscored && { value: null, parts: e.unscored, missing: [] });
-  const miniScore = dense && !face && mini ? <RowScore score={mini} /> : null;
   // Its strip closes the box (for a meal, where its energy comes from): under the head of a shut
   // one, under what a box with nothing to open says.
   const strip = e.strip && e.strip.length > 0 && (
     <div className="k-ribbon k-lvstrip">
       {e.strip.map((g, i) => (
-        <span key={i} style={{ width: g.w + "%", background: g.c }} />
+        <span
+          key={i}
+          style={{
+            // a shut row's line is whole: where its energy comes from, its kcal say how much
+            ...(row && levels ? { flex: g.w + " 1 0" } : { width: g.w + "%" }),
+            background: g.c,
+          }}
+        />
       ))}
     </div>
   );
+  // a shut row's line: how far its number has got, or where its energy comes from
+  const level =
+    e.gauge && !face ? (
+      <span
+        className={"k-level" + (e.gauge.tone ? " " + e.gauge.tone : "")}
+        role="img"
+        aria-label={e.gauge.label}
+      >
+        <i
+          style={{
+            width: Math.round(Math.max(0, Math.min(1, e.gauge.share)) * 100) + "%",
+          }}
+        />
+      </span>
+    ) : (
+      row && levels && strip
+    );
   return (
     <div
       className={
@@ -375,11 +421,8 @@ export function Box({
               : undefined
           }
         >
-          {drawing && (
+          {drawing && !row && (
             <span className="k-artclip" aria-hidden="true">
-              <span className="k-art a1">
-                <Glyph of={of} size="xl" />
-              </span>
               <span className="k-art a2">
                 <Glyph of={{ fam: e.fam }} size="xl" />
               </span>
@@ -465,8 +508,7 @@ export function Box({
                   title={e.title}
                   expanded={!!expanded}
                   aria={
-                    e.title +
-                    (e.value ? " " + e.value : "") +
+                    said +
                     (expanded ? ". Tocca per chiudere" : ". Tocca per aprire") +
                     ", tieni premuto per rinominare"
                   }
@@ -483,9 +525,7 @@ export function Box({
                   onClick={onToggle}
                   aria-expanded={expanded ? "true" : "false"}
                   aria-label={
-                    e.title +
-                    (e.value ? " " + e.value : "") +
-                    (expanded ? ". Tocca per chiudere" : ". Tocca per aprire")
+                    said + (expanded ? ". Tocca per chiudere" : ". Tocca per aprire")
                   }
                 >
                   {headInner}
@@ -503,9 +543,8 @@ export function Box({
               ) : (
                 <span className="k-head">{headInner}</span>
               )}
-              {(headActs.length > 0 || miniScore) && (
+              {headActs.length > 0 && (
                 <span className="k-trail">
-                  {miniScore}
                   {headActs.map((a) => (
                     <button
                       key={a.label}
@@ -521,10 +560,11 @@ export function Box({
               )}
             </div>
             {!(levels && !face) && e.meta && <SecondLine key={e.meta} text={e.meta} />}
+            {level}
           </div>
           {expanded && told && <SaidTile of={{ ...e, sign: "box" }} />}
           {expanded && !scoreElsewhere && parts}
-          {levels && !face && strip}
+          {levels && !face && !dense && strip}
           {shut && e.pills?.some((p) => p.href) && (
             // A ritmo's tag stays on the closed line (his 15 Nov: «solo un tag che appare in
             // quell'aggiunta alla timeline»); the other pills wait for the open box.
@@ -644,36 +684,21 @@ export function Box({
 
 const SCORE_WORD = { met: "bene", part: "così così", no: "male", none: "" } as const;
 
-/** A head's value: its number, its unit a size smaller (his §161). */
-/** The value's tile filled to its share (his §273): the liquid, a wave, the trend's arrow. */
-function Gauge({ g }: { g: NonNullable<BoxEntry["gauge"]> }) {
-  const h = Math.round(Math.max(0, Math.min(1, g.share)) * 100) + "%";
+/** A shut row's voto: its number in its band's colour, «?» when it is not known («—» beside the kcal read as a minus) (Q-636). */
+function RowScoreNumber({ score }: { score: CriteriaData }) {
   return (
-    <>
-      <span
-        className={"k-gfill" + (g.tone ? " " + g.tone : "")}
-        role="img"
-        aria-label={g.label}
-        style={{ height: h }}
-      >
-        <svg className="k-gwave" viewBox="0 0 200 10" preserveAspectRatio="none">
-          <path d="M0 5 Q 12.5 0 25 5 T 50 5 T 75 5 T 100 5 T 125 5 T 150 5 T 175 5 T 200 5 V10 H0 Z" />
-        </svg>
-      </span>
-      {g.trend && (
-        <span
-          className={"k-gtrend " + g.trend + (g.trendTone ? " " + g.trendTone : "")}
-          aria-hidden="true"
-        >
-          {g.trend === "up" ? "↑" : "↓"}
-        </span>
-      )}
-    </>
+    <b
+      className={"k-rvoto" + (score.value === null ? " none" : "")}
+      style={score.value === null ? undefined : { color: F.judge(score.value).tone }}
+    >
+      {score.value ?? "?"}
+    </b>
   );
 }
 
-function HeadValue({ v }: { v: string | undefined }) {
-  return v ? <NumUnit v={v} className="d4" /> : null;
+/** A head's value: its number, its unit a size smaller (his §161). */
+function HeadValue({ v, counts }: { v: string | undefined; counts: boolean }) {
+  return v ? <NumUnit v={v} className={"d4" + (counts ? " k-counts" : "")} /> : null;
 }
 
 /**

@@ -320,7 +320,7 @@ export function waterGrown(
     : null;
   const extra = w.extra && w.extra.litres > 0 ? w.extra : null;
   return {
-    gauge: { share, label: say.had + F.of(w.had, w.need, "l") },
+    gauge: { share, counts: true, label: say.had + F.of(w.had, w.need, "l") },
     at: {
       fam: "fam-drink",
       // what is left, or how far past the need: never the litres the head already says

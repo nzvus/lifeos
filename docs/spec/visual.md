@@ -59,8 +59,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 - **VIS-21** One mark for the score scale (MOD-43): ≥ 70 filled dot, herb, «raggiunto» · ≥ 40 half dot,
   warn, «in parte» · < 40 ring, tomato, «non raggiunto» · none: no mark. `F.cap` (over max bad, > 85 %
   warn), `F.reach`; only `F.judge` compares with 70/40. [UI-47, S10] — Today: built.
-- **VIS-22** Planned · done · skipped is the box's shape, never an icon: planned a fainter light (VIS-41) +
-  hatch; done solid; skipped a diagonal (PAT-115). [UI-15, UI-20, UI-59, S5] — Today: planned built; the diagonal in the gym alone.
+- **VIS-22** Planned · done · skipped is the box's shape, never an icon: planned, in a shut row, no colour of
+  its own, the icon hatched and the name soft (VIS-40); open a fainter light (VIS-41) + hatch; done solid; skipped a diagonal (PAT-115). [UI-15, UI-20, UI-59, S5] — Today: planned built; the diagonal in the gym alone.
 - **VIS-23** Provenance pills (12 px): «stima», «da confermare» (from a label, or an assumed value of
   MOD-12 — agent), «modificato» (the herb dot, VIS-86), the source; at most one, the strongest.
   [UI-48, UI-15] — Today: partial (3 places).
@@ -88,6 +88,14 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   — Today: built; breakfast and caffè share a cup (redraw).
 
 ## 5. The Box
+- **The shut row** (the user's yes of 1 Jan, «yc for the new look and the bar's cards»; fleet P-120, round 2027-01, whose
+  drawing wins on a doubt) takes the place, in every `density="row"` box shut, of VIS-41's corners and edge light, VIS-42's
+  drawing, VIS-43's columns and VIS-111's liquid. One tile, 44 high: a thin edge says «press me»; what has happened stands
+  on 9 % of its own colour, what is planned on the plain ground; the icon on a square of its colour; the name on two lines
+  rather than cut, open too; on one where a second line follows, which takes one (a row with nothing to open keeps both
+  whole, the second on a tile of its own); a number that grows through the day in a round pill; at the foot a level 3 high, its
+  share, or protein, carbs and fat for a meal. The voto is its number, «?» when not known; its criteria are at the tap, in
+  the open box. The numbers are tokens (`--own-ground` … `--level`, `tokens.css`). — Today: built; the open box is next.
 - **VIS-40** One Box for every item (PAT-12: whole surface). Head = icon · title · value or score chip ·
   at most one short action; more, or a long one, on their own line bottom right. One line per row,
   details on open; `card` (L3) or `row` (L4). Taps (his 19 Nov «interagibili per intero… l'effetto
@@ -198,7 +206,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   [UI-32, UI-65, UI-03, D1, memory heat-strip-design] — Today: built.
 
 ## 7. The day view (Today and every Diario)
-- **VIS-60** Time rail: a thin coloured column, 20 px with vertical times, 64 px expanded with horizontal
+- **VIS-60** (Since 1 Jan the rail is a tile 16 wide, the hour in it, in the row's colour, the edge alone when planned;
+  the ring 16 at its foot; fleet's round 2027-01.) Time rail: a thin coloured column, 20 px with vertical times, 64 px expanded with horizontal
   times and icons; bar 4 wide in the domain hue, on `--t-box`; it gains space, never takes it. [UI-50
   «una verticale colorata… con gli orari in verticale molto molto snelli», UI-77 «no, il tuo consiglio
   non mi piace», CONTRA-02, c13] — Today: built.

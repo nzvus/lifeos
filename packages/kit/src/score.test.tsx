@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
-import { Box } from "./Box";
+import { Box, RowScore } from "./Box";
+import { PlanBox } from "./PlanBox";
 import { loadInside } from "./inside-late";
 import { FAN_FROM, Score, ScoreBars, zoom, type CriteriaData } from "./Score";
 
@@ -170,7 +171,7 @@ describe("Voto — one element for every voto (VIS-113)", () => {
     // the same there, or not judged there: nothing of it is drawn, nothing said
     expect(draw("value")).not.toContain("Lidl");
   });
-  it("a Box opened shows its voto shut; a shut row keeps the strip (VIS-43)", () => {
+  it("a Box opened shows its voto shut; a shut row its number alone (VIS-43)", () => {
     const open = renderToStaticMarkup(
       <Box
         entry={{ fam: "sleep", title: "Sonno", score: sleep }}
@@ -182,27 +183,30 @@ describe("Voto — one element for every voto (VIS-113)", () => {
     const row = renderToStaticMarkup(
       <Box entry={{ fam: "sleep", title: "Sonno", score: sleep }} density="row" />,
     );
-    expect(row).toMatch(/k-sky mini[^]*k-voto-bars small/);
+    expect(row).toMatch(new RegExp(`k-rvoto"[^>]*>${sleep.value}<`));
+    expect(row).not.toContain("k-sky");
   });
 });
 
 describe("a voto not known in a list (VIS-43, PAT-55, Q-636 (a))", () => {
+  const unscored = [
+    { name: "densità", score: 0, weight: 0.5, unknown: true as const },
+    { name: "limiti", score: 0, weight: 0.3 },
+    { name: "varietà", score: 0.85, weight: 0.2 },
+  ];
+  const entry = { fam: "meal", title: "Gnocchi", unscored };
   const row = renderToStaticMarkup(
-    <Box
-      entry={{
-        fam: "meal",
-        title: "Gnocchi",
-        unscored: [
-          { name: "densità", score: 0, weight: 0.5, unknown: true },
-          { name: "limiti", score: 0, weight: 0.3 },
-          { name: "varietà", score: 0.85, weight: 0.2 },
-        ],
-      }}
-      density="row"
-    />,
+    <RowScore score={{ value: null, parts: unscored, missing: [] }} />,
   );
+  it("a shut row says «?», never a number; opened, each criterion and where it stands", () => {
+    const shut = renderToStaticMarkup(<PlanBox entry={entry} density="row" />);
+    expect(shut).toContain('k-rvoto none">?<');
+    expect(shut).toContain("voto non noto");
+    const open = renderToStaticMarkup(<PlanBox entry={entry} density="row" startOpen />);
+    expect(open).toMatch(/densità[^]*\?[^]*limiti[^]*>0<[^]*varietà[^]*>85</);
+  });
   it("its small bars in the usual tile: the unknown turned off, no number, no word", () => {
-    expect(row).toMatch(/k-trail[^]*k-sky mini[^]*k-voto-bars small unscored/);
+    expect(row).toMatch(/k-sky mini[^]*k-voto-bars small unscored/);
     expect(row.match(/k-voto-unknown/g)).toHaveLength(1);
     expect(row).not.toContain("k-vn");
     expect(row).not.toMatch(/non so/i);

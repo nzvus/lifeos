@@ -185,7 +185,8 @@ A screen is only a composition of these pieces (PRD-18).
   numbers, and none that is not; what is not known is said so. WHEN the tap already does something THEN it still does it
   in the same touch, and the sentence goes in what it opens. The sentence is made in one place (`sign-says.ts`) from the
   values the drawing was given. Held by `scripts/signs.mjs`: a sign with no sentence, and a legend, can only go.
-  Each look means one thing, in every place (Q-696 (a), held by `sign-look.test.ts`): solid, done; hatch, planned; a dashed
+  Each look means one thing, in every place (Q-696 (a), held by `sign-look.test.ts`): solid, done; hatch, planned (in a row
+  shut, on its icon alone, its name soft and its ground with no colour: the user's yes of 1 Jan to fleet's round 2027-01); a dashed
   edge, expected; a diagonal, skipped; a fade, how sure; a band, a norm; dots, the user's usual.
   The unit is said once, in its name; the sentence goes where the tap opened something. A box opened holds it only WHEN the tap was on
   its icon tile, where the star, the bin or the hatch is; opened elsewhere it holds none (the user's «se lo tocchi»),
