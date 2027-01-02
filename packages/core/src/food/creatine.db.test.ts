@@ -3,6 +3,7 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { creatineDays, readCreatineLines } from "../training/context";
 import { readCreatineDoses } from "./creatine-read";
 
 describe("the creatine eaten, by its compound (dossiers/compounds.md §4)", () => {
@@ -69,6 +70,9 @@ describe("the creatine eaten, by its compound (dossiers/compounds.md §4)", () =
   afterAll(() => close());
 
   it("sums each day's grams by the food's compound and servings, done only, the owner's", async () => {
+    // the session's days by name: 1.70 g × 2 porzioni is a day of 3 g
+    const named = await readCreatineLines(db, a, "2026-11-02");
+    expect(creatineDays(named)).toBe(2);
     const doses = await readCreatineDoses(db, a, "2026-11-03");
     expect([...doses].map(([d, g]) => [d, Math.round(g * 100) / 100])).toEqual([
       ["2026-11-01", 3.41],

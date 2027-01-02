@@ -62,6 +62,13 @@ async function addChild(
   return x!.id;
 }
 
+/** A session's live exercises (`entries` of this parent). */
+const childrenOf = (sessionId: string) =>
+  and(eq(entries.parentId, sessionId), isNull(entries.deletedAt))!;
+
+// An exercise's place in its session; the outer row named by hand (a column in a subquery prints unqualified).
+const itsPlace = sql`(select ${entryValues.num} from ${entryValues} where ${entryValues.entryId} = "entries"."id" and ${entryValues.field} = 'position')`;
+
 /** Two taps this close on the same routine are one: no session is trained in between. */
 const ONE_TAP_MS = 15_000;
 
@@ -180,18 +187,16 @@ export const addExerciseVerb = defineVerb({
   write: async (w, { sessionId, exerciseId }, given) => {
     const s = await liveEntry(w.db, w.owner, sessionId, "session");
     if (!s) return null;
-    const [n] = await w.db
-      .select({ n: count() })
+    // after the last one, one taken off too: it comes back to its own place (`dropExercise`)
+    const [there] = await w.db
+      .select({
+        n: sql<number>`(count(*) filter (where ${entries.deletedAt} is null))::int`,
+        next: sql<number>`greatest(count(*), max(${itsPlace}) + 1)::int`,
+      })
       .from(entries)
-      .where(
-        and(
-          ownedBy(entries, w.owner),
-          eq(entries.parentId, sessionId),
-          isNull(entries.deletedAt),
-        ),
-      );
-    if (n!.n === 1) await keepOne(w, sessionId);
-    return addChild(w, sessionId, s.day, exerciseId, n!.n, "planned", given);
+      .where(and(ownedBy(entries, w.owner), eq(entries.parentId, sessionId)));
+    if (there!.n === 1) await keepOne(w, sessionId);
+    return addChild(w, sessionId, s.day, exerciseId, there!.next, "planned", given);
   },
 });
 
@@ -261,10 +266,6 @@ export async function setReadiness(
   if (!inRange(value, 5)) return false;
   return call(db, owner, setReadinessVerb, { sessionId, value });
 }
-
-/** A session's live exercises (`entries` of this parent). */
-const childrenOf = (sessionId: string) =>
-  and(eq(entries.parentId, sessionId), isNull(entries.deletedAt))!;
 
 // An exercise with a set; the outer row named by hand (a column in a subquery prints unqualified).
 const hasSets = sql`exists (select 1 from ${trainingSets} where ${trainingSets.entryId} = "entries"."id")`;
@@ -402,8 +403,9 @@ export const reorderExercisesVerb = defineVerb({
       .from(entries)
       .where(and(ownedBy(entries, w.owner), childrenOf(sessionId)));
     const live = new Set(kids.map((k) => k.id));
-    if (entryIds.length !== live.size || !entryIds.every((id) => live.has(id)))
-      return false;
+    if (entryIds.length !== live.size || new Set(entryIds).size !== live.size)
+      return false; // one missing, or one named twice
+    if (!entryIds.every((id) => live.has(id))) return false;
     for (const [i, id] of entryIds.entries())
       await setValue(w, id, "position", String(i));
     return true;

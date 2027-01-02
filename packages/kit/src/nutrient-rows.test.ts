@@ -482,14 +482,12 @@ describe("energyL1 — the kcal as a cell among the macros (PAT-105, his §178)"
   });
 });
 
-describe("energyStrip by kinds: each macro split in its kinds' shades (VIS-106, his §180)", () => {
-  it("a macro with kinds is as many stretches, in proportion to their grams", () => {
+describe("energyStrip: whole macros, 3 px high a kind's shade reads as a faint line (VIS-40, 1 Jan)", () => {
+  it("a macro with kinds is one stretch, in its own colour", () => {
     const s = energyStrip({
       macros: [{ key: "protein", v: 20, parts: { high: 15, low: 5 } }],
     });
-    expect(s).toHaveLength(2);
-    expect(s[0]!.w).toBeCloseTo(75, 0);
-    expect(s[1]!.w).toBeCloseTo(25, 0);
+    expect(s).toEqual([{ w: 100, c: "var(--macro-protein)" }]);
   });
 });
 

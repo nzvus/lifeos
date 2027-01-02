@@ -770,19 +770,11 @@ export function energyStrip(d: NutrientsData): { w: number; c: string }[] {
   if (sum <= 0) return [];
   const eaten = d.kcal?.v ?? sum;
   const share = d.kcal?.t ? Math.min(1, eaten / d.kcal.t) : 1;
-  // each macro split by its kinds in their shades, as its bar is (his §180: «le sottodivisioni»)
+  // whole macros: in a line 3 px high a kind's shade reads as a faint line; the open bars split them
   return k
     .filter((m) => m.kcal > 0)
-    .flatMap((m) => {
-      const parts = d.macros.find((x) => x.key === m.key)?.parts ?? {};
-      const kinds = KINDS[m.key].filter(([kk]) => (parts[kk] ?? 0) > 0);
-      const inKinds = kinds.reduce((a, [kk]) => a + parts[kk]!, 0);
-      const w = (kcal: number) => Math.round((kcal / sum) * share * 1000) / 10;
-      return inKinds > 0
-        ? kinds.map(([kk, , tone]) => ({
-            w: w((m.kcal * parts[kk]!) / inKinds),
-            c: shade(m.key, tone),
-          }))
-        : [{ w: w(m.kcal), c: "var(--macro-" + m.key + ")" }];
-    });
+    .map((m) => ({
+      w: Math.round((m.kcal / sum) * share * 1000) / 10,
+      c: "var(--macro-" + m.key + ")",
+    }));
 }

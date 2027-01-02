@@ -1,7 +1,8 @@
 "use client";
 /**
  * The second line of a box's head (PAT-102, VIS-111): one quiet tile under icon, name and value,
- * two lines at most. Longer, it stops at the last words that end a fact within the two lines, and
+ * two lines at most, one where the look gives it one (a shut row: the style's line clamp says how
+ * many). Longer, it stops at the last words that end a fact within them, and
  * nothing is lost: a tap shows it whole in place, a tap again folds it, as an explained fact's
  * tile (`InfoTile`, rule 05), with the same corner «a tap opens» (Q-462 (A)).
  */
@@ -14,18 +15,19 @@ export const stops = (text: string) =>
 export function SecondLine({ text }: { text: string }) {
   const tile = useRef<HTMLElement>(null);
   const [whole, setWhole] = useState(false);
-  // how much of it two lines hold: null, all of it (or not measured yet)
+  // how much of it its lines hold: null, all of it (or not measured yet)
   const [end, setEnd] = useState<number | null>(null);
   const words = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     if (whole || end !== null) return;
     const node = words.current?.firstChild;
     if (!node) return;
+    const lines = Number(getComputedStyle(words.current!).webkitLineClamp) || 2;
     const fits = (to: number) => {
       const r = document.createRange();
       r.setStart(node, 0);
       r.setEnd(node, to);
-      return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size <= 2;
+      return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size <= lines;
     };
     if (fits(text.length)) return;
     const at = stops(text).filter(fits).at(-1);

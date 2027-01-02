@@ -571,6 +571,17 @@ export function PlanBox({
                 list={scoreList}
               />
             )}
+            {headEntry.unscored && headEntry.score?.value == null && (
+              // no voto: what its shut row's «?» stands for, each criterion and where it is (Q-636)
+              <FactRow
+                label="Criteri del voto"
+                facts={headEntry.unscored.map((q) => ({
+                  key: q.name,
+                  label: q.name,
+                  shown: q.unknown ? "?" : String(Math.round(q.score * 100)),
+                }))}
+              />
+            )}
           </div>
           {boxPrice && (
             <SmallFacts

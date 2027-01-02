@@ -75,6 +75,12 @@ describe("what came before a session", () => {
       { day: "2026-10-12", quantity: "5", unit: "g" },
     ]);
     expect(c.creatineDays).toBe(2);
+    // two doses of a day are its grams together
+    const twice = [
+      { day: "2026-10-01", quantity: "1.5", unit: "g" },
+      { day: "2026-10-01", quantity: "1.5", unit: "g" },
+    ];
+    expect(sessionContext(days, start, "2026-10-14", null, twice).creatineDays).toBe(1);
   });
 
   it("a meal with no time counts at noon of its day (TR-26, his §241 (a); the same noon as the doses)", () => {
