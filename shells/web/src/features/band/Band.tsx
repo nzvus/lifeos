@@ -1,6 +1,6 @@
 "use client";
 /**
- * The band's three places on the page (W-233): its run, started where the page is (`BandStart`, in
+ * The band's places on the page (W-233): its run, and the day sent to the band's app, started where the page is (`BandStart`, in
  * the signed-in layout), its row in Impostazioni (`BandRow`), and in Oggi the tile that says why
  * nothing of it is there (`BandDay`). All do nothing without the
  * phone app's hand (DT-67); what they need comes by an import of its own only then, so no page
@@ -14,6 +14,7 @@ import type { BandBoxProps } from "./BandBox";
 export function BandStart(user: BandUser) {
   const { owner, send } = user;
   const { timeZone, boundaryMin } = user.clock;
+  useWrist(owner);
   useEffect(() => {
     const hand = bandHand();
     if (!hand) return;
@@ -37,6 +38,26 @@ export function BandStart(user: BandUser) {
   return null;
 }
 
+/**
+ * The day to the band's own app as lifeos is left (W-233 (7), `wrist.ts`): only where the app's hand
+ * can give a message, and only with the switch on.
+ */
+function useWrist(owner: string) {
+  useEffect(() => {
+    const hand = bandHand();
+    if (!hand?.show) return;
+    // asked for while the page is open: as it is left there may be no network
+    const wrist = import("./wrist");
+    wrist.catch(() => {});
+    const left = () => {
+      if (document.visibilityState === "hidden")
+        void wrist.then((m) => m.leftHere(hand, owner)).catch(() => {});
+    };
+    document.addEventListener("visibilitychange", left);
+    return () => document.removeEventListener("visibilitychange", left);
+  }, [owner]);
+}
+
 /** A piece of the band's, its script asked for only where the hand is. */
 function withHand<P extends object>(load: () => Promise<ComponentType<P & Hand>>) {
   return function WithHand(props: P) {
@@ -56,6 +77,9 @@ type Hand = { hand: BandHand };
 
 export const BandRow = withHand<Omit<BandBoxProps, "hand">>(() =>
   import("./BandBox").then((m) => m.BandBox),
+);
+export const WristRow = withHand<{ owner: string }>(() =>
+  import("./WristSwitch").then((m) => m.WristSwitch),
 );
 export const BandDay = withHand<BandUser>(() =>
   import("./BandAsk").then((m) => m.BandAsk),
