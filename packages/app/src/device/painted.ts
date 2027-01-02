@@ -176,7 +176,7 @@ export function steady(seen: { ms: number; html: string }[]): string {
   for (const n of late) tokens[n] = tokens[n]!.replace(/^<[\w-]+/, (m) => m + LATE);
   for (const n of grown) {
     const at = seen.map((s, k) => s.ms + " " + TALL.exec(all[k]![n]!)?.[1]).join();
-    tokens[n] = tokens[n]!.replace(/^<[\w-]+/, (m) => m + ` data-grow="${at}"`);
+    tokens[n] = tokens[n]!.replace(/^<[\w-]+/, (m) => m + ` data-minutes="${at}"`);
   }
   return tokens.join("");
 }
@@ -245,9 +245,12 @@ export const guard = (from: number, to: number, looks: string) =>
   `var t=window.lifeosTaps=[];d.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var b=e.target.closest(${JSON.stringify(TAPS)});if(!b)return;var m=function(x){return x.getAttribute("aria-label")||x.textContent},a=[].filter.call(d.querySelectorAll(${JSON.stringify(TAPS)}),function(x){return m(x)===m(b)});t.push([m(b),a.indexOf(b),a.length])},true);` +
   `d.addEventListener("focusin",function(e){e.target.blur()})}catch(e){d.hidden=true}})(document.currentScript.parentNode)</script>`;
 
-/** After the drawing: each height that grows, at this minute. */
+/**
+ * After the drawing: each height that grows, at this minute. `data-minutes` is this file's alone:
+ * read by a name the kit's tiles bear too (`data-grow`), it threw, and no height after it was set.
+ */
 export const GROWN =
-  `<script>(function(d){var n=Date.now();d.querySelectorAll("[data-grow]").forEach(function(e){var p=e.dataset.grow.split(",").map(function(x){return x.split(" ").map(Number)}),i=1;while(i<p.length-1&&p[i][0]<n)i++;` +
+  `<script>(function(d){var n=Date.now();d.querySelectorAll("[data-minutes]").forEach(function(e){var p=e.dataset.minutes.split(",").map(function(x){return x.split(" ").map(Number)}),i=1;while(i<p.length-1&&p[i][0]<n)i++;` +
   `var a=p[i-1],b=p[i];e.style.height=a[1]+(b[1]-a[1])*(n-a[0])/(b[0]-a[0])+"px"})})(document.currentScript.parentNode)</script>`;
 
 type Painting = {

@@ -13,7 +13,8 @@ import { MADE_UP, NOW } from "./places";
 
 const PORT = Number(process.env.E2E_PORT); // `playwright.offline.config.ts`
 export const URL0 = `http://localhost:${PORT}`;
-const DIR = "node_modules/.cache/offline-db";
+/** This run's own, so two runs of one tree never share it. */
+const DIR = `node_modules/.cache/offline-db-${PORT}`;
 export const channel = process.env.E2E_CHANNEL;
 
 let server: ChildProcess | null = null;
@@ -111,6 +112,7 @@ export async function finish() {
   await context?.close();
   await serverDown();
   rmSync(profile, { recursive: true, force: true });
+  rmSync(DIR, { recursive: true, force: true });
 }
 
 export async function signIn(page: Page) {
@@ -162,4 +164,18 @@ export async function turnOn(page: Page) {
       { timeout: 60_000 },
     )
     .toBe(true);
+}
+
+/** Another tab holds the store's file and does not let go, as one the phone froze. */
+export async function hold(): Promise<Page> {
+  const tab = await context.newPage();
+  await tab.goto(URL0 + "/robots.txt");
+  const got = await tab.evaluate(async () => {
+    const src = `(async()=>{const r=await navigator.storage.getDirectory();const f=await(await r.getDirectoryHandle("lifeos")).getFileHandle("state.txt");for(let n=0;n<100;n++){try{self.f=await f.createSyncAccessHandle();return postMessage(true)}catch{await new Promise(d=>setTimeout(d,100))}}postMessage(false)})()`;
+    const w = new Worker(URL.createObjectURL(new Blob([src])));
+    (window as Window & { held?: Worker }).held = w;
+    return new Promise((done) => (w.onmessage = (e) => done(e.data)));
+  });
+  expect(got).toBe(true);
+  return tab;
 }

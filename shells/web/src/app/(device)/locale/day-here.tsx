@@ -35,7 +35,7 @@ import {
   syncedMark,
   syncNow,
 } from "@lifeos/app/device/start";
-import { tapsMade } from "@lifeos/app/device/looks";
+import { tapsMade, tapsOnNext } from "@lifeos/app/device/looks";
 import { sayLooks } from "@lifeos/app/device/say-looks";
 import { onWaits, waitsNow } from "@lifeos/app/device/waits";
 import type { WaterSay } from "@lifeos/app/day/water";
@@ -150,6 +150,8 @@ export function DayHere({ say }: { say: WaterSay }) {
       const tried = new URLSearchParams(window.location.search).has("via");
       if (navigator.onLine && !(how === "load" && tried)) {
         const way = serverWay(to, window.location.href);
+        // what was tapped on the day drawn ahead is done on the server's
+        if (how === "load") tapsOnNext();
         if (how === "move") router.push(way);
         else router.replace(way);
       } else if (how === "move") tell(common.net.none);
