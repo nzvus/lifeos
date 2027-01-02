@@ -865,6 +865,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
 
 ## Decided by Claude
 
+- **2 Jan, the tests read «the tables as they were» in one statement (W-215), undone by reverting the commit «the owner's tables read at once»:** `setEntryStatus: do then undo` was red twice in the last 27 CI
+  runs, main's on #903 among them: not stuck, but 18 to 32 s each time under a limit of 30. It always runs 245 turns, and three quarters of its time was `ownerTables`, a query for each of 21 tables, up to
+  three times a turn. Now one query, the same strings: both ways compared at each of 26,579 reads of the 104 test files that use it, no difference. Seen with it: a bare JSON text `"12"` is read by drizzle as the number 12, so an undo would put back a number; the app writes only objects there (4 exports read), so nothing to mend. The limit stays at 30 s.
 - **2 Jan, a tap's and a write's note is on the disk at once (W-237 (8), ADR-0070), undone by reverting the commit «a tap noted is on the disk at once»:** `localStorage` reaches the disk seconds late, so the
   whole browser killed (SIGKILL) as Oggi opens took the note with it: 110 of 176 taps lost on the built app, made-up data. Found with it: a tap done by the next page, the browser killed then, came back from the
   old `localStorage` and was stored **twice**, 12 of 42. Now each note is in IndexedDB too, and the write a tap makes is noted in the one transaction that takes the tap: 0 lost, 0 twice of 156 kills, 121 with the

@@ -3,7 +3,8 @@
  * generator, so the random inputs are the same on every run, the owner's tables as they are, and
  * the loop «do, then undo = as before» (W-225). Only tests import it: it needs vitest.
  */
-import { eq, getTableColumns } from "drizzle-orm";
+import { eq, getTableColumns, is, sql } from "drizzle-orm";
+import { PgJsonb, PgNumeric, PgTimestamp } from "drizzle-orm/pg-core";
 import { afterAll, expect, it } from "vitest";
 import { OWNED_TABLES } from "../account/export";
 import type { Db } from "../db/db";
@@ -34,14 +35,41 @@ export type Seeded = ReturnType<typeof seeded>;
 export const strayId = (r: Seeded) =>
   `00000000-0000-4000-8000-${String(r.int(0, 999_999_999)).padStart(12, "0")}`;
 
-/** Every row of the owner in every table of his export (`OWNED_TABLES`), sorted: «the tables as they were». */
+const OWNED = Object.entries(OWNED_TABLES).map(
+  ([name, t]) => [name, t, Object.entries(getTableColumns(t))] as const,
+);
+
+/**
+ * Every row of the owner in every table of his export (`OWNED_TABLES`), sorted: «the tables as they
+ * were». One statement for all: the loops read this up to three times a run, and a query a table
+ * was three quarters of their time (2 Jan: 30 s on a slow runner, the limit).
+ */
 export async function ownerTables(db: Db, o: Owner) {
+  const reads = OWNED.map(([name, t, columns]) => {
+    // a numeric as text, as drizzle gives it: 2.50 is not 2.5
+    const row = columns.map(([, c]) => (is(c, PgNumeric) ? sql`${c}::text` : sql`${c}`));
+    const mine = eq(getTableColumns(t).userId!, o.id);
+    return sql`(select ${name}::text as "name", jsonb_build_array(${sql.join(row, sql`, `)}) as "row" from ${t} where ${mine})`;
+  });
+  const { rows } = (await db.execute(sql.join(reads, sql` union all `))) as {
+    rows: { name: string; row: unknown[] }[];
+  };
   const out: Record<string, string[]> = {};
-  for (const [name, t] of Object.entries(OWNED_TABLES)) {
-    const userId = getTableColumns(t).userId!;
-    const rows = await db.select().from(t).where(eq(userId, o.id));
-    out[name] = rows.map((x) => JSON.stringify(x)).sort();
+  const columnsOf = new Map<string, (typeof OWNED)[number][2]>();
+  for (const [name, , columns] of OWNED) {
+    out[name] = [];
+    columnsOf.set(name, columns);
   }
+  for (const { name, row } of rows) {
+    const named = columnsOf.get(name)!.map(([key, c], i) => {
+      const x = row[i];
+      if (x !== null && is(c, PgTimestamp)) return [key, new Date(x as string)];
+      // as drizzle reads it, so as the app sees it: a bare JSON text "12" is its number 12
+      return [key, is(c, PgJsonb) ? c.mapFromDriverValue(x) : x];
+    });
+    out[name]!.push(JSON.stringify(Object.fromEntries(named)));
+  }
+  for (const list of Object.values(out)) list.sort();
   return out;
 }
 
