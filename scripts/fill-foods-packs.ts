@@ -14,12 +14,12 @@ import {
   entryLines,
   priceObservations,
 } from "../packages/core/src/db/schema";
+import { liveTwin } from "../packages/core/src/catalog/live";
 import { isValidGtin } from "../packages/core/src/food/barcode";
 import {
   createFormat,
   createProductFrom,
   packMade,
-  productByBrand,
   setPackPrice,
   setPackSize,
 } from "../packages/core/src/food/edit";
@@ -175,7 +175,7 @@ export async function packSteps(
           const made = await createProductFrom(tx, owner, c.id, r.to, b.id);
           const to =
             typeof made === "string"
-              ? await productByBrand(tx, owner, c.id, r.to)
+              ? await liveTwin(tx, owner, "product", r.to, c.id)
               : made.id;
           if (!to) throw new Error(`${label(r)}: marca «${r.to}» ${String(made)}`);
           await movePack(tx, owner, pack.id, to);

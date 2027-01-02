@@ -14,6 +14,7 @@ import type { Owner } from "@lifeos/core/identity/owner";
 import { typedAmount } from "@/features/library/pantry";
 import { amountCents } from "@/features/money/movement-form";
 import { madeOf } from "@/features/typed-over";
+import { liveItem } from "@lifeos/core/catalog/live";
 import { thingOnce } from "@lifeos/core/catalog/once";
 import { logCount, logPurchase } from "@lifeos/core/pantry";
 import { SNAPSHOT_FIELDS } from "@lifeos/core/food/choices";
@@ -24,7 +25,6 @@ import {
   createProductFrom,
   packMade,
   readFoodByBarcode,
-  readFoodName,
   setEstimate,
   setPackPrice,
   setPackSize,
@@ -406,7 +406,7 @@ export async function barcodeLookup(code: string): Promise<BarcodeAnswer> {
   const owner = await requireOwner();
   const mine = await readFoodByBarcode(db, owner, code);
   if (mine) {
-    const name = await readFoodName(db, owner, mine);
+    const name = (await liveItem(db, owner, mine, "food"))?.name;
     if (name) return { status: "mine", foodId: mine, name };
   }
   const off = await fetchOff(code);

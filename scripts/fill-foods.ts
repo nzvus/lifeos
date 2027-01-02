@@ -29,6 +29,7 @@ import {
   entryLines,
   priceObservations,
 } from "../packages/core/src/db/schema";
+import { liveTwin } from "../packages/core/src/catalog/live";
 import { addEntryLine, removeEntryLine } from "../packages/core/src/entries/write";
 import { SNAPSHOT_FIELDS } from "../packages/core/src/food/choices";
 import { EDIBLE_FIELD } from "../packages/core/src/food/edible";
@@ -41,7 +42,6 @@ import {
   joinPack,
   labelCopy,
   packMade,
-  productByBrand,
   setEstimate,
   setPackPrice,
   setPackSize,
@@ -721,7 +721,7 @@ for (const p of data.prices ?? []) {
       let brandId: string | null | undefined =
         brand?.id ??
         // a brand an earlier step of this run made (its brands list)
-        (await productByBrand(tx, owner, c.id(), p.marca));
+        (await liveTwin(tx, owner, "product", p.marca, c.id()));
       if (!brandId) brandId = await makeBrand(tx, c.id(), p.marca);
       let packId = pack?.id;
       if (!packId) {

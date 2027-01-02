@@ -265,27 +265,38 @@ export function setRecipeParts(
 /** A stima's typed totals, its price and micros too (`MEAL_ESTIMATE_FIELDS`). */
 export type MealEstimateTotals = Readonly<Record<string, string>>;
 
-/** A stima's totals among `fields`, as rows, at the estimate's confidence (MOD-12). */
-const totalRows = (
+/** A value of a stima, as a row of it. */
+type EstimateRow = Omit<typeof catalogValues.$inferSelect, "userId" | "refItemId">;
+
+/**
+ * The stima `id` with these totals, from the rows `was` it had: those of the same number stay, with
+ * their source (W-201); `add`: the others among `fields`, at the estimate's confidence (MOD-12), and
+ * the mark it has not.
+ */
+export function estimateRows<V extends Pick<EstimateRow, "field" | "num">>(
   id: string,
+  was: readonly V[],
   totals: MealEstimateTotals,
+  sources?: Sources,
   fields = MEAL_ESTIMATE_FIELDS,
-  sources: Sources = {},
-) =>
-  fields.flatMap((field) =>
-    totals[field] === undefined
-      ? []
-      : [
-          {
-            itemId: id,
-            field,
-            num: totals[field],
-            confidence: ESTIMATE_CONFIDENCE,
-            ...(sources[field] ? { source: sources[field] } : {}),
-          },
-        ],
-  );
-const markRow = (id: string) => ({ itemId: id, field: ESTIMATE_MARK, bool: true });
+) {
+  const same = ({ field, num }: V) =>
+    field === ESTIMATE_MARK ||
+    (totals[field] !== undefined && Number(num) === Number(totals[field]));
+  const stay = was.filter(same);
+  const blank = { itemId: id, num: null, text: null, bool: null, unit: null };
+  const mark = { field: ESTIMATE_MARK, bool: true, source: "typed", confidence: "1" };
+  const add: EstimateRow[] = stay.some((v) => v.field === ESTIMATE_MARK)
+    ? []
+    : [{ ...blank, ...mark }];
+  for (const field of fields)
+    if (totals[field] !== undefined && !stay.some((v) => v.field === field))
+      add.push({
+        ...{ ...blank, field, num: totals[field] },
+        ...{ source: sources?.[field] || "typed", confidence: ESTIMATE_CONFIDENCE },
+      });
+  return { stay, add };
+}
 
 /** The numbers of these rough ones, by id, each field with its number: what two are compared by. */
 export async function roughNumbers(
@@ -310,45 +321,24 @@ export async function roughNumbers(
   return out;
 }
 
-/** What a saved meal keeps of a stima, by field: its mark, and the `fields` it has. */
-export async function savedNumbers(w: Writer, id: string, fields: readonly string[]) {
-  const rows = await w.db
-    .select({ field: catalogValues.field, num: catalogValues.num })
-    .from(catalogValues)
-    .where(
-      and(
-        ownedBy(catalogValues, w.owner),
-        eq(catalogValues.itemId, id),
-        inArray(catalogValues.field, [ESTIMATE_MARK, ...fields]),
-      ),
-    );
-  return new Map(rows.map((v) => [v.field, v.num]));
-}
-
-/** A saved stima written over: only the `fields` that changed, the others keep their source (W-201). */
+/** A saved stima written over: of the eight numbers the composer types, those that changed (W-201). */
 async function rewriteEstimate(
   w: Writer,
   id: string,
-  totals: MealEstimateTotals,
-  fields: readonly string[],
-  sources?: Sources,
+  { per100, sources }: Pick<CheckedLine, "per100" | "sources">,
 ): Promise<void> {
-  const was = await savedNumbers(w, id, fields);
-  const moved = fields.filter((f) =>
-    totals[f] === undefined
-      ? was.has(f)
-      : !was.has(f) || Number(was.get(f)) !== Number(totals[f]),
-  );
-  const old = moved.filter((f) => was.has(f));
-  if (old.length > 0)
-    await w.drop(
-      catalogValues,
-      and(eq(catalogValues.itemId, id), inArray(catalogValues.field, old))!,
+  const its = (fields: readonly string[]) =>
+    and(eq(catalogValues.itemId, id), inArray(catalogValues.field, [...fields]))!;
+  const was = await w.db
+    .select({ field: catalogValues.field, num: catalogValues.num })
+    .from(catalogValues)
+    .where(
+      and(ownedBy(catalogValues, w.owner), its([ESTIMATE_MARK, ...ESTIMATE_FIELDS])),
     );
-  await w.add(catalogValues, [
-    ...(was.has(ESTIMATE_MARK) ? [] : [markRow(id)]),
-    ...totalRows(id, totals, moved, sources),
-  ]);
+  const { stay, add } = estimateRows(id, was, per100, sources, ESTIMATE_FIELDS);
+  const gone = was.filter((v) => !stay.includes(v)).map((v) => v.field);
+  if (gone.length > 0) await w.drop(catalogValues, its(gone));
+  await w.add(catalogValues, add);
 }
 
 /**
@@ -432,8 +422,7 @@ export const replaceRecipeVerb = defineVerb({
     await w.change(catalogItems, eq(catalogItems.id, id), { name });
     await w.drop(catalogParts, eq(catalogParts.itemId, id));
     if (checked.estimate) {
-      const [typed] = checked.lines;
-      await rewriteEstimate(w, id, typed!.per100, ESTIMATE_FIELDS, typed!.sources);
+      await rewriteEstimate(w, id, checked.lines[0]!);
     } else {
       await w.drop(
         catalogValues,
@@ -473,7 +462,7 @@ export const createEstimateRecipeVerb = defineVerb({
       { ...(given ? { id: given } : {}), catalog: "recipe", name },
     ]);
     const id = row!.id;
-    await w.add(catalogValues, [markRow(id), ...totalRows(id, totals)]);
+    await w.add(catalogValues, estimateRows(id, [], totals).add);
     return id;
   },
 });

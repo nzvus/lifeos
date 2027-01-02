@@ -174,7 +174,7 @@ export function checkEntry(
     entry: {
       kind: kind.key,
       day: input.day,
-      // MOD-15, the day's half (the time's is `statusAt` on write): nothing on a day after
+      // MOD-15, the day's half (the time's is `stateAt` on write): nothing on a day after
       // today has happened yet, even with no time (his «non solo giorno», 15 Nov).
       status:
         input.status === "done" && input.day > logicalDay(now, clock)

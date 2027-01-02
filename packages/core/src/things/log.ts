@@ -33,7 +33,8 @@ import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { checkEntry, type CheckedLine } from "../entries/check";
 import { onceById } from "../entries/once";
-import { createEntry, readingOf, setEntryNum, statusAt } from "../entries/write";
+import { stateAt } from "../entries/timing";
+import { createEntry, readingOf, setEntryNum } from "../entries/write";
 import {
   isOffered,
   NEW_LINE_GRAMS,
@@ -171,7 +172,7 @@ const comesLater = async (
 ) =>
   day > ctx.today ||
   (startAt !== null &&
-    statusAt("done", startAt, ctx.now, (await readTiming(db, owner)).slackMin) ===
+    stateAt("done", startAt, (await readTiming(db, owner)).slackMin, ctx.now) ===
       "planned");
 
 const numText = (n: number) => String(Math.round(n * 1000) / 1000);
