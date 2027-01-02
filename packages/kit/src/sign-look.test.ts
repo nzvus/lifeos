@@ -18,6 +18,13 @@ const drawn = (of: RegExp) => rules.filter((r) => of.test(r.body)).map((r) => r.
 /** Pieces no page in use draws: they keep theirs till they are redone or go. */
 const OLD = /^\.k-(seg|spendmark|tb|tt|tc|tdays|done|chart|dh-ground|dh-wx)\b/;
 
+describe("A row's line", () => {
+  it("stands shut and open: where it starts is said for both", () => {
+    // said for a shut row alone, the open one's line had no place and was not drawn (2 Jan)
+    expect(drawn(/--rowin: 46px/)).toEqual([".k-row.dense .k-box.bands > .k-top"]);
+  });
+});
+
 describe("The fill's signs", () => {
   it("the hatch is drawn once, for what is planned", () => {
     const own = drawn(/repeating-linear-gradient\(/).filter((s) => !OLD.test(s));
@@ -25,7 +32,7 @@ describe("The fill's signs", () => {
     expect(own[0]).toContain(".k-shape.planned .k-box::before");
     // shut, a planned row hatches its icon alone
     expect(own[0]).toContain(
-      ".k-row.dense.planned .k-box:not(.is-open) > .k-top > .k-lead",
+      ".k-row.dense.planned .k-box > .k-top > .k-lead",
     );
     // the lines under the cube's columns, 16 px apart: a grid
     expect(own[1]).toBe(".k-cubeview .k-cubesets");

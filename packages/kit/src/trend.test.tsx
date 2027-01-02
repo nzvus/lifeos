@@ -15,11 +15,12 @@ const d: TrendData = {
 };
 
 describe("Trend — an esercizio's time chart (VIS-115)", () => {
-  it("7 · 30 · 90 at its left, the widest on; its key one row of the lines' names", () => {
+  it("7 · 30 · 90 under it, the widest on; its key one row of the lines' names", () => {
     const h = renderToStaticMarkup(<Trend d={d} />);
     expect(h.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(h).toMatch(/aria-pressed="true" aria-label="ultimi 90 giorni"/);
     for (const n of ["Forza", "Volume", "Voto"]) expect(h).toContain(n);
+    expect(h.indexOf("k-trendpick")).toBeLessThan(h.indexOf("k-trendwins"));
   });
   it("a goal's line has its flag, full when typed; a norm, a mean and a plain band none (W-271)", () => {
     const of = (by?: "goal" | "worked" | "norm" | "mean") => {
@@ -32,12 +33,12 @@ describe("Trend — an esercizio's time chart (VIS-115)", () => {
     expect([of("norm"), of("mean"), of()]).toEqual([null, null, null]);
   });
   it("the flag stays in the chart's box and off the last point, at any height", () => {
-    for (let y = 6; y <= 46; y++)
-      for (let last = 6; last <= 46; last++) {
+    for (let y = 6; y <= 42; y++)
+      for (let last = 6; last <= 42; last++) {
         const f = flagAt(y, last, 238);
         expect(f.top).toBeGreaterThanOrEqual(0);
-        // the dates are written from 49 px down, the chart's padding 4 above
-        expect(f.top + 11).toBeLessThanOrEqual(53);
+        // the dates are written from 46 px down, the chart's padding 4 above
+        expect(f.top + 11).toBeLessThanOrEqual(53 - 4);
         expect(f.left).toBeGreaterThanOrEqual(6);
         expect(f.left + 11).toBeLessThanOrEqual(244);
         const onPoint = f.left > 6 && last + 4 > f.top - 3.5 && last + 4 < f.top + 14.5;
@@ -62,7 +63,7 @@ describe("Trend — an esercizio's time chart (VIS-115)", () => {
 describe("Trend — its head (Q-250 (a))", () => {
   const head = (h: string) =>
     h.split('class="k-chead"')[1]?.split("k-trendwins")[0] ?? "";
-  it("the icon, then a tile per line when there are two or more; the windows under it", () => {
+  it("the icon, then a tile per line when there are two or more", () => {
     const h = renderToStaticMarkup(<Trend d={d} />);
     const row = head(h);
     expect(row).toContain("k-chead-icon");
@@ -82,10 +83,23 @@ describe("Trend — its head (Q-250 (a))", () => {
     );
     expect(row).not.toContain("k-chead-line");
   });
-  it("one line, no value (its head says it): the row still, the icon alone, no word on a mark (PAT-115)", () => {
-    const row = head(renderToStaticMarkup(<Trend d={{ ...d, lines: [d.lines[0]!] }} />));
-    expect(row).toContain("k-chead-icon");
-    expect(row).not.toContain("k-chead-line");
+  it("one line, no value (its head says it): no row, its icon is the box's own (fleet P-120)", () => {
+    const h = renderToStaticMarkup(<Trend d={{ ...d, lines: [d.lines[0]!] }} />);
+    expect(h).toContain('class="k-trend one"');
+    expect(h).not.toContain("k-chead");
+  });
+  it("a day's count stands on zero, its foot, filled under; a weight never", () => {
+    const line = { key: "passi", name: "Passi", values: [4000, 8000, 6000, 4000] };
+    const at = (zero?: true) =>
+      renderToStaticMarkup(
+        <Trend d={{ ...d, lines: [{ ...line, ...(zero ? { zero } : {}) }] }} />,
+      );
+    // half of the highest, half of the way from the top (6) to the foot (42)
+    expect(at(true).match(/ r="3.5"/g)).toHaveLength(1);
+    expect(at(true)).toMatch(/cy="24.00" r="3.5"/);
+    expect(at(true)).toContain('class="under"');
+    expect(at()).toMatch(/cy="42.00" r="3.5"/);
+    expect(at()).not.toContain('class="under"');
   });
 });
 
@@ -151,7 +165,7 @@ describe("Trend — a day with no value that says itself (W-218, Q-580 (a))", ()
         d={{ ...gap, lines: [{ ...gap.lines[0]!, values: [null, null, null, null] }] }}
       />,
     );
-    expect(h.match(/<circle class="none" cx="[\d.]+" cy="46.00"/g)).toHaveLength(3);
+    expect(h.match(/<circle class="none" cx="[\d.]+" cy="42.00"/g)).toHaveLength(3);
     expect(h).not.toContain("NaN");
   });
   it("no words for its days: a voto not known stays a gap; the tap says the signs (PAT-115)", () => {

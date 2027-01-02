@@ -18,7 +18,6 @@ const box = (moving?: "in" | "out", expanded = true) =>
       }}
       density="row"
       lead="shut"
-      drawing
       expanded={expanded}
       {...(moving ? { moving } : {})}
       onToggle={() => {}}

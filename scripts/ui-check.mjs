@@ -250,7 +250,7 @@ for (const entry of pages) {
       seen.add(cat + "|" + n + "|" + cls + "|" + prop);
     };
     for (const el of document.querySelectorAll("main *, .k-page *, .k-sheet *")) {
-      if (el.closest("svg, .k-glyph, .k-art, .k-artclip, .k-chart, .k-sky")) continue;
+      if (el.closest("svg, .k-glyph, .k-chart, .k-sky")) continue;
       const cs = getComputedStyle(el);
       if (cs.display === "none") continue;
       const r = el.getBoundingClientRect();

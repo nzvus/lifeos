@@ -42,7 +42,8 @@ import {
   type VariantFace,
   type VariantTile,
 } from "./VariantRow";
-import { FactRow, type Fact } from "./FactRow";
+import { FactNumber, FactRow, type Fact } from "./FactRow";
+import { NumUnit } from "./NumUnit";
 import { BarcodeBand } from "./BarcodeBand";
 import { InfoTile, type InfoTileData } from "./InfoTile";
 import { PrepTiles, PrepTilesWaiting } from "./PrepTiles";
@@ -461,6 +462,10 @@ export function PlanBox({
     ...(childOwn?.head ?? {}),
   };
   const headEntry = rest;
+  // the fact that is the head's own number is typed there, in a pill: no tile says it again
+  // (rule 03; his 1 Dec, the steps's «8.000» twice; fleet P-120)
+  const headed = facts?.find((f) => f.edit && !f.note && f.shown === headEntry.value);
+  const below = facts?.filter((f) => f !== headed);
   const all: PlanAction[] = [
     ...actions,
     // «Come valutiamo» as «?» in the actions row (his §167), not a link under the score
@@ -503,7 +508,23 @@ export function PlanBox({
     <PartLightContext.Provider
       value={{ lit: part, set: setPart, factors: preps?.lit ?? factors, setFactors }}
     >
-      <ThingBox drawing {...place} entry={headEntry} doors={doors} scoreElsewhere>
+      <ThingBox
+        {...place}
+        entry={headEntry}
+        doors={doors}
+        scoreElsewhere
+        {...(headed?.edit
+          ? {
+              typed: (
+                <FactNumber
+                  f={headed}
+                  edit={headed.edit}
+                  shown={<NumUnit v={headed.shown} className="d4" />}
+                />
+              ),
+            }
+          : {})}
+      >
         {onOpened && <Opened on={onOpened} />}
         {/* The zones in one column, one gap between any two (PAT-102; his §148: bars always had
           nothing between them and what came under). */}
@@ -604,7 +625,7 @@ export function PlanBox({
             />
           )}
           {variantKind === "meals" && variantRow}
-          {facts && <FactRow facts={facts} label={factsLabel} />}
+          {below && <FactRow facts={below} label={factsLabel} />}
           {bands.map((b) =>
             "barcode" in b ? (
               // the picked confezione's code in the field (FD-03, W-40 zone 7); a new pick, a new band
