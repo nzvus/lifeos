@@ -111,7 +111,8 @@ export function placeField(el: HTMLElement, target: HTMLElement, host: HTMLEleme
       room.right - text.left < ROOM) &&
     text.left - room.left > room.right - text.right;
   const from = end ? room.left : text.left;
-  const digits = end && written ? digitsEnd(written) : null;
+  // with no digit yet («—») it ends where that did, not at the tile's edge
+  const digits = end && written ? (digitsEnd(written) ?? text.right) : null;
   const box = (el.offsetParent ?? document.documentElement) as HTMLElement;
   const at = box.getBoundingClientRect();
   // a line drawn smaller to fit (`FitLine`) draws its field smaller too

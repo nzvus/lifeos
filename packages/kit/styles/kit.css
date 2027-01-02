@@ -14809,6 +14809,10 @@ button.k-blockhead {
   animation: none;
   background: var(--fact, var(--tile-bg));
 }
+/* the only one is a whole line of the box: as far from its edge as the tiles over and under it */
+.k-box.bands .k-kinrow.k-facts:not(.k-sfactown) > .k-fact:only-child {
+  padding-inline: var(--cell-x);
+}
 .k-box.bands .k-kinrow.k-facts:not(.k-sfactown) > .k-fact.drawn {
   background: color-mix(in srgb, var(--fam) var(--own-ground), transparent);
 }
