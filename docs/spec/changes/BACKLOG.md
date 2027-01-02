@@ -306,6 +306,11 @@ is now (its outcome, its parts, their order), and says which older part it chang
   tap to say hunger: the user said no (25 Dec).
   **Judged by:** the voti that move, all listed; the hint on three pasti of a real day, its reason true by the numbers.
 
+- **W-289** *(the user's 2 Jan, on the pictures of #898; verbatim, whole)* «Ma è normale che alcune tile abbiano contorno e altee no? E le differenze di palette sono volute? E il design funzionale viene rispettato?»
+  **Read as (Claude):** the language of 1 January (an edge = press me, the accent = chosen) is kept in one box and not in the next; every tile keeps it, held by a check. **Measured** (`ui-check.mjs --edges`; `LIFEOS/review/2027-01-02/edges/NOTES.md`): 2.196 of 3.414 things at 360, dark, say what they are.
+  **Decided by Claude, 2 Jan**, the yes of 1 January over the older line (undo: the older line stands): a chosen chip is the accent, not ink (VIS-85, PAT-13); what opens has the edge beside its corner, the box's halves too (PAT-13, Q-462); the one yes key stands on 20 % of the accent (VIS-85).
+  **Left:** mend it in the kit, a draft after #898, before and now in pictures; **not merged before the user's look**. The spec's old lines change in the same commit. Theirs to say: what a thing in a list, neither planned nor happened, stands on (its own colour today).
+
 ## Later
 
 - **W-284** **When, what, how sure, against what: said one way in the whole app** (a study; it joins what W-154, W-219, W-267 and W-271 each asked alone)
