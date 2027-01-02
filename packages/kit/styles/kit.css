@@ -29,6 +29,13 @@
      stesso kit… padding, ombre») */
   --tile-r: 6px;
   --tile-bg: color-mix(in srgb, var(--ink) var(--tile-ground), transparent);
+  /* «press me», a thin edge; chosen, and the one yes key: the accent's ground with its edge, never
+     ink (fleet P-120; VIS-85, W-289). The yes key's ground hides what slides under it */
+  --press-line: inset 0 0 0 1px
+    color-mix(in srgb, var(--ink) var(--press-edge), transparent);
+  --chosen: color-mix(in srgb, var(--herb) var(--chosen-ground), transparent);
+  --chosen-rim: color-mix(in srgb, var(--herb) var(--chosen-edge), transparent);
+  --chosen-line: inset 0 0 0 1px var(--chosen-rim);
   --r-control: 8px;
   --r-row: 12px;
   --r-card: 16px;
@@ -145,9 +152,12 @@
   font-family: var(--font-body);
   font-size: var(--fs-b3);
   line-height: var(--lh-b3);
-  border: 1px solid var(--hairline);
+  border: 1px solid transparent;
   color: var(--ink);
-  background: var(--sheet);
+  background: color-mix(in srgb, var(--ink) var(--pill), transparent) border-box;
+}
+:is(a, button).k-pill {
+  box-shadow: var(--press-line);
 }
 /* Every native control speaks the page's font (bars-study §23.2: the Stepper's − + were Arial). */
 button,
@@ -186,10 +196,6 @@ textarea {
   background: var(--sheet);
   cursor: pointer;
   text-decoration: none;
-}
-.k-chip[aria-pressed="true"] {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 1px var(--ink);
 }
 /* the touch target stays 44 high around a smaller control (PRD-12, VIS-05; §131); a chip that
    holds its own targets (role="group": the dock's passi, a placed chip) gets none — drawn over
@@ -970,10 +976,9 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 8px 12px;
-  border: 1px solid var(--hairline);
+  padding: 9px 13px;
   border-radius: var(--r-row);
-  background: var(--sheet);
+  background: var(--tile-bg);
 }
 .k-stat .v {
   font-family: var(--font-display);
@@ -998,9 +1003,10 @@ textarea {
   min-width: 0;
 }
 .k-chip.on {
-  background: var(--ink);
-  color: var(--sheet);
-  border-color: var(--ink);
+  border-color: var(--chosen-rim);
+  background: var(--chosen);
+  color: var(--ink);
+  --muted: var(--ink);
 }
 /* the scrim dims in both themes: black, never --ink (light in dark mode) */
 .k-sheet-wrap {
@@ -1094,12 +1100,10 @@ textarea {
   color: var(--ink);
 }
 .k-week a[aria-current="date"] {
-  background: var(--ink);
-  color: var(--sheet);
-}
-.k-week a[aria-current="date"] .k-meta,
-.k-week a[aria-current="date"] .k-num {
-  color: var(--sheet);
+  background: var(--chosen);
+  box-shadow: var(--chosen-line);
+  color: var(--ink);
+  --muted: var(--ink);
 }
 .k-week .tag {
   font-family: var(--font-display);
@@ -1113,8 +1117,7 @@ textarea {
   white-space: nowrap;
 }
 .k-week a[aria-current="date"] .tag {
-  color: var(--sheet);
-  opacity: 0.8;
+  color: var(--ink);
 }
 .k-week .sc {
   width: 70%;
@@ -1304,9 +1307,10 @@ textarea {
   line-height: 12px;
 }
 .k-scale button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--sheet);
-  border-color: var(--ink);
+  border-color: var(--chosen-rim);
+  background: var(--chosen);
+  color: var(--ink);
+  --muted: var(--ink);
 }
 .k-text {
   height: var(--touch);
@@ -1809,15 +1813,17 @@ textarea {
   position: relative;
 }
 .k-btn.primary {
+  --yes: var(--herb);
   flex: 1 0 auto;
-  border-color: var(--herb);
-  background: var(--herb);
-  color: var(--sheet);
+  border-color: color-mix(in srgb, var(--yes) var(--chosen-edge), transparent);
+  background: color-mix(in srgb, var(--yes) var(--chosen-ground), var(--paper));
+  color: var(--ink);
+  font-weight: 700;
   font-size: var(--fs-d3);
   line-height: var(--lh-d3);
 }
 /* beside it, or round: the plain ground, a thin edge says «press me» (fleet P-120) */
-.k-btn:is(.secondary, .act),
+.k-btn:is(.secondary, .act, .icon),
 .k-listnext {
   border-color: color-mix(in srgb, var(--ink) var(--press-edge), transparent);
   background: var(--tile-bg);
@@ -1890,7 +1896,7 @@ textarea {
   border-right-color: transparent;
   animation: k-spin 0.8s linear infinite;
 }
-:is(.k-btn.secondary, .k-btn.act, .k-btn.link, .k-btn.icon)[aria-busy="true"]::after {
+.k-btn[aria-busy="true"]::after {
   border-color: var(--ink);
   border-right-color: transparent;
 }
@@ -1929,14 +1935,16 @@ textarea {
   padding: 0 8px;
 }
 .k-choice button[aria-checked="true"] {
-  background: var(--sheet);
+  background: var(--chosen);
+  box-shadow: var(--chosen-line);
   color: var(--ink);
-  box-shadow: 0 0 0 1px var(--ink);
+  --muted: var(--ink);
 }
-.k-chip[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--sheet);
-  border-color: var(--ink);
+.k-chip:is([aria-pressed="true"], :has(> input:checked)) {
+  border-color: var(--chosen-rim);
+  background: var(--chosen);
+  color: var(--ink);
+  --muted: var(--ink);
   box-shadow: none;
 }
 .k-tabs {
@@ -2115,8 +2123,7 @@ textarea {
   text-underline-offset: 3px;
 }
 .k-btn.primary.danger {
-  border-color: var(--tomato);
-  background: var(--tomato);
+  --yes: var(--tomato);
 }
 @media (prefers-reduced-motion: reduce) {
   .k-skel {
@@ -2748,9 +2755,10 @@ button.k-link {
   text-decoration: none;
 }
 .k-choice a[aria-current="true"] {
-  background: var(--sheet);
+  background: var(--chosen);
+  box-shadow: var(--chosen-line);
   color: var(--ink);
-  box-shadow: 0 0 0 1px var(--ink);
+  --muted: var(--ink);
 }
 /* zones (dossiers/ranges.md §6): a thin band along the bottom of the number's own bar, glued to it */
 .k-track.zoned,
@@ -2916,11 +2924,6 @@ button.k-link {
   opacity: 0;
   margin: 0;
   cursor: pointer;
-}
-.k-chip:has(> input:checked) {
-  background: var(--ink);
-  color: var(--sheet);
-  border-color: var(--ink);
 }
 .k-chip:has(> input:focus-visible) {
   outline: var(--ring) solid var(--focus);
@@ -4576,8 +4579,8 @@ body:has(> .k-shell > .k-nav):has(.k-dock) .k-toastbar {
   min-height: var(--ctl-dense);
 }
 .k-hchip.static {
-  border-color: var(--hairline);
-  background: transparent;
+  border-color: transparent;
+  background: var(--tile-bg) border-box;
   cursor: default;
 }
 .k-doorbar-fill {
@@ -5858,8 +5861,10 @@ button.k-sfact.k-grown::after,
   flex: none;
 }
 .k-grownkey.on {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--chosen);
+  box-shadow: var(--chosen-line);
+  color: var(--ink);
+  --muted: var(--ink);
 }
 .k-growntype.name {
   flex: 1 1 0;
@@ -5903,8 +5908,10 @@ button.k-sfact.k-grown::after,
   color: var(--ink);
 }
 .k-grownask.on {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--chosen);
+  box-shadow: var(--chosen-line);
+  color: var(--ink);
+  --muted: var(--ink);
 }
 /* drawn 36, touched 44: into the ground's edge and the gap beside */
 :is(.k-grownask, .k-grownline .k-choiceopt)::before {
@@ -6071,8 +6078,10 @@ html:has(.k-voto-grid .k-grownpart) {
   font-weight: 700;
 }
 .k-choicelist.inside .k-chip.k-choiceopt.on {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--chosen);
+  box-shadow: var(--chosen-line);
+  color: var(--ink);
+  --muted: var(--ink);
 }
 /* a class's number and its name are one thing, side by side */
 .k-choicelist.inside .k-choicesub {
@@ -6435,7 +6444,7 @@ html:has(.k-voto-grid .k-grownpart) {
   justify-content: flex-start;
   gap: 6px;
 }
-/* the two halves: the view shown now a tone lighter while shut, the open one filled (his §170) */
+/* the two halves, each with its edge; the one shown last in full ink while shut, the open one chosen */
 .k-xorhalf {
   color: var(--muted);
   font-family: var(--font-display);
@@ -6445,11 +6454,12 @@ html:has(.k-voto-grid .k-grownpart) {
 }
 .k-box.bands .k-xor > .k-xorhalf.now {
   color: var(--ink);
-  background: color-mix(in oklab, var(--ink) 16%, transparent);
 }
 .k-box.bands .k-xor > .k-xorhalf.on {
-  color: var(--paper);
-  background: var(--ink);
+  background: var(--chosen);
+  box-shadow: var(--chosen-line);
+  color: var(--ink);
+  --muted: var(--ink);
 }
 .k-box.bands .k-zones > .k-xorpanel {
   max-height: 320px;
@@ -6872,7 +6882,10 @@ button.k-kname::after {
 }
 /* the door that is open is lit, as every chip (its words are the sheet's colour) */
 .k-box.bands .k-doorbar .k-doors > [aria-pressed="true"] {
-  background: var(--ink);
+  background: var(--chosen);
+  box-shadow: var(--chosen-line);
+  color: var(--ink);
+  --muted: var(--ink);
 }
 .k-box.bands .k-doorbar {
   border-top: 0;
@@ -8298,8 +8311,8 @@ body > .k-page {
   color: var(--herb);
 }
 .k-repeat-key.tick[aria-pressed="true"] {
-  background: var(--herb);
-  color: var(--paper);
+  background: var(--chosen);
+  --edge: var(--chosen-rim);
 }
 .k-repeat-key:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.35;
@@ -10693,6 +10706,7 @@ body > .k-page {
 .k-btn.primary.k-clockkey.work {
   border-color: var(--fam, var(--herb));
   background: var(--fam, var(--herb));
+  color: var(--sheet);
 }
 .k-btn.primary.k-clockkey.wait {
   border-color: color-mix(in srgb, var(--fam, var(--herb)) var(--own-edge), transparent);
@@ -13166,8 +13180,10 @@ button.k-ring-sq > .k-num {
 }
 /* no source has a number for it (Q-416 (a)): no fill, its edge faint — a tile turned off */
 .k-statorow > .k-stato.k-hchip.nodata {
-  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
   background-image: none;
+}
+.k-statorow > .k-stato.k-hchip.nodata:not(.on) {
+  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
 }
 /* a riga's stati on, drawn first in its second line, open or shut (Q-414, his W-148) */
 .k-metadraw {
@@ -15128,8 +15144,10 @@ a.k-fact {
 .k-months > .on {
   flex: 1.6 0 max-content;
   padding: 0 var(--space-row);
-  background: var(--ink);
-  color: var(--sheet);
+  background: var(--chosen);
+  box-shadow: var(--chosen-line);
+  color: var(--ink);
+  --muted: var(--ink);
 }
 .k-timerow {
   position: relative;
@@ -15394,11 +15412,13 @@ a.k-fact {
   border: 0;
   border-radius: var(--r-control);
   background: color-mix(in srgb, var(--ink) 16%, transparent);
-  box-shadow: none;
   color: var(--ink);
   font: 600 var(--ctl-fs) / var(--ctl-lh) var(--font-display);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.k-timeground .k-btn:is(.k-box.bands .k-btn.act, *) {
+  box-shadow: var(--press-line);
 }
 /* touched at 44: into the ground's edge and half the gap beside; what waits spins there instead */
 .k-timeground .k-btn:is(.k-box.bands .k-btn, *)::before {
@@ -15687,4 +15707,73 @@ button.k-now::before {
 /* in an opened box its sign's sentence is one tile more, a gap before the next */
 .k-box.bands > .k-infotile {
   margin-bottom: var(--gap);
+}
+
+/* ---------- an edge says «press me», on every piece that is pressed and has no line of its own
+   (fleet P-120; PAT-13, W-289): a key, a choice, a half, what opens. Grown it runs down into its part,
+   chosen it has the accent's: neither takes this one. The corner stays, it says what the tap does ---------- */
+:is(
+    .k-grownask,
+    .k-grownkey,
+    .k-growntype:has(> button),
+    .k-choicelist.inside .k-choiceopt,
+    .k-choice > *,
+    .k-choicelist.inside .k-listnext,
+    .k-xorhalf,
+    .k-months > *,
+    .k-gap button,
+    button.k-kcell,
+    button.k-sfact,
+    button.k-bal,
+    button.k-hours-key,
+    button.k-wxhead,
+    button.k-iadd,
+    button.k-part,
+    .k-iname:has(> button),
+    .k-igo,
+    .k-msky-scroll:has(> .k-msky-bars)
+  ):is(.k-box.bands .k-choicelist.inside .k-chip.k-listnext, *):not(
+    .on,
+    .k-grown,
+    .k-grown > *,
+    [aria-expanded="true"],
+    [aria-pressed="true"],
+    [aria-checked="true"],
+    [aria-current]
+  ) {
+  box-shadow: var(--press-line);
+}
+/* beside the stripe of its colour, and round the light of a box shut */
+.k-infotile.explain:has(> button.txt:not([aria-expanded="true"])) {
+  box-shadow:
+    inset 3px 0 0 var(--id, var(--muted)),
+    var(--press-line);
+}
+button.k-wxt:not(.k-grown, [aria-expanded="true"]) {
+  box-shadow:
+    inset 2px 0 0 color-mix(in srgb, var(--sky-a, var(--muted)) 80%, transparent),
+    var(--press-line);
+}
+.k-pick .k-box,
+.k-box:not(.is-open, .k-row.dense *):has(> .k-top button.k-head) {
+  box-shadow:
+    inset 0 0 0 1px
+      color-mix(in srgb, var(--fam, var(--ink)) var(--own-edge), transparent),
+    inset 0 0 12px 1px var(--l2);
+}
+/* where what it holds covers its ground, or its tile is round it: the line lies over */
+.k-facthead::before,
+.k-msky-name:not([aria-expanded="true"])::before,
+.k-voto-shut > .k-voto-strip::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--press-line);
+  pointer-events: none;
+}
+.k-facthead::before,
+.k-msky-name::before {
+  border-radius: var(--r-control);
 }

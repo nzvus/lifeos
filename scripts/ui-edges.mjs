@@ -229,6 +229,8 @@ export function edgesInPage() {
     ) ||
     (e.hasAttribute("aria-current") && e.getAttribute("aria-current") !== "false") ||
     e.matches(".on, .picked, :checked");
+  // not chosen, in sight: the page's band, `.on` once scrolled to
+  const picked = (t) => t.matches(".on, .picked") && !t.matches(".k-band");
 
   const out = [];
   const tiles = new Set();
@@ -237,7 +239,7 @@ export function edgesInPage() {
     if (tile) tiles.add(tile);
     const edge = edgeOf(e, tile);
     const ground = tile ? groundOf(tile) : [0, 0, 0, 0];
-    const on = isOn(e) || (tile ? tile.matches(".on, .picked") : false);
+    const on = isOn(e) || (tile ? picked(tile) : false);
     // grown, it runs down into its part and has no edge of its own (PAT-13)
     const joined = !!e.closest(".k-grown");
     const grown = joined || e.getAttribute("aria-expanded") === "true";
@@ -312,7 +314,9 @@ export function edgesInPage() {
       bad: "",
     };
     // what asks to be looked at, or warns, has its own edge: no press (the language, «Amber», «Red»)
-    if (edge && !["careful", "alert"].includes(r.edge)) r.bad = "fact, an edge";
+    // the ring of a planned hour is that day's own mark (design.md, «Where a surface leaves the drawing»)
+    const hour = s.matches(".k-timehour.planned, .k-timehour.running");
+    if (edge && !hour && !["careful", "alert"].includes(r.edge)) r.bad = "fact, an edge";
     else if (r.ground === "accent") r.bad = "fact, the accent";
     out.push(r);
   }

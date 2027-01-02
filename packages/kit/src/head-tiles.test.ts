@@ -15,9 +15,9 @@ const rule = (selector: string) => {
 };
 
 describe("a box's head in tiles", () => {
-  it("the open door is lit under its dark words", () => {
+  it("the open door stands on the accent, as all that is chosen (VIS-85)", () => {
     expect(rule('.k-doorbar .k-doors > [aria-pressed="true"]')).toMatch(
-      /background: var\(--ink\);/,
+      /background: var\(--chosen\);\s+box-shadow: var\(--chosen-line\);/,
     );
   });
   it("an opened day's key whose panel is open has the timeline's open mark, no slab of ink", () => {
@@ -27,7 +27,7 @@ describe("a box's head in tiles", () => {
     expect(look).toContain("color-mix(in srgb, var(--fam) 26%, transparent)");
     expect(look).not.toContain("var(--ink)");
     expect(rule(".k-choicelist.inside .k-chip.k-choiceopt.on")).toMatch(
-      /background: var\(--ink\);\s+color: var\(--paper\);/,
+      /background: var\(--chosen\);\s+box-shadow: var\(--chosen-line\);/,
     );
   });
   it("an action beside a name on two lines is as tall as it", () => {

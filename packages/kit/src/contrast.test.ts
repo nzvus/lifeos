@@ -80,4 +80,15 @@ describe.each([
     });
     expect(low).toEqual([]);
   });
+
+  it("on what is chosen, the accent at its strength: ink 4.5 (muted words there are ink), a sign in the accent 3 (W-289)", () => {
+    const strength = Number(/--chosen-ground:\s*(\d+)%/.exec(css)![1]) / 100;
+    const low = ["--paper", "--sheet"].flatMap((g) => {
+      const ground = mix(p.get("--herb")!, strength, p.get(g)!);
+      return ["--ink", "--herb"]
+        .map((k) => [g, k, contrast(p.get(k)!, ground)] as const)
+        .filter(([, k, r]) => r < (k === "--herb" ? 3 : 4.5));
+    });
+    expect(low).toEqual([]);
+  });
 });

@@ -87,7 +87,7 @@ describe("What asks to be looked at, and a fact that leads elsewhere (FD-08, BD-
 
 describe("A sheet and the keys beside the main one (VIS-85, PAT-63, fleet P-120)", () => {
   it("one plain ground and one thin edge, drawn once; the sheet casts no light", () => {
-    const key = rules.filter((r) => r.sel === ".k-btn:is(.secondary, .act), .k-listnext");
+    const key = rules.filter((r) => r.sel === ".k-btn:is(.secondary, .act, .icon), .k-listnext");
     expect(key).toHaveLength(1);
     expect(key[0]!.body).toMatch(/--press-edge[\s\S]*background: var\(--tile-bg\)/);
     // the border is the edge: one more inside it, in a box, drew it twice

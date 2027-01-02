@@ -163,6 +163,10 @@ async function measured(page: Page): Promise<string[]> {
     siblings: (await page.evaluate(siblingsInPage, 24))
       .filter((c) => !c.startsWith("empty band"))
       .map((c) => c.replace(/\d+([/,×]\s?\d+)*/g, "#")),
+    // what its look says against what it is, by piece: no words, they are the data's (W-289)
+    edge: (await page.evaluate(edgesInPage))
+      .filter((r) => r.bad)
+      .map((r) => `${r.bad}: ${r.what}`),
   };
   return Object.entries(r).flatMap(([rule, cases]) => cases.map((c) => rule + ": " + c));
 }
