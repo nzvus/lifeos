@@ -8,7 +8,7 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { addDays } from "../engines/time";
-import { loadDay, loadDays } from "./index";
+import { loadDay, loadDays, readDays } from "./index";
 import { dayMinute } from "./timeline";
 
 /** v1's fixture with this test's post-workout meal, converted once before v1's converter left (Q-530 (a)). */
@@ -53,6 +53,69 @@ describe("one logical day (V-01)", () => {
     expect(days.map((d) => d.day)).toEqual([addDays(DAY, -1), DAY, addDays(DAY, 1)]);
     expect(days[1]).toEqual(await loadDay(db, a, DAY));
     expect((await loadDays(db, b, DAY, DAY))[0]!.timed).toEqual([]);
+  });
+
+  it("a range keeps a spesa and a pasto each on its own day, with what hangs from them (PAT-114, DT-30)", async () => {
+    const [spent, ate] = ["2026-12-20", "2026-12-21"] as const;
+    const item = async (catalog: string, name: string) =>
+      (
+        await db
+          .insert(s.catalogItems)
+          .values({ userId: a.id, catalog, name })
+          .returning({ id: s.catalogItems.id })
+      )[0]!.id;
+    const [shop, carrot] = [await item("money", "Spesa"), await item("food", "Carote")];
+    await db.insert(s.catalogValues).values([
+      { userId: a.id, itemId: carrot, field: "group", text: "veg" },
+      { userId: a.id, itemId: carrot, field: "kcal", num: "41" },
+    ]);
+    const spesa = await add(a, { kind: "expense", day: spent });
+    const meal = await add(a, { day: ate });
+    const theirs = await add(b, { kind: "expense", day: spent });
+    await db.insert(s.moneyMovements).values([
+      { userId: a.id, entryId: spesa, amountCents: 1250, categoryId: shop },
+      { userId: b.id, entryId: theirs, amountCents: 999 },
+    ]);
+    const mine = { userId: a.id, entryId: meal };
+    await db.insert(s.entryValues).values({ ...mine, field: "servings", num: "2" });
+    const [line] = await db
+      .insert(s.entryLines)
+      .values({
+        ...mine,
+        position: 0,
+        itemId: carrot,
+        name: "Carote",
+        quantity: "91",
+        unit: "g",
+      })
+      .returning({ id: s.entryLines.id });
+    await db
+      .insert(s.entryLineValues)
+      .values({ userId: a.id, lineId: line!.id, field: "kcal", num: "41" });
+    await db.insert(s.trainingSets).values({ ...mine, position: 0, reps: 5 });
+    await db
+      .insert(s.entryLinks)
+      .values({ userId: a.id, fromId: meal, toId: spesa, relation: "related" });
+
+    const days = await readDays(db, a, spent, ate);
+    const held = days.map((d) => [
+      d.entries.map((e) => e.id),
+      d.money.map((m) => [m.entryId, m.amountCents, m.categoryId]),
+      d.values.map((v) => v.field),
+      d.lines.map((l) => l.name),
+      d.lineValues.map((v) => v.field),
+      d.sets.map((x) => x.reps),
+      d.links.map((l) => l.toId),
+    ]);
+    expect(held).toEqual([
+      [[spesa], [[spesa, 1250, shop]], [], [], [], [], []],
+      [[meal], [], ["servings"], ["Carote"], ["kcal"], [5], [spesa]],
+    ]);
+    // the names and the drawings' words are the range's; a number is no drawing
+    for (const d of days) {
+      expect(d.items.map((i) => i.name).sort()).toEqual(["Carote", "Spesa"]);
+      expect(d.itemValues).toEqual([{ itemId: carrot, field: "group", text: "veg" }]);
+    }
   });
 
   it("sorts the timed entries by their minute of the day; sleep sits at the wake", async () => {
