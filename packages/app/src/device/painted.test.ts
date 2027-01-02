@@ -275,7 +275,9 @@ describe("the guard in the page", () => {
       stopPropagation: () => (stopped += 1),
     });
     tap(event(glass));
-    expect(window.lifeosTaps).toEqual([["glass", 0, 1, expect.any(Number), true]]);
+    expect(window.lifeosTaps).toEqual([
+      ["glass", 0, 1, expect.any(Number), true, expect.any(String)],
+    ]);
     expect(JSON.parse(kept[0]!)).toEqual(window.lifeosTaps);
     // the live day's, and the rest of the page's: not the drawing's
     tap(event({ ...glass, early: false }));
