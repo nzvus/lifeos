@@ -3,11 +3,16 @@
  * `2026-12-18-acqua-local`, slice 9 «Seen on the way»): no send after it, the wait's timer dropped.
  * The sync itself is tested between a phone and a server in `app/api/sync/device.db.test.ts`.
  */
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "@lifeos/core/db/db";
+import { createTestDb } from "@lifeos/core/db/test-db";
 import { Device, type Transport } from "./device";
 
 describe("Device.close (DT-60)", () => {
+  let t: Awaited<ReturnType<typeof createTestDb>>;
+  beforeAll(async () => void (t = await createTestDb({ reads: "plain" })));
+  afterAll(() => t.close());
+
   it("sends nothing after it and drops the wait's timer", async () => {
     const calls: string[] = [];
     const net: Transport = {
@@ -15,9 +20,12 @@ describe("Device.close (DT-60)", () => {
       load: async () => (calls.push("load"), { status: 500, body: null }),
     };
     let dropped = 0;
-    const d = new Device({} as Db, net, { later: () => () => void dropped++ });
-    // a wait under way, as after a server error: its timer set
-    (d as unknown as { cancel: () => void }).cancel = () => void dropped++;
+    const later = () => () => void dropped++;
+    const d = new Device(t.db as unknown as Db, net, { later });
+    await d.open();
+    // open, it asks the server; its error leaves a wait, the timer set
+    await d.sync();
+    expect(calls.splice(0)).toEqual(["load"]);
     await d.close();
     expect(dropped).toBe(1);
     await d.sync();

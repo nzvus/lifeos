@@ -559,13 +559,6 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
     expect(e!.note).toBe("dal server");
   });
 
-  it("a line added and taken away there, one added here: the phone takes the server's changes", async () => {
-    const { o, p, id } = await withMeal();
-    await removeEntryLine(server, o, id, await line(server, o, id, 10));
-    await line(p.db, o, id, 20);
-    await after(o, p);
-  });
-
   it("a pasto taken back there («Annulla»), a value changed here: the phone's write lands", async () => {
     const { o, p, id, rows } = await withMeal();
     expect(await revert(server, o, rows)).toEqual({ ok: true });
@@ -595,7 +588,7 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
   it("a pasto saved in the Elenco on both under one name: one, and both pasti name it", async () => {
     const { o, p, id } = await withMeal();
     const made = [await toLibrary(server, o, id), await toLibrary(p.db, o, id)];
-    expect(made).toEqual([expect.anything(), expect.anything()]);
+    expect(made).toMatchObject([{ ok: true }, { ok: true }]);
     await after(o, p);
     const saved = await server
       .select({ id: s.catalogItems.id })

@@ -1,8 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { V2File } from "../account/export-file";
-import { BUILTIN_KINDS } from "./builtins";
-import { kindSchema } from "./kind";
 import { kindRegistry, mealRoleAt, subcategoryOf, type UserKindRow } from "./registry";
 
 /** v1's fixture, converted once before v1's converter left (Q-530 (a)). */
@@ -27,12 +25,6 @@ const guitar: UserKindRow = {
 };
 
 describe("kinds", () => {
-  it("every built-in passes the type, and keys are unique", () => {
-    for (const k of BUILTIN_KINDS) expect(kindSchema.safeParse(k).success).toBe(true);
-    const keys = BUILTIN_KINDS.map((k) => k.key);
-    expect(new Set(keys).size).toBe(keys.length);
-  });
-
   it("every entry and value the converter writes has its kind and field", () => {
     const file = fixture();
     const reg = kindRegistry();

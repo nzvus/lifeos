@@ -3,7 +3,7 @@
 // The days the band never wrote are the other `equal-*` tests', unedited. Made-up rows.
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { bandFacts, sleepRead, stepsRead } from "../band";
+import { bandFacts } from "../band";
 import { bandOf, sleepRows, stepCounts } from "../band/items";
 import { day as summary, minutes, night, none, ROME } from "../band/test-band";
 import { putBandVerb } from "../band/write";
@@ -109,6 +109,16 @@ async function someone(name: string) {
 const counts = (rows: { day: string; n: number }[]) =>
   Object.fromEntries(rows.map((x) => [x.day, x.n]));
 
+/** The days an answer knows, each with its number. */
+const known = (a: Awaited<ReturnType<typeof readGoalMeasure>>) => {
+  if (!a || !("measures" in a)) throw new Error("no answer");
+  return Object.fromEntries(
+    a.measures[0]!.points.flatMap((p) =>
+      p.done.known ? [[p.window.from, Number(p.done.value)]] : [],
+    ),
+  );
+};
+
 async function agree(o: Owner) {
   const { clock } = await readClock(db, o);
   const read = counts(totalByDay(await readNumbers(db, o, "steps", "steps", D0, LAST)));
@@ -121,14 +131,10 @@ async function agree(o: Owner) {
     per: "day",
     aggregate: { type: "mean" },
   });
-  if (!("measures" in answer)) throw new Error("no answer");
-  const asked = Object.fromEntries(
-    answer.measures[0]!.points.flatMap((p) =>
-      p.done.known ? [[p.window.from, Number(p.done.value)]] : [],
-    ),
-  );
-  expect(asked).toEqual(read);
-  expect(await readGoalMeasure(db, o, { source: "steps", since: D0 }, LAST)).toBeTruthy();
+  expect(known(answer)).toEqual(read);
+  // a goal's steps: the 7 days to the last, every one of these among them
+  const goal = await readGoalMeasure(db, o, { source: "steps", since: D0 }, LAST);
+  expect(known(goal)).toEqual(read);
 
   // the energy engine: its day's total, with no span on foot
   const rows = await readEnergyRows(db, o, D0, LAST);
@@ -202,16 +208,10 @@ async function agree(o: Owner) {
     per: "day",
     aggregate: { type: "sum" },
   });
-  if (!("measures" in lengths)) throw new Error("no answer");
-  const minutesOf = Object.fromEntries(
-    lengths.measures[0]!.points.flatMap((p) =>
-      p.done.known ? [[p.window.from, Number(p.done.value)]] : [],
-    ),
-  );
   const ofSpans: Record<string, number> = {};
   for (const s of spans)
     ofSpans[s.day] = (ofSpans[s.day] ?? 0) + (+s.end - +s.start) / 60_000;
-  expect(minutesOf).toEqual(ofSpans);
+  expect(known(lengths)).toEqual(ofSpans);
   const { also } = await readDaysAnd(db, o, LAST, LAST, undefined, {
     types: SLEEP_KINDS,
     from: D0,
@@ -260,6 +260,4 @@ it("every reader of a band's days says one count and one night", async () => {
     met.twice += all.length - once.length;
   }
   for (const [k, n] of Object.entries(met)) expect(n, k).toBeGreaterThan(5);
-  // the rules are the module's, not this test's
-  expect(stepsRead([]).length + sleepRead([]).length).toBe(0);
 });

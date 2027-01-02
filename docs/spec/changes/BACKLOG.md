@@ -692,12 +692,13 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (3) [not begun] what the server refused and the phone set aside can be seen and taken back: today a toast counts it, no screen shows it.
   (4) [not begun] the device emptied for a new owner. (5) [not begun] more than two days kept for the start.
   (6) [half] ×6 the phone's own app: Oggi on the device by a switch in Impostazioni, off, and the pausa's ring (#778); seen on a simulated phone, `own.md`.
-  It goes over the one of 23 Dec, sign-in kept, and its pages renew themselves at an opening with network. The user has it on the real phone since 27 Dec: «ho fatto la cosa e funziona». Left:
+  The user has it on the real phone since 27 Dec: «ho fatto la cosa e funziona». Left:
   `sw.js` `day` and `file` fall back to the network when a cache cannot be read (Chrome's Oggi too).
   Then the computer's (it changes Q-585 (a)).
   (7) [not begun] the gym and the Elenco on the device, then Andamento and the days to come; then on for everybody.
   (8) [not begun] two faults of Oggi on the device, 1 Jan, in main since 26 Dec: the day drawn ahead reads the kit's `data-grow` as its own (`painted.ts` 251, `grown.ts` 64), throws, and
-  the bars after it have no height till the live day comes; `HeldLost` at a start (`held.ts` 159). CI does not run the offline suite, red on main.
+  the bars after it have no height till the live day comes; `HeldLost` at a start (`held.ts` 159). Not in CI, the offline suite is red on main: `offline-whole`, `offline-writes`: «Cannot read properties of undefined
+  (reading '1')», 9 tests skipped; `offline-start` line 93, an early tap never counted; `offline-leave` «frozen tab», red 3 of 5.
   **Here:** `packages/app/src/device/` (`start` the switch, `worker`, `acts`, `painted` the ready drawing, `unsent`, `leave`) · `core/sync/` · `shells/phone`
   (Capacitor, `Band.java`) · `2026-12-23-phone-app/install.md`.
   **Decided:** the phone's own app before the rest of the list (the user's «yc», 26 Dec; it changes Q-681 (a) for (6) only); Capacitor on the phone, Chrome's installed
@@ -799,7 +800,9 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (3) [half] branches merged into main: 137 on x1yoga, 587 on archlinux, with 61 and 107 worktrees (27 Dec); deleted by a list, on the user's word. The 58 not merged: each keeps its
   item, or goes to `archive/`. `w233-left`, `gym-why`, `w216-*` hold work an item names.
   (4) [half] the slop audit: all code read, 165 cuts each tried by a second agent (`LIFEOS/review/2027-01-01/slop/NOTES.md`). [done] 2 Jan: the scripts run once, long ago (#873);
-  the code nobody calls (`slop-b`), with `linkEntryItem`, kept on 15 Dec and now done by `toLibraryVerb`. Left, built on branches, `MERGE.md` there says how: code written twice, tests that cannot fail, the pasted old reads. Code written for a screen still to come stays. Ledger `.claude/converge/slop.jsonl`. Undo: `git revert` of a kind's merge.
+  the code nobody calls (#874), with `linkEntryItem`, kept on 15 Dec and now done by `toLibraryVerb`; code written twice (#876); tests that could not fail, each seen red on broken code
+  (`slop-d`). Left: the pasted old reads (`equal-*`), small tests first. For who next opens `kit.css`: no user left of `.k-dh-` facts, ground, level, now, plot, sky, tap, top, words, wx;
+  with `wx` goes its test in `day-card.test.tsx`, and with all the `kit.css#nobody` rows of `signs.json`. Code written for a screen still to come stays. Ledger `.claude/converge/slop.jsonl`. Undo: `git revert` of a kind's merge.
   (5) [not begun] `autopilot` step 3 cut to what fleet's `features/lead.md` does not say, after its reread of 17 Jan 2027, which needs it whole.
   **Here:** `git branch --merged origin/main` · `git worktree list` · `LIFEOS/review/2026-12-23/branches-24-dec.md` (57 looked at one by one) ·
   `.claude/skills/autopilot/SKILL.md`.

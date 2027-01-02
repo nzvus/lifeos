@@ -78,7 +78,7 @@ describe("one logical day (V-01)", () => {
     const session = day.timed.find((i) => i.id === SESSION)!;
     expect(session.children.map((c) => c.kind.key)).toEqual(["session_exercise"]);
     expect(session.children[0]!.sets.length).toBeGreaterThan(0);
-    expect(session.children[0]!.item?.name).not.toBe("");
+    expect(session.children[0]!.item?.name).toBeTruthy();
     for (const i of [...day.timed, ...day.untimed]) expect(i.kind.child).toBe(false);
   });
 

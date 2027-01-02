@@ -234,7 +234,7 @@ describe("a dish with a typed ricetta that lacks a number (FD-06, W-56)", () => 
       typed("b", { kcal: "400" }),
     );
     expect(macro(d, "protein")).toMatchObject({ v: 10, atLeast: true });
-    expect(dishBox(d, new Map(), refs).data.kcal ?? { v: 500 }).toMatchObject({ v: 500 });
+    expect(dishBox(d, new Map(), refs).data.kcal).toMatchObject({ v: 500 });
     const both = dish(
       typed("a", { kcal: "600", protein: "20" }),
       typed("b", { kcal: "400", protein: "0" }),

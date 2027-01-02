@@ -182,6 +182,8 @@ describe("a drawing's note", () => {
       faultsOf(note, knownAt(ROWS.slice(0, 2), s * 1000, root, "main"), {});
     expect(at(day + 300)).toEqual([expect.stringContaining("AddTile")]);
     expect(at(day + 100).join()).not.toContain("AddTile");
-    expect(at(day - 1), "no commit so old: every piece").toHaveLength(1);
+    expect(at(day - 1), "no commit so old: every piece").toEqual([
+      expect.stringContaining("AddTile"),
+    ]);
   });
 });

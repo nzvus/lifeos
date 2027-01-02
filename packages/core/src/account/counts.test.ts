@@ -19,13 +19,25 @@ describe("Impostazioni's counts", () => {
   });
   afterAll(() => close());
 
-  it("live foods, the trash of 30 days, the owner's only", async () => {
+  it("live foods and kinds, the trash of 30 days, the owner's only", async () => {
     const now = new Date("2026-10-24T12:00:00Z");
     await db.insert(s.catalogItems).values([
       { userId: a.id, catalog: "food", name: "Avena" },
       { userId: a.id, catalog: "food", name: "Vecchio", archivedAt: now },
       { userId: a.id, catalog: "routine", name: "Push" },
     ]);
+    const kind = (userId: string, key: string, archivedAt: Date | null = null) => ({
+      userId,
+      key,
+      name: key,
+      domain: "mind",
+      shape: "instant" as const,
+      archivedAt,
+      definition: { family: "mind", fields: [] },
+    });
+    await db
+      .insert(s.kinds)
+      .values([kind(a.id, "umore"), kind(a.id, "vecchio", now), kind(b.id, "umore")]);
     await db.insert(s.entries).values([
       {
         userId: a.id,
@@ -44,12 +56,12 @@ describe("Impostazioni's counts", () => {
     ]);
     expect(await readSettingsCounts(db, a, now)).toEqual({
       foods: 1,
-      kinds: 0,
+      kinds: 1,
       trash: 1,
     });
     expect(await readSettingsCounts(db, b, now)).toEqual({
       foods: 0,
-      kinds: 0,
+      kinds: 1,
       trash: 0,
     });
   });

@@ -5,6 +5,7 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { readFoodChoices, readRecipeChoices } from "./catalog";
 import { disusedFood, preferredFood } from "./disused";
+import { foodUsesAsked } from "./foods-asked";
 
 /** A thing's life read with its uses (MOD-20 «disusato», Q-300 (a)): no read of its own. */
 describe("a cibo's and a pasto's life rides on the read of their uses (MOD-20)", () => {
@@ -151,5 +152,8 @@ describe("a cibo's and a pasto's life rides on the read of their uses (MOD-20)",
 
   it("another user's log gives no life here (the owner's rows only)", async () => {
     expect(await readFoodChoices(db, b, TODAY)).toEqual([]);
+    // b has no food, so the log is asked by itself: it holds a's lines alone
+    expect(await foodUsesAsked(db, b, TODAY)).toEqual([]);
+    expect(await foodUsesAsked(db, a, TODAY)).toHaveLength(2);
   });
 });

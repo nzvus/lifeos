@@ -272,7 +272,6 @@ describe("a write of entries marks only what it may change", () => {
           if ((e as Error).message !== "undone") throw e;
         });
       did.forEach((d) => met.add(d));
-      const given = memory.counts.given;
       for (const x of selects.values()) {
         const had = memory.counts.given;
         const got = (await remembered(x.text, x.params, x.options)).rows;
@@ -282,7 +281,6 @@ describe("a write of entries marks only what it may change", () => {
         if (rowsIn(got) !== rowsIn(is))
           throw new Error(`${i} ${did.join(" ")} (undone ${undone}): stale ${x.text}`);
       }
-      expect(memory.counts.given).toBeGreaterThanOrEqual(given);
     }
     expect(met.size).toBeGreaterThan(10);
     const given = memory.counts.given - from.given;

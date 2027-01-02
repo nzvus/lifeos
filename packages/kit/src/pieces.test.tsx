@@ -656,8 +656,7 @@ describe("Nutrients in two halves, for a day's doors (VIS-40, VIS-50)", () => {
     const main = renderToStaticMarkup(<Nutrients data={day} part="main" />);
     const rest = renderToStaticMarkup(<Nutrients data={day} part="rest" />);
     expect(main).toContain("Proteine");
-    expect(main).not.toContain("Vitamine e minerali");
-    expect(main).not.toContain("k-nlims");
+    expect(main).not.toContain("k-msky");
     // the rest: the micros' skyline with sale (Q-236 (a), Q-249 (a))
     expect(rest).toContain("6 su 11 coperti");
     expect(rest).toContain("k-msky");

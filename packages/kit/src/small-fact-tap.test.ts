@@ -2,7 +2,7 @@
 // tap shuts it. No DOM in node: the small React.
 import { describe, expect, it, vi } from "vitest";
 import type { Grown } from "./grown";
-import type { SmallFactData } from "./SmallFact";
+import { ACTS_IN, type SmallFactData } from "./SmallFact";
 import type { El } from "./test-react";
 import { onSmallPage } from "./testing/small-page";
 
@@ -74,6 +74,23 @@ it("its tile stays in its place and says its name alone; another's takes over, t
   grown.leave.current = () => grown.set(null);
   again();
   expect(part()).toBeUndefined();
+  page.leave();
+});
+
+it("grown, a tap on what acts inside only acts; elsewhere it shuts (W-273 (8), PAT-115)", async () => {
+  const { page, part, tapOf } = await onPage(() => day);
+  tapOf("cost")();
+  const shut = vi.fn();
+  const tap = (acts: boolean) => {
+    const drawn = page.draw().find((e) => e.props["className"] === "k-sfact-grown")!;
+    (part()!["grown"] as Grown).leave.current = shut;
+    const target = { closest: (s: string) => (acts && s === ACTS_IN ? {} : null) };
+    (drawn.props["onClick"] as (e: unknown) => void)({ target });
+  };
+  tap(true);
+  expect(shut).not.toHaveBeenCalled();
+  tap(false);
+  expect(shut).toHaveBeenCalledOnce();
   page.leave();
 });
 
