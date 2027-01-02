@@ -20,6 +20,52 @@
     "art: span.k-num.k-nowrap «#kcal#» over the box's drawing in «Patate»",
     "art: span.k-num.k-nowrap «— kcal/#» over the box's drawing in «Pizza surgelata»",
     "art: span.k-stepv «# s» over its icon in «La palestra dal vivo (PAT-#, rou»",
+    "edge: chosen, ground none, edge ink: button.bar.lit ×2",
+    "edge: chosen, ground own, edge careful: button.k-repeat-key ×25",
+    "edge: chosen, ground own, edge careful: button.k-repeat-key.k-editable ×3",
+    "edge: fact, an edge: div.k-box.food.bands ×10",
+    "edge: fact, an edge: div.k-msky-scroll.k-skel.more",
+    "edge: fact, an edge: span.k-livename",
+    "edge: fact, an edge: span.pill",
+    "edge: press, no edge: button.bar ×4",
+    "edge: press, no edge: button.col ×3",
+    "edge: press, no edge: button.col.warm",
+    "edge: press, no edge: button.k-band-in",
+    "edge: press, no edge: button.k-chead-line.k-hours-mode ×2",
+    "edge: press, no edge: button.k-chead-line.l0",
+    "edge: press, no edge: button.k-chead-line.l1.thin",
+    "edge: press, no edge: button.k-chead-line.l2",
+    "edge: press, no edge: button.k-cubekey.mu-arms",
+    "edge: press, no edge: button.k-cubekey.mu-back",
+    "edge: press, no edge: button.k-cubekey.mu-chest",
+    "edge: press, no edge: button.k-cubekey.mu-shoulders",
+    "edge: press, no edge: button.k-cubetile.mu-arms",
+    "edge: press, no edge: button.k-cubetile.mu-back",
+    "edge: press, no edge: button.k-cubetile.mu-chest",
+    "edge: press, no edge: button.k-cubetile.mu-shoulders",
+    "edge: press, no edge: button.k-dc-hit ×2",
+    "edge: press, no edge: button.k-dc-hit.k-hours-say",
+    "edge: press, no edge: button.k-head.k-hold ×2",
+    "edge: press, no edge: button.k-primary",
+    "edge: press, no edge: button.k-stepend ×30",
+    "edge: press, no edge: div.k-daytotal-bar ×9",
+    "edge: press, no edge: div.k-irow",
+    "edge: press, no edge: div.k-repeat",
+    "edge: press, no edge: span.gap.j-good ×2",
+    "edge: press, no edge: span.gap.plan ×4",
+    "edge: press, no tile: button.k-btn.link ×2",
+    "edge: press, no tile: button.k-dc-hit.k-bandrows",
+    "edge: press, no tile: button.k-dc-hit.k-pairtiles",
+    "edge: press, no tile: button.k-dc-hit.k-stackcells",
+    "edge: press, no tile: button.k-dockact ×14",
+    "edge: press, no tile: button.k-dockstep ×6",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-icon-btn ×3",
+    "edge: press, no tile: button.k-inplace ×3",
+    "edge: press, no tile: button.k-livedots ×3",
+    "edge: press, no tile: button.k-misnum.k-tap ×4",
+    "edge: press, no tile: button.k-why",
+    "edge: press, no tile: span.k-iname ×2",
     "end: «+ data» after a list in «Ogni quanto»",
     "end: «Nuova scheda» after a list in «Vuoto e avviso (PAT-#, PAT-#)»",
     "group: button «A piedi» on div.k-choice in «Modulo generato dai campi (PAT-#»",
@@ -293,19 +339,38 @@
     "text: span.title «Oggi · #» in «Tipografia»"
   ],
   "320 /oggi": [
+    "edge: press, no edge: button.k-now",
+    "edge: press, no edge: div.k-daytotal-bar",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.ttl",
     "text: span.t «#:#»"
   ],
   "320 /oggi open 1": [
     "art: button.k-btn.act «+#» over the box's drawing in «Acqua»",
     "art: span.k-num.k-nowrap «# L» over the box's drawing in «Acqua»",
+    "edge: press, no edge: button.k-now",
+    "edge: press, no edge: div.k-daytotal-bar",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.ttl",
     "text: span.t «#:#»"
   ],
   "320 /oggi open 2": [
     "art: button.k-btn.act «+#» over the box's drawing in «Acqua»",
     "art: span.k-num.k-nowrap «# L» over the box's drawing in «Acqua»",
+    "edge: press, no edge: button.k-now",
+    "edge: press, no edge: div.k-daytotal-bar",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.ttl",
     "text: span.t «#:#»"
   ],
   "320 /oggi/andamento": [
+    "edge: press, no tile: a.k-link ×2",
     "group: a «# giorni» on nav.k-choice ×2",
     "group: a «Mese» on nav.k-choice",
     "siblings: gaps # px in k-section",
@@ -316,6 +381,7 @@
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "320 /oggi/andamento open 1": [
+    "edge: press, no tile: a.k-link ×2",
     "group: a «# giorni» on nav.k-choice ×2",
     "group: a «Mese» on nav.k-choice",
     "siblings: gaps # px in k-section",
@@ -980,6 +1046,51 @@
     "art: span.k-num.k-nowrap «#kcal#» over the box's drawing in «Patate»",
     "art: span.k-num.k-nowrap «— kcal/#» over the box's drawing in «Pizza surgelata»",
     "art: span.k-stepv «# s» over its icon in «La palestra dal vivo (PAT-#, rou»",
+    "edge: chosen, ground none, edge ink: button.bar.lit ×2",
+    "edge: chosen, ground own, edge careful: button.k-repeat-key ×25",
+    "edge: chosen, ground own, edge careful: button.k-repeat-key.k-editable ×3",
+    "edge: fact, an edge: div.k-box.food.bands ×10",
+    "edge: fact, an edge: div.k-msky-scroll.k-skel.more",
+    "edge: fact, an edge: span.k-livename",
+    "edge: fact, an edge: span.pill",
+    "edge: press, no edge: button.bar ×4",
+    "edge: press, no edge: button.col ×3",
+    "edge: press, no edge: button.col.warm",
+    "edge: press, no edge: button.k-band-in",
+    "edge: press, no edge: button.k-chead-line.k-hours-mode ×2",
+    "edge: press, no edge: button.k-chead-line.l0",
+    "edge: press, no edge: button.k-chead-line.l1.thin",
+    "edge: press, no edge: button.k-chead-line.l2",
+    "edge: press, no edge: button.k-cubekey.mu-arms",
+    "edge: press, no edge: button.k-cubekey.mu-back",
+    "edge: press, no edge: button.k-cubekey.mu-chest",
+    "edge: press, no edge: button.k-cubekey.mu-shoulders",
+    "edge: press, no edge: button.k-cubetile.mu-arms",
+    "edge: press, no edge: button.k-cubetile.mu-back",
+    "edge: press, no edge: button.k-cubetile.mu-chest",
+    "edge: press, no edge: button.k-cubetile.mu-shoulders",
+    "edge: press, no edge: button.k-dc-hit ×2",
+    "edge: press, no edge: button.k-dc-hit.k-hours-say",
+    "edge: press, no edge: button.k-head.k-hold ×2",
+    "edge: press, no edge: button.k-primary",
+    "edge: press, no edge: button.k-stepend ×30",
+    "edge: press, no edge: div.k-daytotal-bar ×9",
+    "edge: press, no edge: div.k-irow",
+    "edge: press, no edge: div.k-repeat",
+    "edge: press, no edge: span.gap.j-good ×2",
+    "edge: press, no edge: span.gap.plan ×4",
+    "edge: press, no tile: button.k-btn.link ×2",
+    "edge: press, no tile: button.k-dc-hit.k-pairtiles",
+    "edge: press, no tile: button.k-dc-hit.k-stackcells",
+    "edge: press, no tile: button.k-dockact ×14",
+    "edge: press, no tile: button.k-dockstep ×6",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-icon-btn ×3",
+    "edge: press, no tile: button.k-inplace ×3",
+    "edge: press, no tile: button.k-livedots ×3",
+    "edge: press, no tile: button.k-misnum.k-tap ×4",
+    "edge: press, no tile: button.k-why",
+    "edge: press, no tile: span.k-iname ×2",
     "end: «+ data» after a list in «Ogni quanto»",
     "end: «Nuova scheda» after a list in «Vuoto e avviso (PAT-#, PAT-#)»",
     "group: button «A piedi» on div.k-choice in «Modulo generato dai campi (PAT-#»",
@@ -1247,17 +1358,36 @@
     "text: span.title «Oggi · #» in «Tipografia»"
   ],
   "360 /oggi": [
+    "edge: press, no edge: button.k-now",
+    "edge: press, no edge: div.k-daytotal-bar",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.ttl",
     "text: span.t «#:#»"
   ],
   "360 /oggi open 1": [
     "art: span.k-num.k-nowrap «# L» over the box's drawing in «Acqua»",
+    "edge: press, no edge: button.k-now",
+    "edge: press, no edge: div.k-daytotal-bar",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.ttl",
     "text: span.t «#:#»"
   ],
   "360 /oggi open 2": [
     "art: span.k-num.k-nowrap «# L» over the box's drawing in «Acqua»",
+    "edge: press, no edge: button.k-now",
+    "edge: press, no edge: div.k-daytotal-bar",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.ttl",
     "text: span.t «#:#»"
   ],
   "360 /oggi/andamento": [
+    "edge: press, no tile: a.k-link ×2",
     "group: a «# giorni» on nav.k-choice ×2",
     "group: a «Mese» on nav.k-choice",
     "siblings: gaps # px in k-section",
@@ -1268,6 +1398,7 @@
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 /oggi/andamento open 1": [
+    "edge: press, no tile: a.k-link ×2",
     "group: a «# giorni» on nav.k-choice ×2",
     "group: a «Mese» on nav.k-choice",
     "siblings: gaps # px in k-section",
@@ -1292,6 +1423,9 @@
     "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
   ],
   "360 full /aggiungi/pasto": [
+    "edge: chosen, no tile: button.k-tab",
+    "edge: press, no edge: button.k-mrow ×8",
+    "edge: press, no tile: button.k-tab ×2",
     "group: button «Cena» on div.k-choice in «Quando»",
     "group: button «Colazione» on div.k-choice in «Quando»",
     "group: button «Pranzo» on div.k-choice in «Quando»",
@@ -1315,14 +1449,29 @@
     "text: span.k-meta «€»"
   ],
   "360 full /cibo": [
+    "edge: press, no edge: button.k-chead-line.k-hours-mode",
+    "edge: press, no edge: button.k-dc-hit",
+    "edge: press, no edge: button.k-now",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-railkey.tick",
+    "edge: press, no tile: button.ttl",
     "text: span.t «#:#»"
   ],
   "360 full /cibo open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
+    "edge: press, no edge: button.k-chead-line.k-hours-mode",
+    "edge: press, no edge: button.k-dc-hit",
+    "edge: press, no edge: button.k-now",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-railkey.tick",
+    "edge: press, no tile: button.ttl",
     "text: span.t «#:#»"
   ],
-  "360 full /cibo/andamento": [],
+  "360 full /cibo/andamento": [
+    "edge: the accent, not chosen: a.k-head.k-cover"
+  ],
   "360 full /cibo/andamento/acqua": [
+    "edge: press, no tile: a",
     "group: a «# giorni» on nav.k-choice ×2",
     "lines: div.k-stat «Al bisogno # su # giorni»",
     "lines: div.k-stat «Bisogno #,# litri, in media»",
@@ -1336,6 +1485,7 @@
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /cibo/andamento/acqua open": [
+    "edge: press, no tile: a",
     "group: a «# giorni» on nav.k-choice ×2",
     "lines: div.k-stat «Al bisogno # su # giorni»",
     "lines: div.k-stat «Bisogno #,# litri, in media»",
@@ -1349,10 +1499,15 @@
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /cibo/assunzione/:id": [
+    "edge: press, no tile: button.k-inplace",
     "text: span.k-body.v «Creatina monoidrato»",
     "text: span.k-label «Nome»"
   ],
   "360 full /cibo/cibo/:id": [
+    "edge: press, no edge: button.k-mrow ×4",
+    "edge: press, no tile: a.k-link",
+    "edge: press, no tile: button.k-inplace ×13",
+    "edge: press, no tile: summary",
     "end: «+ Marca» after a list in «Marche»",
     "text: a.k-link «+ Marca» in «Marche»",
     "text: p.k-help «Segna quando lo compri: quello c» in «In casa»"
@@ -1366,6 +1521,7 @@
     "text: span.k-help «Diventa una marca di questo ingr» in «Nome e codici»"
   ],
   "360 full /cibo/elenco": [
+    "edge: press, no tile: a.k-link",
     "siblings: gaps # px in k-section",
     "text: a.k-link «Possibili doppioni (#) ›»"
   ],
@@ -1378,6 +1534,7 @@
     "art: button.k-xorhalf.now «Usato in» over the box's drawing in «Riso basmati»",
     "art: button.k-xorhalf.now «Usato in» over the box's drawing in «Yogurt greco intero»",
     "art: button.k-xorhalf.now «Usato in» over the box's drawing in «Zucchine»",
+    "edge: press, no tile: a.k-link",
     "siblings: # looks in one row of k-box «Fiocchi d’avena»",
     "siblings: # looks in one row of k-box «Mandorle»",
     "siblings: # looks in one row of k-box «Mela»",
@@ -1390,6 +1547,7 @@
     "text: a.k-link «Possibili doppioni (#) ›»"
   ],
   "360 full /cibo/elenco/doppioni": [
+    "edge: press, no tile: button.k-btn.link",
     "siblings: gaps # px in k-box",
     "text: p.k-help «Per ognuno la proposta è il prim»",
     "text: span.k-label ««Passata di pomodoro (Orto)» e «»"
@@ -1398,25 +1556,32 @@
     "row: div.k-hrow.k-sortband has uneven gaps"
   ],
   "360 full /cibo/elenco?vista=pasti": [
+    "edge: press, no tile: a.k-link",
     "siblings: gaps # px in k-section",
     "text: a.k-link «Possibili doppioni (#) ›»"
   ],
   "360 full /cibo/elenco?vista=pasti open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Porridge alla mela»",
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
+    "edge: press, no tile: a.k-link",
     "siblings: gaps # px in k-section",
     "text: a.k-link «Possibili doppioni (#) ›»"
   ],
   "360 full /cibo/formato/:id": [
+    "edge: press, no tile: button.k-inplace ×10",
     "text: span.k-body.v «—»",
     "text: span.k-label «NOVA»"
   ],
   "360 full /cibo/pasto/:id": [
+    "edge: press, no tile: button.k-inplace",
     "text: p.k-help «Costo ≈ #,# € · # senza prezzo»",
     "text: span.k-body.v «Porridge alla mela»",
     "text: span.k-label «Nome»"
   ],
   "360 full /cibo/pasto/:id/componi": [
+    "edge: chosen, no tile: button.k-tab",
+    "edge: press, no edge: button.k-mrow ×4",
+    "edge: press, no tile: button.k-tab ×2",
     "group: button.k-tab «Ingredienti» on nav.k-tabs",
     "group: button.k-tab «Pasti» on nav.k-tabs",
     "group: button.k-tab «Stima» on nav.k-tabs",
@@ -1428,6 +1593,9 @@
     "siblings: tiles touching (# px) in k-box «Yogurt greco intero»"
   ],
   "360 full /cibo/pasto/nuovo": [
+    "edge: chosen, no tile: button.k-tab",
+    "edge: press, no edge: button.k-mrow ×4",
+    "edge: press, no tile: button.k-tab ×2",
     "group: button.k-tab «Ingredienti» on nav.k-tabs",
     "group: button.k-tab «Pasti» on nav.k-tabs",
     "group: button.k-tab «Stima» on nav.k-tabs",
@@ -1435,19 +1603,39 @@
   ],
   "360 full /cibo/piano": [],
   "360 full /cibo/prodotto/:id": [
+    "edge: press, no tile: button.k-inplace ×12",
     "text: span.k-body.v «—»",
     "text: span.k-label «Parte edibile (%)»"
   ],
   "360 full /cibo/ricetta/:id": [
+    "edge: press, no tile: button.k-inplace",
     "text: span.k-body.v «Con le mandorle»",
     "text: span.k-label «Nome»"
   ],
   "360 full /corpo": [
+    "edge: press, no edge: button.k-now",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-gapsay ×2",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.k-railkey.play",
+    "edge: press, no tile: button.ttl",
     "siblings: gaps # px in k-section",
     "text: span.t «#:#»"
   ],
   "360 full /corpo open": [
     "art: b.k-num «#» over the box's drawing in «Total body»",
+    "edge: press, no edge: button.bar ×2",
+    "edge: press, no edge: button.k-chead-line.l0",
+    "edge: press, no edge: button.k-chead-line.l1.thin",
+    "edge: press, no edge: button.k-now",
+    "edge: press, no edge: span.gap.j-good",
+    "edge: press, no edge: span.gap.plan",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-gapsay ×2",
+    "edge: press, no tile: button.k-livedots",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.k-railkey.play",
+    "edge: press, no tile: button.ttl",
     "siblings: gaps # px in k-box «Passi»",
     "siblings: gaps # px in k-section",
     "text: span.t «#:#»"
@@ -1480,6 +1668,7 @@
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /corpo/andamento/peso": [
+    "edge: press, no tile: a",
     "group: a «# giorni» on nav.k-choice ×2",
     "lines: div.k-stat «Ne servono −#,# per il # ‹mese›»",
     "lines: div.k-stat «Ritmo −#,# kg a settimana»",
@@ -1494,6 +1683,7 @@
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /corpo/andamento/peso open": [
+    "edge: press, no tile: a",
     "group: a «# giorni» on nav.k-choice ×2",
     "lines: div.k-stat «Ne servono −#,# per il # ‹mese›»",
     "lines: div.k-stat «Ritmo −#,# kg a settimana»",
@@ -1508,6 +1698,7 @@
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /corpo/andamento/sonno": [
+    "edge: press, no tile: a",
     "group: a «# giorni» on nav.k-choice ×2",
     "lines: div.k-stat «La più lunga #,# ore»",
     "lines: div.k-stat «Media #,# ore a notte»",
@@ -1520,6 +1711,7 @@
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /corpo/andamento/sonno open": [
+    "edge: press, no tile: a",
     "group: a «# giorni» on nav.k-choice ×2",
     "lines: div.k-stat «La più lunga #,# ore»",
     "lines: div.k-stat «Media #,# ore a notte»",
@@ -1539,6 +1731,12 @@
     "art: button.k-xorhalf.now «Usato in» over the box's drawing in «Panca piana con bilanciere»",
     "art: button.k-xorhalf.now «Usato in» over the box's drawing in «Rematore con manubrio»",
     "art: button.k-xorhalf.now «Usato in» over the box's drawing in «Squat»",
+    "edge: press, no edge: button.bar ×9",
+    "edge: press, no edge: button.k-chead-line.l0 ×3",
+    "edge: press, no edge: button.k-chead-line.l1.thin ×3",
+    "edge: press, no edge: button.k-chead-line.l2 ×3",
+    "edge: press, no edge: span.gap.j-good ×6",
+    "edge: press, no tile: button.k-livedots ×3",
     "row: div.k-hrow.k-sortband has uneven gaps",
     "siblings: gaps # px in k-section",
     "siblings: heights # px in one row of k-box «Panca piana con bilancie»",
@@ -1551,10 +1749,18 @@
     "row: div.k-hrow.k-sortband has uneven gaps"
   ],
   "360 full /corpo/elenco?vista=schede open": [
+    "edge: press, no edge: button.bar ×3",
+    "edge: press, no edge: button.k-chead-line.l0",
+    "edge: press, no edge: button.k-chead-line.l1.thin",
+    "edge: press, no edge: button.k-chead-line.l2",
+    "edge: press, no edge: span.gap.j-good ×2",
+    "edge: press, no edge: span.k-iname ×3",
+    "edge: press, no tile: button.k-livedots",
     "row: div.k-hrow.k-sortband has uneven gaps",
     "siblings: heights # px in one row of k-box «Total body»"
   ],
   "360 full /corpo/esercizio/:id": [
+    "edge: press, no tile: button.k-inplace ×10",
     "text: p.k-body «Andamento: in crescita, +#,# % a» in «Andamento»",
     "text: span.k-body «Carico massimo · # ‹mese›» in «Andamento»",
     "text: span.k-body «Forza stimata · # ‹mese›» in «Andamento»",
@@ -1570,11 +1776,14 @@
     "text: span.k-num «#,# kg» in «Sessioni» ×6"
   ],
   "360 full /corpo/percorso/:id": [
+    "edge: press, no tile: button.k-inplace ×6",
     "text: span.k-body.v «—»",
     "text: span.k-label «Link alla mappa»"
   ],
   "360 full /corpo/piano": [],
-  "360 full /corpo/scheda/:id": [],
+  "360 full /corpo/scheda/:id": [
+    "edge: press, no tile: button.k-inplace"
+  ],
   "360 full /corpo/scheda/:id/componi": [
     "siblings: gaps # px in k-section «Esercizi»"
   ],
@@ -1582,6 +1791,12 @@
     "text: p.k-help «Cerca un esercizio e toccalo: l'» in «Esercizi»"
   ],
   "360 full /corpo/sessione/:id (fatta)": [
+    "edge: chosen, ground own, edge none: button.k-cubekey.mu-chest",
+    "edge: press, no edge: button.col ×3",
+    "edge: press, no edge: button.k-cubekey",
+    "edge: press, no edge: button.k-cubekey.mu-legs",
+    "edge: press, no edge: button.k-dc-hit",
+    "edge: press, no edge: button.k-dc-hit.plot",
     "siblings: # looks in one row of k-cube «Total body»",
     "siblings: column off # px in k-cube «Total body»",
     "siblings: gaps # px in k-cube «Total body»"
@@ -1591,6 +1806,12 @@
     "art: button.k-stepv.k-steptap «#,#» over its icon",
     "art: button.k-stepv.k-steptap «#:#» over its icon",
     "art: button.k-stepv.k-steptap «#» over its icon ×3",
+    "edge: chosen, ground none, edge ink: button.bar.lit",
+    "edge: press, no edge: button.k-chead-line.l0",
+    "edge: press, no edge: button.k-chead-line.l1.thin",
+    "edge: press, no edge: button.k-chead-line.l2",
+    "edge: press, no edge: span.gap.plan ×3",
+    "edge: press, no tile: button.k-livedots",
     "text: b.k-vn «#»"
   ],
   "360 full /kit/oggetto": [
@@ -1603,9 +1824,15 @@
     "text: span.t «Nessun figlio» in «Figli»"
   ],
   "360 full /mente": [
+    "edge: press, no edge: button.k-now",
+    "edge: press, no tile: button.k-gapsay ×2",
+    "edge: press, no tile: button.ttl",
     "text: span.t «#:#»"
   ],
   "360 full /mente open": [
+    "edge: press, no edge: button.k-now",
+    "edge: press, no tile: button.k-gapsay ×2",
+    "edge: press, no tile: button.ttl",
     "text: span.t «#:#»"
   ],
   "360 full /mente/andamento": [],
@@ -1617,46 +1844,115 @@
   ],
   "360 full /mente/piano": [],
   "360 full /oggi": [
+    "edge: press, no edge: button.k-chead-line.k-hours-mode",
+    "edge: press, no edge: button.k-dc-hit",
+    "edge: press, no edge: button.k-now",
+    "edge: press, no edge: div.k-daytotal-bar",
+    "edge: press, no tile: button.k-back.k-act-link",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.k-railkey.tick",
+    "edge: press, no tile: button.ttl",
     "text: button.k-back.k-act-link «Giornata ▾»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
     "text: span.t «#:#»"
   ],
   "360 full /oggi level 0": [
+    "edge: press, no edge: button.k-chead-line.k-hours-mode",
+    "edge: press, no edge: button.k-dc-hit",
+    "edge: press, no edge: button.k-now",
+    "edge: press, no edge: div.k-daytotal-bar",
+    "edge: press, no tile: button.k-back.k-act-link",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.k-railkey.tick",
+    "edge: press, no tile: button.ttl",
     "text: button.k-back.k-act-link «Giornata ▾»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
     "text: span.t «#:#»"
   ],
   "360 full /oggi level 1": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
+    "edge: press, no edge: button.k-chead-line.k-hours-mode",
+    "edge: press, no edge: button.k-dc-hit",
+    "edge: press, no edge: button.k-now",
+    "edge: press, no edge: div.k-daytotal-bar",
+    "edge: press, no tile: button.k-back.k-act-link",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.k-railkey.tick",
+    "edge: press, no tile: button.ttl",
     "text: button.k-back.k-act-link «Giornata ▾»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
     "text: span.t «#:#»"
   ],
   "360 full /oggi level 2": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
+    "edge: press, no edge: button.k-chead-line.k-hours-mode",
+    "edge: press, no edge: button.k-dc-hit",
+    "edge: press, no edge: button.k-now",
+    "edge: press, no edge: div.k-daytotal-bar",
+    "edge: press, no tile: button.k-back.k-act-link",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.k-railkey.tick",
+    "edge: press, no tile: button.ttl",
     "text: button.k-back.k-act-link «Giornata ▾»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
     "text: span.t «#:#»"
   ],
   "360 full /oggi open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
+    "edge: press, no edge: button.k-chead-line.k-hours-mode",
+    "edge: press, no edge: button.k-dc-hit",
+    "edge: press, no edge: button.k-now",
+    "edge: press, no edge: div.k-daytotal-bar",
+    "edge: press, no tile: button.k-back.k-act-link",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-gapsay",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.k-railkey.tick",
+    "edge: press, no tile: button.ttl",
     "text: button.k-back.k-act-link «Giornata ▾»",
     "text: span.k-meta «ciclo Settimana di palestra: ogg»",
     "text: span.t «#:#»"
   ],
   "360 full /oggi/:day": [
+    "edge: press, no edge: button.k-chead-line.k-hours-mode",
+    "edge: press, no edge: button.k-dc-hit",
+    "edge: press, no edge: div.k-daytotal-bar",
+    "edge: press, no tile: a.back",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.ttl",
     "siblings: gaps # px in k-section",
     "text: a.back «↩»"
   ],
   "360 full /oggi/:day open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
     "art: span.k-num.k-nowrap «−#,# €» over the box's drawing in «Mercato»",
+    "edge: press, no edge: button.k-band-in",
+    "edge: press, no edge: button.k-chead-line.k-hours-mode",
+    "edge: press, no edge: button.k-dc-hit",
+    "edge: press, no edge: div.k-daytotal-bar",
+    "edge: press, no tile: a.back",
+    "edge: press, no tile: button.k-dockstep ×2",
+    "edge: press, no tile: button.k-misnum.k-tap ×2",
+    "edge: press, no tile: button.ttl",
     "heads: «Riso, pollo e zucchine»: no icon, name in a tile, the others icon, name in a tile",
     "siblings: column off # px in k-box «Diario»",
     "siblings: gaps # px in k-section",
     "text: a.back «↩»"
   ],
   "360 full /oggi/andamento": [
+    "edge: press, no edge: button.k-meta.k-sub.k-opens",
+    "edge: press, no edge: button.k-mrow ×4",
+    "edge: press, no tile: a.k-link ×3",
+    "edge: press, no tile: button.k-head",
     "group: a «# giorni» on nav.k-choice ×2",
     "group: a «Mese» on nav.k-choice",
     "lines: div.k-nrow «Carboidrati #,# / # g # # # tipo» in «Il periodo»",
@@ -1681,6 +1977,10 @@
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /oggi/andamento open": [
+    "edge: press, no edge: button.k-meta.k-sub.k-opens",
+    "edge: press, no edge: button.k-mrow ×4",
+    "edge: press, no tile: a.k-go ×3",
+    "edge: press, no tile: a.k-link ×3",
     "group: a «# giorni» on nav.k-choice ×2",
     "group: a «Mese» on nav.k-choice",
     "lines: div.k-nrow «Carboidrati #,# / # g # # # tipo» in «Il periodo»",
@@ -1727,13 +2027,17 @@
     "text: p.k-help «Ora #,# kg. Con una data, qui il»",
     "text: span.k-meta «kg»"
   ],
-  "360 full /oggi/blocco/:id": [],
+  "360 full /oggi/blocco/:id": [
+    "edge: press, no tile: button.k-inplace ×8"
+  ],
   "360 full /oggi/blocco/nuovo": [
     "text: span.k-help «Quanti minuti dopo (o prima): «#»",
     "text: span.k-help «Senza un quando, il blocco prend»",
     "text: span.k-meta «ogni giorno»"
   ],
   "360 full /oggi/ciclo/:id": [
+    "edge: press, no tile: button.k-inplace ×4",
+    "edge: press, no tile: summary",
     "text: span.k-body.v «# ‹mese›»",
     "text: span.k-label «Dal giorno»"
   ],
@@ -1749,6 +2053,8 @@
   ],
   "360 full /oggi/piano": [],
   "360 full /oggi/tracker/:id": [
+    "edge: press, no tile: a.k-btn.link",
+    "edge: press, no tile: button.k-inplace",
     "text: li «Durata · minuti · min» in «Campi»",
     "text: li «Intensità · da # a #» in «Campi»",
     "text: span.k-body.v «Mal di testa»",
@@ -1817,9 +2123,11 @@
     "text: span.k-body «Acqua · del ‹giorno› #»"
   ],
   "360 full /soldi": [
+    "edge: press, no tile: button.ttl",
     "text: p.k-empty.k-meta «Niente in questa giornata.»"
   ],
   "360 full /soldi/andamento": [
+    "edge: press, no tile: a.k-link",
     "lines: div.k-stat «Entrate #,# € nel mese»",
     "lines: div.k-stat «Ritmo — serve il mese prima»",
     "lines: div.k-stat «Spesi #,# € al # ‹mese›»",
@@ -1828,6 +2136,7 @@
     "text: span.k-meta «−#,# €» in «Uscite ed entrate» ×2"
   ],
   "360 full /soldi/categoria-di-spesa/:id": [
+    "edge: press, no tile: button.k-inplace",
     "text: span.k-body.v «Alimentari»",
     "text: span.k-label «Nome»"
   ],
@@ -1840,6 +2149,10 @@
     "text: span.k-meta «Oggi»"
   ],
   "360 full /voce/:id (assunzione)": [
+    "edge: chosen, no tile: button.k-tab",
+    "edge: press, no edge: button.k-mrow ×8",
+    "edge: press, no tile: a.k-link",
+    "edge: press, no tile: button.k-tab ×2",
     "group: button.k-tab «Ingredienti» on nav.k-tabs",
     "group: button.k-tab «Pasti» on nav.k-tabs",
     "group: button.k-tab «Stima» on nav.k-tabs",
@@ -1862,6 +2175,10 @@
     "text: span.k-meta «Oggi»"
   ],
   "360 full /voce/:id (pasto)": [
+    "edge: chosen, no tile: button.k-tab",
+    "edge: press, no edge: button.k-mrow ×8",
+    "edge: press, no tile: a.k-link",
+    "edge: press, no tile: button.k-tab ×2",
     "group: button «Cena» on div.k-choice in «Quando»",
     "group: button «Pranzo» on div.k-choice in «Quando»",
     "group: button «Spuntino» on div.k-choice in «Quando»",
@@ -1885,6 +2202,7 @@
     "text: span.k-num.d2 «→ #.#» in «Oggi»"
   ],
   "360 full /voce/:id (peso)": [
+    "edge: press, no tile: summary",
     "group: button «No» on div.k-choice ×3",
     "group: button «Previsto» on div.k-choice",
     "group: button «Sì» on div.k-choice ×2",
