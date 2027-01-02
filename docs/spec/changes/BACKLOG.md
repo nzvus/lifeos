@@ -14,6 +14,10 @@ is now (its outcome, its parts, their order), and says which older part it chang
   (a) **recommended:** yes · (b) no, with what to change.
   **Answer:** a letter.
 
+- **Q-703** *(2 Jan, W-269 (1d). **Rests on:** the built app on 16 Dec held at 13:10 and on 11 Dec, at 360 and 320; the card equal to the row in a test; `LIFEOS/review/2027-01-02/drinks/`, on Syncthing `.fleet-carry/from-lifeos/water/`, part 4)* **The water card's bar in the row's colours, its need the row's own: does it go in the app?** Built: draft #906.
+  (a) **recommended:** yes · (b) no, with what to change · (c) the card stays as it is today.
+  **Answer:** a letter.
+
 ## Ready, in order
 
 **Version one** (Q-681 (a)): seven things, all built, then a week of the user's use. Till then only its mends, and faults that lose data. Still open:
@@ -252,7 +256,7 @@ is now (its outcome, its parts, their order), and says which older part it chang
   the user with one line on thirst: it cannot be read from logs.
   (1b) [done] 2 Jan: the hours' drawing opened after being shut was 276 px wide, cut at 320 (`width.ts`).
   (1c) [not begun] the water of a coffee is not counted: a capsule's line is the grams of its powder.
-  (1d) [half] the drinks' card with the row's bar: «a sto punto ca cambiata anche la sceda delle bevute, no? Mettendo la stessa barra li? Non so» (2 Jan). Drawn, not in the app before the user's look.
+  (1d) [half] the drinks' card with the row's bar: «a sto punto ca cambiata anche la sceda delle bevute, no? Mettendo la stessa barra li? Non so» (2 Jan). Built, draft #906 (branch `w269-drinks-card`), not in the app before the user's look (Q-703); then merge main in, ready, kit-shots, merge.
   (2) [not begun] sonno and creatina on the timeline drawn as on the day's card.
   (3) [not begun] (after W-247's save page) on a session: weight before, after, drunk, urine. No weight reader takes them. After 3 to 5 sessions their own rate replaces 0.7 l/h.
   (4) [half] the day's heat in the need: `maxApparentC` is null today. Before the warm months, the device's day too.
