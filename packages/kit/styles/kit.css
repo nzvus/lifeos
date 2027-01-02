@@ -14320,6 +14320,10 @@ button.k-blockhead {
   flex: 0 0 36px;
   width: 36px;
 }
+/* as low as the bar: the number makes room for the line under it */
+.k-band-in > .k-voto-num > .k-num {
+  top: -4px;
+}
 
 /* ---------- a thing done whole, celebrated once on its tap (`useHoliday`, W-152, Q-488 (f)): the
    ground fills and empties, the coriandoli fly, the band's score swells. The one motion on its own
