@@ -7,7 +7,7 @@ import type { DayLane, WaterLane } from "./DayHours";
 import { valueAt, waterAt } from "./day-hours";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
-import { WORDS } from "./words";
+import { SIGNS } from "./sign-words";
 
 /** A span's own height in its row. */
 const BH = 12;
@@ -171,7 +171,7 @@ export function LaneKeys({
       className="k-hours-ic"
       style={{ height: heightOf(l) }}
       aria-expanded={open}
-      aria-label={open ? WORDS.lane.shut(l.name) : WORDS.lane.open(l.name)}
+      aria-label={open ? SIGNS.lane.shut(l.name) : SIGNS.lane.open(l.name)}
       onClick={() => onTurn(l.key)}
     >
       <Glyph of={l.glyph} size="xs" />

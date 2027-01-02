@@ -71,6 +71,11 @@ export const SIGNS = {
     needNow: "il bisogno fin qui",
     needEnd: "il bisogno a fine giornata",
   },
+  /** A row of the day's hours, by its name: its key shuts it, or opens it again. */
+  lane: {
+    shut: (name: string) => `${name}: nascondi la riga`,
+    open: (name: string) => `${name}: mostra la riga`,
+  },
   /** The charts over time (`charts-says.ts`). */
   charts: {
     band: "la fascia",

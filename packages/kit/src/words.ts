@@ -188,11 +188,6 @@ export const WORDS = {
     sum: "Una somma: si cambia nel cibo",
     prep: "Con una preparazione: spegnila per cambiarlo",
   },
-  /** A row of the day's hours, by its name: its key shuts it, or opens it again. */
-  lane: {
-    shut: (name: string) => `${name}: nascondi la riga`,
-    open: (name: string) => `${name}: mostra la riga`,
-  },
   /** The same for a macro of a meal or a day. */
   summed: "È la somma dei cibi: si cambia nel cibo",
   confidence: {
