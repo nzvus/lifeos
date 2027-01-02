@@ -321,7 +321,7 @@ describe("a pack named with a word, and a value that does not hold (W-201)", () 
       expect(run("59", row)).toThrow(new RegExp(`vitC = 59: a row not written.*${row}`));
     const right = "USDA SR Legacy 170393 «Carrots, raw»";
     expect(run("59", right)).toThrow(
-      /vitC = 59: its row gives 5\.9 {2}\[USDA SR Legacy 170393/,
+      /do not hold[^]*vitC = 59: its row gives 5\.9 {2}\[USDA SR Legacy 170393/,
     );
     const twice = [
       { ...at, num: "59", source: right },
@@ -336,11 +336,5 @@ describe("a pack named with a word, and a value that does not hold (W-201)", () 
     });
     expect(out).toMatch(/1 of the file's 2 values have no table .*: label photo 1/);
     expect(out).toMatch(/2 to write/);
-  }, 120_000);
-
-  it("a number its row does not give stops the run", () => {
-    const source = "USDA SR Legacy 170393 «Carrots, raw»";
-    const fills = [{ cibo: "Zuppa finta", field: "vitC", num: "59", source }];
-    expect(() => fill({ fill: fills })).toThrow(/do not hold[^]*its row gives 5.9/);
   }, 120_000);
 });
