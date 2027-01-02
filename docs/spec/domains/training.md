@@ -182,7 +182,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   points → «servono 3 sessioni per un andamento» (PAT-55). Least squares; TE = residuals' SD ÷
   mean (≥ 5 points, else 7 %); «stabile» when |change| < 2 × TE / √n, else «in crescita» /
   «in calo» with %/mese. [TRAIN-04, TRAIN-11, tr §5.2, n06; Hopkins 2000] — Today: partial
-  (`trend.ts` fits all positions, with an order regressor at ≥ 8 points).
+  (`trend.ts` fits all positions; no screen gives it the order, dropped by TR-60).
 - **TR-64** **Fermo** [Q-358 (a), W-104; no study defines a stall]: WHEN an exercise's best e1RM (TR-21) and its reps at its top
   load have not risen in its last 4 sessions THEN its box shows «fermo da n», with the cause when known (a step over
   10 %, TR-30; a lighter last set, Q-344 (a)). — Today: not built.

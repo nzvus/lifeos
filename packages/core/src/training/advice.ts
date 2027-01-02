@@ -11,16 +11,12 @@
  *   rest     the person's median for it (within floors), adapted to the
  *            last sessions' rep drops and RIR; unilateral: after both sides,
  *            less the other side's time
- *   trend    the 6-week trend of its best e1RM (reps or seconds without a
- *            load), with the hard sets before it as the order
- *   timing   seconds per rep (its own, else the person's) and the set's
- *            expected length
+ *   timing   seconds per rep (its own, else the person's), for the length of one side
  * A value set on the exercise (its rest, its setup) wins over what is learnt.
  */
 import {
   adaptRest,
   backOff,
-  exerciseTrend,
   learntDrop,
   learntRest,
   median,
@@ -29,11 +25,8 @@ import {
   type RestSource,
   type Role,
   type Timing,
-  type Trend,
-  type TrendPoint,
 } from "../engines/training";
 import type { HistorySession, HistorySet } from "./history";
-import { bestE1rm } from "./log";
 import { comparable } from "./place";
 import { asLastTime, guideOf, proposeSets, type ProposedSet } from "./plan";
 
@@ -57,11 +50,7 @@ export type ExerciseAdvice = {
   restChange: number;
   /** Unilateral: the rest after both sides. */
   afterPairS: number | null;
-  trend: Trend;
-  secPerRep: number;
   setupS: number;
-  /** The first proposed set's expected seconds (the set clock's «prevista»); unilateral: both sides. */
-  setS: number | null;
   /** Unilateral: one side's seconds and the change between sides. */
   sideS: number | null;
   betweenS: number | null;
@@ -105,7 +94,7 @@ export function adviseExercise(p: {
   settings?: ExerciseSettings | undefined;
 }): ExerciseAdvice {
   const h = p.history;
-  // the sets start from a session like this one; rest, drop and trend read them all
+  // the sets start from a session like this one; rest and drop read them all
   const like = p.now ? comparable(h, p.now) : h;
   const last = like.at(-1)?.sets.map(asLast);
   const before = like.at(-2)?.sets.map(asLast);
@@ -208,26 +197,10 @@ export function adviseExercise(p: {
     proposed[0]?.durationS ??
     (proposed[0]?.reps ? Math.round(proposed[0].reps * secPerRep) : null);
 
-  const points: TrendPoint[] = h.flatMap((s) => {
-    const work = s.sets.filter((x) => !x.warmup);
-    // a loaded day with no «forza stimata» (its best set over 10 reps) is a gap, never reps
-    // among kg (TR-21 round 2, Q-443 (a))
-    const loaded = work.some((x) => x.loadKg !== null && Number(x.loadKg) > 0);
-    const best =
-      bestE1rm(work) ??
-      (loaded
-        ? 0
-        : work.some((x) => x.reps !== null)
-          ? Math.max(...work.map((x) => x.reps ?? 0))
-          : Math.max(0, ...work.map((x) => x.durationS ?? 0)));
-    return best > 0 ? [{ day: s.day, value: best, before: s.before }] : [];
-  });
-
   const pair =
     p.unilateral && oneSide !== null
       ? unilateralRests({ setRestS: restS, otherSideS: oneSide, setupS })
       : null;
-  const setS = oneSide !== null && pair ? oneSide * 2 + pair.betweenSidesS : oneSide;
 
   return {
     proposed,
@@ -241,10 +214,7 @@ export function adviseExercise(p: {
     afterPairS: pair?.afterPairS ?? null,
     sideS: pair ? oneSide : null,
     betweenS: pair?.betweenSidesS ?? null,
-    trend: exerciseTrend(points),
-    secPerRep,
     setupS,
-    setS,
     drop,
   };
 }

@@ -33,13 +33,12 @@
  */
 import type { Db } from "@lifeos/core/db/db";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
-import { syncAnswer, takeChanges } from "@lifeos/core/sync/batch";
+import { syncAnswer } from "@lifeos/core/sync/batch";
 import { Clash, takeUnder } from "@lifeos/core/sync/rebase";
 import { recordAs } from "@lifeos/core/sync/list";
 import { loadAnswer } from "@lifeos/core/sync/load";
 import {
   asideCount,
-  dropSent,
   keepDeviceRow,
   openDeviceRow,
   outboxBatch,
@@ -245,20 +244,14 @@ export class Device {
     const keep = { ...this.kept, mark };
     const ids = behind ? [] : sent.map((c) => c.changeId);
     let aside = 0;
-    if (sent.length && !behind && changes.length) {
-      // a server from before `joins`: the batch is stored over the others' changes already
-      await takeChanges(this.db, owner, answer.data);
-      await dropSent(this.db, owner, this.id, ids);
-      await keepDeviceRow(this.db, keep);
-    } else
-      try {
-        // the rows, what is still to send and the mark, all or nothing
-        const took = { changes, stored: [...stored, ...ids] };
-        aside = await takeUnder(this.db, owner, took, (t) => keepDeviceRow(t, keep));
-      } catch (e) {
-        if (!(e instanceof Clash)) throw e; // `sync` stops it
-        return this.stop("conflict", e.message);
-      }
+    try {
+      // the rows, what is still to send and the mark, all or nothing
+      const took = { changes, stored: [...stored, ...ids] };
+      aside = await takeUnder(this.db, owner, took, (t) => keepDeviceRow(t, keep));
+    } catch (e) {
+      if (!(e instanceof Clash)) throw e; // `sync` stops it
+      return this.stop("conflict", e.message);
+    }
     this.kept = keep;
     if (aside) await this.countAside();
     if (changes.length) this.opts.took?.();

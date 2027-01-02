@@ -29,7 +29,6 @@ const hist = (
 ) => ({
   day,
   sessionId,
-  before: 0,
   place: 0,
   sets: sets.map((x) => ({
     ...x,

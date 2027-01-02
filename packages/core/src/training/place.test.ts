@@ -92,7 +92,6 @@ const D0: IsoDate = "2026-03-02";
 const session = (after: number, place: number, reps: number[]): HistorySession => ({
   day: addDays(D0, after),
   sessionId: "s" + after,
-  before: 0,
   place,
   sets: reps.map((r) => set(r, "20")),
 });

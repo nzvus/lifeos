@@ -1,7 +1,8 @@
 /**
  * core/sync/batch.ts — the sync's two sides (DT-66; ADR-0070 «Amended», Q-570 (a), Q-586 (a);
  * DT-30): a device's batch stored on the server (`storeBatch`), what changed elsewhere since a
- * device's mark (`changesSince`), and that answer taken on the device (`takeChanges`).
+ * device's mark (`changesSince`), and that answer taken on a device with nothing to join (`takeChanges`; the app's own
+ * device joins its writes: `rebase.ts` `takeUnder`).
  *
  * The rows are the ones the door recorded on the other side (`verbs/writer.ts` `Change`), stored
  * as they are: each «after» set by its key, every column as it came — `updated_at` included,
@@ -348,8 +349,8 @@ export type Synced = z.infer<typeof syncAnswer> | Refused;
  * stored: it takes them, joins, sends again. A send that lands late, its writes joined since under new
  * ids, is so never stored: a join follows a change of another place numbered after its mark. `sent`: the batch's changes stored now and known before,
  * all on the server.
- * The device takes the answer (`takeChanges`) while the batch's changes are still in its outbox,
- * then drops them: the others' changes it gets are older than its batch, whose rows win.
+ * The device takes the answer (`rebase.ts` `takeUnder`) while the batch's changes are still in its
+ * outbox, and drops in the same transaction those the server stored.
  * shortcut: a load of an export landing between the two steps lets the batch in after it (the
  * load takes no owner's lock); upgrade when a load can run while a device syncs.
  */

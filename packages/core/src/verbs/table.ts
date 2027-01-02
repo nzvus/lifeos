@@ -54,12 +54,11 @@ type Target =
 type On = {
   on: Target | readonly Target[];
   actions: readonly Action[];
-  pending?: string;
 };
 
 /**
  * Every door verb (`all.ts`'s `VERBS`) but `act`, by name: what it acts on and which actions it
- * does. `pending`: declared here, built by that task (its name is not a verb yet).
+ * does.
  */
 export const ON: Readonly<Record<string, On>> = {
   // the settings (OBJ-65, one row a person)
@@ -199,8 +198,6 @@ type Doing = {
   verb: string;
   act?: CatalogVerb;
   on?: string;
-  /** Declared, built by this task (`ON`'s `pending`). */
-  pending?: string;
 };
 
 /** A row of the table: a registry type (or a keyless ORCA object) × an action. */
@@ -252,10 +249,9 @@ function build(): Row[] {
     const row = rows.get(k) ?? { type, action, does: [] };
     rows.set(k, { ...row, does: [...row.does, d] });
   };
-  for (const [verb, { on, actions, pending }] of Object.entries(ON))
+  for (const [verb, { on, actions }] of Object.entries(ON))
     for (const type of [on].flat().flatMap((t) => keysOf(t as Target)))
-      for (const action of actions)
-        put(type, action, { verb, ...(pending ? { pending } : {}) });
+      for (const action of actions) put(type, action, { verb });
   // `act` on an object: what its type declares; «Salva come» on the entry it is saved from
   for (const t of CATALOG_TYPES)
     for (const v of t.verbs) {

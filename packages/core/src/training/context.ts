@@ -1,7 +1,7 @@
 /**
  * core/training/context.ts — what came before a session (dossiers/training.md
- * §4–§6), from the days the timeline holds; shown beside the session, never
- * folded into its numbers:
+ * §4–§6), from the days the timeline holds and the creatine read apart; shown
+ * beside the session, never folded into its numbers:
  *   sleep       the night that ended in the 18 h before the start
  *   intake      kcal eaten in the 24 h before, carbs in the 3 h before; a meal
  *               with no time counts at noon of its day (FD-60's rule; his §241 (a))
@@ -36,7 +36,6 @@ export type SessionContext = {
 
 const H = 3600_000;
 const COFFEE = /\b(caff[eèé]|espresso|coffee|cappuccin|moka|americano)/i;
-const CREATINE = /creatin/i;
 const CREATINE_MIN_G = 3;
 const CREATINE_DAYS = 28;
 
@@ -87,19 +86,15 @@ export async function readCreatineLines(
   );
 }
 
-/**
- * `days` need only hold the session's day and the one before (the night,
- * the 24 h); creatine comes from `creatine` when given, else from `days`.
- */
 /** The night before a session: `night_sleep`'s entries, in its own 18 h window. */
 const nightPart = partOf("night_sleep", undefined, { anyStart: true });
 
+/** `days` need only hold the session's day and the one before (the night, the 24 h). */
 export function sessionContext(
   days: readonly Day[],
   start: Date,
-  sessionDay: IsoDate,
   readiness: number | null,
-  creatine?: readonly CreatineLine[],
+  creatine: readonly CreatineLine[],
   stores?: number | null,
 ): SessionContext {
   const t = start.getTime();
@@ -132,22 +127,6 @@ export function sessionContext(
       ? ms.reduce((a, m) => a + Number(lineTotals(m.lines, servingsOf(m))[field] ?? 0), 0)
       : null;
   const recent = all.filter((m) => before(m, 3));
-  const from = addDays(sessionDay, -(CREATINE_DAYS - 1));
-  const lines: readonly CreatineLine[] =
-    creatine ??
-    days
-      .filter((d) => d.day >= from && d.day <= sessionDay)
-      .flatMap((d) =>
-        meals([d]).flatMap((m) =>
-          m.lines
-            .filter((l) => CREATINE.test(l.name))
-            .map((l) => ({
-              day: d.day,
-              quantity: String(Number(l.quantity) * Number(servingsOf(m) ?? 1)),
-              unit: l.unit,
-            })),
-        ),
-      );
   return {
     sleptMin: night
       ? Math.round((night.end!.getTime() - night.start!.getTime()) / 60_000)
@@ -161,7 +140,7 @@ export function sessionContext(
       (n, m) => n + m.lines.filter((l) => COFFEE.test(l.name)).length,
       0,
     ),
-    creatineDays: creatineDays(lines),
+    creatineDays: creatineDays(creatine),
     ...(stores !== undefined ? { creatineStores: stores } : {}),
     readiness,
   };

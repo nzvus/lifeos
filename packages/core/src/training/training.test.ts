@@ -20,8 +20,8 @@ import {
   changeRoutineExercise,
   withExercise,
   readExercises,
-  readHistory,
   readRoutines,
+  readTrainingHistory,
   readWeekWork,
   changeSet,
   changeSide,
@@ -512,20 +512,19 @@ describe("a session in gym mode", () => {
     expect(await sessions()).toEqual(before);
   });
 
-  it("gives each exercise its last two sessions, leaving out the one being trained", async () => {
-    const next = await startSession(db, a, {
-      day: "2026-10-18",
-      startAt: new Date("2026-10-18T16:00:00Z"),
-      routineId: push,
-      exerciseIds: [bench],
-    });
-    const h = await readHistory(db, a, [bench, curl], next);
-    expect(h.get(bench)).toEqual({
-      last: [{ reps: 9, loadKg: "60.00", durationS: null, warmup: false, rir: 1 }],
-      before: [],
-      lastDay: "2026-10-16",
-    });
-    expect((await readHistory(db, b, [bench], next)).size).toBe(0);
+  it("gives each exercise its sessions before the day, leaving out the one being judged", async () => {
+    const of = async (owner: Owner, except: string | null) =>
+      (await readTrainingHistory(db, owner, [bench, curl], except, "2026-10-18"))
+        .byExercise;
+    const h = await of(a, null);
+    expect(h.get(bench)).toMatchObject([
+      {
+        day: "2026-10-16",
+        sets: [{ reps: 9, loadKg: "60.00", durationS: null, warmup: false, rir: 1 }],
+      },
+    ]);
+    expect((await of(a, h.get(bench)![0]!.sessionId)).size).toBe(0);
+    expect((await of(b, null)).size).toBe(0);
   });
 
   it("creates an exercise gym mode can read, unless the name is taken", async () => {
@@ -654,13 +653,8 @@ describe("TR-13 one side at a time, on the database", () => {
       { reps: 12, loadKg: "10.00", rir: null },
       { reps: 11, loadKg: "10.00", rir: null },
     ]);
-    const next = await startSession(db, a, {
-      day: "2026-12-07",
-      startAt: new Date("2026-12-07T11:00:00Z"),
-      routineId: null,
-      exerciseIds: [raise],
-    });
-    expect((await readHistory(db, a, [raise], next)).get(raise)!.last).toHaveLength(2);
+    const { byExercise } = await readTrainingHistory(db, a, [raise], null, "2026-12-07");
+    expect(byExercise.get(raise)!.at(-1)!.sets).toHaveLength(2);
   });
 
   it("a change and a «Togli» reach both rows of the pair", async () => {
