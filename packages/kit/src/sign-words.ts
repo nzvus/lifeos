@@ -63,6 +63,14 @@ export const SIGNS = {
     even: "Pari al consumo",
     counts: (v: string) => `comprende ${v} da mangiare`,
   },
+  /** The day's water by the hour (`energy-says.ts`). */
+  water: {
+    now: "acqua fin qui",
+    end: "acqua del giorno",
+    need: "il bisogno del giorno",
+    needNow: "il bisogno fin qui",
+    needEnd: "il bisogno a fine giornata",
+  },
   /** The charts over time (`charts-says.ts`). */
   charts: {
     band: "la fascia",

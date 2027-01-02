@@ -18,6 +18,7 @@
 import { withoutKept } from "@lifeos/core/band/items";
 import { readUsualShares } from "@lifeos/core/food/portion-read";
 import { dayCardOf } from "@/features/day/day-card";
+import { waterHours } from "@lifeos/app/day/water-hours";
 import { weekOf, type Area } from "@lifeos/kit";
 import { kept, remembers } from "@lifeos/core/db/kept";
 import { readWaterWeek } from "@lifeos/core/day/water-read";
@@ -473,6 +474,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
       doses: ctx.doses,
       ahead: date > today,
     },
+    water: (frame) => (food ? waterHours(items, sctx, frame) : null),
     night,
     nights,
     sleepAt: night ? (sleepGrown(night, items, sctx)?.at ?? null) : null,

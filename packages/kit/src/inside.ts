@@ -22,7 +22,14 @@ export { progressSaid, trendSaid } from "./charts-says";
 export { microSaid, ringSaid } from "./nutrient-says";
 export { rowSaid } from "./row-says";
 export { kindSaid, scoreSaid } from "./line-says";
-export { balanceSaid, eatenSaid, hoursSaid, levelSaid, spentSaid } from "./energy-says";
+export {
+  balanceSaid,
+  eatenSaid,
+  hoursSaid,
+  levelSaid,
+  spentSaid,
+  waterSaid,
+} from "./energy-says";
 export { cubeSaid } from "./cube-says";
 export { barSaid, colsSaid, offSaid, pairSaid, stripSaid, weekSaid } from "./live-says";
 export { countSaid, factSaid } from "./time-says";

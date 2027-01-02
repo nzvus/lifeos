@@ -106,6 +106,7 @@ const HOURS: DayHoursData = {
   lanes: [
     {
       key: "sonno",
+      name: "Sonno",
       glyph: { fam: "sleep" },
       spans: [
         { from: 0, to: 420, fam: "sleep" },
@@ -114,11 +115,13 @@ const HOURS: DayHoursData = {
     },
     {
       key: "moto",
+      name: "Allenamento",
       glyph: { fam: "train" },
       spans: [{ from: 1020, to: 1110, fam: "habit" }],
     },
     {
       key: "caffe",
+      name: "Caffeina",
       glyph: { fam: "drink", kind: "coffee" },
       level: {
         pts: [

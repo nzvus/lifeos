@@ -25,13 +25,30 @@ import {
   samples,
   stacked,
   valueAt,
+  waterAt,
   type Meal,
 } from "./day-hours";
+import { F } from "./format";
+import { useShutParts } from "./levels";
 import { ten } from "./numbers";
+import { WORDS } from "./words";
+
+/** The day's water (W-269 (1)), litres: running totals by minute, a step as two points of one minute. */
+export type WaterLane = {
+  /** The minute; had from food, drunk; planned over them, from food, to drink. */
+  pts: [number, number, number, number, number][];
+  /** What is due by each hour, and how sure it is at the day's end. */
+  due: [number, number][];
+  sd: number;
+};
 
 export type DayLane = {
   key: string;
+  /** What its key shuts, said. */
+  name: string;
   glyph: GlyphOf;
+  /** Twice as high, and as the eaten above it: done, planned hatched, now, what it is held against. */
+  water?: WaterLane;
   /** Spans on the lane, each in its family's colour (`fam-*`). */
   spans?: { from: number; to: number; fam: string }[];
   /** A level through the day (caffeine's mg): an area up to now, then dashed; to `mark` a band: the
@@ -67,6 +84,8 @@ const MAIN = 92;
 const AX = 54;
 const LANE = 22;
 const GAP = 4;
+/** The water's row: two and the gap between them. */
+const TALL = 2 * LANE + GAP;
 const BH = 12;
 const HOURS = [6, 9, 12, 15, 18, 21, 24].map((h) => h * 60);
 
@@ -91,6 +110,11 @@ export function DayHours({
   // touched, its signs say themselves (PAT-115): a lane with a level its own, else the hours
   const grown = useGrown();
   const { inside } = grown;
+  // a row's own key shuts it; the keys of the shut ones stand in one line under the rows, to open
+  // them again (Q-698). Kept on this browser, for every day
+  const [shutLanes, turn] = useShutParts("giorno.ore");
+  const lanes = d.lanes.filter((l) => !shutLanes.includes(l.key));
+  const away = d.lanes.filter((l) => shutLanes.includes(l.key));
   const { from, to } = d;
   const X = (m: number) => ((m - from) / (to - from)) * W;
   const M = samples(from, to);
@@ -124,16 +148,24 @@ export function DayHours({
       ? (sd * outC[i]!) / (endOut || 1)
       : (sd * (M[i]! - end)) / (to - end || 1);
   const fanIdx = d.now === null ? M.map((_, i) => i) : ahead;
-  const laneY = (j: number) => MAIN + GAP + j * (LANE + GAP);
-  const H = laneY(d.lanes.length) - GAP;
+  const laneH = (l: DayLane) => (l.water ? TALL : LANE);
+  const laneY = (j: number) =>
+    MAIN + GAP + lanes.slice(0, j).reduce((a, l) => a + laneH(l) + GAP, 0);
+  const H = laneY(lanes.length) - GAP;
+  const wet = lanes.findIndex((l) => l.water);
   const ticks = HOURS.filter((m) => m > from && m < to);
   const balNow = byNow(d, end).gap;
   const laneAt = (y: number) =>
-    d.lanes.find((l, j) => l.level?.says && y >= laneY(j) && y < laneY(j) + LANE)?.key;
-  const level = d.lanes.find((l) => l.key === grown.key)?.level;
+    lanes.find(
+      (l, j) => (l.level?.says || l.water) && y >= laneY(j) && y < laneY(j) + laneH(l),
+    )?.key;
+  const touched = lanes.find((l) => l.key === grown.key);
   const said =
     grown.key !== null && inside
-      ? ((level && inside.levelSaid(level, d)) ?? inside.hoursSaid(d, e))
+      ? touched?.water
+        ? inside.waterSaid(touched.water, d)
+        : ((touched?.level && inside.levelSaid(touched.level, d)) ??
+          inside.hoursSaid(d, e))
       : null;
   return (
     <div className={"k-hours" + (shut ? " shut" : "")}>
@@ -194,19 +226,25 @@ export function DayHours({
                 </span>
               ))}
           </span>
-          <span className="k-hours-icons" aria-hidden="true">
-            <span className="k-hours-ic" style={{ height: AX - GAP / 2 }}>
+          <div className="k-hours-icons">
+            <span
+              className="k-hours-ic"
+              aria-hidden="true"
+              style={{ height: AX - GAP / 2 }}
+            >
               <Glyph of={{ fam: "food" }} size="xs" />
             </span>
-            <span className="k-hours-ic" style={{ height: MAIN - AX - GAP / 2 }}>
+            <span
+              className="k-hours-ic"
+              aria-hidden="true"
+              style={{ height: MAIN - AX - GAP / 2 }}
+            >
               <Glyph of={{ nutrient: "kcal" }} size="xs" />
             </span>
-            {d.lanes.map((l) => (
-              <span key={l.key} className="k-hours-ic" style={{ height: LANE }}>
-                <Glyph of={l.glyph} size="xs" />
-              </span>
+            {lanes.map((l) => (
+              <LaneKey key={l.key} l={l} height={laneH(l)} onTurn={turn} open />
             ))}
-          </span>
+          </div>
           <div ref={ref} className="k-hours-grid" style={{ height: H }}>
             <button
               type="button"
@@ -224,13 +262,13 @@ export function DayHours({
                 {ticks.map((m) => (
                   <line key={m} x1={X(m)} x2={X(m)} y1="0" y2={H} className="grid" />
                 ))}
-                {d.lanes.map((l, j) => (
+                {lanes.map((l, j) => (
                   <rect
                     key={l.key}
                     x="0"
                     y={laneY(j)}
                     width={W}
-                    height={LANE}
+                    height={laneH(l)}
                     rx="6"
                     className="lane"
                   />
@@ -328,7 +366,7 @@ export function DayHours({
                 {d.now !== null && (
                   <line x1={X(end)} x2={X(end)} y1="0" y2={MAIN} className="now" />
                 )}
-                {d.lanes.map((l, j) => (
+                {lanes.map((l, j) => (
                   <g key={l.key}>{lane(l, laneY(j), X, W, d.now)}</g>
                 ))}
               </svg>
@@ -338,14 +376,119 @@ export function DayHours({
                   adesso {signed(balNow)}
                 </b>
               )}
+              {d.now !== null && wet >= 0 && (
+                <b className="k-hours-bal" style={{ left: X(end), top: laneY(wet) + 2 }}>
+                  {waterGap(lanes[wet]!.water!, d.now)}
+                </b>
+              )}
             </button>
           </div>
+          {away.length > 0 && (
+            <div className="k-hours-away">
+              {away.map((l) => (
+                <LaneKey key={l.key} l={l} height={LANE} onTurn={turn} />
+              ))}
+            </div>
+          )}
           {said && inside && (
             <inside.SignPart key={grown.key} grown={grown} said={said} />
           )}
         </>
       )}
     </div>
+  );
+}
+
+/** A row's key: its icon, which shuts the row, or opens it again from the line of the shut ones. */
+function LaneKey({
+  l,
+  height,
+  open = false,
+  onTurn,
+}: {
+  l: DayLane;
+  height: number;
+  open?: boolean;
+  onTurn: (key: string) => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="k-hours-ic"
+      style={{ height }}
+      aria-expanded={open}
+      aria-label={open ? WORDS.lane.shut(l.name) : WORDS.lane.open(l.name)}
+      onClick={() => onTurn(l.key)}
+    >
+      <Glyph of={l.glyph} size="xs" />
+    </button>
+  );
+}
+
+/** How far the water had by now is from what is due by now, as the balance above it. */
+const waterGap = (w: WaterLane, now: number) =>
+  F.signed(waterAt(w, now).had - valueAt(w.due, now), "l");
+
+/** The water's row: had from food and drunk, the planned hatched over them, on the band of what is due. */
+function waterLane(
+  w: WaterLane,
+  y: number,
+  X: (m: number) => number,
+  now: number | null,
+): ReactNode {
+  const last = w.due.at(-1)![1];
+  const top = Math.max(last + w.sd, ...w.pts.map((p) => p[1] + p[2] + p[3] + p[4]));
+  const Y = (v: number) => y + TALL - 2 - (v / top) * (TALL - 4);
+  const at = (m: number, v: number) => X(m).toFixed(1) + "," + Y(v).toFixed(1);
+  const sum = (p: WaterLane["pts"][number], k: number) =>
+    p.slice(1, k + 1).reduce((a, v) => a + v, 0);
+  // the part `k` lies between the sum of those under it and its own
+  const part = (k: number) =>
+    "M" +
+    w.pts.map((p) => at(p[0], sum(p, k))).join(" L") +
+    " L" +
+    [...w.pts]
+      .reverse()
+      .map((p) => at(p[0], sum(p, k - 1)))
+      .join(" L") +
+    " Z";
+  // the need is as sure as it is at the day's end: its width grows with it
+  const band = (s: 1 | -1) => w.due.map(([m, v]) => at(m, v * (1 + (s * w.sd) / last)));
+  const some = (k: number) => w.pts.some((p) => p[k]! > 0);
+  return (
+    <>
+      <path
+        d={"M" + band(1).join(" L") + " L" + band(-1).reverse().join(" L") + " Z"}
+        className="sd"
+      />
+      {some(1) && <path d={part(1)} className="wet fam-food" />}
+      {some(2) && <path d={part(2)} className="wet fam-drink" />}
+      {[3, 4].map(
+        (k) =>
+          some(k) && (
+            <g key={k}>
+              <path
+                d={part(k)}
+                className={"wet plan fam-" + (k === 3 ? "food" : "drink")}
+              />
+              <path d={part(k)} fill="url(#k-hours-hatch)" />
+            </g>
+          ),
+      )}
+      <path
+        d={
+          "M" +
+          w.pts
+            .filter((p) => now === null || p[0] <= now)
+            .map((p) => at(p[0], sum(p, 2)))
+            .join(" L")
+        }
+        className="spent"
+      />
+      {now !== null && (
+        <line x1={X(now)} x2={X(now)} y1={y} y2={y + TALL} className="now" />
+      )}
+    </>
   );
 }
 
@@ -384,6 +527,7 @@ function lane(
       className={"span fam-" + s.fam}
     />
   ));
+  if (l.water) return waterLane(l.water, y, X, now);
   if (!l.level) return spans;
   const { pts, mark, fam } = l.level;
   const hi = Math.max(mark * 2.2, Math.max(0, ...pts.map(([, v]) => v)) * 1.1);

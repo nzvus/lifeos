@@ -3,8 +3,8 @@
  * hours and a level through the day, each one call of `valueSaid` with the numbers its drawing has
  * (`energyGeo`, `byNow`), rounded as it writes them. Late, with what only a tap draws. Pure.
  */
-import type { DayHoursData, DayLane } from "./DayHours";
-import { byNow, valueAt } from "./day-hours";
+import type { DayHoursData, DayLane, WaterLane } from "./DayHours";
+import { byNow, valueAt, waterAt } from "./day-hours";
 import { energyGeo, type EnergyData } from "./energy";
 import { F } from "./format";
 import { ten } from "./numbers";
@@ -170,5 +170,36 @@ export function levelSaid(
     done: d.now === null ? l.says.end : l.says.now,
     parts: [{ state: "done", v: Math.round(valueAt(l.pts, d.now ?? d.to)) }],
     against: [{ by: "norm", name: mark, v: l.mark }],
+  });
+}
+
+/** The day's water (W-269 (1)): had by now against what is due by now, then what is planned, by its hour. */
+export function waterSaid(
+  w: WaterLane,
+  d: Pick<DayHoursData, "from" | "now" | "to">,
+): SignSaid {
+  const W = SIGNS.water;
+  const end = waterAt(w, d.to);
+  const need = { by: "worked" as const, v: valueAt(w.due, d.to), sd: w.sd };
+  if (d.now === null)
+    return valueSaid({
+      unit: "l",
+      done: W.end,
+      parts: [{ state: "done", v: end.had }, ...some("late", end.plan)],
+      total: end.had + end.plan,
+      against: [{ ...need, name: W.need, gap: end.had - need.v }],
+    });
+  const at = waterAt(w, d.now);
+  const due = valueAt(w.due, d.now);
+  return valueSaid({
+    unit: "l",
+    done: W.now,
+    parts: [{ state: "done", v: at.had }],
+    then: [...some("late", at.plan), ...some("planned", end.plan - at.plan)],
+    against: [
+      { by: "worked", name: W.needNow, v: due, gap: at.had - due },
+      { ...need, name: W.needEnd },
+    ],
+    going: true,
   });
 }
